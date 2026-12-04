@@ -33,6 +33,7 @@ use Groddle\Minn\Characters;
 use Groddle\Minn\Economy;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\MultiplayerSave;
+use Groddle\Minn\Neighbours;
 use Groddle\Minn\Quarter;
 use Groddle\Minn\ServiceCall;
 use Minn\Auth\Capabilities;
@@ -135,14 +136,41 @@ try {
     $out['adaToOwn'] = $look(ADA, ['look' => 'own']);
     $out['adaStoredOwn'] = $stored(ADA);
     $out['adaFrontOwn'] = $front(ADA, ALAKOL, 1151);
+    // Austin 2026-12-04: the owner's lot's house (Quarter::lotHouse), as their home street shows it, and the
+    // block route's `mine` with the look (the owner's game keeps its home street in step).
+    $mine = static function (int $as, string $street) use ($seams): ?array {
+        $g = new Request(Method::Get, '/groddle/v1/quarter/' . $street, [], [], [], '', true, 'groddle.test');
+        return json_decode((new Quarter($seams($as, $g)))->block($g, $street)->body, true)['mine'];
+    };
+    // A visitor's view of the owner's home (Neighbours::home, as the game asks for a visit).
+    $visit = static function (int $as, int $owner) use ($seams): array {
+        $g = new Request(Method::Get, '/groddle/v1/homes/' . $owner, [], [], [], '', true, 'groddle.test');
+        try {
+            $a = json_decode((new Neighbours($seams($as, $g)))->home($g, (string) $owner)->body, true);
+            return ['house' => $a['home']['house'] ?? null, 'lotHouse' => $a['home']['lotHouse'] ?? null];
+        } catch (Throwable $e) {
+            return ['threw' => get_class($e) . ': ' . $e->getMessage()];
+        }
+    };
+    $out['adaLotHouseOwn'] = Quarter::lotHouse($seams(ADA, new Request(Method::Get, '/', [], [], [], '', true, 'groddle.test')), ADA);
+    $out['adaMineOwn'] = $mine(ADA, ALAKOL);
     $out['adaToPlain'] = $look(ADA, ['look' => 'plain']);
     $out['adaFrontPlain'] = $front(ADA, ALAKOL, 1151);
+    $out['adaLotHouse'] = Quarter::lotHouse($seams(ADA, new Request(Method::Get, '/', [], [], [], '', true, 'groddle.test')), ADA);
+    $out['adaMine'] = $mine(ADA, ALAKOL);
     $out['boClaim'] = $claim('quarter-0000000000000b11', BO, 1105, BLOCK);
     $out['boStored'] = $stored(BO);
     $out['boFront'] = $front(BO, BLOCK, 1105);
     // A row with no look on Isalan Interval Quarter (as a look switched to own leaves it): own.
     $db->execute("INSERT INTO {$lots} (street, lot, user_id, kind, claimed_at, paid) VALUES (?, ?, ?, 'lot', ?, 0)", [ALAKOL, 1108, CY, $at($now)]);
     $out['cyFront'] = $front(CY, ALAKOL, 1108);
+    // Two players: Bo visits Ada's home and sees her lot's Alakol house; Ada visits Bo's (his own house).
+    $out['boVisitsAda'] = $visit(BO, ADA);
+    $out['adaVisitsBo'] = $visit(ADA, BO);
+    // Bo opts in to his Marylpole Mount lot's own house: his visitors see it; Cy's own look shows none.
+    $out['boToPlain'] = $look(BO, ['look' => 'plain']);
+    $out['adaVisitsBoPlain'] = $visit(ADA, BO);
+    $out['cyLotHouse'] = Quarter::lotHouse($seams(CY, new Request(Method::Get, '/', [], [], [], '', true, 'groddle.test')), CY);
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {

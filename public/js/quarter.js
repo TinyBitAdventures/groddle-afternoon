@@ -71,6 +71,8 @@
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=deae4984';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=bf241b96';
+import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=243790a7';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,
@@ -681,31 +683,8 @@ export function groundYAt(platforms, x) {
   return best == null ? null : Math.round(best);
 }
 
-/**
- * Tiny Speck's fifteen meadow house decos (pol_ext_meadow, CC0) at the size the archived lot
- * streets draw them, for a block with no lot street of its own (composeBlockBase).
- */
-export const MEADOW_HOUSES = Object.freeze({
-  door_asset_house_large_01: [415, 334], door_asset_house_large_02: [415, 334], door_asset_house_large_03: [393, 343],
-  door_asset_house_large_04: [415, 334], door_asset_house_large_05: [415, 334],
-  door_asset_house_medium_01: [382, 293], door_asset_house_medium_02: [383, 310], door_asset_house_medium_03: [382, 293],
-  door_asset_house_medium_04: [371, 301], door_asset_house_medium_05: [382, 293],
-  door_asset_house_small_01: [342, 285], door_asset_house_small_02: [339, 251], door_asset_house_small_03: [341, 234],
-  door_asset_house_small_04: [341, 234], door_asset_house_small_05: [341, 234],
-});
-
-/**
- * Tiny Speck's five Alakol house decos (pol_ext_alakol, CC0) at their SWF stage size (inc_data_pols_prod.js
- * pol_types 41-50 give the same asset_w x asset_h, to the pixel, for the Alakol and Kajuu houses):
- * the white modern houses of Alakol's quarters.
- */
-export const ALAKOL_HOUSES = Object.freeze({
-  door_asset_alakol_1: [754, 392], door_asset_alakol_2: [658, 370], door_asset_alakol_3: [660, 347],
-  door_asset_alakol_4: [648, 406], door_asset_alakol_5: [674, 343],
-});
-
-/** Every house deco a composed block may lay, at its size. */
-export const QUARTER_HOUSES = Object.freeze({ ...MEADOW_HOUSES, ...ALAKOL_HOUSES });
+/** The house decos a block lays (js/lot-houses.js), here as the blocks' builder has always named them. */
+export { MEADOW_HOUSES, ALAKOL_HOUSES, QUARTER_HOUSES };
 
 /**
  * A block with no archived lot street to lay it on (block.compose: Mien Evoke Quarter's), made from
@@ -1003,3 +982,33 @@ export const quarterIndexEntry = (street) => ({
   decos: street.stats.decoCount,
   reconstructed: true,
 });
+
+/**
+ * The house deco a lot on a block stands as (its street JSON's lot `sprite`, here from
+ * js/quarter-lot-houses.js, which tools/build-rebuilt-rooms.mjs writes with the blocks), or '' for no
+ * such lot or an apartment (doors only). A home street shows it while its owner's lot has the plain
+ * look (home-house.js the `lot` house, Austin 2026-12-04).
+ */
+export function lotHouseOf(street, lot) {
+  const block = blockOf(street);
+  if (!block || isApartmentStreet(block.tsid)) return '';
+  return QUARTER_LOT_HOUSES[block.tsid]?.[String(lot)] || '';
+}
+
+/** The name a lot's house goes by on the Customize window's card ("Alakol House", "Meadow House"). */
+export function lotHouseLabel(street, lot) {
+  const sprite = lotHouseOf(street, lot);
+  return sprite ? lotHouseName(sprite) : '';
+}
+
+/** The block lots' houses (lot number -> sprite) for js/quarter-lot-houses.js, from the built block streets. */
+export function quarterLotHousesFrom(streets) {
+  const out = {};
+  for (const b of QUARTER_BLOCKS) {
+    if (isApartmentStreet(b.tsid)) continue;
+    const s = streets[b.tsid];
+    if (!s?.quarter?.lots) continue;
+    out[b.tsid] = Object.fromEntries(s.quarter.lots.map((l) => [String(l.lot), l.sprite]));
+  }
+  return out;
+}

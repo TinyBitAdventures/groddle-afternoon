@@ -1,0 +1,257 @@
+/**
+ * Austin 2026-12-04, previewing Isalan Interval Quarter on his home street with Customize your house open:
+ * "If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe
+ * that's the hook. They can only have it look like this style of house if they select the quarter style."
+ * One house in two places: while a Quarter lot has the plain look (its block's own house), its owner's home
+ * street shows that same house (home-house.js the `lot` house, homes.js `lotHouse`). The Customize window
+ * has a card for it (the quarter's house: "Alakol House", "Meadow House"), shown only with a Quarter lot;
+ * picking it sets the lot's look to plain, picking one of Glitch's ten styles sets it to the owner's own
+ * house, and the lot's Lot look verb does the same the other way, so the two always agree. The home keeps
+ * its last chosen style for switching back and for when the lot is sold. Every quarter: Isalan Interval's
+ * lots start plain, Marylpole Mount's and Mien Evoke's start with the owner's house (opt in). Apartments
+ * are doors only: no card. Visitors see it from the site's own claims (src/Quarter.php lotHouse), never
+ * from a save, so nobody shows a block's house they don't hold.
+ * Run: node --test tests/quarter-house-hook.test.js
+ */
+import assert from 'node:assert/strict';
+import { after, before, beforeEach, describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=bf241b96';
+import {
+  HOUSE_STYLE_IDS,
+  composeHouse,
+  houseConfigRows,
+  houseLabel,
+  houseLines,
+  houseLot,
+  housePicture,
+  isLotHouse,
+  lotHouse,
+  normalizeHouse,
+  shownHouse,
+} from '../public/js/home-house.js?v=7e17d03c';
+import { createHomeState, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=835180ec';
+import { lotHouseOf } from '../public/js/quarter.js?v=1fa2b2a3';
+import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=c6e5b85b';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=9632e26b';
+import { quarterFeature, quarterHouseCard, _resetQuarter } from '../public/js/features/quarter-feature.js?v=0f42bdf4';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=a1744536';
+import { homeStreetLayout } from '../public/js/home-cultivation.js?v=ad73d150';
+import { signpostX } from '../public/js/home-street-fixtures.js?v=e0d3e493';
+import { Display, fakePixi } from './fake-scene.js';
+
+const root = join(import.meta.dirname, '..');
+const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
+const II = 'GQRII1100BLOCK1';
+const MM = 'GQRMM1100BLOCK1';
+const ME = 'GQRME1100BLOCK1';
+
+describe('a lot\'s house is a house the home street can stand (home-house.js)', () => {
+  it('its sprite is the lot\'s own, read from the built blocks', () => {
+    assert.equal(lotHouseOf(II, 1151), 'door_asset_alakol_2');
+    assert.equal(lotHouseOf(`L${II.slice(1)}`, 1122), 'door_asset_alakol_4');
+    assert.equal(lotHouseOf(MM, 1105), street(MM).quarter.lots.find((l) => l.lot === 1105).sprite);
+    assert.equal(lotHouseOf(II, 1105), '', 'no such lot');
+    assert.equal(lotHouseOf('GNV6EBBIS2V2JB8', 110), '', 'an apartment is a door: no house');
+    for (const tsid of [II, MM, ME]) for (const l of street(tsid).quarter.lots) assert.equal(lotHouseOf(tsid, l.lot), l.sprite, `${tsid} ${l.lot}`);
+  });
+
+  it('one picture: no parts, no lines, its door where its art has it, no wider than Glitch\'s widest chassis', () => {
+    const h = lotHouse('door_asset_alakol_4');
+    assert.deepEqual(h, { chassis: LOT_HOUSE_CHASSIS, config: { sprite: 'door_asset_alakol_4' }, facingRight: false });
+    assert.equal(isLotHouse(h), true);
+    assert.deepEqual(houseConfigRows(LOT_HOUSE_CHASSIS), []);
+    assert.deepEqual(houseLines(h, 100, 870), []);
+    assert.equal(houseLabel(h), 'Alakol House');
+    assert.equal(houseLabel(lotHouse('door_asset_house_medium_03')), 'Meadow House');
+    const ops = composeHouse(h.chassis, h.config, h.facingRight);
+    assert.equal(ops.length, 1);
+    assert.equal(ops[0].url, 'assets/decos/groddle/door_asset_alakol_4.png');
+    let widest = 0;
+    for (const id of HOUSE_STYLE_IDS) for (const f of [false, true]) {
+      const b = houseLot(id, null, f).bounds;
+      widest = Math.max(widest, b.r - b.l);
+    }
+    for (const i of [1, 2, 3, 4, 5]) {
+      const { bounds, door, sign } = houseLot(LOT_HOUSE_CHASSIS, { sprite: `door_asset_alakol_${i}` });
+      assert.ok(bounds.r - bounds.l <= Math.max(widest, LOT_HOUSE_MAX_W), `alakol_${i} ${bounds.r - bounds.l} wide`);
+      assert.ok(door.x1 >= bounds.l && door.x2 <= bounds.r && door.top < 0 && door.top > bounds.t, `alakol_${i}: its door inside it`);
+      assert.ok(sign < bounds.l, 'the Mailbox stands off its left corner');
+    }
+    const pic = housePicture(h);
+    assert.equal(pic.pieces.length, 1);
+    assert.equal(pic.pieces[0].img, 'assets/decos/groddle/door_asset_alakol_4.webp', 'a page picture of it');
+    assert.equal(lotHouseArt('door_asset_house_large_01').w, 415, 'the meadow houses stand at their own size');
+  });
+
+  it('never a home\'s own house: a save naming one takes its style\'s start (no forged block house)', () => {
+    assert.equal(normalizeHouse({ chassis: 'lot', config: { sprite: 'door_asset_alakol_4' } }, 'meadow').chassis, 'cottage');
+    const state = createHomeState({ owned: true, style: 'meadow' });
+    assert.deepEqual(setHomeHouse(state, lotHouse('door_asset_alakol_4')), { ok: false, reason: 'lot_house' });
+    assert.equal(state.house.chassis, 'cottage');
+  });
+
+  it('the home street on its lot: the house between the signpost and the Mailbox, its door the house\'s', () => {
+    const layout = homeStreetLayout({});
+    for (const i of [1, 2, 3, 4, 5]) {
+      const h = lotHouse(`door_asset_alakol_${i}`);
+      const { left, doorX, signX } = houseFixtureX(layout, h);
+      const { bounds } = houseLot(h.chassis, h.config, h.facingRight);
+      assert.ok(signpostX(layout) < signX - 30, `alakol_${i}: the signpost clear of the Mailbox`);
+      assert.ok(signX < left, 'the Mailbox off the house');
+      assert.ok(left >= layout.lotLeft && layout.houseX + bounds.r <= layout.lotRight, `alakol_${i}: on the house lot`);
+      assert.ok(doorX > left && doorX < layout.houseX + bounds.r);
+    }
+  });
+});
+
+describe('the home keeps its last style; the lot\'s look picks which shows (homes.js)', () => {
+  it('lotHouse is checked against the lot it names', () => {
+    assert.deepEqual(normalizeLotHouse({ street: II, lot: 1151, sprite: 'door_asset_alakol_2' }), { street: II, lot: 1151, sprite: 'door_asset_alakol_2' });
+    assert.equal(normalizeLotHouse({ street: II, lot: 1151, sprite: 'door_asset_alakol_1' }), null, 'not that lot\'s house');
+    assert.equal(normalizeLotHouse({ street: II, lot: 1105, sprite: 'door_asset_alakol_2' }), null);
+    const state = createHomeState({ owned: true, style: 'firebog', house: { chassis: 'frog' } });
+    assert.equal(setHomeLotHouse(state, { street: II, lot: 1151, sprite: 'door_asset_alakol_2' }).ok, true);
+    assert.equal(shownHouse(state.house, state.lotHouse).config.sprite, 'door_asset_alakol_2');
+    assert.equal(state.house.chassis, 'frog', 'the home still keeps the Frog House');
+    assert.equal(normalizeHomeState(state).lotHouse.sprite, 'door_asset_alakol_2', 'saved');
+    setHomeLotHouse(state, null);
+    assert.equal(shownHouse(state.house, state.lotHouse).chassis, 'frog', 'back to the last chosen style');
+  });
+});
+
+class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
+class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.destroyed = false; } }
+const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTexture, Rectangle: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } } }, {
+  get: (t, k) => (k in t ? t[k] : fakePixi[k]),
+});
+
+function fakeEngine(where) {
+  const targets = new Set();
+  const home = createHomeState({ owned: true, style: 'meadow', house: { chassis: 'whimsy' } });
+  return {
+    home,
+    targets,
+    mode: 'solo',
+    started: true,
+    PIXI: testPixi,
+    entityLayer: new Display(),
+    streetTsid: where.tsid,
+    street: where,
+    pc: { name: 'Ur', currants: 100000 },
+    setData() {},
+    param: () => null,
+    save() {},
+    toast() {},
+    pushActivity() {},
+    homeContext: () => ({ owned: true, style: 'meadow', house: { ...home.house }, lotHouse: home.lotHouse ? { ...home.lotHouse } : null }),
+    setHomeLotHouse: (row) => setHomeLotHouse(home, row),
+    homeTravel: () => Promise.resolve(true),
+    register(t) { targets.add(t); return t; },
+    unregister(t) { targets.delete(t); },
+    query: () => null,
+  };
+}
+const lotTarget = (engine, lot) => [...engine.targets].find((t) => t.quarterLot === lot);
+const shown = (engine) => shownHouse(engine.home.house, engine.home.lotHouse);
+
+describe('solo: one house in two places (quarter-feature keeps the home\'s lotHouse)', () => {
+  let savedPixi;
+  before(() => { savedPixi = globalThis.PIXI; globalThis.PIXI = testPixi; });
+  after(() => { globalThis.PIXI = savedPixi; });
+  beforeEach(() => _resetQuarter());
+
+  it('an Isalan Interval claim shows its Alakol house at home; the Lot look verb switches both; selling brings the last style back', () => {
+    const block = street(II);
+    const engine = fakeEngine(block);
+    quarterFeature.restore(undefined, engine);
+    quarterFeature.onStreetEnter(block, engine);
+    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_claim', engine);
+    assert.deepEqual(engine.home.lotHouse, { street: II, lot: 1151, sprite: 'door_asset_alakol_2' });
+    assert.equal(shown(engine).config.sprite, 'door_asset_alakol_2', 'the home street shows the lot\'s house');
+    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_look', engine);
+    assert.equal(engine.home.lotHouse, null);
+    assert.equal(shown(engine).chassis, 'whimsy', 'own look: the home\'s House of Whimsy');
+    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_look', engine);
+    assert.equal(shown(engine).config.sprite, 'door_asset_alakol_2');
+    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_release', engine);
+    assert.equal(engine.home.lotHouse, null, 'sold: the lot\'s house goes');
+    assert.equal(shown(engine).chassis, 'whimsy', 'and the last chosen style is back');
+  });
+
+  it('a Marylpole Mount claim keeps the owner\'s house; the window\'s card opts in to its Meadow House', () => {
+    const block = street(MM);
+    const engine = fakeEngine(block);
+    quarterFeature.restore(undefined, engine);
+    quarterFeature.onStreetEnter(block, engine);
+    assert.equal(quarterHouseCard(engine), null, 'no lot: no card');
+    quarterFeature.runVerb(lotTarget(engine, 1125), 'quarter_claim', engine);
+    assert.equal(engine.home.lotHouse, null);
+    const sprite = lotHouseOf(MM, 1125);
+    assert.deepEqual(quarterHouseCard(engine), { sprite, name: 'Meadow House', label: '1125 Marylpole Mount Quarter', on: false });
+    assert.equal(quarterFeature.quarterHouseLook('plain', engine), true);
+    assert.deepEqual(engine.home.lotHouse, { street: MM, lot: 1125, sprite });
+    assert.equal(quarterHouseCard(engine).on, true);
+    assert.equal(quarterFeature.save().look, 'plain', 'the lot\'s look, the one truth');
+    quarterFeature.quarterHouseLook('own', engine);
+    assert.equal(engine.home.lotHouse, null);
+    assert.equal(quarterFeature.save().look, undefined);
+  });
+
+  it('a save restored with a plain lot shows it; one with an own lot clears a stale lotHouse', () => {
+    const engine = fakeEngine(street(MM));
+    quarterFeature.restore({ street: II, lot: 1164, paid: 4000, look: 'plain' }, engine);
+    assert.deepEqual(engine.home.lotHouse, { street: II, lot: 1164, sprite: 'door_asset_alakol_5' });
+    _resetQuarter();
+    quarterFeature.restore({ street: II, lot: 1164, paid: 4000 }, engine);
+    assert.equal(engine.home.lotHouse, null);
+  });
+});
+
+describe('the Customize window: the quarter\'s house as a card (ui/house-picker.js)', () => {
+  const house = normalizeHouse({ chassis: 'frog' });
+  const card = (on) => ({ sprite: 'door_asset_alakol_2', name: 'Alakol House', label: '1151 Isalan Interval Quarter', on });
+
+  it('no lot (or only an apartment): the ten styles as before', () => {
+    const m = housePickerModel(house, null);
+    assert.equal(m.lotCard, null);
+    assert.equal(m.pressed, 'frog');
+    assert.ok(m.rows.length > 0);
+    assert.equal(m.tools, true);
+  });
+
+  it('the lot\'s house shown: its card pressed, no style pressed, no parts, no Flip or Randomize, and why', () => {
+    const m = housePickerModel(house, card(true));
+    assert.equal(m.lotCard.name, 'Alakol House');
+    assert.equal(m.lotCard.pressed, true);
+    assert.equal(m.pressed, '');
+    assert.deepEqual(m.rows, []);
+    assert.equal(m.tools, false);
+    assert.equal(m.kicker, 'Alakol House');
+    assert.match(m.note, /lot's own house/);
+    assert.doesNotMatch(m.note, /—/);
+  });
+
+  it('picking: the card shows the lot\'s house; a style shows yours, and your kept style needs no change', () => {
+    assert.deepEqual(housePickerChoose('lot', house, card(false)), { look: 'plain', style: null });
+    assert.deepEqual(housePickerChoose('lot', house, card(true)), { look: null, style: null });
+    assert.deepEqual(housePickerChoose('frog', house, card(true)), { look: 'own', style: null }, 'back to the kept Frog House');
+    assert.deepEqual(housePickerChoose('tipi', house, card(true)), { look: 'own', style: 'tipi' });
+    assert.deepEqual(housePickerChoose('tipi', house, card(false)), { look: null, style: 'tipi' });
+  });
+});
+
+describe('visitors see the same house, from the site\'s claims (neighbours-mp.js)', () => {
+  it('the visit answer\'s lotHouse is drawn only when it is that lot\'s own house', () => {
+    assert.deepEqual(visitLotHouse({ street: II, lot: 1151, sprite: 'door_asset_alakol_2' }), { street: II, lot: 1151, sprite: 'door_asset_alakol_2' });
+    assert.equal(visitLotHouse({ street: II, lot: 1151, sprite: 'door_asset_alakol_5' }), null);
+    const view = normalizeHomeView({ owner: { id: 7, name: 'Ada' }, home: { owned: true, style: 'meadow', house: { chassis: 'frog', config: {}, facingRight: false }, lotHouse: { street: II, lot: 1151, sprite: 'door_asset_alakol_2' } } });
+    assert.equal(visitorHomeState(view).house.config.sprite, 'door_asset_alakol_2');
+    const own = normalizeHomeView({ owner: { id: 7, name: 'Ada' }, home: { owned: true, style: 'meadow', house: { chassis: 'frog', config: {}, facingRight: false }, lotHouse: null } });
+    assert.equal(visitorHomeState(own).house.chassis, 'frog');
+    const forged = normalizeHomeView({ owner: { id: 7, name: 'Ada' }, home: { owned: true, style: 'meadow', house: { chassis: 'lot', config: { sprite: 'door_asset_alakol_2' } } } });
+    assert.equal(visitorHomeState(forged).house.chassis, 'cottage', 'a save naming a lot house shows none');
+  });
+});

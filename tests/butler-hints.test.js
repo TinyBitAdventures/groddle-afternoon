@@ -14,10 +14,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BUTLER_HINTS, createButlerState, pickHint } from '../public/js/butler.js?v=d131952b';
-import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=77a0842f';
-import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=d92eef75';
+import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=4a2162e6';
+import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=9632e26b';
 import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=0a62f592';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=92da00aa';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=47c0bde7';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

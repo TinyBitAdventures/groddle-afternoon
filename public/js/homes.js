@@ -18,7 +18,8 @@
  * their home (`owned` is read as before).
  */
 
-import { normalizeHouse } from './home-house.js?v=0f84c694';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=7e17d03c';
+import { blockOf, lotHouseOf } from './quarter.js?v=1fa2b2a3';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -129,6 +130,9 @@ export function normalizeHomeState(seed = {}) {
     owned,
     style,
     house: normalizeHouse(seed?.house, style),
+    // Austin 2026-12-04: your Quarter lot's own house, shown on your home street while the lot has the
+    // plain look; `house` keeps your last chosen style for when it hasn't (or the lot is sold).
+    lotHouse: owned ? normalizeLotHouse(seed?.lotHouse) : null,
     purchasedAt: owned ? finiteInt(seed?.purchasedAt) : 0,
     visits: owned ? finiteInt(seed?.visits) : 0,
     inHome: owned && seed?.inHome === true,
@@ -214,10 +218,36 @@ export function endHomeVisit(state) {
 }
 
 
+/**
+ * Your Quarter lot's house as the home keeps it ({ street, lot, sprite }), checked: the sprite must be
+ * the one that lot stands as (quarter.js lotHouseOf), else null. quarter-feature keeps it in step with
+ * your lot and its look (engine.setHomeLotHouse); the site checks a visitor's against its own claims.
+ */
+export function normalizeLotHouse(row) {
+  if (!row || typeof row !== 'object') return null;
+  const street = typeof row.street === 'string' ? row.street : '';
+  const lot = Math.floor(Number(row.lot));
+  const sprite = Number.isInteger(lot) ? lotHouseOf(street, lot) : '';
+  return sprite && sprite === row.sprite ? { street: blockOf(street).tsid, lot, sprite } : null;
+}
+
+/** Austin 2026-12-04: show your Quarter lot's house on your home street (a lotHouse row), or stop (null). */
+export function setHomeLotHouse(state, row) {
+  const home = normalizeHomeState(state);
+  if (!home.owned) return { ok: false, reason: 'not_owned' };
+  const next = normalizeLotHouse(row);
+  if (row && !next) return { ok: false, reason: 'unknown_lot' };
+  const changed = JSON.stringify(next) !== JSON.stringify(home.lotHouse);
+  state.lotHouse = next;
+  return { ok: true, lotHouse: next, changed };
+}
+
 /** G796: change the house (the Customize window): it is normalized and kept; answers it. */
 export function setHomeHouse(state, house) {
   const home = normalizeHomeState(state);
   if (!home.owned) return { ok: false, reason: 'not_owned' };
+  // A lot's house is shown from the lot (setHomeLotHouse), never kept as the home's own house.
+  if (isLotHouse(house)) return { ok: false, reason: 'lot_house' };
   state.house = normalizeHouse(house, home.style);
   return { ok: true, house: state.house };
 }

@@ -6335,6 +6335,39 @@
    ]
   },
   {
+   "id": "quarter-lot-home-house",
+   "title": "A Quarter lot's own house shown on its owner's home street while the lot has the plain look, picked as a style in Customize your house",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/lot-houses.js",
+     "symbol": "lotHouseArt, LOT_HOUSE_DOORS, LOT_HOUSE_MAX_W"
+    },
+    {
+     "file": "public/js/home-house.js",
+     "symbol": "lotHouse, shownHouse, isLotHouse"
+    },
+    {
+     "file": "public/js/homes.js",
+     "symbol": "normalizeLotHouse, setHomeLotHouse"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "lotHouseWanted, quarterHouseCard, setOwnLotLook"
+    },
+    {
+     "file": "public/js/ui/house-picker.js",
+     "symbol": "housePickerModel, housePickerChoose"
+    }
+   ],
+   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here one house shows in two places: while a Quarter lot has the plain look (its block's own house deco), its owner's home street shows that same house, drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), no parts, lines or flip. Customize your house lists it as one more style (Alakol House, Meadow House) only for a Quarter lot holder; picking it or one of Glitch's ten styles sets the lot's look, as the lot's Lot look verb does, so the two agree. The home keeps its last chosen style for switching back and for when the lot is sold. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse), never from a save.",
+   "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Every quarter (Isalan Interval's lots start plain, Marylpole Mount's and Mien Evoke's opt in); apartments are doors only",
+   "rows": [
+    "G1186"
+   ]
+  },
+  {
    "id": "home-quarter-arm",
    "title": "The home street's signpost has an arm to its owner's Quarter lot, on the top row pointing right, opposite Back to Ur",
    "kind": "UI",

@@ -251,7 +251,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=f0eb8648';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { fadeInNewNear } from '../poof-fade.js?v=a905d7f4';
-import { projectApi } from './street-jobs-feature.js?v=785b53b5';
+import { projectApi } from './street-jobs-feature.js?v=94b72e75';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f35c4716';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=0a62f592';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -302,7 +302,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=28baccfa';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7f1dae9f';
 import { pickFront } from '../pick.js?v=6f9bc02a';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=5b4a95fa';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=fa471b55';
@@ -347,13 +347,13 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=31ea7347';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
-import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, normalizeHouse, houseLines } from '../home-house.js?v=0f84c694';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=3ffc214d';
+import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=7e17d03c';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=c6e5b85b';
 import { YARD_WALL_DX } from '../yard-wander.js?v=2fe21efc';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=aff98b5a';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=2c8870c3';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=412ffd6f';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -2108,6 +2108,8 @@ export const HOUSE_STYLE_KEYS = HOUSE_STYLE_IDS;
 
 /** A normalized house from a house, chassis id or old home style. */
 export function houseOf(house = 'cottage') {
+  // A Quarter lot's house (home-house.js isLotHouse), shown while the owner's lot has the plain look.
+  if (isLotHouse(house)) return lotHouse(house.config.sprite);
   if (house && typeof house === 'object') return normalizeHouse(house);
   const id = HOUSE_FROM_HOME_STYLE[house] || house;
   return normalizeHouse({ chassis: id, facingRight: false });
@@ -2903,9 +2905,21 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
 export function houseContainer(PIXI, house) {
   const box = new PIXI.Container();
   for (const op of composeHouse(house.chassis, house.config, house.facingRight)) {
-    const spr = new PIXI.Sprite(textureFromUrl(`${HOUSE_ART_DIR}${op.file}`));
+    // A lot's house is its deco (op.url: js/deco-hires.js picks the file); a chassis piece a house-art file.
+    const tex = textureFromUrl(op.url || `${HOUSE_ART_DIR}${op.file}`);
+    const spr = new PIXI.Sprite(tex);
     spr.anchor.set(op.anchorX, op.anchorY);
     spr.scale.set(op.scaleX, op.scaleY);
+    if (op.url) {
+      // A deco's file is its 2x or 3x art: drawn at the house's own size once it has loaded (as a block's lot is).
+      const fit = () => {
+        if (spr.destroyed) return;
+        spr.width = op.w * Math.abs(op.scaleX);
+        spr.height = op.h * Math.abs(op.scaleY);
+      };
+      fit();
+      if (!isLoaded(tex.source)) onLoaded(tex.source, fit);
+    }
     spr.x = op.x;
     spr.y = op.y;
     spr.houseLayer = op.part || 'band';
@@ -3465,10 +3479,19 @@ function qaHouse(engine) {
 const HOUSE_UI_W = 390;
 let houseLook = null;
 
-/** The house as it stands on your home street. */
+/** The house your home keeps (its last chosen style: the Customize window's styles and parts). */
 function ownHouse(engine) {
   const ctx = engine.homeContext?.() || {};
   return houseOf(ctx.house || ctx.style || 'meadow');
+}
+
+/**
+ * The house as it stands on your home street: your Quarter lot's own house while the lot has the plain
+ * look (homeContext `lotHouse`, kept by quarter-feature; Austin 2026-12-04), else the house your home keeps.
+ */
+function shownOwnHouse(engine) {
+  const ctx = engine.homeContext?.() || {};
+  return shownHouse(ctx.house || houseOf(ctx.style || 'meadow'), ctx.lotHouse, ctx.style || 'meadow');
 }
 
 /** G1178: the window is docked on a phone and the street fits beside it (engine.setStageDock). */
@@ -3481,7 +3504,7 @@ let houseDocked = false;
 function lookAtHouse(engine) {
   const p = engine?.player;
   if (!p || typeof engine.setCameraLook !== 'function') return;
-  const h = ownHouse(engine);
+  const h = shownOwnHouse(engine);
   const { bounds } = houseLot(h.chassis, h.config, h.facingRight);
   const x = homeStreetLayout(cult).houseX;
   const dx = Math.round(x - p.x - (houseDocked ? 0 : HOUSE_UI_W / 2));
@@ -3512,6 +3535,15 @@ export function openHouseCustomize(engine) {
   const ok = openHousePicker({
     getHouse: () => ownHouse(engine),
     apply: (next, what) => applyHouse(engine, next, what),
+    // Austin 2026-12-04: your Quarter lot's own house as a style (quarter-feature quarterHouseCard), and
+    // picking it or one of Glitch's styles sets the lot's look (the lot's Lot look verb does the same).
+    lotCard: () => engine.query?.('quarterHouseCard', engine) || null,
+    setLotLook: (look) => Promise.resolve(engine.query?.('quarterHouseLook', look, engine)).then(() => {
+      publishHouse(engine);
+      lookAtHouse(engine);
+      refreshHousePicker();
+      homePictureStale(engine, 'house');
+    }),
     onClose: () => {
       releaseHouseLook();
       engine.setData?.('homeHousePicker', '0');
@@ -3550,7 +3582,7 @@ function applyHouse(engine, next, what) {
 
 /** QA: the house as data on the canvas (homeHouse "chassis|part:n,...|left"). */
 function publishHouse(engine) {
-  const h = ownHouse(engine);
+  const h = shownOwnHouse(engine);
   engine.setData?.('homeHouse', `${h.chassis}|${Object.entries(h.config).map(([k, v]) => `${k}:${v}`).join(',')}|${h.facingRight ? 'right' : 'left'}`);
 }
 
@@ -9336,7 +9368,9 @@ export function visitorHomeState(view = {}) {
   const v = {
     // G796: the owner's house as their save holds it (systems.home.house, sent with the home);
     // a site or save from before it gives none and the house is the original their style moved to.
-    house: normalizeHouse(view?.home?.house, style),
+    // Austin 2026-12-04: the owner's Quarter lot's house while their lot has the plain look (the site's
+    // `lotHouse`, read from its own claims and the block's street JSON: neighbours-mp.js normalizeHomeView).
+    house: shownHouse(view?.home?.house, view?.home?.lotHouse, style),
     tower,
     towerDecor: (Array.isArray(slice.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
@@ -10779,7 +10813,8 @@ function homeScene(room, engine) {
   qaRockFlags(engine);
   qaHouse(engine);
   // G796: the house as it stands (a save from before it moves to its style's original).
-  const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house || style);
+  // Austin 2026-12-04: your Quarter lot's house while the lot has the plain look (shownOwnHouse).
+  const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style);
   const layout = homeStreetLayout(cult);
   const streetSettled = settleHomeStreetSave(engine, background.platformsScreen);
   return {

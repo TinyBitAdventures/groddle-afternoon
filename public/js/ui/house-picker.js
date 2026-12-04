@@ -23,11 +23,12 @@ import {
   houseConfigRows,
   houseLabel,
   housePicture,
+  lotHouse,
   normalizeHouse,
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=0f84c694';
+} from '../home-house.js?v=7e17d03c';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({
@@ -38,7 +39,40 @@ export const HOUSE_PICKER_TEXT = Object.freeze({
   flipTip: 'Turn it around',
   random: 'Randomize',
   note: 'Every house and every part is free here. In the original most houses cost credits.',
+  // Austin 2026-12-04: your Quarter lot's own house as a style (ours).
+  lotTip: (label) => `Your lot's own house, ${label}. It shows on the lot and on your home street.`,
+  lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed or turned around. Pick another style to change them.`,
 });
+
+/**
+ * PURE (Austin 2026-12-04): what the window shows for your house and your Quarter lot's card (`lot`:
+ * quarter-feature quarterHouseCard, { sprite, name, label, on }, or null): `lotOn` the lot's house is the
+ * one shown (the card pressed, no style pressed), `rows` the part rows (none for the lot's house),
+ * `tools` whether Flip and Randomize work, `kicker` the name over the title and `note` the line why not.
+ */
+export function housePickerModel(house, lot = null) {
+  const lotOn = Boolean(lot?.sprite && lot.on);
+  return {
+    lotCard: lot?.sprite ? { sprite: lot.sprite, name: lot.name, tip: HOUSE_PICKER_TEXT.lotTip(lot.label), pressed: lotOn } : null,
+    lotOn,
+    pressed: lotOn ? '' : house.chassis,
+    rows: lotOn ? [] : houseConfigRows(house.chassis),
+    tools: !lotOn,
+    kicker: lotOn ? lot.name : houseLabel(house),
+    note: lotOn ? HOUSE_PICKER_TEXT.lotParts(lot.name) : '',
+  };
+}
+
+/**
+ * PURE: what a style card's click does: { look: 'plain' | 'own' | null, style: id | null }. The lot's card
+ * shows the lot's house (look 'plain'); one of Glitch's styles shows your home's house (look 'own' when
+ * the lot's was shown) in that style (style null when it is the one your home keeps).
+ */
+export function housePickerChoose(choice, house, lot = null) {
+  const lotOn = Boolean(lot?.sprite && lot.on);
+  if (choice === 'lot') return { look: lot?.sprite && !lotOn ? 'plain' : null, style: null };
+  return { look: lotOn ? 'own' : null, style: choice !== house.chassis ? choice : null };
+}
 
 const CSS = `
 .house-picker{position:fixed;inset:0;z-index:var(--z-panel);display:flex;justify-content:flex-start;align-items:flex-start;padding:var(--sp-4);pointer-events:none}
@@ -124,7 +158,8 @@ export function houseThumb(house, { w = 64, h = 52 } = {}) {
   stage.style.height = `${Math.round(pic.h * k)}px`;
   stage.style.marginLeft = `${-Math.round((pic.w * k) / 2)}px`;
   for (const p of pic.pieces) {
-    const img = el('img', { src: `${HOUSE_ART_DIR}${p.file}`, alt: '', loading: 'lazy' });
+    // A Quarter lot's house is one deco picture (p.img); a chassis's pieces are house-art files.
+    const img = el('img', { src: p.img || `${HOUSE_ART_DIR}${p.file}`, alt: '', loading: 'lazy' });
     img.style.left = `${(p.left * k).toFixed(1)}px`;
     img.style.top = `${(p.top * k).toFixed(1)}px`;
     img.style.width = `${(p.width * k).toFixed(1)}px`;
@@ -211,26 +246,39 @@ function change(next, what) {
 function render() {
   if (!panel || panel.hidden || !opts) return;
   const house = normalizeHouse(opts.getHouse());
-  panel.querySelector('[data-hp-kicker]').textContent = houseLabel(house);
+  const lot = opts.lotCard?.() || null;
+  const model = housePickerModel(house, lot);
+  panel.querySelector('[data-hp-kicker]').textContent = model.kicker;
   const body = panel.querySelector('[data-hp-body]');
   body.replaceChildren();
   // ChassisPickerUI: every style, each pictured facing the way your house does.
   const grid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': 'House styles' });
+  const pick = (choice) => {
+    const act = housePickerChoose(choice, house, lot);
+    if (act.look) opts?.setLotLook?.(act.look);
+    if (act.style) {
+      const next = { ...house };
+      setHouseStyle(next, act.style);
+      change(next, 'style');
+    } else if (act.look) render();
+  };
+  // Austin 2026-12-04: your Quarter lot's own house, first (only with a lot).
+  if (model.lotCard) {
+    const b = el('button', { type: 'button', class: 'hp-style hp-style-lot', 'aria-pressed': model.lotCard.pressed ? 'true' : 'false', title: model.lotCard.tip, dataset: { hpStyle: 'lot' } });
+    b.append(houseThumb(lotHouse(model.lotCard.sprite)), el('span', {}, model.lotCard.name));
+    b.addEventListener('click', () => pick('lot'));
+    grid.append(b);
+  }
   for (const id of HOUSE_STYLE_IDS) {
     const style = HOUSE_STYLES[id];
-    const b = el('button', { type: 'button', class: 'hp-style', 'aria-pressed': house.chassis === id ? 'true' : 'false', title: style.name, dataset: { hpStyle: id } });
+    const b = el('button', { type: 'button', class: 'hp-style', 'aria-pressed': model.pressed === id ? 'true' : 'false', title: style.name, dataset: { hpStyle: id } });
     b.append(houseThumb({ chassis: id, config: defaultHouseConfig(id), facingRight: house.facingRight }), el('span', {}, style.name));
-    b.addEventListener('click', () => {
-      if (house.chassis === id) return;
-      const next = { ...house };
-      setHouseStyle(next, id);
-      change(next, 'style');
-    });
+    b.addEventListener('click', () => pick(id));
     grid.append(b);
   }
   body.append(grid);
-  const rows = el('div', { class: 'hp-rows', dataset: { hpRows: house.chassis } });
-  for (const row of houseConfigRows(house.chassis)) {
+  const rows = el('div', { class: 'hp-rows', dataset: { hpRows: model.lotOn ? 'lot' : house.chassis } });
+  for (const row of model.rows) {
     const cur = house.config[row.key];
     const line = el('div', { class: 'hp-row', dataset: { hpPart: row.key } });
     const label = el('div');
@@ -264,6 +312,11 @@ function render() {
   const random = iconButton(HOUSE_PICKER_TEXT.random, { hpRandom: '1' }, CHASSIS_ICONS.chassis_randomize, CHASSIS_ICONS.chassis_randomize_hover, '');
   random.addEventListener('click', () => change({ ...house, config: randomHouseConfig(house.chassis) }, 'random'));
   tools.append(flip, random);
+  if (!model.tools) {
+    flip.disabled = true;
+    random.disabled = true;
+    body.append(el('p', { class: 'hp-note hp-lot-note', dataset: { hpLotNote: '1' } }, model.note));
+  }
   body.append(tools, el('p', { class: 'hp-note' }, HOUSE_PICKER_TEXT.note));
   syncDock();
 }

@@ -30,7 +30,8 @@ import { normalizeVisitGnomes } from './garden-gnome.js?v=68f3c28b';
 import { normalizeVisitIcons } from './giant-icons.js?v=dfbcbe2b';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=b1d24c0d';
 import { housePlace, isHousePlace } from './home-floors.js?v=d3a478b0';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=2c8870c3';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=412ffd6f';
+import { blockOf, lotHouseOf } from './quarter.js?v=1fa2b2a3';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
@@ -566,6 +567,18 @@ function visitHouse(house) {
 }
 
 /**
+ * Austin 2026-12-04: the owner's Quarter lot's house, shown on their home street while the lot has the
+ * plain look ({ street, lot, sprite }: src/Quarter.php lotHouse, from the site's own claims), or null.
+ * The sprite must be the one that lot stands as (quarter.js lotHouseOf): no other house is drawn.
+ */
+export function visitLotHouse(row) {
+  const street = typeof row?.street === 'string' ? row.street : '';
+  const lot = Number(row?.lot);
+  const sprite = Number.isInteger(lot) ? lotHouseOf(street, lot) : '';
+  return sprite && sprite === row?.sprite ? { street: blockOf(street).tsid, lot, sprite } : null;
+}
+
+/**
  * The site's visit answer, checked: null unless it names an owner with a home. An owner who hides their
  * name at the door the visit came by (Neighbours::home `via`, Austin 2026-12-01) comes with none: `hidden`.
  */
@@ -580,7 +593,7 @@ export function normalizeHomeView(answer) {
     // #682 (G796): the owner's house as their save holds it (Neighbours::homeHouse), checked for shape
     // here and normalized against the art by visitorHomeState; without it a visitor saw the house the
     // owner's region style moved to. Glitch drew the owner's own chassis config (inc_homes.js 2478-2501).
-    home: { owned: true, style, house: visitHouse(answer.home.house) },
+    home: { owned: true, style, house: visitHouse(answer.home.house), lotHouse: visitLotHouse(answer.home.lotHouse) },
     homes: answer.homes && typeof answer.homes === 'object' && !Array.isArray(answer.homes) ? answer.homes : {},
     key: answer.key === true,
     // Apartment keys (2026-11-30): a key to the owner's apartment (Neighbours::visit aptKey), never the house's.

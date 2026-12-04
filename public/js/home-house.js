@@ -33,6 +33,9 @@
 
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
+import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName } from './lot-houses.js?v=bf241b96';
+
+export { LOT_HOUSE_CHASSIS };
 
 export { HOUSE_ART };
 
@@ -86,11 +89,37 @@ export const HOUSE_FACING_RIGHT = false;
 const styleId = (id) => (HOUSE_STYLES[id] ? id : 'cottage');
 
 /**
+ * A Quarter lot's house on its owner's home street (Austin 2026-12-04, "They can only have it look like
+ * this style of house if they select the quarter style"; ours: Glitch's homes never showed a POL house):
+ * { chassis: 'lot', config: { sprite }, facingRight: false }, the block's own house deco (js/lot-houses.js).
+ * It is never kept as the home's house: the home keeps its last chosen style (js/homes.js `house`), and the
+ * street shows this one while the owner's lot has the plain look (homes.js `lotHouse`, shownHouse).
+ */
+export function isLotHouse(house) {
+  return house?.chassis === LOT_HOUSE_CHASSIS && isLotHouseSprite(house?.config?.sprite);
+}
+
+/** A lot's house for its deco sprite (lotHouseArt), or null for a sprite no block lays. */
+export function lotHouse(sprite) {
+  return isLotHouseSprite(sprite) ? { chassis: LOT_HOUSE_CHASSIS, config: { sprite }, facingRight: false } : null;
+}
+
+/**
+ * The house a home street shows: its owner's lot's house while the lot has the plain look (`lotHouse`,
+ * { street, lot, sprite }: homes.js normalizeLotHouse), else the home's own house.
+ */
+export function shownHouse(house, lot = null, homeStyle = 'meadow') {
+  return lotHouse(lot?.sprite) || normalizeHouse(house, homeStyle);
+}
+
+/**
  * The rows the client offers for a style, in its order (ConfigOption.as: sorted by label,
  * case-insensitively, there being no config_option_names_sort in any house): { key, label,
  * choices } with choices the symbol names.
  */
 export function houseConfigRows(id) {
+  // A lot's house is one picture: no parts to change.
+  if (id === LOT_HOUSE_CHASSIS) return [];
   const parts = HOUSE_ART[styleId(id)].parts;
   return [...parts].sort((a, b) => a.label.toLowerCase().localeCompare(b.label.toLowerCase())).map((p) => ({ key: p.key, label: p.label, choices: p.choices.length, symbols: p.choices }));
 }
@@ -109,6 +138,7 @@ export function defaultHouseConfig(id) {
 
 /** A full, valid config for a style: every part 1..choices, the start config filling in. */
 export function normalizeHouseConfig(id, seed = {}) {
+  if (id === LOT_HOUSE_CHASSIS) return isLotHouseSprite(seed?.sprite) ? { sprite: seed.sprite } : {};
   const style = styleId(id);
   const start = defaultHouseConfig(style);
   const src = seed && typeof seed === 'object' ? seed : {};
@@ -126,6 +156,7 @@ export function normalizeHouseConfig(id, seed = {}) {
  */
 export function normalizeHouse(seed, homeStyle = 'meadow') {
   const src = seed && typeof seed === 'object' ? seed : {};
+  // A lot's house is never a home's own house (a save naming one takes its style's start, as any unknown chassis).
   if (!HOUSE_STYLES[src.chassis]) {
     const chassis = HOUSE_FROM_HOME_STYLE[homeStyle] || 'cottage';
     return { chassis, config: defaultHouseConfig(chassis), facingRight: HOUSE_FACING_RIGHT };
@@ -178,6 +209,12 @@ export function flipHouse(house) {
  * mirrors the whole chassis about its foot (LocationItemstackView._faceLeft).
  */
 export function composeHouse(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
+  if (id === LOT_HOUSE_CHASSIS) {
+    // A lot's house: its deco, foot at its bottom middle, as the block draws it (no mirror: its art faces one way).
+    const art = lotHouseArt(config?.sprite);
+    if (!art) return [];
+    return [{ part: 'lot', file: '', url: art.url, img: art.img, anchorX: 0.5, anchorY: 1, w: art.w, h: art.h, x: 0, y: 0, scaleX: 1, scaleY: 1, depth: 0 }];
+  }
   const style = styleId(id);
   const a = HOUSE_ART[style];
   const cfg = normalizeHouseConfig(style, config || {});
@@ -238,7 +275,7 @@ export function houseBounds(ops) {
  * mirrored). Scale it by one factor to draw it at any size.
  */
 export function housePicture(house, homeStyle = 'meadow') {
-  const h = normalizeHouse(house, homeStyle);
+  const h = isLotHouse(house) ? lotHouse(house.config.sprite) : normalizeHouse(house, homeStyle);
   const ops = composeHouse(h.chassis, h.config, h.facingRight);
   const b = houseBounds(ops);
   const pieces = ops.map((op) => {
@@ -246,7 +283,7 @@ export function housePicture(house, homeStyle = 'meadow') {
     // The piece's left / top: its registration point at (x, y), drawn mirrored when scaleX < 0.
     const left = op.scaleX < 0 ? op.x - (1 - op.anchorX) * op.w * sx : op.x - op.anchorX * op.w * op.scaleX;
     const top = op.y - op.anchorY * op.h * op.scaleY;
-    return { file: op.file, left: left - b.l, top: top - b.t, width: op.w * sx, height: op.h * Math.abs(op.scaleY), flip: op.scaleX < 0 };
+    return { file: op.file, ...(op.img ? { img: op.img } : {}), left: left - b.l, top: top - b.t, width: op.w * sx, height: op.h * Math.abs(op.scaleY), flip: op.scaleX < 0 };
   });
   return { house: h, name: houseLabel(h), w: b.w, h: b.h, pieces };
 }
@@ -261,6 +298,15 @@ export const HOUSE_DOORWAY_MIN = 100;
  * `sign` (the Mailbox's usual spot: just off the house's left corner).
  */
 export function houseLot(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
+  if (id === LOT_HOUSE_CHASSIS) {
+    // A lot's house: its door where its art has it (js/lot-houses.js LOT_HOUSE_DOORS).
+    const art = lotHouseArt(config?.sprite);
+    const bounds = houseBounds(composeHouse(id, config, facingRight));
+    if (!art) return { bounds, door: { x1: -HOUSE_DOORWAY_MIN / 2, x2: HOUSE_DOORWAY_MIN / 2, x: 0, top: -150 }, sign: Math.round(bounds.l - 20) };
+    const half = HOUSE_DOORWAY_MIN / 2;
+    const door = { x1: Math.round(Math.max(bounds.l, art.door.x - half)), x2: Math.round(Math.min(bounds.r, art.door.x + half)), x: art.door.x, top: art.door.top };
+    return { bounds, door, sign: Math.round(bounds.l - 20) };
+  }
   const ops = composeHouse(id, config, facingRight);
   const bounds = houseBounds(ops);
   const doors = ops.filter((op) => op.part === 'door');
@@ -274,6 +320,7 @@ export function houseLot(id, config = null, facingRight = HOUSE_FACING_RIGHT) {
 
 /** The name the house goes by (the style's, as the catalog named it). */
 export function houseLabel(house) {
+  if (isLotHouse(house)) return lotHouseName(house.config.sprite);
   return HOUSE_STYLES[house?.chassis]?.name || HOUSE_STYLES.cottage.name;
 }
 
@@ -298,6 +345,8 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
  */
 export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREFIX } = {}) {
   const h = house && typeof house === 'object' ? house : { chassis: house };
+  // A lot's house is a picture: it adds no lines (the block's own lots add none either).
+  if (h.chassis === LOT_HOUSE_CHASSIS) return [];
   const up = HOUSE_STYLES[styleId(h.chassis)]?.upgradeId;
   const rows = up ? FURNITURE_PLATS[HOUSE_CHASSIS]?.upgrades?.[up] || [] : [];
   const dir = h.facingRight === true ? 1 : -1;

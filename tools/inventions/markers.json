@@ -1063,7 +1063,8 @@
   },
   "public/js/home-house.js": {
     "invented: * (inventions:": "house-save-migration",
-    "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free"
+    "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free",
+    "ours: of house if they select the quarter style\"; ours: Glitch's homes never showed a POL": "quarter-lot-home-house"
   },
   "public/js/home-layout.js": {
     "not-source: New art (gz_ decos, made animals) is not Tiny Speck's: it never goes on a profile.": "ours-home-layout"
@@ -1194,6 +1195,9 @@
   },
   "public/js/location-xml.js": {
     "guess: * target is a guess, and on a border street that is the neighbour's": "not-an-invention"
+  },
+  "public/js/lot-houses.js": {
+    "ours: The name a lot's house goes by (ours: the style the decos come in, as Glitch named": "quarter-lot-home-house"
   },
   "public/js/louise-pasture-villa.js": {
     "ours: // Ours: the hall art covers the whole view; a sky in": "ours-louise-pasture-villa",
@@ -1995,6 +1999,9 @@
   "public/js/ui/home-places-keys.js": {
     "invented: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker",
     "ours: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker"
+  },
+  "public/js/ui/house-picker.js": {
+    "ours: your Quarter lot's own house as a style (ours).": "quarter-lot-home-house"
   },
   "public/js/ui/imagination-hub.js": {
     "ours: * Menu's Home button. Ours (Austin 2026-12-02): with your house and an": "home-places-picker"
