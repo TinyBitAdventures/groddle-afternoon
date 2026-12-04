@@ -36,11 +36,11 @@ import {
   packMovingBox,
   privateTrophies,
   unpackSpots,
-} from '../public/js/old-house-storage.js?v=c2b775b7';
-import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=080e8f2e';
-import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=3dee0ccc';
+} from '../public/js/old-house-storage.js?v=271c3e5a';
+import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=02c36b1e';
+import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=e8b66d63';
 import { QUARTERS } from '../public/js/quarter.js?v=a0819652';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f3147f5f';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=23ce0a0a';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

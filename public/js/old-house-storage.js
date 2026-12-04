@@ -1,8 +1,9 @@
 /**
- * The storage the 2011 houses came with (register G683; audit systems-2026-11-29 rows "Old-house
- * storage", "Moving Box" and "Homesteader"), rules only: no Pixi, no DOM. Glitch switched all of it off
- * with the old houses in 2012 (config_base.js:249 disable_old_pols); the remake brings it back with
- * the old apartments and Quarter lots. Data (labels, sizes, art) is js/old-house-storage-data.js,
+ * The storage the 2011 houses came with, plus the first (March 2012) Storage Display Box (register
+ * G683; audit systems-2026-11-29 rows "Old-house storage", "Moving Box" and "Homesteader"), rules
+ * only: no Pixi, no DOM. Glitch switched the old houses' storage off with the old houses in 2012
+ * (config_base.js:249 disable_old_pols); the remake brings it back with the old apartments and
+ * Quarter lots. Data (labels, sizes, art) is js/old-house-storage-data.js,
  * written by tools/old-house-storage/build.mjs from GameServerJS (CC0).
  *
  * What Glitch had (tinyspeck/glitch-GameServerJS, CC0):
@@ -23,8 +24,11 @@
  *   LocationItemstackView.as placeTrophies 360-380: 50 px iconic views, slot i centred at
  *   i x 50 - width/2 + 41 across the case, standing 7 px into its top). Moving out returned them to
  *   the owner (inc_pols.js 200-210, 824-834).
- * - The old Storage Display Box (bag_sdb, a wall piece): deposit and remove, one kind of thing at a
- *   time (class_type), no selling (selling came with bag_furniture_sdb).
+ * - Not the 2011 houses: those had only the Cabinet and the Trophy Case. The first Storage Display Box
+ *   (bag_sdb, a wall piece) came with new housing, the March 2012 home beta (bag_sdb.js version
+ *   1331922835 = 2012-03-16, a furniture_base piece): deposit and remove, one kind of thing at a time
+ *   (class_type), no selling (selling came later with bag_furniture_sdb). The remake keeps it beside
+ *   the old houses' storage as the "old" box only because it came before the selling one.
  * - The Moving Box (bag_moving_box, "The ... Advanced Moving Service (GAMS) will pack up your
  *   belongings and transfer them to your new home for you."): inc_pols.js pack_moving_boxes
  *   1197-1291 filled boxes with everything packable in a home a player left (consume: Piggies,
