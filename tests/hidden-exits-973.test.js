@@ -10,8 +10,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
-import { HIDDEN_EXITS, isHiddenExit } from '../public/js/hidden-exits.js?v=3f7caa78';
-import { hiddenExitHint } from '../public/js/hidden-exit-hint.js?v=9d646a57';
+import { HIDDEN_EXITS, isHiddenExit } from '../public/js/hidden-exits.js?v=f05da19a';
+import { hiddenExitHint } from '../public/js/hidden-exit-hint.js?v=753143dd';
 
 const ROOT = join(import.meta.dirname, '..');
 const XML = join(ROOT, '..', 'streets', 'mnt', 'stos', 'location_data');
@@ -25,12 +25,20 @@ const GUTS = {
 };
 
 describe('#973 hidden exits', () => {
-  it('the six gut streets have both their posts listed', () => {
+  it('the gut streets have the posts Enter reaches listed (#997: not those under a floor)', () => {
+    const reached = {
+      GA9UIKNQ7LD3SN0: ['signpost_1', 'signpost_2'],
+      GA931BPTNLD3E35: ['signpost_1'],
+      GA9TCL1H7LD37DC: [],
+      GA9U27HN7LD3FVE: ['signpost_1'],
+      GA9TKSRJ7LD3SGK: ['signpost_1'],
+      GA9UCEFP7LD3523: [],
+    };
     for (const [tsid, label] of Object.entries(GUTS)) {
-      assert.deepEqual([...(HIDDEN_EXITS[tsid] || [])].sort(), ['signpost_1', 'signpost_2'], label);
+      assert.deepEqual([...(HIDDEN_EXITS[tsid] || [])].sort(), reached[tsid], label);
     }
     assert.equal(isHiddenExit('GIF16GDJ89724E3', 'signpost_1'), false, 'a street with its posts in sight');
-    assert.deepEqual([...(HIDDEN_EXITS.GLI2VDR4JRD1AEG || [])], ['signpost_2'], 'The Great Hole to Ix: Groddle Ladder');
+    assert.equal(HIDDEN_EXITS.GLI2VDR4JRD1AEG, undefined, 'The Great Hole to Ix: its Groddle Ladder post is buried, a hole to drop into');
   });
 
   it('Shim Shiri gets no chip: its tube posts keep the light-beam puzzle hidden (Austin 2026-12-04)', () => {

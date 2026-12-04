@@ -16,10 +16,13 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { isStandable, platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
+import { HIDDEN_EXITS } from '../public/js/hidden-exits.js?v=f05da19a';
+import { isStandable, platformsScreen, signpostNear } from '../public/js/street-model.js?v=a9a05f9d';
 import { normalizePuzzleData, normalizePuzzleSave, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=03a37b81';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=539d444b';
+import { endBoxes, otherWayOut, reachablePosts } from '../tools/hidden-exits/build.mjs';
 
 const ROOT = join(import.meta.dirname, '..');
 const XML = join(ROOT, '..', 'streets', 'mnt', 'stos', 'location_data');
@@ -53,6 +56,39 @@ function arrivals(tsid) {
 }
 
 describe('#997 the gut streets\' ends', () => {
+  it('every hidden exit the chip lists is in reach of Enter from some floor', () => {
+    for (const [tsid, ids] of Object.entries(HIDDEN_EXITS)) {
+      const street = loadStreet(tsid);
+      const floors = platformsScreen(street).filter(isStandable);
+      for (const id of ids) {
+        let ok = false;
+        for (const p of floors) {
+          for (let x = Math.max(32, Math.min(p.x1, p.x2)); x <= Math.max(p.x1, p.x2) && !ok; x += 4) {
+            const y = p.y1 + ((x - p.x1) / ((p.x2 - p.x1) || 1)) * (p.y2 - p.y1);
+            if (signpostNear(street, x, 140, y)?.signpost?.id === id) ok = true;
+          }
+          if (ok) break;
+        }
+        assert.ok(ok, `${street.label} ${id} (${street.signposts.find((s) => s.id === id).connects[0].label}) is out of reach from every floor`);
+      }
+    }
+    assert.deepEqual([...HIDDEN_EXITS[DUO]], ['signpost_1'], 'Duodenal Browns: the mouth\'s post; the heart\'s is under the floor');
+  });
+
+  it('a covered post no floor reaches has its street\'s end box (or a hole); the builder fails without one', () => {
+    const street = loadStreet(DUO);
+    const shimPost = street.signposts.find((s) => s.id === 'signpost_2');
+    assert.deepEqual(reachablePosts(street, ['signpost_1', 'signpost_2']), ['signpost_1']);
+    assert.equal(otherWayOut(street, shimPost, endBoxes(raw, street)), 'box tube_bottom');
+    const before997 = structuredClone(raw);
+    before997.streets[DUO].triggers = before997.streets[DUO].triggers.filter((t) => t.id !== 'tube_bottom');
+    assert.equal(otherWayOut(street, shimPost, endBoxes(before997, street)), null, 'main had no box to the heart\'s way out');
+  });
+
+  it('the builder\'s list is current and --check passes', { skip: !existsSync(XML) && 'needs ../streets (glitch-locations)' }, () => {
+    execFileSync(process.execPath, [join(ROOT, 'tools/hidden-exits/build.mjs'), '--check'], { stdio: 'pipe' });
+  });
+
   it('every end event has a box that fires it, and each end is a road (via signpost)', () => {
     for (const tsid of GUTS) {
       const def = data[tsid];

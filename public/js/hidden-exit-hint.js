@@ -5,7 +5,7 @@
  * chip names it ("Enter" "to Hazy Gate 3"), on a computer too (G1310 shows no chip at a post
  * there). The streets come from data: js/hidden-exits.js (tools/hidden-exits/build.mjs).
  */
-import { isHiddenExit } from './hidden-exits.js?v=3f7caa78';
+import { isHiddenExit } from './hidden-exits.js?v=f05da19a';
 
 /**
  * The chip for the post at hand, or null when it is no hidden exit.

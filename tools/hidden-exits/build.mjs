@@ -8,16 +8,31 @@
  * (a deco's x is its middle, y its bottom edge, r its turn about that point), for the hint chip
  * game.js shows there (js/hidden-exits.js).
  *
+ * #997: the chip shows only where Enter reaches the post (game.js signpostNear(.., 140, feet)), so
+ * a covered post is listed only when the feet reach it from a floor. One no floor reaches (Duodenal
+ * Browns' Shim Shiri post stands 76 px under the heart's floor) needs another way out: a buried post
+ * is a hole to drop into (avatar-step.js), or the street's own end box teleports there
+ * (assets/content/puzzle-triggers.json, should_tp_top/should_tp_bottom). A post with neither stops
+ * the build, and --check fails on a listed post no floor reaches.
+ *
  *   node tools/hidden-exits/build.mjs           write public/js/hidden-exits.js
- *   node tools/hidden-exits/build.mjs --check   exit 1 when it is stale
+ *   node tools/hidden-exits/build.mjs --check   exit 1 when it is stale or lists a post out of reach
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { isBuriedSignpost, isStandable, platformsScreen, signpostNear, streetWidth } from '../../public/js/street-model.js?v=a9a05f9d';
+import { walkUpSignpostStreet } from '../../public/js/ladder-top-signposts.js?v=0192e447';
+import { STREET_END_FEET } from '../../public/js/avatar-step.js?v=af87f39f';
 
 const root = join(import.meta.dirname, '..', '..');
 const xmlRoot = join(root, '..', 'streets', 'mnt', 'stos', 'location_data');
 const streetsDir = join(root, 'public', 'assets', 'streets');
+const puzzlePath = join(root, 'public', 'assets', 'content', 'puzzle-triggers.json');
 const out = join(root, 'public', 'js', 'hidden-exits.js');
+
+/** game.js: Enter takes the post signpostNear finds within 140 px of the feet. */
+export const POST_REACH = 140;
+const gTsid = (t) => (String(t || '').startsWith('L') ? `G${String(t).slice(1)}` : String(t || ''));
 
 /**
  * Streets left out on purpose. Shim Shiri (GA9BT2I0ILD340S): its five tube posts sit under the
@@ -74,8 +89,61 @@ export function coveredPosts(street, ids) {
   })).map((s) => s.id);
 }
 
+/**
+ * The posts of `ids` Enter reaches from some floor: the feet walked along every standable line in
+ * 4 px steps (never nearer the street's ends than STREET_END_FEET), asking what game.js asks.
+ */
+export function reachablePosts(street, ids) {
+  const near = walkUpSignpostStreet(street);
+  const lo = STREET_END_FEET;
+  const hi = streetWidth(street) - STREET_END_FEET;
+  const found = new Set();
+  for (const p of platformsScreen(street).filter(isStandable)) {
+    const x0 = Math.max(lo, Math.min(p.x1, p.x2));
+    const x1 = Math.min(hi, Math.max(p.x1, p.x2));
+    for (let x = x0; x <= x1; x += 4) {
+      const y = p.x2 === p.x1 ? Math.min(p.y1, p.y2) : p.y1 + ((x - p.x1) / (p.x2 - p.x1)) * (p.y2 - p.y1);
+      const id = signpostNear(near, x, POST_REACH, y)?.signpost?.id;
+      if (id && ids.includes(id)) found.add(id);
+    }
+    if (ids.every((id) => found.has(id))) break;
+  }
+  return ids.filter((id) => found.has(id));
+}
+
+/** Street tsid -> { destination G tsid: box id } for the end boxes that teleport there (puzzle-triggers.json). */
+export function endBoxes(puzzles, street) {
+  const def = puzzles?.streets?.[street.tsid];
+  if (!def) return {};
+  const events = { ...(street.events || {}), ...(def.events || {}) };
+  const dests = (name, depth = 0) => {
+    const outTo = [];
+    for (const act of events[name] || []) {
+      if (act.type === 'event' && depth < 4) outTo.push(...dests(act.event, depth + 1));
+      const steps = act.code?.type === 'steps' ? act.code.steps : act.code ? [act.code] : [];
+      for (const s of steps) if (s?.type === 'teleport') outTo.push(gTsid(s.street || s.tsid));
+    }
+    return outTo;
+  };
+  const boxes = {};
+  for (const t of def.triggers || []) {
+    if (t.verb) continue;
+    for (const name of t.onEnter || []) for (const to of dests(name)) boxes[to] ||= t.id;
+  }
+  return boxes;
+}
+
+/** How a covered post no floor reaches is left: 'box <id>', 'hole', or null (no way out). */
+export function otherWayOut(street, post, boxes) {
+  for (const c of post.connects || []) if (boxes[gTsid(c.tsid)]) return `box ${boxes[gTsid(c.tsid)]}`;
+  return isBuriedSignpost(street, post) ? 'hole' : null;
+}
+
 export function build() {
   const rows = {};
+  const left = [];
+  const errors = [];
+  const puzzles = JSON.parse(readFileSync(puzzlePath, 'utf8'));
   for (const file of readdirSync(xmlRoot).filter((f) => /^G.*\.xml$/.test(f)).sort()) {
     const xml = readFileSync(join(xmlRoot, file), 'utf8');
     if (!xml.includes('<int id="invisible">1</int>')) continue;
@@ -84,13 +152,26 @@ export function build() {
     const json = join(streetsDir, `${tsid}.json`);
     if (!existsSync(json)) continue;
     const street = JSON.parse(readFileSync(json, 'utf8'));
-    const posts = coveredPosts(street, invisiblePosts(xml));
-    if (posts.length) rows[tsid] = { label: street.label, posts };
+    const covered = coveredPosts(street, invisiblePosts(xml));
+    if (!covered.length) continue;
+    const reached = reachablePosts(street, covered);
+    const boxes = endBoxes(puzzles, street);
+    for (const id of covered.filter((c) => !reached.includes(c))) {
+      const post = street.signposts.find((s) => s.id === id);
+      const to = (post.connects || []).map((c) => c.label || c.tsid).join(', ');
+      const way = otherWayOut(street, post, boxes);
+      if (way) left.push(`${street.label} ${id} (${to}): no floor reaches it; ${way === 'hole' ? 'a hole to drop into' : `its end ${way}`}`);
+      else errors.push(`${street.label} (${tsid}) ${id} to ${to}: no floor reaches it and no end box or hole leads there`);
+    }
+    if (reached.length) rows[tsid] = { label: street.label, posts: reached };
   }
+  if (errors.length) throw new Error(`hidden exits out of reach:\n  ${errors.join('\n  ')}`);
   const lines = Object.entries(rows).map(([t, r]) => `  ${t}: Object.freeze(${JSON.stringify(r.posts)}), // ${r.label}`);
-  return `// GENERATED by tools/hidden-exits/build.mjs (#973): don't edit by hand.
+  return `// GENERATED by tools/hidden-exits/build.mjs (#973, #997): don't edit by hand.
 // Signposts Glitch drew no post for (location XML invisible 1) that a deco in front of the avatar
-// covers: where they work, game.js shows a hint chip naming the way out.
+// covers and Enter reaches from a floor: there game.js shows a hint chip naming the way out.
+// Left out, no floor reaching them:
+${left.map((l) => `//   ${l}`).join('\n')}
 export const HIDDEN_EXITS = Object.freeze({
 ${lines.join('\n')}
 });
@@ -107,8 +188,27 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.error(`no location XML at ${xmlRoot}`);
     process.exit(2);
   }
-  const text = build();
+  let text;
+  try {
+    text = build();
+  } catch (e) {
+    console.error(e.message);
+    process.exit(1);
+  }
   if (process.argv.includes('--check')) {
+    // #997: a listed post the feet cannot reach shows no chip; say so before staleness.
+    const { HIDDEN_EXITS } = await import(`${out}?check=${Date.now()}`);
+    const far = [];
+    for (const [tsid, ids] of Object.entries(HIDDEN_EXITS)) {
+      const json = join(streetsDir, `${tsid}.json`);
+      if (!existsSync(json)) continue;
+      const street = JSON.parse(readFileSync(json, 'utf8'));
+      for (const id of ids) if (!reachablePosts(street, [id]).length) far.push(`${street.label} ${id}`);
+    }
+    if (far.length) {
+      console.error(`public/js/hidden-exits.js lists posts no floor reaches: ${far.join(', ')}`);
+      process.exit(1);
+    }
     const now = existsSync(out) ? readFileSync(out, 'utf8') : '';
     if (now !== text) {
       console.error('public/js/hidden-exits.js is stale: run node tools/hidden-exits/build.mjs');

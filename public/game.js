@@ -816,7 +816,7 @@ import {
   stuckWay,
 } from './js/street-model.js?v=a9a05f9d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
-import { hiddenExitHint } from './js/hidden-exit-hint.js?v=9d646a57';
+import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=1536a94f';
 import { tripStartSpot } from './js/trip-save.js?v=e92d2751';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=6105c82c';
