@@ -24,7 +24,7 @@ import {
   vitalRing,
   volumeLevel,
   soundChannelToggle,
-} from '../public/js/ui/topbar.js?v=0ca6d458';
+} from '../public/js/ui/topbar.js?v=af2fb4b4';
 
 import { GIANTS, canClaimEmblem, createShrineState, emblemCostFor, favorDisplayGiant, favorPanelRows, giantForStreet } from '../public/js/shrines.js?v=e55013d5';
 
@@ -292,7 +292,7 @@ describe('the favor panel (report #170): all eleven Giants from the favor displa
     const body = topbar.slice(at, topbar.indexOf('\n}\n', at));
     assert.match(body, /pop\.id = 'favor-pop';/);
     assert.match(body, /chip\.setAttribute\('role', 'button'\)/);
-    assert.match(body, /popover\(doc, chip, pop, \{ onOpen: draw, clear: true \}\)/);
+    assert.match(body, /popover\(doc, chip, pop, \{ onOpen: \(\) => \{ draw\(\); edge\(\); \}, clear: true \}\)/);
     assert.match(body, /e\.key !== 'Enter' && e\.key !== ' '/);
     // No button inside: the panel only shows, so the keys stay on the display and Esc returns there.
     assert.doesNotMatch(body, /<button/);
@@ -301,7 +301,7 @@ describe('the favor panel (report #170): all eleven Giants from the favor displa
     assert.match(game, /favor: \{ rows: \(\) => favorPanelRows\(shrineState, favorGiantHere\(\)\?\.id \|\| null\), find: \(giant\) => findNearestShrine\(giant\) \},/);
     // The display still shows the street's Giant (favorChip), and the tooltip hides while the panel is open.
     assert.match(game, /favor: favorGiant \? \{\n\s+name: favorGiant\.name,/);
-    assert.match(read('style.css'), /\[data-ui="modern"\] \.favor-pop \{ width: 300px;/);
+    assert.match(read('style.css'), /\[data-ui="modern"\] \.favor-pop \{\n  width: 300px;/);
   });
 });
 describe('the favor display shows whenever any Giant has favor (report #170, G631)', () => {
@@ -401,7 +401,7 @@ describe('the favor panel opens clear of an open side sheet and the Social drawe
   it('reads the insets the sheets and the drawer already publish, and follows them while open', () => {
     assert.match(topbar, /const l = px\('--inset-l'\);\n\s+const r = px\('--inset-r'\);/);
     assert.match(topbar, /doc\.getElementById\('game-root'\)/);
-    assert.match(topbar, /else \{\n\s+draw\(\);[^}]*p\.place\(\);\n\s+\}/);
+    assert.match(topbar, /else \{\n\s+draw\(\);[^}]*p\.place\(\);\n\s+edge\(\);\n\s+\}/);
     // Esc closes the panel first: the popover's own key handler stops the key before the sheet's.
     assert.match(topbar, /if \(e\.key !== 'Escape' \|\| !isOpen\(\)\) return;\n\s+e\.stopPropagation\(\);\n\s+close\(true\);/);
     // The bar still lifts over the drawer while the panel is open (a token, no raw layer number).

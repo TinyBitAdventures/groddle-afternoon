@@ -587,6 +587,24 @@ export function favorRowText(row) {
  * any Giant whose emblem is ready. The display itself keeps showing the street's Giant. Esc,
  * a click away or the display again closes it. `favor.rows()` gives js/shrines.js favorPanelRows.
  */
+/**
+ * MORE BELOW: a popover that scrolls with no scroll bar (a phone) fades at its foot while rows wait
+ * below it (data-more-below, style.css), and stops fading at the end. Returns the check, for a redraw.
+ */
+function fadeWhileMoreBelow(doc, el) {
+  const edge = () => {
+    const more = !el.hidden && el.scrollHeight - el.scrollTop - el.clientHeight > 4;
+    if ((el.dataset.moreBelow === '1') !== more) {
+      if (more) el.dataset.moreBelow = '1';
+      else delete el.dataset.moreBelow;
+    }
+  };
+  el.addEventListener('scroll', edge, { passive: true });
+  new MutationObserver(edge).observe(el, { attributes: true, attributeFilter: ['hidden'] });
+  doc.defaultView?.addEventListener?.('resize', edge);
+  return edge;
+}
+
 function installFavor(doc, favor) {
   const chip = doc.getElementById('favor-stat');
   const bar = chip?.closest('header.top-bar');
@@ -621,8 +639,11 @@ function installFavor(doc, favor) {
         + '</li>';
     }).join('')}</ul>`;
   };
+  // G1374: on a short screen (a phone held sideways) the panel stops above the pack row and scrolls
+  // (style.css .favor-pop), its foot fading while Giants wait below.
+  const edge = fadeWhileMoreBelow(doc, pop);
   // Clear of an open side sheet (Make, Quests, Skills and the rest) and the Social drawer.
-  const p = popover(doc, chip, pop, { onOpen: draw, clear: true });
+  const p = popover(doc, chip, pop, { onOpen: () => { draw(); edge(); }, clear: true });
   const findFrom = (e) => {
     const li = e.target?.closest?.('.favor-row[data-giant]');
     if (!li || !favor.find) return;
@@ -648,6 +669,7 @@ function installFavor(doc, favor) {
         draw();
         // A sheet opened or closed by its key while the panel is up: it steps clear again.
         p.place();
+        edge();
       }
     },
   };
@@ -818,16 +840,7 @@ function installMenu(doc) {
   // MORE BELOW (Austin's iPhone, 2026-11-13: "Under settings I just see zoom and Night tint"): a short
   // screen scrolls the Menu (style.css, under 760 px tall) with no scroll bar on a phone, so its foot
   // fades while rows wait below (data-more-below), and stops fading at the end.
-  const edge = () => {
-    const more = !list.hidden && list.scrollHeight - list.scrollTop - list.clientHeight > 4;
-    if ((list.dataset.moreBelow === '1') !== more) {
-      if (more) list.dataset.moreBelow = '1';
-      else delete list.dataset.moreBelow;
-    }
-  };
-  list.addEventListener('scroll', edge, { passive: true });
-  new MutationObserver(edge).observe(list, { attributes: true, attributeFilter: ['hidden'] });
-  doc.defaultView?.addEventListener?.('resize', edge);
+  fadeWhileMoreBelow(doc, list);
   // Opened from the keyboard: the first row takes focus.
   const btn = doc.getElementById('more-btn');
   btn?.addEventListener('keydown', (e) => {
@@ -1466,7 +1479,9 @@ function installSound(doc, audio) {
   other?.input.addEventListener('change', draw);
   // It only sets things: a click on Mute, a channel, a slider or the switch gives the world the keys (focus-return.js).
   pop.dataset.clickReleases = '';
-  popover(doc, btn, pop, { onOpen: () => { draw(); names(); other?.draw(); background?.draw(); } });
+  // G1374: opened from the Menu on a phone held sideways it scrolls above the pack row (style.css .sound-pop).
+  const edge = fadeWhileMoreBelow(doc, pop);
+  popover(doc, btn, pop, { onOpen: () => { draw(); names(); other?.draw(); background?.draw(); edge(); } });
   names();
   draw();
 }

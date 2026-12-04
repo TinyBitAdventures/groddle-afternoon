@@ -12,9 +12,11 @@ const css = readFileSync(join(root, 'public/style.css'), 'utf8');
 
 describe('the Menu says there is more below', () => {
   it('marks data-more-below while it can scroll further, on open, scroll and resize', () => {
-    assert.match(topbar, /const more = !list\.hidden && list\.scrollHeight - list\.scrollTop - list\.clientHeight > 4;/);
-    assert.match(topbar, /list\.addEventListener\('scroll', edge, \{ passive: true \}\);/);
-    assert.match(topbar, /new MutationObserver\(edge\)\.observe\(list, \{ attributes: true, attributeFilter: \['hidden'\] \}\);/);
+    // G1374: one helper, fadeWhileMoreBelow, for the Menu, the Favor panel and Sound.
+    assert.match(topbar, /const more = !el\.hidden && el\.scrollHeight - el\.scrollTop - el\.clientHeight > 4;/);
+    assert.match(topbar, /el\.addEventListener\('scroll', edge, \{ passive: true \}\);/);
+    assert.match(topbar, /new MutationObserver\(edge\)\.observe\(el, \{ attributes: true, attributeFilter: \['hidden'\] \}\);/);
+    assert.match(topbar, /\n  fadeWhileMoreBelow\(doc, list\);\n/);
   });
   it('fades the foot (Modern), with WebKit\'s prefix', () => {
     assert.match(css, /\[data-ui="modern"\] \.top-bar \.more-list\[data-more-below\] \{\n\s*-webkit-mask-image: linear-gradient\(to bottom, var\(--c-black\) calc\(100% - 48px\), transparent\);\n\s*mask-image:/);

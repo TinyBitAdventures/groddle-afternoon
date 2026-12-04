@@ -12134,7 +12134,18 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 [data-ui="modern"] .top-bar #favor-stat[data-neutral] strong { display: none; }
 [data-ui="modern"] .top-bar #favor-stat[aria-expanded="true"] { background: var(--surface-hover); }
 [data-ui="modern"] .top-bar #favor-stat:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--focus); }
-[data-ui="modern"] .favor-pop { width: 300px; max-width: calc(100vw - 2 * var(--hud-inset)); }
+/* G1374 (a phone held sideways, 812 x 402 and 667 x 375): the eleven Giants ran past the screen's foot
+   and could not be scrolled, so Tii and Zille were cut. Like the vendor finder, the panel stops above
+   the pack row and scrolls, its foot fading while Giants wait below (topbar.js fadeWhileMoreBelow). */
+[data-ui="modern"] .favor-pop {
+  width: 300px; max-width: calc(100vw - 2 * var(--hud-inset));
+  max-height: calc(100dvh - var(--hud-h) - 96px - var(--safe-t)); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+[data-ui="modern"] .favor-pop[data-more-below] {
+  -webkit-mask-image: linear-gradient(to bottom, var(--c-black) calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, var(--c-black) calc(100% - 48px), transparent);
+}
 [data-ui="modern"] .favor-list { list-style: none; margin: 0; padding: 0; }
 [data-ui="modern"] .favor-row {
   display: grid; grid-template-columns: 20px 84px 1fr 100px; align-items: center; gap: var(--space-2);
@@ -12184,7 +12195,17 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
 }
 
 /* Sound: Effects, Music, Mute. */
-[data-ui="modern"] .sound-pop { width: 260px; }
+/* G1374: opened from the Menu on a phone held sideways (812 x 402) it ran 4 px past the foot, Zoom's
+   buttons under the pack row; it stops above the pack row and scrolls, as the Favor panel does. */
+[data-ui="modern"] .sound-pop {
+  width: 260px; max-width: calc(100vw - 2 * var(--hud-inset));
+  max-height: calc(100dvh - var(--hud-h) - 96px - var(--safe-t)); overflow-y: auto;
+  overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+}
+[data-ui="modern"] .sound-pop[data-more-below] {
+  -webkit-mask-image: linear-gradient(to bottom, var(--c-black) calc(100% - 48px), transparent);
+  mask-image: linear-gradient(to bottom, var(--c-black) calc(100% - 48px), transparent);
+}
 [data-ui="modern"] .hud-pop-title { margin: var(--space-1) var(--space-2) var(--space-2); font-size: var(--fs-m); font-weight: var(--fw-heavy); }
 [data-ui="modern"] .hud-slider {
   display: grid; grid-template-columns: 64px 1fr 30px; align-items: center; gap: var(--space-2);

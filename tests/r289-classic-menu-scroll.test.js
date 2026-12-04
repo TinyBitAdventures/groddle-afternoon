@@ -22,7 +22,9 @@ describe('report #289: the Classic Menu reaches Sign out at any height', () => {
     assert.match(block, /:root\[data-ui="classic"\] \.top-bar #more-list\[data-more-below\] \{\n\s*-webkit-mask-image: linear-gradient\(to bottom, var\(--c-classic-ink\) calc\(100% - 40px\), transparent\);\n\s*mask-image:/);
   });
   it('the mark is set for either skin (installMenu runs for both)', () => {
-    assert.match(topbar, /const more = !list\.hidden && list\.scrollHeight - list\.scrollTop - list\.clientHeight > 4;/);
-    assert.doesNotMatch(topbar.slice(topbar.indexOf('const edge = () => {'), topbar.indexOf("list.addEventListener('scroll', edge")), /data-ui|modern/);
+    // G1374: the mark is the shared fadeWhileMoreBelow (the Menu, Favor and Sound use it).
+    assert.match(topbar, /const more = !el\.hidden && el\.scrollHeight - el\.scrollTop - el\.clientHeight > 4;/);
+    assert.match(topbar, /\n  fadeWhileMoreBelow\(doc, list\);\n/);
+    assert.doesNotMatch(topbar.slice(topbar.indexOf('const edge = () => {'), topbar.indexOf("el.addEventListener('scroll', edge")), /data-ui|modern/);
   });
 });
