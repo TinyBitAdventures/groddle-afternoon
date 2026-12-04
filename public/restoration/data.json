@@ -2797,13 +2797,88 @@
   ]
  },
  "release": {
-  "game": "0.92.0",
+  "game": "0.93.0",
   "deployed": "2026-12-04"
  },
  "git": {
-  "commits": 5132,
+  "commits": 5204,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "5 more streets carry on past their right end, the last of the main sweep"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "1,033 streets carry on past their right end after the edge check's new rules"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "The edge check stops flagging ground carried on and small steps at a clean end"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "Street ends that failed the wider edge check get the repair rules"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "new",
+    "text": "917 streets carry on past their right end in their own art"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "The street extensions gate adds a later sweep's streets to its record"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Surveyor's Stroll carries its ground on past its end at 1920"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "Street ends the edge check failed since get the repair rules"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "improve",
+    "text": "The busiest street ends that failed the edge check get the repair rules too"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Street ends that failed the edge check get repair rules"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Rube Song comes with the Vine Radio now that the Rube plays his own cue"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Extremely Rare Items Vendor's encyclopedia page says he stands on Haqiq Cedony at night"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Trophy Case making QA hook tops up energy without writing the tank"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Extremely Rare Items Vendor's autoplay plays through the step log"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Domestic Completist's parts list builds again with the made Trophy Case in the recipes"
+   },
    {
     "date": "2026-12-04",
     "kind": "improve",
@@ -2848,84 +2923,9 @@
     "date": "2026-12-04",
     "kind": "improve",
     "text": "Baqala and the quoin hubs Roobrik and Balzare have their own quoins"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "Shim Shiri's tube posts get no hidden-exit chip"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "new",
-    "text": "A hint chip names the hidden way out of the gut streets"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Magic Sort sorts every bag at once and moves strays to free room"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Tools wear out most worn first, and a worn tool takes its last use and breaks"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Crafty-bot at home finds what lies inside bags"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "The Make window says \"You can make 20 at a time\" when the per-make limit sets the count"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Petting or watering a tree while carrying Tree Poison no longer plays the poison pour"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Favor panel holds still on a phone instead of jumping left and right"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Map window holds one size instead of growing and shrinking on two-word regions"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Report pictures show the top bar's icons again"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Make window redraws when Smelt It, Dealt It starts or ends"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Carry That Weight stays in your log after a reload in the Juju hideout"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Sell at auction sells the copy whose card you clicked"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Light Green Thumb practice trees stand on their green bases"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "Trophy Cases make up to 10 at once, and the old cases' pages say how to get them"
    }
   ]
  },
  "tests": 1910,
- "generatedAt": "2026-12-03"
+ "generatedAt": "2026-12-04"
 }
