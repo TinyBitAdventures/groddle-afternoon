@@ -1400,6 +1400,106 @@
    ],
    "png_sha": "752f4a107361b47d"
   },
+  "door_asset_alakol_1": {
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_1",
+   "swf_sha": "5572908e15d20c1d",
+   "stage": [
+    753.85,
+    392.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "an Alakol house on Isalan Interval Quarter (js/quarter.js)",
+   "png": [
+    1508,
+    785
+   ],
+   "png_sha": "2d40959761fa22b4"
+  },
+  "door_asset_alakol_2": {
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_2",
+   "swf_sha": "4879394d6f7fe688",
+   "stage": [
+    657.85,
+    370.0
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "an Alakol house on Isalan Interval Quarter (js/quarter.js)",
+   "png": [
+    1316,
+    740
+   ],
+   "png_sha": "d908d3a03f6d6051"
+  },
+  "door_asset_alakol_3": {
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_3",
+   "swf_sha": "1c921078655a8c7f",
+   "stage": [
+    660.35,
+    347.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "an Alakol house on Isalan Interval Quarter (js/quarter.js)",
+   "png": [
+    1321,
+    695
+   ],
+   "png_sha": "c8503b4337356e0a"
+  },
+  "door_asset_alakol_4": {
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_4",
+   "swf_sha": "01b2768c91429580",
+   "stage": [
+    648.0,
+    406.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "an Alakol house on Isalan Interval Quarter (js/quarter.js)",
+   "png": [
+    1296,
+    813
+   ],
+   "png_sha": "036d6e3bb22436b4"
+  },
+  "door_asset_alakol_5": {
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_5",
+   "swf_sha": "cc00dd8f959db362",
+   "stage": [
+    673.95,
+    343.1
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "an Alakol house on Isalan Interval Quarter (js/quarter.js)",
+   "png": [
+    1348,
+    687
+   ],
+   "png_sha": "9d19b39377ee43d0"
+  },
   "door_asset_apartment_pol": {
    "swf": "bundle:bldg_int_apt.swf#door_asset_apartment_pol",
    "swf_sha": "94baeb5b66c85686",

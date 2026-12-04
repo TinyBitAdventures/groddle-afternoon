@@ -9,7 +9,7 @@
 
 import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f35acd';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { sharpRoomDeco } from '../deco-hires.js?v=0243761b';
+import { sharpRoomDeco } from '../deco-hires.js?v=40f01705';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=fa471b55';
 import { anchorBottomCentre } from '../sprite-feet.js?v=31ea7347';
 

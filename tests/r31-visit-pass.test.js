@@ -27,7 +27,7 @@ import {
   visitPassTtl,
 } from '../public/js/neighbours-mp.js?v=7ddbb834';
 import { undoVisitorReward, visitorRewardDelta, visitorRewardSnapshot } from '../public/js/yard-verbs-mp.js?v=9fce5c8f';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=c3fa9b28';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e2c657e2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

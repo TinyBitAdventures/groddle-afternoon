@@ -16,7 +16,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=579bfc10';
+import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -26,7 +26,8 @@ const signs = JSON.parse(read('tools/deco-pipeline/door-signs.json'));
 const plan = Object.fromEntries(JSON.parse(read('tools/deco-pipeline/plan.json')).decos.map((r) => [r.name, r]));
 const python = python311;
 const locations = join(homedir(), 'Documents/glitch-audit/research/audio-hunt/raw/glitch-locations');
-const HOUSES = ['large', 'medium', 'small'].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `door_asset_house_${s}_0${i}`));
+// + the five Alakol houses (pol_ext_alakol.swf, Isalan Interval Quarter 2026-12-04), each with its For Sale `sign` too.
+const HOUSES = [...['large', 'medium', 'small'].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `door_asset_house_${s}_0${i}`)), ...[1, 2, 3, 4, 5].map((i) => `door_asset_alakol_${i}`)];
 
 describe('house decos carry no For Sale sign', () => {
   it('every POL house deco is rendered without its sign', () => {
@@ -48,8 +49,10 @@ describe('house decos carry no For Sale sign', () => {
       assert.ok(s.sign_diff >= 20, `${n}: sign box differs by ${s.sign_diff}`);
       assert.ok(s.rest_diff <= 1.5, `${n}: rest differs by ${s.rest_diff}`);
       const [x0, y0, x1, y1] = s.sign_box;
-      // Tiny Speck's board stands at the front left of every house, about 215 x 225 px of 2x art.
-      assert.ok(x0 < 40 && x1 - x0 > 180 && x1 - x0 < 240 && y1 - y0 > 190 && y1 - y0 < 250, `${n}: ${s.sign_box}`);
+      // Tiny Speck's board stands at the front left of every meadow house, about 215 x 225 px of 2x art; on an
+      // Alakol house it is a smaller board by the door, about 205 x 185.
+      if (n.startsWith('door_asset_alakol_')) assert.ok(x1 - x0 > 180 && x1 - x0 < 240 && y1 - y0 > 160 && y1 - y0 < 210 && x0 > s.size2[0] / 3, `${n}: ${s.sign_box}`);
+      else assert.ok(x0 < 40 && x1 - x0 > 180 && x1 - x0 < 240 && y1 - y0 > 190 && y1 - y0 < 250, `${n}: ${s.sign_box}`);
       assert.ok(y1 >= s.size2[1] - 40, `${n}: the board stands on the ground`);
     }
   });
@@ -116,6 +119,6 @@ describe('For Sale art for houses that are for sale', () => {
 describe('door-signs.py --check', () => {
   it('sources, plan, files and the pixel check are current', { skip: (!existsSync(python) && 'needs python3.11') || (!existsSync(locations) && 'needs glitch-locations') }, () => {
     const out = execFileSync(python, ['-I', join(spike, 'tools/deco-pipeline/door-signs.py'), '--check'], { encoding: 'utf8', timeout: 600000 });
-    assert.match(out, /door-signs check: 16 decos, 0 problems/);
+    assert.match(out, /door-signs check: 21 decos, 0 problems/);
   });
 });

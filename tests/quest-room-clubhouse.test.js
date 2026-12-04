@@ -9,8 +9,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as kit from '../public/js/quest-rooms/kit.js?v=517cfb3d';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=668afd81';
+import * as kit from '../public/js/quest-rooms/kit.js?v=5e27fd05';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=36193ac2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JUMP_RISE = 100;

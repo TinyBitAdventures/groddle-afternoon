@@ -34,8 +34,8 @@ import {
   towerFloorLayout,
   towerForLobby,
 } from '../public/js/tower-floors.js?v=df91afd0';
-import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=75bfc2ba';
-import { FEATURES } from '../public/js/features/index.js?v=6d47a2fc';
+import { towerFloorsFeature } from '../public/js/features/tower-floors-feature.js?v=71d794a5';
+import { FEATURES } from '../public/js/features/index.js?v=487cf94c';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

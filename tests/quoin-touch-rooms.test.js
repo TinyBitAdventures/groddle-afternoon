@@ -10,7 +10,7 @@ import { join } from 'node:path';
 
 import { quoinTouches } from '../public/js/quoins.js?v=d7c4e3ec';
 import { PARADISE_COURSES, PARADISE_STAR_COURSES, paradisePickupTouches, paradiseQuoinScale } from '../public/js/paradise-flight.js?v=6f443e18';
-import { touchesQuoin } from '../public/js/quest-rooms/kit.js?v=517cfb3d';
+import { touchesQuoin } from '../public/js/quest-rooms/kit.js?v=5e27fd05';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

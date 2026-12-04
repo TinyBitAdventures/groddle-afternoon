@@ -67,7 +67,7 @@
 
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
-import { doorSaleArt } from './door-sign-art.js?v=579bfc10';
+import { doorSaleArt } from './door-sign-art.js?v=deae4984';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,

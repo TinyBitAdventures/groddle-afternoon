@@ -16,7 +16,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=76ec598d';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=82973c21';
 import {
   findWork,
   jobRewardsText,

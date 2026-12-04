@@ -1,5 +1,135 @@
 {
  "decos": {
+  "door_asset_alakol_1": {
+   "forsale": "door_asset_alakol_1__forsale@1.5x.webp",
+   "forsale_bytes": 91900,
+   "forsale_lossless": false,
+   "forsale_sha": "d0ded1d1bea94f05",
+   "nosign_sha": "a3c68f22c214e339",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "8aeb679893ebbd10",
+   "rest_diff": 0.699,
+   "sign_box": [
+    799,
+    600,
+    1004,
+    783
+   ],
+   "sign_diff": 26.51,
+   "size2": [
+    1508,
+    785
+   ],
+   "src_sha": "2d40959761fa22b4",
+   "swf_sha": "5572908e15d20c1d"
+  },
+  "door_asset_alakol_2": {
+   "forsale": "door_asset_alakol_2__forsale@1.5x.webp",
+   "forsale_bytes": 67100,
+   "forsale_lossless": false,
+   "forsale_sha": "e92b8eee448592b8",
+   "nosign_sha": "08600e4658917f06",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "ae859b0198357406",
+   "rest_diff": 0.653,
+   "sign_box": [
+    499,
+    555,
+    705,
+    738
+   ],
+   "sign_diff": 34.44,
+   "size2": [
+    1316,
+    740
+   ],
+   "src_sha": "d908d3a03f6d6051",
+   "swf_sha": "4879394d6f7fe688"
+  },
+  "door_asset_alakol_3": {
+   "forsale": "door_asset_alakol_3__forsale@1.5x.webp",
+   "forsale_bytes": 67216,
+   "forsale_lossless": false,
+   "forsale_sha": "56697864b079569c",
+   "nosign_sha": "cdc9f1de5a9be714",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "3909971dac90fe3d",
+   "rest_diff": 0.62,
+   "sign_box": [
+    629,
+    510,
+    835,
+    693
+   ],
+   "sign_diff": 35.69,
+   "size2": [
+    1321,
+    695
+   ],
+   "src_sha": "c8503b4337356e0a",
+   "swf_sha": "1c921078655a8c7f"
+  },
+  "door_asset_alakol_4": {
+   "forsale": "door_asset_alakol_4__forsale@1.5x.webp",
+   "forsale_bytes": 60016,
+   "forsale_lossless": false,
+   "forsale_sha": "6ae5b5914cad503a",
+   "nosign_sha": "d15c7be03d809ed3",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "86aff47d7024d156",
+   "rest_diff": 0.584,
+   "sign_box": [
+    523,
+    627,
+    728,
+    811
+   ],
+   "sign_diff": 23.82,
+   "size2": [
+    1296,
+    813
+   ],
+   "src_sha": "036d6e3bb22436b4",
+   "swf_sha": "01b2768c91429580"
+  },
+  "door_asset_alakol_5": {
+   "forsale": "door_asset_alakol_5__forsale@1.5x.webp",
+   "forsale_bytes": 84044,
+   "forsale_lossless": false,
+   "forsale_sha": "2291b1d5b24a875c",
+   "nosign_sha": "05cf28e4139a924f",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "37ef11e25e91781e",
+   "rest_diff": 0.768,
+   "sign_box": [
+    655,
+    502,
+    860,
+    685
+   ],
+   "sign_diff": 26.86,
+   "size2": [
+    1348,
+    687
+   ],
+   "src_sha": "9d19b39377ee43d0",
+   "swf_sha": "cc00dd8f959db362"
+  },
   "door_asset_apartment_pol": {
    "forsale": "door_asset_apartment_pol__forsale@1.5x.webp",
    "forsale_bytes": 24204,

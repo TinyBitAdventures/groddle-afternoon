@@ -224,6 +224,12 @@ SCENE_DECOS.update({
 SCENE_DECOS.update({
     'apartment_room': 'the Apt Suite backdrop: balcony, its door, the room, the bulb and the switch (js/apartment.js)',
 })
+# Isalan Interval Quarter (Austin 2026-12-04, I208): Alakol's quarter templates (alakol_01..03,
+# inc_data_pols_prod.js quarter_templates) are lost, but its five house exteriors are not: the
+# door_asset_alakol_1..5 decos of pol_ext_alakol.swf (the Alakol Large and Medium POL types 41-45, the
+# white modern houses the Glitchen wiki's picture of Isalan Interval Quarter shows), their For Sale
+# `sign` on each. No archived street places them. js/quarter.js lays them on the block.
+SCENE_DECOS.update({f'door_asset_alakol_{i}': 'an Alakol house on Isalan Interval Quarter (js/quarter.js)' for i in range(1, 6)})
 
 
 def sha(path):
