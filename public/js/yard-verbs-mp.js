@@ -272,27 +272,54 @@ export function animalUses(classId, state = {}) {
   return out;
 }
 
-/** A visitor's copy of an owner's grown tree: tended today as the owner's is, harvested only by the visitor. */
-export function visitorTreeState(plot, key, mine = {}, now = Date.now()) {
+/**
+ * A visitor's copy of an owner's grown tree: tended today as the owner's is, harvested only by the visitor.
+ * `readAt`: when the site read it. The site's view (HomeYard plotNow) already clears a trant's marks from
+ * an earlier game day and lays the waiting care on today's, so the copy clears them again only when the
+ * game day has turned since that read: clearing them on the stored tree's old day turn (resetAt) wiped a
+ * waiting pet the site counts, and the visitor's Pet ran and paid again while the site refused it
+ * (include/trants.js 28: `if (this.pettings) return false;`, once a tendable time, from anyone).
+ * A Wood Tree's 5-minute clocks are the visitor's own (wood_tree.js pet_intervals[pc], canPet / canWater
+ * 614-640): the site's `mine` sends my last pet and water as "petat:<key>" / "waterat:<key>" (HomeYard
+ * mineOf), a pet from before the tree grew being its Seedling's.
+ */
+export function visitorTreeState(plot, key, mine = {}, now = Date.now(), readAt = now) {
   const tree = plot?.tree;
   if (!tree || !plain(tree.state)) return null;
   const state = JSON.parse(JSON.stringify(tree.state));
   // A tree the site grew from a Seedling (HomeYard plotNow) carries the few fields it knows: the rest as growTree makes them.
   if (tree.classId === 'wood_tree') {
     ensureWoodTreeState(state);
-    // The owner's own 5-minute clocks are not mine (wood_tree.js pet_intervals[pc]): mine start on this visit.
-    state.petAt = 0;
-    state.waterAt = 0;
+    // The owner's own 5-minute clocks are not mine: mine are the site's word.
+    const grown = Number(tree.grownAt) || 0;
+    const mineAt = (verb) => {
+      const at = Number(mine[`${verb}at:${key}`]) || 0;
+      return at > 0 && at >= grown ? at : 0;
+    };
+    state.petAt = mineAt('pet');
+    state.waterAt = mineAt('water');
   } else {
     if (typeof state.classTsid !== 'string') state.classTsid = tree.classId;
     if (!Number.isFinite(state.fruitCapacity)) state.fruitCapacity = fruitCapacityAt(tree.classId, Number(state.maturity) || 1, Number(state.health) || 7);
   }
   // A Wood Tree's care has no day (js/woodcutting.js WOOD_TREE_CARE); a trant's window does.
-  if (tree.classId !== 'wood_tree' && (Number(tree.resetAt) || 0) < gameDayStart(now)) resetTrantDay(state);
+  if (tree.classId !== 'wood_tree' && gameDayStart(readAt) < gameDayStart(now)) resetTrantDay(state);
   if (tree.classId !== 'wood_tree') state.harvestsToday = Number(mine[`harvest:${key}`]) || 0;
   // canHarvest (wood_tree.js 586-612): once a game day per player and tree, so the visitor's own.
   else state.harvestedToday = (Number(mine[`harvest:${key}`]) || 0) >= 1;
   return state;
+}
+
+/**
+ * A visitor's tree copy on a game day after the one its marks belong to (`day`, a game day's start):
+ * a trant's pet and water open again and my harvests today are none; a Wood Tree's day harvest is mine
+ * again. True when it turned.
+ */
+export function turnVisitorTreeDay(classId, state, day, now = Date.now()) {
+  if (!state || gameDayStart(now) <= (Number(day) || 0)) return false;
+  if (classId === 'wood_tree') state.harvestedToday = false;
+  else resetTrantDay(state);
+  return true;
 }
 
 /** What a visitor's verb changed on a tree copy: [verb, ...]. */

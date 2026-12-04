@@ -105,16 +105,18 @@ import {
   bareBackYardAnswer,
   keepApplied,
   normalizeYardActs,
+  gameDayStart,
   growIfReady,
   normalizeYardView,
   treeActs,
   treeSnapshot,
+  turnVisitorTreeDay,
   undoVisitorReward,
   visitorAnimalState,
   visitorRewardDelta,
   visitorRewardSnapshot,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=2723debe';
+} from '../yard-verbs-mp.js?v=f0f1e506';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=9d765994';
@@ -385,14 +387,15 @@ function createSession(engine, client) {
     growIfReady(plot, Date.now());
     if (plot.stage === 'tree' && plot.tree?.state) {
       const classId = plot.tree.classId;
-      const state = visitorTreeState(plot, p.key, visit.view.mine);
+      const state = visitorTreeState(plot, p.key, visit.view.mine, Date.now(), visit.view.at);
       if (!state) return;
       const sprite = treeSprite(classId, state.maturity, i % 2 ? -1 : 1);
       sprite.x = x;
       sprite.y = groundY() + 2;
       engine.entityLayer.addChild(sprite);
       const target = engine.register({ classId, label: plotLabel(plot), subtitle: treeSubtitle(classId, state), sprite, state, yardVisit: { kind: 'tree', id: p.key } });
-      visit.trees.set(p.key, { key: p.key, x, i, classId, plot, state, sprite, target, snap: treeSnapshot(state) });
+      // `day`: the game day the copy's marks are on (another visitor's act lands on it, turnTreeDay moves it on).
+      visit.trees.set(p.key, { key: p.key, x, i, classId, plot, state, sprite, target, snap: treeSnapshot(state), day: gameDayStart() });
       return;
     }
     const sprite = soilSprite(plot);
@@ -416,6 +419,14 @@ function createSession(engine, client) {
     visit.trees.delete(e.key);
     drawPatch({ key: e.key, plot }, e.x, e.i);
     publish();
+  }
+
+  /** A tree copy whose marks are on an earlier game day than today: today's (turnVisitorTreeDay). */
+  function turnTreeDay(tr) {
+    if (!turnVisitorTreeDay(tr.classId, tr.state, tr.day)) return;
+    tr.day = gameDayStart();
+    tr.snap = treeSnapshot(tr.state);
+    tr.target.subtitle = treeSubtitle(tr.classId, tr.state);
   }
 
   /** The drawn entry's kind no longer matches the plot (a plot that is a tree now, or the other way). */
@@ -645,6 +656,8 @@ function createSession(engine, client) {
     if (!view) return null;
     view.stock = normalizeStockView(bare);
     view.place = place;
+    // When the site read it: its marks are that game day's (visitorTreeState).
+    view.at = Date.now();
     return view;
   }
 
@@ -709,10 +722,11 @@ function createSession(engine, client) {
           redrawPlot(e);
         }
         const tr = visit.trees.get(p.key);
-        const fresh = tr ? visitorTreeState(plot, p.key, view.mine) : null;
+        const fresh = tr ? visitorTreeState(plot, p.key, view.mine, Date.now(), view.at) : null;
         if (tr && fresh) {
           Object.assign(tr.state, fresh);
           tr.snap = treeSnapshot(tr.state);
+          tr.day = gameDayStart();
           tr.target.subtitle = treeSubtitle(tr.classId, tr.state);
         }
       }
@@ -1011,7 +1025,8 @@ function createSession(engine, client) {
     }
     const plots = {};
     for (const [k, e] of visit.plots) plots[k] = e.plot;
-    for (const [k, tr] of visit.trees) plots[k] = { stage: 'tree', tree: { classId: tr.classId, state: tr.state, resetAt: 0 } };
+    // The copy's marks are on its own game day (tr.day): an act on it today keeps mine (resetAt 0 wiped them).
+    for (const [k, tr] of visit.trees) plots[k] = { stage: 'tree', tree: { classId: tr.classId, state: tr.state, resetAt: tr.day } };
     const rows = [...visit.animals.values()].map((a) => ({ id: a.id, classId: a.classId, state: a.state }));
     // Another visitor's harvest is not mine: only their fruit leaves my copy.
     const changed = applyYardAct({ plots, animals: rows }, act);
@@ -1025,6 +1040,7 @@ function createSession(engine, client) {
     }
     const tr = visit.trees.get(act.target);
     if (tr) {
+      tr.day = Math.max(tr.day, Number(plots[act.target]?.tree?.resetAt) || 0);
       tr.snap = treeSnapshot(tr.state);
       tr.target.subtitle = treeSubtitle(tr.classId, tr.state);
     }
@@ -1166,6 +1182,8 @@ function createSession(engine, client) {
       }
     }
     if (!visit) return;
+    // A copy's trant marks and my day harvests open again at the game day's turn, as the site's view would read them.
+    for (const tr of visit.trees.values()) turnTreeDay(tr);
     // Report #200: a petted Seedling grows when its least time is up, as on the owner's own street (tickPlot).
     for (const e of [...visit.plots.values()]) if (growIfReady(e.plot, wall)) redrawPatch(e, e.plot);
     for (const r of visit.rocks.values()) {

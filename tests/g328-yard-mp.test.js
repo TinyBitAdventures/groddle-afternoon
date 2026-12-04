@@ -25,9 +25,9 @@ import {
   treeSnapshot,
   visitorAnimalState,
   visitorTreeState,
-} from '../public/js/yard-verbs-mp.js?v=2723debe';
+} from '../public/js/yard-verbs-mp.js?v=f0f1e506';
 import { FIREFLY_JAR_FULL, STOCK_NODE_VERBS, applyStockAct, homeNodes } from '../public/js/yard-stock-mp.js?v=d1bbd87f';
-import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=d2dc35c1';
+import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=73b4b0a7';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -101,8 +101,11 @@ describe('a visitor\'s copies carry the visitor\'s own uses', () => {
     assert.equal(s.harvestsToday, 0);
     assert.equal(s.petted, true);
     const stale = visitorTreeState({ ...plot, tree: { ...plot.tree, resetAt: gameDayStart(now) - 1 } }, 'patch:0', { 'harvest:patch:0': 1 }, now);
-    assert.equal(stale.petted, false, 'the owner\'s game has not turned the day: yesterday\'s petting is gone');
+    // yard1205: the site's view (HomeYard plotNow) cleared an earlier day's marks already and laid today's
+    // waiting care on: a copy that cleared them again offered a Pet the site refused, over and over.
+    assert.equal(stale.petted, true, 'the site\'s word on a tree the owner\'s game has not turned is today\'s');
     assert.equal(stale.harvestsToday, 1);
+    assert.equal(visitorTreeState(plot, 'patch:0', {}, now, gameDayStart(now) - 1).petted, false, 'read before the game day turned: its marks are gone');
     assert.deepEqual(treeActs(treeSnapshot(s), treeSnapshot({ petted: true, watered: true, harvestsToday: 1 })), ['water', 'harvest']);
   });
 });

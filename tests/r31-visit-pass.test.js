@@ -26,7 +26,7 @@ import {
   normalizeHomeView,
   visitPassTtl,
 } from '../public/js/neighbours-mp.js?v=38a0e383';
-import { undoVisitorReward, visitorRewardDelta, visitorRewardSnapshot } from '../public/js/yard-verbs-mp.js?v=2723debe';
+import { undoVisitorReward, visitorRewardDelta, visitorRewardSnapshot } from '../public/js/yard-verbs-mp.js?v=f0f1e506';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=901d50df';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
