@@ -26,9 +26,9 @@ import {
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=ca401704';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=4847edb2';
-import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=64a3e32c';
+import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=432478e7';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=ae672473';
-import { FEATURES } from '../public/js/features/index.js?v=12226fda';
+import { FEATURES } from '../public/js/features/index.js?v=01ef1aad';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=2b5adbea';

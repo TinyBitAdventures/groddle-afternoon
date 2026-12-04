@@ -28,7 +28,7 @@ import {
 } from '../swoonerflies.js?v=326c8103';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { hideNameTip, wireNameTip } from '../world-name-tip.js?v=78a0ca81';
-import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
+import { standOnFeet } from '../sprite-feet.js?v=84ad991e';
 
 export const SWOONERFLIES_FEATURE_ID = 'swoonerflies';
 

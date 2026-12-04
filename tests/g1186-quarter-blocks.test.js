@@ -38,9 +38,9 @@ import {
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=c1b65c39';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { addQuarterBoard } from '../public/js/street-render.js?v=b119df86';
+import { addQuarterBoard } from '../public/js/street-render.js?v=194db9cc';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4088daa3';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6c410969';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

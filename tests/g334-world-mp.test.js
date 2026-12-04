@@ -34,11 +34,11 @@ import { HELP_DIG_COUNTER, HELP_DIG_LABEL, IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=a0f4449d';
 import { isPoisoned, TREE_ANTIDOTE, TREE_POISON, BOTANY_SKILL } from '../public/js/tree-poison.js?v=909e3004';
-import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=57f5a84d';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=289e4dfa';
+import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=80f54fa8';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=fc8ae601';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=bfc7944f';
 import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=99ca6c56';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=36e56b86';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=b4fa1c6e';
 
 // ---------------------------------------------------------------------------
 // Pure helpers

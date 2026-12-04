@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=b119df86';
+import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=194db9cc';
 import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=0cd392dd';
 import { cameraWorldHeightForGround, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=5b4a95fa';
 

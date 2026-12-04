@@ -1432,7 +1432,6 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/icons/expensive_grilled_cheese.webp": [57,40,28.5,39],
   "assets/sprites/icons/face_smelter.webp": [38,36,19,35],
   "assets/sprites/icons/faded_heart.webp": [37,31,18.5,30],
-  "assets/sprites/icons/fairly_hallowed_shrine_powder.webp": [40,40,20,39],
   "assets/sprites/icons/fancy_feather.webp": [40,40,20,32],
   "assets/sprites/icons/fancy_pick_broken.webp": [45,35,22.5,34],
   "assets/sprites/icons/fiber.webp": [45,22,22.5,21],

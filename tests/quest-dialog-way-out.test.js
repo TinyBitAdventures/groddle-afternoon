@@ -26,8 +26,8 @@ import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=5
 import { createQuestState } from '../public/js/quests.js?v=bdec6262';
 import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=cc2a7711';
 import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=cf377600';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=813ff382';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=3ff15cee';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=33183f65';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=91734a5a';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=e64460bc';
 
 const root = join(import.meta.dirname, '..');

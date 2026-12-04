@@ -92,7 +92,7 @@ import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
 import { energyMax as tankEnergyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../party-spaces-mp.js?v=3b2da817';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=31ea7347';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
