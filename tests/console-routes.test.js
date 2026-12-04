@@ -20,7 +20,7 @@ describe('the console\'s addresses (console/console.js)', { skip: skipWithoutSit
   it('writes one address for each tab, report, chat and search', () => {
     assert.equal(mod.consolePath({ tab: 'players' }), '/console/');
     assert.equal(mod.consolePath({}), '/console/');
-    for (const tab of ['reports', 'chat', 'credits', 'boards', 'community', 'moderation', 'server', 'analytics', 'ledger']) assert.equal(mod.consolePath({ tab }), `/console/${tab}/`);
+    for (const tab of ['reports', 'chat', 'credits', 'boards', 'community', 'moderation', 'server', 'analytics', 'ledger', 'contribute']) assert.equal(mod.consolePath({ tab }), `/console/${tab}/`);
     assert.equal(mod.consolePath({ tab: 'builder' }), '/console/drafts/', 'the builder page owns /console/builder/');
     assert.equal(mod.consolePath({ tab: 'reports', id: 39 }), '/console/reports/39/');
     assert.equal(mod.consolePath({ tab: 'chat', id: 7 }), '/console/chat/7/');
@@ -74,14 +74,14 @@ describe('the console\'s addresses (console/console.js)', { skip: skipWithoutSit
 
   it('the site serves every address as the page, a bare one with its slash, and signs in back to it', () => {
     const page = src('src/AdminConsolePage.php');
-    assert.match(page, /public const TABS = 'reports\|chat\|credits\|boards\|community\|moderation\|server\|analytics\|ledger\|drafts';/);
+    assert.match(page, /public const TABS = 'reports\|chat\|credits\|boards\|community\|moderation\|server\|analytics\|ledger\|contribute\|drafts';/);
     const tabs = page.match(/TABS = '([^']+)'/)[1].split('|').sort();
     assert.deepEqual(tabs, Object.values(mod.TAB_PATHS).sort(), 'the site and the page name the same tabs');
     assert.match(page, /#\[Route\(Method::Get, self::PATH \. '\{tab:' \. self::TABS \. '\}\/', policy: new Policy\(Access::Public\)\)\]\n    public function tab\(Request \$request\): Response\n    \{\n        return \$this->page\(\$request\);/);
     assert.match(page, /#\[Route\(Method::Get, self::PATH \. '\{tab:reports\|chat\}\/\{id:\\d\+\}\/', policy: new Policy\(Access::Public\)\)\]\n    public function item\(Request \$request\): Response\n    \{\n        return \$this->page\(\$request\);/);
     assert.match(page, /#\[Route\(Method::Get, self::PATH \. '\{tab:' \. self::TABS \. '\}', policy: new Policy\(Access::Public\)\)\]\n    public function bareTab/);
     assert.match(page, /\$back = self::isConsolePath\(\$request->path\) \? \$request->path \. \$request->queryStringWithout\(\) : self::PATH;/);
-    assert.match(page, /ASSET_KEY = 'skin-19'/);
+    assert.match(page, /ASSET_KEY = 'skin-20'/);
     assert.match(page, /SERVER_ASSET_KEY = 'server-5'/);
     assert.match(page, /ANALYTICS_ASSET_KEY = 'analytics-4'/);
     assert.match(page, /LEDGER_ASSET_KEY = 'ledger-3'/);
