@@ -54,6 +54,8 @@ import { priceText } from './price.js?v=35cd2331';
 import { COPY_TAG_JSON_MAX } from './copy-tags.js?v=93c2fa98';
 import { OLD_CABINET_DEFS, OLD_STORAGE_TEXT, caseHasTrophies, isOldSdbClass } from './old-house-storage.js?v=4de90fef';
 import { canBeTraded } from './tradeable.js?v=d0a29cb4';
+import { ITEM_CATALOG } from './inventory.js?v=3be7988a';
+import { ITEM_PLURALS } from './item-plurals-data.js?v=62e96051';
 
 /**
  * classProps width (cols), height (rows) and rows_display of each cabinet class: the 2012 four and the
@@ -452,12 +454,20 @@ export function cabinetMove(slots, from, to, max = Infinity) {
 // —— The Storage Display Box ——
 
 /**
- * isSelling 1072-1074: something in it, selling, and a price. And something that may trade: a box
- * filled before untradeable items were kept out (the Greeter Twig, G1353) sells nothing, the site
- * lists it to nobody (LedgerBoxes::shown, ::mine), and its owner sees it as not for sale (calls1203).
+ * isSelling 1072-1074: something in it, selling, and a price. And something that may trade: a box of
+ * something untradeable (the Greeter Twig, G1353; #996, Austin 2026-12-04: such a thing goes in for
+ * display only) sells nothing, the site lists it to nobody (LedgerBoxes::shown, ::mine) and refuses
+ * its buy (::buy), and its owner and visitors see it as not for sale (calls1203, #996).
  */
 export function sdbSelling(box) {
   return sdbSells(box?.classTsid ?? SDB_CLASS) && Boolean(box?.display?.count > 0 && box.selling === true && whole(box.price) > 0) && !sdbUntradeable(box);
+}
+
+/** A box's class in the plural for its words ("Greeter Twigs"): the row's own, else the item file's name_plural. */
+function displayPlural(display) {
+  const cls = display?.classTsid || '';
+  const meta = ITEM_CATALOG[cls];
+  return display?.plural || meta?.namePlural || ITEM_PLURALS[cls] || (meta?.label ? `${meta.label}s` : cls);
 }
 
 /** calls1203: a box holding a class that may never go to another player (js/tradeable.js), so not for sale. */
@@ -483,7 +493,7 @@ export function setSdbPrice(box, price, { forSale = false } = {}) {
   if (forSale) return { ok: false, reason: 'for_sale', msg: STORAGE_TEXT.forSale };
   if (!box.display?.count) return { ok: false, reason: 'empty', msg: STORAGE_TEXT.noLongerSelling };
   const p = Math.floor(Number(price));
-  if (p > 0 && sdbUntradeable(box)) return { ok: false, reason: 'untradeable', msg: STORAGE_TEXT.untradeableWhy(box.display.plural || box.display.classTsid) };
+  if (p > 0 && sdbUntradeable(box)) return { ok: false, reason: 'untradeable', msg: STORAGE_TEXT.untradeableWhy(displayPlural(box.display)) };
   if (!Number.isFinite(p) || p < 0 || p > SDB_PRICE_MAX) return { ok: false, reason: 'price', msg: STORAGE_TEXT.priceHelp };
   if (p > 0) {
     box.price = p;
@@ -611,20 +621,22 @@ export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has 
     const out = [];
     if (box?.display?.count > 0) out.push(v('sdb_remove', T.remove, 'Remove an item'));
     let dep = v('sdb_deposit', T.deposit, T.depositTip, true, '', { primary: !(box?.display?.count > 0) });
-    if (box?.display?.count > 0 && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(box.display.plural || box.display.classTsid) };
+    if (box?.display?.count > 0 && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(displayPlural(box.display)) };
     else if (!fits) dep = { ...dep, enabled: false, reason: T.nothingFits };
     out.push(dep);
     return out;
   }
   if (!owner) {
     if (sdbSelling(box)) return [v('sdb_purchase', T.purchase, T.purchaseTip, true, '', { primary: true })];
+    // #996: what may not trade is in the box for display only, and a visitor is told why.
+    if (!forSale && sdbUntradeable(box)) return [v('sdb_purchase', T.purchase, T.purchaseTip, false, T.untradeableWhy(displayPlural(box.display)))];
     return [v('sdb_purchase', T.purchase, T.purchaseTip, false, forSale ? '' : T.notForSale)];
   }
   const out = [];
   const full = Boolean(box?.display?.count > 0);
   const selling = sdbSelling(box);
   // calls1203: what may not trade is shown as not for sale, the pricer off with the reason.
-  if (full && !forSale && sdbUntradeable(box)) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip, false, T.untradeableWhy(box.display.plural || box.display.classTsid)));
+  if (full && !forSale && sdbUntradeable(box)) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip, false, T.untradeableWhy(displayPlural(box.display))));
   else if (full && !forSale && !selling) out.push(v('sdb_set_price', T.setSelling, T.setSellingTip));
   if (!forSale && selling) out.push(v('sdb_stop', T.stopSelling, T.stopSellingTip));
   if (!forSale && selling) out.push(v('sdb_edit_price', T.editSelling, T.editSellingTip));
@@ -632,7 +644,7 @@ export function sdbVerbs(box, { owner = false, forSale = false, income = 0, has 
   // deposit's conditions 638-670.
   let dep = v('sdb_deposit', T.deposit, T.depositTip, true, '', { primary: !full });
   if (forSale) dep = { ...dep, enabled: false, reason: T.forSale };
-  else if (full && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(box.display.plural || box.display.classTsid) };
+  else if (full && !has) dep = { ...dep, enabled: false, reason: T.noneLeft(displayPlural(box.display)) };
   else if (!fits) dep = { ...dep, enabled: false, reason: T.nothingFits };
   out.push(dep);
   if (!forSale) {

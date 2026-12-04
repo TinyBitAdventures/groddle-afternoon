@@ -1051,8 +1051,11 @@
   },
   "public/js/home-decor.js": {
     "invented: own Apt Suite ones too (js/apartment-style.js; inventions:": "apartment-room-styles",
+    "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
-    "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent"
+    "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
+    "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
+    "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
   },
   "public/js/home-floor-holes.js": {
     "ours: * Ours (Austin's ruling, 2026-11-27): the whole": "house-floor-holes"

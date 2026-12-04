@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=cf92f87d';
+import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=b7c02bbf';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=831d28e1';
@@ -54,8 +54,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=93483eba';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=946456d1';
-import { homesFeature } from './homes-feature.js?v=307b9042';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=38a0e383';
+import { homesFeature } from './homes-feature.js?v=054159fa';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -88,7 +88,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayCopies,
-} from '../home-storage.js?v=a3b286f6';
+} from '../home-storage.js?v=2b8a08cf';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -307,7 +307,7 @@ function boxHover(engine, row, owner, name) {
   const cls = row.display?.classTsid || shown?.class || '';
   const count = shown?.selling ? shown.stock : row.display?.count || 0;
   if (!cls) return name;
-  return sdbHoverLabel({ name, count, label: labelOf(cls), plural: pluralOf(cls), selling: Boolean(shown?.selling), price: priceText(shown?.price || 0), notForSale: owner && sdbUntradeable(row) });
+  return sdbHoverLabel({ name, count, label: labelOf(cls), plural: pluralOf(cls), selling: Boolean(shown?.selling), price: priceText(shown?.price || 0), notForSale: sdbUntradeable(row) });
 }
 
 function sceneKey(engine) {
@@ -370,8 +370,9 @@ function draw(engine) {
       } else if (shown?.selling) {
         subtitle = `${shown.stock.toLocaleString('en-US')} ${pluralOf(row.display?.classTsid || shown.class)} at ${priceText(shown.price)} each`;
       } else if (row.display?.count) subtitle = `${row.display.count.toLocaleString('en-US')} ${row.display.count === 1 ? labelOf(row.display.classTsid) : pluralOf(row.display.classTsid)}`;
-      // calls1203 (Austin 2026-12-02): what may not trade (G1353) is not for sale, and its owner sees so.
-      if (owner && isSdbClass(row.classTsid) && sdbUntradeable(row)) subtitle += `, ${T.untradeable.toLowerCase()}`;
+      // calls1203 (Austin 2026-12-02): what may not trade (G1353) is not for sale, and its owner sees so;
+      // #996: it goes in for display only, and visitors see so too.
+      if (isSdbClass(row.classTsid) && sdbUntradeable(row)) subtitle += `, ${T.untradeable.toLowerCase()}`;
       // itemClass: the piece's Glitch item, so a click on a cabinet opens it (G661, js/world-context-menu.js).
       // chooserIcon (#341, G763): the box is an invisible hit box, so the Act/Enter chooser shows the
       // piece's catalog art (its upgrade's when upgraded), else its pack icon.

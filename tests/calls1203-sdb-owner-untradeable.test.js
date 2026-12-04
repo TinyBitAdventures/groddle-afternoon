@@ -15,7 +15,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { SDB_CLASS, STORAGE_TEXT, sdbSelling, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=a3b286f6';
+import { SDB_CLASS, STORAGE_TEXT, sdbSelling, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=2b8a08cf';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=f80a8688';
 
 const twigBox = () => ({ classTsid: SDB_CLASS, display: { classTsid: 'greeter_twig', count: 1, plural: 'Greeter Twigs' }, selling: true, price: 5 });
@@ -45,8 +45,9 @@ describe('calls1203: the owner sees an untradeable display box as not for sale',
     assert.equal(sdbHoverLabel({ name: 'Storage Display Box', count: 1, label: 'Greeter Twig', plural: 'Greeter Twigs', notForSale: true }), '1 Greeter Twig (in a Storage Display Box, not for sale)');
     assert.equal(STORAGE_TEXT.untradeable, 'Not for sale');
     const feature = readFileSync(join(GAME_DIR, 'public/js/features/home-storage-feature.js'), 'utf8');
-    assert.match(feature, /owner && isSdbClass\(row\.classTsid\) && sdbUntradeable\(row\)\) subtitle \+=/);
-    assert.match(feature, /notForSale: owner && sdbUntradeable\(row\)/);
+    // #996: visitors see it as not for sale too.
+    assert.match(feature, /isSdbClass\(row\.classTsid\) && sdbUntradeable\(row\)\) subtitle \+=/);
+    assert.match(feature, /notForSale: sdbUntradeable\(row\)/);
   });
 });
 

@@ -1,7 +1,8 @@
 /**
  * Report #868: the Greeter Twig and the Greeter Badge.
  * (a) Find Sellers and the Storage Display Box ask one rule, js/tradeable.js canBeTraded (root R5):
- *     nothing soulbound or tagged no_trade is looked for or displayed (GetInfoDialog.as 1004-1006).
+ *     nothing soulbound or tagged no_trade is looked for or sold (GetInfoDialog.as 1004-1006); #996
+ *     (Austin 2026-12-04): a box takes it for display only, as Not for sale.
  * (c) Top up makes its stacks in the badge (bag_greeter_badge.js 98-168 this.createItem) and says
  *     what came; the player's own stacks stay where they are.
  * (f) The encyclopedia's Greeter Twig says what the twig is for.
@@ -12,11 +13,12 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import '../public/js/features/index.js?v=c84cd443';
-import { findSellersFeature } from '../public/js/features/find-sellers-feature.js?v=00406fe2';
+import '../public/js/features/index.js?v=06bcd4cb';
+import { findSellersFeature } from '../public/js/features/find-sellers-feature.js?v=995f2306';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=4847edb2';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=deaf8c6f';
-import { displayRefusal } from '../public/js/home-decor.js?v=cf92f87d';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=6ed1aee4';
+import { displayRefusal } from '../public/js/home-decor.js?v=b7c02bbf';
+import { sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=2b8a08cf';
 import { canBeTraded, tradeRefusal } from '../public/js/tradeable.js?v=d0a29cb4';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
 import { toppedUpText } from '../public/js/greeters.js?v=b9cb8379';
@@ -46,11 +48,14 @@ describe('#868 (a) one "can be traded" rule for Find Sellers and the display box
     assert.deepEqual(offered, []);
   });
 
-  it('a Storage Display Box refuses the twig and every untradeable item, and still takes an apple', () => {
-    assert.notEqual(displayRefusal(box, 'greeter_twig', {}), null);
-    assert.notEqual(displayRefusal(box, 'homestreet_ticket', {}), null);
-    for (const cls of Object.keys(UNTRADEABLE)) assert.notEqual(displayRefusal(box, cls, {}), null, cls);
+  it('#996 (Austin 2026-12-04, "Allow display-only"): a Storage Display Box takes the twig to show, never to sell', () => {
+    assert.equal(displayRefusal(box, 'greeter_twig', {}), null);
+    assert.equal(displayRefusal(box, 'homestreet_ticket', {}), null);
     assert.equal(displayRefusal(box, 'apple', {}), null);
+    const twigBox = { ...box, display: { classTsid: 'greeter_twig', count: 1 }, selling: true, price: 5 };
+    assert.equal(sdbUntradeable(twigBox), true);
+    assert.equal(sdbSelling(twigBox), false, 'never selling');
+    assert.equal(sdbVerbs(twigBox, { owner: false })[0].enabled, false, 'a visitor cannot buy it');
   });
 
   it('untradeable-data.js holds the same rows as the trade table the trade windows read', () => {

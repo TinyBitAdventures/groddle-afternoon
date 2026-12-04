@@ -56,11 +56,10 @@ import {
 } from './homes-catalog.js?v=021ff424';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=60575d2a';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, displayCopies, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayCopies } from './home-storage.js?v=a3b286f6';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, displayCopies, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayCopies } from './home-storage.js?v=2b8a08cf';
 import { TOOL_CONDITION_CATALOG } from './tools.js?v=4fd24b95';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=4de90fef';
 import { stackMaxOf } from './pack-slots.js?v=831d28e1';
-import { canBeTraded } from './tradeable.js?v=d0a29cb4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
@@ -1278,7 +1277,7 @@ export function displayKeepsCopies(classTsid) {
  * Whether a Storage Display Box takes a class (bag_furniture_sdb.js verbs.deposit drop_ok_code
  * 624-636 and valid_items 668-708): not furniture, a bag (`bag`) or something that may not leave
  * the pack (`blocked`: a quest item, no_drop), and its own kind or an empty box. Returns null, or
- * { reason, msg }.
+ * { reason, msg }. #996: an untradeable item goes in for display only (never for sale).
  *
  * #922 (Austin 2026-12-02: every tool, as Glitch): a tool goes in with its own wear (`tool` no longer
  * refuses; drop_ok_code refused only bags, trophies, furniture and no_bag). A copy with words of its
@@ -1288,10 +1287,12 @@ export function displayKeepsCopies(classTsid) {
 export function displayRefusal(box, classTsid, { bag = false, blocked = false } = {}) {
   if (!box || !isSdbClass(box.classTsid)) return { reason: 'not_box', msg: '' };
   const cls = cleanKey(classTsid);
-  // #868: a box is a shop for other players, so nothing that may never go to one (js/tradeable.js:
-  // soulbound or no_trade; Glitch's drop_ok_code, bag_furniture_sdb.js 624-636, refused the soulbound
-  // twig through takeable_drop_conditions, and its Find Sellers only showed for what a box takes).
-  if (!cls || isFurniture(cls) || bag || blocked || TOOL_CONDITION_CATALOG[cls]?.tags || !canBeTraded(cls)) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
+  // #996 (Austin 2026-12-04, "Allow display-only"): something that may never go to another player
+  // (js/tradeable.js: soulbound or no_trade, the Greeter Twig) goes in, shown and kept as Not for sale
+  // (js/home-storage.js sdbUntradeable: never selling, only its owner takes it out; the site's
+  // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js 624-636)
+  // refused the soulbound twig through takeable_drop_conditions (#868, inventions ours-sdb-display-only).
+  if (!cls || isFurniture(cls) || bag || blocked || TOOL_CONDITION_CATALOG[cls]?.tags) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
   if (box.display && box.display.classTsid !== cls) return { reason: 'other_class', msg: DISPLAY_TEXT.otherClass };
   return null;
 }

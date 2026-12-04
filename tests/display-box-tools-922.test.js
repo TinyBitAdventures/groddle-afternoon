@@ -21,10 +21,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=cf92f87d';
-import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=a3b286f6';
+import { createHomeDecorState, displayDeposit, displayKeepsCopies, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=b7c02bbf';
+import { applyOwnerOp, displayCopies, takeDisplayCopies } from '../public/js/home-storage.js?v=2b8a08cf';
 import { canBeTraded } from '../public/js/tradeable.js?v=d0a29cb4';
-import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=6c733031';
+import { boxCopyNote } from '../public/js/features/home-storage-feature.js?v=94cf704d';
 import { bindToolInventory, createToolConditionState, lastCopyPoints, receiveToolCopies, toolCopies } from '../public/js/tools.js?v=4fd24b95';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -56,10 +56,10 @@ describe('#922: a Storage Display Box takes tools, as Glitch did', () => {
     assert.equal(displayKeepsCopies('apple'), false, 'a plain thing keeps a count only');
   });
 
-  it('still keeps out bags, furniture, quest things, the untradeable, and a copy with words of its own', () => {
+  it('still keeps out bags, furniture, quest things and a copy with words of its own (#996: the untradeable go in, display only)', () => {
     for (const meta of [{ bag: true }, { blocked: true }]) assert.equal(displayRefusal(box, 'grain', meta).reason, 'bad_item');
     assert.equal(displayRefusal(box, 'furniture_chair').reason, 'bad_item');
-    assert.equal(displayRefusal(box, 'greeter_twig').reason, 'bad_item', 'v0.89.0: untradeable');
+    assert.equal(displayRefusal(box, 'greeter_twig'), null, '#996: the untradeable go in for display only');
     assert.equal(displayRefusal(box, 'npc_cubimal_chick', { tool: true }).reason, 'bad_item', 'a named Cubimal: the box carries wear, not words');
   });
 });
