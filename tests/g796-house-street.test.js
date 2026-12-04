@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HOUSE_STYLES, HOUSE_STYLE_IDS } from '../public/js/home-house.js?v=c1b65c39';
 import { createHomeState, imagineHome } from '../public/js/homes.js?v=dd2b42f9';
-import { HOUSE_STYLE_KEYS, houseDoorway, houseFixtureX, houseFront } from '../public/js/features/homes-feature.js?v=55bcb8af';
+import { HOUSE_STYLE_KEYS, houseDoorway, houseFixtureX, houseFront } from '../public/js/features/homes-feature.js?v=a18f8c0c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE_DIR = process.env.GRODDLE_SITE_DIR || join(root, '../groddle-afternoon-site');

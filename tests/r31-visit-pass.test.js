@@ -25,9 +25,9 @@ import {
   createVisitPassKeeper,
   normalizeHomeView,
   visitPassTtl,
-} from '../public/js/neighbours-mp.js?v=1587f6d8';
-import { undoVisitorReward, visitorRewardDelta, visitorRewardSnapshot } from '../public/js/yard-verbs-mp.js?v=ab9ac371';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=9103073c';
+} from '../public/js/neighbours-mp.js?v=fe0f3ed4';
+import { undoVisitorReward, visitorRewardDelta, visitorRewardSnapshot } from '../public/js/yard-verbs-mp.js?v=46b7a67e';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=aee694e3';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

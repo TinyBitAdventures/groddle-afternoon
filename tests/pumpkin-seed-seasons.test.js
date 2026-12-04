@@ -24,7 +24,7 @@ import {
 } from '../public/js/garden.js?v=5dc9b224';
 import { getVerbsFor } from '../public/content.js?v=ca2c4694';
 import { activeSeasons, parseSeasonDate } from '../public/js/seasons.js?v=fe887220';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=a3d53ca5';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=b69135e0';
 import { createInventory, addItem } from '../public/js/inventory.js?v=3be7988a';
 
 const LINE = 'Pumpkins grow only during Zilloween and Pot Luck Day.';

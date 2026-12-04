@@ -11,9 +11,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5dac710a';
-import { assignQuest, createQuestState } from '../public/js/quests.js?v=bdec6262';
-import { createAchievementState } from '../public/js/achievements.js?v=47efa412';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=2f8c1fbd';
+import { assignQuest, createQuestState } from '../public/js/quests.js?v=e489974f';
+import { createAchievementState } from '../public/js/achievements.js?v=4335b72a';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { buyDocument } from '../public/js/bureaucracy.js?v=2154f98b';
 import {
@@ -25,7 +25,7 @@ import {
   ensureLegalizeState,
   legalizeOnAccepted,
   qualificationVerb,
-} from '../public/js/legalize-it.js?v=4b4343ba';
+} from '../public/js/legalize-it.js?v=a2bcb172';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

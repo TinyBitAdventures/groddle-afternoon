@@ -136,11 +136,11 @@ export function radioRegion(hubId) {
  * there unlocks it. Street music: the Enchanted Wood's music_file (ENCHANTED_WOOD), Naraka's library
  * (Hell's one track). Sounds and cues: meditating (js/meditation.js
  * MEDITATION_MUSIC), a running Metalmaker (METALMAKER) and the Spinning Wheel (SPINNING_WHEEL). The
- * game never plays the other nineteen (Eesti's hub has no street, the Rook's attack picks ROOK_ATTACK,
- * the party's lively stand-in is left out: Austin 2026-11-24; #674, 2026-11-25: the subway stations
- * play their region's music, as the 2012 client did, so the three subway tracks play nowhere; since
- * mem1204 the Rube's RUBE_APPEARS cue is the server's own X_yappi_youpi.mp3, not The Rube Song), so
- * they come with the radio.
+ * game never plays the other nineteen (Eesti's hub has no street, the Rook's
+ * attack picks ROOK_ATTACK, the party's lively stand-in is left out: Austin 2026-11-24; #674,
+ * 2026-11-25: the subway stations play their region's music, as the 2012 client did, so the three
+ * subway tracks play nowhere; since mem1204 the Rube's RUBE_APPEARS cue is the server's own
+ * X_yappi_youpi.mp3, not The Rube Song), so they come with the radio.
  * tests/vine-radio.test.js checks every row against the data.
  */
 export const HEARD_WHERE = Object.freeze({

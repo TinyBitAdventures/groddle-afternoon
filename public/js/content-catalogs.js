@@ -13,7 +13,7 @@
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { withBetterLearning } from './better-learning.js?v=044ff9ff';
-import { withOursQuests } from './vine-radio.js?v=8f913ac0';
+import { withOursQuests } from './vine-radio.js?v=7dcd6274';
 import { withReplayQuest } from './newxp-replay.js?v=88ff0bdf';
 
 const CACHE = {

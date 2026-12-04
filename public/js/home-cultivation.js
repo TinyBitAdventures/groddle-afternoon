@@ -88,8 +88,8 @@ import {
   savedFixtureRx,
   signpostX,
   streetFixtures,
-} from './home-street-fixtures.js?v=940a3fd6';
-import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=8f913ac0';
+} from './home-street-fixtures.js?v=b06bb83a';
+import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=7dcd6274';
 import { gardenHalfWidth } from './garden-view.js?v=2fbeb9cc';
 
 export const YARD_SEGMENT_W = 150;
