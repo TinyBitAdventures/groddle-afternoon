@@ -1105,25 +1105,9 @@ export const patchesFeature = {
         reason: verb.reason,
         energy: verb.energy || 0,
       };
-      const ms = verb.enabled ? verb.durationMs || 0 : 0;
-      const base = verb.id.split(':')[0];
-      if (ms > 0 && VERB_TOOL[base]) {
-        // game.js reads durationMs once as the timed action starts: use that
-        // moment to show the source tool animation beside the avatar.
-        let started = false;
-        Object.defineProperty(row, 'durationMs', {
-          enumerable: true,
-          get() {
-            if (!started) {
-              started = true;
-              startToolFx(engine, entity, base);
-            }
-            return ms;
-          },
-        });
-      } else {
-        row.durationMs = ms;
-      }
+      // #980: a plain durationMs; the tool animation starts in verbStarted, when the verb itself begins
+      // (a getter here started it whenever the rows were copied).
+      row.durationMs = verb.enabled ? verb.durationMs || 0 : 0;
       return row;
     });
   },
@@ -1133,6 +1117,14 @@ export const patchesFeature = {
     if (!entity) return true;
     performVerb(engine, entity, verbId);
     return true;
+  },
+
+  /** game.js beginVerbAction: a timed Tend, Dig or Clear began; the source tool animation plays beside the avatar. */
+  verbStarted(target, verb, engine) {
+    const entity = entities.find((row) => row.target === target);
+    const base = String(verb?.id || '').split(':')[0];
+    if (entity && verb?.durationMs > 0 && VERB_TOOL[base]) startToolFx(engine, entity, base);
+    return undefined;
   },
 
   /**

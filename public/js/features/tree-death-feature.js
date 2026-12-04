@@ -100,7 +100,7 @@ import {
   quotePoisonVerb,
   treeDeathOutcome,
 } from '../tree-poison.js?v=29c37e46';
-import { patchesFeature } from './patches-feature.js?v=e78eaa4c';
+import { patchesFeature } from './patches-feature.js?v=d16cbc11';
 
 export const TREE_DEATH_FEATURE_ID = 'tree-death';
 const VERB_PREFIX = 'treepoison:';
@@ -728,24 +728,21 @@ export const treeDeathFeature = {
   decorateVerbs(target, verbs, engine) {
     if (!isTreeTarget(target)) return null;
     const ctx = ctxFor(engine);
+    // #980: a plain durationMs; the pour's bottle and POTION_GENERIC start in verbStarted below, only when
+    // Pour itself begins. A getter here started them whenever the menu's rows were copied (online, the
+    // rows of a tree waiting on the server are greyed copies), so a pet or water played the poison pour.
     return decorateTreeVerbs(verbs, target.state, ctx).map((row) => {
       if (!String(row.id).startsWith(VERB_PREFIX) || !row.enabled) return row;
-      // game.js reads durationMs as the timed action starts: start the pour there.
-      const kind = row.id.slice(VERB_PREFIX.length);
-      let started = false;
-      const out = { ...row };
-      Object.defineProperty(out, 'durationMs', {
-        enumerable: true,
-        get() {
-          if (!started) {
-            started = true;
-            beginPour(engine, kind, target, false);
-          }
-          return POUR_MS;
-        },
-      });
-      return out;
+      return { ...row, durationMs: POUR_MS };
     });
+  },
+
+  /** game.js beginVerbAction: a timed verb began. Pour shows the bottle over the tree and plays POTION_GENERIC (potion_tree_poison.js 331-413). */
+  verbStarted(target, verb, engine) {
+    const id = String(verb?.id || '');
+    if (!id.startsWith(VERB_PREFIX) || !isTreeTarget(target)) return undefined;
+    beginPour(engine, id.slice(VERB_PREFIX.length), target, false);
+    return undefined;
   },
 
   runVerbOverride(target, verbId, engine) {

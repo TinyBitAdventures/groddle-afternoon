@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=fed18ee5';
-import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=5a18e232';
+import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=a7daad20';
 import { soloNeed } from '../public/js/street-jobs.js?v=acc392c3';
 import { createToolConditionState } from '../public/js/tools.js?v=6f92e87e';
 import {
