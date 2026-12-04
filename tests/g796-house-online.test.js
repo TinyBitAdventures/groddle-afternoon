@@ -37,7 +37,8 @@ describe("visitors see the owner's house (online)", () => {
 
   it('the site sends the house with the home (Neighbours::homeHouse)', { skip: !existsSync(join(SITE_DIR, 'src/Neighbours.php')) && 'no site checkout' }, () => {
     const src = readFileSync(join(SITE_DIR, 'src/Neighbours.php'), 'utf8');
-    assert.match(src, /'home' => \['owned' => true, 'style' => self::homeStyle\(\$theirs\), 'house' => self::homeHouse\(\$theirs\)\]/);
+    // The Quarter lot's own house rides along since alakolq1204 (site 42772fd: 'lotHouse' => Quarter::lotHouse).
+    assert.match(src, /'home' => \['owned' => true, 'style' => self::homeStyle\(\$theirs\), 'house' => self::homeHouse\(\$theirs\)(, 'lotHouse' => Quarter::lotHouse\(\$this->minn, \$owner\))?\]/);
     let out;
     try {
       const state = JSON.stringify({ systems: { home: { owned: true, house: { chassis: 'firebog', config: { door: 3, 'bad key': 2, top: 99 }, facingRight: true } } } });
