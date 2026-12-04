@@ -15,7 +15,8 @@ const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 it('#908: the rare item vendor page sends players to the Smuggle the Smuggler cell', () => {
   const page = read('public/encyclopedia/people/npc_rare_item_vendor/index.html');
   assert.doesNotMatch(page, /out in the world/);
-  assert.match(page, /only in the cell of the quest Smuggle the Smuggler/);
+  // world1204 also stands him on Haqiq Cedony at night (js/features/rare-vendor-feature.js).
+  assert.match(page, /on Haqiq Cedony at night, and in the cell of the quest Smuggle the Smuggler/);
 });
 
 it('#908: the Smuggler encyclopedia page gives the level the gate uses', () => {
