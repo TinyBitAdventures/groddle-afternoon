@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cultivationDef, restoreCultivation } from '../public/js/home-cultivation.js?v=ad73d150';
+import { cultivationDef, restoreCultivation } from '../public/js/home-cultivation.js?v=02a118d4';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

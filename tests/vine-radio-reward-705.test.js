@@ -13,10 +13,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { CRAB_TUNES_COUNTER, RADIO_ART, RADIO_QUEST, RADIO_QUEST_ID, RADIO_QUEST_TUNES, radioOwned } from '../public/js/vine-radio.js?v=7ff1f95f';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=9d41e22e';
-import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=cba55ca1';
-import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=a64c12b9';
+import { CRAB_TUNES_COUNTER, RADIO_ART, RADIO_QUEST, RADIO_QUEST_ID, RADIO_QUEST_TUNES, radioOwned } from '../public/js/vine-radio.js?v=8f913ac0';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5dac710a';
+import { createQuestState, questUnlockNotices, questUnlockRows } from '../public/js/quests.js?v=bdec6262';
+import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=cc2a7711';
 import { rewardChips } from '../public/js/ui/moment-card.js?v=d90356d3';
 import { questRewardChips } from '../public/js/ui/quest-sheet.js?v=a390fd09';
 

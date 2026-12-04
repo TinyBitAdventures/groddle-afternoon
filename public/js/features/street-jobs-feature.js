@@ -58,11 +58,11 @@ import { ecologyForStreet } from '../street-ecology.js?v=a5a21638';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { signArmWidth } from '../street-render.js?v=b119df86';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { getSkillCatalog } from '../content-catalogs.js?v=9d41e22e';
+import { getSkillCatalog } from '../content-catalogs.js?v=5dac710a';
 import { listRecipesProducing } from '../making.js?v=4c92a4b1';
-import { GIANTS } from '../shrines.js?v=acf18afa';
+import { GIANTS } from '../shrines.js?v=dbe92db7';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=56284352';
+import { teleportationFeature } from './teleportation-feature.js?v=d94522ea';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -122,11 +122,11 @@ import {
 } from '../street-jobs.js?v=acc392c3';
 import { gateTerms } from '../subway.js?v=0bef68f7';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=a4d7a926';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=f7876707';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=4e31764e';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=ddf27898';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=9d41e22e';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=5dac710a';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   HALL_TEXT,

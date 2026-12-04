@@ -41,7 +41,7 @@ import {
   radioUnlocks,
   visitRadio,
   withOursQuests,
-} from '../public/js/vine-radio.js?v=7ff1f95f';
+} from '../public/js/vine-radio.js?v=8f913ac0';
 import { CRAB_STREETS } from '../public/js/crabs.js?v=fc909efb';
 import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=868d91ec';
 import { getAmbientMusicConfig, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
@@ -50,9 +50,9 @@ import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=9d41e22e';
-import { createQuestState } from '../public/js/quests.js?v=cba55ca1';
-import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=a64c12b9';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=5dac710a';
+import { createQuestState } from '../public/js/quests.js?v=bdec6262';
+import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=cc2a7711';
 import {
   createCultivationState,
   fixtureRx,
@@ -63,10 +63,10 @@ import {
   putOutRadio,
   radioState,
   setRadioState,
-} from '../public/js/home-cultivation.js?v=ad73d150';
-import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=e0d3e493';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=81428ab5';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=5be11691';
+} from '../public/js/home-cultivation.js?v=02a118d4';
+import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=940a3fd6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=43ad8501';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=fd605abf';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
@@ -224,8 +224,8 @@ describe('4. what unlocks', () => {
     assert.equal(tracks.length, 26);
     const u0 = radioUnlocks({ config: ambient });
     // #674: the three subway stand-ins play nowhere now (stations play their region's music), so they come with the radio.
-    assert.equal(u0.tracks.filter((t) => t.open).length, 18);
-    assert.equal(u0.tracks.filter((t) => !t.open).length, 8);
+    assert.equal(u0.tracks.filter((t) => t.open).length, 19, 'The Rube Song comes with the radio since the Rube plays his own cue');
+    assert.equal(u0.tracks.filter((t) => !t.open).length, 7);
     const u1 = radioUnlocks({ config: ambient, heard: ['enchanted_woods_1344997332'] });
     assert.equal(pickOpen('track:enchanted_woods_1344997332', u1), true);
     assert.equal(pickOpen('track:enchanted_woods_1344997332', u0), false);
