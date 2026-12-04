@@ -39,7 +39,8 @@
    "file": "object_1@1.5x.webp",
    "swf": "bundle:arbito1.swf#object_1",
    "swf_sha": "32fa47a68f0696f5",
-   "key": "32fa47a68f0696f5:0.8:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "32fa47a68f0696f5:0.8:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ss=4:aa",
+   "supersample": 4,
    "out_px": [
     392,
     554
@@ -48,10 +49,10 @@
     261,
     369
    ],
-   "bytes": 13762,
+   "bytes": 14328,
    "lossless": false,
-   "err": 1.66,
-   "sha": "0b017ed08be037fa"
+   "err": 1.64,
+   "sha": "193162a3e6a7cf2d"
   },
   "object_10": {
    "scale": 0.32,
@@ -300,7 +301,8 @@
    "file": "object_5@1.5x.webp",
    "swf": "bundle:arbito1.swf#object_5",
    "swf_sha": "91a0c9a72681a56c",
-   "key": "91a0c9a72681a56c:0.8:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "91a0c9a72681a56c:0.8:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ss=4:aa",
+   "supersample": 4,
    "out_px": [
     264,
     836
@@ -309,10 +311,10 @@
     176,
     557
    ],
-   "bytes": 13922,
+   "bytes": 14584,
    "lossless": false,
-   "err": 1.85,
-   "sha": "a0f97b7749d6b955"
+   "err": 1.81,
+   "sha": "3188fad406f98f64"
   },
   "object_6": {
    "scale": 0.85,
@@ -329,7 +331,8 @@
    "file": "object_6@1.5x.webp",
    "swf": "bundle:arbito1.swf#object_6",
    "swf_sha": "2f14d2343a5a580c",
-   "key": "2f14d2343a5a580c:0.85:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "2f14d2343a5a580c:0.85:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ss=4:aa",
+   "supersample": 4,
    "out_px": [
     466,
     840
@@ -338,10 +341,10 @@
     311,
     560
    ],
-   "bytes": 22222,
+   "bytes": 21016,
    "lossless": false,
-   "err": 1.71,
-   "sha": "889eeb0e45d5dde9"
+   "err": 1.63,
+   "sha": "59d7f05da817c766"
   },
   "object_7": {
    "scale": 0.9,
@@ -416,7 +419,8 @@
    "file": "object_9@1.5x.webp",
    "swf": "bundle:arbito1.swf#object_9",
    "swf_sha": "7c1cf726443d2ef9",
-   "key": "7c1cf726443d2ef9:0.7:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}",
+   "key": "7c1cf726443d2ef9:0.7:1.5:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:ss=4:aa",
+   "supersample": 4,
    "out_px": [
     668,
     952
@@ -425,10 +429,10 @@
     445,
     635
    ],
-   "bytes": 31192,
+   "bytes": 28114,
    "lossless": false,
-   "err": 1.65,
-   "sha": "03b69db684005540"
+   "err": 1.61,
+   "sha": "a3331b9e8aeb0a17"
   },
   "platform_2b": {
    "scale": 1.0,

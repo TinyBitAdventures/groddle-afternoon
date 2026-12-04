@@ -49,7 +49,9 @@ name (a recoloured copy), 'ramp' maps each pixel's luminance (0.299 R + 0.587 G 
 [[luma, '#rrggbb'], ...] stops, keeping alpha, and 'size': [w, h] draws the piece at that world size
 (stretched to it the way the game shows it: FFDec renders at the larger axis's zoom, then Lanczos
 resamples to w x h at the density; the spec's scale is then unused, 0 by convention). Pieces without
-options build exactly as before.
+options build exactly as before. 'supersample': k renders the piece with FFDec's plain renderer at k
+times the zoom and lets the Lanczos resample shrink it (issue #3, lane smooth2: the Inner Mind
+crystals' glossy faces show hairlines under MSAA, and the plain renderer's seams average away at k 4).
 
 This reuses the street deco pipeline (tools/deco-pipeline/build.py): the deco SWF a bundle embeds is
 rendered once by FFDec (render_batch), its stage is resampled with Lanczos onto the output size
@@ -67,7 +69,7 @@ Usage (python3.11 has numpy + Pillow; FFDec needs Java 21; cwebp):
   python3.11 -I tools/room-art/build.py --check     (no rendering; exit 1 on a problem)
 Glitch-locations is data only: the SWFs are read by FFDec, never executed.
 """
-import argparse, json, math, os, shutil, sys
+import argparse, json, math, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SPIKE = os.path.dirname(os.path.dirname(HERE))
@@ -386,18 +388,18 @@ SETS = {
         'js': 'js/quest-rooms/gwendolyn-inner-art.js',
         'export': 'GWENDOLYN_INNER_FILES',
         'pieces': {
-            'object_1': (0.8, 1.5, 0),
+            'object_1': (0.8, 1.5, 0, 'arbito1.swf', {'supersample': 4}),
             'object_2': (0.8, 1.5, 0),
             'object_3': (0.6, 2, 0),
             'object_3b': (0.6, 2, 0),
             'object_3c': (0.6, 2, 0),
             'object_4': (1.0, 2, 0),
             'object_4b': (1.5, 1.5, 0),
-            'object_5': (0.8, 1.5, 0),
-            'object_6': (0.85, 1.5, 0),
+            'object_5': (0.8, 1.5, 0, 'arbito1.swf', {'supersample': 4}),
+            'object_6': (0.85, 1.5, 0, 'arbito1.swf', {'supersample': 4}),
             'object_7': (0.9, 1.5, 0),
             'object_8': (0.8, 1.5, 0),
-            'object_9': (0.7, 1.5, 0),
+            'object_9': (0.7, 1.5, 0, 'arbito1.swf', {'supersample': 4}),
             'object_10': (0.32, 2, 0),
             'object_10b': (0.32, 2, 0),
             'platform_2b': (1.0, 2, 0),
@@ -602,6 +604,18 @@ def seamless(img, band):
     return Image.fromarray(np.clip(a + 0.5, 0, 255).astype('uint8'), 'RGBA')
 
 
+def render_plain(work, zoom, items):
+    """deco.render_batch with FFDec's plain renderer (no MSAA), for 'supersample' pieces."""
+    src = os.path.join(work, f'src-plain-z{zoom}')
+    out = os.path.join(work, f'out-plain-z{zoom}')
+    shutil.rmtree(out, ignore_errors=True)
+    audit.link_batch(src, items)
+    args = ['-zoom', zoom, '-ignorebackground', '-select', 1, '-format', 'frame:png', '-export', 'frame', out, src]
+    subprocess.run(audit.ffdec_tool.argv(args, '4g', setting={'msaa': 0, 'supersample': 1}), capture_output=True, text=True)
+    found = {n: os.path.join(out, n + '.swf', '1.png') for n, _ in items if os.path.exists(os.path.join(out, n + '.swf', '1.png'))}
+    return found, [src, out]
+
+
 def write_js(name, rows):
     cfg = SETS[name]
     bundles = sorted({r['swf'].split('#')[0][len('bundle:'):] for r in rows.values()})
@@ -644,19 +658,24 @@ def build_set(args, set_name, index):
         if size:
             row['size'] = list(size)
             row['key'] += ':size=' + json.dumps(list(size))
+        if opts.get('supersample'):
+            row['supersample'] = opts['supersample']
+            row['key'] += f":ss={opts['supersample']}:aa"
         old = rows.get(name) or {}
         if not args.force and old.get('key') == row['key'] and os.path.exists(os.path.join(OUT, row['file'])):
             continue
         row['_swf'] = swf
         row['zoom'] = max(1, math.ceil(max(px[0] / stage[0], px[1] / stage[1]) - 0.02)) if size \
             else max(1, math.ceil(scale * density - 0.02))
+        row['zoom'] *= row.get('supersample', 1)
         todo.append((name, row))
     print(f'{set_name}: {len(PIECES)} pieces; to do: {len(todo)}', flush=True)
     by_zoom = {}
     for name, row in todo:
-        by_zoom.setdefault(row['zoom'], []).append((name, row))
-    for zoom, batch in sorted(by_zoom.items()):
-        found, tmp = deco.render_batch(args.work, zoom, [(n, r['_swf']) for n, r in batch])
+        by_zoom.setdefault((row['zoom'], bool(row.get('supersample'))), []).append((name, row))
+    for (zoom, plain), batch in sorted(by_zoom.items()):
+        items = [(n, r['_swf']) for n, r in batch]
+        found, tmp = render_plain(args.work, zoom, items) if plain else deco.render_batch(args.work, zoom, items)
         for name, row in batch:
             if name not in found:
                 raise SystemExit(f'{name}: FFDec produced no frame')
