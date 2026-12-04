@@ -46,7 +46,7 @@ import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-t
 import { countItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
 import { canUseTool } from '../public/js/tools.js?v=6f92e87e';
 import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=ff29cf57';
-import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/street-furniture.js?v=7ed58f75';
+import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/street-furniture.js?v=da17b02c';
 import { worldToScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';

@@ -28,7 +28,7 @@ import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-ga
 import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=4efcf028';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=58764dc1';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
-import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=7ed58f75';
+import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=da17b02c';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=ecefb248';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=e64460bc';
 import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=633e9e52';

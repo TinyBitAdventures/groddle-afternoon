@@ -25,7 +25,7 @@ import {
   isRemakeNote,
   pinNote,
   refreshBoardPins,
-} from '../public/js/street-furniture.js?v=7ed58f75';
+} from '../public/js/street-furniture.js?v=da17b02c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'assets/streets', `${tsid}.json`), 'utf8'));
@@ -107,7 +107,7 @@ describe('Hauki Seeks Manor hangs its board right of the lift (blog post 4837446
   const hauki = street('GA9H1V6OGRU2FSB');
 
   it('pins the board to the measured wall spot, in screen space', () => {
-    assert.deepEqual(Object.keys(BOARD_SPOTS), ['GA9H1V6OGRU2FSB', 'GIFI4FP9GRU2CC8']);
+    assert.ok(Object.keys(BOARD_SPOTS).includes('GA9H1V6OGRU2FSB'));
     const row = boardSpotRow({ [BOARD_CLASS]: 1, note: 2 }, hauki);
     const [p] = fixedFurniturePoints(row, BOARD_CLASS);
     assert.deepEqual({ x: p.x, y: p.y }, { x: 390 - hauki.bounds.l, y: -202 - hauki.bounds.t });
@@ -127,7 +127,7 @@ describe('Hauki Seeks Manor hangs its board right of the lift (blog post 4837446
   });
 
   it('leaves other streets, rows without a board and rows with their own spot alone', () => {
-    const other = street('GHVUR3UKGRU2SD2');
+    const other = street('GA9MU59GB792T80'); // Besara Community Machine Room: no picture, the planner's spot
     const row = { [BOARD_CLASS]: 1 };
     assert.equal(boardSpotRow(row, other), row);
     const none = { note: 1 };
@@ -151,4 +151,38 @@ describe('Sabudana Drama Towers hangs its board right of the lift (johnexploresu
     assert.ok(p.x - half > sign.x - sabudana.bounds.l + 59, 'right of the lift door');
     for (const door of sabudana.doors || []) assert.ok(Math.abs(door.x - p.x) > half + (door.w || 0) / 2, door.connect?.label);
   });
+});
+
+describe('#974: every tower lobby hangs its Notice Board on the wall right of the lift, as in Glitch', () => {
+  const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-ecology.json'), 'utf8'));
+  // A tower lobby: a street with a Notice Board whose signpost is a lift to "<label>, floor N".
+  const lobbies = Object.entries(catalog.furniture)
+    .filter(([, row]) => row[BOARD_CLASS])
+    .map(([tsid]) => street(tsid))
+    .filter((s) => (s.signposts || []).some((p) => (p.connects || []).some((c) => String(c.label).startsWith(`${s.label}, floor`))));
+  // Glitch's 2012 street renders (720 x 308 of the 1500 x 642 lobby): frame centre and foot, as world px.
+  const RENDERS = {
+    GA5134UPLRU29OH: { x: 417, y: -207 }, // Gregarious Towers
+    GHVUR3UKGRU2SD2: { x: 364, y: -207 }, // Egret Taun Towers
+    GHVUFJ6HGRU2V0E: { x: 336, y: -203 }, // Hakusan Heaps Towers
+  };
+
+  it('finds the five lobbies', () => {
+    assert.deepEqual(lobbies.map((s) => s.tsid).sort(), ['GA5134UPLRU29OH', 'GA9H1V6OGRU2FSB', 'GHVUFJ6HGRU2V0E', 'GHVUR3UKGRU2SD2', 'GIFI4FP9GRU2CC8']);
+  });
+
+  for (const tsid of ['GA5134UPLRU29OH', 'GA9H1V6OGRU2FSB', 'GHVUFJ6HGRU2V0E', 'GHVUR3UKGRU2SD2', 'GIFI4FP9GRU2CC8']) {
+    it(`${tsid}: a fixed wall spot (not the floor planner's), right of the lift, clear of the doors, above the floor`, () => {
+      const s = street(tsid);
+      const [p, extra] = fixedFurniturePoints(boardSpotRow({ [BOARD_CLASS]: 1 }, s), BOARD_CLASS) || [];
+      assert.ok(p && !extra && p.wall === true, `${s.label}: the board falls to the floor planner`);
+      const half = BOARD_ART.w / 2;
+      const [sign] = s.signposts;
+      assert.ok(p.x - half > sign.x - s.bounds.l + 59, `${s.label}: right of the lift door`);
+      for (const door of s.doors || []) assert.ok(Math.abs(door.x - p.x) > half + (door.w || 0) / 2, `${s.label}: ${door.connect?.label}`);
+      assert.ok(p.y < -87 - s.bounds.t - 80 && p.y - BOARD_ART.h > 0, `${s.label}: on the wall`);
+      const seen = RENDERS[tsid];
+      if (seen) assert.deepEqual({ x: p.x + s.bounds.l, y: p.y + s.bounds.t }, seen);
+    });
+  }
 });

@@ -65,7 +65,7 @@ import { requireServer, serverPath } from './repos.mjs';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=6f92e87e';
-import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=bc7713b0';
+import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=4bd0030f';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=93c2fa98';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';

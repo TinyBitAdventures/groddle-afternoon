@@ -22,7 +22,7 @@
  * the server say "notes" keeps its notes its own, as before (a server from before carried no words).
  */
 
-import { NOTE_LIMITS, noteContent, noteWords } from './street-furniture.js?v=7ed58f75';
+import { NOTE_LIMITS, noteContent, noteWords } from './street-furniture.js?v=da17b02c';
 
 /** The class (note.js). */
 export const NOTE_CLASS = 'note';

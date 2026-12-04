@@ -30,9 +30,9 @@ import {
 import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=c6e9fbbd';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=3ff15cee';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=f29b1f1f';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=aff76034';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=ca92d643';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=8ff7f162';
+import { FEATURES } from '../public/js/features/index.js?v=4df510fa';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');

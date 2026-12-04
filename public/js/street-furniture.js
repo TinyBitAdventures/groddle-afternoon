@@ -819,11 +819,18 @@ export const RETIRED_PIN_REWORDS = Object.freeze({
  * frame ends 10 px above its anchor). Sabudana Drama Towers (G1153): johnexploresur's
  * Tumblr lobby shot (post 40940170155, the whole 1500 x 642 lobby at 1280 x 548,
  * research/community-2026-11-22/tumblr/johnexploresur) has it on the wall right of the lift
- * too, its frame 850-1026 x 246-357, so centre x 349, frame foot at screen y 418. Other boards
- * keep the planner's spot.
+ * too, its frame 850-1026 x 246-357, so centre x 349, frame foot at screen y 418. The other
+ * three lobbies (#974) from Glitch's 2012 street renders (research/wayback/raw/street-images,
+ * <tsid>_main_1338427*.jpg, the whole 1500 x 642 lobby at 720 x 308): Gregarious Towers' frame
+ * 510-610 x 141-204, so centre x 417, frame foot at screen y 425; Egret Taun Towers' 485-584 x
+ * 140-204, centre x 364, foot 425; Hakusan Heaps Towers' 472-571 x 144-206 (behind the lobby's
+ * wooden post), centre x 336, foot 429. The two Community Machine Rooms keep the planner's spot.
  */
 export const BOARD_SPOTS = Object.freeze({
+  GA5134UPLRU29OH: Object.freeze([Object.freeze({ x: 417, y: -207 })]),
   GA9H1V6OGRU2FSB: Object.freeze([Object.freeze({ x: 390, y: -202 })]),
+  GHVUFJ6HGRU2V0E: Object.freeze([Object.freeze({ x: 336, y: -203 })]),
+  GHVUR3UKGRU2SD2: Object.freeze([Object.freeze({ x: 364, y: -207 })]),
   GIFI4FP9GRU2CC8: Object.freeze([Object.freeze({ x: 349, y: -214 })]),
 });
 
