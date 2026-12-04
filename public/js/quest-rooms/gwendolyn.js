@@ -65,8 +65,8 @@
  * they end with the room.
  */
 
-import { ensureQuestOfferState } from '../quest-offers.js?v=a0a27c81';
-import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=96f23682';
+import { ensureQuestOfferState } from '../quest-offers.js?v=f1aad16b';
+import { MEDITATION_MUSIC, ORB_TOOL_SHEET } from '../meditation.js?v=5e214572';
 import { gainMetabolic, loseMood } from '../metabolics.js?v=48f784bf';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';

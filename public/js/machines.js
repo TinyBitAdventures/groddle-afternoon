@@ -23,8 +23,8 @@
  */
 
 import { addItem, countItem, removeItem } from './inventory.js?v=3be7988a';
-import { getToolCondition, receiveToolCopy, setToolRemaining, toolCopies } from './tools.js?v=566a4559';
-import { distillingBonus, hasMasterAssembler, hasMasterExploder, machinePartInstallMs } from './imagination-effects.js?v=70169933';
+import { getToolCondition, receiveToolCopy, setToolRemaining, toolCopies } from './tools.js?v=6f92e87e';
+import { distillingBonus, hasMasterAssembler, hasMasterExploder, machinePartInstallMs } from './imagination-effects.js?v=0731ad34';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 
 export const MACHINE_STAND = 'machine_stand';

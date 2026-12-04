@@ -15,7 +15,7 @@
  *   three baits 300 px apart from randInt(x, x - 400).
  */
 
-import { baitDropPlan } from './foxes.js?v=3749fa19';
+import { baitDropPlan } from './foxes.js?v=a8b58eb2';
 
 /** inc_npcs.js:132: max_foxes = getNumActivePlayers() / 3. */
 export const FOX_PLAYERS_PER_FOX = 3;

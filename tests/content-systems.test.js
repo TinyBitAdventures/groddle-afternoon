@@ -25,7 +25,7 @@ import {
   listQuestLog,
   listQuestLogNewestFirst,
   listQuests,
-} from '../public/js/quests.js?v=e1f57301';
+} from '../public/js/quests.js?v=416b1265';
 import {
   createAchievementState,
   applyAchievementProgress,
@@ -34,7 +34,7 @@ import {
   browseAchievementLog,
   achievementCategories,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=5154850b';
+} from '../public/js/achievements.js?v=cf97b892';
 import {
   createSkillState,
   canLearnSkill,

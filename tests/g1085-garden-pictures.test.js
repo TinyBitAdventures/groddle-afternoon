@@ -30,10 +30,10 @@ import {
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcStoreProfile, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=d84566b8';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=3b893272';
 import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=2a16eff0';
 import { followFloorY } from '../public/js/walk-surface.js?v=ba5ef893';
-import { streetGardenBeds } from '../public/js/garden.js?v=5b96f4b7';
+import { streetGardenBeds } from '../public/js/garden.js?v=4efcf028';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

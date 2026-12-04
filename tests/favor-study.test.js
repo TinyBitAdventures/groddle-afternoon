@@ -39,9 +39,9 @@ import {
   spendFavorOnStudy,
 } from '../public/js/shrines.js?v=891b0289';
 import { emblemUnlockSkillFor } from '../public/js/skill-tree.js?v=63eb4786';
-import { studyGiantsLine } from '../public/js/skills-panel.js?v=74407058';
-import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=a0a27c81';
-import { createQuestState } from '../public/js/quests.js?v=e1f57301';
+import { studyGiantsLine } from '../public/js/skills-panel.js?v=710e87a9';
+import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=f1aad16b';
+import { createQuestState } from '../public/js/quests.js?v=416b1265';
 import { getQuestCatalog } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { normalizeShrineState } from '../public/js/shrines.js?v=891b0289';
 

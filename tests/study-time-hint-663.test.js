@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brainLoadNote } from '../public/js/skills-panel.js?v=74407058';
-import { learningTimeModifier } from '../public/js/imagination-effects.js?v=70169933';
+import { brainLoadNote } from '../public/js/skills-panel.js?v=710e87a9';
+import { learningTimeModifier } from '../public/js/imagination-effects.js?v=0731ad34';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

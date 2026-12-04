@@ -10,8 +10,8 @@
  * stack where `class_tsid == 'hatchet' || class_tsid == 'class_axe'`.
  */
 
-import { canUseTool, useToolCondition } from './tools.js?v=566a4559';
-import { woodHarvestOverrides } from './imagination-effects.js?v=70169933';
+import { canUseTool, useToolCondition } from './tools.js?v=6f92e87e';
+import { woodHarvestOverrides } from './imagination-effects.js?v=0731ad34';
 import { ENCHANTED_WOOD_TREE } from './enchanted-forests.js?v=f280df86';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 

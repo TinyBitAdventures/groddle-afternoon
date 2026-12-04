@@ -20,7 +20,7 @@ import {
   isToolItem,
   getItemUseInfo,
 } from '../public/js/inventory.js?v=3be7988a';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=7ff860c8';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=ff29cf57';
 import {
   createQuestState,
   assignQuest,
@@ -28,7 +28,7 @@ import {
   getQuestProgress,
   listQuestTracker,
   QUEST_CATALOG,
-} from '../public/js/quests.js?v=e1f57301';
+} from '../public/js/quests.js?v=416b1265';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 
 const __dirnameUi = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=d84566b8';
+} from '../public/js/vendor.js?v=3b893272';
 import {
   buildMapGraph,
   buildHubMapView,

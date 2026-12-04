@@ -96,7 +96,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=03624550';
+} from '../giant-icons.js?v=b8e1b1bb';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { playSheetOverlay } from '../overlay-art.js?v=f0eb8648';
@@ -106,13 +106,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=3c5eed82';
-import { isHousePlace } from '../home-floors.js?v=2fe244f2';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=e6957c6a';
+import { isHousePlace } from '../home-floors.js?v=633e9e52';
 import { createMinnAccount } from '../minn-account.js?v=7964eb53';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=01612caf';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=c1e0c5b4';
-import { homesFeature } from './homes-feature.js?v=46b604b6';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=15b979b6';
+import { homesFeature } from './homes-feature.js?v=f626145e';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

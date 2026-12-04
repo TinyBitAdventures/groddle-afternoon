@@ -54,7 +54,7 @@ import {
   ignoresUpgradePhysics,
   reshuffleHand,
 } from '../imagination.js?v=1bdfd77c';
-import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=70169933';
+import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=60058191';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=99997003';

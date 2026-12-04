@@ -31,9 +31,9 @@ import {
   vendorNpcsFor,
   vendorSheet,
 } from '../public/js/vendor-npcs.js?v=90b0c123';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=d84566b8';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=3b893272';
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { createQuestState } from '../public/js/quests.js?v=e1f57301';
+import { createQuestState } from '../public/js/quests.js?v=416b1265';
 import {
   REMAKE_QUEST_NPCS,
   acceptOffer,
@@ -43,7 +43,7 @@ import {
   pendingQuestOffers,
   syncItemRequirements,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=a0a27c81';
+} from '../public/js/quest-offers.js?v=f1aad16b';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

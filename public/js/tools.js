@@ -6,7 +6,7 @@
  */
 
 import { GAME_MODE } from './game-mode.js?v=1ecf2899';
-import { repairGivesMood } from './imagination-effects.js?v=70169933';
+import { repairGivesMood } from './imagination-effects.js?v=0731ad34';
 import { energyMax, gainMetabolic, loseEnergy } from './metabolics.js?v=48f784bf';
 import { COPY_TAG_CLASSES, COPY_TAG_JSON_MAX, arrivedCopyTagOf, cleanCopyTagOf } from './copy-tags.js?v=93c2fa98';
 

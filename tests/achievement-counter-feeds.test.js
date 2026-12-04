@@ -28,7 +28,7 @@ import {
   timePlayedCounter,
   toolRepairAchievementCounters,
   worldVerbAchievementCounters,
-} from '../public/js/achievements.js?v=5154850b';
+} from '../public/js/achievements.js?v=cf97b892';
 import {
   createCultivationState,
   cultivate,

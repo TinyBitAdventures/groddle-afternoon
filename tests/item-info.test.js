@@ -13,12 +13,12 @@ import { fileURLToPath } from 'node:url';
 import { formatInfoTime, guardHolds, itemInfoCard, trophyInfoCard, useHtml } from '../public/js/item-info.js?v=f473e19a';
 import { slotFitHtml } from '../public/js/pack-slots.js?v=eece6ee3';
 import { ITEM_CATALOG, getItemUseInfo } from '../public/js/inventory.js?v=3be7988a';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=566a4559';
-import { SEED_CATALOG } from '../public/js/garden.js?v=5b96f4b7';
-import { itemBaseCost } from '../public/js/vendor.js?v=d84566b8';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=6f92e87e';
+import { SEED_CATALOG } from '../public/js/garden.js?v=4efcf028';
+import { itemBaseCost } from '../public/js/vendor.js?v=3b893272';
 import { COLLECTION_TROPHIES } from '../public/js/collection-trophies.js?v=e45565a7';
 import { badgeOfTrophy } from '../public/js/home-trophies.js?v=28e0e831';
-import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=18db1456';
+import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=2d1c4aba';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

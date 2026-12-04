@@ -104,7 +104,7 @@ import {
   strikeDamageFor,
   useBalmPoint,
 } from '../rook-attack.js?v=674f2ad0';
-import { shrinePrimeBonus } from '../imagination-effects.js?v=70169933';
+import { shrinePrimeBonus } from '../imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=f0eb8648';
@@ -126,8 +126,8 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=3a6ed480';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=2c76ccb6';
-import { migrateClassValue } from '../tools.js?v=566a4559';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=ae266fa6';
+import { migrateClassValue } from '../tools.js?v=6f92e87e';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=0e99b2b8';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';

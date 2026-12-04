@@ -67,20 +67,20 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=3be7988a';
-import { setToolRemaining, toolCopies } from '../tools.js?v=566a4559';
+import { setToolRemaining, toolCopies } from '../tools.js?v=6f92e87e';
 import { isItemFloor, platformYAt } from '../street-model.js?v=a9a05f9d';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=f1632931';
 import { rollResourceNodeDrop } from './drops-feature.js?v=2914decf';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
-import { rollSlothBonusSnails } from '../imagination-effects.js?v=70169933';
+import { rollSlothBonusSnails } from '../imagination-effects.js?v=0731ad34';
 import { SLOTH_ART_DIR, SLOTH_KNOCKER_ART, SLOTH_LOOPERS, SLOTH_SHEETS } from '../sloth-art.js?v=01556b75';
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothTimeline } from '../sloth-encounter.js?v=d5b2b548';
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=6373d351';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=069aa6cc';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -110,9 +110,9 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=0b42a934';
+} from '../resource-nodes.js?v=e7849450';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=a0a27c81';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=f1aad16b';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=f0eb8648';
 import { playItemOverlay } from '../item-overlay.js?v=75b93544';

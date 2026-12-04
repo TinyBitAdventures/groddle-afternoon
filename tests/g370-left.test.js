@@ -26,8 +26,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { createQuestState } from '../public/js/quests.js?v=e1f57301';
-import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a0a27c81';
+import { createQuestState } from '../public/js/quests.js?v=416b1265';
+import { COUNTER_ROUTES, acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f1aad16b';
 import { applyBuff, createBuffState } from '../public/js/buffs.js?v=62f57bf0';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=c9d5d1d3';
 import { FEAT_BY_ID, UNWIRED_FEATS, WIRED_FEATS, featsInEpic } from '../public/js/solo-feats.js?v=60dae717';

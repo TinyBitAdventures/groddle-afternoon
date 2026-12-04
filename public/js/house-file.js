@@ -88,10 +88,10 @@ import {
   surfaceHeight,
   textureConfig,
   wallSlots,
-} from './home-decor.js?v=3dee0ccc';
+} from './home-decor.js?v=37ef0e3a';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=8d18ed33';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=080e8f2e';
-import { MACHINE_LABELS } from './machine-rooms.js?v=5b0376c4';
+import { MACHINE_LABELS } from './machine-rooms.js?v=3a13f8e1';
 import { stackMaxOf } from './pack-slots.js?v=eece6ee3';
 
 export const HOUSE_FILE_FORMAT = 'groddle-house';

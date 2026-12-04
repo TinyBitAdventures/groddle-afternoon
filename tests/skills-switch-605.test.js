@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { getSkillCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { createSkillState, getStudyStatus, listStudyQueue, pauseSkillStudy, startSkillStudy } from '../public/js/skills.js?v=60058191';
 import { skillTitle } from '../public/js/skill-tree.js?v=63eb4786';
-import { patchChildren, studyQueueCards } from '../public/js/skills-panel.js?v=74407058';
+import { patchChildren, studyQueueCards } from '../public/js/skills-panel.js?v=710e87a9';
 
 const root = join(import.meta.dirname, '..', 'public');
 

@@ -154,14 +154,14 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=6cf0a37f';
+} from '../street-objects.js?v=39ba41d4';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
-import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=1ab954a2';
+import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=184da317';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=4ca9de1e';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=ce87217b';
-import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=a7b9a756';
-import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=92475b92';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=60b379b1';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=40f7ac07';
+import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=7201a711';
+import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=2be21b78';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
 import { animalPatrolRange, ANIMAL_BODY, flightGroundFor, TREE_FOOTPRINT } from '../street-ecology.js?v=c655652b';
 import { INCUBATION, PIGGY_FEED, itemBaseCost, namedAnimalLabel, resetIncubation } from '../animal-husbandry.js?v=a4d6524b';

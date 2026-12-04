@@ -9,7 +9,7 @@
  * in the Upgrades shop; mining.js mineRock). A few other rare drop tables can turn up a gem too,
  * so the project line does not say only. Nothing here changes odds, costs or drops.
  */
-import { GEM_ITEMS } from './imagination-effects.js?v=70169933';
+import { GEM_ITEMS } from './imagination-effects.js?v=0731ad34';
 
 export const GEM_CARD_NAME = 'Truly Outrageous';
 

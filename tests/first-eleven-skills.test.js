@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
 import { createSkillState, grantSkillWithPrereqs } from '../public/js/skills.js?v=60058191';
-import { STARTER_MINING_SKILLS } from '../public/js/mining.js?v=1ab954a2';
+import { STARTER_MINING_SKILLS } from '../public/js/mining.js?v=184da317';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const game = readFileSync(join(here, '../public/game.js'), 'utf8');

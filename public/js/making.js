@@ -18,7 +18,7 @@ import {
   ensureItem,
   registerItemUse,
 } from './inventory.js?v=3be7988a';
-import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, useToolCondition } from './tools.js?v=566a4559';
+import { GRINDER_TOOLS, TOOL_CONDITION_CATALOG, brokenToolIcon, canUseTool, firstWorkingTool, isWearTool, pickToolCopies, setToolRemaining, toolCopies, useToolCondition } from './tools.js?v=6f92e87e';
 import { getSkillPackageOverride, highestSkillLevel, skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import {
   adjustedTaskLimit,
@@ -26,11 +26,12 @@ import {
   rollBonusTool,
   rollMakingBonusImagination,
   scaledToolWear,
+  smeltEnergyEach,
   smeltingOverrides,
   spellboundSpindle,
   toolWearMultiplier,
   wondrousWeave,
-} from './imagination-effects.js?v=70169933';
+} from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { levelInfoForXp } from './progression.js?v=05ff0260';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
@@ -682,7 +683,7 @@ export function makingSkillAdjustments(recipe, learned, upgrades = []) {
     if (smelting) {
       // A running Smelt It, Dealt It sets the package's energy_cost override,
       // which getSkillPackageDetails writes last (over the cards' figure).
-      out.energyCost = getSkillPackageOverride('smelting')?.energy_cost ?? cards.energyCost ?? smelting.energy_cost;
+      out.energyCost = getSkillPackageOverride('smelting')?.energy_cost ?? smeltEnergyEach(smelting.energy_cost, upgrades);
       out.toolWear = cards.toolWear ?? smelting.tool_wear;
     }
   }

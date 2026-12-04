@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { createQuestState } from '../public/js/quests.js?v=e1f57301';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=a0a27c81';
-import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=7ff860c8';
+import { createQuestState } from '../public/js/quests.js?v=416b1265';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f1aad16b';
+import { RECIPE_CATALOG, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=ff29cf57';
 import { stationForRecipe } from '../public/js/make-tools.js?v=86877c3e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

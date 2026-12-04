@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { createQuestState, listQuestLog } from '../public/js/quests.js?v=e1f57301';
+import { createQuestState, listQuestLog } from '../public/js/quests.js?v=416b1265';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -18,7 +18,7 @@ import {
   routeQuestEvent,
   tickQuestTimers,
   HERB_GARDEN_STREETS,
-} from '../public/js/quest-offers.js?v=a0a27c81';
+} from '../public/js/quest-offers.js?v=f1aad16b';
 import { retireDeadQuests, retiredQuestLine } from '../public/js/retired-quests.js?v=61758261';
 import { questRemovedBy } from '../public/js/unlearning.js?v=78c4749b';
 

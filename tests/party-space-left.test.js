@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PARTY_LEFT_TEXT, PARTY_SPACES, partySpaceLeftLine } from '../public/js/party-spaces.js?v=d5aca8a6';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=ae8acf8a';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=560b9ab1';
 import { partyFeature } from '../public/js/features/party-feature.js?fresh=party-space-left';
 import { FakeEl } from './fake-scene.js';
 

@@ -202,6 +202,16 @@ export function smeltingOverrides(owned) {
   };
 }
 
+/**
+ * #967: one smelt's energy before Smelt It, Dealt It, the one rule the Make window and the free-smelt
+ * price share: smelter.js 433-439 sets The Green Smelt's 3 before 446-478 prices the free smelts,
+ * else the `smelting` package's own figure (5).
+ * @param {number} packageCost the package's energy_cost (skillPackageDetails, no override)
+ */
+export function smeltEnergyEach(packageCost, owned) {
+  return smeltingOverrides(owned).energyCost ?? packageCost;
+}
+
 /** wood_tree.js:698-706 Woodier Harvest: energy 12 (base 20), wear 3 (base 5). */
 export function woodHarvestOverrides(owned) {
   return asSet(owned).has('gardening_harvest_wood') ? { energyCost: 12, toolWear: 3 } : null;

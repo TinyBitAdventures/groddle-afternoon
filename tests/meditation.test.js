@@ -33,7 +33,7 @@ import {
   startLevitation,
   startMeditation,
   tankMultiplier,
-} from '../public/js/meditation.js?v=96f23682';
+} from '../public/js/meditation.js?v=5e214572';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const MA1 = ['meditativearts_1'];

@@ -42,7 +42,7 @@
 
 import { addItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
 import { DROP_ITEMS, rollDropTable } from '../drop-tables.js?v=1ed0b596';
-import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=566a4559';
+import { canUseTool, useToolCondition, TOOL_CONDITION_CATALOG } from '../tools.js?v=6f92e87e';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0d540c7';
 import {
   ALL_ARTIFACT_CLASSES,

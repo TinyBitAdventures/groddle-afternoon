@@ -67,10 +67,10 @@ import {
   rollMeditationDay,
   startLevitation,
   startMeditation,
-} from '../meditation.js?v=96f23682';
+} from '../meditation.js?v=5e214572';
 
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
-import { levitationCards } from '../imagination-effects.js?v=70169933';
+import { levitationCards } from '../imagination-effects.js?v=0731ad34';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=539d444b';
 import { sourceFromUrl } from '../textures.js?v=8d7a8f4e';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
@@ -96,9 +96,9 @@ import {
   radiationRank,
   radiatorEnd,
   radiatorLine,
-} from '../radiance-mp.js?v=b3137af4';
+} from '../radiance-mp.js?v=f476bc8e';
 import { anchorBottomCentre } from '../sprite-feet.js?v=31ea7347';
-import { readVisitScene } from '../neighbours-mp.js?v=3c5eed82';
+import { readVisitScene } from '../neighbours-mp.js?v=e6957c6a';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */
 const MEDITATION_OK_VERBS = new Set(['meditate', 'focus_energy', 'focus_mood', 'radiate', 'stop']);

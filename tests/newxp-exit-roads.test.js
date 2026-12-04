@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=25502ddd';
 import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=76d630c8';
-import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=20d39ef5';
+import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=f8bd313f';
 import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=d9b504f9';
 
 const root = join(import.meta.dirname, '..');

@@ -56,14 +56,15 @@ import {
   removeSkillPackageOverride,
   skillPackageDetails,
 } from '../skill-packages.js?v=bfb87281';
+import { smeltEnergyEach } from '../imagination-effects.js?v=0731ad34';
 import { husbandryPack } from '../animal-husbandry.js?v=a4d6524b';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=0b8d0ed8';
-import { teleportationFeature } from './teleportation-feature.js?v=a61f4364';
-import { rookAttackFeature } from './rook-attack-feature.js?v=a5bbe234';
+import { meditationFeature } from './meditation-feature.js?v=7b9eedcb';
+import { teleportationFeature } from './teleportation-feature.js?v=4c37217e';
+import { rookAttackFeature } from './rook-attack-feature.js?v=6400f580';
 import { rubeFeature } from './rube-feature.js?v=54105875';
-import { smugglingFeature } from './smuggling-feature.js?v=1178444a';
+import { smugglingFeature } from './smuggling-feature.js?v=1e3e9006';
 import { hellFeature } from './hell-feature.js?v=3ff15cee';
 import { isPooped } from '../hell.js?v=e64460bc';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
@@ -267,7 +268,9 @@ function onBatch(tool, units, engine) {
     const details = skillPackageDetails('smelting', learned(engine), upgrades(engine));
     if (!details) return;
     const free = smeltItDealtItFreeSmelts(remainingSec(engine, 'smelt_it_dealt_it'));
-    addSkillPackageOverride('smelting', { energy_cost: freeBatchEnergyCost(n, free, details.energy_cost) });
+    // #967: the paid smelts cost The Green Smelt's 3 when it is owned (smelter.js 433-439, before 446-478).
+    const each = smeltEnergyEach(details.energy_cost, upgrades(engine));
+    addSkillPackageOverride('smelting', { energy_cost: freeBatchEnergyCost(n, free, each) });
     owned.smelt_it_dealt_it = true;
   }
   publish(engine);

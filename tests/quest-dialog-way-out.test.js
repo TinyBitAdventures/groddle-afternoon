@@ -23,10 +23,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=a1501c2e';
-import { createQuestState } from '../public/js/quests.js?v=e1f57301';
-import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=a0a27c81';
-import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=753b94b5';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=4d7d333e';
+import { createQuestState } from '../public/js/quests.js?v=416b1265';
+import { markOffered, waitingOffers } from '../public/js/quest-offers.js?v=f1aad16b';
+import { questOffersFeature, EMERGENCY_SNOOZE_MS } from '../public/js/features/quest-offers-feature.js?v=aff76034';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=1be6c9fb';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=3ff15cee';
 import { HELL_LOCATION, createHellState, croak } from '../public/js/hell.js?v=e64460bc';
 

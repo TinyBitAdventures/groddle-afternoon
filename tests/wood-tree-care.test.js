@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=ce87217b';
+import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=40f7ac07';
 import {
   WOOD_TREE_CARE,
   adoptPlotWoodCounts,
@@ -19,11 +19,11 @@ import {
   noteWoodCare,
   resetWoodTreeDay,
   woodCareWait,
-} from '../public/js/woodcutting.js?v=4ca9de1e';
-import { createToolConditionState } from '../public/js/tools.js?v=566a4559';
-import { applyWoodState } from '../public/js/street-objects.js?v=6cf0a37f';
-import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=880b2592';
-import { fertilizeTree } from '../public/js/powders.js?v=15cf0d77';
+} from '../public/js/woodcutting.js?v=60b379b1';
+import { createToolConditionState } from '../public/js/tools.js?v=6f92e87e';
+import { applyWoodState } from '../public/js/street-objects.js?v=39ba41d4';
+import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=dd3437f7';
+import { fertilizeTree } from '../public/js/powders.js?v=23ad4486';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
