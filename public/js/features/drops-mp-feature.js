@@ -142,6 +142,8 @@ function createSession(engine, client) {
   let notesShared = false;
   /** #891: the Write on the server is weighing: { id, at }. */
   let writing = null;
+  /** #964: the Crafty Bot's wears the server is weighing, by stack: { was, shown }. */
+  const wearing = new Map();
   let lastLine = '';
   let lastEaten = '';
   // G1327: un-expands told to the server (drops.go ground_shift), one at a time, and how the last one went.
@@ -1163,6 +1165,44 @@ function createSession(engine, client) {
     return true;
   }
 
+  /**
+   * #964: the owner's Crafty Bot wore the tool it used off this shared floor (npc_crafty_bot.js wearTool
+   * 3143-3186): drops.go ground_wear takes `wear` off its points (stopping at 0: broken, still there) and
+   * tells the street. The new wear shows here at once; a refusal puts back what the street held.
+   * Returns { broke } (the tool reached 0 with this wear), or null when nothing was sent.
+   */
+  function botWear(id, wear) {
+    const p = here();
+    const sid = String(id || '');
+    const s = stacks.get(sid);
+    const w = Math.floor(Number(wear) || 0);
+    const cap = TOOL_CONDITION_CATALOG[s?.classTsid]?.capacity || 0;
+    if (!p?.ownHome || frozen || !s || w < 1 || cap <= 0 || client.state !== 'online') return null;
+    const from = Math.min(cap, s.r ?? cap);
+    if (from <= 0) return { broke: false };
+    const shown = { ...s, r: Math.max(0, from - w) };
+    wearing.set(sid, { was: s, shown });
+    stacks.set(sid, shown);
+    if (!client.send('ground_wear', { id: sid, wear: w })) {
+      wearing.delete(sid);
+      stacks.set(sid, s);
+      return null;
+    }
+    redraw();
+    return { broke: from <= w };
+  }
+
+  client.on('msg:ground_worn', (msg) => {
+    const id = String(msg.id || '');
+    const w = wearing.get(id);
+    wearing.delete(id);
+    // Refused: the wear shown at once goes back to what the street holds (a settled one comes as ground_added).
+    if (msg.status !== 'settled' && w && stacks.get(id) === w.shown) {
+      stacks.set(id, w.was);
+      redraw();
+    }
+  });
+
   /** Whether a pack stack of this class would be dropped for everyone here now. */
   function wouldShare(classTsid) {
     const p = here();
@@ -1223,6 +1263,7 @@ function createSession(engine, client) {
     list,
     botStacks,
     botTake,
+    botWear,
     wouldShare,
     fits,
     here,
@@ -1418,6 +1459,12 @@ export const dropsMpFeature = {
   craftybotSharedTake(id, n, done, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     return session.botTake(id, n, done) ? true : null;
+  },
+
+  /** #964 (craftybot-feature world.wear): the bot's wear of a tool on the shared floor; { broke } when sent, else null. */
+  craftybotSharedWear(id, wear, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.botWear(id, wear);
   },
 
   /** game.js refreshDroppedWorldItems: the shared stacks to draw with the player's own. */

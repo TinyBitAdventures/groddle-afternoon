@@ -19,7 +19,7 @@ import { HOME_POOL_REFRESH_MS, collectAmount, normalizePool, poolView } from '..
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
 import { CULTIVATION_REWARDS_CAP, imgRewards, imgRewardLine } from '../public/js/magic-rock-home.js?v=11f070be';
 import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=b8034799';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d2fd3c61';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=98a3bc36';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 import { normalizeToolConditionState } from '../public/js/tools.js?v=6f92e87e';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';

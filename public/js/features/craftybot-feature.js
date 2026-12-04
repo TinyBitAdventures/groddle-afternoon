@@ -338,9 +338,14 @@ function sdbRow(id) {
   return floorDecorOf(Number(m[2] || 0))?.placed?.find((p) => String(p.id) === m[1]) || null;
 }
 
-/** A cabinet slot's tool copies that can take `wear` (count_tools: points_remaining >= tool_wear). */
+/**
+ * A cabinet slot's or an own floor stack's tool copies that can take `wear` (count_tools:
+ * points_remaining >= tool_wear), each by its own points (#964: a floor tool carries its own wear).
+ */
 function cabinetToolCount(row, wear) {
-  if (!row.id.startsWith('cab:') || !isToolClass(row.cls)) return row.count;
+  if (!(row.id.startsWith('cab:') || row.ground) || !isToolClass(row.cls)) return row.count;
+  // A tool with no wear of its own (a Fruit Changing Machine) is always whole.
+  if (!getToolCondition(null, row.cls).tracked) return row.count;
   const cap = getToolCondition(null, row.cls).capacity;
   const need = Math.max(1, Number(wear) || 0);
   let n = 0;
@@ -398,7 +403,7 @@ function makeWorld(engine) {
   const usable = (cls, toolWear) => !isToolClass(cls) || toolUsable(engine, cls, toolWear);
   // A cabinet's tools carry their own wear (slot points), a shared stack's tool its own (r); the floor's and the pack's are the pack's tool state.
   const sharedToolCount = (r, toolWear) => (r.wear >= Math.max(1, Number(toolWear) || 0) ? r.count : 0);
-  const rowCount = (r, toolWear) => (r.id.startsWith('cab:') ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
+  const rowCount = (r, toolWear) => (r.id.startsWith('cab:') || r.ground ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
     count(cls, { toolWear, full } = {}) {
@@ -472,18 +477,29 @@ function makeWorld(engine) {
       dirty = dirty || 'ground';
       return k;
     },
+    /**
+     * npc_crafty_bot.js wearTool 3143-3186: the tool the bot holds wears, the copy it fetched (#964): a
+     * cabinet slot's, a floor stack's (its own points), or the pack's when the bot works from the pack.
+     * A tool worn to 0 stays where it lies, broken (points 0); the bot never deletes a tool.
+     */
     wear(cls, n, tsid) {
-      const at = String(tsid || '').startsWith('cab:') ? cabinetSlot(tsid) : null;
-      if (at && isToolClass(cls)) {
-        // The tool stays in its cabinet slot: the copy that can take the wear wears (use()).
+      const id = String(tsid || '');
+      const at = id.startsWith('cab:') ? cabinetSlot(id) : null;
+      const row = !at && inLocation ? rows().find((r) => r.id === id) : null;
+      const st = row?.ground ? ownGroundRows(engine, row.tsid || homeTsid(where, botFloor())).find((g) => g.id === id) : null;
+      const slot = at ? at.slot : st;
+      if (slot && isToolClass(cls)) {
+        if (!getToolCondition(null, cls).tracked) return { broke: false };
+        // The tool stays in its slot or on the floor: the copy that can take the wear wears (use()).
         const cap = getToolCondition(null, cls).capacity;
-        const pts = Array.isArray(at.slot.points) ? at.slot.points : [];
-        while (pts.length < at.slot.count) pts.push(cap);
-        at.slot.points = pts;
+        const pts = Array.isArray(slot.points) ? slot.points : [];
+        while (pts.length < slot.count) pts.push(cap);
+        for (let k = 0; k < pts.length; k += 1) if (pts[k] == null) pts[k] = cap;
+        slot.points = pts;
         let i = pts.findIndex((p) => p >= Math.max(1, n));
         if (i < 0) i = pts.findIndex((p) => p > 0);
         if (i < 0) return { broke: false };
-        dirty = 'sdb';
+        dirty = at ? 'sdb' : dirty || 'ground';
         if (pts[i] > n) {
           pts[i] -= n;
           return { broke: false };
@@ -491,6 +507,15 @@ function makeWorld(engine) {
         pts[i] = 0;
         return { broke: true };
       }
+      // A shared floor stack (online, the owner's floor): the realtime server wears it for everyone
+      // (drops.go ground_wear, the site keeps its points).
+      if (row?.shared && isToolClass(cls)) {
+        if (!getToolCondition(null, cls).tracked) return { broke: false };
+        const res = engine.query?.('craftybotSharedWear', id, n, engine);
+        return { broke: Boolean(res?.broke) };
+      }
+      // In the house or yard the held tool is never the pack's: the pack's copy stays as it is.
+      if (inLocation) return { broke: false };
       const c = getToolCondition(engine.toolState, cls);
       if (!c.tracked) return { broke: false };
       // wearTool: points_remaining > wear subtracts; otherwise the tool hits 0 and breaks.

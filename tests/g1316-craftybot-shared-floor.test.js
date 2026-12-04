@@ -36,9 +36,10 @@ import {
   setPaused,
   queueSetActive,
 } from '../public/js/craftybot.js?v=88b80b60';
-import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=8061d0bc';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=f626145e';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d2fd3c61';
+import { getToolCondition } from '../public/js/tools.js?v=6f92e87e';
+import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=1013bd56';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4deeee0a';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=98a3bc36';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');
@@ -673,6 +674,33 @@ describe('the feature online: the owner\'s bot in the house takes from the share
     craftybotFeature._checkSource(engine);
     runUntil(bot, world, walking + 30_000, () => client.sent.length > sent, { maxMs: 60_000, stepMs: 500 });
     assert.deepEqual(client.sent.at(-1), ['ground_pickup', { id: FAR, n: 1, ox: HOUSE_X }]);
+  });
+
+  it('#964: the Grinder the bot used off the shared floor wears there for everyone (drops.go ground_wear), never the pack\'s', () => {
+    const G = 'drop-00000000000000e1';
+    engine.inv.ore_grinder = 1;
+    const packBefore = getToolCondition(engine.toolState, 'ore_grinder').remaining;
+    client.emit('msg:ground_state', { street: 'HOUSE_7', stacks: [{ id: G, c: 'ore_grinder', n: 1, r: 30, x: 120, y: 620, by: { id: 7, name: 'Ada' } }] });
+    freshBot();
+    assert.equal(world().count('ore_grinder', { toolWear: 31 }), 0, 'counted by its own wear');
+    assert.equal(world().count('ore_grinder', { toolWear: 30 }), 1);
+    assert.deepEqual(world().wear('ore_grinder', 10, G), { broke: false });
+    assert.deepEqual(client.sent.at(-1), ['ground_wear', { id: G, wear: 10 }]);
+    assert.equal(shown().find((x) => x.id === G).r, 20, 'shown at once');
+    assert.equal(getToolCondition(engine.toolState, 'ore_grinder').remaining, packBefore, 'the pack Grinder does not wear');
+    // Refused (busy): back to what the street holds.
+    client.emit('msg:ground_worn', { id: G, status: 'refused', why: 'busy' });
+    assert.equal(shown().find((x) => x.id === G).r, 30);
+    // Worn to 0: broken, and it stays on the floor.
+    assert.deepEqual(world().wear('ore_grinder', 40, G), { broke: true });
+    client.emit('msg:ground_worn', { id: G, status: 'settled', r: 0 });
+    client.emit('msg:ground_added', { stack: { id: G, c: 'ore_grinder', n: 1, r: 0, x: 120, y: 620, by: { id: 7, name: 'Ada' } } });
+    const st = shown().find((x) => x.id === G);
+    assert.equal(st.count, 1);
+    assert.equal(st.r, 0);
+    assert.equal(engine.inv.ore_grinder, 1);
+    assert.equal(getToolCondition(engine.toolState, 'ore_grinder').remaining, packBefore);
+    delete engine.inv.ore_grinder;
   });
 
   it('a stack still being dropped, or a floor drawn while the window waits on Play here, is not the bot\'s', () => {
