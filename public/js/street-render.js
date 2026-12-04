@@ -26,7 +26,7 @@ import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 import { buildDoorSprite } from './door-view.js?v=44266be9';
 import { visibleDoors } from './doors.js?v=b91097e9';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
-import { extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=2bc8e39a';
+import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
@@ -1384,7 +1384,10 @@ function bakeBlurredLayer(lc, size, colour, state) {
     if (lc.destroyed || !lc.children.length) return;
     const t0 = performance.now();
     const pad = blurTilePad(size);
-    const decos = lc.removeChildren();
+    const all = lc.removeChildren();
+    // #940: the end clip (extEndClip) stays as it is, out of the bake.
+    const decos = all.filter((child) => !child.edgeClip);
+    for (const child of all) if (child.edgeClip) lc.addChild(child);
     // Decos that play (js/deco-anim.js) cannot sit in a bake: they stay live, drawn through the
     // layer's colour and blur at the bake's density, and the baked decos are cut into bands at
     // them (under, between, over) so the layer's z order holds.
@@ -1858,9 +1861,11 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
   const key = colour.matrix.join(',');
   const bake = () => {
     if (lc.destroyed) return;
+    // #940: the end clip (extEndClip), added after this call, is no deco.
+    const decos = sprites.filter((child) => !child.edgeClip);
     let bytes = 0;
     const fresh = new Set();
-    for (const spr of sprites) {
+    for (const spr of decos) {
       const base = lookOf(spr).source;
       if (!isLoaded(lookOf(spr)) || cache.textures.has(`${key}|${base.uid}`) || fresh.has(base)) continue;
       fresh.add(base);
@@ -1869,7 +1874,7 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
     if (cache.bytes + bytes > RECOLOUR_BUDGET_BYTES) return;
     cache.bytes += bytes;
     const now = performance.now();
-    for (const spr of sprites) {
+    for (const spr of decos) {
       const original = lookOf(spr);
       if (!isLoaded(original)) continue;
       recolourDeco(PIXI, renderer, cache, spr, original, colour, key, now);
@@ -3599,6 +3604,42 @@ export function edgeColumnHides(boxes, x, c0, c1, line = Infinity, xTo = x) {
 }
 
 /**
+ * #940 EXT_END_CLIP (END CUT): a clip for a layer that keeps its own art to its end (x < `lw`, in
+ * the layer's coordinates), for a layer its extension names in `right.cut` (js/street-ext.js). A child of the layer (so it moves with it, as the edge mirrors' clip does), added
+ * once the layer's art is placed, and drawn by nothing (`edgeClip`: the colour and blur bakes, art
+ * boxes and strips pass it by). A layer with nothing past its end draws the same through it.
+ */
+function extEndClip(PIXI, lw) {
+  const clip = new PIXI.Graphics();
+  clip.rect(-EXT_CLIP_FAR, -EXT_CLIP_FAR, lw + EXT_CLIP_FAR, EXT_CLIP_FAR * 2).fill(0xffffff);
+  clip.label = 'street-ext-end-clip';
+  clip.edgeClip = true;
+  clip.endX = lw;
+  clip.visible = false;
+  clip.shown = false;
+  return clip;
+}
+
+/**
+ * #940 EXT_END_CLIP, once a frame (updateParallax, before the edge mirrors' own clip, which falls
+ * back to this one): each end-clipped layer masks at its end while that end is on screen, and
+ * draws unmasked otherwise, as before.
+ */
+export function extEndClipFrame(layers, camX, vpW) {
+  for (const lc of layers) {
+    const clip = lc.extEndClip;
+    if (!clip || lc.destroyed || clip.destroyed) continue;
+    clip.shown = lc.visible && lc.x + clip.endX - camX < vpW + 1;
+    // The edge mirrors' clip, while on, clips this end too (attachEdgeMirrors).
+    if (lc.mask && lc.mask !== clip) continue;
+    const want = clip.shown ? clip : null;
+    if (lc.mask === want) continue;
+    clip.visible = Boolean(want);
+    lc.mask = want;
+  }
+}
+
+/**
  * EDGE MIRROR (G582, Austin 2026-11-11): the camera stops with a street's right end left of the
  * Modern skin's Social drawer (game.js syncCameraSafeArea), and the drawer is a floating card, so
  * the world past the end shows below and around it; on a street narrower than the view, past both
@@ -3623,6 +3664,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       const clip = view.edgeClip;
       if (clip && !clip.destroyed) {
         if (lc && !lc.destroyed && lc.mask === clip) lc.mask = null;
+        if (lc && !lc.destroyed && lc.extEndClip) lc.extEndClip.shown = false;
         clip.destroy();
       }
       if (lc && lc.edgeMirror === view) lc.edgeMirror = null;
@@ -3730,7 +3772,8 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       const over = boxes.some((b) => (sides.has('right') && b.x1 > lw + 0.5) || (sides.has('left') && b.x0 < -0.5));
       if (!over) continue;
       const x0 = sides.has('left') ? 0 : -EDGE_CLIP_FAR;
-      const x1 = sides.has('right') ? lw : lw + EDGE_CLIP_FAR;
+      // #940: a layer whose own art is clipped at an extended right end stays clipped there.
+      const x1 = sides.has('right') || lc.extEndClip ? lw : lw + EDGE_CLIP_FAR;
       const clip = new PIXI.Graphics();
       clip.rect(x0, -EDGE_CLIP_FAR, x1 - x0, EDGE_CLIP_FAR * 2).fill(0xffffff);
       clip.label = 'edge-clip';
@@ -3782,9 +3825,12 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
       }
       const clip = view.edgeClip;
       if (clip && !clip.destroyed) {
-        const want = shown && lc.visible ? clip : null;
+        // Off screen, the end clip (#940, extEndClipFrame) may still be wanted.
+        const end = lc.extEndClip?.shown ? lc.extEndClip : null;
+        const want = shown && lc.visible ? clip : end;
         if (lc.mask !== want) {
-          clip.visible = Boolean(want);
+          clip.visible = want === clip;
+          if (end) end.visible = want === end;
           lc.mask = want;
         }
       }
@@ -4397,10 +4443,15 @@ export function buildStreetView(street, PIXI, opts = {}) {
     (lc.inFront ? front : root).addChild(lc);
     layerContainers.push(lc);
     // STREET EXTENSIONS: the copies of the layer's end (tools/street-ext/build.mjs) as a layer of
-    // their own just behind it (the layer's own art past its end, a tree's crown or a dirt lip,
-    // stands in front of them), with its parallax, colour and blur, and clipped at the layer's end
+    // their own just behind it, with its parallax, colour and blur, and clipped at the layer's end
     // (EXT_CLIP: a copy reaching back over the street never draws there, so a lifted ground row
     // never stands over the street's own and the joint needs no exact meeting).
+    // END CUT (#940): a layer the extension names in `right.cut` (tools/street-ext/build.mjs, the
+    // streets in tools/street-ext/cut.json) has its own art that hangs past its end clipped there,
+    // as the 2012 client showed nothing past a street's bounds: art the end hides (grass slabs under
+    // Marylpole Mount Quarter 1200 block's dirt bank) hung over the copies as a break in the ground.
+    // Its copies join at the end itself. EXT_END_CLIP: only while the end is on screen. Every other
+    // layer and street draws as before (an overhang that covers its end cleanly stays: v0.94 review).
     if (extList.length) {
       const ext = new PIXI.Container();
       ext.sortableChildren = true;
@@ -4427,6 +4478,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       holder.addChild(ext, clip);
       holder.mask = clip;
       ext.extClip = clip;
+      if (extCutsLayer(streetExt, layer.id)) lc.extEndClip = lc.addChild(extEndClip(PIXI, lw));
       (lc.inFront ? front : root).addChild(holder);
       layerContainers.push(ext);
     }
@@ -4816,6 +4868,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       lc.screenY = y - camY;
     }
     root.placeSky(camX, camY, vpW, skyH);
+    extEndClipFrame(layerContainers, camX, vpW);
     root.edgeMirrorFrame?.(camX, vpW);
   };
 
