@@ -259,6 +259,8 @@ import { newUrFeature } from './new-ur-feature.js?v=d03db674'; FEATURES.push(new
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=fa543380'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=72b6a591'; FEATURES.push(meteorShowerFeature);
+// #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
+import { rareVendorFeature } from './rare-vendor-feature.js?v=5adc0b39'; FEATURES.push(rareVendorFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=214a8f03'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=da076e30'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=0ff22812'; FEATURES.push(accountBackupFeature);

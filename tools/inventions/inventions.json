@@ -10129,6 +10129,26 @@
    "rows": [
     "G227"
    ]
+  },
+  {
+   "id": "rare-vendor-night",
+   "title": "The Extremely Rare Items Vendor stands on Haqiq Cedony every Glitch night, the same for everyone, selling store 25",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rare-vendor.js",
+     "symbol": "RARE_VENDOR_SPOT"
+    },
+    {
+     "file": "public/js/features/rare-vendor-feature.js",
+     "symbol": "rareVendorFeature"
+    }
+   ],
+   "why": "Glitch's staff placed Extremely Rare Items Vendors on streets by hand for a limited sale until 2012-09-24 (Glitchlog: they \"decamped to hidey spots\"); GSJS spawns npc_rare_item_vendor nowhere and the final location dump holds none. A player's Flickr photo (8411906520) shows one on Haqiq Cedony. Ours: he stands at one spot of Haqiq Cedony (screen 3990, 772, on the rise right of the step's two pampas tufts, read from the photo), facing left, idle (GSJS's walk_type pace is not used), only while it is night on Ur's clock (game-day.js daylightState: before 5:00 or from 21:00 Dametime, 80 real minutes of every four hours) and gone by day, for every player alike: solo by the page's clock, online by the realtime server's (rare_vendor.go). Buy opens store 25 as npc_rare_item_vendor verbs.buy did; Smuggle the Smuggler stays one time each in the penalty cell.",
+   "noCompare": "Tiny Speck's own vendor art, placed; nothing new drawn.",
+   "ruling": "Austin 2026-12-04 (decision page 12-04, #949): \"Let's just have them spawn at a consistent spot, maybe this same one but tied to something else to make it feel random, like only around during Glitch's night time.\"",
+   "rows": []
   }
  ]
 }
