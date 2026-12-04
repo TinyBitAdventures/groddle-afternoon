@@ -78,6 +78,7 @@ import {
   phaseOrdinal,
   jobStatus,
   streetJobs,
+  streetActiveProject,
   streetHasOpenProject,
   contributeItems,
   contributeCurrants,
@@ -118,7 +119,7 @@ import {
   phaseBaseCost,
   percentCompleteText,
   jobRewardsText,
-} from '../street-jobs.js?v=caf09b26';
+} from '../street-jobs.js?v=76d630c8';
 import { gateTerms } from '../subway.js?v=daf579ec';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=1bbd374d';
@@ -151,7 +152,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=9c712c19';
+} from '../street-jobs-mp.js?v=18eaaeac';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=7964eb53';
 import { normalizeGroups } from '../groups.js?v=86392bb4';
@@ -166,8 +167,8 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=ddb0a365';
 import { TELEPORTERS } from '../hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=988cd609';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=90d37120';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=69732ecf';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=b7a550fb';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=28e0e831';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=c1cf482c';
@@ -3823,7 +3824,8 @@ export const streetJobsFeature = {
       const doneAt = Number(state.jobs[jobId]?.doneAt) || 0;
       if (job?.kind === 'upgrade' && doneAt > upgradedAt) upgradedAt = doneAt;
     }
-    return { upgradedAt, activeProject: ids.some((jobId) => jobInProgress(state, jobId)) };
+    // #962: the board's own status (one source of truth), not any started, unfinished row.
+    return { upgradedAt, activeProject: streetActiveProject(state, catalog, tsid, Date.now(), opts()) };
   },
 
   /**

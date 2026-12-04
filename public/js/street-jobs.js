@@ -537,6 +537,19 @@ export function streetJobs(state, catalog, tsid, now = Date.now(), opts = {}) {
     .sort((a, b) => offerRank(state, a) - offerRank(state, b) || a.order - b.order);
 }
 
+/**
+ * The loading card's "Active project!" (location.js getLoadingInfo 3292-3294: a street or upgrade job,
+ * type < 3, started and not hidden; finished ones are done). It asks the board's own status, so a
+ * project the board calls built (a subway street's, open for everyone, open-roads.js) is no active
+ * project even when its row was started and never finished (#962).
+ */
+export function streetActiveProject(state, catalog, tsid, now = Date.now(), opts = {}) {
+  return streetJobs(state, catalog, tsid, now, opts).some((row) => {
+    const kind = jobDef(catalog, row.jobId)?.kind;
+    return row.status === 'active' && (kind === 'street' || kind === 'upgrade');
+  });
+}
+
 /** Does this street need a board (any project not finished)? */
 export function streetHasOpenProject(state, catalog, tsid, now = Date.now(), opts = {}) {
   return streetJobs(state, catalog, tsid, now, opts).some((row) => row.status !== 'done' && row.status !== 'built');
