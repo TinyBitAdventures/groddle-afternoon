@@ -279,6 +279,22 @@ export function yCamOffsetAnchor(yCamOffset = 150, viewHeight = 408) {
 }
 
 /**
+ * PURE (#990): the camera's world height while Camera Mode looks down (`lookY` world px, > 0 down): the
+ * usual `worldHeight` (the canvas's bottom, the pack's reserve under the location view included, stops
+ * at the scene's bottom: G1157) let down by as much as the look has gone, until the location view itself
+ * (the part a Snap keeps) reaches `sceneBottom`, as Glitch's CameraMan bounded its view at the location's
+ * bottom (setCameraCenterLimits 446-462: limit_b = loc.b - loc_vp_h / 2). No look, or no bottom under the
+ * usual height: `worldHeight` as given.
+ */
+export function cameraLookWorldHeight(worldHeight, sceneBottom, lookY) {
+  const world = finite(worldHeight);
+  const bottom = finite(sceneBottom);
+  const look = finite(lookY);
+  if (!(look > 0) || !(bottom > world)) return world;
+  return world + Math.min(look, bottom - world);
+}
+
+/**
  * Keep the avatar inside the actual location viewport, excluding persistent
  * chrome such as the pack. The original client calculated loc_vp_h after
  * reserving its pack height, then placed the avatar at 75% of that viewport:

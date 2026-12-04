@@ -376,6 +376,31 @@ function showOverlay(on, range, snapHint = null) {
   }
 }
 
+/**
+ * PURE (#990): the frame's bottom inset (CSS px from the overlay's bottom) that ends it where the Snap
+ * ends (engine.snapViewRect: the location view, the pack's reserve under it left out), or null to keep
+ * the stylesheet's. CameraMan snapped its whole view (CameraMan.as 492), so the frame shows the Snap.
+ */
+export function frameBottomInset(snapRect, overlayRect) {
+  const snapBottom = Number(snapRect?.bottom);
+  const bottom = Number(overlayRect?.bottom);
+  const height = Number(overlayRect?.height);
+  if (!Number.isFinite(snapBottom) || !Number.isFinite(bottom) || !(height > 0)) return null;
+  return Math.round(Math.max(0, Math.min(height, bottom - snapBottom)));
+}
+
+let frameInset = null;
+/** #990: the frame ends where the Snap ends (frameBottomInset); data cameraFrameBottom (CSS px). */
+function fitFrame(engine) {
+  const frame = overlay?.querySelector('.camera-mode-frame');
+  if (!frame || overlay.hidden) return;
+  const inset = frameBottomInset(engine.snapViewRect?.(), overlay.getBoundingClientRect());
+  if (inset === frameInset) return;
+  frameInset = inset;
+  frame.style.bottom = inset == null ? '' : `${inset}px`;
+  engine.setData?.('cameraFrameBottom', inset == null ? '' : String(inset));
+}
+
 function setActive(engine, on) {
   if (on === active) return;
   active = on;
@@ -388,6 +413,7 @@ function setActive(engine, on) {
   showOverlay(on, range, on ? engine.query?.('cameraSnapHint', engine, range) : null);
   showWhole(on ? engine.query?.('cameraWholeLabel', engine) : null);
   showSnap(on ? engine.query?.('cameraSnapReady', engine) : null);
+  if (on) fitFrame(engine);
   sendEyeballing(engine, on);
   engine.playSound(on ? 'CAMERA_MODE_ON' : 'CAMERA_MODE_OFF', { volume: 0.4 });
   publish(engine);
@@ -622,6 +648,7 @@ export const cameraModeFeature = {
       setActive(engine, false);
       return;
     }
+    fitFrame(engine);
     const dirs = { x: 0, y: 0 };
     for (const k of held) {
       dirs.x += PAN_KEYS[k][0];

@@ -18,8 +18,8 @@ import { ROUTE_TEXT, isRide, regionWayIn, routeNeeds, subwayRides } from '../pub
 import { _useStreetGraph, findRoute, keysNow, lockedOnTheWay, reachableStreets, roadsFor, streetGraph } from '../public/js/street-graph.js?v=4e31764e';
 import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=b91097e9';
 import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=acc392c3';
-import { PAPERS_BADGE } from '../public/js/subway.js?v=0bef68f7';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=8175b136';
+import { PAPERS_BADGE } from '../public/js/subway.js?v=3496e726';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=057ac707';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
 

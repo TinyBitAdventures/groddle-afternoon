@@ -12,7 +12,7 @@ import { homedir } from 'node:os';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=e6997b1c';
 import { stageFor } from '../public/js/location-view.js?v=0cd392dd';
-import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=5b4a95fa';
+import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=880d972a';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import {
   BARS_X,

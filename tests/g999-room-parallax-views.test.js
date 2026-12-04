@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=e6997b1c';
 import { stageFor } from '../public/js/location-view.js?v=0cd392dd';
-import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=5b4a95fa';
+import { cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=880d972a';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 /** The rooms (js/quest-rooms/<file>.js) and stages whose scenes have parallax layers. */
@@ -141,7 +141,7 @@ describe('room parallax layers stand on the floor in every view (G999, #495)', (
   });
 
   it('the clubhouse on the floor: its far hills and mid pines stand with their feet behind the field', async () => {
-    const club = await import('../public/js/quest-rooms/clubhouse.js?v=1d19e304');
+    const club = await import('../public/js/quest-rooms/clubhouse.js?v=efd885e6');
     const { scene } = built.find((b) => b.key === 'clubhouse/clubhouse');
     const root = scene.background;
     const fieldTop = club.FLOOR - 130; // buildClub's dusk field

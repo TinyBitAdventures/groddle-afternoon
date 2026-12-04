@@ -5,9 +5,9 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ca2c4694';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c3f11ae7';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f2c1de0b';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1c0b5909';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -153,7 +153,7 @@ import {
   travelToGregarious,
 } from './js/legalize-it.js?v=a2bcb172';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
-import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=0bef68f7';
+import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3496e726';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=7c26b087';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
@@ -572,8 +572,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=1770ce20';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=1770ce20';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=d5baaf8c';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=d5baaf8c';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -890,6 +890,7 @@ import {
   cameraTargetX,
   cameraLocationViewWidth,
   cameraOverlayCenterX,
+  cameraLookWorldHeight,
   cameraTargetY,
   cameraHoldsStillY,
   cameraHoldFeetY,
@@ -899,7 +900,7 @@ import {
   cameraBottomSlack,
   cameraWorldHeightForGround,
   MIN_GROUND_CLEARANCE,
-} from './js/movement.js?v=5b4a95fa';
+} from './js/movement.js?v=880d972a';
 import { easeCameraAxis } from './js/camera-feel.js?v=e668afc5';
 import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=74c6f5f9';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
@@ -1023,7 +1024,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=1770ce20';
+} from './js/animals.js?v=d5baaf8c';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1145,9 +1146,9 @@ import {
 } from './js/map-graph.js?v=bf926107';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
-import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=dce1155b';
+import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=a8926815';
 // MAPLOAD: a region's painting fetched ahead of the click, its thumb in its place while it loads.
-import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=69d1b1d0';
+import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=f1fc6622';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=2c6a8507';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { createMapZoom } from './js/map-zoom.js?v=6c01a35b';
@@ -1173,7 +1174,7 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=a5a21638';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=ddf8597b';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=130d2995';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=7cd63165';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=c13b4878';
@@ -1243,7 +1244,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=9b216662';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=f3493110';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -3441,7 +3442,22 @@ function parallaxReach() {
 
 function parallaxLowestY() {
   if (TOUCH_PHONE || PINNED_VIEW_H > 0 || !bgLayer) return NaN;
-  return Math.max(0, activeCameraWorldHeight(streetCameraAnchor()) - LOCATION_VIEW_H);
+  return Math.max(0, cameraModeWorldHeight(activeCameraWorldHeight(streetCameraAnchor())) - LOCATION_VIEW_H);
+}
+
+/**
+ * #990 (flask, a Tower floor: "it doesn't seem possible to move the snap frame enough to get the lowest
+ * part of whatever place you're in"): Camera Mode looking down takes the location view, the part a Snap
+ * keeps (snapshotView), down to the scene's bottom, as Glitch's CameraMan let it (setCameraCenterLimits
+ * 446-462: limit_b = loc.b - loc_vp_h / 2; snap() 492 took that whole view). The usual camera stops the
+ * canvas's bottom there instead (SCENE BOTTOM, G1157), the pack's reserve under the view included, so the
+ * Snap ended 132 px over it and cut the feet on a Tower floor. Only as far as the look has gone down, so
+ * pressing C never moves the view; the pack still stands over the canvas's bottom, past the scene's end.
+ */
+function cameraModeWorldHeight(height) {
+  if (!(cameraLook.y > 0) || features.query('cameraModeActive', engine) !== true) return height;
+  const phoneLine = phoneGroundLine();
+  return cameraLookWorldHeight(height, phoneLine > 0 ? phoneLine : computerGroundBottom(), cameraLook.y);
 }
 
 // #681: `viewH` and `scale` ask for a stage not yet taken (measureStage's phoneSceneDrop).
@@ -16229,6 +16245,16 @@ const engine = {
   get interactables() {
     return interactables;
   },
+  /**
+   * #990: the part of the canvas a Snap keeps (snapshotView: the location view, the pack's reserve under
+   * it left out), as a client rect in CSS px, for Camera Mode's frame; null before the renderer starts.
+   */
+  snapViewRect() {
+    const r = app?.canvas?.isConnected ? app.canvas.getBoundingClientRect() : null;
+    if (!r || !(r.height > 0) || !(VIEW_H > 0)) return null;
+    const height = r.height * (LOCATION_VIEW_H / VIEW_H);
+    return { left: r.left, top: r.top, right: r.right, bottom: r.top + height, width: r.width, height };
+  },
   /** Camera origin and location viewport, in world pixels. */
   get camera() {
     return { x: -(world?.x || 0), y: -(world?.y || 0), w: VIEW_W, h: LOCATION_VIEW_H };
@@ -19998,7 +20024,7 @@ function physics(dt) {
   world.x = -camTarget;
   // Vertical follow for tall original streets
   const anchor = streetCameraAnchor();
-  const streetH = activeCameraWorldHeight(anchor);
+  const streetH = cameraModeWorldHeight(activeCameraWorldHeight(anchor));
   const topLimit = cameraTopLimit();
   // #946 (R22): a street no taller than the view holds the camera still through a jump, a fall or a
   // climb, as Glitch's CameraMan did; it frames the floor last stood on. Taller streets follow the feet.
