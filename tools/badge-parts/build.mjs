@@ -58,10 +58,12 @@ export async function buildGroups() {
   groups.fox_hubs = byName([...preserveHubs].map(([hub, name]) => [`brushed_in_${hub}`, name]));
 
   // Domestic Completist: construction_tool.js:314 counts furniture_made:<output> for every piece it
-  // makes, and loomer.js:314 counts its Rug (recipe 296) as furniture_made:furniture_rug.
+  // makes, and loomer.js:314 counts its Rug (recipe 296) as furniture_made:furniture_rug. Pieces with
+  // no GSJS item (the remake's made Trophy Case, bag_trophycase_made) were never Tiny Speck's parts.
   const furniture = [];
   for (const r of Object.values(recipes)) {
     for (const o of r.outputs || []) {
+      if (!existsSync(join(GSJS, 'items', `${o.classTsid}.js`))) continue;
       if (r.tool === 'construction_tool') furniture.push(o.classTsid);
       if (r.tool === 'loomer' && /^furniture_/.test(o.classTsid)) furniture.push(o.classTsid);
     }
