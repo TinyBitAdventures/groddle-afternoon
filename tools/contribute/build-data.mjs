@@ -17,7 +17,15 @@
  * which the tests hold the PHP to), so the page stays current without a build.
  * A monthly cost is charged on the start date's day of each month (the 1st), a
  * yearly one on the start date and each anniversary; a day past a short month's
- * end is its last day.
+ * end is its last day. A cost that stopped has `ends` (YYYY-MM-DD): it is not
+ * charged on that day or after. A cost is charged from its first price's day
+ * (here always on or before the start; a cost added later in the site's
+ * database starts on its own first price).
+ *
+ * Since 2026-12-03 the site keeps the ledger in its database (the site's
+ * ContributeLedger, managed in the console's Contribute tab), seeded once from
+ * the data.json this writes; ledger.json and data.json stay as that seed and as
+ * the page's fallback until the import has run.
  *
  * The shrine is Pot's (Tiny Speck's own shrine art and the Giant's words from
  * the game, public/js/shrines.js GIANTS, CC0).
@@ -103,7 +111,8 @@ export function priceOn(history, dayIso) {
 
 /**
  * The ledger's totals on a day (YYYY-MM-DD), from data.json: what each cost has
- * come to (each charge's day and price, the price in effect that day), all
+ * come to (each charge's day and price, the price in effect that day; none
+ * before its first price's day, none on or after the day it `ends`), all
  * money out and in (in cents), the difference, and the months counted. The
  * site's Contribute::totals does the same per request.
  */
@@ -112,13 +121,17 @@ export function ledgerTotals(d, iso) {
   const today = parseDate(iso);
   if (!start || !today) throw new Error(`not a date: ${!start ? d.start : iso}`);
   const costs = d.costs.map((c) => {
-    const times = charges(start, c.every, today);
+    const due = charges(start, c.every, today);
     const history = priceHistory(c, d.start);
-    const list = Array.from({ length: times }, (_, k) => {
+    const ends = c.ends && parseDate(c.ends) ? c.ends : null;
+    const list = [];
+    for (let k = 0; k < due; k++) {
       const date = isoDay(chargeDay(start, c.every, k));
-      return { date, cents: priceOn(history, date) };
-    });
-    return { id: c.id, times, cents: list.reduce((n, x) => n + x.cents, 0), now: priceOn(history, iso), charges: list };
+      if (date < history[0].from) continue;
+      if (ends && date >= ends) break;
+      list.push({ date, cents: priceOn(history, date) });
+    }
+    return { id: c.id, times: list.length, cents: list.reduce((n, x) => n + x.cents, 0), now: priceOn(history, iso), charges: list };
   });
   const out = costs.reduce((n, c) => n + c.cents, 0);
   const gifts = d.in.filter((e) => !before(today, parseDate(e.date)));
@@ -140,7 +153,13 @@ export function contributeData(source = JSON.parse(readFileSync(SOURCE, 'utf8'))
     if (typeof c.name !== 'string' || !c.name.trim()) throw new Error(`${what}: a name`);
     if (!EVERY.includes(c.every)) throw new Error(`${what}: every is month or year`);
     if ((c.amount === undefined) === (c.amounts === undefined)) throw new Error(`${what}: an amount, or amounts (its price history), not both`);
-    if (c.amount !== undefined) return { id: c.id, name: c.name.trim(), every: c.every, amounts: [{ from: source.start, cents: toCents(c.amount, what) }] };
+    let ends = {};
+    if (c.ends !== undefined) {
+      const on = parseDate(c.ends);
+      if (!on || !before(start, on)) throw new Error(`${what}: ends is a YYYY-MM-DD date after ${source.start}`);
+      ends = { ends: c.ends };
+    }
+    if (c.amount !== undefined) return { id: c.id, name: c.name.trim(), every: c.every, amounts: [{ from: source.start, cents: toCents(c.amount, what) }], ...ends };
     if (!Array.isArray(c.amounts) || !c.amounts.length) throw new Error(`${what}: amounts is a list of { from, amount }`);
     const amounts = c.amounts.map((p, j) => {
       const at = `${what}.amounts[${j}]`;
@@ -150,7 +169,7 @@ export function contributeData(source = JSON.parse(readFileSync(SOURCE, 'utf8'))
       if (j > 0 && !before(parseDate(c.amounts[j - 1].from), from)) throw new Error(`${at}: prices go in date order, each from a later day`);
       return { from: p.from, cents: toCents(p.amount, at, { zero: true }) };
     });
-    return { id: c.id, name: c.name.trim(), every: c.every, amounts };
+    return { id: c.id, name: c.name.trim(), every: c.every, amounts, ...ends };
   });
   if (!costs.length) throw new Error('ledger.json costs: at least one');
   const gifts = (source.in || []).map((e, i) => {

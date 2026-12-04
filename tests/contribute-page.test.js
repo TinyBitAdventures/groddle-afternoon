@@ -2,12 +2,16 @@
  * The Contribute page (/contribute/, Austin 2026-11-03): a Minn page made once
  * by tools/contribute/to-minn.mjs, with two theme blocks drawn by the site's
  * src/Contribute.php from public/contribute/data.json
- * (tools/contribute/build-data.mjs, from the hand-kept ledger.json): the street
+ * (tools/contribute/build-data.mjs, from ledger.json; since 2026-12-03 the
+ * ledger itself is the site's database once imported, data.json its seed and
+ * fallback: tests/contribute-ledger-db.test.js): the street
  * with Pot's shrine, whose Donate opens GitHub Sponsors, and the open ledger,
  * worked out on the day the page is read. The PHP's arithmetic is held to the
  * builder's ledgerTotals here, on fixed dates, price changes included (a cost's
  * `amounts`, Austin 2026-12-03: AI tokens went from $50 to $100 a month in
- * December, and each cost's row opens on its charges).
+ * December, and each cost's row opens on its charges), a cost added later
+ * (charged from its first price's day) and a cost that ended (`ends`: not
+ * charged on that day or after), both made in the console's Contribute tab.
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
@@ -65,6 +69,11 @@ const EDGES = {
   costs: [
     { id: 'monthly', name: 'Monthly', every: 'month', amounts: [{ from: '2026-01-31', cents: 1250 }, { from: '2026-03-15', cents: 1400 }, { from: '2027-01-31', cents: 0 }] },
     { id: 'yearly', name: 'Yearly', every: 'year', amounts: [{ from: '2025-06-01', cents: 999 }, { from: '2027-01-31', cents: 1500 }] },
+    // Added later (the console's Add a cost): charged from its first price's day, on the ledger's charge days.
+    { id: 'late', name: 'Late', every: 'month', amounts: [{ from: '2026-06-10', cents: 300 }] },
+    // Ended (the console's End): not charged on that day or after.
+    { id: 'gone', name: 'Gone', every: 'month', amounts: [{ from: '2026-01-31', cents: 400 }], ends: '2026-03-31' },
+    { id: 'gone-yearly', name: 'Gone yearly', every: 'year', amounts: [{ from: '2026-01-31', cents: 2000 }], ends: '2028-01-31' },
   ],
   in: [
     { date: '2026-02-01', source: 'GitHub Sponsors', cents: 500 },
@@ -134,6 +143,11 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
     assert.deepEqual([e('2027-01-30')[1].charges, e('2027-01-31')[1].charges.at(-1)], [[{ date: '2026-01-31', cents: 999 }], { date: '2027-01-31', cents: 1500 }]);
     assert.deepEqual([e('2027-01-31')[0].charges.at(-1), e('2027-01-31')[0].now], [{ date: '2027-01-31', cents: 0 }, 0], 'a price of nothing is charged as nothing');
     assert.deepEqual([chargeDay(parseDate('2026-01-31'), 'month', 1), chargeDay(parseDate('2026-01-31'), 'month', 11), chargeDay(parseDate('2028-02-29'), 'year', 1)], [{ y: 2026, m: 2, d: 28 }, { y: 2026, m: 12, d: 31 }, { y: 2029, m: 2, d: 28 }]);
+    // A cost added later is charged from its first price's day; an ended one stops on its end day.
+    assert.deepEqual(e('2026-06-29')[2], { id: 'late', times: 0, cents: 0, now: 300, charges: [] });
+    assert.deepEqual(e('2026-08-31')[2].charges, [{ date: '2026-06-30', cents: 300 }, { date: '2026-07-31', cents: 300 }, { date: '2026-08-31', cents: 300 }]);
+    assert.deepEqual(e('2027-01-31')[3].charges.map((x) => x.date), ['2026-01-31', '2026-02-28'], 'not on 31 March, its end day, or after');
+    assert.deepEqual([e('2028-01-30')[4].times, e('2028-02-29')[4].times, e('2028-02-29')[4].cents], [2, 2, 4000]);
     // Every charge listed adds up to the cost's total, and the totals to money out.
     for (const iso of [...DAYS, '2026-12-03']) {
       const t = ledgerTotals(data, iso);
@@ -158,6 +172,9 @@ describe('the Contribute page data (tools/contribute/build-data.mjs)', () => {
     assert.throws(ai([]), /amounts/);
     assert.throws(ai([{ from: '2026-11-01', amount: 50 }], { amount: 50 }), /not both/);
     assert.throws(bad({ costs: [{ id: 'ai', name: 'AI tokens', every: 'month' }] }), /an amount, or amounts/);
+    assert.throws(bad({ costs: [{ id: 'x', name: 'X', amount: 5, every: 'month', ends: '2026-11-01' }] }), /ends is a YYYY-MM-DD date after 2026-11-01/);
+    assert.throws(bad({ costs: [{ id: 'x', name: 'X', amount: 5, every: 'month', ends: '2027-02-30' }] }), /ends/);
+    assert.deepEqual(contributeData({ ...ledger, costs: [{ id: 'x', name: 'X', amount: 5, every: 'month', ends: '2027-01-01' }] }).costs[0], { id: 'x', name: 'X', every: 'month', amounts: [{ from: '2026-11-01', cents: 500 }], ends: '2027-01-01' });
     assert.deepEqual(contributeData({ ...ledger, costs: [{ id: 'ai', name: 'AI tokens', every: 'month', amounts: [{ from: '2026-10-01', amount: 50 }, { from: '2027-01-01', amount: 0 }] }] }).costs[0].amounts, [{ from: '2026-10-01', cents: 5000 }, { from: '2027-01-01', cents: 0 }]);
     assert.throws(() => toCents(1.005, 'x'), /two decimals/);
     assert.throws(() => toCents('5', 'x'), /amount/);
