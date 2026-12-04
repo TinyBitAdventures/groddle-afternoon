@@ -1,6 +1,6 @@
 {
  "measured": "the tags tools/deploy/live.json names",
- "deployed": "2026-12-03",
+ "deployed": "2026-12-04",
  "repos": [
   {
    "id": "game",
@@ -284,37 +284,37 @@
    "id": "site",
    "name": "groddle-afternoon-site",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-site",
-   "ref": "v0.68.0",
-   "commit": "c8617dc6",
+   "ref": "v0.69.0",
+   "commit": "b2fd3e84",
    "licence": "MIT",
    "history": {
-    "commits": 506,
+    "commits": 509,
     "first": "2026-10-24",
     "latest": "2026-12-03"
    },
    "code": {
-    "files": 223,
-    "lines": 74192,
-    "bytes": 3975910
+    "files": 228,
+    "lines": 75413,
+    "bytes": 4040847
    },
    "languages": [
     {
      "id": "php",
      "label": "PHP",
-     "files": 178,
-     "lines": 61432
+     "files": 181,
+     "lines": 62239
     },
     {
      "id": "javascript",
      "label": "JavaScript",
-     "files": 27,
-     "lines": 9618
+     "files": 28,
+     "lines": 9984
     },
     {
      "id": "css",
      "label": "CSS",
-     "files": 10,
-     "lines": 2965
+     "files": 11,
+     "lines": 3013
     },
     {
      "id": "html",
@@ -328,15 +328,15 @@
      "id": "pages",
      "label": "Pages, blocks and menu",
      "path": "the rest of src/",
-     "files": 119,
-     "lines": 31091
+     "files": 122,
+     "lines": 31999
     },
     {
      "id": "services",
      "label": "Player services",
      "path": "src/ classes behind the groddle/v1 REST routes",
-     "files": 65,
-     "lines": 27541
+     "files": 66,
+     "lines": 27806
     },
     {
      "id": "ledger",
@@ -349,8 +349,8 @@
      "id": "styles",
      "label": "Styles",
      "path": "style.css",
-     "files": 10,
-     "lines": 2965
+     "files": 11,
+     "lines": 3013
     },
     {
      "id": "templates",
@@ -367,7 +367,7 @@
     },
     {
      "path": "console/console.js",
-     "lines": 2437
+     "lines": 2458
     },
     {
      "path": "src/HomeYard.php",
@@ -379,7 +379,7 @@
     },
     {
      "path": "style.css",
-     "lines": 1497
+     "lines": 1499
     }
    ],
    "notCode": [
@@ -393,7 +393,7 @@
      "id": "data",
      "label": "Data (JSON)",
      "files": 51,
-     "bytes": 371410
+     "bytes": 372692
     },
     {
      "id": "docs",
@@ -402,7 +402,7 @@
      "bytes": 15196
     }
    ],
-   "totalFiles": 336,
+   "totalFiles": 341,
    "tests": {
     "files": 258,
     "cases": 3716,
