@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { platformsScreen, isStandable } from '../public/js/street-model.js?v=a9a05f9d';
 import { avatarHitBox, boxesTouch } from '../public/js/reach.js?v=4a16bf56';
 import { jumpApex } from '../public/js/avatar-step.js?v=af87f39f';
-import { DEFAULT_VERB_RANGE, verbRange } from '../public/js/walk-over.js?v=277ab977';
+import { DEFAULT_VERB_RANGE, verbRange } from '../public/js/walk-over.js?v=2e13eecb';
 import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=65c7379a';
 import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=92f957f0';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=e7849450';

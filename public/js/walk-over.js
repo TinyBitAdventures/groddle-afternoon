@@ -6,7 +6,7 @@
  * The original (Tiny Speck, CC0):
  * - The server measured every itemstack verb from the player's feet to the thing's
  *   (eleven-gsjs main.js doVerb 2939-2967): over 300 px (the verb's "proximity_override"
- *   if it has one, 150 px for everything while dead in Hell) it answered error 101
+ *   if it has one) it answered error 101
  *   "Get closer:<range>". No check for "give" (bugs.tinyspeck.com 9235), a pickup at
  *   home, a Fox (npc_fox) or a verb with "disable_proximity" (js/verb-ranges-data.js).
  * - On 101 the client said 'Moving you in order to "<verb>"' and walked you over
@@ -36,8 +36,13 @@ import { VERB_RANGES } from './verb-ranges-data.js?v=4d0a4515';
 
 /** main.js doVerb 2955 required_range. */
 export const DEFAULT_VERB_RANGE = 300;
-/** main.js doVerb 2965: dead in Hell. */
-export const HELL_VERB_RANGE = 150;
+/*
+ * No range of its own in Naraka (#965, Austin 2026-12-04): Tiny Speck's doVerb has no Hell rule
+ * (glitch-GameServerJS main.js 2939-2967: 300 px or the verb's proximity_override, 800 for a
+ * pickup). The 150 px "Manual override if dead in hell" is Eleven Giants' (eleven-gsjs main.js
+ * 2962-2965), and footage shows the dead picking things up 250-310 px over their heads
+ * (KFjgqf9hTIM ~384 s and ~534 s).
+ */
 /** 810 of the 936 pickup verbs set proximity_override 800 (tools/build-verb-ranges.mjs). */
 export const PICKUP_RANGE = 800;
 /** PhysicsModel.path_end_allowance, taken off the range for the walk's stop (TSFrontController.as 1892). */
@@ -57,7 +62,7 @@ export const baseVerb = (verbId) => String(verbId || '').split(':')[0];
  * PURE: how near the verb needs you, in px, or null when it never checked (main.js doVerb
  * 2939-2967). `classId` is the thing's class, as GameServerJS names it.
  */
-export function verbRange(classId, verbId, { inHell = false, atHome = false } = {}) {
+export function verbRange(classId, verbId, { atHome = false } = {}) {
   const cls = String(classId || '');
   const verb = baseVerb(verbId);
   if (!verb || /^pc_/.test(cls) || cls === 'npc_fox') return null;
@@ -65,9 +70,7 @@ export function verbRange(classId, verbId, { inHell = false, atHome = false } = 
   if (atHome && verb === 'pickup') return null;
   const own = VERB_RANGES[cls]?.[verb];
   if (own === 0) return null;
-  let range = Number.isFinite(own) ? own : verb === 'pickup' ? PICKUP_RANGE : DEFAULT_VERB_RANGE;
-  if (inHell) range = HELL_VERB_RANGE;
-  return range;
+  return Number.isFinite(own) ? own : verb === 'pickup' ? PICKUP_RANGE : DEFAULT_VERB_RANGE;
 }
 
 /**

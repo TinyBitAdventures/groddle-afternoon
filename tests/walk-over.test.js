@@ -9,7 +9,6 @@ import { join } from 'node:path';
 import {
   DEFAULT_VERB_RANGE,
   FAILED_LINE,
-  HELL_VERB_RANGE,
   PICKUP_RANGE,
   baseVerb,
   inVerbReach,
@@ -18,7 +17,7 @@ import {
   walkOverEnd,
   walkOverGoalX,
   walkOverGoals,
-} from '../public/js/walk-over.js?v=277ab977';
+} from '../public/js/walk-over.js?v=2e13eecb';
 import { VERB_RANGES } from '../public/js/verb-ranges-data.js?v=4d0a4515';
 import { OUT_OF_REACH_LINE, avatarHitBox, behindFloor } from '../public/js/reach.js?v=4a16bf56';
 import { createUserPath, stepUserPath } from '../public/js/user-path.js?v=68e6892c';
@@ -31,7 +30,7 @@ const gsjs = join(root, '../glitch-GameServerJS');
 const client = join(root, '../glitch-client/com/tinyspeck/engine');
 
 describe('how near a verb needs you (main.js doVerb 2939-2967)', () => {
-  it('300 px, the verb\'s own override, 150 in Hell', () => {
+  it('300 px, the verb\'s own override; no Hell rule (#965: Tiny Speck\'s main.js has none)', () => {
     assert.equal(DEFAULT_VERB_RANGE, 300);
     assert.equal(verbRange('trant_fruit', 'harvest'), 300);
     assert.equal(verbRange('rock_beryl_1', 'mine'), 150);
@@ -39,7 +38,11 @@ describe('how near a verb needs you (main.js doVerb 2939-2967)', () => {
     assert.equal(verbRange('npc_piggy', 'feed:apple:2'), 800);
     assert.equal(verbRange('npc_chicken', 'squeeze'), 800);
     assert.equal(verbRange('apple', 'pickup'), PICKUP_RANGE);
-    assert.equal(verbRange('trant_fruit', 'harvest', { inHell: true }), HELL_VERB_RANGE);
+    // The 150 px dead-in-Hell override was Eleven Giants' (eleven-gsjs main.js 2962-2965), not Glitch's.
+    assert.equal(verbRange('trant_fruit', 'harvest', { inHell: true }), 300);
+    assert.equal(verbRange('bunch_of_grapes_hell', 'squish', { inHell: true }), 300);
+    assert.equal(verbRange('spicy_grog', 'pickup', { inHell: true }), PICKUP_RANGE);
+    assert.equal(verbRange('earthshaker', 'pickup', { inHell: true }), PICKUP_RANGE);
   });
 
   it('no check: give, a pickup at home, a Fox, players and "disable_proximity" verbs', () => {

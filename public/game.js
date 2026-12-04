@@ -964,8 +964,8 @@ import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, coastX, frameSteps
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=4ad9de23';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
-import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=277ab977';
-import { hellBuffDesc, isInHell } from './js/hell.js?v=e64460bc';
+import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
+import { hellBuffDesc } from './js/hell.js?v=e64460bc';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -11729,10 +11729,8 @@ async function playPickAnimation(target) {
 
 /** QA: canvas data verbWalk (classId:verb while one runs) and verbWalkEnd (ran | far:<why> | dropped:<why>). */
 function verbWalkRange(target, verbId) {
-  return verbRange(target?.classId, verbId, {
-    inHell: isInHell(currentStreetTsid, currentStreet?.hubId || ''),
-    atHome: homeIsInstanced(),
-  });
+  // #965: no Hell range of its own (Tiny Speck's doVerb had none; js/walk-over.js).
+  return verbRange(target?.classId, verbId, { atHome: homeIsInstanced() });
 }
 
 /** In reach for the verb with the avatar's feet at `at` (the thing measured where it is now). */
