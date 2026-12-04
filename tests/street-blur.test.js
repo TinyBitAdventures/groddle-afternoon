@@ -26,7 +26,7 @@ import {
   pickBlurTilesToFree,
   planBlurTiles,
   rebakeBlurLayers,
-} from '../public/js/street-render.js?v=af4e49b5';
+} from '../public/js/street-render.js?v=865a6ce3';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const src = readFileSync(join(here, '../public/js/street-render.js'), 'utf8');

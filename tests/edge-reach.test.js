@@ -28,7 +28,8 @@ import {
   layerDrawsInFront,
   parallaxLayerOffset,
   parallaxSlideWidth,
-} from '../public/js/street-render.js?v=af4e49b5';
+  EDGE_REACH_EASE,
+} from '../public/js/street-render.js?v=865a6ce3';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -56,17 +57,19 @@ describe('edge reach: the far layers slide over the reachable width', () => {
     assert.ok(rightEnd(woods, camEnd + 40, RESERVE - 60) >= VIEW - 1e-9);
   });
 
-  it('changes the slide only a little where players stand, and nothing without a reserve', () => {
+  it('keeps Glitch\'s slide mid-street and slows only near the right end (#969), nothing without a reserve', () => {
+    const ease = RESERVE * EDGE_REACH_EASE;
     for (const cam of [0, 1200, 2500, 4000, W - VIEW]) {
       const was = parallaxLayerOffset(woods, cam, 0, VIEW, 408, W, H).x;
       assert.equal(parallaxLayerOffset(woods, cam, 0, VIEW, 408, W, H, NaN, 0).x, was, 'Classic, a phone upright: the old slide');
       const now = parallaxLayerOffset(woods, cam, 0, VIEW, 408, W, H, NaN, RESERVE).x;
-      // A layer k of the way to the street's size moves at most k x the reserve x cam / reach.
-      assert.ok(Math.abs(now - was) <= RESERVE * (cam / (W - VIEW + RESERVE)) + 1e-9, `${cam}: ${now - was}`);
+      if (cam <= camEnd - ease) assert.equal(now, was, `${cam}: Glitch's slide mid-street`);
+      else assert.ok(Math.abs(now - was) <= RESERVE + 1e-9, `${cam}: ${now - was}`);
     }
-    // The far woods pass on screen at 86% of the camera's pace, not 92%.
-    const pace = (reach) => 1 - (parallaxLayerOffset(woods, 1001, 0, VIEW, 408, W, H, NaN, reach).x - parallaxLayerOffset(woods, 1000, 0, VIEW, 408, W, H, NaN, reach).x);
-    assert.ok(Math.abs(pace(0) - 0.92) < 0.005 && Math.abs(pace(RESERVE) - 0.864) < 0.005, `${pace(0)} ${pace(RESERVE)}`);
+    // The far woods pass on screen at 92% of the camera's pace mid-street (Glitch's), slower at the end.
+    const pace = (cam, reach) => 1 - (parallaxLayerOffset(woods, cam + 1, 0, VIEW, 408, W, H, NaN, reach).x - parallaxLayerOffset(woods, cam, 0, VIEW, 408, W, H, NaN, reach).x);
+    assert.ok(Math.abs(pace(1000, 0) - 0.92) < 0.005 && Math.abs(pace(1000, RESERVE) - 0.92) < 0.005, `${pace(1000, 0)} ${pace(1000, RESERVE)}`);
+    assert.ok(pace(camEnd - 2, RESERVE) < 0.35, `${pace(camEnd - 2, RESERVE)}`);
   });
 
   it('keeps the walking layers, the street-size layers and narrow streets on the street\'s slide', () => {

@@ -2168,11 +2168,12 @@ export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, street
  * `reach` px further (its reserve), so a layer kept on that slide ended short of the view's edge
  * by its share of the reserve, and past the end only a fill could stand there (the edge columns,
  * a band of one colour). A far layer (behind the middleground and narrower than the street: sky,
- * hills, far woods) now slides over the reachable width, W - vpW + reach, so its own art covers
- * the view to its edge at the furthest the camera goes: nothing doubled, nothing made up. It
- * slides a little slower (Gregarious Grange's far woods, at a 1000 px view with the open drawer's
- * 322 px reserve: 86% of the camera's pace against 92%) and stands where it did at the left
- * end. A layer the street's size or wider, the middleground and the layers
+ * hills, far woods) now reaches the end of the reachable width, W - vpW + reach, so its own art
+ * covers the view to its edge at the furthest the camera goes: nothing doubled, nothing made up.
+ * It slides as Glitch's did over the rest of the street and slower only over the last
+ * EDGE_REACH_EASE reserves (#969: a slower slide across the whole street lined Pitika Parse's far
+ * notch up with an opening in the middleground mid-street, the sky showing through), and stands
+ * where it did at the left end. Returns the slide width for `camX` (camX / the slide's progress). A layer the street's size or wider, the middleground and the layers
  * in front (the walk's own art: platforms, trees and ground drawn to the platforms) keep the
  * street's slide and end at the street's end. Never under the camera itself, so a camera past
  * the expected reach (the reserve easing as the drawer opens) leaves no gap. 0 reach (Classic,
@@ -2183,8 +2184,28 @@ export function parallaxSlideWidth(layer, camX, vpW, streetW, reach = 0) {
   if (!(maxX > 0) || !parallaxLayerReaches(layer, streetW, vpW)) return maxX;
   const r = Math.max(0, Number(reach) || 0);
   if (!(r > 0)) return maxX;
-  return Math.max(maxX + r, Number(camX) || 0);
+  const cam = Number(camX) || 0;
+  const end = maxX + r;
+  // #969 (Pitika Parse, main's call 2026-12-04): the slower slide only near the right end. Over the
+  // rest of the street a far layer slides as Glitch's did (LocationRenderer.as 1134-1150, over
+  // W - vpW), so its notches line up with the middleground where they did there; over the last
+  // EDGE_REACH_EASE x the reserve it eases from Glitch's pace to reach its right end at `end`.
+  const ease = r * EDGE_REACH_EASE;
+  const start = end - ease;
+  if (start <= 0) return Math.max(end, cam);
+  if (cam <= start) return maxX;
+  if (cam >= end) return cam;
+  const t = cam - start;
+  // p(cam): Glitch's cam / maxX up to `start`, then a quadratic with the same slope there that reaches 1 at `end`.
+  const p = start / maxX + t / maxX - (r / maxX) * (t / ease) ** 2;
+  return cam / p;
 }
+
+/**
+ * #969: the ease window of the edge reach's slower slide, in reserves (parallaxSlideWidth). 3 keeps
+ * the slide monotonic (2 or more) and ends it at a third of Glitch's pace at the furthest reach.
+ */
+export const EDGE_REACH_EASE = 3;
 
 /** PURE (EDGE REACH): a layer that slides over the reachable width: a far one (behind the middleground) narrower than a street wider than the view. */
 export function parallaxLayerReaches(layer, streetW, vpW) {

@@ -46,7 +46,7 @@ import {
   trantsformOutcome,
   usePotion,
 } from '../public/js/potions.js?v=4f4c996d';
-import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=1de1eaa2';
+import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=c4b264a1';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=c9d5d1d3';
 import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=1fe5d977';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
