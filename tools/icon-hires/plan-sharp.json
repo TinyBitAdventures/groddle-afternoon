@@ -287,6 +287,11 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/basic_omelet/basic_omelet.swf",
   "frame": "iconic"
  },
+ "beaker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/beaker/beaker.swf",
+  "frame": 91,
+  "note": "issue #3 (smooth2): frame 91 is the iconic scene, the empty beaker the 1x icon shows; the earlier 3x showed a full one"
+ },
  "beam": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/beam/beam.swf",
   "frame": "iconic"
@@ -627,6 +632,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/misc/crying_gas/crying_gas.swf",
   "frame": "iconic"
  },
+ "crystallizer": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/crystallizer/crystallizer.swf",
+  "frame": 101
+ },
  "crystallizer_broken": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/crystallizer/crystallizer.swf",
   "frame": "broken_iconic"
@@ -879,6 +888,11 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/expensive_grilled_cheese/expensive_grilled_cheese.swf",
   "frame": "iconic"
  },
+ "extremely_hallowed_shrine_powder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/extremely_hallowed_shrine_powder/extremely_hallowed_shrine_powder.swf",
+  "frame": 95,
+  "note": "issue #3 (smooth2): frame 95 (scene '1', one charge left) is the state the 1x icon shows; frame 1 is the full jar"
+ },
  "face_smelter": {
   "swf": "~/Documents/glitch-audit/glitch-items/drink/face_smelter/face_smelter.swf",
   "frame": "iconic"
@@ -887,9 +901,19 @@
   "swf": "~/Documents/glitch-audit/glitch-items/quest_items/faded_heart/faded_heart.swf",
   "frame": "iconic"
  },
+ "fairly_hallowed_shrine_powder": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fairly_hallowed_shrine_powder/fairly_hallowed_shrine_powder.swf",
+  "frame": 95,
+  "note": "issue #3 (smooth2): frame 95 (scene '1', one charge left) is the state the 1x icon shows; frame 1 is the full jar"
+ },
  "fancy_pick": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/pick/fancy_pick/fancy_pick.swf",
   "frame": "iconic"
+ },
+ "fertilidust": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fertilidust/fertilidust.swf",
+  "frame": 95,
+  "note": "issue #3 (smooth2): frame 95 (scene '1', one charge left) is the state the 1x icon shows; frame 1 is the full jar"
  },
  "fertilidust_lite": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/fertilidust_lite/fertilidust_lite.swf",
@@ -1406,6 +1430,11 @@
  "metal_rod": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/metal_rod/metal_rod.swf",
   "frame": "iconic"
+ },
+ "metalmaker": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/metalmaker/metalmaker.swf",
+  "frame": 1,
+  "note": "issue #3 (smooth2): root frame 1 (assembled) is the shipped icon; the iconic label (245) is another state"
  },
  "metalmaker_mechanism": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/metalmaker_mechanism/metalmaker_mechanism.swf",
