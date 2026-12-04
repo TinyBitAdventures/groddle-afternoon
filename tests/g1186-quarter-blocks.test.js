@@ -34,13 +34,13 @@ import {
   normalizeLots,
   quarterInfo,
   quarterStreet,
-} from '../public/js/quarter.js?v=dab06fa8';
+} from '../public/js/quarter.js?v=68a67901';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=0f84c694';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=b119df86';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=5e86a521';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2c3d50b7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -107,11 +107,20 @@ describe('two blocks, each its own street, lots and label', () => {
         assert.ok(at?.snapped && Math.abs(at.y + block.bounds.t - lot.y) <= 1, `${lot.lot} on the floor`);
         const art = doorSaleArt(lot.sprite);
         assert.ok(art && existsSync(join(root, 'public', art)), `${lot.sprite} has a For Sale sign`);
-        if (i) assert.equal(lot.x - lots[i - 1].x, QUARTER_LOT_STEP);
+        // A block laid where a picture stands its houses (Isalan Interval Quarter's lotXs) keeps their places; the rest step 565 px.
+        if (i) {
+          if (b.lotXs) {
+            assert.ok(lot.x - lots[i - 1].x >= left + right, `an owner's house fits between ${lots[i - 1].lot} and ${lot.lot}`);
+            assert.ok(lots[i - 1].x + lots[i - 1].w / 2 <= lot.x - lot.w / 2, `${lots[i - 1].lot} and ${lot.lot} do not overlap`);
+          } else assert.equal(lot.x - lots[i - 1].x, QUARTER_LOT_STEP);
+        }
       }
       assert.ok(left + right <= QUARTER_LOT_STEP);
-      assert.ok(lots[0].x - left > block.signposts[0].x + 40, 'clear of the signpost');
-      assert.ok(lots.at(-1).x + right <= block.bounds.r, 'inside the street');
+      // The block's signpost: at its left end, or (Isalan Interval Quarter, as its picture) between two houses.
+      const sx = block.signposts[0].x;
+      assert.ok(lots[0].x - left > sx + 40 || lots.some((l, i) => i && lots[i - 1].x + lots[i - 1].w / 2 < sx - 75 && sx + 75 < l.x - l.w / 2), 'clear of the signpost');
+      assert.ok(lots[0].x - Math.max(left, lots[0].w / 2) >= block.bounds.l, 'inside the street');
+      assert.ok(lots.at(-1).x + Math.max(right, lots.at(-1).w / 2) <= block.bounds.r, 'inside the street');
     });
   }
 });

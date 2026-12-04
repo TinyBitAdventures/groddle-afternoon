@@ -19,7 +19,7 @@
  * - the day's quoins as a row in the player menu (open question 9);
  * - the face's avatar, and the player's name over it online.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=602f8c9d';
+import { uiState, onUiModeChange } from './ui-mode.js?v=23bd0530';
 import { classicArtUrl } from './classic-art.js?v=37201593';
 
 /** PURE: a ring's share 0..1 from its stroke-dasharray ("63.5 100"). */

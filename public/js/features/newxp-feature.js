@@ -169,7 +169,7 @@ import {
 } from '../newxp-replay.js?v=88ff0bdf';
 import { getQuestCatalog } from '../content-catalogs.js?v=9d41e22e';
 import { locationEventsApi } from './location-events-feature.js?v=09b987ce';
-import * as kit from '../quest-rooms/kit.js?v=5e27fd05';
+import * as kit from '../quest-rooms/kit.js?v=e6997b1c';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
 import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';

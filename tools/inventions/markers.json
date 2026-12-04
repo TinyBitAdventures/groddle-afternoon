@@ -1515,6 +1515,7 @@
   },
   "public/js/quarter.js": {
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",
+    "invented: * (inventions:": "alakol-quarter-block",
     "invented: * Evoke's own art made flat (composeBlockBase; inventions:": "bortola-quarter-block",
     "invented: * The remake's own (inventions:": "shared-quarter-lots",
     "invented: * The remake's own (inventions: tower-apartments): an apartment's door opens": "tower-apartments",

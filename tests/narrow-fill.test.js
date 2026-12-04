@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { narrowFillScale, sceneViewWidthCap, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=9dc098ec';
+import { narrowFillScale, sceneViewWidthCap, stageFor, zoomMovesStage } from '../public/js/location-view.js?v=0cd392dd';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

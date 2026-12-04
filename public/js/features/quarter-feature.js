@@ -54,13 +54,13 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=7964eb53';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=0f84c694';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d281b3c6';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d92eef75';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=b119df86';
 import { homeStreetLayout } from '../home-cultivation.js?v=ad73d150';
 import { signpostX } from '../home-street-fixtures.js?v=e0d3e493';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=a260b572';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=66d4e32c';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=2c8870c3';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=3f6504fc';
 import {
@@ -109,7 +109,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=dab06fa8';
+} from '../quarter.js?v=68a67901';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

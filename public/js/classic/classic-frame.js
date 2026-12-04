@@ -18,8 +18,8 @@
  *   player's own Modern choice; leaving Classic hands it back (restore()).
  * - window.groddleClassic for QA: the mode, the measured view and the pure layout.
  */
-import { uiState, onUiModeChange } from './ui-mode.js?v=602f8c9d';
-import { classicLayout, railFor } from './classic-layout.js?v=6d594de2';
+import { uiState, onUiModeChange } from './ui-mode.js?v=23bd0530';
+import { classicLayout, railFor } from './classic-layout.js?v=194280e4';
 import { worldZoom } from '../world-zoom.js?v=917f486e';
 
 const VARS = ['--cv-x', '--cv-y', '--cv-w', '--cv-h', '--cv-right', '--cband-h', '--cu-n'];

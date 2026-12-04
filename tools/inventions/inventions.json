@@ -6311,6 +6311,30 @@
    ]
   },
   {
+   "id": "alakol-quarter-block",
+   "title": "Isalan Interval Quarter, 1100 block: an Alakol block street composed from Isalan Interval's own art on one flat floor, with Tiny Speck's Alakol houses",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "QUARTERS (Isalan Interval Quarter), composeBlockBase, ALAKOL_HOUSES"
+    },
+    {
+     "file": "public/assets/streets/GQRII1100BLOCK1.json"
+    },
+    {
+     "file": "public/assets/streets/GCR137T2HK123RR.json",
+     "symbol": "signpost_quarter"
+    }
+   ],
+   "why": "Alakol had three quarter templates (inc_data_pols_prod.js alakol_01..03, LIF1C7LAUF32C8K, LIF1C8HBUF32FEA, LIF11NOK3F42L46) and all are lost. Players' places name quarters off Isalan Interval (house 4422; a snap on the street, \"my old housing quarters\"), Jadraan Fix (5491), Stora Rede (4479) and Ojan Repine (5208); the Glitchen wiki keeps a picture of a whole Isalan Interval Quarter block (seven white Alakol houses in a row on a flat terrace under Alakol's cliffs and trees, a signpost and mailbox between the third and fourth), so the quarter hangs off Isalan Interval (hub 76). Tiny Speck's: the five Alakol house decos (pol_ext_alakol.swf door_asset_alakol_1..5, CC0, with their For Sale signs), in the picture's order. Ours: the block street is composed from Isalan Interval (GCR137T2HK123RR, CC0): its sky gradient and every layer with its filters and decos as they are, 6000 px as it is; the cave at its left end (penaltybox rock, heights mounds, bandaids and toppers, in the middleground and before it), the rock face at its right end (heights_face_rock_2) and its fallen logs (tree_dead_1, tree_dead_2) left out, the rest set on one flat floor at y -100; one floor platform. The seven lots stand where the picture's houses stand (8, 22, 34, 51, 64, 80 and 93 hundredths along) and are numbered by that place (08, 22, 34, 51, 64, 79, 91: the attested Alakol numbers 08, 22, 79 and 91 fit it). The QUARTER signpost stands at x -600 on Isalan Interval, the block's signpost at x -444 where the picture has it.",
+   "ruling": "Austin 2026-12-04 (I208): \"Let's open up Alakol for a housing quarter.\" Isalan Interval chosen by lane alakolq1204 (its whole-block picture survives); same claim rules and price as the other quarters",
+   "rows": [
+    "G1186"
+   ]
+  },
+  {
    "id": "home-quarter-arm",
    "title": "The home street's signpost has an arm to its owner's Quarter lot, on the top row pointing right, opposite Back to Ur",
    "kind": "UI",

@@ -82,7 +82,7 @@ describe('the zone schema (docs/level-builder/zone.schema.json)', () => {
     const dir = join(root, 'public/assets/streets');
     // Tiny Speck's 1,460, the 15 abandoned-tower floors (G144), Louise Pasture Villa (G371), the Interrogation room (G352), the two practice streets (G682), the Quarters' three blocks (G1186) and the Group Halls of Archimedes Acres and Doon Way (G1312) and their machine rooms (GHALLROOM00692/697); a published zone's streets (GZ, spec 11) are checked by tests/zones.test.js.
     const files = readdirSync(dir).filter((f) => /^[GL][A-Z0-9]+\.json$/.test(f) && !/^[GL]Z[A-Z0-9]{13}\.json$/.test(f));
-    assert.equal(files.length, 1486);
+    assert.equal(files.length, 1487); // + Isalan Interval Quarter's block (G1186)
     const bad = [];
     for (const f of files) {
       const errors = street(JSON.parse(readFileSync(join(dir, f), 'utf8')), { limit: 3 });
@@ -125,9 +125,9 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
 
   it('has one row per library deco, with layer usage, sizes and flags', () => {
     const manifest = json('public/assets/decos/manifest.json');
-    assert.equal(cat.count, 2999); // + the group hall clubhouse and mansion (js/group-hall-upgrades.js HALL_BUILDINGS), door_asset_striped_01a_newxpblack (G962, Mental Block), + rook_hall_placeholder_painting_frame (the Stoot shrine's empty frame), + door_asset_apartment_pol (apartments), + apartment_room (the apartment itself, js/apartment.js)
+    assert.equal(cat.count, 3004); // + the five Alakol houses (door_asset_alakol_1..5, Isalan Interval Quarter's lots, drawn by js/features/quarter-feature.js), + the group hall clubhouse and mansion (js/group-hall-upgrades.js HALL_BUILDINGS), door_asset_striped_01a_newxpblack (G962, Mental Block), + rook_hall_placeholder_painting_frame (the Stoot shrine's empty frame), + door_asset_apartment_pol (apartments), + apartment_room (the apartment itself, js/apartment.js)
     assert.equal(cat.decos.length, manifest.length);
-    assert.equal(cat.streetsScanned, 1486); // + the two practice streets (G682), the Quarters' three blocks (G1186), the Group Halls of Archimedes Acres and Doon Way (G1312) and their machine rooms
+    assert.equal(cat.streetsScanned, 1487); // + Isalan Interval Quarter's block, + the two practice streets (G682), the Quarters' three blocks (G1186), the Group Halls of Archimedes Acres and Doon Way (G1312) and their machine rooms
     assert.deepEqual(cat.decos.map((d) => d.name), [...manifest].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
     const placed = cat.decos.filter((d) => !d.neverPlaced);
     // The Interrogation room (G352) is the first street to place bureaucratic_hall_waitingroom_1: 138 before.
@@ -135,12 +135,12 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // G1312: the Group Hall street's ladder is the first to place the basicWood ladder tiles (136 since).
     // + apartment_room (the apartment, js/apartment.js): placed by its scene's code, not by a street.
     // + the group hall clubhouse and mansion: placed by js/group-hall-upgrades.js hallStreetAt as the hall grows, not by a street file.
-    assert.equal(cat.decos.length - placed.length, 139, 'spec 2.4: 139 library decos never placed (the Enchanted Forest door is a door sprite)');
+    assert.equal(cat.decos.length - placed.length, 144, 'spec 2.4: 144 library decos never placed (the five Alakol houses are the quarter feature\'s lots) (the Enchanted Forest door is a door sprite)');
     assert.ok(placed.every((d) => Object.keys(d.layers).length > 0 && d.drawn && d.streets > 0));
     assert.ok(cat.decos.every((d) => Object.keys(d.layers).every((r) => LAYER_ROLES.includes(r))));
     assert.ok(cat.decos.every((d) => Array.isArray(d.size2) && d.size2.length === 2));
     const total = cat.decos.reduce((n, d) => n + d.placements, 0);
-    assert.ok(total > 550000 && total <= 558357, `placements ${total}`); // + 1,371 on the 15 tower floors (G144), + 28 on Winter Walk (round 5), + the Quarter's blocks (G1186; + 330 on the 1200 block, Herring Bone Hatch's decos; + 339 on Mien Evoke Quarter's 1100 block, Mien Evoke's decos), + unnnn's frame, + 211 on Archimedes Acres's Group Hall (G1312: Fanfoot Flare's decos, the hut and its ladder's 7 tiles), + 163 on Doon Way's (Verdant Green's decos, the hut and 7 tiles)
+    assert.ok(total > 550000 && total <= 558478, `placements ${total}`); // + 121 on Isalan Interval Quarter's 1100 block (Isalan Interval's decos less its cave and rock), + 1,371 on the 15 tower floors (G144), + 28 on Winter Walk (round 5), + the Quarter's blocks (G1186; + 330 on the 1200 block, Herring Bone Hatch's decos; + 339 on Mien Evoke Quarter's 1100 block, Mien Evoke's decos), + unnnn's frame, + 211 on Archimedes Acres's Group Hall (G1312: Fanfoot Flare's decos, the hut and its ladder's 7 tiles), + 163 on Doon Way's (Verdant Green's decos, the hut and 7 tiles)
     const bush = cat.decos.find((d) => d.name === 'bush_3');
     assert.equal(bush.family, 'bush');
     assert.equal(bush.source, 'groddle1.swf#bush_3');
@@ -148,7 +148,7 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // + 4 with 3x files from the sharpness round (Firebog ground fronts, 2026-11-12); + 8 SWF renders of exports that lost a bitmap fill (G1169);
     // - 21 whose only hard edges were FFDec's seams, now sealed, so 3x adds nothing over the 2x file (G1162);
     // + 18 SWF renders of low-resolution exports (G1172); + the apartment door (apartments, 2026-11-29); + apartment_room (2026-11-30)
-    assert.equal(cat.decos.filter((d) => d.hires).length, 2347);
+    assert.equal(cat.decos.filter((d) => d.hires).length, 2352); // + the five Alakol houses (2026-12-04)
     assert.equal(cat.decos.filter((d) => d.animated).length > 0, true);
   });
 

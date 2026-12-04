@@ -35,6 +35,9 @@
  *
  * Mien Evoke Quarter's block (Bortola) has no such street to lay it on: it is composed from Mien
  * Evoke's own art made flat (composeBlockBase; inventions: bortola-quarter-block).
+ * Isalan Interval Quarter's block (Alakol) likewise, from Isalan Interval's own art, with Tiny Speck's
+ * five Alakol house decos (pol_ext_alakol) where the Glitchen wiki's picture of the block stands them
+ * (inventions: alakol-quarter-block).
  *
  * The remake's own (inventions: shared-quarter-lots):
  * - Marylpole Mount Quarter, 1100 and 1200 blocks: Marylpole Mount (Groddle Meadow) had a quarter
@@ -199,6 +202,15 @@ function apartmentQuarter({ id, tower }) {
  * - 1100: Mien Evoke's sky, hills, pines, filters and ground decos, the raised mounds left out and
  *   the rest set on one flat floor, widened to 6000 px by repeating a stretch of each layer; ten
  *   meadow house decos as the For Sale houses (the wiki's 1400 block shows the same meadow houses).
+ * Isalan Interval Quarter (Alakol, hub 76; Austin 2026-12-04, I208: players asked for Alakol, where they
+ * lived). Alakol's three quarter templates (alakol_01..03) are lost; players' houses name quarters off
+ * Isalan Interval (4422), Jadraan Fix (5491), Stora Rede (4479) and Ojan Repine (5208), and the Glitchen
+ * wiki keeps a picture of a whole Isalan Interval Quarter block: seven white Alakol houses in a row on a
+ * flat terrace, a signpost and mailbox between the third and the fourth. So:
+ * - 1100: Isalan Interval's sky, layers, filters and decos, 6000 px as it is, the cave at its left end, the
+ *   rock face at its right end and its fallen logs left out, the rest on one flat floor at y -100; seven
+ *   lots where the picture's houses stand, numbered by that place along the block in hundredths (`nums`,
+ *   `lotXs`: 08, 22, 79 and 91 are attested), each the picture's Alakol house (ALAKOL_HOUSES).
  */
 export const QUARTERS = Object.freeze([
   Object.freeze({
@@ -254,6 +266,50 @@ export const QUARTERS = Object.freeze([
         }),
         lotX0: -2400,
         signX: -2750,
+      }),
+    ]),
+  }),
+  Object.freeze({
+    id: 'II',
+    name: 'Isalan Interval Quarter',
+    style: 'normal',
+    parent: 'GCR137T2HK123RR',
+    parentLabel: 'Isalan Interval',
+    hubId: '76',
+    hubName: 'Alakol',
+    had: "Isalan Interval had a quarter (the Glitchen wiki's picture of the whole block, a player's house 4422 and a snap on Isalan Interval of \"my old housing quarters\")",
+    pol: QUARTER_POL,
+    // On Isalan Interval's flat middle (its floor -99 to -102 from -803 to -407, nothing raised over it), clear of its three signposts.
+    parentSignX: -600,
+    blocks: Object.freeze([
+      Object.freeze({
+        tsid: 'GQRII1100BLOCK1',
+        quarter: 'II',
+        x: 1,
+        y: 1,
+        // The wiki's picture (720 x 120 of a 6000 px street, as Isalan Interval's own): seven houses whose
+        // middles stand 8, 22, 34, 51, 64, 80 and 93 hundredths along it, and the attested Alakol house
+        // numbers 4422, 4479, 5208 and 5491 (## 08, 22, 79, 91): ## is the house's place along the block.
+        nums: Object.freeze([8, 22, 34, 51, 64, 79, 91]),
+        lotXs: Object.freeze([-2520, -1680, -960, 60, 840, 1740, 2460]),
+        compose: Object.freeze({
+          base: 'GCR137T2HK123RR',
+          width: 6000,
+          floorY: -100,
+          cutX: 0,
+          houseSet: 'alakol',
+          // The cave at its left end (its penalty-box rock, cliff and ledge, whose platforms are not kept),
+          // the rock face at its right end and the fallen logs where house 34 stands: the picture shows houses end to end.
+          drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
+          // The cave's front pieces in the layer before the middleground.
+          dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
+          ground: Object.freeze([]),
+          band: Object.freeze([]),
+          // The picture's houses, left to right: Tiny Speck's Alakol house decos (pol_ext_alakol, CC0).
+          houses: Object.freeze(['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_3', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_5']),
+        }),
+        // The picture's signpost, between the third house and the fourth (43 hundredths along).
+        signX: -444,
       }),
     ]),
   }),
@@ -635,6 +691,19 @@ export const MEADOW_HOUSES = Object.freeze({
 });
 
 /**
+ * Tiny Speck's five Alakol house decos (pol_ext_alakol, CC0) at their SWF stage size (inc_data_pols_prod.js
+ * pol_types 41-50 give the same asset_w x asset_h, to the pixel, for the Alakol and Kajuu houses):
+ * the white modern houses of Alakol's quarters.
+ */
+export const ALAKOL_HOUSES = Object.freeze({
+  door_asset_alakol_1: [754, 392], door_asset_alakol_2: [658, 370], door_asset_alakol_3: [660, 347],
+  door_asset_alakol_4: [648, 406], door_asset_alakol_5: [674, 343],
+});
+
+/** Every house deco a composed block may lay, at its size. */
+export const QUARTER_HOUSES = Object.freeze({ ...MEADOW_HOUSES, ...ALAKOL_HOUSES });
+
+/**
  * A block with no archived lot street to lay it on (block.compose: Mien Evoke Quarter's), made from
  * a street of its quarter's own region (the base, Tiny Speck's, CC0), as a template quarterStreet
  * takes (ours: no Bortola quarter template survives):
@@ -657,7 +726,8 @@ export function composeBlockBase(base, block) {
   const floorAt = (x) => groundYAt(base.platforms, Math.min(base.bounds.r - 1, Math.max(base.bounds.l + 1, x))) ?? c.floorY;
   const layers = clone(base.layers).map((layer) => {
     const mid = layer.id === 'middleground' || layer.name === 'middleground';
-    const kept = (layer.decos || []).filter((d) => !mid || !drop.has(d.sprite));
+    const gone = mid ? drop : new Set(c.dropIn?.[layer.name] || []);
+    const kept = (layer.decos || []).filter((d) => !gone.has(d.sprite));
     if (mid) for (const d of kept) d.y = Math.round(d.y + c.floorY - floorAt(d.x));
     // Middleground x is the street's (centred on 0); a parallax layer's runs 0..w from its left end.
     const w = mid ? W0 : Number(layer.w) || W0;
@@ -694,11 +764,11 @@ export function composeBlockBase(base, block) {
     platforms: [{ id: 'plat_quarter_floor', x1: -W / 2, y1: c.floorY, x2: W / 2, y2: c.floorY, pc_perm: -1, item_perm: -1 }],
     layers,
     doors: c.houses.map((sprite, i) => {
-      const size = MEADOW_HOUSES[sprite];
-      if (!size) throw new Error(`${sprite} is not a meadow house deco`);
+      const size = QUARTER_HOUSES[sprite];
+      if (!size) throw new Error(`${sprite} is not a quarter house deco`);
       return { sprite, w: size[0], h: size[1], x: i };
     }),
-    composed: { grow, floorY: c.floorY, dropped: [...(c.drop || [])] },
+    composed: { grow, floorY: c.floorY, dropped: [...(c.drop || [])], ...(c.dropIn ? { droppedIn: clone(c.dropIn) } : {}) },
   };
 }
 
@@ -711,7 +781,7 @@ export function quarterLots(template, block = QUARTER_BLOCKS[0]) {
   const doors = [...(template.doors || [])].sort((a, b) => a.x - b.x);
   if (!doors.length) throw new Error(`${template.label} has no house lots`);
   return blockLots(block).map((lot, i) => {
-    const x = block.lotX0 + i * QUARTER_LOT_STEP;
+    const x = block.lotXs ? block.lotXs[i] : block.lotX0 + i * QUARTER_LOT_STEP;
     const y = groundYAt(template.platforms, x);
     if (y == null) throw new Error(`${template.label} has no floor under lot ${lot}`);
     const door = doors[i % doors.length];
@@ -804,8 +874,13 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
   if (signY == null) throw new Error(`${template.label} has no floor under the block's signpost`);
   const first = block === q.blocks[0];
   const W = template.bounds.r - template.bounds.l;
+  // A block laid with the Alakol houses (Isalan Interval Quarter's) says so; the meadow blocks' words stay as they were.
+  const alakol = composed && block.compose.houseSet === 'alakol';
+  const N = `${n[0].toUpperCase()}${n.slice(1)}`;
   return {
-    source: composed
+    source: alakol
+      ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its end cave and rock left out, ${W} px wide as it is, with ${n} Alakol house decos (pol_ext_alakol, CC0) as the lots`
+      : composed
       ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its raised mounds left out and widened to ${W} px, with ${n} meadow house decos (pol_ext_meadow, CC0) as the lots`
       : `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time); ${template.label}'s geometry and decos (${block.template}, tinyspeck/glitch-locations locations-xml.zip, CC0) with its ${n} meadow house decos as the lots${again}`,
     reconstructed: true,
@@ -840,10 +915,14 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
       street: composed
         ? `groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and ${q.hubName}'s quarter templates (inc_data_pols_prod.js) are among the 54 of 55 lost.`
         : 'groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and 54 of the 55 templates are lost.',
-      geometry: composed
+      geometry: alakol
+        ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street, as the Glitchen wiki's picture of ${q.name} shows its block: its sky gradient, hills, trees, filters and ground decos, the cave at its left end, the rock face at its right end and its fallen logs (${template.composed.dropped.join(', ')}; before the middleground ${Object.values(template.composed.droppedIn || {}).flat().join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, ${W} px wide as it is (ours).`
+        : composed
         ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street: its sky gradient, hills, pines, filters and ground decos, its raised dirt mounds (${template.composed.dropped.join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, a stretch of each layer repeated to make it ${W} px wide (ours).`
         : `${template.label} (hub 28), an archived meadow street of ${n} numbered house lots: its sky, hills, trees and ${flat ? 'flat' : 'rolling'} ground as they are.`,
-      lots: composed
+      lots: alakol
+        ? `${N} of Tiny Speck's Alakol house decos (pol_ext_alakol), in the order and at the places the wiki's picture of ${q.name} shows them, as the For Sale houses. Numbers ## are a house's place along the block in hundredths, as the picture's houses stand and the Alakol house numbers players kept (4422 Isalan Interval Quarter, 4479 Stora Rede Quarter, 5208 Ojan Repine Quarter, 5491 Jadraan Fix Quarter).`
+        : composed
         ? `${n[0].toUpperCase()}${n.slice(1)} of Tiny Speck's meadow house decos (pol_ext_meadow), as the wiki's picture of ${q.name} shows the same houses, as the For Sale houses; spaced 565 px apart for the players' houses (G796). Numbers x5 as on Koita Clutter Quarter, 3300 block (video zOpNCk8f-fs).`
         : `Its ${n} meadow house decos, in order${again}, as the For Sale houses; spaced 565 px apart for the players' houses (G796). Numbers x5 as on Koita Clutter Quarter, 3300 block (video zOpNCk8f-fs).`,
       name: `generate_label: '<Name> Quarter, <x><y>00 block'. ${q.had}; this is the grid's ${first ? 'first block' : `block at column ${block.x}, row ${block.y}`}.`,
