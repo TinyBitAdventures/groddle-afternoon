@@ -20,7 +20,7 @@
  *   (&as=online, js/map-visit.js: nothing there saves back), with "Fresh character" beside them for
  *   a fresh practice copy. The name comes from groddle/v1/me; with none, Play stays a fresh copy.
  *
- * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, session(), drafts(), setDrafts(list),
+ * ctx: { el, btn, field, root, bar, api, say, failed, searchStreets, streetGroups, session(), drafts(), setDrafts(list),
  *   openDraft(id, key), commitZone(ops, label), closeDraft(), newStreet(), saveNow(), hide: [elements],
  *   playBtn, playTest({ fresh }) }.
  */
@@ -224,7 +224,7 @@ export function mountPlayerMode(ctx) {
   const fromTemplate = el('input', { type: 'radio', name: 'map-start', value: 'template', checked: true });
   const fromStreet = el('input', { type: 'radio', name: 'map-start', value: 'street' });
   const search = el('input', { type: 'search', name: 'map-street-search', 'aria-label': 'A street from the game', placeholder: 'Find a street', autocomplete: 'off', spellcheck: 'false' });
-  const results = el('ul', { class: 'builder-results', role: 'listbox', 'aria-label': 'Streets from the game', 'data-builder-map-streets': '' });
+  const results = el('div', { class: 'builder-results builder-regions', 'aria-label': 'Streets from the game', 'data-builder-map-streets': '' });
   const chosen = el('p', { class: 'builder-sub', 'data-builder-map-chosen': '' });
   const note = el('p', { class: 'builder-sub', role: 'status', 'aria-live': 'polite' });
   const streetPart = el('div', { class: 'builder-form', hidden: true }, search, results, chosen,
@@ -245,14 +245,16 @@ export function mountPlayerMode(ctx) {
     if (!streetsList) {
       try { streetsList = await api.streets(); } catch (err) { failed(err); streetsList = []; }
     }
-    const found = ctx.searchStreets(streetsList, search.value, 30);
-    results.replaceChildren(...found.map((s) => el('li', {}, el('button', {
+    // #968: every street, by region (folding groups, the search on top); a search opens its groups.
+    const query = search.value.trim();
+    const found = ctx.searchStreets(streetsList, query, Infinity);
+    results.replaceChildren(...(found.length ? ctx.streetGroups(el, found, (s) => el('button', {
       type: 'button',
       class: 'builder-result',
       'data-tsid': s.tsid,
       'aria-pressed': String(pick?.tsid === s.tsid),
       onclick: () => choose(s),
-    }, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.hub || ''}` })))));
+    }, el('b', { text: s.label })), { open: Boolean(query) }) : [el('p', { class: 'builder-sub', text: 'No street by that name.' })]));
   }
   function choose(s) {
     pick = s ? { tsid: s.tsid, label: s.label } : null;

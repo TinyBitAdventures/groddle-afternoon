@@ -225,6 +225,10 @@ body.builder-page > main.builder {
 .builder-dialog h2 { margin: 0 0 .5rem; font-size: 1.15em; }
 .builder-dialog input[type="search"] { width: 100%; box-sizing: border-box; margin: .3rem 0 .5rem; }
 .builder-results { max-height: 50vh; overflow: auto; margin-bottom: .6rem; }
+/* #968: the long street lists, folded by region (editor.js streetGroups). */
+.builder-region-list { list-style: none; margin: 0 0 .3rem; padding: 0 0 0 .6rem; }
+.builder-region > summary { cursor: pointer; padding: .3rem .2rem; border-bottom: 1px solid var(--row-line); }
+.builder-region > summary:hover { background: var(--track); }
 .builder-form { display: grid; gap: .55rem; }
 .builder-fieldset { border: 1px solid var(--border); border-radius: 10px; padding: .4rem .7rem .6rem; display: grid; gap: .45rem; }
 .builder-fieldset[hidden] { display: none; }

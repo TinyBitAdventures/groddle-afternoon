@@ -48,7 +48,7 @@ import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loa
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=c655652b';
 import { createBuilderApi, createMapsApi } from './api.js?v=c91d917f';
 import { isPlayerMode, playerRefusal, mapPlayUrl, createIdleSaver, draftFromQuery, notAllowedWords, mirrorHubName, communityValidation } from './player-mode.js?v=45eb1024';
-import { mountPlayerMode } from './editor-player.js?v=a2cb7ce1';
+import { mountPlayerMode } from './editor-player.js?v=72518bd4';
 import { mountPlayerArt } from './editor-player-art.js?v=a55ec4ea';
 import { mountAgentAccess } from './editor-agent-access.js?v=90292261';
 import { shownArtName } from './player-art.js?v=f7426e2d';
@@ -186,6 +186,46 @@ export function searchStreets(list, query, limit = 30) {
   }
   out.sort((a, b) => a[0] - b[0] || String(a[1].label).localeCompare(String(b[1].label)));
   return out.slice(0, limit).map(([, s]) => s);
+}
+
+/** #968: what a street with no region is listed under. */
+export const NO_REGION = 'Other places';
+
+/**
+ * PURE (#968): streets grouped by region (their hub) for the long street lists: [{ region, streets }],
+ * the draft's own streets first ('this draft'), then the regions A to Z, each group's streets in the
+ * order given (searchStreets' order).
+ */
+export function streetsByRegion(list) {
+  const groups = new Map();
+  for (const s of list || []) {
+    const region = String(s?.hub || '').trim() || NO_REGION;
+    if (!groups.has(region)) groups.set(region, []);
+    groups.get(region).push(s);
+  }
+  const rank = (r) => (r === 'this draft' ? 0 : r === NO_REGION ? 2 : 1);
+  return [...groups.entries()]
+    .sort(([a], [b]) => rank(a) - rank(b) || a.localeCompare(b))
+    .map(([region, streets]) => ({ region, streets }));
+}
+
+/** PURE (#968): the line under a street list cut at `shown` of `total` matches ('' when nothing is cut). */
+export function cutListWords(shown, total) {
+  const n = Number(total) || 0;
+  const k = Number(shown) || 0;
+  return n > k ? `Showing ${k} of ${n} streets. Type more of a name to find the rest.` : '';
+}
+
+/**
+ * #968: a street list as folding region groups (streetsByRegion): every street, each region a
+ * <details> that opens with a click, all open while searching (`open`) or when there is one group.
+ * `item(street)` makes each row's button.
+ */
+export function streetGroups(el, list, item, { open = false } = {}) {
+  const groups = streetsByRegion(list);
+  return groups.map(({ region, streets }) => el('details', { class: 'builder-region', 'data-builder-region': region, ...(open || groups.length === 1 ? { open: true } : {}) },
+    el('summary', {}, el('b', { text: region }), el('span', { class: 'builder-sub', text: ` ${streets.length}` })),
+    el('ul', { class: 'builder-region-list' }, ...streets.map((s) => el('li', {}, item(s))))));
 }
 
 /** PURE: layers in panel order: front first (highest z), then by their order in the file. */
@@ -1682,13 +1722,18 @@ async function boot() {
 
   // —— Signpost arms (connects) ——
   /** Streets an arm can lead to: this draft's other streets, then the shipped ones. */
+  const ARM_TARGETS_SHOWN = 8;
   async function armTargets(query) {
     if (!S.shippedList && !player) {
       try { S.shippedList = await api.streets(); } catch (err) { failed(err); S.shippedList = []; }
     }
     const own = S.mode === 'draft' ? S.session.zone.streets.filter((r) => r.key !== S.streetKey).map((r) => ({ tsid: r.street.tsid, label: r.street.label, hub: 'this draft', key: r.key, hubId: r.street.hubId })) : [];
     // A player map's roads lead only to its own streets.
-    return searchStreets([...own, ...(player ? [] : S.shippedList)], query, 8);
+    // #968: the eight best, and how many more there are (cutListWords).
+    const all = searchStreets([...own, ...(player ? [] : S.shippedList)], query, Infinity);
+    const shown = all.slice(0, ARM_TARGETS_SHOWN);
+    shown.total = all.length;
+    return shown;
   }
   /** A target street's JSON: a draft street from the zone, a shipped one fetched once. */
   async function targetStreet(target) {
@@ -1793,11 +1838,13 @@ async function boot() {
     const results = el('ul', { class: 'builder-results builder-arm-results', 'aria-label': 'Streets to link to' });
     const fill = async () => {
       const found = await armTargets(search.value);
+      const cut = cutListWords(found.length, found.total);
       results.replaceChildren(...found.map((t) => el('li', {}, el('button', {
         type: 'button',
         class: 'builder-result',
         onclick: () => addArm(post, t),
-      }, el('b', { text: t.label }), el('span', { class: 'builder-sub', text: ` ${t.hub || ''} · ${t.tsid}` })))));
+      }, el('b', { text: t.label }), el('span', { class: 'builder-sub', text: ` ${t.hub || ''} · ${t.tsid}` })))),
+      ...(cut ? [el('li', { class: 'builder-sub', 'data-builder-cut': '', text: cut })] : []));
     };
     search.addEventListener('input', fill);
     add(el('h3', { class: 'builder-h3', text: 'Add an arm' }), search, results);
@@ -2784,7 +2831,7 @@ async function boot() {
   if (player) {
     forkBtn.textContent = 'Start from this street';
     playerUi = mountPlayerMode({
-      el, btn, field, root, bar, api, say, failed, searchStreets,
+      el, btn, field, root, bar, api, say, failed, searchStreets, streetGroups,
       hide: [newDraftBtn],
       session: () => S.session,
       drafts: () => S.drafts,
@@ -2927,7 +2974,7 @@ async function boot() {
 
   // Open street: search the shipped streets and the draft's own.
   const openInput = el('input', { type: 'search', 'aria-label': 'Street name or id', placeholder: 'Street name or id', autocomplete: 'off', spellcheck: 'false' });
-  const openList = el('ul', { class: 'builder-results', role: 'listbox', 'aria-label': 'Streets' });
+  const openList = el('div', { class: 'builder-results builder-regions', 'aria-label': 'Streets', 'data-builder-open-streets': '' });
   const openDialog = el('dialog', { class: 'builder-dialog', 'aria-labelledby': 'builder-open-title' },
     el('h2', { id: 'builder-open-title', text: 'Open a street' }),
     el('p', { class: 'builder-sub', text: 'Shipped streets open read-only; fork one into a draft to change it.' }),
@@ -2939,12 +2986,14 @@ async function boot() {
       try { S.shippedList = await api.streets(); } catch (err) { failed(err); S.shippedList = []; }
     }
     const own = S.mode === 'draft' ? S.session.zone.streets.map((s) => ({ tsid: s.street.tsid, label: s.street.label, hub: 'this draft', key: s.key })) : [];
-    const found = searchStreets([...own, ...S.shippedList], openInput.value);
-    openList.replaceChildren(...found.map((s) => el('li', {}, el('button', {
+    // #968: every street, by region (folding groups); a search shows every match, its groups open.
+    const query = openInput.value.trim();
+    const found = searchStreets([...own, ...S.shippedList], query, Infinity);
+    openList.replaceChildren(...(found.length ? streetGroups(el, found, (s) => el('button', {
       type: 'button',
       class: 'builder-result',
       onclick: () => { openDialog.close(); if (s.key) openDraftStreet(s.key); else openShipped(s.tsid); },
-    }, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.hub || ''} · ${s.tsid}` })))));
+    }, el('b', { text: s.label }), el('span', { class: 'builder-sub', text: ` ${s.tsid}` })), { open: Boolean(query) }) : [el('p', { class: 'builder-sub', text: 'No street by that name.' })]));
   }
   openInput.addEventListener('input', fillOpen);
   openBtn.addEventListener('click', () => { openDialog.showModal(); openInput.value = ''; fillOpen(); openInput.focus(); });
