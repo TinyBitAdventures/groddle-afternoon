@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { markFormState, restoreFormState } from '../public/js/features/bug-report-feature.js?v=03bab89e';
+import { markFormState, restoreFormState } from '../public/js/features/bug-report-feature.js?v=a28b38ca';
 import { renderProbeLine } from '../public/js/render-probe.js?v=519c86ef';
 
 const root = join(import.meta.dirname, '..');
@@ -117,8 +117,8 @@ describe('#529 the report picture draws boxes and lists as the player left them'
   it('capturePictureWithUi marks the page before the copy and fixes the copy in onCloneNode', () => {
     const body = report.slice(report.indexOf('export async function capturePictureWithUi'));
     assert.match(body, /markFormState\(root\)/);
-    assert.match(body, /onCloneNode: \(clone\) => \{ maskClone\(clone\); restoreScrolls\(clone\); restoreFormState\(clone\); \}/);
-    assert.match(body, /unmark = \(\) => \{ unmarkScrolls\(\); unmarkForms\(\); \}/);
+    assert.match(body, /onCloneNode: async \(clone\) => \{ maskClone\(clone\); restoreScrolls\(clone\); restoreFormState\(clone\); await restorePseudos\(clone\); \}/);
+    assert.match(body, /unmark = \(\) => \{ unmarkScrolls\(\); unmarkForms\(\); unmarkPseudos\(\); \}/);
     assert.match(body, /unmark\?\.\(\)/);
     // The markup the report caught: the box starts ticked in both pages.
     assert.match(read('public/play/index.html'), /id="make-canmake"[^>]*checked/);

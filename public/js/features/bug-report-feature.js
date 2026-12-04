@@ -745,6 +745,139 @@ export function restoreFormState(clone) {
 }
 
 /**
+ * SHOT1204: a ::before or ::after's content as the copy should draw it. The library writes the
+ * computed value back with its quotes taken out, so alt text (`"" / ""`, `"✓" / ""`) came out as a
+ * drawn "/" (the Modern top bar's icons, Nov 30). Returns { main, alt } (main: the value before
+ * the alt text's slash, alt: whether there was one), or null when nothing is drawn.
+ */
+export function pseudoContent(value) {
+  const v = String(value ?? '').trim();
+  if (!v || v === 'none' || v === 'normal') return null;
+  let quote = '';
+  let depth = 0;
+  for (let i = 0; i < v.length; i++) {
+    const c = v[i];
+    if (quote) {
+      if (c === '\\') i += 1;
+      else if (c === quote) quote = '';
+      continue;
+    }
+    if (c === '"' || c === "'") quote = c;
+    else if (c === '(') depth += 1;
+    else if (c === ')') depth -= 1;
+    else if (c === '/' && depth === 0) return { main: v.slice(0, i).trim(), alt: true };
+  }
+  return { main: v, alt: false };
+}
+
+/** The pictures a pseudo-element draws that the library leaves as links (it inlines them only for real elements). */
+const PSEUDO_PICTURES = ['background-image', 'mask-image', '-webkit-mask-image'];
+const CSS_URL = /url\(\s*(?:"((?:[^"\\]|\\.)*)"|'((?:[^'\\]|\\.)*)'|([^'"\s)]+))\s*\)/g;
+/** The url() addresses in a value the copy can't load: not data: (already inline) and not #fragments. */
+export function pictureLinks(value) {
+  const out = [];
+  for (const m of String(value || '').matchAll(CSS_URL)) {
+    const url = m[1] ?? m[2] ?? m[3];
+    if (url && !/^(data:|#)/i.test(url) && !out.includes(url)) out.push(url);
+  }
+  return out;
+}
+
+/**
+ * SHOT1204: marks each drawn element under `root` whose ::before or ::after the copy would get wrong
+ * (data-shot-pseudo, JSON): alt text in its content, or a picture from a url() (the Modern top
+ * bar's icons, Classic's mood and iMG art, a broken tool's mark). The library copies pseudo-elements
+ * into the SVG's stylesheet, where it never inlines a url(), and a picture drawn from an SVG loads
+ * nothing, so those icons came out blank. Elements the copy leaves out are skipped with their
+ * children. Returns the function that removes the marks.
+ */
+export function markPseudos(root, win = globalThis, skip = leftOut) {
+  const marked = [];
+  const visit = (node) => {
+    if (!node || node.nodeType !== 1 || skip(node, win)) return;
+    const found = [];
+    for (const which of ['before', 'after']) {
+      let cs = null;
+      try { cs = win.getComputedStyle?.(node, `::${which}`); } catch { cs = null; }
+      const content = pseudoContent(cs?.getPropertyValue?.('content'));
+      if (!content) continue;
+      const images = {};
+      for (const name of PSEUDO_PICTURES) {
+        const value = cs.getPropertyValue(name);
+        if (pictureLinks(value).length) images[name] = value;
+      }
+      if (!content.alt && !Object.keys(images).length) continue;
+      found.push({ which, content: content.main, images });
+    }
+    if (found.length) {
+      node.setAttribute('data-shot-pseudo', JSON.stringify(found));
+      marked.push(node);
+    }
+    for (const child of node.children || []) visit(child);
+  };
+  try { visit(root); } catch { /* a page mid-change: what was marked is still taken off */ }
+  return () => { for (const node of marked) node.removeAttribute('data-shot-pseudo'); };
+}
+
+const pictureUrls = new Map();
+/** A picture's address as a data: URL (kept for the next report), or the address itself when it can't be read. */
+export async function pictureDataUrl(url, fetcher = globalThis.fetch) {
+  if (/^data:/i.test(url)) return url;
+  if (!pictureUrls.has(url)) {
+    pictureUrls.set(url, (async () => {
+      const res = await fetcher(url);
+      if (!res?.ok) throw new Error(`picture ${res?.status}`);
+      const blob = await res.blob();
+      return await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(blob);
+      });
+    })().catch(() => { pictureUrls.delete(url); return url; }));
+  }
+  return pictureUrls.get(url);
+}
+
+/**
+ * SHOT1204: in the page's copy, each marked element's ::before and ::after drawn as on screen: one
+ * stylesheet (added to the copy) that puts back the content without its alt text and each picture
+ * as a data: URL, over the library's own rules. The marks are swapped for data-shot-pid. Resolves to
+ * how many pseudo-elements it fixed.
+ */
+export async function restorePseudos(clone, toDataUrl = pictureDataUrl) {
+  const all = [...(clone?.matches?.('[data-shot-pseudo]') ? [clone] : []), ...(clone?.querySelectorAll?.('[data-shot-pseudo]') || [])];
+  const rules = [];
+  let id = 0;
+  for (const node of all) {
+    let found = [];
+    try { found = JSON.parse(node.getAttribute('data-shot-pseudo')) || []; } catch { found = []; }
+    node.removeAttribute('data-shot-pseudo');
+    if (!found.length) continue;
+    id += 1;
+    node.setAttribute('data-shot-pid', String(id));
+    for (const { which, content, images } of found) {
+      const lines = [`content: ${content || '""'} !important;`];
+      for (const [name, value] of Object.entries(images || {})) {
+        let out = value;
+        for (const url of pictureLinks(value)) {
+          const data = await toDataUrl(url);
+          out = out.split(url).join(data);
+        }
+        lines.push(`${name}: ${out} !important;`);
+      }
+      rules.push(`[data-shot-pid="${id}"]::${which} { ${lines.join(' ')} }`);
+    }
+  }
+  if (rules.length && clone?.ownerDocument?.createElement) {
+    const sheet = clone.ownerDocument.createElement('style');
+    sheet.textContent = rules.join('\n');
+    clone.appendChild(sheet);
+  }
+  return rules.length;
+}
+
+/**
  * #496: how many more times the library draws the copy: what WebKit counted for its pictures
  * (at most REDRAWS), never fewer than MIN_REDRAWS in any engine.
  */
@@ -804,7 +937,8 @@ export async function capturePictureWithUi(engine, doc = globalThis.document, li
     const fontCss = await fontFaceCss(doc);
     const unmarkScrolls = markScrolls(root);
     const unmarkForms = markFormState(root);
-    unmark = () => { unmarkScrolls(); unmarkForms(); };
+    const unmarkPseudos = markPseudos(root);
+    unmark = () => { unmarkScrolls(); unmarkForms(); unmarkPseudos(); };
     let context = null;
     // The library waits for every <img> under the root first; a short wait there (closed windows hold
     // lazy images that never load), the full one for the pictures it copies.
@@ -818,7 +952,8 @@ export async function capturePictureWithUi(engine, doc = globalThis.document, li
       ...(fontCss ? { font: { cssText: fontCss } } : {}),
       // #496: a scrolled list (Skills, a vendor) is copied where the player scrolled it, not at its top.
       // #529: ticked boxes and chosen options drawn as the player left them, not as the markup has them.
-      onCloneNode: (clone) => { maskClone(clone); restoreScrolls(clone); restoreFormState(clone); },
+      // SHOT1204: pseudo-elements' pictures and alt text (the Modern top bar's icons) drawn as on screen.
+      onCloneNode: async (clone) => { maskClone(clone); restoreScrolls(clone); restoreFormState(clone); await restorePseudos(clone); },
       onEmbedNode: () => { if (context) context.drawImageCount = redrawCount(context.drawImageCount); },
     });
     context.timeout = 8000;
