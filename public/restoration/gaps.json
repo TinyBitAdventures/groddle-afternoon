@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.92.0",
+  "release": "v0.93.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 3,
     "known": 32,
     "unreleased": 0,
-    "fixed": 866,
+    "fixed": 897,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -480,6 +480,19 @@
           "report": 958,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F398",
+          "text": "The Light Green Thumb practice trees stood in the wrong places instead of on their green bases.",
+          "report": 971,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F410",
+          "text": "Reloading in the Juju hideout could drop Carry That Weight from your log and leave the trowel unable to dig.",
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -518,7 +531,13 @@
         },
         {
           "id": "G1360",
-          "text": "Most streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past a street's right end shows only a short strip. 160 of the busiest streets carry on in their own art; the rest wait for a hand pass.",
+          "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Over a thousand streets now carry on in their own art; about two hundred more wait to be checked again before they do.",
+          "state": "known"
+        },
+        {
+          "id": "G1373",
+          "text": "On a Marylpole Mount Quarter block, the grass hanging over the street's end shows breaks.",
+          "report": 940,
           "state": "known"
         },
         {
@@ -1009,6 +1028,27 @@
           "text": "Past a busy street's right end, a wide screen showed only a short strip copied from its edge; 160 of the busiest streets now carry on in their own art.",
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F396",
+          "text": "With the Social drawer open, far backdrops slid at the wrong pace and could leave gaps where the sky showed through.",
+          "report": 969,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F400",
+          "text": "The way out of the gut streets was hidden behind the front wall, with nothing to show it was there.",
+          "report": 973,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F401",
+          "text": "The Notice Boards in three Tower lobbies stood on the floor instead of hanging on the wall.",
+          "report": 974,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -1280,6 +1320,20 @@
           "text": "On a few routes the Map's line still jumps between streets that don't meet on the region's picture.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F394",
+          "text": "The map maker's street list stopped after the first 30 streets.",
+          "report": 968,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F395",
+          "text": "The Map window flickered between two sizes on regions with two-word names.",
+          "report": 982,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -1395,6 +1449,12 @@
           "report": 885,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F413",
+          "text": "Baqala and the quoin hubs Roobrik and Balzare had ordinary quoins instead of their own.",
+          "state": "fixed",
+          "version": "v0.93.0"
         },
         {
           "id": "G271",
@@ -1529,6 +1589,13 @@
           "text": "A written note traded or given to another player still arrives blank.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F385",
+          "text": "On a street rising to the right, a Gameshow Ticket's wheel could stand far below, out of sight, instead of beside you.",
+          "report": 961,
+          "state": "fixed",
+          "version": "v0.93.0"
         },
         {
           "id": "G174",
@@ -2265,6 +2332,12 @@
           "version": "v0.91.0"
         },
         {
+          "id": "F409",
+          "text": "Louise Pasture Villa's house hung below the walk line, so everyone seemed to float in front of its wall.",
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2475,6 +2548,13 @@
           "report": 944,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F386",
+          "text": "The loading card said Active project! on subway streets whose projects were already built, and two projects started there before then never closed.",
+          "report": 962,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -2511,6 +2591,13 @@
           "text": "A mega rock mined right down came back as quickly as any other rock.",
           "state": "fixed",
           "version": "v0.50.2"
+        },
+        {
+          "id": "F399",
+          "text": "A nearly worn-out tool refused a job even with a fresh copy in your pack, and a tool short of a job's wear refused its last use instead of breaking.",
+          "report": 972,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -2777,6 +2864,13 @@
           "text": "Feeding starts its How many on the whole stack, and on a phone the Act button confirms it at once, so a few taps can feed far more than meant.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F387",
+          "text": "Online, a Butterfly someone else had massaged read ready for milking, then would not let you milk it.",
+          "report": 963,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -2871,6 +2965,13 @@
           "report": 828,
           "state": "fixed",
           "version": "v0.86.0"
+        },
+        {
+          "id": "F406",
+          "text": "Reaching level 60 showed a plain card instead of Glitch's own level-up screen.",
+          "report": 978,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -3181,6 +3282,11 @@
         {
           "id": "G1345",
           "text": "We have not yet measured how much memory the game uses on a real iPhone over a long session, so Safari may still close it.",
+          "state": "known"
+        },
+        {
+          "id": "G1374",
+          "text": "On a phone held sideways, the Favor panel can run off the screen.",
           "state": "known"
         },
         {
@@ -3821,6 +3927,20 @@
           "report": 956,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F404",
+          "text": "On a phone the Favor panel jumped left and right.",
+          "report": 977,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F405",
+          "text": "On an upright phone the view rose and sank as you walked over rises on short streets.",
+          "report": 946,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -3950,6 +4070,13 @@
           "text": "Hell's grapes lay in an even row instead of in clumps around where they grow.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F391",
+          "text": "In Naraka you had to stand much closer to things than anywhere else, the Hell Hole dropped you beside the signpost instead of at the far left, and the drinks on the high ledges were missing.",
+          "report": 965,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -4148,6 +4275,13 @@
           "report": 886,
           "state": "fixed",
           "version": "v0.89.0"
+        },
+        {
+          "id": "F403",
+          "text": "Magic Sort sorted only the bag you clicked and left stray items in place even with free room.",
+          "report": 976,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -4235,6 +4369,13 @@
           "text": "The Toy Vendor did not sell the Wrappable Gift Box online, as it did in Glitch.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F408",
+          "text": "The Extremely Rare Items Vendor could not be found anywhere.",
+          "report": 949,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -4572,6 +4713,12 @@
           "text": "Only your newest 200 reports could be opened from the Reports list.",
           "state": "fixed",
           "version": "v0.78.0"
+        },
+        {
+          "id": "F411",
+          "text": "Report pictures drew the top bar's icons as slashes.",
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5046,6 +5193,34 @@
           "report": 952,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F389",
+          "text": "The Crafty Bot got stuck on two-step jobs such as Plain Crystals from barnacles, and wore the tool in your pack instead of the one it used from the floor.",
+          "report": 964,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F390",
+          "text": "The Crafty Bot at home could not use what lay inside bags on the floor or in cabinets.",
+          "report": 979,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F392",
+          "text": "With The Green Smelt, paid smelts during Smelt It, Dealt It cost 5 energy instead of 3, and the Make window did not change when that card started or ended.",
+          "report": 967,
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F393",
+          "text": "The Make window did not say when a recipe's limit per make held the count.",
+          "report": 981,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5154,6 +5329,13 @@
           "report": 957,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F388",
+          "text": "The Encyclopedia listed actions Glitch had switched off, such as the Crafty Bot's Teach.",
+          "report": 964,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5254,15 +5436,17 @@
       "name": "Doors",
       "items": [
         {
-          "id": "G1372",
-          "text": "The locked doors in the Tower basements lead back to the lobby; in Glitch they led to the Underground Puzzles.",
-          "state": "known"
-        },
-        {
           "id": "G1035",
           "text": "A door or a subway station's steps opened a menu instead of taking you through on a click.",
           "state": "fixed",
           "version": "v0.51.0"
+        },
+        {
+          "id": "G1372",
+          "text": "The locked doors in the Tower basements led back to the lobby; in Glitch they led to the Underground Puzzles.",
+          "report": 959,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5314,6 +5498,13 @@
           "text": "A vendor, a trade or a letter could take a bag that still held things when you asked for a count that reached it.",
           "state": "fixed",
           "version": "v0.51.1"
+        },
+        {
+          "id": "F402",
+          "text": "Sell at auction and Add to trade from a pack card picked the first copy of that item, not the one you clicked.",
+          "report": 975,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5386,6 +5577,13 @@
           "report": 943,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F407",
+          "text": "Online, petting or watering a tree while carrying Tree Poison played the poison pour.",
+          "report": 980,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5434,6 +5632,13 @@
           "report": 954,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F397",
+          "text": "In the Community Machine Rooms the Notice Board drew over the machines.",
+          "report": 970,
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },
@@ -5697,11 +5902,6 @@
       "name": "Art",
       "items": [
         {
-          "id": "G1371",
-          "text": "Street decorations and wallpaper have not all been re-rendered smooth yet, so some still show jagged edges or thin seams.",
-          "state": "known"
-        },
-        {
           "id": "G1162",
           "text": "Thin light lines showed inside many pictures where two colours met, on rocks, trees and walls.",
           "state": "fixed",
@@ -5730,6 +5930,18 @@
           "text": "Sharp 3x pictures had jagged edges or thin seams where Flash drew them smooth.",
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "G1371",
+          "text": "Street decorations and house wallpaper had not been re-rendered smooth, so many showed jagged edges or thin seams.",
+          "state": "fixed",
+          "version": "v0.93.0"
+        },
+        {
+          "id": "F412",
+          "text": "Shrine powders and Fertilidust showed an almost empty jar instead of a full one.",
+          "state": "fixed",
+          "version": "v0.93.0"
         }
       ]
     },

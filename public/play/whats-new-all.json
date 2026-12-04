@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.93.0",
+      "date": "2026-12-04",
+      "lines": [
+        "Isalan Interval Quarter opens in Alakol: seven lots with Tiny Speck's own white Alakol houses.",
+        "Your Quarter lot's house can stand on your home street too: pick it in Customize your house.",
+        "Over 1,000 streets now carry on past their right end in their own art.",
+        "Trophy cases change style, and more can be made with a Construction Tool.",
+        "The Extremely Rare Items Vendor stands on Haqiq Cedony at night, and level 60 has Glitch's level-up screen."
+      ]
+    },
+    {
       "version": "v0.92.0",
       "date": "2026-12-03",
       "lines": [

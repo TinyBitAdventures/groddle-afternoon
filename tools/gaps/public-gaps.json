@@ -8630,7 +8630,7 @@
     {
       "id": "G1360",
       "area": "Streets",
-      "text": "Most streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past a street's right end shows only a short strip. 160 of the busiest streets carry on in their own art; the rest wait for a hand pass."
+      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Over a thousand streets now carry on in their own art; about two hundred more wait to be checked again before they do."
     },
     {
       "id": "G1361",
@@ -8727,12 +8727,331 @@
     {
       "id": "G1371",
       "area": "Art",
-      "text": "Street decorations and wallpaper have not all been re-rendered smooth yet, so some still show jagged edges or thin seams."
+      "text": "Street decorations and house wallpaper had not been re-rendered smooth, so many showed jagged edges or thin seams.",
+      "commits": [
+        "game:e5ca0f31ac0",
+        "game:66f890a150d",
+        "game:6edf7d48f75",
+        "game:e161a543d01",
+        "game:baa754eb91f",
+        "game:2cf748c9ffe"
+      ]
     },
     {
       "id": "G1372",
       "area": "Doors",
-      "text": "The locked doors in the Tower basements lead back to the lobby; in Glitch they led to the Underground Puzzles."
+      "text": "The locked doors in the Tower basements led back to the lobby; in Glitch they led to the Underground Puzzles.",
+      "report": 959,
+      "commits": [
+        "game:e4361523fc3"
+      ]
+    },
+    {
+      "id": "G1373",
+      "area": "Streets",
+      "text": "On a Marylpole Mount Quarter block, the grass hanging over the street's end shows breaks.",
+      "report": 940
+    },
+    {
+      "id": "G1374",
+      "area": "Phones",
+      "text": "On a phone held sideways, the Favor panel can run off the screen."
+    },
+    {
+      "id": "F385",
+      "area": "Items",
+      "show": "fixing",
+      "text": "On a street rising to the right, a Gameshow Ticket's wheel could stand far below, out of sight, instead of beside you.",
+      "report": 961,
+      "commits": [
+        "game:eb3934255e1"
+      ]
+    },
+    {
+      "id": "F386",
+      "area": "Street projects",
+      "show": "fixing",
+      "text": "The loading card said Active project! on subway streets whose projects were already built, and two projects started there before then never closed.",
+      "report": 962,
+      "commits": [
+        "game:8bf5a253dbb",
+        "server:7a7fd01"
+      ]
+    },
+    {
+      "id": "F387",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Online, a Butterfly someone else had massaged read ready for milking, then would not let you milk it.",
+      "report": 963,
+      "commits": [
+        "game:064c7e009bc"
+      ]
+    },
+    {
+      "id": "F388",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The Encyclopedia listed actions Glitch had switched off, such as the Crafty Bot's Teach.",
+      "report": 964,
+      "commits": [
+        "game:9f69291d68d"
+      ]
+    },
+    {
+      "id": "F389",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The Crafty Bot got stuck on two-step jobs such as Plain Crystals from barnacles, and wore the tool in your pack instead of the one it used from the floor.",
+      "report": 964,
+      "commits": [
+        "game:7d6a1f311a9",
+        "game:7a7cd4f55a7",
+        "server:3dd15ec",
+        "site:39e166a"
+      ]
+    },
+    {
+      "id": "F390",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The Crafty Bot at home could not use what lay inside bags on the floor or in cabinets.",
+      "report": 979,
+      "commits": [
+        "game:3fb0cc75898"
+      ]
+    },
+    {
+      "id": "F391",
+      "area": "Hell",
+      "show": "fixing",
+      "text": "In Naraka you had to stand much closer to things than anywhere else, the Hell Hole dropped you beside the signpost instead of at the far left, and the drinks on the high ledges were missing.",
+      "report": 965,
+      "commits": [
+        "game:7ba19d8fa32",
+        "game:5ef717ff244",
+        "game:ba5fb3732d3"
+      ]
+    },
+    {
+      "id": "F392",
+      "area": "Making",
+      "show": "fixing",
+      "text": "With The Green Smelt, paid smelts during Smelt It, Dealt It cost 5 energy instead of 3, and the Make window did not change when that card started or ended.",
+      "report": 967,
+      "commits": [
+        "game:3d52e03ab51",
+        "game:4983b1c5450"
+      ]
+    },
+    {
+      "id": "F393",
+      "area": "Making",
+      "show": "fixing",
+      "text": "The Make window did not say when a recipe's limit per make held the count.",
+      "report": 981,
+      "commits": [
+        "game:aa6fe5568f0"
+      ]
+    },
+    {
+      "id": "F394",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The map maker's street list stopped after the first 30 streets.",
+      "report": 968,
+      "commits": [
+        "game:3cf81fd58b9"
+      ]
+    },
+    {
+      "id": "F395",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The Map window flickered between two sizes on regions with two-word names.",
+      "report": 982,
+      "commits": [
+        "game:b167b067082"
+      ]
+    },
+    {
+      "id": "F396",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "With the Social drawer open, far backdrops slid at the wrong pace and could leave gaps where the sky showed through.",
+      "report": 969,
+      "commits": [
+        "game:c07e335ad1d"
+      ]
+    },
+    {
+      "id": "F397",
+      "area": "Machines",
+      "show": "fixing",
+      "text": "In the Community Machine Rooms the Notice Board drew over the machines.",
+      "report": 970,
+      "commits": [
+        "game:111e9942bce"
+      ]
+    },
+    {
+      "id": "F398",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "The Light Green Thumb practice trees stood in the wrong places instead of on their green bases.",
+      "report": 971,
+      "commits": [
+        "game:b5ff32d35dc",
+        "server:4278ac1"
+      ]
+    },
+    {
+      "id": "F399",
+      "area": "Mining and tools",
+      "show": "fixing",
+      "text": "A nearly worn-out tool refused a job even with a fresh copy in your pack, and a tool short of a job's wear refused its last use instead of breaking.",
+      "report": 972,
+      "commits": [
+        "game:e94bc5835f6"
+      ]
+    },
+    {
+      "id": "F400",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The way out of the gut streets was hidden behind the front wall, with nothing to show it was there.",
+      "report": 973,
+      "commits": [
+        "game:f288b796266",
+        "game:ca4fafd5530"
+      ]
+    },
+    {
+      "id": "F401",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The Notice Boards in three Tower lobbies stood on the floor instead of hanging on the wall.",
+      "report": 974,
+      "commits": [
+        "game:3607311089e"
+      ]
+    },
+    {
+      "id": "F402",
+      "area": "Selling",
+      "show": "fixing",
+      "text": "Sell at auction and Add to trade from a pack card picked the first copy of that item, not the one you clicked.",
+      "report": 975,
+      "commits": [
+        "game:29329cdf344"
+      ]
+    },
+    {
+      "id": "F403",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "Magic Sort sorted only the bag you clicked and left stray items in place even with free room.",
+      "report": 976,
+      "commits": [
+        "game:c6f8f3f6419"
+      ]
+    },
+    {
+      "id": "F404",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On a phone the Favor panel jumped left and right.",
+      "report": 977,
+      "commits": [
+        "game:d7cd7b02b56"
+      ]
+    },
+    {
+      "id": "F405",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On an upright phone the view rose and sank as you walked over rises on short streets.",
+      "report": 946,
+      "commits": [
+        "game:6e7e30366a9"
+      ]
+    },
+    {
+      "id": "F406",
+      "area": "Levels and imagination",
+      "show": "fixing",
+      "text": "Reaching level 60 showed a plain card instead of Glitch's own level-up screen.",
+      "report": 978,
+      "commits": [
+        "game:590cc0c5a57"
+      ]
+    },
+    {
+      "id": "F407",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "Online, petting or watering a tree while carrying Tree Poison played the poison pour.",
+      "report": 980,
+      "commits": [
+        "game:6f91a84ba50"
+      ]
+    },
+    {
+      "id": "F408",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "The Extremely Rare Items Vendor could not be found anywhere.",
+      "report": 949,
+      "commits": [
+        "game:847da0c9788",
+        "server:0e47c33"
+      ]
+    },
+    {
+      "id": "F409",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Louise Pasture Villa's house hung below the walk line, so everyone seemed to float in front of its wall.",
+      "commits": [
+        "game:428a0080953"
+      ]
+    },
+    {
+      "id": "F410",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "Reloading in the Juju hideout could drop Carry That Weight from your log and leave the trowel unable to dig.",
+      "commits": [
+        "game:16805665c1f"
+      ]
+    },
+    {
+      "id": "F411",
+      "area": "Reports",
+      "show": "fixing",
+      "text": "Report pictures drew the top bar's icons as slashes.",
+      "commits": [
+        "game:379daa79bc9"
+      ]
+    },
+    {
+      "id": "F412",
+      "area": "Art",
+      "show": "fixing",
+      "text": "Shrine powders and Fertilidust showed an almost empty jar instead of a full one.",
+      "commits": [
+        "game:2cbb9645cf1"
+      ]
+    },
+    {
+      "id": "F413",
+      "area": "Quoins",
+      "show": "fixing",
+      "text": "Baqala and the quoin hubs Roobrik and Balzare had ordinary quoins instead of their own.",
+      "commits": [
+        "game:dcf320839eb",
+        "server:8ffd9c5"
+      ]
     }
   ]
 }

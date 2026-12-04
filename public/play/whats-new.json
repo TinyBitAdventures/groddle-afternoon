@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.93.0",
+      "date": "2026-12-04",
+      "lines": [
+        "Isalan Interval Quarter opens in Alakol: seven lots with Tiny Speck's own white Alakol houses.",
+        "Your Quarter lot's house can stand on your home street too: pick it in Customize your house.",
+        "Over 1,000 streets now carry on past their right end in their own art.",
+        "Trophy cases change style, and more can be made with a Construction Tool.",
+        "The Extremely Rare Items Vendor stands on Haqiq Cedony at night, and level 60 has Glitch's level-up screen."
+      ]
+    },
+    {
       "version": "v0.92.0",
       "date": "2026-12-03",
       "lines": [
@@ -201,17 +212,6 @@
         "Drinks at the Pot Luck Day feast offer Drink, and drinking them works.",
         "On a computer, only things in reach glow under the mouse, as in Glitch.",
         "Progress Way's camera pan to the Street Spirit works, as in Glitch."
-      ]
-    },
-    {
-      "version": "v0.75.0",
-      "date": "2026-11-26",
-      "lines": [
-        "The Map's home card has House and Tower buttons beside Home.",
-        "Doors on the street map show what they are: a dino, a portal or a door.",
-        "The energy and mood rings change colour as they empty, as Glitch's gauges did.",
-        "Apple a Day gives its +5 energy when it ends, and every buff's end effect lands.",
-        "Croaking Piggies keep their own minute instead of all croaking as you arrive."
       ]
     }
   ]
