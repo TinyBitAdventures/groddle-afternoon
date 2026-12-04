@@ -5997,10 +5997,10 @@ function beginMove(engine, id, grab = null) {
   // G1136: HandOfDecorator.as 1280-1286 drags a piece by where it was grabbed (drag_offset_pt), so a
   // piece picked up by its middle stays on its plat until it is pulled to another.
   // `grab` is where a press on the piece began (world); else the pointer, when it is on the piece.
-  const b = furnitureBounds(item);
-  const at = grab || (pointer.inside ? pointer : null);
-  const onPiece = (p) => p.x - roomX0() >= b.x && p.x - roomX0() <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
-  if (at && item.slot === 'floor' && (grab || onPiece(at))) placing.grabDy = item.y - at.y;
+  // #994: in x too, and for every piece (drag_offset_pt.x and .y, 1285-1286, for any furniture), so a
+  // wall piece picked up by its edge stays under the pointer there instead of centring on it.
+  const off = moveGrabOffset(item, furnitureBounds(item), grab || (pointer.inside ? pointer : null), roomX0(), Boolean(grab));
+  if (off) Object.assign(placing, { grabDx: off.dx, grabDy: off.dy });
   carryBy = 'pointer';
   setHover(engine, null);
   makeGhost(engine);
@@ -6700,9 +6700,30 @@ function trayEdgeY(engine) {
   return worldPoint(engine, { clientX: r.left, clientY: r.bottom }).y;
 }
 
+/**
+ * #994 (G1136): where a moved piece was grabbed, as the offset from that point (world) to the piece's
+ * own point (its foot, a ceiling piece's hanging point): HandOfDecorator.as 1280-1286 drag_offset_pt,
+ * kept in x and y and added back to the mouse on every move (2171). `x0` is the room's world x (item
+ * x and bounds are room x). Null when the point is not on the piece and was not a press on it.
+ */
+export function moveGrabOffset(item, bounds, at, x0 = 0, pressed = false) {
+  if (!item || !at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return null;
+  const b = bounds;
+  const rx = at.x - x0;
+  const on = b && rx >= b.x && rx <= b.x + b.w && at.y >= b.y && at.y <= b.y + b.h;
+  if (!pressed && !on) return null;
+  return { dx: item.x - rx, dy: item.y - at.y };
+}
+
+/** A world point moved by a grab offset (moveGrabOffset; none: the point itself). */
+export function grabbedPoint(p, grab) {
+  if (!grab || (!grab.dx && !grab.dy)) return p;
+  return { ...p, x: p.x + (grab.dx || 0), y: p.y + (grab.dy || 0) };
+}
+
 /** The pointer as the carried piece's foot: offset by where a moved piece was grabbed (beginMove). */
 function grabbed(p) {
-  return placing?.grabDy ? { ...p, y: p.y + placing.grabDy } : p;
+  return grabbedPoint(p, placing ? { dx: placing.grabDx, dy: placing.grabDy } : null);
 }
 
 /** Where what you carry is now (world x, y): the keys' point, the pointer, or at your feet (a moved floor piece keeps its plat). */
