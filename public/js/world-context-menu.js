@@ -66,8 +66,12 @@ export const GLITCH_ONE_CLICK = Object.freeze({
  * location doors features/doors-feature.js draws (`street_door`: shop and tower doors, the subway
  * stations' stairs): a click, a tap or Enter runs their Enter; a door that refuses (locked, a level,
  * a closed instance) still says why. A right-click and a long press open the one-line menu.
+ *
+ * #987: a Paradise course's way out (`paradise_exit`, game.js spawnParadiseExit), the template's
+ * instance_exit door or signpost (main.js 1070-1080, 1172-1180), goes the same way: a click or Enter
+ * leaves, a shut one opens the menu that says why.
  */
-export const GLITCH_ONE_CLICK_DOORS = Object.freeze({ street_door: 'enter' });
+export const GLITCH_ONE_CLICK_DOORS = Object.freeze({ street_door: 'enter', paradise_exit: 'leave' });
 
 /** PURE (#385): is `thing` a Glitch door, which a click goes through? */
 export function isOneClickDoor(thing) {

@@ -46,6 +46,7 @@ import {
   beamAt,
   beamPhysics,
   beamQuoins,
+  atBackToTop,
   clickConstellation,
   createConstellationRun,
   fieldStars,
@@ -57,13 +58,14 @@ import {
   nextStarIndex,
   normalizeSceneSave,
   sceneTsid,
-} from '../puzzle-scenes.js?v=5c9798c3';
+} from '../puzzle-scenes.js?v=5bb118a5';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { createStuckAsker } from '../stuck-prompt.js?v=d8852857';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { partySpaceForStreet } from '../party-spaces.js?v=d5aca8a6';
 import { anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const PUZZLE_SCENES_FEATURE_ID = 'puzzle-scenes';
@@ -145,8 +147,14 @@ export const BEAM_ART = Object.freeze({
   door: 'assets/sprites/paradise/sky_plunge/door_asset_heights_interior@2x.webp',
   // The street snap's door is very dark wood: (76, 62, 13) lit, (14, 1, 0) in shade.
   doorTint: 0x5a4636,
-  // 1.47 x a player in the snap (140 to 95); the avatar here is 0.6 of its size.
-  doorHeight: 104,
+  // #987: the street snaps' door, 140 px (1.47 x a player there, 95); scene units are the snap's pixels.
+  doorHeight: 140,
+  // The saucers in the snaps are 263 px across (ufo_1 is 450).
+  ufoScale: 263 / 450,
+  // #987: the hoop at the start cloud's left end and the hollow in the landing's left bank (pack 2's
+  // cloud ring, accepted 2026-11-17, js/paradise-flight.js CLOUD_RING_ART): the snaps' 130 x 290 and
+  // 90 x 165, side on.
+  ring: 'gz_ai_cr_ring',
   plank: 'groddle_sign_blank_plank',
   beamColour: [255, 244, 212],
 });
@@ -188,6 +196,26 @@ function beamLanding(PIXI, root, scene) {
       root.addChild(cloudPiece(PIXI, 0, x, y + dy, w, { flip: (i + row) % 2 === 1 }));
     }
   }
+}
+
+/**
+ * #987: the landing's way back up (both street snaps): the hollow in the left bank, and pale words
+ * "Back to Top" behind a grey arrow pointing into it (atBackToTop, stepBeam).
+ */
+function backToTopSign(PIXI, root, scene) {
+  const b = scene.backToTop;
+  if (!b) return;
+  root.addChild(deco(PIXI, BEAM_ART.ring, b.x, b.y + 6, { w: 90, h: 165, tint: 0xb4c2b0 }));
+  const arrow = new PIXI.Graphics();
+  arrow.poly([0, 0, 20, -17, 20, -7, 52, -7, 52, 7, 20, 7, 20, 17]).fill({ color: 0x4a4250, alpha: 0.9 });
+  arrow.x = b.arrowX - 26;
+  arrow.y = b.sign.y;
+  root.addChild(arrow);
+  const words = new PIXI.Text({ text: b.label, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 24, fontWeight: '700', fill: 0xd9d4c4 } });
+  words.anchor.set(0.5, 0.5);
+  words.x = b.sign.x;
+  words.y = b.sign.y;
+  root.addChild(words);
 }
 
 let beamTexture = null;
@@ -313,13 +341,13 @@ function buildBeamMeDown(engine) {
     ufo.anchor.set(0.5, 0.75);
     ufo.x = s.x;
     ufo.y = s.y + 30;
-    ufo.scale.set(0.5);
+    ufo.scale.set(BEAM_ART.ufoScale);
     root.addChild(ufo);
   }
   // Start cloud with its sign, and the landing cloud floor.
-  // The start: a cloud ledge running right from the left edge (street snap rows 450-560); the
-  // snaps' cloud hoop at its left end waits for pack 2's ring to be taken in.
+  // The start: a cloud ledge running right from the hoop at the left edge (street snap rows 210-560).
   // The snap's ledge is about 110 deep and flat on top: the pieces squashed to 0.7.
+  root.addChild(deco(PIXI, BEAM_ART.ring, 62, scene.startCloud.y + 50, { w: 130, h: 290, tint: BEAM_ART.cloudTint }));
   root.addChild(cloudPiece(PIXI, 1, scene.startCloud.x0 + 60, scene.startCloud.y + 135, 560, { squash: 0.7 }));
   root.addChild(cloudPiece(PIXI, 1, scene.startCloud.x1 - 40, scene.startCloud.y + 120, 430, { flip: true, squash: 0.7 }));
   const sign = new PIXI.Text({ text: scene.sign.replace(' here!', '\nhere!'), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 22, fontWeight: '700', fill: 0xffffff, align: 'center' } });
@@ -329,6 +357,7 @@ function buildBeamMeDown(engine) {
   sign.alpha = 0.9;
   root.addChild(sign);
   beamLanding(PIXI, root, scene);
+  backToTopSign(PIXI, root, scene);
   const bravo = new PIXI.Text({ text: scene.completion.replace('! ', '!\n').replace('You made', 'You\nmade'), style: {
     fontFamily: WORLD_FONT_FAMILY, fontSize: 46, fontWeight: '800', fill: 0xe8d23a, align: 'center', lineHeight: 50,
   } });
@@ -793,6 +822,14 @@ function stepBeam(engine) {
     finish(engine);
   }
   if (active.landed) bravo.alpha = Math.min(1, bravo.alpha + 0.03);
+  // #987: into the landing's hollow (after the landing counts) and back up to the start cloud.
+  if (atBackToTop(active.scene, p.x, p.y, p.onGround)) {
+    const spawn = active.scene.spawn;
+    if (teleportWithinStreet(engine, spawn.x, spawn.y)) {
+      active.backToTop = (active.backToTop || 0) + 1;
+      engine.toast?.('Back to the top. Beam me down again!', 1800);
+    }
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -807,6 +844,7 @@ function publish(engine, now) {
   engine.setData('sceneProgress', active?.run ? `${active.run.connected.length + (active.run.complete ? 1 : 0)}/${active.scene.stars.length}` : active?.landed ? 'landed' : '');
   engine.setData('sceneQuoins', active?.quoins.length ? `${active.taken.size}/${active.quoins.length}` : '');
   engine.setData('sceneReward', active?.reward || '');
+  engine.setData('sceneBackToTop', active?.backToTop ? String(active.backToTop) : '');
 }
 
 function demoStep(engine, now) {

@@ -218,31 +218,59 @@ export function nextStarIndex(run, scene) {
 /* Beam Me Down                                                       */
 /* ------------------------------------------------------------------ */
 
-// Each saucer sits just under the last beam's foot and within a beam's width
-// of it: the location camera shows little below the avatar, so the next beam
-// must already be where a steering faller will land.
+// #987: the course as the full-street snaps lay it out (research/art-briefs/quest-rooms-pack3-2026-11-17/
+// 04-beam-me-down/ref/street-snap-beam-me-down-1.png and -2.png, 900 x 5000, 1 px = 1 unit; reference
+// only): four saucers, their centres read off the snaps' saucer pixels, not seven invented ones over
+// 1400 px. Scene units are the snap's pixels.
 const SAUCERS = [
-  [640, 760], [760, 1380], [620, 2000], [780, 2620], [900, 3240], [760, 3860], [640, 4480],
+  [542, 690], [311, 1830], [575, 2845], [400, 3755],
+];
+
+/**
+ * #987: the ten quoins street snap 1 shows (2 is the course done, none left), centres read off it,
+ * each with the saucer it hangs under and the type its face shows. The snap's fifth is a favor quoin;
+ * Beam Me Down's quoins pay through creditQuoinStat, which has no Giant to favour, so it is an iMG
+ * one here (ours).
+ */
+const SNAP_QUOINS = [
+  [0, 490, 1010, 'xp'], [0, 600, 1215, 'xp'],
+  [1, 250, 2260, 'xp'], [1, 383, 2414, 'currants'], [1, 516, 2663, 'xp'],
+  [2, 650, 3260, 'xp'], [2, 510, 3425, 'currants'],
+  [3, 460, 4010, 'xp'], [3, 341, 4188, 'mood'], [3, 465, 4340, 'xp'],
 ];
 
 export const BEAM_ME_DOWN = Object.freeze({
   id: 'beam_me_down',
   name: 'Beam Me Down',
-  width: 1400,
-  height: 5200,
-  floorY: 5100,
-  avatarScale: 0.6,
-  spawn: Object.freeze({ x: 330, y: 420 }),
-  startCloud: Object.freeze({ x0: 170, x1: 470, y: 420 }),
+  width: 900,
+  height: 5000,
+  // The snaps' landing: a player's feet at y 4905, the cloud tops 50 to 120 over them.
+  floorY: 4905,
+  // A player in the snaps stands 95 px (the landing), 0.8 of ours at full size (BEAM_ART.doorHeight).
+  avatarScale: 0.8,
+  // The start: the cloud ledge running right from the hoop at the top left (snap rows 460-560).
+  spawn: Object.freeze({ x: 220, y: 460 }),
+  startCloud: Object.freeze({ x0: 140, x1: 300, y: 460 }),
   // G962: the full-street snaps stand the EXIT at the far right against the right cloud bank (x 868 of 900).
-  exit: Object.freeze({ x: 1300, y: 5100 }),
+  exit: Object.freeze({ x: 868, y: 4905 }),
+  /**
+   * #987: the landing's "Back to Top" (both street snaps: the words at x 222-360, y 4797, an arrow
+   * pointing left into the hollow in the left cloud bank, x 60-150). Walking into the hollow takes
+   * you back up to the start cloud, as Sky Plunge's landing door does (js/paradise-courses.js
+   * SKY_PLUNGE_BACK_TO_TOP), so the quoins a fall missed can be had on the next.
+   */
+  backToTop: Object.freeze({ x: 100, y: 4905, reach: 50, label: 'Back to Top', sign: Object.freeze({ x: 291, y: 4797 }), arrowX: 180 }),
   // paradise_ticket_beam_me_down.js 296 (every Ticket to Paradise): instances_schedule_exit_prompt(id,
   // 4*60), "Are you stuck?" four minutes after the ticket takes you in (features/puzzle-scenes-feature).
   exitPromptMs: 4 * 60 * 1000,
-  beamLength: 540,
-  beamTop: 150,
-  beamBottom: 300,
+  // The players' snaps (101273, 95023, 94496, 58487): a beam about as wide as the saucer's underside at
+  // the top, twice that 500 px down, still lit at the snap's foot (snap units, the old 1400-wide
+  // values over 0.745, the old scene's size against the snap's).
+  beamLength: 725,
+  beamTop: 200,
+  beamBottom: 400,
   saucers: SAUCERS.map(([x, y]) => Object.freeze({ x, y })),
+  quoins: SNAP_QUOINS.map(([saucer, x, y, type]) => Object.freeze({ saucer, x, y, type })),
   quoinTypes: Object.freeze(['xp', 'mood', 'energy', 'currants']),
   // #560: Paradise quoins are benefit 1 ('paradise iMG' / 'paradise currants', items/quoin.js 575-590),
   // paid times the player's own multiplier (171-174); the video's +4 was a x4 player's.
@@ -265,8 +293,16 @@ export function beamAt(scene, x, y) {
   return null;
 }
 
-/** Quoins hang down each beam, three apiece, types in rotation. */
+/** The course's quoins (the snap's ten; a scene with no list of its own: three down each beam, types in rotation). */
 export function beamQuoins(scene = BEAM_ME_DOWN) {
+  if (scene.quoins?.length) {
+    const seen = new Map();
+    return scene.quoins.map((q) => {
+      const k = (seen.get(q.saucer) || 0) + 1;
+      seen.set(q.saucer, k);
+      return { id: `b${q.saucer + 1}_${k}`, x: q.x, y: q.y, type: q.type, benefit: scene.quoinBenefit };
+    });
+  }
   const out = [];
   scene.saucers.forEach((s, i) => {
     for (let k = 0; k < 3; k += 1) {
@@ -281,6 +317,12 @@ export function beamQuoins(scene = BEAM_ME_DOWN) {
     }
   });
   return out;
+}
+
+/** #987: whether feet on the landing stand in the Back to Top hollow. */
+export function atBackToTop(scene, x, y, onGround = true) {
+  const b = scene?.backToTop;
+  return Boolean(b && onGround && Math.abs(y - b.y) <= 4 && x <= b.x + b.reach);
 }
 
 /** Movement multipliers inside / outside a beam (slow, floaty fall in the light). */

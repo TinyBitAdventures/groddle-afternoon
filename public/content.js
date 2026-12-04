@@ -244,6 +244,16 @@ export function getVerbsFor(target, ctx) {
       });
   }
 
+  if (classId === 'paradise_exit') {
+    // #987: a Paradise course's way out, taken by a click (game.js spawnParadiseExit).
+    add('leave', 'leave', {
+      sort: 10,
+      enabled: s.open !== false,
+      reason: s.open === false ? (s.closedLine || 'The way home is shut.') : '',
+      tooltip: 'Back to where you came from',
+    });
+  }
+
   if (classId === 'home_return_marker') {
     // GATESIGN2: the home signpost's top arm, Back to Ur (homes-feature makeHomeSignpost).
     const where = s.returnLabel ? `${s.returnLabel}${s.returnHub && s.returnHub !== s.returnLabel ? `, ${s.returnHub}` : ''}` : '';

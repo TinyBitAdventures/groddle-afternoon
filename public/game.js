@@ -5,9 +5,9 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c3f11ae7';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=57be6e35';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c74fbb02';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8e7ba34f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1251,7 +1251,7 @@ import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } 
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
-import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=b6a55ff0';
+import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=74a8ae42';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=8d7a8f4e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
@@ -12048,6 +12048,13 @@ function runVerbFinish(target, verbId) {
     handleGreedyStreetTarget(target, verbId);
     return;
   }
+  if (target?.classId === 'paradise_exit' && verbId === 'leave') {
+    if (!completeParadiseAtExit()) {
+      const line = paradiseRun ? paradiseExitClosedLine(paradiseRun) : '';
+      if (line) toast(line, 3600);
+    }
+    return;
+  }
   if (target?.classId === 'npc_piggy' && verbId === 'talk_to') {
     if (handleGreedyStreetPiggy(target)) return;
   }
@@ -15354,7 +15361,7 @@ const HELD_PLACES = {
     },
     depart() {
       const sprites = [...paradisePickups, ...paradiseRings, paradiseExit, ...paradiseEventQuoinEntries].map((entry) => entry?.sprite);
-      const kept = { parked: parkWorld({ sprites }), pickups: paradisePickups, rings: paradiseRings, exit: paradiseExit, stars: paradiseBackdropStars };
+      const kept = { parked: parkWorld({ sprites, targets: [paradiseExit?.target] }), pickups: paradisePickups, rings: paradiseRings, exit: paradiseExit, stars: paradiseBackdropStars };
       // As returnFromParadise: the flight's tilt off the avatar.
       if (player) {
         player.rotation = 0;
@@ -26683,7 +26690,21 @@ function spawnParadiseExit(course) {
   // sign are gone); walking into it says why (paradiseExitClosedLine).
   root.alpha = 0.82;
   entityLayer.addChild(root);
-  paradiseExit = { sprite: root, active: false, arrow, lineAt: 0 };
+  // #987: a click (or Enter) takes it, never walking into it. Glitch's Paradise way out was the
+  // template's instance_exit signpost or door (GHFQOLEIHN63P27 signpost_1339609697365): the server
+  // moved you only on the client's signpost or door move (main.js 1070-1080, 1172-1180), which a
+  // click or the keyboard's interaction starts (TSFrontController.as startInteractionWith 3600-3607).
+  const target = register({
+    classId: 'paradise_exit',
+    label: art?.kind === 'signpost' ? art.arm : 'Exit',
+    subtitle: 'Back to where you came from',
+    sprite: root,
+    state: {
+      get open() { return Boolean(paradiseExit?.active); },
+      get closedLine() { return paradiseRun ? paradiseExitClosedLine(paradiseRun) : ''; },
+    },
+  });
+  paradiseExit = { sprite: root, active: false, arrow, lineAt: 0, target };
   return paradiseExit;
 }
 
@@ -27693,17 +27714,8 @@ function updateParadiseFlight(dt) {
   if (paradiseObjectiveComplete(paradiseRun) && starlitRevealComplete) {
     unlockParadiseExit();
   }
-  if (
-    paradiseExit?.active &&
-    !isQuestDialogueOpen() &&
-    Math.hypot(
-      paradiseExit.sprite.x - player.x,
-      paradiseExit.sprite.y - player.y
-    ) < 74
-  ) {
-    completeParadiseAtExit();
-    return;
-  }
+  // #987: the open exit waits for a click (paradise_exit, runVerbFinish), never a touch: Radial
+  // Heights' last stars hang over its exit cloud.
   // Report 131: touching it while it is shut says why, and how many are left.
   if (
     paradiseExit && !paradiseExit.active && now >= paradiseExit.lineAt &&
@@ -27731,6 +27743,8 @@ function updateParadiseFlight(dt) {
       player.vx = 0;
       player.vy = 0;
       if (course.movement === 'slide' && pickup) player.onGround = false;
+      // #987: at the open exit the autoplay takes it as a click would.
+      if (!ring && !pickup && completeParadiseAtExit()) return;
     }
   }
   renderParadiseFlightHud();

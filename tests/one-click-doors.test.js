@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GLITCH_ONE_CLICK_DOORS, isOneClick, isOneClickDoor, oneClickChoice, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=b6a55ff0';
+import { GLITCH_ONE_CLICK_DOORS, isOneClick, isOneClickDoor, oneClickChoice, oneClickVerbId, worldContextAction } from '../public/js/world-context-menu.js?v=0230b429';
 import { doorsFeature } from '../public/js/features/doors-feature.js?v=fe4f6244';
 import { STATIONS, stationStreet } from '../public/js/subway.js?v=3496e726';
 
@@ -36,7 +36,7 @@ describe('report 385: a click on a door goes through it, as in Glitch', () => {
   });
 
   it('every street door, and nothing else that is not a Glitch one-click item', () => {
-    assert.deepEqual(GLITCH_ONE_CLICK_DOORS, { street_door: 'enter' });
+    assert.deepEqual(GLITCH_ONE_CLICK_DOORS, { street_door: 'enter', paradise_exit: 'leave' }); // #987: a Paradise way out
     assert.equal(isOneClickDoor({ classId: 'street_door' }), true);
     assert.equal(isOneClick({ classId: 'street_door' }), true);
     assert.equal(oneClickVerbId({ classId: 'street_door' }), 'enter');

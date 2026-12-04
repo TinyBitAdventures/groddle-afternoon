@@ -19,7 +19,7 @@ import {
   passParadiseRing,
 } from '../public/js/paradise-flight.js?v=6f443e18';
 import { recordedBenefit } from '../public/js/paradise-courses.js?v=eb5c7fd9';
-import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=5c9798c3';
+import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=e311b45c';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -89,7 +89,7 @@ describe('#560 Paradise quoins pay the quoin multiplier', () => {
 
   it('Beam Me Down quoins are benefit 1 and pay through quoinPay with the multiplier', () => {
     const quoins = beamQuoins(BEAM_ME_DOWN);
-    assert.equal(quoins.length, 21);
+    assert.equal(quoins.length, 10); // #987: the street snap's ten
     assert.ok(quoins.every((q) => q.benefit === 1 && q.amount === undefined));
     const feature = read('public/js/features/puzzle-scenes-feature.js');
     assert.match(feature, /const pay = quoinPay\(q\.benefit, engine\.quoinState\?\.multiplier\);/);

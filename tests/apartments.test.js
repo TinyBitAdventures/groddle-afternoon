@@ -39,7 +39,7 @@ import { polCardTitle } from '../public/js/screen-fx.js?v=ac94655e';
 import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=56d42138';
 import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=ba45bf10';
 import { Display, fakePixi } from './fake-scene.js';
-import { signpostArmRows } from '../public/js/world-context-menu.js?v=b6a55ff0';
+import { signpostArmRows } from '../public/js/world-context-menu.js?v=0230b429';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

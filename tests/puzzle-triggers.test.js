@@ -278,7 +278,7 @@ describe('gut tubes', () => {
 });
 
 describe('lost puzzle levels (scenes)', async () => {
-  const scenes = await import('../public/js/puzzle-scenes.js?v=5c9798c3');
+  const scenes = await import('../public/js/puzzle-scenes.js?v=5bb118a5');
   const { CONSTELLATION, BEAM_ME_DOWN } = scenes;
 
   test('Constellation: stars connect only in order, and the first star closes the piggy', () => {
@@ -304,10 +304,11 @@ describe('lost puzzle levels (scenes)', async () => {
     }
   });
 
-  test('Beam Me Down: every quoin hangs inside its saucer beam, and beams slow the fall', () => {
+  test('Beam Me Down: the snap\'s quoins hang under their saucers, and beams slow the fall', () => {
+    // #987: the street snap's ten (tests/beam-me-down-987.test.js); the one between beams 2 and 3 is the snap's.
     const quoins = scenes.beamQuoins();
-    assert.equal(quoins.length, BEAM_ME_DOWN.saucers.length * 3);
-    for (const q of quoins) assert.ok(scenes.beamAt(BEAM_ME_DOWN, q.x, q.y), `${q.id} inside a beam`);
+    assert.equal(quoins.length, 10);
+    assert.equal(quoins.filter((q) => !scenes.beamAt(BEAM_ME_DOWN, q.x, q.y)).map((q) => q.id).join(), 'b2_3');
     assert.equal(scenes.beamAt(BEAM_ME_DOWN, 20, 600), null);
     assert.ok(scenes.beamPhysics(true).gravity < scenes.beamPhysics(false).gravity);
     const last = BEAM_ME_DOWN.saucers.at(-1);
@@ -322,7 +323,7 @@ describe('lost puzzle levels (scenes)', async () => {
     assert.match(body, /beamConeTexture\(PIXI, scene\)/);
     assert.match(body, /beamLanding\(PIXI, root, scene\)/);
     assert.match(body, /ufo_1\.webp/);
-    const { BEAM_ART } = await import('../public/js/features/puzzle-scenes-feature.js?v=abb446f0');
+    const { BEAM_ART } = await import('../public/js/features/puzzle-scenes-feature.js?v=491b5b94');
     for (const n of BEAM_ART.clouds) assert.ok(existsSync(join(root, `public/assets/decos/groddle/${n}.webp`)), n);
     assert.ok(existsSync(join(root, 'public', BEAM_ART.door)));
     assert.ok(existsSync(join(root, `public/assets/decos/groddle/${BEAM_ART.plank}.webp`)));
@@ -334,7 +335,8 @@ describe('lost puzzle levels (scenes)', async () => {
     assert.match(cone, /scene\.beamTop \+ \(scene\.beamBottom - scene\.beamTop\) \* t/);
     assert.match(cone, /\(1 - t\) \*\* 1\.4/);
     // The EXIT stands at the far right, against the right bank, as the street snaps show (868 of 900).
-    assert.ok(BEAM_ME_DOWN.exit.x / BEAM_ME_DOWN.width > 0.9 && BEAM_ME_DOWN.exit.x < BEAM_ME_DOWN.width - 60);
+    // #987: the scene is the snap's 900 px, so the door stands where the snap has it.
+    assert.ok(BEAM_ME_DOWN.exit.x / BEAM_ME_DOWN.width > 0.9 && BEAM_ME_DOWN.exit.x <= BEAM_ME_DOWN.width - 30);
     assert.equal(BEAM_ME_DOWN.exit.y, BEAM_ME_DOWN.floorY);
   });
 

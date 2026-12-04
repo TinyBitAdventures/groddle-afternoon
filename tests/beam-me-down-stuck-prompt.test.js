@@ -47,7 +47,7 @@ globalThis.Image = class {
 };
 globalThis.document = { createElement: () => stub() };
 
-const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=abb446f0');
+const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=491b5b94');
 const { STUCK_PROMPT_TEXT } = await import('../public/js/quest-instance.js?v=bf487a0a');
 
 const TICKET = 'paradise_ticket_beam_me_down';
