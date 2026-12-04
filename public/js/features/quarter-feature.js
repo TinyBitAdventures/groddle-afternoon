@@ -86,6 +86,7 @@ import {
   QUARTER_TEXT,
   blockLots,
   blockOf,
+  claimLook,
   homeArm,
   isQuarterLot,
   apartmentQuarterAt,
@@ -109,7 +110,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=68a67901';
+} from '../quarter.js?v=be325c91';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -759,7 +760,8 @@ function claim(engine, lot) {
     }
     const kind = homeKind(street);
     slice = { ...slice, [kind]: { street: blockOf(street).tsid, lot, paid: price } };
-    if (kind === 'lot') soloLook = normalizeLotLook(null);
+    // The block's own look for a new claim (claimLook: plain on Isalan Interval Quarter, own elsewhere).
+    if (kind === 'lot') soloLook = normalizeLotLook({ look: claimLook(engine.street) });
     else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
     engine.save?.();

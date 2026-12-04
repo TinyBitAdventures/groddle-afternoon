@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=68a67901';
-import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=2c3d50b7';
+import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=be325c91';
+import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=bdc85354';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

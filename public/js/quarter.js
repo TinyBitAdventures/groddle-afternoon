@@ -279,6 +279,10 @@ export const QUARTERS = Object.freeze([
     hubName: 'Alakol',
     had: "Isalan Interval had a quarter (the Glitchen wiki's picture of the whole block, a player's house 4422 and a snap on Isalan Interval of \"my old housing quarters\")",
     pol: QUARTER_POL,
+    // Austin 2026-12-04: Alakol has its own style, so a lot claimed here shows the block's own Alakol house (the
+    // plain look) until its owner switches to their home house (quarter_look). Written into the block's street
+    // JSON as `quarter.look`, which the site reads when it stores a new claim (src/Quarter.php lookOf).
+    defaultLook: 'plain',
     // On Isalan Interval's flat middle (its floor -99 to -102 from -803 to -407, nothing raised over it), clear of its three signposts.
     parentSignX: -600,
     blocks: Object.freeze([
@@ -845,6 +849,16 @@ export function quarterPriceField(q) {
   return q?.pol ? { price: q.pol.price, pol: q.pol.uid } : {};
 }
 
+/**
+ * The look a lot on this block starts with when claimed, from its street JSON's `quarter.look`: 'plain'
+ * (the lot's own house; Isalan Interval Quarter, Austin 2026-12-04) or 'own' (the owner's home house, every
+ * other quarter, #807). Only a new claim takes it: a stored or saved look with no value is 'own' on every
+ * street, in the game, the site and the solo save, so no owner's look ever changes.
+ */
+export function claimLook(street) {
+  return street?.quarter?.look === 'plain' ? 'plain' : 'own';
+}
+
 /** QuarterInfo as a signpost carries it (style, label, cols, rows), for a quarter (Marylpole Mount's by default). */
 export function quarterInfo(q = QUARTERS[0]) {
   const g = quarterGrid(q);
@@ -901,7 +915,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
       h: 200,
       connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } }],
     }],
-    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), lots },
+    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), ...(q.defaultLook ? { look: q.defaultLook } : {}), lots },
     stats: {
       platformCount: platforms.length,
       layerCount: layers.length,
