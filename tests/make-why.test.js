@@ -55,7 +55,8 @@ describe('report 119: a recipe that can\'t be made says why', () => {
     assert.equal(why(sauce, { saucepan: 1, ...full }, { learned: ['saucery_1'], toolState: tools }), 'You need a working Saucepan to make this');
     const worn = createToolConditionState();
     setToolRemaining(worn, 'saucepan', 1);
-    assert.equal(why(sauce, { saucepan: 1, ...full }, { learned: ['saucery_1'], toolState: worn, toolWear: 3 }), "That tool doesn't have enough wear left.");
+    // #972 (Austin's ruling 2026-12-04): a use costing more than the tool has left still happens and breaks it.
+    assert.equal(why(sauce, { saucepan: 1, ...full }, { learned: ['saucery_1'], toolState: worn, toolWear: 3 }), '');
     const machine = Object.values(RECIPE_CATALOG).find((r) => r.tool === 'metalmaker');
     const empty = createToolConditionState();
     setToolRemaining(empty, 'metalmaker', 0);
