@@ -13,6 +13,8 @@ import { artDensity, bodyFade, bodyFit, isModernSkin, momentArt, momentArtCap, m
 import { decodeEntities, htmlToText } from './html-text.js?v=6bbf4d1f';
 import { READ_PER_WORD_MS, wordCount } from './read-time.js?v=3151fb1a';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
+import { LEVEL_SIXTY_SCREEN } from './level-up-screen.js?v=998c40df';
+import { mountLevelSixty } from './ui/level-sixty.js?v=48d2e8a8';
 
 /**
  * Street-load timings (seconds), Glitch's own (#478): the card fades in over 0.2 s
@@ -1531,6 +1533,28 @@ async function showAwardPages(el, { payload, pages, next, close, body, sub }) {
   }
 }
 
+/**
+ * The level 60 level-up (report #978, js/ui/level-sixty.js): Glitch's LevelUpView rebuilt, in the
+ * award screen and under its rules (the queue that called this, the fades, ready after the fade-in,
+ * our button or Enter or Escape to close, the QA auto-close). The card's own parts stay hidden.
+ */
+async function showLevelSixtyScreen(el, payload) {
+  el.dataset.kind = 'level';
+  el.dataset.screen = LEVEL_SIXTY_SCREEN;
+  delete el.dataset.art;
+  delete el.dataset.paged;
+  delete el.dataset.okin;
+  el.dataset.familiar = 'false';
+  const view = mountLevelSixty(el, payload, { label: AWARD_BUTTON_LABELS.level });
+  try {
+    view.start();
+    await holdScreenUntilDismissed(el, { button: view.button, autoCloseMs: awardAutoCloseMs() });
+  } finally {
+    view.stop();
+  }
+  if (payload.onDismiss) payload.onDismiss();
+}
+
 /** Cap the award art's drawn size from its natural size (style.css .award-badge img max-width). */
 function capMomentArt(img) {
   const cap = momentArtCap({
@@ -1614,6 +1638,7 @@ function watchAwardBody(el, body) {
 
 export async function showAwardScreen(el, payload) {
   if (!el) return;
+  if (payload.screen === LEVEL_SIXTY_SCREEN && payload.levelUp) return showLevelSixtyScreen(el, payload);
   const kind = payload.kind || 'generic';
   const kicker = el.querySelector('[data-award-kicker]');
   const title = el.querySelector('[data-award-title]');

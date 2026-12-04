@@ -87,7 +87,9 @@ describe('progression client wiring', () => {
     assert.match(html, /id="bar-level"/);
     assert.match(css, /\.level-track > i/);
     assert.match(game, /reconcilePlayerProgression\(pc\)/);
-    assert.match(game, /kind: 'level'/);
+    // #978: the level-up award's payload is built in js/level-up-screen.js (kind: 'level').
+    assert.match(game, /enqueueAward\(levelUpAwardPayload\(levelUpdate\)\)/);
+    assert.match(readFileSync(join(here, '../public/js/level-up-screen.js'), 'utf8'), /kind: 'level'/);
     assert.match(game, /collectQuoin\(quoinState/);
     assert.match(quoins, /actual = grantMoodXp\(pc, amount\)/);
     assert.match(game, /makingToolAchievementCounter/);

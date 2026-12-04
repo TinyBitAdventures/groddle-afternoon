@@ -25,6 +25,11 @@
  * online character (&as=online, js/map-visit.js) is the same store, seeded from the online save
  * after it is emptied; its badge says the character is untouched.
  *
+ * A level-up preview (?levelpreview=<level>, js/level-up-screen.js, #978) is a practice copy of the
+ * player's own solo game: every key reads through to the real save until the preview writes it, under
+ * its own prefix (groddle-practice:preview:), emptied on entry, so the preview opens on the player's
+ * own street and level and nothing it does (moving, the clock, the screen itself) reaches the save.
+ *
  * Classic script, loaded in play/index.html before the game modules so no
  * module sees the real localStorage first. If a shared multiplayer world is
  * ever added, practice links stay solo and nothing done in them counts there.
@@ -38,12 +43,13 @@
   }
   // A house file (?housefile=, js/house-file-loader.js) is laid into a practice copy's house too.
   const mapPlay = params.has('mapdraft') || params.has('map');
-  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay) return;
+  const preview = params.has('levelpreview') && !mapPlay && !params.has('draft');
+  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview) return;
   // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises.
   if (window.GRODDLE_MODE === 'multiplayer') return;
 
   // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
-  const PREFIX = mapPlay && !params.has('draft') ? 'groddle-practice:map:' : 'groddle-practice:';
+  const PREFIX = mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
   const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
   let real = null;
   let tab = null;
@@ -60,13 +66,29 @@
     for (let i = 0; i < tab.length; i += 1) {
       const k = tab.key(i);
       // The plain copy never lists a map play's keys (they share the first part of the prefix).
-      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !k.startsWith('groddle-practice:map:'))) out.push(k.slice(PREFIX.length));
+      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview):/.test(k))) out.push(k.slice(PREFIX.length));
     }
     return out;
   };
+  // A preview reads every key the copy has not written (or removed) from the real save.
+  const gone = new Set();
+  const realKeys = () => {
+    if (!preview || !real) return [];
+    try {
+      const out = [];
+      for (let i = 0; i < real.length; i += 1) {
+        const k = real.key(i);
+        if (k && !gone.has(k)) out.push(k);
+      }
+      return out;
+    } catch {
+      return [];
+    }
+  };
+  const allKeys = () => (preview ? [...new Set([...keys(), ...realKeys()])] : keys());
 
-  // A map play starts fresh: whatever an earlier map left in this tab goes.
-  if (PREFIX === 'groddle-practice:map:') {
+  // A map play and a preview start fresh: whatever an earlier one left in this tab goes.
+  if (PREFIX !== 'groddle-practice:') {
     if (tab) { for (const k of keys()) rawRemove(k); } else memory.clear();
   }
 
@@ -75,16 +97,17 @@
       const k = String(key);
       const v = rawGet(k);
       if (v !== null && v !== undefined) return v;
-      if (READ_THROUGH.has(k) && real) {
+      if (gone.has(k)) return null;
+      if ((preview || READ_THROUGH.has(k)) && real) {
         try { return real.getItem(k); } catch { return null; }
       }
       return null;
     },
-    setItem(key, value) { rawSet(String(key), String(value)); },
-    removeItem(key) { rawRemove(String(key)); },
-    clear() { for (const k of keys()) rawRemove(k); },
-    key(index) { return keys()[index] ?? null; },
-    get length() { return keys().length; },
+    setItem(key, value) { gone.delete(String(key)); rawSet(String(key), String(value)); },
+    removeItem(key) { rawRemove(String(key)); if (preview) gone.add(String(key)); },
+    clear() { for (const k of allKeys()) { rawRemove(k); if (preview) gone.add(k); } },
+    key(index) { return allKeys()[index] ?? null; },
+    get length() { return allKeys().length; },
   };
 
   try {
@@ -100,7 +123,8 @@
     const note = document.createElement('div');
     note.id = 'practice-badge';
     note.setAttribute('role', 'status');
-    note.textContent = mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched' : 'Practice copy · your saved game is untouched';
+    note.textContent = mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched'
+      : preview ? 'Preview · your saved game is untouched' : 'Practice copy · your saved game is untouched';
     note.style.cssText = [
       'position:fixed', 'left:50%', 'bottom:6px', 'transform:translateX(-50%)', 'z-index:9999',
       'padding:3px 10px', 'border-radius:999px', 'font:600 11px/1.4 "Trebuchet MS",system-ui,sans-serif',

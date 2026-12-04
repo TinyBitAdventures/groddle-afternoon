@@ -827,6 +827,24 @@
   --moment-rays: rgba(255, 200, 60, 0.55);
   --moment-rays-clear: rgba(255, 200, 60, 0);
   --art-shadow: rgba(0, 0, 0, 0.28);
+  /* #978: the level 60 level-up (js/ui/level-sixty.js), Glitch's LevelUpView: level_up_bg 0xa0b6c5 at .9
+     (LevelUpView.as 61-62), the badge's "Level" and number (read from the 2012 frames: the CSS sheet that
+     held level_up and level_up_num is lost), and Slug.as's slug colours (53-57 favor, currants, energy and
+     mood; xp for the "+N levels" chip) with dark words on them. One look in both interfaces. */
+  --levelup-bg: rgba(160, 182, 197, 0.9);
+  --levelup-word: #557482;
+  --levelup-num: #264651;
+  --levelup-slug-favor: #ebccd6;
+  --levelup-slug-favor-text: #823a57;
+  --levelup-slug-currants: #d4c6a3;
+  --levelup-slug-currants-text: #5e4f24;
+  --levelup-slug-refill: #c1d76e;
+  --levelup-slug-refill-text: #3f4f12;
+  --levelup-slug-levels: #c7dce0;
+  --levelup-slug-levels-text: #2b4a52;
+  /* The badge's words are drawn in the shelf's own px: the shelf, badge and words scale as one. */
+  --fs-levelup-word: 34px;
+  --fs-levelup-num: 128px;
   /* HUB: the Imagination hub dims the world, clear round the avatar */
   --hub-dim-centre: rgba(10, 8, 30, 0.05);
   --hub-dim-mid: rgba(10, 8, 30, 0.45);
@@ -17209,3 +17227,110 @@ body.is-booting .touch-controls { display: none; }
   padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-md); background: var(--surface-bright); color: var(--text);
   border: 1px solid var(--border-strong); box-shadow: var(--shadow-2); font-size: var(--fs-sm); font-weight: 700; line-height: var(--lh-snug); pointer-events: none; }
 .why-off-tip[hidden] { display: none; }
+
+/* —— #978: the level 60 level-up, Glitch's LevelUpView rebuilt (js/ui/level-sixty.js) ——
+   It lives in #award-screen (the queue, fades and input rules are screen-fx.js's) and hides the
+   card's own parts. The same look in Modern and Classic. Sizes inside the shelf are the shelf's
+   own px (440 x 948, shelf_level.png): the shelf is scaled as one by --lv60-s. */
+:root[data-ui] .award-screen[data-screen="levelSixty"],
+:root .award-screen[data-screen="levelSixty"] {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: var(--levelup-bg);
+  font-family: var(--font-ui);
+}
+.award-screen[data-screen="levelSixty"].is-visible[hidden] { display: block !important; }
+.award-screen[data-screen="levelSixty"] > :is(.award-rays, .award-card) { display: none !important; }
+.lv60 { position: absolute; inset: 0; overflow: hidden; --lv60-s: 1; }
+.lv60-shelf {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 440px;
+  height: 948px;
+  transform-origin: 0 0;
+  scale: var(--lv60-s);
+  pointer-events: none;
+}
+.lv60-shelf-img { position: absolute; left: 0; top: 0; width: 440px; height: 948px; }
+.lv60-rays {
+  position: absolute;
+  left: calc(220px - 574px);
+  top: calc(810px - 574px);
+  width: 1148px;
+  height: 1148px;
+  -webkit-mask-image: radial-gradient(closest-side, var(--c-black) 55%, transparent 100%);
+  mask-image: radial-gradient(closest-side, var(--c-black) 55%, transparent 100%);
+}
+.lv60-rays img { display: block; width: 100%; height: 100%; }
+.lv60-badge { position: absolute; left: 102px; top: 693px; width: 235px; height: 235px; }
+.lv60-badge-img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lv60-level,
+.lv60-num {
+  position: absolute;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+}
+.lv60-level { top: 30px; font-size: var(--fs-levelup-word); color: var(--levelup-word); text-shadow: 0 1px 0 var(--c-white); }
+.lv60-num { top: 62px; font-size: var(--fs-levelup-num); letter-spacing: -0.02em; color: var(--levelup-num); text-shadow: 0 2px 0 var(--c-white); }
+.lv60-words { position: absolute; inset: 0; pointer-events: none; }
+.lv60-word { position: absolute; left: 0; top: 0; width: 0; height: 0; opacity: 0; }
+.lv60-word img { position: absolute; display: block; transform-origin: 50% 50%; }
+.lv60-ui {
+  position: absolute;
+  left: var(--sp-8);
+  right: var(--sp-8);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-5);
+}
+.lv60-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lv60-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px 0 9px;
+  border: 2px solid var(--c-white);
+  border-radius: 15px;
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-heavy);
+  line-height: 1;
+  white-space: nowrap;
+}
+.lv60-chip-icon { width: 20px; height: 20px; object-fit: contain; }
+.lv60-chip-favor { background: var(--levelup-slug-favor); color: var(--levelup-slug-favor-text); }
+.lv60-chip-currants { background: var(--levelup-slug-currants); color: var(--levelup-slug-currants-text); }
+/* Slug.as ENERGY_CORNER_RADIUS: the refill slug's right corners are tighter. */
+.lv60-chip-refill { background: var(--levelup-slug-refill); color: var(--levelup-slug-refill-text); border-radius: 15px 6px 6px 15px; }
+.lv60-chip-levels { background: var(--levelup-slug-levels); color: var(--levelup-slug-levels-text); }
+.lv60-ok {
+  min-height: 46px;
+  padding: 0 30px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+  color: var(--accent-text);
+  box-shadow: 0 0 0 3px var(--c-white), 0 0 0 6px var(--focus);
+  font: inherit;
+  font-size: var(--fs-xl);
+  font-weight: var(--fw-heavy);
+  cursor: pointer;
+}
+.lv60-ok:hover,
+.lv60-ok:focus-visible { background: var(--accent-hover); }
+.lv60-ok:focus-visible { outline: 3px solid var(--c-white); outline-offset: 5px; }
+

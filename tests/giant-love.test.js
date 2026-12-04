@@ -20,7 +20,7 @@ import {
   loveYouLine,
 } from '../public/js/giant-love.js?v=abed6d7d';
 import { GIANTS } from '../public/js/shrines.js?v=c5a0988e';
-import { sayLoveLine } from '../public/js/features/shrine-hint-feature.js?v=ec1c44dd';
+import { sayLoveLine } from '../public/js/features/shrine-hint-feature.js?v=aaf77e11';
 
 const ROOT = join(import.meta.dirname, '..');
 const AUDIT = join(ROOT, '..');

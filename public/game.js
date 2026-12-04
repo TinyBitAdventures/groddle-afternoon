@@ -7,13 +7,13 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a0b28622';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd53ea52';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6d47a2fc';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=25f364a3';
+import { createPromptStack } from './js/prompt-stack.js?v=f567d907';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -910,6 +910,7 @@ import {
   reconcilePlayerProgression,
   formatLevelProgress,
 } from './js/progression.js?v=05ff0260';
+import { levelPreviewPayload, levelUpAwardPayload, readLevelPreview } from './js/level-up-screen.js?v=998c40df';
 import {
   TRANT_META,
   setTrantTables,
@@ -931,7 +932,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=13c65343';
+} from './js/screen-fx.js?v=ac94655e';
 import { momentMoreText } from './js/ui/moment-card.js?v=d90356d3';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -949,7 +950,7 @@ import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imaginat
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=119a9cb3';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=3be3ae66';
 import {
   planTravel,
   listMapDestinations,
@@ -8128,26 +8129,11 @@ function updateHud() {
     creditGiantFavor('all', levelUpdate.favor);
   }
   if (levelUpdate.leveledUp && state.started) {
-    const rewardBits = [];
-    if (levelUpdate.currants) rewardBits.push(`${levelUpdate.currants.toLocaleString()} currants`);
-    if (levelUpdate.favor) rewardBits.push(`${levelUpdate.favor} favor with every Giant`);
-    const rewardText = rewardBits.length ? ` You also received ${rewardBits.join(' and ')}.` : '';
     // inc_stats.js 373: the activity line, word for word.
     const activity = `Woo! you've reached level ${levelUpdate.toLevel}!!!`;
     logMoment(activity);
-    // 363-370: dead, nothing refills; Super Pooped, only mood.
-    const refilled = levelUpdate.energyAdded > 0 || levelUpdate.moodAdded > 0
-      ? (levelUpdate.energyAdded > 0 && levelUpdate.moodAdded > 0 ? 'Energy and mood completely refilled.'
-        : levelUpdate.moodAdded > 0 ? 'Mood completely refilled.' : 'Energy completely refilled.')
-      : '';
-    enqueueAward({
-      kind: 'level',
-      title: `Level ${levelUpdate.toLevel}`,
-      body: `${refilled}${rewardText}`.trim(),
-      subtitle: levelUpdate.levelsGained.length > 1
-        ? `${levelUpdate.levelsGained.length} levels gained`
-        : 'Onwards and upwards!',
-    });
+    // The card, or Glitch's LevelUpView rebuilt when the level-up lands on 60 (#978, js/level-up-screen.js).
+    enqueueAward(levelUpAwardPayload(levelUpdate));
   }
 
   const streetEl = document.getElementById('street-name');
@@ -37644,6 +37630,17 @@ async function main() {
   if (bootParams.has('leveldemo')) {
     pc.xp = 6080;
     pc.level = 5;
+  }
+  // #978: a solo preview of the level-up screen, `?levelpreview=<2-60>` (a link to send a player): the
+  // screen reaching that level shows, with what that level pays, and nothing is granted. The page is a
+  // practice copy of the player's own save (js/practice-mode.js), so nothing it does is saved.
+  const levelPreview = readLevelPreview(location.search, { mode: GAME_MODE });
+  if (levelPreview?.level) {
+    document.documentElement.dataset.levelPreview = String(levelPreview.level);
+    enqueueAward(levelPreviewPayload(levelPreview.level));
+  } else if (levelPreview?.refused) {
+    document.documentElement.dataset.levelPreview = 'refused';
+    afterStart().then(() => toast(levelPreview.refused, 5000));
   }
   // g458 vitals QA: &vitalsdemo=<energy>,<mood> starts at those numbers (e.g. 6,15: energy red, mood amber).
   if (bootParams.has('vitalsdemo')) {

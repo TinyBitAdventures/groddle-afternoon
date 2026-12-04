@@ -401,7 +401,8 @@ describe('big moments wait behind dialogs and panels (screen queue)', () => {
     for (const re of [
       /logMoment\(`Badge earned: /,
       /logMoment\(\n\s+`Quest complete: /,
-      /logMoment\(activity\);\n[\s\S]{0,600}?enqueueAward\(\{\n\s+kind: 'level'/,
+      // #978: the level-up's payload comes from js/level-up-screen.js (the card, or level 60's LevelUpView).
+      /logMoment\(activity\);\n[\s\S]{0,600}?enqueueAward\(levelUpAwardPayload\(levelUpdate\)\)/,
       /logMoment\(skillLearnedActivity\(/,
       /logMoment\(`The Shrine grants you an Emblem/,
     ]) assert.match(game, re);
