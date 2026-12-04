@@ -189,6 +189,26 @@ function findDrop(engine, d) {
   return null;
 }
 
+/** createItemFromGround's rise for what the pack can't take (players/inc_items.js 316-317: y - 29). */
+const GROUND_RISE = 29;
+
+/**
+ * createItemFromGround('game_box', 1): into the pack, or, with no room there, onto the ground at your
+ * feet (players/inc_items.js 292-317, location.createItem at x, y - 29), not with the magic rock where
+ * the pack never shows it (#988: "no game is produced" with a full pack). Where nothing can be set
+ * down, the pack takes it as before.
+ */
+function giveGame(engine) {
+  const room = engine.query?.('packRoom', GAME_BOX, 1, engine);
+  const p = engine.player;
+  if (Number.isFinite(room) && room < 1 && p && engine.streetTsid) {
+    const res = engine.dropWorldStack?.(GAME_BOX, 1, p.x, p.y - GROUND_RISE);
+    if (res?.ok) return 'ground';
+  }
+  addItem(engine.inv, GAME_BOX, 1);
+  return 'pack';
+}
+
 /** onFinishCreateGame: apiDelete each SWF wherever it is now. */
 function deleteSwfs(engine, drops) {
   let ground = false;
@@ -229,7 +249,7 @@ function runStage(now, engine) {
     dropSwf(engine, 'swf_3', 2);
   } else if (stage === 'create') {
     // createItemFromGround('game_box', 1): from your feet into the pack.
-    addItem(engine.inv, GAME_BOX, 1);
+    giveGame(engine);
     game.created = true;
     state.games += 1;
     const p = engine.player;
@@ -264,7 +284,7 @@ function settleCutGame(engine) {
   }
   deleteSwfs(engine, cut.drops);
   if (!cut.created) {
-    addItem(engine.inv, GAME_BOX, 1);
+    giveGame(engine);
     state.games += 1;
   }
   lastCounts = swfCounts(engine.inv);

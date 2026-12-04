@@ -7,7 +7,9 @@
  * so the finish finds the SWF by its id anywhere in the save) and a Piggy's food search and eating
  * (animal-mood-feature streetStacks/consumeStack read the street's key, not the floor's).
  * Glitch: createGlitchGame drops with apiPutItemIntoPosition and onFinishCreateGame apiDeletes the
- * same itemstacks wherever they are (GSJS items/swf_1.js, inc_swf.js), so nothing is left behind.
+ * same itemstacks wherever they are (GSJS players/inc_items.js 737-798), so nothing is left behind.
+ * Sibling (the report's "no game is produced", a 16/16 pack): createItemFromGround puts what the pack
+ * cannot take at your feet (players/inc_items.js 292-317); the remake gave the Game to the magic rock.
  * Run: node --test tests/r988-swf-upper-floor.test.js
  */
 import { afterEach, it } from 'node:test';
@@ -15,7 +17,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=0f31f60d';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=142cf04f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -86,4 +88,30 @@ it('#988 sibling: a Piggy looks for and eats food on the floor it stands on (the
   assert.ok(!/pruneOwnGround\(engine, engine\.streetTsid\)/.test(src), 'eating prunes the street key');
   const swf = readFileSync(join(ROOT, 'public/js/features/swf-feature.js'), 'utf8');
   assert.ok(!/tsid: engine\.streetTsid/.test(swf), 'SWF drops recorded under the street key');
+});
+
+it('#988: with a full pack the Game lands at your feet (createItemFromGround), not out of sight with the magic rock', () => {
+  const e = fakeEngine();
+  e.query = (name) => (name === 'packRoom' ? 0 : null);
+  swfFeature.restore({});
+  run(e, 0, 0);
+  e.inv.swf_1 = 1; e.inv.swf_2 = 1; e.inv.swf_3 = 1;
+  run(e, 100, 3000);
+  assert.ok(!(e.inv.game_box > 0), 'not in the pack');
+  const rows = e.droppedItems.streets.RH_HOME_FLOOR_1 || [];
+  assert.deepEqual(rows.map((r) => r.classTsid), ['game_box'], 'the Game alone on the floor, the SWFs gone');
+  assert.equal(rows[0].x, 500);
+  assert.equal(rows[0].y, 600 - 29, 'put in at y - 29 (players/inc_items.js 316-317)');
+  assert.equal(swfFeature._state().state.games, 1);
+});
+
+it('#988: with room in the pack the Game goes into it as before', () => {
+  const e = fakeEngine();
+  e.query = (name) => (name === 'packRoom' ? 1 : null);
+  swfFeature.restore({});
+  run(e, 0, 0);
+  e.inv.swf_1 = 1; e.inv.swf_2 = 1; e.inv.swf_3 = 1;
+  run(e, 100, 3000);
+  assert.equal(e.inv.game_box, 1);
+  assert.deepEqual(Object.keys(e.droppedItems.streets), []);
 });
