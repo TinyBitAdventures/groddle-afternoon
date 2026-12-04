@@ -13,7 +13,7 @@ import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vend
 import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=75d1d7e9';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a5a21638';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
-import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=a9123960';
+import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=e7dd5d0d';
 import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=ff29cf57';
 
 const PUB = new URL('../public/', import.meta.url);
@@ -143,7 +143,7 @@ describe('#894 I330: the count goes past what you can make now (js/make-ingredie
 describe('#894: the Make window (game.js)', () => {
   const detail = game.slice(game.indexOf('const maxMake = (() => {'), game.indexOf("list.hidden = false;\n  list.innerHTML = '';"));
   it('the count row goes to the batch limit, not to what you can make', () => {
-    assert.match(detail, /const countCap = makeCountCap\(recipeTaskLimit\(recipe, pc\.imaginationUpgrades\), maxMake\);/);
+    assert.match(detail, /const taskLimit = recipeTaskLimit\(recipe, pc\.imaginationUpgrades\);\n\s*const countCap = makeCountCap\(taskLimit, maxMake\);/);
     assert.match(detail, /makeQty = clampMakeCount\(makeQty, countCap\);/);
     assert.match(detail, /max="\$\{countCap\}"/);
     assert.match(detail, /makeQty = clampMakeCount\(n, countCap\);/);

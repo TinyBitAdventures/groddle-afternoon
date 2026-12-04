@@ -123,5 +123,33 @@ export const makeCountFits = (count, canMakeNow) => canMakeNow >= 1 && count <= 
 /** The Make button's tip while the count is more than you can make now. */
 export const makeTooManyLine = (canMakeNow) => (canMakeNow >= 1 ? `You can make up to ${canMakeNow} now.` : '');
 
+/** #981: the recipe's per-make limit (task_limit after the batch-size cards), or null for a verb batch (no limit). */
+const perMakeLimit = (taskLimit) => {
+  const limit = Number(taskLimit);
+  return Number.isFinite(limit) && limit > 0 ? Math.floor(limit) : null;
+};
+
+/** #981: the line for a count that stops at the per-make limit (MakingDetailsUI.as 174-175). */
+export const makeAtATimeLine = (taskLimit) => {
+  const limit = perMakeLimit(taskLimit);
+  return limit ? `You can make ${limit} at a time.` : '';
+};
+
+/**
+ * #981: how many the Make window says you can make. When the per-make limit is what sets the most,
+ * Glitch said "You can make 20 at a time"; otherwise "up to" what you can make (MakingDetailsUI.as 168-177).
+ */
+export function makeHowManyLine(canMakeNow, taskLimit) {
+  const now = Math.max(0, Math.floor(Number(canMakeNow)) || 0);
+  const limit = perMakeLimit(taskLimit);
+  return limit && now >= limit ? makeAtATimeLine(limit) : `You can make up to ${now}.`;
+}
+
+/** #981: whether the count row is held at the per-make limit (the + and a typed count stop there). */
+export const makeCountAtLimit = (count, taskLimit) => {
+  const limit = perMakeLimit(taskLimit);
+  return Boolean(limit) && count >= limit;
+};
+
 /** How many of an ingredient the chosen count needs (an input's qty for each one made). */
 export const ingredientNeed = (qtyEach, count) => Math.max(1, Math.floor(Number(qtyEach)) || 1) * Math.max(1, Math.floor(Number(count)) || 1);

@@ -723,7 +723,7 @@ import {
   pluralizeItem,
 } from './js/making.js?v=ff29cf57';
 import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5deda045';
-import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeCountCap, makeCountFits, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=a9123960';
+import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
@@ -34673,7 +34673,11 @@ function renderMakePanel() {
         return Math.max(0, m);
       })();
       // #894 (I330, ours): the count goes past what you can make now, up to the batch limit, so you can plan.
-      const countCap = makeCountCap(recipeTaskLimit(recipe, pc.imaginationUpgrades), maxMake);
+      const taskLimit = recipeTaskLimit(recipe, pc.imaginationUpgrades);
+      const countCap = makeCountCap(taskLimit, maxMake);
+      // #981: the line under the count when it stops at the per-make limit, unless the line above already says it.
+      const howMany = makeHowManyLine(maxMake, taskLimit);
+      const limitLineShown = () => makeCountAtLimit(makeQty, taskLimit) && (Boolean(blockedLine) || howMany !== makeAtATimeLine(taskLimit));
       makeQty = clampMakeCount(makeQty, countCap);
       if (makeFindNote && makeFindNote.recipe !== key) makeFindNote = null;
       // #833: each ingredient as Glitch's MakingComponentUI drew it (Get Info, Make or why not).
@@ -34702,7 +34706,7 @@ function renderMakePanel() {
           ${haveHtml}
           ${makesLine ? `<p class="make-outs-line" data-make-outs>${escapeHtml(makesLine)}</p>` : ''}
           ${blockedLine ? `<p class="make-why" data-make-why>${recipeBlockedHtml(blockedLine, check, { achievementName: makeAchievementName, skillName: makeSkillName, escape: escapeHtml })}</p>` : ''}
-          <p>${blockedLine ? '' : `You can make up to ${maxMake}. `}Uses ${shownEnergyEach(recipe)} energy each.</p>
+          <p>${blockedLine ? '' : `${howMany} `}Uses ${shownEnergyEach(recipe)} energy each.</p>
           ${freeUnitsRunning(recipe) ? `<p class="make-skill-note" data-make-free>${escapeHtml(FREE_UNIT_NOTES[freeUnitBuffFor(recipe)])}</p>` : ''}
           ${fuelOne ? `<p class="make-fuel${fuelAt(makeQty).short ? ' is-short' : ''}" data-make-fuel>${escapeHtml(fuelAt(makeQty).text)}</p>` : ''}
           ${makingSkillAdjustments(recipe, skillState.learned).note ? `<p class="make-skill-note">${makingSkillAdjustments(recipe, skillState.learned).note}</p>` : ''}
@@ -34714,6 +34718,7 @@ function renderMakePanel() {
             <button type="button" class="btn-max" data-mq="max">Max</button>
             <button type="button" class="btn-glitch-primary" data-make-go ${go0.fits ? '' : go0.why ? `aria-disabled="true" data-why-off="${escapeHtml(go0.why)}" title="${escapeHtml(go0.why)}"` : 'disabled'}>${recipe.tool === 'fruit_changing_machine' ? 'Transmogrify' : 'Make'}</button>
           </div>
+          <p class="make-skill-note" data-make-limit${limitLineShown() ? '' : ' hidden'}>${escapeHtml(makeAtATimeLine(taskLimit))}</p>
         </div>`;
       // restructure to match grid CSS (back spans full)
       detail.style.display = 'block';
@@ -34731,6 +34736,9 @@ function renderMakePanel() {
           go.disabled = !st.fits && !st.why;
           markOff(go, st.fits ? '' : st.why);
         }
+        // #981: the count held at the per-make limit says so.
+        const limitLine = detail.querySelector('[data-make-limit]');
+        if (limitLine) limitLine.hidden = !limitLineShown();
         if (app?.canvas) app.canvas.dataset.makeCount = `${makeQty}/${maxMake}/${countCap}`;
       };
       const applyQty = (n) => {
