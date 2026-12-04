@@ -428,6 +428,7 @@ def build(args):
     if missing:
         raise SystemExit('pieces not in their bundle: ' + ', '.join(missing))
     os.makedirs(OUT, exist_ok=True)
+    old_rows = dict(plan['pieces'])
     tmp = os.path.join(work, 'tmp')
     os.makedirs(tmp, exist_ok=True)
     print(f'{len(pieces)} pieces, {len(todo)} to render', flush=True)
@@ -461,7 +462,10 @@ def build(args):
             row['lossless_2x'], row['err_2x'] = encode(img2, d2, tmp)
             row['bytes_2x'] = os.path.getsize(d2)
             row['sha_2x'] = sha(open(d2, 'rb').read())[:16]
-            if gain >= SETTINGS['min_gain'] and w * h > 50 * 50:
+            # A piece that shipped a 3x file keeps it (issue #3, lane smooth2: the MSAA re-render has
+            # no seams, so some 3x renders "add" less over the 2x file than the seamed ones did).
+            had3 = bool((old_rows.get(piece) or {}).get('sha_3x'))
+            if (gain >= SETTINGS['min_gain'] or had3) and w * h > 50 * 50:
                 row['lossless_3x'], row['err_3x'] = encode(img3, d3, tmp)
                 row['bytes_3x'] = os.path.getsize(d3)
                 row['sha_3x'] = sha(open(d3, 'rb').read())[:16]
