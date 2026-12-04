@@ -147,6 +147,15 @@ const plainText = (text) => String(text ?? '').replace(/<[^>]*>/g, '').replace(/
 
 /* -- Original game: GSJS items/*.js ------------------------- */
 
+/**
+ * #964: a verb whose conditions return { state: null } before anything else never showed in Glitch's
+ * menus (the Crafty Bot's Teach and Stop Crafting, "Disabling for now", npc_crafty_bot.js 500-503 and
+ * 565-568), so the pages leave it out.
+ */
+export function disabledVerb(lit) {
+  return /^\t"conditions"\s*:\s*function\s*\([^)]*\)\s*\{(?:\s|\/\/[^\n]*\n|\/\*[\s\S]*?\*\/)*return\s*\{\s*state\s*:\s*null\s*\}\s*;/m.test(String(lit || ''));
+}
+
 function readVerbs(text) {
   const verbs = [];
   for (const m of text.matchAll(/^verbs\.([a-z_0-9]+)\s*=\s*\{/gm)) {
@@ -157,7 +166,7 @@ function readVerbs(text) {
     };
     const name = field('name');
     if (!name) continue;
-    verbs.push({ id: m[1], name, tooltip: field('tooltip') || '', sort: Number(field('sort_on')) || 0, emote: field('is_emote') === 'true', line: lineOf(text, m.index) });
+    verbs.push({ id: m[1], name, tooltip: field('tooltip') || '', sort: Number(field('sort_on')) || 0, emote: field('is_emote') === 'true', disabled: disabledVerb(lit), line: lineOf(text, m.index) });
   }
   return verbs.sort((a, b) => a.sort - b.sort || a.id.localeCompare(b.id));
 }
@@ -207,7 +216,7 @@ export function readGsjsItem(id) {
     // Carried in the pack (takeable parent or include/takeable.js), as against street objects.
     takeable: arrayVar(text, 'parent_classes').includes('takeable') || /^\/\/#include .*takeable/m.test(text),
     tags: arrayVar(text, 'tags'),
-    verbs: readVerbs(text).filter((v) => !ABSENT_SYSTEM_VERB.test(v.tooltip)),
+    verbs: readVerbs(text).filter((v) => !v.disabled && !ABSENT_SYSTEM_VERB.test(v.tooltip)),
     extras: readExtras(fixExtrasSource(id, text)),
   };
 }
