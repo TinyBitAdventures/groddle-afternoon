@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8f3cd570';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=14f2a6bc';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5eafacf5';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=f80a8688';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -595,7 +595,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=e327db06';
+} from './js/player-save.js?v=87f6d015';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -1061,7 +1061,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=9856ffc1';
+} from './js/shrines.js?v=891b0289';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6ad38d92';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=15cf0d77';
@@ -1076,7 +1076,8 @@ import {
   spinMeResponse,
   spinningWheelPhase,
   startSpinningWheel,
-} from './js/spinning-wheel.js?v=aabd7b69';
+  wheelSpawnPoint,
+} from './js/spinning-wheel.js?v=074be248';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1237,7 +1238,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=c43ce517';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=f473e19a';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=a7400b30';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=5eacb6ed';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b958baeb';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -13314,8 +13315,16 @@ function spawnSpinningWheel({ now = Date.now(), ticket = null } = {}) {
   const sprite = new PIXI.AnimatedSprite(textures.wheelAppear.frames);
   standOnFeet(sprite);
   sprite.scale.set(0.72);
-  sprite.x = clamp(player.x + 100, 95, Math.max(95, WORLD_W - 100));
-  sprite.y = resolveGround(sprite.x, player.y);
+  // #961: at the player's feet height 100 px ahead, as Glitch, never dropped to a floor below.
+  const spot = wheelSpawnPoint({
+    x: player.x,
+    y: player.y,
+    worldW: WORLD_W,
+    // The camera's view in world px (engine.camera).
+    view: world ? { x: -world.x, y: -world.y, w: VIEW_W, h: LOCATION_VIEW_H } : null,
+  });
+  sprite.x = spot.x;
+  sprite.y = spot.y;
   // A summoned wheel draws over every street item (js/item-bands.js SUMMONED_Z): Glitch's BG_ITEM
   // left it under a Mortar Barnacle on the wall behind it.
   sprite.zIndex = SUMMONED_Z;

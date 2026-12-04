@@ -232,6 +232,30 @@ export function createSpinningWheelState(ownerId = 'player', now = Date.now(), {
   };
 }
 
+/**
+ * Where a Gameshow Ticket puts its wheel (#961). gameshow_ticket.js 113-123 puts it at pc.x + 100 and
+ * pc.y, the player's own feet height (only a wheel past the street's right edge comes back 100 px), and
+ * npc_spinning_wheel.js 539 (obey_physics false) leaves it there: it never falls. The remake once looked
+ * for a floor under the feet 100 px ahead, and on a rising street (stairs, a slope going up) found none
+ * within its reach, so the wheel stood at the street's bottom, out of sight, and went unspun.
+ * `view` (the camera's { x, y, w, h } in world px): should the spot ahead be out of the camera's view,
+ * the wheel stands on the player's other side, else at the player, so it is always in sight
+ * (gameshow_ticket.js only pulls it back from the street's right edge).
+ */
+export function wheelSpawnPoint({ x, y, worldW = Infinity, view = null, margin = 60 } = {}) {
+  const px = Number(x) || 0;
+  const py = Number(y) || 0;
+  const right = Number.isFinite(worldW) ? Math.max(95, worldW - 100) : Infinity;
+  const clampX = (v) => Math.min(Math.max(v, 95), right);
+  const seen = (sx, sy) => !view
+    || (sx >= view.x + margin && sx <= view.x + view.w - margin && sy >= view.y && sy <= view.y + view.h);
+  const ahead = { x: clampX(px + 100), y: py, beside: false };
+  if (seen(ahead.x, ahead.y)) return ahead;
+  const behind = { x: clampX(px - 100), y: py, beside: true };
+  if (seen(behind.x, behind.y)) return behind;
+  return { x: clampX(px), y: py, beside: true };
+}
+
 export function canSpinWheel(state, ownerId = 'player', now = Date.now()) {
   if (!state) return { ok: false, reason: 'missing' };
   if (state.ownerId !== String(ownerId || 'player')) {

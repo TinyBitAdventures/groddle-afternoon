@@ -35,7 +35,7 @@ import {
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=732e5ad1';
 import { DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
 import { SOIL_DROP_TABLES } from '../public/js/patches.js?v=d969838c';
-import { SPINNING_WHEEL_DROP_TABLE } from '../public/js/spinning-wheel.js?v=aabd7b69';
+import { SPINNING_WHEEL_DROP_TABLE } from '../public/js/spinning-wheel.js?v=074be248';
 import { ISLAND_MUSICBLOCKS } from '../public/js/newxp.js?v=25502ddd';
 import { AWARD_ITEM } from '../public/js/funpickle.js?v=95796317';
 import {
