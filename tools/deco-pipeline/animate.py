@@ -726,6 +726,11 @@ def cmd_build(args):
     for r, _ in todo:
         if r['name'] in caps:
             r['cap'] = round(caps[r['name']], 4)
+        if KEEP_RECTS:  # the strips keep their old resolution, so they keep the street cap they were cut at
+            old_cap = (plan['decos'].get(r['name']) or {}).get('cap')
+            r.pop('cap', None)
+            if old_cap is not None:
+                r['cap'] = old_cap
     for r, _ in todo:
         r['zoom'] = render_zoom(r, r['size'], (prev.get(r['name']) or {}).get('area1'))
     for i in range(0, len(todo), args.batch):
