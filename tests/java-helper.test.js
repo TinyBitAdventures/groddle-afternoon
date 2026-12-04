@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { homedir } from 'node:os';
 import { findJava, JAVA_CONFIG } from '../tools/java.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,6 +18,7 @@ const HELPERS = new Set(['tools/java.json', 'tools/java.mjs', 'tools/java_path.p
 
 /** The cases both helpers must agree on: [env, existing paths, expected]. */
 const brew = (v, prefix = '/opt/homebrew/opt') => `${prefix}/${v}/bin/java`;
+const mise = (v) => `${homedir()}/.local/share/mise/installs/java/${v}/bin/java`;
 const CASES = [
   [{ GRODDLE_JAVA: '/my/jdk/bin/java' }, [brew('openjdk@21')], '/my/jdk/bin/java'],
   [{ GRODDLE_JAVA: '  ' }, [brew('openjdk@25')], brew('openjdk@25')],
@@ -24,6 +26,10 @@ const CASES = [
   [{}, [brew('openjdk@21'), brew('openjdk@25')], brew('openjdk@21')],
   [{}, [brew('openjdk'), brew('openjdk@27')], brew('openjdk@27')],
   [{}, [brew('openjdk@17', '/usr/local/opt')], brew('openjdk@17', '/usr/local/opt')],
+  // Linux: mise's Temurin 21 (the levelup art tool on the Framework, 2026-12-04).
+  [{}, [mise('temurin-21')], mise('temurin-21')],
+  [{}, [mise('temurin-21'), brew('openjdk@25')], mise('temurin-21')],
+  [{}, [mise('temurin-21'), brew('openjdk@21')], brew('openjdk@21')],
   [{}, [], 'java'],
 ];
 
