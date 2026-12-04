@@ -1,0 +1,825 @@
+{
+ "decos": {
+  "door_asset_alakol_1": {
+   "art": [
+    1508,
+    785
+   ],
+   "box": [
+    211.15,
+    298.15,
+    52.7,
+    21.65
+   ],
+   "frac": [
+    0.28,
+    0.7596,
+    0.0699,
+    0.0552
+   ],
+   "ink": "#4b453a",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 10,
+    "plate_padd_l": 10,
+    "plate_padd_r": 14
+   },
+   "plate": [
+    201.15,
+    288.15,
+    76.7,
+    46.85
+   ],
+   "stage": [
+    753.85,
+    392.45
+   ],
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_1",
+   "swf_sha": "5572908e15d20c1d"
+  },
+  "door_asset_alakol_2": {
+   "art": [
+    1316,
+    740
+   ],
+   "box": [
+    449.55,
+    285.55,
+    52.7,
+    21.65
+   ],
+   "frac": [
+    0.6832,
+    0.7718,
+    0.0801,
+    0.0585
+   ],
+   "ink": "#4b453a",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 10,
+    "plate_padd_l": 10,
+    "plate_padd_r": 14
+   },
+   "plate": [
+    439.55,
+    275.55,
+    76.7,
+    46.85
+   ],
+   "stage": [
+    657.85,
+    370.0
+   ],
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_2",
+   "swf_sha": "4879394d6f7fe688"
+  },
+  "door_asset_alakol_3": {
+   "art": [
+    1321,
+    695
+   ],
+   "box": [
+    167.55,
+    254.65,
+    47.85,
+    21.65
+   ],
+   "frac": [
+    0.2537,
+    0.7328,
+    0.0724,
+    0.0623
+   ],
+   "ink": "#4b453a",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 10,
+    "plate_padd_l": 10,
+    "plate_padd_r": 14
+   },
+   "plate": [
+    157.55,
+    244.65,
+    71.85,
+    46.85
+   ],
+   "stage": [
+    660.35,
+    347.1
+   ],
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_3",
+   "swf_sha": "1c921078655a8c7f"
+  },
+  "door_asset_alakol_4": {
+   "art": [
+    1296,
+    813
+   ],
+   "box": [
+    485.0,
+    313.9,
+    50.0,
+    21.65
+   ],
+   "frac": [
+    0.7485,
+    0.7722,
+    0.0772,
+    0.0533
+   ],
+   "ink": "#4b453a",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 10,
+    "plate_padd_l": 10,
+    "plate_padd_r": 14
+   },
+   "plate": [
+    475.0,
+    303.9,
+    74.0,
+    45.65
+   ],
+   "stage": [
+    648.0,
+    406.1
+   ],
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_4",
+   "swf_sha": "01b2768c91429580"
+  },
+  "door_asset_alakol_5": {
+   "art": [
+    1348,
+    687
+   ],
+   "box": [
+    126.0,
+    250.65,
+    52.7,
+    21.65
+   ],
+   "frac": [
+    0.1869,
+    0.7297,
+    0.0782,
+    0.063
+   ],
+   "ink": "#4b453a",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 10,
+    "plate_padd_l": 10,
+    "plate_padd_r": 14
+   },
+   "plate": [
+    116.0,
+    240.65,
+    76.7,
+    46.85
+   ],
+   "stage": [
+    673.95,
+    343.1
+   ],
+   "swf": "bundle:pol_ext_alakol.swf#door_asset_alakol_5",
+   "swf_sha": "cc00dd8f959db362"
+  },
+  "door_asset_house_large_01": {
+   "art": [
+    830,
+    668
+   ],
+   "box": [
+    286.45,
+    229.32,
+    53.19,
+    13.47
+   ],
+   "frac": [
+    0.6902,
+    0.6866,
+    0.1282,
+    0.0403
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 10
+   },
+   "plate": [
+    286.45,
+    207.05,
+    59.15,
+    52.5
+   ],
+   "stage": [
+    415.35,
+    334.6
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_large_01",
+   "swf_sha": "339bd7ffdec83b01"
+  },
+  "door_asset_house_large_02": {
+   "art": [
+    830,
+    668
+   ],
+   "box": [
+    277.2,
+    229.55,
+    50.43,
+    12.7
+   ],
+   "frac": [
+    0.6824,
+    0.6798,
+    0.1215,
+    0.038
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    12,
+    -5
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 8
+   },
+   "plate": [
+    277.2,
+    208.55,
+    56.65,
+    49.5
+   ],
+   "stage": [
+    415.35,
+    334.6
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_large_02",
+   "swf_sha": "1bb494b0cf4a5f38"
+  },
+  "door_asset_house_large_03": {
+   "art": [
+    786,
+    686
+   ],
+   "box": [
+    270.7,
+    229.25,
+    48.65,
+    13.73
+   ],
+   "frac": [
+    0.6888,
+    0.6684,
+    0.1238,
+    0.04
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    270.7,
+    206.55,
+    54.65,
+    53.5
+   ],
+   "stage": [
+    393.65,
+    343.95
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_large_03",
+   "swf_sha": "cc13fd826421db2b"
+  },
+  "door_asset_house_large_04": {
+   "art": [
+    830,
+    668
+   ],
+   "box": [
+    257.45,
+    219.36,
+    49.47,
+    13.34
+   ],
+   "frac": [
+    0.6396,
+    0.6568,
+    0.1192,
+    0.0399
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    16,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 8
+   },
+   "plate": [
+    257.45,
+    197.3,
+    56.15,
+    52.0
+   ],
+   "stage": [
+    415.35,
+    334.6
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_large_04",
+   "swf_sha": "dea903f7bf350696"
+  },
+  "door_asset_house_large_05": {
+   "art": [
+    830,
+    668
+   ],
+   "box": [
+    280.7,
+    229.55,
+    48.65,
+    12.7
+   ],
+   "frac": [
+    0.686,
+    0.6843,
+    0.1172,
+    0.038
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    8,
+    -2
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    280.7,
+    208.55,
+    54.65,
+    49.5
+   ],
+   "stage": [
+    415.35,
+    334.6
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_large_05",
+   "swf_sha": "23c9dce5df869984"
+  },
+  "door_asset_house_medium_01": {
+   "art": [
+    764,
+    586
+   ],
+   "box": [
+    240.7,
+    188.65,
+    48.65,
+    12.7
+   ],
+   "frac": [
+    0.6301,
+    0.6439,
+    0.1274,
+    0.0433
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    240.7,
+    167.65,
+    54.65,
+    49.5
+   ],
+   "stage": [
+    382.4,
+    293.7
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_medium_01",
+   "swf_sha": "114f1cfe1237d2d6"
+  },
+  "door_asset_house_medium_02": {
+   "art": [
+    766,
+    620
+   ],
+   "box": [
+    248.7,
+    179.65,
+    48.65,
+    12.7
+   ],
+   "frac": [
+    0.6637,
+    0.5747,
+    0.127,
+    0.041
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    11,
+    -3
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    248.7,
+    158.65,
+    54.65,
+    49.5
+   ],
+   "stage": [
+    383.0,
+    310.0
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_medium_02",
+   "swf_sha": "8c353166c8565d53"
+  },
+  "door_asset_house_medium_03": {
+   "art": [
+    764,
+    586
+   ],
+   "box": [
+    224.2,
+    188.65,
+    48.65,
+    12.7
+   ],
+   "frac": [
+    0.6183,
+    0.6422,
+    0.1274,
+    0.0433
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    24,
+    -1
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    224.2,
+    167.65,
+    54.65,
+    49.5
+   ],
+   "stage": [
+    382.4,
+    293.7
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_medium_03",
+   "swf_sha": "63449b2fce9d35d9"
+  },
+  "door_asset_house_medium_04": {
+   "art": [
+    766,
+    620
+   ],
+   "box": [
+    248.7,
+    179.65,
+    48.65,
+    12.7
+   ],
+   "frac": [
+    0.6624,
+    0.5924,
+    0.127,
+    0.041
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    10,
+    8
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    248.7,
+    158.65,
+    54.65,
+    49.5
+   ],
+   "stage": [
+    383.0,
+    310.0
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_medium_04",
+   "swf_sha": "7fbe39597656e8e5"
+  },
+  "door_asset_house_medium_05": {
+   "art": [
+    764,
+    586
+   ],
+   "box": [
+    257.7,
+    188.65,
+    48.65,
+    12.7
+   ],
+   "frac": [
+    0.689,
+    0.6439,
+    0.1274,
+    0.0433
+   ],
+   "ink": "#2c2520",
+   "offset": [
+    11,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 21,
+    "plate_padd_l": 0,
+    "plate_padd_r": 6
+   },
+   "plate": [
+    257.7,
+    167.65,
+    54.65,
+    49.5
+   ],
+   "stage": [
+    382.4,
+    293.7
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_medium_05",
+   "swf_sha": "689b5594e0a435ad"
+  },
+  "door_asset_house_small_01": {
+   "art": [
+    684,
+    570
+   ],
+   "box": [
+    210.45,
+    172.05,
+    47.2,
+    12.7
+   ],
+   "frac": [
+    0.6095,
+    0.5774,
+    0.138,
+    0.0446
+   ],
+   "ink": "#462408",
+   "offset": [
+    -4,
+    -15
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 11,
+    "plate_padd_l": 0,
+    "plate_padd_r": 2
+   },
+   "plate": [
+    210.45,
+    161.05,
+    49.2,
+    39.8
+   ],
+   "stage": [
+    342.0,
+    285.0
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_small_01",
+   "swf_sha": "77c792ab47a83760"
+  },
+  "door_asset_house_small_02": {
+   "art": [
+    678,
+    502
+   ],
+   "box": [
+    216.9,
+    135.1,
+    47.2,
+    12.7
+   ],
+   "frac": [
+    0.6398,
+    0.5382,
+    0.1392,
+    0.0506
+   ],
+   "ink": "#462408",
+   "offset": [
+    0,
+    0
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 11,
+    "plate_padd_l": 0,
+    "plate_padd_r": 2
+   },
+   "plate": [
+    216.9,
+    124.1,
+    49.2,
+    39.8
+   ],
+   "stage": [
+    339.15,
+    251.35
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_small_02",
+   "swf_sha": "436ee573a161edca"
+  },
+  "door_asset_house_small_03": {
+   "art": [
+    682,
+    468
+   ],
+   "box": [
+    235.9,
+    132.1,
+    47.2,
+    12.7
+   ],
+   "frac": [
+    0.6977,
+    0.5581,
+    0.1384,
+    0.0543
+   ],
+   "ink": "#462408",
+   "offset": [
+    4,
+    -3
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 11,
+    "plate_padd_l": 0,
+    "plate_padd_r": 2
+   },
+   "plate": [
+    235.9,
+    121.1,
+    49.2,
+    39.8
+   ],
+   "stage": [
+    341.2,
+    234.35
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_small_03",
+   "swf_sha": "e1e3260293bca04f"
+  },
+  "door_asset_house_small_04": {
+   "art": [
+    682,
+    468
+   ],
+   "box": [
+    223.9,
+    132.1,
+    47.2,
+    12.7
+   ],
+   "frac": [
+    0.6713,
+    0.5624,
+    0.1384,
+    0.0543
+   ],
+   "ink": "#462408",
+   "offset": [
+    10,
+    -1
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 11,
+    "plate_padd_l": 0,
+    "plate_padd_r": 2
+   },
+   "plate": [
+    223.9,
+    121.1,
+    49.2,
+    39.8
+   ],
+   "stage": [
+    341.2,
+    234.35
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_small_04",
+   "swf_sha": "ca3e5dd300e01fec"
+  },
+  "door_asset_house_small_05": {
+   "art": [
+    682,
+    468
+   ],
+   "box": [
+    225.9,
+    122.15,
+    47.2,
+    12.7
+   ],
+   "frac": [
+    0.6654,
+    0.5135,
+    0.1384,
+    0.0543
+   ],
+   "ink": "#462408",
+   "offset": [
+    2,
+    -4
+   ],
+   "params": {
+    "digit_padd": 1,
+    "digit_y": 11,
+    "plate_padd_l": 0,
+    "plate_padd_r": 2
+   },
+   "plate": [
+    225.9,
+    111.15,
+    49.2,
+    39.8
+   ],
+   "stage": [
+    341.2,
+    234.35
+   ],
+   "swf": "bundle:pol_ext_meadow.swf#door_asset_house_small_05",
+   "swf_sha": "47cc2c28a13d115d"
+  }
+ },
+ "version": 1
+}
