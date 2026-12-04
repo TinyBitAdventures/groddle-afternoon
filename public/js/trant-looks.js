@@ -11,14 +11,20 @@
  *  - trant_<species>_m<stage>_f0.webp: bare, for the stages that bear fruit (4-10);
  *  - every count between: the bare still with pieces pasted on in Glitch's order
  *    (trant_<species>_m<stage>_fruit.webp, js/trant-fruit-pieces.js), drawn here once per look.
- * Not yet drawn: health on the leaves (Glitch's fol_N at health +/- jitter); every look is the
- * health-10 tree, holding the fruit its health allows.
+ *
+ * M33 (player-memories audit): health on the leaves. Glitch drew each tree at its health 1-10, one
+ * look per health, no bands (updateTrantDisplay: the bean's branches and the egg and bubble clips on
+ * frame health, the spice and gas clips on 11 - health, the fruit tree's fol_N leaves on health +/-
+ * jitter, held to one seed here). Below health 10 a look is trant_<species>_m<stage>_h<health>.webp
+ * (bare, at that health) with that health's pieces (_h<health>_fruit.webp, TRANT_FRUIT_PIECES
+ * byHealth), drawn like any count between bare and full; it stands on the health-10 tree's foot and
+ * goes sharp when the health-10 tree does. A health with no art drawn yet shows the health-10 tree.
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { fruitCapacityAt } from './trants.js?v=cf0fe1a3';
-import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=72565f3f';
+import { TRANT_FRUIT_PIECES } from './trant-fruit-pieces.js?v=9aaba213';
 import { hiresSpriteUrl } from './sprite-hires.js?v=f1632931';
-import { setTextureFoot } from './sprite-feet.js?v=31ea7347';
+import { setTextureFoot } from './sprite-feet.js?v=74baef60';
 import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=8d7a8f4e';
 
 export const TRANT_FRAMES = 'assets/sprites/trants/frames';
@@ -39,19 +45,35 @@ export function trantFrameUrl(key) {
   return `${TRANT_FRAMES}/${key}.webp?v=${TRANT_FRAME_VERSION}`;
 }
 
+/** M33: a tree's health as it draws, 1-10 (no health: 10, the full tree). */
+export function trantHealth(state) {
+  const n = Number(state?.health);
+  return Number.isFinite(n) ? clamp(Math.floor(n), 1, 10) : 10;
+}
+
+/**
+ * M33: the pieces of a stage at a health below 10 ({ ids, pieces }), or null when that health has no
+ * art drawn (the tree then shows its health-10 look).
+ */
+export function trantHealthStage(classTsid, stage, health) {
+  if (health >= 10) return null;
+  return TRANT_FRUIT_PIECES[classTsid]?.byHealth?.[health]?.[stage] || null;
+}
+
 /**
  * How many of its fruit a tree shows (updateTrantDisplay): fruit_amt = fruitCount / fruitCapacity
  * of the slots its maturity and health allow; the fruit tree shows the cherries numbered up to
- * floor(fruit_amt * slots), the others the first ceil(fruit_amt * slots) of their fruit clips.
+ * floor(fruit_amt * slots), the others the first ceil(fruit_amt * slots) of their fruit clips
+ * (below health 10, of the clips that health's picture holds).
  * @param {string} classTsid
  * @param {{ maturity?: number, health?: number, fruitCount?: number, fruitCapacity?: number }} state
  */
 export function trantFruitShown(classTsid, state) {
   const sp = TRANT_FRUIT_PIECES[classTsid];
   const stage = trantStage(state?.maturity);
-  const st = sp?.stages?.[stage];
-  if (!st) return 0;
-  const h = Number.isFinite(Number(state?.health)) ? clamp(Math.floor(Number(state.health)), 1, 10) : 10;
+  const h = trantHealth(state);
+  const st = trantHealthStage(classTsid, stage, h) || sp?.stages?.[stage];
+  if (!st || !st.ids.length) return 0;
   const slots = sp.slots[stage - 1]?.[h - 1] || 0;
   const cap = Number(state?.fruitCapacity ?? fruitCapacityAt(classTsid, stage, h)) || 0;
   const count = Math.max(0, Number(state?.fruitCount) || 0);
@@ -74,6 +96,9 @@ export function trantFruitShown(classTsid, state) {
  */
 export function trantLook(classTsid, maturity, state = null) {
   const stage = trantStage(maturity);
+  const health = state ? trantHealth(state) : 10;
+  const hs = trantHealthStage(classTsid, stage, health);
+  if (hs) return trantHealthLook(classTsid, stage, health, hs, state);
   const st = TRANT_FRUIT_PIECES[classTsid]?.stages?.[stage];
   const of = st ? st.ids.length : 0;
   const shown = state && st ? trantFruitShown(classTsid, { ...state, maturity: stage }) : of;
@@ -92,9 +117,34 @@ export function trantLook(classTsid, maturity, state = null) {
   };
 }
 
+/**
+ * M33: the look of a tree below health 10: that health's bare still with the first `shown` of that
+ * health's pieces. `ref` is the health-10 still the tree stands on (its foot, and whether it is drawn
+ * sharp).
+ */
+function trantHealthLook(classTsid, stage, health, hs, state) {
+  const name = `${classTsid}_m${stage}`;
+  const of = hs.ids.length;
+  const shown = of ? trantFruitShown(classTsid, { ...state, maturity: stage, health }) : 0;
+  const tenStage = TRANT_FRUIT_PIECES[classTsid]?.stages?.[stage];
+  return {
+    classTsid,
+    stage,
+    health,
+    shown,
+    of,
+    key: `${name}_h${health}_n${shown}`,
+    url: null,
+    base: trantFrameUrl(`${name}_h${health}`),
+    atlas: of && hs.pieces.some(Boolean) ? trantFrameUrl(`${name}_h${health}_fruit`) : null,
+    pieces: hs.pieces.slice(0, shown),
+    ref: trantFrameUrl(tenStage?.ids?.length ? `${name}_f0` : name),
+  };
+}
+
 /** Every file a look draws from (tests; a count between bare and full takes its bare still and pieces). */
 export function trantLookFiles(look) {
-  return look.url ? [look.url] : [look.base, look.atlas];
+  return look.url ? [look.url] : [look.base, look.atlas].filter(Boolean);
 }
 
 /** Drawn counts by key: { texture, promise }. */
@@ -124,9 +174,13 @@ const at3x = (url) => url.replace(/\.webp(?=\?|$)/, '@3x.webp');
  */
 async function draw(look) {
   const PIXI = globalThis.PIXI;
-  const hi = hiresSpriteUrl(look.base);
+  // M33: a health look has no hires listing of its own; it goes sharp when its health-10 tree does.
+  const hi = look.ref ? (hiresSpriteUrl(look.ref) ? at3x(look.base) : null) : hiresSpriteUrl(look.base);
   const res = hi ? 3 : 1;
-  const [base, atlas] = await Promise.all([bitmap(hi || look.base), bitmap(hi ? at3x(look.atlas) : look.atlas)]);
+  const [base, atlas] = await Promise.all([
+    bitmap(hi || look.base),
+    look.atlas && look.pieces.length ? bitmap(hi ? at3x(look.atlas) : look.atlas) : null,
+  ]);
   const canvas = document.createElement('canvas');
   canvas.width = base.width;
   canvas.height = base.height;
@@ -140,7 +194,7 @@ async function draw(look) {
   }
   const source = new PIXI.CanvasSource({ resource: canvas, resolution: res, scaleMode: 'linear' });
   const texture = new PIXI.Texture({ source, label: look.key });
-  setTextureFoot(texture, look.base);
+  setTextureFoot(texture, look.ref || look.base);
   return texture;
 }
 
@@ -192,6 +246,13 @@ export function warmTrantLook(look) {
   try {
     textureFromUrl(full);
     if (!look.base) return;
+    if (look.ref) {
+      // M33: a health look: its own bare still and pieces, at the density its health-10 tree takes.
+      const sharp = Boolean(hiresSpriteUrl(look.ref));
+      bitmap(sharp ? at3x(look.base) : look.base).catch(() => {});
+      if (look.atlas) bitmap(sharp ? at3x(look.atlas) : look.atlas).catch(() => {});
+      return;
+    }
     textureFromUrl(look.base);
     const hi = hiresSpriteUrl(look.base);
     bitmap(hi || look.base).catch(() => {});

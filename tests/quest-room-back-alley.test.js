@@ -43,7 +43,7 @@ import {
   nearestStation,
   room,
   stationForDoor,
-} from '../public/js/quest-rooms/back-alley.js?v=38a5f46b';
+} from '../public/js/quest-rooms/back-alley.js?v=0acf6446';
 import * as alleySet from '../public/js/quest-rooms/back-alley-set.js?v=64db1f9e';
 import { STATION_FLOOR, STATIONS, stationArrival, stationByTsid, surfaceStation } from '../public/js/subway.js?v=daf579ec';
 import { BACK_ALLEY_FILES } from '../public/js/quest-rooms/back-alley-art.js?v=08af5d4f';

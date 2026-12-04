@@ -14,10 +14,10 @@ import { join } from 'node:path';
 
 import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=60dae717';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=fdd5a06c';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=972988ee';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=e4366e77';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=25502ddd';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=dc2a39a2';
+import { FEATURES } from '../public/js/features/index.js?v=8ecdcc59';
 
 const ROOT = join(import.meta.dirname, '..');
 const host = createFeatureHost(FEATURES);
