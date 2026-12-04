@@ -10084,6 +10084,29 @@
    "why": "Footage shows them: the Grog on Panka Surazu's mound in KFjgqf9hTIM 527-536 s (tooltip Pick up the Spicy Grog, taken from below) and 1qsoo4vYM74 222-231 s (same spot), the Earthshaker on a Mada Tamaha ledge in KFjgqf9hTIM 381-386 s. Naraka's spawner objrefs kept no class, position or interval (items/spawner.js 24-31). Ours: the spots (read from each frame's minimap dot and landmarks: Grog x -995 on plat_1334183250667, Earthshaker x -1240 on plat_1330398275537), one drink a spot, and the respawn: back on the player's next trip into Naraka, as the grapes are, per player like the grapes. From Glitch: pick up within 800 px (verbs.pickup proximity_override) and no Wine of the Dead.",
    "ruling": "Austin 2026-12-04 (report #965): place the drinks the footage shows on Naraka's high ledges, with no Wine of the Dead requirement",
    "rows": []
+  },
+  {
+   "id": "hidden-exit-hint-chip",
+   "title": "A hint chip at the hidden exits of the gut streets, Shim Shiri and The Great Hole to Ix, naming where they lead",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/hidden-exit-hint.js",
+     "symbol": "hiddenExitHint"
+    },
+    {
+     "file": "public/js/hidden-exits.js",
+     "symbol": "HIDDEN_EXITS"
+    },
+    {
+     "file": "tools/hidden-exits/build.mjs"
+    }
+   ],
+   "why": "Glitch drew no post for these signposts (location XML invisible 1) and showed no hint; in the remake the post and the avatar stand behind the front wall, so players could not find the way out (#973). Where the post works, the chip says Enter and where it leads.",
+   "ruling": "Austin 2026-12-04 (#973): show a hint chip where a hidden exit works, only on streets whose exit post is hidden behind a front layer, found from data",
+   "noCompare": "a hint chip in the game's own interface, no art",
+   "rows": []
   }
  ]
 }

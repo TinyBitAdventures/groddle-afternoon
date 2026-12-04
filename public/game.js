@@ -815,6 +815,7 @@ import {
   stuckWay,
 } from './js/street-model.js?v=a9a05f9d';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=0192e447';
+import { hiddenExitHint } from './js/hidden-exit-hint.js?v=849bd8dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=1536a94f';
 import { tripStartSpot } from './js/trip-save.js?v=e92d2751';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=6105c82c';
@@ -40695,6 +40696,7 @@ async function main() {
           : null;
         let want = null;
         let wantArms = null;
+        let exitHint = null;
         // G1310 (Austin 2026-11-25): on a computer no chip at a ladder or a post, as Glitch: the post
         // in reach glows (syncPostGlow), Up climbs and Enter takes hold of the post as before. A
         // phone keeps both chips (the gate's 'phone'), where they say which tap does it.
@@ -40705,6 +40707,14 @@ async function main() {
           const v = armHover.view;
           const live = postAtHand?.boards?.some(({ board }) => board === armHover.board);
           want = { key: live ? armHover.board.key : '', label: signBoardLabel(armHover.board), x: v.x, y: v.y - (v._promptLift || 207) };
+        } else if (nearSign && (exitHint = hiddenExitHint(currentStreet?.tsid, nearSign.signpost?.id, (() => {
+          // #973: a post hidden behind the front wall names where it leads (js/hidden-exit-hint.js).
+          const lit = signpostFocus?.boards[signpostFocus.index]?.board;
+          const arms = signpostBoardsInOrder(postAtHand).map((a) => a.board);
+          const names = (lit ? [lit] : arms).map((b) => signBoardLabel(b));
+          return names.length ? names : [pickAwayConnection(nearSign.signpost, currentStreetTsid, availableStreetTsids())?.label];
+        })()))) {
+          want = { ...exitHint, x: player.x, y: player.y - 130 };
         } else if (placeHints && nearClimb && (!near || Math.abs(player.x - nearClimb.x) < 50)) {
           want = { key: '↑', label: 'climb', x: nearClimb.x, y: Math.min(player.y, nearClimb.yBot) - 70 };
         } else if (near) {
