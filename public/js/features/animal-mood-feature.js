@@ -163,7 +163,7 @@ import {
   sadPiggyClip,
   satePiggy,
 } from '../animal-mood.js?v=c8cc8797';
-import { ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
+import { groundKey, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { wallBetween } from '../yard-wander.js?v=ec02e19c';
 
 export const ANIMAL_MOOD_FEATURE_ID = 'animal-mood';
@@ -574,8 +574,9 @@ function say(engine, target, text, ms, exact = false) {
 
 // —— Food on the street ————————————————————————————————————————————————————
 
+/** #988: the save's own stacks where the Piggy stands (an upper floor's or a Tower floor's own key, G226). */
 function streetStacks(engine) {
-  return ownGroundRows(engine, engine.streetTsid);
+  return ownGroundRows(engine, groundKey(engine));
 }
 
 function foodStacks(engine) {
@@ -631,7 +632,7 @@ function consumeStack(engine, row) {
   if (row.count <= 0) {
     const i = rows.indexOf(row);
     if (i >= 0) rows.splice(i, 1);
-    if (!rows.length) pruneOwnGround(engine, engine.streetTsid);
+    if (!rows.length) pruneOwnGround(engine, groundKey(engine));
   }
   knownStacks.set(row.id, Math.max(0, row.count));
   if (row.count <= 0) knownStacks.delete(row.id);

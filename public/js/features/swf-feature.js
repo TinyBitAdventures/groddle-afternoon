@@ -67,7 +67,7 @@ import {
   swfVerbs,
   wrangleMessage,
 } from '../swf.js?v=6dd72036';
-import { ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
+import { groundKey, ownGroundPlaces, ownGroundRows, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 
 export const SWF_FEATURE_ID = 'swf';
 
@@ -168,19 +168,36 @@ function dropSwf(engine, classTsid, index) {
   const y = (p?.y ?? engine.groundY ?? 0) - 20;
   removeItem(engine.inv, classTsid, 1);
   const res = engine.dropWorldStack?.(classTsid, 1, points[index], y);
-  if (res?.ok && res.stack) game.drops.push({ id: res.stack.id, tsid: engine.streetTsid, classTsid });
+  // #988: the key dropWorldStack keeps it under (an upper house floor's or a Tower floor's own, G226), not the street's.
+  if (res?.ok && res.stack) game.drops.push({ id: res.stack.id, tsid: groundKey(engine), classTsid });
   engine.playSound?.('ITEM_DROP', { volume: 0.5 });
+}
+
+/**
+ * Where a dropped SWF lies now: its recorded place first, else any place in the save (stack ids are
+ * unique in the save; a cut game from v0.93.0 or earlier recorded an upper floor's drops under the
+ * street's key, #988).
+ */
+function findDrop(engine, d) {
+  const at = (tsid) => ownGroundRows(engine, tsid).findIndex((r) => r?.id === d.id && r.classTsid === d.classTsid);
+  const i = at(d.tsid);
+  if (i >= 0) return { tsid: d.tsid, i };
+  for (const tsid of Object.keys(ownGroundPlaces(engine))) {
+    const j = at(tsid);
+    if (j >= 0) return { tsid, i: j };
+  }
+  return null;
 }
 
 /** onFinishCreateGame: apiDelete each SWF wherever it is now. */
 function deleteSwfs(engine, drops) {
   let ground = false;
   for (const d of drops) {
-    const rows = ownGroundRows(engine, d.tsid);
-    const i = rows.findIndex((r) => r.id === d.id);
-    if (i >= 0) {
-      rows.splice(i, 1);
-      if (!rows.length) pruneOwnGround(engine, d.tsid);
+    const found = findDrop(engine, d);
+    if (found) {
+      const rows = ownGroundRows(engine, found.tsid);
+      rows.splice(found.i, 1);
+      if (!rows.length) pruneOwnGround(engine, found.tsid);
       ground = true;
     } else if (countItem(engine.inv, d.classTsid) > 0) {
       // Picked back up before the end: it still goes.
