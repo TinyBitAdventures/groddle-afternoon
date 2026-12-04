@@ -279,10 +279,10 @@ const floorTag = (floor) => (floor > 0 ? `@${floor}` : '');
  */
 function locationRows(engine, where) {
   if (where !== 'interior') {
-    return [
-      ...listDroppedStacks(ownGroundState(engine), HOME_STREET_TSID).map((s) => ({ id: s.id, cls: s.classTsid, count: s.count, x: s.x, sdb: false, ground: true, points: s.points || null })),
-      ...sharedRows(engine, HOME_STREET_TSID, 0, 0),
-    ];
+    const rows = [];
+    for (const st of listDroppedStacks(ownGroundState(engine), HOME_STREET_TSID)) groundRows(rows, st, HOME_STREET_TSID, st.x);
+    rows.push(...sharedRows(engine, HOME_STREET_TSID, 0, 0));
+    return rows;
   }
   const rows = [];
   const here = floorX0(botFloor());
@@ -290,7 +290,7 @@ function locationRows(engine, where) {
     const tsid = floorTsid(floor);
     // G226: furniture sits in room x; the bot and the dropped stacks in world x.
     const x0 = floorX0(floor);
-    for (const st of listDroppedStacks(ownGroundState(engine), tsid)) rows.push({ id: st.id, cls: st.classTsid, count: st.count, x: st.x - x0 + here, sdb: false, tsid, ground: true, points: st.points || null });
+    for (const st of listDroppedStacks(ownGroundState(engine), tsid)) groundRows(rows, st, tsid, st.x - x0 + here);
     rows.push(...sharedRows(engine, tsid, x0, here));
     const tag = floorTag(floor);
     for (const p of floorDecorOf(floor)?.placed || []) {
@@ -301,14 +301,68 @@ function locationRows(engine, where) {
         // every container in the location (npc_crafty_bot.js 1918-1926: SDBs first, "then
         // other containers"), so a cabinet's stacks are the bot's too. One row per slot.
         p.contents.forEach((slot, i) => {
-          if (slot?.classTsid && slot.count > 0) {
-            rows.push({ id: `cab:${p.id}:${i}${tag}`, cls: slot.classTsid, count: slot.count, x: here + p.x, sdb: false, points: slot.points || null });
+          if (!slot?.classTsid || !(slot.count > 0)) return;
+          // #979: a bag in a slot: what it holds (bag.js findItemClass), not the bag itself.
+          if (slot.contents?.length) {
+            slot.contents.forEach((held, j) => {
+              if (held?.classTsid && held.count > 0) rows.push({ id: `cabbag:${p.id}:${i}:${j}${tag}`, cls: held.classTsid, count: held.count, x: here + p.x, sdb: false, points: held.points || null, bag: { kind: 'cab', floor, pid: p.id, i, j } });
+            });
+            return;
           }
+          rows.push({ id: `cab:${p.id}:${i}${tag}`, cls: slot.classTsid, count: slot.count, x: here + p.x, sdb: false, points: slot.points || null });
         });
       }
     }
   }
   return rows;
+}
+
+/**
+ * #979: a stack of the save's own on the floor, or what a dropped bag holds. Glitch's findItem went
+ * into every bag in the location (location.js 2133-2189 find_items_including_bags, bag.js 615-668
+ * findItemClass: nested, not hidden), so the bot takes from a bag dropped on the floor, in its
+ * place. A bag holding things is not an ingredient itself (taking it would lose what it holds).
+ * The remake's stored bags hold no bags (world-items cleanContents), so one level is all of it. A bag
+ * with things in it never goes on the shared ground online (game.js dropPackBag), so this is all the
+ * save's own, changed here as the floor's own stacks are.
+ */
+function groundRows(rows, st, tsid, x) {
+  if (!st.contents?.length) {
+    rows.push({ id: st.id, cls: st.classTsid, count: st.count, x, sdb: false, tsid, ground: true, points: st.points || null });
+    return;
+  }
+  st.contents.forEach((held, j) => {
+    if (held?.classTsid && held.count > 0) rows.push({ id: `bag:${st.id}:${j}`, cls: held.classTsid, count: held.count, x, sdb: false, tsid, points: held.points || null, bag: { kind: 'ground', tsid, stackId: st.id, j } });
+  });
+}
+
+/** #979: a bag row's live held stack and the bag that holds it ({ owner, entry }), or null. */
+function bagEntry(engine, b) {
+  if (!b) return null;
+  const owner = b.kind === 'ground'
+    ? ownGroundRows(engine, b.tsid).find((st) => st.id === b.stackId)
+    : floorDecorOf(b.floor)?.placed?.find((p) => String(p.id) === String(b.pid))?.contents?.[b.i];
+  const entry = owner?.contents?.[b.j];
+  return entry ? { owner, entry } : null;
+}
+
+/** #979: take up to `n` of `cls` out of a bag (the last units, with their wear and words, as cabinetTake). */
+function bagTake(engine, b, cls, n) {
+  const at = bagEntry(engine, b);
+  if (!at || at.entry.classTsid !== cls) return 0;
+  const { owner, entry } = at;
+  const k = Math.min(entry.count, n);
+  if (k <= 0) return 0;
+  const was = entry.count;
+  entry.count -= k;
+  if (Array.isArray(entry.points)) entry.points.splice(Math.max(0, entry.count), k);
+  if (Array.isArray(entry.tags)) {
+    entry.tags = entry.tags.slice(0, Math.min(was, entry.count));
+    if (!entry.tags.some((t) => t != null)) delete entry.tags;
+  }
+  if (entry.count <= 0) owner.contents.splice(b.j, 1);
+  if (!owner.contents.length) delete owner.contents;
+  return k;
 }
 
 /**
@@ -343,7 +397,7 @@ function sdbRow(id) {
  * points_remaining >= tool_wear), each by its own points (#964: a floor tool carries its own wear).
  */
 function cabinetToolCount(row, wear) {
-  if (!(row.id.startsWith('cab:') || row.ground) || !isToolClass(row.cls)) return row.count;
+  if (!(row.id.startsWith('cab:') || row.ground || row.bag) || !isToolClass(row.cls)) return row.count;
   // A tool with no wear of its own (a Fruit Changing Machine) is always whole.
   if (!getToolCondition(null, row.cls).tracked) return row.count;
   const cap = getToolCondition(null, row.cls).capacity;
@@ -376,7 +430,7 @@ function fullCopies(engine, row, cls, full) {
     const have = countItem(engine.inv, cls);
     return Math.min(have, toolCopies(engine.toolState, cls).filter((c) => c.remaining >= full).length);
   }
-  if (!(row.ground || String(row.id).startsWith('cab:'))) return 0;
+  if (!(row.ground || row.bag || String(row.id).startsWith('cab:'))) return 0;
   let n = 0;
   for (let i = 0; i < row.count; i += 1) {
     const left = Array.isArray(row.points) && row.points[i] != null ? Number(row.points[i]) : fresh;
@@ -403,7 +457,7 @@ function makeWorld(engine) {
   const usable = (cls, toolWear) => !isToolClass(cls) || toolUsable(engine, cls, toolWear);
   // A cabinet's tools carry their own wear (slot points), a shared stack's tool its own (r); the floor's and the pack's are the pack's tool state.
   const sharedToolCount = (r, toolWear) => (r.wear >= Math.max(1, Number(toolWear) || 0) ? r.count : 0);
-  const rowCount = (r, toolWear) => (r.id.startsWith('cab:') || r.ground ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
+  const rowCount = (r, toolWear) => (r.id.startsWith('cab:') || r.ground || r.bag ? cabinetToolCount(r, toolWear) : r.shared && r.wear != null && isToolClass(r.cls) ? sharedToolCount(r, toolWear) : usable(r.cls, toolWear) ? r.count : 0);
   const world = {
     inLocation,
     count(cls, { toolWear, full } = {}) {
@@ -445,6 +499,12 @@ function makeWorld(engine) {
       // G1316 fourth review: only a stack of the class asked for (a walk's target may be another job's machine).
       const asked = rows().find((r) => r.id === id);
       if (asked && !String(cls).split('|').includes(asked.cls)) return 0;
+      // #979: out of a bag on the floor or in a cabinet, the bag staying where it is.
+      if (asked?.bag) {
+        const k = bagTake(engine, asked.bag, asked.cls, n);
+        if (k > 0) dirty = asked.bag.kind === 'cab' ? 'sdb' : dirty || 'ground';
+        return k;
+      }
       if (String(id).startsWith('cab:')) {
         const at = cabinetSlot(id);
         if (!at) return 0;
@@ -485,12 +545,15 @@ function makeWorld(engine) {
     wear(cls, n, tsid) {
       const id = String(tsid || '');
       const at = id.startsWith('cab:') ? cabinetSlot(id) : null;
-      const row = !at && inLocation ? rows().find((r) => r.id === id) : null;
+      // #979: a tool in a bag keeps its own wear there too (the bag on the floor or in a cabinet).
+      const bagRow = !at && inLocation && /^(?:bag|cabbag):/.test(id) ? rows().find((r) => r.id === id && r.bag) : null;
+      const held = bagRow ? bagEntry(engine, bagRow.bag) : null;
+      const row = !at && !bagRow && inLocation ? rows().find((r) => r.id === id) : null;
       const st = row?.ground ? ownGroundRows(engine, row.tsid || homeTsid(where, botFloor())).find((g) => g.id === id) : null;
-      const slot = at ? at.slot : st;
+      const slot = at ? at.slot : held?.entry.classTsid === cls ? held.entry : st;
       if (slot && isToolClass(cls)) {
         if (!getToolCondition(null, cls).tracked) return { broke: false };
-        // The tool stays in its slot or on the floor: the copy that can take the wear wears (use()).
+        // The tool stays in its slot, its bag or on the floor: the copy that can take the wear wears (use()).
         const cap = getToolCondition(null, cls).capacity;
         const pts = Array.isArray(slot.points) ? slot.points : [];
         while (pts.length < slot.count) pts.push(cap);
@@ -499,7 +562,7 @@ function makeWorld(engine) {
         let i = pts.findIndex((p) => p >= Math.max(1, n));
         if (i < 0) i = pts.findIndex((p) => p > 0);
         if (i < 0) return { broke: false };
-        dirty = at ? 'sdb' : dirty || 'ground';
+        dirty = at ? 'sdb' : bagRow ? (bagRow.bag.kind === 'ground' ? dirty || 'ground' : 'sdb') : dirty || 'ground';
         if (pts[i] > n) {
           pts[i] -= n;
           return { broke: false };
@@ -564,6 +627,13 @@ function makeWorld(engine) {
           at.slot.points = Array.isArray(at.slot.points) ? at.slot.points : [];
           emptyPoints(at.slot.points, at.slot.count);
           dirty = 'sdb';
+        } else if (r.bag) {
+          // #979: a jar in a bag empties where it lies.
+          const held = bagEntry(engine, r.bag);
+          if (!held) continue;
+          held.entry.points = Array.isArray(held.entry.points) ? held.entry.points : [];
+          emptyPoints(held.entry.points, held.entry.count);
+          dirty = r.bag.kind === 'cab' ? 'sdb' : dirty || 'ground';
         } else if (r.ground) {
           const st = ownGroundRows(engine, r.tsid || tsid).find((g) => g.id === r.id);
           if (!st) continue;
