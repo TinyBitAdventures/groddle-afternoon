@@ -105,6 +105,7 @@ import {
   machineSheetDef,
   roomMachineState,
 } from '../machine-art.js?v=3d960214';
+import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=31ea7347';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
@@ -182,7 +183,8 @@ function spawnFx(engine, m) {
   const { PIXI } = engine;
   if (!PIXI?.Graphics || !PIXI?.Container) return;
   const fx = new PIXI.Container();
-  fx.zIndex = 9;
+  // #970: just over its machine, in the machine's own holder.
+  fx.zIndex = itemZ(m.def.classTsid, 0.5);
   const bar = new PIXI.Graphics();
   fx.addChild(bar);
   engine.entityLayer.addChild(fx);
@@ -218,7 +220,9 @@ function spawnMachines(engine, street, layout) {
     standOnFeet(sprite);
     sprite.x = p.x;
     sprite.y = y;
-    sprite.zIndex = 8;
+    // #970: a machine is a normal item (metalmaker.js 1730 in_background false), drawn over the
+    // Notice Board, a background item (bag_notice_board.js 260 in_background true), as in Glitch.
+    sprite.zIndex = itemZ(def.classTsid);
     engine.entityLayer.addChild(sprite);
     const m = { def, sprite, baseY: sprite.y, tank: slot.tanks[def.id], target: null, near: false, fx: null, frames: null, frame: -1, art: '' };
     m.target = engine.register({
