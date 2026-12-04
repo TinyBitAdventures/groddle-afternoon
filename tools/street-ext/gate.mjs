@@ -11,6 +11,8 @@
  * streets, and only while their file is the one swept (fileHash).
  *
  *   node tools/street-ext/gate.mjs --sweep=<root> [--streets-file=<file>]   write gate.json
+ *   node tools/street-ext/gate.mjs --sweep=<root> --merge                    add this sweep's streets to gate.json,
+ *       keeping every other street's record as it is (a later sweep of more streets, or of a few again)
  *   node tools/street-ext/gate.mjs --report                                 counts of the current gate
  *
  * The sweep's `after` must be a build of every street (build.mjs --all) at this builder version.
@@ -113,13 +115,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const foreign = Object.fromEntries(GATE_SCREENS.filter((sc) => per[sc].after?.foreign > 0).map((sc) => [sc, per[sc].after.foreign]));
     streets[tsid] = { file: fileHash(text), ...verdict(per, known, tsid), ...(Object.keys(foreign).length ? { foreign } : {}) };
   }
+  // --merge: the streets this sweep scored replace their records; every other street keeps its own.
+  if (args.merge) {
+    const old = readGate();
+    if (old.builder !== undefined && old.builder !== BUILDER_VERSION) throw new Error(`gate.json is builder ${old.builder}, this is ${BUILDER_VERSION}: sweep every street again`);
+    for (const [t, r] of Object.entries(old.streets || {})) if (!(t in streets)) streets[t] = r;
+  }
+  const sorted = Object.fromEntries(Object.keys(streets).sort().map((t) => [t, streets[t]]));
   const gate = {
     about: 'Street extensions that passed the edge sweep (tools/street-ext/gate.mjs): only these ship (tools/street-ext/build.mjs). Per street: the swept file, per screen the defect classes past the right end before (v0.91.0) and after, pass.',
     builder: BUILDER_VERSION,
     screens: GATE_SCREENS,
-    streets,
+    streets: sorted,
   };
   writeFileSync(GATE_PATH, `${JSON.stringify(gate)}\n`);
-  const n = Object.values(streets);
+  const n = Object.values(sorted);
   console.log(`gate: ${n.length} streets, ${n.filter((r) => r.pass).length} pass`);
 }
