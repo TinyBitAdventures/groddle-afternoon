@@ -1,7 +1,8 @@
 /**
  * The storage the 2011 houses came with, from Tiny Speck's GameServerJS (CC0): the 8 trophy cases
- * (items/bag_trophycase_*.js), the 13 cabinets (items/bag_cabinet_*.js), the old Storage Display Box
- * (items/bag_sdb.js) and the Moving Box (items/bag_moving_box.js). Writes
+ * (items/bag_trophycase_*.js) and the 13 cabinets (items/bag_cabinet_*.js); with them the first
+ * Storage Display Box (items/bag_sdb.js, from new housing, the March 2012 home beta: the 2011
+ * houses had no display box) and the Moving Box (items/bag_moving_box.js). Writes
  * public/js/old-house-storage-data.js (labels, words and sizes as the files have them) and the
  * pieces' room art, public/assets/sprites/furniture/<class>.webp: the OGA x1 frame ('1', the closed
  * state; glitch-assets/<class>/<class>__x1_1_png_*.png, opengameart glitch-assets-1.7z, extracted
