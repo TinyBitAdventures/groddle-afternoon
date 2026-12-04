@@ -6,6 +6,9 @@
   g.GRODDLE_DATA_VERSIONS = {
     root: s && s.src ? new URL('../', s.src).href : '',
     epoch: '5630c2d6',
-    files: {},
+    files: {
+      "play/whats-new-all.json": "15401c15",
+      "play/whats-new.json": "074f8a83",
+    },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
