@@ -93,7 +93,7 @@ describe('G186 hubless instance copies', () => {
     assert.equal(hubless.length, 21);
     assert.ok(hubless.some(([tsid]) => tsid === 'GNVV9IM8PL4301V'), "A Summer's Day");
     const game = read('game.js');
-    assert.match(game, /: currentStreet\.hubName \|\| ''\);\s+streetEl\.textContent = hubLabel \? `\$\{streetLabel\} · \$\{hubLabel\}` : streetLabel;/);
+    assert.match(game, /: currentStreet\.hubName \|\| ''\);\s+writeStreetName\(streetEl, hubLabel \? `\$\{streetLabel\} · \$\{hubLabel\}` : streetLabel\);/);
     assert.doesNotMatch(game, /currentStreet\.hubName \|\| 'Groddle Forest'\)/);
   });
 });

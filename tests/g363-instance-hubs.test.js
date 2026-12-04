@@ -53,7 +53,7 @@ describe('G363: instances show no hub line', () => {
     // A feature's '' is kept, not replaced by the index hub.
     assert.match(game, /const toHub = featureLabel\?\.hub \?\? winterLabel\?\.hub \?\?/);
     // Real streets keep theirs (the G186 bar line is unchanged).
-    assert.match(game, /: currentStreet\.hubName \|\| ''\);\s+streetEl\.textContent = hubLabel \? `\$\{streetLabel\} · \$\{hubLabel\}` : streetLabel;/);
+    assert.match(game, /: currentStreet\.hubName \|\| ''\);\s+writeStreetName\(streetEl, hubLabel \? `\$\{streetLabel\} · \$\{hubLabel\}` : streetLabel\);/);
   });
 
   it('feature instances answer labelFor with no hub', async () => {

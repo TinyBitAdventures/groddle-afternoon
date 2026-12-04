@@ -932,28 +932,45 @@ function adoptTitles(root) {
 }
 
 /**
- * The nameplate's street and region: game.js writes "Street · Hub" as one text (ten places);
- * the street is drawn heavier and the region can give way on a narrow window. The text stays
- * the same, so everything that reads it still does.
+ * The nameplate's street and region: game.js writes "Street · Hub" as one text (writeStreetName,
+ * or textContent in a few places); the street is drawn heavier and the region can give way on a
+ * narrow window. The text stays the same, so everything that reads it still does.
  */
+function shapeStreetNameNow(el) {
+  if (!el || el.firstElementChild) return;
+  const doc = el.ownerDocument;
+  const text = el.textContent || '';
+  const at = text.indexOf(' · ');
+  const street = doc.createElement('b');
+  street.className = 'street-name-street';
+  street.textContent = at < 0 ? text : text.slice(0, at);
+  el.replaceChildren(street);
+  if (at >= 0) {
+    const hub = doc.createElement('span');
+    hub.className = 'street-name-hub';
+    hub.textContent = text.slice(at);
+    el.append(hub);
+  }
+}
+
+/**
+ * #977: writes the nameplate's text only when it changes, shaped as it is written, so nothing that
+ * measures the top bar (the Favor panel's place()) sees an unshaped caption between a write and the
+ * observer below. Returns whether the text changed.
+ */
+export function writeStreetName(el, text) {
+  if (!el) return false;
+  const next = String(text ?? '');
+  if (el.textContent === next && (el.firstElementChild || !next)) return false;
+  el.textContent = next;
+  shapeStreetNameNow(el);
+  return true;
+}
+
 function shapeStreetName(doc) {
   const el = doc.getElementById('street-name');
   if (!el) return;
-  const shape = () => {
-    if (el.firstElementChild) return;
-    const text = el.textContent || '';
-    const at = text.indexOf(' · ');
-    const street = doc.createElement('b');
-    street.className = 'street-name-street';
-    street.textContent = at < 0 ? text : text.slice(0, at);
-    el.replaceChildren(street);
-    if (at >= 0) {
-      const hub = doc.createElement('span');
-      hub.className = 'street-name-hub';
-      hub.textContent = text.slice(at);
-      el.append(hub);
-    }
-  };
+  const shape = () => shapeStreetNameNow(el);
   shape();
   new MutationObserver(shape).observe(el, { childList: true, characterData: true, subtree: true });
 }

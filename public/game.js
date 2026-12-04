@@ -1201,7 +1201,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=024376
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar } from './js/ui/topbar.js?v=74d1a998';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=280f7725';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -8160,7 +8160,7 @@ function updateHud() {
       (currentStreet.tsid === AXIS_DENYDE_STREET_ID
         ? 'Pollokoo'
         : currentStreet.hubName || '');
-    streetEl.textContent = hubLabel ? `${streetLabel} · ${hubLabel}` : streetLabel;
+    writeStreetName(streetEl, hubLabel ? `${streetLabel} · ${hubLabel}` : streetLabel);
     streetEl.dataset.tsid = currentStreet.tsid;
   }
   updateDametimeChrome();
@@ -15239,7 +15239,7 @@ function resumeWorld(parked, spot = null, { scene = false } = {}) {
   engine.snapCamera();
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = currentStreet.hubName ? `${currentStreet.label} · ${currentStreet.hubName}` : currentStreet.label;
+    writeStreetName(name, currentStreet.hubName ? `${currentStreet.label} · ${currentStreet.hubName}` : currentStreet.label);
     name.dataset.tsid = parked.tsid;
   }
   return true;
@@ -17184,7 +17184,7 @@ const engine = {
     applySkyClock();
     const name = document.getElementById('street-name');
     if (name) {
-      name.textContent = scene.hubName ? `${currentStreet.label} · ${scene.hubName}` : currentStreet.label;
+      writeStreetName(name, scene.hubName ? `${currentStreet.label} · ${scene.hubName}` : currentStreet.label);
       name.dataset.tsid = scene.tsid;
     }
     // A room entered from home keeps the saved street (home is resumed from homeState at boot).
@@ -21438,7 +21438,7 @@ async function startFourLetterQuest(opts = {}) {
     world.y = -Math.round(camY);
     const nameEl = document.getElementById('street-name');
     if (nameEl) {
-      nameEl.textContent = "Mr. Block's Playroom";
+      writeStreetName(nameEl, "Mr. Block's Playroom");
       nameEl.dataset.tsid = FOUR_LETTER_ROOM_ID;
     }
     savePlayerLocation(fourLetterSourceLocation);
@@ -21836,7 +21836,7 @@ function installLegalizeScene(layer, { tsid, label, hubName, spawnX, spawnY = nu
   world.y = -Math.round(camY);
   const nameEl = document.getElementById('street-name');
   if (nameEl) {
-    nameEl.textContent = hubName ? `${label} · ${hubName}` : label;
+    writeStreetName(nameEl, hubName ? `${label} · ${hubName}` : label);
     nameEl.dataset.tsid = tsid;
   }
   // A reload resumes at the way out, never inside (a null here threw and left the alley empty).
@@ -22590,7 +22590,7 @@ function setupGreedyStreetInstance() {
   }
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = 'The Greedy Street Spirit'; // G363: an instance, no hub line (location.js 3311)
+    writeStreetName(name, 'The Greedy Street Spirit'); // G363: an instance, no hub line (location.js 3311)
     name.dataset.tsid = GREEDY_STREET_PRODUCTION_TSID;
   }
   camTarget = cameraTargetForPlayer(player?.x || 365);
@@ -23211,7 +23211,7 @@ function setupWinterWalkStage(stage) {
   }
   const name = document.getElementById('street-name');
   if (name && label) {
-    name.textContent = label.hub ? `${label.street} · ${label.hub}` : label.street;
+    writeStreetName(name, label.hub ? `${label.street} · ${label.hub}` : label.street);
     name.dataset.tsid = currentStreetTsid;
   }
   renderWinterWalkHud();
@@ -23854,7 +23854,7 @@ function setupSummersDayAnnex() {
 function summersDayNameplate(label) {
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = label.hub ? `${label.street} · ${label.hub}` : label.street;
+    writeStreetName(name, label.hub ? `${label.street} · ${label.hub}` : label.street);
     name.dataset.tsid = currentStreetTsid;
   }
   savePlayerLocation(summersDaySourceLocation);
@@ -24473,7 +24473,7 @@ function setupRookWoodsInstance() {
   world.position.set(-Math.round(camTarget), -Math.round(camY));
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = "Rooks' Woods";
+    writeStreetName(name, "Rooks' Woods");
     name.dataset.tsid = ROOK_WOODS_STREET_ID;
   }
   setAmbientForStreet({ hubName: 'Rook Woods' }, { force: true });
@@ -25317,7 +25317,7 @@ function setupRookMuseumInstance() {
   world.y = -camY;
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = 'Museum of the Rook';
+    writeStreetName(name, 'Museum of the Rook');
     name.dataset.tsid = ROOK_MUSEUM_PRODUCTION_TSID;
   }
   renderRookMuseumHud();
@@ -25744,7 +25744,7 @@ async function setupDeEmbiggenifyInstance(spot = null) {
   }
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = 'Eesti Life Catalogue Page 17';
+    writeStreetName(name, 'Eesti Life Catalogue Page 17');
     name.dataset.tsid = EESTI_PRODUCTION_TSID;
   }
   // A reload resumes at the street you came from, never inside the instance.
@@ -26912,7 +26912,7 @@ function setupParadiseCourse(course, sourcePoints, geometry = null) {
   world.y = -camY;
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = course.name;
+    writeStreetName(name, course.name);
     name.dataset.tsid = currentStreetTsid;
   }
   savePlayerLocation(paradiseSourceLocation);
@@ -28893,7 +28893,7 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   refreshDroppedWorldItems();
   const name = document.getElementById('street-name');
   if (name) {
-    name.textContent = `${currentStreet.label} · ${homeScene?.hubName || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`}`;
+    writeStreetName(name, `${currentStreet.label} · ${homeScene?.hubName || `${HOME_STYLES[homeState.style]?.label || 'Meadow'} Home`}`);
     name.dataset.tsid = targetTsid;
   }
   if (app?.canvas) app.canvas.dataset.homeScene = room;
@@ -29790,7 +29790,7 @@ async function enterStreet(tsid, opts = {}) {
       (data.tsid === AXIS_DENYDE_STREET_ID ? 'Axis Denyde' : data.label);
     const hubLabel = winterLabel?.hub ?? stootLabel?.hub ??
       (data.tsid === AXIS_DENYDE_STREET_ID ? 'Pollokoo' : data.hubName);
-    nameEl.textContent = hubLabel ? `${streetLabel} · ${hubLabel}` : streetLabel;
+    writeStreetName(nameEl, hubLabel ? `${streetLabel} · ${hubLabel}` : streetLabel);
     nameEl.dataset.tsid = data.tsid;
   }
   // Hub-tuned ambient BGM (GSJS ambient_hub_map → ambient_library)
