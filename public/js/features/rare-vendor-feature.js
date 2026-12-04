@@ -10,7 +10,7 @@
  *
  * QA: ?autostart=1&questoffer=off&streetdemo=GDORIA62TLQ2HOH&streetx=3900&streety=760&timedemo=night
  * (solo, the clock hook: timedemo=night|dawn|day|dusk sets the hour he goes by, as it sets the sky);
- * &rarevendorautoplay=buy opens his store. Canvas: rareVendor (here | gone | elsewhere),
+ * &rarevendorautoplay=buy opens his store (rareVendorAutoplay: done, on js/autoplay-log.js). Canvas: rareVendor (here | gone | elsewhere),
  * rareVendorClock (local | demo | server), rareVendorAt (x,y), rareVendorShop (open).
  */
 
@@ -23,6 +23,7 @@ import {
   readRareVendorFrame,
   rareVendorHere,
 } from '../rare-vendor.js?v=b4291d76';
+import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { timestampForGameHour } from '../game-day.js?v=1d62b128';
 import { animated } from '../quest-rooms/kit.js?v=e6997b1c';
 import { ensureRareItems, rareStoreProfile, VENDOR_Z } from '../quest-rooms/penalty.js?v=a9bfe900';
@@ -174,7 +175,10 @@ export const rareVendorFeature = {
     }
     if (!run.autoplayDone && run.vendor && engine.param?.('rarevendorautoplay') === 'buy') {
       run.autoplayDone = true;
+      const log = autoplayLog(['open']);
       openStore(engine);
+      log.step('open', run.shopOpen === true);
+      engine.setData?.('rareVendorAutoplay', log.finish('done'));
     }
   },
 

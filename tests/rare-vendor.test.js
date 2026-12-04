@@ -13,8 +13,8 @@ import {
   rareVendorNight,
   readRareVendorFrame,
 } from '../public/js/rare-vendor.js?v=b4291d76';
-import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=6ba05e8b';
-import { FEATURES } from '../public/js/features/index.js?v=adb7494d';
+import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=bfea3a8d';
+import { FEATURES } from '../public/js/features/index.js?v=36ff8e94';
 import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=a9bfe900';
 import { daylightState, timestampForGameHour, GAME_HOUR_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
@@ -54,7 +54,7 @@ describe('when he is about', () => {
   });
 });
 
-function fakeEngine({ mode = 'solo', tsid = RARE_VENDOR_STREET, timedemo = '' } = {}) {
+function fakeEngine({ mode = 'solo', tsid = RARE_VENDOR_STREET, timedemo = '', autoplay = '' } = {}) {
   const registered = [];
   const data = {};
   const handlers = {};
@@ -69,7 +69,7 @@ function fakeEngine({ mode = 'solo', tsid = RARE_VENDOR_STREET, timedemo = '' } 
     register(t) { registered.push(t); return t; },
     unregister(t) { const i = registered.indexOf(t); if (i >= 0) registered.splice(i, 1); },
     setData(k, v) { data[k] = v; },
-    param: (name) => (name === 'timedemo' ? timedemo : null),
+    param: (name) => (name === 'timedemo' ? timedemo : name === 'rarevendorautoplay' ? autoplay || null : null),
     openShop(p) { shop = p; },
     shopOpen: () => Boolean(shop),
     query: (name) => (name === 'realtimeClient' && mode === 'multiplayer'
@@ -108,6 +108,15 @@ describe('the feature', () => {
     rareVendorFeature.onStreetEnter({}, day.engine);
     assert.equal(day.data.rareVendor, 'gone');
     assert.equal(day.registered.length, 0);
+  });
+
+  it('solo: ?rarevendorautoplay=buy opens his store and says so on the step log', () => {
+    const e = fakeEngine({ timedemo: 'night', autoplay: 'buy' });
+    rareVendorFeature.onStreetEnter({}, e.engine);
+    rareVendorFeature.onTick(16, 5000, e.engine);
+    assert.equal(e.data.rareVendorShop, 'open');
+    assert.equal(e.data.rareVendorAutoplay, 'done');
+    assert.equal(e.shop().storeId, 25);
   });
 
   it('solo: never on another street', () => {
