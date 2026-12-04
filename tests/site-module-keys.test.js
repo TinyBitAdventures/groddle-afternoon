@@ -48,7 +48,8 @@ const code = (text) => text
 
 const IMPORT_RE = [
   /\b(?:import|export)\s[^'"`;]*?\bfrom\s*(['"])([^'"]+)\1/g,
-  /\bimport\s*(['"])([^'"]+)\1/g,
+  // A side-effect import starts a statement: not a word inside a string ('ctb-import', case 'import', '/import').
+  /(?<=^|[\s;{}])import\s*(['"])([^'"]+)\1/gm,
   /\bimport\(\s*(['"`])([^'"`]+)\1\s*\)/g,
 ];
 
