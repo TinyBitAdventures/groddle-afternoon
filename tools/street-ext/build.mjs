@@ -33,10 +33,13 @@
  * gate screen (no defect class past its end that v0.91.0 did not have there, tools/street-ext/gate.mjs)
  * ships, its file and index line; every other street draws its v0.91.0 edge and costs nothing.
  *   node tools/street-ext/build.mjs --street=<tsid> --print  print one street's extension and flags
+ *   node tools/street-ext/build.mjs --repair-list          add to tools/street-ext/repair.json every street the gate
+ *       failed (swept at every screen) that the REPAIR rules change; never drops one. Sweep those again (--all).
  *
  * A hand override, tools/street-ext/hand/<tsid>.json (same shape, made: 'hand'; the hand pass), wins
  * over the generated one and is copied as it is.
  */
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -121,7 +124,7 @@ export function isGroundShape(d) {
  * a tree on a walking layer, a landmark standing once, an end shade), else 'carry'. `repeats`: how
  * often the deco's sprite stands in the layer near the end (a far wood of one fir is a pattern).
  */
-export function decoKind(d, { far = false, repeats = 1 } = {}) {
+export function decoKind(d, { far = false, repeats = 1, repair = false } = {}) {
   const name = String(d.sprite || '');
   const w = Math.abs(Number(d.w) || 0);
   const h = Math.abs(Number(d.h) || 0);
@@ -130,6 +133,9 @@ export function decoKind(d, { far = false, repeats = 1 } = {}) {
   if (TREE_NAME.test(name) && !(far && repeats >= 3) && !(TREE_BAND.test(name) && isGroundShape(d))) return 'object';
   // A far layer's big piece standing once is its backdrop (a cave wall, a hill): carried.
   if (!far && !isGroundShape(d) && Math.max(w, h) >= LANDMARK_PX && repeats < 3) return 'object';
+  // REPAIR (LANDMARK): on a walking layer a big piece that is no ground is a thing even when it
+  // repeats (Fjarcke's mossy legs, three of them, stood past its end with a hard edge at it).
+  if (repair && !far && !isGroundShape(d) && Math.max(w, h) >= LANDMARK_PX) return 'object';
   return 'carry';
 }
 
@@ -382,6 +388,185 @@ export function isLedge(plats, box, gy, yOff = 0) {
   return samples > 0 && along / samples >= 0.5;
 }
 
+/**
+ * REPAIR (lane ext4, 2026-12-04): rules for the streets whose builder-5 extension failed the edge
+ * sweep (tools/street-ext/repair.json lists them). They apply to those streets only, so every street
+ * that passed keeps the very bytes its gate record names (a rule for all would have changed 34 that
+ * passed). A repaired file says `repair: REPAIR_VERSION`.
+ *   LANDMARK (decoKind): no big non-ground piece on a walking layer, repeated or not.
+ *   BACKSTOP: the street's own things (a savanna's acacia, 1016 x 780 and wide enough to look like
+ *     ground) never raise the backstop: it stood as a tall slab of earth colour past the end.
+ *   STRADDLE: a copy reaching back over the end is clipped there; where its art stands at the clip
+ *     over a run of STRADDLE_RUN px or more that the end's own art leaves open (each read from the
+ *     sprites' alpha), the cut stands as a straight wall at the end (Elios Durr's and Gopchan
+ *     Habitat's cliff faces against the sky): such a copy is not carried.
+ *   COVER: a copy the street shows mostly hidden (COVER_HIDDEN of the part that shows past the end,
+ *     under pieces of its layer in front of it) only while those pieces come along: alone it shows
+ *     what Tiny Speck covered (a slab under a mound, its colour nowhere else at the end: `foreign`).
+ */
+export const REPAIR_VERSION = 1;
+export const REPAIR_PATH = join(ROOT, 'tools/street-ext/repair.json');
+export const REPAIR_ABOUT = 'Streets whose builder-5 extension failed the edge sweep (tools/street-ext/gate.mjs), rebuilt with the REPAIR rules (tools/street-ext/build.mjs). Each: the classes it failed. Only these use the rules, so every street that passed keeps the bytes its gate record names. node tools/street-ext/build.mjs --repair-list adds the gate\'s new failures.';
+export const readRepair = () => new Set(existsSync(REPAIR_PATH) ? Object.keys(JSON.parse(readFileSync(REPAIR_PATH, 'utf8')).streets || {}) : []);
+/** STRADDLE: a run of rows (px) at the clip this long where only the copies stand is a cut wall. */
+export const STRADDLE_RUN = 20;
+/** STRADDLE: rows are read every this many px. */
+export const STRADDLE_CELL = 2;
+/** COVER: a copy this much hidden in the street (its part that shows past the end) needs its cover along. */
+export const COVER_HIDDEN = 0.6;
+
+const DECO_DIR = join(ROOT, 'public/assets/decos/groddle');
+const alphaCache = new Map();
+/** A deco's alpha at its file's size ({ w, h, data }: 1 solid), or null without art (dwebp). */
+export function spriteAlpha(sprite) {
+  if (alphaCache.has(sprite)) return alphaCache.get(sprite);
+  const file = join(DECO_DIR, `${sprite}.webp`);
+  let out = null;
+  if (existsSync(file)) {
+    const pam = execFileSync('dwebp', ['-quiet', '-pam', file, '-o', '-'], { maxBuffer: 1 << 30 });
+    const end = pam.indexOf('ENDHDR\n') + 7;
+    const head = pam.subarray(0, end).toString('latin1');
+    const w = Number(/WIDTH (\d+)/.exec(head)[1]);
+    const h = Number(/HEIGHT (\d+)/.exec(head)[1]);
+    const depth = Number(/DEPTH (\d+)/.exec(head)[1]);
+    const data = new Uint8Array(w * h);
+    for (let k = 0; k < w * h; k++) data[k] = depth === 4 ? (pam[end + k * 4 + 3] >= 128 ? 1 : 0) : 1;
+    out = { w, h, data };
+  }
+  alphaCache.set(sprite, out);
+  return out;
+}
+
+/**
+ * PURE (STRADDLE): whether a deco placed with its bottom centre at `at` is solid at (x, y), turned
+ * and flipped as street-render draws it; `alpha` null: its whole box counts.
+ */
+export function solidAt(deco, at, x, y, alpha) {
+  const w = Math.abs(Number(deco.w) || 0);
+  const h = Math.abs(Number(deco.h) || 0);
+  if (!(w > 0 && h > 0)) return false;
+  const r = ((Number(deco.r) || 0) * Math.PI) / 180;
+  const c = Math.cos(r);
+  const s = Math.sin(r);
+  const dx = x - at.x;
+  const dy = y - at.y;
+  const px = dx * c + dy * s;
+  const py = -dx * s + dy * c;
+  if (px < -w / 2 || px >= w / 2 || py < -h || py >= 0) return false;
+  if (!alpha) return true;
+  let u = Math.floor(((px + w / 2) / w) * alpha.w);
+  if (deco.flip) u = alpha.w - 1 - u;
+  const v = Math.floor(((py + h) / h) * alpha.h);
+  return Boolean(alpha.data[Math.min(alpha.h - 1, Math.max(0, v)) * alpha.w + Math.min(alpha.w - 1, Math.max(0, u))]);
+}
+
+/** PURE (STRADDLE): rows [y0, y1) every STRADDLE_CELL px where any of `placed` ({ deco, at }) is solid at column x. */
+export function columnSolid(placed, x, y0, y1, alphaOf) {
+  const n = Math.max(0, Math.ceil((y1 - y0) / STRADDLE_CELL));
+  const out = new Uint8Array(n);
+  for (const { deco, at } of placed) {
+    const box = decoBox(deco, at);
+    if (box.x0 > x || box.x1 < x) continue;
+    const alpha = alphaOf(deco.sprite);
+    const j0 = Math.max(0, Math.floor((box.y0 - y0) / STRADDLE_CELL));
+    const j1 = Math.min(n - 1, Math.floor((box.y1 - y0) / STRADDLE_CELL));
+    for (let j = j0; j <= j1; j++) if (!out[j] && solidAt(deco, at, x, y0 + (j + 0.5) * STRADDLE_CELL, alpha)) out[j] = 1;
+  }
+  return out;
+}
+
+/**
+ * PURE (STRADDLE): the copies to keep. `copies`: { p, x, y } (p.deco, p.at: the piece in the street;
+ * x, y: its copy); `own`: the layer's pieces as the street draws them; `lw`: the layer's end. At the
+ * clip (lw + 2) the copies reaching back over the end are read against the end's own art (lw - 3 and
+ * lw - 8); while a run of STRADDLE_RUN px or more has only copies, the copy standing in most of its
+ * rows goes.
+ */
+export function straddleKeep(copies, own, lw, alphaOf = spriteAlpha) {
+  const cut = (c) => c.p.box.x0 + (c.x - c.p.at.x) < lw - 2;
+  const at = (c) => ({ x: c.x, y: c.y });
+  let cross = copies.filter(cut);
+  if (!cross.length) return copies;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const c of cross) {
+    y0 = Math.min(y0, c.p.box.y0 + (c.y - c.p.at.y));
+    y1 = Math.max(y1, c.p.box.y1 + (c.y - c.p.at.y));
+  }
+  const placed = own.map((q) => ({ deco: q.deco, at: q.at }));
+  const endA = columnSolid(placed, lw - 3, y0, y1, alphaOf);
+  const endB = columnSolid(placed, lw - 8, y0, y1, alphaOf);
+  const gone = new Set();
+  const runMin = Math.ceil(STRADDLE_RUN / STRADDLE_CELL);
+  for (;;) {
+    const per = cross.map((c) => columnSolid([{ deco: c.p.deco, at: at(c) }], lw + 2, y0, y1, alphaOf));
+    const open = (j) => !endA[j] && !endB[j] && per.some((v) => v[j]);
+    let best = null;
+    for (let j = 0; j < endA.length;) {
+      if (!open(j)) { j++; continue; }
+      let k = j;
+      while (k < endA.length && open(k)) k++;
+      if (k - j >= runMin && (!best || k - j > best[1] - best[0])) best = [j, k];
+      j = k;
+    }
+    if (!best) break;
+    let worst = -1;
+    let most = 0;
+    per.forEach((v, i) => {
+      let n = 0;
+      for (let j = best[0]; j < best[1]; j++) n += v[j];
+      if (n > most) { most = n; worst = i; }
+    });
+    gone.add(cross[worst]);
+    cross = cross.filter((_, i) => i !== worst);
+  }
+  return copies.filter((c) => !gone.has(c));
+}
+
+/** PURE (COVER): the share of `box` under the union of `fronts` (boxes), on a 10 x 10 grid. */
+export function coveredShare(box, fronts) {
+  if (!fronts.length) return 0;
+  let n = 0;
+  let hit = 0;
+  for (let i = 0; i < 10; i++) {
+    for (let j = 0; j < 10; j++) {
+      const x = box.x0 + ((i + 0.5) / 10) * (box.x1 - box.x0);
+      const y = box.y0 + ((j + 0.5) / 10) * (box.y1 - box.y0);
+      n += 1;
+      if (fronts.some((f) => f.x0 <= x && f.x1 >= x && f.y0 <= y && f.y1 >= y)) hit += 1;
+    }
+  }
+  return hit / n;
+}
+
+/**
+ * PURE (COVER): which copies stay. `copies`: { p, x, under } (p.box, p.deco.z, p.index: the piece
+ * in the street; x: where its copy stands); `all`: every piece of the layer; `lw`: the layer's end.
+ * Only the part of a piece whose copy shows (past the end) counts. A copy goes when the street hides
+ * COVER_HIDDEN of that part under pieces in front and less than half of that cover comes along;
+ * fronts first, so a dropped cover drops what it hid.
+ */
+export function coverKeep(copies, all, lw = Infinity) {
+  const order = (q) => [Number(q.deco.z) || 0, q.index];
+  const before = (a, b) => order(a)[0] < order(b)[0] || (order(a)[0] === order(b)[0] && order(a)[1] < order(b)[1]);
+  const kept = new Set(copies.filter((c) => !c.under).map((c) => c.p));
+  const dropped = new Set();
+  const sorted = copies.filter((c) => !c.under).sort((a, b) => (before(a.p, b.p) ? 1 : -1));
+  for (const c of sorted) {
+    const shows = { ...c.p.box, x0: Math.max(c.p.box.x0, lw - (c.x - c.p.at.x)) };
+    if (!(shows.x1 > shows.x0)) continue;
+    const fronts = all.filter((q) => q !== c.p && before(c.p, q) && q.box.x1 > shows.x0 && q.box.x0 < shows.x1 && q.box.y1 > shows.y0 && q.box.y0 < shows.y1);
+    const hidden = coveredShare(shows, fronts.map((q) => q.box));
+    if (hidden < COVER_HIDDEN) continue;
+    const still = coveredShare(shows, fronts.filter((q) => kept.has(q)).map((q) => q.box));
+    if (still < hidden / 2) {
+      kept.delete(c.p);
+      dropped.add(c.p);
+    }
+  }
+  return copies.filter((c) => !dropped.has(c.p));
+}
+
 /** BACKSTOP: the line's sample spacing (px). */
 export const BACKSTOP_STEP = 40;
 /** BACKSTOP: how far under the ground's top edge the fill starts (it hides behind the art's own lip). */
@@ -418,7 +603,7 @@ export function backstopLine(boxes, W, extW, gy, fallback) {
  * on in the same arrangement, z order and flips Tiny Speck gave them. Never copied: objects
  * (decoKind). `available`: the deco names the game can draw (assets/decos/manifest.json).
  */
-export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE } = {}) {
+export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE, repair = false, alphaOf = spriteAlpha } = {}) {
   const W = street.bounds.r - street.bounds.l;
   const H = street.bounds.b - street.bounds.t;
   const plats = platformsScreen(street);
@@ -459,7 +644,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     const near = all.filter((p) => p.box.x1 > lw - READ_WINDOW);
     const repeats = new Map();
     for (const p of near) repeats.set(p.deco.sprite, (repeats.get(p.deco.sprite) || 0) + 1);
-    for (const p of all) p.kind = decoKind(p.deco, { far, repeats: repeats.get(p.deco.sprite) || 1 });
+    for (const p of all) p.kind = decoKind(p.deco, { far, repeats: repeats.get(p.deco.sprite) || 1, repair });
     plans.push({ layer, mg, lw, lh, far, reach, all, toLocal });
   });
   // One shift for the street (the walking layers' composition stays together), chosen on the middleground.
@@ -526,6 +711,12 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
       const y1 = p.box.y1 + (y - p.at.y);
       return occupiedShare(spans, y0, y1) >= 0.5;
     });
+    if (repair) {
+      // STRADDLE: no copy cut off at the end where the end's own art is open.
+      decos = straddleKeep(decos, all, lw, alphaOf);
+      // COVER: what the street hides stays hidden.
+      decos = coverKeep(decos, all, lw);
+    }
     if (!decos.length) continue;
     // Keep the strip within its budget: the nearest pieces first (the far end fades anyway).
     if (decos.length > MAX_LAYER_DECOS) {
@@ -552,7 +743,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   for (const { layer, mg, lw, lh, all } of plans) {
     if (Math.abs(lw - W) > 1) continue;
     const yOff = mg ? 0 : H - lh;
-    for (const p of all) if (isGroundShape(p.deco) && p.box.x1 > W) lineSources.push({ x0: p.box.x0, x1: p.box.x1, y0: p.box.y0 + yOff, y1: p.box.y1 + yOff });
+    for (const p of all) if ((!repair || p.kind === 'carry') && isGroundShape(p.deco) && p.box.x1 > W) lineSources.push({ x0: p.box.x0, x1: p.box.x1, y0: p.box.y0 + yOff, y1: p.box.y1 + yOff });
     for (const d of out[layer.id] || []) {
       if (!isGroundShape(d)) continue;
       const b = decoBox(d, mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
@@ -576,6 +767,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     tsid: street.tsid,
     made: 'generated',
     builder: BUILDER_VERSION,
+    ...(repair ? { repair: REPAIR_VERSION } : {}),
     right: { w: extW, fade, groundTop, shift, dy, lifts: layerLifts, backstop, flags, layers: out },
   };
 }
@@ -586,11 +778,11 @@ export function availableDecos() {
 }
 
 /** The file for one street: its hand override, else the generated extension; with the street file's hash. */
-export function extensionFile(tsid, available = availableDecos()) {
+export function extensionFile(tsid, available = availableDecos(), repairs = readRepair()) {
   const text = readFileSync(join(STREETS, `${tsid}.json`), 'utf8');
   const street = JSON.parse(text);
   const handPath = join(HAND, `${tsid}.json`);
-  const ext = existsSync(handPath) ? { ...JSON.parse(readFileSync(handPath, 'utf8')), made: 'hand' } : buildExtension(street, { available });
+  const ext = existsSync(handPath) ? { ...JSON.parse(readFileSync(handPath, 'utf8')), made: 'hand' } : buildExtension(street, { available, repair: repairs.has(tsid) });
   return `${JSON.stringify({ ...ext, street: hex8(text) })}\n`;
 }
 
@@ -621,6 +813,27 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     return m ? [m[1], m[2] ?? true] : [a, true];
   }));
   const available = availableDecos();
+  // --repair-list: the streets the gate failed get the REPAIR rules (their records name builder-5 bytes
+  // that failed, so nothing that ships changes); each listed with the classes it failed.
+  if (args['repair-list']) {
+    const gate = readGate();
+    const have = existsSync(REPAIR_PATH) ? JSON.parse(readFileSync(REPAIR_PATH, 'utf8')) : { streets: {} };
+    const streets = { ...(have.streets || {}) };
+    let added = 0;
+    for (const [tsid, g] of Object.entries(gate.streets || {})) {
+      if (g.pass !== false || tsid in streets || !existsSync(join(STREETS, `${tsid}.json`))) continue;
+      if (Object.values(g.screens || {}).some((sc) => sc.missing)) continue;
+      const street = JSON.parse(readFileSync(join(STREETS, `${tsid}.json`), 'utf8'));
+      const { repair: _r, ...fixed } = buildExtension(street, { available, repair: true });
+      if (JSON.stringify(fixed) === JSON.stringify(buildExtension(street, { available }))) continue;
+      streets[tsid] = [...new Set((g.fails || []).map((f) => f.split(':')[1]))].sort().join(' ');
+      added += 1;
+    }
+    const sorted = Object.fromEntries(Object.keys(streets).sort().map((t) => [t, streets[t]]));
+    writeFileSync(REPAIR_PATH, `${JSON.stringify({ about: REPAIR_ABOUT, streets: sorted }, null, 1)}\n`);
+    console.log(`street-ext: ${added} added to the repair list, ${Object.keys(sorted).length} listed`);
+    process.exit(0);
+  }
   if (args.print && args.street) {
     const ext = JSON.parse(extensionFile(String(args.street), available));
     const counts = Object.fromEntries(Object.entries(ext.right.layers).map(([k, v]) => [k, v.length]));
@@ -631,13 +844,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const streetIndex = JSON.parse(readFileSync(join(STREETS, 'index.json'), 'utf8')).streets || {};
   const all = Object.keys(streetIndex).filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const gate = readGate();
+  const repairs = readRepair();
   const hand = existsSync(HAND) ? readdirSync(HAND).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
   const candidates = args.all ? all : [...new Set([...Object.keys(gate.streets || {}), ...hand])].filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const listed = new Set();
   const stale = [];
   if (!args.check) mkdirSync(OUT, { recursive: true });
   for (const tsid of candidates.sort()) {
-    const want = extensionFile(tsid, available);
+    const want = extensionFile(tsid, available, repairs);
     if (!args.all && !shipsExtension(gate, tsid, want)) continue;
     listed.add(tsid);
     const path = join(OUT, `${tsid}.json`);
