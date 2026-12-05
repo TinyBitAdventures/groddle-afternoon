@@ -1,0 +1,756 @@
+/**
+ * Light the Glitchmas Tree (G1375): the town tree on Groddle Forest Junction during Glitchmas. The
+ * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this module puts the
+ * project in the world.
+ *
+ *  - The project runs through street-jobs-feature's projectApi (kind 'season'): the same panel,
+ *    contributions, work units, shares, top contributors and badges as every street project. Online
+ *    the realtime server owns it (glitchmas_tree.go: spawned at the opening, the amounts scaled once
+ *    from yesterday's players, cleared after January 3); solo the save does, at the solo size.
+ *  - The tree is drawn at its fixed point for everyone on the street, from the project as it stands
+ *    (treeStage): the empty site and its board, the bare pine in its stand, the trimmed pine
+ *    (ornaments and tinsel), then a bulb for every Bulb given, and the star on the 44th. The bulbs
+ *    glow from Dametime dusk to dawn (the street's own daylight phase, ?timedemo= included) and for
+ *    one game hour after the lighting; by day they show their off art.
+ *  - The lit moment: fireworks over the street, a moment card, and (solo) Global's line in the log.
+ *    Out of season the tree is packed away (solo: the save's row dropped).
+ *
+ * QA: ?qa=glitchmas opens a small panel to force the season and pick the day, jump to each stage,
+ * add other players' contributions (a Bulb at a time, a phase at a time, the phase delay skipped),
+ * switch day, dusk and night and the art set, and pack it away. Online the server owns the tree: the
+ * panel's gifts, fills, skips and resets go to it as project_tree_dev, which only a server run with
+ * GRODDLE_PROJECTS_DEV=1 takes (the day buttons move the page's calendar only; the server's is its own). ?glitchmastree=site|pine|trimmed|lit stands the tree at a stage for shots (solo).
+ * window.groddleTree: state(), stage(i: QA_STAGES index 0-5), give(rid, n), fill(), skip(), date('YYYY-MM-DD'), art(set), time(phase).
+ * Canvas data: xmasTree (off|site|pine|trimmed|lit), xmasBulbs, xmasLights (on|off), xmasJob, xmasArt.
+ */
+
+import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=fe887220';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
+import { textureFromUrl } from '../textures.js?v=612c749b';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
+import { projectApi } from './street-jobs-feature.js?v=30d48c21';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=99c8d1b8';
+import {
+  BULBS,
+  BULB_REQ,
+  BULB_SPOTS,
+  DRAWN,
+  ORNAMENT_SPOTS,
+  PINE,
+  QA_DAYS,
+  SOLO_SCALE,
+  STAR_AT,
+  STAR_BOX,
+  SWAGS,
+  TINSEL,
+  TREE_AT,
+  TREE_ART,
+  TREE_CLASSES,
+  TREE_GLOBAL,
+  TREE_PHASES,
+  TREE_SEASON,
+  TREE_STREET,
+  TREE_TEXT,
+  bulbColour,
+  bulbsLit,
+  lightsOn,
+  swagPoint,
+  treeArt,
+  treeJob,
+  treeJobId,
+  treeNotices,
+  treeStage,
+} from '../glitchmas-tree.js?v=8cf009ca';
+
+export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
+const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];
+const ORNAMENT_ART = 'assets/sprites/made/glitchmas/ornament_xmas@3x.webp';
+const BOARD_ART = 'assets/sprites/street-jobs/sign_stake.webp';
+const DECO = (n) => `assets/decos/groddle/${n}.webp`;
+
+let engineRef = null;
+let season = { on: false, key: '' };
+let seasonAt = 0;
+let jobId = ''; // the season's project ('xmas-tree-2026'), '' out of season
+let registered = ''; // the id registered with projectApi
+let scale = SOLO_SCALE; // solo's size; online the server's
+let view = null;
+let sig = '';
+let litAt = 0; // when the tree was lit (ms): the switch-on hour
+let told = {}; // the notices shown: { spawn, stood, trimmed, lit } -> season key
+let qaDate = null;
+let artSet = TREE_ART; // the QA panel may show the other set; the game ships TREE_ART
+let panel = null;
+let client = null;
+let offs = [];
+let serverScale = null; // online: the server's word on the amounts
+let resynced = '';
+
+const multiplayer = (engine) => engine?.mode === 'multiplayer';
+const nowForCalendar = (engine) => qaDate ?? parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
+const onTreeStreet = (engine) => String(engine?.streetTsid || '').replace(/^L/, 'G') === TREE_STREET;
+const qaWanted = (engine) => String(engine?.param?.('qa') || '').split(',').includes('glitchmas');
+
+/* -------------------------------------------------------------- season */
+
+function refreshSeason(engine, force = false) {
+  const now = Date.now();
+  if (!force && now - seasonAt < 2000) return false;
+  seasonAt = now;
+  const at = nowForCalendar(engine);
+  const ids = activeSeasons(at, { override: engine.param?.('season') || '' }).ids;
+  const on = ids.includes(TREE_SEASON);
+  const key = on ? seasonYearKey(TREE_SEASON, at) : '';
+  const changed = on !== season.on || key !== season.key;
+  season = { on, key };
+  jobId = on ? treeJobId(key) : '';
+  return changed;
+}
+
+/** Registers the season's project with street-jobs (its amounts: solo's, or the server's scale online). */
+function ensureJob(engine) {
+  const want = jobId;
+  if (registered && registered !== want) {
+    // Another year's or the season is over: solo packs its tree away (the row too); online the server does.
+    projectApi.unregister(registered, { dropRow: !multiplayer(engine) });
+    if (!multiplayer(engine) && registered && engine.started) say(engine, TREE_TEXT.packed);
+    registered = '';
+    litAt = 0;
+  }
+  if (!want || registered === want) return Boolean(registered);
+  if (!projectApi.catalog()) {
+    projectApi.ready?.()?.then?.(() => ensureJob(engine));
+    return false;
+  }
+  const s = multiplayer(engine) ? serverScale ?? 1 : SOLO_SCALE;
+  if (!projectApi.register(want, treeJob(s), hooks(engine))) return false;
+  registered = want;
+  scale = s;
+  // Online: the row the server sent before the job was known is asked for again.
+  if (multiplayer(engine) && resynced !== want) {
+    resynced = want;
+    liveClient(engine)?.send?.('project_sync', {});
+  }
+  return true;
+}
+
+function hooks(engine) {
+  return {
+    kicker: TREE_TEXT.kicker,
+    kindLabel: TREE_TEXT.kindLabel,
+    place: TREE_TEXT.place,
+    iconUrl: treeArt(artSet).star(true),
+    target: () => view?.board || null,
+    onDone: (eng) => {
+      lit(eng || engine, true);
+      return TREE_TEXT.completion;
+    },
+  };
+}
+
+/* -------------------------------------------------------------- online */
+
+function liveClient(engine) {
+  return multiplayer(engine) ? engine.query?.('realtimeClient') || null : null;
+}
+
+function watch(engine) {
+  const c = liveClient(engine);
+  if (c === client) return;
+  for (const off of offs) off?.();
+  offs = [];
+  client = c;
+  if (!c?.on) return;
+  // The server's row carries the season's scale (glitchmas_tree.go): the amounts follow it.
+  const take = (id, row) => {
+    if (!row || id !== jobId || !Number.isFinite(Number(row.scale))) return;
+    const s = Number(row.scale);
+    if (s === serverScale) return;
+    serverScale = s;
+    if (registered === id && s !== scale) {
+      projectApi.unregister(id);
+      registered = '';
+      resynced = '';
+      ensureJob(engine);
+    }
+  };
+  offs.push(c.on('msg:project_street', (msg) => {
+    for (const [id, row] of Object.entries(msg?.jobs || {})) take(id, row);
+  }));
+  offs.push(c.on('msg:project_state', (msg) => take(String(msg?.job || ''), msg?.row)));
+  offs.push(c.on('msg:project_built', (msg) => {
+    if (String(msg?.job || '') === jobId && jobId) lit(engine, false);
+  }));
+}
+
+/* -------------------------------------------------------------- the tree */
+
+function groundAt(engine, x, refY) {
+  return landingY(engine.platforms, x, (refY ?? engine.groundY) - 60)
+    ?? nearestSurfaceY(engine.platforms, x, refY ?? engine.groundY)
+    ?? engine.groundY;
+}
+
+/** The project as it stands: { stage, bulbs, status }. */
+function standing() {
+  if (!registered) return { stage: 0, bulbs: 0, status: null };
+  const status = projectApi.status(registered);
+  const stage = treeStage(status);
+  return { stage, bulbs: bulbsLit(stage, projectApi.got(registered)), status };
+}
+
+/** The daylight phase the street shows (the overlay game.js keeps: ?timedemo=, a map's own clock). */
+function daylight() {
+  return globalThis.document?.getElementById?.('daylight-overlay')?.dataset?.phase || 'day';
+}
+
+const pineK = () => TREE_AT.w / PINE.fileW;
+/** A point in the pine's file px as the tree's local px (the trunk's middle at 0, the ground at 0). */
+const local = (px, py) => ({ x: (px - PINE.trunkX) * pineK(), y: (py - PINE.fileH) * pineK() });
+
+function clearTree(engine) {
+  if (!view) return;
+  if (view.board) engine.unregister?.(view.board);
+  if (view.look) engine.unregister?.(view.look);
+  for (const c of [view.root, view.glow, view.boardSprite]) if (c && !c.destroyed) c.destroy({ children: true });
+  view = null;
+  sig = '';
+  publish(engine);
+}
+
+function spawnTree(engine) {
+  clearTree(engine);
+  if (!season.on || !registered || !onTreeStreet(engine) || !engine.street || engine.inScene?.()) {
+    publish(engine);
+    return;
+  }
+  const { PIXI } = engine;
+  const l = engine.street?.bounds?.l || 0;
+  const t = engine.street?.bounds?.t || 0;
+  const x = TREE_AT.x - l;
+  const y = groundAt(engine, x, TREE_AT.y - t);
+  const root = new PIXI.Container();
+  root.x = x;
+  root.y = y + 4;
+  root.zIndex = 1;
+  const glow = new PIXI.Container(); // above the night tint (fxLayer): the lit bulbs and star
+  glow.x = root.x;
+  glow.y = root.y;
+  const site = new PIXI.Container();
+  const tree = new PIXI.Container();
+  const trim = new PIXI.Container();
+  const lights = new PIXI.Container();
+  root.addChild(site, tree);
+  // The pine, its stand, the trim and the strung lights.
+  const stand = new PIXI.Container();
+  const pine = new PIXI.Sprite(textureFromUrl(DECO(PINE.deco)));
+  pine.anchor.set(PINE.trunkX / PINE.fileW, 1);
+  pine.width = TREE_AT.w;
+  pine.height = TREE_AT.h;
+  tree.addChild(pine, stand, trim, lights);
+  drawStand(engine, stand);
+  drawSite(engine, site);
+  const ornaments = ORNAMENT_SPOTS.map((p) => {
+    const s = new PIXI.Sprite(textureFromUrl(ORNAMENT_ART));
+    s.anchor.set(0.5, 0);
+    s.scale.set(DRAWN.ornamentW / 35); // ornament_xmas@3x loads at its 35 x 52
+    const q = local(p.x, p.y);
+    s.x = q.x;
+    s.y = q.y;
+    return s;
+  });
+  const tinsel = new PIXI.Graphics();
+  for (const sw of TINSEL) {
+    const pts = Array.from({ length: 25 }, (_, i) => swagPoint(sw, i / 24)).map((p) => local(p.x, p.y));
+    tinsel.moveTo(pts[0].x, pts[0].y);
+    for (const p of pts.slice(1)) tinsel.lineTo(p.x, p.y);
+  }
+  tinsel.stroke({ color: 0xe8c84a, width: 2.5, alpha: 0.95 });
+  trim.addChild(tinsel, ...ornaments);
+  const wire = new PIXI.Graphics();
+  lights.addChild(wire);
+  const bulbs = BULB_SPOTS.map((p, i) => {
+    const off = new PIXI.Sprite();
+    const on = new PIXI.Sprite();
+    const q = local(p.x, p.y);
+    for (const s of [off, on]) {
+      s.x = q.x;
+      s.y = q.y;
+      s.visible = false;
+    }
+    lights.addChild(off);
+    glow.addChild(on);
+    return { off, on, colour: bulbColour(i) };
+  });
+  const star = { off: new PIXI.Sprite(), on: new PIXI.Sprite() };
+  const tip = local(STAR_AT.x, STAR_AT.y);
+  for (const s of [star.off, star.on]) {
+    s.x = tip.x;
+    s.y = tip.y;
+    s.visible = false;
+  }
+  tree.addChild(star.off);
+  glow.addChild(star.on);
+  engine.entityLayer.addChild(root);
+  (engine.fxLayer || engine.entityLayer).addChild(glow);
+  // The Job Board beside the trunk, on the signpost side.
+  const boardSprite = new PIXI.Container();
+  const sign = new PIXI.Sprite(textureFromUrl(BOARD_ART));
+  sign.anchor.set(0.5, 1);
+  const label = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, stroke: { color: 0x2c4a2c, width: 3 } } });
+  label.anchor.set(0.5, 1);
+  label.y = -112;
+  boardSprite.addChild(sign, label);
+  boardSprite.x = x + TREE_AT.boardDx;
+  boardSprite.y = groundAt(engine, boardSprite.x, TREE_AT.y - t) + 2;
+  boardSprite.zIndex = 3;
+  boardSprite._worldHitW = 70;
+  boardSprite._worldHitH = 110;
+  engine.entityLayer.addChild(boardSprite);
+  const board = engine.register({ classId: 'glitchmas_tree_board', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.board, subtitle: TREE_TEXT.title, sprite: boardSprite });
+  root._worldHitW = TREE_AT.w * 0.6;
+  root._worldHitH = TREE_AT.h;
+  const look = engine.register({ classId: 'glitchmas_tree', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.tree, subtitle: '', sprite: root, artHeight: TREE_AT.h });
+  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, boardSprite, label, board, look, pine };
+  redraw(engine, true);
+}
+
+/** Placeholders until pack 2 lands (F the stand: a tub and a red felt skirt; G the site: a mound, the snow and a sign). */
+function drawStand(engine, stand) {
+  const { PIXI } = engine;
+  const art = treeArt(artSet).stand;
+  if (art) {
+    const s = new PIXI.Sprite(textureFromUrl(art));
+    s.anchor.set(0.5, 1);
+    s.width = 300 * (TREE_AT.w / 440);
+    s.height = 110 * (TREE_AT.w / 440);
+    stand.addChild(s);
+    return;
+  }
+  const skirt = new PIXI.Graphics().ellipse(0, -6, 92, 13).fill({ color: 0xb8202a }).ellipse(0, -6, 92, 13).stroke({ color: 0xf0e2c0, width: 3 });
+  const tub = new PIXI.Sprite(textureFromUrl(DECO('barrel_1')));
+  tub.anchor.set(0.5, 1);
+  tub.width = 62;
+  tub.height = 44;
+  tub.y = -6;
+  stand.addChild(skirt, tub);
+}
+
+function drawSite(engine, site) {
+  const { PIXI } = engine;
+  const art = treeArt(artSet).site;
+  if (art) {
+    const s = new PIXI.Sprite(textureFromUrl(art));
+    s.anchor.set(0.5, 1);
+    s.width = 400 * (TREE_AT.w / 440);
+    s.height = 150 * (TREE_AT.w / 440);
+    site.addChild(s);
+    return;
+  }
+  const snow = new PIXI.Sprite(textureFromUrl(DECO('k03_snowbank_01')));
+  snow.anchor.set(0.5, 1);
+  snow.width = 170;
+  snow.height = 76;
+  snow.x = 40;
+  const mound = new PIXI.Sprite(textureFromUrl(DECO('dirt_mound_1')));
+  mound.anchor.set(0.5, 1);
+  mound.width = 150;
+  mound.height = 38;
+  mound.x = -40;
+  const sign = new PIXI.Sprite(textureFromUrl(DECO('groddle_sign_blank_plank')));
+  sign.anchor.set(0.5, 1);
+  sign.scale.set(0.24); // 481 x 178: a low plank sign, 115 x 43
+  sign.x = 105;
+  sign.y = 2;
+  const words = new PIXI.Text({ text: TREE_TEXT.site, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 10, fontWeight: '700', fill: 0xfff3d6, align: 'center', wordWrap: true, wordWrapWidth: 96 } });
+  words.anchor.set(0.5, 0.5);
+  words.x = 105;
+  words.y = -20;
+  site.addChild(snow, mound, sign, words);
+}
+
+function bulbTexture(colour, on) {
+  return textureFromUrl(treeArt(artSet).bulb(colour, on));
+}
+
+/** Sizes a bulb sprite so its body is DRAWN.bulbH tall and its socket sits on the wire. */
+function fitBulb(s, box) {
+  // An @3x file loads at its 1x logical size (textures.js resolutionOfUrl): the body in logical px.
+  const k = DRAWN.bulbH / (box.bodyH / (box.res || 1));
+  s.scale.set(k);
+  s.anchor.set(box.socketX / box.w, box.socketY / box.h);
+}
+
+/** Draws what stands now; cheap when nothing changed (the signature). */
+function redraw(engine, force = false) {
+  if (!view || view.root.destroyed) return;
+  const st = standing();
+  const on = st.stage >= 2 && lightsOn(daylight(), { litAt, now: Date.now() });
+  const motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+  const s = `${st.stage}:${st.bulbs}:${on}:${artSet}:${st.status?.status}`;
+  if (!force && s === sig) return twinkle(on && motion && st.stage >= 3);
+  sig = s;
+  const art = treeArt(artSet);
+  view.site.visible = st.stage === 0;
+  view.tree.visible = st.stage >= 1;
+  view.trim.visible = st.stage >= 2;
+  view.lights.visible = st.stage >= 2;
+  // The wire runs once the lights are being strung: each swag from its first bulb on.
+  view.wire.clear();
+  if (st.stage >= 2 && st.bulbs > 0) {
+    SWAGS.forEach((sw, i) => {
+      const n = Math.min(11, Math.max(0, st.bulbs - i * 11));
+      if (!n) return;
+      const end = n >= 11 ? 1 : (n - 0.5) / 11 + 0.02;
+      const pts = Array.from({ length: 21 }, (_, k) => swagPoint(sw, (k / 20) * end)).map((p) => local(p.x, p.y));
+      view.wire.moveTo(pts[0].x, pts[0].y);
+      for (const p of pts.slice(1)) view.wire.lineTo(p.x, p.y);
+    });
+    view.wire.stroke({ color: 0x183a24, width: 1.5 });
+  }
+  view.bulbs.forEach((b, i) => {
+    const shown = i < st.bulbs;
+    b.off.visible = shown && !on;
+    b.on.visible = shown && on;
+    if (shown) {
+      b.off.texture = bulbTexture(b.colour, false);
+      b.on.texture = bulbTexture(b.colour, true);
+      fitBulb(b.off, art.bulbBox);
+      fitBulb(b.on, art.bulbBox);
+    }
+  });
+  const starShown = st.stage >= 3;
+  for (const [k, sp] of Object.entries(view.star)) {
+    sp.texture = textureFromUrl(art.star(k === 'on'));
+    sp.anchor.set(STAR_BOX.footX / STAR_BOX.w, STAR_BOX.footY / STAR_BOX.h);
+    sp.scale.set(DRAWN.starW / 70); // the star's body is 70 logical px wide in its 100 x 96 canvas
+    sp.visible = starShown && (k === 'on' ? on : !on);
+  }
+  const pct = registered ? Math.round(projectApi.percent(registered) * 100) : 0;
+  view.label.text = st.stage >= 3 ? TREE_TEXT.tree : `${TREE_TEXT.board} · ${TREE_TEXT.boardSub(Math.min(100, ((st.status?.phase || 0) * 100 + pct) / 3 | 0))}`;
+  view.look.label = TREE_TEXT.tree;
+  view.look.subtitle = st.stage >= 3 ? 'Lit' : `${st.bulbs} of ${BULBS} bulbs`;
+  view.board.subtitle = st.stage >= 3 ? 'Lit!' : TREE_TEXT.title;
+  publish(engine, st, on);
+}
+
+/** The lit tree twinkles in three groups (a steady glow under reduced motion). */
+function twinkle(active) {
+  if (!view) return;
+  const t = Date.now() / 1000;
+  view.bulbs.forEach((b, i) => {
+    if (!b.on.visible) return;
+    b.on.alpha = active ? 0.72 + 0.28 * Math.sin(t * 2.6 + (i % 3) * 2.1) : 1;
+  });
+}
+
+function publish(engine, st = standing(), on = false) {
+  if (!engine?.setData) return;
+  engine.setData('xmasTree', view && season.on ? STAGE_NAMES[st.stage] : 'off');
+  engine.setData('xmasBulbs', String(view ? st.bulbs : 0));
+  engine.setData('xmasLights', on ? 'on' : 'off');
+  engine.setData('xmasJob', registered || 'none');
+  engine.setData('xmasArt', artSet);
+  renderPanel(engine);
+}
+
+function say(engine, text) {
+  engine.pushActivity?.(text);
+  engine.toast?.(text, 3600);
+}
+
+/* -------------------------------------------------------------- moments */
+
+/** The lit moment: fireworks over the street, the switch-on hour and a moment card. */
+function lit(engine, mine) {
+  if (litAt && Date.now() - litAt < 60_000) return;
+  litAt = Date.now();
+  if (!multiplayer(engine)) told = { ...told, lit: season.key };
+  if (onTreeStreet(engine)) {
+    const vp = viewport();
+    if (vp) {
+      engine.playSound?.('LONELINESS_FIREWORKS', { volume: 0.55 });
+      for (const [i, fw] of [{ key: 'fireworks_1', x: 0.5, y: 0.6 }, { key: 'fireworks_2', x: 0.3, y: 0.3 }, { key: 'fireworks_3', x: 0.7, y: 0.3 }].entries()) {
+        setTimeout(() => fireworksUnder(engine, fw, vp, 2000).catch(() => {}), i * 1500);
+      }
+    }
+  }
+  engine.award?.({ kind: 'season', kicker: TREE_TEXT.kicker, title: 'The Glitchmas Tree is lit!', body: TREE_TEXT.completion, iconUrl: treeArt(artSet).star(true), primaryLabel: 'OK' });
+  if (!multiplayer(engine)) engine.pushActivity?.(`Global: ${TREE_GLOBAL.lit}`);
+  engine.save?.();
+  sig = '';
+  redraw(engine);
+  void mine;
+}
+
+/** Solo's notices (online Global says them): the spawn, each stage, once a season each. */
+function tellStages(engine) {
+  if (multiplayer(engine) || !season.on || !registered || engine.param?.('seasonnotice') === 'off') return;
+  if (engine.questOffersHeld?.()) return;
+  const due = treeNotices(told, standing().stage, season.key);
+  if (!due.length) return;
+  for (const which of due) {
+    told = { ...told, [which]: season.key };
+    if (which === 'spawn') {
+      engine.pushActivity?.(`Global: ${TREE_GLOBAL.spawn}`);
+      engine.award?.({ kind: 'season', kicker: TREE_TEXT.kicker, title: TREE_TEXT.title, body: TREE_TEXT.desc, iconUrl: treeArt(artSet).star(true), primaryLabel: 'OK' });
+    } else if (which === 'stood' || which === 'trimmed') {
+      engine.pushActivity?.(`Global: ${TREE_GLOBAL.phase(which === 'stood' ? 1 : 2)}`);
+    }
+  }
+  engine.save?.();
+}
+
+/* -------------------------------------------------------------- QA */
+
+const QA_STAGES = Object.freeze([
+  { label: 'Site', phase: 0, got: {} },
+  { label: 'Pine', phase: 1, got: {} },
+  { label: 'Trimmed', phase: 2, got: {} },
+  { label: '11 bulbs', phase: 2, got: { [BULB_REQ]: 11 } },
+  { label: '43 bulbs', phase: 2, got: { [BULB_REQ]: 43 } },
+  { label: 'Lit', done: true },
+]);
+
+/** ?glitchmastree=: site|pine|trimmed|lit, or the stage 0..3, as a QA_STAGES index. */
+export function standParam(v) {
+  const t = String(v ?? '').toLowerCase();
+  const byName = { site: 0, '0': 0, pine: 1, '1': 1, trimmed: 2, '2': 2, lit: 5, '3': 5 };
+  return t in byName ? byName[t] : null;
+}
+
+/** QA: stands the solo tree at a stage (an index into QA_STAGES). */
+function qaStage(engine, which) {
+  if (multiplayer(engine) || !registered) return false;
+  const pick = QA_STAGES[Number(which)] || QA_STAGES[0];
+  const ok = projectApi.qaRow?.(engine, registered, pick.done ? { phase: TREE_PHASES.length - 1, got: {}, readyAt: 0, doneAt: Date.now() } : { phase: pick.phase, got: { ...pick.got }, readyAt: 0, doneAt: 0 });
+  if (pick.done) litAt = 0; // the lit tree by day shows its off art; the panel's "Play the lighting" runs the moment
+  sig = '';
+  redraw(engine);
+  return Boolean(ok);
+}
+
+/** QA: other players' gifts into the current phase (rid, n); n 'fill' fills the requirement. */
+function qaGive(engine, rid, n) {
+  if (multiplayer(engine) || !registered) return false;
+  return projectApi.qaGive?.(engine, registered, rid, n, { skipDelay: true });
+}
+
+/** QA online: one of project_tree_dev's steps (glitchmas_tree.go treeDev; the server refuses it unless run with GRODDLE_PROJECTS_DEV=1). */
+function treeDev(engine, msg) {
+  const c = liveClient(engine);
+  if (!c?.send) return false;
+  c.send('project_tree_dev', msg);
+  return true;
+}
+
+function qaFill(engine) {
+  if (multiplayer(engine) || !registered) return false;
+  for (const r of projectApi.requirements(registered)) {
+    if (r.type !== 'work' && !r.done) qaGive(engine, r.id, 'fill');
+  }
+  for (const r of projectApi.requirements(registered)) {
+    if (!r.done) qaGive(engine, r.id, 'fill');
+  }
+  return true;
+}
+
+function qaDateSet(engine, text) {
+  qaDate = parseSeasonDate(text);
+  setParam('seasondate', text || null);
+  refreshSeason(engine, true);
+  ensureJob(engine);
+  if (engine.street) spawnTree(engine);
+  return season.on;
+}
+
+function setParam(k, v) {
+  try {
+    const u = new URL(globalThis.location.href);
+    if (v == null || v === '') u.searchParams.delete(k);
+    else u.searchParams.set(k, v);
+    globalThis.history?.replaceState?.(globalThis.history.state, '', u.toString());
+  } catch { /* QA only */ }
+}
+
+function qaTime(engine, phase) {
+  setParam('timedemo', phase === 'live' ? null : phase);
+  sig = '';
+  setTimeout(() => redraw(engine, true), 300);
+}
+
+function qaArt(engine, set) {
+  artSet = set === 'tinyspeck' ? 'tinyspeck' : 'grok';
+  if (engine.street) spawnTree(engine);
+}
+
+function qaReset(engine) {
+  if (multiplayer(engine) || !registered) return false;
+  projectApi.unregister(registered, { dropRow: true });
+  registered = '';
+  told = {};
+  litAt = 0;
+  ensureJob(engine);
+  if (engine.street) spawnTree(engine);
+  return true;
+}
+
+function qaGo(engine) {
+  if (onTreeStreet(engine)) return;
+  engine.enter?.(TREE_STREET, { spawnX: TREE_AT.x - (engine.street?.bounds?.l ?? -3000) - 160 });
+}
+
+function el(tag, attrs = {}, kids = []) {
+  const e = globalThis.document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (k === 'on') e.addEventListener('click', v);
+    else if (k === 'text') e.textContent = v;
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids) e.append(k);
+  return e;
+}
+
+function openPanel(engine) {
+  if (panel || typeof document === 'undefined') return;
+  const style = el('style', { text: `
+    #xmas-qa { position: fixed; left: 8px; bottom: 124px; z-index: 2147483000; width: min(360px, calc(100vw - 16px)); max-height: 60vh; overflow: auto;
+      background: rgba(255,250,240,.96); color: #2a1d10; border: 2px solid #7a4a1c; border-radius: 10px; font: 13px/1.3 system-ui, sans-serif; padding: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.3); }
+    #xmas-qa.min > :not(header) { display: none; }
+    #xmas-qa header { display: flex; justify-content: space-between; align-items: center; font-weight: 700; margin-bottom: 4px; }
+    #xmas-qa .row { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; align-items: center; }
+    #xmas-qa .row > b { width: 100%; font-size: 11px; text-transform: uppercase; color: #7a4a1c; }
+    #xmas-qa button { font: inherit; padding: 6px 8px; min-height: 32px; border-radius: 6px; border: 1px solid #b08050; background: #fff; color: #2a1d10; cursor: pointer; }
+    #xmas-qa button:active { background: #f3d9a8; }
+    #xmas-qa pre { white-space: pre-wrap; margin: 4px 0 0; font: 11px/1.35 ui-monospace, monospace; background: #f6ecd8; padding: 4px; border-radius: 4px; }` });
+  const status = el('pre');
+  const b = (label, fn) => el('button', { type: 'button', text: label, on: () => { try { fn(); } catch (e) { console.warn('xmas qa', e); } renderPanel(engine); } });
+  const solo = !multiplayer(engine);
+  const box = el('div', { id: 'xmas-qa', role: 'region', 'aria-label': 'Glitchmas Tree QA' }, [
+    el('header', {}, [el('span', { text: 'Glitchmas Tree QA' }), b('–', () => box.classList.toggle('min'))]),
+    el('div', { class: 'row' }, [el('b', { text: 'Day on Ur’s calendar' }), b('Off', () => qaDateSet(engine, '2026-12-05')), ...QA_DAYS.map((d) => b(d.label, () => qaDateSet(engine, d.date))), b('Real date', () => qaDateSet(engine, ''))]),
+    el('div', { class: 'row' }, [el('b', { text: 'Go' }), b('To Groddle Forest Junction', () => qaGo(engine)), b('Open the board', () => registered && projectApi.open(engine, registered))]),
+    ...(solo ? [
+      el('div', { class: 'row' }, [el('b', { text: 'Stage' }), ...QA_STAGES.map((s, i) => b(s.label, () => qaStage(engine, i)))]),
+      el('div', { class: 'row' }, [el('b', { text: 'Other players give' }), b('+1 Bulb', () => qaGive(engine, BULB_REQ, 1)), b('+11 Bulbs', () => qaGive(engine, BULB_REQ, 11)), b('Fill this phase', () => qaFill(engine)), b('Skip the delay', () => projectApi.qaRow?.(engine, registered, { readyAt: 0 })), b('Play the lighting', () => { qaStage(engine, 5); litAt = 0; lit(engine, true); })]),
+    ] : [
+      // Online the server owns the tree: these ask it (project_tree_dev, a server run with GRODDLE_PROJECTS_DEV=1 only; you stand on its street).
+      el('div', { class: 'row' }, [el('b', { text: 'Online: give as other players (dev server only)' }), b('+1 Bulb', () => treeDev(engine, { op: 'give', req: BULB_REQ, n: 1 })), b('+11 Bulbs', () => treeDev(engine, { op: 'give', req: BULB_REQ, n: 11 })), b('Fill this phase', () => treeDev(engine, { op: 'fill' })), b('Skip the delay', () => treeDev(engine, { op: 'skip' }))]),
+      el('div', { class: 'row' }, [el('b', { text: 'Online: start again' }), b('Reset at 1x', () => treeDev(engine, { op: 'reset', scale: 1 })), b('Reset at 0.5x', () => treeDev(engine, { op: 'reset', scale: 0.5 })), b('Reset at 2x', () => treeDev(engine, { op: 'reset', scale: 2 }))]),
+    ]),
+    el('div', { class: 'row' }, [el('b', { text: 'Time of day' }), b('Day', () => qaTime(engine, 'day')), b('Dusk', () => qaTime(engine, 'dusk')), b('Night', () => qaTime(engine, 'night')), b('Live', () => qaTime(engine, 'live'))]),
+    el('div', { class: 'row' }, [el('b', { text: 'Art' }), b('Grok drop', () => qaArt(engine, 'grok')), b('Tiny Speck fallback', () => qaArt(engine, 'tinyspeck'))]),
+    el('div', { class: 'row' }, [el('b', { text: 'Rewards' }), el('span', { text: 'Keepsake (felt Glitchmas Tree) and the Tree Lighter badge: slice 2.' })]),
+    ...(solo ? [el('div', { class: 'row' }, [el('b', { text: 'Season end' }), b('Pack away (Jan 4)', () => qaDateSet(engine, '2027-01-04')), b('Reset the tree', () => qaReset(engine))])] : []),
+    status,
+  ]);
+  document.head.append(style);
+  document.body.append(box);
+  panel = { box, status, style };
+  renderPanel(engine);
+}
+
+function renderPanel(engine) {
+  if (!panel) return;
+  const st = standing();
+  const reqs = registered ? projectApi.requirements(registered) : [];
+  panel.status.textContent = [
+    `season ${season.on ? season.key : 'off'} · job ${registered || 'none'} · scale ${scale}`,
+    `stage ${STAGE_NAMES[st.stage]} · phase ${(st.status?.phase ?? 0) + 1}/3 ${st.status?.status || ''}${st.status?.until ? ` until ${new Date(st.status.until).toLocaleTimeString()}` : ''}`,
+    `bulbs ${st.bulbs}/${BULBS} · daylight ${daylight()} · lights ${st.stage >= 2 && lightsOn(daylight(), { litAt }) ? 'on' : 'off'} · art ${artSet}`,
+    ...reqs.map((r) => `  ${r.desc || r.id}: ${r.got ?? 0}/${r.num ?? r.need ?? '?'}`),
+    onTreeStreet(engine) ? '' : 'Not on Groddle Forest Junction: Go there to see the tree.',
+  ].filter(Boolean).join('\n');
+}
+
+/* -------------------------------------------------------------- feature */
+
+export const glitchmasTreeFeature = {
+  id: GLITCHMAS_TREE_ID,
+
+  init(engine) {
+    engineRef = engine;
+    refreshSeason(engine, true);
+    ensureJob(engine);
+    exposeQA('groddleTree', {
+      state: () => ({ season: { ...season }, job: registered, scale, ...standing(), lights: lightsOn(daylight(), { litAt }), art: artSet, view: Boolean(view), litAt }),
+      stage: (n) => qaStage(engine, n),
+      give: (rid, n) => qaGive(engine, rid, n),
+      fill: () => qaFill(engine),
+      skip: () => Boolean(registered && projectApi.qaRow?.(engine, registered, { readyAt: 0 })),
+      date: (text) => qaDateSet(engine, text),
+      art: (set) => qaArt(engine, set),
+      time: (phase) => qaTime(engine, phase),
+      reset: () => qaReset(engine),
+      panel: () => openPanel(engine),
+      classes: () => TREE_CLASSES,
+    });
+  },
+
+  onStreetEnter(street, engine) {
+    refreshSeason(engine, true);
+    watch(engine);
+    ensureJob(engine);
+    spawnTree(engine);
+    const stand = engine.param?.('glitchmastree');
+    if (standParam(stand) != null && !multiplayer(engine)) qaStage(engine, standParam(stand));
+    if (qaWanted(engine)) openPanel(engine);
+  },
+
+  onStreetClear(engine) {
+    clearTree(engine);
+  },
+
+  onTick(dtMs, now, engine) {
+    watch(engine);
+    if (refreshSeason(engine)) {
+      ensureJob(engine);
+      if (engine.street) spawnTree(engine);
+    }
+    if (!registered && season.on) ensureJob(engine);
+    if (registered && !view && onTreeStreet(engine) && engine.street) spawnTree(engine);
+    redraw(engine);
+    if (engine.started) tellStages(engine);
+    if (panel && now % 1000 < dtMs + 1) renderPanel(engine);
+  },
+
+  verbsFor(target, engine) {
+    if (!view) return null;
+    if (target === view.board) {
+      return [{ id: 'open', label: TREE_TEXT.contribute, sort: 10, enabled: Boolean(registered), energy: 0, durationMs: 0 }];
+    }
+    if (target === view.look) {
+      return [
+        { id: 'look', label: TREE_TEXT.look, sort: 10, enabled: true, energy: 0, durationMs: 0 },
+        { id: 'open', label: TREE_TEXT.contribute, sort: 20, enabled: Boolean(registered), energy: 0, durationMs: 0 },
+      ];
+    }
+    return null;
+  },
+
+  runVerb(target, verbId, engine) {
+    if (!view || (target !== view.board && target !== view.look)) return false;
+    if (verbId === 'open') return projectApi.open(engine, registered), true;
+    if (verbId === 'look') {
+      const st = standing();
+      say(engine, TREE_TEXT.lookAt(st.stage, lightsOn(daylight(), { litAt }), st.bulbs, 0));
+      return true;
+    }
+    return false;
+  },
+
+  save() {
+    return { told, litAt };
+  },
+
+  restore(slice, engine) {
+    const s = slice && typeof slice === 'object' ? slice : {};
+    told = s.told && typeof s.told === 'object' ? { ...s.told } : {};
+    litAt = Math.max(0, Math.floor(Number(s.litAt) || 0));
+    if (engine) refreshSeason(engine, true);
+  },
+};
+
+export const _test = { local, standing: () => standing(), qaStages: QA_STAGES };
+void engineRef;

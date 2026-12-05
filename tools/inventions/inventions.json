@@ -1134,7 +1134,22 @@
     "pld_badge_feast_bringer",
     "pld_badge_good_neighbor",
     "pld_badge_plume_fluffer",
-    "quest_book_award"
+    "quest_book_award",
+    "xmas_bulb_gold_on",
+    "xmas_bulb_gold_off",
+    "xmas_bulb_red_on",
+    "xmas_bulb_red_off",
+    "xmas_bulb_green_on",
+    "xmas_bulb_green_off",
+    "xmas_bulb_ice_on",
+    "xmas_bulb_ice_off",
+    "xmas_bulb_pink_on",
+    "xmas_bulb_pink_off",
+    "xmas_star_topper_off",
+    "xmas_star_topper_lit",
+    "xmas_star_felt_off",
+    "xmas_star_felt_lit",
+    "ornament_xmas"
    ]
   },
   {
@@ -10702,6 +10717,138 @@
    ],
    "why": "#1023 (R50): a cone dropped online lies on the shared ground, so bemoaning it is asked of the realtime server (ground_bemoan, drops_cones.go) and settled there. Glitch had one server and no wait to speak of: sno_cone_blue.js verbs.bemoan 82-98 gave 19 iMG a cone and apiDelete 334-338 took it at once, with no line for a bemoan in flight or a server that could not be reached. Lane cone1205 adds those two lines, in the shape of drops-mp's other one-at-a-time lines; the bemoan itself, its iMG and Glitch's own line are the source's.",
    "rows": []
+  },
+  {
+   "id": "glitchmas-tree-project",
+   "title": "Light the Glitchmas Tree: a seasonal street project on Groddle Forest Junction each Glitchmas (December 12 to January 3), in three phases a Groddle day apart (raise the pine, trim it, string 44 lights), sized once at its opening from yesterday's players (20 players is 1x, 0.5x to 2x; the 44 Bulbs fixed), solo at about a fifth; Global hears the opening, each phase and the lighting once; packed away after January 3, fresh next year",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "treeJob"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_CLASSES"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "treeScale"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "ensureJob"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "finishJob season"
+    },
+    {
+     "file": "public/js/street-jobs-mp.js",
+     "symbol": "isSharedJob"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, ideas I351, plan research/plans/glitchmas-tree-2026-12-05.md): Glitch never ran a town tree project. Ours to review: the street (Harvest Table's spot), the amounts and rewards per phase, the solo fifth, the Global lines. The server holds it online (groddle-afternoon-server glitchmas_tree.go, kind \"season\").",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-lit",
+   "title": "The Glitchmas Tree drawn on its street for everyone as the project stands: the empty site and its sign, the bare pine in a stand, the trimmed pine (ornaments, tinsel), a bulb on a wire for every Bulb given, the star on the 44th; the bulbs glow from Dametime dusk to dawn and for a game hour after the lighting, which plays fireworks and a moment card",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "spawnTree"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "redraw"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "lit"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "lightsOn"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "BULB_SPOTS"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md 4.3): lights on at Dametime dusk, the star on the last bulb. Ours to review: the pine at 264 x 360 (0.6 of Tiny Speck's k03_tree02_snow_02, so the star stays on screen at 1440 x 900), the four swags of 11, the twinkle, the fireworks.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-keepsake",
+   "title": "A keepsake for every helper of the Glitchmas Tree, lit or not: Tiny Speck's felt tree_xmas with Light up / Lights out (slice 2: not built yet)",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "openPanel"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md): the keepsake goes to every helper. Slice 1 names it in the QA panel only; the grant and the furniture verbs come in slice 2.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-badge",
+   "title": "The Tree Lighter badge for every helper of the Glitchmas Tree (slice 2: not built yet; its centre is pack 2's H)",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "openPanel"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md): 'Tree Lighter' to every helper, lit or not. Slice 1 names it in the QA panel only.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-art",
+   "title": "The Glitchmas Tree's new art: Grok's 12-03 bulbs (five colours, on and off) and star (off and lit), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos and the felt star from tree_xmas as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; placeholders for pack 2 (E tinsel, F the stand, G the site) until it lands",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_ART_SETS"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_ART"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "drawStand"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "drawSite"
+    },
+    {
+     "file": "tools/glitchmas-art/build.py",
+     "symbol": "build"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375): the 12-03 Grok drop once he approves the lineup (bulbs and star in slice 1, ornaments later), Tiny Speck's decos as the fallback behind one switch. Provenance: tools/provenance/made-sprites.json. A compare entry (tools/made-art/compare.json) is owed when it is kept.",
+   "rows": [
+    "G1375"
+   ]
   }
  ]
 }
