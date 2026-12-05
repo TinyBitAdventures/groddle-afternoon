@@ -674,6 +674,7 @@
       "assets/sprites/furniture/bag_trophycase_ok@3x.webp": "f97f8526",
       "assets/sprites/furniture/bag_trophycase_treehouse@3x.webp": "8a6a1348",
       "assets/sprites/furniture/upgrades/furniture_counter/408@3x.webp": "92e781e6",
+      "assets/sprites/house-plaque/plaque_oval.webp": "b96c5ffe",
       "assets/sprites/icons/bag_trophycase_made.webp": "fbee3fe4",
       "assets/sprites/icons/bag_trophycase_made@3x.webp": "46416ead",
       "assets/sprites/icons/beaker@3x.webp": "0f130d3e",

@@ -1456,6 +1456,10 @@
   "public/js/penumbra.js": {
     "no-source: * Mechanics seen in the video and rebuilt here (no source for any of": "ours-penumbra"
   },
+  "public/js/physics-changers.js": {
+    "ours: * Props: not archived. OUR OWN reading of the footage, measured as follows:": "ours-physics-changers",
+    "ours: * measured 32 / 92; OUR OWN reading), each cave puts you back (1). Each box": "ours-physics-changers"
+  },
   "public/js/player-im.js": {
     "ours: \"<Name> is <reason>.\" (RightSideManager.as:600); ours after them.": "ours-player-im",
     "ours: * Ours (Austin 2026-11-02): an IM to a player who is": "offline-ims"
@@ -1511,6 +1515,11 @@
   },
   "public/js/purple-journey.js": {
     "invented: there through a crack under the floor. I have invented them myself. After all, there was nothing else I": "not-an-invention"
+  },
+  "public/js/puzzle-scenes.js": {
+    "invented: read off the snaps' saucer pixels, not seven invented ones": "not-an-invention",
+    "ours: * one here (ours).": "ours-beam-me-down-quoin",
+    "ours: in the snaps stands 95 px (the landing), 0.8 of ours at full size": "not-an-invention"
   },
   "public/js/puzzle-triggers.js": {
     "remake-own: * The card and its words are the remake's own (the original had no Map": "puzzle-map-card",

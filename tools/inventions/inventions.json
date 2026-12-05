@@ -3861,6 +3861,34 @@
    "rows": []
   },
   {
+   "id": "ours-physics-changers",
+   "title": "physics-changers: the Kristel Kaos hot spring's throw (gravity x-2 for 1.8 s) and Oppidan Avenue's model-town size (pc_scale 0.35) are OUR OWN reading of the footage",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/physics-changers.js",
+     "symbol": "PHYSICS_CHANGERS"
+    }
+   ],
+   "why": "Marked as the remake's own in public/js/physics-changers.js (2 marks); the props were not archived, so the values are measured from player footage (tZcmUpqHzfs, 2zU1cFB08wc, QTq-0yyx_JU), the gravity being Tiny Speck's Random Hole throw (random_hole.js addCTPCPhysics). #992, lane world1205. No ruling recorded in the register yet.",
+   "rows": []
+  },
+  {
+   "id": "ours-beam-me-down-quoin",
+   "title": "Beam Me Down: the snap's favor quoin is an iMG quoin here, since the room's quoins have no Giant to favour",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/puzzle-scenes.js",
+     "symbol": "BEAM_ME_DOWN"
+    }
+   ],
+   "why": "Marked as the remake's own in public/js/puzzle-scenes.js (1 mark); Beam Me Down's quoins pay through creditQuoinStat, which has no Giant to favour. #987, lane world1205. No ruling recorded in the register yet.",
+   "rows": []
+  },
+  {
    "id": "ours-shared-patches",
    "title": "shared-patches: quietly) reads CLEARED_FIRST_LINE, as a clear the server refused does (Ours, slice 3).",
    "kind": "behaviour",
