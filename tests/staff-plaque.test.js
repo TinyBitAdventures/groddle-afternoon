@@ -5,7 +5,9 @@
  * - the Quarter houses' own plaque (every meadow and Alakol house deco has a `plate`; the word sits in the
  *   row Glitch's showNumber gave a house number: js/house-plaque-art.js from tools/deco-pipeline/house-plaques.py),
  *   on a lot showing its own house and on the home street that shows it;
- * - the Quarter lot's name mailbox for a lot showing a chassis house (no plaque), and the apartment door's
+ * - the home street's house (a chassis, Glitch's ten styles, no plaque of its own): a small plaque by its door,
+ *   Tiny Speck's oval meadow plate (ours: the placement, Austin 2026-12-04), blank, or Staff for an administrator,
+ *   on the home street and on a Quarter lot showing the owner's house; and the apartment door's
  *   name plaque;
  * - the site decides who (groddle-afternoon-site src/StaffPlaque.php: the team, on by default, the console's
  *   switch; a player refused) and marks the owner in its answers (`owner.staff`).
@@ -24,16 +26,16 @@ import { join } from 'node:path';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
-import { HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=db15e0a4';
-import { STAFF_PLAQUE, hasStaffPlaque, ownStaffPlaque, ownerIsStaff, staffPlaqueAt } from '../public/js/staff-plaque.js?v=e13e4017';
+import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=4b19a197';
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=bf241b96';
 import { normalizeLots } from '../public/js/quarter.js?v=b1724c55';
-import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=b18538c5';
+import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=e9f4ad20';
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=d7b2a6ed';
 import { bootDataFrom } from '../public/js/online-boot.js?v=873ce6fe';
-import { lotHouse } from '../public/js/home-house.js?v=c1b65c39';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=0a4e1f3f';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=de08ad7d';
+import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=c1b65c39';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=3e9f97a9';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c56fe958';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)
@@ -231,15 +233,17 @@ describe('online on the block: an administrator\'s house says Staff, a player\'s
     assert.equal(staffViews(engine).length, 0);
   });
 
-  it('a lot showing its owner\'s chassis house (no plaque) says it on its name mailbox, under the name', async () => {
+  it('a lot showing its owner\'s chassis house says it on that house\'s plaque by the door; the mailbox keeps the name', async () => {
     const engine = await visitBlock([
       { lot: 1205, owner: { id: 1, name: 'Austin', staff: true }, house: HOMINID, style: 'meadow', look: 'own', showName: true, name: '' },
       { lot: 1215, owner: { id: 9, name: 'Bo' }, house: HOMINID, style: 'meadow', look: 'own', showName: true, name: '' },
     ]);
-    assert.equal(engine.log.data.quarterStaff, '1205:sign');
-    assert.equal(signWords(engine, 1205), 'Austin\nStaff');
-    assert.equal(signWords(engine, 1215), 'Bo');
-    assert.equal(staffViews(engine).length, 0);
+    assert.equal(engine.log.data.quarterStaff, '1205:plaque');
+    assert.equal(signWords(engine, 1205), 'Austin');
+    const art = (lot) => lotTarget(engine, lot).sprite;
+    assert.equal(art(1205).homePlaque.staff.words, 'Staff');
+    assert.ok(art(1215).homePlaque, 'a player\'s house has its plaque too');
+    assert.equal(art(1215).homePlaque.staff, null, 'blank');
   });
 
   it('solo, nothing says Staff (the slice has no site to ask)', () => {
@@ -274,7 +278,7 @@ describe('an apartment door\'s name plaque says Staff under the name', () => {
 });
 
 describe('the home street that shows the lot\'s house says Staff on it too', () => {
-  it('houseContainer: a lot house of an admin carries the plaque at the house\'s own size; a player\'s, or a chassis, none', () => {
+  it('houseContainer: a lot house of an admin carries the plaque at the house\'s own size; a player\'s none', () => {
     const lot = lotHouse('door_asset_alakol_1');
     const art = lotHouseArt('door_asset_alakol_1');
     const box = houseContainer(testPixi, lot, { staff: true });
@@ -288,7 +292,72 @@ describe('the home street that shows the lot\'s house says Staff on it too', () 
     const turned = houseContainer(testPixi, lotHouse('door_asset_alakol_1', true), { staff: true }).children.find((c) => c.staffPlaque === true);
     assert.equal(turned.x, -at.x, 'flipped with the house');
     assert.equal(houseContainer(testPixi, lot).children.some((c) => c.staffPlaque === true), false, 'a player\'s');
-    assert.equal(houseContainer(testPixi, HOMINID, { staff: true }).children.some((c) => c.staffPlaque === true), false, 'a chassis has no plaque');
+    assert.notEqual(box.homePlaque?.homePlaque, true, 'a lot house has its own plaque, not the home one');
+  });
+
+  it('the small houses\' wooden boards get a light word over a dark edge; the oval and metal plates keep the digits\' ink', () => {
+    const small = staffPlaqueAt('door_asset_house_small_03', 341, 234);
+    assert.equal(small.light, true);
+    const [edge, ink] = staffPlaqueView(testPixi, small).children;
+    assert.equal(ink.style.fill, STAFF_PLAQUE.light);
+    assert.equal(edge.style.fill, STAFF_PLAQUE.lightEdge);
+    for (const sprite of ['door_asset_house_large_01', 'door_asset_house_medium_02', 'door_asset_alakol_3']) assert.equal(staffPlaqueAt(sprite, 400, 300).light, false, sprite);
+  });
+});
+
+describe('every home-street house style has a small plaque by its door (ours, Austin 2026-12-04)', () => {
+  const overlap = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
+  const boxOf = (at) => ({ l: at.x - at.w / 2, r: at.x + at.w / 2, t: at.y - at.h / 2, b: at.y + at.h / 2 });
+
+  it('the art is the meadow house\'s own plate (CC0), shipped from its SWF', () => {
+    assert.equal(HOME_PLAQUE.from, 'door_asset_house_large_01');
+    assert.ok(existsSync(join(root, 'public', HOME_PLAQUE.url)));
+    assert.ok(HOME_PLAQUE.w > 50 && HOME_PLAQUE.w < 70 && HOME_PLAQUE.h > 45 && HOME_PLAQUE.h < 60);
+  });
+
+  it('every style, its own look and a random one, both ways round: inside the house, clear of the door, beside or over it', () => {
+    let seed = 11;
+    const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (const id of HOUSE_STYLE_IDS) {
+      for (const cfg of [null, randomHouseConfig(id, rand), randomHouseConfig(id, rand)]) {
+        for (const right of [false, true]) {
+          const ops = composeHouse(id, cfg, right);
+          const at = homePlaqueAt(ops);
+          const house = houseBounds(ops);
+          const door = houseBounds(ops.filter((op) => op.part === 'door'));
+          const p = boxOf(at);
+          const name = `${id} ${JSON.stringify(cfg)} ${right}`;
+          assert.ok(p.l >= house.l && p.r <= house.r && p.t >= house.t && p.b <= house.b, `${name}: inside`);
+          assert.ok(!overlap(p, door), `${name}: clear of the door`);
+          assert.ok(p.b > door.t - at.h - 20 && p.t < door.b, `${name}: by the door, not up the roof`);
+          // The word's row is inside the plate.
+          assert.ok(Math.abs(at.word.y - at.y) < at.h / 2 && at.word.w < at.w, name);
+        }
+      }
+    }
+  });
+
+  it('turned round, the plaque goes to the door\'s other side', () => {
+    const a = homePlaqueAt(composeHouse('cottage', null, false));
+    const b = homePlaqueAt(composeHouse('cottage', null, true));
+    assert.equal(a.x, -b.x);
+    assert.equal(a.y, b.y);
+  });
+
+  it('houseContainer: every chassis house carries it, blank for a player, Staff for an administrator', () => {
+    for (const id of HOUSE_STYLE_IDS) {
+      const house = { chassis: id, config: {}, facingRight: false };
+      const blank = houseContainer(testPixi, house);
+      assert.ok(blank.homePlaque, id);
+      assert.equal(blank.homePlaque.staff, null, id);
+      assert.notEqual(blank.staffPlaque?.staffPlaque, true, id);
+      const staff = houseContainer(testPixi, house, { staff: true });
+      assert.equal(staff.homePlaque.staff.words, 'Staff', id);
+      assert.equal(staff.staffPlaque, staff.homePlaque.staff, id);
+      const at = homePlaqueAt(composeHouse(id, house.config, false));
+      assert.equal(staff.homePlaque.plate.x, at.x);
+      assert.equal(staff.homePlaque.plate.width, at.w);
+    }
   });
 });
 

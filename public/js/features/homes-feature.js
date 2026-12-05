@@ -348,7 +348,7 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=c1b65c39';
-import { ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=e13e4017';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=4b19a197';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=d10cd309';
 import { YARD_WALL_DX } from '../yard-wander.js?v=9d765994';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=502d9b86';
@@ -2906,7 +2906,9 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
 export function houseContainer(PIXI, house, { staff = false } = {}) {
   const box = new PIXI.Container();
   let lot = null;
+  const ops = [];
   for (const op of composeHouse(house.chassis, house.config, house.facingRight)) {
+    ops.push(op);
     if (op.part === 'lot') lot = op;
     // A lot's house is its deco (op.url: js/deco-hires.js picks the file); a chassis piece a house-art file.
     const tex = textureFromUrl(op.url || `${HOUSE_ART_DIR}${op.file}`);
@@ -2937,6 +2939,16 @@ export function houseContainer(PIXI, house, { staff = false } = {}) {
     plaque.houseLayer = 'staff';
     box.addChild(plaque);
     box.staffPlaque = plaque;
+  }
+  // A chassis house has no plaque of its own: the small one by its door (ours, Austin 2026-12-04), Staff on it
+  // for an administrator.
+  const home = lot ? null : homePlaqueAt(ops);
+  if (home) {
+    const plaque = homePlaqueView(PIXI, home, { staff, texture: textureFromUrl(HOME_PLAQUE_URL) });
+    plaque.houseLayer = 'plaque';
+    box.addChild(plaque);
+    box.homePlaque = plaque;
+    if (plaque.staff) box.staffPlaque = plaque.staff;
   }
   return box;
 }

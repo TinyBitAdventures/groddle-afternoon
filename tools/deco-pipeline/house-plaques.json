@@ -821,5 +821,20 @@
    "swf_sha": "47cc2c28a13d115d"
   }
  },
+ "home": {
+  "frac": [
+   0.0,
+   0.4242,
+   0.8992,
+   0.2566
+  ],
+  "from": "door_asset_house_large_01",
+  "h": 52.5,
+  "ink": "#2c2520",
+  "sha": "b96c5ffe693afc90",
+  "url": "assets/sprites/house-plaque/plaque_oval.webp",
+  "w": 59.15,
+  "zoom": 4
+ },
  "version": 1
 }

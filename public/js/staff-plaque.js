@@ -16,11 +16,17 @@
  *   tools/deco-pipeline/house-plaques.py), in the digits' own ink, on a lot that shows its own house (the
  *   plain look) and on the home street that shows it. A house with no plaque says it where its name is
  *   shown: the Quarter lot's name mailbox (a chassis house on the lot) and the apartment door's name plaque.
- *   A chassis house on its own home street has neither, and says nothing.
+ *   The home street's house (a chassis, Glitch's ten styles) has no plaque of its own: the remake gives every
+ *   one a small plaque by its door (Austin 2026-12-04; ours, homePlaqueAt), Tiny Speck's oval enamel plate
+ *   from the meadow house (HOME_PLAQUE, tools/deco-pipeline/house-plaques.py), blank, or Staff for an
+ *   administrator, on the home street and on a Quarter lot showing the owner's house.
+ * - Small houses' wooden boards (door_asset_house_small_*): the digits' dark brown hardly reads on the brown
+ *   wood at the word's size, so the word there is light with a dark edge (ours).
  * - The look: the world font (Nunito bold, js/world-text.js, the same in Modern and Classic), its capitals as
  *   tall as the digits were, with a light edge under it as the digits' raised highlight, shrunk to fit.
  */
-import { HOUSE_PLAQUES } from './house-plaque-art.js?v=db15e0a4';
+import { HOME_PLAQUE, HOUSE_PLAQUES } from './house-plaque-art.js?v=7610fb65';
+import { houseBounds } from './home-house.js?v=c1b65c39';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 
 /** The word, and what the plaque draws it with. */
@@ -35,7 +41,17 @@ export const STAFF_PLAQUE = Object.freeze({
   edgeAlpha: 0.55,
   /** Text drawn this much sharper than the world, so it stays crisp zoomed in. */
   resolution: 3,
+  /** On a wooden board: a light word over a dark edge. */
+  light: 0xfbeed2,
+  lightEdge: 0x2a1406,
+  lightEdgeAlpha: 0.8,
+  /** The home plaque: its size on a chassis house (of the meadow house's plate), its gap from the door. */
+  homeScale: 0.85,
+  homeGap: 10,
 });
+
+/** House decos whose plaque is a wooden board: the word drawn light (ours). */
+const LIGHT_WORD = /^door_asset_house_small_/;
 
 /** PURE: whether a site row's owner's houses say Staff (the site's word, `owner.staff`). */
 export function ownerIsStaff(row) {
@@ -77,8 +93,73 @@ export function staffPlaqueAt(sprite, w, h, mirrored = false) {
     h: r(rowH),
     fontSize: r((rowH * 0.9) / STAFF_PLAQUE.capHeight),
     ink: hex(p.ink),
+    light: LIGHT_WORD.test(sprite),
   };
 }
+
+/**
+ * PURE: where a chassis house's plaque goes (ours), from its composition `ops` (home-house.js composeHouse,
+ * foot-relative): beside the door, half way up it, on the side with more of the house, `homeGap` clear of it;
+ * above the door when neither side has room. { x, y (the plate's middle), w, h, word } with `word` the
+ * row as staffPlaqueAt gives it, or null for a house with no door piece.
+ */
+export function homePlaqueAt(ops) {
+  const doors = (ops || []).filter((op) => op.part === 'door');
+  if (!doors.length || !HOME_PLAQUE) return null;
+  const house = houseBounds(ops);
+  const d = houseBounds(doors);
+  const w = HOME_PLAQUE.w * STAFF_PLAQUE.homeScale;
+  const h = HOME_PLAQUE.h * STAFF_PLAQUE.homeScale;
+  const gap = STAFF_PLAQUE.homeGap;
+  const room = { r: house.r - d.r, l: d.l - house.l };
+  const side = room.r >= room.l ? 1 : -1;
+  const r = (v) => Math.round(v * 10) / 10;
+  let x;
+  let y;
+  if (Math.max(room.r, room.l) >= w + gap * 2) {
+    x = side > 0 ? d.r + gap + w / 2 : d.l - gap - w / 2;
+    y = d.t + (d.b - d.t) * 0.42;
+  } else {
+    x = (d.l + d.r) / 2;
+    y = d.t - gap - h / 2;
+  }
+  const [fx, fy, fw, fh] = HOME_PLAQUE.frac;
+  const rowH = fh * h;
+  const word = {
+    x: r(x - w / 2 + (fx + fw / 2) * w),
+    y: r(y - h / 2 + (fy + fh / 2) * h),
+    w: r(fw * w),
+    h: r(rowH),
+    fontSize: r((rowH * 0.9) / STAFF_PLAQUE.capHeight),
+    ink: hex(HOME_PLAQUE.ink),
+    light: false,
+  };
+  return { x: r(x), y: r(y), w: r(w), h: r(h), word };
+}
+
+/**
+ * The home plaque (Pixi): the plate sprite at `at` (homePlaqueAt) from `texture` (the caller's loader for
+ * HOME_PLAQUE.url), and Staff on it when `staff`. `homePlaque` marks it; `.staff` is the word's view or null.
+ */
+export function homePlaqueView(PIXI, at, { staff = false, texture = null } = {}) {
+  const box = new PIXI.Container();
+  box.homePlaque = true;
+  box.eventMode = 'none';
+  const plate = new PIXI.Sprite(texture);
+  plate.anchor?.set?.(0.5, 0.5);
+  plate.x = at.x;
+  plate.y = at.y;
+  plate.width = at.w;
+  plate.height = at.h;
+  box.addChild(plate);
+  box.plate = plate;
+  box.staff = staff ? staffPlaqueView(PIXI, at.word) : null;
+  if (box.staff) box.addChild(box.staff);
+  return box;
+}
+
+/** The plate's file (the caller loads it). */
+export const HOME_PLAQUE_URL = HOME_PLAQUE?.url || '';
 
 /** PURE: the house decos that have a plaque (every Quarter house). */
 export function hasStaffPlaque(sprite) {
@@ -101,9 +182,9 @@ export function staffPlaqueView(PIXI, at) {
     t.eventMode = 'none';
     return t;
   };
-  const edge = text(STAFF_PLAQUE.edge);
-  edge.alpha = STAFF_PLAQUE.edgeAlpha;
-  const ink = text(at.ink);
+  const edge = text(at.light ? STAFF_PLAQUE.lightEdge : STAFF_PLAQUE.edge);
+  edge.alpha = at.light ? STAFF_PLAQUE.lightEdgeAlpha : STAFF_PLAQUE.edgeAlpha;
+  const ink = text(at.light ? STAFF_PLAQUE.light : at.ink);
   const room = at.w * STAFF_PLAQUE.room;
   const tw = Number(ink.width) || 0;
   const k = tw > room && tw > 0 ? room / tw : 1;

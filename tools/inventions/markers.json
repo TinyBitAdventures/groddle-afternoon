@@ -625,6 +625,7 @@
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
     "ours: all on it; Glitch's prompt said nothing of it, ours says": "patch-remove-tree-warning",
     "ours: floor now ('' when it can, or outside a Tower). Ours: Glitch's button had no off state.": "classic-add-floor-off-look",
+    "ours: no plaque of its own: the small one by its door (ours, Austin 2026-12-04), Staff on": "staff-house-plaque",
     "reimagined: // (reimagined); this reaches them from the": "ours-homes",
     "reimagined: HOMEMAIL: \"can I move my mail dispatcher?\"). Reimagined:": "ours-homes",
     "reimagined: Move Magic Rock; cult.mailboxRx / cult.rockRx), reimagined as well:": "ours-homes",
@@ -1143,6 +1144,9 @@
   },
   "public/js/home-wallpaper.js": {
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
+  },
+  "public/js/house-plaque-art.js": {
+    "ours: The home street house's plaque (ours: the placement; the art is `from`'s own plate,": "staff-house-plaque"
   },
   "public/js/house-radio.js": {
     "glitch-had-none: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio",
@@ -1813,7 +1817,11 @@
   },
   "public/js/staff-plaque.js": {
     "invented: * house that says 'Staff'\"; ours, inventions staff-house-plaque). An administrator's house": "staff-house-plaque",
-    "ours: * house that says 'Staff'\"; ours, inventions staff-house-plaque). An": "staff-house-plaque"
+    "ours: * PURE: where a chassis house's plaque goes (ours), from its composition `ops` (home-house.js": "staff-house-plaque",
+    "ours: * house that says 'Staff'\"; ours, inventions staff-house-plaque). An": "staff-house-plaque",
+    "ours: a small plaque by its door (Austin 2026-12-04; ours, homePlaqueAt), Tiny Speck's oval enamel": "staff-house-plaque",
+    "ours: plaque is a wooden board: the word drawn light (ours).": "staff-house-plaque",
+    "ours: so the word there is light with a dark edge (ours).": "staff-house-plaque"
   },
   "public/js/start-backdrop.js": {
     "remake-own: * The card is the remake's own (no client equivalent). At boot the street is": "ours-start-backdrop"
