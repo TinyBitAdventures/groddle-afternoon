@@ -616,6 +616,7 @@ export const SOUND_ALIASES = Object.freeze({
 
 /** Key → dB the sound board adds when it plays that key's file (the file ships at its own level). */
 export const SOUND_GAINS = Object.freeze({
+  "HEARTBEAT": 2.8,
   "READY": 20
 });
 

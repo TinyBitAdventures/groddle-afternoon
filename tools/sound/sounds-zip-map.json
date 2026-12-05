@@ -830,7 +830,10 @@
    "zip": "1351896481-Heartbeat.mp3",
    "md5": "400db9484fa6637f9e00799f05ef1f39",
    "match": "filename",
-   "why": "quests/phantom_glitch.js:438 announce_sound('HEARTBEAT', 1000000): loops while an echo haunts the street"
+   "why": "quests/phantom_glitch.js:438 announce_sound('HEARTBEAT', 1000000): loops while an echo haunts the street",
+   "gainDb": 2.8,
+   "peakDb": -6.6,
+   "gainWhy": "#1022: Tiny Speck's recording sits at -27.9 LUFS, 5.4 LU under the effects' median (-22.5), most of it bass under 150 Hz that laptop speakers barely play. Glitch played it at the effects slider alone (no volume in announce_sound, AnnouncementController.as 1008; SoundMaster.as 233-238). The game now plays the loop at volume 1 and the key 2.8 dB up: 8.0 dB over v0.94.0's 0.55, and the 0.7 effects ceiling leaves it within 0.3 dB of Glitch. Peak -6.6 dBFS (true peak the same) becomes -3.8 at the voice and -6.9 on the effects bus. The bytes ship untouched."
   },
   {
    "key": "HELL",

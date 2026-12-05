@@ -286,8 +286,8 @@ describe('sound moments', () => {
     assert.equal(resolveSound('GAME_GO').recipe, 'go');
   });
 
-  test('a key\'s own gain: READY ships at Tiny Speck\'s level and plays 20 dB up, nothing else is lifted', () => {
-    assert.deepEqual({ ...SOUND_GAINS }, { READY: 20 });
+  test('a key\'s own gain: READY plays 20 dB up and HEARTBEAT 2.8 dB up (#1022), each at Tiny Speck\'s level as shipped; nothing else is lifted', async () => {
+    assert.deepEqual({ ...SOUND_GAINS }, { HEARTBEAT: 2.8, READY: 20 });
     const ready = catalog.keys.READY;
     assert.equal(ready.gainDb, 20);
     assert.equal(ready.peakDb, -32.2);
@@ -296,9 +296,16 @@ describe('sound moments', () => {
     for (const [key, row] of Object.entries(catalog.keys)) {
       if (row.gainDb === undefined) continue;
       assert.ok(SOUND_FILES[key], `${key}: a gain needs its own file`);
-      assert.ok(row.peakDb + row.gainDb <= -6, `${key}: ${row.peakDb} + ${row.gainDb} dB`);
+      // At the voice -3 dB at most, and -6 dB on the effects bus under the board's 0.7 (DEFAULT_SFX_VOLUME).
+      assert.ok(row.peakDb + row.gainDb <= -3, `${key}: ${row.peakDb} + ${row.gainDb} dB`);
+      assert.ok(row.peakDb + row.gainDb + 20 * Math.log10(0.7) <= -6, `${key}: ${row.peakDb} + ${row.gainDb} dB on the bus`);
     }
     assert.equal(resolveSound('READY').gainDb, 20);
+    assert.equal(resolveSound('HEARTBEAT').gainDb, 2.8);
+    // The builder's bus check assumes the board's default ceiling.
+    const { DEFAULT_SFX_VOLUME } = await import('../public/js/sound-board.js');
+    assert.equal(DEFAULT_SFX_VOLUME, 0.7);
+    assert.match(fs.readFileSync(new URL('../build-sound-keys.mjs', import.meta.url), 'utf8'), /const BOARD_CEILING_DB = 20 \* Math\.log10\(0\.7\);/);
     for (const key of ['STILL_READY', 'CHASSIS1', 'COLLECT', 'GAME_GO', 'NOT_A_KEY']) assert.equal(resolveSound(key).gainDb, 0, key);
   });
 

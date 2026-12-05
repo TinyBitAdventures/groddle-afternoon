@@ -1967,6 +1967,7 @@
   },
   "public/js/synth-sfx.js": {
     "stand-in: * return null: a synthesized stand-in for a song or a person would": "synth-stand-in-sounds",
+    "stand-in: // The stand-in until Heartbeat.mp3 has loaded (#1022): a": "ours-synth-sfx",
     "stand-in: Each recipe here is a short, soft, whimsical stand-in": "ours-synth-sfx"
   },
   "public/js/test-tube.js": {

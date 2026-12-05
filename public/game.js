@@ -20252,10 +20252,13 @@ function showGhostVignette(text, durationMs = 2800) {
  * announce_sound('HEARTBEAT', 1000000), a loop that lasts the visit; clickPhantom (323)
  * and onExitLocation (442-445) stop it. HEARTBEAT is Tiny Speck's 21 s Heartbeat.mp3 (Sounds.zip),
  * which loops natively once loaded; until then js/synth-sfx.js's heartbeat recipe beats once a second.
+ * #1022: at volume 1, as Glitch played it at the effects slider alone (no volume in announce_sound,
+ * AnnouncementController.as 1008); the quiet file plays 2.8 dB up (SOUND_GAINS, tools/sound/sounds-zip-map.json).
+ * QA, to hear it: /play/?autostart=1&fresh=1&resetgame=1&questdemo=phantom (an echo on the start street), click once.
  */
 function startPhantomHeartbeat() {
   stopPhantomHeartbeat();
-  phantomHeartbeat = playSoundLoop('HEARTBEAT', { intervalMs: 1100, volume: 0.55, jitter: 0 });
+  phantomHeartbeat = playSoundLoop('HEARTBEAT', { intervalMs: 1100, volume: 1, jitter: 0 });
   if (app?.canvas) app.canvas.dataset.ghostHeartbeat = state.muted ? 'muted' : 'playing';
 }
 

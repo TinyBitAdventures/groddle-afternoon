@@ -187,7 +187,14 @@ const ALIASES = {
  * file's measured `peakDb`: the sound board plays that key that many dB up or
  * down (SOUND_GAINS), so a file far off its set's level ships untouched.
  */
+/**
+ * A lifted file must stay clear of clipping. Every effect reaches the speakers through the sound board's bus at
+ * DEFAULT_SFX_VOLUME (0.7, -3.1 dB: public/js/sound-board.js), so the lifted peak is held to -6 dB there; and to
+ * -3 dB at the voice itself, so even the QA bus at full (?sfxvol=1) leaves headroom (#1022, HEARTBEAT).
+ */
+const BOARD_CEILING_DB = 20 * Math.log10(0.7);
 const MAX_LIFTED_PEAK_DB = -6;
+const MAX_LIFTED_VOICE_PEAK_DB = -3;
 const ZIP_MAP = JSON.parse(readFileSync(join(root, 'tools/sound/sounds-zip-map.json'), 'utf8'));
 const SOUNDS_ZIP = {};
 for (const row of ZIP_MAP.files) {
@@ -206,7 +213,8 @@ for (const row of ZIP_MAP.files) {
   };
   if (row.gainDb !== undefined) {
     if (!Number.isFinite(row.gainDb) || !Number.isFinite(row.peakDb) || !row.gainWhy) throw new Error(`${row.key}: gainDb needs the file's measured peakDb and a gainWhy`);
-    if (row.peakDb + row.gainDb > MAX_LIFTED_PEAK_DB) throw new Error(`${row.key}: ${row.gainDb} dB on a ${row.peakDb} dB peak passes ${MAX_LIFTED_PEAK_DB} dB`);
+    if (row.peakDb + row.gainDb > MAX_LIFTED_VOICE_PEAK_DB) throw new Error(`${row.key}: ${row.gainDb} dB on a ${row.peakDb} dB peak passes ${MAX_LIFTED_VOICE_PEAK_DB} dB at the voice`);
+    if (row.peakDb + row.gainDb + BOARD_CEILING_DB > MAX_LIFTED_PEAK_DB) throw new Error(`${row.key}: ${row.gainDb} dB on a ${row.peakDb} dB peak passes ${MAX_LIFTED_PEAK_DB} dB on the effects bus`);
     if (row.sameAs) throw new Error(`${row.key}: a gain belongs on the row that ships the file`);
     Object.assign(SOUNDS_ZIP[row.key], { gainDb: row.gainDb, peakDb: row.peakDb, gainWhy: row.gainWhy });
   }
