@@ -54,7 +54,7 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { cleanQuestMarkup } from '../quests.js?v=d0178b0a';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=c937ff63';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=2332f989';
-import { followPath } from '../street-creatures.js?v=c78ba006';
+import { followPath } from '../street-creatures.js?v=37885b6e';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
 import {
@@ -88,7 +88,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=fc909efb';
-import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
+import { standOnFeet } from '../sprite-feet.js?v=3e376839';
 
 const ART = 'assets/sprites/crabs/';
 /** OGA npc_crab sheets: 131x129 cells, 6 columns; populated counts measured. */

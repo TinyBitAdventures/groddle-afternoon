@@ -61,28 +61,30 @@ PIECES = {
     'wallpipe_1': (1, 2, 'bundle'),
     'platform_crack_1': (1, 2, 'bundle'),
     'light_1': (1, 2, 'bundle'),
-    **{f'sub_sign_{s}': (0.8, 2.5, 'bundle') for s in STATION_SIGNS},
+    **{f'sub_sign_{s}': (0.8, 4, 'bundle') for s in STATION_SIGNS},
     # The car: the interior wall (ceiling band, riveted wall, three benches, floor), windows, ads.
     'subway_interior_1': (1, 1.5, 'bundle'),
     'subway_window_static': (1, 2, 'bundle'),
     'subway_interior_pole_1': (1, 2, 'bundle'),
     'subway_interior_floor_light': (1, 2, 'bundle'),
     # The ads at 4 texels per world px (Austin 2026-12-05, "upscale the existing ads in the subway"): the
-    # computer renderer's top resolution (js/render-density.js MAX_RENDER_RESOLUTION), from the same vectors.
+    # computer renderer's top resolution (js/render-density.js MAX_RENDER_RESOLUTION), from the same vectors;
+    # the station signs, the Subway Map post and its markers too.
     **{f'subway_ad_{i}': (1, 4, 'bundle') for i in range(1, 7)},
     # The Subway System map's markers.
-    'subway_map_current_station_red': (1, 2, 'bundle'),
-    'subway_map_current_station_blue': (1, 2, 'bundle'),
-    'subway_map_next_stop_red': (1, 2, 'bundle'),
-    'subway_map_next_stop_blue': (1, 2, 'bundle'),
+    'subway_map_current_station_red': (1, 4, 'bundle'),
+    'subway_map_current_station_blue': (1, 4, 'bundle'),
+    'subway_map_next_stop_red': (1, 4, 'bundle'),
+    'subway_map_next_stop_blue': (1, 4, 'bundle'),
     # Items (glitch-items, CC0): the Subway Map post and A Red Button, at their stage size.
-    'subway_map': (1, 2, 'misc/subway_map/subway_map.swf'),
+    'subway_map': (1, 4, 'misc/subway_map/subway_map.swf'),
     'subway_gate': (1, 3, 'misc/subway_gate/subway_gate.swf'),
 }
 
-# World sizes the car was laid out with (js/subway.js carArt), kept when a piece is drawn denser: at 4x
-# the 290.3 px stage of ads 1 and 5 rounds to 290 world px, at 2x it came out 291.
-KEEP_WORLD = {'subway_ad_1': [291, 81], 'subway_ad_5': [291, 81]}
+# World sizes the subway was laid out with (js/subway.js carArt, the map post's spot), kept when a piece is
+# drawn denser: at 4x the 290.3 px stage of ads 1 and 5 rounds to 290 world px (291 at 2x), the map post's
+# 159.35 to 159 (160 at 2x).
+KEEP_WORLD = {'subway_ad_1': [291, 81], 'subway_ad_5': [291, 81], 'subway_map': [95, 160]}
 
 
 def file_name(name, density):

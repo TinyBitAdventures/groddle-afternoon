@@ -44,7 +44,7 @@
  */
 
 import { SUBWAY_LINE } from './subway-line.js?v=d74b3ee0';
-import { SUBWAY_ART } from './subway-art.js?v=800a45fd';
+import { SUBWAY_ART } from './subway-art.js?v=7b1cfb49';
 import { MIN_GROUND_CLEARANCE } from './movement.js?v=880d972a';
 import { priceText } from './price.js?v=35cd2331';
 

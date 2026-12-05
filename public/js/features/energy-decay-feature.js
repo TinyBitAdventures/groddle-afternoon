@@ -33,9 +33,9 @@
 import { createEnergyLossClock, ENERGY_LOSS_TICK_MS, energyLossSkip, periodicEnergyLoss } from '../energy-decay.js?v=01009c8b';
 import { energyMax, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { isNewxpSceneTsid } from '../newxp.js?v=25fa97ee';
-import { homesFeature } from './homes-feature.js?v=d8a890ee';
-import { meditationFeature } from './meditation-feature.js?v=9db04e71';
-import { newxpFeature } from './newxp-feature.js?v=d8160395';
+import { homesFeature } from './homes-feature.js?v=665b7751';
+import { meditationFeature } from './meditation-feature.js?v=a2b0095c';
+import { newxpFeature } from './newxp-feature.js?v=64a86c4d';
 
 export const ENERGY_DECAY_FEATURE_ID = 'energy-decay';
 const BEAM_ME_DOWN_TSID = 'PUZZLESCENE_BEAM_ME_DOWN';
