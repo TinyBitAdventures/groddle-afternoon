@@ -32,8 +32,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { flatJump, NORMAL_BUFF, WALK_MAX, JUMP_SPEED, avatarFall } from '../../public/js/avatar-step.js?v=fbed9b80';
-import { isStandable, climbWallsWorld } from '../../public/js/street-model.js?v=a9a05f9d';
+import { flatJump, NORMAL_BUFF, WALK_MAX, JUMP_SPEED, avatarFall } from '../../public/js/avatar-step.js?v=8d5344ca';
+import { isStandable, climbWallsWorld } from '../../public/js/street-model.js?v=c2032552';
 import { physicsMultipliers } from '../../public/js/location-events.js?v=961d1578';
 
 const check = process.argv.includes('--check');

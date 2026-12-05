@@ -513,6 +513,159 @@ export function headCeiling(platforms, prevX, prevFeetY, x, feetY, head = avatar
   return best == null ? null : Math.min(best + reach, prevFeetY);
 }
 
+/**
+ * #1019: a steep side, a platform line at least STEEP_SIDE_RISE times as tall as it is wide: every
+ * such underside (pc_perm 1 or null), and a floor line (pc_perm -1) STEEP_SIDE_MIN_LEN long or more
+ * (210 lines on 17 streets, 188 of them the gut tubes' and Shim Shiri's sides). Glitch had no slope
+ * limit: its solver tests the foot and head circles against every line at any angle
+ * (AvatarPhysicsHandler.as solver 897-1126) and takes the part of the move into a line away
+ * (CONFIG::BOUNCE 1.0, velAP 0 at 1091), so a steep line stops the avatar from its solid side and
+ * it only creeps along it. The remake reads lines as floor heights (resolveGround) and ceilings
+ * (headCeiling), which hold a gentle slope but let a move across a steep one through. A shorter
+ * steep floor line is a step in a floor (17 to 59 px tall, on about 100 streets) that the floor
+ * reading walks up as before; a gut tube's zigzag wall has short undersides too (15), and a floor
+ * never is one. A vertical line (dx 0) is no collider in Glitch (ColliderLine.recalc: isWall, with
+ * no wall perms) and is left out.
+ */
+export const STEEP_SIDE_RISE = 2;
+export const STEEP_SIDE_MIN_LEN = 60;
+
+/** Whether a line is a steep side (see STEEP_SIDE_RISE) the avatar collides with from at least one side. */
+export function isSteepSide(p) {
+  const dx = Math.abs(p.x2 - p.x1);
+  const dy = Math.abs(p.y2 - p.y1);
+  if (!(dx > 0) || dy < STEEP_SIDE_RISE * dx) return false;
+  return isSolidFromBelow(p) || (isStandable(p) && Math.hypot(dx, dy) >= STEEP_SIDE_MIN_LEN);
+}
+
+/** @type {WeakMap<object[], { n:number, list:object[] }>} */
+const steepCache = new WeakMap();
+/**
+ * The lines among `platforms` steep enough to be sides, cached per array and its length (game.js
+ * splices a street's lines in place); isSteepSide reads the perm each step (events change it).
+ */
+function steepSides(platforms) {
+  const hit = steepCache.get(platforms);
+  if (hit && hit.n === platforms.length) return hit.list;
+  const list = platforms.filter((p) => {
+    const dx = Math.abs(p.x2 - p.x1);
+    return dx > 0 && Math.abs(p.y2 - p.y1) >= STEEP_SIDE_RISE * dx;
+  });
+  steepCache.set(platforms, { n: platforms.length, list });
+  return list;
+}
+
+/** Signed distance of (x, y) from the line (screen space, x1 < x2): under 0 above it, over 0 below (Glitch's `side`). */
+function lineSide(p, x, y) {
+  const dx = p.x2 - p.x1;
+  const dy = p.y2 - p.y1;
+  return (dx * (y - p.y1) - dy * (x - p.x1)) / Math.hypot(dx, dy);
+}
+
+/** A point this close to a line's far side still counts as on it (rounding after a slide along it). */
+const SIDE_TOL = 0.5;
+/** A point within this of a line is on it (the floor reading and a slide leave rounding either side). */
+const ON_LINE = 1e-6;
+
+/**
+ * One point's move from (x0, y0) to (x1, y1) against the steep sides: a line solid from the top
+ * stops a point coming from above it, one solid from below a point coming from under it (pc_perm -1
+ * and 1 stay one-way, null is solid both ways). The first side the move crosses within the line's
+ * length stops it there, and the rest of the move goes on along that line (Glitch's response: the
+ * part into the line is taken away, the part along it kept, AvatarPhysicsHandler.as 1078-1101),
+ * checked again up to three times for a corner. Returns the point's end, the line it slid on and
+ * whether it met that line from below (`under`), or null when nothing stood in the way.
+ */
+function slideOnSides(lines, x0, y0, x1, y1) {
+  let hitLine = null;
+  let under = false;
+  for (let pass = 0; pass < 3; pass++) {
+    let best = null;
+    for (const p of lines) {
+      if (p === hitLine || !isSteepSide(p)) continue;
+      const a0 = lineSide(p, x0, y0);
+      const a1 = lineSide(p, x1, y1);
+      // From above (on it, or within SIDE_TOL under it) to under it, or from below to above; a
+      // point that ends on the line (a floor put the feet there) has not crossed it.
+      let sign = 0;
+      if (isStandable(p) && a0 <= SIDE_TOL && a1 > ON_LINE && a1 > a0) sign = -1;
+      else if (isSolidFromBelow(p) && a0 >= -SIDE_TOL && a1 < -ON_LINE && a1 < a0) sign = 1;
+      if (!sign) continue;
+      const s0 = a0 * sign;
+      const s1 = a1 * sign;
+      const t = Math.max(0, Math.min(1, s0 > 0 ? s0 / (s0 - s1) : 0));
+      const ix = x0 + (x1 - x0) * t;
+      const iy = y0 + (y1 - y0) * t;
+      const lx = p.x2 - p.x1;
+      const ly = p.y2 - p.y1;
+      const u = ((ix - p.x1) * lx + (iy - p.y1) * ly) / (lx * lx + ly * ly);
+      if (u < 0 || u > 1) continue; // past an end: the move goes round it, as the circle did
+      if (!best || t < best.t) best = { p, t, ix, iy, lx, ly, under: sign > 0 };
+    }
+    if (!best) break;
+    // Back onto the line where the move met it (a point SIDE_TOL past it is put back on it), then
+    // the rest of the move along the line.
+    const { p, ix, iy, lx, ly } = best;
+    const len2 = lx * lx + ly * ly;
+    const along = ((x1 - ix) * lx + (y1 - iy) * ly) / len2;
+    const u0 = ((ix - p.x1) * lx + (iy - p.y1) * ly) / len2;
+    x0 = p.x1 + u0 * lx;
+    y0 = p.y1 + u0 * ly;
+    x1 = x0 + along * lx;
+    y1 = y0 + along * ly;
+    hitLine = p;
+    under = under || best.under;
+  }
+  return hitLine ? { x: x1, y: y1, line: hitLine, under } : null;
+}
+
+/**
+ * #1019: the avatar's move from (prevX, prevFeetY) to (x, feetY) against the steep sides
+ * (isSteepSide), at the feet and at the head (its circle's centre, `head.centre` over the feet):
+ * neither crosses a steep side from its solid side, and the move goes on along the line instead,
+ * so walking into a tube's side creeps up it as in Glitch and coasting into it slides.
+ * Glitch tested its foot circle against a line solid from the top and its head circle against one
+ * solid from below (solver 931-955, 1013-1031): a floor's or a ceiling's own circle. On a steep
+ * side that let the head through a -1 side and the feet through a 1 side, so a gut tube's zigzag
+ * wall leaked at its notches and under flipped gravity (scratchpad port of the solver, #1019
+ * trace); here both points meet every steep side, from the side its pc_perm makes solid.
+ * `grounded`: the feet stood on a floor at the frame's start; their gravity is not a push into a
+ * steep side they stand on (the client's floor sets vy -0.01, updateAvatarVelocities 415-418).
+ * Returns the allowed { x, y } feet and `ceiling` (a point met a side from below, the client's
+ * hasHitCeiling, 1067-1071), or null when no steep side is in the way.
+ * @param {{ x1:number,y1:number,x2:number,y2:number,pcPerm?:number|null }[]} platforms  screen-space
+ * @param {{ centre:number }|number} [head]
+ */
+export function blockSteepSides(platforms, prevX, prevFeetY, x, feetY, head = avatarHeadReach(1), { grounded = false } = {}) {
+  if (!platforms?.length || (prevX === x && prevFeetY === feetY)) return null;
+  const lines = steepSides(platforms);
+  if (!lines.length) return null;
+  const centre = typeof head === 'number' ? head : head.centre;
+  let feet = slideOnSides(lines, prevX, prevFeetY, x, feetY);
+  if (feet && !feet.under && grounded && feetY > prevFeetY) {
+    // Standing on it: only the walk pushes (gravity's step down would slide the feet down the side).
+    feet = slideOnSides(lines, prevX, prevFeetY, x, prevFeetY) ?? { x, y: prevFeetY, line: null, under: false };
+  }
+  const fx = feet ? feet.x : x;
+  const fy = feet ? feet.y : feetY;
+  const headHit = slideOnSides(lines, prevX, prevFeetY - centre, fx, fy - centre);
+  if (headHit) {
+    // The head's slide moves the feet with it; a side the feet now cross stops them where they were.
+    if (slideOnSides(lines, prevX, prevFeetY, headHit.x, headHit.y + centre)) return { x: prevX, y: prevFeetY, ceiling: true };
+    return { x: headHit.x, y: headHit.y + centre, ceiling: headHit.under || Boolean(feet?.under) };
+  }
+  return feet ? { x: fx, y: fy, ceiling: feet.under } : null;
+}
+
+/** Whether the move (feet (prevX, prevFeetY) to (x, feetY)) takes the feet or the head across a steep side. */
+export function steepSideCrossed(platforms, prevX, prevFeetY, x, feetY, head = avatarHeadReach(1)) {
+  if (!platforms?.length || (prevX === x && prevFeetY === feetY)) return false;
+  const lines = steepSides(platforms);
+  if (!lines.length) return false;
+  const centre = typeof head === 'number' ? head : head.centre;
+  return slideOnSides(lines, prevX, prevFeetY, x, feetY) != null || slideOnSides(lines, prevX, prevFeetY - centre, x, feetY - centre) != null;
+}
+
 /** game.js caps a frame's delta at 2.5 frames (slow or throttled frames). */
 export const FRAME_DT_CAP = 2.5;
 

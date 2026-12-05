@@ -90,9 +90,9 @@ import { refuelMachine, MAX_FUEL } from '../machines.js?v=17f9b9ce';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { getSkillCatalog } from '../content-catalogs.js?v=1b5c6e62';
-import { worldToScreen } from '../street-model.js?v=a9a05f9d';
-import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
+import { getSkillCatalog } from '../content-catalogs.js?v=d40c9942';
+import { worldToScreen } from '../street-model.js?v=c2032552';
+import { nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { createSheetLoader } from '../sprite-sheets.js?v=a5813f78';
 import {

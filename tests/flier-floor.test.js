@@ -34,12 +34,12 @@ import {
   flightFloorFor,
   floorProfile,
   floorUnder,
-} from '../public/js/street-creatures.js?v=9b37c648';
+} from '../public/js/street-creatures.js?v=3ef03060';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
-import { flightGroundFor, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a5a21638';
-import { platformsScreen, streetWidth, isItemSolid } from '../public/js/street-model.js?v=a9a05f9d';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=ba5ef893';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=27d96846';
+import { flightGroundFor, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=71ba8e0f';
+import { platformsScreen, streetWidth, isItemSolid } from '../public/js/street-model.js?v=c2032552';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=d0535a20';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

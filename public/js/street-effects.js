@@ -28,7 +28,7 @@
  * (createStreetEffects) by the game (js/features/zone-effects-feature.js), the editor and the
  * render page (/builder-render/).
  */
-import { worldToScreen } from './street-model.js?v=a9a05f9d';
+import { worldToScreen } from './street-model.js?v=c2032552';
 import { textureFromUrl, isLoaded, isFailed, onLoaded } from './textures.js?v=612c749b';
 
 export const EFFECT_KINDS = Object.freeze(['steam', 'lava', 'embers']);

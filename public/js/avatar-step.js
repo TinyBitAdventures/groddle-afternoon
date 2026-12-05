@@ -8,7 +8,7 @@
  * Units are px per frame at 60 fps (spec 2.3). A body is { x, y, vx, vy, onGround } with the feet
  * at x, y in screen space (the street's top-left origin, y down).
  */
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, buriedSignpostUnder, headCeiling, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=a9a05f9d';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=c2032552';
 import { stickToSlope } from './slope-walk.js?v=9af1e505';
 
 /*
@@ -350,7 +350,8 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
  * One frame of the walking or airborne avatar (game.js physics(), the branch that is neither
  * climbing, a Paradise course nor held by a menu), in the game's order: air friction, gravity
  * and the vy_max cap (avatarFall), the move, the street's ends, a rising head against undersides,
- * walls, then the floor (with the slope-walk stick). Mutates and returns `body`; `tripleJumping`
+ * steep sides (#1019, street-model.js blockSteepSides), walls, then the floor (with the
+ * slope-walk stick). Mutates and returns `body`; `tripleJumping`
  * on it (set by the jump) lets a triple jump rise at twice vy_max.
  *
  * @param {{ x:number, y:number, vx:number, vy:number, onGround?:boolean }} body
@@ -384,12 +385,22 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
     body.y = headY;
     if (body.vy < 0) body.vy = 0;
   }
+  // #1019: a steep side (street-model.js isSteepSide) stops the feet or head from its solid side
+  // and the move goes on along it, as Glitch's circles against a line at any angle.
+  const steep = blockSteepSides(platforms, prevX, prevY, body.x, body.y, head, { grounded: wasGrounded && (buff.gravity ?? 1) > 0 });
+  if (steep) {
+    body.x = steep.x;
+    body.y = steep.y;
+    // Met from below while rising: the client's ceiling hit takes the rise away (hasHitCeiling, vy x 0.1).
+    if (steep.ceiling && body.vy < 0) body.vy = 0;
+  }
   // Source <walls>: vertical colliders with directional pc_perm.
   const walledX = blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH);
   if (walledX !== body.x) {
     body.x = walledX;
     body.vx = 0;
   }
+  const preFloorY = body.y;
   const floor = ground(body.x, body.y, body.vy);
   if (body.y >= floor && body.vy >= 0) {
     body.y = floor;
@@ -404,6 +415,14 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
     body.onGround = true;
   } else if (body.y < floor - 2) {
     body.onGround = false;
+  }
+  // #1019: a floor that lifts the feet must not lift the feet or head through a steep side (a tube's
+  // notch: the feet walk up its short lower line into the corner); the move stops there instead.
+  if (body.y < preFloorY && steepSideCrossed(platforms, prevX, prevY, body.x, body.y, head)) {
+    body.x = prevX;
+    body.y = prevY;
+    body.vy = 0;
+    body.onGround = wasGrounded;
   }
   if (worldH > 0) streetTopBottom(body, { worldH, floor, gravity: buff.gravity ?? 1, headReach: head.reach });
   return body;

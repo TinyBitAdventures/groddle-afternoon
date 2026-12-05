@@ -13,11 +13,11 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=60dae717';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=7885230d';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=89f92e35';
-import { normalizeNewxpSave } from '../public/js/newxp.js?v=25fa97ee';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=6e540440';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=2bee035c';
+import { normalizeNewxpSave } from '../public/js/newxp.js?v=17bb6927';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { FEATURES } from '../public/js/features/index.js?v=4dc81028';
+import { FEATURES } from '../public/js/features/index.js?v=b95015d0';
 
 const ROOT = join(import.meta.dirname, '..');
 const host = createFeatureHost(FEATURES);

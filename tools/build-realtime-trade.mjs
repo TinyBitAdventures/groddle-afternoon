@@ -65,14 +65,14 @@ import { requireServer, serverPath } from './repos.mjs';
 import { readItemTags, readItems } from './inventory/gsjs-data.mjs';
 import { buildItemFloats } from './build-item-floats.mjs';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from '../public/js/tools.js?v=4fd24b95';
-import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=a872cf28';
+import { PIGGY_CROP_SEEDS } from '../public/js/animal-husbandry.js?v=b822ec3a';
 import { POT_LUCK_ITEMS } from '../public/js/pot-luck.js?v=e704c060';
 import { COPY_TAG_RULES } from '../public/js/copy-tags.js?v=93c2fa98';
 import { KEEPSAKE, STUFFING, STUFFING_ITEM } from '../public/js/pot-luck-feast.js?v=971888be';
 import { NEW_UR_ITEMS } from '../public/js/new-ur-party.js?v=05952cd9';
-import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=2747a2ff';
+import { NOTE_PICKUP_CLASSES } from '../public/js/ground-rules.js?v=bddac5f9';
 import { GREETING_LOCATIONS } from '../public/js/exploration.js?v=77831ddc';
-import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=25fa97ee';
+import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=17bb6927';
 import { MADE_CASE, MADE_CASE_ITEM } from '../public/js/trophy-case-styles.js?v=f5e5271e';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

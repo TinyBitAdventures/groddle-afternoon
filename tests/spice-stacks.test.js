@@ -25,7 +25,7 @@ import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=a0e9506c';
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { createDroppedItemState, dropInventoryStack, listDroppedStacks, pickupDroppedStack } from '../public/js/world-items.js?v=32ca72f6';
-import { isStandable, platformYAt, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=a9a05f9d';
+import { isStandable, platformYAt, platformsScreen, streetWidth, streetHeight } from '../public/js/street-model.js?v=c2032552';
 import { spiceStacksData } from '../tools/build-realtime-spice-stacks.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

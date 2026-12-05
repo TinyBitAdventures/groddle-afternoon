@@ -61,8 +61,8 @@ import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
-import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { donationValueFor } from '../shrines.js?v=fd580a1b';
+import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
+import { donationValueFor } from '../shrines.js?v=de5946bd';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import {

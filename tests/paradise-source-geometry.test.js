@@ -18,9 +18,9 @@ import {
   paradiseSourcePoints,
   paradiseSpawnFeet,
   radialStartPenOpens,
-} from '../public/js/paradise-flight.js?v=3e2d8ba5';
+} from '../public/js/paradise-flight.js?v=ce04121f';
 import { RADIAL_FLITTERBUG_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from '../public/js/radial-heights.js?v=7c58fed3';
-import { platformYAt } from '../public/js/street-model.js?v=a9a05f9d';
+import { platformYAt } from '../public/js/street-model.js?v=c2032552';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, `assets/streets/${tsid}.json`), 'utf8'));

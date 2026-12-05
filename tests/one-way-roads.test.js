@@ -21,9 +21,9 @@ import {
   subwayRides,
 } from '../public/js/map-routes.js?v=45194a78';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=acc392c3';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=47becc8f';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=825a74f3';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 import { buildOneWay } from '../tools/routes/build-one-way.mjs';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

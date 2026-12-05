@@ -22,7 +22,7 @@ import {
   runLocationEvent,
   streetOwner,
 } from '../public/js/location-events.js?v=961d1578';
-import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=235a5e17';
+import { locationEventsFeature } from '../public/js/features/location-events-feature.js?v=2333c152';
 import { STREET_TOYS } from '../public/js/street-toys.js?v=16441fad';
 
 const root = join(import.meta.dirname, '..');

@@ -28,7 +28,7 @@ import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-ga
 import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=5dc9b224';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=58764dc1';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
-import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=da17b02c';
+import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=a1226fa6';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=ecefb248';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=e64460bc';
 import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=9999a2b3';
@@ -37,7 +37,7 @@ import { createHomeDecorState, interiorWidth, placeFurniture } from '../../publi
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=1bdfd77c';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
-import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=fd580a1b';
+import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=de5946bd';
 import { esc } from './parts.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

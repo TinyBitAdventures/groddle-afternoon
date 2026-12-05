@@ -9,8 +9,8 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { shrineStreetsFor } from '../public/js/street-ecology.js?v=a5a21638';
-import { GIANTS } from '../public/js/shrines.js?v=fd580a1b';
+import { shrineStreetsFor } from '../public/js/street-ecology.js?v=71ba8e0f';
+import { GIANTS } from '../public/js/shrines.js?v=de5946bd';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const ecology = JSON.parse(readFileSync(join(pub, 'assets/content/street-ecology.json'), 'utf8'));

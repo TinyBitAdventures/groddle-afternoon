@@ -112,15 +112,15 @@
 
 import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
 import { runStreetTransition } from '../screen-fx.js?v=ac94655e';
-import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
+import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=67edeead';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=c7e74f7d';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=572d649c';
+import { butlerApi } from './butler-feature.js?v=afb0dd10';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=2e01734b';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { homeMusicFile } from '../homes.js?v=b2991853';
@@ -195,11 +195,11 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=e767e235';
+} from '../neighbours-mp.js?v=ca4b72a4';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=788967aa';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=89abde02';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
-import { worldPoint } from './world-drop-feature.js?v=13cb6586';
+import { worldPoint } from './world-drop-feature.js?v=843e0623';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
