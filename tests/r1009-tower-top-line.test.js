@@ -9,8 +9,8 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=a95b6e25';
-import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=06ef4d5e';
+import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=52d1bd3f';
+import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=71a8fa97';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=fbed9b80';
 import { Display, fakePixi } from './fake-scene.js';
 

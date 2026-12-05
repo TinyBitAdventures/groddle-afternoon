@@ -62,21 +62,21 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=28555b3b';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=8b3b438a';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=134ccfd5';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=1c9647f6';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=de830437';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a17bcb4d';
-import { addQuarterArm } from './quarter-feature.js?v=7feecb27';
+import { addQuarterArm } from './quarter-feature.js?v=fcc3356f';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=3eabb948';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=85215a83';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=92cae189';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=06ef4d5e';
-import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=a95b6e25';
-import { projectApi } from './street-jobs-feature.js?v=055eb3df';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=47d67662';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=74c36580';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=71a8fa97';
+import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=52d1bd3f';
+import { projectApi } from './street-jobs-feature.js?v=b50e95d1';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=dd6420f1';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -115,7 +115,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=73e39e75';
+} from '../home-street-mp.js?v=b38fb78a';
 import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -667,7 +667,49 @@ function createSession(engine, client) {
       target,
       // The project's own end (you put something in): the Tower grows now; home_tower_floor then finds it done.
       onDone: mine ? (eng) => { towerApi.finishShared(eng, t.floor); return ''; } : undefined,
+      // Ours (Austin 2026-12-05): the owner's Cancel in the floor's window (a confirm first: home-tower-feature).
+      action: mine ? { id: 'cancel-floor', label: 'Cancel this floor', run: (eng) => towerApi.confirmCancel(eng) } : undefined,
     });
+  }
+
+  /**
+   * Ours (Austin 2026-12-05): my floor under construction as the realtime server shares it, for the
+   * Cancel's confirm ({ wire, got }), or null when the floor is mine alone (the site keeps none:
+   * openOwnTower's rule), so home-tower-feature cancels it in the save.
+   */
+  function ownTowerShared() {
+    const tw = towerApi.state();
+    const wire = tw?.built && tw.expanding ? towerFloorWire(me(), tw.floors) : '';
+    if (!wire) return null;
+    if (projectApi.registered(wire)) return { wire, got: projectApi.got(wire) };
+    if (!own.towers.some((row) => row.job === wire) && own.loadedAt && (towerAsked.get(wire) || 0) >= RESTORE_RETRIES) return null;
+    return { wire, got: { ...(tw.expansion || {}) } };
+  }
+
+  /**
+   * The owner's confirmed Cancel of a shared floor: the save goes up and the site signs the floor
+   * afresh, then the server is handed the token (it makes the floor first if nobody had) and the
+   * cancel (project_home_drop: home_projects.go towerCancel). The floor goes when the server says
+   * home_tower_cancelled; each giver's things come back as project_refund. A site that signs none
+   * after all: the floor is mine alone, cancelled in the save.
+   */
+  function cancelOwnTower() {
+    const info = ownTowerShared();
+    if (!info) return false;
+    if (client.state !== 'online') {
+      engine.toast?.(T.towerCancelOffline, 3200);
+      return true;
+    }
+    flush(engine).catch(() => false).finally(() => loadOwn({ force: true }).catch(() => {}).then(() => {
+      const t = own.towers.find((row) => row.job === info.wire);
+      if (!t && !projectApi.registered(info.wire)) {
+        towerApi.cancelSolo(engine);
+        return;
+      }
+      if (t) client.send('project_home', { token: t.token });
+      client.send('project_home_drop', { job: info.wire });
+    }));
+    return true;
   }
 
   /** My floor under construction, as the site signed it: registered under the server's id. */
@@ -1347,6 +1389,16 @@ function createSession(engine, client) {
     flush(engine).catch(() => {}).finally(() => client.send('project_ack', { id }));
   });
 
+  // Ours (Austin 2026-12-05): the server cancelled my floor (owed until acked): it goes, once.
+  client.on('msg:home_tower_cancelled', (msg) => {
+    const id = String(msg.id || '');
+    const parsed = readTowerFloorWire(msg.job);
+    if (!parsed || parsed.owner !== me()) return;
+    if (towerApi.cancelShared(engine, parsed.floor)) projectApi.unregister(String(msg.job), { dropRow: true });
+    engine.save?.();
+    flush(engine).catch(() => {}).finally(() => client.send('project_ack', { id }));
+  });
+
   client.on('msg:home_restored', (msg) => {
     const id = String(msg.id || '');
     // doJobEffects type 5: my item comes back through its Restore project's own hook; acked once it took.
@@ -1399,6 +1451,9 @@ function createSession(engine, client) {
     openOwnTower,
     /** G795: a friend's Workbench's construct (towerFloorVisit). */
     openVisitTower,
+    /** Ours: the Cancel's confirm and the cancel of my shared floor (towerFloorShared / towerFloorCancel). */
+    ownTowerShared,
+    cancelOwnTower,
     /** The home street I stand on, mine or one I visit: whose it is and the house's x as drawn here. */
     streetOrigin() {
       const w = where();
@@ -1589,6 +1644,18 @@ export const homeStreetMpFeature = {
   towerFloorOwn(engine) {
     if (engine?.mode !== 'multiplayer') return null;
     return ensure(engine)?.openOwnTower() || null;
+  },
+
+  /** Ours (Austin 2026-12-05): home-tower-feature's Cancel: my floor as the server shares it ({ wire, got }), or null to cancel it alone. */
+  towerFloorShared(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.ownTowerShared() || null;
+  },
+
+  /** Ours: the confirmed Cancel of my shared floor (true when it was asked of the server). */
+  towerFloorCancel(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    return ensure(engine)?.cancelOwnTower() || null;
   },
 
   /** G795: neighbours-mp-feature's Workbench on a friend's floor under construction. */

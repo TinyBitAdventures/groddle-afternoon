@@ -9420,7 +9420,7 @@
   },
   {
    "id": "staff-house-plaque",
-   "title": "An administrator's house says Staff on the plaque by its door, for everyone who sees it online (the Quarter houses' own plaque, a small plaque the remake adds by every home-street house's door, the apartment door's name plaque); the administrator can turn it off",
+   "title": "An administrator's house says Staff on the plaque by its door, for everyone who sees it online (the Quarter houses' own plaque, a small plaque the remake adds by an administrator's home-street house door, the apartment door's name plaque); the administrator can turn it off",
    "kind": "visual",
    "status": "kept",
    "where": [
@@ -9438,7 +9438,7 @@
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "houseContainer (the home plaque on every chassis house; { staff })"
+     "symbol": "houseContainer (the home plaque on an administrator's chassis house only; { staff })"
     },
     {
      "file": "public/js/features/quarter-feature.js",
@@ -9449,8 +9449,8 @@
      "symbol": "apartmentPlateWords"
     }
    ],
-   "why": "Glitch had no staff mark on a house. Its Quarter houses (pol_ext_meadow, pol_ext_alakol) each carry a `plate` beside the door where the deco's own showNumber put the house's number (DoorView.as 233-235); the remake leaves it blank. Ours: on an administrator's house the plate reads Staff, in that number's row (frame1's digit_y and plate paddings, read from each deco's SWF) and the digits' own dark ink, in the world font; on the small houses' wooden boards the word is light over a dark edge, since the digits' brown hardly reads there. Glitch's home-street houses (the ten chassis styles) have no plaque at all: the remake adds one by every one's door (Austin 2026-12-04), Tiny Speck's own oval enamel plate from door_asset_house_large_01 exported from its SWF, at 0.85 of its size, beside the door half way up it on the side with more of the house (above the door when neither side has room), blank for a player and saying Staff for an administrator, on the home street and on a Quarter lot showing the owner's house. An apartment door says it on its name plaque under the name. Online only; the site alone decides who is an administrator (Team, as everywhere), on by default and switched in the console's Players menu (an administrator's row only; a player is refused). The site's side: groddle-afternoon-site src/StaffPlaque.php (of, change, mark) and console/console.js staffPlaqueLabel.",
-   "ruling": "Austin 2026-12-04: \"an administrator feature where I can put a label on the front of my house that says 'Staff'\"; he chose the house plaque, his choice to show it, default on; then: a small plaque by the door of every home-street house style (the Quarter houses' plaque art, scaled to fit), Staff on it for an administrator's, same switch",
+   "why": "Glitch had no staff mark on a house. Its Quarter houses (pol_ext_meadow, pol_ext_alakol) each carry a `plate` beside the door where the deco's own showNumber put the house's number (DoorView.as 233-235); the remake leaves it blank. Ours: on an administrator's house the plate reads Staff, in that number's row (frame1's digit_y and plate paddings, read from each deco's SWF) and the digits' own dark ink, in the world font; on the small houses' wooden boards the word is light over a dark edge, since the digits' brown hardly reads there. Glitch's home-street houses (the ten chassis styles) have no plaque at all: the remake adds one by an administrator's door only (Austin 2026-12-04; staff only since #1020, 2026-12-05), Tiny Speck's own oval enamel plate from door_asset_house_large_01 exported from its SWF, at 0.85 of its size, beside the door half way up it on the side with more of the house (above the door when neither side has room), saying Staff, on the home street and on a Quarter lot showing the owner's house. A player's home-street house has none, as in Glitch (first every house had one, blank for a player; a player asked what the empty plaque was for, #1020). An apartment door says it on its name plaque under the name. Online only; the site alone decides who is an administrator (Team, as everywhere), on by default and switched in the console's Players menu (an administrator's row only; a player is refused). The site's side: groddle-afternoon-site src/StaffPlaque.php (of, change, mark) and console/console.js staffPlaqueLabel.",
+   "ruling": "Austin 2026-12-04: \"an administrator feature where I can put a label on the front of my house that says 'Staff'\"; he chose the house plaque, his choice to show it, default on; then: a small plaque by the door of every home-street house style (the Quarter houses' plaque art, scaled to fit), Staff on it for an administrator's, same switch; #1020 (2026-12-05): \"Staff houses only\": a player's home-street house has no plaque",
    "noCompare": "No new picture: the word is drawn in the game on Tiny Speck's own plaques in the world lettering, and the home-street plaque is Tiny Speck's own meadow-house plate unchanged, at a new place by the door.",
    "rows": []
   },
@@ -10557,6 +10557,34 @@
    ],
    "why": "Glitch's homes had no roof to go to. A small hatch (Tiny Speck's ladder_int_hole_cover at 96 x 47, no ladder) sits in the ceiling of the top floor of every flat-roofed house style (the five Alakol and five small meadow houses, lot-houses.js LOT_HOUSE_ROOFS), whatever its floor count (a one-floor house: the ground floor), nearest the room's middle and clear of its Doors, front door and ceiling pieces; and of a flat-topped Tower whose top stands higher than the best triple jump rises (500 px, the reach runs' own jump, js/builder/reach-graph.js runArc at UNREACHED_JUMP 1.8, less the 8 px tight margin: six floors and up), in the floor's middle. Its reach box reaches down to a player standing under it. Climb out onto the roof leaves with the door's short card and stands you on the building's own roof line on its street (a house's terrace when it has two), placed there before the street's first frame and the camera set from it (engine.enter spawnY): no frame at the door, no camera slide. From there stargazing and walking off are the outdoor roof's own. The owner and a visitor inside alike.",
    "ruling": "Austin 2026-12-05 (#1009): \"The escape hatch might be useful for large buildings, like towers that are too high to jump up to. But I want it to be very small, not a ladder to the escape hatch, but just a small little escape hatch up top that they can access.\" And: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\" Austin 2026-12-05, inside a one-floor flat house: no way up (\"does a 2nd floor have to be built first?\"); the lead: the same small hatch on the top floor of every flat-roofed house style, whatever its floor count, and out onto the roof with no frame at the door.",
+   "rows": []
+  },
+  {
+   "id": "tower-floor-cancel",
+   "title": "The owner can cancel a Tower floor under construction, and everything put in goes back",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-tower.js",
+     "symbol": "expansionRefund, cancelExpansion, cancelSharedExpansion"
+    },
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "CANCEL_TEXT, cancelConfirmText, confirmCancel, cancelSolo, cancelShared (the Workbench's cancel floor verb, the project window's Cancel this floor)"
+    },
+    {
+     "file": "public/js/features/home-street-mp-feature.js",
+     "symbol": "registerTowerFloor action, ownTowerShared, cancelOwnTower, msg:home_tower_cancelled"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "renderPanel (sj-extra), applyRefund (project_refund)"
+    }
+   ],
+   "why": "Glitch had no way to give up a started Tower floor: tower.js tower_start_expand has no undo and the floor was a Workbench job (items/tower_expander.js, quests/job_tower_floor_N.js) nobody could drop. Ours: the owner may cancel it from the Workbench (cancel floor) or the floor's project window, after a confirm that lists what goes back. The Tower keeps the floors it had. Solo, every item put in returns to the pack; online, each giver gets back what they gave through the site's ledger (groddle-afternoon-server home_projects.go towerCancel: a job-r- credit and project_refund, once per id), and the owner's game takes the floor away on home_tower_cancelled. Work done is not given back, and the confirm says so.",
+   "ruling": "Austin 2026-12-05 (v0.94 lane home1205b): \"for convenience sake I'd like to let folks cancel\"",
+   "noCompare": "A verb, a button and a confirm; Glitch had no cancel to show beside it.",
    "rows": []
   }
  ]

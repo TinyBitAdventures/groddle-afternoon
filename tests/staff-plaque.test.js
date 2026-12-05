@@ -5,10 +5,10 @@
  * - the Quarter houses' own plaque (every meadow and Alakol house deco has a `plate`; the word sits in the
  *   row Glitch's showNumber gave a house number: js/house-plaque-art.js from tools/deco-pipeline/house-plaques.py),
  *   on a lot showing its own house and on the home street that shows it;
- * - the home street's house (a chassis, Glitch's ten styles, no plaque of its own): a small plaque by its door,
- *   Tiny Speck's oval meadow plate (ours: the placement, Austin 2026-12-04), blank, or Staff for an administrator,
- *   on the home street and on a Quarter lot showing the owner's house; and the apartment door's
- *   name plaque;
+ * - the home street's house (a chassis, Glitch's ten styles, no plaque of its own): an administrator's has a
+ *   small plaque by its door saying Staff, Tiny Speck's oval meadow plate (ours: the placement, Austin
+ *   2026-12-04), on the home street and on a Quarter lot showing the owner's house; a player's has none, as
+ *   in Glitch (#1020, Austin 2026-12-05: "Staff houses only"); and the apartment door's name plaque;
  * - the site decides who (groddle-afternoon-site src/StaffPlaque.php: the team, on by default, the console's
  *   switch; a player refused) and marks the owner in its answers (`owner.staff`).
  * js/staff-plaque.js, features/quarter-feature.js lotView / apartmentView, features/homes-feature.js
@@ -34,8 +34,8 @@ import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=e202
 import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=85215a83';
 import { bootDataFrom } from '../public/js/online-boot.js?v=873ce6fe';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=236e0f1e';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=92cae189';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=7feecb27';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=74c36580';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=fcc3356f';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)
@@ -242,8 +242,8 @@ describe('online on the block: an administrator\'s house says Staff, a player\'s
     assert.equal(signWords(engine, 1205), 'Austin');
     const art = (lot) => lotTarget(engine, lot).sprite;
     assert.equal(art(1205).homePlaque.staff.words, 'Staff');
-    assert.ok(art(1215).homePlaque, 'a player\'s house has its plaque too');
-    assert.equal(art(1215).homePlaque.staff, null, 'blank');
+    // #1020 (Austin 2026-12-05: "Staff houses only"): a player's house has no plaque at all.
+    assert.equal(art(1215).children.some((c) => c.homePlaque === true), false, 'a player\'s house has none');
   });
 
   it('solo, nothing says Staff (the slice has no site to ask)', () => {
@@ -305,7 +305,7 @@ describe('the home street that shows the lot\'s house says Staff on it too', () 
   });
 });
 
-describe('every home-street house style has a small plaque by its door (ours, Austin 2026-12-04)', () => {
+describe('a staff house of every home-street style has a small plaque by its door (ours, Austin 2026-12-04; staff only, #1020)', () => {
   const overlap = (a, b) => a.l < b.r && b.l < a.r && a.t < b.b && b.t < a.b;
   const boxOf = (at) => ({ l: at.x - at.w / 2, r: at.x + at.w / 2, t: at.y - at.h / 2, b: at.y + at.h / 2 });
 
@@ -344,13 +344,13 @@ describe('every home-street house style has a small plaque by its door (ours, Au
     assert.equal(a.y, b.y);
   });
 
-  it('houseContainer: every chassis house carries it, blank for a player, Staff for an administrator', () => {
+  it('houseContainer: an administrator\'s chassis house carries it with Staff; a player\'s has none (#1020)', () => {
     for (const id of HOUSE_STYLE_IDS) {
       const house = { chassis: id, config: {}, facingRight: false };
-      const blank = houseContainer(testPixi, house);
-      assert.ok(blank.homePlaque, id);
-      assert.equal(blank.homePlaque.staff, null, id);
-      assert.notEqual(blank.staffPlaque?.staffPlaque, true, id);
+      // #1020 (Austin 2026-12-05: "Staff houses only"): no plaque by a player's door, as Glitch had none.
+      const plain = houseContainer(testPixi, house);
+      // (The fake scene answers an unknown property with a function: the drawn children are what count.)
+      assert.equal(plain.children.some((c) => c.homePlaque === true || c.staffPlaque === true), false, id);
       const staff = houseContainer(testPixi, house, { staff: true });
       assert.equal(staff.homePlaque.staff.words, 'Staff', id);
       assert.equal(staff.staffPlaque, staff.homePlaque.staff, id);

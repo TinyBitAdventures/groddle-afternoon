@@ -87,6 +87,8 @@ export const HOME_STREET_TEXT = Object.freeze({
   // G795 (ours): the Workbench while the floor's shared project is on its way, and a friend's floor with none.
   towerReady: 'The Workbench is getting ready. Try again in a moment.',
   towerNotNow: 'This floor is not taking help right now. Try again in a moment.',
+  // Ours (Austin 2026-12-05): cancelling a shared floor needs the realtime server.
+  towerCancelOffline: 'Cancelling a floor needs a connection to the game. Try again in a moment.',
   // SignpostDialog.as 85, 37, 541; main.js 6974, 6979, 6987.
   signpost: 'Signpost',
   editTitle: 'Edit your signpost',
