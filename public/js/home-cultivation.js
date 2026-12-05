@@ -100,7 +100,6 @@ export const DOOR_CLEARANCE = 150;
 export const NUDGE_SKILL = 'nudgery_1';
 const BASE = 0.15;
 const ADDITIONAL = 0.5;
-const MAX_ITEMS = 60;
 /** The back yard kind (a state with yard: 'back'); the home street has none. */
 export const BACK_YARD = 'back';
 /** inc_homes.js homes_rebuild_floor left-open: the ramp in through the house's open end (x -20..56). */
@@ -263,7 +262,6 @@ export function normalizeCultivationState(seed = {}) {
     if (!item || seen.has(item.id)) continue;
     seen.add(item.id);
     items.push(item);
-    if (items.length >= MAX_ITEMS) break;
   }
   const maxLeft = back
     ? HOME_LIMITS.MAX_BACKYARD_SEGMENTS - HOME_LIMITS.START_BACKYARD_SEGMENTS
@@ -456,7 +454,6 @@ export function cultivationChoices(state, pc = {}) {
     if (level < def.minLevel) reason = `Requires level ${def.minLevel}.`;
     else if (img < cost) reason = `Needs ${cost.toLocaleString()} iMG.`;
     else if (balcony && !freeBalconySpots(state).length) reason = BALCONY_TEXT.full;
-    else if (countCultivations(state) >= MAX_ITEMS) reason = 'Your yard cannot hold any more.';
     return {
       protoClass: def.protoClass,
       label: def.label,
@@ -755,7 +752,7 @@ export function cultivate(state, pc, protoClass, rx, opts = {}) {
   if (Math.floor(finite(pc.imagination, 0)) < choice.cost) {
     return { ok: false, reason: 'img', msg: "You don't have enough imagination." };
   }
-  if (countCultivations(state) >= MAX_ITEMS) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
+  // Austin 2026-12-05: no count per yard (inc_cultivation.js cultivation_purchase 113-117 counts none): the ground decides (placementCheck).
   if (def.kind === 'tower' && (towerItem(state) || isBackYard(state))) return { ok: false, reason: 'full', msg: "You can't place any more of those." };
   const fit = placementCheck(state, protoClass, rx, null, { machines: opts.machines });
   if (!fit.ok) return fit;

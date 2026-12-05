@@ -20,8 +20,8 @@ globalThis.Image ??= class { set src(_) {} };
 const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
-const { homeStreetLayout, normalizeCultivationState } = await import('../public/js/home-cultivation.js?v=34d50e81');
-const { yardRowShifts } = await import('../public/js/features/homes-feature.js?v=4a6fb818');
+const { homeStreetLayout, normalizeCultivationState } = await import('../public/js/home-cultivation.js?v=d3b55302');
+const { yardRowShifts } = await import('../public/js/features/homes-feature.js?v=b6eb5688');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
