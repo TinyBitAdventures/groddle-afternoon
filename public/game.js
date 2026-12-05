@@ -1250,7 +1250,7 @@ import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
-import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=b7de69ac';
+import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=b7de69ac';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
@@ -1751,9 +1751,14 @@ let contextRestores = 0;
 let destroyedDraws = 0;
 let destroyedDrawsAtRestore = 0;
 let contextBakesDropped = 0;
-/** G1166: the report line's restore figures (js/render-probe.js renderProbeLine). */
+/**
+ * Faereluth (12-05): the context's losses; one not back within 3 s says so with a Reload button
+ * (js/renderer-fallback.js createContextLossWatch, set up with the renderer). Canvas data contextLost, contextLostNotice.
+ */
+let contextLossWatch = null;
+/** G1166: the report line's restore figures (js/render-probe.js renderProbeLine), and the losses. */
 function contextLossCounts() {
-  return { restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore };
+  return { restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore, ...(contextLossWatch?.counts() || {}) };
 }
 /** G844 (#393): the boot probe of drawing into a render texture (js/render-probe.js), for a report's context. */
 let renderProbe = null;
@@ -37382,7 +37387,31 @@ async function main() {
   uploadGuard = uploadGuardParam === '1' || (TOUCH_PHONE && uploadGuardParam !== '0') ? textureUrls.guardImageUploads(app.renderer) : null;
   // G663: a lazy sheet loads the first time the renderer draws it.
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
+  // Faereluth (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
+  // one not back within 3 s gets a plain notice with a Reload button (both skins: the notice card, Classic's growl).
+  let contextLostNotice = null;
+  contextLossWatch = createContextLossWatch({
+    onStuck: () => {
+      contextLostNotice = notify.notice(CONTEXT_LOST_TEXT, { ms: RENDERER_FALLBACK_MS, html: contextLostHtml(), log: false });
+      notify.log(CONTEXT_LOST_TEXT);
+      if (app?.canvas) app.canvas.dataset.contextLostNotice = '1';
+    },
+    // Back after all: the notice goes (it would offer a reload the game no longer needs).
+    onBack: () => {
+      if (contextLostNotice?.id) notify.dismiss(contextLostNotice.id);
+      contextLostNotice = null;
+      if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
+    },
+  });
+  app.canvas.addEventListener('webglcontextlost', () => {
+    contextLossWatch.lost();
+    app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target?.closest?.('.context-lost-reload')) location.reload();
+  });
   app.canvas.addEventListener('webglcontextrestored', () => {
+    contextLossWatch.restored();
     contextRestores += 1;
     app.canvas.dataset.contextRestores = String(contextRestores);
     destroyedDrawsAtRestore = destroyedDraws;

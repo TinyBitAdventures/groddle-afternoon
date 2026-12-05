@@ -84,7 +84,8 @@ describe('G1166 a report says what the last restore dropped and what drew as not
     const game = read('game.js');
     // The guard's count is the game's, not the boot block's own.
     assert.match(game, /\nlet destroyedDraws = 0;\nlet destroyedDrawsAtRestore = 0;\nlet contextBakesDropped = 0;/);
-    assert.match(game, /return \{ restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore \};/);
+    // Faereluth (12-05): and the losses (js/renderer-fallback.js createContextLossWatch).
+    assert.match(game, /return \{ restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore, \.\.\.\(contextLossWatch\?\.counts\(\) \|\| \{\}\) \};/);
     assert.match(game, /onDestroyed: \(source\) => \{\s*destroyedDraws \+= 1;/);
     assert.match(game, /contextRestores \+= 1;[\s\S]{0,120}destroyedDrawsAtRestore = destroyedDraws;/);
     assert.match(game, /const dropped = bgLayer\?\.dropBakes\?\.\(\) \?\? 0;\s*contextBakesDropped = dropped;/);
