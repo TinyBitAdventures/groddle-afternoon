@@ -62,12 +62,14 @@ export function verdict(perScreen, known = {}, tsid = '', gated = GATE_SCREENS) 
     // edge run) be only at an end with nothing else wrong; a class the end already had before (the
     // old edge's flat band beside Brinlow Vale's mound) is not something this extension brought.
     const a = s.after.score;
-    if (added.length === 1 && added[0] === 'seam' && a.seam < 60 && a.step <= STEP_OK_MAX) added = [];
+    const smallStep = added.length === 1 && added[0] === 'seam' && a.seam < 60 && a.step <= STEP_OK_MAX;
+    if (smallStep) added = [];
     if (added.length) {
       pass = false;
       fresh.push(...added.map((c) => `${sc}:${c}`));
     }
-    screens[sc] = { before, after };
+    // The record says when the small step let the seam by, so a reader of gate.json sees why it passed.
+    screens[sc] = { before, after, ...(smallStep ? { smallStep: true } : {}) };
   }
   return { pass, screens, ...(fresh.length ? { fails: fresh } : {}) };
 }

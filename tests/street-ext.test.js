@@ -401,7 +401,8 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
       for (const sc of g.screens.rail ? GATE_SCREENS : GATE_SCREENS_BEFORE_RAIL) {
         const r = g.screens[sc];
         assert.ok(r && !r.missing, `${tsid}: not swept at ${sc}`);
-        const allowed = new Set([...r.before, ...(knownFor(known, sc)[tsid] || [])]);
+        // SMALL STEP, OLD COMPANY (lane ext6): a small step the gate let by is marked smallStep.
+        const allowed = new Set([...r.before, ...(knownFor(known, sc)[tsid] || []), ...(r.smallStep ? ['seam'] : [])]);
         assert.deepEqual(r.after.filter((c) => !allowed.has(c)), [], `${tsid} at ${sc}`);
       }
     }
@@ -458,6 +459,7 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     per['fhd-wide'].after = { score: { ...flat, step: 8, steps: 1 } };
     assert.deepEqual(edgeDefects(per['fhd-wide'].after.score), ['flat', 'seam', 'bare'], 'score.mjs alone: a seam, as the end is not clean');
     assert.equal(verdict(per).pass, true);
+    assert.equal(verdict(per).screens['fhd-wide'].smallStep, true, 'the record says why the seam went by');
     per['fhd-wide'].after = { score: { ...flat, step: STEP_OK_MAX + 1, steps: 1 } };
     assert.deepEqual(verdict(per).fails, ['fhd-wide:seam'], 'a bigger step is still a seam');
     per['fhd-wide'].after = { score: { ...flat, seam: 60, step: 8, steps: 1 } };
