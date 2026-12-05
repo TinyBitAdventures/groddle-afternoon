@@ -331,7 +331,9 @@ function begin(engine, verbId) {
     streetLabel: engine.street?.label || engine.streetTsid,
   };
   engine.pushActivity(out.line);
-  engine.playCue(out.music, { volume: 0.55 }).then((stop) => {
+  // focusing_orb.js 1941-1944 and 2007: announce_music(..., 10) loops the track ten times, so it plays
+  // the whole session (a 27.8 s track under Clearer Mind's 37.5 s); it loops here until the session ends.
+  engine.playCue(out.music, { volume: 0.55, loop: true }).then((stop) => {
     if (session && !session.stopMusic) session.stopMusic = stop;
     else stop();
   });
@@ -704,9 +706,10 @@ function onRadiateStarted(engine, m) {
   };
   engine.pushActivity(RADIANCE_TEXT.begin);
   // TRANSCENDENTAL_MEDITATION_01 / _02 (inc_data_sounds.js:135-136: meditation_berg,
-  // meditation_limbs_2), Tiny Speck's own files from Sounds.zip; focusing_orb.js:2113 picks one (choose_one).
+  // meditation_limbs_2), Tiny Speck's own files from Sounds.zip; focusing_orb.js:2113 picks one (choose_one)
+  // and loops it ten times (announce_music's 10): looped here until the radiation ends.
   const music = rng(engine)() < 0.5 ? 'assets/audio/sfx/TRANSCENDENTAL_MEDITATION_01.mp3' : 'assets/audio/sfx/TRANSCENDENTAL_MEDITATION_02.mp3';
-  engine.playCue(music, { volume: 0.55 }).then((stop) => {
+  engine.playCue(music, { volume: 0.55, loop: true }).then((stop) => {
     if (session && session.rad === rad && !session.stopMusic) session.stopMusic = stop;
     else stop();
   });
