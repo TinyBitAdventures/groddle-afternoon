@@ -183,7 +183,7 @@ import { homeStreetMpFeature } from './home-street-mp-feature.js?v=3a09d2e6'; FE
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=bb4407b4'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=2001a258'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=6f7cc9d7'; FEATURES.push(homeMachinesFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=597b2595'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=2b477699'; FEATURES.push(homeStorageFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=c354ae1b'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=4251da8f'; FEATURES.push(trophyInfoFeature);
@@ -263,5 +263,5 @@ import { meteorShowerFeature } from './meteor-shower-feature.js?v=72b6a591'; FEA
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
 import { rareVendorFeature } from './rare-vendor-feature.js?v=41b4de46'; FEATURES.push(rareVendorFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=b512d408'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=8e3bc2d8'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=9dff3616'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=d37e62e7'; FEATURES.push(accountBackupFeature);

@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ec776b7d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d01a8b33';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -19323,7 +19323,9 @@ function avatarHeldByScene() {
     currentAction ||
     (transition && !transition.hidden && transition.classList.contains('is-visible')) ||
     // BUILDER: Decoration Mode holds the avatar (HandOfDecorator stops_avatar_on_focus); the keys scroll the room.
-    features.query('homeEditMode', engine) === 'decorate'
+    features.query('homeEditMode', engine) === 'decorate' ||
+    // #1021: the window waits on Play here (realtime-feature's screen): Glitch's disconnected screen held everything.
+    features.query('playHereHolds', engine) === true
   );
 }
 
