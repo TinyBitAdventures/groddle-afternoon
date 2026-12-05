@@ -23,12 +23,12 @@
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { readVisitScene } from '../neighbours-mp.js?v=0d428216';
+import { readVisitScene } from '../neighbours-mp.js?v=751959ad';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=612c749b';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ec793c2c';
-import { homesFeature } from './homes-feature.js?v=2194f523';
+import { homesFeature } from './homes-feature.js?v=e75b9e83';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,

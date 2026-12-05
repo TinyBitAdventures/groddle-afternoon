@@ -84,6 +84,7 @@ export const DROP_TEXT = Object.freeze({
   notHome: 'Only the owner can set that down here.', // ours: Decoration Mode is the owner's
   moving: 'Wait a moment, you are still moving something.', // ours, one move at a time (drops.go)
   picking: 'Wait a moment, you are still picking something up.', // ours, one pickup at a time (drops.go)
+  bemoaning: 'Wait a moment, you are still bemoaning a sno cone.', // ours, #1023: one bemoan at a time
   by: (name) => `Dropped by ${name}`, // ours
   busy: 'Wait a moment, you are still dropping something.', // drops.go
   slow: 'Slow down a little.', // drops.go allow (slow_down)

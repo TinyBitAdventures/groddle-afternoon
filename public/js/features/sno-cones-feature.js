@@ -10,6 +10,10 @@
  * - Dropped cones: Pick up works only at home; Bemoan gives half the cone's
  *   iMG (19 to 550) and the cone is gone; a dropped cone melts 30 minutes
  *   after the drop, on any street.
+ * - Online, a cone dropped for everyone (a public street, someone's home: drops-mp-feature) is the
+ *   realtime server's (#1023, R50): Bemoan asks it (drops_cones.go ground_bemoan), anyone there may,
+ *   the cone goes for everyone, and the iMG lands when the server says so, once (snoConeBemoaned);
+ *   it melts on the server 30 minutes after the drop, and this page stops drawing it then too.
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&snoconedemo=1 packs one
  *   of each cone (level 15, so every gate is open); &snoconeeaten=N starts the
@@ -32,8 +36,8 @@ import {
   snoConeEatButton,
   snoConeMelted,
   snoConeVerbLine,
-} from '../sno-cones.js?v=64e34b89';
-import { ownGroundRows, ownGroundState, ownGroundPlaces, pruneOwnGround } from '../ground-stacks.js?v=22792362';
+} from '../sno-cones.js?v=ee56fdb9';
+import { ownGroundRows, ownGroundState, ownGroundPlaces, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
 export const SNO_CONES_FEATURE_ID = 'sno-cones';
 export const BEMOAN_VERB = 'sno_cone_bemoan';
@@ -104,6 +108,12 @@ function stackOf(engine, target) {
   return ownGroundRows(engine).find((row) => row.id === id) || null;
 }
 
+/** #1023: the cone on the shared ground (drops-mp-feature) the verb is on, or null. */
+function sharedStackOf(engine, target) {
+  const id = target?.state?.id || target?.worldItemId;
+  return sharedGroundStacks(engine).find((row) => row.id === id) || null;
+}
+
 function removeStack(engine, stackId, tsid = engine.dropTsid ?? engine.streetTsid) {
   const rows = ownGroundRows(engine, tsid);
   const index = rows.findIndex((row) => row.id === stackId);
@@ -113,19 +123,37 @@ function removeStack(engine, stackId, tsid = engine.dropTsid ?? engine.streetTsi
   return true;
 }
 
-/** The bemoan verb on a dropped cone: its iMG for the whole stack, then the stack is gone. */
-export function bemoanDroppedSnoCone(engine, target) {
-  const stack = stackOf(engine, target);
-  if (!stack || !isSnoCone(stack.classTsid)) return null;
-  const out = bemoanSnoCone(stack.classTsid, engine.pc, stack.count);
-  removeStack(engine, stack.id);
-  engine.droppedItemsChanged?.();
-  engine.achievement(`VERB:bemoan:${stack.classTsid}`, out.count);
-  say(engine, snoConeVerbLine(stack.classTsid, { verb: 'bemoan', count: out.count, msgs: out.msgs, xp: out.xp }));
+/** A bemoan's iMG, counters and line (sno_cone_blue.js verbs.bemoan 82-98), for `count` cones gone. */
+function bemoaned(engine, classTsid, count) {
+  const out = bemoanSnoCone(classTsid, engine.pc, count);
+  if (!out) return null;
+  engine.achievement(`VERB:bemoan:${classTsid}`, out.count);
+  say(engine, snoConeVerbLine(classTsid, { verb: 'bemoan', count: out.count, msgs: out.msgs, xp: out.xp }));
   if (out.xp && engine.player) engine.floatText?.(engine.player.x, engine.player.y - 90, `+${out.xp} iMG`, 0xb388ff);
-  last = `${stack.classTsid}:bemoan:${out.xp}`;
+  last = `${classTsid}:bemoan:${out.xp}`;
   engine.updateHud?.();
   engine.save?.();
+  publish(engine);
+  return last;
+}
+
+/**
+ * The bemoan verb on a dropped cone: its iMG for the whole stack, then the stack is gone. A cone on the
+ * shared ground online (#1023) is asked of the server; its iMG comes with the answer (snoConeBemoaned).
+ */
+export function bemoanDroppedSnoCone(engine, target) {
+  const stack = stackOf(engine, target);
+  if (stack && isSnoCone(stack.classTsid)) {
+    removeStack(engine, stack.id);
+    engine.droppedItemsChanged?.();
+    return bemoaned(engine, stack.classTsid, stack.count);
+  }
+  const shared = sharedStackOf(engine, target);
+  if (!shared || !isSnoCone(shared.classTsid)) return null;
+  const sent = engine.query?.('sharedSnoConeBemoan', shared.id, engine);
+  // Refused here (offline, busy) drops-mp said why; no server at all: ours.
+  if (sent == null) say(engine, SNO_CONE_TEXT.bemoanOff, false);
+  last = `${shared.classTsid}:bemoan:${sent === true ? 'asked' : 'refused'}`;
   publish(engine);
   return last;
 }
@@ -135,6 +163,11 @@ export function meltSnoCones(engine, now = Date.now()) {
   const streets = ownGroundPlaces(engine);
   let here = false;
   let any = false;
+  // #1023: a cone on the shared ground melts on the server; past its time it is drawn no more here.
+  let shared = false;
+  for (const stack of sharedGroundStacks(engine)) {
+    if (snoConeMelted(stack, now) && engine.query?.('sharedSnoConeMelted', stack.id, engine) === true) shared = true;
+  }
   for (const tsid of Object.keys(streets)) {
     for (const stack of listDroppedStacks(ownGroundState(engine), tsid)) {
       if (!snoConeMelted(stack, now)) continue;
@@ -145,7 +178,7 @@ export function meltSnoCones(engine, now = Date.now()) {
   }
   if (here) engine.droppedItemsChanged?.();
   else if (any) engine.save?.();
-  return any;
+  return any || shared;
 }
 
 function setupDemo(engine) {
@@ -232,6 +265,12 @@ export const snoConesFeature = {
     if (verbId !== BEMOAN_VERB) return null;
     bemoanDroppedSnoCone(engine, target);
     return true;
+  },
+
+  /** #1023 (drops-mp-feature): the server took `count` shared cones off the ground for this bemoaner (applied once by op there). */
+  snoConeBemoaned(row, engine) {
+    if (!isSnoCone(row?.classTsid) || !(Number(row.count) > 0)) return null;
+    return bemoaned(engine, row.classTsid, row.count) ? true : null;
   },
 
   save() {

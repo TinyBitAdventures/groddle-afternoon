@@ -65,6 +65,12 @@
  * the answer lands in the bot's job, not the pack (the site counts the job's holder as the save's,
  * LedgerMath::holdings). An answer that comes after the bot stopped waiting lands in the pack.
  *
+ * A Sno Cone on the shared ground (#1023, R50): Bemoan goes to the server (drops_cones.go ground_bemoan),
+ * which takes the stack off the ground for everyone, one bemoaner only (sno_cone_blue.js verbs.bemoan
+ * 64-100, apiDelete 334-338); the settled answer's iMG is applied once by its op (ledgerReceipt) through
+ * sno-cones-feature's snoConeBemoaned. The melt is the server's too (onMelt 30 minutes after the drop,
+ * verbs.drop 160); this page only stops drawing a cone past its time (sharedSnoConeMelted).
+ *
  * QA: canvas data sharedStacks, dropState (none|dropping|picking|claiming), dropLast,
  * dropEaten (the last bite: id:left:pig), dropPending (drops shown, not yet answered);
  * window.groddleDrops.
@@ -79,7 +85,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=32ca72f6';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=14d16ad4';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=5d9faaf4';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=bddac5f9';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -150,6 +156,8 @@ function createSession(engine, client) {
   let notesShared = false;
   /** #891: the Write on the server is weighing: { id, at }. */
   let writing = null;
+  /** #1023: the Sno Cone Bemoan the server is weighing: { id, at }. */
+  let bemoaning = null;
   /** #964: the Crafty Bot's wears the server is weighing, by stack: { was, shown }. */
   const wearing = new Map();
   let lastLine = '';
@@ -718,6 +726,7 @@ function createSession(engine, client) {
       // Off the server: its stacks are not drawn, and an answer under way comes back through the site's list.
       // The drops still waiting stay in the pack.
       dropping = null;
+      bemoaning = null;
       // A claim under way: its answer comes through the site's list, and still sets it on the shelf.
       if (picking?.claim) lateClaims.set(picking.id, { claim: picking.claim });
       // The bot's take: its answer comes through the site's list, to the pack; the bot looks again.
@@ -787,6 +796,55 @@ function createSession(engine, client) {
     }
     publish();
   });
+
+  /**
+   * #1023: Bemoan, on a Sno Cone lying on the shared ground (sno_cone_blue.js verbs.bemoan, in_location: anyone
+   * there). The server takes it off the ground for everyone and answers ground_bemoaned. True when sent.
+   */
+  function bemoan(id) {
+    const sid = String(id || '');
+    const s = stacks.get(sid);
+    if (!DROP_OP.test(sid) || !s) {
+      engine.toast?.(DROP_TEXT.gone, 2400);
+      return false;
+    }
+    if (client.state !== 'online') {
+      engine.toast?.(offlineLine(client), 2400);
+      return false;
+    }
+    if (bemoaning && Date.now() - bemoaning.at < WAIT_MS) {
+      engine.toast?.(DROP_TEXT.bemoaning, 2400);
+      return false;
+    }
+    if (!bucketTake(rate, Date.now()).ok) {
+      engine.toast?.(DROP_TEXT.slow, 2400);
+      return false;
+    }
+    bemoaning = { id: sid, at: Date.now() };
+    const ox = here()?.ox || 0;
+    return client.send('ground_bemoan', { id: sid, ...(ox ? { ox } : {}) });
+  }
+
+  client.on('msg:ground_bemoaned', (msg) => {
+    const id = String(msg.id || '');
+    if (bemoaning?.id === id) bemoaning = null;
+    if (msg.status !== 'settled') {
+      tell(String(msg.text || DROP_TEXT.gone));
+      return;
+    }
+    // The iMG once per op (the trade slice's applied list), however often an answer comes.
+    const op = String(msg.op || '');
+    if (!op.startsWith(`${id}-b`) || engine.query?.('ledgerReceipt', op, engine) !== true) return;
+    engine.query?.('snoConeBemoaned', { classTsid: String(msg.c || ''), count: Math.floor(Number(msg.n) || 0) }, engine);
+    publish();
+  });
+
+  /** #1023: a shared Sno Cone past its melt on this page's clock is drawn no more; the server's melt takes it for everyone. */
+  function melted(id) {
+    if (!stacks.delete(String(id || ''))) return false;
+    redraw();
+    return true;
+  }
 
   /** #891: Report a note on the ground to the administrators: { ok, text }. */
   async function reportNote(id, why = '') {
@@ -1294,6 +1352,9 @@ function createSession(engine, client) {
     get writing() { return writing; },
     writeNote,
     reportNote,
+    bemoan,
+    melted,
+    get bemoaning() { return bemoaning; },
     get pending() { return pending.filter((q) => !q.done).map((q) => ({ ...q })); },
     get claims() { return claims.filter((q) => !q.done).map((q) => ({ ...q })); },
     held,
@@ -1529,6 +1590,18 @@ export const dropsMpFeature = {
   sharedGroundNoteWrite(id, title, body, engine) {
     if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
     return session.writeNote(id, title, body);
+  },
+
+  /** #1023 (sno-cones-feature): Bemoan, on a Sno Cone lying on the shared ground; true when sent, false when refused here. */
+  sharedSnoConeBemoan(id, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.bemoan(id);
+  },
+
+  /** #1023 (sno-cones-feature meltSnoCones): a shared cone past its melt is drawn no more; true when it was drawn. */
+  sharedSnoConeMelted(id, engine) {
+    if (!multiplayer || !session || engine?.mode !== 'multiplayer') return null;
+    return session.melted(id) ? true : null;
   },
 
   /** #891: Report a note lying on the shared ground: a promise of { ok, text }. */
