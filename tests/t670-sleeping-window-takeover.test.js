@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=d906f154';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
-import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=1627c262';
+import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=0aebe7d0';
 import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=873ce6fe';
 import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=ca8ff928';
 
@@ -307,7 +307,9 @@ describe('#670: a window that slept offers only "Load the other save"', () => {
     assert.ok(site.calls.every((c) => c.takeover !== true), 'nothing took the save back');
     assert.equal(site.row.data.entries.playerState, '{"xp":250}', 'the reload reads the other device\'s save');
     const feature = readFileSync(new URL('../public/js/features/realtime-feature.js', import.meta.url), 'utf8');
-    assert.match(feature, /hereBtn\.addEventListener\('click', \(\) => \{\n {4}client\.stop\(\);\n {4}location\.reload\(\);\n {2}\}\);/, 'Play here reloads, nothing else');
+    // #1021: the drawer's Play here and the Play here screen's are one function.
+    assert.match(feature, /const playHere = \(\) => \{\n {4}client\.stop\(\);\n {4}location\.reload\(\);\n {2}\};\n {2}hereBtn\.addEventListener\('click', playHere\);/, 'Play here reloads, nothing else');
+    assert.match(feature, /createPlayHerePrompt\(\{ doc: document, win: window, onPlayHere: playHere \}\)/);
     assert.match(feature, /if \(state === 'asleep'\) \{[^}]*saveStore\.windowSlept\?\.\(\);/, 'the asleep state tells the save store');
   });
 

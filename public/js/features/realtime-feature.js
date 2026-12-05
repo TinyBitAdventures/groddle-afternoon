@@ -59,7 +59,7 @@
  */
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
-import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
+import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=d906f154';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX } from '../avatar-anims.js?v=fb921bf4';
 import { redrawFrame } from '../avatar-pack.js?v=65324246';
@@ -76,6 +76,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=6b49f88c';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
+import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=96b10d6e';
 
 export const REALTIME_FEATURE_ID = 'realtime';
@@ -363,10 +364,24 @@ function createSession(engine) {
   // so): reload for the newest save, which also takes the character back.
   // Play here reloads: the page loads the stored save, never keeps this window's copy over it
   // (#670: a window that slept may hold a copy from before the sleep; its store refuses a takeover).
-  hereBtn.addEventListener('click', () => {
+  const playHere = () => {
     client.stop();
     location.reload();
-  });
+  };
+  hereBtn.addEventListener('click', playHere);
+  // #1021: waiting on Play here covers the whole game with one card and its Play here (Glitch's
+  // "Reload the game?", TSFrontController.as maybeReload 4557-4578), on every screen and in both
+  // interfaces: never only the drawer's button and a toast. It never reconnects by itself.
+  const prompt = createPlayHerePrompt({ doc: document, win: window, onPlayHere: playHere });
+  /** QA: canvas data playHereScreen, '<state>:card' or '<state>:aside' (the save's card is up), '' when down. */
+  let promptSaid = null;
+  function syncPrompt() {
+    prompt.sync(client.state);
+    const said = prompt.open ? `${prompt.state}:${prompt.cardShown ? 'card' : 'aside'}` : '';
+    if (said === promptSaid) return;
+    promptSaid = said;
+    engine.setData?.('playHereScreen', said);
+  }
   // Another tab of this browser took the character as it loaded (its Welcome card up): this window
   // waits on Play here now, greyed like any replaced window, not only once that tab presses Start.
   window.addEventListener('groddle:save-state', (e) => {
@@ -402,6 +417,7 @@ function createSession(engine) {
     pill.textContent = statusText(s, { here: client.here, attempt: client.attempt });
     hereBtn.hidden = !PLAY_HERE_STATES.has(s);
     greyForPlayHere(emoteRow.querySelectorAll('button'), s);
+    syncPrompt();
     social?.refresh();
     engine.setData?.('realtimeState', s);
     engine.setData?.('realtimeHere', String(client.here));
@@ -789,6 +805,7 @@ function createSession(engine) {
     remotes,
     log,
     emote,
+    prompt,
     /** QA (#769): other looks' idle slots, their cap, and the sheets loaded and given back. */
     remoteIdles: () => ({ cap: idleSheets.cap, ...idleSheets.stats() }),
     get teleporting() { return teleporting; },
@@ -797,6 +814,8 @@ function createSession(engine) {
       client.start();
     },
     tick(t) {
+      // #1021: the save's own card came or went: the screen's card stands aside for it or comes back.
+      if (prompt.open) syncPrompt();
       if (teleporting) {
         drawRemotes(t);
         return;
@@ -933,6 +952,14 @@ export const realtimeFeature = {
   /** /who: the other players on this street, without anyone you block (G884: as the Who's here list, js/whos-here.js). */
   remotePlayerNames(engine) {
     return session ? session.client.players.filter((p) => !engine?.query?.('realtimeHidden', p.id)).map((p) => p.name) : null;
+  },
+
+  /**
+   * #1021 (game.js avatarHeldByScene): the window waits on Play here and its screen is up: nothing
+   * walks or acts under it. Null otherwise.
+   */
+  playHereHolds() {
+    return session?.prompt.open ? true : null;
   },
 
   /** G787: the number keys' emotes (game.js playEmoteKey); null when no street session is open. */

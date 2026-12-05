@@ -122,13 +122,13 @@ import { markLeaving, takeCopies } from '../copy-picks.js?v=67edeead';
 import { RECIPE_CATALOG } from '../making.js?v=4c92a4b1';
 import { getSkillCatalog } from '../content-catalogs.js?v=1b5c6e62';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=1c9647f6';
-import { lookOf, poseOf } from './realtime-feature.js?v=1627c262';
+import { lookOf, poseOf } from './realtime-feature.js?v=0aebe7d0';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=85215a83';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { createSheetLoader } from '../sprite-sheets.js?v=8f5be1c4';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=74c36580';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=749bb3e8';
 import { payAltarBonus } from './machine-rooms-feature.js?v=d35f8927';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
@@ -136,6 +136,8 @@ import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { DRAG_DIST } from '../ui/home-builder.js?v=4995ef90';
 import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=80c8984b';
+import { characterOf } from '../character-guard.js?v=510034a7';
+import { askHome } from '../home-route.js?v=c847a705';
 
 export { HOME_MACHINES_ID };
 
@@ -200,7 +202,7 @@ function createSite() {
   }
   return {
     // G1018: the house's machines come to those let in with the realtime server's proof (?in=).
-    machines: (owner) => call(`homes/${Number(owner)}/machines${insideQuery(owner)}`),
+    machines: (owner) => askHome(owner, (id) => call(`homes/${id}/machines${insideQuery(id)}`)),
     room: (place) => call(`machine-rooms/${roomName(place)}/machines`),
     mine: () => call('homes/machines'),
   };
@@ -210,7 +212,9 @@ function createSession(engine, client) {
   const mp = Boolean(client);
   const site = mp ? createSite() : null;
   let slice = normalizeSlice(savedSlice);
-  const me = () => (mp ? String(Number(client.me?.id) || 0) : ME_SOLO);
+  // #1021: the account's own id while the socket has none (a window waiting on Play here): the site's
+  // routes are the account's, so the machines still load, and no route is ever asked for player 0.
+  const me = () => (mp ? String(Number(client.me?.id) || characterOf() || 0) : ME_SOLO);
   /** The home (or machine room) drawn now: { kind: 'own'|'visit'|'room', owner, place, name, x0, groundY, layout?, span?, fixed?, mayTake, key }. */
   let home = null;
   /** id -> { m, sprite, target, frames, frame, art, bar, near, collectedAt } */
@@ -1513,7 +1517,7 @@ function createSession(engine, client) {
     tick(now) {
       const at = where();
       demo(at);
-      // Online, my own id comes with the socket's welcome: until then, nothing is mine to draw.
+      // Online, my own id is the account's (#1021: not only the socket's welcome): with none, nothing is mine to draw.
       if (mp && !(Number(me()) > 0)) return;
       if (retryAt && Date.now() >= retryAt) {
         retryAt = 0;

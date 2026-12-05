@@ -5,6 +5,7 @@
  * createMinnAccount() answers one object with both.
  */
 import { accountParts, minnUrls } from './minn-account-core.js?v=a0910610';
+import { askHome } from './home-route.js?v=c847a705';
 
 export { minnUrls };
 
@@ -190,7 +191,7 @@ export function createMinnAccount(opts = {}) {
      */
     async home(id, inside = '', via = '') {
       const q = [inside ? `in=${encodeURIComponent(inside)}` : '', via === 'lot' || via === 'apartment' ? `via=${via}` : ''].filter(Boolean).join('&');
-      return buddyCall('Finding their home', `homes/${Number(id)}${q ? `?${q}` : ''}`);
+      return askHome(id, (owner) => buddyCall('Finding their home', `homes/${owner}${q ? `?${q}` : ''}`));
     },
 
     async visitRandom() {
@@ -298,7 +299,7 @@ export function createMinnAccount(opts = {}) {
     },
 
     async tend(owner, acts) {
-      return buddyCall('Tending', `homes/${Number(owner)}/tend`, { method: 'POST', body: { acts } });
+      return askHome(owner, (id) => buddyCall('Tending', `homes/${id}/tend`, { method: 'POST', body: { acts } }));
     },
 
     async tending() {
@@ -312,7 +313,7 @@ export function createMinnAccount(opts = {}) {
      * homeIcons() { icons } the owner's own as the site keeps them. `inside`: the let-in proof.
      */
     async iconAct(owner, body, inside = '') {
-      return buddyCall('Reaching the Icon', `homes/${Number(owner)}/icons${inside ? `?in=${encodeURIComponent(inside)}` : ''}`, { method: 'POST', body });
+      return askHome(owner, (id) => buddyCall('Reaching the Icon', `homes/${id}/icons${inside ? `?in=${encodeURIComponent(inside)}` : ''}`, { method: 'POST', body }));
     },
 
     async homeIcons() {

@@ -24,7 +24,7 @@ import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=8b3b438a
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=ce3eea6e';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=da17b02c';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=dd6420f1';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=07abf3bb';
 import { KEPT_OWN } from '../public/js/drops-mp.js?v=b1d24c0d';
 import { cleanCopyTag } from '../public/js/tools.js?v=4fd24b95';
 

@@ -4828,3 +4828,37 @@
 
 /* Austin 2026-12-02: the Home window's places picker number keys (1, 2), as the classic key caps. */
 :root[data-ui="classic"] #home-panel .home-place-key { display: inline-grid; place-items: center; min-width: 16px; height: 16px; padding: 0 3px; border: 1px solid var(--c-classic-rule); border-radius: var(--radius-xs); background: var(--c-classic-well); color: var(--c-classic-text); font-size: var(--fs-xs); font-weight: var(--fw-heavy); line-height: var(--lh-none); }
+
+/* #1021: the Play here screen (js/play-here-prompt.js) in the client's own dialog: the 462 px dark box
+   of the quest and confirmation dialogs above (QuestConversationUI.as 54-55, 76), the title in the
+   frame's yellow, the words in its pale grey, one dark button. The screen under it stays the client's
+   disconnected screen, black at .6 over the game in grey (DisconnectedScreenView.as 61-92). */
+:root[data-ui="classic"] .play-here-card {
+  width: min(calc(462 * var(--cu)), 100%);
+  padding: calc(16 * var(--cu)) calc(20 * var(--cu)) calc(20 * var(--cu));
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--c-classic-dark) 90%, transparent);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--c-classic-ink) 40%, transparent);
+  color: var(--c-classic-dialog-text);
+  font: calc(var(--fs-classic-row) * 1.07 * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-title);
+}
+:root[data-ui="classic"] .play-here-card h2 {
+  margin: 0 0 calc(8 * var(--cu));
+  color: var(--c-classic-quest-title);
+  font: 800 calc(var(--fs-classic-row-title) * 1.5 * var(--cu-n, 1))/var(--lh-tight) var(--font-classic-title);
+}
+:root[data-ui="classic"] .play-here-card p { margin: 0 0 calc(6 * var(--cu)); }
+:root[data-ui="classic"] .play-here-card .play-here-note { color: var(--c-classic-dialog-text); font: inherit; font-weight: 700; }
+:root[data-ui="classic"] .play-here-card button {
+  min-width: calc(97 * var(--cu));
+  min-height: max(38px, calc(38 * var(--cu)));
+  margin: calc(14 * var(--cu)) auto 0;
+  padding: 0 calc(16 * var(--cu));
+  border: 1px solid color-mix(in srgb, var(--c-classic-panel) 55%, transparent);
+  border-radius: 4px;
+  background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom));
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--c-classic-ink) 50%, transparent);
+  color: var(--c-classic-btn-dark-label);
+  font: 800 calc(var(--fs-classic-row) * 1.07 * var(--cu-n, 1))/1 var(--font-classic-title);
+}
+:root[data-ui="classic"] .play-here-card button:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }

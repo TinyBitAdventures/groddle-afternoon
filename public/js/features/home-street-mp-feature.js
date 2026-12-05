@@ -68,15 +68,15 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a17bcb4d';
-import { addQuarterArm } from './quarter-feature.js?v=fcc3356f';
+import { addQuarterArm } from './quarter-feature.js?v=f68570c1';
 import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=3eabb948';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=85215a83';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=74c36580';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=749bb3e8';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=71a8fa97';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=52d1bd3f';
-import { projectApi } from './street-jobs-feature.js?v=b50e95d1';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=dd6420f1';
+import { projectApi } from './street-jobs-feature.js?v=d6fbfc95';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=07abf3bb';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -119,6 +119,7 @@ import {
 import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { askHome } from '../home-route.js?v=c847a705';
 
 export { HOME_STREET_MP_ID };
 
@@ -213,7 +214,7 @@ function createSite() {
   }
   return {
     // G1018: the house's Note Poles come to those let in with the realtime server's proof (?in=).
-    street: (owner) => call(`homes/${Number(owner)}/street${insideQuery(owner)}`),
+    street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
     signpost: () => call('homes/signpost'),
     addNeighbor: (position, id) => call('homes/signpost', { method: 'PUT', body: { position, id } }),
     removeNeighbor: (position) => call(`homes/signpost/${Number(position)}`, { method: 'DELETE' }),

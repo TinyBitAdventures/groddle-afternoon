@@ -32,9 +32,9 @@ import {
   sampleTrack,
   socketUrl,
 } from '../public/js/realtime-client.js?v=d906f154';
-import { createMinnAccount } from '../public/js/minn-account.js?v=c7437ff1';
-import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=1627c262';
-import { FEATURES } from '../public/js/features/index.js?v=bd9f4ec0';
+import { createMinnAccount } from '../public/js/minn-account.js?v=6531d78b';
+import { emoteCommand, lookOf, poseOf, realtimeFeature, sharedStreet, statusText } from '../public/js/features/realtime-feature.js?v=0aebe7d0';
+import { FEATURES } from '../public/js/features/index.js?v=7318ed7b';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

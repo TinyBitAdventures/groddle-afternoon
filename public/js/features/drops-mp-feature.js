@@ -74,7 +74,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=0004bbc9';
-import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
+import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { pileMaxOf } from '../world-items.js?v=32ca72f6';
@@ -90,6 +90,8 @@ const WAIT_MS = 15000;
 const SHIFT_DX = 150;
 const SHIFT_TRIES = 10;
 const SHIFT_AGAIN_MS = 1000;
+/** #1021: how many places' floors a window keeps from this session for while it waits on Play here. */
+export const SEEN_FLOORS = 12;
 /**
  * #733 (Austin's ruling 2026-11-27): states where the window waits on Play here (js/online-request.js
  * PLAY_HERE_STATES). The floor last seen stays drawn, not interactive, until Play here; Glitch asked
@@ -124,6 +126,12 @@ function createSession(engine, client) {
   const stacks = new Map();
   /** #733: the window waits on Play here; the stacks above are the last floor it saw, drawn only. */
   let frozen = false;
+  /**
+   * #1021: the floors of the other places seen this session (realtime street -> its stacks as last seen),
+   * newest last, up to SEEN_FLOORS. A window that waits on Play here draws the one for the place it is
+   * in, so walking back into a house never shows its floor empty because nothing was fetched.
+   */
+  const seenFloors = new Map();
   /** The drop the server is weighing: { ref, c, n, r?, x, y, at }. */
   let dropping = null;
   /**
@@ -352,7 +360,37 @@ function createSession(engine, client) {
   /** #733: where the stacks drawn are: here() online, or the last floor seen while the window waits on Play here. */
   function drawnHere() {
     if (client.state === 'online') return here();
-    return frozen && street ? placeOf(street) : null;
+    if (!frozen) return null;
+    frozenFloorHere();
+    return street ? placeOf(street) : null;
+  }
+
+  /** #1021: the floor of the place left kept (its last stacks), for a window that waits on Play here. */
+  function rememberFloor() {
+    if (!street) return;
+    seenFloors.delete(street);
+    seenFloors.set(street, new Map(stacks));
+    while (seenFloors.size > SEEN_FLOORS) seenFloors.delete(seenFloors.keys().next().value);
+  }
+
+  /**
+   * #1021: a window waiting on Play here (frozen) that walks into another place it saw this session
+   * draws that place's last floor, not an empty one; the floor it leaves is kept the same way. True
+   * when the floor drawn changed.
+   */
+  function frozenFloorHere() {
+    if (!frozen || (street && placeOf(street))) return false;
+    for (const s of seenFloors.keys()) {
+      if (!placeOf(s)) continue;
+      const floor = seenFloors.get(s);
+      rememberFloor();
+      seenFloors.delete(s);
+      street = s;
+      stacks.clear();
+      for (const [id, st] of floor) stacks.set(id, st);
+      return true;
+    }
+    return false;
   }
 
   /** The place of realtime room `s` when it is the scene this game shows (here() for the room joined). */
@@ -498,7 +536,9 @@ function createSession(engine, client) {
   client.on('msg:ground_state', (msg) => {
     const g = groundFrom(msg, me().id);
     if (g.notes) notesShared = true;
+    if (street && street !== g.street) rememberFloor();
     street = g.street;
+    seenFloors.delete(street);
     stacks.clear();
     for (const s of g.stacks) stacks.set(s.id, s);
     redraw();
@@ -688,9 +728,11 @@ function createSession(engine, client) {
       endAllPending();
       // #733: a window waiting on Play here keeps the last floor it saw drawn (Play here reloads; a
       // 'stopped' on the way there keeps it too). Anything else clears and the next hello re-syncs.
-      frozen = Boolean(street) && (PLAY_HERE_STATES.has(state) || (frozen && state === 'stopped'));
+      // #1021: the floors of the other places seen stay too (frozenFloorHere).
+      frozen = Boolean(street || seenFloors.size) && (PLAY_HERE_STATES.has(state) || (frozen && state === 'stopped'));
       if (frozen) redraw();
       else if (stacks.size) {
+        rememberFloor();
         stacks.clear();
         street = '';
         redraw();
@@ -1282,10 +1324,12 @@ function createSession(engine, client) {
       // A street change empties the list until the server's ground_state for the new one (#733: not
       // while the window waits on Play here, whose client has left every street).
       if (street && !frozen && street !== client.street) {
+        rememberFloor();
         street = '';
         stacks.clear();
         redraw();
       }
+      if (frozenFloorHere()) redraw();
       // Drops shown for a place left: given up, back in the pack's view.
       if (pending.some((q) => !q.done && q.street !== client.street)) {
         for (const q of pending) if (q.street !== client.street) q.done = true;
