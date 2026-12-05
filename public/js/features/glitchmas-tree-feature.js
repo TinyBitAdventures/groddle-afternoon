@@ -85,12 +85,16 @@ let panel = null;
 let client = null;
 let offs = [];
 let serverScale = null; // online: the server's word on the amounts
+let serverJob = ''; // online: this season's tree as the server holds it ('xmas-tree-2026'), '' when it holds none
 let resynced = '';
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 const nowForCalendar = (engine) => qaDate ?? parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
 const onTreeStreet = (engine) => String(engine?.streetTsid || '').replace(/^L/, 'G') === TREE_STREET;
-const qaWanted = (engine) => String(engine?.param?.('qa') || '').split(',').includes('glitchmas');
+// ?qa=glitchmas solo; online the page drops its query (play/online/index.html), so #qa=glitchmas there.
+const qaWanted = (engine) => String(engine?.param?.('qa') || '').split(',').includes('glitchmas')
+  || /(^#|[#&,])qa=([^&]*,)?glitchmas\b/.test(String(globalThis.location?.hash || ''));
+const SERVER_TREE = /^xmas-tree-(\d{4})$/;
 
 /* -------------------------------------------------------------- season */
 
@@ -98,6 +102,16 @@ function refreshSeason(engine, force = false) {
   const now = Date.now();
   if (!force && now - seasonAt < 2000) return false;
   seasonAt = now;
+  if (multiplayer(engine)) {
+    // Online the server's word decides (glitchmas_tree.go: its calendar, -season-date on a review server):
+    // the tree is out while the server holds this season's project.
+    const y = SERVER_TREE.exec(serverJob)?.[1];
+    const key = y ? `${TREE_SEASON}:${y}` : '';
+    const changed = Boolean(key) !== season.on || key !== season.key;
+    season = { on: Boolean(key), key };
+    jobId = key ? serverJob : '';
+    return changed;
+  }
   const at = nowForCalendar(engine);
   const ids = activeSeasons(at, { override: engine.param?.('season') || '' }).ids;
   const on = ids.includes(TREE_SEASON);
@@ -163,7 +177,16 @@ function watch(engine) {
   client = c;
   if (!c?.on) return;
   // The server's row carries the season's scale (glitchmas_tree.go): the amounts follow it.
+  const seen = (id) => {
+    if (!SERVER_TREE.test(id) || id === serverJob) return;
+    serverJob = id;
+    if (refreshSeason(engine, true)) {
+      ensureJob(engine);
+      if (engine.street) spawnTree(engine);
+    }
+  };
   const take = (id, row) => {
+    if (row) seen(id);
     if (!row || id !== jobId || !Number.isFinite(Number(row.scale))) return;
     const s = Number(row.scale);
     if (s === serverScale) return;
@@ -176,7 +199,16 @@ function watch(engine) {
     }
   };
   offs.push(c.on('msg:project_street', (msg) => {
-    for (const [id, row] of Object.entries(msg?.jobs || {})) take(id, row);
+    const jobs = msg?.jobs || {};
+    for (const [id, row] of Object.entries(jobs)) take(id, row);
+    // The tree's own street with no tree in the answer: the server packed it away.
+    if (String(msg?.street || '').replace(/^L/, 'G') === TREE_STREET && serverJob && !jobs[serverJob]) {
+      serverJob = '';
+      if (refreshSeason(engine, true)) {
+        ensureJob(engine);
+        clearTree(engine);
+      }
+    }
   }));
   offs.push(c.on('msg:project_state', (msg) => take(String(msg?.job || ''), msg?.row)));
   offs.push(c.on('msg:project_built', (msg) => {
@@ -629,7 +661,8 @@ function openPanel(engine) {
   const solo = !multiplayer(engine);
   const box = el('div', { id: 'xmas-qa', role: 'region', 'aria-label': 'Glitchmas Tree QA' }, [
     el('header', {}, [el('span', { text: 'Glitchmas Tree QA' }), b('–', () => box.classList.toggle('min'))]),
-    el('div', { class: 'row' }, [el('b', { text: 'Day on Ur’s calendar' }), b('Off', () => qaDateSet(engine, '2026-12-05')), ...QA_DAYS.map((d) => b(d.label, () => qaDateSet(engine, d.date))), b('Real date', () => qaDateSet(engine, ''))]),
+    // Online the server's calendar holds the season (a review server runs with -season-date): no day buttons.
+    ...(solo ? [el('div', { class: 'row' }, [el('b', { text: 'Day on Ur’s calendar' }), b('Off', () => qaDateSet(engine, '2026-12-05')), ...QA_DAYS.map((d) => b(d.label, () => qaDateSet(engine, d.date))), b('Real date', () => qaDateSet(engine, ''))])] : []),
     el('div', { class: 'row' }, [el('b', { text: 'Go' }), b('To Groddle Forest Junction', () => qaGo(engine)), b('Open the board', () => registered && projectApi.open(engine, registered))]),
     ...(solo ? [
       el('div', { class: 'row' }, [el('b', { text: 'Stage' }), ...QA_STAGES.map((s, i) => b(s.label, () => qaStage(engine, i)))]),
