@@ -1725,6 +1725,8 @@ const PANEL_CSS = `
 .sj-status{margin:var(--sp-4) 0 0;font-size:var(--fs-sm);color:var(--c-sand-51b)}
 .sj-others{margin:.55rem 0 0;padding:.45rem 0 0;border-top:1px dashed var(--c-sand-86);font-size:var(--fs-sm);color:var(--c-sand-51b)}
 .sj-others ul{margin:.2rem 0 0;padding-left:var(--sp-9)}
+.sj-extra{display:flex;justify-content:flex-end;margin:var(--sp-3) 0 0}
+.sj-extra button{font:inherit;font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-md);border:1px solid var(--c-gold-78);background:var(--surface-bright);color:var(--c-umber-45);padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
 .sj-map-card{margin:0 0 var(--sp-4);background:var(--c-cream-99b);border:1px solid var(--c-gold-84b);border-radius:var(--radius-md);padding:.45rem var(--sp-5);font-size:var(--fs-sm);color:var(--c-umber-41)}
 .sj-map-card header{display:flex;gap:var(--sp-4);align-items:center}
 .sj-map-card img{width:24px;height:38px;object-fit:contain}
@@ -1785,6 +1787,7 @@ function ensurePanel() {
     <p class="sj-rewards" data-sj-rewards hidden></p>
     <div class="sj-board" data-sj-board hidden></div>
     <p class="sj-status" data-sj-status></p>
+    <div class="sj-extra" data-sj-extra hidden></div>
     <div class="sj-others" data-sj-others hidden></div>
   </div>`;
   const host = document.getElementById('make-panel')?.parentElement || document.body;
@@ -2153,6 +2156,21 @@ function renderPanel(engine) {
     statusLine.textContent = `${external.get(jobId)?.note || ''} Original amounts${jobDivisor(job) === 1 ? '' : ` / ${jobDivisor(job)}`}.${reward ? ` Finishing it pays up to ${reward.toLocaleString()} iMG.` : ''}${work ? ` Working: ${work.units} units so far.` : ''}`.trim();
   }
 
+  // A project another feature owns may add one action of its own (a Tower floor's Cancel: home-street-mp-feature).
+  const extra = q('[data-sj-extra]');
+  extra.replaceChildren();
+  const act = external.get(jobId)?.action;
+  const showAct = Boolean(act?.label && typeof act.run === 'function' && shared(jobId) && (status.status === 'active' || status.status === 'open'));
+  extra.hidden = !showAct;
+  if (showAct) {
+    const b = el('button', { type: 'button', dataset: { sjExtra: act.id || 'action' } }, act.label);
+    b.addEventListener('click', () => {
+      closePanel();
+      act.run(engine, jobId);
+    });
+    extra.append(b);
+  }
+
   const others = q('[data-sj-others]');
   others.replaceChildren();
   const rows = demo ? [] : streetJobs(state, catalog, engine.streetTsid, Date.now(), opts()).filter((r) => r.jobId !== jobId);
@@ -2327,6 +2345,9 @@ function doHire(engine, jobId, rid) {
 /* ------------------------------------------------------------------ */
 
 const n0 = (v) => Math.max(0, Math.floor(Number(v) || 0));
+/** A cancelled Tower floor's refund line (ours, project_refund). */
+const REFUND_TEXT = (floor, what) => `${floor ? `Tower floor ${floor}` : 'A Tower floor'} you put things into was cancelled, so they came back to you: ${what}.`;
+
 /** A give the server has not answered is let go after this (its answer still applies when it comes). */
 const GIVE_WAIT_MS = 20000;
 const WORK_WAIT_MS = 6000;
@@ -2550,6 +2571,7 @@ function createMp(engine, client) {
     }
   });
   client.on('msg:project_given', (msg) => applyGiven(msg));
+  client.on('msg:project_refund', (msg) => applyRefund(msg));
   client.on('msg:project_worked', (msg) => mpWorked(engine, msg));
   client.on('msg:project_reward', (msg) => {
     applyReward(msg);
@@ -2629,6 +2651,35 @@ function createMp(engine, client) {
     lastResult = `${jobId}:given:${c || 'currants'}`;
     engine.updateHud();
     refresh();
+    const ok = await persist(engine);
+    s.applying.delete(id);
+    if (ok) client.send('project_ack', { id });
+  }
+
+  /**
+   * project_refund: a Tower floor you put things into was cancelled by its owner (home_projects.go
+   * towerCancel; ours, Austin 2026-12-05): what you gave comes back, once. The site's ledger has it
+   * already; a load that applied it (the id listed) means the stored save has it too.
+   */
+  async function applyRefund(msg) {
+    const id = String(msg.id || '');
+    if (!id || s.applying.has(id)) return;
+    if (mpLists.applied.includes(id)) {
+      if (await persist(engine)) client.send('project_ack', { id });
+      return;
+    }
+    s.applying.add(id);
+    const items = Object.entries(msg.items && typeof msg.items === 'object' ? msg.items : {}).filter(([c, n]) => /^[a-z0-9_]{1,64}$/.test(c) && n0(n) > 0);
+    for (const [c, n] of items) addItem(engine.inv, c, n0(n));
+    const cur = n0(msg.currants);
+    if (cur > 0) engine.pc.currants = n0(engine.pc.currants) + cur;
+    remember(mpLists.applied, id);
+    const parts = items.map(([c, n]) => `${n0(n).toLocaleString()} ${itemLabel(c, n0(n))}`);
+    if (cur > 0) parts.push(`${cur.toLocaleString()} currants`);
+    if (parts.length) engine.pushActivity(REFUND_TEXT(n0(msg.floor), parts.join(', ')));
+    lastResult = `${localOf(msg.job)}:refund`;
+    engine.updateHud();
+    engine.refreshPack?.();
     const ok = await persist(engine);
     s.applying.delete(id);
     if (ok) client.send('project_ack', { id });

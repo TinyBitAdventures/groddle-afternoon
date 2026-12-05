@@ -776,6 +776,48 @@ export function startExpansion(state) {
   return { ok: 1, jobId: floorJobFor(state.floors) };
 }
 
+/**
+ * Cancelling a floor under construction (ours, Austin 2026-12-05: "for convenience sake I'd like to
+ * let folks cancel"; Glitch had no way to give a started floor up: tower.js tower_start_expand has
+ * no undo). What it gives back and what it cannot: { items: { classId: n }, work: units done } from
+ * a floor project's `got` (`jobId` its job_tower_floor_N).
+ */
+export function expansionRefund(jobId, got = {}) {
+  const items = {};
+  let work = 0;
+  for (const r of projectRequirements(jobId, got)) {
+    if (!r.got) continue;
+    if (r.type === 'item') items[r.classId] = (items[r.classId] || 0) + r.got;
+    else if (r.type === 'work') work += r.got;
+  }
+  return { items, work };
+}
+
+/**
+ * Cancel the floor under construction (solo, or a floor never shared): the Tower keeps its floors,
+ * and what was put in comes back ({ ok, floor, items, work }; the caller puts the items in the pack).
+ */
+export function cancelExpansion(state) {
+  if (!state?.built) return { ok: false, error: 'not_built' };
+  if (!state.expanding) return { ok: false, error: 'not_building' };
+  const jobId = floorJobFor(state.floors);
+  const back = expansionRefund(jobId, state.expansion);
+  state.expanding = false;
+  state.expansion = {};
+  return { ok: true, floor: state.floors + 1, ...back };
+}
+
+/**
+ * The realtime server says the owner cancelled the shared floor (home_tower_cancelled): it goes, once,
+ * and only for the floor it names. Nothing comes back here: each giver's refund is its own message.
+ */
+export function cancelSharedExpansion(state, floor) {
+  if (!state?.built || !state.expanding || whole(floor) !== state.floors + 1) return { ok: false };
+  state.expanding = false;
+  state.expansion = {};
+  return { ok: true, floors: state.floors };
+}
+
 /** tower.js tower_end_expand (from tower_expander.onJobComplete). */
 export function endExpansion(state) {
   if (!state.expanding) return { ok: false };

@@ -10388,6 +10388,34 @@
    "why": "Glitch set a stack on the plat under the pointer only when x was inside the plat's ends (HandOfDecorator.as 1003-1008, PlatformLine.as getClosestToXYObject), and the firebox plat is 25 to 37 px wide in most styles against an opening drawn about 60 px wide, so the Fire Tabletop Decoration fell to the floor when let go over the visible firebox off its middle (live chat 2026-12-02, flask). Ours: each style's hearth reaches across its opening as drawn (measured on the @3x art at the hearth); things rest anywhere along it.",
    "ruling": "Austin 2026-12-04 (live chat)",
    "rows": []
+  },
+  {
+   "id": "tower-floor-cancel",
+   "title": "The owner can cancel a Tower floor under construction, and everything put in goes back",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-tower.js",
+     "symbol": "expansionRefund, cancelExpansion, cancelSharedExpansion"
+    },
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "CANCEL_TEXT, cancelConfirmText, confirmCancel, cancelSolo, cancelShared (the Workbench's cancel floor verb, the project window's Cancel this floor)"
+    },
+    {
+     "file": "public/js/features/home-street-mp-feature.js",
+     "symbol": "registerTowerFloor action, ownTowerShared, cancelOwnTower, msg:home_tower_cancelled"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "renderPanel (sj-extra), applyRefund (project_refund)"
+    }
+   ],
+   "why": "Glitch had no way to give up a started Tower floor: tower.js tower_start_expand has no undo and the floor was a Workbench job (items/tower_expander.js, quests/job_tower_floor_N.js) nobody could drop. Ours: the owner may cancel it from the Workbench (cancel floor) or the floor's project window, after a confirm that lists what goes back. The Tower keeps the floors it had. Solo, every item put in returns to the pack; online, each giver gets back what they gave through the site's ledger (groddle-afternoon-server home_projects.go towerCancel: a job-r- credit and project_refund, once per id), and the owner's game takes the floor away on home_tower_cancelled. Work done is not given back, and the confirm says so.",
+   "ruling": "Austin 2026-12-05 (v0.94 lane home1205b): \"for convenience sake I'd like to let folks cancel\"",
+   "noCompare": "A verb, a button and a confirm; Glitch had no cancel to show beside it.",
+   "rows": []
   }
  ]
 }

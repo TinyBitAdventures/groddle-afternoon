@@ -598,9 +598,23 @@
   "public/js/features/home-street-mp-feature.js": {
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): when": "home-quarter-arm",
     "ours: * Ours (Austin 2026-11-27): when the owner holds a lot": "home-quarter-arm",
+    "ours: * Ours (Austin 2026-12-05): my floor under construction": "tower-floor-cancel",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
+    "ours: /** Ours (Austin 2026-12-05): home-tower-feature's": "tower-floor-cancel",
+    "ours: /** Ours: the Cancel's confirm and the cancel of my": "tower-floor-cancel",
+    "ours: /** Ours: the confirmed Cancel of my shared floor (true": "tower-floor-cancel",
+    "ours: // Ours (Austin 2026-12-05): the owner's Cancel in the": "tower-floor-cancel",
+    "ours: // Ours (Austin 2026-12-05): the server cancelled my": "tower-floor-cancel",
     "ours: // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm,": "home-quarter-arm",
     "ours: home). The posted note comes back to the pack (ours: a pack item keeps no note).": "ours-home-street"
+  },
+  "public/js/features/home-tower-feature.js": {
+    "glitch-had-none: * Glitch had no way back (tower.js tower_start_expand has no": "tower-floor-cancel",
+    "invented: * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes nothing,": "tower-floor-cancel",
+    "ours: * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes": "tower-floor-cancel",
+    "ours: /** Ours (Austin 2026-12-05): the owner's Cancel on a": "tower-floor-cancel",
+    "ours: // Ours (Austin 2026-12-05): the owner may give a": "tower-floor-cancel",
+    "ours: Cancelling a floor (ours, Austin 2026-12-05)": "tower-floor-cancel"
   },
   "public/js/features/homes-feature.js": {
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
@@ -852,9 +866,11 @@
     "no-source: a gem ask still open (the remake's own line; no source).": "gem-hints",
     "ours: * #833 follow-up (ours, inventions project-ask-make): an item ask's": "project-ask-make",
     "ours: * Ours (Austin 2026-11-19, after #520): online, a": "street-spirit-rest-countdown",
+    "ours: * towerCancel; ours, Austin 2026-12-05): what you gave comes back,": "tower-floor-cancel",
     "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is": "group-hall-upgrades",
     "ours: // Chat 12-04 (ours, inventions project-phase-ency): the page of the": "project-phase-ency",
+    "ours: A cancelled Tower floor's refund line (ours, project_refund).": "tower-floor-cancel",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
@@ -1133,11 +1149,14 @@
   },
   "public/js/home-street-mp.js": {
     "ours: // G795 (ours): the Workbench while the floor's shared project": "ours-home-street",
+    "ours: // Ours (Austin 2026-12-05): cancelling a shared floor": "tower-floor-cancel",
     "ours: // Ours: the verbs and the dialog's plain": "ours-home-street",
     "ours: Ours: poles one home keeps (the site reads at most": "ours-home-street",
     "ours: a missing restoration asks the site again (ours).": "ours-home-street"
   },
   "public/js/home-tower.js": {
+    "glitch-had-none: * let folks cancel\"; Glitch had no way to give a started floor up: tower.js": "tower-floor-cancel",
+    "ours: * Cancelling a floor under construction (ours, Austin 2026-12-05: \"for convenience sake I'd": "tower-floor-cancel",
     "remake-own: * then the remake's own word filter (js/word-filter.js). The regex has": "word-filter"
   },
   "public/js/home-trophies.js": {

@@ -49,7 +49,7 @@
  */
 
 import { playOverlay } from '../overlays.js?v=26140fed';
-import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=c937ff63';
 import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=1b5c6e62';
@@ -78,6 +78,8 @@ import {
   TOWER_STYLES,
   activeProject,
   applyWorkUnit,
+  cancelExpansion,
+  cancelSharedExpansion,
   clampToExpansion,
   cleanTowerName,
   composeTower,
@@ -88,6 +90,7 @@ import {
   elevatorStops,
   endExpansion,
   expandCosts,
+  expansionRefund,
   finishSharedExpansion,
   extraFloors,
   finishTower,
@@ -114,7 +117,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=f35c4716';
+} from '../home-tower.js?v=013d3bae';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
@@ -780,6 +783,104 @@ function beginExpansion(engine) {
 }
 
 /* ------------------------------------------------------------------ */
+/* Cancelling a floor (ours, Austin 2026-12-05)                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Austin 2026-12-05: "for convenience sake I'd like to let folks cancel" a Tower floor once started.
+ * Glitch had no way back (tower.js tower_start_expand has no undo; the floor was a Workbench job
+ * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes nothing, so
+ * cancelling gives back what was put in: solo it returns to your pack; a floor shared online goes
+ * back to whoever gave each thing, through the site's ledger (home_projects.go towerCancel,
+ * project_refund). Work done is not given back, and the confirm says so. The Tower keeps the floors
+ * it had. Only the owner sees it: the Workbench's verb, and the floor project's window.
+ */
+const CANCEL_TEXT = {
+  verb: 'cancel floor',
+  tip: 'Stop building this floor and give back what was put in',
+  button: 'Cancel this floor',
+  title: (floor) => `Cancel floor ${floor}?`,
+  yes: 'Yes, cancel it',
+  no: 'Keep building',
+};
+
+function listGoods(items) {
+  return Object.entries(items || {}).filter(([, n]) => n > 0).map(([cls, n]) => `${n.toLocaleString()} ${itemLabel(cls, n)}`).join(', ');
+}
+
+/** The confirm's words: what goes back, to whom, and that work does not. */
+export function cancelConfirmText({ floor, items, work, shared }) {
+  const what = listGoods(items);
+  const back = what
+    ? shared
+      ? `Everything put in goes back to whoever gave it: ${what}.`
+      : `Everything you put in goes back to your pack: ${what}.`
+    : 'Nothing has been put in yet.';
+  const done = work > 0 ? ` The work done (${work.toLocaleString()} unit${work === 1 ? '' : 's'}) can't be given back.` : '';
+  return `Your Tower stays at ${floor - 1} floors. ${back}${done} You can start the floor again later.`;
+}
+
+/** The owner's Cancel (the Workbench's verb or the project window's button): a confirm, then the cancel. */
+function confirmCancel(engine) {
+  const project = activeProject(tower);
+  if (!tower.built || !tower.expanding || !project) return false;
+  if (work) stopWork(engine, '');
+  closePanel();
+  // Online, a floor the realtime server shares: what it holds now, and the server does the cancel.
+  const shared = engine.mode === 'multiplayer' ? engine.query?.('towerFloorShared', engine) || null : null;
+  const back = expansionRefund(project.jobId, shared ? shared.got : project.got);
+  const floor = tower.floors + 1;
+  engine.prompt({
+    modal: true,
+    kicker: 'Tower Project',
+    title: CANCEL_TEXT.title(floor),
+    text: cancelConfirmText({ floor, items: back.items, work: back.work, shared: Boolean(shared) }),
+    choices: [{ value: 'ok', label: CANCEL_TEXT.yes }, { value: 'cancel', label: CANCEL_TEXT.no }],
+    onChoice: (value) => {
+      if (value !== 'ok') return;
+      if (shared) engine.query?.('towerFloorCancel', engine);
+      else cancelSolo(engine);
+    },
+  });
+  return true;
+}
+
+/** Solo (or a floor never shared): the floor goes and what was put in comes back to the pack. */
+function cancelSolo(engine) {
+  if (work) stopWork(engine, '');
+  const res = cancelExpansion(tower);
+  if (!res.ok) return false;
+  for (const [cls, n] of Object.entries(res.items)) addItem(engine.inv, cls, n);
+  const what = listGoods(res.items);
+  afterCancel(engine, res.floor, what ? ` You got back ${what}.` : '');
+  return true;
+}
+
+/** The realtime server says the shared floor is cancelled (home_tower_cancelled): it goes, once. */
+function cancelShared(engine, floor) {
+  if (work) stopWork(engine, '');
+  const res = cancelSharedExpansion(tower, floor);
+  if (!res.ok) return false;
+  afterCancel(engine, floor, ' Everything put in goes back to whoever gave it.');
+  return true;
+}
+
+function afterCancel(engine, floor, more) {
+  closePanel();
+  engine.pushActivity(`You cancelled floor ${floor} of your Tower.${more}`);
+  engine.playSound?.('ITEM_GIVE', { volume: 0.45 });
+  engine.updateHud?.();
+  engine.refreshPack?.();
+  engine.save();
+  publish(engine, true);
+  // The construction floor is gone: inside, the owner goes to the top floor (or stays where they are).
+  setTimeout(() => {
+    if (tower.floor != null) goToFloor(engine, Math.min(tower.floor, tower.floors - 1));
+    else engine.refreshHomeScene?.();
+  }, 0);
+}
+
+/* ------------------------------------------------------------------ */
 /* Panel                                                                */
 /* ------------------------------------------------------------------ */
 
@@ -832,6 +933,7 @@ const CSS = `
 .ht-styles.is-left img{transform:scaleX(-1)}
 .ht-name input{flex:1;font:inherit;font-size:var(--fs-base);padding:.3rem .45rem;border:1px solid var(--c-gold-78);border-radius:var(--radius-md)}
 .ht-note{margin:.45rem 0 0;font-size:var(--fs-sm);color:var(--c-sand-51b)}
+.ht-foot{display:flex;justify-content:flex-end;margin:var(--sp-3) 0 0}
 .ht-give{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-3);flex-wrap:wrap}
 .ht-give .count-pop-step{gap:var(--sp-2)}
 .ht-card .ht-give .count-pop-step button{padding:.3rem var(--sp-3)}
@@ -1002,6 +1104,13 @@ function renderProject(engine, q, body) {
   body.append(el('p', { class: 'ht-note' }, project.key === 'project'
     ? 'Your Tower opens with two floors. Add more from inside, up to nine.'
     : `When this project is done your Tower has ${tower.floors + 1} floors.`));
+  if (project.key === 'expansion') {
+    const foot = el('div', { class: 'ht-foot' });
+    const b = el('button', { type: 'button', dataset: { htAct: 'cancel-floor' } }, CANCEL_TEXT.button);
+    b.addEventListener('click', () => confirmCancel(engine));
+    foot.append(b);
+    body.append(foot);
+  }
 }
 
 /** An item ask's "Where to get it": its Encyclopedia page at How to get it (street-jobs-feature askGetLink). */
@@ -1418,6 +1527,12 @@ export const towerApi = {
   rockOffer: (engine) => rockOffers(engine).length > 0,
   projectStarted,
   cancelProject: (engine) => cancelProject(engine),
+  /** Ours (Austin 2026-12-05): the owner's Cancel on a floor under construction (a confirm first). */
+  confirmCancel: (engine) => confirmCancel(engine),
+  /** A floor the site turned out to keep no shared copy of: cancelled in the save (home-street-mp-feature). */
+  cancelSolo: (engine) => cancelSolo(engine),
+  /** The realtime server cancelled the shared floor (home_tower_cancelled): true when it went. */
+  cancelShared: (engine, floor) => cancelShared(engine, floor),
   /** G795: the shared floor is finished (features/home-street-mp-feature.js): true when the Tower grew. */
   finishShared: (engine, floor) => finishShared(engine, floor),
   /** butler_hints.js:393: how many times you have gone into your Tower. */
@@ -1706,7 +1821,11 @@ export const homeTowerFeature = {
       case 'tower_exit':
         return [{ id: 'leave', label: 'leave tower', enabled: true, tooltip: 'Back to your home street', durationMs: 0 }];
       case TOWER_EXPANDER:
-        return [{ id: 'construct', label: 'construct', enabled: Boolean(activeProject(tower)), tooltip: 'Construct a new floor', durationMs: 0 }];
+        return [
+          { id: 'construct', label: 'construct', enabled: Boolean(activeProject(tower)), tooltip: 'Construct a new floor', durationMs: 0 },
+          // Ours (Austin 2026-12-05): the owner may give a started floor up; this Workbench is only ever their own.
+          ...(tower.built && tower.expanding ? [{ id: 'cancel_floor', label: CANCEL_TEXT.verb, enabled: true, tooltip: CANCEL_TEXT.tip, durationMs: 0 }] : []),
+        ];
       default:
         return [];
     }
@@ -1735,6 +1854,7 @@ export const homeTowerFeature = {
         leaveTower(engine);
         return true;
       case TOWER_EXPANDER:
+        if (verbId === 'cancel_floor') return confirmCancel(engine), true;
         // G795 (multiplayer): the floor is a project everyone in the Tower shares (features/home-street-mp-feature.js
         // towerFloorOwn opens it, or says it is on its way); solo, and a site that keeps no shared floor, run it here.
         if (engine.mode === 'multiplayer' && tower.expanding && engine.query?.('towerFloorOwn', engine)) return true;
