@@ -17369,7 +17369,7 @@ body.is-booting .touch-controls { display: none; }
    click; the save's own card, when up, goes over it instead of this card. */
 .play-here-prompt {
   position: fixed; inset: 0; z-index: var(--z-play-here); display: grid; place-items: center; box-sizing: border-box;
-  padding: max(var(--sp-6), env(safe-area-inset-top)) max(var(--sp-6), env(safe-area-inset-right)) max(var(--sp-6), env(safe-area-inset-bottom)) max(var(--sp-6), env(safe-area-inset-left));
+  padding: max(var(--sp-6), var(--safe-t)) max(var(--sp-6), env(safe-area-inset-right)) max(var(--sp-6), env(safe-area-inset-bottom)) max(var(--sp-6), env(safe-area-inset-left));
   background: color-mix(in srgb, var(--c-black) 60%, transparent); -webkit-backdrop-filter: grayscale(1); backdrop-filter: grayscale(1);
   pointer-events: auto; touch-action: none; overscroll-behavior: contain;
 }

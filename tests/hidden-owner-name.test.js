@@ -43,8 +43,8 @@ globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', creat
 const { HIDDEN_OWNER, ownerNameShown } = await import('../public/js/quarter-lot-look.js?v=86265397');
 const { NEIGHBOURS_TEXT, hiddenRefusalText, doorVerbs, normalizeHomeView } = await import('../public/js/neighbours-mp.js?v=9c408195');
 const { normalizeLots } = await import('../public/js/quarter.js?v=3eabb948');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=5bd47b76');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=b0e78bfe');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=910a5bb4');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=53ffc402');
 
 after(() => {
   for (const [k, v] of Object.entries(saved)) {
