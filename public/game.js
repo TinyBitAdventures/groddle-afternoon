@@ -1215,7 +1215,8 @@ import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=c9d79ec5';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
-import { createMusicVoice } from './js/music-voice.js?v=75c8cf57';
+import { createMusicVoice } from './js/music-voice.js?v=0bee11df';
+import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=d4bbb29d';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
@@ -8985,9 +8986,43 @@ function noteMusicHeard(url) {
  * Returns null when the element cannot be routed through the buses (it would bypass Mute).
  */
 function streetMusicVoice(url, loop) {
+  // #1011: the track readied before the one before ended (or kept from an earlier round), else made now.
+  const made = streetMusicNext.take(url) || streetMusicSource(url);
+  if (!made) return null;
+  const { el, node, gain } = made;
+  el.loop = loop;
+  // #504: the voice keeps one copy playing (js/music-voice.js): a short loop's hand-over to its
+  // buffer takes the element out for good, and a handed-over voice never plays the element again.
+  const voice = createMusicVoice({ url, el, node, gain, ctx: audio.ctx, win: window });
+  if (loop) {
+    // A media element's loop leaves a gap at the seam; a short loop (Sky Plunge's 9 s a cappella,
+    // the Rook cues) hands over to a decoded buffer, which loops without one, at the same point.
+    const loopFromBuffer = () => {
+      if (!(el.duration > 0 && el.duration <= STREET_LOOP_BUFFER_MAX_SEC)) return;
+      const key = `loop:${url}`;
+      Promise.resolve(audio.buffers[key] || fetchRetry(url).then((r) => r.arrayBuffer()).then((b) => audio.ctx.decodeAudioData(b)))
+        .then((buffer) => {
+          audio.buffers[key] = buffer;
+          if (audio.music !== voice) return;
+          voice.handOver(buffer);
+        })
+        .catch(() => { /* the element keeps looping */ });
+    };
+    // A kept element knows its length already.
+    if (el.readyState >= 1) loopFromBuffer();
+    else el.addEventListener('loadedmetadata', loopFromBuffer, { once: true });
+  }
+  return voice;
+}
+
+/**
+ * A street track's element loading, its MediaElementSource and its own silent gain on the music bus:
+ * { url, el, node, gain }, or null when the element cannot be routed through the buses (it would
+ * bypass Mute). #1011: also made ahead for the next track (streetMusicNext).
+ */
+function streetMusicSource(url) {
   const el = new Audio();
   el.preload = 'auto';
-  el.loop = loop;
   el.src = typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url;
   // MUTE: the new track starts silent on its own gain, which only reaches the speakers through the
   // music bus and the master: muted or at Music 0 it is never heard, however it fades in.
@@ -9000,25 +9035,7 @@ function streetMusicVoice(url, loop) {
     try { gain.disconnect(); } catch { /* */ }
     return null;
   }
-  // #504: the voice keeps one copy playing (js/music-voice.js): a short loop's hand-over to its
-  // buffer takes the element out for good, and a handed-over voice never plays the element again.
-  const voice = createMusicVoice({ url, el, node, gain, ctx: audio.ctx, win: window });
-  if (loop) {
-    // A media element's loop leaves a gap at the seam; a short loop (Sky Plunge's 9 s a cappella,
-    // the Rook cues) hands over to a decoded buffer, which loops without one, at the same point.
-    el.addEventListener('loadedmetadata', () => {
-      if (!(el.duration > 0 && el.duration <= STREET_LOOP_BUFFER_MAX_SEC)) return;
-      const key = `loop:${url}`;
-      Promise.resolve(audio.buffers[key] || fetchRetry(url).then((r) => r.arrayBuffer()).then((b) => audio.ctx.decodeAudioData(b)))
-        .then((buffer) => {
-          audio.buffers[key] = buffer;
-          if (audio.music !== voice) return;
-          voice.handOver(buffer);
-        })
-        .catch(() => { /* the element keeps looping */ });
-    }, { once: true });
-  }
-  return voice;
+  return { url, el, node, gain };
 }
 
 /** Street loops up to this long loop from a decoded buffer (gapless); longer ones stream. */
@@ -9052,13 +9069,21 @@ function startStreetTrack(url, loop, fadeSec) {
     try { voice.el.currentTime = audio.musicResume.time; } catch { /* starts from the top */ }
   }
   audio.musicResume = null;
+  // #1011: 20 s before its end the next track of the set starts loading (only while the music may play).
+  voice.el.addEventListener('timeupdate', () => {
+    if (audio.music !== voice || voice.stopped) return;
+    streetMusicNext.tick({ list: ambientPlaylistState, duration: voice.el.duration, time: voice.el.currentTime, allowed: streetMusicAllowed() && !audioHushed() });
+  });
   voice.el.addEventListener('ended', () => {
     if (audio.music !== voice || voice.stopped) return;
     const list = ambientPlaylistState;
     if (!list || list.loop) return;
+    // #1011: the element that played kept for the next round (not on a phone, where it goes).
+    const released = voice.release();
+    streetMusicNext.keep(released);
     // The next track of the set at once, round to the first (onSoundComplete 627-639).
     const next = () => {
-      if (ambientPlaylistState !== list || audio.music !== voice || voice.stopped) return;
+      if (ambientPlaylistState !== list || audio.music !== voice || (voice.stopped && !released)) return;
       list.index = (list.index + 1) % list.tracks.length;
       startStreetTrack(list.tracks[list.index], false, 0.05);
     };
@@ -9086,6 +9111,25 @@ const STREET_MUSIC_MIX = 0.26;
 /** The street music's crossfade, and a change of its mix (a cue's duck, a quiet street). */
 const STREET_TRACK_FADE_SEC = 0.85;
 const STREET_MIX_FADE_SEC = 0.3;
+
+/**
+ * #1011 (a silent gap between two street tracks: the next one's file was fetched when the one before
+ * ended): the next track loads 20 s ahead and played ones are kept for the library's next round, as
+ * SoundMaster.as kept its loaded tracks (onSoundComplete 632-637); on a phone one readied element at
+ * most (js/music-next.js).
+ */
+const streetMusicNext = createMusicNext({
+  make: (url) => (audio.ctx && audio.buses ? streetMusicSource(url) : null),
+  drop: ({ el, node, gain }) => {
+    try { node?.disconnect(); } catch { /* */ }
+    try { gain?.disconnect(); } catch { /* */ }
+    try { el.pause(); } catch { /* */ }
+    el.removeAttribute?.('src');
+    try { el.load?.(); } catch { /* */ }
+  },
+  keep: TOUCH_PHONE || LITE_MEMORY ? 0 : MUSIC_KEEP_MAX,
+});
+
 /** A slider moved: remember it and apply it to the playing buses at once. */
 function setAudioLevel(kind, value) {
   if (!(kind in audioLevels)) return;
@@ -9111,6 +9155,8 @@ function syncStreetMusic() {
   if (!audio.ctx || !state.started) return;
   const voice = audio.music;
   if (!streetMusicAllowed()) {
+    // #1011: no music, no readied or kept elements either.
+    streetMusicNext.clear();
     if (!voice) return;
     if (!voice.stopped) audio.musicResume = { url: voice.url, time: voice.time() };
     voice.stop(0);
@@ -40260,6 +40306,9 @@ async function main() {
         trackTime: audio.music ? Math.round(audio.music.time() * 10) / 10 : null,
         trackLoops: audio.music?.el?.loop ?? null,
         playlist: ambientPlaylistState ? { theme: ambientPlaylistState.theme, index: ambientPlaylistState.index, of: ambientPlaylistState.tracks.length } : null,
+        // #1011: the next track readied ahead and the played ones kept ({ prepared, kept }).
+        nextTrack: streetMusicNext.state(),
+        trackDuration: audio.music?.el ? audio.music.el.duration : null,
         // G1245: the street track's own mix now and its target (the Vine Radio's nearness scales it).
         trackGain: audio.trackGain?.gain.value ?? null,
         trackMix: audio.trackTarget ?? null,
@@ -40271,6 +40320,13 @@ async function main() {
       travel: (tsid) => enterStreetWithTransition(String(tsid)).then(() => currentStreetTsid),
       /** Ends the street track now, as its last second would (a library moves to its next track). */
       endTrack: () => audio.music?.el?.dispatchEvent(new Event('ended')),
+      /** #1011: the street track jumps to `left` seconds before its end (the next one readies at 20). */
+      seekTrackEnd: (left = 19) => {
+        const el = audio.music?.el;
+        if (!(el?.duration > 0) || !Number.isFinite(el.duration)) return false;
+        el.currentTime = Math.max(0, el.duration - left);
+        return true;
+      },
     },
     /** Idle/AFK QA (&idledemo=1): loaded idle sheets with load/bake ms, AFK and the idle timer. */
     /** World quoins as drawn: sprite y plus the frame's baked bob (QA for js/quoin-motion.js). */

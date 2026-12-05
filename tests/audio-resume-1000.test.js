@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { RESUME_EVENTS, audioResumePlan, contextNeedsResume, createAudioResumer } from '../public/js/audio-resume.js?v=440d0096';
-import { createMusicVoice } from '../public/js/music-voice.js?v=75c8cf57';
+import { createMusicVoice } from '../public/js/music-voice.js?v=0bee11df';
 
 const root = join(import.meta.dirname, '..');
 
