@@ -146,6 +146,10 @@
     "ours: stone wall, under its log railing (#854, ours:": "apartment-balcony-jump",
     "remake-own: * The remake's own (inventions:": "apartment-interior"
   },
+  "public/js/arrival-line.js": {
+    "invented: begins <in|on> <place>\", by Groddle time. Ours (inventions:": "arrival-line-follows-clock",
+    "ours: begins <in|on> <place>\", by Groddle time. Ours": "arrival-line-follows-clock"
+  },
   "public/js/artifacts.js": {
     "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate"
   },
@@ -484,8 +488,10 @@
     "remake-own: * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full": "pack-slot-swap"
   },
   "public/js/features/balcony-jump-feature.js": {
+    "invented: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off a flat house": "rooftop-jump-off",
     "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
-    "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump"
+    "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -602,12 +608,18 @@
     "ours: // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm,": "home-quarter-arm",
     "ours: home). The posted note comes back to the pack (ours: a pack item keeps no note).": "ours-home-street"
   },
+  "public/js/features/home-tower-feature.js": {
+    "invented: (Austin 2026-12-05, js/roof-hatch.js; ours, inventions roof-hatch): the small roof hatch in": "roof-hatch",
+    "ours: / #1009 (Austin 2026-12-05, js/roof-hatch.js; ours, inventions roof-hatch): the small roof hatch in": "roof-hatch"
+  },
   "public/js/features/homes-feature.js": {
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
     "guess: * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny": "apartment-interior",
+    "invented: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of": "roof-hatch",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
+    "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
     "ours: * #669 (ours, Austin 2026-11-27): each frame in the house,": "house-floor-holes",
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
@@ -798,6 +810,10 @@
   "public/js/features/resource-nodes-feature.js": {
     "ours: says so in the Activity log, \"You got 3 Snails.\" Ours:": "sloth-snails-activity-line",
     "remake-own: // Remake choice: the ones this jar just let out are not drawn": "firefly-jar-let-out-stay-out"
+  },
+  "public/js/features/rooftop-feature.js": {
+    "invented: * Stargazing on a roof (#1008 / #1009; ours, inventions rooftop-stargazing; the rules in": "rooftop-stargazing",
+    "ours: * Stargazing on a roof (#1008 / #1009; ours, inventions rooftop-stargazing; the rules in": "rooftop-stargazing"
   },
   "public/js/features/rube-feature.js": {
     "ours: * Ours: Glitch's server path finder had no such case to": "rube-comes-round",
@@ -1138,6 +1154,8 @@
     "ours: a missing restoration asks the site again (ours).": "ours-home-street"
   },
   "public/js/home-tower.js": {
+    "invented: * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower tops a player": "tower-flat-top-line",
+    "ours: * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower": "tower-flat-top-line",
     "remake-own: * then the remake's own word filter (js/word-filter.js). The regex has": "word-filter"
   },
   "public/js/home-trophies.js": {
@@ -1210,6 +1228,8 @@
     "guess: * target is a guess, and on a border street that is the neighbour's": "not-an-invention"
   },
   "public/js/lot-houses.js": {
+    "invented: * #1008 / #1009 (compostghost, Dr Flavius; ours, inventions: flat-roof-lines): the flat roofs a player": "flat-roof-lines",
+    "ours: * #1008 / #1009 (compostghost, Dr Flavius; ours, inventions: flat-roof-lines): the flat roofs a": "flat-roof-lines",
     "ours: The name a lot's house goes by (ours: the style the decos come in, as Glitch named": "quarter-lot-home-house"
   },
   "public/js/louise-pasture-villa.js": {
@@ -1685,6 +1705,16 @@
   },
   "public/js/retired-quests.js": {
     "ours: The line a player reads when one leaves the log (ours).": "ours-retired-quests"
+  },
+  "public/js/roof-hatch.js": {
+    "invented: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The escape": "roof-hatch",
+    "ours: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The": "roof-hatch"
+  },
+  "public/js/rooftop.js": {
+    "invented: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines, tower-flat-top-line,": "rooftop-jump-off",
+    "invented: * Stargazing (ours, inventions rooftop-stargazing; Austin 2026-12-05: \"The idea": "rooftop-stargazing",
+    "ours: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines,": "rooftop-jump-off",
+    "ours: * Stargazing (ours, inventions rooftop-stargazing; Austin": "rooftop-stargazing"
   },
   "public/js/rook-mp.js": {
     "no-source: arrive, and the Rook grows stronger.', // ours (no source line); never \"Glitch\" in our": "remake-copy",

@@ -33,7 +33,7 @@
 
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
-import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName } from './lot-houses.js?v=0cf023e8';
+import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=db1ede49';
 
 export { LOT_HOUSE_CHASSIS };
 
@@ -352,8 +352,13 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
  */
 export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREFIX } = {}) {
   const h = house && typeof house === 'object' ? house : { chassis: house };
-  // A lot's house is a picture: it adds no lines (the block's own lots add none either).
-  if (h.chassis === LOT_HOUSE_CHASSIS) return [];
+  // A lot's house is a picture: a flat roof read off its art is its one line (#1008 / #1009, lot-houses.js
+  // LOT_HOUSE_ROOFS), at the size the home street draws it, turned with it (Flip); a pitched roof adds none.
+  if (h.chassis === LOT_HOUSE_CHASSIS) {
+    const art = lotHouseArt(h.config?.sprite);
+    if (!art) return [];
+    return lotHouseRoofLines(art.sprite, art.w, art.h, { x, y: groundY, mirrored: h.facingRight === true, prefix });
+  }
   const up = HOUSE_STYLES[styleId(h.chassis)]?.upgradeId;
   const rows = up ? FURNITURE_PLATS[HOUSE_CHASSIS]?.upgrades?.[up] || [] : [];
   const dir = h.facingRight === true ? 1 : -1;

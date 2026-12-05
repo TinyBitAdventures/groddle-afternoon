@@ -22,7 +22,7 @@ import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=d906f154';
 import { NAME_REFUSED } from '../public/js/word-filter.js?v=9a7a7ebb';
-import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=afe19449';
+import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=236e0f1e';
 import {
   FOR_SALE_SPAN,
   LOT_LOOK_TEXT,
@@ -37,7 +37,7 @@ import {
   mailboxLine,
   normalizeLotLook,
 } from '../public/js/quarter-lot-look.js?v=86265397';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=15d81644';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -106,9 +106,11 @@ describe('#807 a claimed lot shows its owner\'s house by default', () => {
 
   it('the owner\'s house stands its lines (a Firebog porch), the lot\'s own house none', () => {
     const engine = claimed(1205, { home: FIREBOG });
-    assert.ok(houseLinesIn(engine).length > 0, 'the Firebog House\'s lines on the lot');
+    // #1008: the block's flat-roofed small houses stand their roofs too, so read lot 1205's own lines.
+    const lot1205 = () => houseLinesIn(engine).filter((p) => p.id.startsWith(`${QUARTER_HOUSE_LINE_PREFIX}1205-`));
+    assert.ok(lot1205().length > 0, 'the Firebog House\'s lines on the lot');
     pick(engine);
-    assert.deepEqual(houseLinesIn(engine), [], 'a meadow door deco has no lines');
+    assert.deepEqual(lot1205(), [], 'a pitched meadow house (large 01) has no lines');
   });
 });
 

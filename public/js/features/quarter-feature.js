@@ -44,28 +44,29 @@
  * Solo demo: ?autostart=1&questoffer=off&streetdemo=GQRMM1100BLOCK1 (or GQRME1100BLOCK1, Mien
  * Evoke Quarter; &quarterlot=1135 claims that lot for you first, held free as from before prices;
  * &quartercurrants=N sets the purse, to see a lot you can or can't afford).
+ * Roofs (solo, #1008): &roofhouse=<block>:<lot> holds that lot and makes its house your style (js/qa-roofs.js ?qa=roofs).
  * Returning holder (solo): &homesteaderdemo=1 with a home (&homedemo=interior): a lot held from before, then
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
-import { lotHouseName } from '../lot-houses.js?v=0cf023e8';
+import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=db1ede49';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=afe19449';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=54bd81a7';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=fff53785';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=109900d2';
-import { homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
+import { homeStreetLayout } from '../home-cultivation.js?v=832a4ba9';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=4de90fef';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=99fd87df';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=1df5d3be';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=c0fc3be8';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=ce03a441';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e2021dc4';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -112,7 +113,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=ee803af3';
+} from '../quarter.js?v=3eabb948';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -143,7 +144,7 @@ let aptSignOk = false;
  * them can't differ. A chassis house brings its style's plats
  * (home-house.js houseLines: items/catalog_furniture.js furniture_chassis 3334-3523; the Frog, Creepy,
  * Firebog, Whimsy, Shipwreck and Bone houses have lines), holding players and, where the source says,
- * things let go over them, as on the home street. A door-deco house is no chassis and adds none.
+ * things let go over them, as on the home street. A door-deco house is no chassis: it stands only a flat roof read off its art (#1008, lotHouseLines).
  * Our reading (inventions: quarter-house-lines): the quarter templates are lost (js/quarter.js).
  */
 export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
@@ -152,7 +153,7 @@ export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
  * PURE: the house lot `spot` draws, its own: { sprite, house }. A lot laid with a chassis house
  * (`spot.house`: { chassis, config, facingRight }, a home-house.js style) draws that chassis; any
  * other lot draws its door deco (`spot.sprite`; house null). Every block today lays Tiny Speck's
- * meadow door decos (pol_ext_meadow), so no quarter lot has house lines yet.
+ * meadow and Alakol door decos, so a lot stands at most its flat roof (#1008).
  */
 export function lotHouse(spot) {
   const h = spot?.house;
@@ -183,10 +184,17 @@ export function drawnHouse(spot, row) {
   return lotHouse(spot);
 }
 
-/** PURE: the lines of the house lot `spot` draws (lotHouse), from its foot ({ lot, x, y } in the street's screen space: x - bounds.l, y - bounds.t). */
-export function lotHouseLines(spot, own = lotHouse(spot)) {
-  if (!own.house) return [];
-  return houseLines(own.house, spot.x, spot.y, { prefix: `${QUARTER_HOUSE_LINE_PREFIX}${spot.lot}-` });
+/**
+ * PURE: the lines of the house lot `spot` draws (lotHouse, or drawnHouse's `own`), from its foot ({ lot, x, y,
+ * w, h, sprite } in the street's screen space: x - bounds.l, y - bounds.t): a chassis house's style lines, or
+ * a door-deco house's flat roof read off its art (#1008 / #1009, lot-houses.js LOT_HOUSE_ROOFS: the Alakol
+ * and small meadow houses), drawn spot.w x spot.h and turned with the lot (lotMirrored `row`). Drawn
+ * for sale or claimed alike: what a player sees holds them.
+ */
+export function lotHouseLines(spot, own = lotHouse(spot), row = null) {
+  const prefix = `${QUARTER_HOUSE_LINE_PREFIX}${spot.lot}-`;
+  if (own.house) return houseLines(own.house, spot.x, spot.y, { prefix });
+  return lotHouseRoofLines(own.sprite || spot.sprite, spot.w, spot.h, { x: spot.x, y: spot.y, mirrored: lotMirrored(row), prefix });
 }
 
 /** The claimed lots' house lines now in the street's lines (engine.platforms), replaced on every draw. */
@@ -222,6 +230,8 @@ let pending = '';
 let pendingStreet = '';
 let qaExposed = false;
 let homesteaderDemoDone = false;
+/** QA (solo) #1008: &roofhouse done once a page. */
+let roofHouseDone = false;
 let quarterPurseSet = false;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer' && typeof document !== 'undefined';
@@ -372,7 +382,7 @@ function lotView(engine, at) {
     art._worldHitH = spot.h;
     art.roundPixels = true;
   }
-  if (row) houseLinesNow.push(...lotHouseLines(spot, own));
+  houseLinesNow.push(...lotHouseLines(spot, own, row));
   if (plateY == null) plateY = spot.y - top - 4;
   art.x = spot.x;
   art.y = spot.y;
@@ -1362,6 +1372,19 @@ export const quarterFeature = {
     if (!multiplayer(engine) && !homesteaderDemoDone && engine.param?.('homesteaderdemo') && engine.homeContext?.()?.owned === true) {
       homesteaderDemoDone = true;
       if (!slice.lot.lot) slice = { ...slice, lot: { street: QUARTERS[0].blocks[0].tsid, lot: blockLots(QUARTERS[0].blocks[0])[0], paid: 0 } };
+    }
+    // QA (solo) #1008: &roofhouse=<block>:<lot> (js/qa-roofs.js ?qa=roofs) holds that lot from before and
+    // makes its own house your house style, so the home street shows its flat roof.
+    const roofQA = String(engine.param?.('roofhouse') || '').split(':');
+    if (!multiplayer(engine) && !roofHouseDone && roofQA.length === 2 && engine.homeContext?.()?.owned === true) {
+      roofHouseDone = true;
+      const block = blockOf(roofQA[0]);
+      const lot = Number(roofQA[1]);
+      if (block && isQuarterLot(lot, blockLots(block)) && lotHouseOf(block.tsid, lot)) {
+        if (!slice.lot.lot) slice = { ...slice, lot: { street: block.tsid, lot, paid: 0 } };
+        soloHomeHouse = true;
+        syncLotHouse(engine);
+      }
     }
     // Online at home: what you hold (and whether your house style is your lot's house) from the site, for the house your street shows.
     if (multiplayer(engine) && engine.homeContext?.()?.inHome) askHeld(engine);

@@ -18,8 +18,8 @@
  * their home (`owned` is read as before).
  */
 
-import { isLotHouse, normalizeHouse } from './home-house.js?v=afe19449';
-import { blockOf, lotHouseOf } from './quarter.js?v=ee803af3';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=236e0f1e';
+import { blockOf, lotHouseOf } from './quarter.js?v=3eabb948';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';

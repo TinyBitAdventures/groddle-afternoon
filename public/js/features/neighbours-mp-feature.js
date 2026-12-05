@@ -115,16 +115,18 @@ import { runStreetTransition } from '../screen-fx.js?v=ac94655e';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=67edeead';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=832a4ba9';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=096a5209';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=54bd81a7';
+import { butlerApi } from './butler-feature.js?v=b9f2f469';
+import { towerRoofSpot } from './home-tower-feature.js?v=06248803';
+import { ROOF_HATCH_TEXT, roofHatchExit } from '../roof-hatch.js?v=5727928c';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=fff53785';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
-import { homeMusicFile } from '../homes.js?v=82c7267d';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=99fd87df';
+import { homeMusicFile } from '../homes.js?v=d6a506a0';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=ce03a441';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -195,12 +197,12 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=993465d4';
+} from '../neighbours-mp.js?v=7c2744d8';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=2e37ff84';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f30ae815';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
 import { worldPoint } from './world-drop-feature.js?v=13cb6586';
-import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';
+import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=2a1baf3c';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
@@ -212,6 +214,10 @@ const CLASS_FRONT = 'mp_home_front_door';
 const CLASS_TOWER = 'mp_home_tower';
 const CLASS_LIFT = 'mp_home_tower_elevator';
 const CLASS_TOWER_EXIT = 'mp_home_tower_exit';
+/** #1009: the top floor's roof hatch (home-tower-feature drawTowerHatch): out onto the Tower's top. */
+const CLASS_TOWER_HATCH = 'mp_home_tower_hatch';
+/** #1008: the top floor's roof hatch of a flat-roofed house (homes-feature visitorHomeScene): out onto its roof. */
+const CLASS_HOUSE_HATCH = 'mp_home_house_hatch';
 /** The door out of someone's apartment, back to its hall (js/apartment.js). */
 const CLASS_APT_EXIT = 'mp_home_apartment_door';
 /** R5 (G1313): a Door between the visited house's floors (furniture_door.js: no verb asks who you are). */
@@ -489,17 +495,17 @@ function createSession(engine, client) {
   }
 
   /** The visit scene for a room, through the loading card. */
-  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '' } = {}) {
+  async function show(room, { arrive = '', floor = 0, via = '', at = null, doorX = null, through = '', roofAt = null } = {}) {
     if (!visit) return;
     showing += 1;
     try {
-      await showScene(room, { arrive, floor, via, at, doorX, through });
+      await showScene(room, { arrive, floor, via, at, doorX, through, roofAt });
     } finally {
       showing -= 1;
     }
   }
 
-  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '' }) {
+  async function showScene(room, { arrive, floor, via, at, doorX = null, quiet = false, through = '', roofAt = null }) {
     const built = visitorHomeScene(engine, visit.view, room, { returnLabel: wayOutOf(visit.returnTo).label, floor, via, doorX });
     const tower = room === 'tower' ? visitorHomeState(visit.view).tower : null;
     const stop = tower ? elevatorStops(tower).find((row) => row.index === built.floor) : null;
@@ -509,6 +515,9 @@ function createSession(engine, client) {
     if (arrive === 'tower' && room === 'street' && Number.isFinite(visit.towerX)) x = visit.towerX;
     // G668: summoned, beside the summoner (inc_teleportation.js:660, x + 20), inside the room.
     if (at != null && Number.isFinite(Number(at))) x = Math.max(40, Math.min(built.width - 40, Math.round(Number(at))));
+    // #1008 / #1009: out of a roof hatch, standing on the roof from the scene's first frame.
+    const onRoof = typeof roofAt === 'function' ? roofAt(built) : null;
+    if (onRoof) x = onRoof.x;
     const scene = {
       tsid: visitSceneTsid(visit.owner, room, built.floor),
       label,
@@ -518,7 +527,7 @@ function createSession(engine, client) {
       background: built.background,
       platforms: built.platforms,
       walls: [],
-      spawn: { x, y: built.groundY },
+      spawn: { x, y: onRoof ? onRoof.y : built.groundY },
       returnTo: visit.returnTo,
       // #474: the visited home's own music, as at your own. #661: its street style now (the owner's
       // Change Style rebuilds this scene in place, G944), not the look it was bought in.
@@ -601,6 +610,7 @@ function createSession(engine, client) {
       const tw = visitorHomeState(visit.view).tower;
       const here = elevatorStops(tw).find((row) => row.index === visit.floor);
       t.lift = engine.register({ classId: CLASS_LIFT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Elevator', subtitle: `${here?.label || 'Ground Floor'} · ${towerStops(tw).length} stops`, sprite: spots.elevator, state: { owner: visit.owner } });
+      if (spots.hatch) t.hatch = engine.register({ classId: CLASS_TOWER_HATCH, featureId: NEIGHBOURS_MP_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.tower, sprite: spots.hatch, state: { owner: visit.owner } });
       if (spots.exit) t.exit = engine.register({ classId: CLASS_TOWER_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Exit', subtitle: `Back to ${homeStreetName(visit.name)}`, sprite: spots.exit, state: { owner: visit.owner } });
       // G795: the floor going up has its Workbench, and anyone here may help build it.
       if (spots.workbench) t.bench = engine.register({ classId: CLASS_BENCH, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Workbench', subtitle: `Construct ${TOWER_JOBS[floorJobFor(tw.floors)]?.title || 'a new floor'}`, sprite: spots.workbench, state: { owner: visit.owner } });
@@ -610,6 +620,7 @@ function createSession(engine, client) {
     } else {
       // Only the ground floor has the front door (homes_get_floor_config); every floor its Doors between floors (R5).
       if (spots.door) t.front = engine.register({ classId: CLASS_FRONT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Front Door', subtitle: `Back to ${homeStreetName(visit.name)}`, sprite: spots.door, state: { owner: visit.owner } });
+      if (spots.hatch) t.hatch = engine.register({ classId: CLASS_HOUSE_HATCH, featureId: NEIGHBOURS_MP_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.house, sprite: spots.hatch, state: { owner: visit.owner } });
       t.stairs = (spots.doors || []).map((d) => engine.register({ classId: CLASS_STAIRS, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Door', subtitle: d.label, sprite: d.sprite, state: { owner: visit.owner, dest: d.dest } }));
     }
     visit.targets = t;
@@ -1749,6 +1760,20 @@ function createSession(engine, client) {
     show('street', { arrive: 'tower' });
   }
 
+  /**
+   * #1008 / #1009: through the roof hatch of the visited house or Tower, onto its roof on the owner's street,
+   * placed there before the street is drawn (showScene roofAt): the house's roof lines are the street's
+   * (built.platforms); the Tower's top line is drawn with the Tower, so it is worked out from its foot.
+   */
+  function roofOut(kind) {
+    if (!visit || visit.room !== (kind === 'tower' ? 'tower' : 'interior')) return;
+    engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
+    const roofAt = kind === 'tower'
+      ? (built) => towerRoofSpot(visitorHomeState(visit.view).tower, { x: built.towerX, groundY: built.groundY })
+      : (built) => roofHatchExit(built.platforms, 0.5);
+    show('street', { arrive: kind === 'tower' ? 'tower' : 'door', roofAt });
+  }
+
   function knock() {
     if (!visit) return;
     if (visit.key || visit.letIn) return goInside();
@@ -2364,6 +2389,8 @@ function createSession(engine, client) {
       }
       if (target.classId === CLASS_TOWER) return [{ id: 'enter_tower', label: 'enter', tooltip: `Go inside ${target.label}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_APT_EXIT) return [{ id: 'go_back', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_TOWER_HATCH) return [{ id: 'tower_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.tower, enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_HOUSE_HATCH) return [{ id: 'house_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_EXIT) return [{ id: 'leave_tower', label: 'leave tower', tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // G795: tower_expander construct, "Construct a new floor" (anyone; the owner alone starts one).
       if (target.classId === CLASS_BENCH) return [{ id: 'construct', label: 'construct', tooltip: 'Construct a new floor', enabled: true, reason: '', primary: true }];
@@ -2377,6 +2404,8 @@ function createSession(engine, client) {
       if (String(verbId).startsWith('ride:')) rideTo(Number(String(verbId).slice(5)));
       else if (verbId === 'enter_tower') enterTower();
       else if (verbId === 'leave_tower') leaveTower();
+      else if (verbId === 'tower_roof') roofOut('tower');
+      else if (verbId === 'house_roof') roofOut('house');
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();

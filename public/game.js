@@ -4,10 +4,12 @@
  */
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
+// #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
+import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ccc32df3';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=445fb4b9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -595,7 +597,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=da6cb125';
+} from './js/player-save.js?v=04cef4e4';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -618,10 +620,10 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=82c7267d';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=b386febb';
-import { houseLabel, shownHouse } from './js/home-house.js?v=afe19449';
-import { houseThumb } from './js/ui/house-picker.js?v=d3c95924';
+} from './js/homes.js?v=d6a506a0';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=b0b36cfc';
+import { houseLabel, shownHouse } from './js/home-house.js?v=236e0f1e';
+import { houseThumb } from './js/ui/house-picker.js?v=831e7f92';
 import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
@@ -723,7 +725,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4c92a4b1';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=c1d2141b';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=b2acae35';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -797,7 +799,7 @@ import { loadStreetExt } from './js/street-ext.js?v=2bc8e39a';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=c0523a6e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=e8d535a7';
+import { bootHouseFile } from './js/house-file-loader.js?v=c57a7deb';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -944,6 +946,7 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=25309ad0';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
@@ -1244,7 +1247,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=887fc88e';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3e8ebff4';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1253,7 +1256,7 @@ import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, render
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=b71f4de9';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=b2ff3183';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -16774,7 +16777,9 @@ const engine = {
   /** Rebuild the current home room in place (decorate / cultivate changes). */
   async refreshHomeScene(opts = {}) {
     if (!homeIsInstanced()) return false;
-    await renderHomeScene(homeState.room, { spawnX: player?.x, arrive: 'exact', inPlace: true, ...opts });
+    // #1008: standing on something (a roof, a porch), the avatar stays on it through the rebuild.
+    const keepY = player?.onGround === true && Number.isFinite(player.y) ? { spawnY: player.y } : {};
+    await renderHomeScene(homeState.room, { spawnX: player?.x, arrive: 'exact', inPlace: true, ...keepY, ...opts });
     return true;
   },
   /** The persistent per-street world slot (gardens, trees, rocks). */
@@ -17341,7 +17346,9 @@ const engine = {
       homeState.inHome = true;
       // Your apartment is a room of your home as the house is (features/homes-feature.js apartmentScene).
       homeState.room = tsid === HOME_STREET_TSID ? 'street' : 'interior';
-      const load = () => renderHomeScene(homeState.room, { spawnX: opts.spawnX });
+      // #1009: a roof hatch's way out names the spot on the roof (spawnX, spawnY), taken exactly.
+      const at = Number.isFinite(opts.spawnY) && Number.isFinite(opts.spawnX) ? { spawnY: opts.spawnY, arrive: 'exact' } : {};
+      const load = () => renderHomeScene(homeState.room, { spawnX: opts.spawnX, ...at });
       // G249: a feature's own door into a home place (the Tower's) shows the home card.
       const ok = await enterResult(() => (opts.pol ? showLocationTransition({ pol: opts.pol, load }) : load()), { say, warn, label: 'your home' });
       if (!ok) Object.assign(homeState, was);
@@ -28933,7 +28940,8 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   if (player) {
     const sceneX = homeScene?.spawnFor?.(opts);
     player.x = Number.isFinite(sceneX) ? sceneX : Number.isFinite(opts.spawnX) ? opts.spawnX : room === 'interior' ? 1030 : 250;
-    player.y = GROUND_Y;
+    // #1009: out of a roof hatch, standing on the roof from the first frame (the camera below is set from it).
+    player.y = Number.isFinite(opts.spawnY) ? opts.spawnY : GROUND_Y;
     player.vx = 0;
     player.vy = 0;
     player.onGround = true;
@@ -39655,7 +39663,16 @@ async function main() {
     if (features.query('arrivalQuiet', engine) !== true) {
       // A phone has no keyboard: its toast names the street only (PHONEKEYS, style.css).
       toast(`${currentStreet?.label || 'Hechey Track'} loaded.${TOUCH_PHONE ? '' : ' Press L for look · G for map.'}`);
-      pushActivity(`A new afternoon begins on ${currentStreet?.label || 'Hechey Track'}.`);
+      // #1005: by the clock, "in" a house, Tower floor, apartment or interior and "on" a street (js/arrival-line.js).
+      pushActivity(arrivalLine(currentStreet?.label, {
+        now: dametimeDisplayNow(),
+        inside: arrivalInside({
+          tsid: currentStreetTsid,
+          homeInstanced: homeIsInstanced(),
+          interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
+          isHouse: currentStreet?.isHouse === true,
+        }),
+      }));
     }
     // G1328 (#726): a browser zoomed far out draws the HUD tiny; one notice, once per browser, says how to
     // reset it (js/zoom-hint.js; after the arrival line, and again on a later resize until it has shown).

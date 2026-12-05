@@ -5879,7 +5879,7 @@
   },
   {
    "id": "quarter-house-lines",
-   "title": "A claimed quarter lot stands the lines of the house it draws: a chassis house's porches, steps and branches (and things set on them where the source line holds items), as on the home street; a door-deco house adds none",
+   "title": "A quarter lot stands the lines of the house it draws: a chassis house's porches, steps and branches (and things set on them where the source line holds items), as on the home street; a door-deco house only its flat roof (flat-roof-lines)",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -5896,8 +5896,8 @@
      "symbol": "drawnHouse"
     }
    ],
-   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot draws its owner's one house style (Austin 2026-12-05): their Glitch house, or its own house (#775, as Glitch's inc_pols.js 65-123) when they picked it in Customize your house, and stands that same house's lines (quarter-feature.js drawnHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow houses) adds none.",
-   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house; Austin 2026-11-29 (#807): the owner's house by default; Austin 2026-12-05: one house style on the home street and the lot alike",
+   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot draws its owner's one house style (Austin 2026-12-05): their Glitch house, or its own house (#775, as Glitch's inc_pols.js 65-123) when they picked it in Customize your house, and stands that same house's lines (quarter-feature.js drawnHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow and Alakol houses) adds only a flat roof read off its art (flat-roof-lines, Austin 2026-12-05), drawn for sale or claimed.",
+   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house; Austin 2026-11-29 (#807): the owner's house by default; Austin 2026-12-05: one house style on the home street and the lot alike; Austin 2026-12-05 (#1008): flat roofs only",
    "rows": []
   },
   {
@@ -6411,7 +6411,7 @@
      "symbol": "housePickerModel, housePickerChoose"
     }
    ],
-   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a player has one house style, shown wherever their house is drawn: their home street, their Quarter lot, and both as visitors see them. Customize your house always offers Glitch's ten styles; a lot holder also gets their lot's own house (its block's house deco) as one more card, so a quarter's own house is a reason to pick that quarter. Picked, it stands on the home street drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), the Mailbox and signpost clear, no parts or lines (Randomize off; Flip turns it, Austin 2026-12-04), and the lot draws its own deco (turned with it). The home keeps its last Glitch style, so picking one again or selling the lot brings it back (the pick goes with the lot: solo the quarter slice's homeHouse, online the site's home_house). Migration: v0.94.0 picks (site home_house 1, a save's lotHouse marked picked) keep the quarter house; every other player shows their Glitch style everywhere, so a lot that was plain (#807's look, gone) now shows its owner's style, and Isalan Interval's lots no longer start plain. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse and the block rows' homeHouse), never from a save; apartments are doors only.",
+   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a player has one house style, shown wherever their house is drawn: their home street, their Quarter lot, and both as visitors see them. Customize your house always offers Glitch's ten styles; a lot holder also gets their lot's own house (its block's house deco) as one more card, so a quarter's own house is a reason to pick that quarter. Picked, it stands on the home street drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), the Mailbox and signpost clear, no parts, no lines but a flat roof's (flat-roof-lines) (Randomize off; Flip turns it, Austin 2026-12-04), and the lot draws its own deco (turned with it). The home keeps its last Glitch style, so picking one again or selling the lot brings it back (the pick goes with the lot: solo the quarter slice's homeHouse, online the site's home_house). Migration: v0.94.0 picks (site home_house 1, a save's lotHouse marked picked) keep the quarter house; every other player shows their Glitch style everywhere, so a lot that was plain (#807's look, gone) now shows its owner's style, and Isalan Interval's lots no longer start plain. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse and the block rows' homeHouse), never from a save; apartments are doors only.",
    "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Austin 2026-12-05 (lane house1205): \"The housing customize style is too complex. It shouldn't be possible to display one thing for the quarter but another on your street. Let's remove the ability to present the quarter style vs your own but keep the ability to pick the location/quarter style only as an option at those specific locations. That gives players a reason to pick one location over another and a reason to optionally pick that unique location style.\" (replaces #1004's two separate choices and #807's Lot look). Every quarter; apartments are doors only",
    "rows": [
     "G1186"
@@ -10390,6 +10390,148 @@
    ],
    "why": "Glitch set a stack on the plat under the pointer only when x was inside the plat's ends (HandOfDecorator.as 1003-1008, PlatformLine.as getClosestToXYObject), and the firebox plat is 25 to 37 px wide in most styles against an opening drawn about 60 px wide, so the Fire Tabletop Decoration fell to the floor when let go over the visible firebox off its middle (live chat 2026-12-02, flask). Ours: each style's hearth reaches across its opening as drawn (measured on the @3x art at the hearth); things rest anywhere along it.",
    "ruling": "Austin 2026-12-04 (live chat)",
+   "rows": []
+  },
+  {
+   "id": "arrival-line-follows-clock",
+   "title": "The Activity line a load leaves follows the Groddle clock and the place: \"A new morning|afternoon|evening|night begins in|on <place>\"",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/arrival-line.js",
+     "symbol": "arrivalLine, arrivalInside, partOfDay, DAY_PARTS"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "pushActivity(arrivalLine(...)) after the street loads"
+    }
+   ],
+   "why": "Glitch's loading card said \"Entering\" or \"Welcome to\" a place (glitch-client LoadingLocationView.as 137, 143). The remake wrote its own pun, \"A new afternoon begins on <street>\", on every load at any hour and in any place since the first commit (#1005, compostghost). It now names the part of the Groddle day by the clock the HUD shows (morning 5 to 12, afternoon 12 to 18, evening 18 to 21, night 21 to 5, with the world light's phases in game-day.js daylightState) and says \"in\" a house, Tower floor, apartment (yours, a visit's, an apartment tower's lobby or floor) or an interior street, \"on\" a street, home streets included.",
+   "ruling": "Austin 2026-12-05 (#1005): \"follow the clock\"; in for houses, Tower floors, apartments and interiors, on for streets including Your Home Street",
+   "rows": []
+  },
+  {
+   "id": "flat-roof-lines",
+   "title": "A flat-roofed Quarter house stands its roof: the five Alakol houses and the five small meadow houses hold a player on top, on their block and on a home street, and walking off the edge is a fall to the street",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/lot-houses.js",
+     "symbol": "LOT_HOUSE_ROOFS, lotHouseHasRoof, lotHouseRoofLines"
+    },
+    {
+     "file": "public/js/home-house.js",
+     "symbol": "houseLines (the lot house)"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "lotHouseLines, lotView"
+    }
+   ],
+   "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 compostghost, #1009 Dr Flavius asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here.",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
+   "rows": []
+  },
+  {
+   "id": "tower-flat-top-line",
+   "title": "A Tower with a flat top stands it: the Tree Tower's sawn stump, the Quarry Tower's level rock tops and the Adobe Tower's battlements and beamed roof hold a player, riding up with every floor and turned by Flip",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-tower.js",
+     "symbol": "TOWER_FLAT_TOPS, TOWER_ROOF_PREFIX, towerRoofLines"
+    },
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "setTowerRoofLines, drawExterior, spawnStreet, visitorTowerView"
+    }
+   ],
+   "why": "Glitch's Tower stood no lines outside (furniture_tower_chassis.js 466-473 getPlatsAndWalls; catalog_furniture.js gives the chassis plats {}). Classed from every style's Top Floor art (composeTower, facing right, silhouette read column by column): flat are Tree 5 (sawn stump), Quarry 1 and 3 (level rock, 3 between raised corners) and Adobe 1 (battlements) and 3 (log beams). Not flat: the Tower's mansard domes (1, 2, 5, 6, a railed walk on each dome's crown) and slate gables (3, 4, 7), the Tree Tower's flower caps, hollow stump and leafy crowns, Quarry 2's posts and rope, every Mushroom cap, the Spaceship funnels and Adobe 2's rounded top. The line rides on the top article (one floor higher per floor) on the owner's home street and a visitor's view of it; as the apartment balcony's ledge (#854) it is landed on from below and walked off, players only. Getting up: a two-floor Tower's top is 229 to 257 px up and a three-floor one's about 300 to 330, a triple jump; four floors about 375 to 405 (Medium or Big 'Un Triple Jump), five about 450 to 485 (Big 'Un only); six to nine floors (520 to 790 px) no jump reaches, only levitation, or a jump from a flat house roof beside it.",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
+   "rows": []
+  },
+  {
+   "id": "rooftop-jump-off",
+   "title": "Jumping off a flat roof or Tower top lands like the apartment balcony's jump off: a thump, a happy face and, the first time, the same quiet Activity line",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rooftop.js",
+     "symbol": "ROOF_JUMP, roofUnder, roofJumpStep"
+    },
+    {
+     "file": "public/js/features/balcony-jump-feature.js",
+     "symbol": "landedOff, roofWatch (onTick), save/restore roofFound"
+    },
+    {
+     "file": "public/js/lot-houses.js",
+     "symbol": "lotHouseRoofLines (roof: true)"
+    },
+    {
+     "file": "public/js/home-tower.js",
+     "symbol": "towerRoofLines (roof: true)"
+    }
+   ],
+   "why": "Glitch had no roofs to stand on (flat-roof-lines, tower-flat-top-line) and no jump off anything. The apartment balcony's jump off (#854, apartment-balcony-jump) is the model and its code is shared: a roof's lines carry `roof: true`; leaving one and coming down at least 120 px below it (not a hop between a roof's own tiers, never a ladder climbed down) ends in balcony-jump-feature.js landedOff, the balcony's own landing: FOX_BAIT_LAND, a happy face, and the first time (saved apart from the balcony's first fall) its quiet line \"Wheee! That was one way down.\" No verb, no hint, as the balcony. The street is already under the roof, so there is no hand-over.",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
+   "rows": []
+  },
+  {
+   "id": "rooftop-stargazing",
+   "title": "Stargazing on a roof: stand still on a flat roof or Tower top at night and the camera eases up into the sky, with a lone shooting star now and then",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rooftop.js",
+     "symbol": "STARGAZE, stargazeStep, stargazeGap, easeLook"
+    },
+    {
+     "file": "public/js/features/rooftop-feature.js",
+     "symbol": "rooftopFeature"
+    },
+    {
+     "file": "public/js/features/meteor-shower-feature.js",
+     "symbol": "stargazeStar"
+    }
+   ],
+   "why": "Glitch had no roofs to stand on and no meteors (meteor-shower is ours too). Standing still on a roof line (rooftop.js roofUnder) for 2 s under the clock's night sky (its stars at least 0.6: meteorStrength) eases the camera 240 world px up (engine.setCameraLook, as Camera Mode looks), and a lone shooting star (meteor-shower.js's console star, drawn locally) crosses 3 s after you settle and then every 25 to 45 s, on this page alone (online too; other players do not see your stars). The night's own shower or an administrator's comes first: no lone star over it. Moving, stepping off or a lighter sky eases the camera back; Camera Mode keeps its own look. Nothing is said and nothing is given: no mood, no achievement (a mood source Glitch never had would be an economy call for Austin).",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
+   "rows": []
+  },
+  {
+   "id": "roof-hatch",
+   "title": "A small roof hatch in the top floor's ceiling of every flat-roofed house and of a Tower too tall to jump onto: Climb out onto the roof, onto the building's own roof on its street",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/roof-hatch.js",
+     "symbol": "TRIPLE_JUMP_RISE, towerNeedsHatch, towerHatchX, houseHatchX, roofHatchExit, ROOF_HATCH"
+    },
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "drawRoofHatch, drawTowerHatch, towerRoofSpot, climbOutOfTower"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "houseRoofHatch, climbOutOfHouse, houseHatchRoomX (and a visitor's floors)"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "CLASS_TOWER_HATCH, CLASS_HOUSE_HATCH, roofOut (a visitor's)"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "engine.enter spawnY, renderHomeScene opts.spawnY, refreshHomeScene keeps a standing avatar's y"
+    }
+   ],
+   "why": "Glitch's homes had no roof to go to. A small hatch (Tiny Speck's ladder_int_hole_cover at 96 x 47, no ladder) sits in the ceiling of the top floor of every flat-roofed house style (the five Alakol and five small meadow houses, lot-houses.js LOT_HOUSE_ROOFS), whatever its floor count (a one-floor house: the ground floor), nearest the room's middle and clear of its Doors, front door and ceiling pieces; and of a flat-topped Tower whose top stands higher than the best triple jump rises (500 px, the reach runs' own jump, js/builder/reach-graph.js runArc at UNREACHED_JUMP 1.8, less the 8 px tight margin: six floors and up), in the floor's middle. Its reach box reaches down to a player standing under it. Climb out onto the roof leaves with the door's short card and stands you on the building's own roof line on its street (a house's terrace when it has two), placed there before the street's first frame and the camera set from it (engine.enter spawnY): no frame at the door, no camera slide. From there stargazing and walking off are the outdoor roof's own. The owner and a visitor inside alike.",
+   "ruling": "Austin 2026-12-05 (#1009): \"The escape hatch might be useful for large buildings, like towers that are too high to jump up to. But I want it to be very small, not a ladder to the escape hatch, but just a small little escape hatch up top that they can access.\" And: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\" Austin 2026-12-05, inside a one-floor flat house: no way up (\"does a 2nd floor have to be built first?\"); the lead: the same small hatch on the top floor of every flat-roofed house style, whatever its floor count, and out onto the roof with no frame at the door.",
    "rows": []
   }
  ]

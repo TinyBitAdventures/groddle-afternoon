@@ -11,7 +11,7 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TOWER_BOX_UID_BASE, boxPlaceOf, boxSiteUid } from '../public/js/home-storage.js?v=2b8a08cf';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=f454d4a5';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=d2433483';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
@@ -83,7 +83,7 @@ describe('a visitor on a Tower floor sees its boxes at the site\'s price and buy
 
   it('a Tower floor hands the storage feature its pieces', () => {
     assert.match(read('public/js/features/neighbours-mp-feature.js'), /else if \(room === 'tower'\) engine\.query\?\.\('homeStorageVisit', \{ owner: visit\.owner, name: visit\.name, room, floor: visit\.floor, construction: visit\.construction, key: visit\.key, spots \}, engine\);/);
-    assert.match(read('public/js/features/homes-feature.js'), /return \{ elevator, exit, workbench, gardens: \[\], pieces, roomX: 0 \};/);
+    assert.match(read('public/js/features/homes-feature.js'), /return \{ elevator, exit, workbench, (hatch, )?gardens: \[\], pieces, roomX: 0 \};/);
   });
 });
 
