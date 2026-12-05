@@ -10680,6 +10680,28 @@
    ],
    "why": "#1026: a pack whose slots all hold bags puts what arrives into a bag, and a closed bag's stacks are not on the page. Glitch showed the move by flying the item's icon to the closed bag's slot (PackDisplayManager.as translateSlotCenterToGlobal 1039-1065, AnnouncementController.as 1310-1331), but its lines never named the bag. Lane bagline1205 names it and lights the slot; nothing changes where things go.",
    "rows": []
+  },
+  {
+   "id": "shared-sno-cone-bemoan-lines",
+   "title": "Two lines for bemoaning a Sno Cone on the shared ground online: \"Wait a moment, you are still bemoaning a sno cone.\" while one bemoan is waiting on the server, and \"You can't bemoan that right now.\" when there is no server to ask",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/drops-mp.js",
+     "symbol": "DROP_TEXT.bemoaning"
+    },
+    {
+     "file": "public/js/sno-cones.js",
+     "symbol": "SNO_CONE_TEXT.bemoanOff"
+    },
+    {
+     "file": "public/js/features/sno-cones-feature.js",
+     "symbol": "bemoanDroppedSnoCone"
+    }
+   ],
+   "why": "#1023 (R50): a cone dropped online lies on the shared ground, so bemoaning it is asked of the realtime server (ground_bemoan, drops_cones.go) and settled there. Glitch had one server and no wait to speak of: sno_cone_blue.js verbs.bemoan 82-98 gave 19 iMG a cone and apiDelete 334-338 took it at once, with no line for a bemoan in flight or a server that could not be reached. Lane cone1205 adds those two lines, in the shape of drops-mp's other one-at-a-time lines; the bemoan itself, its iMG and Glitch's own line are the source's.",
+   "rows": []
   }
  ]
 }

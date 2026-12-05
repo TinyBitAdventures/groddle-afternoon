@@ -434,6 +434,7 @@
     "ours: // #831, ours (Austin's ruling 2026-11-30): told once, the": "tower-floor-pickup-hint",
     "ours: a moment, you are still moving something.', // ours, one move at a time": "ours-drops",
     "ours: by: (name) => `Dropped by ${name}`, // ours": "remake-copy",
+    "ours: moment, you are still bemoaning a sno cone.', // ours, #1023: one bemoan at a": "shared-sno-cone-bemoan-lines",
     "ours: moment, you are still picking something up.', // ours, one pickup at a time": "home-stack-marks"
   },
   "public/js/eat-pick.js": {
@@ -874,6 +875,9 @@
     "ours: went (js/meteor-shower.js meteorOnScreen; ours):": "meteor-shower",
     "remake-own: * A remake addition (inventions: camera-whole-house): Glitch's": "camera-whole-house",
     "remake-own: snapFileName) and Close (openDownload). A remake addition": "camera-solo-download"
+  },
+  "public/js/features/sno-cones-feature.js": {
+    "ours: busy) drops-mp said why; no server at all: ours.": "shared-sno-cone-bemoan-lines"
   },
   "public/js/features/street-furniture-feature.js": {
     "invented: // Ours (inventions: ground-note-report): a note somebody else wrote": "ground-note-report",
@@ -1864,6 +1868,9 @@
     "ours: // Hidden by moderators (ours, inventions snap-report-hide; the site's": "snap-report-hide",
     "remake-own: * device instead of the site (snapFileName); a remake addition (inventions:": "camera-solo-download",
     "remake-own: CAPTION_MAX).join('')); // the remake's own word filter (the site's Snaps::caption": "word-filter"
+  },
+  "public/js/sno-cones.js": {
+    "ours: \"You can't bemoan that right now.\", // ours (#1023): a shared cone with no server to": "shared-sno-cone-bemoan-lines"
   },
   "public/js/solo-feats.js": {
     "not-source: vog_text, url, epic_id, game_day). Goals are not in GSJS:": "ours-solo-feats",
