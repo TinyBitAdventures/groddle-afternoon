@@ -9,9 +9,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROUTE_TEXT } from '../public/js/map-routes.js?v=d76a3c2c';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=56dd0319';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=a6a4ad4a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=bf926107';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

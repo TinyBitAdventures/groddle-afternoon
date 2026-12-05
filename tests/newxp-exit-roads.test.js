@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=25fa97ee';
+import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=17bb6927';
 import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=0d267c70';
-import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=c1d2e4cc';
+import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=a9316e4f';
 import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 
 const root = join(import.meta.dirname, '..');

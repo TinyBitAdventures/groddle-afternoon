@@ -27,9 +27,9 @@ import {
   pickHole,
 } from '../random-holes.js?v=e979c4ae';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
-import { groundAt } from '../street-arrival.js?v=1536a94f';
-import { streetWidth } from '../street-model.js?v=a9a05f9d';
-import { AVATAR_BODY_H } from '../avatar-step.js?v=fbed9b80';
+import { groundAt } from '../street-arrival.js?v=619ab9b7';
+import { streetWidth } from '../street-model.js?v=c2032552';
+import { AVATAR_BODY_H } from '../avatar-step.js?v=8d5344ca';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=612c749b';
 import { qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 

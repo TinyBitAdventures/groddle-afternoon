@@ -19,8 +19,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { GROUND_RULE_TEXT, RARE_ITEM_CLASSES, groundPickupRule, isGreetingStreet, rarePickupRule } from '../public/js/ground-rules.js?v=2747a2ff';
-import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=182db87b';
+import { GROUND_RULE_TEXT, RARE_ITEM_CLASSES, groundPickupRule, isGreetingStreet, rarePickupRule } from '../public/js/ground-rules.js?v=bddac5f9';
+import { groundRulesFeature } from '../public/js/features/ground-rules-feature.js?v=3bfb0256';
 import { HOME_MACHINE_TEXT, PART_DROP_RADIUS, partDropMachine } from '../public/js/home-machines.js?v=5787f828';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=r64rare';

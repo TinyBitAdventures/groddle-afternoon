@@ -9,7 +9,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HELL_LOCATION } from '../public/js/hell.js?v=e64460bc';
-import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=a9a05f9d';
+import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=c2032552';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const hole = HELL_LOCATION.hellHole;

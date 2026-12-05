@@ -20,13 +20,13 @@
  *
  *   createWalkMode(ctx) -> { active, toggle(), start(), stop({ here }), key(e), dropAt(p), tick(frames), state() }
  */
-import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=fbed9b80';
+import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=8d5344ca';
 import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMount, dampingAlpha } from '../movement.js?v=880d972a';
-import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=a9a05f9d';
+import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=c2032552';
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=ad801376';
 import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=fb921bf4';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=612c749b';
-import { floorUnder } from './zone.js?v=cddeed9c';
+import { floorUnder } from './zone.js?v=ccb7fa24';
 
 /** Where the feet sit in the view while walking: a little under the middle, as the game frames them. */
 export const FEET_IN_VIEW = 0.66;
@@ -202,7 +202,7 @@ export function createWalkMode(ctx) {
     if (!s) return null;
     const key = `${ctx.streetId()}|${ctx.version()}`;
     if (world && worldFor === key) return world;
-    if (!reach) reach = await import('./reach-graph.js?v=e9938eba');
+    if (!reach) reach = await import('./reach-graph.js?v=780a1110');
     world = reach.streetWorld(s);
     worldFor = key;
     return world;

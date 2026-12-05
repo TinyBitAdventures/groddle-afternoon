@@ -16,7 +16,7 @@
       "assets/content/signpost-graph.json": "d01c65c3",
       "assets/content/sound-keys.json": "c35c84c8",
       "assets/content/street-arrivals.json": "41a3f0a3",
-      "assets/content/street-ecology.json": "6278f0af",
+      "assets/content/street-ecology.json": "f2a44177",
       "assets/content/style-profiles.json": "5c4d6995",
       "assets/content/trade-items.json": "30095d82",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated.webp": "540a25bf",

@@ -4,7 +4,7 @@
  * decos are world space; decos on every other layer are layer-local, offset each frame by
  * parallax). No DOM, no Pixi.
  */
-import { worldToScreen, screenToWorld } from '../street-model.js?v=a9a05f9d';
+import { worldToScreen, screenToWorld } from '../street-model.js?v=c2032552';
 import { withoutZoneConnects } from '../zone-streets.js?v=b40010d5';
 
 /** Fields a builder street never carries (schema $defs/draftStreet; feature-owned or events). */

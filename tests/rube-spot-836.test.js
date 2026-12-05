@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformsScreen, streetWidth, wallsScreen } from '../public/js/street-model.js?v=a9a05f9d';
+import { platformsScreen, streetWidth, wallsScreen } from '../public/js/street-model.js?v=c2032552';
 import { streetCanHostRube } from '../public/js/rube.js?v=0b98cc11';
 import { isInHell } from '../public/js/hell.js?v=e64460bc';
 import { navStepPoint } from '../public/js/nav-graph.js?v=1b4ad0b8';
@@ -29,7 +29,7 @@ import {
   rubePath,
   rubeReaches,
   rubeSpawnSpot,
-} from '../public/js/rube-path.js?v=10923559';
+} from '../public/js/rube-path.js?v=f3aef17a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(ROOT, 'public');

@@ -23,8 +23,8 @@ import {
   SKIRT_BAND,
   SKIRT_FADE_DEPTH,
   SKIRT_SLIDE_MAX,
-} from '../public/js/street-render.js?v=22c8bc40';
-import { streetHeight, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
+} from '../public/js/street-render.js?v=47d86530';
+import { streetHeight, streetWidth } from '../public/js/street-model.js?v=c2032552';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const street = (tsid) =>

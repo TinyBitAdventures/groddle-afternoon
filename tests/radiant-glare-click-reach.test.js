@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=4a16bf56';
-import { avatarHeadReach } from '../public/js/street-model.js?v=a9a05f9d';
+import { avatarHeadReach } from '../public/js/street-model.js?v=c2032552';
 import { inVerbReach, verbRange } from '../public/js/walk-over.js?v=2e13eecb';
 import { litByTier, radiantLayout, walkable } from '../public/js/quest-rooms/radiant-glare.js?v=1f290759';
 

@@ -52,13 +52,13 @@
 
 import { isCostume } from './pot-luck.js?v=e704c060';
 import { GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
-import { INCUBATION } from './animal-husbandry.js?v=ccfe8e11';
-import { isStandable } from './street-model.js?v=a9a05f9d';
-import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=a5a21638';
+import { INCUBATION } from './animal-husbandry.js?v=80422240';
+import { isStandable } from './street-model.js?v=c2032552';
+import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=71ba8e0f';
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES } from './heli-kitties.js?v=e4af4096';
 import { CRAB_WALK } from './crabs.js?v=887b13dc';
 import { FIRE_DRAGON_WALK } from './fire-dragon.js?v=b7f3d751';
-import { walkSurfaceY } from './walk-surface.js?v=ba5ef893';
+import { walkSurfaceY } from './walk-surface.js?v=d0535a20';
 import { EAT_PAUSE_MS } from './animal-mood.js?v=c8cc8797';
 import { CHICKEN_PAUSE_STATES } from './chicken-idles.js?v=cdf5ab9c';
 

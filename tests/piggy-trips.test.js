@@ -22,14 +22,14 @@ import {
   piggyWalkAt,
   tripBaseTime,
   tripFrom,
-} from '../public/js/street-creatures.js?v=45127552';
+} from '../public/js/street-creatures.js?v=e6169dad';
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
-import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a5a21638';
+import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=71ba8e0f';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
-import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=1d353e19';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=8ff350fd';
+import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=1bc1a577';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=672d1030';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=b8ea30df';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=27d96846';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -231,7 +231,7 @@ describe('a Piggy\'s trip: the feature', () => {
 
 describe('a Piggy\'s trip: animal mood', () => {
   it('a worked tree goes to the server once; the server\'s "ate" is the chew and "Yum!", never a walk of this page\'s own', async () => {
-    const { animalMoodFeature } = await import('../public/js/features/animal-mood-feature.js?v=e3f32a49');
+    const { animalMoodFeature } = await import('../public/js/features/animal-mood-feature.js?v=acf76e1e');
     const said = [];
     const asked = [];
     const pig = { classId: 'npc_piggy', animalKey: 'G1:npc_piggy:0', state: { mood: 1, hunger: 4 }, sprite: { x: 100, y: 900, scale: { x: 1 }, range: 90, vx: 0.4, visible: true, destroyed: false } };

@@ -59,7 +59,7 @@ import { cultivationDef } from '../public/js/home-cultivation.js?v=1c9647f6';
 import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=0d267c70';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=7a600707';
 import { routeGraph } from '../public/js/street-graph.js?v=cc65fda1';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f1f6c55a';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=62f2318d';
 

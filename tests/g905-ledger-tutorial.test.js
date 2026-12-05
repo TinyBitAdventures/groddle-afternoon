@@ -12,11 +12,11 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
-import { PRACTICE_TOOLS, TRAINING2_DRINKS, TRAINING2_FOOD } from '../public/js/newxp.js?v=25fa97ee';
+import { PRACTICE_TOOLS, TRAINING2_DRINKS, TRAINING2_FOOD } from '../public/js/newxp.js?v=17bb6927';
 import { EZ_FOOD, EZ_KNIFE_AND_BOARD, SOIL_TOOLS } from '../public/js/practice-streets.js?v=557238c1';
 import { AWARD_ITEM } from '../public/js/funpickle.js?v=95796317';
 import { MUSICBLOCK_ENDGAME_GIFT, START_STREET_MUSICBLOCKS } from '../public/js/musicblocks.js?v=8fa29ce7';
-import { musicblocksFeature } from '../public/js/features/musicblocks-feature.js?v=b96abe96';
+import { musicblocksFeature } from '../public/js/features/musicblocks-feature.js?v=69a6428f';
 import { HAS_PHP, PHP } from './php.js';
 
 const hasPhp = HAS_PHP;

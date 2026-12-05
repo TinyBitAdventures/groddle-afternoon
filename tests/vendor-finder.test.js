@@ -9,11 +9,11 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=4a20e1e5';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=75d1d7e9';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a5a21638';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=6133f73e';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=71ba8e0f';
 import { findRoute } from '../public/js/map-routes.js?v=d76a3c2c';
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=b8ea30df';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 import { selectVendorProfile } from '../public/js/vendor.js?v=2b5adbea';
 
 const PUB = new URL('../public/', import.meta.url);

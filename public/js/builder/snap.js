@@ -10,7 +10,7 @@
  *
  * Everything here works in world space (the numbers the inspector shows). Pure.
  */
-import { isStandable, platformYAt } from '../street-model.js?v=a9a05f9d';
+import { isStandable, platformYAt } from '../street-model.js?v=c2032552';
 
 export const SNAP_PX = 30;
 export const GRID_PX = 10;
