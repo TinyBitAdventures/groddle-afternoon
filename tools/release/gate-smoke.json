@@ -1,0 +1,15 @@
+{
+  "about": "The browser tests every release gate runs whatever changed (tools/release/gate.mjs): together they cover both interfaces, a phone in WebKit, the loading card, the pack and verb menu, a house and the online page. Seconds: each file's own work in the 2026-12-05 suite logs, without its wait for the browser lock. The real two-player check stays tools/qa/online-smoke.mjs --local.",
+  "tests": [
+    { "file": "tests/loading-card-wide.test.js", "seconds": 18, "covers": "the loading card, Modern and Classic, desktop and a phone (Chrome)" },
+    { "file": "tests/classic-places-esc-1202.test.js", "seconds": 16, "covers": "Classic: the hub, the places picker and Esc (Chrome 1280x800)" },
+    { "file": "tests/menu-icons-set.test.js", "seconds": 18, "covers": "the Modern Menu and its icons, and Classic's (Chrome)" },
+    { "file": "tests/newxp-boot-925.test.js", "seconds": 14, "covers": "a new character boots into the game (Chrome)" },
+    { "file": "tests/r685-panel-safe-top.test.js", "seconds": 11, "covers": "an iPhone in WebKit: the Menu windows clear the status bar" },
+    { "file": "tests/pack-bag-touch.test.js", "seconds": 61, "covers": "the pack's bags by touch in WebKit, an iPad on its side in Classic" },
+    { "file": "tests/act-locked-verb-1202.test.js", "seconds": 15, "covers": "the verb menu and Act on a phone, Modern (Chrome)" },
+    { "file": "tests/map-home-card-918.test.js", "seconds": 17, "covers": "a house and its home street: the Map's home card, going in and out (Chrome)" },
+    { "file": "tests/social-drawer.test.js", "seconds": 14, "covers": "the online page's top bar and Social drawer on phones, online mode (Chrome)" },
+    { "file": "tests/bfcache-realtime-689.test.js", "seconds": 27, "covers": "the online client: ticket, socket and hello again after Back (Chrome)" }
+  ]
+}
