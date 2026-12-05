@@ -423,6 +423,20 @@ export const readRepair = () => new Set(existsSync(REPAIR_PATH) ? Object.keys(JS
 export const CUT_PATH = join(ROOT, 'tools/street-ext/cut.json');
 export const CUT_ABOUT = 'Streets whose extension cuts its walking layers\' own art at the end (END CUT, tools/street-ext/build.mjs, #940): art the end hides showed past it. Each: what the end showed (layer: px of rows). node tools/street-ext/build.mjs --cut-list lists candidates; a listed street ships only when its sweep passes.';
 export const readCut = () => new Set(existsSync(CUT_PATH) ? Object.keys(JSON.parse(readFileSync(CUT_PATH, 'utf8')).streets || {}) : []);
+/**
+ * MEND (lane ext6, v0.95): the REPAIR rules and one more, for the streets in tools/street-ext/mend.json
+ * (those that failed the gate after the REPAIR rules or never had them); every other street keeps its bytes.
+ *   STRADDLE COLOUR: STRADDLE also reads a copy cut at the clip against the end's own front art where
+ *     that art is solid but another colour (more than HIDDEN_COLOUR apart) and nothing of the layer's
+ *     own runs on over the clip: the cut stands as a straight wall there just the same (Thithi
+ *     Thrust's boulder copy cut at the end before its far fir wood; Midtunam Tunam's and Djur
+ *     Rhomb's cliff copies against the end's sky-blue gap and rock).
+ * A mended file says `mend: MEND_VERSION` (and `repair`).
+ */
+export const MEND_VERSION = 1;
+export const MEND_PATH = join(ROOT, 'tools/street-ext/mend.json');
+export const MEND_ABOUT = 'Streets whose extension failed the edge sweep with the REPAIR rules or without them, rebuilt with the MEND rules (REPAIR and STRADDLE COLOUR, tools/street-ext/build.mjs). Each: the classes it failed before. Only these use the rules, so every other street keeps the bytes its gate record names; a listed street ships only when its sweep passes.';
+export const readMend = () => new Set(existsSync(MEND_PATH) ? Object.keys(JSON.parse(readFileSync(MEND_PATH, 'utf8')).streets || {}) : []);
 
 /** END CUT: the columns past the end read for art the end hides (px past it: the rail's ~41, a drawer's more). */
 export const HIDDEN_COLUMNS = [6, 24, 40];
@@ -645,7 +659,7 @@ export function columnSolid(placed, x, y0, y1, alphaOf) {
  * lw - 8); while a run of STRADDLE_RUN px or more has only copies, the copy standing in most of its
  * rows goes.
  */
-export function straddleKeep(copies, own, lw, alphaOf = spriteAlpha) {
+export function straddleKeep(copies, own, lw, alphaOf = spriteAlpha, colourOf = null) {
   const cut = (c) => c.p.box.x0 + (c.x - c.p.at.x) < lw - 2;
   const at = (c) => ({ x: c.x, y: c.y });
   let cross = copies.filter(cut);
@@ -659,11 +673,27 @@ export function straddleKeep(copies, own, lw, alphaOf = spriteAlpha) {
   const placed = own.map((q) => ({ deco: q.deco, at: q.at }));
   const endA = columnSolid(placed, lw - 3, y0, y1, alphaOf);
   const endB = columnSolid(placed, lw - 8, y0, y1, alphaOf);
+  // STRADDLE COLOUR (MEND): the end's front own piece per row, and the own art over the clip (it hides the cut).
+  const ordered = colourOf ? own.map((q, i) => ({ deco: q.deco, at: q.at, box: q.box || decoBox(q.deco, q.at), index: q.index ?? i })).sort((a, b) => (Number(a.deco.z) || 0) - (Number(b.deco.z) || 0) || a.index - b.index) : null;
+  const endFront = ordered ? frontColumn(ordered, lw - 3, y0, y1, alphaOf).front : null;
+  const ownOver = ordered ? columnSolid(ordered, lw + 2, y0, y1, alphaOf) : null;
   const gone = new Set();
   const runMin = Math.ceil(STRADDLE_RUN / STRADDLE_CELL);
   for (;;) {
     const per = cross.map((c) => columnSolid([{ deco: c.p.deco, at: at(c) }], lw + 2, y0, y1, alphaOf));
-    const open = (j) => !endA[j] && !endB[j] && per.some((v) => v[j]);
+    const differs = (j) => {
+      if (!endFront || ownOver[j] || endFront[j] < 0) return false;
+      // The copy in front at the clip (the last drawn: z, then the layer's order) against the end's front.
+      let top = -1;
+      per.forEach((v, i) => { if (v[j] && (top < 0 || (cross[i].z ?? 0) > (cross[top].z ?? 0) || ((cross[i].z ?? 0) === (cross[top].z ?? 0) && cross[i].p.index > cross[top].p.index))) top = i; });
+      if (top < 0) return false;
+      const y = y0 + (j + 0.5) * STRADDLE_CELL;
+      const a = colourAt(cross[top].p.deco, at(cross[top]), lw + 2, y, colourOf);
+      const e = ordered[endFront[j]];
+      const b = colourAt(e.deco, e.at, lw - 3, y, colourOf);
+      return !a || !b || Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > HIDDEN_COLOUR;
+    };
+    const open = (j) => per.some((v) => v[j]) && ((!endA[j] && !endB[j]) || differs(j));
     let best = null;
     for (let j = 0; j < endA.length;) {
       if (!open(j)) { j++; continue; }
@@ -766,7 +796,9 @@ export function backstopLine(boxes, W, extW, gy, fallback) {
  * on in the same arrangement, z order and flips Tiny Speck gave them. Never copied: objects
  * (decoKind). `available`: the deco names the game can draw (assets/decos/manifest.json).
  */
-export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE, repair = false, cut = false, alphaOf = spriteAlpha } = {}) {
+export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE, repair: repairOpt = false, cut = false, mend = false, alphaOf = spriteAlpha, colourOf = spriteColour } = {}) {
+  // MEND: the REPAIR rules and STRADDLE COLOUR.
+  const repair = repairOpt || mend;
   const W = street.bounds.r - street.bounds.l;
   const H = street.bounds.b - street.bounds.t;
   const plats = platformsScreen(street);
@@ -881,7 +913,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     });
     if (repair) {
       // STRADDLE: no copy cut off at the end where the end's own art is open.
-      decos = straddleKeep(decos, all, lw, alphaOf);
+      decos = straddleKeep(decos, all, lw, alphaOf, mend ? colourOf : null);
       // COVER: what the street hides stays hidden.
       decos = coverKeep(decos, all, lw);
     }
@@ -953,6 +985,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     made: 'generated',
     builder: BUILDER_VERSION,
     ...(repair ? { repair: REPAIR_VERSION } : {}),
+    ...(mend ? { mend: MEND_VERSION } : {}),
     right: { w: extW, fade, groundTop, shift, dy, lifts: layerLifts, backstop, flags, layers: out, ...(cutLayers.length ? { cut: cutLayers.sort() } : {}) },
   };
 }
@@ -963,11 +996,11 @@ export function availableDecos() {
 }
 
 /** The file for one street: its hand override, else the generated extension; with the street file's hash. */
-export function extensionFile(tsid, available = availableDecos(), repairs = readRepair(), cuts = readCut()) {
+export function extensionFile(tsid, available = availableDecos(), repairs = readRepair(), cuts = readCut(), mends = readMend()) {
   const text = readFileSync(join(STREETS, `${tsid}.json`), 'utf8');
   const street = JSON.parse(text);
   const handPath = join(HAND, `${tsid}.json`);
-  const ext = existsSync(handPath) ? { ...JSON.parse(readFileSync(handPath, 'utf8')), made: 'hand' } : buildExtension(street, { available, repair: repairs.has(tsid), cut: cuts.has(tsid) });
+  const ext = existsSync(handPath) ? { ...JSON.parse(readFileSync(handPath, 'utf8')), made: 'hand' } : buildExtension(street, { available, repair: repairs.has(tsid), cut: cuts.has(tsid), mend: mends.has(tsid) });
   return `${JSON.stringify({ ...ext, street: hex8(text) })}\n`;
 }
 
@@ -1059,13 +1092,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const gate = readGate();
   const repairs = readRepair();
   const cuts = readCut();
+  const mends = readMend();
   const hand = existsSync(HAND) ? readdirSync(HAND).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
   const candidates = args.all ? all : [...new Set([...Object.keys(gate.streets || {}), ...hand])].filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const listed = new Set();
   const stale = [];
   if (!args.check) mkdirSync(OUT, { recursive: true });
   for (const tsid of candidates.sort()) {
-    const want = extensionFile(tsid, available, repairs, cuts);
+    const want = extensionFile(tsid, available, repairs, cuts, mends);
     if (!args.all && !shipsExtension(gate, tsid, want)) continue;
     listed.add(tsid);
     const path = join(OUT, `${tsid}.json`);

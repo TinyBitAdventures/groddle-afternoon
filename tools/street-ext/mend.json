@@ -1,0 +1,17 @@
+{
+ "about": "Streets whose extension failed the edge sweep with the REPAIR rules or without them, rebuilt with the MEND rules (REPAIR and STRADDLE COLOUR, tools/street-ext/build.mjs). Each: the classes it failed before. Only these use the rules, so every other street keeps the bytes its gate record names; a listed street ships only when its sweep passes.",
+ "streets": {
+  "GA5AAB0VNKR2VRN": "bare",
+  "GHVRJLV2UOA3EMR": "seam",
+  "GIFBLG555G434J3": "bare",
+  "GIFE9GRB8S62L1H": "seam",
+  "GIFNU7T73U722U5": "seam",
+  "GUVGTE14OSF23D5": "seam",
+  "GUVK3V3GUKF2K88": "flat seam",
+  "GUVLL5M2V9G24MD": "bare",
+  "GUVQ4HDKLSF274K": "seam",
+  "GUVTKR868NF27QG": "seam",
+  "GUVTV2TR28F23GO": "flat seam",
+  "GUVUVJBM5DF2UR6": "bare"
+ }
+}

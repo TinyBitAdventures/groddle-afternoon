@@ -21,7 +21,7 @@ import {
 } from '../public/js/street-ext.js?v=1da62dd4';
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, extensionFile, fileHash, isLedge, joinLift, layerJoinLift, readGate, shipsExtension } from '../tools/street-ext/build.mjs';
 import { GATE_SCREENS, GATE_SCREENS_BEFORE_RAIL, verdict } from '../tools/street-ext/gate.mjs';
-import { FOREIGN_MIN, knownFor } from '../tools/edge-sweep/score.mjs';
+import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, knownFor } from '../tools/edge-sweep/score.mjs';
 import { edgeMirrorGroundY } from '../public/js/street-render.js?v=22c8bc40';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
@@ -401,7 +401,8 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
       for (const sc of g.screens.rail ? GATE_SCREENS : GATE_SCREENS_BEFORE_RAIL) {
         const r = g.screens[sc];
         assert.ok(r && !r.missing, `${tsid}: not swept at ${sc}`);
-        const allowed = new Set([...r.before, ...(knownFor(known, sc)[tsid] || [])]);
+        // SMALL STEP, OLD COMPANY (lane ext6): a small step the gate let by is marked smallStep.
+        const allowed = new Set([...r.before, ...(knownFor(known, sc)[tsid] || []), ...(r.smallStep ? ['seam'] : [])]);
         assert.deepEqual(r.after.filter((c) => !allowed.has(c)), [], `${tsid} at ${sc}`);
       }
     }
@@ -449,6 +450,23 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.equal(verdict(per, {}, '', GATE_SCREENS_BEFORE_RAIL).pass, true, 'a root swept before the rail stands on the four');
     delete per.rail;
     assert.equal(verdict(per).pass, false, 'a root with the rail needs every street swept at it');
+  });
+
+  it('passes a small step beside a class the old edge already had (lane ext6: Brinlow Vale, Welldale)', () => {
+    // fhd-wide: the old edge's flat band (24 rows) stood before and after; the extension added an 8 px step.
+    const flat = { rows: 475, streaks: 0, flat: 24, seam: 6, step: 0, steps: 0, doubles: 0, bare: 27 };
+    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: { score: flat }, after: { score: flat } }]));
+    per['fhd-wide'].after = { score: { ...flat, step: 8, steps: 1 } };
+    assert.deepEqual(edgeDefects(per['fhd-wide'].after.score), ['flat', 'seam', 'bare'], 'score.mjs alone: a seam, as the end is not clean');
+    assert.equal(verdict(per).pass, true);
+    assert.equal(verdict(per).screens['fhd-wide'].smallStep, true, 'the record says why the seam went by');
+    per['fhd-wide'].after = { score: { ...flat, step: STEP_OK_MAX + 1, steps: 1 } };
+    assert.deepEqual(verdict(per).fails, ['fhd-wide:seam'], 'a bigger step is still a seam');
+    per['fhd-wide'].after = { score: { ...flat, seam: 60, step: 8, steps: 1 } };
+    assert.deepEqual(verdict(per).fails, ['fhd-wide:seam'], 'so is a hard edge run');
+    per['fhd-wide'].before = { score: { ...flat, flat: 0 } };
+    per['fhd-wide'].after = { score: { ...flat, step: 8, steps: 1 } };
+    assert.deepEqual(verdict(per).fails, ['fhd-wide:flat', 'fhd-wide:seam'], 'a class new with it keeps the step a seam');
   });
 });
 

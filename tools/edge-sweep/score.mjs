@@ -24,6 +24,8 @@
  * screenshot, tests run it on drawn test pictures.
  */
 export function scoreEdge(img, geo) {
+  // LEVEL RUN (lane ext6, v0.95): a step's edge stays level over this many 14 px gaps each side of the join.
+  const STEP_LEVEL_GAPS = 2;
   const { data, width, height } = img;
   const endX = Math.round(geo.endX);
   const x1 = Math.min(width - 1, Math.round(geo.stripX1));
@@ -125,6 +127,8 @@ export function scoreEdge(img, geo) {
   const STEP_WIN = 48;
   const STEP_MAX = 120;
   const STEP_GAP = 14;
+  // LEVEL RUN: gaps either side the edge must stay level over (1: the join's neighbours only).
+  const STEP_LEVEL = Number.isFinite(geo.stepLevel) ? geo.stepLevel : STEP_LEVEL_GAPS;
   const sy0 = Math.max(y0 + STEP_MAX, Math.round(Number.isFinite(geo.stepY0) ? geo.stepY0 : y0));
   const sy1 = Math.min(y1 - STEP_MAX, Math.round(Number.isFinite(geo.stepY1) ? geo.stepY1 : y1));
   const column = (x) => {
@@ -187,6 +191,19 @@ export function scoreEdge(img, geo) {
       if (Math.abs(two.best - one.best) > 4) continue;
       // And it is level either side of the join: a bush's or a silhouette's curve is not.
       if (Math.abs(bestShift(z, a, wy).best) > 2 || Math.abs(bestShift(b, c, wy).best) > 2) continue;
+      // LEVEL RUN (lane ext6): ...and level on over STEP_LEVEL gaps each side, as a lip or a soil band
+      // runs (Hechey Track's): a snowy bush's clumps, a trunk's foot or a patch's lobe line up with
+      // a shifted neighbour for a gap or two and then bend away.
+      let level = true;
+      for (let k = 1; k < STEP_LEVEL && level; k++) {
+        const l0 = stepCol(x - (k + 1) * STEP_GAP);
+        const l1 = stepCol(x - k * STEP_GAP);
+        const r0 = stepCol(x + (k + 1) * STEP_GAP);
+        const r1 = stepCol(x + (k + 2) * STEP_GAP);
+        if (!l0 || !l1 || !r0 || !r1) { level = false; break; }
+        if (Math.abs(bestShift(l0, l1, wy).best) > 2 || Math.abs(bestShift(r0, r1, wy).best) > 2) level = false;
+      }
+      if (!level) continue;
       found++;
       if (Math.abs(one.best) > out.step) out.stepAt = { dx: x - endX, y: wy, shift: one.best };
       out.step = Math.max(out.step, Math.abs(one.best));
@@ -239,7 +256,13 @@ export function scoreEdge(img, geo) {
       if (mir.sd < 12) continue;
       out.blocks++;
       const sh = shift > 0 && bx - shift >= 0 ? ncc(a, block(bx - shift, by)) : { r: 0 };
-      if (mir.r > 0.92 || sh.r > 0.92) out.doubles++;
+      if (!(mir.r > 0.92 || sh.r > 0.92)) continue;
+      // LEVEL ART (lane ext6): a block that matches itself moved half a block along is art level across
+      // (a plaster wall's trim, a savanna's grass bands, a cave's dark gradient): it matches its own
+      // mirror by nature, as the ground does under the walk line (DOUBLES OVER GROUND); no double.
+      // Past an extension only, as DOUBLES OVER GROUND (the old edge's records stand as they were).
+      if (geo.ext && geo.doublesLevel !== false && bx + B + B / 2 <= x1 && ncc(a, block(bx + B / 2, by)).r > 0.92) continue;
+      out.doubles++;
     }
   }
   return out;
