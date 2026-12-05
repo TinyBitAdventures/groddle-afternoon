@@ -61,22 +61,30 @@ PIECES = {
     'wallpipe_1': (1, 2, 'bundle'),
     'platform_crack_1': (1, 2, 'bundle'),
     'light_1': (1, 2, 'bundle'),
-    **{f'sub_sign_{s}': (0.8, 2.5, 'bundle') for s in STATION_SIGNS},
+    **{f'sub_sign_{s}': (0.8, 4, 'bundle') for s in STATION_SIGNS},
     # The car: the interior wall (ceiling band, riveted wall, three benches, floor), windows, ads.
     'subway_interior_1': (1, 1.5, 'bundle'),
     'subway_window_static': (1, 2, 'bundle'),
     'subway_interior_pole_1': (1, 2, 'bundle'),
     'subway_interior_floor_light': (1, 2, 'bundle'),
-    **{f'subway_ad_{i}': (1, 2, 'bundle') for i in range(1, 7)},
+    # The ads at 4 texels per world px (Austin 2026-12-05, "upscale the existing ads in the subway"): the
+    # computer renderer's top resolution (js/render-density.js MAX_RENDER_RESOLUTION), from the same vectors;
+    # the station signs, the Subway Map post and its markers too.
+    **{f'subway_ad_{i}': (1, 4, 'bundle') for i in range(1, 7)},
     # The Subway System map's markers.
-    'subway_map_current_station_red': (1, 2, 'bundle'),
-    'subway_map_current_station_blue': (1, 2, 'bundle'),
-    'subway_map_next_stop_red': (1, 2, 'bundle'),
-    'subway_map_next_stop_blue': (1, 2, 'bundle'),
+    'subway_map_current_station_red': (1, 4, 'bundle'),
+    'subway_map_current_station_blue': (1, 4, 'bundle'),
+    'subway_map_next_stop_red': (1, 4, 'bundle'),
+    'subway_map_next_stop_blue': (1, 4, 'bundle'),
     # Items (glitch-items, CC0): the Subway Map post and A Red Button, at their stage size.
-    'subway_map': (1, 2, 'misc/subway_map/subway_map.swf'),
+    'subway_map': (1, 4, 'misc/subway_map/subway_map.swf'),
     'subway_gate': (1, 3, 'misc/subway_gate/subway_gate.swf'),
 }
+
+# World sizes the subway was laid out with (js/subway.js carArt, the map post's spot), kept when a piece is
+# drawn denser: at 4x the 290.3 px stage of ads 1 and 5 rounds to 290 world px (291 at 2x), the map post's
+# 159.35 to 159 (160 at 2x).
+KEEP_WORLD = {'subway_ad_1': [291, 81], 'subway_ad_5': [291, 81], 'subway_map': [95, 160]}
 
 
 def file_name(name, density):
@@ -119,6 +127,8 @@ def cmd_build(args):
         row = {'scale': scale, 'density': density, 'stage': stage, 'px': px, 'file': file_name(name, density),
                'swf': source_label(src, name), 'swf_sha': swf_sha,
                'key': f'{swf_sha}:{scale}:{density}:{json.dumps(deco.SETTINGS, sort_keys=True)}'}
+        if name in KEEP_WORLD:
+            row['key'] += ':world={}x{}'.format(*KEEP_WORLD[name])
         old = rows.get(name) or {}
         if not args.force and old.get('key') == row['key'] and os.path.exists(os.path.join(OUT, row['file'])):
             continue
@@ -136,10 +146,14 @@ def cmd_build(args):
                 raise SystemExit(f'{name}: FFDec produced no frame')
             img = deco.stage_resample(deco.load(found[name]), row['stage'], zoom, row['px'])
             row['out_px'] = list(img.size)
-            row['world'] = [math.floor(img.size[0] / row['density'] + 0.5), math.floor(img.size[1] / row['density'] + 0.5)]
+            row['world'] = KEEP_WORLD.get(name) or [math.floor(img.size[0] / row['density'] + 0.5), math.floor(img.size[1] / row['density'] + 0.5)]
             dst = os.path.join(OUT, row['file'])
             row['bytes'], row['lossless'], row['err'] = deco.encode(img, dst, os.path.join(args.work, 'enc'))
             row['sha'] = deco.sha(dst)[:16]
+            # A piece drawn at a new density gets a new file name: the old file goes.
+            gone = (rows.get(name) or {}).get('file')
+            if gone and gone != row['file'] and os.path.exists(os.path.join(OUT, gone)):
+                os.remove(os.path.join(OUT, gone))
             for k in ('_swf', 'zoom'):
                 row.pop(k, None)
             rows[name] = row
@@ -172,6 +186,8 @@ def cmd_check():
         row = rows.get(name)
         if not row or row['scale'] != scale or row['density'] != density or row['swf'] != source_label(src, name):
             print(f'{name}: not built as {(scale, density, src)}'); bad += 1; continue
+        if name in KEEP_WORLD and row['world'] != KEEP_WORLD[name]:
+            print(f'{name}: world {row["world"]}, not the kept {KEEP_WORLD[name]}'); bad += 1
         path = os.path.join(OUT, row['file'])
         if not os.path.exists(path) or deco.sha(path)[:16] != row['sha']:
             print(f'{name}: {row["file"]} missing or changed'); bad += 1

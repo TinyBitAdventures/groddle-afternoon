@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LINE_COLOURS, LINE_TOKENS, STATIONS, createRide, cubicAt, curvePoint, lineStarPoint, lineView, nextStation, rideTiming, stationById, stepRide, subwayPoints, subwaySegments } from '../public/js/subway.js?v=3496e726';
-import { renderSubwayMapSvg } from '../public/js/map-views.js?v=a8926815';
+import { LINE_COLOURS, LINE_TOKENS, STATIONS, createRide, cubicAt, curvePoint, lineStarPoint, lineView, nextStation, rideTiming, stationById, stepRide, subwayPoints, subwaySegments } from '../public/js/subway.js?v=9fb0bded';
+import { renderSubwayMapSvg } from '../public/js/map-views.js?v=450f5aae';
 import { readTokens } from '../tools/tokens/css-sources.mjs';
 
 const root = join(import.meta.dirname, '..');

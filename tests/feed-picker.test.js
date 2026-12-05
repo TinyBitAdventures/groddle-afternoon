@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getVerbsFor, runVerb } from '../public/content.js?v=bf0fa0c6';
-import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=6597994b';
+import { getVerbsFor, runVerb } from '../public/content.js?v=0daa768b';
+import { createAnimalState, listAnimalFeedOptions } from '../public/js/animals.js?v=f76fa516';
 import { centerVerbMenu, fitPickGridCols, makePickTile, menuRowsCap, pickGridCols, pickGridStep, placeVerbMenu } from '../public/js/ui/verb-menu.js?v=5887d5f0';
 
 const here = dirname(fileURLToPath(import.meta.url));

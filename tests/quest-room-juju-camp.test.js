@@ -9,7 +9,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import * as kit from '../public/js/quest-rooms/kit.js?v=9609f44f';
-import * as mod from '../public/js/quest-rooms/juju-camp.js?v=d6566de5';
+import * as mod from '../public/js/quest-rooms/juju-camp.js?v=58cce52a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const street = (tsid) => JSON.parse(readFileSync(join(ROOT, 'assets', 'streets', `${tsid}.json`), 'utf8'));

@@ -2822,7 +2822,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/street-spirits/zutto_purple_raise.webp": [151,180,76,179],
   "assets/sprites/street-spirits/zutto_purple_talk.webp": [151,180,76,179],
   "assets/sprites/subway/light_1@2x.webp": [133,65.5,66.5,49.5],
-  "assets/sprites/subway/subway_map@2x.webp": [95,159.5,47.5,155.5],
+  "assets/sprites/subway/subway_map@4x.webp": [95,159,47.5,155.5],
   "assets/sprites/symphonious/ground_large_2_top@2x.webp": [494,150,247,125],
   "assets/sprites/symphonious/toy_star_1@3x.webp": [46,42,23,41],
   "assets/sprites/symphonious/toy_star_1_glow@3x.webp": [46,42,23,41],

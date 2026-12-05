@@ -15,7 +15,7 @@ import { HUB_COLOURS, WORLD_MAP } from '../public/js/map-views-data.js?v=0773458
 import { buildHubMapView, goColour, GO_FALLBACK_COLOUR, PUBLIC_HUBS, renderHubMapSvg } from '../public/js/map-graph.js?v=bf926107';
 import { CARD_PICTURE, CARD_PICTURE_MAX, CARDS_MANIFEST, FLA, hubColours, overStop, readWorldMap } from '../tools/map-views/build.mjs';
 import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
-import { STATIONS } from '../public/js/subway.js?v=3496e726';
+import { STATIONS } from '../public/js/subway.js?v=9fb0bded';
 import {
   MAP_VIEW_TITLES,
   SUBWAY_PAPER,
@@ -29,7 +29,7 @@ import {
   subwaySegments,
   worldCharts,
   worldRegionList,
-} from '../public/js/map-views.js?v=a8926815';
+} from '../public/js/map-views.js?v=450f5aae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -335,7 +335,7 @@ describe('subway map (map_pos, MapTransit.as)', () => {
     assert.match(red, /^<svg viewBox="0 0 760 460"/);
     assert.equal((red.match(/<g class="subway-stop[ "]/g) || []).length, 12);
     assert.match(red, /<g class="subway-stop is-here" data-station="1" data-tsid="GLI3272LOTD1B1F" data-hub="56"/);
-    assert.match(red, /class="map-you subway-you" href="assets\/sprites\/subway\/subway_map_current_station_red@2x.webp" x="460" y="255.5"/);
+    assert.match(red, /class="map-you subway-you" href="assets\/sprites\/subway\/subway_map_current_station_red@4x.webp" x="460" y="255.5"/);
     assert.match(red, /<g class="subway-line-btn is-on" data-dir="forwards" tabindex="0" role="button" aria-pressed="true"/);
     assert.equal((red.match(/class="subway-arrow"/g) || []).length, 12);
     const blue = renderSubwayMapSvg({ direction: 'backwards', here });
