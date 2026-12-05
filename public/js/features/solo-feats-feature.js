@@ -242,6 +242,7 @@ function publish(engine) {
     engine.setData('mpFeatOwed', owed.list.length);
     engine.setData('mpFeatQurazyOwed', owedCount(owed, QURAZY_FEAT).reports);
     engine.setData('mpFeatQuestOwed', owedCount(owed, QUEST_FEAT).amount);
+    engine.setData('mpFeatOwedLeft', run ? owedCount(owed, run.feat).amount : 0);
   }
   engine.setData('soloFeatReopens', WIRED_FEATS.filter((f) => reopensAt(state, f.id)).map((f) => `${f.id}:${Math.max(0, reopensAt(state, f.id) - now)}`).join(',') || 'none');
 }
@@ -853,6 +854,8 @@ function createMp(engine, client) {
   client.on('msg:feat_reward', (msg) => applyReward(engine, s, msg));
 
   s.report = (featId, n, opts) => mpReport(engine, featId, n, opts);
+  /** What of today's Feat is still owed (owedNote's number on the card). */
+  s.owedLeft = () => (s.run ? owedCount(owed, s.run.feat).amount : 0);
   s.lists = () => ({ applied: [...mpLists.applied], rewarded: [...mpLists.rewarded], run: mpLists.run });
   s.open = () => {
     const panel = typeof document !== 'undefined' ? document.getElementById('feat-panel') : null;
@@ -996,6 +999,17 @@ export function worldPendingNote(run, pending) {
   return run?.feat === 'pet_only' && n > 0 ? pendingNote(n) : '';
 }
 
+/**
+ * Online, your contributions the server has not counted yet (the owed queue, js/feat-owed.js). They go at
+ * the Feat's pace (feats-mp.js MP_PACE: about 30 a minute for most), so a long run of them kept counting
+ * well after a player stopped and nothing said so (live chat 2026-12-02, flask and CoffeeSnob: about 40
+ * minutes). The line shows for every Feat while any are left, or '' with none.
+ */
+export function owedNote(n) {
+  const left = Math.max(0, Math.floor(Number(n)) || 0);
+  return left > 0 ? `${left.toLocaleString()} of yours still counting.` : '';
+}
+
 /** The panel's "Today's Feat": the shared bar with its three goals, you, the top five, and yesterday's. */
 function renderWorld(box) {
   const list = box.querySelector('[data-world-feat]');
@@ -1048,6 +1062,14 @@ function renderWorld(box) {
     const note = document.createElement('small');
     note.dataset.worldFeatWaiting = String(state.pending);
     note.textContent = waiting;
+    el.append(note);
+  }
+  const left = owedCount(owed, run.feat).amount;
+  const counting = owedNote(left);
+  if (counting) {
+    const note = document.createElement('small');
+    note.dataset.worldFeatOwed = String(left);
+    note.textContent = counting;
     el.append(note);
   }
   if (run.top.length) {
