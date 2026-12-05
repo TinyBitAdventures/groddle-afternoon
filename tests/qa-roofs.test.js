@@ -4,7 +4,7 @@
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { QA_ROOFS, expandQaRoofs } from '../public/js/qa-roofs.js?v=af7bafef';
+import { QA_ROOFS, expandQaRoofs } from '../public/js/qa-roofs.js?v=73316a3f';
 import { blockOf, lotHouseOf } from '../public/js/quarter.js?v=3eabb948';
 import { towerRoofLines } from '../public/js/home-tower.js?v=2a1baf3c';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=db1ede49';
@@ -13,7 +13,7 @@ describe('?qa=roofs', () => {
   it('fills in what the link leaves out, keeps what it says, and leaves other links alone', () => {
     const p = new URLSearchParams(expandQaRoofs('?autostart=1&qa=roofs&timedemo=evening', { mode: 'solo' }));
     assert.equal(p.get('autostart'), '1');
-    assert.equal(p.get('homedemo'), 'home');
+    assert.equal(p.get('homedemo'), 'interior', 'inside, on the top floor (one floor)');
     assert.equal(p.get('towerdemo'), 'built');
     assert.equal(p.get('roofhouse'), QA_ROOFS.roofhouse);
     assert.equal(p.get('timedemo'), 'evening', 'the link wins');
