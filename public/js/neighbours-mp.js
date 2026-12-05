@@ -131,6 +131,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   cantFromHere: "You can't go visiting from here.",
   offline: 'You are offline, so you cannot visit anyone right now.',
   failed: "That didn't work. Try again in a moment.",
+  // yard1205: a garden verb on this bed is still waiting on the site's answer.
+  tendBusy: 'Hang on, your last bit of gardening there is still going in.',
 });
 
 /**

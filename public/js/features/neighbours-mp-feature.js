@@ -61,10 +61,13 @@
  * - Visitors tend the owner's gardens: the home street's are public (G777,
  *   #354, #364: include/garden.js isPublic 1244-1247, main.js doGardenAction
  *   6513-6518), the back yard's need a key (garden_new.js tend: the owner or
- *   a key-holder). Their garden verbs run on their copy of the plots, and
- *   each water, plant, clear or harvest goes to the site
- *   (src/HomeTending.php), which checks it against the owner's stored
- *   gardens and keeps it; the owner's game applies the waiting acts to its
+ *   a key-holder). A garden verb asks the site first (yard1205: askTend):
+ *   it runs on copies of the plots, pack and stats with the page's draws,
+ *   and each water, plant, clear, harvest or Guano it would do goes to the
+ *   site (src/HomeTending.php), which checks it against the owner's stored
+ *   gardens and keeps it; only on its yes does the verb run here with those
+ *   draws, pay and count (a missed roll changes no plot and runs here alone,
+ *   as in solo; a refused plot shows as the site holds it). The owner's game applies the waiting acts to its
  *   own gardens (on load, and at once through home_tend_tell), and the
  *   others on that street see it too. A back yard garden without a key
  *   still says "That belongs to <name>." On the home street the planter
@@ -113,11 +116,11 @@ import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=67edeead';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
-import { getPlot, tickGarden } from '../garden.js?v=5dc9b224';
+import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=18d392a4';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=bf9fbd63';
+import { butlerApi } from './butler-feature.js?v=7de35d36';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=5d081582';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { homeMusicFile } from '../homes.js?v=dd2b42f9';
@@ -192,9 +195,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=38a0e383';
+} from '../neighbours-mp.js?v=26df5297';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=45b59dcb';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=050b8fd1';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
 import { worldPoint } from './world-drop-feature.js?v=64541d2d';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';
@@ -799,6 +802,186 @@ function createSession(engine, client) {
     if (bed && garden) bed.snap = plotsSnapshot(garden);
     if (a.entity) engine.refreshGarden?.(a.entity);
     if (text) notice(text, 3200);
+  }
+
+  // —— yard1205: a visitor's garden verb asks the site first, and pays and counts only on its yes ——
+
+  /** The go-ahead for a garden verb while it runs here: { target, verbId, rolls } (sharedVerbGrant). */
+  let tendGrant = null;
+  /** The beds with an ask out ("yard:garden"). */
+  const tendAsks = new Set();
+
+  /** A deep copy for a trial run (undefined when it cannot be copied). */
+  function trialCopy(v) {
+    try {
+      return v == null ? v : JSON.parse(JSON.stringify(v));
+    } catch {
+      return undefined;
+    }
+  }
+
+  /**
+   * The verb run first on copies of the garden, pack, stats and tools, as content.js garden_plot (and
+   * water_all on the bed) runs it, with the page's own draws: a step per plot it reached, in order,
+   * { key, draws, act (tendAct) | null, failed (a missed roll that still costs) }. Null when no copy.
+   */
+  function tendTrial(target, verbId, garden) {
+    const t = { garden: trialCopy(garden), inv: trialCopy(engine.inv), pc: trialCopy(engine.pc), toolState: trialCopy(engine.toolState) };
+    if (Object.values(t).some((v) => v === undefined) || !t.garden?.plots || !t.pc) return null;
+    let draws = [];
+    const opts = {
+      inv: t.inv,
+      now: Date.now(),
+      toolState: t.toolState,
+      learned: engine.learnedSkills || [],
+      upgrades: engine.pc?.imaginationUpgrades || [],
+      rng: () => {
+        const r = Math.random();
+        draws.push(r);
+        return r;
+      },
+    };
+    const before = plotsSnapshot(t.garden);
+    const steps = [];
+    const step = (key, run) => {
+      draws = [];
+      const r = run();
+      steps.push({ key, draws, act: r?.ok ? tendAct(before[key], plotsSnapshot(t.garden)[key]) : null, failed: r?.reason === 'failed' });
+      return r;
+    };
+    if (verbId === 'water_all') {
+      // js/garden.js waterAllPlots: waterPlot on each plot in order, stopping when energy or the can gives out.
+      for (const key of Object.keys(t.garden.plots)) {
+        const r = step(key, () => waterPlot(t.garden, key, t.pc, opts));
+        if (r?.reason === 'energy' || r?.reason === 'tool' || r?.reason === 'broken_tool') break;
+      }
+      return steps;
+    }
+    const key = target.state?.plotKey;
+    const [base, chosen] = String(verbId).split(':');
+    if (!key || !t.garden.plots[key]) return null;
+    if (base === 'plant') {
+      // content.js garden_plot: the seed chosen (plant:<seed>) or the first that fits.
+      const seedId = chosen || listPlantableSeeds(t.inv, t.garden.gardenType || 'default')[0]?.seedId;
+      step(key, () => plantPlot(t.garden, key, t.inv, t.pc, seedId, { ...opts, seedId, exactSeed: Boolean(chosen) }));
+    } else if (verbId === 'water') step(key, () => waterPlot(t.garden, key, t.pc, opts));
+    else if (verbId === 'harvest') step(key, () => harvestPlot(t.garden, key, t.inv, t.pc, opts));
+    else if (verbId === 'clear') step(key, () => clearPlot(t.garden, key, t.pc, opts));
+    else if (verbId === 'fertilize') step(key, () => fertilizePlot(t.garden, key, t.inv, opts));
+    else return null;
+    return steps;
+  }
+
+  /**
+   * A garden verb on the visited owner's bed (the street's, the back yard's with the house key, the
+   * balcony's with the apartment's): run first on copies; if it changes no plot (my own side refuses,
+   * a missed roll) it runs here alone with those draws, as in solo. Otherwise each plot's act goes to
+   * the site (src/HomeTending.php) and nothing is paid: on its yes the verb runs with the same draws,
+   * on the plots the site kept, and pays and counts; a plot it refuses shows as the site holds it.
+   * True when asked, null to let the verb run (tendGrant set for this one run).
+   */
+  function askTend(target, verbId) {
+    if (!visit || engine.mode !== 'multiplayer') return null;
+    if (tendGrant && tendGrant.target === target && tendGrant.verbId === verbId) return null;
+    const base = String(verbId).split(':')[0];
+    if (target?.classId === 'garden_plot' ? !['plant', 'water', 'harvest', 'clear', 'fertilize'].includes(base) || (base !== verbId && base !== 'plant') : verbId !== 'water_all') return null;
+    const e = bedOf(target);
+    const bed = e && visit.beds.get(e);
+    const garden = e?.state?.garden;
+    if (!bed || !garden?.plots || !mayTendYard(bed.yard, visit.key, visit.aptKey === true)) return null;
+    const steps = tendTrial(target, verbId, garden);
+    if (!steps) return null;
+    const acts = steps.filter((s) => s.act).map((s) => ({ yard: bed.yard, garden: bed.id, plot: s.key, act: s.act.act, seed: s.act.seed }));
+    if (!acts.length) {
+      const grant = { target, verbId, rolls: steps.flatMap((s) => s.draws) };
+      tendGrant = grant;
+      queueMicrotask(() => {
+        if (tendGrant === grant) tendGrant = null;
+      });
+      return null;
+    }
+    const bk = `${bed.yard}:${bed.id}`;
+    if (tendAsks.has(bk)) {
+      notice(T.tendBusy, 1600);
+      engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+      return true;
+    }
+    tendAsks.add(bk);
+    sendTend({ e, bed, target, verbId, steps, acts }).finally(() => tendAsks.delete(bk));
+    return true;
+  }
+
+  async function sendTend(ask) {
+    const owner = visit.owner;
+    const results = [];
+    let failed = null;
+    try {
+      for (let i = 0; i < ask.acts.length; i += 8) {
+        const answer = await account.tend(owner, ask.acts.slice(i, i + 8));
+        ask.acts.slice(i, i + 8).forEach((_, j) => results.push(answer?.acts?.[j] || { ok: false }));
+        if (typeof answer?.tell === 'string' && answer.tell) client.send('home_tend_tell', { token: answer.tell });
+      }
+    } catch (err) {
+      failed = err;
+    }
+    landTend(ask, owner, results, failed);
+  }
+
+  /** The site's answer: the verb runs here on the plots it said yes to (and on missed rolls), then pays and counts. */
+  function landTend({ e, bed, target, verbId, steps, acts }, owner, results, failed) {
+    // Walked on before the answer: nothing lands here (the site keeps what it said yes to).
+    if (!visit || visit.owner !== owner || visit.beds.get(e) !== bed) return;
+    const garden = e.state.garden;
+    const okKeys = new Set();
+    let refusal = '';
+    acts.forEach((a, i) => {
+      const r = results[i];
+      if (r?.ok) okKeys.add(a.plot);
+      else {
+        if (r?.plot && typeof r.plot === 'object' && garden.plots[a.plot]) Object.assign(garden.plots[a.plot], r.plot);
+        refusal ||= r?.text || '';
+      }
+    });
+    if (failed) refusal = failed?.message || T.failed;
+    const run = steps.filter((s) => (s.act ? okKeys.has(s.key) : s.failed));
+    const before = plotsSnapshot(garden);
+    if (run.length) {
+      const all = garden.plots;
+      tendGrant = { target, verbId, rolls: run.flatMap((s) => s.draws) };
+      try {
+        // Water All walks only the plots it may water here (js/garden.js waterAllPlots: each plot in order).
+        if (verbId === 'water_all') garden.plots = Object.fromEntries(run.map((s) => [s.key, all[s.key]]));
+        engine.executeVerb?.(target, verbId, { animated: true });
+      } finally {
+        garden.plots = all;
+        tendGrant = null;
+      }
+    }
+    const after = plotsSnapshot(garden);
+    // Counted for what landed: the site's yes, and the verb here changed the plot the same way.
+    const done = acts.filter((a) => okKeys.has(a.plot) && tendAct(before[a.plot], after[a.plot])?.act === a.act);
+    for (const a of done) {
+      // include/garden.js 384: my planting on the public street is mine for its minute (the site keeps the same).
+      if (a.act === 'plant' && a.yard === 'street' && me()) garden.plots[a.plot].planter = me();
+    }
+    bed.snap = plotsSnapshot(garden);
+    engine.refreshGarden?.(e);
+    tendSent += done.length;
+    if (done.length) {
+      const herbGardens = new Set([...visit.beds.values()].filter((b) => b.herb).map((b) => `${b.yard}:${b.id}`));
+      for (const [counter, n] of tendCounters(done, { herbGardens, wateredThisVisit: visit.watered })) count(counter, n);
+      engine.save?.();
+    }
+    if (refusal || okKeys.size < acts.length) {
+      notice(refusal || T.failed, 3200);
+      engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+    }
+    publish();
+  }
+
+  /** game.js runVerb: the draws for the garden verb the site said yes to. */
+  function tendGrantFor(target, verbId) {
+    return tendGrant && tendGrant.target === target && tendGrant.verbId === verbId ? { rolls: tendGrant.rolls, garden: true } : null;
   }
 
   /** Another visitor's acts (home_tended) on the copy this visit shows. */
@@ -2203,6 +2386,8 @@ function createSession(engine, client) {
       else return false;
       return true;
     },
+    askTend,
+    tendGrantFor,
     ownsGarden: (target) => Boolean(bedOf(target) || visit?.gardens?.has(target)),
     inApartment: () => visit?.room === 'apartment',
     ownerId: () => visit?.owner ?? null,
@@ -2601,6 +2786,11 @@ export const neighboursMpFeature = {
     return null;
   },
 
+  /** game.js runVerb: a visited home's garden verb the site said yes to runs with the trial's draws. */
+  sharedVerbGrant(target, verbId) {
+    return session?.tendGrantFor(target, verbId) || null;
+  },
+
   /** game.js beginVerbAction: G777, a public home-street crop in its planter's minute. */
   verbRefusedNow(target, verbId, engine) {
     if (verbId !== 'harvest' || !session || engine?.mode !== 'multiplayer') return null;
@@ -2608,6 +2798,9 @@ export const neighboursMpFeature = {
   },
 
   runVerbOverride(target, verbId) {
+    // yard1205: a garden verb on a visited home's bed asks the site first.
+    const tend = session?.askTend(target, verbId);
+    if (tend != null) return tend;
     if (!session || !OWN_VERBS.has(verbId)) return null;
 
     if (verbId === VISIT_VERB.id && target?.playerId) {
