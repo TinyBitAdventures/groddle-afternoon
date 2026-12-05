@@ -256,7 +256,13 @@ export function scoreEdge(img, geo) {
       if (mir.sd < 12) continue;
       out.blocks++;
       const sh = shift > 0 && bx - shift >= 0 ? ncc(a, block(bx - shift, by)) : { r: 0 };
-      if (mir.r > 0.92 || sh.r > 0.92) out.doubles++;
+      if (!(mir.r > 0.92 || sh.r > 0.92)) continue;
+      // LEVEL ART (lane ext6): a block that matches itself moved half a block along is art level across
+      // (a plaster wall's trim, a savanna's grass bands, a cave's dark gradient): it matches its own
+      // mirror by nature, as the ground does under the walk line (DOUBLES OVER GROUND); no double.
+      // Past an extension only, as DOUBLES OVER GROUND (the old edge's records stand as they were).
+      if (geo.ext && geo.doublesLevel !== false && bx + B + B / 2 <= x1 && ncc(a, block(bx + B / 2, by)).r > 0.92) continue;
+      out.doubles++;
     }
   }
   return out;

@@ -210,6 +210,14 @@ describe('doubles over ground (Austin 2026-12-04): past an extension, only above
     });
     assert.ok(scoreEdge(twice, { ...geo, ext: true, groundY: 200 }).doubles >= 3);
   });
+  it('LEVEL ART (lane ext6): art level across above the walk line (a plaster wall\'s trim, savanna grass bands) is no double', () => {
+    // Bands level across above the walk line: each block matches its mirror and itself moved along.
+    const bands = picture(W, H, (x, y) => (y < 200 ? [100 + 50 * Math.sin(y / 4), 90 + 40 * Math.sin(y / 7), 60] : [90, 70, 40]));
+    const g = { ...geo, ext: true, groundY: 200 };
+    assert.ok(scoreEdge(bands, { ...g, doublesLevel: false }).doubles >= 3, 'they match their mirror');
+    assert.equal(scoreEdge(bands, g).doubles, 0);
+    assert.ok(scoreEdge(bands, geo).doubles >= 3, 'no extension drawn (the old edge): counted as before');
+  });
   // The call sheet's examples (lane ext3, 2026-12-04): the sweep's end pictures, grey, cropped round the end.
   const fx = JSON.parse(readFileSync(new URL('./fixtures/edge-sweep/doubles.json', import.meta.url), 'utf8'));
   for (const [name, f] of Object.entries(fx)) {
@@ -217,9 +225,15 @@ describe('doubles over ground (Austin 2026-12-04): past an extension, only above
       const img = greyPng(new URL(`./fixtures/edge-sweep/${name}.png`, import.meta.url));
       const g = { endX: f.endX, stripX1: f.width - 1, y0: 0, y1: f.height };
       const all = scoreEdge(img, g);
-      const over = scoreEdge(img, { ...g, ext: true, groundY: f.groundY });
+      // DOUBLES OVER GROUND alone (LEVEL ART, below, off).
+      const over = scoreEdge(img, { ...g, ext: true, groundY: f.groundY, doublesLevel: false });
       assert.ok(all.doubles >= 3, `without the rule: ${all.doubles} doubles`);
-      if (name === 'greedy-theatre-fhd') assert.ok(over.doubles >= 3, `over the walk line: ${over.doubles}`);
+      if (name === 'greedy-theatre-fhd') {
+        assert.ok(over.doubles >= 3, `over the walk line: ${over.doubles}`);
+        // LEVEL ART (lane ext6): what stood twice there is its brick wall carried on, courses level across.
+        const level = scoreEdge(img, { ...g, ext: true, groundY: f.groundY });
+        assert.ok(level.doubles < 3, `level brick courses: ${level.doubles}`);
+      }
       else assert.ok(over.doubles < 3, `over the walk line: ${over.doubles}`);
     });
   }
