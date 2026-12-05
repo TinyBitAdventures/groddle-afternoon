@@ -933,7 +933,7 @@ const CSS = `
 .ht-styles.is-left img{transform:scaleX(-1)}
 .ht-name input{flex:1;font:inherit;font-size:var(--fs-base);padding:.3rem .45rem;border:1px solid var(--c-gold-78);border-radius:var(--radius-md)}
 .ht-note{margin:.45rem 0 0;font-size:var(--fs-sm);color:var(--c-sand-51b)}
-.ht-foot{display:flex;justify-content:flex-end;margin:var(--sp-3) 0 0}
+.ht-foot{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-4);flex-wrap:wrap}
 .ht-give{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-3);flex-wrap:wrap}
 .ht-give .count-pop-step{gap:var(--sp-2)}
 .ht-card .ht-give .count-pop-step button{padding:.3rem var(--sp-3)}
@@ -1101,16 +1101,19 @@ function renderProject(engine, q, body) {
     list.append(li);
   }
   body.append(list);
-  body.append(el('p', { class: 'ht-note' }, project.key === 'project'
+  const note = el('p', { class: 'ht-note' }, project.key === 'project'
     ? 'Your Tower opens with two floors. Add more from inside, up to nine.'
-    : `When this project is done your Tower has ${tower.floors + 1} floors.`));
-  if (project.key === 'expansion') {
-    const foot = el('div', { class: 'ht-foot' });
-    const b = el('button', { type: 'button', dataset: { htAct: 'cancel-floor' } }, CANCEL_TEXT.button);
-    b.addEventListener('click', () => confirmCancel(engine));
-    foot.append(b);
-    body.append(foot);
+    : `When this project is done your Tower has ${tower.floors + 1} floors.`);
+  if (project.key !== 'expansion') {
+    body.append(note);
+    return;
   }
+  // Ours (tower-floor-cancel): the owner's Cancel, on the note's line so the window grows no taller.
+  const foot = el('div', { class: 'ht-foot' });
+  const b = el('button', { type: 'button', dataset: { htAct: 'cancel-floor' } }, CANCEL_TEXT.button);
+  b.addEventListener('click', () => confirmCancel(engine));
+  foot.append(note, b);
+  body.append(foot);
 }
 
 /** An item ask's "Where to get it": its Encyclopedia page at How to get it (street-jobs-feature askGetLink). */

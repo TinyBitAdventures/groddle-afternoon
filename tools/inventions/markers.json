@@ -614,6 +614,7 @@
     "ours: * nobody could drop), so this is ours (inventions tower-floor-cancel). Starting takes": "tower-floor-cancel",
     "ours: /** Ours (Austin 2026-12-05): the owner's Cancel on a": "tower-floor-cancel",
     "ours: // Ours (Austin 2026-12-05): the owner may give a": "tower-floor-cancel",
+    "ours: // Ours (tower-floor-cancel): the owner's Cancel, on the": "tower-floor-cancel",
     "ours: Cancelling a floor (ours, Austin 2026-12-05)": "tower-floor-cancel"
   },
   "public/js/features/homes-feature.js": {
