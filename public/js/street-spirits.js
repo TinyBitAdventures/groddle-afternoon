@@ -500,6 +500,29 @@ export function spiritForStreet(street = {}, forced = '') {
 }
 
 /**
+ * I362 (#1012, compostghost; Austin: "check Glitch's art, match it"): in Glitch footage the Groddle street
+ * spirit bobs as one piece, about 3 game px up and down, a full cycle every 1.4 to 1.55 s, sine-eased
+ * (EwIsHFCAjiA 2.0-7.9 s and 660-661.7 s; Mjo6k3dmrdI 4-17 s). It is not in the sheet frames: it is the
+ * client's item bob (glitch-client LocationItemstackView.as startBob/doBob 189-199: the view holder tweened
+ * between +bob_amt and -bob_amt, easeInOutSine, each half swing bob_secs, from a random start). Each half
+ * swing here is 0.75 s; the start (phase) is the spirit's own.
+ */
+export const SPIRIT_BOB = Object.freeze({ amt: 3, halfMs: 750 });
+
+/** PURE: the bob's offset in game px at `nowMs` (easeInOutSine between +amt and -amt is a cosine). */
+export function spiritBobY(nowMs, phaseMs = 0, bob = SPIRIT_BOB) {
+  return bob.amt * Math.cos((Math.PI * ((Number(nowMs) || 0) + (Number(phaseMs) || 0))) / bob.halfMs);
+}
+
+/** Uralia's clips off the ground: its hover art bobs by itself (hoverIdle, hoverTalk, hoverCry), and raise and lower carry it there. */
+const ZUTTO_AIRBORNE = Object.freeze(['raise', 'hover', 'talk', 'cry', 'lower']);
+
+/** PURE: whether a spirit in this clip takes the bob: every variant and clip but Uralia's hover state. */
+export function spiritBobs(variant, clip) {
+  return !(variant === 'zutto' && ZUTTO_AIRBORNE.includes(clip));
+}
+
+/**
  * Uralia spirit state machine (zutto.js checkForPlayers 369-408): asleep on
  * the ground; a near player raises it to hover; it lowers when they leave.
  * Returns the clip to play next given the current clip and whether a player
