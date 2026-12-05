@@ -13,8 +13,8 @@
  *   numbered a house there: the deco's own showNumber laid the number's digits in a row on the plate
  *   (DoorView.as 233-235; the deco's MainTimeline showNumber and frame1's digit_y, digit_padd,
  *   plate_padd_l, plate_padd_r). The word goes in that row's room (js/house-plaque-art.js,
- *   tools/deco-pipeline/house-plaques.py), in the digits' own ink, on a lot that shows its own house (the
- *   plain look) and on the home street that shows it. A house with no plaque says it where its name is
+ *   tools/deco-pipeline/house-plaques.py), in the digits' own ink, on a lot that shows its own house (its
+ *   owner's picked house style) and on the home street that shows it. A house with no plaque says it where its name is
  *   shown: the Quarter lot's name mailbox (a chassis house on the lot) and the apartment door's name plaque.
  *   The home street's house (a chassis, Glitch's ten styles) has no plaque of its own: the remake gives every
  *   one a small plaque by its door (Austin 2026-12-04; ours, homePlaqueAt), Tiny Speck's oval enamel plate
@@ -26,7 +26,7 @@
  *   tall as the digits were, with a light edge under it as the digits' raised highlight, shrunk to fit.
  */
 import { HOME_PLAQUE, HOUSE_PLAQUES } from './house-plaque-art.js?v=7610fb65';
-import { houseBounds } from './home-house.js?v=28ed812b';
+import { houseBounds } from './home-house.js?v=afe19449';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 
 /** The word, and what the plaque draws it with. */

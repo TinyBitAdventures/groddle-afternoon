@@ -2,14 +2,14 @@
  * Austin 2026-12-04, previewing Isalan Interval Quarter on his home street with Customize your house open:
  * "If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe
  * that's the hook. They can only have it look like this style of house if they select the quarter style."
- * A Quarter lot's own house can stand on its owner's home street too (home-house.js the `lot` house,
- * homes.js `lotHouse`). The Customize window has a card for it (the quarter's house: "Alakol House",
- * "Meadow House"), shown only with a Quarter lot. #1004 (Austin 2026-12-05, "two separate choices"): the
- * card picks the home street's house only, and the lot's look (plain or own, the Lot look verb) is set
- * on the lot only; v0.93.0 tied the two, so a lot made plain for itself swapped its owner's home house.
- * The home keeps its last chosen style for switching back and for when the lot is sold. Isalan
- * Interval's lots start plain, yet their home street shows its own house until the card is picked; a
- * save or a site row from before the pick shows the own house. Apartments are doors only: no card.
+ * A Quarter lot's own house can be its owner's house style (home-house.js the `lot` house, homes.js
+ * `lotHouse`). The Customize window has a card for it (the quarter's house: "Alakol House", "Meadow
+ * House"), shown only with a Quarter lot. Austin 2026-12-05 (lane house1205): one house style, drawn on
+ * the home street and the lot alike; the lot's own look (the Lot look verb, #807) and v0.94.0's separate
+ * home-street pick (#1004) are gone (tests/house1205-one-house-style.test.js). The home keeps its last
+ * chosen style for switching back and for when the lot is sold. A new claim (Isalan Interval's too) shows
+ * the owner's style until the card is picked; a save or a site row from before the pick shows the own
+ * house. Apartments are doors only: no card.
  * Visitors see it from the site's own claims (src/Quarter.php lotHouse, home_house), never from a save,
  * so nobody shows a block's house they don't hold.
  * Run: node --test tests/quarter-house-hook.test.js
@@ -19,7 +19,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=bf241b96';
+import { LOT_HOUSE_CHASSIS, LOT_HOUSE_MAX_W, lotHouseArt } from '../public/js/lot-houses.js?v=0cf023e8';
 import {
   HOUSE_STYLE_IDS,
   composeHouse,
@@ -32,13 +32,13 @@ import {
   lotHouse,
   normalizeHouse,
   shownHouse,
-} from '../public/js/home-house.js?v=28ed812b';
-import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=b2991853';
-import { lotHouseOf } from '../public/js/quarter.js?v=b1724c55';
-import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=0dc5f98c';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=572d649c';
-import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=919237d9';
-import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=e767e235';
+} from '../public/js/home-house.js?v=afe19449';
+import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=82c7267d';
+import { lotHouseOf } from '../public/js/quarter.js?v=ee803af3';
+import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=d3c95924';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=54bd81a7';
+import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=993465d4';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=634cb1e6';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=de830437';
 import { Display, fakePixi } from './fake-scene.js';
@@ -174,45 +174,27 @@ describe('solo: one house in two places (quarter-feature keeps the home\'s lotHo
   after(() => { globalThis.PIXI = savedPixi; });
   beforeEach(() => _resetQuarter());
 
-  it('an Isalan Interval claim starts plain on the lot, yet the home street keeps its own house; selling keeps it', () => {
+  it('an Isalan Interval claim shows the owner\'s house on the lot and at home; the card shows the Alakol House in both; selling brings the style back', () => {
     const block = street(II);
     const engine = fakeEngine(block);
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(block, engine);
     quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_claim', engine);
-    assert.equal(_quarterState().lots.get(1151).look, 'plain', 'the lot shows its Alakol house');
-    assert.equal(engine.home.lotHouse, null, '#1004: not picked, so not on the home street');
+    assert.equal(_quarterState().lots.get(1151).homeHouse, false, 'the lot shows the owner\'s house');
+    assert.equal(engine.home.lotHouse, null, 'not picked, so not on the home street either');
     assert.equal(shown(engine).chassis, 'whimsy');
     assert.equal(quarterHouseCard(engine).on, false);
     assert.equal(quarterFeature.quarterHouseShown(true, engine), true);
     assert.equal(shown(engine).config.sprite, 'door_asset_alakol_2', 'picked: the home street shows it');
+    quarterFeature.onStreetEnter(block, engine);
+    assert.equal(_quarterState().lots.get(1151).homeHouse, true, 'and the lot');
     quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_release', engine);
     assert.equal(engine.home.lotHouse, null, 'sold: the lot\'s house goes');
     assert.equal(shown(engine).chassis, 'whimsy', 'and the last chosen style is back');
     assert.equal(quarterHouseCard(engine), null, 'no lot: no card');
   });
 
-  it('#1004: the Lot look verb changes only the lot; the home street stays as picked', () => {
-    const block = street(II);
-    const engine = fakeEngine(block);
-    quarterFeature.restore(undefined, engine);
-    quarterFeature.onStreetEnter(block, engine);
-    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_claim', engine);
-    const look = () => _quarterState().lots.get(1151).look;
-    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_look', engine);
-    assert.equal(look(), 'own');
-    assert.equal(engine.home.lotHouse, null, 'own look on the lot: the home street unchanged');
-    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_look', engine);
-    assert.equal(look(), 'plain');
-    assert.equal(engine.home.lotHouse, null, 'plain look on the lot: the home street still its own house');
-    quarterFeature.quarterHouseShown(true, engine);
-    quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_look', engine);
-    assert.equal(look(), 'own');
-    assert.equal(shown(engine).config.sprite, 'door_asset_alakol_2', 'picked: the lot going own leaves the home street on the lot\'s house');
-    assert.equal(engine.home.house.chassis, 'whimsy', 'the kept style untouched');
-  });
-
-  it('#1004: the Customize card changes only the home street; the lot keeps its look', () => {
+  it('the Customize card is the one house setting: saved with the lot, no look beside it', () => {
     const block = street(MM);
     const engine = fakeEngine(block);
     quarterFeature.restore(undefined, engine);
@@ -225,17 +207,18 @@ describe('solo: one house in two places (quarter-feature keeps the home\'s lotHo
     assert.equal(quarterFeature.quarterHouseShown(true, engine), true);
     assert.deepEqual(engine.home.lotHouse, { street: MM, lot: 1125, sprite, picked: true });
     assert.equal(quarterHouseCard(engine).on, true);
-    assert.equal(quarterFeature.save().look, undefined, 'the lot still shows the owner\'s house');
     assert.equal(quarterFeature.save().homeHouse, true, 'the pick is saved with the lot');
+    assert.equal(quarterFeature.save().look, undefined);
     quarterFeature.onStreetEnter(block, engine);
-    assert.equal(_quarterState().lots.get(1125).look, 'own');
+    assert.equal(_quarterState().lots.get(1125).homeHouse, true);
     quarterFeature.quarterHouseShown(false, engine);
     assert.equal(engine.home.lotHouse, null);
     assert.equal(quarterFeature.save().homeHouse, undefined);
-    assert.equal(quarterFeature.save().look, undefined);
+    quarterFeature.onStreetEnter(block, engine);
+    assert.equal(_quarterState().lots.get(1125).homeHouse, false);
   });
 
-  it('#1004: a save from before the pick shows its own house even with a plain lot; a picked one shows the lot\'s', () => {
+  it('a save from before the pick shows its own house even with a plain lot; a picked one shows the lot\'s', () => {
     const engine = fakeEngine(street(MM));
     engine.home.lotHouse = { street: II, lot: 1164, sprite: 'door_asset_alakol_5', picked: true };
     quarterFeature.restore({ street: II, lot: 1164, paid: 4000, look: 'plain' }, engine);
@@ -243,7 +226,7 @@ describe('solo: one house in two places (quarter-feature keeps the home\'s lotHo
     _resetQuarter();
     quarterFeature.restore({ street: II, lot: 1164, paid: 4000, homeHouse: true }, engine);
     assert.deepEqual(engine.home.lotHouse, { street: II, lot: 1164, sprite: 'door_asset_alakol_5', picked: true });
-    assert.equal(quarterFeature.save().look, undefined, 'its lot keeps the owner\'s house');
+    assert.equal(quarterFeature.save().look, undefined, 'no look saved');
     _resetQuarter();
     quarterFeature.restore({ street: II, lot: 1164, paid: 4000 }, engine);
     assert.equal(engine.home.lotHouse, null, 'no pick: a stale lotHouse cleared');
@@ -262,7 +245,7 @@ describe('the Customize window: the quarter\'s house as a card (ui/house-picker.
     assert.equal(m.tools, true);
   });
 
-  it('the lot\'s house shown: its card pressed, no style pressed, no parts, no Flip or Randomize, and why', () => {
+  it('the lot\'s house shown: its card pressed, no style pressed, no parts, Randomize off, and why', () => {
     const m = housePickerModel(house, card(true));
     assert.equal(m.lotCard.name, 'Alakol House');
     assert.equal(m.lotCard.pressed, true);
@@ -281,7 +264,7 @@ describe('the Customize window: the quarter\'s house as a card (ui/house-picker.
     assert.deepEqual(housePickerChoose('tipi', house, card(true)), { lotHouse: false, style: 'tipi' });
     assert.deepEqual(housePickerChoose('tipi', house, card(false)), { lotHouse: null, style: 'tipi' });
     const src = readFileSync(join(root, 'public/js/ui/house-picker.js'), 'utf8');
-    assert.doesNotMatch(src, /setLotLook/, '#1004: the window never sets the lot\'s look');
+    assert.doesNotMatch(src, /setLotLook/, 'the window sets only the house style');
   });
 });
 
@@ -319,10 +302,11 @@ describe('Flip turns the lot\'s house round, on the home street and on the lot (
   });
 
   it('the lot turns with it only while it shows its own house; its number, sign and visit spot stay centred', () => {
-    const owner = { owner: { id: 7, name: 'Ada' }, look: 'plain', house: { chassis: 'frog', config: {}, facingRight: true } };
+    const owner = { owner: { id: 7, name: 'Ada' }, homeHouse: true, house: { chassis: 'frog', config: {}, facingRight: true } };
     assert.equal(lotMirrored(owner), true);
     assert.equal(lotMirrored({ ...owner, house: { ...owner.house, facingRight: false } }), false);
-    assert.equal(lotMirrored({ ...owner, look: 'own' }), false, 'own look: the owner\'s chassis, turned by its own facing');
+    assert.equal(lotMirrored({ ...owner, homeHouse: false }), false, 'a Glitch style: the owner\'s chassis, turned by its own facing');
+    assert.equal(lotMirrored({ ...owner, homeHouse: undefined, look: 'plain' }), false, 'an old plain look is not read');
     assert.equal(lotMirrored(null), false, 'for sale: never turned');
     const block = street(II);
     for (const l of block.quarter.lots) assert.ok(Number.isFinite(l.x), 'the visit spot is the lot\'s middle');

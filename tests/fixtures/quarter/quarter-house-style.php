@@ -1,19 +1,21 @@
 <?php
 /**
- * Isalan Interval Quarter's claim look (Austin 2026-12-04: Alakol has its own style, so a lot claimed there
- * shows the block's own Alakol house, and its owner can switch to their home house and back). Runs the site
- * repo's signed claim route (groddle-afternoon-site src/Quarter.php, as the realtime server posts it:
- * ServiceCall), its look route and its block route against a throwaway MariaDB database, the look read
- * from the game's own street JSON (`quarter.look`, groddle_static_root the game's public/), and prints
- * JSON (tests/g1186-quarter-alakol.test.js): a claim on Isalan Interval Quarter stored as 'plain', one on
- * Marylpole Mount Quarter as '' (own), the switch to own and back, and a row with no look on Isalan
- * Interval Quarter read as own (a stored '' is own on every block). #1004: the home street's pick of the
- * lot's house (look route `homeHouse`, column home_house) is set apart from the lot's look: a plain lot
- * alone shows nobody its house on the home street, a row from before the column (Dee's plain lot) shows
- * none, the pick follows the lot (sold, it goes), and visitors see it only once picked. The database
- * (test_groddle_quarterlook_<hex>) is made here and dropped at the end. The players are made-up fixtures.
+ * One house style everywhere (Austin 2026-12-05: "It shouldn't be possible to display one thing for the
+ * quarter but another on your street. Let's remove the ability to present the quarter style vs your own but
+ * keep the ability to pick the location/quarter style only as an option at those specific locations.").
+ * Runs the site repo's signed claim and release routes (groddle-afternoon-site src/Quarter.php, as the
+ * realtime server posts them: ServiceCall), its look route, its block route and the visit (Neighbours::home)
+ * against a throwaway MariaDB database, the lots read from the game's own street JSON (groddle_static_root
+ * the game's public/), and prints JSON (tests/house1205-one-house-style.test.js): the block's row for a lot
+ * and the owner's home street a visitor sees carry the same house style (home_house: the lot's own house,
+ * else the owner's Glitch house), for the owner and another player alike; a new claim (Isalan Interval's
+ * too) shows the owner's style; an old game's "look" is ignored; the migration rows (a v0.93.0 plain lot:
+ * look 'plain', home_house 0; a v0.94.0 pick: home_house 1) on a table that still has the old look column,
+ * as the live one does (a column a later minn.json leaves out stays); a save naming a lot house it holds no
+ * claim to shows none; selling takes the pick with the lot. The database (test_groddle_housestyle_<hex>) is
+ * made here and dropped at the end. The players are made-up fixtures.
  *
- *   php tests/fixtures/quarter/quarter-claim-look.php <engine public/minn> <groddle-afternoon-site> <game public/> <host> <user> <pass>
+ *   php tests/fixtures/quarter/quarter-house-style.php <engine public/minn> <groddle-afternoon-site> <game public/> <host> <user> <pass>
  */
 
 declare(strict_types=1);
@@ -46,15 +48,16 @@ use Minn\Db;
 use Minn\Extension\Seams;
 use Minn\Http\Method;
 use Minn\Http\Request;
-use Minn\RestError;
 
 const PREFIX = 'wp_';
-const ADA = 951;   // buys a lot on Isalan Interval Quarter
-const BO = 952;    // buys one on Marylpole Mount Quarter
-const CY = 953;    // a row on Isalan Interval Quarter with no look
-const DEE = 954;   // #1004: a plain Marylpole Mount lot from before the pick (v0.93.0): no home_house
+const ADA = 951;   // buys a lot on Isalan Interval Quarter, a Frog House at home
+const BO = 952;    // buys one on Marylpole Mount Quarter, a Firebog House at home
+const CY = 953;    // no lot; her save names Bo's lot's house (forged)
+const DEE = 954;   // v0.93.0 migration: a Marylpole Mount lot made plain (look 'plain'), never picked (home_house 0)
+const EVE = 955;   // v0.94.0 migration: picked her Mien Evoke lot's house for her home street (home_house 1)
 const ALAKOL = 'GQRII1100BLOCK1';
 const BLOCK = 'GQRMM1100BLOCK1';
+const MIEN = 'GQRME1100BLOCK1';
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -63,7 +66,7 @@ function connect(string $host, string $user, string $pass, ?string $db = null): 
     return $m;
 }
 
-$name = 'test_groddle_quarterlook_' . bin2hex(random_bytes(4));
+$name = 'test_groddle_housestyle_' . bin2hex(random_bytes(4));
 $root = connect($host, $user, $pass);
 $root->query("CREATE DATABASE `{$name}`");
 $out = ['db' => $name];
@@ -71,8 +74,16 @@ try {
     $conn = connect($host, $user, $pass, $name);
     $conn->query("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
     $manifest = json_decode((string) file_get_contents($extension . '/minn.json'), true);
+    $out['declaresLook'] = false;
     foreach ($manifest['tables'] as $t => $cols) {
         $conn->query('CREATE TABLE ' . PREFIX . $t . ' (' . implode(', ', $cols) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    foreach ($manifest['tables'][Quarter::TABLE] as $col) {
+        $out['declaresLook'] = $out['declaresLook'] || str_starts_with($col, 'look ');
+    }
+    // The live table keeps the old look column (Minn leaves a column a later minn.json drops), so do we.
+    if (!$out['declaresLook']) {
+        $conn->query('ALTER TABLE ' . PREFIX . Quarter::TABLE . " ADD COLUMN look varchar(8) NOT NULL DEFAULT ''");
     }
     $conn->query('CREATE TABLE ' . PREFIX . "options (option_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, option_name varchar(191) NOT NULL DEFAULT '', option_value longtext NOT NULL, autoload varchar(20) NOT NULL DEFAULT 'yes', PRIMARY KEY (option_id), UNIQUE KEY option_name (option_name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     $conn->query('CREATE TABLE ' . PREFIX . 'usermeta (umeta_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned NOT NULL DEFAULT 0, meta_key varchar(255) DEFAULT NULL, meta_value longtext, PRIMARY KEY (umeta_id), KEY user_id (user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
@@ -83,12 +94,18 @@ try {
     $site->setOption('groddle_static_root', $public);
     $now = time();
     $at = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
-    $purses = [ADA => 10000, BO => 10000, CY => 10000, DEE => 10000];
+    $purses = [ADA => 10000, BO => 10000, CY => 10000, DEE => 10000, EVE => 10000];
+    $houses = [ADA => 'frog', BO => 'firebog', CY => 'tipi', DEE => 'shipwreck', EVE => 'whimsy'];
     foreach ($purses as $id => $currants) {
         $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize(['subscriber' => true])]);
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, "Zz P{$id}", "zz p{$id}", $at($now - 86400)]);
-        $state = ['inventory' => (object) [], 'player' => ['currants' => $currants], 'systems' => ['home' => ['owned' => true, 'style' => 'meadow'], 'features' => (object) []]];
+        $home = ['owned' => true, 'style' => 'meadow', 'house' => ['chassis' => $houses[$id], 'config' => (object) [], 'facingRight' => false]];
+        // Cy's save names the house of Bo's lot (a forged lotHouse): the site reads claims, never a save.
+        if ($id === CY) {
+            $home['lotHouse'] = ['street' => BLOCK, 'lot' => 1105, 'sprite' => 'door_asset_house_medium_03', 'picked' => true];
+        }
+        $state = ['inventory' => (object) [], 'player' => ['currants' => $currants], 'systems' => ['home' => $home, 'features' => (object) []]];
         $db->execute('INSERT INTO ' . $db->table(MultiplayerSave::TABLE) . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)',
             [$id, json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($state)]]), $at($now)]);
     }
@@ -111,15 +128,6 @@ try {
             return ['threw' => get_class($e) . ': ' . $e->getMessage()];
         }
     };
-    $look = static function (int $id, array $body) use ($seams): array {
-        $r = new Request(Method::Post, '/groddle/v1/quarter/look', [], [], [], (string) json_encode($body), true, 'groddle.test');
-        try {
-            $a = json_decode((new Quarter($seams($id, $r)))->look($r)->body, true);
-            return ['status' => $a['status'] ?? null, 'look' => $a['look'] ?? null] + (array_key_exists('homeHouse', $a) && array_key_exists('homeHouse', $body) ? ['homeHouse' => $a['homeHouse']] : []);
-        } catch (Throwable $e) {
-            return ['threw' => get_class($e) . ': ' . $e->getMessage()];
-        }
-    };
     $release = static function (string $op, int $id) use ($seams): array {
         $json = (string) json_encode(['op' => $op, 'id' => $id, 'kind' => 'lot']);
         $sig = ServiceCall::sign('POST', Quarter::RELEASE, time(), bin2hex(random_bytes(8)), $json, GRODDLE_REALTIME_SECRET);
@@ -131,89 +139,86 @@ try {
             return ['threw' => get_class($e) . ': ' . $e->getMessage()];
         }
     };
-    // What the game reads: the block route's lot rows.
-    $front = static function (int $as, string $street, int $lot) use ($seams): ?string {
-        $g = new Request(Method::Get, '/groddle/v1/quarter/' . $street, [], [], [], '', true, 'groddle.test');
-        foreach (json_decode((new Quarter($seams($as, $g)))->block($g, $street)->body, true)['lots'] as $row) {
-            if (($row['lot'] ?? null) === $lot) {
-                return $row['look'] ?? null;
-            }
-        }
-        return null;
-    };
-    $lots = $db->table(Quarter::TABLE);
-    $stored = static fn (int $id): ?string => ($r = $db->row("SELECT look FROM {$lots} WHERE user_id = ?", [$id])) === null ? null : (string) $r['look'];
-
-    $out['lookOf'] = ['alakol' => Quarter::lookOf(json_decode((string) file_get_contents($public . '/assets/streets/' . ALAKOL . '.json'), true)), 'marylpole' => Quarter::lookOf(json_decode((string) file_get_contents($public . '/assets/streets/' . BLOCK . '.json'), true))];
-    $out['adaClaim'] = $claim('quarter-0000000000000a11', ADA, 1151, ALAKOL);
-    $out['adaStored'] = $stored(ADA);
-    $out['adaFront'] = $front(ADA, ALAKOL, 1151);
-    $out['adaToOwn'] = $look(ADA, ['look' => 'own']);
-    $out['adaStoredOwn'] = $stored(ADA);
-    $out['adaFrontOwn'] = $front(ADA, ALAKOL, 1151);
-    // Austin 2026-12-04: the owner's lot's house (Quarter::lotHouse), as their home street shows it, and the
-    // block route's `mine` with the look (the owner's game keeps its home street in step).
-    $mine = static function (int $as, string $street) use ($seams): ?array {
-        $g = new Request(Method::Get, '/groddle/v1/quarter/' . $street, [], [], [], '', true, 'groddle.test');
-        return json_decode((new Quarter($seams($as, $g)))->block($g, $street)->body, true)['mine'];
-    };
-    // A visitor's view of the owner's home (Neighbours::home, as the game asks for a visit).
-    $visit = static function (int $as, int $owner) use ($seams): array {
-        $g = new Request(Method::Get, '/groddle/v1/homes/' . $owner, [], [], [], '', true, 'groddle.test');
+    // The look route (Customize your house sends {"homeHouse": bool}); the answer's keys as the game reads them.
+    $look = static function (int $id, array $body) use ($seams): array {
+        $r = new Request(Method::Post, '/groddle/v1/quarter/look', [], [], [], (string) json_encode($body), true, 'groddle.test');
         try {
-            $a = json_decode((new Neighbours($seams($as, $g)))->home($g, (string) $owner)->body, true);
-            return ['house' => $a['home']['house'] ?? null, 'lotHouse' => $a['home']['lotHouse'] ?? null];
+            $a = json_decode((new Quarter($seams($id, $r)))->look($r)->body, true);
+            return ['status' => $a['status'] ?? null, 'homeHouse' => $a['homeHouse'] ?? null, 'hasLook' => array_key_exists('look', $a)];
         } catch (Throwable $e) {
             return ['threw' => get_class($e) . ': ' . $e->getMessage()];
         }
     };
-    $out['adaLotHouseOwn'] = Quarter::lotHouse($seams(ADA, new Request(Method::Get, '/', [], [], [], '', true, 'groddle.test')), ADA);
-    $out['adaMineOwn'] = $mine(ADA, ALAKOL);
-    $out['adaToPlain'] = $look(ADA, ['look' => 'plain']);
-    $out['adaFrontPlain'] = $front(ADA, ALAKOL, 1151);
-    $lotHouse = static fn (int $id): ?array => Quarter::lotHouse($seams($id, new Request(Method::Get, '/', [], [], [], '', true, 'groddle.test')), $id);
-    // #1004: plain on the lot alone leaves the home street's own house; the pick (Customize your house) shows it.
-    $out['adaLotHousePlain'] = $lotHouse(ADA);
-    $out['adaMinePlain'] = $mine(ADA, ALAKOL);
-    $out['adaPick'] = $look(ADA, ['homeHouse' => true]);
-    $out['adaFrontPicked'] = $front(ADA, ALAKOL, 1151);
-    $out['adaLotHouse'] = $lotHouse(ADA);
+    // What a player's game draws on the block: the lot's row from the block route, read as `$as`.
+    $front = static function (int $as, string $street, int $lot) use ($seams): ?array {
+        $g = new Request(Method::Get, '/groddle/v1/quarter/' . $street, [], [], [], '', true, 'groddle.test');
+        foreach (json_decode((new Quarter($seams($as, $g)))->block($g, $street)->body, true)['lots'] as $row) {
+            if (($row['lot'] ?? null) === $lot) {
+                return ['homeHouse' => $row['homeHouse'] ?? null, 'chassis' => $row['house']['chassis'] ?? null, 'hasLook' => array_key_exists('look', $row)];
+            }
+        }
+        return null;
+    };
+    $mine = static function (int $as, string $street) use ($seams): ?array {
+        $g = new Request(Method::Get, '/groddle/v1/quarter/' . $street, [], [], [], '', true, 'groddle.test');
+        return json_decode((new Quarter($seams($as, $g)))->block($g, $street)->body, true)['mine'];
+    };
+    // What a visitor's game draws on the owner's home street (Neighbours::home, as the game asks for a visit).
+    $visit = static function (int $as, int $owner) use ($seams): array {
+        $g = new Request(Method::Get, '/groddle/v1/homes/' . $owner, [], [], [], '', true, 'groddle.test');
+        try {
+            $a = json_decode((new Neighbours($seams($as, $g)))->home($g, (string) $owner)->body, true);
+            return ['chassis' => $a['home']['house']['chassis'] ?? null, 'lotHouse' => $a['home']['lotHouse'] ?? null];
+        } catch (Throwable $e) {
+            return ['threw' => get_class($e) . ': ' . $e->getMessage()];
+        }
+    };
+    $lots = $db->table(Quarter::TABLE);
+    $stored = static fn (int $id): ?array => $db->row("SELECT look, home_house FROM {$lots} WHERE user_id = ?", [$id]);
+
+    // A new claim shows its owner's style, on Isalan Interval Quarter too (no "plain" start any more).
+    $out['adaClaim'] = $claim('quarter-0000000000000a11', ADA, 1151, ALAKOL);
+    $out['adaStored'] = $stored(ADA);
+    $out['adaFront'] = $front(BO, ALAKOL, 1151);
     $out['adaMine'] = $mine(ADA, ALAKOL);
-    // The Lot look verb on a picked lot: the lot goes own, the home street keeps the lot's house.
-    $out['adaToOwnPicked'] = $look(ADA, ['look' => 'own']);
-    $out['adaLotHouseOwnPicked'] = $lotHouse(ADA);
-    $out['adaToPlainPicked'] = $look(ADA, ['look' => 'plain']);
+    $out['boClaim'] = $claim('quarter-0000000000000b11', BO, 1105, BLOCK);
+    $out['boFront'] = $front(ADA, BLOCK, 1105);
+    $out['adaVisitsBo'] = $visit(ADA, BO);
+    // Ada picks her lot's Alakol house in Customize your house: her home street and her lot both show it, to Bo too.
+    $out['adaPick'] = $look(ADA, ['homeHouse' => true]);
+    $out['adaFrontPicked'] = $front(BO, ALAKOL, 1151);
+    $out['adaFrontPickedOwn'] = $front(ADA, ALAKOL, 1151);
+    $out['boVisitsAda'] = $visit(BO, ADA);
+    $out['adaMinePicked'] = $mine(ADA, ALAKOL);
+    // An older game's Lot look verb: "look" is ignored (alone, nothing to change; beside a sign change, dropped).
+    $out['oldLookAlone'] = $look(ADA, ['look' => 'own']);
+    $out['oldLookWithSign'] = $look(ADA, ['look' => 'own', 'showName' => false]);
+    $out['adaFrontAfterOldLook'] = $front(BO, ALAKOL, 1151);
+    // Back to her Frog House: both places again.
+    $out['adaUnpick'] = $look(ADA, ['homeHouse' => false]);
+    $out['adaFrontUnpicked'] = $front(BO, ALAKOL, 1151);
+    $out['boVisitsAdaUnpicked'] = $visit(BO, ADA);
     $out['badPick'] = Quarter::lookChange(['homeHouse' => 'yes'])['change'];
     $out['aptPick'] = Quarter::lookRequest(['kind' => 'apartment', 'homeHouse' => true])['change'];
-    $out['boClaim'] = $claim('quarter-0000000000000b11', BO, 1105, BLOCK);
-    $out['boStored'] = $stored(BO);
-    $out['boFront'] = $front(BO, BLOCK, 1105);
-    // A row with no look on Isalan Interval Quarter (as a look switched to own leaves it): own.
-    $db->execute("INSERT INTO {$lots} (street, lot, user_id, kind, claimed_at, paid) VALUES (?, ?, ?, 'lot', ?, 0)", [ALAKOL, 1108, CY, $at($now)]);
-    $out['cyFront'] = $front(CY, ALAKOL, 1108);
-    // Two players: Bo visits Ada's home and sees her lot's Alakol house; Ada visits Bo's (his own house).
-    $out['boVisitsAda'] = $visit(BO, ADA);
-    $out['adaVisitsBo'] = $visit(ADA, BO);
-    // Bo makes his Marylpole Mount lot plain: his home street keeps his house (#1004) until he picks the lot's.
-    $out['boToPlain'] = $look(BO, ['look' => 'plain']);
-    $out['adaVisitsBoPlain'] = $visit(ADA, BO);
-    $out['boPick'] = $look(BO, ['homeHouse' => true]);
-    $out['adaVisitsBoPicked'] = $visit(ADA, BO);
-    $out['boUnpick'] = $look(BO, ['homeHouse' => false]);
-    $out['adaVisitsBoUnpicked'] = $visit(ADA, BO);
-    $out['boFrontUnpicked'] = $front(BO, BLOCK, 1105);
-    $out['cyLotHouse'] = $lotHouse(CY);
-    // #1004 migration: a row made plain before the pick existed (no home_house given: the column's 0).
-    $db->execute("INSERT INTO {$lots} (street, lot, user_id, kind, claimed_at, paid, look) VALUES (?, ?, ?, 'lot', ?, 4000, 'plain')", [BLOCK, 1125, DEE, $at($now)]);
-    $out['deeLotHouse'] = $lotHouse(DEE);
+    $out['noLot'] = $look(CY, ['homeHouse' => true]);
+    // Cy's forged save: no claim, so no lot house shown.
+    $out['boVisitsCy'] = $visit(BO, CY);
+    // Migration rows, as v0.93.0 and v0.94.0 left them on the live table.
+    $db->execute("INSERT INTO {$lots} (street, lot, user_id, kind, claimed_at, paid, look, home_house) VALUES (?, ?, ?, 'lot', ?, 4000, 'plain', 0)", [BLOCK, 1125, DEE, $at($now)]);
+    $db->execute("INSERT INTO {$lots} (street, lot, user_id, kind, claimed_at, paid, look, home_house) VALUES (?, ?, ?, 'lot', ?, 4000, '', 1)", [MIEN, 1135, EVE, $at($now)]);
+    $out['deeFront'] = $front(BO, BLOCK, 1125);
+    $out['deeVisit'] = $visit(BO, DEE);
     $out['deeHeld'] = Quarter::heldRow($db, DEE);
-    $out['boVisitsDee'] = $visit(BO, DEE);
-    // Sold, the pick goes with the lot: claimed again, the home street shows its own house.
+    $out['eveFront'] = $front(BO, MIEN, 1135);
+    $out['eveVisit'] = $visit(BO, EVE);
+    $out['eveHeld'] = Quarter::heldRow($db, EVE);
+    // Sold, the pick goes with the lot; claimed again, the Frog House shows in both places.
+    $look(ADA, ['homeHouse' => true]);
     $out['adaRelease'] = $release('quarter-0000000000000a12', ADA);
-    $out['adaLotHouseSold'] = $lotHouse(ADA);
+    $out['boVisitsAdaSold'] = $visit(BO, ADA);
     $out['adaReclaim'] = $claim('quarter-0000000000000a13', ADA, 1151, ALAKOL);
-    $out['adaLotHouseReclaim'] = $lotHouse(ADA);
-    $out['adaMineReclaim'] = $mine(ADA, ALAKOL);
+    $out['adaFrontReclaim'] = $front(BO, ALAKOL, 1151);
+    $out['boVisitsAdaReclaim'] = $visit(BO, ADA);
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {

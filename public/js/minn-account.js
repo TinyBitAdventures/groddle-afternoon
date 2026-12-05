@@ -255,8 +255,9 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
-     * #807: the caller's lot's look and name sign (groddle-afternoon-site src/Quarter.php):
-     * { look?: 'own'|'plain', showName?, name? } -> { status: 'saved', street, lot, look, showName, name }.
+     * #807: the caller's lot's name sign and (Austin 2026-12-05) whether their house style is the lot's own
+     * house (groddle-afternoon-site src/Quarter.php): { showName?, name?, homeHouse? } ->
+     * { status: 'saved', street, lot, showName, name, homeHouse }.
      * A refused name throws with the site's words (422 groddle_invalid).
      */
     async quarterLook(change = {}) {

@@ -114,7 +114,7 @@ import {
   quarterLotHousesFrom,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=b1724c55';
+} from '../public/js/quarter.js?v=ee803af3';
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=56149591';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=f301381e';
 
@@ -353,7 +353,7 @@ for (const [job, row] of Object.entries(HALL_STREET_JOBS)) {
 if (indexChanged) put('index.json', `${JSON.stringify(index, null, 2)}\n`);
 
 // The block lots' houses for the game's home streets (js/quarter-lot-houses.js; quarter.js lotHouseOf): a lot
-// holder's home street shows their lot's house while the lot has the plain look (Austin 2026-12-04).
+// holder may pick their lot's house as their house style, on their home street and the lot alike (Austin 2026-12-04/05).
 {
   const blocks = {};
   for (const quarter of QUARTERS) if (quarter.style !== 'apartment') for (const b of quarter.blocks) blocks[b.tsid] = read(`${b.tsid}.json`);

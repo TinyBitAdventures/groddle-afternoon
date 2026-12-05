@@ -47,9 +47,9 @@
  * - The home street's quarter arm: the owner's lot on the top row of their signpost, pointing
  *   right, opposite Back to Ur (inventions: home-quarter-arm).
  * - A claimed lot leads to its owner's home street through the visit (G328): no second house, no
- *   interior. Its picture is Glitch's: the lot's own house deco, the For Sale sign gone (#775, Austin
- *   2026-11-28; quarter.js create_pols_from_markers 91-113, inc_pols.js pols_setOwner 65-123), not the
- *   owner's home-street house (G796) it showed before. One lot (and one apartment) per player, and giving one up puts it
+ *   interior. Its picture is its owner's one house style, the one on their home street (Austin
+ *   2026-12-05): one of Glitch's ten, or the lot's own house deco without its For Sale sign (#775; quarter.js
+ *   create_pols_from_markers 91-113) when they picked it in Customize your house. One lot (and one apartment) per player, and giving one up puts it
  *   back on sale.
  * - Prices (Austin 2026-11-30, research/plans/housing-prices-2026-11-30.md, "Go with your
  *   recommendations"): a lot costs currants as Glitch's houses did (pols_canBuy 15-63 no_money,
@@ -71,7 +71,7 @@
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=deae4984';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=bf241b96';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=0cf023e8';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=243790a7';
 
 /**
@@ -281,10 +281,6 @@ export const QUARTERS = Object.freeze([
     hubName: 'Alakol',
     had: "Isalan Interval had a quarter (the Glitchen wiki's picture of the whole block, a player's house 4422 and a snap on Isalan Interval of \"my old housing quarters\")",
     pol: QUARTER_POL,
-    // Austin 2026-12-04: Alakol has its own style, so a lot claimed here shows the block's own Alakol house (the
-    // plain look) until its owner switches to their home house (quarter_look). Written into the block's street
-    // JSON as `quarter.look`, which the site reads when it stores a new claim (src/Quarter.php lookOf).
-    defaultLook: 'plain',
     // On Isalan Interval's flat middle (its floor -99 to -102 from -803 to -407, nothing raised over it), clear of its three signposts.
     parentSignX: -600,
     blocks: Object.freeze([
@@ -639,7 +635,7 @@ function normalizeHolding(row) {
 /**
  * The solo slice: what you hold of each kind (one of each, Austin 2026-11-30), { lot, apartment },
  * each { street, lot, paid } (lot 0: none). Saved with the Quarter lot at the top ({ street, lot,
- * paid }, the lot's look beside it) and the apartment under `apartment`; a save from before held one
+ * paid }, the lot's sign and house pick beside it) and the apartment under `apartment`; a save from before held one
  * home at the top, a lot or an apartment, so it goes to the kind of its street. A save from before
  * the second quarter holds only { lot }: Marylpole Mount Quarter's (blockOfLot). `paid`: what it cost
  * (2026-11-30); a home held from before has none, so it stays free (paid 0, nothing back).
@@ -831,16 +827,6 @@ export function quarterPriceField(q) {
   return q?.pol ? { price: q.pol.price, pol: q.pol.uid } : {};
 }
 
-/**
- * The look a lot on this block starts with when claimed, from its street JSON's `quarter.look`: 'plain'
- * (the lot's own house; Isalan Interval Quarter, Austin 2026-12-04) or 'own' (the owner's home house, every
- * other quarter, #807). Only a new claim takes it: a stored or saved look with no value is 'own' on every
- * street, in the game, the site and the solo save, so no owner's look ever changes.
- */
-export function claimLook(street) {
-  return street?.quarter?.look === 'plain' ? 'plain' : 'own';
-}
-
 /** QuarterInfo as a signpost carries it (style, label, cols, rows), for a quarter (Marylpole Mount's by default). */
 export function quarterInfo(q = QUARTERS[0]) {
   const g = quarterGrid(q);
@@ -897,7 +883,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
       h: 200,
       connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } }],
     }],
-    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), ...(q.defaultLook ? { look: q.defaultLook } : {}), lots },
+    quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), lots },
     stats: {
       platformCount: platforms.length,
       layerCount: layers.length,
@@ -989,8 +975,8 @@ export const quarterIndexEntry = (street) => ({
 /**
  * The house deco a lot on a block stands as (its street JSON's lot `sprite`, here from
  * js/quarter-lot-houses.js, which tools/build-rebuilt-rooms.mjs writes with the blocks), or '' for no
- * such lot or an apartment (doors only). A home street shows it while its owner's lot has the plain
- * look (home-house.js the `lot` house, Austin 2026-12-04).
+ * such lot or an apartment (doors only). It is its holder's house style everywhere while they pick it in
+ * Customize your house (home-house.js the `lot` house; Austin 2026-12-04, one style everywhere 2026-12-05).
  */
 export function lotHouseOf(street, lot) {
   const block = blockOf(street);

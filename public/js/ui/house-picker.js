@@ -28,7 +28,7 @@ import {
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=28ed812b';
+} from '../home-house.js?v=afe19449';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({
@@ -39,9 +39,9 @@ export const HOUSE_PICKER_TEXT = Object.freeze({
   flipTip: 'Turn it around',
   random: 'Randomize',
   note: 'Every house and every part is free here. In the original most houses cost credits.',
-  // Austin 2026-12-04: your Quarter lot's own house as a style (ours).
-  // #1004: it changes your home street only; the lot's own look is set on the lot (Lot look).
-  lotTip: (label) => `Your lot's own house, ${label}, here on your home street. Your lot keeps the look you gave it.`,
+  // Austin 2026-12-04: your Quarter lot's own house as a style (ours), only while you hold the lot.
+  // Austin 2026-12-05: one house style, shown on your home street and on your lot alike.
+  lotTip: (label) => `The house of ${label}, yours while you own the lot. Your house looks the same here and on your lot.`,
   lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed. You can still turn it around.`,
   lotRandom: (name) => `Randomize changes a house's parts, and the ${name}'s can't be changed.`,
 });
@@ -71,9 +71,9 @@ export function housePickerModel(house, lot = null) {
 
 /**
  * PURE: what a style card's click does: { lotHouse: true | false | null, style: id | null }. The lot's card
- * shows the lot's house on your home street (lotHouse true); one of Glitch's styles shows your home's own
- * house (lotHouse false when the lot's was shown) in that style (style null when it is the one your home
- * keeps). #1004: neither changes the lot's look, which the lot's Lot look verb sets.
+ * makes the lot's own house your house style (lotHouse true); one of Glitch's styles makes your house that
+ * style (lotHouse false when the lot's was picked; style null when it is the one your home keeps). Either
+ * way the home street and the lot show the same house (Austin 2026-12-05).
  */
 export function housePickerChoose(choice, house, lot = null) {
   const lotOn = Boolean(lot?.sprite && lot.on);

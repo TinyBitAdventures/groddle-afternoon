@@ -70,7 +70,7 @@
  */
 
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
+import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import {
   CHANNELS,

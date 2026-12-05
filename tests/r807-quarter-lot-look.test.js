@@ -5,9 +5,9 @@
  * the claimed lots on Marylpole Mount changed at once. Now:
  * - a claimed lot draws its owner's home-street house by default (as v0.81.0, G796), and stands that
  *   house's lines;
- * - the owner switches it to the lot's own plain house and back ("Lot look: ..."), kept with the lot
- *   (the site's groddle_quarter_lots look column; solo the feature's slice) and seen by everyone on
- *   the block (the emote word quarter_lot makes the other players read the block again);
+ * - (lane house1205, Austin 2026-12-05) the "Lot look" verb is gone: the lot draws its owner's one house
+ *   style, the lot's own house only when they pick it in Customize your house (the site's home_house;
+ *   solo the slice's homeHouse), the same on their home street;
  * - a name sign at the lot (Tiny Speck's sign_blank_wide_g1): the owner's name (shown by default)
  *   and an optional short lot name, which the word filter checks as it checks character names.
  * Run: node --test tests/r807-quarter-lot-look.test.js
@@ -22,10 +22,9 @@ import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { OVERLAY_EMOTES } from '../public/js/realtime-client.js?v=d906f154';
 import { NAME_REFUSED } from '../public/js/word-filter.js?v=9a7a7ebb';
-import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=28ed812b';
+import { HOUSE_STYLES, houseLot } from '../public/js/home-house.js?v=afe19449';
 import {
   FOR_SALE_SPAN,
-  LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
   LOT_MAILBOX,
@@ -37,8 +36,8 @@ import {
   lotMailboxAt,
   mailboxLine,
   normalizeLotLook,
-} from '../public/js/quarter-lot-look.js?v=523f586b';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=919237d9';
+} from '../public/js/quarter-lot-look.js?v=86265397';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -82,6 +81,12 @@ before(() => { savedPixi = globalThis.PIXI; globalThis.PIXI = testPixi; });
 after(() => { globalThis.PIXI = savedPixi; });
 beforeEach(() => _resetQuarter());
 
+/** Customize your house: the lot's own house as the owner's style (true) or their Glitch style (false); the block redrawn. */
+function pick(engine, on = true) {
+  setLotHouseShown(engine, on);
+  quarterFeature.onStreetEnter(block, engine);
+}
+
 function claimed(lot = 1205, opts = {}) {
   const engine = fakeEngine(opts);
   quarterFeature.restore(opts.saved, engine);
@@ -99,40 +104,36 @@ describe('#807 a claimed lot shows its owner\'s house by default', () => {
     assert.match(String(lotTarget(engine, 1215).sprite.texture.label), /forsale/);
   });
 
-  it('the owner\'s house stands its lines (a Firebog porch), the plain look none', () => {
+  it('the owner\'s house stands its lines (a Firebog porch), the lot\'s own house none', () => {
     const engine = claimed(1205, { home: FIREBOG });
     assert.ok(houseLinesIn(engine).length > 0, 'the Firebog House\'s lines on the lot');
-    setLotLook(engine, { look: LOT_LOOK_PLAIN });
+    pick(engine);
     assert.deepEqual(houseLinesIn(engine), [], 'a meadow door deco has no lines');
   });
 });
 
-describe('#807 the owner switches the lot\'s look', () => {
-  it('Lot look: Plain lot house draws the lot\'s own meadow house, Lot look: My house brings the owner\'s back', () => {
+describe('house1205: the lot\'s house follows the owner\'s house style (no Lot look)', () => {
+  it('picking the lot\'s house in Customize your house draws the lot\'s own meadow house; a Glitch style the owner\'s again', () => {
     const engine = claimed(1205);
-    const verbs = quarterFeature.verbsFor(lotTarget(engine, 1205), engine);
-    const look = verbs.find((v) => v.id === 'quarter_look');
-    assert.equal(look.label, LOT_LOOK_TEXT.toPlain);
-    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_look', engine);
+    assert.equal(quarterFeature.verbsFor(lotTarget(engine, 1205), engine).find((v) => v.id === 'quarter_look'), undefined);
+    pick(engine);
     const plain = lotTarget(engine, 1205).sprite;
     assert.ok(plain instanceof FakeSprite);
     assert.match(String(plain.texture.label), new RegExp(spotOf(1205).sprite));
     assert.doesNotMatch(String(plain.texture.label), /forsale/);
-    assert.equal(engine.log.toasts.at(-1), LOT_LOOK_TEXT.lookPlain);
-    assert.equal(quarterFeature.verbsFor(lotTarget(engine, 1205), engine).find((v) => v.id === 'quarter_look').label, LOT_LOOK_TEXT.toOwn);
-    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_look', engine);
+    pick(engine, false);
     assert.ok(isHouse(lotTarget(engine, 1205).sprite));
   });
 
-  it('solo: the look and the name are kept with the lot in the save, and giving the lot up clears them', () => {
+  it('solo: the pick and the name are kept with the lot in the save, and giving the lot up clears them', () => {
     const engine = claimed(1205);
-    setLotLook(engine, { look: LOT_LOOK_PLAIN });
+    pick(engine);
     setLotLook(engine, { name: 'The Burrow' });
     const saved = quarterFeature.save();
-    assert.deepEqual(saved, { street: TSID, lot: 1205, paid: 4000, look: 'plain', name: 'The Burrow' });
+    assert.deepEqual(saved, { street: TSID, lot: 1205, paid: 4000, name: 'The Burrow', homeHouse: true });
     _resetQuarter();
     const again = claimed(1205, { saved });
-    assert.ok(lotTarget(again, 1205).sprite instanceof FakeSprite, 'still plain after a reload');
+    assert.ok(lotTarget(again, 1205).sprite instanceof FakeSprite, 'still the lot\'s house after a reload');
     assert.equal(signWords(again), 'The Burrow\nUr');
     quarterFeature.runVerb(lotTarget(again, 1205), 'quarter_release', again);
     assert.equal(quarterFeature.save(), undefined);
@@ -141,10 +142,10 @@ describe('#807 the owner switches the lot\'s look', () => {
     assert.equal(signWords(again), 'Ur');
   });
 
-  it('only the owner gets the look and sign verbs', () => {
+  it('only the owner gets the sign verbs', () => {
     const engine = claimed(1205);
     const ids = quarterFeature.verbsFor(lotTarget(engine, 1205), engine).map((v) => v.id);
-    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_look', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign']);
     assert.deepEqual(quarterFeature.verbsFor(lotTarget(engine, 1215), engine).map((v) => v.id), ['quarter_claim']);
   });
 });
@@ -165,10 +166,10 @@ describe('#807 the name sign', () => {
     const hominid = houseLot('hominid', {}, false).bounds;
     assert.equal(sign.x, lotMailboxAt(screen, hominid, W).x);
     assert.ok(sign.x + LOT_MAILBOX.w / 2 <= screen.x + hominid.l, 'outside the Hominid House');
-    setLotLook(engine, { look: LOT_LOOK_PLAIN });
+    pick(engine);
     assert.equal(signOf(engine).x, lotMailboxAt(screen, { l: -spot.w / 2, r: spot.w / 2 }, W).x);
-    assert.ok(signOf(engine).x + LOT_MAILBOX.w / 2 <= screen.x - spot.w / 2, 'outside the plain house');
-    setLotLook(engine, { look: 'own' });
+    assert.ok(signOf(engine).x + LOT_MAILBOX.w / 2 <= screen.x - spot.w / 2, 'outside the lot\'s own house');
+    pick(engine, false);
     setLotLook(engine, { name: '  The   Burrow ' });
     assert.equal(signWords(engine), 'The Burrow\nUr');
     quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_sign', engine);
@@ -180,20 +181,20 @@ describe('#807 the name sign', () => {
     assert.equal(engine.entityLayer.children.filter((c) => c.quarterSign === true).length, 0);
   });
 
-  it('a claimed lot never shows a For Sale sign, in either look; an unclaimed one always does', () => {
+  it('a claimed lot never shows a For Sale sign, in either house; an unclaimed one always does', () => {
     const forSale = (art) => [art, ...(art?.children || [])].some((c) => /forsale/.test(String(c?.texture?.label || '')));
     for (const spot of block.quarter.lots) {
       _resetQuarter();
       const engine = claimed(spot.lot);
       const others = block.quarter.lots.filter((l) => l.lot !== spot.lot);
       assert.ok(!forSale(lotTarget(engine, spot.lot).sprite), `${spot.lot}, the owner's house`);
-      setLotLook(engine, { look: LOT_LOOK_PLAIN });
-      assert.ok(!forSale(lotTarget(engine, spot.lot).sprite), `${spot.lot}, the plain look`);
+      pick(engine);
+      assert.ok(!forSale(lotTarget(engine, spot.lot).sprite), `${spot.lot}, the lot's own house`);
       for (const o of others) assert.ok(forSale(lotTarget(engine, o.lot).sprite), `${o.lot} unclaimed`);
     }
   });
 
-  it('every block, both looks, every house style: the mailbox stands beside its own house, outside its footprint, nearer it than any other house, 150 px clear of every other lot\'s For Sale board and mailbox, inside the street', () => {
+  it('every block, the lot\'s own house and every Glitch style: the mailbox stands beside its own house, outside its footprint, nearer it than any other house, 150 px clear of every other lot\'s For Sale board and mailbox, inside the street', () => {
     const looks = [['plain', null], ...Object.keys(HOUSE_STYLES).flatMap((id) => [false, true].map((f) => [`${id}${f ? ' (facing right)' : ''}`, houseLot(id, {}, f).bounds]))];
     const gap = (a, b) => Math.max(a[0] - b[1], b[0] - a[1], 0);
     const overlaps = (a, b) => a[1] > b[0] && a[0] < b[1];
@@ -254,8 +255,8 @@ describe('#807 the name sign', () => {
   });
 
   it('lotSignLines and normalizeLotLook read the site\'s fields', () => {
-    assert.deepEqual(normalizeLotLook(null), { look: 'own', showName: true, name: '' });
-    assert.deepEqual(normalizeLotLook({ look: 'plain', showName: false, name: 'The Burrow' }), { look: 'plain', showName: false, name: 'The Burrow' });
+    assert.deepEqual(normalizeLotLook(null), { showName: true, name: '' });
+    assert.deepEqual(normalizeLotLook({ look: 'plain', showName: false, name: 'The Burrow' }), { showName: false, name: 'The Burrow' }, 'an old look is dropped');
     assert.deepEqual(lotSignLines({ owner: { id: 7, name: 'Ada' }, showName: false }), []);
     assert.deepEqual(lotSignLines({ owner: { id: 7, name: 'Ada' }, name: 'The Burrow' }), ['The Burrow', 'Ada']);
   });
@@ -282,9 +283,9 @@ describe('#807 online: the owner\'s choice is seen by everyone on the block', ()
   });
   afterEach(() => { globalThis.GRODDLE_MP_BOOT = savedBoot; });
 
-  /** The site: lot 1205 held by Ada (7), her look kept as Quarter.php keeps it. */
+  /** The site: lot 1205 held by Ada (7), her sign and house style (home_house) kept as Quarter.php keeps them. */
   function fakeSite() {
-    const row = { lot: 1205, owner: { id: 7, name: 'Ada' }, look: 'own', showName: true, name: '' };
+    const row = { lot: 1205, owner: { id: 7, name: 'Ada' }, homeHouse: false, showName: true, name: '' };
     const calls = [];
     globalThis.fetch = async (url, init = {}) => {
       const who = Number(init.headers?.['X-Groddle-Character']) || 0;
@@ -293,15 +294,16 @@ describe('#807 online: the owner\'s choice is seen by everyone on the block', ()
       let status = 200;
       let data;
       if (path === `quarter/${TSID}`) {
-        data = { street: TSID, lots: [{ lot: row.lot, owner: row.owner, house: HOMINID, style: 'firebog', look: row.look, showName: row.showName, name: row.name }], mine: who === 7 ? { street: TSID, lot: 1205 } : null };
+        data = { street: TSID, lots: [{ lot: row.lot, owner: row.owner, house: HOMINID, style: 'firebog', homeHouse: row.homeHouse, showName: row.showName, name: row.name }], mine: who === 7 ? { street: TSID, lot: 1205, homeHouse: row.homeHouse } : null };
       } else if (path === 'quarter/look' && init.method === 'POST') {
-        const { next, why } = who === 7 ? applyLookChange(row, JSON.parse(init.body)) : { why: "You don't have a lot in the Quarter." };
+        const body = JSON.parse(init.body);
+        const { next, why } = who === 7 ? applyLookChange(row, body) : { why: "You don't have a lot in the Quarter." };
         if (why) {
           status = 422;
           data = { code: 'groddle_invalid', message: why };
         } else {
-          Object.assign(row, next);
-          data = { status: 'saved', street: TSID, lot: 1205, ...next };
+          Object.assign(row, next, typeof body.homeHouse === 'boolean' ? { homeHouse: body.homeHouse } : {});
+          data = { status: 'saved', street: TSID, lot: 1205, ...next, homeHouse: row.homeHouse };
         }
       } else {
         status = 404;
@@ -349,7 +351,7 @@ describe('#807 online: the owner\'s choice is seen by everyone on the block', ()
     return { mod, engine, client };
   }
 
-  it('the toggle round-trips through the site and a visitor sees the plain house, then the owner\'s again', async () => {
+  it('the owner\'s house style round-trips through the site: a visitor sees the lot\'s own house once picked, then the owner\'s again', async () => {
     const site = fakeSite();
     const bus = fakeBus();
     const ada = await player('r807ada', 7, 'Ada', bus);
@@ -358,15 +360,16 @@ describe('#807 online: the owner\'s choice is seen by everyone on the block', ()
     assert.equal(signWords(bo.engine), 'Ada', 'and her name on the sign');
     assert.deepEqual(bo.mod.quarterFeature.verbsFor(lotTarget(bo.engine, 1205), bo.engine).map((v) => v.id), ['quarter_visit']);
 
-    await ada.mod.setLotLook(ada.engine, { look: LOT_LOOK_PLAIN });
+    // Customize your house (on her home street): the lot's Meadow House as her style.
+    assert.equal(await ada.mod.setLotHouseShown(ada.engine, true), true);
+    assert.equal(site.row.homeHouse, true, 'kept on the site');
+    bo.mod.quarterFeature.onStreetEnter(block, bo.engine);
     await settle();
-    assert.equal(site.row.look, 'plain', 'kept on the site');
-    assert.ok(ada.client.sent.some((m) => m.kind === 'emote' && m.e === QUARTER_LOT_WORD), 'told the block');
-    assert.ok(lotTarget(ada.engine, 1205).sprite instanceof FakeSprite);
-    assert.ok(lotTarget(bo.engine, 1205).sprite instanceof FakeSprite, 'the visitor sees the plain lot house');
+    assert.ok(lotTarget(bo.engine, 1205).sprite instanceof FakeSprite, 'the visitor sees the lot\'s own house');
     assert.ok(site.calls.filter((c) => c === `GET quarter/${TSID} 8`).length >= 2, 'the visitor read the block again');
 
-    await ada.mod.setLotLook(ada.engine, { look: 'own' });
+    await ada.mod.setLotHouseShown(ada.engine, false);
+    bo.mod.quarterFeature.onStreetEnter(block, bo.engine);
     await settle();
     assert.ok(isHouse(lotTarget(bo.engine, 1205).sprite), 'and the owner\'s house again');
   });
@@ -388,8 +391,8 @@ describe('#807 online: the owner\'s choice is seen by everyone on the block', ()
     await settle();
     assert.equal(signWords(bo.engine), 'The Burrow');
     // A player without the lot is refused by the site.
-    await bo.mod.setLotLook(bo.engine, { look: LOT_LOOK_PLAIN });
-    assert.equal(site.row.look, 'own');
+    await bo.mod.setLotLook(bo.engine, { name: 'Not Mine' });
+    assert.equal(site.row.name, 'The Burrow');
   });
 
   it('the overlay word is one the server relays and the client takes', () => {
@@ -403,12 +406,12 @@ describe('#807 online: the owner\'s choice is seen by everyone on the block', ()
 /* The site                                                            */
 /* ------------------------------------------------------------------ */
 
-describe('#807 the site keeps the look with the lot (src/Quarter.php)', { skip: !HAS_SITE ? 'no site checkout' : !HAS_PHP ? 'no php' : false }, () => {
+describe('#807 the site keeps the sign with the lot (src/Quarter.php)', { skip: !HAS_SITE ? 'no site checkout' : !HAS_PHP ? 'no php' : false }, () => {
   const php = (body) => JSON.parse(execFileSync(PHP, ['-r', `foreach (["WordFilter", "Neighbours", "Quarter"] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\Quarter; ${body}`]).toString());
 
-  it('the table gains look, show_name and lot_name, additive with defaults', () => {
+  it('the table keeps show_name and lot_name, additive with defaults; the look column is no longer declared (house1205)', () => {
     const t = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8')).tables.groddle_quarter_lots;
-    assert.ok(t.includes("look varchar(8) NOT NULL DEFAULT ''"));
+    assert.ok(!t.some((c) => c.startsWith('look ')));
     assert.ok(t.includes('show_name tinyint(1) NOT NULL DEFAULT 1'));
     assert.ok(t.includes("lot_name varchar(32) NOT NULL DEFAULT ''"));
   });
@@ -423,16 +426,16 @@ describe('#807 the site keeps the look with the lot (src/Quarter.php)', { skip: 
     assert.equal(why('Café du Bois'), null);
   });
 
-  it('lookChange reads a change as the game sends it, and front carries the look', () => {
+  it('lookChange reads a change as the game sends it (an old look ignored), and front carries the house style', () => {
     const change = (b) => php(`echo json_encode(Quarter::lookChange(json_decode(${JSON.stringify(JSON.stringify(b))}, true)));`);
-    assert.deepEqual(change({ look: 'plain' }), { change: { look: 'plain' }, why: null });
-    assert.deepEqual(change({ look: 'own', showName: false, name: '  The   Burrow ' }), { change: { look: '', show_name: 0, lot_name: 'The Burrow' }, why: null });
+    assert.deepEqual(change({ look: 'plain' }), { change: null, why: 'Not a lot look.' }, 'an old look alone changes nothing');
+    assert.deepEqual(change({ look: 'own', showName: false, name: '  The   Burrow ' }), { change: { show_name: 0, lot_name: 'The Burrow' }, why: null });
+    assert.deepEqual(change({ homeHouse: true }), { change: { home_house: 1 }, why: null });
     assert.deepEqual(change({ name: 'shit' }), { change: null, why: NAME_REFUSED });
-    assert.deepEqual(change({ look: 'fancy' }), { change: null, why: 'Not a lot look.' });
     assert.deepEqual(change({}), { change: null, why: 'Not a lot look.' });
-    const front = php('echo json_encode(Quarter::front(1205, 7, "Ada", null, "meadow", "plain", false, "The Burrow"));');
-    assert.deepEqual(front, { lot: 1205, owner: { id: 7, name: 'Ada' }, house: null, style: 'meadow', look: 'plain', showName: false, name: 'The Burrow' });
+    const front = php('echo json_encode(Quarter::front(1205, 7, "Ada", null, "meadow", true, false, "The Burrow"));');
+    assert.deepEqual(front, { lot: 1205, owner: { id: 7, name: 'Ada' }, house: null, style: 'meadow', homeHouse: true, showName: false, name: 'The Burrow' });
     // The game reads it back the same.
-    assert.deepEqual(normalizeLotLook(front), { look: 'plain', showName: false, name: 'The Burrow' });
+    assert.deepEqual(normalizeLotLook(front), { showName: false, name: 'The Burrow' });
   });
 });

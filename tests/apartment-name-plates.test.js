@@ -18,10 +18,10 @@ import { join } from 'node:path';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
-import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=b1724c55';
+import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=ee803af3';
 import { DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
-import { LOT_MAILBOX, mailboxLine } from '../public/js/quarter-lot-look.js?v=523f586b';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=919237d9';
+import { LOT_MAILBOX, mailboxLine } from '../public/js/quarter-lot-look.js?v=86265397';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
@@ -180,7 +180,7 @@ describe('#854 a visitor in the hall reads the owners\' plaques (online)', () =>
     globalThis.fetch = async (url, opts = {}) => {
       if (String(url).includes('quarter/look')) {
         sent.push(JSON.parse(opts.body));
-        return new Response(JSON.stringify({ status: 'saved', kind: 'apartment', street: GT2, lot: 240, look: 'own', showName: false, name: '' }), { status: 200, headers: { 'content-type': 'application/json' } });
+        return new Response(JSON.stringify({ status: 'saved', kind: 'apartment', street: GT2, lot: 240, showName: false, name: '' }), { status: 200, headers: { 'content-type': 'application/json' } });
       }
       return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
     };
@@ -238,17 +238,18 @@ describe('#854 the site keeps an apartment\'s own show_name (src/Quarter.php)', 
     assert.deepEqual(req({ showName: false }), { kind: 'lot', change: { show_name: 0 }, why: null });
     assert.deepEqual(req({ kind: 'apartment', showName: false }), { kind: 'apartment', change: { show_name: 0 }, why: null });
     assert.equal(req({ kind: 'apartment', name: 'The Burrow' }).change, null, 'an apartment has no name of its own');
-    assert.equal(req({ kind: 'apartment', look: 'plain' }).change, null, 'nor a look');
+    assert.equal(req({ kind: 'apartment', look: 'plain' }).change, null, 'nor an old look (ignored: nothing to change)');
+    assert.equal(req({ kind: 'apartment', homeHouse: true }).change, null, 'nor a house style (a door)');
     assert.equal(req({ kind: 'house', showName: true }).change, null);
-    // The lot's own change reads as before (#807).
-    assert.deepEqual(req({ look: 'plain', name: 'The Burrow' }), { kind: 'lot', change: { look: 'plain', lot_name: 'The Burrow' }, why: null });
+    // The lot's own change reads as before (#807); an old game's look is dropped (Austin 2026-12-05: no lot look).
+    assert.deepEqual(req({ look: 'plain', name: 'The Burrow' }), { kind: 'lot', change: { lot_name: 'The Burrow' }, why: null });
   });
 
   it('the route updates the row of the kind asked, and the block answer names signKinds', () => {
     const src = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
     assert.deepEqual(php('echo json_encode(Quarter::SIGN_KINDS);'), ['lot', 'apartment']);
     assert.match(src, /'signKinds' => self::SIGN_KINDS/);
-    // #1004: the home street's pick of the lot's house (home_house) rides along.
-    assert.match(src, /WHERE user_id = \? AND kind = \?", \[\$next\['look'\], \$next\['show_name'\], \$next\['lot_name'\], \$next\['home_house'\], \$me, \$kind\]/);
+    // The owner's house style (home_house: the lot's own house) rides along; no look column is written.
+    assert.match(src, /WHERE user_id = \? AND kind = \?", \[\$next\['show_name'\], \$next\['lot_name'\], \$next\['home_house'\], \$me, \$kind\]/);
   });
 });

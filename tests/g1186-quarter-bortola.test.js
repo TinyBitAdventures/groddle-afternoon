@@ -40,11 +40,11 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=b1724c55';
+} from '../public/js/quarter.js?v=ee803af3';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=109900d2';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=919237d9';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -263,7 +263,7 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
     quarterFeature.runVerb(lotTarget(engine, 1145), 'quarter_claim', engine);
     assert.equal(engine.log.toasts.at(-1), QUARTER_TEXT.claimed('1145 Mien Evoke Quarter', 4000));
     assert.deepEqual(quarterFeature.save(), { street: BLOCK.tsid, lot: 1145, paid: 4000 });
-    assert.deepEqual(quarterFeature.verbsFor(lotTarget(engine, 1145), engine).map((v) => v.id), ['quarter_visit', 'quarter_release', 'quarter_look', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(quarterFeature.verbsFor(lotTarget(engine, 1145), engine).map((v) => v.id), ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign']);
     // On Marylpole Mount Quarter's 1100 block the same number is For Sale, and greyed out.
     const mm = street('GQRMM1100BLOCK1');
     const there = fakeEngine(mm);

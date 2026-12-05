@@ -27,15 +27,15 @@ import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { Display, fakePixi } from './fake-scene.js';
 import { HOME_PLAQUE, HOUSE_PLAQUES } from '../public/js/house-plaque-art.js?v=7610fb65';
-import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=a266d4a1';
-import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=bf241b96';
-import { normalizeLots } from '../public/js/quarter.js?v=b1724c55';
-import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=79b7d35e';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=e767e235';
+import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../public/js/staff-plaque.js?v=c0fc3be8';
+import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=0cf023e8';
+import { normalizeLots } from '../public/js/quarter.js?v=ee803af3';
+import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=1df5d3be';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=993465d4';
 import { bootDataFrom } from '../public/js/online-boot.js?v=873ce6fe';
-import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=28ed812b';
-import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=572d649c';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=919237d9';
+import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=afe19449';
+import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=54bd81a7';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 
 const root = join(import.meta.dirname, '..');
 const TSID = 'GQRMM1200BLOCK1'; // Marylpole Mount Quarter, 1200 block (Austin's lot 1205: door_asset_house_large_01)
@@ -200,10 +200,10 @@ describe('the site\'s word reaches the drawing', () => {
 });
 
 describe('online on the block: an administrator\'s house says Staff, a player\'s never', () => {
-  it('an admin\'s plain lot house says Staff on its plaque; a player\'s plain house next door stays blank', async () => {
+  it('an admin\'s lot house (their picked style) says Staff on its plaque; a player\'s lot house next door stays blank', async () => {
     const engine = await visitBlock([
-      { lot: 1205, owner: { id: 1, name: 'Austin', staff: true }, house: HOMINID, style: 'meadow', look: 'plain', showName: true, name: '' },
-      { lot: 1215, owner: { id: 9, name: 'Bo' }, house: HOMINID, style: 'meadow', look: 'plain', showName: true, name: '' },
+      { lot: 1205, owner: { id: 1, name: 'Austin', staff: true }, house: HOMINID, style: 'meadow', homeHouse: true, showName: true, name: '' },
+      { lot: 1215, owner: { id: 9, name: 'Bo' }, house: HOMINID, style: 'meadow', homeHouse: true, showName: true, name: '' },
     ]);
     assert.equal(engine.log.data.quarterStaff, '1205:plaque');
     const views = staffViews(engine);
@@ -223,20 +223,20 @@ describe('online on the block: an administrator\'s house says Staff, a player\'s
   });
 
   it('a hidden name still says Staff (it names nobody)', async () => {
-    const engine = await visitBlock([{ lot: 1205, owner: { id: 1, name: null, hidden: true, staff: true }, look: 'plain', showName: false, name: '' }]);
+    const engine = await visitBlock([{ lot: 1205, owner: { id: 1, name: null, hidden: true, staff: true }, homeHouse: true, showName: false, name: '' }]);
     assert.equal(engine.log.data.quarterStaff, '1205:plaque');
   });
 
   it('turned off (the site sends no mark): the plaque is blank again', async () => {
-    const engine = await visitBlock([{ lot: 1205, owner: { id: 1, name: 'Austin' }, house: HOMINID, style: 'meadow', look: 'plain', showName: true, name: '' }]);
+    const engine = await visitBlock([{ lot: 1205, owner: { id: 1, name: 'Austin' }, house: HOMINID, style: 'meadow', homeHouse: true, showName: true, name: '' }]);
     assert.equal(engine.log.data.quarterStaff, '');
     assert.equal(staffViews(engine).length, 0);
   });
 
   it('a lot showing its owner\'s chassis house says it on that house\'s plaque by the door; the mailbox keeps the name', async () => {
     const engine = await visitBlock([
-      { lot: 1205, owner: { id: 1, name: 'Austin', staff: true }, house: HOMINID, style: 'meadow', look: 'own', showName: true, name: '' },
-      { lot: 1215, owner: { id: 9, name: 'Bo' }, house: HOMINID, style: 'meadow', look: 'own', showName: true, name: '' },
+      { lot: 1205, owner: { id: 1, name: 'Austin', staff: true }, house: HOMINID, style: 'meadow', homeHouse: false, showName: true, name: '' },
+      { lot: 1215, owner: { id: 9, name: 'Bo' }, house: HOMINID, style: 'meadow', homeHouse: false, showName: true, name: '' },
     ]);
     assert.equal(engine.log.data.quarterStaff, '1205:plaque');
     assert.equal(signWords(engine, 1205), 'Austin');
@@ -248,7 +248,7 @@ describe('online on the block: an administrator\'s house says Staff, a player\'s
 
   it('solo, nothing says Staff (the slice has no site to ask)', () => {
     const engine = fakeEngine({ mode: 'solo' });
-    quarterFeature.restore({ street: TSID, lot: 1205, look: 'plain' }, engine);
+    quarterFeature.restore({ street: TSID, lot: 1205, homeHouse: true }, engine);
     quarterFeature.onStreetEnter(block, engine);
     assert.equal(engine.log.data.quarterStaff, '');
   });

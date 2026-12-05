@@ -5896,31 +5896,34 @@
      "symbol": "drawnHouse"
     }
    ],
-   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot draws its owner's home-street house by default (#807) or, on the owner's plain look, its own house (#775, as Glitch's inc_pols.js 65-123), and stands that same house's lines (quarter-feature.js drawnHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow houses) adds none.",
-   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house; Austin 2026-11-29 (#807): the owner's house by default",
+   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot draws its owner's one house style (Austin 2026-12-05): their Glitch house, or its own house (#775, as Glitch's inc_pols.js 65-123) when they picked it in Customize your house, and stands that same house's lines (quarter-feature.js drawnHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow houses) adds none.",
+   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house; Austin 2026-11-29 (#807): the owner's house by default; Austin 2026-12-05: one house style on the home street and the lot alike",
    "rows": []
   },
   {
    "id": "quarter-lot-look-toggle",
-   "title": "A claimed Quarter lot shows its owner's home-street house by default, and its owner can switch it to the lot's own plain house and back (\"Lot look: My house / Plain lot house\"), kept with the lot and seen by everyone on the block",
+   "title": "A claimed Quarter lot's own look, switched by its owner between their home-street house and the lot's own plain house (\"Lot look: My house / Plain lot house\")",
    "kind": "behaviour",
-   "status": "kept",
-   "ruling": "Austin 2026-11-29 (#807): \"Default to show the owner's house, with the ability for folks to make it look generic.\"",
+   "status": "dropped",
+   "ruling": "Austin 2026-11-29 (#807): \"Default to show the owner's house, with the ability for folks to make it look generic.\" Dropped: Austin 2026-12-05 (lane house1205): \"The housing customize style is too complex. It shouldn't be possible to display one thing for the quarter but another on your street. Let's remove the ability to present the quarter style vs your own but keep the ability to pick the location/quarter style only as an option at those specific locations. That gives players a reason to pick one location over another and a reason to optionally pick that unique location style.\" Gone in lane house1205 (quarter-lot-home-house: one house style everywhere).",
    "where": [
     {
      "file": "public/js/quarter-lot-look.js",
-     "symbol": "LOT_LOOK_OWN, LOT_LOOK_PLAIN, applyLookChange, lookVerbs, QUARTER_LOT_WORD"
+     "symbol": "LOT_LOOK_OWN, LOT_LOOK_PLAIN, lookVerbs quarter_look",
+     "gone": true
     },
     {
-     "file": "public/js/features/quarter-feature.js",
-     "symbol": "drawnHouse, setLotLook"
+     "file": "public/js/quarter.js",
+     "symbol": "claimLook, QUARTERS defaultLook",
+     "gone": true
     },
     {
-     "file": "public/js/realtime-client.js",
-     "symbol": "OVERLAY_EMOTES (quarter_lot)"
+     "file": "groddle-afternoon-site src/Quarter.php",
+     "symbol": "lookOf, groddle_quarter_lots look",
+     "gone": true
     }
    ],
-   "why": "Glitch's quarter houses kept the house their marker made (quarter.js create_pols_from_markers 91-113; buying one changed only its owner, inc_pols.js 65-123) and had no choice of look. v0.82.0 (#775) drew every claimed lot that way, and all the claimed lots on Marylpole Mount changed at once; players had chosen their house on their home street (G796). Ours: the owner's house is the default again, the lot's own house is a verb away on the owner's lot, the site keeps the choice with the lot (src/Quarter.php, groddle_quarter_lots look; giving the lot up clears it), and the owner's game tells the block with the emote word quarter_lot so the others read the block again.",
+   "why": "Glitch's quarter houses kept the house their marker made (quarter.js create_pols_from_markers 91-113) and had no choice of look. v0.82.0 (#775) drew every claimed lot that way; #807 made the owner's home-street house the default with the lot's own house a verb away (the site's look column, the solo slice's look; Isalan Interval's lots started plain, 2026-12-04). v0.93.0 tied the plain look to the home street and v0.94.0 (#1004) split them again into two choices; Austin then ruled the whole thing too complex. A saved look (solo slice, site column) is read by nothing now: a plain lot shows its owner's house style.",
    "rows": [
     "G1186"
    ]
@@ -5941,7 +5944,7 @@
      "symbol": "lotSign"
     }
    ],
-   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, the one street furniture and the home street stand) at 0.6 beside the house's left, outside its footprint in either look and every house style (a meadow house's For Sale board stands at its own left, so a mailbox there never meets the next lot's), with the lot's name and the owner's over it in small number-plate words, two lines cut to 15 characters. First a wide wooden sign in front of the house; Austin 2026-11-29: it blocked too much of the house. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
+   "why": "Glitch's meadow houses showed only their number on a wall plaque and a For Sale board on a post; no house or door carried a name (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8). Ours: Tiny Speck's street Mailbox (npc_mailbox_variant_mailboxLeft idle, CC0, the one street furniture and the home street stand) at 0.6 beside the house's left, outside its footprint for the lot's own house and every Glitch style (a meadow house's For Sale board stands at its own left, so a mailbox there never meets the next lot's), with the lot's name and the owner's over it in small number-plate words, two lines cut to 15 characters. First a wide wooden sign in front of the house; Austin 2026-11-29: it blocked too much of the house. The site checks a lot name as it checks a character name (WordFilter refuses it) and keeps it with the lot (lot_name, show_name).",
    "noCompare": "Tiny Speck's own Mailbox sprite unchanged, at 0.6, with words beside it; no drawing of ours to set beside an original.",
    "rows": [
     "G1186"
@@ -6238,7 +6241,7 @@
   },
   {
    "id": "shared-quarter-lots",
-   "title": "The Quarters: Marylpole Mount Quarter (1100 and 1200 blocks) and Mien Evoke Quarter in Bortola (1100 block), shared streets of player lots, each showing its owner's house once claimed (or its own, the owner's choice) and leading to its owner's home street",
+   "title": "The Quarters: Marylpole Mount Quarter (1100 and 1200 blocks) and Mien Evoke Quarter in Bortola (1100 block), shared streets of player lots, each showing its owner's house once claimed (their one house style, the lot's own house if they pick it) and leading to its owner's home street",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -6264,8 +6267,8 @@
      "file": "public/assets/streets/GQRME1100BLOCK1.json"
     }
    ],
-   "why": "Players missed Glitch's pre-2012 quarter houses (G1186). No quarter street survives (made at run time, deleted in 2012), so the 1100 block is laid on Whipping Cross Crossing's CC0 lot street and the 1200 block (2026-11-27) on Herring Bone Hatch's, its nine meadow houses with the first again for the tenth. Mien Evoke Quarter's block (2026-11-28) has no lot street to lay it on (bortola-quarter-block). One Quarter lot per player across every block of every quarter, and since 2026-11-30 one apartment beside it (one of each kind; Glitch: one location in all, pols_canBuy has_other); a lot is its street and its number, since both quarters have an 1100 block. Kept Glitch's: the '<Name> Quarter, <x><y>00 block' and '<x><y>## <Name> Quarter' names (groups/quarter.js), the QUARTER signpost (SignpostView.as), one house per player and none with an owner (pols_canBuy), the familiar's For Sale words, the price and the 80% sale (since 2026-11-30, housing-prices), the For Sale sign, and a claimed lot's own house look as the owner's plain choice (#775: quarter.js create_pols_from_markers 91-113, inc_pols.js pols_setOwner 65-123 changed only the owner). Ours: a claimed lot shows its owner's home-street house by default (#807, quarter-lot-look-toggle), no Your Papers to buy one (prices and their differences: housing-prices), a lot's door leads to the owner's home street through the G328 visit (no second house, no interior), giving a lot up puts it back on sale, the parent street and block numbers, the QUARTER signpost's blocks as a menu (the client's grid dialog), solo shows only your own lot, and the claim and refusal lines where Glitch had none.",
-   "ruling": "Austin 2026-11-23 (G1186): option A, a new shared street of house lots, one meadow block of 10 to 12 lots; free, one lot per player, front to the home street, one quarter for everyone, solo own lot only (the note's defaults); Austin 2026-11-27: open a second block (1200), one lot per player across blocks, no block opens by itself when one fills; Austin 2026-11-28: a Bortola quarter next (players asked for a place in Bortola), same claim rules, one lot per player across every quarter, the quarters data-driven, blocks open by hand; Austin 2026-11-28 (Calls 28 Nov, #775): a bought lot keeps its own house look, as Glitch; Austin 2026-11-29 (#807): default to show the owner's house, with the ability to make it look generic, and a name sign; Austin 2026-11-30 (research/plans/housing-prices-2026-11-30.md, \"Go with your recommendations\"): lots cost Glitch's prices, 80% back on selling, lots held then stay free (housing-prices); Austin 2026-11-30: a player may own one Quarter lot and one apartment at the same time (one of each), instead of one location in all",
+   "why": "Players missed Glitch's pre-2012 quarter houses (G1186). No quarter street survives (made at run time, deleted in 2012), so the 1100 block is laid on Whipping Cross Crossing's CC0 lot street and the 1200 block (2026-11-27) on Herring Bone Hatch's, its nine meadow houses with the first again for the tenth. Mien Evoke Quarter's block (2026-11-28) has no lot street to lay it on (bortola-quarter-block). One Quarter lot per player across every block of every quarter, and since 2026-11-30 one apartment beside it (one of each kind; Glitch: one location in all, pols_canBuy has_other); a lot is its street and its number, since both quarters have an 1100 block. Kept Glitch's: the '<Name> Quarter, <x><y>00 block' and '<x><y>## <Name> Quarter' names (groups/quarter.js), the QUARTER signpost (SignpostView.as), one house per player and none with an owner (pols_canBuy), the familiar's For Sale words, the price and the 80% sale (since 2026-11-30, housing-prices), the For Sale sign, and a claimed lot's own house look, now as its owner's picked house style (#775: quarter.js create_pols_from_markers 91-113, inc_pols.js pols_setOwner 65-123 changed only the owner). Ours: a claimed lot shows its owner's one house style, the same as on their home street (#807; Austin 2026-12-05, quarter-lot-home-house), no Your Papers to buy one (prices and their differences: housing-prices), a lot's door leads to the owner's home street through the G328 visit (no second house, no interior), giving a lot up puts it back on sale, the parent street and block numbers, the QUARTER signpost's blocks as a menu (the client's grid dialog), solo shows only your own lot, and the claim and refusal lines where Glitch had none.",
+   "ruling": "Austin 2026-11-23 (G1186): option A, a new shared street of house lots, one meadow block of 10 to 12 lots; free, one lot per player, front to the home street, one quarter for everyone, solo own lot only (the note's defaults); Austin 2026-11-27: open a second block (1200), one lot per player across blocks, no block opens by itself when one fills; Austin 2026-11-28: a Bortola quarter next (players asked for a place in Bortola), same claim rules, one lot per player across every quarter, the quarters data-driven, blocks open by hand; Austin 2026-11-28 (Calls 28 Nov, #775): a bought lot keeps its own house look, as Glitch; Austin 2026-11-29 (#807): default to show the owner's house, with the ability to make it look generic, and a name sign; Austin 2026-11-30 (research/plans/housing-prices-2026-11-30.md, \"Go with your recommendations\"): lots cost Glitch's prices, 80% back on selling, lots held then stay free (housing-prices); Austin 2026-11-30: a player may own one Quarter lot and one apartment at the same time (one of each), instead of one location in all; Austin 2026-12-05: one house style on the home street and the lot alike, the lot's own house only as a style its holder picks (quarter-lot-home-house)",
    "rows": [
     "G1186"
    ]
@@ -6383,7 +6386,7 @@
   },
   {
    "id": "quarter-lot-home-house",
-   "title": "A Quarter lot's own house shown on its owner's home street when picked as a style in Customize your house, apart from the lot's look",
+   "title": "One house style per player, drawn on their home street and on their Quarter lot alike: Glitch's ten styles always, and the lot's own house (Alakol House, Meadow House) as a Customize your house card only while they hold a lot in that quarter",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -6401,15 +6404,15 @@
     },
     {
      "file": "public/js/features/quarter-feature.js",
-     "symbol": "lotHouseWanted, quarterHouseCard, setLotHouseShown"
+     "symbol": "drawnHouse, lotMirrored, lotHouseWanted, quarterHouseCard, setLotHouseShown"
     },
     {
      "file": "public/js/ui/house-picker.js",
      "symbol": "housePickerModel, housePickerChoose"
     }
    ],
-   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a Quarter lot's own house (its block's house deco) can stand on its owner's home street too, drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), no parts or lines (Randomize off; Flip turns it). Customize your house lists it as one more style (Alakol House, Meadow House) only for a Quarter lot holder. Two separate choices (#1004): picking that card or one of Glitch's ten styles changes only the home street, and the lot's Lot look verb (plain or your own house) changes only the lot; v0.93.0 made them one setting, so lots made plain for themselves swapped their owners' home houses. The pick is kept with the lot (solo the quarter slice's homeHouse, online the site's home_house column), so selling the lot brings the own house back; the home keeps its last chosen style throughout. Saves and site rows from before the pick show the own house (a v0.93.0 save's lotHouse carries no picked mark and is dropped; home_house defaults to 0), and new claims start unpicked, Isalan Interval's plain lots included. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse, home_house), never from a save.",
-   "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Austin 2026-12-05 (#1004): two separate choices: the lot's look and the home-street house are set independently; the home street shows the lot's house only when the player picks that card. Every quarter; apartments are doors only",
+   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a player has one house style, shown wherever their house is drawn: their home street, their Quarter lot, and both as visitors see them. Customize your house always offers Glitch's ten styles; a lot holder also gets their lot's own house (its block's house deco) as one more card, so a quarter's own house is a reason to pick that quarter. Picked, it stands on the home street drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), the Mailbox and signpost clear, no parts or lines (Randomize off; Flip turns it, Austin 2026-12-04), and the lot draws its own deco (turned with it). The home keeps its last Glitch style, so picking one again or selling the lot brings it back (the pick goes with the lot: solo the quarter slice's homeHouse, online the site's home_house). Migration: v0.94.0 picks (site home_house 1, a save's lotHouse marked picked) keep the quarter house; every other player shows their Glitch style everywhere, so a lot that was plain (#807's look, gone) now shows its owner's style, and Isalan Interval's lots no longer start plain. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse and the block rows' homeHouse), never from a save; apartments are doors only.",
+   "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Austin 2026-12-05 (lane house1205): \"The housing customize style is too complex. It shouldn't be possible to display one thing for the quarter but another on your street. Let's remove the ability to present the quarter style vs your own but keep the ability to pick the location/quarter style only as an option at those specific locations. That gives players a reason to pick one location over another and a reason to optionally pick that unique location style.\" (replaces #1004's two separate choices and #807's Lot look). Every quarter; apartments are doors only",
    "rows": [
     "G1186"
    ]

@@ -5,16 +5,17 @@
  * owner's home-street house (houseOf(row.house || row.style)). Now: the lot's deco, no For Sale sign,
  * its number and "Owned by <name>", and its door still leads to the owner's home street.
  *
- * #807 (Austin 2026-11-29) made the owner's home-street house the default again: the lot's own house
- * is now the owner's "plain" look (tests/r807-quarter-lot-look.test.js), which is what this checks.
+ * #807 (Austin 2026-11-29) made the owner's home-street house the default again, and since 2026-12-05
+ * (lane house1205) the lot's own house shows when its owner picks it as their one house style in
+ * Customize your house (tests/house1205-one-house-style.test.js), which is what this checks.
  * Run: node --test tests/r775-quarter-lot-look.test.js
  */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=b1724c55';
-import { lotArt, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=919237d9';
+import { QUARTER_TEXT, QUARTER_TSID } from '../public/js/quarter.js?v=ee803af3';
+import { lotArt, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -66,13 +67,14 @@ describe('#775 a claimed Quarter lot keeps its own house', () => {
     assert.equal(lotArt(spot, { owner: { id: 7, name: 'Ada' }, house: { chassis: 'frog' }, style: 'meadow' }), `assets/decos/groddle/${spot.sprite}.png`);
   });
 
-  it('a claimed lot on the plain look draws the lot\'s own deco, sized as the lot, no sign, numbered and owned, and its door goes home', () => {
+  it('a claimed lot whose owner picked its house draws the lot\'s own deco, sized as the lot, no sign, numbered and owned, and its door goes home', () => {
     const engine = fakeEngine();
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(block, engine);
     const spot = block.quarter.lots.find((l) => l.lot === 1135);
     quarterFeature.runVerb(lotTarget(engine, 1135), 'quarter_claim', engine);
-    setLotLook(engine, { look: 'plain' });
+    setLotHouseShown(engine, true);
+    quarterFeature.onStreetEnter(block, engine);
     const t = lotTarget(engine, 1135);
     assert.match(t.subtitle, /^Owned by Ur/);
     const art = t.sprite;

@@ -95,7 +95,7 @@ try {
     $out['actions'] = array_map(static fn (array $r): array => ['kind' => (string) $r['kind'], 'admin' => (int) $r['admin_user_id'], 'player' => (int) $r['player_user_id'], 'detail' => json_decode((string) $r['detail'], true)], $db->rows('SELECT * FROM ' . $db->table(AdminConsole::ACTIONS) . ' ORDER BY id'));
 
     // —— What an answer carries: the mark, kept with a hidden name ——
-    $front = Quarter::front(1205, ADMIN, 'Zz Admin', null, 'meadow', 'plain', false, '');
+    $front = Quarter::front(1205, ADMIN, 'Zz Admin', null, 'meadow', true, false, '');
     $out['front'] = StaffPlaque::mark($front['owner'], true);
     $out['hiddenFront'] = StaffPlaque::mark(Quarter::withoutName($front)['owner'], true);
     $out['playerFront'] = StaffPlaque::mark(Quarter::front(1215, PLAYER, 'Zz Player', null, 'meadow')['owner'], false);
