@@ -468,6 +468,7 @@ import {
   currantsAchievementUpdates,
   syncAchievementGroup,
   timePlayedCounter,
+  playedGapSeconds,
   toolRepairAchievementCounters,
 } from './js/achievements.js?v=595bb40b';
 import {
@@ -19143,15 +19144,18 @@ let currantsBadgeSeen = null;
 
 /**
  * Time played, in seconds, kept on the player (pc.playedSeconds). A save from before it was kept
- * reads as an hour (it has played), a new player starts at 0 (js/new-player.js). The poll runs
- * every 5 s; a longer gap (the page asleep) counts 10 s at most.
+ * reads as an hour (it has played), a new player starts at 0 (js/new-player.js). Glitch counted
+ * every logged-in second (player.js 269-276), so this counts the game open, a hidden tab included:
+ * the ticker's poll every 5 s, a timer of its own (installPlayedClock) that keeps going while the
+ * tab is hidden, and each visibilitychange. Wall-clock gaps; one over 5 min (the machine asleep, a
+ * frozen tab) counts nothing (achievements.js playedGapSeconds). Counted forward only.
  */
 function notePlayedTime(now = Date.now()) {
   if (!state.started) return;
   // The character's day of making (pc.ts), for its Ur-day (js/ur-birthday.js): the first time it is played.
   if (!(Number(pc.imaginedAt) > 0)) pc.imaginedAt = now;
   if (playedTickAt) {
-    const s = Math.min(10, Math.max(0, (now - playedTickAt) / 1000));
+    const s = playedGapSeconds(playedTickAt, now);
     pc.playedSeconds = Math.min(1e9, Math.round(((Number(pc.playedSeconds ?? NEW_DAY_SCREEN_PLAYED_S) || 0) + s) * 10) / 10);
     // #860, player.js 269-276: the same seconds count under time_played:<day> (Major Player), a minute at a time.
     playedBadgeSeconds += s;
@@ -19162,6 +19166,15 @@ function notePlayedTime(now = Date.now()) {
     }
   }
   playedTickAt = now;
+}
+
+/** Every this many ms the played clock looks again, ticker or not (a hidden tab's timers run about once a minute at worst). */
+const PLAYED_CLOCK_MS = 5000;
+
+/** The played clock's own timer and visibilitychange look (notePlayedTime): logged-in time counts in a hidden tab too. */
+function installPlayedClock() {
+  setInterval(() => notePlayedTime(), PLAYED_CLOCK_MS);
+  document.addEventListener('visibilitychange', () => notePlayedTime());
 }
 
 /**
@@ -38605,6 +38618,7 @@ async function main() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') saveAsLeaving();
   });
+  installPlayedClock();
 
   document.getElementById('verb-menu-close').addEventListener('click', closeVerbMenu);
   document.getElementById('verb-menu').addEventListener('click', (e) => {
