@@ -31,7 +31,7 @@ import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=02863960';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { execFileSync } from 'node:child_process';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=f15ab911';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=7d2c9902';
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=d6f82e25';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=4c0bb843';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';

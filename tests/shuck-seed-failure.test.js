@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js?v=e4440b91';
+import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js?v=412b5504';
 
 /** A fixed list of rolls: the success roll first, then one per seed, then the bonus roll. */
 const rolls = (...list) => {

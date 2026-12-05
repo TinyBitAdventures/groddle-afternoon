@@ -18,7 +18,7 @@ import { createToolConditionState, repairToolCondition, setToolRemaining } from 
 import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=a872cf28';
 import { KITTY_PET, createKitty, petKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=868d91ec';
-import { runTransform } from '../public/js/item-transforms.js?v=e4440b91';
+import { runTransform } from '../public/js/item-transforms.js?v=412b5504';
 import { applyTreePoison, performAntidotePour } from '../public/js/tree-poison.js?v=909e3004';
 import { createPlot, performPlotVerb } from '../public/js/patches.js?v=d3c48c0f';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
