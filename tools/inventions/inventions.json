@@ -10640,6 +10640,20 @@
    "ruling": "Austin 2026-12-05: option A of the chooser mockup (a lock pill with locked/total, the dim, the line), Modern only.",
    "noCompare": "A small lock and a count on a tile in the game's own interface, and a line of words; Glitch's chooser had neither to show.",
    "rows": []
+  },
+  {
+   "id": "jump-buffer-coyote",
+   "title": "A jump pressed a moment before landing still goes (a 140 ms input buffer), and a jump just after walking off a ledge counts as from the ground (the coyote window)",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/movement.js",
+     "symbol": "JUMP_BUFFER_MS, COYOTE_TIME_MS, resolveQueuedJump (floorJump, coyoteJump)"
+    }
+   ],
+   "why": "Glitch had no timed grace: a jump was refused while `jumping`, and walking off a ledge left one jump for the air (hasJumpedSinceFloor) that only the floor re-armed (AvatarPhysicsHandler.as 204-214, 281-287, 731-746). The remake's buffer and coyote window are local control-feel comforts; since lane fly1205 the coyote jump is that same one jump, so a jump never re-arms it and mashing jump no longer flies.",
+   "rows": []
   }
  ]
 }
