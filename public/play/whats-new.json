@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.94.0",
+      "date": "2026-12-05",
+      "lines": [
+        "You steer in the air as in Glitch, at the same pace on 120 and 144 Hz screens, and Beam Me Down is rebuilt.",
+        "A visitor's care for your trees, animals and garden asks your home first and pays only once.",
+        "Your home-street house and your Quarter lot's look are set separately now.",
+        "The Kristel Kaos hot spring throws you up again, and Oppidan Avenue's model town shrinks you.",
+        "Every home-street house has a plaque by its door, and fixes for foxes, Snaps, the gut streets and Vine Radio."
+      ]
+    },
+    {
       "version": "v0.93.0",
       "date": "2026-12-04",
       "lines": [
@@ -202,16 +213,6 @@
         "Something that ended up under the house floor comes back up onto it.",
         "Visiting Stones on East Spice and four other streets stand at their street's end again.",
         "A long description in an item's menu no longer squeezes its actions into a few rows."
-      ]
-    },
-    {
-      "version": "v0.76.0",
-      "date": "2026-11-26",
-      "lines": [
-        "Archimedes Acres's Group Hall has its own street for its group's members.",
-        "Drinks at the Pot Luck Day feast offer Drink, and drinking them works.",
-        "On a computer, only things in reach glow under the mouse, as in Glitch.",
-        "Progress Way's camera pan to the Street Spirit works, as in Glitch."
       ]
     }
   ]

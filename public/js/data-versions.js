@@ -1593,9 +1593,9 @@
       "encyclopedia/items/data.json": "9505f99d",
       "encyclopedia/items/facts.json": "9888b16e",
       "encyclopedia/search.json": "514e6990",
-      "play/whats-new-all.json": "9d999cda",
-      "play/whats-new.json": "0ddb8edf",
-      "restoration/gaps.json": "3cb56aea",
+      "play/whats-new-all.json": "e61645a1",
+      "play/whats-new.json": "c0c3848b",
+      "restoration/gaps.json": "e5e94068",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

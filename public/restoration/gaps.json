@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.93.0",
+  "release": "v0.94.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 32,
+    "known": 31,
     "unreleased": 0,
-    "fixed": 897,
+    "fixed": 918,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1049,6 +1049,27 @@
           "report": 974,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F420",
+          "text": "The Kristel Kaos hot spring did not throw you up to the floating islands, and Oppidan Avenue's model town did not shrink you.",
+          "report": 992,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F423",
+          "text": "The way out of the gut streets worked from only one end and could stop working after a reload, and the hidden-exit chip named posts you could not enter.",
+          "report": 997,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F426",
+          "text": "The snow streets' icicles and lights showed a name chip under the pointer.",
+          "report": 1001,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -1334,6 +1355,19 @@
           "report": 982,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F427",
+          "text": "On the map, vendor, shrine and subway tips went away over parts of their icons.",
+          "report": 1002,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F432",
+          "text": "The Map menu of a street being built did not say where to help build it.",
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -2338,6 +2372,33 @@
           "version": "v0.93.0"
         },
         {
+          "id": "F417",
+          "text": "SWF sets made into a Game on an upper floor stayed on the floor, and a Game made with a full pack could land out of sight.",
+          "report": 988,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F422",
+          "text": "A Greeter Twig and other things that cannot be traded could not go back in a Storage Display Box.",
+          "report": 996,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F428",
+          "text": "A plain Quarter lot changed its owner's home-street house too; the lot's look and the house at home are separate choices now.",
+          "report": 1004,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F429",
+          "text": "A visitor's care for a home's trees, animals and garden paid before the home said yes, and Pet on a home tree could be offered again and again.",
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2871,6 +2932,19 @@
           "report": 963,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F418",
+          "text": "A fox at the farthest bait could not be brushed from where you stood.",
+          "report": 989,
+          "state": "fixed",
+          "version": "v0.94.0"
+        },
+        {
+          "id": "F430",
+          "text": "A fox leaving its preserve kept running past the Ranger.",
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -3282,11 +3356,6 @@
         {
           "id": "G1345",
           "text": "We have not yet measured how much memory the game uses on a real iPhone over a long session, so Safari may still close it.",
-          "state": "known"
-        },
-        {
-          "id": "G1374",
-          "text": "On a phone held sideways, the Favor panel can run off the screen.",
           "state": "known"
         },
         {
@@ -3927,6 +3996,12 @@
           "report": 956,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "G1374",
+          "text": "On a phone held sideways, the Favor panel could run off the screen.",
+          "state": "fixed",
+          "version": "v0.94.0"
         },
         {
           "id": "F404",
@@ -4647,6 +4722,13 @@
           "text": "Quick Act presses on a street tree could choose Talk to.",
           "state": "fixed",
           "version": "v0.55.0"
+        },
+        {
+          "id": "F416",
+          "text": "A short tap in the air carried you far past where you meant to go, and on 120 and 144 Hz screens moving sped up twice as fast.",
+          "report": 987,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -4985,6 +5067,13 @@
           "text": "On an upright phone the Paradise skies stopped short of the top of the screen.",
           "state": "fixed",
           "version": "v0.56.0"
+        },
+        {
+          "id": "F415",
+          "text": "Beam Me Down's saucers were not laid out as in Glitch and its landing had no way back to the top, and every Paradise course let you out as soon as you came near its exit.",
+          "report": 987,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -5238,6 +5327,13 @@
           "text": "Musicblocks could not be played in Hell, as they could in Glitch.",
           "state": "fixed",
           "version": "v0.48.1"
+        },
+        {
+          "id": "F424",
+          "text": "Musicblocks you had heard could drop off your Vine Radio.",
+          "report": 998,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -5336,6 +5432,12 @@
           "report": 964,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F433",
+          "text": "The Encyclopedia could not find a street project phase by the name its board shows.",
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -5447,6 +5549,13 @@
           "report": 959,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F414",
+          "text": "Jethimadh Tower's locked room doors showed only a padlock instead of the door.",
+          "report": 986,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -5953,6 +6062,13 @@
           "text": "After a device briefly lost its graphics, some rocks or a Glitch's skin could look wrong until a reload. Partly fixed; still looking.",
           "state": "fixed",
           "version": "v0.58.1"
+        },
+        {
+          "id": "F425",
+          "text": "When the browser turned WebGL or the whole GPU off, the game drew wrong with no word why, and the Qurazy banner could turn the world white on Intel graphics.",
+          "report": 1000,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -6028,6 +6144,13 @@
           "text": "Things in a display box could only be moved out through the pack, not set down on the floor beside it.",
           "state": "fixed",
           "version": "v0.59.0"
+        },
+        {
+          "id": "F421",
+          "text": "A moved wall decoration jumped to centre on the pointer instead of staying where you grabbed it.",
+          "report": 994,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -6063,6 +6186,13 @@
           "text": "A Snap Frame's menu did not say the frame was empty after its Snap went private.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F419",
+          "text": "Camera Mode could not look down to the floor, and a Snap did not always take what the frame showed.",
+          "report": 990,
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },
@@ -6343,6 +6473,12 @@
           "text": "The Meditation Station starts its practice over if you don't come back within a day of real time, and its card does not say so.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F431",
+          "text": "The meditation music stopped partway through a long meditation.",
+          "state": "fixed",
+          "version": "v0.94.0"
         }
       ]
     },

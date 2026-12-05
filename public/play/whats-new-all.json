@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.94.0",
+      "date": "2026-12-05",
+      "lines": [
+        "You steer in the air as in Glitch, at the same pace on 120 and 144 Hz screens, and Beam Me Down is rebuilt.",
+        "A visitor's care for your trees, animals and garden asks your home first and pays only once.",
+        "Your home-street house and your Quarter lot's look are set separately now.",
+        "The Kristel Kaos hot spring throws you up again, and Oppidan Avenue's model town shrinks you.",
+        "Every home-street house has a plaque by its door, and fixes for foxes, Snaps, the gut streets and Vine Radio."
+      ]
+    },
+    {
       "version": "v0.93.0",
       "date": "2026-12-04",
       "lines": [

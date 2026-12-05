@@ -8755,7 +8755,10 @@
     {
       "id": "G1374",
       "area": "Phones",
-      "text": "On a phone held sideways, the Favor panel can run off the screen."
+      "text": "On a phone held sideways, the Favor panel could run off the screen.",
+      "commits": [
+        "game:c02413d3ea8"
+      ]
     },
     {
       "id": "F385",
@@ -9051,6 +9054,211 @@
       "commits": [
         "game:dcf320839eb",
         "server:8ffd9c5"
+      ]
+    },
+    {
+      "id": "F414",
+      "area": "Doors",
+      "show": "fixing",
+      "text": "Jethimadh Tower's locked room doors showed only a padlock instead of the door.",
+      "report": 986,
+      "commits": [
+        "game:222320a3aec"
+      ]
+    },
+    {
+      "id": "F415",
+      "area": "Paradise",
+      "show": "fixing",
+      "text": "Beam Me Down's saucers were not laid out as in Glitch and its landing had no way back to the top, and every Paradise course let you out as soon as you came near its exit.",
+      "report": 987,
+      "commits": [
+        "game:82a675eab10"
+      ]
+    },
+    {
+      "id": "F416",
+      "area": "Controls",
+      "show": "fixing",
+      "text": "A short tap in the air carried you far past where you meant to go, and on 120 and 144 Hz screens moving sped up twice as fast.",
+      "report": 987,
+      "commits": [
+        "game:cfe838bf941",
+        "server:ad20be0"
+      ]
+    },
+    {
+      "id": "F417",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "SWF sets made into a Game on an upper floor stayed on the floor, and a Game made with a full pack could land out of sight.",
+      "report": 988,
+      "commits": [
+        "game:39cb67f2964",
+        "game:2a402b23977"
+      ]
+    },
+    {
+      "id": "F418",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "A fox at the farthest bait could not be brushed from where you stood.",
+      "report": 989,
+      "commits": [
+        "game:d95f27221d8"
+      ]
+    },
+    {
+      "id": "F419",
+      "area": "Snaps",
+      "show": "fixing",
+      "text": "Camera Mode could not look down to the floor, and a Snap did not always take what the frame showed.",
+      "report": 990,
+      "commits": [
+        "game:3a0d40740df"
+      ]
+    },
+    {
+      "id": "F420",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The Kristel Kaos hot spring did not throw you up to the floating islands, and Oppidan Avenue's model town did not shrink you.",
+      "report": 992,
+      "commits": [
+        "game:edf5623f77e"
+      ]
+    },
+    {
+      "id": "F421",
+      "area": "Decorating",
+      "show": "fixing",
+      "text": "A moved wall decoration jumped to centre on the pointer instead of staying where you grabbed it.",
+      "report": 994,
+      "commits": [
+        "game:c9fc80b0e00"
+      ]
+    },
+    {
+      "id": "F422",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Greeter Twig and other things that cannot be traded could not go back in a Storage Display Box.",
+      "report": 996,
+      "commits": [
+        "game:0b8f3866018"
+      ]
+    },
+    {
+      "id": "F423",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The way out of the gut streets worked from only one end and could stop working after a reload, and the hidden-exit chip named posts you could not enter.",
+      "report": 997,
+      "commits": [
+        "game:183433da88f",
+        "game:e972789a9e9"
+      ]
+    },
+    {
+      "id": "F424",
+      "area": "Musicblocks",
+      "show": "fixing",
+      "text": "Musicblocks you had heard could drop off your Vine Radio.",
+      "report": 998,
+      "commits": [
+        "game:c08af9017cd"
+      ]
+    },
+    {
+      "id": "F425",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "When the browser turned WebGL or the whole GPU off, the game drew wrong with no word why, and the Qurazy banner could turn the world white on Intel graphics.",
+      "report": 1000,
+      "commits": [
+        "game:1d3ba0cd7f5",
+        "game:309f9cb5156",
+        "game:0a66cb4ea84"
+      ]
+    },
+    {
+      "id": "F426",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The snow streets' icicles and lights showed a name chip under the pointer.",
+      "report": 1001,
+      "commits": [
+        "game:c63c0c47082"
+      ]
+    },
+    {
+      "id": "F427",
+      "area": "Map",
+      "show": "fixing",
+      "text": "On the map, vendor, shrine and subway tips went away over parts of their icons.",
+      "report": 1002,
+      "commits": [
+        "game:df62c30e2d6"
+      ]
+    },
+    {
+      "id": "F428",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A plain Quarter lot changed its owner's home-street house too; the lot's look and the house at home are separate choices now.",
+      "report": 1004,
+      "commits": [
+        "game:5b6d6a004e1",
+        "site:3e1eaba"
+      ]
+    },
+    {
+      "id": "F429",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A visitor's care for a home's trees, animals and garden paid before the home said yes, and Pet on a home tree could be offered again and again.",
+      "commits": [
+        "game:c56fae17f0d",
+        "game:aa209284f0d",
+        "game:b6487b31505",
+        "site:b51ade3"
+      ]
+    },
+    {
+      "id": "F430",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "A fox leaving its preserve kept running past the Ranger.",
+      "commits": [
+        "game:5a621263831",
+        "server:d412a9b"
+      ]
+    },
+    {
+      "id": "F431",
+      "area": "Meditation",
+      "show": "fixing",
+      "text": "The meditation music stopped partway through a long meditation.",
+      "commits": [
+        "game:c1f0fce5c36"
+      ]
+    },
+    {
+      "id": "F432",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The Map menu of a street being built did not say where to help build it.",
+      "commits": [
+        "game:183415f0fae"
+      ]
+    },
+    {
+      "id": "F433",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The Encyclopedia could not find a street project phase by the name its board shows.",
+      "commits": [
+        "game:124e5a866db"
       ]
     }
   ]
