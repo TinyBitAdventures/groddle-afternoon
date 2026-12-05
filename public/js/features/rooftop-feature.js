@@ -7,7 +7,7 @@
  * Camera Mode keeps its own look: while it is on this leaves the camera alone.
  * QA: canvas data stargaze (off | settling | on), stargazeLook (the look's y), stargazeStars (lone stars asked).
  */
-import { STARGAZE, easeLook, roofUnder, stargazeStep } from '../rooftop.js?v=4363b249';
+import { STARGAZE, easeLook, roofUnder, stargazeLookFor, stargazeStep } from '../rooftop.js?v=d769275f';
 import { meteorStrength } from '../meteor-shower.js?v=93f4f1eb';
 
 export const ROOFTOP_FEATURE_ID = 'rooftop';
@@ -55,7 +55,8 @@ export const rooftopFeature = {
     const step = stargazeStep(run.state, { onRoof, still, sky, now: t, roll: Math.random() });
     run.state = step.state;
     if (step.star && engine.query?.('stargazeStar', engine) === true) run.stars += 1;
-    const target = run.state?.gazing ? STARGAZE.lookUp : 0;
+    const cam = engine.camera;
+    const target = run.state?.gazing ? stargazeLookFor({ camY: cam?.y, camH: cam?.h, feetY: p.y, look: run.look }) : 0;
     if (target || run.ours) {
       run.look = easeLook(run.look, target, dtMs);
       run.ours = run.look !== 0;

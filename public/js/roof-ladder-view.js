@@ -3,7 +3,7 @@
  * roofLadder): its basicWood tiles, foot first, each 60 x 50 on its bottom centre, as a street's ladder
  * decos draw (group-hall-street.js ladderDecos). `at` moves it into a parent's own space (a Tower's box).
  */
-import { ROOF_LADDER } from './rooftop.js?v=4363b249';
+import { ROOF_LADDER } from './rooftop.js?v=d769275f';
 import { textureFromUrl, isLoaded, onLoaded } from './textures.js?v=612c749b';
 import { anchorBottomCentre } from './sprite-feet.js?v=4ee12389';
 

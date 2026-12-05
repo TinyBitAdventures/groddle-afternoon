@@ -7,11 +7,11 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { ROOF_LADDER, roofLadder } from '../public/js/rooftop.js?v=4363b249';
+import { ROOF_LADDER, roofLadder } from '../public/js/rooftop.js?v=d769275f';
 import { LOT_HOUSE_ROOFS, QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=db1ede49';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=2a1baf3c';
 import { findClimbWallNear, ladderTopDeck } from '../public/js/street-model.js?v=a9a05f9d';
-import { TOWER_LADDER_ID, visitorTowerView } from '../public/js/features/home-tower-feature.js?v=5476c020';
+import { TOWER_LADDER_ID, visitorTowerView } from '../public/js/features/home-tower-feature.js?v=d08ac206';
 import { Display, fakePixi } from './fake-scene.js';
 
 const G = 870;

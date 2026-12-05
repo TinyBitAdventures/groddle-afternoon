@@ -102,8 +102,8 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
-import { roofLadder } from '../rooftop.js?v=4363b249';
-import { roofLadderView } from '../roof-ladder-view.js?v=db289046';
+import { roofLadder } from '../rooftop.js?v=d769275f';
+import { roofLadderView } from '../roof-ladder-view.js?v=1cd895c3';
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=32ca72f6';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
@@ -255,7 +255,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
 import { projectApi } from './street-jobs-feature.js?v=210498b9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a1baf3c';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=5476c020';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=d08ac206';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=5ecf6a98';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';

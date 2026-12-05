@@ -6,11 +6,11 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { STARGAZE, easeLook, stargazeGap, stargazeStep } from '../public/js/rooftop.js?v=4363b249';
+import { STARGAZE, easeLook, stargazeGap, stargazeLookFor, stargazeStep } from '../public/js/rooftop.js?v=d769275f';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=db1ede49';
-import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=9dc87db6';
+import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=5f4f8713';
 import { meteorShowerFeature, meteorRun, resetMeteorRun } from '../public/js/features/meteor-shower-feature.js?v=ee89a484';
-import { FEATURES } from '../public/js/features/index.js?v=ceaca203';
+import { FEATURES } from '../public/js/features/index.js?v=05036f53';
 
 const G = 870;
 const NIGHT = { stars: 1, day: false };
@@ -38,6 +38,15 @@ describe('stargazeStep', () => {
     assert.equal(stargazeStep(s, { onRoof: false, still: true, sky: 1, now: 5 }).state, null);
     assert.equal(stargazeStep(s, { onRoof: true, still: true, sky: 0.2, now: 5 }).state, null, 'dusk');
     assert.equal(stargazeStep(s, { onRoof: true, still: true, sky: 0, now: 5 }).state, null, 'day');
+  });
+
+  it('stargazeLookFor: the full look in a tall view, less where the feet would sink under the pack row, none in a short one', () => {
+    assert.equal(stargazeLookFor({ camY: 0, camH: 700, feetY: 300 }), STARGAZE.lookUp, 'feet high in a tall view');
+    // Feet 250 over the bottom with no look: the look may lower them to 0.12 x 700 = 84 over it.
+    assert.equal(stargazeLookFor({ camY: 0, camH: 700, feetY: 450 }), -166);
+    assert.equal(stargazeLookFor({ camY: -166, camH: 700, feetY: 450, look: -166 }), -166, 'the same once applied');
+    assert.equal(stargazeLookFor({ camY: 0, camH: 700, feetY: 640 }), 0, 'feet already low');
+    assert.equal(stargazeLookFor({}), STARGAZE.lookUp, 'no camera: the full look');
   });
 
   it('easeLook eases toward the target and lands on it', () => {

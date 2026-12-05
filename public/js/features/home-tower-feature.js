@@ -117,8 +117,8 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=2a1baf3c';
-import { roofLadder } from '../rooftop.js?v=4363b249';
-import { roofLadderView } from '../roof-ladder-view.js?v=db289046';
+import { roofLadder } from '../rooftop.js?v=d769275f';
+import { roofLadderView } from '../roof-ladder-view.js?v=1cd895c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';

@@ -50,8 +50,8 @@
  */
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
-import { roofLadder } from '../rooftop.js?v=4363b249';
-import { roofLadderView } from '../roof-ladder-view.js?v=db289046';
+import { roofLadder } from '../rooftop.js?v=d769275f';
+import { roofLadderView } from '../roof-ladder-view.js?v=1cd895c3';
 import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=db1ede49';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';
@@ -59,7 +59,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=5ed58705';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=cad2fe47';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=109900d2';
 import { homeStreetLayout } from '../home-cultivation.js?v=832a4ba9';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';

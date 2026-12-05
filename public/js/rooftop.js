@@ -53,7 +53,8 @@ export function roofJumpStep(state, p, platforms) {
  * Stargazing (ours, inventions rooftop-stargazing; Austin 2026-12-05: "The idea is this turns into the perfect
  * place to view the night sky"). Stand still on a roof under a night sky (the clock's sky, its stars at least
  * `minSky` strong: meteor-shower.js meteorStrength) for `stillMs`, and the camera eases `lookUp` world px up
- * into the sky (as Camera Mode's look does, engine.setCameraLook), and now and then a lone shooting star
+ * into the sky (as Camera Mode's look does, engine.setCameraLook; less where the feet would sink under the
+ * pack row, stargazeLookFor), and now and then a lone shooting star
  * crosses it (meteor-shower.js's lone star): the first `firstStarMs` after you settle, then one every
  * `starGapMinMs` to `starGapMaxMs`. Moving, stepping off or the sky growing light eases the camera back.
  * Nothing is said and nothing is given: it is only a better look at the sky. The night's own shower and an
@@ -65,6 +66,8 @@ export const STARGAZE = Object.freeze({
   lookUp: -240,
   /** The look eases this share of the way each 16 ms frame. */
   ease: 0.06,
+  /** The feet stay at least this share of the view's height over its bottom (clear of the pack row). */
+  feetKeep: 0.12,
   firstStarMs: 3000,
   starGapMinMs: 25000,
   starGapMaxMs: 45000,
@@ -92,6 +95,18 @@ export function stargazeStep(state, { onRoof = false, still = false, sky = 0, no
   }
   if (now < s.nextStar) return { state: s, star: false };
   return { state: { ...s, nextStar: now + stargazeGap(roll) }, star: true };
+}
+
+/**
+ * PURE: how far up the stargazer's camera looks (world px, <= 0): STARGAZE.lookUp, or less where that would
+ * put the feet within feetKeep of the view's bottom (a short view, a phone). `camY`/`camH` the view as it is
+ * now with `look` applied, `feetY` the feet.
+ */
+export function stargazeLookFor({ camY, camH, feetY, look = 0 } = {}) {
+  if (![camY, camH, feetY].every(Number.isFinite) || !(camH > 0)) return STARGAZE.lookUp;
+  const margin = camY - (Number(look) || 0) + camH - feetY; // the feet over the view's bottom with no look
+  const most = camH * STARGAZE.feetKeep - margin;
+  return Math.min(0, Math.max(STARGAZE.lookUp, Math.round(most)));
 }
 
 /** PURE: the camera's look eased one frame (`dtMs`) toward `target` (world px; within half a px it lands there). */
