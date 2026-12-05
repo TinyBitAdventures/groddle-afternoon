@@ -62,7 +62,7 @@ import { routeGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=62f2318d';
-import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=14b97f6d';
+import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=3b76b6c2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const CATALOG = join(root, 'public/assets/content/street-jobs.json');

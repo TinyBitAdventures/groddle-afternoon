@@ -13,12 +13,13 @@
  *    Ice 6, String 53, Chunk of Sparkly 8, Paper 2, Thread 9, Copper Ingot 70), the work verbs the
  *    tools' own;
  *  - the pine is Tiny Speck's Winter Wingding pine (k03_tree02_snow_02), the one tree Glitch sold as
- *    "trees for decorating" (config_prod.js 1305); counts in 11s, as Glitch counted (4 swags of 11);
+ *    "trees for decorating" (config_prod.js 1305), at the size Tiny Speck drew it there; counts in 11s,
+ *    as Glitch counted (66 bulbs: six swags, 6 x 11 in all);
  *  - the window ends on January 3, as isGlitchmas() did (common.js 292-307), and the tree is packed
  *    away then, as the season's other dressing.
  *
  * Sizes (Austin 2026-12-05): amounts for 20 players, scaled once at spawn from yesterday's players
- * (clamped 0.5x to 2x; Feats' basis, G656), the 44 Bulbs never scaled; solo: the Bulbs 44, the rest
+ * (clamped 0.5x to 2x; Feats' basis, G656), the 66 Bulbs never scaled; solo: the Bulbs 66, the rest
  * about one fifth.
  */
 
@@ -31,24 +32,32 @@ export const TREE_STREET = 'GLI3272LOTD1B1F';
 export const TREE_STREET_LABEL = 'Groddle Forest Junction';
 
 /**
- * Where the tree stands: its trunk's middle at street x -11 (js/pot-luck-feast.js TABLE_AT, 280 px
- * right of the hub signpost), on the ground there. Tiny Speck drew the pine 439 x 598 on Winter
- * Wingding, but the camera shows about 465 px above the Junction's ground at 1440 x 900, so the full
- * size would lose its star under the top of the screen. Checked in the game (2026-12-05): 300 x 409
- * put the star against the top; with pack 2's stand raising the pine 20 px, 232 x 316 (0.53 of Tiny
- * Speck's) keeps the lit star clear of the top bar. The Job Board stands left of the trunk, on the
- * signpost side.
+ * Where the tree stands: its trunk's middle at street x 130, on the ground there, 140 px right of the
+ * Harvest Table's spot (js/pot-luck-feast.js TABLE_AT, x -11). Austin 2026-12-05 ("this should be the
+ * big tree"): the pine at the size Tiny Speck drew it on Winter Wingding (439 x 598), a landmark. Its
+ * snowy lowest boughs reach 214 px left of the trunk and 204 right, so it stands clear of the street's
+ * incoming arrival (assets/content/street-arrivals.json: x -160) and the hub signpost (x -291), and
+ * just short of the spice tree at x 422. The camera looks up to frame it (treeLook). The Job Board stands
+ * in front of its lowest boughs on the arrival side, its label clear of the signpost's (which end at
+ * about x -178).
  */
-export const TREE_AT = Object.freeze({ x: -11, y: -118, w: 232, h: 316, boardDx: -135 });
+export const TREE_AT = Object.freeze({ x: -1410, y: -102, w: 440, h: 600, boardDx: 165 });
 /** The pine's file (2x art, 964 x 1314) and where its trunk's middle is across it. */
 export const PINE = Object.freeze({ deco: 'k03_tree02_snow_02', fileW: 964, fileH: 1314, trunkX: 492 });
 
 /** One Groddle day between phases (locations/inc_jobs.js delay_seconds; 4 real hours). */
 export const PHASE_DELAY_S = 14_400;
 
-/** Each Bulb given lights one bulb: four swags of 11. Never scaled. */
-export const BULBS = 44;
+/**
+ * Each Bulb given lights one bulb, 66 in all (Austin 2026-12-05: "larger means more decoration and
+ * lights"): six swags, from 6 bulbs on the narrow top one to 16 on the widest, about 30 px apart
+ * along every swag of the full-size pine, as the 44 sat on the small one. 6 x 11, so it still counts in
+ * Glitch's elevens. Never scaled.
+ */
+export const BULBS = 66;
 export const SWAG = 11;
+/** The bulbs on each swag, top first (66 in all). */
+export const SWAG_BULBS = Object.freeze([6, 8, 10, 12, 14, 16]);
 export const BULB_COLOURS = Object.freeze(['gold', 'red', 'green', 'ice', 'pink']);
 
 export const TREE_TEXT = Object.freeze({
@@ -57,7 +66,7 @@ export const TREE_TEXT = Object.freeze({
   kicker: 'Glitchmas',
   kindLabel: 'Glitchmas Project',
   place: 'in Groddle Forest Junction',
-  desc: 'Everyone in Ur raises one big Glitchmas Tree in Groddle Forest Junction, trims it and strings its lights. Every Bulb given lights one of its 44 bulbs; the 44th lights the star.',
+  desc: `Everyone in Ur raises one big Glitchmas Tree in Groddle Forest Junction, trims it and strings its lights. Every Bulb given lights one of its ${BULBS} bulbs; the ${BULBS}th lights the star.`,
   completion: 'The Glitchmas Tree is lit! Its bulbs come on every evening at dusk until January 3.',
   board: 'Glitchmas Tree project',
   boardSub: (pct) => `${pct}% done`,
@@ -134,7 +143,7 @@ export const TREE_CLASSES = Object.freeze({
   job_glitchmas_tree_3: Object.freeze({
     type: 1,
     title: 'String the lights',
-    desc: 'Every Bulb given lights one of the tree\'s 44 bulbs. The 44th lights the star.',
+    desc: `Every Bulb given lights one of the tree's ${BULBS} bulbs. The ${BULBS}th lights the star.`,
     completion: 'The Glitchmas Tree is lit!',
     requirements: Object.freeze([
       Object.freeze({ ...item(BULB_REQ, 'bulb', BULBS, 50, 'Bulbs for the lights'), fixed: true }),
@@ -153,7 +162,7 @@ export const TREE_PHASES = Object.freeze(Object.keys(TREE_CLASSES));
 export const REFERENCE_PLAYERS = 20;
 export const SCALE_MIN = 0.5;
 export const SCALE_MAX = 2;
-/** Solo: the Bulbs stay 44, the rest about one fifth. */
+/** Solo: the Bulbs stay 66, the rest about one fifth. */
 export const SOLO_SCALE = 0.2;
 
 /** The scale from yesterday's players (null or unknown: 1), clamped, two places (the server's treeScale). */
@@ -232,43 +241,54 @@ export function lightsOn(phase, { litAt = 0, now = Date.now() } = {}) {
 }
 
 /**
- * The 44 bulbs' spots on the pine, in the pine file's px (964 x 1314): four swags of 11, top swag
- * first, each left to right; a swag droops between its ends ({ x, y, swag }: where the socket hangs).
+ * The 66 bulbs' spots on the pine, in the pine file's px (964 x 1314): six swags (SWAG_BULBS), top
+ * swag first, each left to right, each from bough edge to bough edge; a swag droops between its ends
+ * ({ x, y, swag }: where the socket hangs).
  */
 export const SWAGS = Object.freeze([
-  Object.freeze([262, 452, 632, 428, 34]),
-  Object.freeze([178, 610, 660, 548, 34]),
-  Object.freeze([130, 800, 820, 820, 70]),
-  Object.freeze([405, 985, 930, 1060, 35]),
+  Object.freeze([330, 330, 600, 315, 24]),
+  Object.freeze([272, 470, 655, 450, 34]),
+  Object.freeze([218, 618, 722, 598, 44]),
+  Object.freeze([150, 770, 812, 748, 52]),
+  Object.freeze([110, 915, 845, 895, 58]),
+  Object.freeze([70, 1018, 905, 1032, 42]),
 ]);
+/** Where each swag's bulbs start in the count (0, 6, 14, ...). */
+export const SWAG_START = Object.freeze(SWAG_BULBS.map((_, i) => SWAG_BULBS.slice(0, i).reduce((a, b) => a + b, 0)));
 
 export function swagPoint([x0, y0, x1, y1, sag], t) {
   return { x: x0 + (x1 - x0) * t, y: y0 + (y1 - y0) * t + sag * 4 * t * (1 - t) };
 }
 
 export const BULB_SPOTS = Object.freeze(SWAGS.flatMap((s, swag) =>
-  Array.from({ length: SWAG }, (_, k) => {
-    const p = swagPoint(s, (k + 0.5) / SWAG);
+  Array.from({ length: SWAG_BULBS[swag] }, (_, k) => {
+    const p = swagPoint(s, (k + 0.5) / SWAG_BULBS[swag]);
     return Object.freeze({ x: Math.round(p.x), y: Math.round(p.y), swag });
   })));
 
 /** A bulb's colour by its place (gold, red, green, ice blue, pink in turn). */
 export const bulbColour = (i) => BULB_COLOURS[((i % BULB_COLOURS.length) + BULB_COLOURS.length) % BULB_COLOURS.length];
 
-/** Eleven ornaments for the trimmed tree (phase 2), in pine file px: where each one's loop hangs. */
+/** 22 ornaments for the trimmed tree (phase 2), in pine file px: where each one's loop hangs, between the swags. */
 export const ORNAMENT_SPOTS = Object.freeze([
-  [330, 520], [520, 470], [255, 700], [600, 640], [420, 760], [700, 900], [240, 920], [560, 960], [800, 1000], [470, 1080], [350, 610],
+  [420, 250], [500, 290], [360, 410], [470, 420], [575, 400], [300, 555], [420, 560], [540, 550], [640, 535],
+  [250, 700], [380, 705], [500, 695], [620, 690], [715, 675], [200, 850], [330, 860], [470, 850], [600, 855],
+  [740, 840], [300, 985], [520, 990], [760, 975],
 ].map(([x, y]) => Object.freeze({ x, y })));
 
-/** Three tinsel swags for the trimmed tree (pack 2 picture E when drawn; until then a gold line), pine file px. */
+/** Five tinsel swags for the trimmed tree, one between each pair of bulb swags (pack 2 picture E; else a gold line), pine file px. */
 export const TINSEL = Object.freeze([
-  Object.freeze([300, 520, 600, 500, 40]),
-  Object.freeze([200, 700, 700, 690, 60]),
-  Object.freeze([170, 900, 880, 940, 70]),
+  Object.freeze([340, 395, 585, 385, 30]),
+  Object.freeze([262, 540, 670, 525, 40]),
+  Object.freeze([200, 690, 760, 672, 52]),
+  Object.freeze([132, 842, 830, 820, 60]),
+  Object.freeze([90, 975, 885, 965, 60]),
 ]);
 
 /** Pack 2's swags at 1x, E1 to E3 (tools/glitchmas-art/build.py TINSEL_W): each is fitted to its TINSEL arc's chord. */
 export const TINSEL_ART_W = Object.freeze([90, 144, 207]);
+/** Which of E1 to E3 each TINSEL swag wears: the narrow one at the top, the long one on the widest boughs. */
+export const TINSEL_ART_OF = Object.freeze([0, 1, 1, 2, 2]);
 
 /** The star's collar foot on the pine's tip, in pine file px (the tip is at 442 across: 45.9%). */
 export const STAR_AT = Object.freeze({ x: 442, y: 62 });
@@ -289,7 +309,8 @@ export const TREE_ART_SETS = Object.freeze({
     tinsel: (i) => `assets/sprites/made/glitchmas/xmas_tinsel_${i + 1}@3x.webp`,
     stand: 'assets/sprites/made/glitchmas/xmas_tree_stand@3x.webp',
     site: 'assets/sprites/made/glitchmas/xmas_tree_site@3x.webp',
-    // The pine stands in the tub: raised this many world px, its trunk in the tub's opening.
+    // The pine stands in the tub: raised this many world px at the 232 px pine it was fitted to (2026-12-05),
+    // in step with the pine (treeLift), its trunk in the tub's opening.
     standLift: 20,
   }),
   tinyspeck: Object.freeze({
@@ -306,8 +327,85 @@ export const TREE_ART_SETS = Object.freeze({
 export const TREE_ART = 'grok';
 /** The star's canvas in its 3x file px (tools/glitchmas-art/build.py STAR; it loads at its 1x logical size): the collar foot at its body's bottom middle. */
 export const STAR_BOX = Object.freeze({ w: 300, h: 288, footX: 150, footY: 243 });
-/** Drawn sizes in world px: a bulb's body (socket to tip), the star's body width, an ornament. */
-export const DRAWN = Object.freeze({ bulbH: 12, starW: 50, ornamentW: 17 });
+/** Drawn sizes in world px on the full-size pine: a bulb's body (socket to tip), the star's body width, an ornament. */
+export const DRAWN = Object.freeze({ bulbH: 18, starW: 76, ornamentW: 26 });
+
+/** The pine the stand and site art were fitted to (pack 2, 2026-12-05): they scale in step from it. */
+export const ART_FIT_W = 232;
+
+/** How far the pine stands raised in its tub for an art set, in world px at TREE_AT's size. */
+export function treeLift(art) {
+  return Math.round((art?.standLift || 0) * (TREE_AT.w / ART_FIT_W));
+}
+
+/**
+ * The star's top over the ground, in world px (a positive height): the tub's lift, the pine to its tip
+ * (STAR_AT) and the star's body over its collar foot (STAR_BOX, drawn DRAWN.starW wide).
+ */
+export function starTopHeight(art) {
+  const k = TREE_AT.w / PINE.fileW;
+  const tip = (PINE.fileH - STAR_AT.y) * k;
+  const over = (STAR_BOX.footY / 3) * (DRAWN.starW / 70);
+  return treeLift(art) + tip + over;
+}
+
+/**
+ * The look up the camera takes near the tree (world px, negative is up; 0 none): the feature's camera
+ * (engine.setCameraLook adds it to the feet the camera follows). Pure, so the framing is tested at each
+ * screen size. World px throughout, y down:
+ *  - feetY: the feet; anchor: how far under the view's top the camera keeps them (game.js
+ *    streetCameraAnchor x the location view); camMax: the lowest the view's top goes (the street's
+ *    bottom), so with no look the view's top is min(camMax, feetY - anchor);
+ *  - starTopY: the star's top;
+ *  - top: the view's px under the top bar and the street's name; bottom: the lowest the feet may stand
+ *    on the view (over the pack row), both from the view's top;
+ *  - near: 0..1, how close to the tree (treeNear);
+ *  - moment: the lighting (or a Look): the star framed whatever the feet.
+ * The view rises until the star clears the top bar by `margin`, never so far that the feet sink under
+ * `bottom` (the avatar would leave the screen), except at a moment.
+ */
+export const LOOK_MARGIN = 12;
+export function treeLook({ feetY, starTopY, anchor, camMax = Infinity, top = 0, bottom = Infinity, near = 1, moment = false, margin = LOOK_MARGIN } = {}) {
+  const f = Number(feetY);
+  const s = Number(starTopY);
+  const a = Number(anchor);
+  if (![f, s, a].every(Number.isFinite)) return 0;
+  const follow = f - a; // the view's top the feet ask for
+  const base = Math.min(Number.isFinite(Number(camMax)) ? Number(camMax) : Infinity, follow);
+  const star = s - (Number(top) || 0) - margin; // the view's top that frames the star
+  if (star >= base) return 0;
+  const lowest = Number(bottom);
+  const want = moment || !Number.isFinite(lowest) ? star : Math.max(star, f - lowest);
+  const k = Math.max(0, Math.min(1, Number(near) || 0));
+  const target = base + (want - base) * k;
+  if (target >= base - 0.5) return 0;
+  return Math.round(target - follow);
+}
+
+/** 0..1: how near the tree a player stands (1 within `full` px of the trunk, 0 past `none`), eased. */
+export function treeNear(dx, full = 420, none = 760) {
+  const d = Math.abs(Number(dx) || 0);
+  if (d <= full) return 1;
+  if (d >= none) return 0;
+  const t = 1 - (d - full) / (none - full);
+  return t * t * (3 - 2 * t);
+}
+
+/**
+ * The lit tree's night (Austin's fix 2026-12-05): from dusk to dawn a soft darkening of the street around
+ * it (`shade`, the alpha of a black wash that is clear over the tree) and a warm pool of light on the
+ * ground under it (`pool`). The pool grows with the bulbs strung; the shade comes once it is lit. By day
+ * nothing, but for a faint pool in the switch-on hour.
+ */
+export function treeNight({ phase = 'day', stage = 0, bulbs = 0, on = false } = {}) {
+  if (!on || stage < 2) return { shade: 0, pool: 0 };
+  const dark = phase === 'night' ? 1 : phase === 'dusk' ? 0.7 : 0;
+  const share = stage >= 3 ? 1 : Math.max(0, Math.min(1, (Number(bulbs) || 0) / BULBS));
+  return {
+    shade: stage >= 3 ? Math.round(0.38 * dark * 100) / 100 : 0,
+    pool: Math.round((dark ? 0.6 * dark * share : 0.18 * share) * 100) / 100,
+  };
+}
 
 export function treeArt(set = TREE_ART) {
   return TREE_ART_SETS[set] || TREE_ART_SETS.grok;

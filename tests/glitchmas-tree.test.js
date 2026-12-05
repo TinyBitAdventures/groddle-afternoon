@@ -14,9 +14,15 @@ import {
   BULBS,
   BULB_REQ,
   BULB_SPOTS,
+  ORNAMENT_SPOTS,
   PHASE_DELAY_S,
   SOLO_SCALE,
+  SWAG_BULBS,
+  TINSEL,
+  TINSEL_ART_OF,
+  TREE_AT,
   TREE_CLASSES,
+  TREE_TEXT,
   TREE_PHASES,
   TREE_STREET,
   bulbsLit,
@@ -25,10 +31,13 @@ import {
   treeJob,
   treeJobId,
   treeJobIdAt,
+  treeLook,
+  treeNear,
+  treeNight,
   treeNotices,
   treeScale,
   treeStage,
-} from '../public/js/glitchmas-tree.js?v=14b97f6d';
+} from '../public/js/glitchmas-tree.js?v=3b76b6c2';
 import {
   contributeItems,
   jobStatus,
@@ -71,7 +80,8 @@ describe('sized to the players', () => {
     assert.equal(treeScale(Number.NaN), 1);
   });
 
-  it('keeps the Bulbs at 44 at every size and the rest in step', () => {
+  it('keeps the Bulbs at 66 at every size and the rest in step', () => {
+    assert.equal(BULBS, 66, 'six swags, 6 x 11 (Austin 2026-12-05: the big tree, more lights)');
     for (const s of [0.2, 0.5, 1, 1.5, 2]) {
       const bulbs = treeJob(s).classes.job_glitchmas_tree_3.requirements.find((r) => r.id === BULB_REQ);
       assert.equal(bulbs.num, BULBS, `Bulbs at ${s}x`);
@@ -82,10 +92,11 @@ describe('sized to the players', () => {
     assert.equal(scaledNeed(33, 0.5), 22, 'elevens round to elevens');
     assert.equal(scaledNeed(33, 0.2), 7, 'under eleven: plain rounding');
     assert.equal(scaledNeed(4, 0.2), 1, 'at least one');
-    assert.equal(scaledNeed(44, 2, true), 44, 'a fixed one keeps its number');
+    assert.equal(scaledNeed(66, 2, true), 66, 'a fixed one keeps its number');
+    assert.equal(scaledNeed(66, 0.2, true), 66);
   });
 
-  it('solo is the small size: Bulbs 44, the rest about a fifth', () => {
+  it('solo is the small size: Bulbs 66, the rest about a fifth', () => {
     assert.equal(SOLO_SCALE, 0.2);
     const solo = treeJob(SOLO_SCALE).classes;
     const full = treeJob(1).classes;
@@ -147,18 +158,30 @@ describe('three phases a Groddle day apart', () => {
       assert.ok(res.ok, res.msg);
       assert.equal(bulbsLit(treeStage(status()), state.jobs[ID].got), n, `bulb ${n} goes on`);
     }
-    assert.equal(contributeItems(state, catalog, ID, 'bulb', 1, inv, Date.UTC(2026, 11, 14), BULB_REQ).ok, false, 'no 45th');
+    assert.equal(contributeItems(state, catalog, ID, 'bulb', 1, inv, Date.UTC(2026, 11, 14), BULB_REQ).ok, false, 'no 67th');
     assert.equal(inv.bulb, 5);
     assert.equal(phaseRequirements(state, catalog, ID).find((r) => r.id === BULB_REQ).need, BULBS);
     assert.equal(phaseIsComplete(state, catalog, ID), false, 'the copper and the stringing still owed');
   });
 
-  it('counts the Bulbs from an online row (the server\'s got), never more than 44', () => {
+  it('counts the Bulbs from an online row (the server\'s got), never more than 66', () => {
     assert.equal(bulbsLit(2, { [BULB_REQ]: 17 }), 17);
     assert.equal(bulbsLit(2, { [BULB_REQ]: 999 }), BULBS);
     assert.equal(bulbsLit(1, { [BULB_REQ]: 17 }), 0, 'no bulbs before the trim is done');
     assert.equal(bulbsLit(3, {}), BULBS, 'all of them once lit');
     assert.equal(BULB_SPOTS.length, BULBS, 'a spot for every bulb');
+  });
+
+  it('dresses the full-size pine: six swags of bulbs, five of tinsel, 22 ornaments, the count in the words', () => {
+    assert.deepEqual([TREE_AT.w, TREE_AT.h], [440, 600], 'Tiny Speck\'s own size for the pine (439 x 598)');
+    assert.equal(SWAG_BULBS.reduce((a, b) => a + b, 0), BULBS);
+    assert.deepEqual(SWAG_BULBS, [...SWAG_BULBS].sort((a, b) => a - b), 'narrow at the top, widest at the bottom');
+    assert.equal(TINSEL.length, 5);
+    assert.equal(TINSEL_ART_OF.length, TINSEL.length, 'an E picture for every tinsel swag');
+    assert.equal(ORNAMENT_SPOTS.length, 22);
+    for (const p of BULB_SPOTS) assert.ok(p.x > 0 && p.x < 964 && p.y > 0 && p.y < 1314, 'on the pine');
+    assert.match(TREE_TEXT.desc, /66 bulbs; the 66th lights the star/);
+    assert.match(TREE_CLASSES.job_glitchmas_tree_3.desc, /66 bulbs\. The 66th/);
   });
 
   it('draws the tree for each phase', () => {
@@ -169,6 +192,53 @@ describe('three phases a Groddle day apart', () => {
     assert.equal(treeStage({ status: 'active', phase: 2 }), 2);
     assert.equal(treeStage({ status: 'done', phase: 2 }), 3);
     assert.equal(treeStage({ status: 'built', phase: 0 }), 3);
+  });
+});
+
+describe('the camera and the night', () => {
+  // The Junction at 1440 x 900, the default zoom (measured 2026-12-05): a 493 px location view, the camera
+  // stopped at the street's bottom (its top at most 618), the feet 459 px under it, the top bar 33 px deep,
+  // the pack row from 583 px. The star's top 703 px over the ground.
+  const ground = 1084;
+  const desk = { feetY: ground, anchor: 370, camMax: 618, top: 33, bottom: 577, starTopY: ground - 703 };
+
+  it('looks up near the tree as far as keeps the feet over the pack row', () => {
+    const look = treeLook(desk);
+    assert.ok(look < 0, 'up');
+    const camTop = desk.feetY + look - desk.anchor;
+    assert.equal(desk.feetY - camTop, desk.bottom, 'the feet just over the pack row');
+    assert.equal(treeLook({ ...desk, near: 0 }), 0, 'away from the tree: none');
+    assert.ok(treeLook({ ...desk, near: 0.5 }) > look, 'half way: less');
+  });
+
+  it('frames the star at the lighting, whatever the feet', () => {
+    const look = treeLook({ ...desk, moment: true });
+    const camTop = desk.feetY + look - desk.anchor;
+    assert.equal(desk.starTopY - camTop, desk.top + 12, 'the star 12 px under the top bar');
+  });
+
+  it('needs no look when the star is already in view (a small tree, a tall screen)', () => {
+    assert.equal(treeLook({ ...desk, starTopY: ground - 300 }), 0);
+    assert.equal(treeLook({ ...desk, feetY: Number.NaN }), 0);
+  });
+
+  it('eases in with the distance from the trunk', () => {
+    assert.equal(treeNear(0), 1);
+    assert.equal(treeNear(400), 1);
+    assert.equal(treeNear(900), 0);
+    const mid = treeNear(590);
+    assert.ok(mid > 0 && mid < 1);
+  });
+
+  it('darkens the street round the lit tree from dusk, a warm pool under it, nothing by day', () => {
+    assert.deepEqual(treeNight({ phase: 'night', stage: 3, bulbs: 66, on: true }), { shade: 0.38, pool: 0.6 });
+    const dusk = treeNight({ phase: 'dusk', stage: 3, bulbs: 66, on: true });
+    assert.ok(dusk.shade > 0 && dusk.shade < 0.38);
+    assert.deepEqual(treeNight({ phase: 'day', stage: 3, bulbs: 66, on: false }), { shade: 0, pool: 0 });
+    assert.equal(treeNight({ phase: 'day', stage: 3, bulbs: 66, on: true }).shade, 0, 'the switch-on hour by day: no darkening');
+    const half = treeNight({ phase: 'night', stage: 2, bulbs: 33, on: true });
+    assert.equal(half.shade, 0, 'not lit yet: no darkening');
+    assert.equal(half.pool, 0.3, 'the pool grows with the bulbs');
   });
 });
 

@@ -9,9 +9,13 @@
  *    from yesterday's players, cleared after January 3); solo the save does, at the solo size.
  *  - The tree is drawn at its fixed point for everyone on the street, from the project as it stands
  *    (treeStage): the empty site and its board, the bare pine in its stand, the trimmed pine
- *    (ornaments and tinsel), then a bulb for every Bulb given, and the star on the 44th. The bulbs
+ *    (ornaments and tinsel), then a bulb for every Bulb given, and the star on the 66th. The bulbs
  *    glow from Dametime dusk to dawn (the street's own daylight phase, ?timedemo= included) and for
- *    one game hour after the lighting; by day they show their off art.
+ *    one game hour after the lighting; by day they show their off art. Lit, from dusk to dawn, the
+ *    street around it darkens a little and a warm pool of light lies under it (treeNight).
+ *  - The camera (treeLook, engine.setCameraLook): the full-size pine is taller than the view leaves
+ *    over the feet, so near it the camera looks up as far as keeps the avatar over the pack row, and at
+ *    the lighting (and a Look at the tree) frames the star whatever the feet.
  *  - The lit moment: fireworks over the street, a moment card, and (solo) Global's line in the log.
  *    Out of season the tree is packed away (solo: the save's row dropped).
  *
@@ -26,12 +30,14 @@
 
 import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=fe887220';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
+import { yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { projectApi } from './street-jobs-feature.js?v=30d48c21';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=99c8d1b8';
 import {
+  ART_FIT_W,
   BULBS,
   BULB_REQ,
   BULB_SPOTS,
@@ -43,7 +49,10 @@ import {
   STAR_AT,
   STAR_BOX,
   SWAGS,
+  SWAG_BULBS,
+  SWAG_START,
   TINSEL,
+  TINSEL_ART_OF,
   TINSEL_ART_W,
   TREE_AT,
   TREE_ART,
@@ -56,19 +65,29 @@ import {
   bulbColour,
   bulbsLit,
   lightsOn,
+  starTopHeight,
   swagPoint,
   treeArt,
   treeJob,
   treeJobId,
+  treeLift,
+  treeLook,
+  treeNear,
+  treeNight,
   treeNotices,
   treeStage,
-} from '../glitchmas-tree.js?v=14b97f6d';
+} from '../glitchmas-tree.js?v=3b76b6c2';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];
 const ORNAMENT_ART = 'assets/sprites/made/glitchmas/ornament_xmas@3x.webp';
 const BOARD_ART = 'assets/sprites/street-jobs/sign_stake.webp';
 const DECO = (n) => `assets/decos/groddle/${n}.webp`;
+// The pine by its library name: js/deco-hires.js routes it to its 3x file on a dense screen (Retina), so the full-size pine stays sharp.
+const PINE_URL = (n) => `assets/decos/groddle/${n}.png`;
+/** How long the camera holds the star in frame after the lighting, and after a Look at the tree (ms). */
+const MOMENT_MS = 9000;
+const LOOK_MS = 5000;
 
 let engineRef = null;
 let season = { on: false, key: '' };
@@ -88,6 +107,11 @@ let offs = [];
 let serverScale = null; // online: the server's word on the amounts
 let serverJob = ''; // online: this season's tree as the server holds it ('xmas-tree-2026'), '' when it holds none
 let resynced = '';
+let lookUntil = 0; // the camera frames the star until then (the lighting, a Look)
+let lookSet = null; // the camera look this feature last set ({ x, y }), null when none
+let feetBase = NaN; // how far under the view's top the camera keeps the feet (world px), measured
+let lastCam = null;
+let stillFrames = 0;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 const nowForCalendar = (engine) => qaDate ?? parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
@@ -243,10 +267,13 @@ const pineK = () => TREE_AT.w / PINE.fileW;
 const local = (px, py) => ({ x: (px - PINE.trunkX) * pineK(), y: (py - PINE.fileH) * pineK() });
 
 function clearTree(engine) {
+  releaseCamera(engine);
   if (!view) return;
   if (view.board) engine.unregister?.(view.board);
   if (view.look) engine.unregister?.(view.look);
   for (const c of [view.root, view.glow, view.boardSprite]) if (c && !c.destroyed) c.destroy({ children: true });
+  // The night layer's textures are its own (drawn on a canvas): they go with it.
+  if (view.night?.box && !view.night.box.destroyed) view.night.box.destroy({ children: true, texture: true, textureSource: true });
   view = null;
   sig = '';
   publish(engine);
@@ -277,12 +304,12 @@ function spawnTree(engine) {
   root.addChild(site, tree);
   // The pine, its stand, the trim and the strung lights.
   const stand = new PIXI.Container();
-  const pine = new PIXI.Sprite(textureFromUrl(DECO(PINE.deco)));
+  const pine = new PIXI.Sprite(textureFromUrl(PINE_URL(PINE.deco)));
   pine.anchor.set(PINE.trunkX / PINE.fileW, 1);
   pine.width = TREE_AT.w;
   pine.height = TREE_AT.h;
   // With pack 2's stand the pine is raised into its tub (standLift); the stand stands in front of the trunk.
-  const lift = treeArt(artSet).standLift || 0;
+  const lift = treeLift(treeArt(artSet));
   for (const c of [pine, trim, lights]) c.y = -lift;
   glow.y = root.y - lift;
   tree.addChild(pine, stand, trim, lights);
@@ -292,6 +319,7 @@ function spawnTree(engine) {
     const s = new PIXI.Sprite(textureFromUrl(ORNAMENT_ART));
     s.anchor.set(0.5, 0);
     s.scale.set(DRAWN.ornamentW / 35); // ornament_xmas@3x loads at its 35 x 52
+    s.rotation = ((p.x * 7 + p.y * 3) % 17 - 8) / 60; // each hangs a little its own way
     const q = local(p.x, p.y);
     s.x = q.x;
     s.y = q.y;
@@ -304,9 +332,10 @@ function spawnTree(engine) {
     TINSEL.forEach((sw, i) => {
       const a = local(sw[0], sw[1]);
       const b = local(sw[2], sw[3]);
-      const s = new PIXI.Sprite(textureFromUrl(tinselArt(i)));
+      const e = TINSEL_ART_OF[i] ?? Math.min(i, TINSEL_ART_W.length - 1);
+      const s = new PIXI.Sprite(textureFromUrl(tinselArt(e)));
       s.anchor.set(0.5, 0.08);
-      s.scale.set(Math.hypot(b.x - a.x, b.y - a.y) / TINSEL_ART_W[i]);
+      s.scale.set(Math.hypot(b.x - a.x, b.y - a.y) / TINSEL_ART_W[e]);
       s.x = (a.x + b.x) / 2;
       s.y = (a.y + b.y) / 2;
       s.rotation = Math.atan2(b.y - a.y, b.x - a.x);
@@ -319,7 +348,7 @@ function spawnTree(engine) {
       line.moveTo(pts[0].x, pts[0].y);
       for (const p of pts.slice(1)) line.lineTo(p.x, p.y);
     }
-    line.stroke({ color: 0xe8c84a, width: 2.5, alpha: 0.95 });
+    line.stroke({ color: 0xe8c84a, width: 4, alpha: 0.95 });
     tinsel.addChild(line);
   }
   trim.addChild(tinsel, ...ornaments);
@@ -348,13 +377,19 @@ function spawnTree(engine) {
   // Both stars ride the glow layer, in front of the street's own fruit tree (its fruit hung over the tip).
   glow.addChild(star.off);
   glow.addChild(star.on);
+  // The lit tree's night (treeNight): a black wash over the street, clear around the tree, and a warm
+  // pool of light on the ground under it; both above the night tint, under the bulbs.
+  const night = nightLayer(engine, x, y, lift);
   engine.entityLayer.addChild(root);
-  (engine.fxLayer || engine.entityLayer).addChild(glow);
+  const fx = engine.fxLayer || engine.entityLayer;
+  if (night) fx.addChild(night.box);
+  fx.addChild(glow);
   // The Job Board beside the trunk, on the signpost side.
   const boardSprite = new PIXI.Container();
   const sign = new PIXI.Sprite(textureFromUrl(BOARD_ART));
   sign.anchor.set(0.5, 1);
-  const label = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, stroke: { color: 0x2c4a2c, width: 3 } } });
+  // Two short lines, so the label stays clear of the hub signpost's (they end about 140 px to its left).
+  const label = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, align: 'center', lineHeight: 14, stroke: { color: 0x2c4a2c, width: 3 } } });
   label.anchor.set(0.5, 1);
   label.y = -112;
   boardSprite.addChild(sign, label);
@@ -368,8 +403,78 @@ function spawnTree(engine) {
   root._worldHitW = TREE_AT.w * 0.6;
   root._worldHitH = TREE_AT.h;
   const look = engine.register({ classId: 'glitchmas_tree', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.tree, subtitle: '', sprite: root, artHeight: TREE_AT.h });
-  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, boardSprite, label, board, look, pine };
+  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, boardSprite, label, board, look, pine, night, starTopY: root.y - starTopHeight(treeArt(artSet)) };
   redraw(engine, true);
+}
+
+/** A soft round texture (a canvas radial gradient): white at the middle to clear at the edge, or the other way (`ring`). */
+function softTexture(engine, { w = 256, h = 64, cx = 0.5, cy = 0.5, rx = 0.5, ry = 0.5, inner = 0, ring = false } = {}) {
+  const c = globalThis.document?.createElement?.('canvas');
+  const g = c?.getContext?.('2d');
+  if (!g) return null;
+  c.width = w;
+  c.height = h;
+  g.save();
+  g.translate(cx * w, cy * h);
+  g.scale(rx * w, ry * h);
+  const grad = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+  const a = ring ? 0 : 1;
+  const b = ring ? 1 : 0;
+  grad.addColorStop(0, `rgba(255,255,255,${a})`);
+  grad.addColorStop(Math.max(0, Math.min(0.95, inner)), `rgba(255,255,255,${a})`);
+  grad.addColorStop(1, `rgba(255,255,255,${b})`);
+  g.fillStyle = grad;
+  // The gradient lives in the scaled space: the whole canvas, in its terms.
+  g.fillRect(-cx / rx, -cy / ry, 1 / rx, 1 / ry);
+  g.restore();
+  return engine.PIXI.Texture.from(c);
+}
+
+/**
+ * The night layer (treeNight): `shade` a black wash over the whole street, clear in an oval round the
+ * tree; `pool` a warm oval of light on the ground under it, added on. Their alphas ease (tickNight).
+ */
+function nightLayer(engine, x, y, lift) {
+  const { PIXI } = engine;
+  const W = Math.max(1, engine.street?.bounds ? engine.street.bounds.r - engine.street.bounds.l : 6000) + 2400;
+  const H = Math.max(1, engine.street?.bounds ? engine.street.bounds.b - engine.street.bounds.t : 1200) + 1600;
+  const left = -1200;
+  const top = -1200;
+  // The clear oval: about 1.6 trees wide round the tree's middle, fading to the full wash 900 px out.
+  const mid = { x: (x - left) / W, y: (y - lift - TREE_AT.h * 0.45 - top) / H };
+  const shadeTex = softTexture(engine, { w: 512, h: 160, cx: mid.x, cy: mid.y, rx: 1000 / W, ry: 900 / H, inner: 0.3, ring: true });
+  const poolTex = softTexture(engine, { w: 128, h: 32, inner: 0.15 });
+  if (!shadeTex || !poolTex) return null;
+  const box = new PIXI.Container();
+  const shade = new PIXI.Sprite(shadeTex);
+  shade.x = left;
+  shade.y = top;
+  shade.width = W;
+  shade.height = H;
+  shade.tint = 0x050a1a;
+  shade.alpha = 0;
+  const pool = new PIXI.Sprite(poolTex);
+  pool.anchor.set(0.5, 0.5);
+  pool.x = x;
+  pool.y = y - 6;
+  pool.width = TREE_AT.w * 1.5;
+  pool.height = 120;
+  pool.tint = 0xffb04a;
+  pool.blendMode = 'add';
+  pool.alpha = 0;
+  box.addChild(shade, pool);
+  return { box, shade, pool, want: { shade: 0, pool: 0 } };
+}
+
+/** Eases the night layer toward what treeNight asks. */
+function tickNight(dtMs) {
+  const n = view?.night;
+  if (!n || n.box.destroyed) return;
+  const k = Math.min(1, (Number(dtMs) || 16) / 700);
+  n.shade.alpha += (n.want.shade - n.shade.alpha) * k;
+  n.pool.alpha += (n.want.pool - n.pool.alpha) * k;
+  n.shade.visible = n.shade.alpha > 0.005;
+  n.pool.visible = n.pool.alpha > 0.005;
 }
 
 /** Placeholders until pack 2 lands (F the stand: a tub and a red felt skirt; G the site: a mound, the snow and a sign). */
@@ -380,7 +485,7 @@ function drawStand(engine, stand) {
     const s = new PIXI.Sprite(textureFromUrl(art)); // cut 180 wide for a 264 px pine: kept in step with the pine
     s.anchor.set(0.5, 1);
     s.scale.set(TREE_AT.w / 264);
-    s.y = 6; // its snow patch sits into the ground
+    s.y = Math.round(6 * (TREE_AT.w / ART_FIT_W)); // its snow patch sits into the ground
     stand.addChild(s);
     return;
   }
@@ -391,15 +496,17 @@ function drawStand(engine, stand) {
   tub.height = 44;
   tub.y = -6;
   stand.addChild(skirt, tub);
+  stand.scale.set(TREE_AT.w / ART_FIT_W); // drawn for the 232 px pine: in step with the full-size one
 }
 
 function drawSite(engine, site) {
   const { PIXI } = engine;
   const art = treeArt(artSet).site;
   if (art) {
-    const s = new PIXI.Sprite(textureFromUrl(art)); // cut at its world size (240 wide)
+    const s = new PIXI.Sprite(textureFromUrl(art)); // cut 240 wide for the 232 px pine: kept in step with the pine
     s.anchor.set(0.5, 1);
-    s.y = 8; // flush with the street: its snow patch sits into the ground, no floating slab
+    s.scale.set(TREE_AT.w / ART_FIT_W);
+    s.y = Math.round(8 * (TREE_AT.w / ART_FIT_W)); // flush with the street: its snow patch sits into the ground, no floating slab
     site.addChild(s);
     return;
   }
@@ -423,6 +530,7 @@ function drawSite(engine, site) {
   words.x = 105;
   words.y = -20;
   site.addChild(snow, mound, sign, words);
+  site.scale.set(Math.min(1.5, TREE_AT.w / ART_FIT_W)); // a bigger worksite for the bigger pine; the sign's words stay readable
 }
 
 function bulbTexture(colour, on) {
@@ -455,14 +563,15 @@ function redraw(engine, force = false) {
   view.wire.clear();
   if (st.stage >= 2 && st.bulbs > 0) {
     SWAGS.forEach((sw, i) => {
-      const n = Math.min(11, Math.max(0, st.bulbs - i * 11));
+      const of = SWAG_BULBS[i];
+      const n = Math.min(of, Math.max(0, st.bulbs - SWAG_START[i]));
       if (!n) return;
-      const end = n >= 11 ? 1 : (n - 0.5) / 11 + 0.02;
+      const end = n >= of ? 1 : (n - 0.5) / of + 0.02;
       const pts = Array.from({ length: 21 }, (_, k) => swagPoint(sw, (k / 20) * end)).map((p) => local(p.x, p.y));
       view.wire.moveTo(pts[0].x, pts[0].y);
       for (const p of pts.slice(1)) view.wire.lineTo(p.x, p.y);
     });
-    view.wire.stroke({ color: 0x183a24, width: 1.5 });
+    view.wire.stroke({ color: 0x183a24, width: 2 });
   }
   view.bulbs.forEach((b, i) => {
     const shown = i < st.bulbs;
@@ -483,11 +592,95 @@ function redraw(engine, force = false) {
     sp.visible = starShown && (k === 'on' ? on : !on);
   }
   const pct = registered ? Math.round(projectApi.percent(registered) * 100) : 0;
-  view.label.text = st.stage >= 3 ? TREE_TEXT.tree : `${TREE_TEXT.board} · ${TREE_TEXT.boardSub(Math.min(100, ((st.status?.phase || 0) * 100 + pct) / 3 | 0))}`;
+  view.label.text = st.stage >= 3 ? TREE_TEXT.tree : `${TREE_TEXT.board}\n${TREE_TEXT.boardSub(Math.min(100, ((st.status?.phase || 0) * 100 + pct) / 3 | 0))}`;
   view.look.label = TREE_TEXT.tree;
   view.look.subtitle = st.stage >= 3 ? 'Lit' : `${st.bulbs} of ${BULBS} bulbs`;
   view.board.subtitle = st.stage >= 3 ? 'Lit!' : TREE_TEXT.title;
+  if (view.night) view.night.want = treeNight({ phase: daylight(), stage: st.stage, bulbs: st.bulbs, on });
   publish(engine, st, on);
+}
+
+/* -------------------------------------------------------------- the camera */
+
+/** The view's px under the top bar and the street's name, and over the pack row, in world px from the view's top. */
+function viewEdges(engine) {
+  const canvas = engine.canvas;
+  const cam = engine.camera;
+  if (!canvas?.isConnected || !(cam?.w > 0)) return null;
+  const c = canvas.getBoundingClientRect();
+  const k = c.width / cam.w; // CSS px a world px
+  if (!(k > 0)) return null;
+  let top = 0;
+  for (const el of [document.querySelector('#wrap > header.top-bar'), document.getElementById('street-nameplate')]) {
+    const r = el?.getClientRects?.().length ? el.getBoundingClientRect() : null;
+    if (r && r.height > 0 && r.bottom < c.top + c.height / 2) top = Math.max(top, (r.bottom - c.top) / k);
+  }
+  const bar = document.getElementById('pack-bar');
+  const br = bar?.getClientRects?.().length ? bar.getBoundingClientRect() : null;
+  // The feet stay over the pack row where it stands over the canvas (Modern), and clear of the canvas's bottom (Classic's row is under it).
+  const floor = c.height / k - 24;
+  const bottom = br && br.height > 0 && br.top > c.top + c.height / 2 ? Math.min(floor, (br.top - c.top) / k - 6) : floor;
+  return { top, bottom, phone: document.documentElement.classList.contains('touch-phone') };
+}
+
+/**
+ * Near the tree the camera looks up (treeLook): as far as keeps the avatar over the pack row (an upright
+ * phone: hardly, its feet stay over the controls), and at the lighting or a Look to the star itself.
+ * The camera's own ease carries the look in and out. Camera Mode and a house's look keep theirs.
+ */
+function tickCamera(engine) {
+  const p = engine.player;
+  const cam = engine.camera;
+  if (typeof engine.setCameraLook !== 'function' || !p || !cam || !(cam.h > 0)) return;
+  const now = engine.cameraLook || { x: 0, y: 0 };
+  const ours = (now.x === 0 && now.y === 0) || (lookSet && now.x === lookSet.x && now.y === lookSet.y);
+  if (!ours) return;
+  const camMax = Number(engine.canvas?.dataset?.cameraWorldHeight) - cam.h;
+  // How far under the view's top the camera keeps the feet: the street's y_cam_offset as game.js reads it
+  // (streetCameraAnchor; Glitch's 150), or as measured while the camera rests clear of the street's top and
+  // bottom (it stops at the bottom on the Junction; a phone's anchor is its own).
+  const still = lastCam && Math.abs(cam.y - lastCam.y) < 0.25 && Math.abs(p.y - lastCam.py) < 0.25 && p.onGround !== false;
+  lastCam = { y: cam.y, py: p.y };
+  stillFrames = still ? stillFrames + 1 : 0;
+  if (stillFrames >= 15 && Number.isFinite(camMax) && cam.y < camMax - 2 && cam.y > 2) feetBase = p.y + (lookSet?.y || 0) - cam.y;
+  const offset = Number(engine.street?.physics?.setting?.y_cam_offset);
+  const anchor = Number.isFinite(feetBase) ? feetBase : cam.h * yCamOffsetAnchor(Number.isFinite(offset) ? offset : 150, cam.h);
+  let want = 0;
+  let side = 0;
+  if (view?.root && !view.root.destroyed) {
+    const edges = viewEdges(engine);
+    const near = treeNear(p.x - view.root.x);
+    if (edges && near > 0 && Math.abs(p.y - view.root.y) < 200) {
+      const moment = Date.now() < lookUntil;
+      const base = Math.min(Number.isFinite(camMax) ? camMax : Infinity, p.y - anchor);
+      // An upright phone keeps its feet over the controls (its camera put them there): a little look only.
+      const bottom = edges.phone ? p.y - base + 24 : edges.bottom;
+      // The empty site needs no look up; the lean across frames it all the same.
+      if (standing().stage >= 1) want = treeLook({ feetY: p.y, starTopY: view.starTopY, anchor, camMax, top: edges.top, bottom, near, moment });
+      // Across: the view leans toward the tree, half way, the avatar kept 160 px in from the view's edge;
+      // at a moment the tree is centred.
+      const dx = view.root.x - p.x;
+      const room = Math.max(0, cam.w / 2 - 160);
+      side = Math.round(moment ? dx : Math.max(-room, Math.min(room, dx * 0.5)) * near);
+      if (Math.abs(side) < 8) side = 0;
+    }
+  }
+  if (want === (lookSet?.y || 0) && side === (lookSet?.x || 0)) return;
+  if (!want && !side) {
+    if (lookSet) engine.setCameraLook(0, 0);
+    lookSet = null;
+    return;
+  }
+  lookSet = { x: side, y: want };
+  engine.setCameraLook(side, want);
+}
+
+/** Lets the camera go (leaving the street, the tree packed away). */
+function releaseCamera(engine) {
+  if (!lookSet) return;
+  const now = engine?.cameraLook;
+  if (now && now.x === lookSet.x && now.y === lookSet.y) engine.setCameraLook(0, 0);
+  lookSet = null;
 }
 
 /** The lit tree twinkles in three groups (a steady glow under reduced motion). */
@@ -521,6 +714,7 @@ function say(engine, text) {
 function lit(engine, mine) {
   if (litAt && Date.now() - litAt < 60_000) return;
   litAt = Date.now();
+  lookUntil = litAt + MOMENT_MS;
   if (!multiplayer(engine)) told = { ...told, lit: season.key };
   if (onTreeStreet(engine)) {
     const vp = viewport();
@@ -564,7 +758,7 @@ const QA_STAGES = Object.freeze([
   { label: 'Pine', phase: 1, got: {} },
   { label: 'Trimmed', phase: 2, got: {} },
   { label: '11 bulbs', phase: 2, got: { [BULB_REQ]: 11 } },
-  { label: '43 bulbs', phase: 2, got: { [BULB_REQ]: 43 } },
+  { label: `${BULBS - 1} bulbs`, phase: 2, got: { [BULB_REQ]: BULBS - 1 } },
   { label: 'Lit', done: true },
 ]);
 
@@ -730,7 +924,7 @@ export const glitchmasTreeFeature = {
     refreshSeason(engine, true);
     ensureJob(engine);
     exposeQA('groddleTree', {
-      state: () => ({ season: { ...season }, job: registered, scale, ...standing(), lights: lightsOn(daylight(), { litAt }), art: artSet, view: Boolean(view), litAt }),
+      state: () => ({ season: { ...season }, job: registered, scale, ...standing(), lights: lightsOn(daylight(), { litAt }), art: artSet, view: Boolean(view), litAt, daylight: daylight(), camera: { look: lookSet?.y || 0, side: lookSet?.x || 0, anchor: feetBase, moment: Date.now() < lookUntil, edges: viewEdges(engine), night: view?.night ? { ...view.night.want, shade: Math.round(view.night.shade.alpha * 100) / 100, pool: Math.round(view.night.pool.alpha * 100) / 100 } : null } }),
       stage: (n) => qaStage(engine, n),
       give: (rid, n) => qaGive(engine, rid, n),
       fill: () => qaFill(engine),
@@ -767,6 +961,8 @@ export const glitchmasTreeFeature = {
     if (!registered && season.on) ensureJob(engine);
     if (registered && !view && onTreeStreet(engine) && engine.street) spawnTree(engine);
     redraw(engine);
+    tickNight(dtMs);
+    if (view && onTreeStreet(engine)) tickCamera(engine);
     if (engine.started) tellStages(engine);
     if (panel && now % 1000 < dtMs + 1) renderPanel(engine);
   },
@@ -789,6 +985,7 @@ export const glitchmasTreeFeature = {
     if (!view || (target !== view.board && target !== view.look)) return false;
     if (verbId === 'open') return projectApi.open(engine, registered), true;
     if (verbId === 'look') {
+      lookUntil = Math.max(lookUntil, Date.now() + LOOK_MS);
       const st = standing();
       say(engine, TREE_TEXT.lookAt(st.stage, lightsOn(daylight(), { litAt }), st.bulbs, 0));
       return true;

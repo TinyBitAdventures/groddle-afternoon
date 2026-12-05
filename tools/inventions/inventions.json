@@ -10726,7 +10726,7 @@
   },
   {
    "id": "glitchmas-tree-project",
-   "title": "Light the Glitchmas Tree: a seasonal street project on Groddle Forest Junction each Glitchmas (December 12 to January 3), in three phases a Groddle day apart (raise the pine, trim it, string 44 lights), sized once at its opening from yesterday's players (20 players is 1x, 0.5x to 2x; the 44 Bulbs fixed), solo at about a fifth; Global hears the opening, each phase and the lighting once; packed away after January 3, fresh next year",
+   "title": "Light the Glitchmas Tree: a seasonal street project on Groddle Forest Junction each Glitchmas (December 12 to January 3), in three phases a Groddle day apart (raise the pine, trim it, string 66 lights), sized once at its opening from yesterday's players (20 players is 1x, 0.5x to 2x; the 66 Bulbs fixed), solo at about a fifth; Global hears the opening, each phase and the lighting once; packed away after January 3, fresh next year",
    "kind": "content",
    "status": "proposed",
    "where": [
@@ -10762,7 +10762,7 @@
   },
   {
    "id": "glitchmas-tree-lit",
-   "title": "The Glitchmas Tree drawn on its street for everyone as the project stands: the empty site and its sign, the bare pine in a stand, the trimmed pine (ornaments, tinsel), a bulb on a wire for every Bulb given, the star on the 44th; the bulbs glow from Dametime dusk to dawn and for a game hour after the lighting, which plays fireworks and a moment card",
+   "title": "The Glitchmas Tree drawn on its street for everyone as the project stands: the empty site and its sign, the bare pine in a stand, the trimmed pine (ornaments, tinsel), a bulb on a wire for every Bulb given, the star on the 66th; the bulbs glow from Dametime dusk to dawn and for a game hour after the lighting, which plays fireworks and a moment card; lit, the street darkens a little round it from dusk with a warm pool of light under it, and near it the camera looks up and leans toward it (the star framed at the lighting)",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -10787,7 +10787,7 @@
      "symbol": "BULB_SPOTS"
     }
    ],
-   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md 4.3): lights on at Dametime dusk, the star on the last bulb. Ours to review: the pine at 264 x 360 (0.6 of Tiny Speck's k03_tree02_snow_02, so the star stays on screen at 1440 x 900), the four swags of 11, the twinkle, the fireworks.",
+   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md 4.3): lights on at Dametime dusk, the star on the last bulb. Ours to review: the pine at Tiny Speck's own 440 x 600 (k03_tree02_snow_02; Austin 2026-12-05 \"this should be the big tree\"), in the west clearing at x -1410, the six swags (66 bulbs), 22 ornaments, 5 tinsel rows, the camera's look up, the night shade and light pool, the twinkle, the fireworks.",
    "rows": [
     "G1375"
    ]
