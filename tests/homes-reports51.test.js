@@ -10,8 +10,8 @@ import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a'
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=233e5e53';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=4995ef90';
-import { listTextures } from '../public/js/home-decor.js?v=c0f1d187';
-import { salePlacementKey } from '../public/js/home-street-mp.js?v=1e64353c';
+import { listTextures } from '../public/js/home-decor.js?v=28555b3b';
+import { salePlacementKey } from '../public/js/home-street-mp.js?v=73e39e75';
 import { beginHomeVisit, createHomeState, imagineHome } from '../public/js/homes.js?v=d6a506a0';
 
 const root = join(import.meta.dirname, '..');

@@ -262,7 +262,8 @@ export function spriteHasRimArt(spr, PIXI) {
  * around its body and name, the magic rock, a garden plot) gives the art Sprites inside it, as
  * Glitch glowed every interaction sprite in reach whatever it was built from
  * (MiddleGroundRenderer.as _findInteractionSprites 1092-1131). Never a Graphics box, a texture-less
- * sprite (spriteHasRimArt), a hidden part (a spirit's spare body), a shadow, or a rim itself.
+ * sprite (spriteHasRimArt), a hidden part (a spirit's spare body), a shadow, a rim itself, or a
+ * part marked `noRim` (#1013: a project board's job bubble, whose "!" is a sprite).
  * A Container may name its art instead (`rimArt`), as an invisible hit box over art drawn elsewhere.
  * @param {any} spr the target's sprite
  * @param {{ Sprite: Function, Graphics?: Function, Texture: { EMPTY: any } }} PIXI
@@ -286,7 +287,7 @@ export function rimArtParts(spr, PIXI) {
     if (!node || node.destroyed || !Array.isArray(node.children) || depth > 3) return;
     if (PIXI.Graphics && node instanceof PIXI.Graphics) return;
     for (const child of node.children) {
-      if (!child || child.destroyed || child.visible === false || child.label === 'hover-outline') continue;
+      if (!child || child.destroyed || child.visible === false || child.label === 'hover-outline' || child.noRim) continue;
       if (/shadow/i.test(String(child.label || ''))) continue;
       if (spriteHasRimArt(child, PIXI)) out.push(child);
       else walk(child, depth + 1);

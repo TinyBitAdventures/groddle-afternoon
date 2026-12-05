@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=832a4
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=b9f2f469';
+import { butlerApi } from './butler-feature.js?v=f7cbef8c';
 import { towerRoofSpot } from './home-tower-feature.js?v=06248803';
 import { ROOF_HATCH_TEXT, roofHatchExit } from '../roof-hatch.js?v=5727928c';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=fff53785';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=564f163e';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { homeMusicFile } from '../homes.js?v=d6a506a0';
@@ -197,9 +197,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=7c2744d8';
+} from '../neighbours-mp.js?v=85215a83';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f30ae815';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=cea37616';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
 import { worldPoint } from './world-drop-feature.js?v=13cb6586';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=2a1baf3c';

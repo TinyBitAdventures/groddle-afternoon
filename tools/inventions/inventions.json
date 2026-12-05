@@ -8718,6 +8718,31 @@
    ]
   },
   {
+   "id": "trophy-case-drop-fill",
+   "title": "A trophy let go on a trophy case in Decoration Mode (from the tray, the pack's count, or set out in the room) goes in the case's next open slot; the case lights while one is carried over it, a full case says so, anything else lands as before with \"Only trophies go in a trophy case.\"",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05 (report #1017, and #919): dropping a trophy on a trophy case auto-adds it to the next open slot; no placing or arranging by drag, arranging stays in the case's Open, as Glitch",
+   "where": [
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "trophyCaseAtDrop, caseDropPlan, CASE_DROP_TEXT"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "fillCase, drawCaseTarget, placeAtPointer"
+    },
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "homeCaseFill"
+    }
+   ],
+   "why": "Glitch's trophy case took trophies only through its Open (bag_trophycase_base verbs.open, TrophyCaseDialog.as; GSJS bag_trophycase_ok.js has no drop handling), and a case had no plat, so a trophy dragged onto it in decorating fell to the floor. Players aimed trophies at the case and saw them land below (#919, #1017). Ours: the drop, its catch box (the case's art and a trophy's height over it, at least the 50 px a case shows its trophies at), the lit case and its words. The put is the case's own (casePut from furniture storage), saved as Open's is.",
+   "rows": [
+    "G683"
+   ]
+  },
+  {
    "id": "trophy-case-recipe",
    "title": "A made Trophy Case: a Construction Tool recipe (Engineering I, Furnituremaking II; 1 Metal Bar, 2 Metal Rods, 8 Boards, 12 Snails; 165 energy, 37 iMG, 3 s, wear 2, up to 10), drawn as the Ok case, tradeable and sold at auction, base cost 1,350; at most four trophy cases stand in one home",
    "kind": "content",

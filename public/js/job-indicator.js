@@ -214,6 +214,50 @@ export function jobIndicatorTip({ tip, height, viewTop, feet }) {
   return Math.min(lowest, feet);
 }
 
+/** How much finer than a world px the "!" is painted (the street signs' text bakes at 8x too). */
+export const JOB_BANG_RESOLUTION = 8;
+const bangTextures = new WeakMap();
+
+/**
+ * #1013 (Dr Flavius): the "!" as one canvas texture, painted once for every bubble (pure but for
+ * the canvas). It was a Graphics baked with cacheAsTexture({ resolution: 8 }) and rebuilt on every
+ * percent change, and the frame Pixi baked it in drew the avatar and the texts near it ~183 px too
+ * high: once per work unit. A canvas is painted smooth by the browser and kept in memory, so it is
+ * uploaded again after a lost WebGL context. Null where there is no canvas (the bubble then takes
+ * the quest_bubble_active.png picture).
+ */
+export function jobBangTexture(PIXI, doc = globalThis.document) {
+  if (!PIXI?.Texture || !PIXI.CanvasSource || typeof doc?.createElement !== 'function') return null;
+  if (bangTextures.has(PIXI)) return bangTextures.get(PIXI);
+  const L = JOB_INDICATOR_LOOK;
+  const k = JOB_BANG_RESOLUTION;
+  const canvas = doc.createElement('canvas');
+  canvas.width = L.iconW * k;
+  canvas.height = L.iconH * k;
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return null;
+  ctx.scale(k, k);
+  ctx.beginPath();
+  // drawJobBang's calls in canvas words: a Pixi ellipse is centre and radii, a fill ends the shape.
+  drawJobBang({
+    moveTo: (x, y) => ctx.moveTo(x, y),
+    lineTo: (x, y) => ctx.lineTo(x, y),
+    arc: (x, y, r, a0, a1) => ctx.arc(x, y, r, a0, a1),
+    quadraticCurveTo: (cx, cy, x, y) => ctx.quadraticCurveTo(cx, cy, x, y),
+    closePath: () => ctx.closePath(),
+    ellipse: (x, y, rx, ry) => ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2),
+    fill: ({ color }) => {
+      ctx.fillStyle = `#${color.toString(16).padStart(6, '0')}`;
+      ctx.fill();
+      ctx.beginPath();
+    },
+  });
+  const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear' }) });
+  tex.label = 'job-bang';
+  bangTextures.set(PIXI, tex);
+  return tex;
+}
+
 /**
  * The bubble as a PIXI container, its pointer's tip at (0, 0): place it over the giver's head.
  * `onClick` runs on a click while the view is clickable; the press is kept from the street below
@@ -224,6 +268,8 @@ export function createJobIndicator(PIXI, { onClick, textureFor } = {}) {
   const L = JOB_INDICATOR_LOOK;
   const root = new PIXI.Container();
   root.label = 'job-indicator';
+  // A project board's bubble sits inside the board's sprite: the board's hover rim leaves it be (rimArtParts).
+  root.noRim = true;
   root.zIndex = 38;
   root.eventMode = 'static';
   root.cursor = 'pointer';
@@ -240,15 +286,10 @@ export function createJobIndicator(PIXI, { onClick, textureFor } = {}) {
   root.addChild(shadow, pill, fillMask, fill, main, alt, star);
   // The "!" is drawn as a shape, not the 5x19 picture: the street is scaled by zoom and the
   // screen's pixel ratio, and the picture stretched blurry (Austin 2026-11-22). Same outline and teal.
-  const iconTex = PIXI.Graphics ? null : textureFor ? textureFor(JOB_INDICATOR_ICON) : null;
+  // #1013: painted once into one shared canvas texture (jobBangTexture), never baked while playing.
+  const bangTex = jobBangTexture(PIXI);
+  const iconTex = bangTex || (textureFor ? textureFor(JOB_INDICATOR_ICON) : null);
   const icon = (into) => {
-    if (PIXI.Graphics) {
-      const g = drawJobBang(new PIXI.Graphics());
-      // The renderer runs without antialiasing: bake the shape smooth at 8x, as the street signs' text is.
-      if (typeof g.cacheAsTexture === 'function') g.cacheAsTexture({ resolution: 8, antialias: true });
-      into.addChild(g);
-      return g;
-    }
     if (!iconTex) return null;
     const s = new PIXI.Sprite(iconTex);
     s.width = L.iconW;

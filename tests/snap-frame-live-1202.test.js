@@ -35,11 +35,11 @@ import {
   setFramedSnapSource,
   snapFramedIn,
 } from '../public/js/snap-frame.js?v=3afa9ae2';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=fff53785';
-import { snapFrameFeature } from '../public/js/features/snap-frame-feature.js?v=a2589945';
-import { furnitureDef, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=c0f1d187';
-import { saleHitBox } from '../public/js/home-street-mp.js?v=1e64353c';
-import { pickTarget } from '../public/js/pick.js?v=547aca92';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=564f163e';
+import { snapFrameFeature } from '../public/js/features/snap-frame-feature.js?v=62f403a7';
+import { furnitureDef, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=28555b3b';
+import { saleHitBox } from '../public/js/home-street-mp.js?v=73e39e75';
+import { pickTarget } from '../public/js/pick.js?v=f89678ac';
 
 const OWNER = 77;
 const pic = (id) => ({ id, picture: `/players/${OWNER}/snaps/${id}/small`, caption: 'Our garden' });

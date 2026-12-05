@@ -410,6 +410,14 @@ export async function collect({ spike = SPIKE, log = () => {} } = {}) {
     for (const [k, x] of Object.entries(v)) if ((k === 'class_id' || k === 'classTsid') && typeof x === 'string') addReach(x, why); else walkIds(x, why);
   };
   for (const [name, t] of Object.entries(sjEarly.drops || {})) walkIds(t, `street-project drop table ${t.name || name}`);
+  // #1016: the Furniture Store in Decoration Mode (catalog_stores.js store 23, and the Snap Frame we added:
+  // features/homes-feature.js furnitureStoreProfile) and what a character's first home comes with
+  // (js/old-house-storage.js HOUSE_FURNISHINGS, homes-feature homeFurnish).
+  const { FURNITURE_STORE } = await import(join(pub, 'js/homes-catalog.js'));
+  const { SNAP_FRAME_OFFER } = await import(join(pub, 'js/snap-frame.js'));
+  const { HOUSE_FURNISHINGS } = await import(join(pub, 'js/old-house-storage.js'));
+  for (const o of [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]) addReach(o.classTsid, 'vendor:furniture');
+  for (const [quarter, classes] of Object.entries(HOUSE_FURNISHINGS)) for (const id of classes) addReach(id, `first home furnishings (${quarter}, js/old-house-storage.js HOUSE_FURNISHINGS)`);
   // Shared drop tables the remake rolls (G183): rollDropTable / rollPackageDrop call sites -> drop-tables-data.js.
   const { DROP_TABLES } = await import(join(pub, 'js/drop-tables-data.js'));
   const { SKILL_PACKAGES } = await import(join(pub, 'js/skill-packages-data.js'));

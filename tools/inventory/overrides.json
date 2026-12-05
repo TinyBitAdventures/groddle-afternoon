@@ -1204,8 +1204,8 @@
     "mpHow": "In multiplayer, make it with the Construction Tool and place it at home, where you post a note for visitors to read."
   },
   "item:furniture_snap_frame": {
-    "status": "unbuilt_original",
-    "reason": "an unfinished idea: getExtraConfig (furniture_snap_frame.js:382-408) draws one hard-coded test photo for every frame (if (true) img_url = photos/2012-06-24/...), and nothing hands one out: no store, no styles in catalog_furniture.js:7429-7432 (add_furniture_23 is empty, so the furniture shop lists none), no recipe (catalog_craftytasking.js:67935-67951 names only itself), no quest, drop or Rube; eleven-gsjs the same",
+    "status": "source",
+    "reason": "#897 and #1016: the Furniture Store in Decoration Mode sells it (ours: js/snap-frame.js SNAP_FRAME_OFFER, features/homes-feature.js furnitureStoreProfile; inventions). In Glitch an unfinished idea: getExtraConfig (furniture_snap_frame.js:382-408) draws one hard-coded test photo for every frame (if (true) img_url = photos/2012-06-24/...), and nothing handed one out: no store, no styles in catalog_furniture.js:7429-7432 (add_furniture_23 is empty, so the furniture shop listed none), no recipe (catalog_craftytasking.js:67935-67951 names only itself), no quest, drop or Rube; eleven-gsjs the same",
     "register": "G332"
   },
   "item:camera": {
@@ -2057,12 +2057,12 @@
   },
   "item:bag_trophycase_crap": {
     "status": "source",
-    "reason": "how: Comes with a character's first apartment, and any trophy case can take this look with Change Style in Decorate, free (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, free (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
     "register": "G683"
   },
   "item:bag_trophycase_ok": {
     "status": "source",
-    "reason": "how: Comes with a character's first Marylpole Mount Quarter lot, and any trophy case can take this look with Change Style in Decorate, free (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, free (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
     "register": "G683"
   },
   "item:bag_trophycase_nice": {
@@ -2082,7 +2082,7 @@
   },
   "item:bag_trophycase_treehouse": {
     "status": "source",
-    "reason": "how: Comes with a character's first Mien Evoke Quarter lot, and any trophy case can take this look with Change Style in Decorate, for 15,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
+    "reason": "how: Any trophy case can take this look with Change Style in Decorate, for 15,000 currants (js/trophy-case-styles.js:51 TROPHY_CASE_STYLES; js/old-house-storage.js:285 HOUSE_FURNISHINGS) | #960: a style of every trophy case (ours, inventions trophy-case-styles), and the 2011 case a claim gives (inventions old-house-furnishings)",
     "register": "G683"
   },
   "item:bag_trophycase_fancy": {

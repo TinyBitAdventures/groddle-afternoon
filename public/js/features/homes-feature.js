@@ -102,7 +102,7 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
-import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=32ca72f6';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
@@ -167,9 +167,9 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=c0f1d187';
+} from '../home-decor.js?v=28555b3b';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
-import { TROPHY_CASE_HINT, grantFurnishings, trophyCaseUnderDrop } from '../old-house-storage.js?v=4de90fef';
+import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=60575d2a';
@@ -251,7 +251,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=210498b9';
+import { projectApi } from './street-jobs-feature.js?v=3d1296e9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a1baf3c';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=5727928c';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=06248803';
@@ -304,13 +304,13 @@ import {
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=b0b36cfc';
-import { pickFront } from '../pick.js?v=547aca92';
+import { pickFront } from '../pick.js?v=f89678ac';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=880d972a';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a955fd98';
 import { payDrop } from './drops-feature.js?v=df1dcf67';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=2b8a08cf';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=8b3b438a';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -342,7 +342,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=9999a2b3';
+} from '../home-floors.js?v=0c0feabc';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -352,7 +352,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=ac683fb7';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=b2acae35';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=7525223a';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=ce03a441';
@@ -6542,11 +6542,13 @@ function placeAtPointer(engine, at) {
     const doorCheck = isDoor && !placing.moveId ? doorPlaceCheck(floors, { floor: houseFloorHere() ?? 0, tower: inTower() }) : { ok: true };
     // #960: at most four trophy cases stand in one home (js/trophy-case-styles.js MAX_CASES_PER_HOME).
     const capMsg = caseCapRefusal(homeRooms(), placing.classTsid, { moving: Boolean(placing.moveId) });
-    // #919: a trophy let go over a trophy case stays where it was, and says how the case works.
-    const onCase = trophyCaseUnderDrop(placing.classTsid, at, furnitureSize(placing.classTsid, placing.upgradeId).h, renderOrder(decor).reverse(), furnitureBounds);
-    if (onCase) {
-      result = { ok: false, reason: 'trophycase', msg: TROPHY_CASE_HINT };
-      engine.setData('homeTrophyCaseHint', String(onCase.id));
+    // #1017 (#919 before it): a trophy let go on a trophy case goes in its next open slot (fillCase);
+    // any other piece let go over a case lands as before, and is told only trophies go in.
+    const onCase = caseAtDrop(placing.classTsid, at, placing.moveId || null, placing.upgradeId);
+    const caseNote = onCase && !caseTakes(placing.classTsid) ? OLD_STORAGE_TEXT.onlyTrophies : '';
+    if (onCase && !caseNote) {
+      result = fillCase(engine, onCase, placing.classTsid, { moveId: placing.moveId || null, from: placing.from || null });
+      if (result.ok) selected = null;
     } else if (!doorCheck.ok) {
       result = { ok: false, reason: doorCheck.reason, msg: doorCheck.msg };
     } else if (capMsg) {
@@ -6589,6 +6591,7 @@ function placeAtPointer(engine, at) {
       }
     }
     if (!result.ok && result.msg) engine.toast(result.msg);
+    else if (result.ok && caseNote) engine.toast(caseNote, 2600);
     engine.playSound?.(result.ok ? 'ITEM_DROP' : 'CLICK_FAILURE', { volume: 0.45 });
     placing = null;
     destroyGhost();
@@ -6633,6 +6636,7 @@ function placeAtPointer(engine, at) {
 function destroyGhost() {
   if (scene?.ghost && !scene.ghost.destroyed) scene.ghost.destroy({ children: true });
   if (scene) scene.ghost = null;
+  clearCaseTarget();
   keyCarry = null;
   dimFixture(null, null, false);
 }
@@ -6656,6 +6660,9 @@ function makeGhost(engine) {
     } else spr.scale.set(pieceScale(def.classTsid, placing.upgradeId));
     spr.alpha = 0.72;
     g.addChild(spr);
+    // #1017: the art, kept to fit it to a trophy case's slot while it is over one (updateGhost).
+    g.spr = spr;
+    g.baseScale = spr.scale.x;
   } else if (placing.kind === 'fixture') {
     // The fixture's own frame over its footprint (the rock's is the sprite inside its box).
     const pad = new PIXI.Graphics();
@@ -6775,6 +6782,23 @@ function updateGhost(engine) {
     g.x = snap.x + roomX0();
     g.y = snap.y;
     g.ok = true;
+    // #1017: a trophy over a trophy case lights the case, and shows in the slot it would take.
+    const onCase = caseTakes(placing.classTsid) ? caseAtDrop(placing.classTsid, spot, placing.moveId || null, placing.upgradeId) : null;
+    const plan = onCase ? caseDropPlan(onCase, placing.classTsid, { decorating: mode === 'decorate' }) : null;
+    drawCaseTarget(engine, onCase, plan, placing.classTsid);
+    if (g.spr && caseTakes(placing.classTsid)) g.spr.scale.set(g.baseScale);
+    if (plan?.ok) {
+      const b = furnitureBounds(onCase);
+      const spotOn = caseTrophySpot(b.w, plan.slot);
+      g.x = Math.round(onCase.x + spotOn.dx + roomX0());
+      g.y = Math.round(b.y + spotOn.footBelowTop);
+      // At the size the case shows its trophies (CASE_ICON, home-storage-feature drawCaseTrophies).
+      if (g.spr) {
+        const tw = g.spr.texture?.width || CASE_DROP_RISE;
+        const th = g.spr.texture?.height || CASE_DROP_RISE;
+        g.spr.scale.set(Math.min(CASE_DROP_RISE / tw, CASE_DROP_RISE / th));
+      }
+    }
     return;
   }
   if (placing.kind === 'fixture') {
@@ -7236,6 +7260,105 @@ function drawDisplayTarget(engine, hit) {
 
 function clearDisplayTarget(engine) {
   drawDisplayTarget(engine, null);
+}
+
+// --- #1017 (Austin 2026-12-05): a trophy dropped on a trophy case goes in its next open slot. Ours:
+// Glitch's case took trophies only through its Open (bag_trophycase_base verbs.open); arranging stays
+// there (home-storage-feature openTrophyCase). Carried in Decoration Mode (placeAtPointer): from the
+// tray (furniture storage, or the pack's count: trophies take no pack slot, pack-slots.js takesNoSlot,
+// so the tray is where a pack trophy is dragged from) or set out in the room; into any trophy case,
+// every style, in the house, a Tower floor or the apartment. Anything else let go over a case lands as
+// before, told only trophies go in.
+
+/** The trophy case a piece `cls` let go at room point `at` falls on (js/old-house-storage.js trophyCaseAtDrop), or null. */
+function caseAtDrop(cls, at, exclude = null, upgradeId = '') {
+  if (!at || !cls || isTrophyCaseClass(cls)) return null;
+  const { h } = furnitureSize(cls, upgradeId);
+  return trophyCaseAtDrop(at, h, renderOrder(decor).reverse(), furnitureBounds, { exclude, rise: caseDropRise(cls, h) });
+}
+
+/** A case's name as the room shows it. */
+function caseName(row) {
+  const label = furnitureDef(row.classTsid)?.label || 'Trophy Case';
+  return pieceLabel(row, label) || label;
+}
+
+/**
+ * Puts trophy `cls` in case `row`'s next open slot (caseDropPlan), through the case's own put
+ * (home-storage-feature homeCaseFill: casePut from furniture storage, saved and redrawn, as Open does;
+ * online the save carries it, as it carries Open's). Where it comes from: `moveId` a trophy set out in
+ * the room (picked up into storage first), `from` 'pack' the pack's count, else furniture storage, or
+ * the pack when storage has none (as placeFurniture takes it).
+ * Returns { ok, slot, msg } or a refusal { ok: false, reason, msg }.
+ */
+function fillCase(engine, row, cls, { moveId = null, from = null } = {}) {
+  const plan = caseDropPlan(row, cls, { decorating: mode === 'decorate' });
+  let res = plan;
+  if (plan.ok) {
+    const label = furnitureDef(cls)?.label || ITEM_CATALOG[cls]?.label || cls;
+    const stored = Number(decor.storage?.[cls]) || 0;
+    if (moveId != null) {
+      const up = pickUpFurniture(decor, moveId);
+      if (!up.ok) res = up;
+    } else if (from === 'pack' || stored <= 0) {
+      if (countItem(engine.inv, cls) <= 0) res = { ok: false, reason: 'none', msg: `You don't have a ${label} to put on show.` };
+      else {
+        removeItem(engine.inv, cls, 1);
+        decor.storage[cls] = (Number(decor.storage[cls]) || 0) + 1;
+        engine.refreshPack?.();
+      }
+    }
+    if (res.ok) {
+      const put = engine.query?.('homeCaseFill', row.id, cls, engine) ?? casePut(decor, row, cls);
+      res = put?.ok ? { ok: true, reason: 'trophycase', slot: put.slot, msg: CASE_DROP_TEXT.put(label, caseName(row)) } : put || { ok: false, reason: 'not_case' };
+    }
+  }
+  engine.setData('homeCaseDrop', res.ok ? `${row.id}:${res.slot}:${cls}` : `refused:${row.id}:${res.reason || ''}`);
+  if (res.ok) {
+    engine.pushActivity?.(res.msg);
+    if (moveId != null) renderFurniture(engine);
+    renderBar(engine);
+    engine.save?.();
+  }
+  return res;
+}
+
+/** Lights the case a trophy is carried over: gold with the drop tip when it goes in, red with why not (full). */
+function drawCaseTarget(engine, row, plan, cls = '') {
+  clearCaseTarget();
+  if (!row || !plan || plan.reason === 'not_trophy' || !scene) {
+    engine.setData('homeCaseTarget', '');
+    return;
+  }
+  const { PIXI } = engine;
+  const b = caseDropBox(furnitureBounds(row), cls ? caseDropRise(cls, furnitureSize(cls).h) : undefined);
+  const color = plan.ok ? 0xffd76a : 0xff8f7a;
+  const g = new PIXI.Container();
+  g.zIndex = 9999;
+  g.eventMode = 'none';
+  g.label = 'home-case-target';
+  const ring = new PIXI.Graphics();
+  ring.roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 8).stroke({ width: 3, color, alpha: 1 });
+  ring.roundRect(b.x - 5, b.y - 5, b.w + 10, b.h + 10, 8).fill({ color, alpha: 0.12 });
+  const tip = new PIXI.Text({ text: plan.ok ? CASE_DROP_TEXT.dropTip : plan.msg, style: {
+    fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xffffff,
+    stroke: { color: 0x3b2a1f, width: 3 }, align: 'center', wordWrap: true, wordWrapWidth: 220,
+  } });
+  // Under the case: a case hangs high on the wall, where the Decoration Mode banner covers what is over it.
+  tip.anchor.set(0.5, 0);
+  tip.x = b.x + b.w / 2;
+  tip.y = b.y + b.h + 9;
+  g.addChild(ring, tip);
+  g.x = roomX0();
+  engine.entityLayer.addChild(g);
+  scene.caseMarker = g;
+  engine.setData('homeCaseTarget', `${row.id}:${plan.ok ? `ok:${plan.slot}` : plan.reason}`);
+}
+
+function clearCaseTarget(engine = null) {
+  if (scene?.caseMarker && !scene.caseMarker.destroyed) scene.caseMarker.destroy({ children: true });
+  if (scene) scene.caseMarker = null;
+  engine?.setData?.('homeCaseTarget', '');
 }
 
 /**
@@ -9185,6 +9308,29 @@ function demoSetup(engine) {
       },
       mode: () => mode,
       selected: () => selected,
+      // QA (#1017): `n` of a class into furniture storage or the pack, and a trophy case's slots (classes, or null).
+      store: (classTsid, n = 1) => {
+        decor.storage[classTsid] = (decor.storage[classTsid] || 0) + n;
+        renderBar(engine);
+        return decor.storage[classTsid];
+      },
+      pack: (classTsid, n = 1) => {
+        addItem(engine.inv, classTsid, n);
+        engine.refreshPack?.();
+        return countItem(engine.inv, classTsid);
+      },
+      caseSlots: (id, slots = undefined) => {
+        const row = placedItem(decor, id);
+        if (!row || !isTrophyCaseClass(row.classTsid)) return null;
+        if (slots !== undefined) {
+          row.trophies = slots;
+          engine.save?.();
+          setTimeout(() => engine.refreshHomeScene?.(), 0);
+        }
+        return row.trophies || [];
+      },
+      stored: (classTsid) => decor.storage[classTsid] || 0,
+      packed: (classTsid) => countItem(engine.inv, classTsid),
       // QA (#314): a placed Storage Display Box shows `count` of a class (its icon fitted to 34 px).
       show: (id, classTsid, count = 1) => {
         const row = placedItem(decor, id);
