@@ -10391,6 +10391,25 @@
    "why": "Glitch set a stack on the plat under the pointer only when x was inside the plat's ends (HandOfDecorator.as 1003-1008, PlatformLine.as getClosestToXYObject), and the firebox plat is 25 to 37 px wide in most styles against an opening drawn about 60 px wide, so the Fire Tabletop Decoration fell to the floor when let go over the visible firebox off its middle (live chat 2026-12-02, flask). Ours: each style's hearth reaches across its opening as drawn (measured on the @3x art at the hearth); things rest anywhere along it.",
    "ruling": "Austin 2026-12-04 (live chat)",
    "rows": []
+  },
+  {
+   "id": "arrival-line-follows-clock",
+   "title": "The Activity line a load leaves follows the Groddle clock and the place: \"A new morning|afternoon|evening|night begins in|on <place>\"",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/arrival-line.js",
+     "symbol": "arrivalLine, arrivalInside, partOfDay, DAY_PARTS"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "pushActivity(arrivalLine(...)) after the street loads"
+    }
+   ],
+   "why": "Glitch's loading card said \"Entering\" or \"Welcome to\" a place (glitch-client LoadingLocationView.as 137, 143). The remake wrote its own pun, \"A new afternoon begins on <street>\", on every load at any hour and in any place since the first commit (#1005, compostghost). It now names the part of the Groddle day by the clock the HUD shows (morning 5 to 12, afternoon 12 to 18, evening 18 to 21, night 21 to 5, with the world light's phases in game-day.js daylightState) and says \"in\" a house, Tower floor, apartment (yours, a visit's, an apartment tower's lobby or floor) or an interior street, \"on\" a street, home streets included.",
+   "ruling": "Austin 2026-12-05 (#1005): \"follow the clock\"; in for houses, Tower floors, apartments and interiors, on for streets including Your Home Street",
+   "rows": []
   }
  ]
 }

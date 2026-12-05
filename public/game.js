@@ -944,6 +944,7 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=dab01f62';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
@@ -39655,7 +39656,16 @@ async function main() {
     if (features.query('arrivalQuiet', engine) !== true) {
       // A phone has no keyboard: its toast names the street only (PHONEKEYS, style.css).
       toast(`${currentStreet?.label || 'Hechey Track'} loaded.${TOUCH_PHONE ? '' : ' Press L for look · G for map.'}`);
-      pushActivity(`A new afternoon begins on ${currentStreet?.label || 'Hechey Track'}.`);
+      // #1005: by the clock, "in" a house, Tower floor, apartment or interior and "on" a street (js/arrival-line.js).
+      pushActivity(arrivalLine(currentStreet?.label, {
+        now: dametimeDisplayNow(),
+        inside: arrivalInside({
+          tsid: currentStreetTsid,
+          homeInstanced: homeIsInstanced(),
+          interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
+          isHouse: currentStreet?.isHouse === true,
+        }),
+      }));
     }
     // G1328 (#726): a browser zoomed far out draws the HUD tiny; one notice, once per browser, says how to
     // reset it (js/zoom-hint.js; after the arrival line, and again on a later resize until it has shown).

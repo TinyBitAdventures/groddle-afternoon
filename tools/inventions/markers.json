@@ -146,6 +146,10 @@
     "ours: stone wall, under its log railing (#854, ours:": "apartment-balcony-jump",
     "remake-own: * The remake's own (inventions:": "apartment-interior"
   },
+  "public/js/arrival-line.js": {
+    "invented: begins <in|on> <place>\", by Groddle time. Ours (inventions:": "arrival-line-follows-clock",
+    "ours: begins <in|on> <place>\", by Groddle time. Ours": "arrival-line-follows-clock"
+  },
   "public/js/artifacts.js": {
     "ours: * #830, ours (Austin 2026-11-30, decision page, card": "pieces830-museum-donate"
   },
