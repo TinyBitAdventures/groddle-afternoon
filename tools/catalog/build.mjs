@@ -471,6 +471,13 @@ async function readRemake(names, questOffered = () => false) {
     if (raceRuns.has(o.classTsid.replace(/^race_ticket_/, ''))) push(soldBy, o.classTsid, { key: 'race_ticket_dispenser', label: 'Race Ticket Dispenser', price: o.cost });
   }
 
+  // #1016: the Furniture Store, opened from Decoration Mode's tray (catalog_stores.js store 23, and the
+  // Snap Frame we added to it: features/homes-feature.js furnitureStoreProfile, js/snap-frame.js).
+  const { FURNITURE_STORE } = await import(js('homes-catalog.js'));
+  const { SNAP_FRAME_OFFER } = await import(js('snap-frame.js'));
+  vendors.push({ key: 'furniture', label: FURNITURE_STORE.label });
+  for (const o of [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]) push(soldBy, o.classTsid, { key: 'furniture', label: FURNITURE_STORE.label, price: o.cost });
+
   // Recipes (assets/content/recipes.json, from catalog_recipes.js by build-recipes.mjs).
   const madeBy = new Map();
   const usedIn = new Map();
@@ -491,6 +498,17 @@ async function readRemake(names, questOffered = () => false) {
   for (const [id, card] of Object.entries(imaginationData.IMAGINATION_UPGRADES)) {
     if (!imaginationRemake.isOfferedInRemake(id)) continue;
     for (const r of card.rewards || []) if (r.type === 8 && r.data?.class_id) push(given, r.data.class_id, { text: `Comes with the Imagination upgrade card “${card.name}”.`, from: `imagination:${id}` });
+  }
+  // #1016: what a character's first home comes with, by where it is (js/old-house-storage.js HOUSE_FURNISHINGS).
+  const { HOUSE_FURNISHINGS } = await import(js('old-house-storage.js'));
+  const { QUARTERS } = await import(js('quarter.js'));
+  const homesWith = new Map();
+  for (const q of QUARTERS) for (const id of HOUSE_FURNISHINGS[q.id] || []) push(homesWith, id, q);
+  for (const [id, qs] of homesWith) {
+    const lots = qs.filter((q) => !q.tower).map((q) => q.name);
+    const flats = qs.filter((q) => q.tower).map((q) => q.name);
+    const homes = [lots.length ? `a lot in ${lots.join(' or ')}` : '', flats.length ? `an apartment in ${flats.join(' or ')}` : ''].filter(Boolean);
+    push(given, id, { text: `Comes with your first home, when that is ${homes.join(' or ')}.`, from: 'js/old-house-storage.js HOUSE_FURNISHINGS' });
   }
   // Quests the game offers: what you are handed on taking one (giveItems) and its item rewards.
   const quests = content('quests.json');
