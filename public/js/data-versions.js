@@ -1883,7 +1883,7 @@
       "encyclopedia/search.json": "74a9be8f",
       "play/whats-new-all.json": "a81eac22",
       "play/whats-new.json": "c373f1d9",
-      "restoration/gaps.json": "719f3398",
+      "restoration/gaps.json": "9938b3a2",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

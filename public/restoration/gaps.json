@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 4,
+    "fixing": 3,
     "known": 30,
     "unreleased": 0,
-    "fixed": 944,
+    "fixed": 945,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1530,12 +1530,6 @@
       "name": "Items",
       "items": [
         {
-          "id": "F459",
-          "text": "A dropped Snocone could only be bemoaned and stayed on the ground.",
-          "report": 1023,
-          "state": "fixing"
-        },
-        {
           "id": "G412",
           "text": "Rare items from the Penalty Box shop are not numbered and do not stay tied to their first owner yet.",
           "state": "known"
@@ -1665,6 +1659,13 @@
           "report": 961,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F459",
+          "text": "A Snocone dropped online could not be bemoaned, and it never melted.",
+          "report": 1023,
+          "state": "fixed",
+          "version": "v0.95.0"
         },
         {
           "id": "G174",

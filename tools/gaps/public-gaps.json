@@ -9524,8 +9524,12 @@
       "id": "F459",
       "area": "Items",
       "show": "fixing",
-      "text": "A dropped Snocone could only be bemoaned and stayed on the ground.",
-      "report": 1023
+      "text": "A Snocone dropped online could not be bemoaned, and it never melted.",
+      "report": 1023,
+      "commits": [
+        "game:6ead4c8042f",
+        "server:765726e"
+      ]
     }
   ]
 }
