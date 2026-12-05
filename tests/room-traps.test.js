@@ -41,7 +41,7 @@ import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from 
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=99b00297';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=c10b228f';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=e60f3ad2';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

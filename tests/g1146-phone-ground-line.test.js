@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MIN_PACK_HEIGHT, PHONE_GROUND_MIN_CLEARANCE, VIEW_FLOOR_H, phoneCameraAnchor, phoneFeetWorldHeight, phoneGroundWorldHeight, sceneGroundLine, stageFor } from '../public/js/location-view.js?v=0cd392dd';
-import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=880d972a';
+import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround } from '../public/js/movement.js?v=534ada94';
 import { STREET_GROUND_LINES } from '../public/js/street-ground-lines.js?v=719bc5c3';
 import { CELL, GAP_SHARE, groundLineFromCover, measureStreet, rowCover, stampDeco } from '../tools/ground-line/build.mjs?v=1bfd0f53';
 

@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closestTarget } from '../public/js/powders.js?v=adab7c2b';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=26140fed';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=d606496d';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=6b3988ff';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1b5c6e62';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

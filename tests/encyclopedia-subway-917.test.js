@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
-import { STATIONS } from '../public/js/subway.js?v=3496e726';
-import { renderSubwayMapSvg } from '../public/js/map-views.js?v=a8926815';
+import { STATIONS } from '../public/js/subway.js?v=2ba32024';
+import { renderSubwayMapSvg } from '../public/js/map-views.js?v=1e2542d2';
 import { SUBWAY_PATH, SUBWAY_TEXT, stationAnchor } from '../tools/encyclopedia/subway.mjs';
 
 const pub = join(import.meta.dirname, '..', 'public');
