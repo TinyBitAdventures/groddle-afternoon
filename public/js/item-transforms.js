@@ -97,13 +97,17 @@ export const TRANSFORM_ITEMS = Object.freeze({
 });
 for (const [id, meta] of Object.entries(TRANSFORM_ITEMS)) ensureItem(id, meta);
 
-/** herb_base seed_type and seed_failure for every herb with a seed. */
+/**
+ * herb_base seed_type and seed_failure for every herb with a seed. Purple Flower, Silvertongue and
+ * Yellow Crumb Flower override it to 0.34 (purple_flower.js 32, silvertongue.js 32,
+ * yellow_crumb_flower.js 32): each of the two seeds per herb is lost a third of the time.
+ */
 export const HERB_SEEDS = Object.freeze({
-  purple_flower: { seed: 'herb_seed_purple_flower', failure: 0 },
+  purple_flower: { seed: 'herb_seed_purple_flower', failure: 0.34 },
   rubeweed: { seed: 'herb_seed_rubeweed', failure: 0 },
   rookswort: { seed: 'herb_seed_rookswort', failure: 0 },
   hairball_flower: { seed: 'herb_seed_hairball_flower', failure: 0 },
-  silvertongue: { seed: 'herb_seed_silvertongue', failure: 0 },
+  silvertongue: { seed: 'herb_seed_silvertongue', failure: 0.34 },
   gandlevery: { seed: 'herb_seed_gandlevery', failure: 0 },
   yellow_crumb_flower: { seed: 'herb_seed_yellow_crumb_flower', failure: 0.34 },
 });
