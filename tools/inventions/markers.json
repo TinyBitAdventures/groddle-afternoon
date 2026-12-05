@@ -1700,15 +1700,9 @@
   "public/js/retired-quests.js": {
     "ours: The line a player reads when one leaves the log (ours).": "ours-retired-quests"
   },
-  "public/js/roof-ladder-view.js": {
-    "invented: A flat roof's ladder drawn (#1008 / #1009; ours, inventions rooftop-ladder; the ladder from": "rooftop-ladder",
-    "ours: * A flat roof's ladder drawn (#1008 / #1009; ours, inventions rooftop-ladder; the ladder from": "rooftop-ladder"
-  },
   "public/js/rooftop.js": {
-    "invented: * Getting up (#1008 / #1009; ours, inventions rooftop-ladder). A roof stands 226 to 790 px": "rooftop-ladder",
     "invented: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines, tower-flat-top-line,": "rooftop-jump-off",
     "invented: * Stargazing (ours, inventions rooftop-stargazing; Austin 2026-12-05: \"The idea": "rooftop-stargazing",
-    "ours: * Getting up (#1008 / #1009; ours, inventions rooftop-ladder). A roof stands 226": "rooftop-ladder",
     "ours: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines,": "rooftop-jump-off",
     "ours: * Stargazing (ours, inventions rooftop-stargazing; Austin": "rooftop-stargazing"
   },

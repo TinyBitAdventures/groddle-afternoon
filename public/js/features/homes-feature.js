@@ -102,8 +102,6 @@
  *       (=restorehold stops on the proto, =restoreaward on the award)
  */
 
-import { roofLadder } from '../rooftop.js?v=d769275f';
-import { roofLadderView } from '../roof-ladder-view.js?v=1cd895c3';
 import { countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=32ca72f6';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
@@ -255,7 +253,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
 import { projectApi } from './street-jobs-feature.js?v=210498b9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a1baf3c';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=d08ac206';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=74ed5f61';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=5ecf6a98';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
@@ -3004,22 +3002,10 @@ function streetBackground(engine, styleKey, houseStyle = 'cottage', { staff = fa
   root.fitViewH = houseFitViewH(h.chassis, h.config, h.facingRight, { groundY: STREET_GROUND_Y, worldH: STREET_WORLD_H });
   // #790: the walk line, and the porches, steps and branches the house's style adds (home-house.js houseLines),
   // for players and, where the source's line holds items, for stacks let go over them.
-  const lines = houseLines(h, layout.houseX, STREET_GROUND_Y);
   root.platformsScreen = [
     { id: 'home-ground', x1: 0, y1: STREET_GROUND_Y, x2: width, y2: STREET_GROUND_Y, pc_perm: -1 },
-    ...lines,
+    ...houseLines(h, layout.houseX, STREET_GROUND_Y),
   ];
-  // #1008: a flat-roofed house (the Alakol and small meadow styles) has a ladder up its side (js/rooftop.js
-  // roofLadder), in front of the house and its trim; game.js takes its climb wall with the scene.
-  const ladder = roofLadder(lines, STREET_GROUND_Y, { centreX: layout.houseX, id: 'home-house-ladder' });
-  root.wallsScreen = ladder ? [{ id: ladder.id, x: ladder.x, yTop: ladder.yTop, yBot: ladder.yBot, source: 'ladder' }] : [];
-  if (ladder) {
-    const art = roofLadderView(PIXI, ladder);
-    art.zIndex = -18;
-    root.addChild(art);
-  }
-  // QA: the house's ladder, "<x>,<yTop>,<yBot>" (canvas data homeHouseLadder).
-  engine.setData?.('homeHouseLadder', ladder ? `${ladder.x},${ladder.yTop},${ladder.yBot}` : '');
   root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => land.update(camX, camY, vpW, skyH);
   // #749 at home: the home street follows the clock's sky (game.js applySkyClock, js/sky-clock.js).
   root.homePlace = 'street';
@@ -9854,7 +9840,6 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
       groundY: STREET_GROUND_Y,
       background,
       platforms: background.platformsScreen,
-      walls: [...(background.wallsScreen || [])],
       spawnX: layout.lotLeft + 130,
       doorX: background.houseDoorX,
       populate(eng) {

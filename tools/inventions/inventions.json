@@ -10431,7 +10431,7 @@
     }
    ],
    "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 compostghost, #1009 Dr Flavius asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here.",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\"",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\"",
    "rows": []
   },
   {
@@ -10450,7 +10450,7 @@
     }
    ],
    "why": "Glitch's Tower stood no lines outside (furniture_tower_chassis.js 466-473 getPlatsAndWalls; catalog_furniture.js gives the chassis plats {}). Classed from every style's Top Floor art (composeTower, facing right, silhouette read column by column): flat are Tree 5 (sawn stump), Quarry 1 and 3 (level rock, 3 between raised corners) and Adobe 1 (battlements) and 3 (log beams). Not flat: the Tower's mansard domes (1, 2, 5, 6, a railed walk on each dome's crown) and slate gables (3, 4, 7), the Tree Tower's flower caps, hollow stump and leafy crowns, Quarry 2's posts and rope, every Mushroom cap, the Spaceship funnels and Adobe 2's rounded top. The line rides on the top article (one floor higher per floor) on the owner's home street and a visitor's view of it; as the apartment balcony's ledge (#854) it is landed on from below and walked off, players only. Getting up: a two-floor Tower's top is 229 to 257 px up and a three-floor one's about 300 to 330, a triple jump; four floors about 375 to 405 (Medium or Big 'Un Triple Jump), five about 450 to 485 (Big 'Un only); six to nine floors (520 to 790 px) no jump reaches, only levitation, or a jump from a flat house roof beside it.",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\"",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\"",
    "rows": []
   },
   {
@@ -10501,41 +10501,6 @@
    ],
    "why": "Glitch had no roofs to stand on and no meteors (meteor-shower is ours too). Standing still on a roof line (rooftop.js roofUnder) for 2 s under the clock's night sky (its stars at least 0.6: meteorStrength) eases the camera 240 world px up (engine.setCameraLook, as Camera Mode looks), and a lone shooting star (meteor-shower.js's console star, drawn locally) crosses 3 s after you settle and then every 25 to 45 s, on this page alone (online too; other players do not see your stars). The night's own shower or an administrator's comes first: no lone star over it. Moving, stepping off or a lighter sky eases the camera back; Camera Mode keeps its own look. Nothing is said and nothing is given: no mood, no achievement (a mood source Glitch never had would be an economy call for Austin).",
    "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\"",
-   "rows": []
-  },
-  {
-   "id": "rooftop-ladder",
-   "title": "Every flat roof and flat Tower top has a wooden ladder up its side, so any player climbs up the ordinary way (Up at its foot)",
-   "kind": "behaviour",
-   "status": "kept",
-   "where": [
-    {
-     "file": "public/js/rooftop.js",
-     "symbol": "ROOF_LADDER, roofLadder"
-    },
-    {
-     "file": "public/js/roof-ladder-view.js",
-     "symbol": "roofLadderView"
-    },
-    {
-     "file": "public/game.js",
-     "symbol": "engine.setFeatureWalls; renderHomeScene streetWalls from bgLayer.wallsScreen"
-    },
-    {
-     "file": "public/js/features/quarter-feature.js",
-     "symbol": "lotView ladder, QUARTER_LADDER_PREFIX"
-    },
-    {
-     "file": "public/js/features/home-tower-feature.js",
-     "symbol": "setTowerRoofLines ladder, TOWER_LADDER_ID"
-    },
-    {
-     "file": "public/js/features/homes-feature.js",
-     "symbol": "streetBackground wallsScreen (home-house-ladder)"
-    }
-   ],
-   "why": "Austin asked for the apartment's way up, which a normal player finds without a trick. The apartment's is a plain jump (about 90 px) onto its balcony ledge, but a flat roof stands 226 to 790 px over its street, out of a plain jump's 142 px; only triple jumps reached it. Glitch's own answer for a roof is the Group Hall hut (Middle Valley Clearing's roof line with a basicWood ladder up its side, group-hall-street.js), so each flat roof gets that ladder: Groddle Ladder's basicWood tiles (cap at the foot, a rung tile every 50 px), at the lowest roof line's outer end, the end farther from the house's middle and not under a higher tier, its top at most one tile over the roof's edge. It is an ordinary climb wall (Up at its foot gets on, Up at the top steps onto the roof, street-model.js ladderTopDeck). Quarter lots (for sale or claimed), your home street's flat-roofed house (the lot's own house picked as your style) and a flat-topped Tower (yours, or a visitor's view) all have it. Tiers on one roof are a plain jump apart.",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added.\" The lead's note: get up the apartment's way, so a normal player gets up without knowing a trick.",
    "rows": []
   }
  ]

@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=af7bafef';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=05036f53';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=64619804';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1247,7 +1247,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=382c950d';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=6633c315';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -16385,19 +16385,6 @@ const engine = {
     window.dispatchEvent(new Event('resize'));
     return true;
   },
-  /**
-   * #1008 / #1009: a feature's own climb walls (a flat roof's ladder, js/rooftop.js roofLadder) in the
-   * street's climb walls, screen space ({ id, x, yTop, yBot }), replacing those whose id starts with `prefix`.
-   */
-  setFeatureWalls(prefix, walls = []) {
-    const p = String(prefix || '');
-    if (!p) return 0;
-    for (let i = streetWalls.length - 1; i >= 0; i -= 1) {
-      if (String(streetWalls[i]?.id || '').startsWith(p)) streetWalls.splice(i, 1);
-    }
-    for (const w of walls || []) if (w && String(w.id || '').startsWith(p)) streetWalls.push({ id: w.id, x: w.x, yTop: w.yTop, yBot: w.yBot, source: w.source || 'ladder' });
-    return streetWalls.length;
-  },
   setCameraLook(dx = 0, dy = 0) {
     cameraLook.x = Number(dx) || 0;
     cameraLook.y = Number(dy) || 0;
@@ -28913,8 +28900,7 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   bgLayer = homeScene?.background || drawHomeBackground(homeState.style, room);
   world.addChildAt(bgLayer, 0);
   streetPlatforms = bgLayer.platformsScreen;
-  // #1008: a flat-roofed house's ladder (homes-feature streetBackground wallsScreen).
-  streetWalls = [...(bgLayer.wallsScreen || [])];
+  streetWalls = [];
   climb = { active: false, wall: null };
   currentStreetTsid = targetTsid;
   currentStreet = {

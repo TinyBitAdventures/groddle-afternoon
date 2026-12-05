@@ -117,8 +117,6 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=2a1baf3c';
-import { roofLadder } from '../rooftop.js?v=d769275f';
-import { roofLadderView } from '../roof-ladder-view.js?v=1cd895c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
@@ -303,30 +301,21 @@ function protoSprite(PIXI, state) {
  * #1009: the Tower top's line in the street's lines (engine.platforms), replaced on every draw: a flat
  * top's (home-tower.js towerRoofLines), none for any other top, a scaffolding or no Tower.
  */
-export function setTowerRoofLines(engine, lines = [], { x = 0, groundY = 0 } = {}) {
+export function setTowerRoofLines(engine, lines = []) {
   const plats = engine?.platforms;
-  if (!Array.isArray(plats)) return null;
+  if (!Array.isArray(plats)) return;
   for (let i = plats.length - 1; i >= 0; i -= 1) {
     if (String(plats[i]?.id || '').startsWith(TOWER_ROOF_PREFIX)) plats.splice(i, 1);
   }
   plats.push(...lines);
-  // A flat top's ladder up the Tower's side (js/rooftop.js roofLadder), in the street's climb walls.
-  const ladder = roofLadder(lines, groundY, { centreX: x, id: TOWER_LADDER_ID });
-  engine.setFeatureWalls?.(TOWER_LADDER_ID, ladder ? [ladder] : []);
-  engine.setData?.('towerLadder', ladder ? `${ladder.x},${ladder.yTop},${ladder.yBot}` : '');
-  return ladder;
 }
-
-/** #1009: the Tower's ladder's id (one Tower per street). */
-export const TOWER_LADDER_ID = 'home-tower-ladder';
 
 /** The built Tower's chassis and name sign into its street container. */
 function drawExterior(engine, box) {
   const { PIXI } = engine;
   for (const child of box.removeChildren()) child.destroy({ children: true });
   box.addChild(chassisContainer(PIXI, tower.style, extraFloors(tower), tower.config, tower.facingRight));
-  const ladder = setTowerRoofLines(engine, towerRoofLines(tower.style, extraFloors(tower), tower.config, tower.facingRight, box.x, box.y), { x: box.x, groundY: box.y });
-  if (ladder) box.addChild(roofLadderView(PIXI, ladder, { at: { x: box.x, y: box.y } }));
+  setTowerRoofLines(engine, towerRoofLines(tower.style, extraFloors(tower), tower.config, tower.facingRight, box.x, box.y));
   // QA: the world y of the Tower's top (the home street must show it; cameraY is on the canvas).
   const bounds = towerBounds(composeTower(tower.style, extraFloors(tower), tower.config, tower.facingRight));
   engine.setData('towerTopY', Math.round(box.y + bounds.t));
@@ -359,8 +348,7 @@ export function visitorTowerView(engine, towerState, { x, groundY, built }) {
   if (built && towerState?.built) {
     box.addChild(chassisContainer(PIXI, towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight));
     // #1009: the owner's flat Tower top holds a visitor too.
-    const ladder = setTowerRoofLines(engine, towerRoofLines(towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight, x, groundY), { x, groundY });
-    if (ladder) box.addChild(roofLadderView(PIXI, ladder, { at: { x, y: groundY } }));
+    setTowerRoofLines(engine, towerRoofLines(towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight, x, groundY));
     if (towerState.name) {
       box.addChild(nameSign(PIXI, towerState.name, towerState.style, towerState.facingRight));
     }
