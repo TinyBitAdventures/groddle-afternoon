@@ -64,7 +64,7 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
@@ -133,7 +133,7 @@ import { flightGroundFor } from '../street-ecology.js?v=a5a21638';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=59784e89';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=d6628677';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=ac683fb7';
@@ -427,9 +427,11 @@ function batterflyWaits(engine, entity) {
   const spr = entity.sprite;
   const waiting = !entity.chewUntil && Boolean(engine.actingOn?.(entity.target));
   if (!waiting) {
-    if (entity.turned) {
+    // #1006: the flight's own clip once its sheet is there (lite mode): the turned pose holds till then.
+    const profile = entity.turned ? loader.clip(BATTERFLY_SHEETS.profile) : [];
+    if (profile.length) {
       entity.turned = false;
-      spr.textures = loader.frames(BATTERFLY_SHEETS.profile);
+      spr.textures = profile;
       spr.loop = true;
       spr.animationSpeed = pixiSpeed(30);
       spr.play();
@@ -437,6 +439,8 @@ function batterflyWaits(engine, entity) {
     }
     return false;
   }
+  // #1006: a player at it may feed it: its chew loads ahead (lite mode loads a sheet on use).
+  loader.want(BATTERFLY_SHEETS.chew).catch(() => null);
   if (!entity.turned) {
     turnedLoader ||= createPackedLoader(engine.PIXI);
     if (!turnedLoader.ready(BATTERFLY_TURNED)) {
@@ -461,9 +465,13 @@ function stepBatterfly(engine, entity, dtMs) {
   if (!spr || spr.destroyed) return;
   if (entity.chewUntil && now() > entity.chewUntil) {
     entity.chewUntil = 0;
-    spr.textures = loader.frames(BATTERFLY_SHEETS.profile);
-    spr.loop = true;
-    spr.play();
+    // #1006: the chew's last frame holds should the flight's sheet still be loading (lite mode).
+    const profile = loader.clip(BATTERFLY_SHEETS.profile);
+    if (profile.length) {
+      spr.textures = profile;
+      spr.loop = true;
+      spr.play();
+    }
   }
   // Stopped for the player at it (online its shared path is held for everyone meanwhile).
   if (batterflyWaits(engine, entity)) return;
@@ -480,7 +488,8 @@ function stepBatterfly(engine, entity, dtMs) {
 }
 
 function chewBatterfly(entity) {
-  const frames = loader.frames(BATTERFLY_SHEETS.chew);
+  // #1006: none while its sheet loads (lite mode): it flies on in its own clip, never blank.
+  const frames = loader.clip(BATTERFLY_SHEETS.chew);
   if (!frames.length || !entity.sprite || entity.sprite.destroyed) return;
   entity.turned = false;
   entity.sprite.textures = frames;
@@ -2253,7 +2262,8 @@ export const animalHusbandryFeature = {
     if (!engine.started || !loader) return;
     if (spawnedFor !== engine.streetTsid) {
       // Wait for the Batterfly sheets so the first frame is not blank.
-      if (!loader.ready(BATTERFLY_SHEETS.profile)) return;
+      // #1006: `has` (known): lite mode loads it on its first draw, after the spawn.
+      if (!loader.has(BATTERFLY_SHEETS.profile)) return;
       spawnStreet(engine);
     }
     for (const b of batterflies) stepBatterfly(engine, b, dtMs);

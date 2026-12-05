@@ -32,7 +32,7 @@
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { copyForVerb, copyTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
 import { CUBIMAL_RACE, cubimalArticle, cubimalInfo, cubimalRaceSheet } from '../cubimals.js?v=e2411bbd';
@@ -143,8 +143,9 @@ function makeSprite(engine, classTsid, x, y) {
   sprite.gotoAndStop(0);
   engine.entityLayer?.addChild(sprite);
   if (!ready && def && loader) {
-    loader.load(def).then(() => {
-      const frames = loader.frames(def);
+    // #1006: swapped in once the picture is there (a lazy sheet's placeholder is no picture).
+    loader.want(def).then(() => {
+      const frames = loader.ready(def) ? loader.frames(def) : [];
       if (sprite.destroyed || !frames.length) return;
       sprite.textures = frames;
       sprite.gotoAndStop(0);

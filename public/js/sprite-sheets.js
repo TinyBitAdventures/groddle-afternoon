@@ -1,6 +1,6 @@
 import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=0cc4be82';
 import { touchSources } from './upload-pump.js?v=d79e2717';
-import { frameTexture, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=612c749b';
+import { frameTexture, isLoaded, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=612c749b';
 
 /**
  * Grid sprite-sheet slicing for feature modules (foxes, Heli Kitties).
@@ -29,8 +29,12 @@ export function pixiSpeed(fps = 30) {
 
 /**
  * G663 (lite mode, phones): features load their sheets on every street (the Rook's head, foxes and
- * Heli Kitties where none live), held decoded for nothing. Lazy, a sheet is ready at once on its
- * placeholder and loads the first time one of its frames is drawn (js/textures.js installLazyWake).
+ * Heli Kitties where none live), held decoded for nothing. Lazy, a sheet is known at once on its
+ * placeholder (`has`, `frames` for a sprite being made) and loads the first time one of its frames
+ * is drawn (js/textures.js installLazyWake), or when `want`/`clip` ask for it.
+ * #1006: it is `ready` only once its picture has landed, and `clip` (a clip switch on a creature
+ * already drawn) hands out nothing until then, so the creature keeps the clip it shows instead of
+ * blinking out on the 1x1 placeholder while the new sheet loads.
  */
 let lazySheets = false;
 export function setLazySheets(on) {
@@ -73,8 +77,36 @@ export function createSheetLoader(PIXI) {
     loadAll(defs) {
       return Promise.all(defs.map((def) => this.load(def)));
     },
-    ready(def) {
+    /** Known (a lazy sheet on its placeholder counts): the old `ready`, for what only needs it registered. */
+    has(def) {
       return bases.has(def.path);
+    },
+    /** #1006: its picture is there (a lazy sheet once loaded). */
+    ready(def) {
+      const base = bases.get(def.path);
+      return Boolean(base) && isLoaded(base);
+    },
+    /**
+     * #1006: wanted soon (a clip switch coming, a creature on this street): starts a lazy sheet's
+     * load; resolves with its source once the picture is there, or null when it cannot load.
+     */
+    want(def) {
+      const loading = this.load(def);
+      const settle = (base) => {
+        if (!base) return null;
+        return isLoaded(base) ? base : whenLoaded(base).then(() => base, () => null);
+      };
+      // A lazy sheet is registered at once: woken now, not a microtask on.
+      return bases.has(def.path) ? Promise.resolve(settle(bases.get(def.path))) : loading.then(settle);
+    },
+    /**
+     * #1006: the frames to switch a shown sprite to: its frames once the sheet's picture is there,
+     * else none (the caller keeps the clip it shows) and the load starts, so a later call has them.
+     */
+    clip(def) {
+      if (this.ready(def)) return this.frames(def);
+      this.want(def).catch(() => null);
+      return [];
     },
     /** The loaded TextureSource of a sheet, or null. */
     source(def) {

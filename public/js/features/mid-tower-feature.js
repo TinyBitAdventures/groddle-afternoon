@@ -47,7 +47,7 @@
 import { insideBottomRect } from '../doors.js?v=b91097e9';
 import { assignQuest } from '../quests.js?v=d0178b0a';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
-import { pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import {
   GREETERBOT,
   MEZZANINE_TSID,

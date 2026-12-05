@@ -9,13 +9,13 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3dc89aeb';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=36980b5d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=047dc9eb';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=f567d907';
+import { createPromptStack } from './js/prompt-stack.js?v=a1e5c9d2';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -568,7 +568,7 @@ import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e83
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=831d28e1';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
-import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
+import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
@@ -936,7 +936,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=ac94655e';
+} from './js/screen-fx.js?v=5648c0fd';
 import { momentMoreText } from './js/ui/moment-card.js?v=d90356d3';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -948,14 +948,14 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=25309ad0';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
-import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
+import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
 import './js/classic/classic-zoom.js?v=3029dcb8';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=3be3ae66';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=845fc26a';
 import {
   planTravel,
   listMapDestinations,
@@ -1218,7 +1218,8 @@ import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=c9d79ec5';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
-import { createMusicVoice } from './js/music-voice.js?v=75c8cf57';
+import { createMusicVoice } from './js/music-voice.js?v=0bee11df';
+import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=d4bbb29d';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
@@ -1247,7 +1248,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=fbf74e90';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=f0b48a9a';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1264,7 +1265,7 @@ import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=7a887845';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
 import * as textureUrls from './js/textures.js?v=612c749b';
-import { setLazySheets } from './js/sprite-sheets.js?v=a5813f78';
+import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
 import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e59a2edd';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
@@ -4614,7 +4615,9 @@ function prefetchNextStrips(street) {
     stripPrefetchTimer = 0;
     if (currentStreet !== street) return;
     const visited = (tsid) => tsidAliases(tsid).some((a) => persistentWorldState.streets?.[a]);
-    const rows = nextStripTsids(street, { resolve: resolveLoadingStrip, visited, max: STRIP_PREFETCH_MAX });
+    // #1010 (I365): the GPS route's next street first, visited or not.
+    const routeNext = features.query('mapRoute', 'next', null, engine) || '';
+    const rows = nextStripTsids(street, { resolve: resolveLoadingStrip, visited, max: STRIP_PREFETCH_MAX, first: [routeNext] });
     for (const row of rows) preloadStrip(row, { low: true });
     if (app?.canvas) app.canvas.dataset.stripPrefetch = rows.map((r) => r.tsid).join(',');
   };
@@ -4622,6 +4625,16 @@ function prefetchNextStrips(street) {
   stripPrefetchTimer = typeof globalThis.requestIdleCallback === 'function'
     ? globalThis.requestIdleCallback(run, { timeout: 8000 })
     : setTimeout(run, 3000);
+}
+
+/**
+ * #1010 (I365): a street picked on the map to teleport to: its loading picture fetched while the menu
+ * is open, so the card has it on arrival (one street, the strips' own cache keeps a few).
+ */
+function warmStreetStrip(tsid) {
+  if (!tsid || !stripPrefetchAllowed(globalThis.navigator)) return;
+  const row = resolveLoadingStrip(tsid);
+  if (row) preloadStrip(row);
 }
 
 async function resolveHubColors(hubId) {
@@ -7250,6 +7263,9 @@ function renderPackRow(box, slots, opts = {}) {
       // a trade, another player (G332), a home's boxes and rooms, a plot and a thing on the street each
       // take it up in their own start, and the touch lift (setupPackDrops) carries the same stack.
       slot.addEventListener('dragstart', (event) => {
+        // #1014: a drag refused (a finger's native drag: the touch lift carries the stack) starts nothing:
+        // no is-dragging (a see-through stack), no drag holding the pack bar or the camera.
+        if (event.defaultPrevented) return;
         closePackPopover();
         if (event.dataTransfer) {
           event.dataTransfer.effectAllowed = 'move';
@@ -8976,9 +8992,43 @@ function noteMusicHeard(url) {
  * Returns null when the element cannot be routed through the buses (it would bypass Mute).
  */
 function streetMusicVoice(url, loop) {
+  // #1011: the track readied before the one before ended (or kept from an earlier round), else made now.
+  const made = streetMusicNext.take(url) || streetMusicSource(url);
+  if (!made) return null;
+  const { el, node, gain } = made;
+  el.loop = loop;
+  // #504: the voice keeps one copy playing (js/music-voice.js): a short loop's hand-over to its
+  // buffer takes the element out for good, and a handed-over voice never plays the element again.
+  const voice = createMusicVoice({ url, el, node, gain, ctx: audio.ctx, win: window });
+  if (loop) {
+    // A media element's loop leaves a gap at the seam; a short loop (Sky Plunge's 9 s a cappella,
+    // the Rook cues) hands over to a decoded buffer, which loops without one, at the same point.
+    const loopFromBuffer = () => {
+      if (!(el.duration > 0 && el.duration <= STREET_LOOP_BUFFER_MAX_SEC)) return;
+      const key = `loop:${url}`;
+      Promise.resolve(audio.buffers[key] || fetchRetry(url).then((r) => r.arrayBuffer()).then((b) => audio.ctx.decodeAudioData(b)))
+        .then((buffer) => {
+          audio.buffers[key] = buffer;
+          if (audio.music !== voice) return;
+          voice.handOver(buffer);
+        })
+        .catch(() => { /* the element keeps looping */ });
+    };
+    // A kept element knows its length already.
+    if (el.readyState >= 1) loopFromBuffer();
+    else el.addEventListener('loadedmetadata', loopFromBuffer, { once: true });
+  }
+  return voice;
+}
+
+/**
+ * A street track's element loading, its MediaElementSource and its own silent gain on the music bus:
+ * { url, el, node, gain }, or null when the element cannot be routed through the buses (it would
+ * bypass Mute). #1011: also made ahead for the next track (streetMusicNext).
+ */
+function streetMusicSource(url) {
   const el = new Audio();
   el.preload = 'auto';
-  el.loop = loop;
   el.src = typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url;
   // MUTE: the new track starts silent on its own gain, which only reaches the speakers through the
   // music bus and the master: muted or at Music 0 it is never heard, however it fades in.
@@ -8991,25 +9041,7 @@ function streetMusicVoice(url, loop) {
     try { gain.disconnect(); } catch { /* */ }
     return null;
   }
-  // #504: the voice keeps one copy playing (js/music-voice.js): a short loop's hand-over to its
-  // buffer takes the element out for good, and a handed-over voice never plays the element again.
-  const voice = createMusicVoice({ url, el, node, gain, ctx: audio.ctx, win: window });
-  if (loop) {
-    // A media element's loop leaves a gap at the seam; a short loop (Sky Plunge's 9 s a cappella,
-    // the Rook cues) hands over to a decoded buffer, which loops without one, at the same point.
-    el.addEventListener('loadedmetadata', () => {
-      if (!(el.duration > 0 && el.duration <= STREET_LOOP_BUFFER_MAX_SEC)) return;
-      const key = `loop:${url}`;
-      Promise.resolve(audio.buffers[key] || fetchRetry(url).then((r) => r.arrayBuffer()).then((b) => audio.ctx.decodeAudioData(b)))
-        .then((buffer) => {
-          audio.buffers[key] = buffer;
-          if (audio.music !== voice) return;
-          voice.handOver(buffer);
-        })
-        .catch(() => { /* the element keeps looping */ });
-    }, { once: true });
-  }
-  return voice;
+  return { url, el, node, gain };
 }
 
 /** Street loops up to this long loop from a decoded buffer (gapless); longer ones stream. */
@@ -9043,13 +9075,21 @@ function startStreetTrack(url, loop, fadeSec) {
     try { voice.el.currentTime = audio.musicResume.time; } catch { /* starts from the top */ }
   }
   audio.musicResume = null;
+  // #1011: 20 s before its end the next track of the set starts loading (only while the music may play).
+  voice.el.addEventListener('timeupdate', () => {
+    if (audio.music !== voice || voice.stopped) return;
+    streetMusicNext.tick({ list: ambientPlaylistState, duration: voice.el.duration, time: voice.el.currentTime, allowed: streetMusicAllowed() && !audioHushed() });
+  });
   voice.el.addEventListener('ended', () => {
     if (audio.music !== voice || voice.stopped) return;
     const list = ambientPlaylistState;
     if (!list || list.loop) return;
+    // #1011: the element that played kept for the next round (not on a phone, where it goes).
+    const released = voice.release();
+    streetMusicNext.keep(released);
     // The next track of the set at once, round to the first (onSoundComplete 627-639).
     const next = () => {
-      if (ambientPlaylistState !== list || audio.music !== voice || voice.stopped) return;
+      if (ambientPlaylistState !== list || audio.music !== voice || (voice.stopped && !released)) return;
       list.index = (list.index + 1) % list.tracks.length;
       startStreetTrack(list.tracks[list.index], false, 0.05);
     };
@@ -9077,6 +9117,25 @@ const STREET_MUSIC_MIX = 0.26;
 /** The street music's crossfade, and a change of its mix (a cue's duck, a quiet street). */
 const STREET_TRACK_FADE_SEC = 0.85;
 const STREET_MIX_FADE_SEC = 0.3;
+
+/**
+ * #1011 (a silent gap between two street tracks: the next one's file was fetched when the one before
+ * ended): the next track loads 20 s ahead and played ones are kept for the library's next round, as
+ * SoundMaster.as kept its loaded tracks (onSoundComplete 632-637); on a phone one readied element at
+ * most (js/music-next.js).
+ */
+const streetMusicNext = createMusicNext({
+  make: (url) => (audio.ctx && audio.buses ? streetMusicSource(url) : null),
+  drop: ({ el, node, gain }) => {
+    try { node?.disconnect(); } catch { /* */ }
+    try { gain?.disconnect(); } catch { /* */ }
+    try { el.pause(); } catch { /* */ }
+    el.removeAttribute?.('src');
+    try { el.load?.(); } catch { /* */ }
+  },
+  keep: TOUCH_PHONE || LITE_MEMORY ? 0 : MUSIC_KEEP_MAX,
+});
+
 /** A slider moved: remember it and apply it to the playing buses at once. */
 function setAudioLevel(kind, value) {
   if (!(kind in audioLevels)) return;
@@ -9102,6 +9161,8 @@ function syncStreetMusic() {
   if (!audio.ctx || !state.started) return;
   const voice = audio.music;
   if (!streetMusicAllowed()) {
+    // #1011: no music, no readied or kept elements either.
+    streetMusicNext.clear();
     if (!voice) return;
     if (!voice.stopped) audio.musicResume = { url: voice.url, time: voice.time() };
     voice.stop(0);
@@ -29365,6 +29426,9 @@ function clearWorldEntities({ keepWindows = false } = {}) {
   heldKeys.releaseAll('street');
   // #679 (Austin 2026-11-25): a held stick stops at the new street; its finger re-pressed the keys each frame.
   touchControls?.releaseStick?.();
+  // #1014: no lift or drag carries over to the new street (its ghost, the held pack bar, the pinned camera).
+  endTouchLifts();
+  endDrag();
   clearHoverGlow();
   releaseSignpostFocus();
   clearSignpostBoardHover();
@@ -31502,6 +31566,7 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
   const tp = here
     ? { ok: false, error: MAP_ALREADY_HERE }
     : features.query('mapTeleport', 'check', street, engine) || { ok: false, error: 'You cannot teleport from here.' };
+  if (tp.ok) warmStreetStrip(street.tsid);
   // InteractionMenuController.as 160-166: Create Link for Chat first, greyed where the street is no
   // destination (not_a_destination); it puts "[street in region]" in the chat box (chat-game-links-feature).
   const chatLink = features.query('chatLinkForStreet', { ...street, hubName: street.hubName || STREET_INDEX.streets?.[street.tsid]?.hubName || '' }, engine);
@@ -40264,6 +40329,9 @@ async function main() {
         trackTime: audio.music ? Math.round(audio.music.time() * 10) / 10 : null,
         trackLoops: audio.music?.el?.loop ?? null,
         playlist: ambientPlaylistState ? { theme: ambientPlaylistState.theme, index: ambientPlaylistState.index, of: ambientPlaylistState.tracks.length } : null,
+        // #1011: the next track readied ahead and the played ones kept ({ prepared, kept }).
+        nextTrack: streetMusicNext.state(),
+        trackDuration: audio.music?.el ? audio.music.el.duration : null,
         // G1245: the street track's own mix now and its target (the Vine Radio's nearness scales it).
         trackGain: audio.trackGain?.gain.value ?? null,
         trackMix: audio.trackTarget ?? null,
@@ -40275,6 +40343,13 @@ async function main() {
       travel: (tsid) => enterStreetWithTransition(String(tsid)).then(() => currentStreetTsid),
       /** Ends the street track now, as its last second would (a library moves to its next track). */
       endTrack: () => audio.music?.el?.dispatchEvent(new Event('ended')),
+      /** #1011: the street track jumps to `left` seconds before its end (the next one readies at 20). */
+      seekTrackEnd: (left = 19) => {
+        const el = audio.music?.el;
+        if (!(el?.duration > 0) || !Number.isFinite(el.duration)) return false;
+        el.currentTime = Math.max(0, el.duration - left);
+        return true;
+      },
     },
     /** Idle/AFK QA (&idledemo=1): loaded idle sheets with load/bake ms, AFK and the idle timer. */
     /** World quoins as drawn: sprite y plus the frame's baked bob (QA for js/quoin-motion.js). */

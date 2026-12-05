@@ -18,7 +18,7 @@ import {
   seedDropCheck,
 } from '../public/js/garden.js?v=5dc9b224';
 import { getVerbsFor, runVerb } from '../public/content.js?v=69f6625d';
-import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=a0878f5d';
+import { plotDragClass, seedOver } from '../public/js/features/garden-guano-feature.js?v=b9cbf8b9';
 import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=f5e34ea9';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

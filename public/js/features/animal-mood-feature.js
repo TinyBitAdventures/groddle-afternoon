@@ -105,7 +105,7 @@
  *   animalMoodRooting (Piggies rooting now), animalMoodLast (root:look | root:sniff).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
 import { isInHell } from '../hell.js?v=e64460bc';
@@ -117,7 +117,7 @@ import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=a507dfe1';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
 import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=a872cf28';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=165bbb22';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=bbc4e8f7';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=a5a21638';
 import {
   CHECK_ON_REMOVE,
@@ -358,8 +358,9 @@ function awaitsServer(engine, target) {
     && /:npc_piggy:\d+$/.test(String(target?.animalKey || ''));
 }
 
+/** #1006: a mood clip's frames once its sheet is there (none while it loads, which it starts). */
 function frames(def) {
-  return loader?.ready(def) ? loader.frames(def) : [];
+  return loader ? loader.clip(def) : [];
 }
 
 function walkFrames(engine, target) {

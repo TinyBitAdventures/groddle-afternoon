@@ -76,7 +76,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { playPoofIn, poofInAlpha } from '../overlay-art.js?v=b4730bcd';
 import {
@@ -225,8 +225,9 @@ function makeFigure(engine, classTsid, x, y) {
   engine.entityLayer?.addChild(sprite);
   // A figure won this session may not have its sheet yet: swap the frames in when it lands.
   if (!ready && def && loader) {
-    loader.load(def).then(() => {
-      const frames = loader.frames(def);
+    // #1006: swapped in once the picture is there (a lazy sheet's placeholder is no picture).
+    loader.want(def).then(() => {
+      const frames = loader.ready(def) ? loader.frames(def) : [];
       if (sprite.destroyed || !frames.length) return;
       const playing = sprite.playing;
       sprite.textures = frames;

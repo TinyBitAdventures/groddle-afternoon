@@ -5,8 +5,9 @@
  *
  * After a street is entered, game.js prefetchNextStrips fetches the loading pictures (the strip and
  * its far map, js/loading-sky.js preloadStrip) of the streets you can reach from it next: its
- * signposts' roads and its doors, the ones you have not visited yet (a visited street's picture is
- * in the browser's cache already), a few at most, at idle and low priority. A strip is about 40 KB
+ * signposts' roads and its doors (the GPS route's next street first, then the ones you have not
+ * visited, then the others: #1010), a few at most, at idle and low priority; a street picked on the
+ * map to teleport to is fetched when its menu opens. A strip is about 40 KB
  * and its far map 2 KB (2026-12-03, 1,481 strips), so a street costs at most about 170 KB, once.
  * Nothing is fetched when the browser asks to save data or the connection is slow.
  *
@@ -66,17 +67,24 @@ export function nextStreetTsids(street) {
 /**
  * PURE: the strip rows to fetch from `street`: `resolve(tsid)` gives a street's loading-images row
  * (or null: no picture), `visited(tsid)` whether it has been visited; at most `max`.
+ * #1010 (phones, v0.91/v0.92: the strips became new WebP files, so a visited street's picture was no
+ * longer in the cache, and the card waited on it): `first` (the GPS route's next street, I365) comes
+ * before the roads; unvisited roads next, then visited ones, never more than `max` in all.
  */
-export function nextStripTsids(street, { resolve, visited = () => false, max = STRIP_PREFETCH_MAX } = {}) {
+export function nextStripTsids(street, { resolve, visited = () => false, max = STRIP_PREFETCH_MAX, first = [] } = {}) {
   const rows = [];
   const seen = new Set();
-  for (const tsid of nextStreetTsids(street)) {
-    if (rows.length >= max) break;
-    if (visited(tsid)) continue;
+  const add = (tsid) => {
+    if (rows.length >= max || !tsid) return;
     const row = resolve?.(tsid);
-    if (!row?.local || seen.has(row.local)) continue;
+    if (!row?.local || seen.has(row.local)) return;
     seen.add(row.local);
     rows.push(row);
-  }
+  };
+  const roads = nextStreetTsids(street);
+  const here = String(street?.tsid || '').slice(1);
+  for (const tsid of first) if (String(tsid || '').slice(1) !== here) add(tsid);
+  for (const tsid of roads) if (!visited(tsid)) add(tsid);
+  for (const tsid of roads) if (visited(tsid)) add(tsid);
   return rows;
 }

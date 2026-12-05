@@ -66,6 +66,21 @@ export function createMusicVoice({ url, el, node, gain, ctx, win = globalThis.wi
       }
       return el.currentTime || 0;
     },
+    /**
+     * #1011: a track that played to its end, kept whole for a later round (js/music-next.js): the
+     * voice is done (stopped) but its element, source node and gain stay as they are, the gain at 0.
+     * Null for a voice already stopped or handed over (a short loop, never kept).
+     */
+    release() {
+      if (voice.stopped || voice.looper) return null;
+      voice.stopped = true;
+      try {
+        gain.gain.cancelScheduledValues?.(ctx.currentTime);
+        gain.gain.setValueAtTime?.(0, ctx.currentTime);
+      } catch { /* */ }
+      try { el.pause(); } catch { /* */ }
+      return { url, el, node, gain };
+    },
     stop(afterSec = 0) {
       voice.stopped = true;
       setTimeout(() => {

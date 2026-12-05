@@ -69,7 +69,7 @@
  * spiritReminisceLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
@@ -118,7 +118,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=c937ff63';
 import { getQuestCatalog } from '../content-catalogs.js?v=1b5c6e62';
-import { questRoomConverse } from './quest-instances-feature.js?v=f8bcbb79';
+import { questRoomConverse } from './quest-instances-feature.js?v=d3b78b1f';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=51ef9d64';
 import { questDoneAt } from '../quests.js?v=d0178b0a';
 
@@ -339,9 +339,17 @@ function clipDef(s, clip) {
   return clip === 'cry' ? spiritCrySheet(s.variant, s.look) : spiritSheet(s.variant, s.look, clip);
 }
 
+/** #1006: the clip's sheet is there to switch to (asking starts a lazy one's load). */
+function clipReady(s, clip) {
+  const def = clipDef(s, clip);
+  return Boolean(def) && loader.clip(def).length > 0;
+}
+
 function setClip(s, clip, startMs = 0) {
   const def = clipDef(s, clip);
-  const frames = def ? loader.frames(def) : [];
+  // #1006: the first clip may show its placeholder until it lands; a switch waits for its sheet (lite
+  // mode loads on use), the clip before holding, and is asked again (the pace, the talk code).
+  const frames = def ? (s.clip ? loader.clip(def) : loader.frames(def)) : [];
   if (!frames.length && def && clip === 'cry') loader.load(def);
   if (!frames.length || s.sprite.destroyed) return;
   const a = def.anchor || spiritAnchor(s.variant, s.look);
@@ -464,7 +472,8 @@ function tickPace(engine, now) {
   // Talk and cry clips are the talk and loneliness code's (onTick); the pace picks the clip otherwise.
   const paced = !(s.talkUntil || s.clip === 'cry' || lonelyCry(engine));
   const want = step.clip === 'idle' ? STREET_SPIRIT_VARIANTS.groddle.idle : step.clip;
-  const change = paced && want !== s.clip;
+  // #1006: not before its sheet is there (no crossfade into a clip that cannot show yet).
+  const change = paced && want !== s.clip && clipReady(s, want);
   // The pose leaving goes on top and fades (its facing as it was), the new clip under it.
   if (change && s.paced) crossfade(engine, s, now);
   // Polarity switched (LocationItemstackView.as 124): the Groddle art faces left unflipped.
@@ -761,10 +770,13 @@ export const streetSpiritsFeature = {
     publishTalk(engine);
     const wantLook = engine.param('spiritlook');
     const look = wantLook && STREET_SPIRIT_ART[pick.variant].looks[wantLook] !== undefined ? wantLook : pick.look;
-    loader.loadAll(spiritSheets(pick.variant, look)).then(() => {
+    // #1006: the spirit paces through its clips on this street, so they all load now (lite mode
+    // loads a sheet on use: each turn showed the blank placeholder until its sheet landed).
+    const sheets = spiritSheets(pick.variant, look);
+    Promise.all(sheets.map((def) => loader.want(def))).then(() => {
       if (mine !== generation || target.sprite.destroyed) return;
       // Keep the stand-in if the art did not load.
-      if (!spiritSheets(pick.variant, look).every((def) => loader.ready(def))) return;
+      if (!sheets.every((def) => loader.ready(def))) return;
       dress(engine, target, pick.variant, look);
       autoplay(engine);
       publish(engine);
