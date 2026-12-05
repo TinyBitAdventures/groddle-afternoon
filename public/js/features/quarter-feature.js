@@ -54,17 +54,17 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=8d7a8f4e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=c1b65c39';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=27ce47b0';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=28ed812b';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=8668d61e';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=7bab7372';
 import { homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=4de90fef';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=7299111c';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e9f4ad20';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=4b19a197';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=ba823a10';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=79b7d35e';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=a266d4a1';
 import {
   LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
@@ -128,6 +128,11 @@ let slice = normalizeQuarterSlice(null);
 let soloLook = normalizeLotLook(null);
 /** #854 solo: your apartment door's plaque ({ showName }; online the site keeps it with the apartment). */
 let soloAptLook = normalizeLotLook(null);
+/**
+ * #1004 solo: your home street shows your Quarter lot's own house (picked in Customize your house; its
+ * own choice, apart from the lot's look). Online the site keeps it with the lot (home_house).
+ */
+let soloHomeHouse = false;
 /** #854 online: the site keeps an apartment's own show_name (its block answer's signKinds names 'apartment'). */
 let aptSignOk = false;
 
@@ -639,7 +644,8 @@ function ensureOnline(engine) {
       const currants = applyReceipt(engine, msg, released ? 1 : -1);
       const kind = homeKind(street);
       // A new claim starts with its block's look (claimLook: the site stored the same, Quarter::lookOf).
-      held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants, look: kind === 'lot' ? claimLook(engine.street?.tsid === street ? engine.street : null) : null };
+      // #1004: a new lot's house is never on your home street until you pick it there (the site stores 0).
+      held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants, look: kind === 'lot' ? claimLook(engine.street?.tsid === street ? engine.street : null) : null, homeHouse: kind === 'lot' ? false : null };
       syncLotHouse(engine);
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
       if (released) apartmentGone(engine, name, street);
@@ -797,8 +803,11 @@ function claim(engine, lot) {
     const kind = homeKind(street);
     slice = { ...slice, [kind]: { street: blockOf(street).tsid, lot, paid: price } };
     // The block's own look for a new claim (claimLook: plain on Isalan Interval Quarter, own elsewhere).
-    if (kind === 'lot') soloLook = normalizeLotLook({ look: claimLook(engine.street) });
-    else soloAptLook = normalizeLotLook(null);
+    if (kind === 'lot') {
+      soloLook = normalizeLotLook({ look: claimLook(engine.street) });
+      // #1004: the home street keeps your own house until you pick the lot's in Customize your house.
+      soloHomeHouse = false;
+    } else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
     syncLotHouse(engine);
     engine.save?.();
@@ -835,8 +844,10 @@ function release(engine) {
       engine.updateHud?.();
     }
     slice = { ...slice, [kind]: noHolding() };
-    if (kind === 'lot') soloLook = normalizeLotLook(null);
-    else soloAptLook = normalizeLotLook(null);
+    if (kind === 'lot') {
+      soloLook = normalizeLotLook(null);
+      soloHomeHouse = false;
+    } else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
     // Sold: the home street's house is the home's own again (Austin 2026-12-04).
     syncLotHouse(engine);
@@ -897,7 +908,7 @@ export function setLotLook(engine, change = {}) {
     if (apartment) soloAptLook = normalizeLotLook({ showName: next.showName });
     else soloLook = normalizeLotLook(next);
     lots = soloLots(engine);
-    syncLotHouse(engine);
+    // #1004: the lot's look is the lot's alone: the home street's house is its own choice (setLotHouseShown).
     engine.save?.();
     draw(engine);
     tell(engine, line(next));
@@ -915,10 +926,7 @@ export function setLotLook(engine, change = {}) {
       const saved = normalizeLotLook(await online.account.quarterLook(body));
       const row = lots.get(lot);
       if (row && row.owner.id === myId(engine)) Object.assign(row, saved);
-      if (!apartment && held.lot.lot) {
-        held.lot = { ...held.lot, look: saved.look };
-        syncLotHouse(engine);
-      }
+      if (!apartment && held.lot.lot) held.lot = { ...held.lot, look: saved.look };
       pending = '';
       if (mine === generation) draw(engine);
       online.client.emote?.(QUARTER_LOT_WORD);
@@ -939,27 +947,30 @@ export function setLotLook(engine, change = {}) {
 /**
  * "If players let it appear as location house style, shouldn't it appear as such on the street view?
  * ... They can only have it look like this style of house if they select the quarter style." (Austin
- * 2026-12-04). One house in two places: while your Quarter lot has the plain look (its own house),
- * your home street shows that house too (home-house.js the `lot` house, kept as homes.js `lotHouse`);
- * the Customize window's card for it and the lot's Lot look verb set the same look, so the two agree.
- * Your home keeps its last chosen style for when the lot shows yours, and for when the lot is sold.
- * The lot's look is the one truth: solo the slice's, online the site's (its held row's `look`).
+ * 2026-12-04). Your home street can show your Quarter lot's own house (home-house.js the `lot` house,
+ * kept as homes.js `lotHouse`) when you pick its card in Customize your house. #1004 (Austin 2026-12-05,
+ * "two separate choices"): that pick and the lot's look (plain or your own house, the Lot look verb) are
+ * set apart: picking the card leaves the lot's look alone, and the Lot look verb leaves the home street
+ * alone. Until v0.93.0 a plain lot only changed the lot, so a lot made plain then never chose this.
+ * Your home keeps its last chosen style for when it shows yours, and for when the lot is sold (the pick
+ * goes with the lot). The pick's one truth: solo `soloHomeHouse` (the slice's `homeHouse`), online the
+ * site's (its held row's `homeHouse`, src/Quarter.php home_house).
  * PURE apart from the module state: the lotHouse row wanted now, null for none, undefined when not
- * known yet (online before the site answered).
+ * known yet (online before the site answered, or a site that keeps no pick).
  */
 export function lotHouseWanted(engine) {
   const solo = !multiplayer(engine);
   if (!solo && !heldAt) return undefined;
   const h = solo ? slice.lot : held.lot;
   if (!h?.lot) return null;
-  const look = solo ? soloLook.look : h.look;
-  if (look == null) return undefined;
-  if (look !== LOT_LOOK_PLAIN) return null;
+  const on = solo ? soloHomeHouse : h.homeHouse;
+  if (on == null) return undefined;
+  if (on !== true) return null;
   const sprite = lotHouseOf(h.street, h.lot);
   return sprite ? { street: blockOf(h.street).tsid, lot: h.lot, sprite } : null;
 }
 
-/** Keep the home's `lotHouse` in step with your lot and its look (engine.setHomeLotHouse redraws the home street). */
+/** Keep the home's `lotHouse` in step with your lot and your pick (engine.setHomeLotHouse redraws the home street). */
 function syncLotHouse(engine) {
   const want = lotHouseWanted(engine);
   if (want === undefined || engine.homeContext?.()?.owned !== true) return;
@@ -972,25 +983,21 @@ export function quarterHouseCard(engine) {
   if (!h?.lot) return null;
   const sprite = lotHouseOf(h.street, h.lot);
   if (!sprite) return null;
-  const look = multiplayer(engine) ? h.look : soloLook.look;
-  const on = look == null ? engine.homeContext?.()?.lotHouse?.sprite === sprite : look === LOT_LOOK_PLAIN;
+  const pick = multiplayer(engine) ? h.homeHouse : soloHomeHouse;
+  const on = pick == null ? engine.homeContext?.()?.lotHouse?.sprite === sprite : pick === true;
   return { sprite, name: lotHouseName(sprite), label: lotName(h.lot, h.street), on };
 }
 
 /**
- * Set your Quarter lot's look from anywhere (the Customize window): 'plain' (the lot's own house, on the
- * lot and your home street) or 'own' (your home's house on both). Solo at once; online through the
- * site's look route (src/Quarter.php look), which keeps the caller's lot's look wherever they stand.
+ * #1004: show your Quarter lot's own house on your home street (true) or your home's own house (false),
+ * from the Customize window. The lot's look is not touched. Solo at once; online through the site's look
+ * route (src/Quarter.php look `homeHouse`), which keeps it with the caller's lot wherever they stand.
  */
-export function setOwnLotLook(engine, look) {
-  const want = look === LOT_LOOK_PLAIN ? LOT_LOOK_PLAIN : 'own';
+export function setLotHouseShown(engine, show) {
+  const want = show === true;
   if (!multiplayer(engine)) {
     if (!slice.lot.lot) return false;
-    soloLook = normalizeLotLook({ ...soloLook, showName: soloLook.showName, look: want });
-    if (blockOf(engine.street?.tsid) && blockOf(engine.street.tsid) === blockOf(slice.lot.street)) {
-      lots = soloLots(engine);
-      draw(engine);
-    }
+    soloHomeHouse = want;
     syncLotHouse(engine);
     engine.save?.();
     return true;
@@ -998,8 +1005,8 @@ export function setOwnLotLook(engine, look) {
   if (!held.lot.lot || !ensureOnline(engine)) return false;
   return (async () => {
     try {
-      const saved = normalizeLotLook(await online.account.quarterLook({ look: want }));
-      held.lot = { ...held.lot, look: saved.look };
+      const saved = await online.account.quarterLook({ homeHouse: want });
+      held.lot = { ...held.lot, homeHouse: saved?.homeHouse === true };
       syncLotHouse(engine);
       return true;
     } catch (err) {
@@ -1111,7 +1118,9 @@ function heldRowFrom(r) {
   const h = normalizeHeld(r);
   // The lot's look (Austin 2026-12-04, src/Quarter.php heldRow `look`): null from a site that sends none.
   const look = r?.look === LOT_LOOK_PLAIN ? LOT_LOOK_PLAIN : r?.look === 'own' ? 'own' : null;
-  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)), look } : noHolding();
+  // #1004: whether the home street shows the lot's house (heldRow `homeHouse`): null from a site that sends none.
+  const homeHouse = typeof r?.homeHouse === 'boolean' ? r.homeHouse : null;
+  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)), look, homeHouse } : noHolding();
 }
 
 /** The site's `held` (both kinds) into `held`; true when the apartment changed. */
@@ -1311,9 +1320,9 @@ export const quarterFeature = {
     return quarterHouseCard(engine);
   },
 
-  /** Austin 2026-12-04: the Customize window sets your lot's look from anywhere: 'plain' (its house) or 'own'. */
-  quarterHouseLook(look, engine) {
-    return setOwnLotLook(engine, look);
+  /** #1004: the Customize window shows your lot's house on your home street (true) or your own (false); the lot's look stays. */
+  quarterHouseShown(show, engine) {
+    return setLotHouseShown(engine, show);
   },
 
   /** Solo only: online the lot is the site's (restore leaves the slice empty there). */
@@ -1321,13 +1330,16 @@ export const quarterFeature = {
     const out = quarterSliceSave(slice);
     // #854: a hidden apartment plaque, kept with the apartment.
     if (out?.apartment && !soloAptLook.showName) out.apartment = { ...out.apartment, showName: false };
-    return out && slice.lot.lot ? { ...out, ...lookSlice(soloLook) } : out;
+    // #1004: the home street's pick of the lot's house, kept with the lot (sold, it goes).
+    return out && slice.lot.lot ? { ...out, ...lookSlice(soloLook), ...(soloHomeHouse ? { homeHouse: true } : {}) } : out;
   },
 
   restore(saved, engine) {
     slice = multiplayer(engine) ? normalizeQuarterSlice(null) : normalizeQuarterSlice(saved);
     soloLook = normalizeLotLook(multiplayer(engine) || !slice.lot.lot ? null : saved);
     soloAptLook = normalizeLotLook(multiplayer(engine) || !slice.apartment.lot ? null : { showName: saved?.apartment?.showName });
+    // #1004: a save from before the pick has none: its home street shows its own house, whatever the lot's look.
+    soloHomeHouse = !multiplayer(engine) && Boolean(slice.lot.lot) && saved?.homeHouse === true;
     holdQaApartment(engine);
     if (!multiplayer(engine)) syncLotHouse(engine);
   },
@@ -1483,6 +1495,7 @@ export function _resetQuarter() {
   slice = normalizeQuarterSlice(null);
   soloLook = normalizeLotLook(null);
   soloAptLook = normalizeLotLook(null);
+  soloHomeHouse = false;
   aptSignOk = false;
   lots = new Map();
   views = [];

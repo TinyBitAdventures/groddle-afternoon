@@ -118,7 +118,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e83bc905';
 import { getQuestCatalog } from '../content-catalogs.js?v=99b139ce';
-import { questRoomConverse } from './quest-instances-feature.js?v=49727598';
+import { questRoomConverse } from './quest-instances-feature.js?v=e2d2face';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=c8d60878';
 import { questDoneAt } from '../quests.js?v=7667f985';
 

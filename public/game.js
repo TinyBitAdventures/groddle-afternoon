@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=57be6e35';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=15cd8c6e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=65c561eb';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -595,7 +595,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=deef1f64';
+} from './js/player-save.js?v=0a548cd4';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -618,10 +618,10 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=2a04296c';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=33db391c';
-import { houseLabel, shownHouse } from './js/home-house.js?v=c1b65c39';
-import { houseThumb } from './js/ui/house-picker.js?v=d10cd309';
+} from './js/homes.js?v=b2991853';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=b343cec8';
+import { houseLabel, shownHouse } from './js/home-house.js?v=28ed812b';
+import { houseThumb } from './js/ui/house-picker.js?v=0dc5f98c';
 import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
@@ -1244,7 +1244,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=21075c6a';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d78d62d7';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1253,7 +1253,7 @@ import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, render
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=b2f323e6';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=1c696448';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=8d7a8f4e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -16674,7 +16674,7 @@ const engine = {
       style: homeState.style || 'meadow',
       // G796: the house on the home street (a copy: engine.setHomeHouse changes it).
       house: homeState.house ? { ...homeState.house, config: { ...homeState.house.config } } : null,
-      // Austin 2026-12-04: your Quarter lot's house, shown on the home street while the lot has the plain look.
+      // Austin 2026-12-04: your Quarter lot's house, shown on the home street when picked in Customize your house (#1004).
       lotHouse: homeState.lotHouse ? { ...homeState.lotHouse } : null,
       returnLabel: homeState.returnLocation?.label || '',
       // G328: where the home's way back leads (a visit to someone's home from yours returns there).

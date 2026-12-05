@@ -42,13 +42,13 @@ import {
   quarterStreet,
 } from '../public/js/quarter.js?v=b1724c55';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=4de90fef';
-import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=c1b65c39';
+import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=28ed812b';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=ddf27898';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a5ab227c';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f722cfc7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -403,16 +403,52 @@ describe('online: the site stores a new Isalan Interval Quarter claim with its p
   it('Austin 2026-12-04: the lot\'s house for the owner\'s home street, from the claims (Quarter::lotHouse, block `mine`)', () => {
     assert.equal(r.adaLotHouseOwn, null, 'own look: their home house');
     assert.equal(r.adaMineOwn.look, 'own');
+    assert.equal(r.adaMineOwn.homeHouse, false);
+    assert.equal(r.adaLotHousePlain, null, '#1004: a plain lot alone leaves the home street\'s own house');
+    assert.equal(r.adaMinePlain.look, 'plain');
+    assert.equal(r.adaMinePlain.homeHouse, false);
+    assert.deepEqual(r.adaPick, { status: 'saved', look: 'plain', homeHouse: true });
+    assert.equal(r.adaFrontPicked, 'plain', 'the pick leaves the lot\'s look as it was');
     assert.deepEqual(r.adaLotHouse, { street: 'GQRII1100BLOCK1', lot: 1151, sprite: 'door_asset_alakol_2' });
     assert.equal(r.adaMine.look, 'plain');
+    assert.equal(r.adaMine.homeHouse, true);
     assert.equal(r.cyLotHouse, null, 'a row with no look: none');
   });
 
-  it('two players: a visitor sees the owner\'s lot house on their home street, and only while it is plain', () => {
+  it('#1004: the lot\'s look and the home street\'s pick are set apart', () => {
+    assert.deepEqual(r.adaToOwnPicked, { status: 'saved', look: 'own' });
+    assert.deepEqual(r.adaLotHouseOwnPicked, { street: 'GQRII1100BLOCK1', lot: 1151, sprite: 'door_asset_alakol_2' }, 'the lot going own keeps the pick');
+    assert.deepEqual(r.adaToPlainPicked, { status: 'saved', look: 'plain' });
+    assert.equal(r.badPick, null, 'homeHouse is a boolean');
+    assert.equal(r.aptPick, null, 'an apartment is a door: no house to pick');
+  });
+
+  it('#1004: a row from before the pick (a plain lot) shows its owner\'s own house, to them and to visitors', () => {
+    assert.equal(r.deeLotHouse, null);
+    assert.equal(r.deeHeld.look, 'plain');
+    assert.equal(r.deeHeld.homeHouse, false);
+    assert.equal(r.boVisitsDee.lotHouse, null);
+  });
+
+  it('#1004: the pick goes with the lot: sold and claimed again, the home street shows its own house', () => {
+    assert.deepEqual(r.adaRelease, { status: 'settled', lot: 1151 });
+    assert.equal(r.adaLotHouseSold, null);
+    assert.deepEqual(r.adaReclaim, { status: 'settled', lot: 1151 });
+    assert.equal(r.adaLotHouseReclaim, null, 'claimed plain on Isalan Interval Quarter, yet not on the home street');
+    assert.equal(r.adaMineReclaim.look, 'plain');
+    assert.equal(r.adaMineReclaim.homeHouse, false);
+  });
+
+  it('two players: a visitor sees the owner\'s lot house on their home street only once the owner picked it', () => {
     assert.deepEqual(r.boVisitsAda.lotHouse, { street: 'GQRII1100BLOCK1', lot: 1151, sprite: 'door_asset_alakol_2' });
     assert.equal(r.adaVisitsBo.lotHouse, null, 'Bo\'s Marylpole Mount lot starts with his own house');
     assert.deepEqual(r.boToPlain, { status: 'saved', look: 'plain' });
-    assert.deepEqual(r.adaVisitsBoPlain.lotHouse, { street: 'GQRMM1100BLOCK1', lot: 1105, sprite: 'door_asset_house_medium_03' }, 'opted in: his Meadow House');
+    assert.equal(r.adaVisitsBoPlain.lotHouse, null, '#1004: his lot plain, his home street still his own house');
+    assert.deepEqual(r.boPick, { status: 'saved', look: 'plain', homeHouse: true });
+    assert.deepEqual(r.adaVisitsBoPicked.lotHouse, { street: 'GQRMM1100BLOCK1', lot: 1105, sprite: 'door_asset_house_medium_03' }, 'picked: his Meadow House');
+    assert.deepEqual(r.boUnpick, { status: 'saved', look: 'plain', homeHouse: false });
+    assert.equal(r.adaVisitsBoUnpicked.lotHouse, null);
+    assert.equal(r.boFrontUnpicked, 'plain', 'unpicking leaves his lot plain');
   });
 
   it('a Marylpole Mount claim still starts with the owner\'s house, and a row with no look reads own on every block', () => {

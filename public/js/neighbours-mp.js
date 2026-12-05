@@ -30,7 +30,7 @@ import { normalizeVisitGnomes } from './garden-gnome.js?v=f76ee839';
 import { normalizeVisitIcons } from './giant-icons.js?v=bbb5dd55';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=b1d24c0d';
 import { housePlace, isHousePlace } from './home-floors.js?v=b1b68988';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=7299111c';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=ba823a10';
 import { blockOf, lotHouseOf } from './quarter.js?v=b1724c55';
 
 /** The realtime server's street for a player's home street (homes.go). */
@@ -569,8 +569,9 @@ function visitHouse(house) {
 }
 
 /**
- * Austin 2026-12-04: the owner's Quarter lot's house, shown on their home street while the lot has the
- * plain look ({ street, lot, sprite }: src/Quarter.php lotHouse, from the site's own claims), or null.
+ * Austin 2026-12-04: the owner's Quarter lot's house, shown on their home street when they picked it in
+ * Customize your house (#1004: apart from the lot's look; { street, lot, sprite }: src/Quarter.php
+ * lotHouse, from the site's own claims and its home_house), or null.
  * The sprite must be the one that lot stands as (quarter.js lotHouseOf): no other house is drawn.
  */
 export function visitLotHouse(row) {

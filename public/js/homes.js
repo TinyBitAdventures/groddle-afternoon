@@ -18,7 +18,7 @@
  * their home (`owned` is read as before).
  */
 
-import { isLotHouse, normalizeHouse } from './home-house.js?v=c1b65c39';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=28ed812b';
 import { blockOf, lotHouseOf } from './quarter.js?v=b1724c55';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
@@ -130,9 +130,10 @@ export function normalizeHomeState(seed = {}) {
     owned,
     style,
     house: normalizeHouse(seed?.house, style),
-    // Austin 2026-12-04: your Quarter lot's own house, shown on your home street while the lot has the
-    // plain look; `house` keeps your last chosen style for when it hasn't (or the lot is sold).
-    lotHouse: owned ? normalizeLotHouse(seed?.lotHouse) : null,
+    // Austin 2026-12-04: your Quarter lot's own house, shown on your home street when you picked it in
+    // Customize your house (#1004: its own choice, apart from the lot's look); `house` keeps your last
+    // chosen style for when it isn't (or the lot is sold). A v0.93.0 save's row (no `picked`) is dropped.
+    lotHouse: owned ? keptLotHouse(seed?.lotHouse) : null,
     purchasedAt: owned ? finiteInt(seed?.purchasedAt) : 0,
     visits: owned ? finiteInt(seed?.visits) : 0,
     inHome: owned && seed?.inHome === true,
@@ -221,7 +222,7 @@ export function endHomeVisit(state) {
 /**
  * Your Quarter lot's house as the home keeps it ({ street, lot, sprite }), checked: the sprite must be
  * the one that lot stands as (quarter.js lotHouseOf), else null. quarter-feature keeps it in step with
- * your lot and its look (engine.setHomeLotHouse); the site checks a visitor's against its own claims.
+ * your lot and your pick (engine.setHomeLotHouse); the site checks a visitor's against its own claims.
  */
 export function normalizeLotHouse(row) {
   if (!row || typeof row !== 'object') return null;
@@ -231,12 +232,24 @@ export function normalizeLotHouse(row) {
   return sprite && sprite === row.sprite ? { street: blockOf(street).tsid, lot, sprite } : null;
 }
 
+/**
+ * #1004: the home's lotHouse as a save keeps it: a checked row marked `picked` (written since the player's
+ * own pick in Customize your house decides it), else null. v0.93.0 wrote the row whenever the lot had the
+ * plain look, which players had set only for the lot (#807), so a row without the mark shows nothing.
+ */
+export function keptLotHouse(row) {
+  const next = row?.picked === true ? normalizeLotHouse(row) : null;
+  return next ? { ...next, picked: true } : null;
+}
+
 /** Austin 2026-12-04: show your Quarter lot's house on your home street (a lotHouse row), or stop (null). */
 export function setHomeLotHouse(state, row) {
   const home = normalizeHomeState(state);
   if (!home.owned) return { ok: false, reason: 'not_owned' };
-  const next = normalizeLotHouse(row);
-  if (row && !next) return { ok: false, reason: 'unknown_lot' };
+  const checked = normalizeLotHouse(row);
+  if (row && !checked) return { ok: false, reason: 'unknown_lot' };
+  // #1004: kept marked as picked (keptLotHouse), so a save from before the pick is told apart.
+  const next = checked ? { ...checked, picked: true } : null;
   const changed = JSON.stringify(next) !== JSON.stringify(home.lotHouse);
   state.lotHouse = next;
   return { ok: true, lotHouse: next, changed };

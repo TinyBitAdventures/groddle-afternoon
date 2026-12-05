@@ -251,7 +251,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=08ca2c02';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
 import { fadeInNewNear } from '../poof-fade.js?v=c31b0a71';
-import { projectApi } from './street-jobs-feature.js?v=0e87f998';
+import { projectApi } from './street-jobs-feature.js?v=a5953eb2';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f35c4716';
 import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=72802dfd';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
@@ -302,7 +302,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=33db391c';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=b343cec8';
 import { pickFront } from '../pick.js?v=547aca92';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=880d972a';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=a955fd98';
@@ -347,14 +347,14 @@ import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=84ad991e';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
-import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=c1b65c39';
-import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=4b19a197';
-import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=d10cd309';
+import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=28ed812b';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=a266d4a1';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=0dc5f98c';
 import { YARD_WALL_DX } from '../yard-wander.js?v=9d765994';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=502d9b86';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=7299111c';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=ba823a10';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -2109,7 +2109,7 @@ export const HOUSE_STYLE_KEYS = HOUSE_STYLE_IDS;
 
 /** A normalized house from a house, chassis id or old home style. */
 export function houseOf(house = 'cottage') {
-  // A Quarter lot's house (home-house.js isLotHouse), shown while the owner's lot has the plain look.
+  // A Quarter lot's house (home-house.js isLotHouse), shown when its owner picked it (#1004).
   if (isLotHouse(house)) return lotHouse(house.config.sprite, house.facingRight);
   if (house && typeof house === 'object') return normalizeHouse(house);
   const id = HOUSE_FROM_HOME_STYLE[house] || house;
@@ -3511,8 +3511,9 @@ function ownHouse(engine) {
 }
 
 /**
- * The house as it stands on your home street: your Quarter lot's own house while the lot has the plain
- * look (homeContext `lotHouse`, kept by quarter-feature; Austin 2026-12-04), else the house your home keeps.
+ * The house as it stands on your home street: your Quarter lot's own house when you picked it in
+ * Customize your house (homeContext `lotHouse`, kept by quarter-feature; Austin 2026-12-04, its own
+ * choice apart from the lot's look since #1004), else the house your home keeps.
  */
 function shownOwnHouse(engine) {
   const ctx = engine.homeContext?.() || {};
@@ -3560,10 +3561,10 @@ export function openHouseCustomize(engine) {
   const ok = openHousePicker({
     getHouse: () => ownHouse(engine),
     apply: (next, what) => applyHouse(engine, next, what),
-    // Austin 2026-12-04: your Quarter lot's own house as a style (quarter-feature quarterHouseCard), and
-    // picking it or one of Glitch's styles sets the lot's look (the lot's Lot look verb does the same).
+    // Austin 2026-12-04: your Quarter lot's own house as a style (quarter-feature quarterHouseCard). #1004:
+    // picking it or one of Glitch's styles changes only your home street; the lot's look is set on the lot.
     lotCard: () => engine.query?.('quarterHouseCard', engine) || null,
-    setLotLook: (look) => Promise.resolve(engine.query?.('quarterHouseLook', look, engine)).then(() => {
+    setLotHouse: (show) => Promise.resolve(engine.query?.('quarterHouseShown', show, engine)).then(() => {
       publishHouse(engine);
       lookAtHouse(engine);
       refreshHousePicker();
@@ -9414,7 +9415,7 @@ export function visitorHomeState(view = {}) {
   const v = {
     // G796: the owner's house as their save holds it (systems.home.house, sent with the home);
     // a site or save from before it gives none and the house is the original their style moved to.
-    // Austin 2026-12-04: the owner's Quarter lot's house while their lot has the plain look (the site's
+    // Austin 2026-12-04: the owner's Quarter lot's house when they picked it (#1004) (the site's
     // `lotHouse`, read from its own claims and the block's street JSON: neighbours-mp.js normalizeHomeView).
     house: shownHouse(view?.home?.house, view?.home?.lotHouse, style),
     // The Staff plaque: the site marks an administrator owner (Neighbours visit `owner.staff`, js/staff-plaque.js).
@@ -10862,7 +10863,7 @@ function homeScene(room, engine) {
   qaRockFlags(engine);
   qaHouse(engine);
   // G796: the house as it stands (a save from before it moves to its style's original).
-  // Austin 2026-12-04: your Quarter lot's house while the lot has the plain look (shownOwnHouse).
+  // Austin 2026-12-04: your Quarter lot's house when you picked it (#1004) (shownOwnHouse).
   // The Staff plaque (js/staff-plaque.js): online, the site says your own houses say Staff (groddle/v1/me).
   const background = streetBackground(engine, shownStreetStyle(engine), engine.homeContext?.().house ? shownOwnHouse(engine) : style, { staff: ownStaffPlaque(engine) });
   const layout = homeStreetLayout(cult);

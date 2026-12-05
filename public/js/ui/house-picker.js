@@ -28,7 +28,7 @@ import {
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../home-house.js?v=c1b65c39';
+} from '../home-house.js?v=28ed812b';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 
 export const HOUSE_PICKER_TEXT = Object.freeze({
@@ -40,8 +40,9 @@ export const HOUSE_PICKER_TEXT = Object.freeze({
   random: 'Randomize',
   note: 'Every house and every part is free here. In the original most houses cost credits.',
   // Austin 2026-12-04: your Quarter lot's own house as a style (ours).
-  lotTip: (label) => `Your lot's own house, ${label}. It shows on the lot and on your home street.`,
-  lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed. You can still turn it around, here and on your lot.`,
+  // #1004: it changes your home street only; the lot's own look is set on the lot (Lot look).
+  lotTip: (label) => `Your lot's own house, ${label}, here on your home street. Your lot keeps the look you gave it.`,
+  lotParts: (name) => `The ${name} is your lot's own house, so its parts can't be changed. You can still turn it around.`,
   lotRandom: (name) => `Randomize changes a house's parts, and the ${name}'s can't be changed.`,
 });
 
@@ -69,14 +70,15 @@ export function housePickerModel(house, lot = null) {
 }
 
 /**
- * PURE: what a style card's click does: { look: 'plain' | 'own' | null, style: id | null }. The lot's card
- * shows the lot's house (look 'plain'); one of Glitch's styles shows your home's house (look 'own' when
- * the lot's was shown) in that style (style null when it is the one your home keeps).
+ * PURE: what a style card's click does: { lotHouse: true | false | null, style: id | null }. The lot's card
+ * shows the lot's house on your home street (lotHouse true); one of Glitch's styles shows your home's own
+ * house (lotHouse false when the lot's was shown) in that style (style null when it is the one your home
+ * keeps). #1004: neither changes the lot's look, which the lot's Lot look verb sets.
  */
 export function housePickerChoose(choice, house, lot = null) {
   const lotOn = Boolean(lot?.sprite && lot.on);
-  if (choice === 'lot') return { look: lot?.sprite && !lotOn ? 'plain' : null, style: null };
-  return { look: lotOn ? 'own' : null, style: choice !== house.chassis ? choice : null };
+  if (choice === 'lot') return { lotHouse: lot?.sprite && !lotOn ? true : null, style: null };
+  return { lotHouse: lotOn ? false : null, style: choice !== house.chassis ? choice : null };
 }
 
 const CSS = `
@@ -262,12 +264,12 @@ function render() {
   const grid = el('div', { class: 'hp-styles', role: 'group', 'aria-label': 'House styles' });
   const pick = (choice) => {
     const act = housePickerChoose(choice, house, lot);
-    if (act.look) opts?.setLotLook?.(act.look);
+    if (act.lotHouse != null) opts?.setLotHouse?.(act.lotHouse);
     if (act.style) {
       const next = { ...house };
       setHouseStyle(next, act.style);
       change(next, 'style');
-    } else if (act.look) render();
+    } else if (act.lotHouse != null) render();
   };
   // Austin 2026-12-04: your Quarter lot's own house, first (only with a lot).
   if (model.lotCard) {

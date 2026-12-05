@@ -93,7 +93,7 @@ const styleId = (id) => (HOUSE_STYLES[id] ? id : 'cottage');
  * this style of house if they select the quarter style"; ours: Glitch's homes never showed a POL house):
  * { chassis: 'lot', config: { sprite }, facingRight: false }, the block's own house deco (js/lot-houses.js).
  * It is never kept as the home's house: the home keeps its last chosen style (js/homes.js `house`), and the
- * street shows this one while the owner's lot has the plain look (homes.js `lotHouse`, shownHouse).
+ * street shows this one while the owner picked it in Customize your house (#1004) (homes.js `lotHouse`, shownHouse).
  */
 export function isLotHouse(house) {
   return house?.chassis === LOT_HOUSE_CHASSIS && isLotHouseSprite(house?.config?.sprite);
@@ -109,7 +109,7 @@ export function lotHouse(sprite, facingRight = false) {
 }
 
 /**
- * The house a home street shows: its owner's lot's house while the lot has the plain look (`lotHouse`,
+ * The house a home street shows: its owner's lot's house when its owner picked it (#1004) (`lotHouse`,
  * { street, lot, sprite }: homes.js normalizeLotHouse), else the home's own house.
  */
 export function shownHouse(house, lot = null, homeStyle = 'meadow') {

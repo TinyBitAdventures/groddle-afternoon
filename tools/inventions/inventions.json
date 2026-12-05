@@ -6364,7 +6364,7 @@
   },
   {
    "id": "quarter-lot-home-house",
-   "title": "A Quarter lot's own house shown on its owner's home street while the lot has the plain look, picked as a style in Customize your house",
+   "title": "A Quarter lot's own house shown on its owner's home street when picked as a style in Customize your house, apart from the lot's look",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -6378,19 +6378,19 @@
     },
     {
      "file": "public/js/homes.js",
-     "symbol": "normalizeLotHouse, setHomeLotHouse"
+     "symbol": "normalizeLotHouse, keptLotHouse, setHomeLotHouse"
     },
     {
      "file": "public/js/features/quarter-feature.js",
-     "symbol": "lotHouseWanted, quarterHouseCard, setOwnLotLook"
+     "symbol": "lotHouseWanted, quarterHouseCard, setLotHouseShown"
     },
     {
      "file": "public/js/ui/house-picker.js",
      "symbol": "housePickerModel, housePickerChoose"
     }
    ],
-   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here one house shows in two places: while a Quarter lot has the plain look (its block's own house deco), its owner's home street shows that same house, drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), no parts, lines or flip. Customize your house lists it as one more style (Alakol House, Meadow House) only for a Quarter lot holder; picking it or one of Glitch's ten styles sets the lot's look, as the lot's Lot look verb does, so the two agree. The home keeps its last chosen style for switching back and for when the lot is sold. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse), never from a save.",
-   "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Every quarter (Isalan Interval's lots start plain, Marylpole Mount's and Mien Evoke's opt in); apartments are doors only",
+   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a Quarter lot's own house (its block's house deco) can stand on its owner's home street too, drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), no parts or lines (Randomize off; Flip turns it). Customize your house lists it as one more style (Alakol House, Meadow House) only for a Quarter lot holder. Two separate choices (#1004): picking that card or one of Glitch's ten styles changes only the home street, and the lot's Lot look verb (plain or your own house) changes only the lot; v0.93.0 made them one setting, so lots made plain for themselves swapped their owners' home houses. The pick is kept with the lot (solo the quarter slice's homeHouse, online the site's home_house column), so selling the lot brings the own house back; the home keeps its last chosen style throughout. Saves and site rows from before the pick show the own house (a v0.93.0 save's lotHouse carries no picked mark and is dropped; home_house defaults to 0), and new claims start unpicked, Isalan Interval's plain lots included. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse, home_house), never from a save.",
+   "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Austin 2026-12-05 (#1004): two separate choices: the lot's look and the home-street house are set independently; the home street shows the lot's house only when the player picks that card. Every quarter; apartments are doors only",
    "rows": [
     "G1186"
    ]

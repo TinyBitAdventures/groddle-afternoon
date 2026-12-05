@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=b1724c55';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a5ab227c';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=f722cfc7';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -335,8 +335,9 @@ describe('one of each: a Quarter lot and an apartment (Austin 2026-11-30)', () =
       quarterFeature.restore(undefined, engine);
       quarterFeature.onStreetEnter(engine.street, engine);
       await new Promise((r) => setTimeout(r, 20));
-      // look null: this answer names none (Austin 2026-12-04: a site that does names the lot's look).
-      assert.deepEqual(_quarterState().held, { lot: { street: BLOCK, lot: 1105, paid: 4000, look: null }, apartment: { street: '', lot: 0, paid: 0 } });
+      // look null: this answer names none (Austin 2026-12-04: a site that does names the lot's look);
+      // homeHouse null likewise (#1004: a site that does names the home street's pick).
+      assert.deepEqual(_quarterState().held, { lot: { street: BLOCK, lot: 1105, paid: 4000, look: null, homeHouse: null }, apartment: { street: '', lot: 0, paid: 0 } });
       const [buy] = quarterFeature.verbsFor(lotTarget(engine, 110), engine);
       assert.equal(buy.enabled, true, 'a Quarter lot held: an apartment may be bought');
       quarterFeature.runVerb(lotTarget(engine, 110), 'quarter_claim', engine);
@@ -473,7 +474,7 @@ describe('the site charges and refunds through the ledger (Quarter.php, a throwa
     assert.equal(r.boHeld.trade.status, 'settled');
     assert.equal(r.boHeld.trade.b_id, 0);
     assert.deepEqual(JSON.parse(r.boHeld.trade.a_gave), { items: [], currants: 4000 });
-    assert.deepEqual(r.boMine, { street: BLOCK, lot: 1115, paid: 4000, look: 'own' }, 'the block route tells the owner what it cost');
+    assert.deepEqual(r.boMine, { street: BLOCK, lot: 1115, paid: 4000, look: 'own', homeHouse: false }, 'the block route tells the owner what it cost');
   });
 
   it('the same op twice answers the same and charges once; the lot asked for again under a new op charges nothing', () => {
@@ -547,8 +548,8 @@ describe('the site keeps one of each, and moves live\'s table to it (Quarter::mi
   });
 
   it('the block route: `mine` the block\'s kind, `held` both; the home street\'s arm the Quarter lot only, never an apartment (#854)', () => {
-    // A Quarter lot's `mine` names its look (Austin 2026-12-04); an apartment's none.
-    assert.deepEqual(r.blockMine.lotBlock, { street: 'GQRMM1100BLOCK1', lot: 1105, paid: 0, look: r.blockMine.lotBlock.look === 'plain' ? 'plain' : 'own' });
+    // A Quarter lot's `mine` names its look (Austin 2026-12-04) and the home street's pick (#1004); an apartment's neither.
+    assert.deepEqual(r.blockMine.lotBlock, { street: 'GQRMM1100BLOCK1', lot: 1105, paid: 0, look: r.blockMine.lotBlock.look === 'plain' ? 'plain' : 'own', homeHouse: false });
     assert.ok(['plain', 'own'].includes(r.blockMine.lotBlock.look));
     assert.deepEqual(r.blockMine.aptFloor, { street: 'GDOBRNDMU2V2Q34', lot: 210, paid: 1500 });
     assert.deepEqual(Object.keys(r.blockMine.held), ['lot', 'apartment']);
