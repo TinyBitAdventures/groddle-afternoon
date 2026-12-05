@@ -1149,7 +1149,13 @@
     "xmas_star_topper_lit",
     "xmas_star_felt_off",
     "xmas_star_felt_lit",
-    "ornament_xmas"
+    "ornament_xmas",
+    "xmas_tinsel_1",
+    "xmas_tinsel_2",
+    "xmas_tinsel_3",
+    "xmas_tree_stand",
+    "xmas_tree_site",
+    "xmas_badge_tree_lighter"
    ]
   },
   {
@@ -10820,7 +10826,7 @@
   },
   {
    "id": "glitchmas-tree-art",
-   "title": "The Glitchmas Tree's new art: Grok's 12-03 bulbs (five colours, on and off) and star (off and lit), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos and the felt star from tree_xmas as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; placeholders for pack 2 (E tinsel, F the stand, G the site) until it lands",
+   "title": "The Glitchmas Tree's new art: Grok's bulbs (pack 1, five colours, on and off), star (pack 2's C2, off with no glow and lit), three tinsel swags (E), the stand (F: tub, red felt skirt, presents) and the empty site (G: hole, planks, rope, spade, a painted-pine sign), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos, the felt star from tree_xmas and Tiny Speck decos as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; the Tree Lighter badge's centre picture (H) ready for slice 2",
    "kind": "visual",
    "status": "proposed",
    "where": [

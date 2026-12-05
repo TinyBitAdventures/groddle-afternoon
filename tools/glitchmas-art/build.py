@@ -5,8 +5,11 @@ off and on) and its star topper (off and lit), cut from Grok Bot's 2026-12-03 dr
 fallback set from Tiny Speck's own CC0 art (the felt star cut from tree_xmas; the bulbs are the
 groddle decos gz_ai_rg_bulb_off/lit, used as they are, so nothing is written for them).
 
-Drop: research/art-briefs/glitchmas-tree-2026-12-04/drop/ (B-bulbs.png, C-star.png; A ornaments and
-D the String of Lights icon wait for slice 2/3), and Tiny Speck's red ornament_xmas (CC0) for the trimmed tree. Each piece is cut by its alpha (GPT Image's alpha
+Drop: research/art-briefs/glitchmas-tree-2026-12-04/drop/ (B-bulbs.png; A ornaments and D the
+String of Lights icon wait for slice 2/3), pack 2's research/art-briefs/glitchmas-tree-pack2-2026-12-05/drop/
+(E-garlands.png the three tinsel swags, F-stand.png the tree's stand, G-site.png the empty site,
+C2-star.png the star off and lit, replacing pack 1's C; H-badge.png the Tree Lighter badge's centre
+picture), and Tiny Speck's red ornament_xmas (CC0) for the trimmed tree. Each piece is cut by its alpha (GPT Image's alpha
 stops at 254: anything from 249 up is made fully opaque), placed on a fixed canvas so the off and
 on pictures swap without moving (the bulb's socket top, the star's collar foot are the anchors the
 game uses: js/glitchmas-tree.js TREE_ART), drawn at 3x, lossless WebP (the game loads the @3x file at 1x size).
@@ -31,6 +34,9 @@ PUB = os.path.join(ROOT, 'public')
 BRIEF = os.environ.get('GRODDLE_GLITCHMAS_DROP') or os.path.join(
     os.path.expanduser('~/Documents/glitch-audit/research/art-briefs/glitchmas-tree-2026-12-04'))
 DROP = os.path.join(BRIEF, 'drop')
+PACK2 = os.environ.get('GRODDLE_GLITCHMAS_PACK2') or os.path.join(
+    os.path.expanduser('~/Documents/glitch-audit/research/art-briefs/glitchmas-tree-pack2-2026-12-05'))
+DROP2 = os.path.join(PACK2, 'drop')
 FELT_STAR = os.path.join(BRIEF, 'ref', 'felt-star-from-tree_xmas@8x-cc0.webp')
 # Tiny Speck's ornament_xmas (glitch-items misc/ornament_xmas, CC0; rendered at 4x by the 12-04 mockup's FFDec export).
 ORNAMENT = os.path.join(BRIEF, 'ref', 'ornament_xmas@4x-cc0.png')
@@ -41,6 +47,12 @@ COLOURS = ['gold', 'red', 'green', 'ice', 'pink']
 # Canvas sizes at 1x (the 3x file is three times): the body box inside, and the anchor.
 BULB = dict(w=30, h=36, body_h=18, top=9)  # socket top at (15, 9); body 18 tall (brief: 12 x 18)
 STAR = dict(w=100, h=96, body_w=70, body_h=66)  # body centred, collar foot at the body box's bottom
+# Pack 2's widths at 1x (the README's at a 440 px pine, times 264 / 440 for the game's pine): the
+# swags E1 to E3, the stand F, the site G. Each is trimmed to its picture (no fixed canvas).
+TINSEL_W = [90, 144, 207]
+STAND_W = 180
+SITE_W = 240
+BADGE_BOX = 396  # the badge's centre picture fits this square, as Pot Luck's (tools/badge-art)
 
 
 def sha(b):
@@ -54,8 +66,8 @@ def opaque(a):
     return a
 
 
-def load(name):
-    im = np.array(Image.open(os.path.join(DROP, name)).convert('RGBA'))
+def load(name, drop=None):
+    im = np.array(Image.open(os.path.join(drop or DROP, name)).convert('RGBA'))
     im[:, :, 3] = opaque(im[:, :, 3])
     return im
 
@@ -142,7 +154,7 @@ def bulbs():
 
 
 def stars():
-    a = load('C-star.png')
+    a = load('C2-star.png', DROP2)  # pack 2's C2: the off star has no glow of its own
     boxes = bodies(a[:, :, 3])
     assert len(boxes) == 2, boxes
     out = {}
@@ -152,10 +164,7 @@ def stars():
         src = a.copy()
         m = np.zeros(src.shape[:2], bool)
         if state == 'off':
-            m[y0:y1 + 1, x0:x1 + 1] = True
-            # Its baked glow (pack 2 asks C2 for a star with none): only the solid star and collar stay.
-            a3 = src[:, :, 3].astype(float)
-            src[:, :, 3] = (np.clip((a3 - 170) / 70.0, 0, 1) * 255).astype(np.uint8)
+            m[max(0, y0 - 24):y1 + 25, max(0, x0 - 24):x1 + 25] = True  # the star and its collar, nothing of the lit one's halo
         else:
             m[:, (boxes[0][2] + boxes[1][0]) // 2:] = True
         src[~m] = 0
@@ -197,24 +206,105 @@ def ornament():
     return {'ornament_xmas': canvas}
 
 
+def components(a, th=10, step=8, min_cells=60):
+    """The pictures in a drop, each a full-size mask: alpha above th, joined 8-way on a 1/step grid
+    (so a soft halo stays with its piece); top to bottom, then left to right."""
+    h, w = a.shape
+    H, W = -(-h // step), -(-w // step)
+    pad = np.zeros((H * step, W * step), a.dtype)
+    pad[:h, :w] = a
+    small = pad.reshape(H, step, W, step).max(axis=(1, 3)) > th
+    lab = np.zeros((H, W), np.int32)
+    found = []
+    for y0, x0 in zip(*np.nonzero(small)):
+        if lab[y0, x0]:
+            continue
+        k = len(found) + 1
+        lab[y0, x0] = k
+        stack, cells = [(y0, x0)], []
+        while stack:
+            y, x = stack.pop()
+            cells.append((y, x))
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    yy, xx = y + dy, x + dx
+                    if 0 <= yy < H and 0 <= xx < W and small[yy, xx] and not lab[yy, xx]:
+                        lab[yy, xx] = k
+                        stack.append((yy, xx))
+        found.append((k, cells))
+    out = []
+    for k, cells in found:
+        if len(cells) < min_cells:
+            continue
+        big = np.kron((lab == k).astype(np.uint8), np.ones((step, step), np.uint8))[:h, :w].astype(bool)
+        ys, xs = np.nonzero(big & (a > 200))
+        out.append((ys.min(), xs.min(), big))
+    out.sort(key=lambda t: (t[0] // 200, t[1]))
+    return [m for _, _, m in out]
+
+
+def fit(src, mask, width, cut=0, ramp=40):
+    """One picture cut out by its mask, trimmed to its alpha and scaled to `width` px; cut: alpha
+    under it goes (a soft halo), ramping to opaque over `ramp`."""
+    a = src.copy()
+    a[~mask] = 0
+    if cut:
+        al = a[:, :, 3].astype(float)
+        a[:, :, 3] = (np.clip((al - cut) / ramp, 0, 1) * 255).astype(np.uint8)
+    img = Image.fromarray(a)
+    img = img.crop(img.getbbox())
+    k = width / img.width
+    return img.resize((width, max(1, round(img.height * k))), Image.LANCZOS)
+
+
+def pack2():
+    """Pack 2: the swags (E1 to E3, their gold halo cut so the edge stays crisp on the dark pine),
+    the stand (F) and the empty site (G), each at 3x its 1x width; the badge's centre picture (H)."""
+    out = {}
+    e = load('E-garlands.png', DROP2)
+    swags = components(e[:, :, 3])
+    assert len(swags) == 3, len(swags)
+    for i, m in enumerate(swags):
+        out[f'xmas_tinsel_{i + 1}'] = fit(e, m, TINSEL_W[i] * 3, cut=100)
+    for name, file, w in (('xmas_tree_stand', 'F-stand.png', STAND_W), ('xmas_tree_site', 'G-site.png', SITE_W)):
+        a = load(file, DROP2)
+        parts = components(a[:, :, 3])
+        m = np.zeros(a.shape[:2], bool)
+        for p in parts:
+            m |= p
+        out[name] = fit(a, m, w * 3, cut=60)
+    h = load('H-badge.png', DROP2)
+    h[h[:, :, 3] < 8] = 0  # its faint alpha noise off the picture
+    img = Image.fromarray(h)
+    img = img.crop(img.getbbox())
+    k = BADGE_BOX / max(img.size)
+    out['badge-tree-lighter'] = img.resize((round(img.width * k), round(img.height * k)), Image.LANCZOS)
+    return out
+
+
 def build():
     pieces = {}
     pieces.update(ornament())
     pieces.update(bulbs())
     pieces.update(stars())
     pieces.update(felt_star())
+    pieces.update(pack2())
     files = {}
     for name, img3 in sorted(pieces.items()):
-        # The @3x file only: the game loads it at its 1x logical size (textures.js resolutionOfUrl).
-        files[f'{OUT}/{name}@3x.webp'] = webp(img3)
+        # The @3x file only: the game loads it at its 1x logical size (textures.js resolutionOfUrl);
+        # the badge's centre picture keeps its name (tools/badge-art reads it at its own size).
+        files[f'{OUT}/{name}.webp' if name.startswith('badge-') else f'{OUT}/{name}@3x.webp'] = webp(img3)
     return files
 
 
 def inputs():
     out = {}
-    for f in ('drop/B-bulbs.png', 'drop/C-star.png', 'ref/felt-star-from-tree_xmas@8x-cc0.webp', 'ref/ornament_xmas@4x-cc0.png'):
+    for f in ('drop/B-bulbs.png', 'ref/felt-star-from-tree_xmas@8x-cc0.webp', 'ref/ornament_xmas@4x-cc0.png'):
         with open(os.path.join(BRIEF, f), 'rb') as fh:
             out[f] = sha(fh.read())
+    for f in ('E-garlands.png', 'F-stand.png', 'G-site.png', 'C2-star.png', 'H-badge.png'):
+        with open(os.path.join(DROP2, f), 'rb') as fh:
+            out[f'pack2/{f}'] = sha(fh.read())
     with open(__file__, 'rb') as fh:
         out['tool'] = sha(fh.read())
     return out
@@ -233,7 +323,7 @@ def main():
             p = os.path.join(PUB, rel)
             if not os.path.exists(p) or sha(open(p, 'rb').read()) != h:
                 bad.append(rel)
-        if os.path.isdir(DROP):
+        if os.path.isdir(DROP) and os.path.isdir(DROP2):
             for k, v in inputs().items():
                 if built['inputs'].get(k) != v:
                     bad.append(f'input {k}')

@@ -1010,7 +1010,7 @@
     "glitch-had-none: * Ours (inventions register glitchmas-tree-*): Glitch never had a town tree, a tree lighting or": "glitchmas-tree-project",
     "invented: * Ours (inventions register glitchmas-tree-*): Glitch never had a": "glitchmas-tree-project",
     "ours: * Ours (inventions register glitchmas-tree-*): Glitch": "glitchmas-tree-project",
-    "ours: * tools/glitchmas-art/build.py, ours); 'tinyspeck' the fallback from Tiny Speck's own": "glitchmas-tree-project"
+    "ours: and G site; cut by tools/glitchmas-art/build.py, ours); 'tinyspeck' the": "glitchmas-tree-art"
   },
   "public/js/greeters.js": {
     "invented: * Ours (the Inventions entry self-sufficient-greeters, Austin": "self-sufficient-greeters",

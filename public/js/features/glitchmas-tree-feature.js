@@ -44,6 +44,7 @@ import {
   STAR_BOX,
   SWAGS,
   TINSEL,
+  TINSEL_ART_W,
   TREE_AT,
   TREE_ART,
   TREE_CLASSES,
@@ -61,7 +62,7 @@ import {
   treeJobId,
   treeNotices,
   treeStage,
-} from '../glitchmas-tree.js?v=8cf009ca';
+} from '../glitchmas-tree.js?v=14b97f6d';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];
@@ -280,6 +281,10 @@ function spawnTree(engine) {
   pine.anchor.set(PINE.trunkX / PINE.fileW, 1);
   pine.width = TREE_AT.w;
   pine.height = TREE_AT.h;
+  // With pack 2's stand the pine is raised into its tub (standLift); the stand stands in front of the trunk.
+  const lift = treeArt(artSet).standLift || 0;
+  for (const c of [pine, trim, lights]) c.y = -lift;
+  glow.y = root.y - lift;
   tree.addChild(pine, stand, trim, lights);
   drawStand(engine, stand);
   drawSite(engine, site);
@@ -292,13 +297,31 @@ function spawnTree(engine) {
     s.y = q.y;
     return s;
   });
-  const tinsel = new PIXI.Graphics();
-  for (const sw of TINSEL) {
-    const pts = Array.from({ length: 25 }, (_, i) => swagPoint(sw, i / 24)).map((p) => local(p.x, p.y));
-    tinsel.moveTo(pts[0].x, pts[0].y);
-    for (const p of pts.slice(1)) tinsel.lineTo(p.x, p.y);
+  // The swags: pack 2's E fitted to each arc's chord (its cut ends at the arc's ends), else a gold line.
+  const tinselArt = treeArt(artSet).tinsel;
+  const tinsel = new PIXI.Container();
+  if (tinselArt) {
+    TINSEL.forEach((sw, i) => {
+      const a = local(sw[0], sw[1]);
+      const b = local(sw[2], sw[3]);
+      const s = new PIXI.Sprite(textureFromUrl(tinselArt(i)));
+      s.anchor.set(0.5, 0.08);
+      s.scale.set(Math.hypot(b.x - a.x, b.y - a.y) / TINSEL_ART_W[i]);
+      s.x = (a.x + b.x) / 2;
+      s.y = (a.y + b.y) / 2;
+      s.rotation = Math.atan2(b.y - a.y, b.x - a.x);
+      tinsel.addChild(s);
+    });
+  } else {
+    const line = new PIXI.Graphics();
+    for (const sw of TINSEL) {
+      const pts = Array.from({ length: 25 }, (_, i) => swagPoint(sw, i / 24)).map((p) => local(p.x, p.y));
+      line.moveTo(pts[0].x, pts[0].y);
+      for (const p of pts.slice(1)) line.lineTo(p.x, p.y);
+    }
+    line.stroke({ color: 0xe8c84a, width: 2.5, alpha: 0.95 });
+    tinsel.addChild(line);
   }
-  tinsel.stroke({ color: 0xe8c84a, width: 2.5, alpha: 0.95 });
   trim.addChild(tinsel, ...ornaments);
   const wire = new PIXI.Graphics();
   lights.addChild(wire);
@@ -319,10 +342,11 @@ function spawnTree(engine) {
   const tip = local(STAR_AT.x, STAR_AT.y);
   for (const s of [star.off, star.on]) {
     s.x = tip.x;
-    s.y = tip.y;
+    s.y = tip.y; // the glow layer is raised with the pine already
     s.visible = false;
   }
-  tree.addChild(star.off);
+  // Both stars ride the glow layer, in front of the street's own fruit tree (its fruit hung over the tip).
+  glow.addChild(star.off);
   glow.addChild(star.on);
   engine.entityLayer.addChild(root);
   (engine.fxLayer || engine.entityLayer).addChild(glow);
@@ -353,10 +377,10 @@ function drawStand(engine, stand) {
   const { PIXI } = engine;
   const art = treeArt(artSet).stand;
   if (art) {
-    const s = new PIXI.Sprite(textureFromUrl(art));
+    const s = new PIXI.Sprite(textureFromUrl(art)); // cut 180 wide for a 264 px pine: kept in step with the pine
     s.anchor.set(0.5, 1);
-    s.width = 300 * (TREE_AT.w / 440);
-    s.height = 110 * (TREE_AT.w / 440);
+    s.scale.set(TREE_AT.w / 264);
+    s.y = 6; // its snow patch sits into the ground
     stand.addChild(s);
     return;
   }
@@ -373,10 +397,9 @@ function drawSite(engine, site) {
   const { PIXI } = engine;
   const art = treeArt(artSet).site;
   if (art) {
-    const s = new PIXI.Sprite(textureFromUrl(art));
+    const s = new PIXI.Sprite(textureFromUrl(art)); // cut at its world size (240 wide)
     s.anchor.set(0.5, 1);
-    s.width = 400 * (TREE_AT.w / 440);
-    s.height = 150 * (TREE_AT.w / 440);
+    s.y = 8; // flush with the street: its snow patch sits into the ground, no floating slab
     site.addChild(s);
     return;
   }

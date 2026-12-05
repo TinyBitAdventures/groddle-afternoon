@@ -2,12 +2,17 @@
  "about": "Written by tools/glitchmas-art/build.py (G1375). Do not edit: rerun it. inputs: the drop pictures, the felt star and the tool; files: each output and its sha256.",
  "inputs": {
   "drop/B-bulbs.png": "039bce23f6f177f5eb2d1d5d7470260d8ab5d85e281734b645905392be6b6bf6",
-  "drop/C-star.png": "e6f79db88e73fd9fd50a827f7679384ef3a21f13dadea616dbf9902c4a3c2ae8",
   "ref/felt-star-from-tree_xmas@8x-cc0.webp": "11615b2503a06cf1e3c741214bf53531cfdb45e76345bedb59142448d3dc95b2",
   "ref/ornament_xmas@4x-cc0.png": "3765484e07047154473c1be0e7611bebf64bab6e1a033779fa2abb6581b6417c",
-  "tool": "b68c16717efc9a84fcb1c9f4a8b7013d9766e487f135da49489df0c781836476"
+  "pack2/E-garlands.png": "452bec3655aab7c6d5ff1cd5d499d9c70f1892ea2975e9a0dd7ca56c6d61e538",
+  "pack2/F-stand.png": "59fc8d3ba240d4c8999bd7c36ebfaf567705ccb747b3eae8a5da0cff9073ab70",
+  "pack2/G-site.png": "98335e68c652134c967b3c1364c2c03c7af964c4b9444b425571623d03a01b64",
+  "pack2/C2-star.png": "09ff7a018977b408f49834b5206f410a1176108437820b9f24c7085275bfc538",
+  "pack2/H-badge.png": "32222a633246839a732384ead18a92bef14116312e85301531b6c43e51acf10b",
+  "tool": "ccb0b67f0eeda8fc7bf404ae86b769533dd92bd4ea2338df33788b358df5877e"
  },
  "files": {
+  "assets/sprites/made/glitchmas/badge-tree-lighter.webp": "59ad03aea445b614f03e5bc2fd34dafa54ff67270d7cbd12591f173bb05f13bd",
   "assets/sprites/made/glitchmas/ornament_xmas@3x.webp": "aa9c184594bda294f2ea12e6c55c16cd66fc2c54a305fa3cc5e9bf964bfed3b5",
   "assets/sprites/made/glitchmas/xmas_bulb_gold_off@3x.webp": "47ab082e4532b737c671bdca9b107aacb6050324178541a2f0bb49d72d73bda5",
   "assets/sprites/made/glitchmas/xmas_bulb_gold_on@3x.webp": "0a2908f15558a49ab4228161a721a9138bc93e7b96b4ba447467ba68d0e39239",
@@ -21,7 +26,12 @@
   "assets/sprites/made/glitchmas/xmas_bulb_red_on@3x.webp": "693ea21e5856a8a164ce6afecf8966cbcb9acb5e0643a4cbcf91c334d99c1a4e",
   "assets/sprites/made/glitchmas/xmas_star_felt_lit@3x.webp": "18e9e7124f8b7c9ef32145ffd0a21c8be1bdbd7d6c71575dca977da9cd535d18",
   "assets/sprites/made/glitchmas/xmas_star_felt_off@3x.webp": "bc1a68e6cb45628f14ddd4377af687ffafcf2dd18b17ee0050b388b07b4ca7d6",
-  "assets/sprites/made/glitchmas/xmas_star_topper_lit@3x.webp": "00ebe570aadddb7b9bddec32d85311e8a9830bb4d7398a919893d390f2454212",
-  "assets/sprites/made/glitchmas/xmas_star_topper_off@3x.webp": "66660126617db6584ec6623ef3367f328ffd29ee82083cf42d2fd0fb576a38bc"
+  "assets/sprites/made/glitchmas/xmas_star_topper_lit@3x.webp": "4fe094f535bf493a9f522d091c443e787a3d089413f476083bdf2a63a9824127",
+  "assets/sprites/made/glitchmas/xmas_star_topper_off@3x.webp": "82cc927807bdd2b50e337ef6ca56c4ac69fcdfc174b7d60c30b3d5d1fe3192ec",
+  "assets/sprites/made/glitchmas/xmas_tinsel_1@3x.webp": "ef830702561251a10b734e2a798d23372e4f9a60032704e7aa3684141e764799",
+  "assets/sprites/made/glitchmas/xmas_tinsel_2@3x.webp": "c51cc2fe497dbcffbb7928f5a90c53d5b2904445063ffde3365b74bd36d9f752",
+  "assets/sprites/made/glitchmas/xmas_tinsel_3@3x.webp": "023890d8bf2bcd676358e47bd82ccadcdeb5b086b4cf17a188d41ddae29bb8d5",
+  "assets/sprites/made/glitchmas/xmas_tree_site@3x.webp": "fa4d72ba4cbf412f50cac640252315f8c2812be1dffa78c35a76d93a57510f3f",
+  "assets/sprites/made/glitchmas/xmas_tree_stand@3x.webp": "a2c1cde947b69df45cbf00483d9c204e615af11a15fe7b1a26ab3cf9cef866a0"
  }
 }

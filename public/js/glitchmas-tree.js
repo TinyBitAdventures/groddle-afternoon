@@ -32,13 +32,14 @@ export const TREE_STREET_LABEL = 'Groddle Forest Junction';
 
 /**
  * Where the tree stands: its trunk's middle at street x -11 (js/pot-luck-feast.js TABLE_AT, 280 px
- * right of the hub signpost), on the ground there. The pine is drawn 300 x 409 (Tiny Speck drew it
- * 439 x 598 on Winter Wingding): the camera shows about 465 px above the Junction's ground at
- * 1440 x 900, so the full size would lose its star under the top of the screen. The Job Board stands
- * left of the trunk, on the signpost side. Checked in the game at 1440 x 900 (2026-12-05): 300 x 409 put
- * the star against the top of the screen, so 264 x 360 (0.6 of Tiny Speck's size).
+ * right of the hub signpost), on the ground there. Tiny Speck drew the pine 439 x 598 on Winter
+ * Wingding, but the camera shows about 465 px above the Junction's ground at 1440 x 900, so the full
+ * size would lose its star under the top of the screen. Checked in the game (2026-12-05): 300 x 409
+ * put the star against the top; with pack 2's stand raising the pine 20 px, 232 x 316 (0.53 of Tiny
+ * Speck's) keeps the lit star clear of the top bar. The Job Board stands left of the trunk, on the
+ * signpost side.
  */
-export const TREE_AT = Object.freeze({ x: -11, y: -118, w: 264, h: 360, boardDx: -140 });
+export const TREE_AT = Object.freeze({ x: -11, y: -118, w: 232, h: 316, boardDx: -135 });
 /** The pine's file (2x art, 964 x 1314) and where its trunk's middle is across it. */
 export const PINE = Object.freeze({ deco: 'k03_tree02_snow_02', fileW: 964, fileH: 1314, trunkX: 492 });
 
@@ -266,23 +267,30 @@ export const TINSEL = Object.freeze([
   Object.freeze([170, 900, 880, 940, 70]),
 ]);
 
+/** Pack 2's swags at 1x, E1 to E3 (tools/glitchmas-art/build.py TINSEL_W): each is fitted to its TINSEL arc's chord. */
+export const TINSEL_ART_W = Object.freeze([90, 144, 207]);
+
 /** The star's collar foot on the pine's tip, in pine file px (the tip is at 442 across: 45.9%). */
 export const STAR_AT = Object.freeze({ x: 442, y: 62 });
 
 /**
- * The art (the one switch, TREE_ART): 'grok' is the 12-03 drop (pack 1 B and C, cut by
- * tools/glitchmas-art/build.py, ours); 'tinyspeck' the fallback from Tiny Speck's own CC0 art (the
- * gz_ai_rg_bulb decos, the felt star cut from tree_xmas). A piece set to null is still to be drawn
- * (pack 2: E tinsel, F the stand, G the site) and the feature draws its placeholder.
+ * The art (the one switch, TREE_ART): 'grok' is Grok Bot's drops (pack 1's B bulbs, pack 2's C2 star,
+ * E swags, F stand and G site; cut by tools/glitchmas-art/build.py, ours); 'tinyspeck' the fallback
+ * from Tiny Speck's own CC0 art (the gz_ai_rg_bulb decos, the felt star cut from tree_xmas). A piece
+ * set to null has no art in that set and the feature draws its placeholder (Tiny Speck decos, a gold line).
  */
 export const TREE_ART_SETS = Object.freeze({
   grok: Object.freeze({
     bulb: (c, on) => `assets/sprites/made/glitchmas/xmas_bulb_${c}_${on ? 'on' : 'off'}@3x.webp`,
     bulbBox: Object.freeze({ w: 90, h: 108, socketX: 45, socketY: 27, bodyH: 54, res: 3 }),
     star: (on) => `assets/sprites/made/glitchmas/xmas_star_topper_${on ? 'lit' : 'off'}@3x.webp`,
-    tinsel: null,
-    stand: null,
-    site: null,
+    // Pack 2 (2026-12-05): the swags E1 to E3 (TINSEL's arcs, top first), the stand F and the empty site G,
+    // each cut at its world size (tools/glitchmas-art/build.py TINSEL_W, STAND_W, SITE_W).
+    tinsel: (i) => `assets/sprites/made/glitchmas/xmas_tinsel_${i + 1}@3x.webp`,
+    stand: 'assets/sprites/made/glitchmas/xmas_tree_stand@3x.webp',
+    site: 'assets/sprites/made/glitchmas/xmas_tree_site@3x.webp',
+    // The pine stands in the tub: raised this many world px, its trunk in the tub's opening.
+    standLift: 20,
   }),
   tinyspeck: Object.freeze({
     bulb: (c, on) => `assets/decos/groddle/gz_ai_rg_bulb_${on ? 'lit' : 'off'}.webp`,
@@ -299,7 +307,7 @@ export const TREE_ART = 'grok';
 /** The star's canvas in its 3x file px (tools/glitchmas-art/build.py STAR; it loads at its 1x logical size): the collar foot at its body's bottom middle. */
 export const STAR_BOX = Object.freeze({ w: 300, h: 288, footX: 150, footY: 243 });
 /** Drawn sizes in world px: a bulb's body (socket to tip), the star's body width, an ornament. */
-export const DRAWN = Object.freeze({ bulbH: 13, starW: 56, ornamentW: 19 });
+export const DRAWN = Object.freeze({ bulbH: 12, starW: 50, ornamentW: 17 });
 
 export function treeArt(set = TREE_ART) {
   return TREE_ART_SETS[set] || TREE_ART_SETS.grok;
