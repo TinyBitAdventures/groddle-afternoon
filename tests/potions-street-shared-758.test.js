@@ -161,7 +161,7 @@ describe('#758 the clouds and the sauce online', () => {
     client.emit('msg:potion_touched', { id: 9, cls: 'anti_gravitys_rainbow', ms: 2000 });
     assert.equal(potionsFeature.remoteAvatarScale(9), null, 'the rainbow lifts them: their moves show it');
     const src = readFileSync(join(root, 'public/js/features/realtime-feature.js'), 'utf8');
-    assert.match(src, /engine\.query\?\.\('remoteAvatarScale', r\.id\)/);
+    assert.match(src, /engine\.query\?\.\('remoteAvatarScale', r\.id(?:, at)?\)/);
   });
 
   it('an Embiggenifying pour names the bottle (k) for the ledger', () => {

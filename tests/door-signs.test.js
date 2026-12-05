@@ -69,7 +69,7 @@ describe('house decos carry no For Sale sign', () => {
     const homes = read('public/js/features/homes-feature.js');
     // G796: the player's own house is one of the ten furniture_chassis houses, no door deco.
     assert.doesNotMatch(homes, /door_asset_house_/);
-    assert.match(homes, /const house = houseContainer\(PIXI, h\);/);
+    assert.match(homes, /const house = houseContainer\(PIXI, h(?:, \{ staff \})?\);/);
     for (const nb of NEIGHBOURS) assert.ok(!nb.house.path.includes('__forsale'), nb.id);
     assert.doesNotMatch(read('public/game.js'), /__forsale/);
     assert.doesNotMatch(homes, /doorSaleArt|__forsale/);

@@ -192,9 +192,11 @@ describe('no site writes from a practice copy (plan 2.6 item 4)', () => {
   const dir = join(root, 'public/js/features');
   const files = readdirSync(dir).filter((f) => f.endsWith('.js'));
   const src = (f) => readFileSync(join(dir, f), 'utf8');
+  // A route named in a comment is no call (homes-feature's Staff plaque note names groddle/v1/me).
+  const code = (f) => src(f).replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, '');
 
   it('every feature that calls the site checks globalThis.groddlePractice, or calls it only in multiplayer', () => {
-    const callers = files.filter((f) => CALLS_SITE.test(src(f)));
+    const callers = files.filter((f) => CALLS_SITE.test(code(f)));
     assert.ok(callers.length >= 10, `found ${callers.length}`);
     const bad = callers.filter((f) => !/groddlePractice/.test(src(f)) && !MULTIPLAYER_GATE.test(src(f)));
     assert.deepEqual(bad, [], 'a new site-calling feature must check globalThis.groddlePractice (or call only in multiplayer)');

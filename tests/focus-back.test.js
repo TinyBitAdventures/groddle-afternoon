@@ -204,7 +204,7 @@ test('the windows that give focus back on close all go through focusBack', () =>
   // The clock (the hi sign board) lets a click go too.
   assert.match(read('public/js/features/hi-signs-feature.js'), /clock\.dataset\.clickReleases = '';/);
   // Popovers that only set things: Sound, the energy and mood pills'.
-  assert.match(topbar, /pop\.dataset\.clickReleases = '';\n\s+popover\(doc, btn, pop,/);
+  assert.match(topbar, /pop\.dataset\.clickReleases = '';\n(?:[^\n]*\n){0,3}?\s+popover\(doc, btn, pop,/);
   assert.match(game, /menu\.className = 'vitals-menu';\n[^\n]*\n\s+menu\.dataset\.clickReleases = '';/);
   // The Social drawer: a click opens and closes it without taking the keys (ticket 37).
   const social = read('public/js/ui/social-drawer.js');

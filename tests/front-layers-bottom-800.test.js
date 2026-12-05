@@ -110,7 +110,8 @@ describe("front layers meet the street's bottom with the camera at its lowest (#
     const game = readFileSync(join(root, 'public', 'game.js'), 'utf8');
     const fn = game.slice(game.indexOf('function parallaxLowestY()'), game.indexOf('\n}\n', game.indexOf('function parallaxLowestY()')));
     assert.match(fn, /if \(TOUCH_PHONE \|\| PINNED_VIEW_H > 0 \|\| !bgLayer\) return NaN;/);
-    assert.match(fn, /activeCameraWorldHeight\(streetCameraAnchor\(\)\) - LOCATION_VIEW_H/);
+    // #990: Camera Mode looking down lets the slide reach the scene's bottom (cameraModeWorldHeight).
+    assert.match(fn, /cameraModeWorldHeight\(activeCameraWorldHeight\(streetCameraAnchor\(\)\)\) - LOCATION_VIEW_H/);
     const calls = game.match(/bgLayer\?\.updateParallax\?\.\(-world\.x, -world\.y, VIEW_W, LOCATION_VIEW_H, VIEW_H, parallaxSnap\(\), parallaxLowestY\(\), parallaxReach\(\)\);/g) || [];
     assert.equal(calls.length, 2);
   });
