@@ -39,7 +39,7 @@ const { quarterFeature, _quarterState, _resetQuarter } = await import('../public
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=91606881');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=e767e235');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=b2991853');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=afd7336b');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=49fb5285');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=0cd392dd');
 const mbMod = import('../public/js/features/moving-box-feature.js?v=c5ddcae3');
 const { movingBoxFeature: mbFeature } = await mbMod;

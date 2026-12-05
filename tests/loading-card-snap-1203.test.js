@@ -35,9 +35,9 @@ try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('
 
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
 // New with this change: before it, the assertions below fail on these imports.
-const fx = await import('../public/js/screen-fx.js?v=ac94655e').catch(() => ({}));
+const fx = await import('../public/js/screen-fx.js?v=5648c0fd').catch(() => ({}));
 const sky = await import('../public/js/loading-sky.js?v=b0afdb9f').catch(() => ({}));
-const pre = await import('../public/js/strip-prefetch.js?v=9e12f889').catch(() => ({}));
+const pre = await import('../public/js/strip-prefetch.js?v=b39767e7').catch(() => ({}));
 
 /** Just enough of the card for runStreetTransition: the picture box, its <img> and the card. */
 function fakeCard() {
@@ -109,7 +109,7 @@ describe('The card\'s picture box while its picture loads (no browser)', () => {
     assert.deepEqual([snap.src, wrap.dataset.snapState, wrap.style.background], ['', 'pending', '']);
   });
 
-  it('a slow paint: no src, the box pending on the sky; then the painted picture, shown when loaded', async () => {
+  it('a slow paint: the plain strip asked for at once, the box pending on the sky; then the painted picture, shown when loaded', async () => {
     assert.equal(typeof fx.snapBox, 'function', 'fails before');
     await withFakeDom(async (revoked) => {
       const { el, snap, wrap, load } = fakeCard();
@@ -135,7 +135,8 @@ describe('The card\'s picture box while its picture loads (no browser)', () => {
         },
       });
       assert.deepEqual(looks, [
-        { src: '', state: 'pending', sky: 'linear-gradient(180deg, #102040 0%, #301030 100%)', alt: 'Coldthorp Lam', hidden: false },
+        // #1010: the plain strip is asked for at once (pending until it loads), over the painted sky.
+        { src: 'assets/loading-strips/GCR17BAC6OL11L8.webp', state: 'pending', sky: 'linear-gradient(180deg, #102040 0%, #301030 100%)', alt: 'Coldthorp Lam', hidden: false },
         { src: 'blob:painted', state: 'pending' },
         { src: 'blob:painted', state: 'shown' },
       ]);
@@ -240,7 +241,9 @@ describe('The next streets\' loading pictures, fetched ahead (no browser)', () =
     assert.ok(!next.some((t) => t.slice(1) === 'CR17BAC6OL11L8'), 'not itself');
     const rows = pre.nextStripTsids(street, { resolve, visited: (t) => t === next[0] });
     assert.ok(rows.length > 0 && rows.length <= pre.STRIP_PREFETCH_MAX);
-    assert.ok(!rows.some((r) => r.tsid.slice(1) === next[0].slice(1)), 'a visited street is left out');
+    // #1010: a visited street comes after the unvisited ones (no longer left out).
+    const at = rows.findIndex((r) => r.tsid.slice(1) === next[0].slice(1));
+    assert.ok(at === -1 || at === rows.length - 1 || rows.slice(at).every((r) => r.tsid.slice(1) === next[0].slice(1)), 'a visited street comes last');
     for (const r of rows) assert.ok(r.local && r.far, 'a picture and its far map');
   });
 

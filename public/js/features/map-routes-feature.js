@@ -34,6 +34,7 @@
  *     when the subway is one of them; doors: the locked doors, map-routes.js routeNeeds)
  *   engine.query('mapRoute', 'clear', { source, reason }, engine)          -> { cleared }
  *   engine.query('mapRoute', 'get', null, engine)                         -> route | null
+ *   engine.query('mapRoute', 'next', null, engine)                        -> the GPS's next street, or '' (#1010)
  *   engine.query('mapRoute', 'find', { to }, engine)                      -> { destination, hops } | { unknown } | null
  *     (G774, the vendor finder: the route set would take, from where you stand, without setting it;
  *     { unknown: true } at home, off the map or while the roads load; null when no way gets there)
@@ -1555,6 +1556,8 @@ export const mapRoutesFeature = {
    */
   mapRoute(action, opts, engine) {
     if (action === 'get') return state.route;
+    // #1010: the street the GPS points to next (its loading picture is fetched ahead), or ''.
+    if (action === 'next') return state.route ? currentStep(engine).next || '' : '';
     if (action === 'find') return findNearest(engine, opts || {});
     if (action === 'wayIn') return wayInto(engine, opts?.hubId);
     if (action === 'clear') return dropRoute(engine, opts || {});

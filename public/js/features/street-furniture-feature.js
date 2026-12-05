@@ -46,7 +46,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { canUseTool, copyForVerb, copyTags, setCopyTag, takeToolCopy, useToolCondition } from '../tools.js?v=4fd24b95';
 import { noteArrivedWords } from '../copy-tags.js?v=93c2fa98';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { runStreetTransition } from '../screen-fx.js?v=ac94655e';
+import { runStreetTransition } from '../screen-fx.js?v=5648c0fd';
 import { STREET_VISITS_SLOT, loadingCardDetails, recordStreetEntry, streetLoadingVisit } from '../exploration.js?v=77831ddc';
 import {
   BOARD_ART,
@@ -133,7 +133,7 @@ import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=94e5be39';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=0004bbc9';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { butlerApi } from './butler-feature.js?v=b6343e20';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=afd7336b';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=49fb5285';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';

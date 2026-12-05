@@ -7,13 +7,13 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=e7c78e85';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1d74cb6b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=f567d907';
+import { createPromptStack } from './js/prompt-stack.js?v=a1e5c9d2';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -934,7 +934,7 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=ac94655e';
+} from './js/screen-fx.js?v=5648c0fd';
 import { momentMoreText } from './js/ui/moment-card.js?v=d90356d3';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
@@ -945,14 +945,14 @@ import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
-import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
+import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
 import './js/classic/classic-zoom.js?v=3029dcb8';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=3be3ae66';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=845fc26a';
 import {
   planTravel,
   listMapDestinations,
@@ -4611,7 +4611,9 @@ function prefetchNextStrips(street) {
     stripPrefetchTimer = 0;
     if (currentStreet !== street) return;
     const visited = (tsid) => tsidAliases(tsid).some((a) => persistentWorldState.streets?.[a]);
-    const rows = nextStripTsids(street, { resolve: resolveLoadingStrip, visited, max: STRIP_PREFETCH_MAX });
+    // #1010 (I365): the GPS route's next street first, visited or not.
+    const routeNext = features.query('mapRoute', 'next', null, engine) || '';
+    const rows = nextStripTsids(street, { resolve: resolveLoadingStrip, visited, max: STRIP_PREFETCH_MAX, first: [routeNext] });
     for (const row of rows) preloadStrip(row, { low: true });
     if (app?.canvas) app.canvas.dataset.stripPrefetch = rows.map((r) => r.tsid).join(',');
   };
@@ -4619,6 +4621,16 @@ function prefetchNextStrips(street) {
   stripPrefetchTimer = typeof globalThis.requestIdleCallback === 'function'
     ? globalThis.requestIdleCallback(run, { timeout: 8000 })
     : setTimeout(run, 3000);
+}
+
+/**
+ * #1010 (I365): a street picked on the map to teleport to: its loading picture fetched while the menu
+ * is open, so the card has it on arrival (one street, the strips' own cache keeps a few).
+ */
+function warmStreetStrip(tsid) {
+  if (!tsid || !stripPrefetchAllowed(globalThis.navigator)) return;
+  const row = resolveLoadingStrip(tsid);
+  if (row) preloadStrip(row);
 }
 
 async function resolveHubColors(hubId) {
@@ -31494,6 +31506,7 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
   const tp = here
     ? { ok: false, error: MAP_ALREADY_HERE }
     : features.query('mapTeleport', 'check', street, engine) || { ok: false, error: 'You cannot teleport from here.' };
+  if (tp.ok) warmStreetStrip(street.tsid);
   // InteractionMenuController.as 160-166: Create Link for Chat first, greyed where the street is no
   // destination (not_a_destination); it puts "[street in region]" in the chat box (chat-game-links-feature).
   const chatLink = features.query('chatLinkForStreet', { ...street, hubName: street.hubName || STREET_INDEX.streets?.[street.tsid]?.hubName || '' }, engine);

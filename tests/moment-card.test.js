@@ -19,7 +19,7 @@ import {
   rewardChips,
   rewardIcon,
 } from '../public/js/ui/moment-card.js?v=d90356d3';
-import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=ac94655e';
+import { awardRewardTokens, awardTokens } from '../public/js/screen-fx.js?v=5648c0fd';
 import { questRewardSummary } from '../public/js/quests.js?v=d0178b0a';
 import { questAwardPayload } from '../public/js/quest-offers.js?v=c937ff63';
 import { readTokens } from '../tools/tokens/css-sources.mjs';

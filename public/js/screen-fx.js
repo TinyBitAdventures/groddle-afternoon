@@ -948,6 +948,37 @@ export function snapBox(snap, wrap) {
       snap.src = src;
       if (snap.complete && snap.naturalWidth > 0) state('shown');
     },
+    /**
+     * #1010: put `src` in place of the picture shown with no flash: fetched and decoded off the page
+     * first, then set (a decoded picture draws at once), the box staying shown; `onFail` when it does
+     * not load (the picture before stays), `onPut` once it is set. Before anything is shown it is `show`.
+     */
+    swap(src, onFail, onPut) {
+      if (wrap.dataset?.snapState !== 'shown') {
+        this.show(src, onFail);
+        onPut?.();
+        return undefined;
+      }
+      forget();
+      if (snap.dataset) snap.dataset.snapWant = src;
+      const mine = () => !snap.dataset || snap.dataset.snapWant === src;
+      const Img = snap.ownerDocument?.defaultView?.Image || globalThis.Image;
+      const put = () => {
+        if (!mine()) return;
+        snap.src = src;
+        onPut?.();
+      };
+      if (typeof Img !== 'function') return put();
+      const img = new Img();
+      img.src = src;
+      const ready = typeof img.decode === 'function'
+        ? img.decode()
+        : new Promise((done, fail) => { img.onload = done; img.onerror = fail; });
+      ready.then(put, () => {
+        if (mine()) onFail?.();
+      });
+      return undefined;
+    },
     clear() {
       forget();
       snap.removeAttribute('src');
@@ -1062,9 +1093,25 @@ async function streetTransition(el, opts) {
       if (typeof opts.paintSnap === 'function') {
         const token = {};
         snapPaint = token;
-        // The painted sky, as soon as it is known, stands in the box while the picture is made.
+        // #1010 (phones: the box showed only the sky for 1-2 s while the picture was painted): the
+        // plain strip (a cached webp) shows at once over its sky, and the painted one takes its place
+        // when it is made (swap: decoded first, no flash). A plain strip that fails waits for the paint.
+        let plainFailed = false;
+        el.dataset.stSky = 'own';
+        if (opts.snapSky) snap.style.background = opts.snapSky;
+        box.show(opts.loadingImg, () => {
+          plainFailed = true;
+        });
+        const fallBack = () => {
+          if (snapPaint !== token) return;
+          if (plainFailed) noPicture();
+          else if (snapWrap.dataset?.snapState !== 'shown') box.show(opts.loadingImg, noPicture);
+        };
+        // The painted sky, as soon as it is known, stands behind the plain strip (and in the box).
         const onSky = (css) => {
-          if (snapPaint === token) box.sky(css);
+          if (snapPaint !== token) return;
+          box.sky(css);
+          if (css) snap.style.background = css;
         };
         Promise.resolve()
           .then(() => opts.paintSnap({ onSky }))
@@ -1073,14 +1120,15 @@ async function streetTransition(el, opts) {
               if (painted?.url) URL.revokeObjectURL(painted.url);
               return;
             }
-            if (!painted?.url) return plain();
+            if (!painted?.url) return fallBack();
             snapBlobUrl = painted.url;
+            // The painted picture has its sky: nothing behind it, as before.
+            box.swap(painted.url, fallBack, () => {
+              snap.style.background = '';
+            });
             el.dataset.stSky = painted.sky || 'own';
-            box.show(painted.url, plain);
           })
-          .catch(() => {
-            if (snapPaint === token) plain();
-          });
+          .catch(fallBack);
       } else {
         plain();
       }
