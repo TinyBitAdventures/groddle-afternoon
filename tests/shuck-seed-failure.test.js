@@ -8,8 +8,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { createInventory, countItem } from '../public/js/inventory.js';
-import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js';
+import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
+import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js?v=e4440b91';
 
 /** A fixed list of rolls: the success roll first, then one per seed, then the bonus roll. */
 const rolls = (...list) => {

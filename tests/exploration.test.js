@@ -11,7 +11,7 @@ import {
   createAchievementState,
   applyAchievementProgress,
   groupLabelCount,
-} from '../public/js/achievements.js?v=595bb40b';
+} from '../public/js/achievements.js?v=25d0741f';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=1b5c6e62';
 import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=7f9e71e5';
 import {

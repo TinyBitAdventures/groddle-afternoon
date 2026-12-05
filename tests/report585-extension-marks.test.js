@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { BAIT_CLASSES, KNOWN_MARKS, MARKS_MAX, baitHidden, marksLine, pageMarks, startBaitCheck } from '../public/js/extension-marks.js?v=36c70f4b';
-import { extensionContext, reportContext } from '../public/js/features/bug-report-feature.js?v=b0b7e78b';
+import { extensionContext, reportContext } from '../public/js/features/bug-report-feature.js?v=43a03024';
 
 const root = join(import.meta.dirname, '..');
 

@@ -56,7 +56,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, remo
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
 import { ecologyForStreet } from '../street-ecology.js?v=a5a21638';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
-import { signArmWidth } from '../street-render.js?v=109900d2';
+import { signArmWidth } from '../street-render.js?v=a17bcb4d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=1b5c6e62';
 import { listRecipesProducing } from '../making.js?v=4c92a4b1';
@@ -164,7 +164,7 @@ import { hallStreetOf } from '../group-hall-street.js?v=56149591';
 import { enterHall, enterVerb } from './group-hall-street-feature.js?v=58ff941e';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=738621d7';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { SIGN_ARMS } from '../map-routes.js?v=45194a78';
+import { SIGN_ARMS } from '../map-routes.js?v=9e09b608';
 import { TELEPORTERS } from '../hidden-floors.js?v=f1f6c55a';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=cea2479c';

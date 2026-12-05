@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, noteArrival, normalizeStreetJobState, openWayHome, roadClosure, wayHomeTerms } from '../public/js/street-jobs.js?v=acc392c3';
-import { routeGraph } from '../public/js/map-routes.js?v=45194a78';
+import { routeGraph } from '../public/js/map-routes.js?v=9e09b608';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f1f6c55a';
 import { WINTRY_PORTAL_TELEPORTERS, WINTRY_PLACE_TSID } from '../public/js/wintry-portal.js?v=1437deda';
 

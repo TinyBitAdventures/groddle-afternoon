@@ -11,7 +11,7 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { TOWER_BOX_UID_BASE, boxPlaceOf, boxSiteUid } from '../public/js/home-storage.js?v=2b8a08cf';
-import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=8d344e5a';
+import { homeStorageFeature } from '../public/js/features/home-storage-feature.js?v=c93a5e6e';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

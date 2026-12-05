@@ -16,8 +16,8 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import {
   RENDERER_FALLBACK_TEXT, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, rendererFellBack,
-} from '../public/js/renderer-fallback.js?v=b7de69ac';
-import { probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=e59a2edd';
+} from '../public/js/renderer-fallback.js?v=ffc7dca4';
+import { probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
 
 const root = join(import.meta.dirname, '..');
 const { openBrowser } = await import('../tools/qa/browser.mjs');

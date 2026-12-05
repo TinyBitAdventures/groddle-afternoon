@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { closedRoadText, closedStreets, initializeStreetJobs, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=acc392c3';
-import { findRoute } from '../public/js/map-routes.js?v=45194a78';
+import { findRoute } from '../public/js/map-routes.js?v=9e09b608';
 import { streetGraph } from '../public/js/street-graph.js?v=4e31764e';
 
 const root = join(import.meta.dirname, '..');

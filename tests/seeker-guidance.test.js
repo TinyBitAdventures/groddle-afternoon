@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST, runTransform } from '../public/js/item-transforms.js?v=58764dc1';
+import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST, runTransform } from '../public/js/item-transforms.js?v=e4440b91';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 
 const root = join(import.meta.dirname, '..');

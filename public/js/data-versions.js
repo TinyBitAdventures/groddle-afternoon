@@ -1593,8 +1593,8 @@
       "encyclopedia/items/data.json": "9505f99d",
       "encyclopedia/items/facts.json": "9888b16e",
       "encyclopedia/search.json": "514e6990",
-      "play/whats-new-all.json": "e61645a1",
-      "play/whats-new.json": "c0c3848b",
+      "play/whats-new-all.json": "81ea2161",
+      "play/whats-new.json": "d38dd326",
       "restoration/gaps.json": "e5e94068",
     },
   };

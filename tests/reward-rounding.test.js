@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { applyRewards, roundTo5 } from '../public/js/quests.js?v=d0178b0a';
 import { scaleRewards } from '../public/js/imagination-effects.js?v=0731ad34';
 import { loadContentCatalogsFromDir, getAchievementCatalog } from '../public/js/content-catalogs.js?v=1b5c6e62';
-import { createAchievementState, unlockAchievement } from '../public/js/achievements.js?v=595bb40b';
+import { createAchievementState, unlockAchievement } from '../public/js/achievements.js?v=25d0741f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
