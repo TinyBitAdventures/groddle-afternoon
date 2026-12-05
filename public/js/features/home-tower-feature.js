@@ -248,7 +248,7 @@ function publish(engine, force = false) {
 /* Street views                                                         */
 /* ------------------------------------------------------------------ */
 
-export function chassisContainer(PIXI, style, extra, config, facingRight = true) {
+function chassisContainer(PIXI, style, extra, config, facingRight = true) {
   const box = new PIXI.Container();
   for (const op of composeTower(style, extra, config, facingRight)) {
     const spr = new PIXI.Sprite(textureFromUrl(`${TOWER_ART_DIR}${op.file}`));

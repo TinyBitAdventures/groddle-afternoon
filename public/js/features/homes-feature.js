@@ -252,8 +252,8 @@ import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playP
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
 import { projectApi } from './street-jobs-feature.js?v=210498b9';
-import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView, composeTower, towerBounds } from '../home-tower.js?v=2a1baf3c';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=79f4f980';
+import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a1baf3c';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=74ed5f61';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=5ecf6a98';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
@@ -10916,33 +10916,8 @@ function afterEnter(engine) {
   if (placing) makeGhost(engine);
   renderBar(engine);
   renderStyleDialog(engine);
-  roofHatch(engine);
   publish(engine);
   demoSetup(engine);
-}
-
-/**
- * #1008 / #1009 (Austin 2026-12-05, features/roof-scene-feature.js): in your own house or Tower, the top
- * floor under a flat roof has a hatch up to the roof; the roof feature draws it (engine.query roofHatchHere).
- */
-function roofHatch(engine) {
-  if (scene?.room !== 'interior' || scene.apartment) return;
-  const width = interiorWidth(decor);
-  if (scene.tower != null) {
-    const t = towerApi.state();
-    engine.query?.('roofHatchHere', engine, {
-      kind: 'tower', own: true, tower: t, floor: scene.tower, floors: t?.floors || 0, construction: Boolean(scene.construction),
-      width, x0: roomX0(), groundY: GROUND_Y, doorsX: [TOWER_GEO.elevatorX, TOWER_GEO.exitX],
-    });
-    return;
-  }
-  const floor = houseFloorHere();
-  if (floor == null) return;
-  engine.query?.('roofHatchHere', engine, {
-    kind: 'house', own: true, house: shownOwnHouse(engine), floor, floors: floorCount(floors), construction: false,
-    width, x0: roomX0(), groundY: GROUND_Y,
-    doorsX: decor.placed.filter((item) => item.classTsid === DOOR_CLASS).map((item) => item.x),
-  });
 }
 
 // ---------------------------------------------------------------------------
@@ -11379,30 +11354,6 @@ export const homesFeature = {
   },
 
   /** #661: renderHomeScene's music: the street style you have now (Change Style changes it). */
-  /**
-   * #1008 / #1009 (features/roof-scene-feature.js): your home street's house and Tower, world x of each foot
-   * and edges, for a jump off the roof to land beside; and the street's style for the roof's sky.
-   */
-  roofHomeSpots(engine) {
-    const layout = homeStreetLayout(cult);
-    const h = shownOwnHouse(engine);
-    const hb = houseLot(h.chassis, h.config, h.facingRight).bounds;
-    const tx = towerFootX(cult);
-    const t = towerApi.state();
-    const tb = tx != null && t?.built ? towerBounds(composeTower(t.style, Math.max(0, t.floors - 2), t.config, t.facingRight !== false)) : null;
-    return {
-      house: { x: layout.houseX, l: layout.houseX + hb.l, r: layout.houseX + hb.r },
-      tower: tx != null ? { x: tx, l: tx + (tb ? tb.l : -150), r: tx + (tb ? tb.r : 150) } : null,
-      groundY: STREET_GROUND_Y,
-      streetStyle: shownStreetStyle(engine),
-    };
-  },
-
-  /** #1008 / #1009: back down the roof's hatch into your house's top floor, at the hatch (room x). */
-  roofBackDown(engine, { floor = 0, x = null } = {}) {
-    return goToHouseFloor(engine, floor, x);
-  },
-
   homeStreetStyle(engine) {
     return currentStreetStyle(engine);
   },

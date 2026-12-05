@@ -75,11 +75,6 @@ async function landingFor(hall) {
   return jumpLanding({ ...exit, label: exit.label || streetLabel(exit.tsid) });
 }
 
-/** Forget the roof the feet last stood on (features/roof-scene-feature.js: its jump off lands by itself). */
-export function clearRoofWatch() {
-  roofWatch = null;
-}
-
 /**
  * The landing after a jump off (the balcony's fall onto its tower's street, or a roof's onto the street
  * under it): a thump, a happy face and, the very first time for each, one quiet Activity line.
