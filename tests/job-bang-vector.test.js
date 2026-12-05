@@ -2,7 +2,7 @@
 // the 5x19 quest_bubble_active.png at street zoom), same teal and outline, inside the icon's box.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { JOB_BANG, JOB_INDICATOR_LOOK, drawJobBang } from '../public/js/job-indicator.js?v=fc078f9f';
+import { JOB_BANG, JOB_INDICATOR_LOOK, drawJobBang } from '../public/js/job-indicator.js?v=2574e8a4';
 
 function recorder() {
   const calls = [];
@@ -29,10 +29,11 @@ describe('the project bubble "!"', () => {
     assert.ok(JOB_BANG.bar.bottom < JOB_BANG.dot.y - JOB_BANG.dot.ry, 'a gap between bar and dot');
   });
 
-  it('uses the shape, baked smooth, instead of stretching the picture', async () => {
+  it('uses the shape, painted smooth at 8x once (#1013), instead of stretching the picture', async () => {
     const { readFileSync } = await import('node:fs');
     const src = readFileSync(new URL('../public/js/job-indicator.js', import.meta.url), 'utf8');
-    assert.match(src, /drawJobBang\(new PIXI\.Graphics\(\)\)/);
-    assert.match(src, /cacheAsTexture\(\{ resolution: 8, antialias: true \}\)/);
+    assert.match(src, /drawJobBang\(\{/, 'the shape, drawn on a canvas');
+    assert.match(src, /export const JOB_BANG_RESOLUTION = 8;/);
+    assert.match(src, /const bangTex = jobBangTexture\(PIXI\);/);
   });
 });
