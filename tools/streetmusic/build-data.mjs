@@ -81,6 +81,7 @@ export const PLACES = {
   home_firebogs: 'the Firebogs home street',
   asslandia: 'Shim Shiri',
   autumn_day: 'An Autumn Day',
+  purple_location: 'Le Voyage Violet',
   street_savanna1: null,
   street_uralia1: null,
   street_firebogs1: null,

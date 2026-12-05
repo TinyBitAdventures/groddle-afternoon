@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4dc81028';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3855a93d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -8951,9 +8951,12 @@ function setAmbientForStreet(street, opts = {}) {
     applyMute();
     return;
   }
+  // #1025: a place's own music_file stops with a 1 s fade as you leave it (location.js 981-982
+  // announce_music_stop(music_file, 1)); the street set's crossfade otherwise.
+  const outSec = String(ambientThemeId).startsWith('street:') && ambientThemeId !== theme ? LOCATION_MUSIC_STOP_FADE_SEC : STREET_TRACK_FADE_SEC;
   ambientPlaylistState = { theme, tracks: list.tracks, index: list.start, loop: list.loop, gapSec: list.gapSec || 0 };
   ambientThemeId = theme;
-  startStreetTrack(list.tracks[list.start], list.loop, STREET_TRACK_FADE_SEC);
+  startStreetTrack(list.tracks[list.start], list.loop, STREET_TRACK_FADE_SEC, outSec);
 }
 
 /**
@@ -9012,12 +9015,12 @@ function streetMusicVoice(url, loop) {
 /** Street loops up to this long loop from a decoded buffer (gapless); longer ones stream. */
 const STREET_LOOP_BUFFER_MAX_SEC = 60;
 
-function startStreetTrack(url, loop, fadeSec) {
+function startStreetTrack(url, loop, fadeSec, outSec = STREET_TRACK_FADE_SEC) {
   const prev = audio.music;
   if (prev && !prev.stopped) {
     // Fade out the previous track (linear, so it ends at exactly 0), then let it go.
-    fadeGain(prev.gain.gain, 0, STREET_TRACK_FADE_SEC, audio.ctx);
-    prev.stop(STREET_TRACK_FADE_SEC + 0.05);
+    fadeGain(prev.gain.gain, 0, outSec, audio.ctx);
+    prev.stop(outSec + 0.05);
   }
   ambientTrackUrl = url;
   if (app?.canvas) app.canvas.dataset.ambientTrack = url;
@@ -9073,6 +9076,8 @@ const audioSettings = () => ({ muted: state.muted, music: musicLevel(), effects:
 const STREET_MUSIC_MIX = 0.26;
 /** The street music's crossfade, and a change of its mix (a cue's duck, a quiet street). */
 const STREET_TRACK_FADE_SEC = 0.85;
+/** #1025: a location's music_file stops with a 1 s fade on leaving (location.js 981-982, announce_music_stop 1). */
+const LOCATION_MUSIC_STOP_FADE_SEC = 1;
 const STREET_MIX_FADE_SEC = 0.3;
 /** A slider moved: remember it and apply it to the playing buses at once. */
 function setAudioLevel(kind, value) {
