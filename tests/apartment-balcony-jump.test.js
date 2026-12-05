@@ -38,7 +38,7 @@ const read = (p) => readFileSync(join(root, 'public', p), 'utf8');
 const { APARTMENT, apartmentCameraLeft, apartmentFloorLines, apartmentLedgeLines, apartmentLedgeY, apartmentOutside } = await import('../public/js/apartment.js?v=7299111c');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=df91afd0');
 const { QUARTERS } = await import('../public/js/quarter.js?v=b1724c55');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3e9f97a9');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=3e2573e6');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=b8ea30df');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=af87f39f');
 const jump = await import('../public/js/balcony-jump.js?v=187a8406');

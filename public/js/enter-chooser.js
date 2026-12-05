@@ -169,10 +169,16 @@ export function enterPromptLabel(plan, fallback = 'interact') {
  * on a computer the hint is for the keyboard chain's thing (`recent`) or the thing under the mouse
  * (`hover`: with Enter while Enter takes it, `hoverInReach`, else its name alone). The walk-past
  * chip over the nearest thing ("Tap · choose from 4") is kept on a phone only, where it is how
- * Act's choices are found (the inventions register: enter-walk-past-chip).
+ * Act's choices are found (the inventions register: enter-walk-past-chip). A target with noHoverName
+ * is never picked (#1001).
  * @returns {{ target: any, via: 'recent' | 'hover' | 'name' | 'walk-past' } | null}
  */
 export function enterHintPick({ recent = null, hover = null, hoverInReach = false, nearest = null, phone = false } = {}) {
+  // #1001: a thing Glitch gave no tip (noHoverName: the street toys, clickable_broadcaster.js's empty
+  // tooltip) is never the chip's, under the mouse, just clicked or nearest; it keeps its label elsewhere.
+  if (recent?.noHoverName) recent = null;
+  if (hover?.noHoverName) hover = null;
+  if (nearest?.noHoverName) nearest = null;
   if (recent) return { target: recent, via: 'recent' };
   if (hover && hoverInReach) return { target: hover, via: 'hover' };
   if (phone) return nearest ? { target: nearest, via: 'walk-past' } : null;

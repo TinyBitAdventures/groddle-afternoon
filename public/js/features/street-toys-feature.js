@@ -115,6 +115,9 @@ function spawn(engine, street) {
       classId: CLASS_ID,
       // Never the raw class id on a hover (release review 2026-12-03): the street's word for its toys.
       label: toy.label || def.label || 'Light',
+      // #1001: but no chip names it. clickable_broadcaster.js had an empty tooltip (59, 168), and Glitch
+      // drew no tip without one (Itemstack.as 553-563); enterHintPick skips it.
+      noHoverName: true,
       subtitle: '',
       sprite,
       clickOnly: true,
