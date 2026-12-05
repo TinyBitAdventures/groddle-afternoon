@@ -57,14 +57,14 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=ebc47f4c';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=4bc735a5';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=47d86530';
 import { homeStreetLayout } from '../home-cultivation.js?v=1c9647f6';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=ce3eea6e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=ce03a441';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=70142731';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e2021dc4';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import {
@@ -90,6 +90,7 @@ import {
   blockLots,
   blockOf,
   lotHouseOf,
+  friendApartment,
   homeArm,
   isQuarterLot,
   apartmentQuarterAt,
@@ -113,7 +114,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=3eabb948';
+} from '../quarter.js?v=08dad202';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -1320,6 +1321,17 @@ export const quarterFeature = {
   /** home-street-mp-feature's quarter arm: go to the owner's lot ({ street, lot }). */
   quarterGo(heldRow, engine) {
     if (!homeArm(heldRow)) return null;
+    goToLot(engine, heldRow);
+    return true;
+  },
+
+  /**
+   * #1024 (home-street-mp-feature): a friend's house door's "Go to <name>'s apartment": to their
+   * apartment's floor, standing at its door (lotArrival, as your own apartment shortcut goes), a plain
+   * street move with its loading card. Null for anything but an apartment (friendApartment).
+   */
+  friendApartmentGo(heldRow, engine) {
+    if (!friendApartment(heldRow)) return null;
     goToLot(engine, heldRow);
     return true;
   },

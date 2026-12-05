@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { DEFAULT_DESTINATIONS, DESTINATIONS, SMUGGLER_STREETS, chooseDestination, destinationPool, sourceKey } from '../public/js/smuggling.js?v=2fde7da3';
 import { applyStreetIndex, resolveIndexTsid } from '../public/js/street-loader.js?v=27d96846';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=4fbb1701';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=69144147';
 import { NO_RIDE_SOURCES, createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=d76a3c2c';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=0d267c70';
 import { loadStreetGraph, roadsFor } from '../public/js/street-graph.js?v=cc65fda1';

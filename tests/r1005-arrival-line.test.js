@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { timestampForGameHour } from '../public/js/game-day.js?v=1d62b128';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=d6a506a0';
-import { QUARTERS } from '../public/js/quarter.js?v=3eabb948';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=ec793c2c';
+import { QUARTERS } from '../public/js/quarter.js?v=08dad202';
 
-const mod = await import('../public/js/arrival-line.js?v=25309ad0').catch(() => ({}));
+const mod = await import('../public/js/arrival-line.js?v=43cb50fb').catch(() => ({}));
 const at = (h, m = 0) => timestampForGameHour(Date.now(), h, m);
 
 describe('#1005 the arrival line follows the clock', () => {

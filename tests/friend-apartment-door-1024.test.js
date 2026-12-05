@@ -1,0 +1,297 @@
+/**
+ * #1024 (flask, 2026-12-05): from a friend's home street she used to reach their apartment through the
+ * signpost's Quarter arm, which v0.88 took away on purpose (#854: the sign names Quarter lots only).
+ * Austin 2026-12-05: "keep the sign for houses only however visiting someone's house also gives us a
+ * way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their
+ * apartment? Or maybe a small building icon to show they have an apartment." (inventions
+ * friend-apartment-door.)
+ *
+ * - The sign stays houses only (js/quarter.js homeArm).
+ * - On another player's home street, when they hold an apartment, their house door's menu has a second
+ *   verb after Go inside / Knock: "Go to <name>'s apartment" (features/home-street-mp-feature.js
+ *   extraVerbs on neighbours-mp-feature's door), which goes to that apartment's floor standing at its
+ *   door (features/quarter-feature.js friendApartmentGo: lotArrival, the apartment shortcut's arrival),
+ *   a plain street move. Never on your own home street; none when they hold no apartment.
+ * - A small tower beside that door (js/apartment-tower-look.js towerMark: the Home window's tower
+ *   picture, Tiny Speck's decos) only while they hold one.
+ * - The site sends the apartment on the home street's answer (groddle-afternoon-site src/HomeStreet.php
+ *   `apartment`, src/Quarter.php apartmentFor), and keeps it back from one who may not read the owner's
+ *   hidden door name (nameShownTo), as a blocked player gets no home street at all.
+ *
+ * Run: node --test tests/friend-apartment-door-1024.test.js
+ */
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { join } from 'node:path';
+
+import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
+import { HAS_PHP, PHP, phpSkip } from './php.js';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=93e68459';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=4bc735a5';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c8e00cc0';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=0d428216';
+import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=08dad202';
+import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=fa8639ab';
+import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=27d96846';
+import { Display, FakeEl, fakePixi } from './fake-scene.js';
+
+const root = join(import.meta.dirname, '..');
+const pub = join(root, 'public');
+const read = (p) => readFileSync(join(pub, p), 'utf8');
+const street = (tsid) => JSON.parse(read(`assets/streets/${tsid}.json`));
+const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+
+const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
+const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
+const ME = { id: 1, name: 'Bo' };
+const NUB = { id: 7, name: 'nubbins' };
+const NUB_VIEW = { owner: NUB, home: { owned: true, style: 'meadow' }, homes: { decor: { placed: [] }, cult: { items: [] } }, key: false, pass: '', random: false, butler: null };
+const FRIENDS = [{ position: 0, id: 9, name: 'Cy' }];
+
+describe('the sign stays houses only; the door names the apartment (js/quarter.js)', () => {
+  it('no Quarter arm for an apartment (#854 kept)', () => {
+    assert.equal(homeArm({ street: GT2, lot: 260 }), null);
+  });
+
+  it('friendApartment: an apartment\'s words, floor, door and tower; nothing for a Quarter lot', () => {
+    assert.deepEqual(friendApartment({ street: GT2, lot: 260 }), { label: '260 Gregarious Towers', tsid: GT2, lot: 260, tower: 'gregarious' });
+    assert.equal(friendApartment({ street: SD1, lot: 170 }).label, '170 Sabudana Drama Towers');
+    assert.equal(friendApartment({ street: 'GQRMM1100BLOCK1', lot: 1105 }), null, 'a Quarter lot is the sign\'s, not the door\'s');
+    assert.equal(friendApartment(null), null);
+    assert.equal(friendApartment({ street: GT2, lot: 1105 }), null, 'a door the floor does not have');
+    assert.equal(APARTMENT_TEXT.friendVerb("nubbins'"), "Go to nubbins' apartment");
+  });
+});
+
+describe('a friend\'s house door (home-street-mp-feature, the real session)', () => {
+  const saved = {};
+  let engine;
+  let home;
+  let answers;
+  const went = [];
+  const door = { x: 1400, y: 870, height: 162 };
+
+  before(() => {
+    for (const k of ['document', 'fetch', 'groddleHomeStreet', 'GRODDLE_MP_BOOT', 'PIXI']) saved[k] = globalThis[k];
+    globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
+    globalThis.GRODDLE_MP_BOOT = { nonce: 'abcdef0123' };
+    globalThis.PIXI = fakePixi;
+    answers = {};
+    globalThis.fetch = async (url) => {
+      const path = String(url).replace('https://groddle.localhost/wp-json/groddle/v1/', '');
+      const out = answers[path] || {};
+      return { status: 200, ok: true, headers: { get: () => null }, json: async () => out };
+    };
+    const client = { state: 'online', me: ME, on: () => () => {}, send: () => true };
+    home = { inHome: false, room: 'street', style: 'meadow' };
+    const entityLayer = new Display();
+    const data = {};
+    engine = {
+      mode: 'multiplayer',
+      started: true,
+      PIXI: fakePixi,
+      entityLayer,
+      data,
+      streetTsid: 'GLI32N0F1UD114O',
+      player: { x: 100, y: 870 },
+      inv: [],
+      pc: { name: ME.name, currants: 100000 },
+      query: (hook, ...args) => {
+        if (hook === 'realtimeClient') return client;
+        if (hook === 'friendApartmentGo') { went.push(args[0]); return true; }
+        return null;
+      },
+      param: () => null,
+      homeContext: () => home,
+      setData(k, v) { data[k] = v; },
+      toast() {},
+      pushActivity() {},
+      achievement() {},
+      save() {},
+      register(t) { return t; },
+      clear() {
+        for (const s of [...entityLayer.children]) entityLayer.removeChild(s);
+        homesFeature.onStreetClear(engine);
+        homeStreetMpFeature.onStreetClear(engine);
+      },
+    };
+    homeStreetMpFeature.onTick(16, 1, engine);
+  });
+
+  after(() => {
+    for (const [k, v] of Object.entries(saved)) {
+      if (v === undefined) delete globalThis[k];
+      else globalThis[k] = v;
+    }
+  });
+
+  async function visitNub() {
+    engine.clear();
+    home = { inHome: false, room: 'street', style: 'meadow' };
+    engine.streetTsid = visitSceneTsid(NUB.id, 'street');
+    assert.equal(homeStreetMpFeature.homeStreetVisit({ owner: NUB.id, name: NUB.name, room: 'street', key: false, view: NUB_VIEW, spots: { door } }, engine), true);
+    await wait(5);
+  }
+
+  const theDoor = () => ({ classId: VISIT_DOOR_CLASS, featureId: 'neighbours-mp', state: { owner: NUB.id } });
+  const marks = () => engine.entityLayer.children.filter((c) => c.label === 'apartment-mark');
+
+  it('the door class is neighbours-mp-feature\'s own door', () => {
+    assert.match(read('js/features/neighbours-mp-feature.js'), new RegExp(`const CLASS_DOOR = '${VISIT_DOOR_CLASS}';`));
+  });
+
+  it('they hold an apartment: their door gets "Go to nubbins\' apartment" (StringUtil.nameApostrophe) after its own verb, which goes to that door', async () => {
+    answers = { [`homes/${NUB.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], sales: [], quarter: null, apartment: { street: GT2, lot: 260 } } };
+    await visitNub();
+    const verbs = homeStreetMpFeature.extraVerbs(theDoor());
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['go_apartment', "Go to nubbins' apartment", 'Travel to the door of 260 Gregarious Towers', true]]);
+    assert.equal(engine.data.hsFriendApartment, '260 Gregarious Towers');
+    // Still no Quarter arm for it on the sign.
+    assert.equal(engine.data.hsQuarterArm, '');
+    assert.deepEqual(globalThis.groddleHomeStreet.act('signpost'), ['sign_go_0']);
+    went.length = 0;
+    assert.equal(homeStreetMpFeature.runVerbOverride(theDoor(), 'go_apartment'), true);
+    assert.deepEqual(went, [{ street: GT2, lot: 260 }]);
+    // Go inside / Knock stay neighbours-mp-feature's.
+    assert.equal(homeStreetMpFeature.runVerbOverride(theDoor(), 'knock'), null);
+    assert.equal(homeStreetMpFeature.runVerbOverride(theDoor(), 'enter'), null);
+  });
+
+  it('the small tower over their door, only while they hold one', async () => {
+    answers = { [`homes/${NUB.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], sales: [], quarter: null, apartment: { street: GT2, lot: 260 } } };
+    await visitNub();
+    assert.equal(marks().length, 1);
+    const m = marks()[0];
+    assert.equal(m.x, door.x, 'over the door\'s middle');
+    assert.equal(m.y, door.y - door.height - 20, 'its foot clear over the door piece\'s top and its trim');
+    assert.equal(engine.data.hsAptMark, `${m.x},${m.y}`);
+    assert.equal(m._markH, 40, 'small');
+    assert.equal(towerMarkSize('gregarious', 40).h, 40);
+    answers = { [`homes/${NUB.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], sales: [], quarter: null, apartment: null } };
+    await visitNub();
+    assert.equal(marks().length, 0, 'no apartment: no mark');
+  });
+
+  it('no apartment (or an older site that sends none): the door as before', async () => {
+    for (const answer of [{ apartment: null }, {}, { apartment: { street: 'GQRMM1100BLOCK1', lot: 1105 } }]) {
+      answers = { [`homes/${NUB.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], sales: [], quarter: null, ...answer } };
+      await visitNub();
+      assert.equal(homeStreetMpFeature.extraVerbs(theDoor()), null, JSON.stringify(answer));
+      assert.equal(engine.data.hsFriendApartment, '');
+      assert.equal(homeStreetMpFeature.runVerbOverride(theDoor(), 'go_apartment'), null);
+    }
+  });
+
+  it('my own home street: nothing changes', async () => {
+    answers = { [`homes/${ME.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], quarter: null, apartment: { street: GT2, lot: 240 } } };
+    engine.clear();
+    home = { inHome: true, room: 'street', style: 'meadow' };
+    homesFeature.homeScene('street', engine).spawnTargets();
+    engine.streetTsid = 'RH_HOME_EXT';
+    homeStreetMpFeature.onTick(16, 1000 + Math.random(), engine);
+    await wait(5);
+    homeStreetMpFeature.onTick(16, 90000 + Math.random() * 1000, engine);
+    await wait(5);
+    assert.equal(homeStreetMpFeature.extraVerbs({ classId: 'home_door', state: { room: 'street' } }), null);
+    assert.equal(homeStreetMpFeature.extraVerbs(theDoor()), null);
+    assert.equal(engine.data.hsFriendApartment, '');
+    assert.equal(marks().length, 0);
+  });
+});
+
+describe('the trip (features/quarter-feature.js friendApartmentGo)', () => {
+  const saved = {};
+  before(() => {
+    saved.fetch = globalThis.fetch;
+    clearStreetIndex();
+    clearStreetCache();
+    globalThis.fetch = async (url) => {
+      const text = readFileSync(join(pub, String(url).replace(/^\/+/, '').replace(/\?.*$/, '')), 'utf8');
+      return { ok: true, status: 200, json: async () => JSON.parse(text) };
+    };
+    _resetQuarter();
+  });
+  after(() => {
+    globalThis.fetch = saved.fetch;
+    clearStreetIndex();
+    clearStreetCache();
+  });
+
+  it('lands on their floor at their door, on the floor line in front of it, as a plain move (no teleport)', async () => {
+    const trips = [];
+    const engine = { mode: 'multiplayer', setData() {}, param: () => null, toast() {}, pushActivity() {}, query: () => null, enter: async (tsid, opts) => { trips.push([tsid, opts]); return true; } };
+    assert.equal(quarterFeature.friendApartmentGo({ street: GT2, lot: 260 }, engine), true);
+    await wait(30);
+    const s = street(GT2);
+    const at = lotArrival(s, 260);
+    const spot = s.quarter.lots.find((l) => l.lot === 260);
+    assert.deepEqual(trips, [[GT2, { spawnX: at.spawnX, spawnY: at.spawnY }]]);
+    assert.equal(at.spawnX, Math.round(spot.x - s.bounds.l), 'at door 260\'s x');
+    assert.equal(at.spawnY, Math.round(spot.ground - s.bounds.t), 'on the floor in front of it');
+    assert.equal(quarterFeature.friendApartmentGo({ street: 'GQRMM1100BLOCK1', lot: 1105 }, engine), null, 'a Quarter lot is not this way\'s');
+    assert.equal(quarterFeature.quarterGo({ street: GT2, lot: 260 }, engine), null, 'and the sign still never goes to an apartment');
+  });
+});
+
+/* The site (groddle-afternoon-site src/HomeStreet.php, src/Quarter.php apartmentFor) on a throwaway database. */
+
+function mysql() {
+  const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
+  if (env) {
+    const [host, user, ...pass] = env.split(/\s+/);
+    return { host, user, pass: pass.join(' ') };
+  }
+  const cfg = join(homedir(), 'Cove/Sites/groddle.localhost/public/wp-config.php');
+  if (!existsSync(cfg)) return null;
+  const text = readFileSync(cfg, 'utf8');
+  const def = (k) => text.match(new RegExp(`define\\(\\s*'${k}',\\s*'([^']*)'`))?.[1];
+  const host = def('DB_HOST');
+  const user = def('DB_USER');
+  return host && user ? { host, user, pass: def('DB_PASSWORD') || '' } : null;
+}
+const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
+const phpArgs = HAS_PHP && spawnSync(PHP, ['-r', 'exit(class_exists("mysqli") ? 0 : 1);']).status !== 0 ? ['-d', 'extension=mysqli'] : [];
+const db = mysql();
+const reachable = db && HAS_PHP && spawnSync(PHP, [...phpArgs, '-r', 'mysqli_report(MYSQLI_REPORT_OFF); $m = @new mysqli($argv[1], $argv[2], $argv[3]); exit($m->connect_errno ? 1 : 0);', db.host, db.user, db.pass]).status === 0;
+const skipDb = (!HAS_SITE && 'no site repo')
+  || phpSkip('mysqli')
+  || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
+  || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
+
+describe('the site tells a visitor the apartment, unless its door hides the owner\'s name from them (HomeStreet `apartment`)', { skip: skipDb }, () => {
+  let r;
+  before(() => {
+    r = JSON.parse(execFileSync(PHP, [...phpArgs, join(root, 'tests/fixtures/quarter/friend-apartment-door.php'), engineDir, SITE_DIR, pub, db.host, db.user, db.pass], { timeout: 60000 }).toString());
+  });
+  const ada = { street: GT2, lot: 260 };
+  const eve = { street: GT2, lot: 250 };
+
+  it('ran on its own database and dropped it', () => {
+    assert.equal(r.error, undefined, r.error);
+    assert.equal(r.dropped, true);
+  });
+
+  it('a shown name: Eve\'s apartment to everyone who may visit; a blocked player gets no home street at all', () => {
+    for (const as of [7, 9, 10, 11, 12]) assert.deepEqual(r.street[11][as].apartment, eve, `as ${as}`);
+    assert.match(String(r.street[11][8].refused), /blocked/);
+    for (const as of [7, 9, 10, 11, 12]) assert.equal(r.street[11][as].quarter, null, 'no Quarter lot: still no sign arm');
+  });
+
+  it('a hidden name on the door: to Ada, her buddy and her apartment key\'s holder only; the Quarter lot as before', () => {
+    assert.deepEqual(r.street[7][7].apartment, ada, 'the owner');
+    assert.deepEqual(r.street[7][10].apartment, ada, 'Ada on her buddy list');
+    assert.deepEqual(r.street[7][12].apartment, ada, 'her apartment\'s key');
+    assert.equal(r.street[7][8].apartment, null, 'a stranger');
+    assert.equal(r.street[7][9].apartment, null, 'her house key is not her apartment\'s');
+    assert.equal(r.street[7][11].apartment, null);
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[7][as].quarter, { street: 'GQRMM1200BLOCK1', lot: 1205 });
+  });
+
+  it('no apartment: null (never what was paid)', () => {
+    for (const as of [7, 8, 9]) assert.equal(r.street[8][as].apartment, null);
+    assert.equal(JSON.stringify(r.street).includes('paid'), false);
+  });
+});

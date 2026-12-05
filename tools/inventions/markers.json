@@ -602,7 +602,9 @@
     "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside"
   },
   "public/js/features/home-street-mp-feature.js": {
+    "invented: * #1024 (ours, Austin 2026-12-05; inventions friend-apartment-door): the apartment the owner": "friend-apartment-door",
     "invented: street's quarter arm (ours, Austin 2026-11-27; inventions home-quarter-arm): when": "home-quarter-arm",
+    "ours: * #1024 (ours, Austin 2026-12-05; inventions": "friend-apartment-door",
     "ours: * Ours (Austin 2026-11-27): when the owner holds a lot": "home-quarter-arm",
     "ours: * Ours (Austin 2026-12-05): my floor under construction": "tower-floor-cancel",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
@@ -1592,7 +1594,10 @@
     "ours: 'Someone else has just claimed that lot.', // ours": "shared-quarter-lots",
     "ours: 'The Quarter can not be reached right now.', // ours": "shared-quarter-lots",
     "ours: (homestreet_ticket_dispenser.js base_cost 0). Ours,": "housing-prices",
+    "ours: (label) => `Travel to the door of ${label}`, // ours": "friend-apartment-door",
     "ours: (name, label) => `${name}'s lot, ${label}`, // ours": "home-quarter-arm",
+    "ours: (whose) => `Go to ${whose} apartment`, // ours": "friend-apartment-door",
+    "ours: * #1024 (ours, Austin 2026-12-05: \"visiting someone's house": "friend-apartment-door",
     "ours: * An apartment's words where a lot's differ (ours; Glitch's own were \"Purchase location for": "tower-apartments",
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27): for the owner's lot ({": "home-quarter-arm",
     "ours: * takes (ours: no Bortola quarter template": "bortola-quarter-block",
@@ -1612,6 +1617,7 @@
     "ours: giveUpVerb: 'Give up this apartment', // ours": "tower-apartments",
     "ours: giveUpVerb: 'Give up this lot', // ours (a lot claimed free: nothing comes": "housing-prices",
     "ours: homeVerb: 'Go to your home street', // ours": "shared-quarter-lots",
+    "ours: house door leads to their apartment too (ours). `whose`: \"Ada's\",": "friend-apartment-door",
     "ours: it up brings (pols_sellHouse, factor 0.8): ours.": "housing-prices",
     "ours: lot for ${currantsText(price)} currants?`, // ours": "housing-prices",
     "ours: noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours": "shared-quarter-lots",
