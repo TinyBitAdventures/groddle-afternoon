@@ -74,7 +74,9 @@ describe('#669 point 3: no walk-past chip on a computer', () => {
     assert.match(game, /reachGlowTargets\(near, \{ hover: hoverTarget, climbing: climb\.active \}\)/);
     // #712: a target's rims, one per art part (a Container's art Sprites too).
     assert.match(game, /reachGlows\.set\(t, addTargetRims\(t\)\)/);
-    assert.match(game, /dropReachGlow\(target\);\s*target\._hoverGlow = addTargetRims\(target\);/);
+    // hl1205: the hover takes the reach glow's rim (one rim, one owner) and hands it back.
+    assert.match(game, /target\._hoverGlow = takeReachGlow\(target\) \|\| addTargetRims\(target\);/);
+    assert.match(game, /if \(!handBackHoverRims\(t, rims\)\) dropRims\(rims\);/);
     assert.match(game, /run\('reach glow', updateReachGlow\);/);
     // A computer is what the phone gate does not call a phone (play/index.html GRODDLE_DEVICE).
     assert.match(game, /const TOUCH_PHONE = isPhoneDevice\(window\);/);
