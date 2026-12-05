@@ -148,7 +148,7 @@ describe('the deco catalog (tools/builder/deco-catalog.mjs, assets/content/deco-
     // + 4 with 3x files from the sharpness round (Firebog ground fronts, 2026-11-12); + 8 SWF renders of exports that lost a bitmap fill (G1169);
     // - 21 whose only hard edges were FFDec's seams, now sealed, so 3x adds nothing over the 2x file (G1162);
     // + 18 SWF renders of low-resolution exports (G1172); + the apartment door (apartments, 2026-11-29); + apartment_room (2026-11-30)
-    assert.equal(cat.decos.filter((d) => d.hires).length, 2352); // + the five Alakol houses (2026-12-04)
+    assert.equal(cat.decos.filter((d) => d.hires).length, 2354); // + the five Alakol houses (2026-12-04); + the two Jethimadh tower lock doors, rendered from firebog.swf (222320a3aec)
     assert.equal(cat.decos.filter((d) => d.animated).length > 0, true);
   });
 

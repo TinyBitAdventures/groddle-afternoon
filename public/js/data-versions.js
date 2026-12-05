@@ -8,7 +8,7 @@
     epoch: '5630c2d6',
     files: {
       "assets/audio/sfx/RUBE_APPEARS.mp3": "2b92106a",
-      "assets/content/deco-catalog.json": "829182c1",
+      "assets/content/deco-catalog.json": "52454033",
       "assets/content/loading-images.json": "5f59a414",
       "assets/content/making-items.json": "f531bc5b",
       "assets/content/puzzle-triggers.json": "46d4b393",
