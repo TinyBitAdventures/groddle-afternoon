@@ -60,7 +60,7 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { donationValueFor } from '../shrines.js?v=fd580a1b';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
@@ -478,7 +478,8 @@ function setRookedClip(row, step) {
   if (!cadence) return;
   const [clip, hold] = step < 0 ? cadence.start : cadence.cycle[step % cadence.cycle.length];
   const def = ROOK_SHEETS[clip];
-  const frames = def ? loader.frames(def) : [];
+  // #1006: none while the sheet loads (lite mode): the pose before holds, asked again next step.
+  const frames = def ? loader.clip(def) : [];
   if (!frames.length) return;
   const loop = ROOKED_LOOPERS.includes(clip);
   row.step = step;
@@ -503,7 +504,7 @@ function placeHalo(row) {
 }
 
 function addHalo(engine, row) {
-  if (!loader?.ready(ROOK_SHEETS.halo) || row.halo) return;
+  if (!loader || row.halo || !loader.clip(ROOK_SHEETS.halo).length) return;
   const { PIXI } = engine;
   const halo = new PIXI.AnimatedSprite(loader.frames(ROOK_SHEETS.halo));
   anchorBottomCentre(halo, 'held');
@@ -577,10 +578,13 @@ function updateRookedVisuals(engine) {
     if (row.target.classId === 'npc_kitty_chicken') {
       spr.x = row.saved.x;
       spr.y = row.saved.y;
-      const sad = loader?.frames(ROOK_SHEETS.kittySad);
+      const sad = loader?.clip(ROOK_SHEETS.kittySad);
       if (sad?.length && spr.textures?.[0] !== sad[0]) setRookedClip(row, row.step);
     }
     if (row.clip && t >= row.clipAt) setRookedClip(row, row.step + 1);
+    // #1006: the first rooked pose and the halo wait for their sheets (lite mode): asked again here.
+    if (!row.clip) setRookedClip(row, -1);
+    if (!row.halo) addHalo(engine, row);
     // Online it lies where its shared path stopped, whichever came first to this page: the Rook's
     // word or the path's.
     const shared = rookedPathPoint(spr);
@@ -882,10 +886,12 @@ function setHeadClip(clip, { once = false, lockMs = 0 } = {}) {
   const head = ui?.head;
   if (!head || !loader) return;
   const def = ROOK_SHEETS[`head_${clip}`];
-  if (!def || !loader.ready(def)) return;
+  if (!def) return;
   if (ui.headClip === clip && !once) return;
   if (now() < ui.headLock && !once) return;
-  head.textures = loader.frames(def);
+  const frames = loader.clip(def);
+  if (!frames.length) return;
+  head.textures = frames;
   head.loop = !once;
   head.animationSpeed = pixiSpeed(24);
   head.onComplete = null;

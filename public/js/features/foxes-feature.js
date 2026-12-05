@@ -52,7 +52,7 @@ import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getToolCondition } from '../tools.js?v=4fd24b95';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=26140fed';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { followFloorY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=352e8bfa';
 import {
@@ -255,13 +255,15 @@ function animated(engine, def, { loop = true, fps = 30 } = {}) {
   return spr;
 }
 
+/** #1006: switch a shown sprite once the clip's sheet is there (false while it loads: the clip before holds). */
 function setClip(engine, sprite, def, { loop = true, fps = 30 } = {}) {
-  const frames = loader.frames(def);
-  if (!frames.length) return;
+  const frames = loader.clip(def);
+  if (!frames.length) return false;
   sprite.textures = frames;
   sprite.loop = loop;
   sprite.animationSpeed = pixiSpeed(fps);
   sprite.gotoAndPlay(0);
+  return true;
 }
 
 function buildRanger(engine) {
@@ -297,8 +299,7 @@ function buildRanger(engine) {
 
 function rangerClip(engine, clip, loop = false) {
   if (!ranger || ranger.clip === clip) return;
-  ranger.clip = clip;
-  setClip(engine, ranger.sprite, FOX_SHEETS.ranger[clip], { loop });
+  if (setClip(engine, ranger.sprite, FOX_SHEETS.ranger[clip], { loop })) ranger.clip = clip;
 }
 
 function buildFoxView(engine, entity) {
@@ -331,9 +332,9 @@ function placeFox(engine, entity) {
   sprite.scale.set(FOX_SCALE * (fox.dir === 'right' ? -1 : 1), FOX_SCALE);
   const now = Date.now();
   const want = now < entity.flashUntil ? 'brushed' : FOX_CLIP[fox.state] || 'run';
-  if (want !== entity.clip) {
+  // #1006: tried again each frame until its sheet is there.
+  if (want !== entity.clip && setClip(engine, sprite, FOX_SHEETS[entity.skin][want], { loop: LOOPING.has(want) || want === 'brushed', fps: want === 'brushed' ? 12 : 30 })) {
     entity.clip = want;
-    setClip(engine, sprite, FOX_SHEETS[entity.skin][want], { loop: LOOPING.has(want) || want === 'brushed', fps: want === 'brushed' ? 12 : 30 });
   }
   if (fox.leaving) sprite.alpha = Math.max(0.35, sprite.alpha - 0.004);
 }

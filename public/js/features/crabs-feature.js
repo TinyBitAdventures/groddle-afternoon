@@ -44,7 +44,7 @@
  * played. &crabautoplay=...,radioquest answers the offer with Deal!
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=3be7988a';
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=868d91ec';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';
@@ -159,7 +159,9 @@ function memoryFor(engine, key, tsid = engine.streetTsid) {
 
 function setClip(crab, state) {
   const def = SHEETS[state];
-  const frames = def ? loader.frames(def) : [];
+  // #1006: a sheet still loading (lite mode) leaves the clip it shows; tickCrabs switches when it lands.
+  const frames = def ? loader.clip(def) : [];
+  crab.wantClip = frames.length ? null : state;
   if (!frames.length || !crab.sprite || crab.sprite.destroyed) return;
   crab.clip = state;
   crab.sprite.textures = frames;
@@ -613,6 +615,7 @@ function tickCrabs(engine, dtMs) {
   const p = engine.player;
   for (const crab of crabs) {
     if (crab.sprite.destroyed) continue;
+    if (crab.wantClip && loader.ready(SHEETS[crab.wantClip])) setClip(crab, crab.wantClip);
     const shared = crab.sprite._walkerPath?.();
     if (shared) walkShared(engine, crab, shared, Math.min(dtMs, 100));
     else if (crab.mode === 'walk') walk(engine, crab, Math.min(dtMs, 100));

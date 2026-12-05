@@ -71,7 +71,7 @@ before(async () => {
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
   T = await import('../public/js/textures.js?v=612c749b');
-  SS = await import('../public/js/sprite-sheets.js?v=a5813f78');
+  SS = await import('../public/js/sprite-sheets.js?v=8f5be1c4');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -122,16 +122,23 @@ describe('G663: a lazy source loads on its first draw, or when someone waits for
     T.textureFromUrl('assets/sprites/quests/lazy-c.webp', { lazy: true });
     assert.equal(T.lazyLoadStats().woken, before);
   });
-  it('the features\' sheet loader hands out a lazy sheet at once in lite mode, with its frames', async () => {
+  it('the features\' sheet loader registers a lazy sheet at once in lite mode, loading nothing; ready once loaded (#1006)', async () => {
     SS.setLazySheets(true);
     try {
       const loader = SS.createSheetLoader(globalThis.PIXI);
       const def = { path: 'assets/sprites/rooks/lazy-head.webp', fw: 10, fh: 10, cols: 2, frames: 4 };
       const base = await loader.load(def);
       assert.equal(T.isLoaded(base), false, 'not loaded until drawn');
+      assert.equal(loader.has(def), true);
+      // #1006: on its placeholder it is not ready, so no clip switch lands on blank frames.
+      assert.equal(loader.ready(def), false);
+      assert.equal(loader.frames(def).length, 4, 'a sprite being made may start on it');
+      assert.equal(requested.filter((u) => u.includes('lazy-head')).length, 0, 'R59/G663: nothing loaded before a draw or a switch asks');
+      assert.deepEqual(loader.clip(def), []);
+      assert.equal(requested.filter((u) => u.includes('lazy-head')).length, 1, 'a switch asking loads it');
+      await tick();
       assert.equal(loader.ready(def), true);
-      assert.equal(loader.frames(def).length, 4);
-      assert.equal(requested.filter((u) => u.includes('lazy-head')).length, 0);
+      assert.equal(loader.clip(def).length, 4);
     } finally {
       SS.setLazySheets(false);
     }

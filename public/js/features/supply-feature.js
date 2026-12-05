@@ -88,7 +88,7 @@ import {
   stillWaitsToStart,
 } from '../machines.js?v=17f9b9ce';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
-import { createSheetLoader } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader } from '../sprite-sheets.js?v=8f5be1c4';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=58764dc1';
 import {
   BUREAUCRACY_ITEMS,
@@ -399,11 +399,9 @@ function drawStills(engine, now) {
       d.since = busy ? collecting.at : now;
     }
     const def = stillSheetDef(look);
-    if (!sheets.ready(def)) {
-      sheets.load(def);
-      continue;
-    }
-    const frames = sheets.frames(def);
+    // #1006: frames once the sheet is there (lite mode starts its load here); the resting art meanwhile.
+    const frames = sheets.clip(def);
+    if (!frames.length) continue;
     const tex = frames[stillArtFrame(look, now - d.since)];
     if (!tex) continue;
     d.art.texture = tex;

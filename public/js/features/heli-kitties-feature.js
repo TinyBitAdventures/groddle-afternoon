@@ -40,7 +40,7 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { followPath } from '../street-creatures.js?v=9b37c648';
 import { followFloorY, landingY, nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog, wildlifeFor } from '../wildlife.js?v=352e8bfa';
@@ -130,7 +130,8 @@ function world(engine) {
 
 function setClip(entity, clip) {
   if (entity.clip === clip || !entity.sprite || entity.sprite.destroyed) return;
-  const frames = loader.frames(KITTY_SHEETS[clip] || KITTY_SHEETS['3fly']);
+  // #1006: none while the sheet loads (lite mode): the clip it shows holds and the tick asks again.
+  const frames = loader.clip(KITTY_SHEETS[clip] || KITTY_SHEETS['3fly']);
   if (!frames.length) return;
   entity.clip = clip;
   entity.sprite.textures = frames;

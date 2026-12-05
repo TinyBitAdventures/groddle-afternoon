@@ -94,7 +94,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=1b5c6e62';
 import { worldToScreen } from '../street-model.js?v=a9a05f9d';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { textureFromUrl } from '../textures.js?v=612c749b';
-import { createSheetLoader } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader } from '../sprite-sheets.js?v=8f5be1c4';
 import {
   LOW_FUEL_BUBBLE_MS,
   LOW_FUEL_LINE,

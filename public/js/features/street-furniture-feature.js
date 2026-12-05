@@ -39,7 +39,7 @@
  * neighbourChore, neighbourLetters, furnitureLast.
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -132,8 +132,8 @@ import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteVie
 import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=94e5be39';
 import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=0004bbc9';
 import { textureFromUrl } from '../textures.js?v=612c749b';
-import { butlerApi } from './butler-feature.js?v=c7e74f7d';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=a71ea753';
+import { butlerApi } from './butler-feature.js?v=b6343e20';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=afd7336b';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
@@ -641,7 +641,8 @@ function writeOnPaper(engine) {
 
 function setMailboxClip(engine, entity, clip) {
   if (entity.clip === clip || !entity.sprite || entity.sprite.destroyed) return;
-  const frames = loader.frames(MAILBOX_SHEETS[clip] || MAILBOX_SHEETS.idle);
+  // #1006: none while the sheet loads (lite mode): the clip it shows holds.
+  const frames = loader.clip(MAILBOX_SHEETS[clip] || MAILBOX_SHEETS.idle);
   if (!frames.length) return;
   entity.clip = clip;
   entity.sprite.textures = frames;

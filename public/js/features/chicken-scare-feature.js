@@ -35,11 +35,11 @@
  * chickenSquawks, chickenScareRolls, chickenFlying, chickenScareMode (flight | hop).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { ANIMAL_PATROL } from '../street-ecology.js?v=a5a21638';
 import { forcedRoll } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdSad } from './animal-mood-feature.js?v=59784e89';
+import { animalCrowdSad } from './animal-mood-feature.js?v=d6628677';
 import {
   CHICKEN_CLASS,
   CHICKEN_HOP,
@@ -72,6 +72,10 @@ const LOST_DROP = 900;
 
 let loader = null;
 let sheetsAsked = false;
+/** #1006: the scare's sheets asked for on this street (a player came near a Chicken). */
+let scareWarmed = false;
+/** #1006 lite mode: within this many px of a Chicken the scare's sheets start loading. */
+const WARM_NEAR_PX = 360;
 let inside = new WeakMap();
 let offeredAt = new WeakMap();
 /** target -> { flight, startX, startY, clip } */
@@ -100,8 +104,9 @@ function birdScale(spr) {
   return Math.abs(Number(spr.baseScale) || Number(spr.scale?.y) || 1);
 }
 
+/** #1006: frames of a clip whose picture is there (none while it loads: the bird keeps its clip). */
 function clipFrames(name) {
-  return loader ? loader.frames(CHICKEN_SCARE_SHEETS[name]) : [];
+  return loader ? loader.clip(CHICKEN_SCARE_SHEETS[name]) : [];
 }
 
 /** Whether the sprite still shows one of this feature's clips (another feature may have taken it). */
@@ -112,13 +117,35 @@ function showsOurs(spr, rec) {
 function setClip(spr, rec, name, { loop = true, onComplete = null } = {}) {
   if (rec.frames && !showsOurs(spr, rec)) return;
   const frames = clipFrames(name);
-  if (!frames.length || typeof spr.gotoAndPlay !== 'function') return;
+  if (typeof spr.gotoAndPlay !== 'function') return;
+  // #1006: its sheet still loading (a phone's lazy sheets): the walk (or the clip before) holds and
+  // the switch is made when the picture lands (retryClip), never onto the blank placeholder.
+  rec.pending = frames.length ? null : { name, loop, onComplete };
+  if (!frames.length) return;
   rec.frames = frames;
   spr.textures = frames;
   spr.loop = loop;
   spr.animationSpeed = pixiSpeed(CHICKEN_SCARE_FPS);
   spr.onComplete = onComplete;
   spr.gotoAndPlay(0);
+}
+
+/** #1006: a clip asked for while its sheet loaded, switched to once it is there. */
+function retryClip(spr, rec) {
+  const p = rec.pending;
+  if (p && loader?.ready(CHICKEN_SCARE_SHEETS[p.name])) setClip(spr, rec, p.name, p);
+}
+
+/** #1006: a player near a Chicken may scare it: its flight's sheets load ahead (lite mode loads on use). */
+function warmScare(engine, p) {
+  if (scareWarmed || !loader) return;
+  for (const target of chickens(engine)) {
+    const spr = target.sprite;
+    if (!spr || Math.abs(spr.x - p.x) > WARM_NEAR_PX || Math.abs(spr.y - p.y) > WARM_NEAR_PX) continue;
+    scareWarmed = true;
+    for (const def of Object.values(CHICKEN_SCARE_SHEETS)) loader.want(def).catch(() => null);
+    return;
+  }
 }
 
 /** The walk again, as game.js spawnChickens and the husbandry feature's sprites play it. */
@@ -235,6 +262,7 @@ function stepFlights(engine, dtMs) {
       f.landedMs = 0;
       events.push('landed');
     }
+    retryClip(spr, rec);
     spr.x = f.x;
     // Landed, its measured feet on the floor (js/sprite-feet.js; R12: no 2 px into the line).
     spr.y = f.y;
@@ -253,6 +281,7 @@ function stepHops(engine) {
       continue;
     }
     const ms = now - rec.at;
+    if (ms < CHICKEN_HOP.ms) retryClip(spr, rec);
     if (ms >= CHICKEN_HOP.ms) {
       endHop(engine, target);
       continue;
@@ -342,6 +371,7 @@ function checkCollisions(engine) {
   // The player's move runs the test (main.js doXYMove, pc.apiSetXY).
   const moved = lastPlayer != null && (Math.abs(p.x - lastPlayer.x) > 0.01 || Math.abs(p.y - lastPlayer.y) > 0.01);
   lastPlayer = { x: p.x, y: p.y };
+  warmScare(engine, p);
   const scale = engine.query?.('avatarBodyScale', engine) ?? 1;
   for (const target of chickens(engine)) {
     const spr = target.sprite;
@@ -407,6 +437,7 @@ export const chickenScareFeature = {
     clearTimeout(demoTimer);
     inside = new WeakMap();
     offeredAt = new WeakMap();
+    scareWarmed = false;
     flights = new Map();
     hops = new Map();
     pendingKfc = [];

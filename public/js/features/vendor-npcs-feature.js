@@ -35,7 +35,7 @@
  * vendorNpcLast, vendorNpcWalk (class:pose:facing:x:held). &vendorwalkfrom=<ms> starts each vendor that far into its round (screenshots).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import { VENDOR_PROFILES } from '../vendor.js?v=2b5adbea';
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -135,7 +135,10 @@ function sheetsFor(classTsid) {
  * where the art allows, `loop` or played once holding its last frame, from frame `at`.
  */
 function setClip(engine, npc, state, { flip = false, loop = true, at = 0 } = {}) {
-  const frames = loader.frames(vendorSheet(npc.classTsid, state));
+  // #1006: the first strip may show its placeholder until it lands; a switch waits for its sheet
+  // (lite mode), the pose before holding (the pose key is set only when it took: tried again).
+  const def = vendorSheet(npc.classTsid, state);
+  const frames = npc.clip ? loader.clip(def) : loader.frames(def);
   if (!frames.length || npc.sprite.destroyed) return false;
   npc.clip = state;
   npc.flip = flip;
