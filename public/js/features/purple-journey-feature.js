@@ -72,6 +72,8 @@ import { homesFeature } from './homes-feature.js?v=c973f5cb';
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */
 export const VOYAGE_SCENE = `PJ_${VOYAGE_TSID}`;
+/** #1025: the Voyage's music_file, ZeGroupTheme (inc_data_sounds.js 175 music_map PURPLE_LOCATION). */
+export const VOYAGE_MUSIC = 'PURPLE_LOCATION';
 const COUNTER_DELAY_MS = 2_000;
 const TIMELINE = purpleTimeline();
 const SIP_DELAY_MS = 15_000;
@@ -297,6 +299,10 @@ export function enterVoyage(engine, { resume = false } = {}) {
     spawn: { x: spawn.x, y: VOYAGE_FLOOR },
     returnTo,
     ownLight: true,
+    // #1025: the room's music_file (inc_data_sounds.js 175 music_map PURPLE_LOCATION, ZeGroupTheme.mp3),
+    // looped on entry with the street music stopped (location.js 481-482 announce_music(music_file, 999);
+    // SoundMaster.as playSound 264-278). The street you go back to brings its own music again.
+    musicFile: VOYAGE_MUSIC,
   });
   const t = now();
   // purple_emperor.js onPlayerEnter.
@@ -309,8 +315,6 @@ export function enterVoyage(engine, { resume = false } = {}) {
     taken = false;
   }
   journeyOn = true;
-  // The room's music (inc_data_sounds.js music_map PURPLE_LOCATION, ZeGroupTheme.mp3) is recovered
-  // (assets/audio/sfx/PURPLE_LOCATION.mp3, Sounds.zip) but this room does not play it yet.
   haze([{ alpha: 0.5, secs: 0.2 }, { alpha: 0, secs: 1.2 }]);
   last = resume ? 'room:resumed' : 'room:enter';
   engine.save?.();

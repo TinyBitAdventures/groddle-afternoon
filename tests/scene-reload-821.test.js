@@ -23,10 +23,10 @@ import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=9c408195';
-import { FEATURES } from '../public/js/features/index.js?v=43a4e7ab';
+import { FEATURES } from '../public/js/features/index.js?v=60bfccb4';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b0e78bfe';
-import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=25d9622a';
+import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=8224e3ec';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=c4c04d84';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=5bb118a5';

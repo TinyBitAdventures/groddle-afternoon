@@ -2619,7 +2619,7 @@
 {"s":"sounds","id":"prisencolinensinainciusol","n":"Prisencolinensinainciusol","g":"UI and the world","st":"snd_synth","ic":"","h":"encyclopedia/sounds/prisencolinensinainciusol/"},
 {"s":"sounds","id":"proto_puff","n":"Proto puff","g":"Quests, games and puzzles","st":"snd_original","ic":"assets/sprites/icons/npc_cubimal_batterfly.webp","h":"encyclopedia/sounds/proto_puff/"},
 {"s":"sounds","id":"purchase_item","n":"Purchase item","g":"UI and the world","st":"snd_original","ic":"assets/sprites/icons/bag_furniture_cabinet.webp","h":"encyclopedia/sounds/purchase_item/"},
-{"s":"sounds","id":"purple_location","n":"Purple location","g":"Party and event music","st":"snd_original","ic":"assets/sprites/icons/musicblock_d_green_01.webp","h":"encyclopedia/sounds/purple_location/"},
+{"s":"sounds","id":"purple_location","n":"Purple location","g":"Street music","st":"snd_original","ic":"assets/sprites/icons/musicblock_d_green_01.webp","h":"encyclopedia/sounds/purple_location/"},
 {"s":"sounds","id":"puzzles1","n":"Puzzles 1","g":"Street music","st":"snd_original","ic":"assets/sprites/icons/musicblock_d_green_01.webp","h":"encyclopedia/sounds/puzzles1/"},
 {"s":"sounds","id":"quest_accept","n":"Quest accept","g":"New in the remake","st":"snd_synth","ic":"","h":"encyclopedia/sounds/quest_accept/"},
 {"s":"sounds","id":"quest_added","n":"Quest added","g":"UI and the world","st":"snd_original","ic":"","h":"encyclopedia/sounds/quest_added/"},
