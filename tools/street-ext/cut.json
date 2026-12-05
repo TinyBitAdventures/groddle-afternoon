@@ -1,0 +1,7 @@
+{
+ "about": "Streets whose extension cuts its walking layers' own art at the end (END CUT, tools/street-ext/build.mjs, #940): art the end hides showed past it. Each: what the end showed (layer: px of rows). node tools/street-ext/build.mjs --cut-list lists candidates; a listed street ships only when its sweep passes.",
+ "streets": {
+  "GHF6UMCMHOD387H": "T_1349196980416 34",
+  "GQRMM1200BLOCK1": "middleground 38"
+ }
+}

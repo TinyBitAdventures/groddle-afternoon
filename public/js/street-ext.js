@@ -13,7 +13,7 @@
  *
  *   { v: STREET_EXT_FORMAT, tsid, made: 'generated' | 'hand', builder, street: <8 hex of the street
  *     file>, right: { w, fade, groundTop, shift, dy, backstop: [y, ...], flags: [],
- *     layers: { <layer id>: [deco, ...] } } }
+ *     layers: { <layer id>: [deco, ...] }, cut?: [<layer id>, ...] } }
  *
  * Each deco is a street deco ({ sprite, x, y, w, h, z, r?, flip? }) in its layer's own coordinates
  * (the middleground's world x/y, a parallax layer's local x/y). street-render draws a layer's list
@@ -21,7 +21,9 @@
  * back over the street never shows there. Decos only: no platforms, walls, ladders, boxes or
  * signposts. `shift`/`dy`: how far on the builder copied the end window and how much it lifted it
  * (QA). `backstop`: the ground's top past the end every w / (n - 1) px from the end (street y);
- * street-render fills under it, behind every layer, in the ground's colour.
+ * street-render fills under it, behind every layer, in the ground's colour. `cut` (END CUT, #940,
+ * only on the streets tools/street-ext/cut.json lists): layers whose own art past the end is clipped
+ * at it while the end shows, their copies joined at the end itself.
  *
  * The streets narrower than some views are not extended at their ends there: they magnify to fill
  * the window (Austin 2026-12-03, as Glitch: js/location-view.js computerStage fillNarrow).
@@ -73,6 +75,15 @@ export function usableStreetExt(ext, street) {
   if (!right || typeof right !== 'object' || !right.layers || typeof right.layers !== 'object') return false;
   // An end the builder could only fade (a unique structure: flags 'fade-only') keeps its old edge till the hand pass.
   return Object.values(right.layers).some((list) => Array.isArray(list) && list.length > 0);
+}
+
+/**
+ * PURE (END CUT, #940): whether the extension names the layer in `right.cut`: the layer's own art
+ * that hangs past its end is clipped there (street-render EXT_END_CLIP), its copies joined at the end.
+ */
+export function extCutsLayer(ext, layerId) {
+  const cut = ext?.right?.cut;
+  return Array.isArray(cut) && cut.includes(layerId);
 }
 
 /** PURE: the extension decos one layer draws (an empty list when it has none). */

@@ -3,7 +3,7 @@
  * STREET EXTENSIONS GATE (Austin 2026-12-03, v0.92.0 call "edges": ship the busiest streets whose
  * extensions pass the edge check; every street that fails or is not checked keeps its v0.91.0 edge).
  * Reads an edge sweep's runs (tools/edge-sweep/sweep.mjs --out=<root>/<after|before>-<screen>) and
- * writes tools/street-ext/gate.json: per street, per gate screen, the defect classes past its right
+ * writes tools/street-ext/gate.json: per street, per gate screen (the rail screen where its root swept it), the defect classes past its right
  * end before (main, v0.91.0) and after (this branch), the hash of the extension file the sweep drew,
  * and `pass`: swept at every screen, before and after, with no class after that was not there before
  * (tools/edge-sweep/known.json's reviewed ends allowed; `foreign`, colours past the end the street
@@ -26,21 +26,26 @@ import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, re
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The screens the gate needs (tools/edge-sweep/sweep.mjs SCREENS). */
-export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone']);
+export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone', 'rail']);
+/**
+ * RAIL (v0.94, #993): the screens every sweep root has. `rail` came later: a root that swept it
+ * (an after-rail run) is gated on it too; an earlier root's records stand on the four.
+ */
+export const GATE_SCREENS_BEFORE_RAIL = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone']);
 /** The classes the gate weighs (a step at the join is part of seam). */
 export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare', 'foreign']);
 /** Each gate screen's view width in CSS px (tools/edge-sweep/sweep.mjs SCREENS). */
-export const GATE_SCREEN_W = Object.freeze({ austin: 1000, 'fhd-wide': 1920, 'qhd-original': 2560, phone: 874 });
+export const GATE_SCREEN_W = Object.freeze({ austin: 1000, 'fhd-wide': 1920, 'qhd-original': 2560, phone: 874, rail: 1912 });
 
 /**
  * PURE: one street's verdict from its scores per screen ({ before, after } sweep records): the
  * classes each side and `pass` (every screen swept both ways, no error, nothing new after).
  */
-export function verdict(perScreen, known = {}, tsid = '') {
+export function verdict(perScreen, known = {}, tsid = '', gated = GATE_SCREENS) {
   const screens = {};
   let pass = true;
   const fresh = [];
-  for (const sc of GATE_SCREENS) {
+  for (const sc of gated) {
     const s = perScreen[sc] || {};
     if (!s.before?.score || !s.after?.score) {
       pass = false;
@@ -80,9 +85,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const p = join(root, `${which}-${sc}`, 'scores.json');
     return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {};
   };
-  const runs = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: load('before', sc), after: load('after', sc) }]));
+  // RAIL: a root without an after-rail run predates the rail screen and is gated on the four.
+  const gated = existsSync(join(root, 'after-rail')) ? GATE_SCREENS : GATE_SCREENS_BEFORE_RAIL;
+  const runs = Object.fromEntries(gated.map((sc) => [sc, { before: load('before', sc), after: load('after', sc) }]));
   const known = JSON.parse(readFileSync(join(ROOT, 'tools/edge-sweep/known.json'), 'utf8'));
-  let tsids = [...new Set(GATE_SCREENS.flatMap((sc) => Object.keys(runs[sc].after)))];
+  let tsids = [...new Set(gated.flatMap((sc) => Object.keys(runs[sc].after)))];
   if (args['streets-file']) {
     const want = new Set(readFileSync(String(args['streets-file']), 'utf8').split(/[\s,]+/).filter(Boolean));
     tsids = tsids.filter((t) => want.has(t));
@@ -106,14 +113,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const usable = Object.values(JSON.parse(text).right.layers).some((l) => l.length > 0);
     // An after score whose page drew no extension (a build without it) was not a sweep of this file.
     const drew = (r) => !usable || !r?.score || Boolean(r.ext) || !r.past;
-    const per = Object.fromEntries(GATE_SCREENS.map((sc) => {
+    const per = Object.fromEntries(gated.map((sc) => {
       const before = runs[sc].before[tsid];
       let after = drew(runs[sc].after[tsid]) ? runs[sc].after[tsid] : undefined;
       if (after?.score && before?.score && after.past) after = { ...after, foreign: foreignOf(sc, tsid, after) };
       return [sc, { before, after }];
     }));
-    const foreign = Object.fromEntries(GATE_SCREENS.filter((sc) => per[sc].after?.foreign > 0).map((sc) => [sc, per[sc].after.foreign]));
-    streets[tsid] = { file: fileHash(text), ...verdict(per, known, tsid), ...(Object.keys(foreign).length ? { foreign } : {}) };
+    const foreign = Object.fromEntries(gated.filter((sc) => per[sc].after?.foreign > 0).map((sc) => [sc, per[sc].after.foreign]));
+    streets[tsid] = { file: fileHash(text), ...verdict(per, known, tsid, gated), ...(Object.keys(foreign).length ? { foreign } : {}) };
   }
   // --merge: the streets this sweep scored replace their records; every other street keeps its own.
   if (args.merge) {

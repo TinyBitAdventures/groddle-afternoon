@@ -34,7 +34,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { loadDecoManifest } from '../street-render.js?v=8117fb63';
+import { loadDecoManifest } from '../street-render.js?v=22c8bc40';
 import {
   DOOR_KEYS,
   DOOR_KEY_BASE_COST,

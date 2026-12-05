@@ -33,6 +33,8 @@
  * gate screen (no defect class past its end that v0.91.0 did not have there, tools/street-ext/gate.mjs)
  * ships, its file and index line; every other street draws its v0.91.0 edge and costs nothing.
  *   node tools/street-ext/build.mjs --street=<tsid> --print  print one street's extension and flags
+ *   node tools/street-ext/build.mjs --cut-list             write tools/street-ext/cut.json: the streets whose end shows art it
+ *       hides (END CUT, #940); the gate keeps a listed street only once its cut file passes the sweep.
  *   node tools/street-ext/build.mjs --repair-list          add to tools/street-ext/repair.json every street the gate
  *       failed (swept at every screen) that the REPAIR rules change; never drops one. Sweep those again (--all).
  *
@@ -44,9 +46,9 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_EXT_FORMAT, STREET_EXT_W, STREET_EXT_FADE, STREET_EXT_DIR, extLayerWidth } from '../../public/js/street-ext.js?v=2bc8e39a';
+import { STREET_EXT_FORMAT, STREET_EXT_W, STREET_EXT_FADE, STREET_EXT_DIR, extLayerWidth } from '../../public/js/street-ext.js?v=1da62dd4';
 import { platformsScreen } from '../../public/js/street-model.js?v=a9a05f9d';
-import { edgeMirrorGroundY, parallaxLayerReaches, layerIsDrawn, decoWhollyAboveTop } from '../../public/js/street-render.js?v=8117fb63';
+import { edgeMirrorGroundY, parallaxLayerReaches, layerIsDrawn, decoWhollyAboveTop } from '../../public/js/street-render.js?v=22c8bc40';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const STREETS = join(ROOT, 'public/assets/streets');
@@ -408,6 +410,127 @@ export const REPAIR_VERSION = 1;
 export const REPAIR_PATH = join(ROOT, 'tools/street-ext/repair.json');
 export const REPAIR_ABOUT = 'Streets whose builder-5 extension failed the edge sweep (tools/street-ext/gate.mjs), rebuilt with the REPAIR rules (tools/street-ext/build.mjs). Each: the classes it failed. Only these use the rules, so every street that passed keeps the bytes its gate record names. node tools/street-ext/build.mjs --repair-list adds the gate\'s new failures.';
 export const readRepair = () => new Set(existsSync(REPAIR_PATH) ? Object.keys(JSON.parse(readFileSync(REPAIR_PATH, 'utf8')).streets || {}) : []);
+/**
+ * END CUT (#940, v0.94): the streets in tools/street-ext/cut.json have, on each walking layer the
+ * street's size that carries on, the layer's own art that hangs past its end clipped at it
+ * (`right.cut`, street-render EXT_END_CLIP) and its copies joined at the end itself (LAYER JOIN with
+ * no reach), so art the end hides (Marylpole Mount Quarter 1200 block's grass slabs under its dirt
+ * bank) never shows past it. Only the listed streets change bytes: an overhang that covers its end
+ * cleanly (Samdol Habitat's tree, Jonna Jinx's cliff faces) keeps it (lane ext4's all-streets clip,
+ * 50b57243f69, cut those into straight seams). `--cut-list` lists the streets whose end shows such
+ * hidden art (hiddenOverhang); the gate keeps a listed street only if its sweep passes.
+ */
+export const CUT_PATH = join(ROOT, 'tools/street-ext/cut.json');
+export const CUT_ABOUT = 'Streets whose extension cuts its walking layers\' own art at the end (END CUT, tools/street-ext/build.mjs, #940): art the end hides showed past it. Each: what the end showed (layer: px of rows). node tools/street-ext/build.mjs --cut-list lists candidates; a listed street ships only when its sweep passes.';
+export const readCut = () => new Set(existsSync(CUT_PATH) ? Object.keys(JSON.parse(readFileSync(CUT_PATH, 'utf8')).streets || {}) : []);
+
+/** END CUT: the columns past the end read for art the end hides (px past it: the rail's ~41, a drawer's more). */
+export const HIDDEN_COLUMNS = [6, 24, 40];
+/** END CUT: a run of rows (px) this long where the end hides what shows past it is a break (#940's grass slabs). */
+export const HIDDEN_RUN = 24;
+/** END CUT: how far apart (RGB distance) the hidden piece and the end's own front there must look. */
+export const HIDDEN_COLOUR = 60;
+
+/**
+ * PURE (END CUT): the front piece of `placed` (in draw order, last on top) at (x, y) every
+ * STRADDLE_CELL px of [y0, y1), or -1; and whether each piece is solid there at all.
+ */
+function frontColumn(placed, x, y0, y1, alphaOf) {
+  const n = Math.max(0, Math.ceil((y1 - y0) / STRADDLE_CELL));
+  const front = new Int32Array(n).fill(-1);
+  const under = new Map();
+  placed.forEach(({ deco, at, box }, i) => {
+    if (box.x0 > x || box.x1 < x) return;
+    const alpha = alphaOf(deco.sprite);
+    const j0 = Math.max(0, Math.floor((box.y0 - y0) / STRADDLE_CELL));
+    const j1 = Math.min(n - 1, Math.floor((box.y1 - y0) / STRADDLE_CELL));
+    const rows = new Uint8Array(n);
+    for (let j = j0; j <= j1; j++) if (solidAt(deco, at, x, y0 + (j + 0.5) * STRADDLE_CELL, alpha)) { front[j] = i; rows[j] = 1; }
+    under.set(i, rows);
+  });
+  return { front, under };
+}
+
+/**
+ * PURE (END CUT detector, #940): the px of rows past a layer's end where its own art shows a piece
+ * the end hides (solid at the end, lw - 3, under another piece) over a run of HIDDEN_RUN or more,
+ * the most over HIDDEN_COLUMNS. `pieces`: the layer's pieces ({ deco, at, box }) in the street.
+ */
+export function hiddenOverhang(pieces, lw, alphaOf = spriteAlpha, colourOf = spriteColour) {
+  const over = pieces.filter((p) => p.box.x1 > lw + 2);
+  if (!over.length) return 0;
+  const order = (p) => [Number(p.deco.z) || 0, p.index ?? 0];
+  const placed = [...pieces].filter((p) => p.box.x1 > lw - 4).sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1]);
+  const y0 = Math.floor(Math.min(...over.map((p) => p.box.y0)));
+  const y1 = Math.ceil(Math.max(...over.map((p) => p.box.y1)));
+  const end = frontColumn(placed, lw - 3, y0, y1, alphaOf);
+  let most = 0;
+  for (const c of HIDDEN_COLUMNS) {
+    const past = frontColumn(placed, lw + c, y0, y1, alphaOf);
+    let run = 0;
+    for (let j = 0; j < past.front.length; j++) {
+      const f = past.front[j];
+      // Behind a thing (a tree's trunk, Samdol Habitat) the ground carries on as it would: only a
+      // piece hidden under the end's own ground (a dirt bank over grass slabs, #940) is a break.
+      const e = end.front[j];
+      let hidden = f >= 0 && e >= 0 && e !== f && end.under.get(f)?.[j] === 1 && decoKind(placed[e].deco) === 'carry';
+      // ...and one that looks other than the end there (grass beside dirt; a dirt slab under a dirt slab reads on).
+      if (hidden) {
+        const y = y0 + (j + 0.5) * STRADDLE_CELL;
+        const a = colourAt(placed[f].deco, placed[f].at, lw + c, y, colourOf);
+        const b = colourAt(placed[e].deco, placed[e].at, lw - 3, y, colourOf);
+        hidden = !a || !b || Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) > HIDDEN_COLOUR;
+      }
+      run = hidden ? run + 1 : 0;
+      most = Math.max(most, run * STRADDLE_CELL);
+    }
+  }
+  return most >= HIDDEN_RUN ? most : 0;
+}
+
+/** END CUT: the columns either side of the join whose art the cut layer's lift lines up (px from the end / the window's start). */
+export const CUT_JOIN_COLUMNS = [3, 10, 20, 40];
+/** END CUT: under this share of rows alike at its best, the art does not line up anywhere: the end's top edge decides. */
+export const CUT_JOIN_MIN = 0.25;
+
+/**
+ * PURE (END CUT join, #940): the lift that lines a cut layer's window up with its end, read from the
+ * art itself: per row (gy +- 400, every STRADDLE_CELL px), the sprite in front at each of
+ * CUT_JOIN_COLUMNS in from the end and the same columns from the window's start (lw - P); the lift
+ * with the most rows alike. Box tops (LAYER JOIN) read a slab's clear top as the ground's and put
+ * Marylpole Mount Quarter 1200 block's copies 35 px over its hill; the art lines up at -110 there.
+ * `fallback` when no lift lines CUT_JOIN_MIN of the rows up.
+ */
+export function cutJoinLift(pieces, lw, P, gy, fallback = 0, alphaOf = spriteAlpha) {
+  const order = (p) => [Number(p.deco.z) || 0, p.index ?? 0];
+  const placed = [...pieces].sort((a, b) => order(a)[0] - order(b)[0] || order(a)[1] - order(b)[1]);
+  const y0 = Math.round(gy - 400);
+  const y1 = Math.round(gy + 400);
+  const names = (x) => Array.from(frontColumn(placed, x, y0, y1, alphaOf).front, (i) => (i < 0 ? null : placed[i].deco.sprite));
+  const end = CUT_JOIN_COLUMNS.map((c) => names(lw - c));
+  const win = CUT_JOIN_COLUMNS.map((c) => names(lw - P + c));
+  let best = null;
+  for (let dy = -200; dy <= 200; dy += STRADDLE_CELL) {
+    const k = Math.round(dy / STRADDLE_CELL);
+    let hit = 0;
+    let n = 0;
+    for (let i = 0; i < end.length; i++) {
+      for (let j = 0; j < end[i].length; j++) {
+        const jj = j - k;
+        if (jj < 0 || jj >= win[i].length) continue;
+        const a = end[i][j];
+        const b = win[i][jj];
+        if (a === null && b === null) continue;
+        n += 1;
+        if (a === b) hit += 1;
+      }
+    }
+    const share = n ? hit / n : 0;
+    if (!best || share > best.share + 1e-9 || (Math.abs(share - best.share) <= 1e-9 && Math.abs(dy - fallback) < Math.abs(best.dy - fallback))) best = { dy, share };
+  }
+  return best && best.share >= CUT_JOIN_MIN ? best.dy : fallback;
+}
+
 /** STRADDLE: a run of rows (px) at the clip this long where only the copies stand is a cut wall. */
 export const STRADDLE_RUN = 20;
 /** STRADDLE: rows are read every this many px. */
@@ -435,6 +558,46 @@ export function spriteAlpha(sprite) {
   }
   alphaCache.set(sprite, out);
   return out;
+}
+
+const colourCache = new Map();
+/** END CUT: a deco's RGB at its file's size ({ w, h, data }: 3 bytes a px), or null (dwebp; the last 48 kept). */
+export function spriteColour(sprite) {
+  if (colourCache.has(sprite)) return colourCache.get(sprite);
+  const file = join(DECO_DIR, `${sprite}.webp`);
+  let out = null;
+  if (existsSync(file)) {
+    const pam = execFileSync('dwebp', ['-quiet', '-pam', file, '-o', '-'], { maxBuffer: 1 << 30 });
+    const end = pam.indexOf('ENDHDR\n') + 7;
+    const head = pam.subarray(0, end).toString('latin1');
+    const w = Number(/WIDTH (\d+)/.exec(head)[1]);
+    const h = Number(/HEIGHT (\d+)/.exec(head)[1]);
+    const depth = Number(/DEPTH (\d+)/.exec(head)[1]);
+    const data = new Uint8Array(w * h * 3);
+    for (let k = 0; k < w * h; k++) for (let c = 0; c < 3; c++) data[k * 3 + c] = pam[end + k * depth + c];
+    out = { w, h, data };
+  }
+  colourCache.set(sprite, out);
+  if (colourCache.size > 48) colourCache.delete(colourCache.keys().next().value);
+  return out;
+}
+
+/** END CUT: the RGB a deco placed at `at` draws at (x, y) (its file's px there), or null. */
+export function colourAt(deco, at, x, y, colourOf = spriteColour) {
+  const w = Math.abs(Number(deco.w) || 0);
+  const h = Math.abs(Number(deco.h) || 0);
+  const img = colourOf(deco.sprite);
+  if (!img || !(w > 0 && h > 0)) return null;
+  const r = ((Number(deco.r) || 0) * Math.PI) / 180;
+  const dx = x - at.x;
+  const dy = y - at.y;
+  const px = dx * Math.cos(r) + dy * Math.sin(r);
+  const py = -dx * Math.sin(r) + dy * Math.cos(r);
+  let u = Math.floor(((px + w / 2) / w) * img.w);
+  if (deco.flip) u = img.w - 1 - u;
+  const v = Math.floor(((py + h) / h) * img.h);
+  const k = (Math.min(img.h - 1, Math.max(0, v)) * img.w + Math.min(img.w - 1, Math.max(0, u))) * 3;
+  return [img.data[k], img.data[k + 1], img.data[k + 2]];
 }
 
 /**
@@ -603,7 +766,7 @@ export function backstopLine(boxes, W, extW, gy, fallback) {
  * on in the same arrangement, z order and flips Tiny Speck gave them. Never copied: objects
  * (decoKind). `available`: the deco names the game can draw (assets/decos/manifest.json).
  */
-export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE, repair = false, alphaOf = spriteAlpha } = {}) {
+export function buildExtension(street, { available = null, extW = STREET_EXT_W, fade = STREET_EXT_FADE, repair = false, cut = false, alphaOf = spriteAlpha } = {}) {
   const W = street.bounds.r - street.bounds.l;
   const H = street.bounds.b - street.bounds.t;
   const plats = platformsScreen(street);
@@ -656,6 +819,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   const join = plans.filter((p) => Math.abs(p.lw - W) <= 1 && !p.far).flatMap((p) => p.all.filter((q) => q.kind === 'carry').map((q) => ({ box: { x0: q.box.x0, x1: q.box.x1, y0: q.box.y0 + (p.mg ? 0 : H - p.lh), y1: q.box.y1 + (p.mg ? 0 : H - p.lh) } })));
   const { shift, dy } = chooseShift({ W, gy, plats, ground, holes, reach: extW, silhouette, join });
   const layerLifts = {};
+  const cutLayers = [];
   for (const { layer, mg, lw, lh, reach, all } of plans) {
     // A layer wider than the street slides faster: its window is as much wider.
     const P = Math.min(lw, Math.max(Math.round((shift * reach) / extW), reach + 120));
@@ -663,7 +827,11 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     // of the grass, dropped at the join): each walking layer is lifted so its own top edge meets the
     // end's across the join; the street's lift where it has no edge there.
     const lgy = gy - (H - lh);
-    const dyL = Math.abs(lw - W) <= 1 ? layerJoinLift(all.filter((q) => q.kind === 'carry'), lw, P, lgy, dy, reach) : dy;
+    // END CUT: a walking layer whose own art runs on past its end is cut there, so its copies meet the end itself.
+    const cuts = cut && Math.abs(lw - W) <= 1 && all.some((q) => q.box.x1 > lw + 1);
+    const carried = all.filter((q) => q.kind === 'carry');
+    let dyL = Math.abs(lw - W) <= 1 ? layerJoinLift(carried, lw, P, lgy, dy, cuts ? 0 : reach) : dy;
+    if (cuts) dyL = cutJoinLift(carried, lw, P, lgy, dyL, alphaOf);
     layerLifts[layer.id] = dyL;
     const toLayer = (x, y) => (mg ? { x: Math.round(x + street.bounds.l), y: Math.round(y + street.bounds.t) } : { x: Math.round(x), y: Math.round(y) });
     if (mg) {
@@ -718,6 +886,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
       decos = coverKeep(decos, all, lw);
     }
     if (!decos.length) continue;
+    if (cuts) cutLayers.push(layer.id);
     // Keep the strip within its budget: the nearest pieces first (the far end fades anyway).
     if (decos.length > MAX_LAYER_DECOS) {
       flags.push(`trimmed:${layer.id}`);
@@ -740,14 +909,30 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
   // street-render fills under it, behind every layer, in the ground's colour: a gap the art leaves
   // there (Hell One's lava-red sky between its grey hills, Coldthorp Lam's cave wall) shows earth.
   const lineSources = [];
+  // END CUT: the line reads each piece's own top (its art, at each sample), not its box's: a box over
+  // a slab's clear top raised the fill over the art as a block of colour (Marylpole Mount Quarter 1200 block).
+  const source = (deco, at, b, yOff) => {
+    if (!cut) return lineSources.push({ x0: b.x0, x1: b.x1, y0: b.y0 + yOff, y1: b.y1 + yOff });
+    const alpha = alphaOf(deco.sprite);
+    for (let x = W; x <= W + extW + 0.5; x += BACKSTOP_STEP) {
+      if (b.x0 > x || b.x1 < x) continue;
+      for (let y = Math.floor(b.y0); y <= b.y1; y += 2) {
+        if (!solidAt(deco, at, x, y, alpha)) continue;
+        lineSources.push({ x0: x, x1: x, y0: y + yOff, y1: b.y1 + yOff });
+        break;
+      }
+    }
+    return 0;
+  };
   for (const { layer, mg, lw, lh, all } of plans) {
     if (Math.abs(lw - W) > 1) continue;
     const yOff = mg ? 0 : H - lh;
-    for (const p of all) if ((!repair || p.kind === 'carry') && isGroundShape(p.deco) && p.box.x1 > W) lineSources.push({ x0: p.box.x0, x1: p.box.x1, y0: p.box.y0 + yOff, y1: p.box.y1 + yOff });
+    // A cut layer's own art stops at the end (END CUT): only its copies stand past it.
+    if (!cutLayers.includes(layer.id)) for (const p of all) if ((!repair || p.kind === 'carry') && isGroundShape(p.deco) && p.box.x1 > W) source(p.deco, p.at, p.box, yOff);
     for (const d of out[layer.id] || []) {
       if (!isGroundShape(d)) continue;
-      const b = decoBox(d, mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
-      lineSources.push({ x0: b.x0, x1: b.x1, y0: b.y0 + yOff, y1: b.y1 + yOff });
+      const at = mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y };
+      source(d, at, decoBox(d, at), yOff);
     }
   }
   const backstop = backstopLine(lineSources, W, extW, gy, groundTop);
@@ -768,7 +953,7 @@ export function buildExtension(street, { available = null, extW = STREET_EXT_W, 
     made: 'generated',
     builder: BUILDER_VERSION,
     ...(repair ? { repair: REPAIR_VERSION } : {}),
-    right: { w: extW, fade, groundTop, shift, dy, lifts: layerLifts, backstop, flags, layers: out },
+    right: { w: extW, fade, groundTop, shift, dy, lifts: layerLifts, backstop, flags, layers: out, ...(cutLayers.length ? { cut: cutLayers.sort() } : {}) },
   };
 }
 
@@ -778,11 +963,11 @@ export function availableDecos() {
 }
 
 /** The file for one street: its hand override, else the generated extension; with the street file's hash. */
-export function extensionFile(tsid, available = availableDecos(), repairs = readRepair()) {
+export function extensionFile(tsid, available = availableDecos(), repairs = readRepair(), cuts = readCut()) {
   const text = readFileSync(join(STREETS, `${tsid}.json`), 'utf8');
   const street = JSON.parse(text);
   const handPath = join(HAND, `${tsid}.json`);
-  const ext = existsSync(handPath) ? { ...JSON.parse(readFileSync(handPath, 'utf8')), made: 'hand' } : buildExtension(street, { available, repair: repairs.has(tsid) });
+  const ext = existsSync(handPath) ? { ...JSON.parse(readFileSync(handPath, 'utf8')), made: 'hand' } : buildExtension(street, { available, repair: repairs.has(tsid), cut: cuts.has(tsid) });
   return `${JSON.stringify({ ...ext, street: hex8(text) })}\n`;
 }
 
@@ -834,6 +1019,34 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`street-ext: ${added} added to the repair list, ${Object.keys(sorted).length} listed`);
     process.exit(0);
   }
+  // --cut-list (END CUT, #940): every street whose end shows, on a walking layer the street's size,
+  // art the end hides (hiddenOverhang); written whole (a street that stops showing it leaves).
+  if (args['cut-list']) {
+    const streets = {};
+    const index = JSON.parse(readFileSync(join(STREETS, 'index.json'), 'utf8')).streets || {};
+    for (const tsid of Object.keys(index).sort()) {
+      if (!existsSync(join(STREETS, `${tsid}.json`))) continue;
+      const street = JSON.parse(readFileSync(join(STREETS, `${tsid}.json`), 'utf8'));
+      if (!street.gradient) continue;
+      const W = street.bounds.r - street.bounds.l;
+      const hidden = new Set(Array.isArray(street.hiddenDecos) ? street.hiddenDecos : []);
+      const found = [];
+      for (const layer of street.layers || []) {
+        const mg = layer.id === 'middleground';
+        const lw = mg ? W : layer.w;
+        if (!layerIsDrawn(layer) || !(Math.abs(lw - W) <= 1)) continue;
+        const pieces = (layer.decos || []).map((deco, index) => ({ deco, index, at: mg ? { x: deco.x - street.bounds.l, y: deco.y - street.bounds.t } : { x: deco.x, y: deco.y } }))
+          .filter((p) => available.has(p.deco.sprite) && !p.deco.hidden && !(p.deco.id && hidden.has(p.deco.id)) && !(mg && decoWhollyAboveTop(p.deco, street.bounds.t)));
+        for (const p of pieces) p.box = decoBox(p.deco, p.at);
+        const px = hiddenOverhang(pieces, lw);
+        if (px) found.push(`${layer.id} ${px}`);
+      }
+      if (found.length) streets[tsid] = found.join(', ');
+    }
+    writeFileSync(CUT_PATH, `${JSON.stringify({ about: CUT_ABOUT, streets }, null, 1)}\n`);
+    console.log(`street-ext: ${Object.keys(streets).length} streets on the cut list`);
+    process.exit(0);
+  }
   if (args.print && args.street) {
     const ext = JSON.parse(extensionFile(String(args.street), available));
     const counts = Object.fromEntries(Object.entries(ext.right.layers).map(([k, v]) => [k, v.length]));
@@ -845,13 +1058,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const all = Object.keys(streetIndex).filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const gate = readGate();
   const repairs = readRepair();
+  const cuts = readCut();
   const hand = existsSync(HAND) ? readdirSync(HAND).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
   const candidates = args.all ? all : [...new Set([...Object.keys(gate.streets || {}), ...hand])].filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const listed = new Set();
   const stale = [];
   if (!args.check) mkdirSync(OUT, { recursive: true });
   for (const tsid of candidates.sort()) {
-    const want = extensionFile(tsid, available, repairs);
+    const want = extensionFile(tsid, available, repairs, cuts);
     if (!args.all && !shipsExtension(gate, tsid, want)) continue;
     listed.add(tsid);
     const path = join(OUT, `${tsid}.json`);

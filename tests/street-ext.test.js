@@ -18,11 +18,11 @@ import {
   extFadeSpan,
   extLayerWidth,
   usableStreetExt,
-} from '../public/js/street-ext.js?v=2bc8e39a';
+} from '../public/js/street-ext.js?v=1da62dd4';
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, extensionFile, fileHash, isLedge, joinLift, layerJoinLift, readGate, shipsExtension } from '../tools/street-ext/build.mjs';
-import { GATE_SCREENS, verdict } from '../tools/street-ext/gate.mjs';
+import { GATE_SCREENS, GATE_SCREENS_BEFORE_RAIL, verdict } from '../tools/street-ext/gate.mjs';
 import { FOREIGN_MIN, knownFor } from '../tools/edge-sweep/score.mjs';
-import { edgeMirrorGroundY } from '../public/js/street-render.js?v=8117fb63';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=22c8bc40';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const root = join(import.meta.dirname, '..');
@@ -63,7 +63,10 @@ describe('street extension data (public/assets/street-ext)', () => {
   it('holds only decos of the street\'s own art, never a platform, wall, ladder, box or signpost', () => {
     for (const tsid of checked) {
       const ext = extOf(tsid);
-      assert.deepEqual(Object.keys(ext.right).sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'lifts', 'shift', 'w'], `${tsid}: an extension is decos, its lifts, its backstop line and its fade only`);
+      // `cut` (END CUT, #940): the walking layers whose own art is clipped at the end, on cut.json's streets only.
+      assert.ok(!('cut' in ext.right) || Array.isArray(ext.right.cut), `${tsid}: cut is a list of layers`);
+      assert.deepEqual(Object.keys(ext.right).filter((k) => k !== 'cut').sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'lifts', 'shift', 'w'], `${tsid}: an extension is decos, its lifts, its backstop line, its fade and its cut layers only`);
+      if ('cut' in ext.right) for (const id of ext.right.cut) assert.ok(ext.right.layers[id] || ext.right.lifts[id] !== undefined, `${tsid}: cuts its own layer ${id}`);
       const street = json(`public/assets/streets/${tsid}.json`);
       for (const [layerId, decos] of Object.entries(ext.right.layers)) {
         const layer = street.layers.find((l) => l.id === layerId);
@@ -301,7 +304,7 @@ describe('drawing it (street-render buildStreetView)', () => {
 /** buildStreetView over the fake Pixi tests/missing-decos-gap.test.js uses (no GPU: no filters, fade or mirrors). */
 async function buildFake(tsid, streetExt) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=8117fb63');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=22c8bc40');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };
   return { view: buildStreetView(s, globalThis.PIXI, { available: manifest, streetExt }) };
@@ -388,13 +391,14 @@ function fakePixi() {
 
 describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the edge check ship)', () => {
   const gate = readGate();
-  it('lists only streets whose swept file passed at all four screens, with nothing new past the end', () => {
+  it('lists only streets whose swept file passed at all four screens (five with the rail), with nothing new past the end', () => {
     const known = json('tools/edge-sweep/known.json');
     for (const tsid of listed) {
       const g = gate.streets[tsid];
       assert.ok(g && g.pass, `${tsid}: shipped without a pass`);
       assert.equal(g.file, fileHash(readFileSync(join(EXT_DIR, `${tsid}.json`), 'utf8')), `${tsid}: shipped file is not the one swept`);
-      for (const sc of GATE_SCREENS) {
+      // RAIL (v0.94): a record swept at the rail screen was gated on it; one from before stands on the four.
+      for (const sc of g.screens.rail ? GATE_SCREENS : GATE_SCREENS_BEFORE_RAIL) {
         const r = g.screens[sc];
         assert.ok(r && !r.missing, `${tsid}: not swept at ${sc}`);
         const allowed = new Set([...r.before, ...(knownFor(known, sc)[tsid] || [])]);
@@ -432,6 +436,19 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.deepEqual(verdict(tinted).fails, ['austin:foreign']);
     tinted.austin.after.foreign = FOREIGN_MIN / 2;
     assert.equal(verdict(tinted).pass, true, 'a few new pixels are no class');
+  });
+
+  it('gates the Social rail screen (#993: a dark block past the end showed only with the drawer as its rail)', () => {
+    assert.ok(GATE_SCREENS.includes('rail'));
+    // The sweep's preset (tools/edge-sweep/sweep.mjs runs a sweep when imported: read as text).
+    assert.match(readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8'), /rail: \{ viewport: \{ width: 1912, height: 914 \}, deviceScaleFactor: 1\.7, zoom: 0, drawer: 'rail' \}/);
+    const rec = (classes) => ({ score: { rows: 100, streaks: 0, flat: classes.includes('flat') ? 40 : 0, seam: 0, doubles: 0, bare: 0 } });
+    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: rec([]), after: rec([]) }]));
+    per.rail.after = rec(['flat']);
+    assert.deepEqual(verdict(per).fails, ['rail:flat'], 'new at the rail alone fails');
+    assert.equal(verdict(per, {}, '', GATE_SCREENS_BEFORE_RAIL).pass, true, 'a root swept before the rail stands on the four');
+    delete per.rail;
+    assert.equal(verdict(per).pass, false, 'a root with the rail needs every street swept at it');
   });
 });
 

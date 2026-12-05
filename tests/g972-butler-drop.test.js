@@ -17,7 +17,7 @@
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=87b583d8';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=651eefc1';
 import { createInventory, ensureItem } from '../public/js/inventory.js?v=3be7988a';
 import { BUTLER_DROP_TIP, BUTLER_GIVE_TIP, butlerCarries, butlerDropAnswer } from '../public/js/butler-drop.js?v=30ddd8d8';
 import { dropTargetIds, currentDrag } from '../public/js/drop-targets.js?v=1d3855c2';
