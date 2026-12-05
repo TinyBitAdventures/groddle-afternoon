@@ -35,7 +35,7 @@ import { countItem } from '../public/js/inventory.js?v=3be7988a';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=528f6fef';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=4fd24b95';
 import { HOG_HAUL_GAME_ID, HOG_HAUL_TICKET, RACE_STORE_ITEMS } from '../public/js/races.js?v=ab22a079';
-import { racesFeature } from '../public/js/features/races-feature.js?v=2845e18b';
+import { racesFeature } from '../public/js/features/races-feature.js?v=d4c1e4f7';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');

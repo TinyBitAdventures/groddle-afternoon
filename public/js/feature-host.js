@@ -30,7 +30,7 @@
  *   metabolicGate(stat, direction, engine)// -> { ok:false, msg } blocks a gain/loss
  *   physics(engine)                       // -> { speed, jump, gravity } multipliers, plus optional
  *                                         //    vyMax (terminal-speed multiplier, min wins), accel,
- *                                         //    airAccel, friction, tripleJump (multiply), airDrag
+ *                                         //    airAccel, friction, frictionThresh, tripleJump (multiply), airDrag
  *                                         //    (per second, max wins), airFriction (signed
  *                                         //    friction_air, max wins), jetpack (any true)
  *   packVerbs(classTsid, engine, opts)    // -> [{ id, label, enabled, reason, tooltip, primary, first }]
@@ -295,7 +295,7 @@ export function createFeatureHost(features = [], { onError } = {}) {
       for (const feature of list) {
         if (typeof feature.physics !== 'function') continue;
         const p = feature.physics(engine) || {};
-        for (const key of ['speed', 'jump', 'gravity', 'accel', 'airAccel', 'friction', 'tripleJump']) {
+        for (const key of ['speed', 'jump', 'gravity', 'accel', 'airAccel', 'friction', 'frictionThresh', 'tripleJump']) {
           if (Number.isFinite(p[key])) out[key] = (out[key] ?? 1) * p[key];
         }
         if (Number.isFinite(p.vyMax) && p.vyMax > 0) out.vyMax = out.vyMax == null ? p.vyMax : Math.min(out.vyMax, p.vyMax);

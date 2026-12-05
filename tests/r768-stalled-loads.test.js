@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 
-import * as T from '../public/js/textures.js?v=8d7a8f4e';
+import * as T from '../public/js/textures.js?v=612c749b';
 import { fetchRetry, isLoadTimeout, LOAD_TIMEOUT_MS, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from '../public/js/load-retry.js?v=477aa7a7';
 
 const root = join(import.meta.dirname, '..');

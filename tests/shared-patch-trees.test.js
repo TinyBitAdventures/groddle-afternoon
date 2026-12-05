@@ -36,7 +36,7 @@ import { powdersFeature, runPowder } from '../public/js/features/powders-feature
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=63e6fec7';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=674f2ad0';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=3a6ed480';
-import { runVerb } from '../public/content.js?v=57be6e35';
+import { runVerb } from '../public/content.js?v=69f6625d';
 import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=909e3004';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a5a21638';
 

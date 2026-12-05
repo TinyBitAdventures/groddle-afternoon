@@ -145,7 +145,7 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=2db15225';
+} from '../newxp.js?v=25fa97ee';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -154,8 +154,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=4e31764e';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=7667f985';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=e83bc905';
+import { assignQuest, completeQuest } from '../quests.js?v=d0178b0a';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=c937ff63';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -166,11 +166,11 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=88ff0bdf';
-import { getQuestCatalog } from '../content-catalogs.js?v=99b139ce';
-import { locationEventsApi } from './location-events-feature.js?v=49e4b899';
-import * as kit from '../quest-rooms/kit.js?v=88e72966';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=8d7a8f4e';
+} from '../newxp-replay.js?v=845d8190';
+import { getQuestCatalog } from '../content-catalogs.js?v=1b5c6e62';
+import { locationEventsApi } from './location-events-feature.js?v=235a5e17';
+import * as kit from '../quest-rooms/kit.js?v=9609f44f';
+import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=612c749b';
 import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=08ca2c02';
@@ -195,7 +195,7 @@ import {
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=4ad9de23';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const NEWXP_FEATURE_ID = 'newxp';

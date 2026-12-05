@@ -41,14 +41,14 @@ import {
   hasBuff,
   removeBuff,
   tickBuffs,
-} from '../public/js/buffs.js?v=d51ed3ea';
+} from '../public/js/buffs.js?v=fa5aa157';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=4b23301a';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=a507dfe1';
 import { RECIPE_CATALOG, buildCraftBatchResult, craftRecipe, ensureMakingItems, makingSkillAdjustments } from '../public/js/making.js?v=4c92a4b1';
 import { sessionPackage } from '../public/js/meditation.js?v=5e214572';
-import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=97d00649';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
+import { accelerateActiveStudy, createSkillState, startSkillStudy } from '../public/js/skills.js?v=146d5b90';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1b5c6e62';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const T0 = 1_800_000_000_000;

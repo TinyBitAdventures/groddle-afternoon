@@ -22,10 +22,10 @@ import { physicsMultipliers } from '../public/js/location-events.js?v=539d444b';
 import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=2db15225';
 import { NO_UPGRADE_PHYSICS_STREETS, ignoresUpgradePhysics, remakeMovementMultipliers } from '../public/js/imagination.js?v=1bdfd77c';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=880d972a';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=bb164264';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=e9938eba';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=0e80560b';
 import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=03a37b81';
-import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=63a51118';
+import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=f1f6c55a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');
@@ -294,7 +294,7 @@ describe('air time at any frame rate (sub-steps, 2026-11-04)', () => {
     const src = readFileSync(join(PUBLIC, 'game.js'), 'utf8');
     assert.match(src, /const dt = Math\.min\(ticker\.deltaTime, MAX_TICK_FRAMES\);/);
     // R30: each a guarded stage of the frame (a throw in one leaves the other running).
-    assert.match(src, /for \(const step of frameSteps\(dt\)\) \{\n\s*run\('input', handleInput\);\n\s*run\('physics', \(\) => physics\(step\)\);\n\s*\}/);
+    assert.match(src, /for \(const step of frameSteps\(dt\)\) \{\n\s*run\('input', \(\) => handleInput\(step\)\);\n\s*run\('physics', \(\) => physics\(step\)\);\n\s*\}/);
     assert.doesNotMatch(src, /Math\.min\(ticker\.deltaTime, 2\.5\)/);
   });
 });

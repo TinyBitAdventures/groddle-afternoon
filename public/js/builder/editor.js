@@ -59,21 +59,21 @@ import { newDraftDialog, newStreetDialog, hubMapDialog, populationSection, zoneS
 import { decoFor, NEW_ART_BUNDLE } from './deco-search.js?v=b4e73dd8';
 import { populationForStreet, planStreetPlacements, streetReservedSpots } from '../street-ecology.js?v=a5a21638';
 import { nextDecoId, findDeco, applyOps } from './ops.js?v=27c7796f';
-import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=e5f8a3a2';
+import { postOffFloor, offFloorWords, settlePostOps, arrivalOps, followPostOps } from './posts.js?v=fbd6b8a3';
 import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corners } from './handles.js?v=94b86e22';
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=e13c0169';
-import * as textureUrls from '../textures.js?v=8d7a8f4e';
+import * as textureUrls from '../textures.js?v=612c749b';
 import { installPixiFixes } from '../pixi-fixes.js?v=0f42b75e';
 import { installHiresDecos } from '../deco-hires.js?v=b9523765';
-import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawEffectMarkers, strokeSegs } from './overlays.js?v=b9ba30f9';
-import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=33d3df32';
-import { effectInspector, rumbleSection } from './editor-effects.js?v=de86a8a4';
-import { setLayerOffsets } from './geometry-handles.js?v=b7a07578';
-import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=b7a07578';
+import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawEffectMarkers, strokeSegs } from './overlays.js?v=1a8ea456';
+import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=c20b7add';
+import { effectInspector, rumbleSection } from './editor-effects.js?v=31a35863';
+import { setLayerOffsets } from './geometry-handles.js?v=775fb6a3';
+import { GEO_KINDS, GEO_LIST, GEO_WORDS, PERMS, geoKey, parseGeoKey, geoItem, geoKindOf, geoShape, geoHits, geoHandles, handleWorld, dragHandle, moveBy, changedFields, drawnItem, postOnFloor, defaultItem, permKey, permValue, permName, dashes, arriveFor, newConnect, shapeBounds } from './geometry-handles.js?v=775fb6a3';
 import { SNAP_PX, GUIDE_PX, endPoints, joinedEnds, snapPlatform, snapDrawnPlatform, snapPoint, floorSnapY, rulerTicks, bestPull } from './snap.js?v=94d892c9';
 import { watchSelects } from '../combobox.js?v=d43209e8';
-import { createWalkMode } from './walk-mode.js?v=6b33e045';
+import { createWalkMode } from './walk-mode.js?v=64d12280';
 import { mountTools } from './editor-tools.js?v=30bedbc2';
 import { mountTips } from './editor-tips.js?v=875aa565';
 import { worldPoint } from './here-list.js?v=08f7a839';
@@ -855,7 +855,7 @@ async function boot() {
   }
   function loadValidateMod() {
     if (S.validateModLoading) return;
-    S.validateModLoading = import('./validate.js?v=bb164264').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
+    S.validateModLoading = import('./validate.js?v=0e80560b').then((m) => { S.validateMod = m; S.geoDrawn = ''; }).catch(() => { S.validateModLoading = null; });
   }
 
   /** The reach to draw: the validator's for a draft street, else the one worked out here. */
@@ -2555,7 +2555,7 @@ async function boot() {
   async function loadReach() {
     if (S.reachMod) return S.reachMod;
     if (loadReach.p) return loadReach.p;
-    loadReach.p = import('./reach-graph.js?v=6ff171c5').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
+    loadReach.p = import('./reach-graph.js?v=e9938eba').then((m) => { S.reachMod = m; S.geoDrawn = ''; return m; }).catch(() => {
       say('The reach map could not load.', 'bad');
       return null;
     });

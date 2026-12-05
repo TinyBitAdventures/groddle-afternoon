@@ -199,7 +199,7 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=bf11723d';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
-import { worldPoint } from './world-drop-feature.js?v=64541d2d';
+import { worldPoint } from './world-drop-feature.js?v=13cb6586';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 

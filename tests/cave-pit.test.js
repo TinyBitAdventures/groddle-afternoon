@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=6ff171c5';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=e9938eba';
 import { CAVE_PIT_TELEPORTERS, LEVEL_3_WEST_TELEPORTER, LEVEL_3_WEST_TSID, cavePitTeleportersOn } from '../public/js/cave-pit.js?v=85aad63f';
-import { inTeleporter } from '../public/js/hidden-floors.js?v=63a51118';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=e13060bf';
+import { inTeleporter } from '../public/js/hidden-floors.js?v=f1f6c55a';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=4a6768b6';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const street = JSON.parse(readFileSync(join(spike, 'public/assets/streets', `${LEVEL_3_WEST_TSID}.json`), 'utf8'));
@@ -55,9 +55,14 @@ describe('Level 3 West: the pit and its way out', () => {
 
   it('without the boxes the floor and its ledges are a trap at a new player\'s jump and a plain one (the report)', () => {
     const lines = ['_pl1278705608815', 'pl1271537898408', '_pl1271533147724', '_pl1271533157246', 'plat_1335378574757'];
-    for (const buff of [NEW_PLAYER, streetBuff(street).buff]) {
+    // #987: with the client's air control (js/avatar-step.js steerBody) a new player's jump is also
+    // trapped on the six ledges west of the pit: their way out was a step off 088 and an air jump
+    // to 051's end with a fast air speed-up Glitch never had (0 px of margin). The boxes still get
+    // everyone out (below).
+    const west = ['_pl1271036952035', '_pl1271036952067', '_pl1271036952088', '_pl1271036952130', '_pl1271531412304', '_pl1271531415433'];
+    for (const [buff, want] of [[NEW_PLAYER, [...lines, ...west]], [streetBuff(street).buff, lines]]) {
       const r = reachStreet(street, arrivals(), { buff });
-      assert.deepEqual(r.traps.map((t) => t.line).sort(), [...lines].sort());
+      assert.deepEqual(r.traps.map((t) => t.line).sort(), [...want].sort());
     }
   });
 

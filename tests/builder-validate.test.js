@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=bb164264';
-import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
-import { GRAVITY, stepAvatar, avatarGround, steerX, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=af87f39f';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=0e80560b';
+import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=e9938eba';
+import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=fbed9b80';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 
@@ -58,11 +58,13 @@ describe('the stepper the game and the validator share (js/avatar-step.js)', () 
   });
 
   it('steers as handleInput does: floor and air acceleration, the air stop, coasting', () => {
-    assert.equal(steerX(0, 1, true, NORMAL_BUFF), 0.58);
-    assert.ok(Math.abs(steerX(0, 1, false, NORMAL_BUFF) - 0.58 * (0.22 / 0.3)) < 1e-12);
-    assert.equal(steerX(4.4, 1, true, NORMAL_BUFF), 4.4);
+    assert.equal(steerBody({ vx: 0, onGround: true }, 1, NORMAL_BUFF).vx, 0.58);
+    // #987: the air's first frame adds vx_max x 0.22 / 60 (AvatarPhysicsHandler.as increaseVXAccel), then friction_air.
+    assert.ok(Math.abs(steerBody({ vx: 0, onGround: false }, 1, NORMAL_BUFF).vx - 4.4 * (0.22 / 60) * (1 + 0.22 / 60)) < 1e-12);
+    assert.equal(steerBody({ vx: 4.4, onGround: true }, 1, NORMAL_BUFF).vx, 4.4);
     assert.equal(coastX(1, false, NORMAL_BUFF), 0, 'airborne under friction_thresh stops');
-    assert.equal(coastX(4, false, NORMAL_BUFF), 4, 'airborne over it keeps its momentum');
+    assert.equal(coastX(4, false, NORMAL_BUFF), 4 * (1 + 0.22 / 60), 'airborne over it keeps its momentum (friction_air -0.22 grows it)');
+    assert.equal(coastX(4.4, false, NORMAL_BUFF), 4.4, 'never past vx_max');
     assert.ok(Math.abs(coastX(4, true, NORMAL_BUFF) - 3.12) < 1e-12);
   });
 
@@ -77,7 +79,7 @@ describe('the stepper the game and the validator share (js/avatar-step.js)', () 
   it('game.js runs the shared frame', () => {
     const game = read('public/game.js');
     // assert.ok, not assert.match: a failing match would print the whole of game.js.
-    assert.ok(/import \{ JUMP_SPEED, (?:MAX_TICK_FRAMES, )?WALK_MAX, avatarGround, coastX, (?:frameSteps, )?stepAvatar, steerAccel, (?:steerX, )?streetPhysicsExtras \} from '\.\/js\/avatar-step\.js\?v=[0-9a-f]{8}';/.test(game), 'imports js/avatar-step.js');
+    assert.ok(/import \{ JUMP_SPEED, (?:MAX_TICK_FRAMES, )?WALK_MAX, avatarGround, (?:coastX, )?(?:frameSteps, )?stepAvatar, (?:steerAccel, )?(?:steerBody, )?(?:steerX, )?streetPhysicsExtras \} from '\.\/js\/avatar-step\.js\?v=[0-9a-f]{8}';/.test(game), 'imports js/avatar-step.js');
     assert.ok(/stepAvatar\(player, \{\n\s+dt,\n\s+buff: combinedPhysics\(\),/.test(game), 'physics() steps through stepAvatar');
     assert.ok(game.includes('return avatarGround(streetPlatforms, px, py, player?.vy ?? 0, { street: currentStreet, fallback: GROUND_Y });'), 'resolveGround is avatarGround');
     assert.ok(!/function streetPhysicsFreeFall|const STREET_PHYSICS_TERMINAL_VY/.test(game), 'no second copy of the frame');

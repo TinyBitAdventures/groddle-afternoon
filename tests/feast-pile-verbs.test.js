@@ -22,7 +22,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const making = await import('../public/js/making.js?v=4c92a4b1');
 const { SEED_CATALOG } = await import('../public/js/garden.js?v=5dc9b224');
-const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=99b139ce');
+const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=1b5c6e62');
 const inventory = await import('../public/js/inventory.js?v=3be7988a');
 const buffs = await import('../public/js/buffs.js?v=d51ed3ea');
 const { stockUseVerb } = await import('../public/js/stock-use.js?v=f99f68ff');

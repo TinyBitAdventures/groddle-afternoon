@@ -37,7 +37,7 @@ globalThis.Image ??= class { set src(_) {} };
 const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8dec798e');
 const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=c0f1d187');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=efeff56a');
-const { NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=af87f39f');
+const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=fbed9b80');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=a9a05f9d');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
 const { decorLook } = await import('../public/js/ui/home-builder.js?v=4995ef90');
@@ -71,7 +71,7 @@ function levitate(body, place, frames, dir = () => 0, { lift = 7.4 } = {}) {
   const buff = { ...NORMAL_BUFF, gravity: 0.85 };
   const over = [];
   for (let i = 0; i < frames; i += 1) {
-    body.vx = steerX(body.vx, dir(i), body.onGround, buff);
+    steerBody(body, dir(i), buff);
     if (lift) {
       body.vy = Math.min(body.vy, -lift);
       body.onGround = false;

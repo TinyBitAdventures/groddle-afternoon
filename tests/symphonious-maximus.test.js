@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=a9a05f9d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { inEventBox, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=539d444b';
+import { inEventBox, runLocationEvent, createEventRuntime } from '../public/js/location-events.js?v=961d1578';
 import {
   CEBARKUL_DOOR,
   CEBARKUL_TSID,

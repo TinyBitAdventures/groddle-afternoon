@@ -127,8 +127,8 @@ import {
 } from '../quest-instance.js?v=bf487a0a';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=4e31764e';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=f37a25ba';
-import * as kit from '../quest-rooms/kit.js?v=88e72966';
-import { locationEventsApi } from './location-events-feature.js?v=49e4b899';
+import * as kit from '../quest-rooms/kit.js?v=9609f44f';
+import { locationEventsApi } from './location-events-feature.js?v=235a5e17';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -138,9 +138,9 @@ import {
   putOffOffer,
   questMoveNote,
   turnInQuest,
-} from '../quest-offers.js?v=e83bc905';
-import { parseQuestConversation } from '../quests.js?v=7667f985';
-import { getQuestCatalog } from '../content-catalogs.js?v=99b139ce';
+} from '../quest-offers.js?v=c937ff63';
+import { parseQuestConversation } from '../quests.js?v=d0178b0a';
+import { getQuestCatalog } from '../content-catalogs.js?v=1b5c6e62';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { runStreetTransition } from '../screen-fx.js?v=ac94655e';
 import { tripSound } from '../street-trip.js?v=4167dd6b';
@@ -149,10 +149,10 @@ import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=3be3ae
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=586e66f6';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
-import { sourceFromUrl } from '../textures.js?v=8d7a8f4e';
-import { FIRST_SKILLS } from '../newxp.js?v=2db15225';
+import { sourceFromUrl } from '../textures.js?v=612c749b';
+import { FIRST_SKILLS } from '../newxp.js?v=25fa97ee';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=03a37b81';
-import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=af87f39f';
+import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=fbed9b80';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 
 let quoinFrames = null;
@@ -211,7 +211,7 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=945187f2'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=5a3ae334'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=31ad482a'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=460bdf2b'),

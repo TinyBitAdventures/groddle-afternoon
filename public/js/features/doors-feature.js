@@ -50,8 +50,8 @@ import {
   normalizeDoorState,
   visibleDoors,
 } from '../doors.js?v=b91097e9';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=4de52894';
-import { anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=f7233c62';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 

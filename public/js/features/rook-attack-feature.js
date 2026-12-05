@@ -60,9 +60,9 @@
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=0497a3e3';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
-import { donationValueFor } from '../shrines.js?v=e55013d5';
+import { donationValueFor } from '../shrines.js?v=fd580a1b';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import {
@@ -107,8 +107,8 @@ import {
 import { shrinePrimeBonus } from '../imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=08ca2c02';
-import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=17945581';
+import { displayTopOf, easeOutBack, itemstackOverlayPoint, playSheetOverlay, primeOverlayFrames } from '../overlay-art.js?v=b4730bcd';
+import { OVERLAY_USES, playOverlay, primeMoreOverlayFrames } from '../overlays.js?v=26140fed';
 import { touchSources, uploadStats } from '../upload-pump.js?v=d79e2717';
 import {
   MP_ROOK,
@@ -128,12 +128,12 @@ import {
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { migrateClassValue } from '../tools.js?v=4fd24b95';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=2f9a7109';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=53f93dd2';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';
 import { ROOK_STARS, stepStunStars, stunStarsState } from '../rook-stun-stars.js?v=62d5c3cb';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 

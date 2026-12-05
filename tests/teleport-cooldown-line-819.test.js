@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=47e289a0';
 import { teleportationFeature as tp } from '../public/js/features/teleportation-feature.js?v=3e69f1ee';
 import { TELEPORT_MOVE_DELAY_MS } from '../public/js/teleportation.js?v=36252e84';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=d51ed3ea';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1b5c6e62';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=fa5aa157';
 
 const FLOOR = 'GDOBRLULU2V24DS';
 const MARYLPOLE = { tsid: 'GLI32HBOUTD1GQV', label: 'Marylpole Mount', hubId: '58', hubName: 'Groddle Meadow' };

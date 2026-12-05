@@ -27,10 +27,10 @@ import {
 import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=9f717765';
 import { useDraftArt } from '../public/js/builder/draft-play.js?v=53130386';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
-import * as textures from '../public/js/textures.js?v=8d7a8f4e';
+import * as textures from '../public/js/textures.js?v=612c749b';
 import { installNewArt } from '../public/js/builder/new-art.js?v=e13c0169';
 import { newStreet } from '../public/js/builder/templates.js?v=5066b43e';
-import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=de86a8a4';
+import { kindChange, costWords } from '../public/js/builder/editor-effects.js?v=31a35863';
 import { HAS_PHP, PHP } from './php.js';
 
 const json = (p) => JSON.parse(readFileSync(join(GAME_DIR, p), 'utf8'));

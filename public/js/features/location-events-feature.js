@@ -62,9 +62,9 @@ import {
   recoverableToggles,
   runLocationEvent,
   streetOwner,
-} from '../location-events.js?v=539d444b';
-import { JUMP_SPEED } from '../avatar-step.js?v=af87f39f';
-import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=11bd63ff';
+} from '../location-events.js?v=961d1578';
+import { JUMP_SPEED } from '../avatar-step.js?v=fbed9b80';
+import { STREET_SOUND, streetSoundEvent, streetSoundsFor } from '../street-sounds-mp.js?v=ba6b367a';
 
 export const LOCATION_EVENTS_FEATURE_ID = 'location-events';
 const DATA_MS = 250;
@@ -691,6 +691,7 @@ export const locationEventsFeature = {
       accel: m.accel,
       airAccel: m.airAccel,
       friction: m.friction,
+      frictionThresh: m.frictionThresh,
       airDrag: m.airDrag,
       airFriction: m.airFriction,
       jetpack: m.jetpack,

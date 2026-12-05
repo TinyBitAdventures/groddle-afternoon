@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar, steerX, streetPhysicsExtras } from '../public/js/avatar-step.js?v=af87f39f';
+import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody, streetPhysicsExtras } from '../public/js/avatar-step.js?v=fbed9b80';
 import { barriersScreen, lineEndWalled, platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 import { enteredFrom, normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=03a37b81';
 
@@ -108,8 +108,8 @@ describe('the walk up Organish Chute with the game\'s stepper (#390)', () => {
     globalThis.fetch = async () => ({ json: async () => raw });
     // The flip keys listen on the window (bindGravityFlip).
     if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
-    ({ gravityFlipKey, puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=adafe600'));
-    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=49e4b899'));
+    ({ gravityFlipKey, puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=7647cfe8'));
+    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=235a5e17'));
   });
 
   /** The avatar on the street at (x, y), stepped a frame at a time as game.js steps it. */
@@ -147,7 +147,7 @@ describe('the walk up Organish Chute with the game\'s stepper (#390)', () => {
     const p = engine.player;
     const frame = () => {
       const bf = buff();
-      p.vx = steerX(p.vx, keys.has('ArrowLeft') ? -1 : keys.has('ArrowRight') ? 1 : 0, p.onGround, bf);
+      steerBody(p, keys.has('ArrowLeft') ? -1 : keys.has('ArrowRight') ? 1 : 0, bf);
       stepAvatar(p, {
         dt: 1, buff: bf, platforms: engine.platforms, barriers, worldW, worldH,
         ceilings: puzzles.ownsCeilings(engine) !== true,

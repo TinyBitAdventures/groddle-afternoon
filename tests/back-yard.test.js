@@ -54,8 +54,8 @@ import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 import { towerApi } from '../public/js/features/home-tower-feature.js?v=72802dfd';
 import { shiftBotX } from '../public/js/features/craftybot-feature.js?v=34dc81ab';
 import { normalizeDroppedItemState } from '../public/js/world-items.js?v=32ca72f6';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=c15cd5d3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=595bb40b';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1b5c6e62';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');

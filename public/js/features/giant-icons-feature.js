@@ -61,7 +61,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { emblemCostFor } from '../shrines.js?v=e55013d5';
+import { emblemCostFor } from '../shrines.js?v=fd580a1b';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=ba5ef893';
 import {
@@ -98,8 +98,8 @@ import {
   useEmblem,
 } from '../giant-icons.js?v=7cd59228';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { playSheetOverlay } from '../overlay-art.js?v=08ca2c02';
+import { textureFromUrl } from '../textures.js?v=612c749b';
+import { playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted, toldRecord } from '../conversations.js?v=8b5536cc';

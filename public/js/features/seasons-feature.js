@@ -41,7 +41,7 @@ import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalS
 import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=5dc9b224';
 import { setSeasonalRecipeCheck } from '../making.js?v=4c92a4b1';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { isStandable } from '../street-model.js?v=a9a05f9d';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=6ab3cfbf';
-import { emblemCostFor } from '../shrines.js?v=e55013d5';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=a872cf28';
+import { emblemCostFor } from '../shrines.js?v=fd580a1b';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=e79fcece';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=587ffa1f';
+import { payDrop } from './drops-feature.js?v=df1dcf67';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=d2daed62';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -139,8 +139,8 @@ import {
   yetiMailDue,
   yetiQuote,
 } from '../seasons.js?v=fe887220';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { playOverlay } from '../overlays.js?v=17945581';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
+import { playOverlay } from '../overlays.js?v=26140fed';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';

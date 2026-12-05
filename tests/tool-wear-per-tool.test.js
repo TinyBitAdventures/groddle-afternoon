@@ -32,9 +32,9 @@ import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=5dc
 import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=0a548cd4';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=32ca72f6';
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=831d28e1';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=e83bc905';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=c937ff63';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=a507dfe1';
-import { createAnimalState } from '../public/js/animals.js?v=d5baaf8c';
+import { createAnimalState } from '../public/js/animals.js?v=36515571';
 
 const remaining = (tools, cls) => toolCopies(tools, cls).map((c) => c.remaining);
 

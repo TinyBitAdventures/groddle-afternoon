@@ -62,7 +62,7 @@
  * (#770), 'done' finished.
  */
 
-import { FIRST_SKILLS, NEWXP_UPGRADES } from './newxp.js?v=2db15225';
+import { FIRST_SKILLS, NEWXP_UPGRADES } from './newxp.js?v=25fa97ee';
 
 export const REPLAY_QUEST_ID = 'newxp_back_to_gentle_island';
 /** The custom_code prerequisite the newxp feature answers (features/newxp-feature.js). */

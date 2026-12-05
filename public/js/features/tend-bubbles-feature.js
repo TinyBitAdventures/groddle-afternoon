@@ -35,9 +35,9 @@
  */
 
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { onLoaded, textureFromUrl } from '../textures.js?v=612c749b';
 import { itemIcon } from '../inventory.js?v=3be7988a';
-import { displayTopOf } from '../overlay-art.js?v=08ca2c02';
+import { displayTopOf } from '../overlay-art.js?v=b4730bcd';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=194c54a6';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';

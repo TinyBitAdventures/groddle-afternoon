@@ -23,11 +23,23 @@ export const GRAVITY = 1190 / 3600;
 export const JUMP_SPEED = -570 / 60;
 /** Walk speed per frame (264 px/s; Walk Speed II is 0.8268 x vx_max 335 = 277 px/s). */
 export const WALK_MAX = 4.4;
-/** Floor acceleration per frame; in the air it is vx_accel_add_in_air 0.22 against _floor 0.3. */
+/** Floor acceleration per frame (the remake's walk: full speed in 8 frames). */
 export const FLOOR_ACCEL = 0.58;
-export const AIR_ACCEL_RATIO = 0.22 / 0.3;
-/** Airborne with no key, vx stops under friction_thresh (80 of vx_max 335). */
-export const AIR_STOP_RATIO = 80 / 335;
+/**
+ * #987, the client's air control (AvatarPhysicsHandler.as increaseVXAccel 312-316,
+ * updateAvatarVelocities 350-366): while Left or Right is held, vx_accel_perc rises by
+ * vx_accel_add_in_air 0.22 a second in the air (vx_accel_add_in_floor 0.3 on the floor), capped at
+ * 1, and every 17 ms step adds vx_max x vx_accel_perc to vx. A 120 ms tap reaches about 30 px/s;
+ * full speed takes 23 steps (0.38 s).
+ */
+export const AIR_ACCEL_ADD = 0.22;
+export const FLOOR_ACCEL_ADD = 0.3;
+/**
+ * friction_thresh 80 px/s, per frame: with no key held, a vx slower than this is stopped dead
+ * (AvatarPhysicsHandler.as 385-392), so a tap in the air stops on release. Not scaled by vx_max
+ * (the walk-speed cards change vx_max only); a street's own friction_thresh scales it.
+ */
+export const FRICTION_THRESH = 80 / 60;
 /** Off a ladder sideways: vx_off_ladder 300 of vx_max 335, with a tenth of a jump. */
 export const OFF_LADDER_RATIO = 300 / 335;
 /** vy_max 670 px/s per frame: the fall speed cap, and the rise cap (x2 while triple jumping). */
@@ -80,7 +92,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /** Neutral street physics (no per-street setting, no buffs). */
 export const NORMAL_BUFF = Object.freeze({
-  speed: 1, jump: 1, gravity: 1, vyMax: null, accel: 1, airAccel: 1, friction: 1, airDrag: 0, airFriction: null, jetpack: false, tripleJump: 1,
+  speed: 1, jump: 1, gravity: 1, vyMax: null, accel: 1, airAccel: 1, friction: 1, frictionThresh: 1, airDrag: 0, airFriction: null, jetpack: false, tripleJump: 1,
 });
 
 /**
@@ -94,6 +106,7 @@ export function streetPhysicsExtras(extra) {
     accel: extra.accel ?? 1,
     airAccel: extra.airAccel ?? 1,
     friction: extra.friction ?? 1,
+    frictionThresh: extra.frictionThresh ?? 1,
     airDrag: extra.airDrag > 0 ? extra.airDrag : 0,
     airFriction: Number.isFinite(extra.airFriction) ? extra.airFriction : null,
     jetpack: extra.jetpack === true,
@@ -101,36 +114,88 @@ export function streetPhysicsExtras(extra) {
   };
 }
 
-/** Coasting decay per frame: ground friction scales the 0.78 rule; drag rules the air. */
+/** Coasting decay per frame on the floor: the 0.78 rule, scaled by the street's floor friction. */
 export function coastDecay(onGround, buff) {
-  if (!onGround && buff.airDrag > 0) return Math.max(0, 1 - buff.airDrag / 60);
   if (onGround && buff.friction !== 1) return 0.78 ** Math.max(0.05, buff.friction);
   return 0.78;
 }
 
-/** This frame's horizontal acceleration for a held key. */
-export function steerAccel(onGround, buff) {
-  return FLOOR_ACCEL * (onGround ? buff.accel : buff.airAccel * AIR_ACCEL_RATIO);
+/** This frame's floor acceleration for a held key (the remake's walk). */
+export function steerAccel(buff) {
+  return FLOOR_ACCEL * (buff.accel ?? 1);
+}
+
+/** Glitch's floor test (AvatarPhysicsHandler.as 314, 395): on a floor with gravity pulling down. */
+const onFloor = (onGround, buff) => onGround === true && (buff.gravity ?? 1) > 0;
+
+/**
+ * One movement step of Left/Right (`dir` -1, 0 or 1) on `body` ({ vx, onGround, accelPerc }, px per
+ * 60 fps frame), `dt` frames long (the game's sub-step, js/avatar-step.js frameSteps). Mutates
+ * body.vx and body.accelPerc (the client's vx_accel_perc). `onGround` overrides body.onGround (the
+ * jump frame is steered on the floor before the jump leaves it).
+ *
+ * In the air it is the client's rule (#987; AvatarPhysicsHandler.as updateAvatarVelocities
+ * 350-420, boundAvatarVelocities 423-430): a held key builds vx_accel_perc and adds vx_max x it
+ * each step; no key puts it back to 0 and stops a vx under friction_thresh dead; friction_air
+ * (normal -0.22: vx grows 22% a second; a street's positive friction_air is a drag) works on vx all
+ * the time the avatar is airborne; vx is bounded at vx_max every step.
+ *
+ * On the floor the remake's walk is unchanged (0.58 a frame up to the walk speed, 0.78 a frame
+ * coasting); only vx_accel_perc builds there at vx_accel_add_in_floor, so a run carries its
+ * percentage into the air as the client's did (it reset only when no key was held).
+ *
+ * Every rate is per 60 fps frame times `dt` (#987: at 120 and 144 Hz the game steered once per
+ * half-frame sub-step with a whole frame's change, twice as fast). The build-up is summed exactly as
+ * the client's 17 ms steps sum it, so vx at each 60 fps frame is the same at any frame rate.
+ */
+export function steerBody(body, dir, buff = NORMAL_BUFF, dt = 1, { onGround = body.onGround } = {}) {
+  const max = WALK_MAX * (buff.speed ?? 1);
+  const floor = onFloor(onGround, buff);
+  const vx = Number(body.vx) || 0;
+  if (!dir) {
+    body.accelPerc = 0;
+    body.vx = coastX(vx, floor, buff, dt);
+    return body;
+  }
+  const p0 = Math.min(1, Math.max(0, Number(body.accelPerc) || 0));
+  if (floor) {
+    // buff.accel is the square root of the street's add_in_floor ratio (location-events.js physicsMultipliers).
+    body.accelPerc = Math.min(1, p0 + (FLOOR_ACCEL_ADD * (buff.accel ?? 1) ** 2 * dt) / 60);
+    const a = steerAccel(buff) * dt;
+    body.vx = dir < 0 ? Math.max(vx - a, -max) : Math.min(vx + a, max);
+    return body;
+  }
+  const rate = (AIR_ACCEL_ADD * Math.max(0, buff.airAccel ?? 1)) / 60;
+  const p1 = Math.min(1, p0 + rate * dt);
+  body.accelPerc = p1;
+  // The client's sum over whole steps: at step n vx has gained vx_max x (p_1 + ... + p_n). Over a
+  // part step from p0 the same sum is dt x (p0 + p1 + rate) / 2 (exact at dt 1, and for any split).
+  const gain = max * dt * Math.min(1, (p0 + p1 + rate) / 2);
+  const next = airFrictionX(vx + dir * gain, buff, dt);
+  body.vx = clamp(next, -max, max);
+  return body;
 }
 
 /**
- * vx after this frame's left/right input (game.js handleInput, less the companion follow it
- * puts between a held key and coasting). `dir` is -1, 0 or 1.
+ * vx with no key held (`onGround` the client's floor test): on the floor it coasts down at 0.78 a
+ * frame; in the air a vx under friction_thresh stops dead, else it keeps going under friction_air.
  */
-export function steerX(vx, dir, onGround, buff) {
-  const accel = steerAccel(onGround, buff);
-  const max = WALK_MAX * buff.speed;
-  if (dir < 0) return Math.max(vx - accel, -max);
-  if (dir > 0) return Math.min(vx + accel, max);
-  return coastX(vx, onGround, buff);
+export function coastX(vx, onGround, buff, dt = 1) {
+  if (!onGround) {
+    const thresh = FRICTION_THRESH * (buff.frictionThresh ?? 1);
+    if (Math.abs(vx) < thresh) return 0;
+    // friction_air -0.22 grows vx, bounded at vx_max every step (boundAvatarVelocities 423-430).
+    const max = WALK_MAX * (buff.speed ?? 1);
+    return clamp(airFrictionX(vx, buff, dt), -max, max);
+  }
+  const next = vx * coastDecay(onGround, buff) ** dt;
+  return Math.abs(next) < 0.05 ? 0 : next;
 }
 
-/** vx with no key held: airborne it keeps its momentum until under friction_thresh, else it coasts down. */
-export function coastX(vx, onGround, buff) {
-  const max = WALK_MAX * buff.speed;
-  if (!onGround && !(buff.airDrag > 0)) return Math.abs(vx) < max * AIR_STOP_RATIO ? 0 : vx;
-  const next = vx * coastDecay(onGround, buff);
-  return Math.abs(next) < 0.05 ? 0 : next;
+/** friction_air on vx for `dt` frames (`vx += -vx * friction_air * secs`, AvatarPhysicsHandler.as 404-405). */
+function airFrictionX(vx, buff, dt) {
+  const k = 1 - airFriction(buff) / 60;
+  return k > 0 ? vx * k ** dt : 0;
 }
 
 /** The air's vertical friction: the street's friction_air (a drag when over 0), else normal -0.22. */

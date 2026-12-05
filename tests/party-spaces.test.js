@@ -33,8 +33,8 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../public/js/party-spaces.js?v=d5aca8a6';
-import { OWNED_STREETS } from '../public/js/location-events.js?v=539d444b';
+} from '../public/js/party-spaces.js?v=a0e9506c';
+import { OWNED_STREETS } from '../public/js/location-events.js?v=961d1578';
 import { populationForStreet } from '../public/js/street-ecology.js?v=a5a21638';
 
 const here = dirname(fileURLToPath(import.meta.url));

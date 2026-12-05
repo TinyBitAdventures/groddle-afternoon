@@ -24,9 +24,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createStreetCopy, snapshotPlace, takeObjs } from '../public/js/street-objects.js?v=52e7cf45';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=63e6fec7';
-import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=587ffa1f';
+import { createStreetCopy, snapshotPlace, takeObjs } from '../public/js/street-objects.js?v=c3f414a8';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=b512d408';
+import { moveEntity, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=d2daed62';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=a0f4449d';
 import { createMineRock } from '../public/js/mining.js?v=4b23301a';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';

@@ -28,9 +28,9 @@ import {
   pruneTakeoffs,
   takeoffDue,
   trailingX,
-} from '../public/js/follow-mp.js?v=485902d0';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=4c1e1bce';
-import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=af87f39f';
+} from '../public/js/follow-mp.js?v=5ac73857';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=a1958880';
+import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=fbed9b80';
 import { createJumpState, matchLeaderJumpStep, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=880d972a';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -148,7 +148,7 @@ describe('ticket 71: the follow walks at full speed', () => {
 
   it('the solo follow of the recorded Glitches still steers in handleInput as before', () => {
     assert.match(game, /companionFollowVelocity\(player\.x, followee\.sprite\.x, player\.vx, \{ maxSpeed: max \}\)/);
-    const input = game.slice(game.indexOf('function handleInput() {'), game.indexOf('function soloChickenPause'));
+    const input = game.slice(game.indexOf('function handleInput(dt = 1) {'), game.indexOf('function soloChickenPause'));
     const follow = input.indexOf("features.query('followSteer', engine, { max, now })");
     assert.ok(follow > 0 && follow < input.indexOf('} else if (follow) {'), 'the hook is asked before the walk');
     assert.ok(input.indexOf('} else if (follow) {') < input.indexOf('} else if (companionFollowState.active'), 'in place of coasting');
@@ -254,9 +254,9 @@ describe('ticket 71: carrying on under a card', () => {
     for (const name of ['avatarHeldByScene()', 'isQuestDialogueOpen()', 'isVogOpen()', 'isRookMuseumExhibitOpen()', 'isScreenFxBlocking()', 'isPackPopoverOpen()', 'isMapOpen()', 'isGardenOpen()', 'isAvatarOpen()', 'isShrineOpen()']) {
       assert.ok(blocked.includes(name), `still holds the keys: ${name}`);
     }
-    const input = game.slice(game.indexOf('function handleInput() {'), game.indexOf('function soloChickenPause'));
+    const input = game.slice(game.indexOf('function handleInput(dt = 1) {'), game.indexOf('function soloChickenPause'));
     // #398: a walk you started (walkUnderCard, tests/minimap-walk.test.js) carries on the same way.
-    assert.match(input, /followUnderCard = walkUnderCard \|\| \(!avatarHeldByScene\(\) && !climb\.active && features\.query\('followActive', engine\) === true\);\n\s+if \(!followUnderCard\) \{\n\s+player\.vx = 0;\n\s+return;/);
+    assert.match(input, /followUnderCard = walkUnderCard \|\| \(!avatarHeldByScene\(\) && !climb\.active && features\.query\('followActive', engine\) === true\);\n\s+if \(!followUnderCard\) \{\n\s+player\.vx = 0;\n(?:\s+\/\/[^\n]*\n)?\s+player\.accelPerc = 0;\n\s+return;/);
     assert.match(input, /const keyed = !followUnderCard;\n(\s+\/\/[^\n]*\n)?\s+const heldSide = keyed \? heldDirection\(keys\) : 0;/, 'the card keeps the keys');
     assert.ok(input.indexOf('clearJumpQueue(jumpState);') < input.indexOf('followUnderCard = walkUnderCard'), 'a Space meant for the card never jumps');
   });
@@ -384,7 +384,7 @@ describe('ticket 71: following jumps', () => {
   });
 
   it('game.js queues the follow\'s jump with the leader\'s step, and does not count it as the player\'s own', () => {
-    const input = game.slice(game.indexOf('function handleInput() {'), game.indexOf('function soloChickenPause'));
+    const input = game.slice(game.indexOf('function handleInput(dt = 1) {'), game.indexOf('function soloChickenPause'));
     assert.match(input, /if \(follow\?\.jump\) \{\n\s+queueJump\(jumpState, now\);\n\s+matchLeaderJumpStep\(jumpState, \{ triple: follow\.triple,/);
     assert.ok(input.indexOf('matchLeaderJumpStep(') < input.indexOf('const jumpResult = resolveQueuedJump('));
     assert.match(input, /performPlayerJump\(streetPhysicsTripleJump\(movementBuff, jumpResult\), jumpVelocity, now, \{ counted: !follow\?\.jump \}\)/);

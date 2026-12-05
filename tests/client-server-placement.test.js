@@ -27,7 +27,7 @@ import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.
 import { FEATURES } from '../public/js/features/index.js?v=05dd890a';
 import { streetGardenBeds } from '../public/js/garden.js?v=5dc9b224';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { partySpaceForStreet } from '../public/js/party-spaces.js?v=d5aca8a6';
+import { partySpaceForStreet } from '../public/js/party-spaces.js?v=a0e9506c';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
 import { arrivalsFor, defaultArrival } from '../public/js/street-arrival.js?v=1536a94f';
 import { streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';

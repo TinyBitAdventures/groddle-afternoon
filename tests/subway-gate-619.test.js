@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STATIONS, STATION_BUTTON, STATION_FLOOR, STATION_GATE_WALL, STATION_X, stationScreen } from '../public/js/subway.js?v=3496e726';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } from '../public/js/avatar-step.js?v=af87f39f';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=fbed9b80';
 import { barriersScreen, platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 
 const PUB = join(import.meta.dirname, '..', 'public');
@@ -21,7 +21,7 @@ function walk(street, body, dir, frames, { jump = false } = {}) {
   const plats = platformsScreen(street);
   const ctx = { dt: 1, buff: NORMAL_BUFF, platforms: plats, barriers: barriersScreen(street), worldW: street.bounds.r - street.bounds.l, worldH: street.bounds.b - street.bounds.t, ground: (x, y, vy) => avatarGround(plats, x, y, vy ?? 0, { street }) };
   for (let i = 0; i < frames; i++) {
-    body.vx = steerX(body.vx, dir, body.onGround, NORMAL_BUFF);
+    steerBody(body, dir, NORMAL_BUFF);
     if (jump && body.onGround) { body.vy = JUMP_SPEED * 1.5; body.onGround = false; }
     stepAvatar(body, ctx);
   }

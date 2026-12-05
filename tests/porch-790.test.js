@@ -33,7 +33,7 @@ globalThis.Image ??= class { set src(_) {} };
 const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8dec798e');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=1994500f');
 const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=28ed812b');
-const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=af87f39f');
+const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=af87f39f');
 
 const G = STREET_GROUND_Y;
 
@@ -51,7 +51,7 @@ const view = (house) => ({
 function walk(body, lines, frames, worldW) {
   const ground = (x, y, vy) => avatarGround(lines, x, y, vy, { fallback: G });
   for (let i = 0; i < frames; i += 1) {
-    body.vx = steerX(body.vx, 0, body.onGround, NORMAL_BUFF);
+    steerBody(body, 0, NORMAL_BUFF);
     stepAvatar(body, { platforms: lines, worldW, ground });
   }
   return body;

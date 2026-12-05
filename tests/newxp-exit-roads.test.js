@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=2db15225';
+import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=25fa97ee';
 import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=acc392c3';
 import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=13d6559f';
 import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=4e31764e';

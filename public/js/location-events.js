@@ -225,8 +225,10 @@ export function physicsMultipliers(setting) {
     gravity: ratio(s.gravity, n.gravity),
     vyMax: ratio(Math.abs(s.vy_max), n.vy_max),
     accel: accel(s.vx_accel_add_in_floor, n.vx_accel_add_in_floor),
-    airAccel: accel(s.vx_accel_add_in_air, n.vx_accel_add_in_air),
+    // #987: the air is the client's own rule (js/avatar-step.js steerBody), so add_in_air is a plain ratio.
+    airAccel: Math.max(0, ratio(s.vx_accel_add_in_air, n.vx_accel_add_in_air)),
     friction: Math.max(0, ratio(s.friction_floor, n.friction_floor)),
+    frictionThresh: Math.max(0, ratio(s.friction_thresh, n.friction_thresh)),
     airDrag: s.friction_air > 0 ? s.friction_air : 0,
     airFriction: Number.isFinite(s.friction_air) ? s.friction_air : n.friction_air,
     jetpack: Number(s.jetpack) === 1 || s.jetpack === true,

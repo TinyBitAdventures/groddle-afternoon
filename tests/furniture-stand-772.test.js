@@ -38,7 +38,7 @@ const {
 } = await import('../public/js/home-decor.js?v=c0f1d187');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=60575d2a');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=1994500f');
-const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=af87f39f');
+const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=fbed9b80');
 const { avatarHeadReach } = await import('../public/js/street-model.js?v=a9a05f9d');
 
 const root = join(import.meta.dirname, '..');
@@ -59,7 +59,7 @@ function room(pieces) {
 function walk(body, lines, frames, dir = 0, steer = () => true, worldW = 1500) {
   const ground = (x, y, vy) => avatarGround(lines, x, y, vy, { fallback: FLOOR });
   for (let i = 0; i < frames; i += 1) {
-    body.vx = steerX(body.vx, steer(i) ? dir : 0, body.onGround, NORMAL_BUFF);
+    steerBody(body, steer(i) ? dir : 0, NORMAL_BUFF);
     stepAvatar(body, { platforms: lines, worldW, ground });
   }
   return body;
@@ -67,6 +67,7 @@ function walk(body, lines, frames, dir = 0, steer = () => true, worldW = 1500) {
 
 const jump = (body) => Object.assign(body, { vy: JUMP_SPEED, onGround: false });
 const standing = (x, y = FLOOR) => ({ x, y, vx: 0, vy: 0, onGround: true });
+const running = (x, y = FLOOR) => ({ x, y, vx: WALK_MAX, vy: 0, onGround: true });
 
 describe('#772: placed furniture is a line players stand on, as Glitch', () => {
   it('Glitch tables, chairs and beds carry plats solid from the top for players', { skip: !existsSync(GSJS) && 'no glitch-GameServerJS' }, () => {
@@ -111,7 +112,8 @@ describe('#772: placed furniture is a line players stand on, as Glitch', () => {
     const st = room([['furniture_table', 600]]);
     const lines = housePlatforms(ROOM, 0, 1200, st);
     const top = lines.find(isFurnitureLine);
-    const body = walk(jump(standing(top.x1 - 60)), lines, 120, 1, (i) => i < 6);
+    // #987: a run-up's speed carries through the air (the client's air control builds slowly from a standstill).
+    const body = walk(jump(running(top.x1 - 150)), lines, 120, 1, (i) => i < 6);
     assert.equal(body.onGround, true);
     assert.ok(body.x > top.x1 && body.x < top.x2, `at x ${body.x}`);
     assert.equal(Math.round(body.y), Math.min(top.y1, top.y2));

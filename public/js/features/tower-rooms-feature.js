@@ -41,11 +41,11 @@
 import { addItem, countItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { DOOR_TEXT, doorKeyClass, insideBottomRect } from '../doors.js?v=b91097e9';
-import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { textureFromUrl } from '../textures.js?v=612c749b';
 import { ROOM_15_TSID } from '../tower-rooms.js?v=4f1f6af7';
 import { anyTowerRoomByTsid as baseRoomByTsid } from '../tower-challenge-rooms.js?v=01f1c620';
 import { midTowerRoomByTsid } from '../tower-mid-rooms.js?v=a79baf7a';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 const anyTowerRoomByTsid = (tsid) => baseRoomByTsid(tsid) || midTowerRoomByTsid(tsid);

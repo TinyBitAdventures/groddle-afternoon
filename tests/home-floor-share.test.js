@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
+import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=floorshare';
 import { ownRowToSharedFloor, packToSharedFloor } from '../public/js/home-floor-share.js?v=8a427b6a';
 import { FLOOR_PILE_MAX, createDroppedItemState, dropInventoryStack, likeStackAt, mergeDroppedStacks, pickupDroppedStack, pileMaxOf, setDownStack } from '../public/js/world-items.js?v=32ca72f6';

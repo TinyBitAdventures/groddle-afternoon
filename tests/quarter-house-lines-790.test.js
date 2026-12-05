@@ -21,7 +21,7 @@ import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=b1724c55
 import { houseLines } from '../public/js/home-house.js?v=28ed812b';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { settleStackY } from '../public/js/walk-surface.js?v=ba5ef893';
-import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } from '../public/js/avatar-step.js?v=af87f39f';
+import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=af87f39f';
 import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=2a4923f8';
 import { Display, fakePixi } from './fake-scene.js';
 
@@ -84,7 +84,7 @@ function jumpOn(lines, x, floor) {
   const body = { x, y: floor, vx: 0, vy: JUMP_SPEED, onGround: false };
   const ground = (bx, by, vy) => avatarGround(lines, bx, by, vy, { fallback: floor });
   for (let i = 0; i < 120; i += 1) {
-    body.vx = steerX(body.vx, 0, body.onGround, NORMAL_BUFF);
+    steerBody(body, 0, NORMAL_BUFF);
     stepAvatar(body, { platforms: lines, worldW: 8000, ground });
   }
   return body;

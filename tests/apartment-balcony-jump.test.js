@@ -40,7 +40,7 @@ const { TOWERS } = await import('../public/js/tower-floors.js?v=df91afd0');
 const { QUARTERS } = await import('../public/js/quarter.js?v=b1724c55');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=8dec798e');
 const { applyStreetIndex } = await import('../public/js/street-loader.js?v=b8ea30df');
-const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerX } = await import('../public/js/avatar-step.js?v=af87f39f');
+const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=af87f39f');
 const jump = await import('../public/js/balcony-jump.js?v=7bd0c8ec');
 const { balconyJumpFeature, _balconyJumpState, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=171e3986');
 
@@ -167,7 +167,7 @@ describe('#854 the ledge and the open air', () => {
   const worldH = A.height + A.air.depth;
   const ground = (x, y, vy) => avatarGround(plats, x, y, vy, { bottom: worldH });
   const step = (body, dir) => {
-    body.vx = steerX(body.vx, dir, body.onGround, NORMAL_BUFF);
+    steerBody(body, dir, NORMAL_BUFF);
     stepAvatar(body, { platforms: plats, worldW: A.width, worldL: A.air.left, worldH, ground });
   };
 

@@ -13,7 +13,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=88e72966';
+import * as kit from '../public/js/quest-rooms/kit.js?v=9609f44f';
 import {
   ALLEY,
   ALLEY_ART,
@@ -43,8 +43,8 @@ import {
   nearestStation,
   room,
   stationForDoor,
-} from '../public/js/quest-rooms/back-alley.js?v=a28b88ef';
-import * as alleySet from '../public/js/quest-rooms/back-alley-set.js?v=07976ecb';
+} from '../public/js/quest-rooms/back-alley.js?v=d8196c52';
+import * as alleySet from '../public/js/quest-rooms/back-alley-set.js?v=44b023df';
 import { STATION_FLOOR, STATIONS, stationArrival, stationByTsid, surfaceStation } from '../public/js/subway.js?v=3496e726';
 import { BACK_ALLEY_FILES } from '../public/js/quest-rooms/back-alley-art.js?v=08af5d4f';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';

@@ -35,7 +35,7 @@
  */
 
 import { isLoadTimeout, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from './load-retry.js?v=477aa7a7';
-import { createErrorOnce, reportPageError } from './feature-host.js?v=b695918d';
+import { createErrorOnce, reportPageError } from './feature-host.js?v=eefaa9f0';
 
 /** @type {Map<string, any>} url -> TextureSource */
 const sources = new Map();

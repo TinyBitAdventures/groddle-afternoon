@@ -48,7 +48,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
 import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c0f1d187';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
-import { onLoaded, textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { onLoaded, textureFromUrl } from '../textures.js?v=612c749b';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=831d28e1';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
@@ -114,7 +114,7 @@ import {
 } from '../ui/storage-windows.js?v=84e73e21';
 import { sdbHoverLabel } from '../enter-chooser.js?v=c3c9e42d';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const HOME_STORAGE_ID = 'home-storage';

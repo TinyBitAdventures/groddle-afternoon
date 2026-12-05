@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import {
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=99b139ce';
+} from '../public/js/content-catalogs.js?v=1b5c6e62';
 import {
   SKILL_POINTS_PER_SECOND,
   accelerateActiveStudy,
@@ -19,9 +19,9 @@ import {
   rescaleStudiesForLearningModifier,
   startSkillStudy,
   tickSkillStudy,
-} from '../public/js/skills.js?v=97d00649';
+} from '../public/js/skills.js?v=146d5b90';
 import { brainCapacityRescale } from '../public/js/imagination-effects.js?v=0731ad34';
-import { studyPillName } from '../public/js/skill-tree.js?v=a8fc66e3';
+import { studyPillName } from '../public/js/skill-tree.js?v=06843817';
 
 const root = join(import.meta.dirname, '..', 'public');
 

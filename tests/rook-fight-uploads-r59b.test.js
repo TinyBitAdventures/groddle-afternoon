@@ -195,7 +195,7 @@ describe('R59b: a Rook fight after its herald uploads nothing, a frame at a time
       const s = sizeOf(src.url);
       return { width: s.w, height: s.h, close };
     };
-    const textures = await import('../public/js/textures.js?v=8d7a8f4e');
+    const textures = await import('../public/js/textures.js?v=612c749b');
     const hires = await import('../public/js/sprite-hires.js?v=0cc4be82');
     hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });
     hires.installHiresFirstDraw(renderer, textures.whenLoaded);
@@ -204,7 +204,7 @@ describe('R59b: a Rook fight after its herald uploads nothing, a frame at a time
     } catch {
       /* before R59b there was no pump: one frame's share is still about 6 MB */
     }
-    ({ rookAttackFeature: feature } = await import('../public/js/features/rook-attack-feature.js?v=4be9ba35'));
+    ({ rookAttackFeature: feature } = await import('../public/js/features/rook-attack-feature.js?v=160baeb7'));
     const slots = {};
     const pixi = new Proxy({ ImageSource, CanvasSource, Texture, Rectangle, Container: Display, Graphics: Display, Text: Display, Sprite: FakeSprite, AnimatedSprite: FakeAnim, Circle: Rectangle }, {
       get: (t, k) => (k in t ? t[k] : typeof k === 'symbol' ? undefined : chain),

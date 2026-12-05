@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as SM from '../public/js/symphonious-maximus.js?v=3c61f67b';
-import { inEventBox, runLocationEvent, createEventRuntime, sharedSoundEvents } from '../public/js/location-events.js?v=539d444b';
+import { inEventBox, runLocationEvent, createEventRuntime, sharedSoundEvents } from '../public/js/location-events.js?v=961d1578';
 
 /** A stand-in PIXI for js/textures.js (sprites are made, never drawn), as tests/symphonious-drums.test.js. */
 function stub() {
@@ -41,7 +41,7 @@ function stub() {
 globalThis.PIXI ||= stub();
 globalThis.Image ||= class { addEventListener() {} };
 globalThis.document ||= { createElement: () => stub() };
-const { symphoniousMaximusFeature: feature } = await import('../public/js/features/symphonious-maximus-feature.js?v=5ce5df18');
+const { symphoniousMaximusFeature: feature } = await import('../public/js/features/symphonious-maximus-feature.js?v=baa647ec');
 
 const { STARS, BIG_STARS, CRATERS, GLOW_ORBS, SYMPHONIOUS_TSID, SYMPHONIOUS_BOUNDS } = SM;
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

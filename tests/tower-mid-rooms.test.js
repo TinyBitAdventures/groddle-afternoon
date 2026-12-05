@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=af87f39f';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=fbed9b80';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,10 +31,10 @@ import {
   midTowerRoomByTsid,
   midTowerRoomStreet,
 } from '../public/js/tower-mid-rooms.js?v=a79baf7a';
-import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=8e687036';
-import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=9ba3b9eb';
+import { greet, greeterAction, midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=041bbb77';
+import { towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=a26f6575';
 import { populationForStreet } from '../public/js/street-ecology.js?v=a5a21638';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=6ff171c5';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=e9938eba';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

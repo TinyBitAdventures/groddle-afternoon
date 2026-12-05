@@ -18,7 +18,7 @@ import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=90d2a20b';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=9e2729da';
 import {
   actionDurationFor,
   createTimedAction,
@@ -27,7 +27,7 @@ import {
 } from './js/action-timing.js?v=d141e9f5';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=98366023';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=17945581';
+import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=26140fed';
 import {
   createQuestState,
   assignQuest,
@@ -40,12 +40,12 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=7667f985';
+} from './js/quests.js?v=d0178b0a';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=c8d60878';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e83bc905';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=51ef9d64';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=c937ff63';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -99,7 +99,7 @@ import {
   spinFourLetterBlock,
   startFourLetterPuzzle,
 } from './js/four-letter-quest.js?v=9540cc6f';
-import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=97cc2023';
+import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=ce7cad7b';
 import {
   AXIS_DENYDE_STREET_ID,
   CAVE_IN_BOX_ID,
@@ -151,10 +151,10 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=de4e9e97';
+} from './js/legalize-it.js?v=f3a07210';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3496e726';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=07976ecb';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=44b023df';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -424,7 +424,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=6f443e18';
+} from './js/paradise-flight.js?v=3e2d8ba5';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -435,13 +435,13 @@ import {
   radialStarEvents,
   radialStarNumbers,
   radialTick,
-} from './js/radial-heights.js?v=c20a177e';
+} from './js/radial-heights.js?v=7c58fed3';
 import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=eb5c7fd9';
 import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=b3f85844';
+} from './js/paradise-course-runtime.js?v=de2d35b9';
 import { installWorldText, loadWorldFont, NAMEPLATE_STYLE, WORLD_FONT_FAMILY, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=6b49f88c';
 import {
   createAchievementState,
@@ -469,7 +469,7 @@ import {
   syncAchievementGroup,
   timePlayedCounter,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=c15cd5d3';
+} from './js/achievements.js?v=595bb40b';
 import {
   applyStreetVisit,
   isMachineRoom,
@@ -509,10 +509,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=97d00649';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=a8fc66e3';
+} from './js/skills.js?v=146d5b90';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=06843817';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=cb042352';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=20e49849';
 import {
   createBuffState,
   applyBuff,
@@ -533,7 +533,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=d51ed3ea';
+} from './js/buffs.js?v=fa5aa157';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -542,7 +542,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=99b139ce';
+} from './js/content-catalogs.js?v=1b5c6e62';
 import {
   createInventory,
   useItem,
@@ -561,7 +561,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=3be7988a';
 import { createStuckAsker } from './js/stuck-prompt.js?v=d8852857';
-import { stockUseVerb } from './js/stock-use.js?v=f99f68ff';
+import { stockUseVerb } from './js/stock-use.js?v=6bd10598';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e831';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=831d28e1';
@@ -572,8 +572,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=d5baaf8c';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=d5baaf8c';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=36515571';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=36515571';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -923,7 +923,7 @@ import {
   maturityLabel,
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=83a43608';
+import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=7b3aedc0';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=d3c48c0f';
 import {
   runStreetTransition,
@@ -964,7 +964,7 @@ import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, IDL
 import { followFloorY, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=ba5ef893';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
 import { holdCloseToFloor } from './js/slope-walk.js?v=9af1e505';
-import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, coastX, frameSteps, stepAvatar, steerAccel, steerX, streetPhysicsExtras } from './js/avatar-step.js?v=af87f39f';
+import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=fbed9b80';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=4ad9de23';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
@@ -973,7 +973,7 @@ import { hellBuffDesc } from './js/hell.js?v=e64460bc';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=a7f6f41a';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=6734f97c';
 import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=51413a53';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=65324246';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5a28384d';
@@ -1024,7 +1024,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=d5baaf8c';
+} from './js/animals.js?v=36515571';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1066,7 +1066,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=e55013d5';
+} from './js/shrines.js?v=fd580a1b';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6ad38d92';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=adab7c2b';
@@ -1123,7 +1123,7 @@ import {
   creditMetabolicReward,
   streetQuoinPoints,
 } from './js/quoins.js?v=d7c4e3ec';
-import { isPartyStreet } from './js/party-spaces.js?v=d5aca8a6'; // G869: a Party Space's quoins are the party classes
+import { isPartyStreet } from './js/party-spaces.js?v=a0e9506c'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
   buildHubMapView,
@@ -1174,10 +1174,10 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=a5a21638';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=130d2995';
-import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=7cd63165';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=9b37c648';
+import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=6b90f747';
+import { itemOverlayStats } from './js/item-overlay.js?v=5680f617';
 import { isCrowdSad } from './js/animal-crowding.js?v=194c54a6';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=f711a287';
 import {
@@ -1257,11 +1257,11 @@ import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows }
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=8d7a8f4e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=88ef1804';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=7a887845';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=08ca2c02';
-import * as textureUrls from './js/textures.js?v=8d7a8f4e';
-import { setLazySheets } from './js/sprite-sheets.js?v=0497a3e3';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
+import * as textureUrls from './js/textures.js?v=612c749b';
+import { setLazySheets } from './js/sprite-sheets.js?v=a5813f78';
 import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e59a2edd';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
@@ -1290,7 +1290,7 @@ import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=86c209c5';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
-import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=84ad991e';
+import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=e5e4d168';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=67edeead';
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
@@ -11771,12 +11771,12 @@ function dryRunWalk(goalX) {
       end = step.end;
       break;
     }
-    body.vx = steerX(body.vx, step.dir, body.onGround, opts.buff);
+    steerBody(body, step.dir, opts.buff);
     stepAvatar(body, opts);
   }
   // The feet settle: the walk lets go and the avatar coasts and lands.
   for (let frame = 0; frame < 90 && (Math.abs(body.vx) > 0.05 || !body.onGround); frame += 1) {
-    body.vx = steerX(body.vx, 0, body.onGround, opts.buff);
+    steerBody(body, 0, opts.buff);
     stepAvatar(body, opts);
   }
   return { x: body.x, y: body.y, end: end || 'far' };
@@ -19450,7 +19450,11 @@ function forgetInteractionFocus() {
   if (hoverTarget && !gardenTend) clearHoverGlow();
 }
 
-function handleInput() {
+/**
+ * The keys for one movement sub-step `dt` frames long (js/avatar-step.js frameSteps): #987, every
+ * rate here is per 60 fps frame times dt, so steering is the same at 60, 120 and 144 Hz.
+ */
+function handleInput(dt = 1) {
   const now = movementNow();
   fadeInPlacedFollower(now);
   // Ticket 71: following another player, a card or a panel takes the keys but not the walk.
@@ -19468,6 +19472,8 @@ function handleInput() {
     followUnderCard = walkUnderCard || (!avatarHeldByScene() && !climb.active && features.query('followActive', engine) === true);
     if (!followUnderCard) {
       player.vx = 0;
+      // stopAvatar's triggerResetVelocityX also resets vx_accel_perc (AvatarPhysicsHandler.as 136-139).
+      player.accelPerc = 0;
       return;
     }
   } else inputWasBlocked = false;
@@ -19604,8 +19610,6 @@ function handleInput() {
     return;
   }
 
-  // vx_accel_add_in_air 0.22 against _floor 0.3 (js/avatar-step.js).
-  const accel = steerAccel(player.onGround, movementBuff);
   const max = WALK_MAX * movementBuff.speed;
   player.vxMax = max;
   const jumpVelocity = JUMP_SPEED * movementBuff.jump;
@@ -19614,23 +19618,24 @@ function handleInput() {
   // friction held it near 2.6 px a frame against the leader's 4.4.
   const follow = !left && !right && !up && !down ? features.query('followSteer', engine, { max, now }) : null;
   if (follow?.place) placeFollower(follow.place, now);
-  if (left) {
-    player.vx = Math.max(player.vx - accel, -max);
-  } else if (right) {
-    player.vx = Math.min(player.vx + accel, max);
+  if (left || right) {
+    // #987: the client's air control and the remake's walk (js/avatar-step.js steerBody): in the
+    // air a held key builds speed slowly (vx_accel_add_in_air) and a tap stops on release.
+    const dir = left ? -1 : 1;
+    steerBody(player, dir, movementBuff, dt);
   } else if (follow) {
+    player.accelPerc = 0;
     player.vx = follow.vx;
   } else if (companionFollowState.active && !up && !down) {
+    player.accelPerc = 0;
     const followee = localCompanionTarget(companionFollowState.followee);
     player.vx = followee?.sprite && !followee.sprite.destroyed
       ? companionFollowVelocity(player.x, followee.sprite.x, player.vx, { maxSpeed: max })
-      : player.vx * 0.78;
-  } else if (!player.onGround && !(movementBuff.airDrag > 0)) {
-    // Airborne with no key: floor friction does not apply, so the jump keeps
-    // its momentum until it drops under friction_thresh (80 of vx_max 335).
-    player.vx = coastX(player.vx, false, movementBuff);
+      : player.vx * 0.78 ** dt;
   } else {
-    player.vx = coastX(player.vx, player.onGround, movementBuff);
+    // No key: on the floor it coasts down; airborne, under friction_thresh it stops dead, else
+    // it keeps its speed (friction_air), as the client's.
+    steerBody(player, 0, movementBuff, dt);
   }
   applyPlayerFacing();
   if (jumpRequested && player.onGround && climbHit && up && !climb.regrabLock && ladderMount({ ...mountArgs, down: false, near: true }) === 'up') {
@@ -19666,7 +19671,7 @@ function handleInput() {
     // Reversing passes through |vx| <= 0.35 for a frame or two: keep the
     // stride going (and turn) instead of flashing the stand and restarting
     // the walk at frame 0. Against a wall it still stops after 4 frames.
-    player.walkHold -= 1;
+    player.walkHold -= dt;
     setPlayerAnim('walk');
   } else {
     player.walkHold = 0;
@@ -40655,7 +40660,7 @@ async function main() {
     run('current action', () => updateActionOrLetGo(ms));
     run('make craft', () => updateMakeCraft(ms));
     for (const step of frameSteps(dt)) {
-      run('input', handleInput);
+      run('input', () => handleInput(step));
       run('physics', () => physics(step));
     }
     run('avatar afk', tickAvatarAfk);

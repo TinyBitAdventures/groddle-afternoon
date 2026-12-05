@@ -25,9 +25,9 @@
  * Pure: no DOM, no Pixi.
  */
 import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW } from '../street-model.js?v=a9a05f9d';
-import { stepAvatar, avatarGround, steerX, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=af87f39f';
+import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=fbed9b80';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=0192e447';
-import { physicsMultipliers } from '../location-events.js?v=539d444b';
+import { physicsMultipliers } from '../location-events.js?v=961d1578';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 
 export const STAND_STEP = 8;
@@ -160,7 +160,8 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
  * Returns { points?, landed: {x, y} | null, minY, frames, node? }.
  */
 export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, maxFrames = world.maxFrames || MAX_FRAMES, launch = false, onLand = null } = {}) {
-  const b = { x: body.x, y: body.y, vx: body.vx || 0, vy: body.vy || 0, onGround: Boolean(body.onGround), tripleJumping: Boolean(body.tripleJumping) };
+  // accelPerc: the client's vx_accel_perc (js/avatar-step.js steerBody); a run-up hands its own on.
+  const b = { x: body.x, y: body.y, vx: body.vx || 0, vy: body.vy || 0, onGround: Boolean(body.onGround), tripleJumping: Boolean(body.tripleJumping), accelPerc: body.accelPerc || 0 };
   const points = record ? [{ x: b.x, y: b.y }] : null;
   let minY = b.y;
   let air = 0;
@@ -168,7 +169,7 @@ export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, m
   const jumpV = JUMP_SPEED * world.buff.jump;
   for (let f = 0; f < maxFrames; f += 1) {
     // `launch`: frame 0 is the jump frame, steered on the floor before the jump leaves it.
-    b.vx = steerX(b.vx, dir, b.onGround || (launch && f === 0), world.buff);
+    steerBody(b, dir, world.buff, 1, { onGround: b.onGround || (launch && f === 0) });
     if (!b.onGround) {
       if (air === airJumpAt) {
         b.vy = jumpV;
@@ -192,23 +193,33 @@ export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, m
   return { points, landed: null, minY, frames: maxFrames };
 }
 
+/**
+ * #987: the vx_accel_perc a run from a standstill up to `speed` has built on the floor (steerBody:
+ * vx_accel_add_in_floor 0.3 a second while the key is held), carried into the air by the jump.
+ */
+export function runUpPerc(buff, speed) {
+  const frames = Math.ceil(Math.abs(speed) / steerAccel(buff) - 1e-9);
+  return Math.min(1, (FLOOR_ACCEL_ADD * (buff.accel ?? 1) ** 2 * frames) / 60);
+}
+
 /** PURE: a jump from a standing spot (the jump frame steers on the floor, as handleInput does). */
 export function jumpArc(world, from, { dir = 0, run = false, speed = null, record = false } = {}) {
   const max = WALK_MAX * world.buff.speed;
   // `speed`: a running jump's speed at takeoff, when the run-up was shorter than a full run (P7).
   const vx = run ? dir * (speed == null ? max : Math.min(max, speed)) : 0;
-  return runArc(world, { x: from.x, y: from.y, vx, vy: JUMP_SPEED * world.buff.jump, onGround: false, tripleJumping: world.tripleJump === true }, { dir, record, launch: true });
+  const accelPerc = run ? runUpPerc(world.buff, vx) : 0;
+  return runArc(world, { x: from.x, y: from.y, vx, vy: JUMP_SPEED * world.buff.jump, onGround: false, tripleJumping: world.tripleJump === true, accelPerc }, { dir, record, launch: true });
 }
 
 /**
  * PURE (P7): the speed a run from a standstill reaches over `room` px of floor, stepped with the
- * game's own steering (steerX on the floor, then the move).
+ * game's own steering (steerBody on the floor, then the move).
  */
 export function runUpSpeed(buff, room) {
   let v = 0;
   let x = 0;
   for (let f = 0; f < 120; f += 1) {
-    const next = steerX(v, 1, true, buff);
+    const next = steerBody({ vx: v, onGround: true }, 1, buff).vx;
     if (x + next > room) break;
     v = next;
     x += v;
@@ -606,7 +617,7 @@ export function buildReachGraph(street, opts = {}) {
   const max = WALK_MAX * world.buff.speed;
   for (const [end, side] of dangling) {
     for (const speed of [max, 1]) {
-      const start = { x: g.x[end], y: g.y[end], vx: side * speed, vy: 0, onGround: true };
+      const start = { x: g.x[end], y: g.y[end], vx: side * speed, vy: 0, onGround: true, accelPerc: speed === max ? runUpPerc(world.buff, max) : 0 };
       const fall = runArc(world, start, { dir: speed === max ? side : 0 });
       addLanding(end, fall, { kind: 'fall', start, dir: speed === max ? side : 0 });
       const airFrames = Math.min(fall.frames, 60);

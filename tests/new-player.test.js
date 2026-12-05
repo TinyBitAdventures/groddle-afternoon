@@ -19,10 +19,10 @@ import { createBrowserSaveStore, createMultiplayerSaveStore, createSaveStore } f
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { normalizePlayerSnapshot, parsePlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=0a548cd4';
 import { createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
-import { createShrineState } from '../public/js/shrines.js?v=e55013d5';
-import { PARADISE_COURSES, PARADISE_TICKET_IDS } from '../public/js/paradise-flight.js?v=6f443e18';
-import { imaginationFeature, STARTER_UPGRADES } from '../public/js/features/imagination-feature.js?v=b5dc093a';
-import { RESOURCE_FEATURE_ID, resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=587ffa1f';
+import { createShrineState } from '../public/js/shrines.js?v=fd580a1b';
+import { PARADISE_COURSES, PARADISE_TICKET_IDS } from '../public/js/paradise-flight.js?v=3e2d8ba5';
+import { imaginationFeature, STARTER_UPGRADES } from '../public/js/features/imagination-feature.js?v=56663bb5';
+import { RESOURCE_FEATURE_ID, resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=d2daed62';
 
 const here = import.meta.dirname;
 const pub = join(here, '..', 'public');

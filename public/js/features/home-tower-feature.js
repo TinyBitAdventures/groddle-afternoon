@@ -48,11 +48,11 @@
  *   towerWork, towerAutoplay, towerSecrets, towerRock, towerVisited, towerTopY (street).
  */
 
-import { playOverlay } from '../overlays.js?v=17945581';
+import { playOverlay } from '../overlays.js?v=26140fed';
 import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
-import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=e83bc905';
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=99b139ce';
+import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=c937ff63';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=1b5c6e62';
 import { listRecipesProducing } from '../making.js?v=4c92a4b1';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemGetHref, itemMakeNote, skillRankLabel } from '../street-job-asks.js?v=00b5449f';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
@@ -115,14 +115,14 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=f35c4716';
-import { textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
 import { wantsHiresDecos } from '../deco-hires.js?v=b9523765';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';

@@ -46,7 +46,7 @@ import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=28ed812b
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=ddf27898';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=63a51118';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f1f6c55a';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=2a4923f8';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';

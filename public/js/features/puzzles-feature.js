@@ -72,7 +72,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=49e4b899';
+import { locationEventsApi } from './location-events-feature.js?v=235a5e17';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import {
@@ -98,9 +98,9 @@ import {
   triggerHit,
 } from '../puzzle-triggers.js?v=03a37b81';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
-import { partySpaceForStreet } from '../party-spaces.js?v=d5aca8a6';
-import { anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
+import { partySpaceForStreet } from '../party-spaces.js?v=a0e9506c';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';

@@ -20,7 +20,7 @@ import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
 import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=634cb1e6';
 import { EXTERIOR_STYLES, streetLook } from '../public/js/home-styles.js?v=ec5d2f69';
 import { NEIGHBOURS, neighbourLayout } from '../public/js/neighbours.js?v=13f35acd';
-import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=3c837fc5';
+import { SCENE_STYLES, propPlan } from '../public/js/features/neighbour-scene.js?v=5d4cba42';
 import {
   DOORWAY_GAP,
   HOUSE_STYLE_KEYS,

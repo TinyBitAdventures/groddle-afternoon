@@ -8,7 +8,7 @@
  * Nothing here is a copy of the game's movement: the physics world is the validator's
  * (js/builder/reach-graph.js streetWorld: the street's lines in columns, its walls and ladders, its
  * own physics setting and the game's ground resolve), each frame is js/avatar-step.js stepAvatar
- * (the game's physics() frame) in the game's sub-steps (frameSteps), steering is steerX, the jump
+ * (the game's physics() frame) in the game's sub-steps (frameSteps), steering is steerBody, the jump
  * is js/movement.js's edge-triggered jump with its buffer and coyote time, and ladders use
  * street-model.js findClimbWallNear and ladderTopDeck with movement.js ladderMount. It is the plain
  * jump the reach map assumes (no triple jump, no upgrades). The avatar is the default look's own
@@ -20,12 +20,12 @@
  *
  *   createWalkMode(ctx) -> { active, toggle(), start(), stop({ here }), key(e), dropAt(p), tick(frames), state() }
  */
-import { frameSteps, stepAvatar, steerX, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=af87f39f';
+import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=fbed9b80';
 import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMount, dampingAlpha } from '../movement.js?v=880d972a';
 import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=a9a05f9d';
 import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=ad801376';
 import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=fb921bf4';
-import { sourceFromUrl, frameTexture } from '../textures.js?v=8d7a8f4e';
+import { sourceFromUrl, frameTexture } from '../textures.js?v=612c749b';
 import { floorUnder } from './zone.js?v=cddeed9c';
 
 /** Where the feet sit in the view while walking: a little under the middle, as the game frames them. */
@@ -127,7 +127,7 @@ export function walkStep(walker, world, { input, jumpPressed = false, upPressed 
       w.upAt = -Infinity;
     }
     const before = b.x;
-    b.vx = steerX(b.vx, input.dir, b.onGround, buff);
+    steerBody(b, input.dir, buff, dt);
     if (input.dir) w.facing = input.dir;
     stepAvatar(b, { dt, buff, platforms: world.col(b.x), barriers: world.barriers, worldW: world.W, worldH: world.H, bodyScale: world.scale, ground: world.ground });
     w.walked += Math.abs(b.x - before);
@@ -202,7 +202,7 @@ export function createWalkMode(ctx) {
     if (!s) return null;
     const key = `${ctx.streetId()}|${ctx.version()}`;
     if (world && worldFor === key) return world;
-    if (!reach) reach = await import('./reach-graph.js?v=6ff171c5');
+    if (!reach) reach = await import('./reach-graph.js?v=e9938eba');
     world = reach.streetWorld(s);
     worldFor = key;
     return world;

@@ -48,9 +48,9 @@ import {
   decorateTreeVerbs,
   streetTreeIndex,
   treeDeathFeature,
-} from '../public/js/features/tree-death-feature.js?v=d3e2b0cb';
-import { skillRemakeNote } from '../public/js/skill-tree.js?v=a8fc66e3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
+} from '../public/js/features/tree-death-feature.js?v=db3c50be';
+import { skillRemakeNote } from '../public/js/skill-tree.js?v=06843817';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1b5c6e62';
 
 const T0 = 1_000_000;
 

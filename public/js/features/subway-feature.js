@@ -46,7 +46,7 @@ import { OVERLAY_USES, playOverlay } from '../overlays.js?v=17945581';
 import { doorsFeature } from './doors-feature.js?v=c21e7f5c';
 import { createMapZoom } from '../map-zoom.js?v=6c01a35b';
 import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=a8926815';
-import { frameTexture, textureFromUrl } from '../textures.js?v=8d7a8f4e';
+import { frameTexture, textureFromUrl } from '../textures.js?v=612c749b';
 import {
   CAR_FLOOR,
   CAR_FLOOR_LIGHTS,
@@ -99,7 +99,7 @@ import {
   ticketOffer,
 } from '../subway.js?v=3496e726';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
-import { anchorBottomCentre } from '../sprite-feet.js?v=84ad991e';
+import { anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
 
 export const SUBWAY_FEATURE_ID = 'subway';
 const STYLE_ID = 'subway-feature-style';
