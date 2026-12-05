@@ -123,7 +123,8 @@ describe('G1016 an item that flew is not floated from the avatar too (Glitch sho
     const fly = g.slice(g.indexOf('function flyToPackFrom('), g.indexOf('function slugFlightTarget('));
     assert.match(fly, /if \(flight\) noteFlown\(classTsid\)/);
     const push = g.slice(g.indexOf('function pushActivity('), g.indexOf('function logGain('));
-    assert.match(push, /notify\.activity\(msg, \{ labelOf \}\)/);
+    // #1026: the log's label may name the closed bag; the float keeps the plain label.
+    assert.match(push, /notify\.activity\(msg, \{ labelOf: gainKey \? \(id\) => `\$\{labelOf\(id\)\}\$\{arrivalNote\(/);
     assert.match(push, /floatGains\(effectTokens\(\{ \.\.\.msg\.effects, items: unflownItems\(msg\.effects\.items\) \}, labelOf\)\)/);
   });
 

@@ -148,6 +148,7 @@ import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.j
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
 import { openListDialog } from '../ui/storage-windows.js?v=84e73e21';
+import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 
 export const BAGS_FEATURE_ID = 'bags';
 /** #870: the ground verb's id, and its place on the menu (before rename's sort_on 67). */
@@ -190,6 +191,14 @@ let demoDone = false;
 let menuBag = '';
 /** The engine init saw: opts() reads the player's cards from it (Internal Sortitude routes arrivals). */
 let engineRef = null;
+/**
+ * #1026: what came into the pack lately and went into a closed bag (js/pack-arrivals.js bagArrivals),
+ * with when ({ cls, n, bags, at, line }): the line that tells of it names the bag (packArrivalNote),
+ * `line` the words that did, so a later line about the same item is left alone.
+ */
+let arrivals = [];
+/** reconcile is running (a line it says asks packArrivalNote, which must not reconcile again). */
+let reconciling = false;
 
 /** The three pack cards (inc_data_imagination.js 5674-5746). */
 const SORT_CARDS = Object.freeze({ sortitude: 'pack_internal_sortitude', magic: 'pack_magic_sort', stackUp: 'pack_stack_up_bags' });
@@ -511,6 +520,67 @@ function placeArrivals(engine, before, after) {
 }
 
 function reconcile(engine) {
+  if (reconciling) return reconcileNow(engine);
+  reconciling = true;
+  try {
+    return reconcileNow(engine);
+  } finally {
+    reconciling = false;
+  }
+}
+
+/**
+ * #1026: a gain that went into a closed bag is kept for its line to name, and the bags it went into
+ * are lit (game.js packBagsArrived: Modern lights the bag's slot; Classic, as Glitch, does not).
+ */
+function noteArrivals(engine, before, layout) {
+  const came = bagArrivals(before, layout, { open: slice.open });
+  const at = Date.now();
+  arrivals = arrivals.filter((a) => at - a.at < ARRIVAL_NAME_MS);
+  if (!came.length) return;
+  for (const a of came) {
+    const was = named.findIndex((b) => b.cls === a.cls);
+    arrivals.push({ ...a, at, line: was >= 0 ? named[was].line : null });
+    if (was >= 0) named.splice(was, 1);
+  }
+  engine.setData?.('packArrived', came.map((a) => `${a.cls}:${a.n}:${a.bags.map((b) => `${b.key}=${b.n}`).join('+')}`).join(','));
+  engine.packBagsArrived?.([...new Set(came.flatMap((a) => a.bags.map((b) => b.key)))]);
+}
+
+/** An item's names as lines write them (its plural, its label, the engine's label for it). */
+function itemNames(cls, engine) {
+  const meta = ITEM_CATALOG[cls];
+  return [meta?.namePlural, meta?.label, engine?.itemLabelOf?.(cls), String(cls).replace(/_/g, ' ')];
+}
+
+/**
+ * Lines that named an item before the pack took the change in ({ cls, line, at }): a line is said
+ * before the pack is drawn again, so its arrival is looked at without being taken in (taking a change
+ * in mid-verb could move a stack: a class taken out and put back would lose its slot).
+ */
+let named = [];
+
+/** The arrivals still waiting to be named, and what the pack would take in now (peeked, not kept). */
+function freshArrivals(engine) {
+  const now = Date.now();
+  arrivals = arrivals.filter((a) => now - a.at < ARRIVAL_NAME_MS);
+  named = named.filter((b) => now - b.at < ARRIVAL_NAME_MS);
+  if (reconciling || !lastLayout || !engine?.started) return arrivals;
+  const live = takes.filter((t) => t.until > now);
+  const layout = layoutPack(engine.inv || {}, slice.prefs, live.length ? { ...opts(), takeFirst: live } : opts());
+  const peeked = bagArrivals(lastLayout, layout, { open: slice.open }).map((a) => ({ ...a, at: now, line: named.find((b) => b.cls === a.cls)?.line ?? null, peek: true }));
+  return [...arrivals, ...peeked];
+}
+
+/** A line named these arrivals: kept on each (a peeked one by its class until the pack takes it in). */
+function bindArrivals(used, line) {
+  for (const a of used) {
+    if (!a.peek) a.line = line;
+    else if (!named.some((b) => b.cls === a.cls && b.line === line)) named.push({ cls: a.cls, line, at: Date.now() });
+  }
+}
+
+function reconcileNow(engine) {
   const inv = engine?.inv || {};
   if (engine?.started) migrate(engine);
   const now = Date.now();
@@ -537,6 +607,7 @@ function reconcile(engine) {
     }
     if (slice.open && !layout.bags[slice.open]) slice.open = '';
     placeArrivals(engine, before, layout);
+    noteArrivals(engine, before, layout);
     lastLayout = layout;
     // What came off counts against the takes asked for; one fully taken, or whose stack is gone, ends.
     if (prefsBefore) {
@@ -923,6 +994,41 @@ export const bagsFeature = {
   },
 
   /**
+   * #1026: a line about something that just came into the pack, with the closed bag it went into
+   * named after the item ("You picked up 5× Bead of Nyanite Necklace (in your Bigger Green Bag).").
+   * game.js pushActivity and toast ask it for every line; the same words get the same answer.
+   */
+  packArrivalNote(text, engine) {
+    const t = String(text ?? '');
+    if (!t) return t;
+    const list = freshArrivals(engine).filter((a) => a.line === null || a.line === t);
+    if (!list.length) return t;
+    const { text: out, used } = noteArrivalLine(t, list, (cls) => itemNames(cls, engine));
+    bindArrivals(used, t);
+    return out;
+  },
+
+  /**
+   * #1026: a gain's item ({ items } of a pushActivity gain) that went into a closed bag: the arrival,
+   * bound to `line` (the gain's own words), or null.
+   */
+  packArrivalOf(cls, line, engine) {
+    const c = String(cls || '');
+    const t = String(line ?? '');
+    const a = freshArrivals(engine).findLast((x) => x.cls === c && (x.line === null || x.line === t));
+    if (!a) return null;
+    bindArrivals([a], t);
+    return { cls: a.cls, n: a.n, bags: a.bags.map((b) => ({ ...b })) };
+  },
+
+  /** #1026: the closed bag the newest units of a class went into lately (its key), or '' (game.js packFlightTarget). */
+  packArrivalBag(cls) {
+    const now = Date.now();
+    const a = arrivals.findLast((x) => x.cls === String(cls || '') && now - x.at < ARRIVAL_NAME_MS);
+    return a?.bags?.[a.bags.length - 1]?.key || '';
+  },
+
+  /**
    * #317: how many units of a class sit in slots (the pack and its bags), not with the magic
    * rock; null for a class that takes no slot. A vendor sells only these (js/vendor.js opts.slotted).
    */
@@ -1305,6 +1411,8 @@ export const bagsFeature = {
   restore(saved) {
     slice = fresh();
     lastLayout = null;
+    arrivals = [];
+    named = [];
     focus = null;
     takes = [];
     menuBag = '';

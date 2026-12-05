@@ -3398,6 +3398,23 @@ button.play-context-head:focus-visible {
 .pack-search-result.is-none { color: var(--text-muted); font-size: var(--fs-md); cursor: default; }
 /* The lit result's stack in the row (InventorySearch.as onElementChanged: setFocusedSlot). */
 .pack-slots .pack-slot.is-search-lit { box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+/* #1026 (ours, Modern): a bag something just went into lights up briefly (game.js lightArrivedBags, js/pack-arrivals.js BAG_LIT_MS). */
+[data-ui="modern"] .pack-slots .pack-slot.pack-bag-arrived,
+[data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-slot.pack-bag-arrived {
+  border-color: var(--accent);
+  animation: pack-bag-arrived 1.6s ease-out var(--bag-lit-delay, 0ms) both;
+}
+@keyframes pack-bag-arrived {
+  0% { box-shadow: 0 0 0 0 var(--accent); background: var(--accent-soft); }
+  20% { box-shadow: 0 0 0 4px var(--accent); background: var(--accent-soft); }
+  45% { box-shadow: 0 0 0 1px var(--accent); background: var(--accent-soft); }
+  65% { box-shadow: 0 0 0 4px var(--accent); background: var(--accent-soft); }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-ui="modern"] .pack-slots .pack-slot.pack-bag-arrived,
+  [data-ui="modern"] #game-root #pack-bar[data-hb-dock] .pack-scroll .pack-slot.pack-bag-arrived { animation: none; box-shadow: 0 0 0 2px var(--accent); background: var(--accent-soft); }
+}
 /* The open bag: a tray over the row, its left edge by its bag (js/ui/pack-row.js placeTray). */
 .pack-bag-row {
   position: absolute;
