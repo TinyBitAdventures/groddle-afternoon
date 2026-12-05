@@ -26,7 +26,7 @@ import {
 } from '../public/js/swf.js?v=6dd72036';
 import { swfFeature } from '../public/js/features/swf-feature.js?v=cb58539d';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=4e2084b6';
-import { FEATURES } from '../public/js/features/index.js?v=d4f2d6e7';
+import { FEATURES } from '../public/js/features/index.js?v=fccdc2a9';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
 

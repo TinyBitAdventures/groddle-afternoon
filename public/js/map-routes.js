@@ -59,7 +59,7 @@
  * restore a stale one after a later croak).
  */
 
-import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=4e31764e';
+import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=cc65fda1';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=b91097e9';
 
 /**

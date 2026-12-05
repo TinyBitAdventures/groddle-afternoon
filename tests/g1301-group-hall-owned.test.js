@@ -23,9 +23,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=5a29c5c7';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=86781869';
 import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb } from '../public/js/group-hall-lot.js?v=6105c82c';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=8e607cd9';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=26d47c9e';
 import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=86392bb4';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

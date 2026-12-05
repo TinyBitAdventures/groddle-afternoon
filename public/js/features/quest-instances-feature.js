@@ -124,8 +124,8 @@ import {
   streetsReachingUr,
   stuckPromptDue,
   wayBackFrom,
-} from '../quest-instance.js?v=bf487a0a';
-import { loadStreetGraph, worldRoads } from '../street-graph.js?v=4e31764e';
+} from '../quest-instance.js?v=c4c04d84';
+import { loadStreetGraph, worldRoads } from '../street-graph.js?v=cc65fda1';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=f37a25ba';
 import * as kit from '../quest-rooms/kit.js?v=9609f44f';
 import { locationEventsApi } from './location-events-feature.js?v=235a5e17';
@@ -218,13 +218,13 @@ const ROOM_MODULES = {
   kids_room: () => import('../quest-rooms/kids-room.js?v=71668224'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=a6444000'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=5ed8001c'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=a7f0ffde'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=d6566de5'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=309e9e82'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=dcc6c7ed'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=e84b68d0'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=d4109630'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=1ddecf8d'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=a0ce0167'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=2b169e37'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=13d20a47'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=217d2ea5'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=929ac08f'),

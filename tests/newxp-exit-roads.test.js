@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=25fa97ee';
-import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=acc392c3';
-import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=89f92e35';
-import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=4e31764e';
+import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=0d267c70';
+import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=abfe24d2';
+import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
