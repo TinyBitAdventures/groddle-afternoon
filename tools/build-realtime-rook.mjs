@@ -41,7 +41,7 @@ import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a
 import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=a5a21638';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=4c92a4b1';
-import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=fd580a1b';
+import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=445031a7';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4fd24b95';
 import { placementRequests } from './build-realtime-objects.mjs';
@@ -49,7 +49,7 @@ import { streetIsRookable } from '../public/js/rook-attack.js?v=674f2ad0';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
 import { winterStreetEcology } from '../public/js/winter-walk-streets.js?v=c921bf92';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
-import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=acc392c3';
+import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=0d267c70';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

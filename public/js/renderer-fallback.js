@@ -69,3 +69,55 @@ export function sessionStore(win = globalThis.window, key = RENDERER_FALLBACK_KE
     return null;
   }
 }
+
+/**
+ * Faereluth (Intel UHD, 12-05): the graphics went mid-session and never came back. Pixi asks the browser for the
+ * WebGL context again after a loss (GlContextSystem), and most come back within a moment; one that is not back
+ * after CONTEXT_LOST_WAIT_MS gets a plain notice with a Reload button, in both interfaces (the notice above's
+ * card and Classic's growl), and the report's render-probe line says "lost N (not back)".
+ */
+export const CONTEXT_LOST_TEXT = 'The game lost its graphics (your browser reset the graphics card) and they have not come back. Reload the page to bring them back.';
+
+/** How long a lost context may take to come back before the notice. */
+export const CONTEXT_LOST_WAIT_MS = 3000;
+
+/** The lost-graphics notice as markup: its words and a Reload button (game.js reloads on a click on .context-lost-reload). */
+export function contextLostHtml(text = CONTEXT_LOST_TEXT) {
+  return `<span class="renderer-fallback-text">${text}</span> <button type="button" class="renderer-fallback-close context-lost-reload">Reload</button>`;
+}
+
+/**
+ * PURE (timers given): counts the context's losses and calls onStuck once a loss has lasted waitMs with no restore
+ * (onBack when a stuck context comes back after all). counts(): { lost, stuck } for the report line.
+ */
+export function createContextLossWatch({ waitMs = CONTEXT_LOST_WAIT_MS, onStuck = () => {}, onBack = () => {}, timers = globalThis } = {}) {
+  let losses = 0;
+  let down = false;
+  let stuck = false;
+  let timer = null;
+  const stop = () => {
+    if (timer != null) timers.clearTimeout(timer);
+    timer = null;
+  };
+  return {
+    lost() {
+      losses += 1;
+      down = true;
+      stop();
+      timer = timers.setTimeout(() => {
+        timer = null;
+        if (!down || stuck) return;
+        stuck = true;
+        onStuck();
+      }, waitMs);
+    },
+    restored() {
+      down = false;
+      stop();
+      if (!stuck) return;
+      stuck = false;
+      onBack();
+    },
+    counts: () => ({ lost: losses, stuck }),
+  };
+}

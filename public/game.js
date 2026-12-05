@@ -7,10 +7,10 @@ import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=bf0fa0c6';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=36980b5d';
-import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=57731e33';
+import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=d1c3bc46';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=047dc9eb';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
@@ -153,7 +153,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=f3a07210';
+} from './js/legalize-it.js?v=248756a1';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=3496e726';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=44b023df';
@@ -470,8 +470,9 @@ import {
   currantsAchievementUpdates,
   syncAchievementGroup,
   timePlayedCounter,
+  playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=595bb40b';
+} from './js/achievements.js?v=25d0741f';
 import {
   applyStreetVisit,
   isMachineRoom,
@@ -535,7 +536,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=fa5aa157';
+} from './js/buffs.js?v=ae46c31f';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -562,8 +563,8 @@ import {
   removeItem,
   isToolItem,
 } from './js/inventory.js?v=3be7988a';
-import { createStuckAsker } from './js/stuck-prompt.js?v=d8852857';
-import { stockUseVerb } from './js/stock-use.js?v=6bd10598';
+import { createStuckAsker } from './js/stuck-prompt.js?v=fc7ecb74';
+import { stockUseVerb } from './js/stock-use.js?v=6869e989';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e831';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=831d28e1';
@@ -574,8 +575,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=36515571';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=36515571';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=6597994b';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=6597994b';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -597,7 +598,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=04cef4e4';
+} from './js/player-save.js?v=9d8781c6';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -725,7 +726,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4c92a4b1';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7525223a';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5204f600';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -796,10 +797,10 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { loadStreetExt } from './js/street-ext.js?v=2bc8e39a';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=c0523a6e';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=7cecce6b';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=6a72f667';
+import { bootHouseFile } from './js/house-file-loader.js?v=f163d1e4';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -837,7 +838,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=109900d2';
+} from './js/street-render.js?v=a17bcb4d';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -926,7 +927,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=fc985419';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=d3c48c0f';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=0b365984';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -949,7 +950,7 @@ import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=25309ad0';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
-import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
+import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=978cc27b';
 import './js/classic/classic-zoom.js?v=3029dcb8';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
@@ -1008,7 +1009,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=868d91ec';
+} from './js/musicblocks.js?v=8fa29ce7';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -1027,7 +1028,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=36515571';
+} from './js/animals.js?v=6597994b';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1069,8 +1070,8 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=fd580a1b';
-import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=6ad38d92';
+} from './js/shrines.js?v=445031a7';
+import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=129074a6';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=adab7c2b';
 import {
@@ -1085,7 +1086,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelSpawnPoint,
-} from './js/spinning-wheel.js?v=f93e970d';
+} from './js/spinning-wheel.js?v=83d23dcb';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1177,12 +1178,12 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=a5a21638';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=9b37c648';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=120160ca';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=f6c04569';
 import { isCrowdSad } from './js/animal-crowding.js?v=194c54a6';
-import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=f711a287';
+import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=0cf77e29';
 import {
   actionLoopFor,
   createToolLoopLedger,
@@ -1204,12 +1205,12 @@ import { installHiresIcons } from './js/icon-hires.js?v=49a2fe42';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=258b000d';
-import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=58764dc1';
+import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=412b5504';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=b9523765';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=f8954b11';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=5af5b2f6';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1248,12 +1249,12 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=f0b48a9a';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=20890d26';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
-import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=b7de69ac';
+import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=ffc7dca4';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
@@ -1267,7 +1268,7 @@ import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, set
 import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
 import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
-import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e59a2edd';
+import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e70ad15f';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
@@ -1291,7 +1292,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=a7d7a071'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=1b322f23';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=59403552';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=4ee12389';
@@ -1754,9 +1755,14 @@ let contextRestores = 0;
 let destroyedDraws = 0;
 let destroyedDrawsAtRestore = 0;
 let contextBakesDropped = 0;
-/** G1166: the report line's restore figures (js/render-probe.js renderProbeLine). */
+/**
+ * Faereluth (12-05): the context's losses; one not back within 3 s says so with a Reload button
+ * (js/renderer-fallback.js createContextLossWatch, set up with the renderer). Canvas data contextLost, contextLostNotice.
+ */
+let contextLossWatch = null;
+/** G1166: the report line's restore figures (js/render-probe.js renderProbeLine), and the losses. */
 function contextLossCounts() {
-  return { restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore };
+  return { restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore, ...(contextLossWatch?.counts() || {}) };
 }
 /** G844 (#393): the boot probe of drawing into a render texture (js/render-probe.js), for a report's context. */
 let renderProbe = null;
@@ -19211,15 +19217,18 @@ let currantsBadgeSeen = null;
 
 /**
  * Time played, in seconds, kept on the player (pc.playedSeconds). A save from before it was kept
- * reads as an hour (it has played), a new player starts at 0 (js/new-player.js). The poll runs
- * every 5 s; a longer gap (the page asleep) counts 10 s at most.
+ * reads as an hour (it has played), a new player starts at 0 (js/new-player.js). Glitch counted
+ * every logged-in second (player.js 269-276), so this counts the game open, a hidden tab included:
+ * the ticker's poll every 5 s, a timer of its own (installPlayedClock) that keeps going while the
+ * tab is hidden, and each visibilitychange. Wall-clock gaps; one over 5 min (the machine asleep, a
+ * frozen tab) counts nothing (achievements.js playedGapSeconds). Counted forward only.
  */
 function notePlayedTime(now = Date.now()) {
   if (!state.started) return;
   // The character's day of making (pc.ts), for its Ur-day (js/ur-birthday.js): the first time it is played.
   if (!(Number(pc.imaginedAt) > 0)) pc.imaginedAt = now;
   if (playedTickAt) {
-    const s = Math.min(10, Math.max(0, (now - playedTickAt) / 1000));
+    const s = playedGapSeconds(playedTickAt, now);
     pc.playedSeconds = Math.min(1e9, Math.round(((Number(pc.playedSeconds ?? NEW_DAY_SCREEN_PLAYED_S) || 0) + s) * 10) / 10);
     // #860, player.js 269-276: the same seconds count under time_played:<day> (Major Player), a minute at a time.
     playedBadgeSeconds += s;
@@ -19230,6 +19239,15 @@ function notePlayedTime(now = Date.now()) {
     }
   }
   playedTickAt = now;
+}
+
+/** Every this many ms the played clock looks again, ticker or not (a hidden tab's timers run about once a minute at worst). */
+const PLAYED_CLOCK_MS = 5000;
+
+/** The played clock's own timer and visibilitychange look (notePlayedTime): logged-in time counts in a hidden tab too. */
+function installPlayedClock() {
+  setInterval(() => notePlayedTime(), PLAYED_CLOCK_MS);
+  document.addEventListener('visibilitychange', () => notePlayedTime());
 }
 
 /**
@@ -20302,10 +20320,13 @@ function showGhostVignette(text, durationMs = 2800) {
  * announce_sound('HEARTBEAT', 1000000), a loop that lasts the visit; clickPhantom (323)
  * and onExitLocation (442-445) stop it. HEARTBEAT is Tiny Speck's 21 s Heartbeat.mp3 (Sounds.zip),
  * which loops natively once loaded; until then js/synth-sfx.js's heartbeat recipe beats once a second.
+ * #1022: at volume 1, as Glitch played it at the effects slider alone (no volume in announce_sound,
+ * AnnouncementController.as 1008); the quiet file plays 2.8 dB up (SOUND_GAINS, tools/sound/sounds-zip-map.json).
+ * QA, to hear it: /play/?autostart=1&fresh=1&resetgame=1&questdemo=phantom (an echo on the start street), click once.
  */
 function startPhantomHeartbeat() {
   stopPhantomHeartbeat();
-  phantomHeartbeat = playSoundLoop('HEARTBEAT', { intervalMs: 1100, volume: 0.55, jitter: 0 });
+  phantomHeartbeat = playSoundLoop('HEARTBEAT', { intervalMs: 1100, volume: 1, jitter: 0 });
   if (app?.canvas) app.canvas.dataset.ghostHeartbeat = state.muted ? 'muted' : 'playing';
 }
 
@@ -37442,7 +37463,31 @@ async function main() {
   uploadGuard = uploadGuardParam === '1' || (TOUCH_PHONE && uploadGuardParam !== '0') ? textureUrls.guardImageUploads(app.renderer) : null;
   // G663: a lazy sheet loads the first time the renderer draws it.
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
+  // Faereluth (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
+  // one not back within 3 s gets a plain notice with a Reload button (both skins: the notice card, Classic's growl).
+  let contextLostNotice = null;
+  contextLossWatch = createContextLossWatch({
+    onStuck: () => {
+      contextLostNotice = notify.notice(CONTEXT_LOST_TEXT, { ms: RENDERER_FALLBACK_MS, html: contextLostHtml(), log: false });
+      notify.log(CONTEXT_LOST_TEXT);
+      if (app?.canvas) app.canvas.dataset.contextLostNotice = '1';
+    },
+    // Back after all: the notice goes (it would offer a reload the game no longer needs).
+    onBack: () => {
+      if (contextLostNotice?.id) notify.dismiss(contextLostNotice.id);
+      contextLostNotice = null;
+      if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
+    },
+  });
+  app.canvas.addEventListener('webglcontextlost', () => {
+    contextLossWatch.lost();
+    app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
+  });
+  document.addEventListener('click', (e) => {
+    if (e.target?.closest?.('.context-lost-reload')) location.reload();
+  });
   app.canvas.addEventListener('webglcontextrestored', () => {
+    contextLossWatch.restored();
     contextRestores += 1;
     app.canvas.dataset.contextRestores = String(contextRestores);
     destroyedDrawsAtRestore = destroyedDraws;
@@ -38678,6 +38723,7 @@ async function main() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'hidden') saveAsLeaving();
   });
+  installPlayedClock();
 
   document.getElementById('verb-menu-close').addEventListener('click', closeVerbMenu);
   document.getElementById('verb-menu').addEventListener('click', (e) => {
@@ -40466,7 +40512,7 @@ async function main() {
   };
   window.groddleQA = qaHandlesAllowed() ? fullQA : pickReadOnly(fullQA, READ_ONLY_QA);
   if (new URLSearchParams(location.search).has('soundtest')) {
-    import('./js/sound-test.js?v=9c7dd6e8').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
+    import('./js/sound-test.js?v=1f77f6ed').then((m) => m.openSoundTest({ document, playSound, board: () => audio.board, unmute: async () => {
       state.muted = false;
       if (contextNeedsResume(audio.ctx?.state)) {
         try { await audio.ctx.resume(); } catch (_) { /* opt-in */ }

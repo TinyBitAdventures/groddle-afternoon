@@ -500,6 +500,35 @@ export function spiritForStreet(street = {}, forced = '') {
 }
 
 /**
+ * I362 (#1012, compostghost; Austin: "check Glitch's art, match it"): in Glitch footage the Groddle street
+ * spirit bobs as one piece, about 3 game px up and down, a full cycle every 1.4 to 1.55 s, sine-eased
+ * (EwIsHFCAjiA 2.0-7.9 s and 660-661.7 s; Mjo6k3dmrdI 4-17 s). It is not in the sheet frames: it is the
+ * client's item bob (glitch-client LocationItemstackView.as startBob/doBob 189-199: the view holder tweened
+ * between +bob_amt and -bob_amt, easeInOutSine, each half swing bob_secs, from a random start). Each half
+ * swing here is 0.75 s; the start (phase) is the spirit's own.
+ */
+export const SPIRIT_BOB = Object.freeze({ amt: 3, halfMs: 750 });
+
+/** PURE: the bob's offset in game px at `nowMs` (easeInOutSine between +amt and -amt is a cosine). */
+export function spiritBobY(nowMs, phaseMs = 0, bob = SPIRIT_BOB) {
+  return bob.amt * Math.cos((Math.PI * ((Number(nowMs) || 0) + (Number(phaseMs) || 0))) / bob.halfMs);
+}
+
+/**
+ * PURE: whether a spirit in this clip takes the bob: only while it floats (the lead's call on Austin's "match
+ * it", 12-05). The Groddle, Firebog and Ix spirits float in every clip; the Uralia spirit never takes it: asleep
+ * it rests on the ground (groundIdle), and off the ground its hover art bobs by itself (raise, hoverIdle,
+ * hoverTalk, hoverCry, lower). Checked in the art (refs1205 sheet_vmotion, 12-05): no Firebog or Ix state rests on
+ * the ground or bobs by itself. The Firebog lantern hangs its vines from a body that holds its height (top 0..1,
+ * the vine tips swing 8 px: idle_move, talk, idle_cry, medium and large alike); the Ix spirit's head holds its
+ * height while its tentacle tips wave 4 px clear of the ground line (idle; talk nods the head 4 px).
+ */
+export function spiritBobs(variant, clip) {
+  void clip;
+  return variant !== 'zutto';
+}
+
+/**
  * Uralia spirit state machine (zutto.js checkForPlayers 369-408): asleep on
  * the ground; a near player raises it to hover; it lowers when they leave.
  * Returns the clip to play next given the current clip and whether a player

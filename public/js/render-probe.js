@@ -134,7 +134,7 @@ export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
  * #1000: the renderer is "webgl2", "webgl", "webgpu" or "canvas", with " (fallback)" when the game did not
  * ask for it ("canvas (fallback)": the browser turned the GPU off).
  */
-export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0 } = {}) {
+export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0, lost = 0, stuck = false } = {}) {
   if (!probe) return '';
   const word = (v) => (v === true ? 'ok' : v === false ? 'failed' : 'untried');
   const res = Number(resolution ?? probe.resolution) || 0;
@@ -145,6 +145,8 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
     `res ${Math.round(res * 100) / 100}`,
     probe.maxTexture ? `tex ${probe.maxTexture}` : '',
     probe.maxRenderbuffer ? `rb ${probe.maxRenderbuffer}` : '',
+    // Faereluth (12-05): how many times the WebGL context was lost, and "(not back)" while one is still lost after the wait.
+    Number(lost) > 0 ? `lost ${Number(lost)}${stuck ? ' (not back)' : ''}` : '',
     `restores ${restored}`,
     restored > 0 ? `bakes dropped ${Math.max(0, Number(dropped) || 0)}` : '',
     restored > 0 || deadDraws > 0 ? `dead draws ${deadDraws}` : '',

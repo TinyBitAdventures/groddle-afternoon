@@ -97,13 +97,17 @@ export const TRANSFORM_ITEMS = Object.freeze({
 });
 for (const [id, meta] of Object.entries(TRANSFORM_ITEMS)) ensureItem(id, meta);
 
-/** herb_base seed_type and seed_failure for every herb with a seed. */
+/**
+ * herb_base seed_type and seed_failure for every herb with a seed. Purple Flower, Silvertongue and
+ * Yellow Crumb Flower override it to 0.34 (purple_flower.js 32, silvertongue.js 32,
+ * yellow_crumb_flower.js 32): each of the two seeds per herb is lost a third of the time.
+ */
 export const HERB_SEEDS = Object.freeze({
-  purple_flower: { seed: 'herb_seed_purple_flower', failure: 0 },
+  purple_flower: { seed: 'herb_seed_purple_flower', failure: 0.34 },
   rubeweed: { seed: 'herb_seed_rubeweed', failure: 0 },
   rookswort: { seed: 'herb_seed_rookswort', failure: 0 },
   hairball_flower: { seed: 'herb_seed_hairball_flower', failure: 0 },
-  silvertongue: { seed: 'herb_seed_silvertongue', failure: 0 },
+  silvertongue: { seed: 'herb_seed_silvertongue', failure: 0.34 },
   gandlevery: { seed: 'herb_seed_gandlevery', failure: 0 },
   yellow_crumb_flower: { seed: 'herb_seed_yellow_crumb_flower', failure: 0.34 },
 });
@@ -240,11 +244,11 @@ export function transformCheck(classTsid, verb, count, inv, pc, learned = []) {
  * Run one transform. `count` is a number or 'all'. Atomic on failure.
  * @returns {{ ok: boolean, msg: string, out?: string, got?: number }}
  */
-export function runTransform(classTsid, verb, count, inv, pc, learned = [], rng = Math.random) {
+export function runTransform(classTsid, verb, count, inv, pc, learned = [], rng = Math.random, { maxLuck = false } = {}) {
   const n = count === 'all' ? countItem(inv, classTsid) : Math.max(1, Math.floor(Number(count) || 1));
   const check = transformCheck(classTsid, verb, n, inv, pc, learned);
   if (!check.ok) return check;
-  if (verb === 'shuck') return shuck(classTsid, n, inv, pc, learned, rng);
+  if (verb === 'shuck') return shuck(classTsid, n, inv, pc, learned, rng, maxLuck);
   const t = check.transform;
   const got = n * (t.outQty || 1);
   removeItem(inv, classTsid, n * (t.per || 1));
@@ -271,7 +275,7 @@ function verbLine(t, n, line, check) {
   return `You ${t.past} ${n > 1 ? `${n} ${plural}` : `${article} ${single}`}. ${line}${t.becameLine ? ` ${t.becameLine}` : ''} ${effects.join(' ')}`;
 }
 
-function shuck(classTsid, n, inv, pc, learned, rng) {
+function shuck(classTsid, n, inv, pc, learned, rng, maxLuck = false) {
   const herb = HERB_SEEDS[classTsid];
   const d = shuckDetails(learned, pc?.imaginationUpgrades);
   loseEnergy(pc, d.energy * n); // G289 loss gate
@@ -280,7 +284,9 @@ function shuck(classTsid, n, inv, pc, learned, rng) {
   }
   let seeds = 0;
   for (let i = 0; i < 2 * n; i += 1) if (herb.failure <= 0 || rng() >= herb.failure) seeds += 1;
-  if (d.bonusChance > 0 && rng() < d.bonusChance) seeds *= d.bonusMultiplier;
+  // herb_base onExtractSeedsComplete (purple_flower.js 352-354): is_chance(bonus_chance) || buffs_has('max_luck')
+  // multiplies by bonus_multiplier (1 with no skill: catalog_skill_packages.js 1252-1256, so Max Luck adds nothing there).
+  if ((d.bonusChance > 0 && rng() < d.bonusChance) || maxLuck) seeds *= d.bonusMultiplier;
   removeItem(inv, classTsid, n);
   if (!seeds) return { ok: true, got: 0, out: herb.seed, energy: d.energy * n, msg: 'But you failed, destroying it!' };
   addItem(inv, herb.seed, seeds);

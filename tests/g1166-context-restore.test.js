@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { redrawCachedTextures } from '../public/js/pixi-fixes.js?v=0f42b75e';
-import { renderProbeLine } from '../public/js/render-probe.js?v=e59a2edd';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=b0b7e78b';
+import { renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=43a03024';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -84,7 +84,8 @@ describe('G1166 a report says what the last restore dropped and what drew as not
     const game = read('game.js');
     // The guard's count is the game's, not the boot block's own.
     assert.match(game, /\nlet destroyedDraws = 0;\nlet destroyedDrawsAtRestore = 0;\nlet contextBakesDropped = 0;/);
-    assert.match(game, /return \{ restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore \};/);
+    // Faereluth (12-05): and the losses (js/renderer-fallback.js createContextLossWatch).
+    assert.match(game, /return \{ restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore, \.\.\.\(contextLossWatch\?\.counts\(\) \|\| \{\}\) \};/);
     assert.match(game, /onDestroyed: \(source\) => \{\s*destroyedDraws \+= 1;/);
     assert.match(game, /contextRestores \+= 1;[\s\S]{0,120}destroyedDrawsAtRestore = destroyedDraws;/);
     assert.match(game, /const dropped = bgLayer\?\.dropBakes\?\.\(\) \?\? 0;\s*contextBakesDropped = dropped;/);

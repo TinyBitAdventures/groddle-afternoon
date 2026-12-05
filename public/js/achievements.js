@@ -199,6 +199,21 @@ export function timePlayedCounter(date = new Date()) {
   return achievementCounter('time_played', `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`);
 }
 
+/** A gap longer than this between two looks at the clock is the machine asleep or the tab frozen: it counts nothing. */
+export const PLAYED_GAP_MAX_S = 300;
+
+/**
+ * Seconds of logged-in time between two looks at the clock (player.js 269-276 counted every second
+ * from login to logout, the game open in the background included). A wall-clock gap, so a hidden
+ * tab's slowed timers lose nothing; a gap over PLAYED_GAP_MAX_S (sleep, suspend, a frozen tab) or
+ * a clock that went back counts 0.
+ */
+export function playedGapSeconds(prevAt, now) {
+  if (!(Number(prevAt) > 0)) return 0;
+  const s = (Number(now) - Number(prevAt)) / 1000;
+  return Number.isFinite(s) && s > 0 && s <= PLAYED_GAP_MAX_S ? s : 0;
+}
+
 /**
  * #860, inc_stats.js stats_add_currants 813-836: Pennypincher, Moneybags and Lovable Skinflint
  * (has_currants) come the moment a gain leaves the player holding that many currants. The rows

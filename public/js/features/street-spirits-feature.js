@@ -35,7 +35,7 @@
  * current street's spirit as that variant, &spiritlook=<look> for one look,
  * &spiritautoplay=near|far|talk to stand beside it, 330 px off, or talk to
  * it (&spiritwait=<ms> before talking, default 2500). Canvas:
- * spiritVariant, spiritLook, spiritClip, spiritStreetHub.
+ * spiritVariant, spiritLook, spiritClip, spiritStreetHub, spiritBob (I362: the bob over its ground).
  *
  * Conversations (register G185, js/street-spirit-talks.js): walking up to
  * the spirit offers its region's next conversation with a call-out bubble;
@@ -74,6 +74,7 @@ import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
   GRODDLE_PACE,
+  SPIRIT_BOB,
   STREET_SPIRIT_ART,
   STREET_SPIRIT_VARIANTS,
   createPacer,
@@ -81,6 +82,8 @@ import {
   paceRange,
   paceSpeed,
   spiritAnchor,
+  spiritBobs,
+  spiritBobY,
   spiritCell,
   spiritCrySheet,
   spiritForStreet,
@@ -90,7 +93,7 @@ import {
   vendorStandInParts,
   zuttoNear,
   zuttoNextClip,
-} from '../street-spirits.js?v=49f1b706';
+} from '../street-spirits.js?v=d1c3bc46';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -118,7 +121,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=c937ff63';
 import { getQuestCatalog } from '../content-catalogs.js?v=1b5c6e62';
-import { questRoomConverse } from './quest-instances-feature.js?v=d3b78b1f';
+import { questRoomConverse } from './quest-instances-feature.js?v=2433e172';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=51ef9d64';
 import { questDoneAt } from '../quests.js?v=d0178b0a';
 
@@ -154,6 +157,8 @@ function publish(engine) {
   const p = spirit?.pacer;
   engine.setData('spiritPace', p ? `${p.mode}:${Math.round(spirit.target.sprite.x)}:${p.dir}` : '');
   engine.setData('spiritPaceRange', p ? `${Math.round(p.range.left)},${Math.round(p.range.right)}` : '');
+  // I362: the bob's offset over its ground, in tenths of a game px (QA).
+  engine.setData('spiritBob', spirit ? String(Math.round((spirit.target.sprite.y - spirit.baseY) * 10) / 10) : '');
 }
 
 /** The source's dev-server rules: ?spiritconvo=dev, or ?convo=dev for every teller. */
@@ -394,7 +399,8 @@ export function dress(engine, target, variant, look) {
   target.state.spiritClass = def.classTsid;
   if (def.dialogueKey !== 'street_spirit') target.state.spiritDialogue = def.dialogueKey;
   else delete target.state.spiritDialogue;
-  spirit = { target, variant, look, sprite: spr, clip: '', done: false, talkUntil: 0, near: false, pacer: null, groundY: g.y };
+  // I362: the bob rides on the container over `baseY`, its ground (the pace moves baseY); its own start.
+  spirit = { target, variant, look, sprite: spr, clip: '', done: false, talkUntil: 0, near: false, pacer: null, groundY: g.y, baseY: g.y, bobPhase: Math.random() * 2 * SPIRIT_BOB.halfMs, bobWeight: 0, bobAt: 0 };
   setClip(spirit, def.idle);
   spirit.pacer = makePacer(engine, spirit);
   return spirit;
@@ -466,8 +472,8 @@ function tickPace(engine, now) {
   const step = stepPacer(s.pacer, paceNow(engine, now), { held });
   if (Math.abs(step.x - g.x) > 0.01) {
     g.x = step.x;
-    const y = walkSurfaceY(engine.platforms, g.x, g.y, { up: 12, down: 12 });
-    if (y != null) g.y = y;
+    const y = walkSurfaceY(engine.platforms, g.x, s.baseY, { up: 12, down: 12 });
+    if (y != null) s.baseY = y;
   }
   // Talk and cry clips are the talk and loneliness code's (onTick); the pace picks the clip otherwise.
   const paced = !(s.talkUntil || s.clip === 'cry' || lonelyCry(engine));
@@ -525,6 +531,27 @@ function tickFade(s, now) {
 function dropFade(s) {
   if (s.fade?.sprite && !s.fade.sprite.destroyed) s.fade.sprite.destroy();
   s.fade = null;
+}
+
+/** I362: how long the bob takes to come in or settle (Uralia rising to hover, reduced motion turned on). */
+const SPIRIT_BOB_EASE_MS = 300;
+
+const reducedMotion = () => {
+  try { return Boolean(globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches); } catch { return false; }
+};
+
+/**
+ * I362: the spirit's bob (js/street-spirits.js spiritBobY), an offset on its container over its ground,
+ * idle and pacing alike; Uralia's hover state has its own in the art, and reduced motion has none.
+ */
+function tickBob(s, now) {
+  const g = s.target.sprite;
+  const dt = s.bobAt ? Math.min(100, Math.max(0, now - s.bobAt)) : 0;
+  s.bobAt = now;
+  const want = spiritBobs(s.variant, s.clip) && !reducedMotion() ? 1 : 0;
+  const step = dt / SPIRIT_BOB_EASE_MS;
+  s.bobWeight = want > s.bobWeight ? Math.min(want, s.bobWeight + step) : Math.max(want, s.bobWeight - step);
+  g.y = s.baseY + s.bobWeight * spiritBobY(now, s.bobPhase);
 }
 
 function face(s, player, backwards) {
@@ -819,6 +846,7 @@ export const streetSpiritsFeature = {
         else if (!cry && spirit.clip === 'cry') setClip(spirit, STREET_SPIRIT_VARIANTS[spirit.variant].idle);
       }
     }
+    tickBob(spirit, now);
     publish(engine);
   },
 

@@ -22,8 +22,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { applyYardAct, gameDayStart, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=e8f46ac9';
-import { resetPlotDayIfStale } from '../public/js/patches.js?v=d3c48c0f';
+import { applyYardAct, gameDayStart, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=bb6c7341';
+import { resetPlotDayIfStale } from '../public/js/patches.js?v=0b365984';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

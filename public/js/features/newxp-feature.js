@@ -150,7 +150,7 @@ import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=d7c4e3ec';
-import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=4e31764e';
+import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=cc65fda1';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
@@ -175,7 +175,7 @@ import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b4730bcd';
 import { HOME_MACHINE } from '../home-ticket.js?v=b0b36cfc';
-import { createAnimalState } from '../animals.js?v=36515571';
+import { createAnimalState } from '../animals.js?v=6597994b';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

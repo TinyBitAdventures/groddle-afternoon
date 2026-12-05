@@ -9,7 +9,7 @@
  */
 
 import { applyQuestProgress } from './quests.js?v=d0178b0a';
-import { unlockAchievement } from './achievements.js?v=595bb40b';
+import { unlockAchievement } from './achievements.js?v=25d0741f';
 import { countItem, removeItem } from './inventory.js?v=3be7988a';
 
 export const LEGALIZE_QUEST_ID = 'card_carrying_qualification';

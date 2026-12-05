@@ -61,7 +61,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=acc392c3';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=0d267c70';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=3496e726';
 import { countItem } from '../inventory.js?v=3be7988a';
 import { hellFeature } from './hell-feature.js?v=5bd93de7';
@@ -93,8 +93,8 @@ import {
   startCut,
   subwayRides,
   tsidAliases,
-} from '../map-routes.js?v=45194a78';
-import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=4e31764e';
+} from '../map-routes.js?v=d76a3c2c';
+import { _useStreetGraph, loadStreetGraph, roadsFor, streetGraphLoaded, worldRoads } from '../street-graph.js?v=cc65fda1';
 
 export const MAP_ROUTES_FEATURE_ID = 'map-routes';
 /** One-way roads (player report 82, tools/routes/build-one-way.mjs); js/data-urls.js keys the URL. */
@@ -1583,8 +1583,10 @@ export const mapRoutesFeature = {
     const apply = () => {
       const from = state.route ? enterFrom(engine) : null;
       if (from) {
-        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), oneWay, startCut: cutHere(engine) });
+        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine) });
         state = res.state;
+        // #1018: a saved route to a street no road reaches (bandits' Axis Denyde) went on load or here: Glitch's line, once.
+        if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
         if (res.events.includes('arrived')) {
           // locations/location.js 310-313: pc.quests_inc_counter('map_dest_reached', 1).
           engine.achievement?.('map_destination_reached', 1);

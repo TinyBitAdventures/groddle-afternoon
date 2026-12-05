@@ -592,9 +592,18 @@ export const SYNTH_RECIPES = Object.freeze({
     [0, -1, -2].forEach((s, i) => tone(c, o, t + i * 0.22, { type: 'triangle', f: NOTE(s, 392 * p.r), peak: 0.1, decay: 0.2 }));
     return 0.66 + tone(c, o, t + 0.66, { type: 'triangle', f: NOTE(-3, 392 * p.r), f2: NOTE(-5, 392 * p.r), peak: 0.1, decay: 0.6, vibrato: 6, vibratoRate: 5 });
   },
+  // The stand-in until Heartbeat.mp3 has loaded (#1022): a lub-dub whose 70 Hz body laptop speakers
+  // barely play, so each beat also has a triangle thump an octave up (its 420 and 700 Hz overtones carry)
+  // and a short low noise knock.
   heartbeat: (c, o, t, p) => {
-    tone(c, o, t, { f: 70 * p.r, f2: 50 * p.r, peak: 0.25, decay: 0.12 });
-    return 0.18 + tone(c, o, t + 0.18, { f: 65 * p.r, f2: 45 * p.r, peak: 0.18, decay: 0.15 });
+    const beat = (at, f, peak) => {
+      tone(c, o, at, { f: f * p.r, f2: (f - 20) * p.r, peak, decay: 0.14 });
+      tone(c, o, at, { type: 'triangle', f: 2 * f * p.r, f2: (2 * f - 50) * p.r, peak: peak * 0.6, decay: 0.09 });
+      return noise(c, o, at, { filter: 'lowpass', f: 420, f2: 140, peak: peak * 0.5, decay: 0.07 });
+    };
+    beat(t, 70, 0.32);
+    beat(t + 0.18, 65, 0.24);
+    return 0.18 + 0.15;
   },
   sneeze: (c, o, t, p) => {
     tone(c, o, t, { type: 'triangle', f: 500 * p.r, f2: 900 * p.r, attack: 0.25, peak: 0.05, decay: 0.05 });

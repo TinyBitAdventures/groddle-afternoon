@@ -17,11 +17,11 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
-import { FEATURES } from '../public/js/features/index.js?v=36980b5d';
+import { FEATURES } from '../public/js/features/index.js?v=57731e33';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { groupHallStreetFeature, hallLevelOf } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=8e607cd9';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=26d47c9e';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';

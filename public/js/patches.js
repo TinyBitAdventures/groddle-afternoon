@@ -36,7 +36,7 @@
 import { createTrantState, fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
 import { WOOD_TREE_MATURITY_MAP, adoptPlotWoodCounts, ensureWoodTreeState, resetWoodTreeDay } from './woodcutting.js?v=528f6fef';
 import { canUseTool, useToolCondition } from './tools.js?v=4fd24b95';
-import { musicblockItemMeta } from './musicblocks.js?v=868d91ec';
+import { musicblockItemMeta } from './musicblocks.js?v=8fa29ce7';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { getGameDayStartMs } from './game-day.js?v=1d62b128';

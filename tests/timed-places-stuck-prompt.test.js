@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { createStuckAsker } from '../public/js/stuck-prompt.js?v=d8852857';
+import { createStuckAsker } from '../public/js/stuck-prompt.js?v=fc7ecb74';
 import * as paradise from '../public/js/paradise-flight.js?v=3e2d8ba5';
 import * as summers from '../public/js/summers-day.js?v=43a24cfc';
 import * as greedy from '../public/js/greedy-street-spirit.js?v=b0ce2437';
