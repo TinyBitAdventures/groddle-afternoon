@@ -84,6 +84,11 @@ export const ROUTE_TEXT = Object.freeze({
   fromHome: 'Return to the world to continue on your path',
   /** player.js buildPath 2546. */
   notFound: 'Path not found',
+  /**
+   * InteractionMenuController.as 440 (the hub map, when apiFindGlobalPathX found no way): #1018, a
+   * street no road reaches (Axis Denyde, Teleportation IV only) from a street on the map.
+   */
+  cantGetThere: "Hmm. For some reason, I can't tell you how to get there from here.",
   /** The remake's own (Austin 2026-11-15): the destination is still under construction, or only closed roads lead there. */
   noRoad: 'No road there yet',
   /** The remake's own (check 2026-11-25, regionWayIn): the Map card's way into a region whose map shows unbuilt roads. */
@@ -364,6 +369,10 @@ export function planRoute(state, graph, { from, to, source = 'player', quest = '
   if (why?.closed) return { ok: false, state: s, error: ROUTE_TEXT.noRoad, closed: graphKey(graph, list[0]) || String(list[0]), through: [] };
   // Only closed roads in the way: no route, and which streets are still being built.
   if (why?.through) return { ok: false, state: s, error: ROUTE_TEXT.noRoad, through: why.through };
+  // #1018: from a street on the map, no way at all (a sealed street: Axis Denyde and the other
+  // teleport-only streets) is Glitch's refusal (buildPath "Path not found", player.js 2545-2547; the
+  // hub map's line, InteractionMenuController.as 440), with no route set.
+  if (!path && from && graphKey(graph, from)) return { ok: false, state: s, error: ROUTE_TEXT.cantGetThere };
   // A route from somewhere off the graph (an instance, Hell One) still keeps its
   // destination: the GPS says "Return to world for directions" until a street on
   // the graph finds the way (GpsUI moveMoveEnded asks again on every arrival).
