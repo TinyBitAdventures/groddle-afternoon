@@ -1667,6 +1667,9 @@
     "remake-own: * front of its door. Remake choice: Doonboggle Trail's 2012-11-05": "ours-rebuilt-rooms",
     "remake-own: back to Doonboggle Trail in front of its door. Remake choice: Doonboggle Trail\\'s 2012-11-05 sources do not": "ours-rebuilt-rooms"
   },
+  "public/js/renderer-fallback.js": {
+    "ours: * digest shows it. Ours: Glitch ran in Flash and had nothing like": "renderer-fallback-notice"
+  },
   "public/js/report-reactions.js": {
     "remake-own: live chat? Both for users and on console.\"; the remake's own, as": "report-reactions"
   },

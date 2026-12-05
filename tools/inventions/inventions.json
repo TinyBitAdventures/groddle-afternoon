@@ -10315,6 +10315,26 @@
    "ruling": "Austin 2026-12-04, via the lead (chat report 12-04, players on Kikal Kalzo's project): yes to the in-game link on the street project board.",
    "noCompare": "A line of words in a window; Glitch's job window had no such link to show.",
    "rows": []
+  },
+  {
+   "id": "renderer-fallback-notice",
+   "title": "When the browser gives no WebGL, the game keeps playing on a backup renderer and says so once",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/renderer-fallback.js",
+     "symbol": "RENDERER_FALLBACK_TEXT"
+    },
+    {
+     "file": "public/js/render-probe.js",
+     "symbol": "renderProbeLine"
+    }
+   ],
+   "why": "Glitch ran in Flash and had no renderer choice. The remake asks Pixi for WebGL; Pixi 8 quietly takes WebGPU, or its Canvas 2D renderer when Chrome has turned the whole GPU off after repeated GPU process crashes (#1000, reproduced 12-05). Either may draw parts of the game wrong. Ours: the game keeps playing and shows one plain notice per session on how to get WebGL back (a notice card in Modern, the message line in Classic), never when the player asked for WebGPU (?renderer=webgpu), and the bug report's device line names the real renderer with (fallback).",
+   "ruling": "Austin 2026-12-04 (#1000, Yen): keep the silent fallback and show a notice.",
+   "noCompare": "A line of words; Glitch had no renderer fallback to show.",
+   "rows": []
   }
  ]
 }
