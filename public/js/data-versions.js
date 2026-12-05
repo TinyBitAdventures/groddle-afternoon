@@ -1881,8 +1881,8 @@
       "encyclopedia/items/data.json": "3b3e7bce",
       "encyclopedia/items/facts.json": "d77b7f3d",
       "encyclopedia/search.json": "74a9be8f",
-      "play/whats-new-all.json": "2515a825",
-      "play/whats-new.json": "7f422b85",
+      "play/whats-new-all.json": "a81eac22",
+      "play/whats-new.json": "c373f1d9",
       "restoration/gaps.json": "719f3398",
     },
   };
