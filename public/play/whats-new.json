@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.95.0",
+      "date": "2026-12-05",
+      "lines": [
+        "Flat house roofs and flat Tower tops hold you: climb out by a roof hatch, jump off, or watch the night sky.",
+        "A friend's house door can take you to their apartment, and a small tower over it shows they have one.",
+        "Your Quarter lot shows the same house as your home street, and a Tower floor being built can be cancelled.",
+        "Nearly 1,300 streets now carry on past their right end, and the subway's signs, map and ads are sharper.",
+        "Street spirits bob as in Glitch, gut tube walls hold, and fixes for phones, jump mashing, music and the GPS."
+      ]
+    },
+    {
       "version": "v0.94.0",
       "date": "2026-12-05",
       "lines": [
@@ -202,17 +213,6 @@
         "Things dragged from your pack land where you let go in your back yard.",
         "The Bureaucratic Hall has its eight waiting chairs, and you stand on its floor again.",
         "Prices read the number then ₡ everywhere: shops, vendors, storage, mail and auctions."
-      ]
-    },
-    {
-      "version": "v0.77.0",
-      "date": "2026-11-26",
-      "lines": [
-        "A window left open on a laptop that went to sleep no longer takes your character back when it wakes.",
-        "A machine that can't go down because you stand too close to the others now says so.",
-        "Something that ended up under the house floor comes back up onto it.",
-        "Visiting Stones on East Spice and four other streets stand at their street's end again.",
-        "A long description in an item's menu no longer squeezes its actions into a few rows."
       ]
     }
   ]

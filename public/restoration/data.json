@@ -2801,128 +2801,118 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5251,
+  "commits": 5348,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "Steer in the air as Glitch did, and at the same pace on 120 and 144 Hz screens"
+    "text": "The Play here screen keeps clear of the phone's status bar through --safe-t (wake1205)"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "The Map menu of a street being built names its project board again"
+    "text": "The roof hatch anchors through anchorBottomCentre (small1205)"
    },
    {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The meditation music plays for the whole meditation"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "Today's Feat says how many of yours are still counting"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "The Fire drops into a fireplace anywhere over its firebox opening"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "A fox leaving its preserve stops at the Ranger"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Your home street keeps its own house when your Quarter lot is plain; the lot's house shows there only when you pick it"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Name the real renderer when the browser has turned the whole GPU off"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Say so when the browser has turned WebGL off and the game runs on a backup renderer"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "No name chip over the snow streets' icicles and lights"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Map vendor, shrine and subway tips stay on across the whole icon"
-   },
-   {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "new",
-    "text": "Every home-street house has a small plaque by its door, saying Staff for an administrator"
+    "text": "The Enter chooser shows which things have locked actions"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A pick-up that goes into a closed bag says which bag, and Modern lights it"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Mashing jump no longer lets you fly; a jump never re-arms the coyote jump"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A thing in reach keeps its blue rim while you walk and move the mouse"
+   },
+   {
+    "date": "2026-12-05",
     "kind": "new",
-    "text": "An administrator's house says Staff on its plaque, for everyone online"
+    "text": "A friend's house door leads to their apartment, and a small tower over it shows they have one"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "A visitor's gardening on a home bed asks first and pays only on the site's yes"
+    "text": "WebKit tests run again after Arch's woff2 1.0.3"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "A visitor's verbs on a home ask first and pay only on the site's yes"
+    "text": "Le Voyage Violet plays its own music"
    },
    {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "A visitor's Pet and Water on a home tree stay done once the site counts them"
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "96 more street ends ship from the ext5 leftovers, 36 of them as eye-reviewed exceptions to the floor reading"
    },
    {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The world no longer goes white when the Qurazy banner plays on Intel graphics"
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "A gate record says when a small step at the join went by"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "The Favor panel scrolls on a phone held sideways, so every Giant can be reached"
+    "text": "The gut tubes' sides stop the avatar"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "A fox at the farthest bait can be brushed from where you stand"
+    "text": "A window waiting on Play here covers the game with one Play here, on every screen"
    },
    {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Beam Me Down is laid out as the snaps show it, with its Back to Top, and Paradise exits take a click"
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Sharper station signs and Subway Map, redrawn from their vectors at 4x"
    },
    {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Kristel Kaos hot spring throws you up to the floating islands, and Oppidan Avenue's model town shrinks you"
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Sharper subway car ads, redrawn from their vectors at 4x"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "Jethimadh Tower's locked room doors show the door again, not just a padlock"
+    "text": "A house entered while the window waits on Play here keeps its floor and machines"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "A Greeter Twig goes back in a Storage Display Box, shown as not for sale"
+    "text": "A player's home-street house has no plaque by its door; only staff houses show the Staff one"
    },
    {
-    "date": "2026-12-04",
+    "date": "2026-12-05",
     "kind": "fix",
-    "text": "Musicblocks you have heard stay on your Vine Radio"
+    "text": "The phantom's heartbeat plays as loud as Glitch played it (#1022)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "Roof hatches in flat-roofed houses too, and out onto the roof with no frame at the door (#1008, #1009)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A saved GPS route to a street no road reaches goes on load (#1018)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A spirit resting on the ground does not bob (I362)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Max Luck doubles a shuck's seeds, as in Glitch"
    }
   ]
  },

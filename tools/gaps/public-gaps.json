@@ -8630,7 +8630,7 @@
     {
       "id": "G1360",
       "area": "Streets",
-      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Over a thousand streets now carry on in their own art; about two hundred more wait to be checked again before they do."
+      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Nearly 1,300 streets now carry on in their own art; about a hundred more wait to be checked again before they do."
     },
     {
       "id": "G1361",
@@ -8749,8 +8749,12 @@
     {
       "id": "G1373",
       "area": "Streets",
-      "text": "On a Marylpole Mount Quarter block, the grass hanging over the street's end shows breaks.",
-      "report": 940
+      "text": "On a Marylpole Mount Quarter block, the grass hanging over the street's end showed breaks.",
+      "report": 940,
+      "commits": [
+        "game:06de7af9bbf",
+        "game:84da2c7c792"
+      ]
     },
     {
       "id": "G1374",
@@ -9260,6 +9264,268 @@
       "commits": [
         "game:124e5a866db"
       ]
+    },
+    {
+      "id": "F434",
+      "area": "Days",
+      "show": "fixing",
+      "text": "Every load said a new afternoon had begun, whatever the time of day.",
+      "report": 1005,
+      "commits": [
+        "game:ba97b7cbb34"
+      ]
+    },
+    {
+      "id": "F435",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On phones, creatures could blink out between their animations.",
+      "report": 1006,
+      "commits": [
+        "game:47f4765e717"
+      ]
+    },
+    {
+      "id": "F436",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Nobody could stand on a Quarter house's flat roof or on top of a flat-topped Tower.",
+      "report": 1009,
+      "commits": [
+        "game:8a3a182e0bc",
+        "game:006b82b886b",
+        "game:028bfd8af2e",
+        "game:113b8b80f2b"
+      ]
+    },
+    {
+      "id": "F437",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On phones, the loading card could show only sky instead of the street's picture.",
+      "report": 1010,
+      "commits": [
+        "game:50997eb153f"
+      ]
+    },
+    {
+      "id": "F438",
+      "area": "Music",
+      "show": "fixing",
+      "text": "Street music went quiet for a while between one track and the next.",
+      "report": 1011,
+      "commits": [
+        "game:18eba68065f"
+      ]
+    },
+    {
+      "id": "F439",
+      "area": "Street Spirits",
+      "show": "fixing",
+      "text": "Street spirits stood still instead of bobbing gently as in Glitch.",
+      "report": 1012,
+      "commits": [
+        "game:d8dd862f57a",
+        "game:ce737d7b033"
+      ]
+    },
+    {
+      "id": "F440",
+      "area": "Street projects",
+      "show": "fixing",
+      "text": "Giving work to a street project made you jump up for a moment each time.",
+      "report": 1013,
+      "commits": [
+        "game:d8889c874e1"
+      ]
+    },
+    {
+      "id": "F441",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "On phones, one drag that went wrong could stop every drag after it from working.",
+      "report": 1014,
+      "commits": [
+        "game:a71130979f0"
+      ]
+    },
+    {
+      "id": "F442",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "The Encyclopedia said the Snap Frame and the cabinets a first home comes with were never finished.",
+      "report": 1016,
+      "commits": [
+        "game:e3dbed994f6",
+        "site:9c86664"
+      ]
+    },
+    {
+      "id": "F443",
+      "area": "Decorating",
+      "show": "fixing",
+      "text": "A trophy dropped on a trophy case fell past it instead of going in.",
+      "report": 1017,
+      "commits": [
+        "game:8a6aa2cd13a"
+      ]
+    },
+    {
+      "id": "F444",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The GPS took a route to a street no road reaches and never said it could not get you there.",
+      "report": 1018,
+      "commits": [
+        "game:4875cb47865",
+        "game:75d5e72d6b3"
+      ]
+    },
+    {
+      "id": "F445",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "You could walk, jump or fall straight through the gut tubes' sloped walls.",
+      "report": 1019,
+      "commits": [
+        "game:a9eaffa6c7e",
+        "game:65644103007",
+        "server:d8d64de"
+      ]
+    },
+    {
+      "id": "F446",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Every player's house had an empty plaque by its door.",
+      "report": 1020,
+      "commits": [
+        "game:793eb07313b"
+      ]
+    },
+    {
+      "id": "F447",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "After a phone slept, the game went on without asking you to press Play here, and a house entered then looked empty.",
+      "report": 1021,
+      "commits": [
+        "game:0155cfd0946",
+        "game:37435522f68",
+        "game:1bec30b2604"
+      ]
+    },
+    {
+      "id": "F448",
+      "area": "Sounds",
+      "show": "fixing",
+      "text": "The phantom's heartbeat played much quieter than in Glitch.",
+      "report": 1022,
+      "commits": [
+        "game:545af18025c"
+      ]
+    },
+    {
+      "id": "F449",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A friend's home street gave no way on to their apartment.",
+      "report": 1024,
+      "commits": [
+        "game:a0c8d39490a",
+        "site:f5d3b13"
+      ]
+    },
+    {
+      "id": "F450",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "Le Voyage Violet played the street's music instead of its own.",
+      "report": 1025,
+      "commits": [
+        "game:b542babe260"
+      ]
+    },
+    {
+      "id": "F451",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "Something picked up into a closed bag did not say which bag it went in.",
+      "report": 1026,
+      "commits": [
+        "game:52afd303fa5"
+      ]
+    },
+    {
+      "id": "F452",
+      "area": "Controls",
+      "show": "fixing",
+      "text": "Pressing jump very fast could carry you up into the air as if flying.",
+      "commits": [
+        "game:1a0de8f7442"
+      ]
+    },
+    {
+      "id": "F453",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "Walking while moving the mouse made the blue rim on things in reach flicker.",
+      "commits": [
+        "game:272962a7eaf"
+      ]
+    },
+    {
+      "id": "F454",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "Shucking Silvertongue and Purple Flower never lost a seed, and Max Luck did not double a shuck's seeds.",
+      "commits": [
+        "game:d77edc61b83",
+        "game:c6d22dc8133"
+      ]
+    },
+    {
+      "id": "F455",
+      "area": "Achievements",
+      "show": "fixing",
+      "text": "Time played with the game's tab hidden did not count.",
+      "commits": [
+        "game:0ccdc05e8b3"
+      ]
+    },
+    {
+      "id": "F456",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "In Modern, Build a New Floor started the floor before showing what it takes.",
+      "commits": [
+        "game:629a29d2ede"
+      ]
+    },
+    {
+      "id": "F457",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "When a device lost its graphics partway through play, the game went blank with no word why.",
+      "commits": [
+        "game:2af0f44eb35"
+      ]
+    },
+    {
+      "id": "F458",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "A yard held no more than 60 things grown or built in it, a limit Glitch never had.",
+      "commits": [
+        "game:05dc5e747a4"
+      ]
+    },
+    {
+      "id": "F459",
+      "area": "Items",
+      "show": "fixing",
+      "text": "A dropped Snocone could only be bemoaned and stayed on the ground.",
+      "report": 1023
     }
   ]
 }

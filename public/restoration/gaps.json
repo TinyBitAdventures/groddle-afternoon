@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.94.0",
+  "release": "v0.95.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,10 +39,10 @@
     }
   },
   "counts": {
-    "fixing": 3,
-    "known": 31,
+    "fixing": 4,
+    "known": 30,
     "unreleased": 0,
-    "fixed": 918,
+    "fixed": 944,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -493,6 +493,13 @@
           "text": "Reloading in the Juju hideout could drop Carry That Weight from your log and leave the trowel unable to dig.",
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F450",
+          "text": "Le Voyage Violet played the street's music instead of its own.",
+          "report": 1025,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -531,13 +538,7 @@
         },
         {
           "id": "G1360",
-          "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Over a thousand streets now carry on in their own art; about two hundred more wait to be checked again before they do.",
-          "state": "known"
-        },
-        {
-          "id": "G1373",
-          "text": "On a Marylpole Mount Quarter block, the grass hanging over the street's end shows breaks.",
-          "report": 940,
+          "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Nearly 1,300 streets now carry on in their own art; about a hundred more wait to be checked again before they do.",
           "state": "known"
         },
         {
@@ -1030,6 +1031,13 @@
           "version": "v0.92.0"
         },
         {
+          "id": "G1373",
+          "text": "On a Marylpole Mount Quarter block, the grass hanging over the street's end showed breaks.",
+          "report": 940,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
           "id": "F396",
           "text": "With the Social drawer open, far backdrops slid at the wrong pace and could leave gaps where the sky showed through.",
           "report": 969,
@@ -1070,6 +1078,13 @@
           "report": 1001,
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F445",
+          "text": "You could walk, jump or fall straight through the gut tubes' sloped walls.",
+          "report": 1019,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -1368,6 +1383,13 @@
           "text": "The Map menu of a street being built did not say where to help build it.",
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F444",
+          "text": "The GPS took a route to a street no road reaches and never said it could not get you there.",
+          "report": 1018,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -1438,6 +1460,13 @@
           "version": "v0.92.0"
         },
         {
+          "id": "F448",
+          "text": "The phantom's heartbeat played much quieter than in Glitch.",
+          "report": 1022,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
           "id": "G11",
           "text": "Some of Glitch's sounds and tunes were never archived anywhere, so they play a simple stand-in.",
           "state": "lost"
@@ -1500,6 +1529,12 @@
     {
       "name": "Items",
       "items": [
+        {
+          "id": "F459",
+          "text": "A dropped Snocone could only be bemoaned and stayed on the ground.",
+          "report": 1023,
+          "state": "fixing"
+        },
         {
           "id": "G412",
           "text": "Rare items from the Penalty Box shop are not numbered and do not stay tied to their first owner yet.",
@@ -2399,6 +2434,33 @@
           "version": "v0.94.0"
         },
         {
+          "id": "F436",
+          "text": "Nobody could stand on a Quarter house's flat roof or on top of a flat-topped Tower.",
+          "report": 1009,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
+          "id": "F446",
+          "text": "Every player's house had an empty plaque by its door.",
+          "report": 1020,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
+          "id": "F449",
+          "text": "A friend's home street gave no way on to their apartment.",
+          "report": 1024,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
+          "id": "F456",
+          "text": "In Modern, Build a New Floor started the floor before showing what it takes.",
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2616,6 +2678,13 @@
           "report": 962,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F440",
+          "text": "Giving work to a street project made you jump up for a moment each time.",
+          "report": 1013,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -3337,6 +3406,13 @@
           "text": "Setting a cubimal free, and its naming bubble, are seen only by its owner.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F447",
+          "text": "After a phone slept, the game went on without asking you to press Play here, and a house entered then looked empty.",
+          "report": 1021,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -4016,6 +4092,27 @@
           "report": 946,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F435",
+          "text": "On phones, creatures could blink out between their animations.",
+          "report": 1006,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
+          "id": "F437",
+          "text": "On phones, the loading card could show only sky instead of the street's picture.",
+          "report": 1010,
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
+          "id": "F441",
+          "text": "On phones, one drag that went wrong could stop every drag after it from working.",
+          "report": 1014,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -4357,6 +4454,13 @@
           "report": 976,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F451",
+          "text": "Something picked up into a closed bag did not say which bag it went in.",
+          "report": 1026,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -4554,6 +4658,18 @@
           "text": "Garden plots showed no plot card on hover, and Plant sometimes planted without asking which seed.",
           "state": "fixed",
           "version": "v0.82.0"
+        },
+        {
+          "id": "F454",
+          "text": "Shucking Silvertongue and Purple Flower never lost a seed, and Max Luck did not double a shuck's seeds.",
+          "state": "fixed",
+          "version": "v0.95.0"
+        },
+        {
+          "id": "F458",
+          "text": "A yard held no more than 60 things grown or built in it, a limit Glitch never had.",
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -4644,6 +4760,13 @@
           "report": 357,
           "state": "fixed",
           "version": "v0.41.1"
+        },
+        {
+          "id": "F434",
+          "text": "Every load said a new afternoon had begun, whatever the time of day.",
+          "report": 1005,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -4729,6 +4852,12 @@
           "report": 987,
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F452",
+          "text": "Pressing jump very fast could carry you up into the air as if flying.",
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -5204,6 +5333,12 @@
           "text": "Completist badges listed their progress as Number 58.",
           "state": "fixed",
           "version": "v0.47.1"
+        },
+        {
+          "id": "F455",
+          "text": "Time played with the game's tab hidden did not count.",
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -5438,6 +5573,13 @@
           "text": "The Encyclopedia could not find a street project phase by the name its board shows.",
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F442",
+          "text": "The Encyclopedia said the Snap Frame and the cabinets a first home comes with were never finished.",
+          "report": 1016,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -5827,6 +5969,12 @@
           "text": "On a first visit the loading card could show a broken picture before the street's picture arrived.",
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F453",
+          "text": "Walking while moving the mouse made the blue rim on things in reach flicker.",
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -6069,6 +6217,12 @@
           "report": 1000,
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F457",
+          "text": "When a device lost its graphics partway through play, the game went blank with no word why.",
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -6151,6 +6305,13 @@
           "report": 994,
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F443",
+          "text": "A trophy dropped on a trophy case fell past it instead of going in.",
+          "report": 1017,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -6301,6 +6462,13 @@
           "text": "Notes played on Piano Party's keys and stars were heard only by the player who played them.",
           "state": "fixed",
           "version": "v0.74.0"
+        },
+        {
+          "id": "F438",
+          "text": "Street music went quiet for a while between one track and the next.",
+          "report": 1011,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },
@@ -6413,6 +6581,13 @@
           "text": "Arriving right next to a Street Spirit could show a second vendor floating above it.",
           "state": "fixed",
           "version": "v0.80.0"
+        },
+        {
+          "id": "F439",
+          "text": "Street spirits stood still instead of bobbing gently as in Glitch.",
+          "report": 1012,
+          "state": "fixed",
+          "version": "v0.95.0"
         }
       ]
     },

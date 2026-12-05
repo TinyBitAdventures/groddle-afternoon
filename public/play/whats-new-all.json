@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.95.0",
+      "date": "2026-12-05",
+      "lines": [
+        "Flat house roofs and flat Tower tops hold you: climb out by a roof hatch, jump off, or watch the night sky.",
+        "A friend's house door can take you to their apartment, and a small tower over it shows they have one.",
+        "Your Quarter lot shows the same house as your home street, and a Tower floor being built can be cancelled.",
+        "Nearly 1,300 streets now carry on past their right end, and the subway's signs, map and ads are sharper.",
+        "Street spirits bob as in Glitch, gut tube walls hold, and fixes for phones, jump mashing, music and the GPS."
+      ]
+    },
+    {
       "version": "v0.94.0",
       "date": "2026-12-05",
       "lines": [
