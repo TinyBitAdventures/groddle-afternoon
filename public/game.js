@@ -31520,10 +31520,15 @@ function openMapStreetMenu(canvas, event, street, { here = false } = {}) {
       reason: tp.ok ? '' : tp.error || '',
     },
   ];
+  // Bunny 12-01: on a street being built every row is greyed, and the menu's first row (Create Link for
+  // Chat since 1bf226b2ca2) put "This location does not allow navigation" in the footer; focus Set as
+  // Destination instead, whose line names the project board that builds it.
+  const focusIndex = building ? rows.findIndex((r) => r.id === 'destination') : -1;
   const opened = mapStreetContextMenu().open({
     title: street.label,
     rows,
     at: { x: event.clientX, y: event.clientY },
+    focusIndex: focusIndex >= 0 ? focusIndex : null,
     owner: `map:${street.tsid}`,
     onPick: (id) => {
       if (id === 'info') {
