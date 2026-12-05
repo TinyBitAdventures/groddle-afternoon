@@ -5,7 +5,7 @@
  * button per row, a category filter and a search box.
  */
 
-import { resolveSound } from './sound-board.js?v=f711a287';
+import { resolveSound } from './sound-board.js?v=0cf77e29';
 
 const CSS = `
 .sound-test{position:fixed;inset:12px 12px auto auto;width:min(560px,calc(100vw - 24px));max-height:calc(100vh - 24px);

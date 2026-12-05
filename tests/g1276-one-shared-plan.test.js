@@ -22,7 +22,7 @@ import { join } from 'node:path';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=b8ea30df';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=a9a05f9d';
 import { planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots } from '../public/js/street-ecology.js?v=a5a21638';
-import { crabPlacementGroups } from '../public/js/crabs.js?v=fc909efb';
+import { crabPlacementGroups } from '../public/js/crabs.js?v=887b13dc';
 import { fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology } from '../tools/build-realtime-objects.mjs';

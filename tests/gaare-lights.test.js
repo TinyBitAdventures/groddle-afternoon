@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createGaareState, gaareLight, prepareToyStreet, streetToysFor, toyDecoId } from '../public/js/street-toys.js?v=16441fad';
-import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js?v=912481b8';
+import { SYNTH_KEY_RECIPES, SYNTH_RECIPES } from '../public/js/synth-sfx.js?v=3ee6f917';
 
 const root = join(import.meta.dirname, '..');
 const street = () => JSON.parse(readFileSync(join(root, 'public/assets/streets/GA512IH5226256P.json'), 'utf8'));

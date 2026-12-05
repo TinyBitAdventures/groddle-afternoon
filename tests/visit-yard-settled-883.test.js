@@ -21,7 +21,7 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { homeStreetLayout, normalizeCultivationState } = await import('../public/js/home-cultivation.js?v=81d2694c');
-const { yardRowShifts } = await import('../public/js/features/homes-feature.js?v=b51bae53');
+const { yardRowShifts } = await import('../public/js/features/homes-feature.js?v=eff1d81f');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

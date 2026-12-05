@@ -14,7 +14,7 @@
       "assets/content/puzzle-triggers.json": "46d4b393",
       "assets/content/recipes.json": "1df3d8e3",
       "assets/content/signpost-graph.json": "d01c65c3",
-      "assets/content/sound-keys.json": "7ac005b6",
+      "assets/content/sound-keys.json": "c35c84c8",
       "assets/content/street-arrivals.json": "41a3f0a3",
       "assets/content/street-ecology.json": "6278f0af",
       "assets/content/style-profiles.json": "5c4d6995",

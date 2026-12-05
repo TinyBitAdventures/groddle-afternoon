@@ -12,7 +12,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { recipeForKey } from '../../public/js/synth-sfx.js?v=912481b8';
+import { recipeForKey } from '../../public/js/synth-sfx.js?v=3ee6f917';
 
 const root = join(import.meta.dirname, '..', '..');
 

@@ -51,7 +51,7 @@ import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { SOUND_FILES } from '../sound-keys.js?v=cb435740';
+import { SOUND_FILES } from '../sound-keys.js?v=ba985f6d';
 
 export const RUBE_FEATURE_ID = 'rube';
 /** RUBE_APPEARS: the server's own 1317492698-X_yappi_youpi.mp3 (tools/sound/sounds-zip-map.json). */
