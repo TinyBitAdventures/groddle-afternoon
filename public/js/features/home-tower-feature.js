@@ -395,7 +395,7 @@ export function drawTowerElevator(engine, { floor, groundY }) {
 export function drawRoofHatch(engine, { x, groundY }) {
   const { PIXI } = engine;
   const hatch = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${ROOF_HATCH.sprite}.png`));
-  hatch.anchor.set(0.5, 1);
+  anchorBottomCentre(hatch, 'deco');
   hatch.width = ROOF_HATCH.w;
   hatch.height = ROOF_HATCH.h;
   hatch.x = x;
