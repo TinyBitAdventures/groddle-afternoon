@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STATION_BOUNDS, STATION_X } from '../public/js/subway.js?v=3496e726';
-import { SUBWAY_ART } from '../public/js/subway-art.js?v=789979e3';
+import { STATION_BOUNDS, STATION_X } from '../public/js/subway.js?v=7437a3d5';
+import { SUBWAY_ART } from '../public/js/subway-art.js?v=800a45fd';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');

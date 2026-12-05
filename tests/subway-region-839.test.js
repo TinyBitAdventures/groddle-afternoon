@@ -23,7 +23,7 @@ import {
   messageText,
   stationPlace,
   ticketOffer,
-} from '../public/js/subway.js?v=3496e726';
+} from '../public/js/subway.js?v=7437a3d5';
 import { resolveTokens } from './css-tokens.js';
 import { parseColour } from '../tools/tokens/colour.mjs';
 
