@@ -18,8 +18,8 @@ import {
   snoConeEatButton,
   snoConeMelted,
   snoConeVerbLine,
-} from '../public/js/sno-cones.js?v=64e34b89';
-import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=96b67f1e';
+} from '../public/js/sno-cones.js?v=ee56fdb9';
+import { BEMOAN_VERB, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=a11f8d34';
 import {
   applyAchievementProgress,
   createAchievementState,

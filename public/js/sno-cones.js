@@ -42,6 +42,7 @@ export const SNO_CONE_TEXT = Object.freeze({
   noXp: 'You gain 0 iMG due to low mood. Unlucky!',
   level: (n) => `You must be at least level ${n} to eat this sno cone.`,
   bemoanTooltip: 'Grieve, for you cannot eat it',
+  bemoanOff: "You can't bemoan that right now.", // ours (#1023): a shared cone with no server to ask
   pickupTooltip: 'You saved it!',
   pickupRefused: "You can't unscramble an egg. And once you drop a sno cone, you're out of luck.",
 });

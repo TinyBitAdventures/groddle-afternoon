@@ -19,7 +19,7 @@ import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=4
 import { applyDropResult } from '../public/js/drop-tables.js?v=1ed0b596';
 import { quoteShrineDonation } from '../public/js/shrines.js?v=fd580a1b';
 import { applyRewards } from '../public/js/quests.js?v=d0178b0a';
-import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=64e34b89';
+import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=ee56fdb9';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS');
 const gsjs = (rel) => readFileSync(join(GSJS, rel), 'utf8');
