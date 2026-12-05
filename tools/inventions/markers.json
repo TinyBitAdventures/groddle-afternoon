@@ -1505,6 +1505,9 @@
     "ours: * Props: not archived. OUR OWN reading of the footage, measured as follows:": "ours-physics-changers",
     "ours: * measured 32 / 92; OUR OWN reading), each cave puts you back (1). Each box": "ours-physics-changers"
   },
+  "public/js/play-here-prompt.js": {
+    "glitch-had-none: * empty). Glitch never let that happen: a connection that went 3.5": "not-an-invention"
+  },
   "public/js/player-im.js": {
     "ours: \"<Name> is <reason>.\" (RightSideManager.as:600); ours after them.": "ours-player-im",
     "ours: * Ours (Austin 2026-11-02): an IM to a player who is": "offline-ims"
