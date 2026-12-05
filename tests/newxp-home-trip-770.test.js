@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen } from '../public/js/newxp.js?v=25fa97ee';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=1ccd1ca5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { FEATURES } from '../public/js/features/index.js?v=4ac3aa0e';
+import { FEATURES } from '../public/js/features/index.js?v=33aeb85a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

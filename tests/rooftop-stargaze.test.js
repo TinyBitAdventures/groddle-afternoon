@@ -6,11 +6,11 @@
  */
 import assert from 'node:assert/strict';
 import { afterEach, beforeEach, describe, it, mock } from 'node:test';
-import { STARGAZE, easeLook, stargazeGap, stargazeStep } from '../public/js/rooftop.js?v=068d05b6';
+import { STARGAZE, easeLook, stargazeGap, stargazeStep } from '../public/js/rooftop.js?v=4363b249';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=db1ede49';
-import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=2763cbe2';
+import { rooftopFeature, rooftopRun, resetRooftop } from '../public/js/features/rooftop-feature.js?v=9dc87db6';
 import { meteorShowerFeature, meteorRun, resetMeteorRun } from '../public/js/features/meteor-shower-feature.js?v=ee89a484';
-import { FEATURES } from '../public/js/features/index.js?v=4ac3aa0e';
+import { FEATURES } from '../public/js/features/index.js?v=33aeb85a';
 
 const G = 870;
 const NIGHT = { stars: 1, day: false };

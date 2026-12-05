@@ -49,6 +49,8 @@
  */
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
+import { roofLadder } from '../rooftop.js?v=4363b249';
+import { roofLadderView } from '../roof-ladder-view.js?v=db289046';
 import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=db1ede49';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';
@@ -56,7 +58,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=38ef9733';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=5ed58705';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=109900d2';
 import { homeStreetLayout } from '../home-cultivation.js?v=832a4ba9';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
@@ -147,6 +149,8 @@ let aptSignOk = false;
  * Our reading (inventions: quarter-house-lines): the quarter templates are lost (js/quarter.js).
  */
 export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
+/** #1008: a flat-roofed lot house's ladder up its side (js/rooftop.js roofLadder), in the street's climb walls. */
+export const QUARTER_LADDER_PREFIX = 'quarter-ladder-';
 
 /**
  * PURE: the house lot `spot` draws, its own: { sprite, house }. A lot laid with a chassis house
@@ -295,7 +299,7 @@ function soloLots(engine) {
 function clearViews(engine) {
   for (const v of views) {
     if (v.target) engine.unregister(v.target);
-    for (const child of [v.art, v.plate, v.sign, v.staff]) {
+    for (const child of [v.art, v.plate, v.sign, v.staff, v.ladder]) {
       if (!child) continue;
       if (child.parent) child.parent.removeChild(child);
       if (!child.destroyed) child.destroy({ children: true });
@@ -303,6 +307,7 @@ function clearViews(engine) {
   }
   views = [];
   setHouseLines(engine);
+  engine.setFeatureWalls?.(QUARTER_LADDER_PREFIX, []);
 }
 
 function plateText(PIXI, text) {
@@ -379,7 +384,17 @@ function lotView(engine, at) {
     art._worldHitH = spot.h;
     art.roundPixels = true;
   }
-  houseLinesNow.push(...lotHouseLines(spot, own, row));
+  const lines = lotHouseLines(spot, own, row);
+  houseLinesNow.push(...lines);
+  // #1008: a flat roof's ladder up its side, so a plain player climbs it (js/rooftop.js roofLadder).
+  const ladder = roofLadder(lines, spot.y, { centreX: spot.x, id: `${QUARTER_LADDER_PREFIX}${spot.lot}` });
+  let ladderArt = null;
+  if (ladder) {
+    laddersNow.push(ladder);
+    ladderArt = roofLadderView(PIXI, ladder);
+    ladderArt.zIndex = HOUSE_Z + 1;
+    engine.entityLayer.addChild(ladderArt);
+  }
   if (plateY == null) plateY = spot.y - top - 4;
   art.x = spot.x;
   art.y = spot.y;
@@ -401,7 +416,7 @@ function lotView(engine, at) {
   const words = mailboxWords(row);
   const sign = words.length ? lotSign(PIXI, spot, words, footprint, (Number(B.r) || Infinity) - (Number(B.l) || 0)) : null;
   if (sign) engine.entityLayer.addChild(sign);
-  const view = { spot: at, row, art, plate, sign, staff, staffWhere: staff || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
+  const view = { spot: at, row, art, plate, sign, staff, ladder: ladderArt, staffWhere: staff || art?.staffPlaque?.staffPlaque === true ? 'plaque' : '', target: null };
   const lotWords = row ? normalizeLotLook(row).name : '';
   view.target = engine.register({
     classId: 'quarter_lot',
@@ -559,6 +574,8 @@ function lotSign(PIXI, spot, lines, house, streetW = Infinity) {
 
 /** The house lines the lots being drawn add (lotView), set into the street's lines when the block is drawn. */
 let houseLinesNow = [];
+/** Their flat roofs' ladders (lotView), set into the street's climb walls with the lines. */
+let laddersNow = [];
 
 /** Every lot drawn again: on arrival, a claim, a give-up, a restyle the site reports, a refresh. */
 function draw(engine) {
@@ -566,10 +583,15 @@ function draw(engine) {
   clearViews(engine);
   if (!street?.quarter || !isQuarterTsid(street.tsid)) return;
   houseLinesNow = [];
+  laddersNow = [];
   const apartment = isApartmentStreet(street.tsid);
   for (const spot of street.quarter.lots || []) (apartment ? apartmentView : lotView)(engine, spot);
   setHouseLines(engine, houseLinesNow);
+  engine.setFeatureWalls?.(QUARTER_LADDER_PREFIX, laddersNow);
+  // QA: the ladders up the block's flat roofs, "<lot>:<x>,<yTop>,<yBot>" (canvas data quarterLadders).
+  engine.setData?.('quarterLadders', laddersNow.map((l) => `${l.id.slice(QUARTER_LADDER_PREFIX.length)}:${l.x},${l.yTop},${l.yBot}`).join(' '));
   houseLinesNow = [];
+  laddersNow = [];
   if (apartment) {
     engine.setData?.('quarterDoors', doorsKey(engine));
     // #854 QA: the plaques as drawn, "<lot>:<words>" (canvas data quarterPlates).

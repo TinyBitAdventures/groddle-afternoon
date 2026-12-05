@@ -100,3 +100,43 @@ export function easeLook(from, target, dtMs = 16) {
   const v = from + (target - from) * k;
   return Math.abs(target - v) < 0.5 ? target : v;
 }
+
+/**
+ * Getting up (#1008 / #1009; ours, inventions rooftop-ladder). A roof stands 226 to 790 px over its street,
+ * out of a plain jump's reach (142 px), so every flat roof has a ladder up its side: Groddle Ladder's
+ * basicWood tiles, as the Group Hall's hut has up to its roof (group-hall-street.js LADDER_ART, its ladder
+ * the same climb wall, game.js Up to get on). It stands at the lowest roof line's outer end (the end
+ * farther from the house's middle and not under a higher tier), inside the line, so the climb's top steps
+ * onto the roof (street-model.js ladderTopDeck); whole 50 px tiles, its top at most one tile over the
+ * roof, as a real ladder stands over a roof's edge. A plain jump goes between a roof's own tiers.
+ */
+export const ROOF_LADDER = Object.freeze({
+  foot: 'groddle_ladder_tile_cap_1_basicWood',
+  rung: 'groddle_ladder_tile_center_00_basicWood',
+  w: 60,
+  h: 50,
+  /** Its middle this far in from the roof line's end (px). */
+  inset: 26,
+});
+
+/**
+ * PURE: the ladder up to the lowest of `lines` (roof lines, screen space) from the floor at `footY`, the
+ * house's middle at `centreX`: { id, x, yTop, yBot, source: 'ladder', tiles: [{ sprite, x, y }] } (a climb
+ * wall, as street-model.js wallsScreen; each tile's bottom centre), or null for no roof.
+ */
+export function roofLadder(lines, footY, { centreX = 0, id = 'roof-ladder' } = {}) {
+  const roofs = (lines || []).filter((l) => l?.roof === true && Number.isFinite(l.y1) && l.y1 < footY);
+  if (!roofs.length) return null;
+  const low = roofs.reduce((a, b) => (b.y1 > a.y1 ? b : a));
+  const lo = Math.min(low.x1, low.x2);
+  const hi = Math.max(low.x1, low.x2);
+  // Not up through a higher tier over that end (the Alakol 1's terrace runs under its upper block).
+  const open = (x) => !roofs.some((l) => l !== low && l.y1 < low.y1 && x >= Math.min(l.x1, l.x2) && x <= Math.max(l.x1, l.x2));
+  const ends = [hi - ROOF_LADDER.inset, lo + ROOF_LADDER.inset];
+  const far = (x) => Math.abs(x - centreX);
+  ends.sort((a, b) => (open(b) - open(a)) || (far(b) - far(a)));
+  const x = Math.round(ends[0]);
+  const n = Math.max(1, Math.ceil((footY - low.y1) / ROOF_LADDER.h));
+  const tiles = Array.from({ length: n }, (_, i) => ({ sprite: i === 0 ? ROOF_LADDER.foot : ROOF_LADDER.rung, x, y: footY - i * ROOF_LADDER.h }));
+  return { id, x, yTop: footY - n * ROOF_LADDER.h, yBot: footY, source: 'ladder', tiles };
+}
