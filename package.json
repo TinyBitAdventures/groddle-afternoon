@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js",
+    "test": "node --test --import ./tools/qa/browser-turn.mjs tests/*.test.js",
     "shot": "node tools/shot.mjs"
   },
   "devDependencies": {

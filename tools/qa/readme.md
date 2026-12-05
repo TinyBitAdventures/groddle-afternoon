@@ -34,6 +34,26 @@ project's flags (`--use-angle=metal --enable-gpu`, plus
 `--disable-features=LocalNetworkAccessChecks` with `online: true`); `close()` closes Chrome and
 releases the lock.
 
+**The release gate owns the browser** (2026-12-05). While `tools/release/gate.mjs` runs its browser
+tests it keeps a marker file beside the lock (`release-gate`, or `$GRODDLE_RELEASE_MARKER`) with its
+pid and a token. Every other caller of `acquireLock` / `openBrowser` / `browser-lock.mjs run` waits
+until it is gone ("the release gate (pid N) owns the browser"); the gate's own tests carry the token in
+`$GRODDLE_RELEASE_GATE`. A marker whose pid has exited is ignored. `status` shows it. A shell
+script's bare `mkdir` lock does not look at it.
+
+## browser-turn.mjs: lock waits outside test timeouts
+
+    node --test --import ./tools/qa/browser-turn.mjs tests/*.test.js     # npm test does this
+
+node:test cannot stretch a running test's timeout, and a browser test used to wait for the lock
+inside its own test or hook, so the queue counted against its timeout (a 300 s test timed out
+after 300 s of waiting on 2026-12-05). Preloaded, this takes the lock in each browser test file's
+process before the file loads, when the file opens a browser (`browser-tests.mjs`: `openBrowser(`,
+`chromium/firefox/webkit.launch(`, `createRenderer(`, `launchBrowser(`), and holds it for the whole
+file. The file's own `openBrowser` / `acquireLock` then answer at once and their `close()` keeps
+the turn; the process's exit releases it. `$GRODDLE_BROWSER_TURN_WAIT` (seconds, default 21600)
+is how long a file may queue.
+
 ## online-smoke.mjs: the two-player smoke check
 
     node tools/qa/online-smoke.mjs --local

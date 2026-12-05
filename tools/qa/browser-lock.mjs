@@ -28,6 +28,16 @@
  *     --label=<t>   what the holder is doing (shown in status)
  *
  * As a module: `const lock = await acquireLock({ label })`, then `lock.release()`.
+ *
+ * The release gate owns the browser (tools/release/gate.mjs, 2026-12-05): while a gate runs its
+ * browser tests it keeps a marker file beside the lock (`release-gate`, or $GRODDLE_RELEASE_MARKER)
+ * naming its pid and a token. Every other caller waits before taking the lock; the gate's own tests
+ * carry the token in $GRODDLE_RELEASE_GATE and pass. A marker whose pid has exited is ignored.
+ *
+ * A whole-file turn (tools/qa/browser-turn.mjs, preloaded with `node --test --import`): a browser
+ * test file takes the lock before its tests start, so no test's timeout counts the wait. While a
+ * process holds such a turn, acquireLock on the same path answers at once with a handle whose
+ * release() leaves the turn alone.
  */
 import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
@@ -39,10 +49,53 @@ import { fileURLToPath } from 'node:url';
 export const DEFAULT_STALE_MS = 60 * 60 * 1000;
 export const DEFAULT_WAIT_MS = 30 * 60 * 1000;
 export const OWNER_FILE = 'owner.json';
+export const RELEASE_MARKER = 'release-gate';
+const TURN = Symbol.for('groddle.browserTurn');
 
 /** The lock folder this process uses. */
 export function lockPath(env = process.env) {
   return resolve(env.GRODDLE_BROWSER_LOCK || join(homedir(), '.cache', 'groddle', 'locks', 'browser'));
+}
+
+/** The release gate's marker: beside the lock it guards, unless $GRODDLE_RELEASE_MARKER names one. */
+export function releaseMarkerPath(path = lockPath(), env = process.env) {
+  return resolve(env.GRODDLE_RELEASE_MARKER || join(dirname(path), RELEASE_MARKER));
+}
+
+/** The marker's JSON, or null when there is none (or it cannot be read). */
+export function readReleaseMarker(path) {
+  try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; }
+}
+
+/**
+ * Whether a release gate's marker holds this caller back (pure: tests feed it every case).
+ *   marker   the parsed marker, or null
+ *   token    this caller's $GRODDLE_RELEASE_GATE (the gate's own tests carry the marker's token)
+ * Returns { blocks, why }.
+ */
+export function judgeReleaseMarker({ marker, token, host, alive }) {
+  if (!marker || !Number.isInteger(marker.pid) || marker.pid <= 0) return { blocks: false, why: 'no release gate' };
+  if (token && marker.token && token === marker.token) return { blocks: false, why: 'one of the release gate\'s own tests' };
+  if (marker.host && marker.host !== host) return { blocks: true, why: `a release gate on ${marker.host} owns the browser` };
+  if (!alive(marker.pid)) return { blocks: false, why: `stale release gate marker (pid ${marker.pid} is not running); ignored` };
+  return { blocks: true, why: `the release gate (pid ${marker.pid}) owns the browser` };
+}
+
+/** Whether the release gate holds this process back now. */
+export function releaseGateBlocks({ path = lockPath(), markerPath = releaseMarkerPath(path), token = process.env.GRODDLE_RELEASE_GATE } = {}) {
+  return judgeReleaseMarker({ marker: readReleaseMarker(markerPath), token, host: hostname(), alive: pidAlive });
+}
+
+/** The whole-file turn this process holds on `path` (tools/qa/browser-turn.mjs), or null. */
+export function heldTurn(path = lockPath()) {
+  const turn = globalThis[TURN];
+  return turn && turn.held && turn.path === resolve(path) ? turn : null;
+}
+
+/** Records a lock as this process's whole-file turn: later acquireLock calls on its path reuse it. */
+export function holdTurn(lock) {
+  globalThis[TURN] = lock;
+  return lock;
 }
 
 /** Whether a pid is running here (EPERM means it runs as someone else: still alive). */
@@ -90,9 +143,12 @@ export function readLock(path = lockPath()) {
 /** status as JSON-able data. */
 export function lockStatus({ path = lockPath(), staleMs = DEFAULT_STALE_MS } = {}) {
   const now = readLock(path);
-  if (!now) return { path, held: false };
+  const markerPath = releaseMarkerPath(path);
+  const marker = readReleaseMarker(markerPath);
+  const gate = marker ? { releaseGate: { path: markerPath, ...marker, token: undefined, ...releaseGateBlocks({ path, markerPath }) } } : {};
+  if (!now) return { path, held: false, ...gate };
   const verdict = judgeLock({ owner: now.owner, ageMs: now.ageMs, host: hostname(), alive: pidAlive, staleMs });
-  return { path, held: true, owner: now.owner, ageSeconds: Math.round(now.ageMs / 1000), ...verdict };
+  return { path, held: true, owner: now.owner, ageSeconds: Math.round(now.ageMs / 1000), ...verdict, ...gate };
 }
 
 /** One try: { ok: true, token } when we made the folder, else { ok: false }. */
@@ -131,14 +187,20 @@ function breakStale(path, seen, log) {
  *   path, label, staleMs, waitMs (Infinity waits forever), pollMs,
  *   log (a function; default console.log),
  *   handleSignals (default true: SIGINT/SIGTERM/SIGHUP release and exit 130/143/129),
- *   isAborted (a function; a truthy answer stops the wait with code 'ELOCKABORT').
+ *   isAborted (a function; a truthy answer stops the wait with code 'ELOCKABORT'),
+ *   markerPath (the release gate's marker; default beside the lock), gateToken ($GRODDLE_RELEASE_GATE).
  * Resolves { path, owner, release() }; rejects with code 'ELOCKWAIT' after waitMs.
  * release() runs at most once and only removes the lock while it is still ours.
+ * Inside a whole-file turn on the same path it resolves at once (release() then keeps the turn).
  */
 export async function acquireLock({
   path = lockPath(), label = '', staleMs = DEFAULT_STALE_MS, waitMs = DEFAULT_WAIT_MS,
   pollMs = 2000, log = console.log, handleSignals = true, isAborted = () => false,
+  markerPath = releaseMarkerPath(path), gateToken = process.env.GRODDLE_RELEASE_GATE,
 } = {}) {
+  path = resolve(path);
+  const turn = heldTurn(path);
+  if (turn) return { path, owner: turn.owner, turn: true, release: () => false, get held() { return turn.held; } };
   const started = Date.now();
   let saidWaiting = 0;
   for (;;) {
@@ -148,13 +210,18 @@ export async function acquireLock({
       e.code = 'ELOCKABORT';
       throw e;
     }
-    const took = tryTake(path, label);
+    const gate = releaseGateBlocks({ path, markerPath, token: gateToken });
+    const took = gate.blocks ? { ok: false } : tryTake(path, label);
     if (took.ok) {
       const lock = makeHandle(path, took, log, handleSignals);
       log(`browser lock taken (${path})`);
       return lock;
     }
-    const now = readLock(path);
+    const now = gate.blocks ? null : readLock(path);
+    if (gate.blocks && Date.now() - saidWaiting > 30000) {
+      saidWaiting = Date.now();
+      log(`waiting for the browser lock (${path}): ${gate.why}`);
+    }
     if (now) {
       const verdict = judgeLock({ owner: now.owner, ageMs: now.ageMs, host: hostname(), alive: pidAlive, staleMs });
       if (verdict.stale) {
@@ -211,9 +278,9 @@ export async function waitFree({ path = lockPath(), staleMs = DEFAULT_STALE_MS, 
   const started = Date.now();
   for (;;) {
     const st = lockStatus({ path, staleMs });
-    if (!st.held || st.stale) return st;
+    if ((!st.held || st.stale) && !releaseGateBlocks({ path }).blocks) return st;
     if (Date.now() - started > waitMs) {
-      const e = new Error(`still held after ${Math.round(waitMs / 1000)} s: ${st.why}`);
+      const e = new Error(`still held after ${Math.round(waitMs / 1000)} s: ${st.why || releaseGateBlocks({ path }).why}`);
       e.code = 'ELOCKWAIT';
       throw e;
     }
