@@ -7,7 +7,7 @@
  * Camera Mode keeps its own look: while it is on this leaves the camera alone.
  * QA: canvas data stargaze (off | settling | on), stargazeLook (the look's y), stargazeStars (lone stars asked).
  */
-import { STARGAZE, easeLook, roofUnder, stargazeStep } from '../rooftop.js?v=887d7023';
+import { STARGAZE, easeLook, roofUnder, stargazeStep } from '../rooftop.js?v=068d05b6';
 import { meteorStrength } from '../meteor-shower.js?v=93f4f1eb';
 
 export const ROOFTOP_FEATURE_ID = 'rooftop';

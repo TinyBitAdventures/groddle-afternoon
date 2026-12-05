@@ -15,6 +15,8 @@ export const ROOF_JUMP = Object.freeze({
   minDrop: 120,
   /** Feet this close over a roof line (px) stand on it. */
   footSlack: 2,
+  /** Walking off a roof's edge the feet still count as on the ground a frame or two, a few px down: not a landing yet. */
+  edgeSlack: 24,
 });
 
 /** PURE: the roof line under the feet `p` ({ x, y, onGround }) among `platforms`, or null. */
@@ -42,7 +44,9 @@ export function roofJumpStep(state, p, platforms) {
   const roof = roofUnder(platforms, p);
   if (roof) return { state: { fromY: p.y }, landed: false };
   if (!state || p.onGround !== true) return { state, landed: false };
-  return { state: null, landed: p.y - state.fromY >= ROOF_JUMP.minDrop };
+  const drop = p.y - state.fromY;
+  if (drop >= 0 && drop < ROOF_JUMP.edgeSlack) return { state, landed: false };
+  return { state: null, landed: drop >= ROOF_JUMP.minDrop };
 }
 
 /**
