@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9d94cee9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=597cd9c4';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -595,7 +595,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=06be36bc';
+} from './js/player-save.js?v=04cef4e4';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -618,10 +618,10 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=c8004ef3';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=1a9141a7';
-import { houseLabel, shownHouse } from './js/home-house.js?v=44e7ad4b';
-import { houseThumb } from './js/ui/house-picker.js?v=c933a853';
+} from './js/homes.js?v=d6a506a0';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=b0b36cfc';
+import { houseLabel, shownHouse } from './js/home-house.js?v=236e0f1e';
+import { houseThumb } from './js/ui/house-picker.js?v=831e7f92';
 import { towerThumb } from './js/apartment-tower-look.js?v=8b842cee';
 import { firstPlaceCard, runHomePlaceKey } from './js/ui/home-places-keys.js?v=2291a1c1';
 import { pcLabel, setPcLabelSource } from './js/pc-label.js?v=d54da634';
@@ -723,7 +723,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4c92a4b1';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=cb873637';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=b2acae35';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -797,7 +797,7 @@ import { loadStreetExt } from './js/street-ext.js?v=2bc8e39a';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=c0523a6e';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=0304e3e7';
+import { bootHouseFile } from './js/house-file-loader.js?v=c57a7deb';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -944,7 +944,7 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=7ff82a4b';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=25309ad0';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
@@ -1245,7 +1245,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=6d3b1bb2';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=6633c315';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1254,7 +1254,7 @@ import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, render
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=99218188';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=b2ff3183';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';

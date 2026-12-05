@@ -10,11 +10,16 @@
  *   door's arrival point (held there while the loading card shows, so the rest of the fall is seen);
  *   on landing FOX_BAIT_LAND and a happy face, and the very first time one quiet Activity line;
  * - a visitor's fall ends the visit there (neighbours-mp-feature apartmentVisitLeave).
+ * Off a roof (#1008 / #1009, Austin 2026-12-05: "Also want to allow jumping off the roof like the apartment
+ * jump off"; ours, inventions rooftop-jump-off): walk or jump off a flat house roof or Tower top
+ * (js/rooftop.js, the lines marked `roof`) and come down at least ROOF_JUMP.minDrop below it, and the landing
+ * is this one (landedOff): FOX_BAIT_LAND, a happy face and, the first time, the same quiet Activity line.
+ * The street is already under the roof, so there is no hand-over. Canvas data roofJump (on | off | landed).
  * QA: canvas data balconyJump (falling-air | out | falling | dropping | landed | refused:<why>) and
  * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
  * stands you on the ledge's outer end and steps you off it.
  */
-import { APARTMENT, apartmentLedgeY } from '../apartment.js?v=60d6c254';
+import { APARTMENT, apartmentLedgeY } from '../apartment.js?v=ce03a441';
 import {
   BALCONY_JUMP_FEATURE_ID,
   BALCONY_JUMP_TEXT,
@@ -23,8 +28,9 @@ import {
   jumpLanding,
   towerOfFloor,
   towerStreetExit,
-} from '../balcony-jump.js?v=d7617f86';
+} from '../balcony-jump.js?v=8675a9e9';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
+import { roofJumpStep } from '../rooftop.js?v=95b89ff9';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
 let pending = null;
@@ -36,6 +42,10 @@ const exits = new Map();
 const reading = new Set();
 /** The first fall found (saved): the quiet line once. */
 let found = false;
+/** The first jump off a roof (saved): its quiet line once. */
+let roofFound = false;
+/** Off a roof: the roof the feet last stood on ({ fromY }), js/rooftop.js roofJumpStep. */
+let roofWatch = null;
 let demoDone = false;
 
 const sameTsid = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b).slice(1);
@@ -63,6 +73,22 @@ async function landingFor(hall) {
   }
   const exit = exits.get(tower.id);
   return jumpLanding({ ...exit, label: exit.label || streetLabel(exit.tsid) });
+}
+
+/**
+ * The landing after a jump off (the balcony's fall onto its tower's street, or a roof's onto the street
+ * under it): a thump, a happy face and, the very first time for each, one quiet Activity line.
+ */
+export function landedOff(engine, kind = 'balcony') {
+  engine.playSound?.('FOX_BAIT_LAND', { volume: 0.7 });
+  engine.playEmotion?.('happy', 120);
+  const first = kind === 'roof' ? !roofFound : !found;
+  if (!first) return false;
+  if (kind === 'roof') roofFound = true;
+  else found = true;
+  engine.pushActivity?.(BALCONY_JUMP_TEXT.found);
+  engine.save?.();
+  return true;
 }
 
 /** Back on the balcony's floor (a travel block, or no way down found): safe, as you were before the jump. */
@@ -115,14 +141,17 @@ export const balconyJumpFeature = {
   id: BALCONY_JUMP_FEATURE_ID,
 
   save() {
-    return found ? { found: true } : undefined;
+    if (!found && !roofFound) return undefined;
+    return { ...(found ? { found: true } : {}), ...(roofFound ? { roofFound: true } : {}) };
   },
 
   restore(saved) {
     found = saved?.found === true;
+    roofFound = saved?.roofFound === true;
   },
 
   onStreetEnter(street, engine) {
+    roofWatch = null;
     if (falling && sameTsid(street?.tsid, falling.tsid)) {
       falling.at = 1;
       engine.setData?.('balconyJump', 'falling');
@@ -157,27 +186,35 @@ export const balconyJumpFeature = {
     // Down on the street: the landing, and the very first time one quiet line.
     if (falling?.at && !falling.held && p?.onGround && sameTsid(engine.streetTsid, falling.tsid)) {
       falling = null;
-      engine.playSound?.('FOX_BAIT_LAND', { volume: 0.7 });
-      engine.playEmotion?.('happy', 120);
       engine.setData?.('balconyJump', 'landed');
-      if (!found) {
-        found = true;
-        engine.pushActivity?.(BALCONY_JUMP_TEXT.found);
-        engine.save?.();
-      }
+      landedOff(engine, 'balcony');
+      return;
+    }
+    // Off a roof (#1008 / #1009): the same landing, on the street under it.
+    if (!falling && p) {
+      const was = roofWatch;
+      const step = roofJumpStep(roofWatch, p, engine.platforms);
+      roofWatch = step.state;
+      if (step.landed) {
+        engine.setData?.('roofJump', 'landed');
+        landedOff(engine, 'roof');
+      } else if (roofWatch && !was) engine.setData?.('roofJump', 'on');
+      else if (was && roofWatch && !p.onGround) engine.setData?.('roofJump', 'off');
     }
   },
 };
 
 /** For tests. */
 export function _balconyJumpState() {
-  return { pending, falling, found, exits: new Map(exits) };
+  return { pending, falling, found, roofFound, roofWatch, exits: new Map(exits) };
 }
 
 export function _resetBalconyJump() {
   pending = null;
   falling = null;
   found = false;
+  roofFound = false;
+  roofWatch = null;
   exits.clear();
   reading.clear();
   demoDone = false;

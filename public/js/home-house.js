@@ -33,7 +33,7 @@
 
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
-import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=6812a91f';
+import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=db1ede49';
 
 export { LOT_HOUSE_CHASSIS };
 

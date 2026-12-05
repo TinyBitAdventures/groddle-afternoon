@@ -135,7 +135,7 @@ export function lotHouseHasRoof(sprite) {
 /**
  * PURE: a flat-roofed lot house's roof lines, drawn `w` x `h` with its foot (bottom middle) at (x, y),
  * mirrored about its middle when `mirrored`: [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen:
- * true }], x1 <= x2, `prefix` + index for ids. As the apartment balcony's ledge (#854, apartment.js
+ * true, roof: true }] (js/rooftop.js reads `roof`), x1 <= x2, `prefix` + index for ids. As the apartment balcony's ledge (#854, apartment.js
  * apartmentLedgeLines) they are floors a jump lands on from below, and walking off an end is a fall to the
  * street; players only (a stack let go up there drops to the street, never left out of reach), and like the
  * house's other lines (#805) they never stand between a player and what they reach for. [] for a house
@@ -152,6 +152,6 @@ export function lotHouseRoofLines(sprite, w, h, { x = 0, y = 0, mirrored = false
     const s1 = mirrored ? 1 - b : a;
     const s2 = mirrored ? 1 - a : b;
     const ly = Math.round(fy - (1 - top) * H);
-    return { id: `${prefix}${i}`, x1: Math.round(fx + (s1 - 0.5) * W), y1: ly, x2: Math.round(fx + (s2 - 0.5) * W), y2: ly, pc_perm: -1, item_perm: 0, reachOpen: true };
+    return { id: `${prefix}${i}`, x1: Math.round(fx + (s1 - 0.5) * W), y1: ly, x2: Math.round(fx + (s2 - 0.5) * W), y2: ly, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true };
   });
 }

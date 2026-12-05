@@ -30,9 +30,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=97908808');
+const { STREET_GROUND_Y, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=38ef9733');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=1994500f');
-const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=44e7ad4b');
+const { HOUSE_LINE_PREFIX, HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=236e0f1e');
 const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=fbed9b80');
 
 const G = STREET_GROUND_Y;

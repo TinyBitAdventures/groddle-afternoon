@@ -25,7 +25,7 @@ async function stageScale() {
 
 /** Every sharpened home graphic: { name, paths (1x URLs from public/), scale (largest world scale it is drawn at) }. */
 async function homeArt() {
-  const { TOWER_ART, TOWER_ART_DIR, TOWER_STYLES, TOWER_VARIANT_ART, PROTO_ART, composeTower } = await import('../public/js/home-tower.js?v=a97b0090');
+  const { TOWER_ART, TOWER_ART_DIR, TOWER_STYLES, TOWER_VARIANT_ART, PROTO_ART, composeTower } = await import('../public/js/home-tower.js?v=2a1baf3c');
   const { PROTO_DEPLETED_ART } = await import('../public/js/home-proto-art.js?v=aece4221');
   const { NOTE_POLE_PARTS } = await import('../public/js/note-pole-art.js?v=2689e40e');
   const { moduleConsts } = await import('./sheet-sources.js');

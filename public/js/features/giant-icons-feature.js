@@ -106,13 +106,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=d1dd454e';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=7c2744d8';
 import { isHousePlace } from '../home-floors.js?v=9999a2b3';
 import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
-import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=c8004ef3';
+import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=d6a506a0';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=47493894';
-import { homesFeature } from './homes-feature.js?v=97908808';
+import { homesFeature } from './homes-feature.js?v=38ef9733';
 import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

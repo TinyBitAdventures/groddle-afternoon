@@ -17,13 +17,13 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=869666ed';
-import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=6812a91f';
-import { houseLines } from '../public/js/home-house.js?v=44e7ad4b';
+import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=3eabb948';
+import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=db1ede49';
+import { houseLines } from '../public/js/home-house.js?v=236e0f1e';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { settleStackY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=fbed9b80';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=b14cef70';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=231875ee';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

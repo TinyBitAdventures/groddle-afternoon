@@ -23,7 +23,7 @@ import {
   towerRoomStreet,
   turned,
 } from '../public/js/tower-rooms.js?v=4f1f6af7';
-import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=a97b0090';
+import { inTowerSpot, towerSpotsFor } from '../public/js/home-tower.js?v=2a1baf3c';
 import { restockGarden, towerRoomsFeature } from '../public/js/features/tower-rooms-feature.js?v=c2941169';
 import {
   ALL_TOWER_ROOMS,

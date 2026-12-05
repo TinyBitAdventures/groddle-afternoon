@@ -50,22 +50,22 @@
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
-import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=6812a91f';
+import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=db1ede49';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=44e7ad4b';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=97908808';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=38ef9733';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=109900d2';
-import { homeStreetLayout } from '../home-cultivation.js?v=fd0ab723';
+import { homeStreetLayout } from '../home-cultivation.js?v=832a4ba9';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=4de90fef';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=60d6c254';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=c504521c';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=fc549d12';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=ce03a441';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e2021dc4';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -112,7 +112,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=869666ed';
+} from '../quarter.js?v=3eabb948';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

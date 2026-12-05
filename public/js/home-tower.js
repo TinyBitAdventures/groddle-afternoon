@@ -481,7 +481,7 @@ export const TOWER_ROOF_PREFIX = 'home-tower-roof-';
 
 /**
  * PURE: the line a built Tower's flat top stands (TOWER_FLAT_TOPS), in world px with the Tower's foot at
- * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true }], or [] for a top that is
+ * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }], or [] for a top that is
  * not flat. It rides on the top article wherever composeTower lays it, so it rises with every floor and
  * turns with Flip. Like the apartment balcony's ledge (#854) it is a floor a jump lands on from below, and
  * walking off its end is a fall to the street; players only, so a stack let go up there drops to the street.
@@ -499,7 +499,7 @@ export function towerRoofLines(styleId, extra = 0, config = null, facingRight = 
   const s2 = facingRight === false ? 1 - a : c;
   const fx = Number(x) || 0;
   const y = Math.round((Number(groundY) || 0) + b.t + fy * b.h);
-  return [{ id: `${prefix}0`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: 0, reachOpen: true }];
+  return [{ id: `${prefix}0`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true }];
 }
 
 /* ------------------------------------------------------------------ */

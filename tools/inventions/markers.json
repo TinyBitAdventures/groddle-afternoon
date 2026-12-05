@@ -488,8 +488,10 @@
     "remake-own: * moveStack, the remake's own: Austin 2026-11-28, pack-slot-swap). In a full": "pack-slot-swap"
   },
   "public/js/features/balcony-jump-feature.js": {
+    "invented: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off a flat house": "rooftop-jump-off",
     "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
-    "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump"
+    "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -1693,6 +1695,10 @@
   },
   "public/js/retired-quests.js": {
     "ours: The line a player reads when one leaves the log (ours).": "ours-retired-quests"
+  },
+  "public/js/rooftop.js": {
+    "invented: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines, tower-flat-top-line,": "rooftop-jump-off",
+    "ours: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines,": "rooftop-jump-off"
   },
   "public/js/rook-mp.js": {
     "no-source: arrive, and the Rook grows stronger.', // ours (no source line); never \"Glitch\" in our": "remake-copy",
