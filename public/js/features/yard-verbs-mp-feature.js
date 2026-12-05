@@ -97,7 +97,7 @@ import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textur
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=634cb1e6';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=e767e235';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=572d649c';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=ccda9256';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=633cad27';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=3d3e5772';
 import {
@@ -148,6 +148,7 @@ import {
 import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { nearestSurfaceY } from '../walk-surface.js?v=ba5ef893';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
+import { askHome } from '../home-route.js?v=c847a705';
 
 export { YARD_VERBS_MP_ID };
 
@@ -196,7 +197,7 @@ function createSite() {
   }
   return {
     // G1018: place 'yard' is the back yard, shown to those let in with the realtime server's proof (?in=).
-    yard: (owner, place = 'street') => call(`homes/${Number(owner)}/yard${place === 'yard' ? `?place=yard${insideQuery(owner, '&')}` : ''}`),
+    yard: (owner, place = 'street') => askHome(owner, (id) => call(`homes/${id}/yard${place === 'yard' ? `?place=yard${insideQuery(id, '&')}` : ''}`)),
     waiting: () => call('homes/yard'),
   };
 }

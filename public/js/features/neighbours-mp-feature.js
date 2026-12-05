@@ -110,7 +110,7 @@
  * multiplayer.
  */
 
-import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
+import { createMinnAccount } from '../minn-account.js?v=9e5127f8';
 import { runStreetTransition } from '../screen-fx.js?v=ac94655e';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
@@ -119,8 +119,8 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=634cb
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=c7e74f7d';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=572d649c';
+import { butlerApi } from './butler-feature.js?v=78a15bd2';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=ccda9256';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { homeMusicFile } from '../homes.js?v=b2991853';
@@ -202,6 +202,7 @@ import { takeDragged } from '../drag-stack.js?v=93483eba';
 import { worldPoint } from './world-drop-feature.js?v=13cb6586';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';
 import { markOff } from '../ui/why-off.js?v=98613a13';
+import { characterOf } from '../character-guard.js?v=510034a7';
 
 export const NEIGHBOURS_MP_FEATURE_ID = 'neighbours-mp';
 const OWN_VERBS = new Set([VISIT_VERB.id, KEY_VERB.id, 'neighbour_noop']);
@@ -311,7 +312,9 @@ function createSession(engine, client) {
   let liveLast = '';
   let liveRebuilds = 0;
 
-  const me = () => Number(client.me?.id) || 0;
+  // #1021: the account's own id while the socket has none (a window waiting on Play here), as
+  // home-street-mp-feature's: your home is still yours, its street still named.
+  const me = () => Number(client.me?.id) || characterOf() || 0;
 
   function publish() {
     engine.setData?.('neighboursVisit', visit ? `${visit.owner}:${visit.room}${visit.room === 'tower' || (visit.room === 'interior' && visit.floor) ? `:${visit.floor}` : ''}` : '');

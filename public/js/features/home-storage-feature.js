@@ -55,7 +55,7 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyP
 import { draggedStack, takeDragged } from '../drag-stack.js?v=93483eba';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=e767e235';
-import { homesFeature } from './homes-feature.js?v=572d649c';
+import { homesFeature } from './homes-feature.js?v=ccda9256';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -116,6 +116,7 @@ import { sdbHoverLabel } from '../enter-chooser.js?v=c3c9e42d';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { askHome } from '../home-route.js?v=c847a705';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -518,8 +519,8 @@ function createSite() {
     price: (uid, price) => call('homes/boxes', { method: 'PUT', body: { uid, price } }),
     stop: (uid) => call(`homes/boxes/${Number(uid)}`, { method: 'DELETE' }),
     collect: (uid, op) => call(`homes/boxes/${Number(uid)}/collect`, { method: 'POST', body: { op } }),
-    street: (owner) => call(`homes/${Number(owner)}/street${insideQuery(owner)}`),
-    cabinet: (owner, uid) => call(`homes/${Number(owner)}/cabinets/${Number(uid)}`),
+    street: (owner) => askHome(owner, (id) => call(`homes/${id}/street${insideQuery(id)}`)),
+    cabinet: (owner, uid) => askHome(owner, (id) => call(`homes/${id}/cabinets/${Number(uid)}`)),
   };
 }
 let site = null;
