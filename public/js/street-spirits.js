@@ -514,12 +514,15 @@ export function spiritBobY(nowMs, phaseMs = 0, bob = SPIRIT_BOB) {
   return bob.amt * Math.cos((Math.PI * ((Number(nowMs) || 0) + (Number(phaseMs) || 0))) / bob.halfMs);
 }
 
-/** Uralia's clips off the ground: its hover art bobs by itself (hoverIdle, hoverTalk, hoverCry), and raise and lower carry it there. */
-const ZUTTO_AIRBORNE = Object.freeze(['raise', 'hover', 'talk', 'cry', 'lower']);
-
-/** PURE: whether a spirit in this clip takes the bob: every variant and clip but Uralia's hover state. */
+/**
+ * PURE: whether a spirit in this clip takes the bob: only while it floats (the lead's call on Austin's "match
+ * it", 12-05). The Groddle, Firebog and Ix spirits float in every clip; the Uralia spirit never takes it: asleep
+ * it rests on the ground (groundIdle), and off the ground its hover art bobs by itself (raise, hoverIdle,
+ * hoverTalk, hoverCry, lower).
+ */
 export function spiritBobs(variant, clip) {
-  return !(variant === 'zutto' && ZUTTO_AIRBORNE.includes(clip));
+  void clip;
+  return variant !== 'zutto';
 }
 
 /**

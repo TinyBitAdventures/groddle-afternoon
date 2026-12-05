@@ -4,7 +4,8 @@
  * 2.0-7.9 s and 660-661.7 s; Mjo6k3dmrdI 4-17 s), not in its sheet frames: the client's item bob
  * (glitch-client LocationItemstackView.as startBob/doBob 189-199, easeInOutSine between +bob_amt and -bob_amt,
  * from a random start). The remake's spirit stood still. Now its container bobs 3 px, 0.75 s each half swing, its
- * own phase, idle and pacing, every variant but Uralia's hover state (its art bobs), none under reduced motion.
+ * own phase, idle and pacing, only while it floats (not the Uralia spirit: asleep it rests on the ground, and its
+ * hover art bobs by itself), none under reduced motion.
  * Fails on main 233abe6ff46 (no bob). The browser part: scratchpad fix1205b/spirit-bob.mjs.
  */
 import { describe, it } from 'node:test';
@@ -31,9 +32,9 @@ describe('I362 the street spirit bobs as in Glitch', () => {
     assert.ok(Math.abs(y(0, 750) + 3) < 1e-9, 'the phase moves the start');
   });
 
-  it('every variant bobs, idle, pacing, talking or crying, but Uralia off the ground', () => {
+  it('only a floating spirit bobs: Groddle, Firebog and Ix in every clip, Uralia never (resting, or its art bobs)', () => {
     for (const v of ['groddle', 'firebog', 'ix']) for (const clip of ['idle', 'idle_move', 'talk', 'cry', '']) assert.equal(spirits.spiritBobs(v, clip), true, `${v} ${clip}`);
-    assert.equal(spirits.spiritBobs('zutto', 'ground'), true, 'Uralia asleep on the ground');
+    assert.equal(spirits.spiritBobs('zutto', 'ground'), false, 'Uralia asleep on the ground: resting, no bob (lead 12-05)');
     for (const clip of ['raise', 'hover', 'talk', 'cry', 'lower']) assert.equal(spirits.spiritBobs('zutto', clip), false, `Uralia ${clip}: its hover art bobs`);
   });
 
