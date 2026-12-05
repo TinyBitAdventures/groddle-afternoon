@@ -1074,7 +1074,7 @@
   "public/js/home-house.js": {
     "invented: * (inventions:": "house-save-migration",
     "invented: * house and part is free, as Tower styles are (inventions:": "house-styles-free",
-    "ours: of house if they select the quarter style\"; ours: Glitch's homes never showed a POL": "quarter-lot-home-house"
+    "ours: * lot alike; ours: Glitch's homes never showed a POL house): {": "quarter-lot-home-house"
   },
   "public/js/home-layout.js": {
     "not-source: New art (gz_ decos, made animals) is not Tiny Speck's: it never goes on a profile.": "ours-home-layout"
@@ -1533,11 +1533,9 @@
     "ours: try { delete scope[name]; } catch { /* not ours to remove */": "not-an-invention"
   },
   "public/js/quarter-lot-look.js": {
-    "glitch-had-none: * quarter-lot-look-toggle): Glitch had no such": "quarter-lot-look-toggle",
     "invented: * it (shown by default). Ours (inventions": "quarter-lot-name-sign",
-    "invented: 91-113 made each from its marker, #775). Ours (inventions": "quarter-lot-look-toggle",
-    "ours: * it (shown by default). Ours (inventions": "quarter-lot-name-sign",
-    "ours: 91-113 made each from its marker, #775). Ours": "quarter-lot-look-toggle"
+    "invented: * its saved `look` are gone (inventions quarter-lot-look-toggle, dropped); an old save's": "quarter-lot-look-toggle",
+    "ours: * it (shown by default). Ours (inventions": "quarter-lot-name-sign"
   },
   "public/js/quarter.js": {
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",
@@ -2038,7 +2036,7 @@
     "ours: places picker by keys (Austin 2026-12-02, ours: inventions": "home-places-picker"
   },
   "public/js/ui/house-picker.js": {
-    "ours: your Quarter lot's own house as a style (ours).": "quarter-lot-home-house"
+    "ours: your Quarter lot's own house as a style (ours), only while you hold the": "quarter-lot-home-house"
   },
   "public/js/ui/imagination-hub.js": {
     "ours: * Menu's Home button. Ours (Austin 2026-12-02): with your house and an": "home-places-picker"

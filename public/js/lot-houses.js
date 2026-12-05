@@ -2,9 +2,9 @@
  * The Quarter blocks' own houses (pure data and rules: no Pixi, no DOM). Each block lays one of Tiny
  * Speck's POL house decos on every lot (CC0): the meadow houses (pol_ext_meadow, the archived lot
  * streets' and Mien Evoke Quarter's) and the Alakol houses (pol_ext_alakol, Isalan Interval Quarter's).
- * js/quarter.js lays them on the blocks; js/home-house.js lets a lot holder's home street show their
- * lot's house too (the `lot` house: Austin 2026-12-04, "They can only have it look like this style of
- * house if they select the quarter style").
+ * js/quarter.js lays them on the blocks; js/home-house.js lets a lot holder pick their lot's house as
+ * their house style, shown on their home street and their lot alike (the `lot` house: Austin 2026-12-04,
+ * "They can only have it look like this style of house if they select the quarter style"; 2026-12-05).
  */
 
 /**

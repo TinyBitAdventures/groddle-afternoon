@@ -16,9 +16,7 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, beforeEach, describe, it } from 'node:test';
-import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import {
@@ -30,7 +28,6 @@ import {
   blockChoice,
   blockLabel,
   blockLots,
-  claimLook,
   composeBlockBase,
   groundYAt,
   homeArm,
@@ -40,19 +37,18 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=b1724c55';
+} from '../public/js/quarter.js?v=ee803af3';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=4de90fef';
-import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=28ed812b';
+import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=afe19449';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=ddf27898';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=f1f6c55a';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=919237d9';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
-import { GAME_DIR, HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
+import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
-import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -271,7 +267,7 @@ describe('lots are claimable, one lot per player across every quarter', () => {
     assert.equal(t.subtitle, QUARTER_TEXT.forSale);
     quarterFeature.runVerb(t, 'quarter_claim', engine);
     assert.equal(engine.log.toasts.at(-1), QUARTER_TEXT.claimed('1151 Isalan Interval Quarter', 4000));
-    assert.deepEqual(quarterFeature.save(), { street: BLOCK.tsid, lot: 1151, paid: 4000, look: 'plain' }, 'the block\'s own look, saved');
+    assert.deepEqual(quarterFeature.save(), { street: BLOCK.tsid, lot: 1151, paid: 4000 }, 'saved with its street and price');
     assert.deepEqual(homeArm({ street: BLOCK.tsid, lot: 1151 }), { label: '1151 Isalan Interval Quarter', tsid: BLOCK.tsid, lot: 1151 });
     quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_release', engine);
     assert.equal(engine.log.toasts.at(-1), QUARTER_TEXT.released('1151 Isalan Interval Quarter', 3200));
@@ -297,164 +293,27 @@ describe('lots are claimable, one lot per player across every quarter', () => {
   });
 });
 
-describe('Austin 2026-12-04: a lot claimed on Isalan Interval Quarter shows the block\'s own Alakol house', () => {
+describe('Austin 2026-12-05: a lot claimed on Isalan Interval Quarter shows its owner\'s house style', () => {
   let savedPixi;
   before(() => { savedPixi = globalThis.PIXI; globalThis.PIXI = testPixi; });
   after(() => { globalThis.PIXI = savedPixi; });
   beforeEach(() => _resetQuarter());
   const spotOf = (s, lot) => s.quarter.lots.find((l) => l.lot === lot);
 
-  it('the block street names its claim look; the other quarters\' blocks name none (own, as before)', () => {
-    assert.equal(block.quarter.look, 'plain');
-    assert.equal(claimLook(block), 'plain');
-    for (const b of QUARTER_BLOCKS.filter((x) => x.quarter === 'MM' || x.quarter === 'ME')) {
-      const s = street(b.tsid);
-      assert.equal(s.quarter.look, undefined, b.tsid);
-      assert.equal(claimLook(s), 'own', b.tsid);
-    }
+  it('no block names a claim look any more (2026-12-04\'s plain start is gone)', () => {
+    for (const b of QUARTER_BLOCKS) assert.equal(street(b.tsid).quarter?.look, undefined, b.tsid);
   });
 
-  it('a fresh claim shows the Alakol house; switching to own shows the owner\'s house, and back', () => {
+  it('a fresh claim shows the owner\'s house; the Alakol House only as their picked style (Customize your house)', () => {
     const engine = fakeEngine(block);
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(block, engine);
     quarterFeature.runVerb(lotTarget(engine, 1122), 'quarter_claim', engine);
     const row = () => _quarterState().lots.get(1122);
-    assert.equal(row().look, 'plain');
-    assert.deepEqual(drawnHouse(spotOf(block, 1122), row()), { sprite: 'door_asset_alakol_4', house: null }, 'the lot\'s own Alakol house');
-    quarterFeature.runVerb(lotTarget(engine, 1122), 'quarter_look', engine);
-    assert.equal(row().look, 'own');
     const own = drawnHouse(spotOf(block, 1122), row());
-    assert.equal(own.owners, true, 'the owner\'s home house');
+    assert.equal(own.owners, true, 'the owner\'s house');
     assert.equal(own.house.chassis, 'frog');
-    assert.equal(quarterFeature.save().look, undefined, 'own is saved as no look');
-    quarterFeature.runVerb(lotTarget(engine, 1122), 'quarter_look', engine);
-    assert.equal(row().look, 'plain');
-    // A save with no look reads as own (the owner's choice kept), on this block too.
-    _resetQuarter();
-    quarterFeature.restore({ street: BLOCK.tsid, lot: 1122, paid: 4000 }, engine);
-    quarterFeature.onStreetEnter(block, engine);
-    assert.equal(row().look, 'own');
-  });
-
-  it('a Marylpole Mount claim still starts with the owner\'s own house', () => {
-    const mm = street('GQRMM1100BLOCK1');
-    const engine = fakeEngine(mm);
-    quarterFeature.restore(undefined, engine);
-    quarterFeature.onStreetEnter(mm, engine);
-    quarterFeature.runVerb(lotTarget(engine, 1125), 'quarter_claim', engine);
-    const row = _quarterState().lots.get(1125);
-    assert.equal(row.look, 'own');
-    assert.equal(drawnHouse(spotOf(mm, 1125), row).owners, true);
+    assert.deepEqual(drawnHouse(spotOf(block, 1122), { ...row(), homeHouse: true }), { sprite: 'door_asset_alakol_4', house: null }, 'picked: the lot\'s own Alakol house');
     assert.equal(quarterFeature.save().look, undefined);
-  });
-});
-
-// —— The site (src/Quarter.php) on a throwaway database: what a claim stores, as the game reads it ——
-function mysql() {
-  const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
-  if (env) {
-    const [host, user, ...pass] = env.split(/\s+/);
-    return { host, user, pass: pass.join(' ') };
-  }
-  const cfg = join(homedir(), 'Cove/Sites/groddle.localhost/public/wp-config.php');
-  if (!existsSync(cfg)) return null;
-  const text = readFileSync(cfg, 'utf8');
-  const def = (k) => text.match(new RegExp(`define\\(\\s*'${k}',\\s*'([^']*)'`))?.[1];
-  const host = def('DB_HOST');
-  const user = def('DB_USER');
-  return host && user ? { host, user, pass: def('DB_PASSWORD') || '' } : null;
-}
-const engineDir = process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
-const phpArgs = HAS_PHP && spawnSync(PHP, ['-r', 'exit(class_exists("mysqli") ? 0 : 1);']).status !== 0 ? ['-d', 'extension=mysqli'] : [];
-const db = mysql();
-const reachable = db && HAS_PHP && spawnSync(PHP, [...phpArgs, '-r', 'mysqli_report(MYSQLI_REPORT_OFF); $m = @new mysqli($argv[1], $argv[2], $argv[3]); exit($m->connect_errno ? 1 : 0);', db.host, db.user, db.pass]).status === 0;
-const skipDb = (!HAS_SITE && 'no site repo')
-  || phpSkip('mysqli')
-  || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
-  || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
-
-describe('online: the site stores a new Isalan Interval Quarter claim with its plain look (Quarter.php)', { skip: skipDb }, () => {
-  let r;
-  before(() => {
-    r = JSON.parse(execFileSync(PHP, [...phpArgs, join(GAME_DIR, 'tests/fixtures/quarter/quarter-claim-look.php'), engineDir, SITE_DIR, join(GAME_DIR, 'public'), db.host, db.user, db.pass], { timeout: 60000 }).toString());
-  });
-
-  it('ran on its own database and dropped it', () => {
-    assert.equal(r.error, undefined, r.error);
-    assert.equal(r.dropped, true);
-  });
-
-  it('reads the claim look from the street JSON: plain on Isalan Interval Quarter, none on Marylpole Mount Quarter', () => {
-    assert.deepEqual(r.lookOf, { alakol: 'plain', marylpole: '' });
-  });
-
-  it('a fresh Isalan Interval Quarter claim is stored plain and drawn as the Alakol house; own and back again', () => {
-    assert.deepEqual(r.adaClaim, { status: 'settled', lot: 1151 });
-    assert.equal(r.adaStored, 'plain');
-    assert.equal(r.adaFront, 'plain');
-    assert.deepEqual(r.adaToOwn, { status: 'saved', look: 'own' });
-    assert.equal(r.adaStoredOwn, '', 'own is kept as no look');
-    assert.equal(r.adaFrontOwn, 'own');
-    assert.deepEqual(r.adaToPlain, { status: 'saved', look: 'plain' });
-    assert.equal(r.adaFrontPlain, 'plain');
-  });
-
-  it('Austin 2026-12-04: the lot\'s house for the owner\'s home street, from the claims (Quarter::lotHouse, block `mine`)', () => {
-    assert.equal(r.adaLotHouseOwn, null, 'own look: their home house');
-    assert.equal(r.adaMineOwn.look, 'own');
-    assert.equal(r.adaMineOwn.homeHouse, false);
-    assert.equal(r.adaLotHousePlain, null, '#1004: a plain lot alone leaves the home street\'s own house');
-    assert.equal(r.adaMinePlain.look, 'plain');
-    assert.equal(r.adaMinePlain.homeHouse, false);
-    assert.deepEqual(r.adaPick, { status: 'saved', look: 'plain', homeHouse: true });
-    assert.equal(r.adaFrontPicked, 'plain', 'the pick leaves the lot\'s look as it was');
-    assert.deepEqual(r.adaLotHouse, { street: 'GQRII1100BLOCK1', lot: 1151, sprite: 'door_asset_alakol_2' });
-    assert.equal(r.adaMine.look, 'plain');
-    assert.equal(r.adaMine.homeHouse, true);
-    assert.equal(r.cyLotHouse, null, 'a row with no look: none');
-  });
-
-  it('#1004: the lot\'s look and the home street\'s pick are set apart', () => {
-    assert.deepEqual(r.adaToOwnPicked, { status: 'saved', look: 'own' });
-    assert.deepEqual(r.adaLotHouseOwnPicked, { street: 'GQRII1100BLOCK1', lot: 1151, sprite: 'door_asset_alakol_2' }, 'the lot going own keeps the pick');
-    assert.deepEqual(r.adaToPlainPicked, { status: 'saved', look: 'plain' });
-    assert.equal(r.badPick, null, 'homeHouse is a boolean');
-    assert.equal(r.aptPick, null, 'an apartment is a door: no house to pick');
-  });
-
-  it('#1004: a row from before the pick (a plain lot) shows its owner\'s own house, to them and to visitors', () => {
-    assert.equal(r.deeLotHouse, null);
-    assert.equal(r.deeHeld.look, 'plain');
-    assert.equal(r.deeHeld.homeHouse, false);
-    assert.equal(r.boVisitsDee.lotHouse, null);
-  });
-
-  it('#1004: the pick goes with the lot: sold and claimed again, the home street shows its own house', () => {
-    assert.deepEqual(r.adaRelease, { status: 'settled', lot: 1151 });
-    assert.equal(r.adaLotHouseSold, null);
-    assert.deepEqual(r.adaReclaim, { status: 'settled', lot: 1151 });
-    assert.equal(r.adaLotHouseReclaim, null, 'claimed plain on Isalan Interval Quarter, yet not on the home street');
-    assert.equal(r.adaMineReclaim.look, 'plain');
-    assert.equal(r.adaMineReclaim.homeHouse, false);
-  });
-
-  it('two players: a visitor sees the owner\'s lot house on their home street only once the owner picked it', () => {
-    assert.deepEqual(r.boVisitsAda.lotHouse, { street: 'GQRII1100BLOCK1', lot: 1151, sprite: 'door_asset_alakol_2' });
-    assert.equal(r.adaVisitsBo.lotHouse, null, 'Bo\'s Marylpole Mount lot starts with his own house');
-    assert.deepEqual(r.boToPlain, { status: 'saved', look: 'plain' });
-    assert.equal(r.adaVisitsBoPlain.lotHouse, null, '#1004: his lot plain, his home street still his own house');
-    assert.deepEqual(r.boPick, { status: 'saved', look: 'plain', homeHouse: true });
-    assert.deepEqual(r.adaVisitsBoPicked.lotHouse, { street: 'GQRMM1100BLOCK1', lot: 1105, sprite: 'door_asset_house_medium_03' }, 'picked: his Meadow House');
-    assert.deepEqual(r.boUnpick, { status: 'saved', look: 'plain', homeHouse: false });
-    assert.equal(r.adaVisitsBoUnpicked.lotHouse, null);
-    assert.equal(r.boFrontUnpicked, 'plain', 'unpicking leaves his lot plain');
-  });
-
-  it('a Marylpole Mount claim still starts with the owner\'s house, and a row with no look reads own on every block', () => {
-    assert.deepEqual(r.boClaim, { status: 'settled', lot: 1105 });
-    assert.equal(r.boStored, '');
-    assert.equal(r.boFront, 'own');
-    assert.equal(r.cyFront, 'own');
   });
 });

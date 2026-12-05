@@ -33,7 +33,7 @@
 
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
-import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName } from './lot-houses.js?v=bf241b96';
+import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName } from './lot-houses.js?v=0cf023e8';
 
 export { LOT_HOUSE_CHASSIS };
 
@@ -89,11 +89,12 @@ export const HOUSE_FACING_RIGHT = false;
 const styleId = (id) => (HOUSE_STYLES[id] ? id : 'cottage');
 
 /**
- * A Quarter lot's house on its owner's home street (Austin 2026-12-04, "They can only have it look like
- * this style of house if they select the quarter style"; ours: Glitch's homes never showed a POL house):
- * { chassis: 'lot', config: { sprite }, facingRight: false }, the block's own house deco (js/lot-houses.js).
- * It is never kept as the home's house: the home keeps its last chosen style (js/homes.js `house`), and the
- * street shows this one while the owner picked it in Customize your house (#1004) (homes.js `lotHouse`, shownHouse).
+ * A Quarter lot's house as its owner's house style (Austin 2026-12-04, "They can only have it look like
+ * this style of house if they select the quarter style"; 2026-12-05, one style on the home street and the
+ * lot alike; ours: Glitch's homes never showed a POL house): { chassis: 'lot', config: { sprite },
+ * facingRight: false }, the block's own house deco (js/lot-houses.js). It is never kept as the home's
+ * house: the home keeps its last Glitch style (js/homes.js `house`), and the street shows this one while
+ * the owner picks it in Customize your house (homes.js `lotHouse`, shownHouse).
  */
 export function isLotHouse(house) {
   return house?.chassis === LOT_HOUSE_CHASSIS && isLotHouseSprite(house?.config?.sprite);
@@ -109,8 +110,8 @@ export function lotHouse(sprite, facingRight = false) {
 }
 
 /**
- * The house a home street shows: its owner's lot's house when its owner picked it (#1004) (`lotHouse`,
- * { street, lot, sprite }: homes.js normalizeLotHouse), else the home's own house.
+ * The house a home street shows: its owner's lot's house when it is their picked style (`lotHouse`,
+ * { street, lot, sprite }: homes.js normalizeLotHouse), else the home's own Glitch house.
  */
 export function shownHouse(house, lot = null, homeStyle = 'meadow') {
   const h = normalizeHouse(house, homeStyle);

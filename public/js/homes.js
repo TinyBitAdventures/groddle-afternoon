@@ -18,8 +18,8 @@
  * their home (`owned` is read as before).
  */
 
-import { isLotHouse, normalizeHouse } from './home-house.js?v=28ed812b';
-import { blockOf, lotHouseOf } from './quarter.js?v=b1724c55';
+import { isLotHouse, normalizeHouse } from './home-house.js?v=afe19449';
+import { blockOf, lotHouseOf } from './quarter.js?v=ee803af3';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -130,9 +130,9 @@ export function normalizeHomeState(seed = {}) {
     owned,
     style,
     house: normalizeHouse(seed?.house, style),
-    // Austin 2026-12-04: your Quarter lot's own house, shown on your home street when you picked it in
-    // Customize your house (#1004: its own choice, apart from the lot's look); `house` keeps your last
-    // chosen style for when it isn't (or the lot is sold). A v0.93.0 save's row (no `picked`) is dropped.
+    // Austin 2026-12-04/05: your Quarter lot's own house when it is your house style (picked in Customize
+    // your house; shown on your home street and on the lot alike); `house` keeps your last Glitch style for
+    // when it isn't (or the lot is sold). A v0.93.0 save's row (no `picked`) is dropped.
     lotHouse: owned ? keptLotHouse(seed?.lotHouse) : null,
     purchasedAt: owned ? finiteInt(seed?.purchasedAt) : 0,
     visits: owned ? finiteInt(seed?.visits) : 0,
@@ -233,22 +233,23 @@ export function normalizeLotHouse(row) {
 }
 
 /**
- * #1004: the home's lotHouse as a save keeps it: a checked row marked `picked` (written since the player's
- * own pick in Customize your house decides it), else null. v0.93.0 wrote the row whenever the lot had the
- * plain look, which players had set only for the lot (#807), so a row without the mark shows nothing.
+ * The home's lotHouse as a save keeps it: a checked row marked `picked` (written since v0.94.0, when the
+ * player's own pick in Customize your house decides it), else null. v0.93.0 wrote the row whenever the lot
+ * had its old plain look (#807, gone since 2026-12-05), so a row without the mark shows nothing: that
+ * player's house style is their Glitch one, on the home street and the lot alike.
  */
 export function keptLotHouse(row) {
   const next = row?.picked === true ? normalizeLotHouse(row) : null;
   return next ? { ...next, picked: true } : null;
 }
 
-/** Austin 2026-12-04: show your Quarter lot's house on your home street (a lotHouse row), or stop (null). */
+/** Austin 2026-12-04/05: your Quarter lot's own house as your house style (a lotHouse row), or your Glitch style (null). */
 export function setHomeLotHouse(state, row) {
   const home = normalizeHomeState(state);
   if (!home.owned) return { ok: false, reason: 'not_owned' };
   const checked = normalizeLotHouse(row);
   if (row && !checked) return { ok: false, reason: 'unknown_lot' };
-  // #1004: kept marked as picked (keptLotHouse), so a save from before the pick is told apart.
+  // Kept marked as picked (keptLotHouse), so a v0.93.0 save's row is told apart.
   const next = checked ? { ...checked, picked: true } : null;
   const changed = JSON.stringify(next) !== JSON.stringify(home.lotHouse);
   state.lotHouse = next;

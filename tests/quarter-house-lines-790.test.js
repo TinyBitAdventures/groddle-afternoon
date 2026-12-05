@@ -17,12 +17,12 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=b1724c55';
-import { houseLines } from '../public/js/home-house.js?v=28ed812b';
+import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=ee803af3';
+import { houseLines } from '../public/js/home-house.js?v=afe19449';
 import { platformsScreen } from '../public/js/street-model.js?v=a9a05f9d';
 import { settleStackY } from '../public/js/walk-surface.js?v=ba5ef893';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=fbed9b80';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotLook } from '../public/js/features/quarter-feature.js?v=919237d9';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=ad53c9a7';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -124,14 +124,15 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
     }
   });
 
-  it('#807: a claimed meadow lot stands its owner\'s Firebog House lines by default, none with the plain look', () => {
+  it('#807: a claimed meadow lot stands its owner\'s Firebog House lines, none once its own house is their style', () => {
     const engine = fakeEngine(block, FIREBOG);
     const before = engine.platforms.length;
     quarterFeature.restore(undefined, engine);
     quarterFeature.onStreetEnter(block, engine);
     assert.equal(quarterFeature.runVerb(lotTarget(engine), 'quarter_claim', engine), true);
     assert.deepEqual(houseLinesIn(engine), lotHouseLines(spotOf(block), { house: FIREBOG }));
-    assert.equal(setLotLook(engine, { look: 'plain' }), true);
+    assert.equal(setLotHouseShown(engine, true), true);
+    quarterFeature.onStreetEnter(block, engine);
     assert.deepEqual(houseLinesIn(engine), []);
     assert.equal(engine.platforms.length, before);
   });
@@ -147,9 +148,10 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
     const drawn = lotTarget(engine).sprite;
     assert.ok(drawn.children.some((c) => c.houseLayer), 'the lot draws the chassis house');
     assert.equal(quarterFeature.runVerb(lotTarget(engine), 'quarter_claim', engine), true);
-    // #807: the owner's Cottage by default (no lines); the plain look is the lot's own Firebog House.
+    // #807: the owner's Cottage (no lines); picked as their style, the lot's own Firebog House (house1205).
     assert.deepEqual(houseLinesIn(engine), []);
-    assert.equal(setLotLook(engine, { look: 'plain' }), true);
+    assert.equal(setLotHouseShown(engine, true), true);
+    quarterFeature.onStreetEnter(street, engine);
     const spot = spotOf(street);
     const lines = houseLinesIn(engine);
     assert.deepEqual(lines, lotHouseLines(spot));
@@ -170,7 +172,7 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
   it('a lot laid with a Frog House: its tongue stairs hold a player but no things; its roof holds things', () => {
     const street = blockWith(FROG);
     const engine = fakeEngine(street, COTTAGE);
-    quarterFeature.restore({ street: street.tsid, lot: 1105, look: 'plain' }, engine);
+    quarterFeature.restore({ street: street.tsid, lot: 1105, homeHouse: true }, engine);
     quarterFeature.onStreetEnter(street, engine);
     const spot = spotOf(street);
     const lines = houseLinesIn(engine);

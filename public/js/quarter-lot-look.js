@@ -1,12 +1,12 @@
 /**
- * #807 (Austin 2026-11-29): how a claimed Quarter lot looks, chosen by its owner. "Default to show the
- * owner's house, with the ability for folks to make it look generic. Also should give ability to list
- * the player's name, name a sign or something."
+ * #807 (Austin 2026-11-29): a claimed Quarter lot's name sign, chosen by its owner. "Also should give
+ * ability to list the player's name, name a sign or something."
  *
- * - The look: 'own' (the default, as v0.81.0: the house the owner keeps on their home street, G796)
- *   or 'plain' (the lot's own house, as Glitch's quarter houses were: quarter.js
- *   create_pols_from_markers 91-113 made each from its marker, #775). Ours (inventions
- *   quarter-lot-look-toggle): Glitch had no such choice.
+ * - The house: no choice here. A lot draws its owner's one house style, the one on their home street
+ *   (Austin 2026-12-05: "It shouldn't be possible to display one thing for the quarter but another on
+ *   your street"; quarter-feature.js drawnHouse). The Lot look verb (plain or your own house, #807) and
+ *   its saved `look` are gone (inventions quarter-lot-look-toggle, dropped); an old save's or row's
+ *   `look` is read by nothing.
  * - The name sign: Tiny Speck's street Mailbox (CC0) beside the house (LOT_MAILBOX) with small
  *   words over it: the lot's own short name, if it has one, and the owner's name unless they hide
  *   it (shown by default). Ours (inventions quarter-lot-name-sign):
@@ -14,16 +14,13 @@
  *   (research/coverage/apartments-refs-photos-2026-11-29.md 1.7, 1.8: no name on any house).
  *
  * The site keeps the owner's choice with the lot (groddle-afternoon-site src/Quarter.php, columns
- * look, show_name and lot_name of groddle_quarter_lots; POST groddle/v1/quarter/look) and checks a
- * name as it checks a character's (its word filter refuses it); giving the lot up clears all three.
+ * show_name and lot_name of groddle_quarter_lots; POST groddle/v1/quarter/look) and checks a
+ * name as it checks a character's (its word filter refuses it); giving the lot up clears both.
  * After a change the owner's game says so on the block with the emote word QUARTER_LOT_WORD
  * (realtime-client OVERLAY_EMOTES: the server relays any emote word), and every other player there
  * reads the block again. Solo the choice is the quarter feature's save slice.
  */
 import { NAME_REFUSED, hasBadWord } from './word-filter.js?v=9a7a7ebb';
-
-export const LOT_LOOK_OWN = 'own';
-export const LOT_LOOK_PLAIN = 'plain';
 
 /** The longest lot name (Austin's brief: about 24 characters). */
 export const LOT_NAME_MAX = 24;
@@ -91,10 +88,6 @@ const NAME_CHARS = /^[\p{L}\p{N}][\p{L}\p{N} '.,!&?-]*$/u;
 export const LOT_NAME_RESTRICT = /[^\p{L}\p{N} '.,!&?-]/gu;
 
 export const LOT_LOOK_TEXT = Object.freeze({
-  toOwn: 'Lot look: My house',
-  toPlain: 'Lot look: Plain lot house',
-  toOwnTip: 'Show the house from your home street on this lot',
-  toPlainTip: "Show this lot's own plain house",
   nameVerb: 'Name this lot',
   renameVerb: 'Rename this lot',
   nameTip: 'Give this lot a short name for its sign',
@@ -105,8 +98,6 @@ export const LOT_LOOK_TEXT = Object.freeze({
   hideName: 'Hide my name on the sign',
   showNameTip: 'Put your name on the sign at this lot',
   hideNameTip: 'Take your name off the sign at this lot',
-  lookOwn: 'Your lot shows your house now.',
-  lookPlain: 'Your lot shows its own plain house now.',
   named: (name) => `Your lot is called ${name} now.`,
   unnamed: 'Your lot has no name now.',
   nameShown: 'Your name is on the sign now.',
@@ -128,12 +119,11 @@ export function lotNameProblem(raw) {
   return hasBadWord(name) ? LOT_LOOK_TEXT.refused : null;
 }
 
-/** PURE: a lot's look as stored or sent: { look, showName, name } with the defaults (own, shown, none). */
+/** PURE: a lot's sign as stored or sent: { showName, name } with the defaults (shown, none). An old `look` is dropped. */
 export function normalizeLotLook(row) {
-  const look = row?.look === LOT_LOOK_PLAIN ? LOT_LOOK_PLAIN : LOT_LOOK_OWN;
   const shown = row?.showName ?? row?.show_name;
   const name = cleanLotName(row?.name ?? row?.lotName ?? '');
-  return { look, showName: !(shown === false || shown === 0 || shown === '0'), name: lotNameProblem(name) ? '' : name };
+  return { showName: !(shown === false || shown === 0 || shown === '0'), name: lotNameProblem(name) ? '' : name };
 }
 
 /**
@@ -154,24 +144,25 @@ export function ownerNameShown(row) {
   return row?.owner?.hidden === true ? '' : String(row?.owner?.name || '');
 }
 
-/** PURE: the slice's or the site's look fields worth keeping (only those off their default). */
+/** PURE: the slice's or the site's sign fields worth keeping (only those off their default). */
 export function lookSlice(row) {
   const l = normalizeLotLook(row);
   const out = {};
-  if (l.look !== LOT_LOOK_OWN) out.look = l.look;
   if (!l.showName) out.showName = false;
   if (l.name) out.name = l.name;
   return out;
 }
 
 /**
- * PURE: the site's block answer's look fields on the claimed lots of `lots` (quarter.js normalizeLots
- * keeps only owners and houses): each row gains { look, showName, name }.
+ * PURE: the site's block answer's sign fields on the claimed lots of `lots` (quarter.js normalizeLots
+ * keeps only owners and houses): each row gains { showName, name, homeHouse }. `homeHouse` true: the
+ * owner's house style is this lot's own house (picked in Customize your house), so the lot draws its
+ * own deco (Austin 2026-12-05: one house style everywhere; the site's home_house, src/Quarter.php).
  */
 export function withLooks(lots, rows) {
   const byLot = new Map();
   for (const r of Array.isArray(rows) ? rows : []) byLot.set(Number(r?.lot), r);
-  for (const [lot, row] of lots || []) Object.assign(row, normalizeLotLook(byLot.get(lot)));
+  for (const [lot, row] of lots || []) Object.assign(row, normalizeLotLook(byLot.get(lot)), { homeHouse: byLot.get(lot)?.homeHouse === true });
   return lots;
 }
 
@@ -190,10 +181,9 @@ export function mailboxWords(row) {
   return lotSignLines(row).map((t) => mailboxLine(t));
 }
 
-/** PURE: what the owner's change does to `look` ({ look?, showName?, name? }), checked: { next, why }. */
+/** PURE: what the owner's change does to the sign `look` ({ showName?, name? }), checked: { next, why }. */
 export function applyLookChange(look, change = {}) {
   const next = { ...normalizeLotLook(look) };
-  if (change.look !== undefined) next.look = change.look === LOT_LOOK_PLAIN ? LOT_LOOK_PLAIN : LOT_LOOK_OWN;
   if (change.showName !== undefined) next.showName = change.showName !== false;
   if (change.name !== undefined) {
     const why = lotNameProblem(change.name);
@@ -205,18 +195,15 @@ export function applyLookChange(look, change = {}) {
 
 /** PURE: the line the owner hears after a change. */
 export function lookChangeLine(change = {}, next = normalizeLotLook(null)) {
-  if (change.look !== undefined) return next.look === LOT_LOOK_PLAIN ? LOT_LOOK_TEXT.lookPlain : LOT_LOOK_TEXT.lookOwn;
   if (change.name !== undefined) return next.name ? LOT_LOOK_TEXT.named(next.name) : LOT_LOOK_TEXT.unnamed;
   if (change.showName !== undefined) return next.showName ? LOT_LOOK_TEXT.nameShown : LOT_LOOK_TEXT.nameHidden;
   return '';
 }
 
-/** PURE: the owner's verbs for their own lot's look and sign (after Go home and Give up). */
+/** PURE: the owner's verbs for their own lot's sign (after Go home and Give up). */
 export function lookVerbs(row, { enabled = true } = {}) {
   const l = normalizeLotLook(row);
-  const plain = l.look === LOT_LOOK_PLAIN;
   return [
-    { id: 'quarter_look', label: plain ? LOT_LOOK_TEXT.toOwn : LOT_LOOK_TEXT.toPlain, tooltip: plain ? LOT_LOOK_TEXT.toOwnTip : LOT_LOOK_TEXT.toPlainTip, enabled, durationMs: 0 },
     { id: 'quarter_name', label: l.name ? LOT_LOOK_TEXT.renameVerb : LOT_LOOK_TEXT.nameVerb, tooltip: LOT_LOOK_TEXT.nameTip, enabled, durationMs: 0 },
     { id: 'quarter_sign', label: l.showName ? LOT_LOOK_TEXT.hideName : LOT_LOOK_TEXT.showName, tooltip: l.showName ? LOT_LOOK_TEXT.hideNameTip : LOT_LOOK_TEXT.showNameTip, enabled, durationMs: 0 },
   ];

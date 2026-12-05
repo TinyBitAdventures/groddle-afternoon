@@ -16,7 +16,7 @@ const { INTERIOR, createHomeDecorState, placeFurniture, furniturePlatforms, furn
 const { avatarHitBox, behindFloor, floorBetween } = await import('../public/js/reach.js?v=4a16bf56');
 const { avatarHeadReach } = await import('../public/js/street-model.js?v=a9a05f9d');
 const { walkOverGoals, verbRange } = await import('../public/js/walk-over.js?v=2e13eecb');
-const { HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=28ed812b');
+const { HOUSE_STYLES, houseLines } = await import('../public/js/home-house.js?v=afe19449');
 
 const FLOOR = INTERIOR.floorY;
 

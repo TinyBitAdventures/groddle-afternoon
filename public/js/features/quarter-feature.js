@@ -1,10 +1,11 @@
 /**
  * The Quarter's house lots (register G1186; rules, sources and the remake's choices in
  * js/quarter.js). On a block street (`street.quarter`) each lot is drawn as:
- * - claimed: by default the house its owner keeps on their home street (G796; #807, Austin
- *   2026-11-29), or the lot's own meadow house without its For Sale sign if the owner chose the
- *   plain look (as Glitch: a bought lot kept its house, #775); its number over it, "Owned by
- *   <name>", and a name sign (js/quarter-lot-look.js). Clicking it takes you to the owner's home
+ * - claimed: its owner's one house style, the one on their home street (G796; Austin 2026-12-05:
+ *   "It shouldn't be possible to display one thing for the quarter but another on your street"):
+ *   one of Glitch's ten, or the lot's own house without its For Sale sign (as Glitch: a bought lot
+ *   kept its house, #775) while they pick it in Customize your house (drawnHouse); its number over it,
+ *   "Owned by <name>", and a name sign (js/quarter-lot-look.js). Clicking it takes you to the owner's home
  *   street through the visit (G328: features/neighbours-mp-feature.js visitHome, the player menu's
  *   "Visit Home Street"); your own takes you home.
  * - for sale: the lot's meadow house deco with its For Sale sign (door-sign-art.js, the deco's
@@ -49,24 +50,23 @@
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
-import { lotHouseName } from '../lot-houses.js?v=bf241b96';
+import { lotHouseName } from '../lot-houses.js?v=0cf023e8';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=966b4f5e';
+import { createMinnAccount } from '../minn-account.js?v=c7437ff1';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=28ed812b';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=572d649c';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=afe19449';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=54bd81a7';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=109900d2';
 import { homeStreetLayout } from '../home-cultivation.js?v=634cb1e6';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=b8ea30df';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=4de90fef';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=ba823a10';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=79b7d35e';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=a266d4a1';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=99fd87df';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=1df5d3be';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=c0fc3be8';
 import {
-  LOT_LOOK_PLAIN,
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
   LOT_NAME_RESTRICT,
@@ -83,12 +83,11 @@ import {
   withLooks,
   HIDDEN_OWNER,
   ownerNameShown,
-} from '../quarter-lot-look.js?v=523f586b';
+} from '../quarter-lot-look.js?v=86265397';
 import {
   QUARTER_TEXT,
   blockLots,
   blockOf,
-  claimLook,
   lotHouseOf,
   homeArm,
   isQuarterLot,
@@ -113,7 +112,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=b1724c55';
+} from '../quarter.js?v=ee803af3';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -124,22 +123,22 @@ const SIGN_Z = 3;
 const REFRESH_GAP_MS = 1500;
 
 let slice = normalizeQuarterSlice(null);
-/** #807 solo: your lot's look and sign ({ look, showName, name }; online the site keeps them with the lot). */
+/** #807 solo: your lot's sign ({ showName, name }; online the site keeps it with the lot). */
 let soloLook = normalizeLotLook(null);
 /** #854 solo: your apartment door's plaque ({ showName }; online the site keeps it with the apartment). */
 let soloAptLook = normalizeLotLook(null);
 /**
- * #1004 solo: your home street shows your Quarter lot's own house (picked in Customize your house; its
- * own choice, apart from the lot's look). Online the site keeps it with the lot (home_house).
+ * Solo: your house style is your Quarter lot's own house (picked in Customize your house), shown on your
+ * home street and on the lot alike (Austin 2026-12-05). Online the site keeps it with the lot (home_house).
  */
 let soloHomeHouse = false;
 /** #854 online: the site keeps an apartment's own show_name (its block answer's signKinds names 'apartment'). */
 let aptSignOk = false;
 
 /**
- * #790 (round 2) with #807: a claimed lot stands the lines of the house it draws: its owner's
- * home-street house by default (#807, Austin 2026-11-29), the lot's own house (lotHouse; #775, as
- * Glitch's quarter.js create_pols_from_markers 91-113) when the owner chose the plain look. lotView
+ * #790 (round 2): a claimed lot stands the lines of the house it draws: its owner's house style, a
+ * Glitch chassis, or the lot's own house (lotHouse; #775, as Glitch's quarter.js create_pols_from_markers
+ * 91-113) when that is the style they picked (Austin 2026-12-05: one style everywhere). lotView
  * takes the picture and the lines from one value (drawnHouse), so what a player sees and what holds
  * them can't differ. A chassis house brings its style's plats
  * (home-house.js houseLines: items/catalog_furniture.js furniture_chassis 3334-3523; the Frog, Creepy,
@@ -164,18 +163,23 @@ export function lotHouse(spot) {
 }
 
 /**
- * PURE (Austin 2026-12-04): a claimed lot showing its own house (the plain look) is mirrored when its
- * owner turned it round on their home street (Flip: the home's house's facingRight, the site's row
- * `house` online, the home's solo). It turns about its middle, so its number, name sign and visit spot
- * (all centred on the lot or set by its symmetric footprint) stay as they are. A lot for sale never turns.
+ * PURE (Austin 2026-12-04): a claimed lot showing its own house (its owner's picked style, row
+ * `homeHouse`) is mirrored when its owner turned it round on their home street (Flip: the home's house's
+ * facingRight, the site's row `house` online, the home's solo). It turns about its middle, so its number,
+ * name sign and visit spot (all centred on the lot or set by its symmetric footprint) stay as they are.
+ * A lot for sale never turns.
  */
 export function lotMirrored(row) {
-  return Boolean(row && normalizeLotLook(row).look === LOT_LOOK_PLAIN && row.house?.facingRight === true);
+  return Boolean(row && row.homeHouse === true && row.house?.facingRight === true);
 }
 
-/** PURE: the house a lot draws: the owner's (default) or, plain or for sale, the lot's own (lotHouse). */
+/**
+ * PURE: the house a lot draws. Claimed: its owner's one house style (Austin 2026-12-05), the lot's own
+ * house when they picked it in Customize your house (row `homeHouse`: the site's home_house, solo the
+ * quarter slice's), else their Glitch house (row `house`). For sale: the lot's own (lotHouse).
+ */
 export function drawnHouse(spot, row) {
-  if (row && normalizeLotLook(row).look !== LOT_LOOK_PLAIN) return { sprite: '', house: houseOf(row.house || row.style || 'cottage'), owners: true };
+  if (row && row.homeHouse !== true) return { sprite: '', house: houseOf(row.house || row.style || 'cottage'), owners: true };
   return lotHouse(spot);
 }
 
@@ -270,8 +274,9 @@ function soloLots(engine) {
   const h = slice[kindHere(engine)];
   if (h?.lot && blockOf(h.street) && blockOf(h.street) === blockOf(engine.street?.tsid)) {
     const home = engine.homeContext?.() || {};
-    const look = kindHere(engine) === 'apartment' ? { showName: soloAptLook.showName } : soloLook;
-    out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(look) });
+    const apartment = kindHere(engine) === 'apartment';
+    const look = apartment ? { showName: soloAptLook.showName } : soloLook;
+    out.set(h.lot, { owner: { id: -1, name: engine.pc?.name || 'You' }, house: home.house || null, style: home.style || 'meadow', ...normalizeLotLook(look), homeHouse: !apartment && soloHomeHouse });
   }
   return out;
 }
@@ -643,9 +648,8 @@ function ensureOnline(engine) {
       // The site's ledger moved these currants under this op: the purse follows, once (ledgerReceipt).
       const currants = applyReceipt(engine, msg, released ? 1 : -1);
       const kind = homeKind(street);
-      // A new claim starts with its block's look (claimLook: the site stored the same, Quarter::lookOf).
-      // #1004: a new lot's house is never on your home street until you pick it there (the site stores 0).
-      held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants, look: kind === 'lot' ? claimLook(engine.street?.tsid === street ? engine.street : null) : null, homeHouse: kind === 'lot' ? false : null };
+      // A new lot shows your house style as it is; its own house is yours only once you pick it (the site stores 0).
+      held[kind] = released ? noHolding() : { street: blockOf(street)?.tsid || street, lot, paid: currants, homeHouse: kind === 'lot' ? false : null };
       syncLotHouse(engine);
       tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
       if (released) apartmentGone(engine, name, street);
@@ -658,7 +662,7 @@ function ensureOnline(engine) {
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
-  // #807: an owner on the block changed their lot's look or sign (the emote word, relayed to the street).
+  // #807: an owner on the block changed their lot's sign (the emote word, relayed to the street).
   const stopLook = client.on?.('overlay', (msg) => {
     if (msg?.e === QUARTER_LOT_WORD && onBlock(engine)) refresh(engine, { force: true });
   });
@@ -802,10 +806,9 @@ function claim(engine, lot) {
     }
     const kind = homeKind(street);
     slice = { ...slice, [kind]: { street: blockOf(street).tsid, lot, paid: price } };
-    // The block's own look for a new claim (claimLook: plain on Isalan Interval Quarter, own elsewhere).
+    // A new lot shows your house style as it is (its own house is yours only once you pick it).
     if (kind === 'lot') {
-      soloLook = normalizeLotLook({ look: claimLook(engine.street) });
-      // #1004: the home street keeps your own house until you pick the lot's in Customize your house.
+      soloLook = normalizeLotLook(null);
       soloHomeHouse = false;
     } else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
@@ -849,7 +852,7 @@ function release(engine) {
       soloHomeHouse = false;
     } else soloAptLook = normalizeLotLook(null);
     lots = soloLots(engine);
-    // Sold: the home street's house is the home's own again (Austin 2026-12-04).
+    // Sold: your house style is your last Glitch style again (homes.js `house`; Austin 2026-12-04).
     syncLotHouse(engine);
     apartmentGone(engine, lotName(lot, street), street);
     engine.save?.();
@@ -883,7 +886,8 @@ function apartmentGone(engine, label, street) {
 }
 
 /**
- * #807: the owner changes their lot's look or sign ({ look?: 'own'|'plain', showName?, name? }).
+ * #807: the owner changes their lot's sign ({ showName?, name? }; the house is their house style, set in
+ * Customize your house, Austin 2026-12-05).
  * Solo the slice keeps it; online the site does (POST groddle/v1/quarter/look, which checks a name as
  * it checks a character's), then the block hears the emote word QUARTER_LOT_WORD and reads it again.
  * A name the word filter refuses is refused here first. Online it answers a promise of true once saved.
@@ -908,7 +912,6 @@ export function setLotLook(engine, change = {}) {
     if (apartment) soloAptLook = normalizeLotLook({ showName: next.showName });
     else soloLook = normalizeLotLook(next);
     lots = soloLots(engine);
-    // #1004: the lot's look is the lot's alone: the home street's house is its own choice (setLotHouseShown).
     engine.save?.();
     draw(engine);
     tell(engine, line(next));
@@ -918,7 +921,7 @@ export function setLotLook(engine, change = {}) {
   if (apartment && !aptSignOk) return tell(engine, QUARTER_TEXT.off) || false;
   if (pending) return tell(engine, QUARTER_TEXT.busy) || false;
   const body = apartment ? { kind: 'apartment' } : {};
-  for (const k of ['look', 'showName', 'name']) if (change[k] !== undefined) body[k] = next[k];
+  for (const k of ['showName', 'name']) if (change[k] !== undefined) body[k] = next[k];
   pending = 'look';
   const mine = generation;
   return (async () => {
@@ -926,7 +929,6 @@ export function setLotLook(engine, change = {}) {
       const saved = normalizeLotLook(await online.account.quarterLook(body));
       const row = lots.get(lot);
       if (row && row.owner.id === myId(engine)) Object.assign(row, saved);
-      if (!apartment && held.lot.lot) held.lot = { ...held.lot, look: saved.look };
       pending = '';
       if (mine === generation) draw(engine);
       online.client.emote?.(QUARTER_LOT_WORD);
@@ -941,20 +943,19 @@ export function setLotLook(engine, change = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Your lot's house on your home street (Austin 2026-12-04)            */
+/* Your lot's house as your house style (Austin 2026-12-04, 12-05)     */
 /* ------------------------------------------------------------------ */
 
 /**
- * "If players let it appear as location house style, shouldn't it appear as such on the street view?
- * ... They can only have it look like this style of house if they select the quarter style." (Austin
- * 2026-12-04). Your home street can show your Quarter lot's own house (home-house.js the `lot` house,
- * kept as homes.js `lotHouse`) when you pick its card in Customize your house. #1004 (Austin 2026-12-05,
- * "two separate choices"): that pick and the lot's look (plain or your own house, the Lot look verb) are
- * set apart: picking the card leaves the lot's look alone, and the Lot look verb leaves the home street
- * alone. Until v0.93.0 a plain lot only changed the lot, so a lot made plain then never chose this.
- * Your home keeps its last chosen style for when it shows yours, and for when the lot is sold (the pick
- * goes with the lot). The pick's one truth: solo `soloHomeHouse` (the slice's `homeHouse`), online the
- * site's (its held row's `homeHouse`, src/Quarter.php home_house).
+ * "They can only have it look like this style of house if they select the quarter style." (Austin
+ * 2026-12-04) and "It shouldn't be possible to display one thing for the quarter but another on your
+ * street. ... keep the ability to pick the location/quarter style only as an option at those specific
+ * locations." (Austin 2026-12-05). A player has one house style, drawn on their home street and on
+ * their Quarter lot alike: one of Glitch's ten (homes.js `house`) or, while they hold a lot, that lot's
+ * own house (home-house.js the `lot` house, kept as homes.js `lotHouse`), picked as a card in Customize
+ * your house. The home keeps its last Glitch style for when they pick one again or the lot is sold (the
+ * pick goes with the lot). The pick's one truth: solo `soloHomeHouse` (the slice's `homeHouse`), online
+ * the site's (its held row's and its block rows' `homeHouse`, src/Quarter.php home_house).
  * PURE apart from the module state: the lotHouse row wanted now, null for none, undefined when not
  * known yet (online before the site answered, or a site that keeps no pick).
  */
@@ -989,9 +990,9 @@ export function quarterHouseCard(engine) {
 }
 
 /**
- * #1004: show your Quarter lot's own house on your home street (true) or your home's own house (false),
- * from the Customize window. The lot's look is not touched. Solo at once; online through the site's look
- * route (src/Quarter.php look `homeHouse`), which keeps it with the caller's lot wherever they stand.
+ * Make your Quarter lot's own house your house style (true) or go back to your Glitch style (false), from
+ * the Customize window: the home street and the lot both show it. Solo at once; online through the site's
+ * look route (src/Quarter.php look `homeHouse`), which keeps it with the caller's lot wherever they stand.
  */
 export function setLotHouseShown(engine, show) {
   const want = show === true;
@@ -1116,11 +1117,9 @@ let heldAsking = null;
 /** A holding as the site sends it ({ street, lot, paid }), checked: noHolding() when it is none. */
 function heldRowFrom(r) {
   const h = normalizeHeld(r);
-  // The lot's look (Austin 2026-12-04, src/Quarter.php heldRow `look`): null from a site that sends none.
-  const look = r?.look === LOT_LOOK_PLAIN ? LOT_LOOK_PLAIN : r?.look === 'own' ? 'own' : null;
-  // #1004: whether the home street shows the lot's house (heldRow `homeHouse`): null from a site that sends none.
+  // Whether your house style is the lot's own house (heldRow `homeHouse`): null from a site that sends none.
   const homeHouse = typeof r?.homeHouse === 'boolean' ? r.homeHouse : null;
-  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)), look, homeHouse } : noHolding();
+  return h ? { street: h.street, lot: h.lot, paid: Math.max(0, Math.floor(Number(r?.paid) || 0)), homeHouse } : noHolding();
 }
 
 /** The site's `held` (both kinds) into `held`; true when the apartment changed. */
@@ -1320,7 +1319,7 @@ export const quarterFeature = {
     return quarterHouseCard(engine);
   },
 
-  /** #1004: the Customize window shows your lot's house on your home street (true) or your own (false); the lot's look stays. */
+  /** The Customize window: your lot's own house as your house style (true), or your Glitch style (false). */
   quarterHouseShown(show, engine) {
     return setLotHouseShown(engine, show);
   },
@@ -1330,7 +1329,7 @@ export const quarterFeature = {
     const out = quarterSliceSave(slice);
     // #854: a hidden apartment plaque, kept with the apartment.
     if (out?.apartment && !soloAptLook.showName) out.apartment = { ...out.apartment, showName: false };
-    // #1004: the home street's pick of the lot's house, kept with the lot (sold, it goes).
+    // Your lot's own house as your house style, kept with the lot (sold, it goes).
     return out && slice.lot.lot ? { ...out, ...lookSlice(soloLook), ...(soloHomeHouse ? { homeHouse: true } : {}) } : out;
   },
 
@@ -1338,7 +1337,8 @@ export const quarterFeature = {
     slice = multiplayer(engine) ? normalizeQuarterSlice(null) : normalizeQuarterSlice(saved);
     soloLook = normalizeLotLook(multiplayer(engine) || !slice.lot.lot ? null : saved);
     soloAptLook = normalizeLotLook(multiplayer(engine) || !slice.apartment.lot ? null : { showName: saved?.apartment?.showName });
-    // #1004: a save from before the pick has none: its home street shows its own house, whatever the lot's look.
+    // A save from before the pick has none: its house style is its Glitch one, on the lot too (a v0.93.0
+    // `look` is read by nothing: a lot made plain shows its owner's style now, Austin 2026-12-05).
     soloHomeHouse = !multiplayer(engine) && Boolean(slice.lot.lot) && saved?.homeHouse === true;
     holdQaApartment(engine);
     if (!multiplayer(engine)) syncLotHouse(engine);
@@ -1363,7 +1363,7 @@ export const quarterFeature = {
       homesteaderDemoDone = true;
       if (!slice.lot.lot) slice = { ...slice, lot: { street: QUARTERS[0].blocks[0].tsid, lot: blockLots(QUARTERS[0].blocks[0])[0], paid: 0 } };
     }
-    // Online at home: what you hold (and your lot's look) from the site, for the house your street shows.
+    // Online at home: what you hold (and whether your house style is your lot's house) from the site, for the house your street shows.
     if (multiplayer(engine) && engine.homeContext?.()?.inHome) askHeld(engine);
     // Solo: a lot claimed before Homesteader came back.
     const had = HOME_KINDS.map((k) => slice[k]).find((h) => h.lot && h.street);
@@ -1394,12 +1394,12 @@ export const quarterFeature = {
         claim: (lot) => claim(engine, Number(lot)),
         release: () => release(engine),
         refresh: () => refresh(engine, { force: true }),
-        // #807: the owner's look and sign.
-        look: (look) => setLotLook(engine, { look }),
+        // #807: the owner's sign; the house is their house style (Customize your house).
+        house: (show) => setLotHouseShown(engine, show !== false),
         name: (name) => setLotLook(engine, { name }),
         sign: (showName) => setLotLook(engine, { showName: showName !== false }),
         get state() {
-          return { slice: { lot: { ...slice.lot }, apartment: { ...slice.apartment } }, lots: lotsKey(lots), last, looks: [...lots].map(([lot, r]) => ({ lot, owner: r.owner.name, ...normalizeLotLook(r), sign: lotSignLines(r) })) };
+          return { slice: { lot: { ...slice.lot }, apartment: { ...slice.apartment } }, lots: lotsKey(lots), last, looks: [...lots].map(([lot, r]) => ({ lot, owner: r.owner.name, ...normalizeLotLook(r), homeHouse: r.homeHouse === true, sign: lotSignLines(r) })) };
         },
       });
     }
@@ -1455,7 +1455,7 @@ export const quarterFeature = {
       return [
         { id: 'quarter_visit', label: T.homeVerb, tooltip: T.homeVerb, enabled: true, durationMs: 0 },
         { id: 'quarter_release', label: paid > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(paid), enabled: !pending, durationMs: 0 },
-        // #807: the lot's look and its name sign (a Quarter lot; an apartment draws no house or sign).
+        // #807: the lot's name sign (a Quarter lot; an apartment draws no house or sign).
         ...(isApartmentStreet(engine.street?.tsid) ? [] : lookVerbs(row, { enabled: !pending })),
       ];
     }
@@ -1478,7 +1478,6 @@ export const quarterFeature = {
     const row = lots.get(lot);
     if (row && row.owner.id === myId(engine)) {
       const look = normalizeLotLook(row);
-      if (verbId === 'quarter_look') return setLotLook(engine, { look: look.look === LOT_LOOK_PLAIN ? 'own' : LOT_LOOK_PLAIN }) || true;
       if (verbId === 'quarter_sign') return setLotLook(engine, { showName: !look.showName }) || true;
       if (verbId === 'quarter_name') return askLotName(engine, row) || true;
     }
