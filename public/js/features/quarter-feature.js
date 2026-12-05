@@ -44,6 +44,7 @@
  * Solo demo: ?autostart=1&questoffer=off&streetdemo=GQRMM1100BLOCK1 (or GQRME1100BLOCK1, Mien
  * Evoke Quarter; &quarterlot=1135 claims that lot for you first, held free as from before prices;
  * &quartercurrants=N sets the purse, to see a lot you can or can't afford).
+ * Roofs (solo, #1008): &roofhouse=<block>:<lot> holds that lot and makes its house your style (js/qa-roofs.js ?qa=roofs).
  * Returning holder (solo): &homesteaderdemo=1 with a home (&homedemo=interior): a lot held from before, then
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
@@ -233,6 +234,8 @@ let pending = '';
 let pendingStreet = '';
 let qaExposed = false;
 let homesteaderDemoDone = false;
+/** QA (solo) #1008: &roofhouse done once a page. */
+let roofHouseDone = false;
 let quarterPurseSet = false;
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer' && typeof document !== 'undefined';
@@ -1391,6 +1394,19 @@ export const quarterFeature = {
     if (!multiplayer(engine) && !homesteaderDemoDone && engine.param?.('homesteaderdemo') && engine.homeContext?.()?.owned === true) {
       homesteaderDemoDone = true;
       if (!slice.lot.lot) slice = { ...slice, lot: { street: QUARTERS[0].blocks[0].tsid, lot: blockLots(QUARTERS[0].blocks[0])[0], paid: 0 } };
+    }
+    // QA (solo) #1008: &roofhouse=<block>:<lot> (js/qa-roofs.js ?qa=roofs) holds that lot from before and
+    // makes its own house your house style, so the home street shows a flat roof and its ladder.
+    const roofQA = String(engine.param?.('roofhouse') || '').split(':');
+    if (!multiplayer(engine) && !roofHouseDone && roofQA.length === 2 && engine.homeContext?.()?.owned === true) {
+      roofHouseDone = true;
+      const block = blockOf(roofQA[0]);
+      const lot = Number(roofQA[1]);
+      if (block && isQuarterLot(lot, blockLots(block)) && lotHouseOf(block.tsid, lot)) {
+        if (!slice.lot.lot) slice = { ...slice, lot: { street: block.tsid, lot, paid: 0 } };
+        soloHomeHouse = true;
+        syncLotHouse(engine);
+      }
     }
     // Online at home: what you hold (and whether your house style is your lot's house) from the site, for the house your street shows.
     if (multiplayer(engine) && engine.homeContext?.()?.inHome) askHeld(engine);
