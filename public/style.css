@@ -10844,6 +10844,11 @@ html[data-street-cards] .familiar-dialog,
 }
 .notify-card[data-link] { pointer-events: auto; cursor: pointer; }
 .notify-card a, .notify-card button { pointer-events: auto; }
+/* #1000: the backup-renderer notice's close button (js/renderer-fallback.js), both skins. */
+.notify-card .renderer-fallback-close {
+  margin-left: var(--sp-2); padding: 0 var(--sp-3); border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: var(--surface-card); color: inherit; font: inherit; font-weight: var(--fw-bold); cursor: pointer;
+}
 .notify-card .act-gain, .activity-log .act-gain { color: var(--c-green-52); font-weight: 700; }
 .notify-card .act-loss, .activity-log .act-loss { color: var(--c-red-54); font-weight: 700; }
 .notify-card .act-base, .activity-log .act-base { font-weight: 600; }

@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { RADIO_TEXT, normalizeRadioState } from '../public/js/vine-radio.js?v=2332f989';
 import { MUSICBLOCK_CATALOG, createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=868d91ec';
 import { hearMusicblock } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=7ebb856d';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=88fbf46b';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

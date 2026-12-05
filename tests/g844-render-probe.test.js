@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=519c86ef';
-import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=ab98d3d6';
-import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=35aae05d';
-import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=a7283f47';
+import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=1e2b129a';
+import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=5a383b85';
+import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=7a27f949';
+import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=c1ca402d';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -104,7 +104,7 @@ describe('G844 the boot probe', () => {
   it('game.js probes at boot and after a restored context, and keeps it on the canvas', () => {
     const game = read('game.js');
     assert.match(game, /runRenderProbe\(\);\n    \}\);\n  \}\);\n  runRenderProbe\(\);/);
-    assert.match(game, /renderProbe = probeRenderTexture\(PIXI, app\?\.renderer\);/);
+    assert.match(game, /renderProbe = probeRenderTexture\(PIXI, app\?\.renderer, \{ fallback: rendererFallback \}\);/);
     assert.match(game, /app\.canvas\.dataset\.renderProbe = renderProbeLine\(/);
     assert.match(game, /renderProbeLine: \(\) => renderProbeLine\(renderProbe, \{ resolution: app\?\.renderer\?\.resolution, \.\.\.contextLossCounts\(\), motion: motionPreference\(\) \}\),/);
   });

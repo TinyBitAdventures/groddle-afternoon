@@ -1009,6 +1009,12 @@
   pointer-events: none;
 }
 :root[data-ui="classic"] #game-root .classic-growl:empty { display: none; }
+/* #1000: a line's button (the backup-renderer notice's Got it, js/renderer-fallback.js) takes the click. */
+:root[data-ui="classic"] #game-root .classic-growl.is-on button { pointer-events: auto; cursor: pointer; }
+:root[data-ui="classic"] #game-root .classic-growl .renderer-fallback-close {
+  margin-left: calc(4 * var(--cu)); padding: 0 calc(6 * var(--cu)); border: 1px solid var(--c-classic-panel); border-radius: 3px;
+  background: transparent; color: inherit; font: inherit;
+}
 :root[data-ui="classic"] #game-root .classic-growl.is-on { opacity: 1; transition-duration: 0.2s; }
 :root[data-ui="classic"] #game-root .classic-growl :is(.act-gain, .notify-gain) { color: var(--c-classic-slug-gain); }
 :root[data-ui="classic"] #game-root .classic-growl :is(.act-loss, .notify-loss) { color: var(--c-classic-slug-loss); }

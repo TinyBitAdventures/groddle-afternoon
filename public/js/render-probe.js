@@ -79,10 +79,11 @@ function glRendererName(gl) {
  * Draws an 8 x 8 solid square into a render texture and reads it back, without and with its
  * depth and stencil. Returns { ok, plain, api, gl, maxTexture, maxRenderbuffer, resolution }:
  * ok/plain true when the square came back, false when it came back transparent or threw, null
- * when it could not be tried.
+ * when it could not be tried. fallback (#1000): Pixi started another backend than the one asked for
+ * (js/renderer-fallback.js); the line says so.
  */
-export function probeRenderTexture(PIXI, renderer) {
-  const out = { ok: null, plain: null, api: '', gl: '', maxTexture: 0, maxRenderbuffer: 0, resolution: Number(renderer?.resolution) || 0 };
+export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
+  const out = { ok: null, plain: null, api: '', gl: '', maxTexture: 0, maxRenderbuffer: 0, resolution: Number(renderer?.resolution) || 0, fallback: Boolean(fallback) };
   if (!PIXI?.RenderTexture || !renderer?.extract) return out;
   const gl = renderer.gl || null;
   if (gl) {
@@ -128,6 +129,7 @@ export function probeRenderTexture(PIXI, renderer) {
  * restore dropped (`dropped`, "bakes dropped N") and how many draws of a destroyed texture there
  * have been since it (`dead`, since boot when there was none: "dead draws N", each drawn as nothing
  * by js/pixi-fixes.js guardDestroyedSources), e.g. "restores 2 · bakes dropped 25 · dead draws 0".
+ * #1000: a backend Pixi fell back to reads "webgpu (fallback)".
  */
 export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0 } = {}) {
   if (!probe) return '';
@@ -144,7 +146,8 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
     restored > 0 ? `bakes dropped ${Math.max(0, Number(dropped) || 0)}` : '',
     restored > 0 || deadDraws > 0 ? `dead draws ${deadDraws}` : '',
     motion ? `motion ${String(motion).slice(0, 12)}` : '',
-    probe.api || '',
+    // #1000: "webgpu (fallback)" when Pixi took WebGPU because the browser gave no WebGL.
+    probe.api ? `${probe.api}${probe.fallback ? ' (fallback)' : ''}` : '',
     probe.gl || '',
   ].filter(Boolean).join(' · ').slice(0, 200);
 }

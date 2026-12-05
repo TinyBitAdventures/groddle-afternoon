@@ -9,7 +9,7 @@
  * It is a second view on the same notices: js/notify-view.js keeps drawing #notify-notices (Classic
  * keeps it mounted with visibility: hidden, so playtest.mjs and tests/notify.test.js still hold) and
  * this mirrors each card as it comes, in order, once. The line is its own live region, since the
- * hidden stack no longer speaks.
+ * hidden stack no longer speaks. A button in a line takes clicks and closes it (#1000).
  */
 import { uiState, onUiModeChange } from './ui-mode.js?v=23bd0530';
 import { readMs } from '../read-time.js?v=3151fb1a';
@@ -110,6 +110,16 @@ export function installClassicGrowl({ doc = globalThis.document, win = globalThi
     if (!showing) next();
     else hurry();
   }
+
+  // #1000: a line with a button (the backup-renderer notice's Got it) closes on it; the rest of the line
+  // lets clicks through to the street, as the client's growl did.
+  line.addEventListener('click', (e) => {
+    if (!e.target?.closest?.('button')) return;
+    clearTimeout(timer);
+    current = null;
+    line.classList.remove('is-on');
+    timer = setTimeout(next, reduced() ? 0 : GROWL_OUT_MS);
+  });
 
   if (stack && typeof win.MutationObserver === 'function') {
     new win.MutationObserver((records) => {
