@@ -5879,7 +5879,7 @@
   },
   {
    "id": "quarter-house-lines",
-   "title": "A claimed quarter lot stands the lines of the house it draws: a chassis house's porches, steps and branches (and things set on them where the source line holds items), as on the home street; a door-deco house adds none",
+   "title": "A quarter lot stands the lines of the house it draws: a chassis house's porches, steps and branches (and things set on them where the source line holds items), as on the home street; a door-deco house only its flat roof (flat-roof-lines)",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -5896,8 +5896,8 @@
      "symbol": "drawnHouse"
     }
    ],
-   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot draws its owner's one house style (Austin 2026-12-05): their Glitch house, or its own house (#775, as Glitch's inc_pols.js 65-123) when they picked it in Customize your house, and stands that same house's lines (quarter-feature.js drawnHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow houses) adds none.",
-   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house; Austin 2026-11-29 (#807): the owner's house by default; Austin 2026-12-05: one house style on the home street and the lot alike",
+   "why": "The quarter templates are lost (js/quarter.js: none of the run-time quarter blocks was archived), so nothing says how a house stood on a quarter street. A claimed lot draws its owner's one house style (Austin 2026-12-05): their Glitch house, or its own house (#775, as Glitch's inc_pols.js 65-123) when they picked it in Customize your house, and stands that same house's lines (quarter-feature.js drawnHouse gives the picture and the lines one value): a lot laid with a chassis house gets the style's own plats from items/catalog_furniture.js (furniture_chassis 3334-3523), the same lines it has on the home street; a door-deco house (every lot on every block today, Tiny Speck's meadow and Alakol houses) adds only a flat roof read off its art (flat-roof-lines, Austin 2026-12-05), drawn for sale or claimed.",
+   "ruling": "Austin 2026-11-28 (#790): quarter lots get house lines too; (#775) a claimed lot keeps its own house; Austin 2026-11-29 (#807): the owner's house by default; Austin 2026-12-05: one house style on the home street and the lot alike; Austin 2026-12-05 (#1008): flat roofs only",
    "rows": []
   },
   {
@@ -6411,7 +6411,7 @@
      "symbol": "housePickerModel, housePickerChoose"
     }
    ],
-   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a player has one house style, shown wherever their house is drawn: their home street, their Quarter lot, and both as visitors see them. Customize your house always offers Glitch's ten styles; a lot holder also gets their lot's own house (its block's house deco) as one more card, so a quarter's own house is a reason to pick that quarter. Picked, it stands on the home street drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), the Mailbox and signpost clear, no parts or lines (Randomize off; Flip turns it, Austin 2026-12-04), and the lot draws its own deco (turned with it). The home keeps its last Glitch style, so picking one again or selling the lot brings it back (the pick goes with the lot: solo the quarter slice's homeHouse, online the site's home_house). Migration: v0.94.0 picks (site home_house 1, a save's lotHouse marked picked) keep the quarter house; every other player shows their Glitch style everywhere, so a lot that was plain (#807's look, gone) now shows its owner's style, and Isalan Interval's lots no longer start plain. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse and the block rows' homeHouse), never from a save; apartments are doors only.",
+   "why": "Ours: Glitch's 2012 home streets showed only the furniture_chassis (items/furniture_chassis.js), and its old POL houses stood only on their quarter streets. Here a player has one house style, shown wherever their house is drawn: their home street, their Quarter lot, and both as visitors see them. Customize your house always offers Glitch's ten styles; a lot holder also gets their lot's own house (its block's house deco) as one more card, so a quarter's own house is a reason to pick that quarter. Picked, it stands on the home street drawn no wider than Glitch's widest chassis (the Shipwreck, so the Alakol houses are smaller there), its door where its art has it (read off the art), the Mailbox and signpost clear, no parts, no lines but a flat roof's (flat-roof-lines) (Randomize off; Flip turns it, Austin 2026-12-04), and the lot draws its own deco (turned with it). The home keeps its last Glitch style, so picking one again or selling the lot brings it back (the pick goes with the lot: solo the quarter slice's homeHouse, online the site's home_house). Migration: v0.94.0 picks (site home_house 1, a save's lotHouse marked picked) keep the quarter house; every other player shows their Glitch style everywhere, so a lot that was plain (#807's look, gone) now shows its owner's style, and Isalan Interval's lots no longer start plain. Visitors see it from the site's claims and the block's street JSON (src/Quarter.php lotHouse and the block rows' homeHouse), never from a save; apartments are doors only.",
    "ruling": "Austin 2026-12-04: \"If players let it appear as location house style, shouldn't it appear as such on the street view? Maybe that's the hook. They can only have it look like this style of house if they select the quarter style.\" Austin 2026-12-05 (lane house1205): \"The housing customize style is too complex. It shouldn't be possible to display one thing for the quarter but another on your street. Let's remove the ability to present the quarter style vs your own but keep the ability to pick the location/quarter style only as an option at those specific locations. That gives players a reason to pick one location over another and a reason to optionally pick that unique location style.\" (replaces #1004's two separate choices and #807's Lot look). Every quarter; apartments are doors only",
    "rows": [
     "G1186"
@@ -10409,6 +10409,29 @@
    ],
    "why": "Glitch's loading card said \"Entering\" or \"Welcome to\" a place (glitch-client LoadingLocationView.as 137, 143). The remake wrote its own pun, \"A new afternoon begins on <street>\", on every load at any hour and in any place since the first commit (#1005, compostghost). It now names the part of the Groddle day by the clock the HUD shows (morning 5 to 12, afternoon 12 to 18, evening 18 to 21, night 21 to 5, with the world light's phases in game-day.js daylightState) and says \"in\" a house, Tower floor, apartment (yours, a visit's, an apartment tower's lobby or floor) or an interior street, \"on\" a street, home streets included.",
    "ruling": "Austin 2026-12-05 (#1005): \"follow the clock\"; in for houses, Tower floors, apartments and interiors, on for streets including Your Home Street",
+   "rows": []
+  },
+  {
+   "id": "flat-roof-lines",
+   "title": "A flat-roofed Quarter house stands its roof: the five Alakol houses and the five small meadow houses hold a player on top, on their block and on a home street, and walking off the edge is a fall to the street",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/lot-houses.js",
+     "symbol": "LOT_HOUSE_ROOFS, lotHouseHasRoof, lotHouseRoofLines"
+    },
+    {
+     "file": "public/js/home-house.js",
+     "symbol": "houseLines (the lot house)"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "lotHouseLines, lotView"
+    }
+   ],
+   "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 compostghost, #1009 Dr Flavius asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here.",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\"",
    "rows": []
   }
  ]

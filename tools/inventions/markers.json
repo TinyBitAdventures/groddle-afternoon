@@ -1214,6 +1214,8 @@
     "guess: * target is a guess, and on a border street that is the neighbour's": "not-an-invention"
   },
   "public/js/lot-houses.js": {
+    "invented: * #1008 / #1009 (compostghost, Dr Flavius; ours, inventions: flat-roof-lines): the flat roofs a player": "flat-roof-lines",
+    "ours: * #1008 / #1009 (compostghost, Dr Flavius; ours, inventions: flat-roof-lines): the flat roofs a": "flat-roof-lines",
     "ours: The name a lot's house goes by (ours: the style the decos come in, as Glitch named": "quarter-lot-home-house"
   },
   "public/js/louise-pasture-villa.js": {
