@@ -7,11 +7,11 @@
  */
 import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
-import { ROOF_JUMP, roofJumpStep, roofUnder } from '../public/js/rooftop.js?v=95b89ff9';
+import { ROOF_JUMP, roofJumpStep, roofUnder } from '../public/js/rooftop.js?v=887d7023';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=db1ede49';
 import { towerRoofLines } from '../public/js/home-tower.js?v=2a1baf3c';
 import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=8675a9e9';
-import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=6ded4177';
+import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=9a1cab25';
 
 const G = 870;
 const ground = { id: 'ground', x1: -5000, y1: G, x2: 5000, y2: G, pc_perm: -1 };

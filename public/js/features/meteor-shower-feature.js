@@ -25,6 +25,7 @@
  * (a shower from the first second) or meteordemo=star (a lone star, then 20 s of empty sky, then the next). Canvas:
  * meteor (none | soon | on | over), meteorKind, meteorStreaks (drawn now), meteorStrength, meteorClock
  * (local | demo | server). window.groddleMeteor: state(), start(kind), stop(), onScreen().
+ * A roof's stargazer (features/rooftop-feature.js) asks for a lone star now and then (stargazeStar).
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -269,6 +270,22 @@ export const meteorShowerFeature = {
     const { w, h, scale, top } = viewSize(layer);
     run.drawn = drawMeteorStreaks(layer, list, w, h, { strength, reduced, scale, top }) ? list.length : 0;
     publish(engine);
+  },
+
+  /**
+   * engine.query('stargazeStar') (#1008 / #1009, features/rooftop-feature.js): a lone shooting star for a
+   * player stargazing on a roof, on this page alone, when the sky has no event of its own running (the night's
+   * shower and an administrator's come first). True when one starts.
+   */
+  stargazeStar(engine) {
+    const now = Date.now();
+    if (run.event && meteorPhase(run.event, clockNow()) !== 'over') return false;
+    const ev = demoMeteorEvent('star', now, { n: run.demoN++, leadMs: 300 });
+    if (!ev) return false;
+    run.offset = 0;
+    run.clock = 'local';
+    setEvent({ ...ev, demo: false, stargaze: true }, engine, now);
+    return true;
   },
 
   /** engine.query('meteorOnScreen'): a streak is in sight now, bright enough for a Snap to keep it. */

@@ -10479,6 +10479,29 @@
    "why": "Glitch had no roofs to stand on (flat-roof-lines, tower-flat-top-line) and no jump off anything. The apartment balcony's jump off (#854, apartment-balcony-jump) is the model and its code is shared: a roof's lines carry `roof: true`; leaving one and coming down at least 120 px below it (not a hop between a roof's own tiers, never a ladder climbed down) ends in balcony-jump-feature.js landedOff, the balcony's own landing: FOX_BAIT_LAND, a happy face, and the first time (saved apart from the balcony's first fall) its quiet line \"Wheee! That was one way down.\" No verb, no hint, as the balcony. The street is already under the roof, so there is no hand-over.",
    "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\"",
    "rows": []
+  },
+  {
+   "id": "rooftop-stargazing",
+   "title": "Stargazing on a roof: stand still on a flat roof or Tower top at night and the camera eases up into the sky, with a lone shooting star now and then",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rooftop.js",
+     "symbol": "STARGAZE, stargazeStep, stargazeGap, easeLook"
+    },
+    {
+     "file": "public/js/features/rooftop-feature.js",
+     "symbol": "rooftopFeature"
+    },
+    {
+     "file": "public/js/features/meteor-shower-feature.js",
+     "symbol": "stargazeStar"
+    }
+   ],
+   "why": "Glitch had no roofs to stand on and no meteors (meteor-shower is ours too). Standing still on a roof line (rooftop.js roofUnder) for 2 s under the clock's night sky (its stars at least 0.6: meteorStrength) eases the camera 240 world px up (engine.setCameraLook, as Camera Mode looks), and a lone shooting star (meteor-shower.js's console star, drawn locally) crosses 3 s after you settle and then every 25 to 45 s, on this page alone (online too; other players do not see your stars). The night's own shower or an administrator's comes first: no lone star over it. Moving, stepping off or a lighter sky eases the camera back; Camera Mode keeps its own look. Nothing is said and nothing is given: no mood, no achievement (a mood source Glitch never had would be an economy call for Austin).",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\"",
+   "rows": []
   }
  ]
 }

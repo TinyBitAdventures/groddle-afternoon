@@ -30,7 +30,7 @@ import {
   towerStreetExit,
 } from '../balcony-jump.js?v=8675a9e9';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=b8ea30df';
-import { roofJumpStep } from '../rooftop.js?v=95b89ff9';
+import { roofJumpStep } from '../rooftop.js?v=887d7023';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
 let pending = null;

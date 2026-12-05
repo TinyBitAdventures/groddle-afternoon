@@ -44,3 +44,55 @@ export function roofJumpStep(state, p, platforms) {
   if (!state || p.onGround !== true) return { state, landed: false };
   return { state: null, landed: p.y - state.fromY >= ROOF_JUMP.minDrop };
 }
+
+/**
+ * Stargazing (ours, inventions rooftop-stargazing; Austin 2026-12-05: "The idea is this turns into the perfect
+ * place to view the night sky"). Stand still on a roof under a night sky (the clock's sky, its stars at least
+ * `minSky` strong: meteor-shower.js meteorStrength) for `stillMs`, and the camera eases `lookUp` world px up
+ * into the sky (as Camera Mode's look does, engine.setCameraLook), and now and then a lone shooting star
+ * crosses it (meteor-shower.js's lone star): the first `firstStarMs` after you settle, then one every
+ * `starGapMinMs` to `starGapMaxMs`. Moving, stepping off or the sky growing light eases the camera back.
+ * Nothing is said and nothing is given: it is only a better look at the sky. The night's own shower and an
+ * administrator's go on as ever (a lone star waits for them to end).
+ */
+export const STARGAZE = Object.freeze({
+  stillMs: 2000,
+  minSky: 0.6,
+  lookUp: -240,
+  /** The look eases this share of the way each 16 ms frame. */
+  ease: 0.06,
+  firstStarMs: 3000,
+  starGapMinMs: 25000,
+  starGapMaxMs: 45000,
+});
+
+/** PURE: the gap to the next lone star, from a 0..1 roll. */
+export function stargazeGap(roll) {
+  const r = Math.max(0, Math.min(1, Number(roll) || 0));
+  return Math.round(STARGAZE.starGapMinMs + r * (STARGAZE.starGapMaxMs - STARGAZE.starGapMinMs));
+}
+
+/**
+ * PURE: one tick of stargazing. `state` null or { since, gazing, nextStar }; `onRoof` the feet on a roof line,
+ * `still` standing still on it, `sky` the sky's star strength (0..1), `now` ms, `roll` a 0..1 roll for the next
+ * star's gap. Returns { state, star }: `star` true on the tick a lone star is due (the caller starts one, or
+ * waits a tick when the sky is busy). Settled after stillMs of standing still under a night sky; anything else
+ * ends it.
+ */
+export function stargazeStep(state, { onRoof = false, still = false, sky = 0, now = 0, roll = 0.5 } = {}) {
+  if (!onRoof || !still || !(sky >= STARGAZE.minSky)) return { state: null, star: false };
+  const s = state || { since: now, gazing: false, nextStar: 0 };
+  if (!s.gazing) {
+    if (now - s.since < STARGAZE.stillMs) return { state: s, star: false };
+    return { state: { ...s, gazing: true, nextStar: now + STARGAZE.firstStarMs }, star: false };
+  }
+  if (now < s.nextStar) return { state: s, star: false };
+  return { state: { ...s, nextStar: now + stargazeGap(roll) }, star: true };
+}
+
+/** PURE: the camera's look eased one frame (`dtMs`) toward `target` (world px; within half a px it lands there). */
+export function easeLook(from, target, dtMs = 16) {
+  const k = 1 - (1 - STARGAZE.ease) ** (Math.max(0, Number(dtMs) || 0) / 16);
+  const v = from + (target - from) * k;
+  return Math.abs(target - v) < 0.5 ? target : v;
+}
