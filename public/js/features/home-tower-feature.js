@@ -117,7 +117,7 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=2a1baf3c';
-import { TOWER_HATCH, TOWER_HATCH_TEXT, towerHatchExit, towerHatchX } from '../tower-hatch.js?v=a8b6a431';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX } from '../roof-hatch.js?v=5727928c';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
@@ -385,46 +385,52 @@ export function drawTowerElevator(engine, { floor, groundY }) {
 }
 
 /**
- * #1009 (Austin 2026-12-05, js/tower-hatch.js; ours, inventions tower-roof-hatch): on the top floor of a Tower
- * whose flat top no triple jump reaches, a small hatch in the ceiling (Tiny Speck's ladder_int_hole_cover, no
- * ladder) over the middle of the floor, its reach box running down to TOWER_HATCH.reachTo over the floor so
- * a player under it has it in reach. For the owner's floor and a visitor's. Returns the sprite, or null.
+ * #1008 / #1009 (Austin 2026-12-05, js/roof-hatch.js; ours, inventions roof-hatch): the small roof hatch in a
+ * top floor's ceiling (Tiny Speck's ladder_int_hole_cover, no ladder) at room x `x`, its reach box running
+ * down to ROOF_HATCH.reachTo over the floor so a player under it has it in reach. Returns the sprite.
  */
-export function drawTowerHatch(engine, { tower: state, floor, construction = false, width = 1178, groundY }) {
-  const x = towerHatchX(state, { floor, width, construction });
-  if (x == null) return null;
+export function drawRoofHatch(engine, { x, groundY }) {
   const { PIXI } = engine;
-  const hatch = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${TOWER_HATCH.sprite}.png`));
+  const hatch = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${ROOF_HATCH.sprite}.png`));
   hatch.anchor.set(0.5, 1);
-  hatch.width = TOWER_HATCH.w;
-  hatch.height = TOWER_HATCH.h;
+  hatch.width = ROOF_HATCH.w;
+  hatch.height = ROOF_HATCH.h;
   hatch.x = x;
-  hatch.y = TOWER_HATCH.y;
+  hatch.y = ROOF_HATCH.y;
   hatch.zIndex = 4;
   // The reach box (js/pick.js spriteWorldHitBox): from the hatch's top down to reachTo over the floor.
-  hatch._worldHitW = TOWER_HATCH.w;
-  hatch._worldHitH = groundY - TOWER_HATCH.reachTo - (TOWER_HATCH.y - TOWER_HATCH.h);
-  hatch._worldHitBelow = groundY - TOWER_HATCH.reachTo - TOWER_HATCH.y;
+  hatch._worldHitW = ROOF_HATCH.w;
+  hatch._worldHitH = groundY - ROOF_HATCH.reachTo - (ROOF_HATCH.y - ROOF_HATCH.h);
+  hatch._worldHitBelow = groundY - ROOF_HATCH.reachTo - ROOF_HATCH.y;
   engine.entityLayer.addChild(hatch);
   return hatch;
 }
 
-/**
- * Through the hatch: out on the Tower's own top on the home street, where the hatch is (the floor's middle,
- * the middle of the top line), standing; the camera is on you up there. `enterStreet` goes to the street
- * (the owner's: this module's; a visitor's: neighbours-mp-feature's), then the feet go onto the top line.
- */
-export async function climbOutOfTower(engine, enterStreet) {
+/** The top floor's hatch of a Tower too tall to jump onto (roof-hatch.js towerHatchX), for its owner's floor and a visitor's; or null. */
+export function drawTowerHatch(engine, { tower: state, floor, construction = false, width = 1178, groundY }) {
+  const x = towerHatchX(state, { floor, width, construction });
+  return x == null ? null : drawRoofHatch(engine, { x, groundY });
+}
+
+/** PURE-ish: where climbing out of the Tower stands you on the home street: its top line, at the hatch (the middle). */
+export function towerRoofSpot(state, { x, groundY }) {
+  if (!state?.built || !Number.isFinite(x) || !Number.isFinite(groundY)) return null;
+  return roofHatchExit(towerRoofLines(state.style, extraFloors(state), state.config, state.facingRight !== false, x, groundY), 0.5);
+}
+
+/** Through the hatch: out of your Tower onto its own top on the home street, placed there before the street is drawn. */
+async function climbOutOfTower(engine) {
+  const x = bridge?.towerWorldX?.();
+  const at = towerRoofSpot(tower, { x, groundY: bridge?.streetGroundY?.() });
+  if (!at) return false;
+  if (work) stopWork(engine, LEFT_TEXT);
+  closePanel();
+  tower.floor = null;
+  engine.save();
   engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
-  const ok = await enterStreet();
-  if (ok === false) return false;
-  const at = towerHatchExit(engine.platforms, 0.5);
-  const p = engine.player;
-  if (!at || !p) return false;
-  Object.assign(p, { x: at.x, y: at.y, vx: 0, vy: 0, onGround: true });
-  engine.snapCamera?.();
-  engine.setData?.('towerHatchOut', `${at.x},${at.y}`);
-  return true;
+  const ok = await engine.enter(HOME_STREET_TSID, { pol: { type: 'exterior' }, spawnX: at.x, spawnY: at.y });
+  if (ok) engine.setData?.('roofHatchOut', `${at.x},${at.y}`);
+  return ok;
 }
 
 /** MPVISIT: the ground floor's exit door (tower_build_exit), for a visitor's floor. */
@@ -597,8 +603,8 @@ function spawnFloor(engine, { width, groundY, doorX }) {
     targets.hatch = engine.register({
       classId: 'tower_roof_hatch',
       featureId: HOME_TOWER_FEATURE_ID,
-      label: TOWER_HATCH_TEXT.label,
-      subtitle: TOWER_HATCH_TEXT.subtitle,
+      label: ROOF_HATCH_TEXT.label,
+      subtitle: ROOF_HATCH_TEXT.tower,
       sprite: hatch,
       state: {},
     });
@@ -1783,7 +1789,7 @@ export const homeTowerFeature = {
       case 'tower_exit':
         return [{ id: 'leave', label: 'leave tower', enabled: true, tooltip: 'Back to your home street', durationMs: 0 }];
       case 'tower_roof_hatch':
-        return [{ id: 'roof', label: TOWER_HATCH_TEXT.verb, enabled: true, tooltip: TOWER_HATCH_TEXT.subtitle, durationMs: 0, primary: true }];
+        return [{ id: 'roof', label: ROOF_HATCH_TEXT.verb, enabled: true, tooltip: ROOF_HATCH_TEXT.tower, durationMs: 0, primary: true }];
       case TOWER_EXPANDER:
         return [{ id: 'construct', label: 'construct', enabled: Boolean(activeProject(tower)), tooltip: 'Construct a new floor', durationMs: 0 }];
       default:
@@ -1814,7 +1820,7 @@ export const homeTowerFeature = {
         leaveTower(engine);
         return true;
       case 'tower_roof_hatch':
-        climbOutOfTower(engine, () => leaveTower(engine));
+        climbOutOfTower(engine);
         return true;
       case TOWER_EXPANDER:
         // G795 (multiplayer): the floor is a project everyone in the Tower shares (features/home-street-mp-feature.js

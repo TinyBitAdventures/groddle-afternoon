@@ -10504,30 +10504,34 @@
    "rows": []
   },
   {
-   "id": "tower-roof-hatch",
-   "title": "A small roof hatch in the top floor's ceiling of a Tower too tall to jump onto: Climb out onto the roof, on the Tower's own top on the home street",
+   "id": "roof-hatch",
+   "title": "A small roof hatch in the top floor's ceiling of every flat-roofed house and of a Tower too tall to jump onto: Climb out onto the roof, onto the building's own roof on its street",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
-     "file": "public/js/tower-hatch.js",
-     "symbol": "TRIPLE_JUMP_RISE, towerNeedsHatch, towerHatchX, towerHatchExit, TOWER_HATCH"
+     "file": "public/js/roof-hatch.js",
+     "symbol": "TRIPLE_JUMP_RISE, towerNeedsHatch, towerHatchX, houseHatchX, roofHatchExit, ROOF_HATCH"
     },
     {
      "file": "public/js/features/home-tower-feature.js",
-     "symbol": "drawTowerHatch, climbOutOfTower, tower_roof_hatch"
-    },
-    {
-     "file": "public/js/features/neighbours-mp-feature.js",
-     "symbol": "CLASS_TOWER_HATCH (a visitor's)"
+     "symbol": "drawRoofHatch, drawTowerHatch, towerRoofSpot, climbOutOfTower"
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "visitorHomeScene tower populate (hatch)"
+     "symbol": "houseRoofHatch, climbOutOfHouse, houseHatchRoomX (and a visitor's floors)"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "CLASS_TOWER_HATCH, CLASS_HOUSE_HATCH, roofOut (a visitor's)"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "engine.enter spawnY, renderHomeScene opts.spawnY, refreshHomeScene keeps a standing avatar's y"
     }
    ],
-   "why": "Glitch's Towers had no roof to go to. A flat Tower top standing higher than the best triple jump rises (500 px, the reach runs' own jump, js/builder/reach-graph.js runArc at UNREACHED_JUMP 1.8, less the 8 px tight margin: six floors and up) gets a small hatch (Tiny Speck's ladder_int_hole_cover at 96 x 47, no ladder) in the middle of its top floor's ceiling; its reach box reaches down to a player standing under it. Climb out onto the roof leaves the Tower as its exit does, with the house door's short card, and stands you on the Tower's top line on the home street, the same street: from there stargazing and walking off are the outdoor roof's own. The owner and a visitor inside the Tower (Towers are public) alike. House roofs are all within a jump and have none.",
-   "ruling": "Austin 2026-12-05 (#1009): \"The escape hatch might be useful for large buildings, like towers that are too high to jump up to. But I want it to be very small, not a ladder to the escape hatch, but just a small little escape hatch up top that they can access.\" And: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
+   "why": "Glitch's homes had no roof to go to. A small hatch (Tiny Speck's ladder_int_hole_cover at 96 x 47, no ladder) sits in the ceiling of the top floor of every flat-roofed house style (the five Alakol and five small meadow houses, lot-houses.js LOT_HOUSE_ROOFS), whatever its floor count (a one-floor house: the ground floor), nearest the room's middle and clear of its Doors, front door and ceiling pieces; and of a flat-topped Tower whose top stands higher than the best triple jump rises (500 px, the reach runs' own jump, js/builder/reach-graph.js runArc at UNREACHED_JUMP 1.8, less the 8 px tight margin: six floors and up), in the floor's middle. Its reach box reaches down to a player standing under it. Climb out onto the roof leaves with the door's short card and stands you on the building's own roof line on its street (a house's terrace when it has two), placed there before the street's first frame and the camera set from it (engine.enter spawnY): no frame at the door, no camera slide. From there stargazing and walking off are the outdoor roof's own. The owner and a visitor inside alike.",
+   "ruling": "Austin 2026-12-05 (#1009): \"The escape hatch might be useful for large buildings, like towers that are too high to jump up to. But I want it to be very small, not a ladder to the escape hatch, but just a small little escape hatch up top that they can access.\" And: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\" Austin 2026-12-05, inside a one-floor flat house: no way up (\"does a 2nd floor have to be built first?\"); the lead: the same small hatch on the top floor of every flat-roofed house style, whatever its floor count, and out onto the roof with no frame at the door.",
    "rows": []
   }
  ]

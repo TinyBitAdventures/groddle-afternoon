@@ -253,7 +253,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
 import { projectApi } from './street-jobs-feature.js?v=210498b9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a1baf3c';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5eca9fe9';
+import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=5727928c';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=06248803';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=5ecf6a98';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
@@ -1030,6 +1031,8 @@ const towerBridge = {
     const item = towerItem(cult);
     return item ? cultivationWorldX(item) : null;
   },
+  /** #1009: the home street's walk line, where the Tower stands (its roof hatch's way out). */
+  streetGroundY: () => STREET_GROUND_Y,
   markBuilt() {
     const item = towerItem(cult);
     if (item) item.endClass = TOWER_CHASSIS;
@@ -9637,7 +9640,10 @@ function visitorUpperFloor(shim, v, floorNo, opts = {}) {
         pieces.push({ item, box });
       });
       const doors = withOwnersHome(v, () => drawVisitorDoors(eng, floorDecorNow, stairs, floorNo, 0));
-      return { door: null, doors, gardens: [], pieces, roomX: 0 };
+      // #1008: the roof hatch on the top floor of the owner's flat-roofed house.
+      const hatchX = houseHatchRoomX(v.house, { floor: floorNo, floors: 1 + v.floors.upper.length, decorState: floorDecorNow });
+      const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: hatchX, groundY: GROUND_Y });
+      return { door: null, doors, gardens: [], pieces, hatch, roomX: 0 };
     },
   };
 }
@@ -9826,7 +9832,10 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // G1018: for a viewer who may act in it (the site's answer says so: backYardLive), its rocks, nodes
           // and Patches are yard-verbs-mp-feature's, to use, drawn once there; anyone who only looks gets stills.
           const gardens = drawVisitorYard(eng, yard, BACK_YARD_GROUND_Y, homeStreetLayout(yard).houseX, { live: view.backYardLive === true, drawn: opts.drawn });
-          return { door, doors, gardens, pieces, roomX: x0 };
+          // #1008: the roof hatch, when the owner's house is flat-roofed and this is its top floor.
+          const hatchX = houseHatchRoomX(v.house, { floor: 0, floors: 1 + v.floors.upper.length, decorState: v.decor });
+          const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: x0 + hatchX, groundY: GROUND_Y });
+          return { door, doors, gardens, pieces, hatch, roomX: x0 };
         },
       };
     });
@@ -9844,6 +9853,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
       platforms: background.platformsScreen,
       spawnX: layout.lotLeft + 130,
       doorX: background.houseDoorX,
+      // #1009: the owner's Tower's foot (its roof hatch's way out lands on its top), or null.
+      towerX: towerFootX(st),
       populate(eng) {
         const { PIXI } = eng;
         const mailbox = new PIXI.Sprite(textureFromUrl('assets/sprites/mailbox/npc_mailbox_variant_mailboxRight_x1_idle_png_1354832227.webp'));
@@ -10918,8 +10929,47 @@ function afterEnter(engine) {
   if (placing) makeGhost(engine);
   renderBar(engine);
   renderStyleDialog(engine);
+  houseRoofHatch(engine);
   publish(engine);
   demoSetup(engine);
+}
+
+/** The roof hatch's target in a house (js/roof-hatch.js). */
+const HOUSE_HATCH_CLASS = 'house_roof_hatch';
+
+/**
+ * PURE-ish (#1008): where the hatch sits in a house room (room px), or null: houseHatchX over the room's
+ * Doors, its front door (the ground floor's) and its ceiling pieces.
+ */
+function houseHatchRoomX(house, { floor, floors, decorState }) {
+  const width = interiorWidth(decorState);
+  const avoidX = decorState.placed.filter((item) => item.classTsid === DOOR_CLASS || item.slot === 'ceiling').map((item) => item.x);
+  if (floor === 0) avoidX.push(width - 84);
+  return houseHatchX({ house, floor, floors, width, avoidX });
+}
+
+/**
+ * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of your flat-roofed
+ * house's top floor (a one-floor house's ground floor), its way out onto the house's own roof on the street.
+ */
+function houseRoofHatch(engine) {
+  let x = null;
+  const floor = houseFloorHere();
+  if (floor != null) x = houseHatchRoomX(shownOwnHouse(engine), { floor, floors: floorCount(floors), decorState: decor });
+  engine.setData?.('houseHatch', x == null ? '' : String(Math.round(roomX0() + x)));
+  if (x == null) return;
+  const sprite = drawRoofHatch(engine, { x: roomX0() + x, groundY: GROUND_Y });
+  engine.register({ classId: HOUSE_HATCH_CLASS, featureId: HOMES_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.house, sprite, state: {} });
+}
+
+/** Through the house's hatch: onto its roof on your home street, placed there before the street is drawn. */
+async function climbOutOfHouse(engine) {
+  const at = roofHatchExit(houseLines(shownOwnHouse(engine), homeStreetLayout(cult).houseX, STREET_GROUND_Y), 0.5);
+  if (!at) return false;
+  engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
+  const ok = await engine.enter(HOME_STREET_TSID, { pol: { type: 'exterior' }, spawnX: at.x, spawnY: at.y });
+  if (ok) engine.setData?.('roofHatchOut', `${at.x},${at.y}`);
+  return ok;
 }
 
 // ---------------------------------------------------------------------------
@@ -11514,6 +11564,7 @@ export const homesFeature = {
     }
     if (target?.classId === 'magic_rock') return magicRockVerbs(target, engine);
     if (target?.classId === DOOR_CLASS) return doorVerbs(target, engine);
+    if (target?.classId === HOUSE_HATCH_CLASS) return [{ id: 'roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true, durationMs: 0 }];
     const id = target?.state?.cultivationId;
     const item = id != null ? activeCult().items.find((row) => row.id === id) : null;
     if (!item?.depleted) return [];
@@ -11528,6 +11579,10 @@ export const homesFeature = {
       return true;
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
+    if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof') {
+      climbOutOfHouse(engine);
+      return true;
+    }
     if (target?.classId === 'magic_rock' && (ROCK_VERB_IDS.includes(verbId) || verbId === 'talk_to')) {
       return runRockVerb(target, verbId, engine);
     }

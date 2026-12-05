@@ -5,11 +5,11 @@
 // HELDKEY: first, so its guard is ahead of every key handler on the page (a held key's repeat never toggles a window).
 import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
-import './js/qa-roofs.js?v=27c1d7e0';
+import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=27b0e4a9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=445fb4b9';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1247,7 +1247,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=c87ee726';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3e8ebff4';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -16777,7 +16777,9 @@ const engine = {
   /** Rebuild the current home room in place (decorate / cultivate changes). */
   async refreshHomeScene(opts = {}) {
     if (!homeIsInstanced()) return false;
-    await renderHomeScene(homeState.room, { spawnX: player?.x, arrive: 'exact', inPlace: true, ...opts });
+    // #1008: standing on something (a roof, a porch), the avatar stays on it through the rebuild.
+    const keepY = player?.onGround === true && Number.isFinite(player.y) ? { spawnY: player.y } : {};
+    await renderHomeScene(homeState.room, { spawnX: player?.x, arrive: 'exact', inPlace: true, ...keepY, ...opts });
     return true;
   },
   /** The persistent per-street world slot (gardens, trees, rocks). */
@@ -17344,7 +17346,9 @@ const engine = {
       homeState.inHome = true;
       // Your apartment is a room of your home as the house is (features/homes-feature.js apartmentScene).
       homeState.room = tsid === HOME_STREET_TSID ? 'street' : 'interior';
-      const load = () => renderHomeScene(homeState.room, { spawnX: opts.spawnX });
+      // #1009: a roof hatch's way out names the spot on the roof (spawnX, spawnY), taken exactly.
+      const at = Number.isFinite(opts.spawnY) && Number.isFinite(opts.spawnX) ? { spawnY: opts.spawnY, arrive: 'exact' } : {};
+      const load = () => renderHomeScene(homeState.room, { spawnX: opts.spawnX, ...at });
       // G249: a feature's own door into a home place (the Tower's) shows the home card.
       const ok = await enterResult(() => (opts.pol ? showLocationTransition({ pol: opts.pol, load }) : load()), { say, warn, label: 'your home' });
       if (!ok) Object.assign(homeState, was);
@@ -28936,7 +28940,8 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   if (player) {
     const sceneX = homeScene?.spawnFor?.(opts);
     player.x = Number.isFinite(sceneX) ? sceneX : Number.isFinite(opts.spawnX) ? opts.spawnX : room === 'interior' ? 1030 : 250;
-    player.y = GROUND_Y;
+    // #1009: out of a roof hatch, standing on the roof from the first frame (the camera below is set from it).
+    player.y = Number.isFinite(opts.spawnY) ? opts.spawnY : GROUND_Y;
     player.vx = 0;
     player.vy = 0;
     player.onGround = true;
