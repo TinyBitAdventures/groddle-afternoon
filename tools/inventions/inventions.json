@@ -10616,6 +10616,30 @@
    "ruling": "Austin 2026-12-05 (v0.94 lane home1205b): \"for convenience sake I'd like to let folks cancel\"",
    "noCompare": "A verb, a button and a confirm; Glitch had no cancel to show beside it.",
    "rows": []
+  },
+  {
+   "id": "chooser-lock-counts",
+   "title": "The Enter chooser marks each thing with locked actions with a lock and locked/total, dims a thing with nothing open, and its line says what is open and locked (Modern only)",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/enter-chooser.js",
+     "symbol": "verbLockCounts, chooserLockLine, chooserTileName, lockPillText, nothingOpen, createEnterChooser (verbsFor, writeLine)"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "enterChoiceVerbs, gardenTendable"
+    },
+    {
+     "file": "public/style.css",
+     "symbol": ".enter-chooser-lock, .is-nothing-open"
+    }
+   ],
+   "why": "Glitch's disambiguator (glitch-client InteractionMenu.as buildTargetItemCUIs 474-610, updateAfterCUIFocus 1957-2003) showed each thing's icon and, under the title, only the focused thing's name: which of a crowd's verbs could be done was seen only by opening each menu. Austin 2026-12-05: \"When dealing with a bunch of things all at once, it would be helpful to see which have locked actions on the selector screen ... Maybe a lock with a fraction. Like <lock icon> 3/4 could mean this pig only has 1 valid action.\" Ours: in the Modern interface each tile whose menu has a locked verb carries the verb menu's lock and locked/total in its top-right corner; a thing with nothing open is dimmed (still chosen, its menu says why); the line under the title reads \"Piggy Hammurabi · Talk to is open · Pet, Nibble and Give a cubimal to are locked\" for the focused tile. The counts are the verb menu's own list (menuVerbsFor, a row locked when not enabled), read when the chooser opens. A signpost and a garden (tended plot by plot, no menu) carry none. The Classic interface keeps the 2012 client's chooser unchanged, as it reproduces the original.",
+   "ruling": "Austin 2026-12-05: option A of the chooser mockup (a lock pill with locked/total, the dim, the line), Modern only.",
+   "noCompare": "A small lock and a count on a tile in the game's own interface, and a line of words; Glitch's chooser had neither to show.",
+   "rows": []
   }
  ]
 }

@@ -2083,6 +2083,37 @@ footer a { color: inherit; }
   line-height: var(--lh-snug);
 }
 
+/* CHOOSERLOCK (Austin 2026-12-05, option A; Modern only, js/enter-chooser.js): a tile whose menu has
+   locked verbs carries the verb menu's lock and "locked/total" in its top-right corner; a tile with
+   nothing open is dimmed, still chosen to see why; the line under the title names the focused thing
+   and what is open and locked. Text --text-muted on --surface-sunken is 5.8:1. Classic keeps the
+   2012 chooser (none of these are drawn there). */
+[data-ui="modern"] #enter-chooser .verb-menu-sub { opacity: 1; color: var(--text-muted); line-height: var(--lh-snug); }
+[data-ui="modern"] #enter-chooser .enter-chooser-name { color: var(--text); font-weight: var(--fw-heavy); }
+[data-ui="modern"] #enter-chooser .enter-chooser-lock {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-1);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-sunken);
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-heavy);
+  line-height: var(--lh-none);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+[data-ui="modern"] #enter-chooser .enter-chooser-lock .vm-lock { flex: none; width: 11px; height: 11px; }
+[data-ui="modern"] #enter-chooser .feed-picker-choice.is-nothing-open { background: var(--surface-sunken); }
+[data-ui="modern"] #enter-chooser .feed-picker-choice.is-nothing-open img { opacity: 0.45; }
+[data-ui="modern"] #enter-chooser .feed-picker-choice.is-nothing-open:is(:hover, :focus-visible, .is-selected) { background: var(--surface-moss); }
+:root:not([data-ui="modern"]) #enter-chooser .enter-chooser-lock { display: none; }
+
 /* Second step of the picker: how many of the chosen stack. */
 .feed-picker-qty {
   display: grid;

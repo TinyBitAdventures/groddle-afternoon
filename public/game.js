@@ -9,9 +9,9 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=b1e724bf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4232e429';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a936e5e4';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=d1c3bc46';
-import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=047dc9eb';
+import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
@@ -770,7 +770,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=f6cfa6ca';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=f89678ac';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=6b3f7a0d';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -1249,7 +1249,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=9f849d8f';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=97b73395';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -12661,6 +12661,20 @@ function openEnterChoice(choice) {
   if (t?.sprite && !t.sprite.destroyed) openVerbMenu(t);
 }
 
+/**
+ * CHOOSERLOCK (Austin 2026-12-05, Modern only): the verbs the menu a choice opens will show
+ * (openEnterChoice's target, menuVerbsFor: the list renderVerbMenu draws, a row locked when
+ * `!enabled`), so the tile's "3/4" is the menu's own count. null when no menu opens (a signpost,
+ * a garden that is tended plot by plot) and in Classic, whose chooser stays the 2012 client's.
+ */
+function enterChoiceVerbs(choice) {
+  if (!modernUi() || !choice || choice.kind === 'signpost') return null;
+  if (choice.target?.classId === 'garden_new' && gardenTendable(choice.target)) return null;
+  const t = choice.open || choice.target;
+  if (!t?.sprite || t.sprite.destroyed) return null;
+  return menuVerbsFor(t);
+}
+
 /** planEnter for the hint chip, at most every 150 ms (G217). */
 let enterPromptPlan = { at: 0, plan: { mode: 'none', choices: [] } };
 function enterPlanForPrompt(now = performance.now()) {
@@ -12674,6 +12688,7 @@ function enterChooserUi() {
     mount: document.getElementById('verb-menu')?.parentElement,
     iconFor: enterChoiceIcon,
     onChoose: openEnterChoice,
+    verbsFor: enterChoiceVerbs,
     playSound: (key) => playSound(key, { volume: 0.45 }),
     setData: (key, value) => { if (app?.canvas) app.canvas.dataset[key] = value; },
     yieldKeys: () => isQuestDialogueOpen() || isEmotionalBearPickerOpen() || isFeedPickerOpen(),
@@ -12881,11 +12896,15 @@ function gardenTendPlot() {
   if (!gardenTend) return null;
   return (gardenTend.entity.state?.plotTargets || []).find((p) => p.state?.plotKey === gardenTend.key) || null;
 }
-function startGardenTend(entity) {
+/** Whether startGardenTend would tend this garden (CHOOSERLOCK reads it: a tended garden opens no menu). */
+function gardenTendable(entity) {
   const garden = entity?.state?.garden;
   if (entity?.classId !== 'garden_new' || !garden?.cols || !garden?.rows) return false;
   // #558: never under Cultivation or Decoration Mode, whose clicks and Esc never reach tending's exits.
-  if (features.query('homeEditMode', engine)) return false;
+  return !features.query('homeEditMode', engine);
+}
+function startGardenTend(entity) {
+  if (!gardenTendable(entity)) return false;
   gardenTend = { entity, key: firstTendKey(garden.cols, garden.rows) };
   showGardenTendFocus();
   return Boolean(gardenTend);
@@ -38474,6 +38493,33 @@ async function main() {
     }
   }
 
+  // CHOOSERLOCK QA: &chooserdemo=crowd stands the street's Piggies (up to 4) and a Chicken still
+  // beside its first garden, the avatar among them, so Enter opens the chooser on a crowd
+  // (Jethimadh Herb Gardens: &streetdemo=GA97L62229522GS). Canvas: chooserDemo (the classes placed).
+  if (bootParams.get('chooserdemo') === 'crowd') {
+    const garden = interactables.find((t) => t.classId === 'garden_new' && t.sprite && !t.sprite.destroyed);
+    const at = garden ? garden.sprite.x : player.x;
+    const floor = garden ? garden.sprite.y : player.y;
+    const crowd = [...piggies.slice(0, 4), ...chickens.slice(0, 1)].filter((s) => s && !s.destroyed);
+    const spots = [-66, 40, -36, 70, 12];
+    crowd.forEach((spr, i) => {
+      const x = clamp(at + spots[i % spots.length], 40, Math.max(80, WORLD_W - 40));
+      spr.x = x;
+      spr.baseX = x;
+      spr.range = 0;
+      spr.vx = 0;
+      const y = walkerFloorY(streetPlatforms, x, floor);
+      if (Number.isFinite(y)) spr.y = y;
+      spr._floorX = x;
+    });
+    player.x = at;
+    player.y = floor;
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = true;
+    app.canvas.dataset.chooserDemo = crowd.map((s) => interactables.find((t) => t.sprite === s)?.classId || '?').join(',');
+  }
+
   // Deterministic world-dialogue QA: place the player beside one speaking
   // target so E → Talk to immediately exercises wrapped bubbles and cycling.
   if (bootParams.has('dialoguedemo')) {
@@ -40385,6 +40431,18 @@ async function main() {
       player.vy = 0;
       player.onGround = false;
       return true;
+    },
+    /**
+     * CHOOSERLOCK QA (with &chooserdemo=crowd&rookdemo=aftermath): the player spent, 2 energy (0
+     * croaks) and no Rook Balm, so a rooked thing's one verb (Revive) is locked and its chooser tile
+     * is dimmed.
+     */
+    chooserSpent() {
+      forceMetabolic(pc, 'energy', 2);
+      const balm = 'potion_rook_balm';
+      if (inv[balm]) removeItem(inv, balm, inv[balm]);
+      updateHud();
+      return { energy: pc.energy, balm: countItem(inv, balm) };
     },
     streetDeco(id) {
       const spr = bgLayer?.decoViews?.get(String(id));

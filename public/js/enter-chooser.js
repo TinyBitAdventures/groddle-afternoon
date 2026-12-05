@@ -31,6 +31,8 @@
  *   verb menus, 829). 1149-1153: placed in the middle of the location view.
  */
 
+import { LOCK_ICON } from './ui/verb-menu.js?v=5887d5f0';
+
 export const ENTER_CHOOSER_TITLE = 'Choose the thing you want to interact with:';
 
 /** disambugate_sort_on, by kind (TSSprite.as 87 returns 0 for anything without an override). */
@@ -356,6 +358,84 @@ export function describeChoice(choice) {
   return count > 1 ? `${choice.label} (${count})` : choice.label;
 }
 
+/**
+ * CHOOSERLOCK (Austin 2026-12-05, ours: Glitch's disambiguator showed no verbs, only the focused
+ * thing's name; the inventions register: chooser-lock-counts): which of a thing's verbs its menu
+ * will show open and which locked, from the very list the verb menu draws (game.js menuVerbsFor;
+ * renderVerbMenu greys a row with the lock when `!v.enabled`). Verbs the menu hides never reach
+ * that list, so they are not counted. null when there is no list (no menu opens: a signpost, a
+ * garden that is tended).
+ * @param {{ label?: string, id?: string, enabled?: boolean }[] | null | undefined} verbs
+ * @returns {{ open: string[], locked: string[], total: number } | null}
+ */
+export function verbLockCounts(verbs) {
+  if (!Array.isArray(verbs)) return null;
+  const open = [];
+  const locked = [];
+  for (const v of verbs) {
+    if (!v) continue;
+    // As the menu shows it: Modern's row capitalises its first letter (style.css .vm-label::first-letter).
+    const label = String(v.label ?? v.id ?? '').trim();
+    (v.enabled ? open : locked).push(label.charAt(0).toUpperCase() + label.slice(1));
+  }
+  return { open, locked, total: open.length + locked.length };
+}
+
+/** Words joined as a sentence says them: "A", "A and B", "A, B and C". */
+export function joinWords(list = []) {
+  const words = list.filter(Boolean);
+  if (words.length <= 1) return words[0] || '';
+  return `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`;
+}
+
+/** CHOOSERLOCK: the pill's words, locked over all ("3/4"), '' when nothing is locked. */
+export function lockPillText(counts) {
+  return counts && counts.locked.length ? `${counts.locked.length}/${counts.total}` : '';
+}
+
+/** CHOOSERLOCK: a tile is dimmed when its menu has nothing open (it still opens, to say why). */
+export function nothingOpen(counts) {
+  return Boolean(counts) && counts.open.length === 0;
+}
+
+/**
+ * CHOOSERLOCK: the line under the title for the focused thing, its name then its verbs in plain
+ * words: "Piggy Hammurabi · Talk to is open · Pet, Nibble and Give a cubimal to are locked",
+ * "Herb Garden · everything is open". Without counts it is describeChoice's line, as before.
+ * @returns {{ name: string, rest: string }} rest '' when there is nothing to add
+ */
+export function chooserLockLine(choice, counts) {
+  const name = describeChoice(choice);
+  if (!counts || !choice || choice.kind === 'cancel') return { name, rest: '' };
+  if (!counts.total) return { name, rest: 'nothing to do here' };
+  if (!counts.locked.length) return { name, rest: 'everything is open' };
+  const be = (list) => (list.length === 1 ? 'is' : 'are');
+  const parts = [];
+  if (counts.open.length) parts.push(`${joinWords(counts.open)} ${be(counts.open)} open`);
+  parts.push(`${joinWords(counts.locked)} ${be(counts.locked)} locked`);
+  return { name, rest: parts.join(' · ') };
+}
+
+/** CHOOSERLOCK: the line as one string ("Name · rest"). */
+export function chooserLockText(choice, counts) {
+  const { name, rest } = chooserLockLine(choice, counts);
+  return rest ? `${name} · ${rest}` : name;
+}
+
+/**
+ * CHOOSERLOCK: a tile's accessible name, with what its pill and its dim say:
+ * "Piggy Hammurabi, 3 of 4 actions locked", "Crop Garden, nothing open, 3 of 3 actions locked".
+ */
+export function chooserTileName(choice, counts) {
+  const name = describeChoice(choice);
+  if (!counts || !choice || choice.kind === 'cancel') return name;
+  if (!counts.total) return `${name}, nothing to do`;
+  if (!counts.locked.length) return name;
+  const n = counts.locked.length;
+  const of = `${n} of ${counts.total} ${counts.total === 1 ? 'action' : 'actions'} locked`;
+  return nothingOpen(counts) ? `${name}, nothing open, ${of}` : `${name}, ${of}`;
+}
+
 /** buildTargetItemCUIs: up to 7 in one row, more in a wider grid. */
 export function clientGridColumns(count) {
   return count > 7 ? Math.max(4, Math.floor(Math.sqrt(count)) + 4) : Math.min(7, count);
@@ -509,6 +589,7 @@ const CHOOSE_KEYS = new Set(['Enter', ' ', 'e', 'E']);
  *   onCancel?: () => void,
  *   playSound?: (key: string) => void,
  *   setData?: (key: string, value: string) => void,
+ *   verbsFor?: (choice: any) => any[] | null,
  *   yieldKeys?: () => boolean,
  *   win?: Window,
  * }} opts
@@ -522,6 +603,8 @@ export function createEnterChooser(opts) {
   let sub = null;
   let tiles = [];
   let choices = [];
+  // CHOOSERLOCK: each choice's open and locked verbs (verbLockCounts), read once when the chooser opens.
+  let counts = [];
   let index = 0;
   let open = false;
 
@@ -574,8 +657,23 @@ export function createEnterChooser(opts) {
       tile.setAttribute('aria-selected', on ? 'true' : 'false');
     });
     if (doc.activeElement !== tiles[index]) tiles[index].focus({ preventScroll: true });
-    sub.textContent = describeChoice(choices[index]);
+    writeLine(index);
     setData('enterChooserFocus', String(index));
+  }
+
+  /** The line under the title: the focused thing's name, then (CHOOSERLOCK) what is open and locked. */
+  function writeLine(i) {
+    const { name, rest } = chooserLockLine(choices[i], counts[i]);
+    sub.textContent = '';
+    if (!rest) {
+      sub.textContent = name;
+    } else {
+      const strong = doc.createElement('strong');
+      strong.className = 'enter-chooser-name';
+      strong.textContent = name;
+      sub.append(strong, ` · ${rest}`);
+    }
+    setData('enterChooserLine', sub.textContent);
   }
 
   function choose(i = index) {
@@ -630,9 +728,22 @@ export function createEnterChooser(opts) {
       button.dataset.classId = choice.classId || '';
       button.setAttribute('role', 'option');
       button.setAttribute('aria-selected', 'false');
-      const text = describeChoice(choice);
+      // CHOOSERLOCK: the pill and the dim are in the tile's name too ("Piggy, 3 of 4 actions locked").
+      const own = counts[n];
+      const text = chooserTileName(choice, own);
       button.setAttribute('aria-label', text);
       button.title = text;
+      const pill = lockPillText(own);
+      if (pill) {
+        const chip = doc.createElement('span');
+        chip.className = 'enter-chooser-lock';
+        chip.setAttribute('aria-hidden', 'true');
+        chip.innerHTML = LOCK_ICON;
+        chip.append(pill);
+        button.append(chip);
+        button.dataset.locked = pill;
+      }
+      if (nothingOpen(own)) button.classList.add('is-nothing-open');
       if (choice.kind === 'cancel') {
         const x = doc.createElement('span');
         x.textContent = '×';
@@ -671,6 +782,15 @@ export function createEnterChooser(opts) {
   function show(list) {
     build();
     choices = [...list, { kind: 'cancel', classId: '', label: 'Cancel' }];
+    counts = choices.map((choice) => {
+      if (choice.kind === 'cancel' || !opts.verbsFor) return null;
+      try {
+        return verbLockCounts(opts.verbsFor(choice));
+      } catch (_) {
+        return null;
+      }
+    });
+    setData('enterChooserLocks', counts.slice(0, -1).map((c) => (c ? `${c.locked.length}/${c.total}` : '-')).join(','));
     index = 0;
     render(choices);
     root.hidden = false;
@@ -679,7 +799,7 @@ export function createEnterChooser(opts) {
     setData('enterChooser', 'open');
     setData('enterChooserChoices', list.map((c) => c.classId || c.kind).join(','));
     setData('enterChooserChosen', '');
-    sub.textContent = describeChoice(choices[0]);
+    writeLine(0);
     // Defer focus so the Enter that opened the chooser does not also choose.
     win.requestAnimationFrame(() => { if (open) focus(0); });
   }

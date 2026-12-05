@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { enterHintPick, reachGlowTargets } from '../public/js/enter-chooser.js?v=047dc9eb';
+import { enterHintPick, reachGlowTargets } from '../public/js/enter-chooser.js?v=b366c26e';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
