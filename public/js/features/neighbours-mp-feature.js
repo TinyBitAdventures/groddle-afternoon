@@ -119,8 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=832a4
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=df5a1f02';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=38ef9733';
+import { butlerApi } from './butler-feature.js?v=5841a511';
+import { climbOutOfTower } from './home-tower-feature.js?v=5eca9fe9';
+import { TOWER_HATCH_TEXT } from '../tower-hatch.js?v=a8b6a431';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=d6096a7e';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { homeMusicFile } from '../homes.js?v=d6a506a0';
@@ -212,6 +214,8 @@ const CLASS_FRONT = 'mp_home_front_door';
 const CLASS_TOWER = 'mp_home_tower';
 const CLASS_LIFT = 'mp_home_tower_elevator';
 const CLASS_TOWER_EXIT = 'mp_home_tower_exit';
+/** #1009: the top floor's roof hatch (home-tower-feature drawTowerHatch): out onto the Tower's top. */
+const CLASS_TOWER_HATCH = 'mp_home_tower_hatch';
 /** The door out of someone's apartment, back to its hall (js/apartment.js). */
 const CLASS_APT_EXIT = 'mp_home_apartment_door';
 /** R5 (G1313): a Door between the visited house's floors (furniture_door.js: no verb asks who you are). */
@@ -601,6 +605,7 @@ function createSession(engine, client) {
       const tw = visitorHomeState(visit.view).tower;
       const here = elevatorStops(tw).find((row) => row.index === visit.floor);
       t.lift = engine.register({ classId: CLASS_LIFT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Elevator', subtitle: `${here?.label || 'Ground Floor'} · ${towerStops(tw).length} stops`, sprite: spots.elevator, state: { owner: visit.owner } });
+      if (spots.hatch) t.hatch = engine.register({ classId: CLASS_TOWER_HATCH, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TOWER_HATCH_TEXT.label, subtitle: TOWER_HATCH_TEXT.subtitle, sprite: spots.hatch, state: { owner: visit.owner } });
       if (spots.exit) t.exit = engine.register({ classId: CLASS_TOWER_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Exit', subtitle: `Back to ${homeStreetName(visit.name)}`, sprite: spots.exit, state: { owner: visit.owner } });
       // G795: the floor going up has its Workbench, and anyone here may help build it.
       if (spots.workbench) t.bench = engine.register({ classId: CLASS_BENCH, featureId: NEIGHBOURS_MP_FEATURE_ID, label: 'Workbench', subtitle: `Construct ${TOWER_JOBS[floorJobFor(tw.floors)]?.title || 'a new floor'}`, sprite: spots.workbench, state: { owner: visit.owner } });
@@ -1745,8 +1750,8 @@ function createSession(engine, client) {
   }
 
   function leaveTower() {
-    if (!visit || visit.room !== 'tower') return;
-    show('street', { arrive: 'tower' });
+    if (!visit || visit.room !== 'tower') return false;
+    return show('street', { arrive: 'tower' });
   }
 
   function knock() {
@@ -2364,6 +2369,7 @@ function createSession(engine, client) {
       }
       if (target.classId === CLASS_TOWER) return [{ id: 'enter_tower', label: 'enter', tooltip: `Go inside ${target.label}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_APT_EXIT) return [{ id: 'go_back', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_TOWER_HATCH) return [{ id: 'tower_roof', label: TOWER_HATCH_TEXT.verb, tooltip: TOWER_HATCH_TEXT.subtitle, enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_EXIT) return [{ id: 'leave_tower', label: 'leave tower', tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // G795: tower_expander construct, "Construct a new floor" (anyone; the owner alone starts one).
       if (target.classId === CLASS_BENCH) return [{ id: 'construct', label: 'construct', tooltip: 'Construct a new floor', enabled: true, reason: '', primary: true }];
@@ -2377,6 +2383,7 @@ function createSession(engine, client) {
       if (String(verbId).startsWith('ride:')) rideTo(Number(String(verbId).slice(5)));
       else if (verbId === 'enter_tower') enterTower();
       else if (verbId === 'leave_tower') leaveTower();
+      else if (verbId === 'tower_roof') climbOutOfTower(engine, () => leaveTower());
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();

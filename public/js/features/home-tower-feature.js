@@ -117,6 +117,7 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=2a1baf3c';
+import { TOWER_HATCH, TOWER_HATCH_TEXT, towerHatchExit, towerHatchX } from '../tower-hatch.js?v=a8b6a431';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
@@ -383,6 +384,49 @@ export function drawTowerElevator(engine, { floor, groundY }) {
   return lift;
 }
 
+/**
+ * #1009 (Austin 2026-12-05, js/tower-hatch.js; ours, inventions tower-roof-hatch): on the top floor of a Tower
+ * whose flat top no triple jump reaches, a small hatch in the ceiling (Tiny Speck's ladder_int_hole_cover, no
+ * ladder) over the middle of the floor, its reach box running down to TOWER_HATCH.reachTo over the floor so
+ * a player under it has it in reach. For the owner's floor and a visitor's. Returns the sprite, or null.
+ */
+export function drawTowerHatch(engine, { tower: state, floor, construction = false, width = 1178, groundY }) {
+  const x = towerHatchX(state, { floor, width, construction });
+  if (x == null) return null;
+  const { PIXI } = engine;
+  const hatch = new PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${TOWER_HATCH.sprite}.png`));
+  hatch.anchor.set(0.5, 1);
+  hatch.width = TOWER_HATCH.w;
+  hatch.height = TOWER_HATCH.h;
+  hatch.x = x;
+  hatch.y = TOWER_HATCH.y;
+  hatch.zIndex = 4;
+  // The reach box (js/pick.js spriteWorldHitBox): from the hatch's top down to reachTo over the floor.
+  hatch._worldHitW = TOWER_HATCH.w;
+  hatch._worldHitH = groundY - TOWER_HATCH.reachTo - (TOWER_HATCH.y - TOWER_HATCH.h);
+  hatch._worldHitBelow = groundY - TOWER_HATCH.reachTo - TOWER_HATCH.y;
+  engine.entityLayer.addChild(hatch);
+  return hatch;
+}
+
+/**
+ * Through the hatch: out on the Tower's own top on the home street, where the hatch is (the floor's middle,
+ * the middle of the top line), standing; the camera is on you up there. `enterStreet` goes to the street
+ * (the owner's: this module's; a visitor's: neighbours-mp-feature's), then the feet go onto the top line.
+ */
+export async function climbOutOfTower(engine, enterStreet) {
+  engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
+  const ok = await enterStreet();
+  if (ok === false) return false;
+  const at = towerHatchExit(engine.platforms, 0.5);
+  const p = engine.player;
+  if (!at || !p) return false;
+  Object.assign(p, { x: at.x, y: at.y, vx: 0, vy: 0, onGround: true });
+  engine.snapCamera?.();
+  engine.setData?.('towerHatchOut', `${at.x},${at.y}`);
+  return true;
+}
+
 /** MPVISIT: the ground floor's exit door (tower_build_exit), for a visitor's floor. */
 export function drawTowerExit(engine, { doorX, groundY }) {
   const { PIXI } = engine;
@@ -544,6 +588,18 @@ function spawnFloor(engine, { width, groundY, doorX }) {
       label: 'Exit',
       subtitle: 'Back to your home street',
       sprite: door,
+      state: {},
+    });
+  }
+  const hatch = drawTowerHatch(engine, { tower, floor, construction: isConstructionFloor(floor), width, groundY });
+  engine.setData('towerHatch', hatch ? String(Math.round(hatch.x)) : '');
+  if (hatch) {
+    targets.hatch = engine.register({
+      classId: 'tower_roof_hatch',
+      featureId: HOME_TOWER_FEATURE_ID,
+      label: TOWER_HATCH_TEXT.label,
+      subtitle: TOWER_HATCH_TEXT.subtitle,
+      sprite: hatch,
       state: {},
     });
   }
@@ -1726,6 +1782,8 @@ export const homeTowerFeature = {
         return [{ id: 'ride', label: 'ride', enabled: true, tooltip: 'Go to another floor', durationMs: 0 }];
       case 'tower_exit':
         return [{ id: 'leave', label: 'leave tower', enabled: true, tooltip: 'Back to your home street', durationMs: 0 }];
+      case 'tower_roof_hatch':
+        return [{ id: 'roof', label: TOWER_HATCH_TEXT.verb, enabled: true, tooltip: TOWER_HATCH_TEXT.subtitle, durationMs: 0, primary: true }];
       case TOWER_EXPANDER:
         return [{ id: 'construct', label: 'construct', enabled: Boolean(activeProject(tower)), tooltip: 'Construct a new floor', durationMs: 0 }];
       default:
@@ -1754,6 +1812,9 @@ export const homeTowerFeature = {
         return true;
       case 'tower_exit':
         leaveTower(engine);
+        return true;
+      case 'tower_roof_hatch':
+        climbOutOfTower(engine, () => leaveTower(engine));
         return true;
       case TOWER_EXPANDER:
         // G795 (multiplayer): the floor is a project everyone in the Tower shares (features/home-street-mp-feature.js

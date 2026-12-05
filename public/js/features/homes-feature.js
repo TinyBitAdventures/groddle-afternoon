@@ -253,7 +253,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=a5813f78';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
 import { projectApi } from './street-jobs-feature.js?v=210498b9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=2a1baf3c';
-import { drawTowerBench, drawTowerElevator, drawTowerExit, towerApi, visitorTowerView } from './home-tower-feature.js?v=74ed5f61';
+import { drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5eca9fe9';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=5ecf6a98';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
@@ -9769,7 +9769,9 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           const elevator = drawTowerElevator(eng, { floor, groundY: GROUND_Y });
           const exit = floor === 0 ? drawTowerExit(eng, { doorX: TOWER_GEO.exitX, groundY: GROUND_Y }) : null;
           const workbench = construction ? drawTowerBench(eng, { groundY: GROUND_Y }) : null;
-          return { elevator, exit, workbench, gardens: [], pieces, roomX: 0 };
+          // #1009: the top floor's roof hatch, when the owner's flat top is out of a jump's reach.
+          const hatch = drawTowerHatch(eng, { tower: v.tower, floor, construction, width, groundY: GROUND_Y });
+          return { elevator, exit, workbench, hatch, gardens: [], pieces, roomX: 0 };
         },
       };
     });

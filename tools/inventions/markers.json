@@ -608,6 +608,10 @@
     "ours: // The owner's quarter lot (ours, Austin 2026-11-27): the top row's other arm,": "home-quarter-arm",
     "ours: home). The posted note comes back to the pack (ours: a pack item keeps no note).": "ours-home-street"
   },
+  "public/js/features/home-tower-feature.js": {
+    "invented: (Austin 2026-12-05, js/tower-hatch.js; ours, inventions tower-roof-hatch): on the top floor of a": "tower-roof-hatch",
+    "ours: * #1009 (Austin 2026-12-05, js/tower-hatch.js; ours, inventions tower-roof-hatch): on the top floor": "tower-roof-hatch"
+  },
   "public/js/features/homes-feature.js": {
     "glitch-had-none: back of #473's floor-to-box drag (stackIntoBox). Glitch had no such verb": "decorate-box-set-down",
     "guess: * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny": "apartment-interior",
@@ -2000,6 +2004,10 @@
   "public/js/tower-floors.js": {
     "invented: // mirrored floor. Ours (inventions:": "tower-floor-end-shade",
     "ours: // mirrored floor. Ours (inventions:": "tower-floor-end-shade"
+  },
+  "public/js/tower-hatch.js": {
+    "invented: * The Tower's roof hatch (#1009; ours, inventions tower-roof-hatch). Austin 2026-12-05: \"The": "tower-roof-hatch",
+    "ours: * The Tower's roof hatch (#1009; ours, inventions tower-roof-hatch). Austin": "tower-roof-hatch"
   },
   "public/js/tower-rooms.js": {
     "ours: * floor platforms follow this edge; so do ours.": "ours-tower-rooms"

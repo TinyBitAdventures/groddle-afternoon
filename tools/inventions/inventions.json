@@ -10431,7 +10431,7 @@
     }
    ],
    "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 compostghost, #1009 Dr Flavius asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here.",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\"",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
    "rows": []
   },
   {
@@ -10450,7 +10450,7 @@
     }
    ],
    "why": "Glitch's Tower stood no lines outside (furniture_tower_chassis.js 466-473 getPlatsAndWalls; catalog_furniture.js gives the chassis plats {}). Classed from every style's Top Floor art (composeTower, facing right, silhouette read column by column): flat are Tree 5 (sawn stump), Quarry 1 and 3 (level rock, 3 between raised corners) and Adobe 1 (battlements) and 3 (log beams). Not flat: the Tower's mansard domes (1, 2, 5, 6, a railed walk on each dome's crown) and slate gables (3, 4, 7), the Tree Tower's flower caps, hollow stump and leafy crowns, Quarry 2's posts and rope, every Mushroom cap, the Spaceship funnels and Adobe 2's rounded top. The line rides on the top article (one floor higher per floor) on the owner's home street and a visitor's view of it; as the apartment balcony's ledge (#854) it is landed on from below and walked off, players only. Getting up: a two-floor Tower's top is 229 to 257 px up and a three-floor one's about 300 to 330, a triple jump; four floors about 375 to 405 (Medium or Big 'Un Triple Jump), five about 450 to 485 (Big 'Un only); six to nine floors (520 to 790 px) no jump reaches, only levitation, or a jump from a flat house roof beside it.",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\"",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
    "rows": []
   },
   {
@@ -10477,7 +10477,7 @@
     }
    ],
    "why": "Glitch had no roofs to stand on (flat-roof-lines, tower-flat-top-line) and no jump off anything. The apartment balcony's jump off (#854, apartment-balcony-jump) is the model and its code is shared: a roof's lines carry `roof: true`; leaving one and coming down at least 120 px below it (not a hop between a roof's own tiers, never a ladder climbed down) ends in balcony-jump-feature.js landedOff, the balcony's own landing: FOX_BAIT_LAND, a happy face, and the first time (saved apart from the balcony's first fall) its quiet line \"Wheee! That was one way down.\" No verb, no hint, as the balcony. The street is already under the roof, so there is no hand-over.",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\"",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
    "rows": []
   },
   {
@@ -10500,7 +10500,34 @@
     }
    ],
    "why": "Glitch had no roofs to stand on and no meteors (meteor-shower is ours too). Standing still on a roof line (rooftop.js roofUnder) for 2 s under the clock's night sky (its stars at least 0.6: meteorStrength) eases the camera 240 world px up (engine.setCameraLook, as Camera Mode looks), and a lone shooting star (meteor-shower.js's console star, drawn locally) crosses 3 s after you settle and then every 25 to 45 s, on this page alone (online too; other players do not see your stars). The night's own shower or an administrator's comes first: no lone star over it. Moving, stepping off or a lighter sky eases the camera back; Camera Mode keeps its own look. Nothing is said and nothing is given: no mood, no achievement (a mood source Glitch never had would be an economy call for Austin).",
-   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\"",
+   "ruling": "Austin 2026-12-05 (#1008, #1009): \"The idea is this turns into the perfect place to view the night sky. Also want to allow jumping off the roof like the apartment jump off.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
+   "rows": []
+  },
+  {
+   "id": "tower-roof-hatch",
+   "title": "A small roof hatch in the top floor's ceiling of a Tower too tall to jump onto: Climb out onto the roof, on the Tower's own top on the home street",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/tower-hatch.js",
+     "symbol": "TRIPLE_JUMP_RISE, towerNeedsHatch, towerHatchX, towerHatchExit, TOWER_HATCH"
+    },
+    {
+     "file": "public/js/features/home-tower-feature.js",
+     "symbol": "drawTowerHatch, climbOutOfTower, tower_roof_hatch"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "CLASS_TOWER_HATCH (a visitor's)"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "visitorHomeScene tower populate (hatch)"
+    }
+   ],
+   "why": "Glitch's Towers had no roof to go to. A flat Tower top standing higher than the best triple jump rises (500 px, the reach runs' own jump, js/builder/reach-graph.js runArc at UNREACHED_JUMP 1.8, less the 8 px tight margin: six floors and up) gets a small hatch (Tiny Speck's ladder_int_hole_cover at 96 x 47, no ladder) in the middle of its top floor's ceiling; its reach box reaches down to a player standing under it. Climb out onto the roof leaves the Tower as its exit does, with the house door's short card, and stands you on the Tower's top line on the home street, the same street: from there stargazing and walking off are the outdoor roof's own. The owner and a visitor inside the Tower (Towers are public) alike. House roofs are all within a jump and have none.",
+   "ruling": "Austin 2026-12-05 (#1009): \"The escape hatch might be useful for large buildings, like towers that are too high to jump up to. But I want it to be very small, not a ladder to the escape hatch, but just a small little escape hatch up top that they can access.\" And: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
    "rows": []
   }
  ]
