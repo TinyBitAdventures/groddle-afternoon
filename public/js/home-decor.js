@@ -330,16 +330,51 @@ export function extraSurfaceLines(classTsid, upgradeId = '') {
 }
 
 /**
+ * Ours (live chat 2026-12-02, flask; Austin 2026-12-04): a Fireplace's hearth takes things across the
+ * firebox opening as drawn, not only over the source plat. The plat is 25 to 37 px wide in most styles
+ * (the plain one -12 .. 13) while the opening drawn round it is about 60, so the Fire Tabletop
+ * Decoration went to the floor when let go over the visible firebox off its middle. Glitch was as strict
+ * (HandOfDecorator.as 1003-1008 through PlatformLine getClosestToXYObject: x inside the plat's ends).
+ * [x1, x2] in art px from the art's middle, facing right, measured on each style's @3x art at the hearth
+ * (the dark run of the firebox, or the pan between the posts on the Steel Fire Pit and the pit between
+ * the front stones on the Camp Fire Pit). Keyed by upgrade id, '' for the plain Fireplace; the styles
+ * with no hearth plat (395, 715, 721) have none.
+ */
+export const FIREBOX_OPENING = Object.freeze({
+  '': [-27, 30],
+  269: [-28, 31],
+  413: [-30, 26],
+  713: [-33, 35],
+  714: [-34, 34],
+  716: [-29, 30],
+  717: [-69, 71],
+  719: [-32, 25],
+  720: [-31, 30],
+});
+
+/** The firebox line widened to the drawn opening: the lowest of a Fireplace's extra lines. */
+function fireboxLines(classTsid, upgradeId, lines) {
+  const open = classTsid === 'furniture_fireplace' ? FIREBOX_OPENING[upgradeId || ''] : null;
+  if (!open || !lines.length) return lines;
+  const s = pieceScale(classTsid, upgradeId);
+  const low = lines.reduce((m, l) => (l.h < m.h ? l : m), lines[0]);
+  return lines.map((l) => (l === low
+    ? { ...l, x1: Math.min(l.x1, Math.round(open[0] * s)), x2: Math.max(l.x2, Math.round(open[1] * s)) }
+    : l));
+}
+
+/**
  * Every line a placed piece holds things on: [{ top, left, right }] in room px (top a world y), its
- * top surface first (the piece's width less 6 px a side, as before #792), then extraSurfaceLines,
- * mirrored for a piece facing left (include/furniture.js flipPlats). [] when it holds nothing.
+ * top surface first (the piece's width less 6 px a side, as before #792), then extraSurfaceLines (a
+ * Fireplace's hearth across its firebox opening, FIREBOX_OPENING), mirrored for a piece facing left
+ * (include/furniture.js flipPlats). [] when it holds nothing.
  */
 export function restLines(row) {
   const first = restLine(row);
   if (!first) return [];
   const dir = row.facingRight === false ? -1 : 1;
   const out = [first];
-  for (const l of extraSurfaceLines(row.classTsid, row.upgradeId)) {
+  for (const l of fireboxLines(row.classTsid, row.upgradeId, extraSurfaceLines(row.classTsid, row.upgradeId))) {
     const a = row.x + dir * l.x1;
     const b = row.x + dir * l.x2;
     out.push({ top: Math.round(row.y - l.h), left: Math.min(a, b), right: Math.max(a, b) });

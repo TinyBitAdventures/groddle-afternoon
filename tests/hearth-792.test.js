@@ -19,7 +19,7 @@ import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a7
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=1994500f';
 import {
   INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, settleStacks, stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=b7c02bbf';
+} from '../public/js/home-decor.js?v=c0f1d187';
 
 const GSJS = join(process.env.HOME || '', 'Documents/glitch-audit/glitch-GameServerJS');
 const FLOOR = INTERIOR.floorY;
@@ -71,13 +71,14 @@ describe('#792 a Fireplace holds things on its hearth as well as its mantel', ()
     const { st, piece } = fireplace('413');
     const [top, hearth] = restLines(piece);
     assert.equal(top.top, piece.y - surfaceHeight('furniture_fireplace', '413'));
-    // Plat y 5 under the stage bottom, foot -25: 20 up the art, x -17 .. 8.
-    assert.deepEqual(hearth, { top: piece.y - 20, left: 583, right: 608 });
-    assert.equal(stackSurfaceAt(st, 584, FLOOR - 50).y, piece.y - 20);
+    // Plat y 5 under the stage bottom, foot -25: 20 up the art, x -17 .. 8, taking things across the drawn
+    // firebox opening, x -30 .. 26 (FIREBOX_OPENING, tests/fire-firebox-window.test.js).
+    assert.deepEqual(hearth, { top: piece.y - 20, left: 570, right: 626 });
+    assert.equal(stackSurfaceAt(st, 571, FLOOR - 50).y, piece.y - 20);
     piece.facingRight = false;
-    assert.deepEqual(restLines(piece)[1], { top: piece.y - 20, left: 592, right: 617 });
-    assert.equal(stackSurfaceAt(st, 584, FLOOR - 50).y, FLOOR, 'mirrored: x 584 is past the hearth');
-    assert.equal(stackSurfaceAt(st, 616, FLOOR - 50).y, piece.y - 20);
+    assert.deepEqual(restLines(piece)[1], { top: piece.y - 20, left: 574, right: 630 });
+    assert.equal(stackSurfaceAt(st, 571, FLOOR - 50).y, FLOOR, 'mirrored: x 571 is past the hearth');
+    assert.equal(stackSurfaceAt(st, 629, FLOOR - 50).y, piece.y - 20);
   });
 
   it('a stack on the hearth stays on the hearth when the room settles (not lifted to the mantel)', () => {
@@ -86,7 +87,7 @@ describe('#792 a Fireplace holds things on its hearth as well as its mantel', ()
     assert.equal(settleStacks(st, rows, 0), 0);
     piece.x = 700;
     assert.equal(settleStacks(st, rows, 0), 1);
-    assert.deepEqual({ x: rows[0].x, y: rows[0].y, on: rows[0].on }, { x: 700 - 12, y: piece.y - 29, on: piece.id });
+    assert.deepEqual({ x: rows[0].x, y: rows[0].y, on: rows[0].on }, { x: 700 - 27, y: piece.y - 29, on: piece.id });
   });
 
   it('the hearth stays a line players walk through (#772): only the mantel is stood on', () => {

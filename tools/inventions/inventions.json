@@ -10354,6 +10354,21 @@
    "why": "npc_fox.js 574-578 runs a leaving fox to spawner.x -/+ 500. The archive kept no spawner or Ranger coordinates, so preserveLayout puts the spawner 260 px inside the Ranger, and that exit took the fox 240 px out of the preserve in all 51 preserves (live chat, Amythien in Kobah Habitat). Ours: it runs to the Ranger and is gone there; with no Ranger (the fox demo) the source exit stays.",
    "ruling": "Austin 2026-12-04 (live chat)",
    "rows": []
+  },
+  {
+   "id": "firebox-opening-drop",
+   "title": "A Fireplace's hearth takes things let go anywhere over its drawn firebox opening, not only over the source plat",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "FIREBOX_OPENING, restLines"
+    }
+   ],
+   "why": "Glitch set a stack on the plat under the pointer only when x was inside the plat's ends (HandOfDecorator.as 1003-1008, PlatformLine.as getClosestToXYObject), and the firebox plat is 25 to 37 px wide in most styles against an opening drawn about 60 px wide, so the Fire Tabletop Decoration fell to the floor when let go over the visible firebox off its middle (live chat 2026-12-02, flask). Ours: each style's hearth reaches across its opening as drawn (measured on the @3x art at the hearth); things rest anywhere along it.",
+   "ruling": "Austin 2026-12-04 (live chat)",
+   "rows": []
   }
  ]
 }
