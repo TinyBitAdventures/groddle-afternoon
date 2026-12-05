@@ -131,7 +131,7 @@ describe('held keys (report 23)', () => {
 describe('Enter after walking (report 17)', () => {
   it('walking forgets the last thing used and a hover the pointer left behind', () => {
     assert.match(game, /function forgetInteractionFocus\(\) \{\n\s+recentInteractionTarget = null;\n\s+recentInteractionUntil = 0;\n\s+if \(hoverTarget && !gardenTend\) clearHoverGlow\(\);/);
-    const input = game.slice(game.indexOf('function handleInput() {'));
+    const input = game.slice(game.indexOf('function handleInput(dt = 1) {'));
     const forget = input.indexOf('if ((left || right) && (recentInteractionTarget || hoverTarget)) forgetInteractionFocus();');
     assert.ok(forget > 0 && forget < input.indexOf('if (avatarWalk && !climb.active) {'), 'raw keys only, before a walk steers');
   });
