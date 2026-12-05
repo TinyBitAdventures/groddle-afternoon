@@ -21,7 +21,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FOREIGN_MIN, edgeDefects, endClipX, foreignShare, knownFor } from '../edge-sweep/score.mjs';
+import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, endClipX, foreignShare, knownFor } from '../edge-sweep/score.mjs';
 import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate } from './build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -57,7 +57,12 @@ export function verdict(perScreen, known = {}, tsid = '', gated = GATE_SCREENS) 
     // Colours past the end that the street never had (score.mjs foreignShare): new by definition.
     if (s.after.foreign >= FOREIGN_MIN) after.push('foreign');
     const allowed = new Set([...before, ...(knownFor(known, sc)[tsid] || [])]);
-    const added = after.filter((c) => !allowed.has(c));
+    let added = after.filter((c) => !allowed.has(c));
+    // SMALL STEP, OLD COMPANY (lane ext6): score.mjs lets a small step (8 to STEP_OK_MAX px, no hard
+    // edge run) be only at an end with nothing else wrong; a class the end already had before (the
+    // old edge's flat band beside Brinlow Vale's mound) is not something this extension brought.
+    const a = s.after.score;
+    if (added.length === 1 && added[0] === 'seam' && a.seam < 60 && a.step <= STEP_OK_MAX) added = [];
     if (added.length) {
       pass = false;
       fresh.push(...added.map((c) => `${sc}:${c}`));

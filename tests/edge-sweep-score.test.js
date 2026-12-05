@@ -77,6 +77,28 @@ describe('edge sweep: a step at the join is a seam', () => {
   });
 });
 
+describe('edge sweep: LEVEL RUN, a clump is not a step (lane ext6, v0.95)', () => {
+  // Snowy bushes, roots and patch lobes past an extended end (Amerran Huddles, Lacier Landare, Tree
+  // Mas): an edge that lines up with a shifted neighbour for a gap and bends away is no lip.
+  const W = 400;
+  const H = 300;
+  const clump = (run) => picture(W, H, (x, y) => {
+    const lip = x < 200 ? (x >= 200 - run ? 140 : 140 - (200 - run - x) * 2) : (x < 200 + run ? 162 : 162 + (x - 200 - run) * 2);
+    return y < lip ? [120, 170, 210] : y < lip + 12 ? [70, 120, 40] : [120 + ((x * 3 + y * 7) % 20), 70, 40];
+  });
+  const geo = { endX: 200, stripX1: 399, y0: 0, y1: H, stepY0: 60, stepY1: 260 };
+  it('scores no step where the edge is level for only a gap or two either side', () => {
+    const img = clump(24);
+    assert.ok(scoreEdge(img, { ...geo, stepLevel: 1 }).step >= 20, 'the join\'s neighbours alone read it as a step');
+    const s = scoreEdge(img, geo);
+    assert.equal(s.step, 0, JSON.stringify({ step: s.step, steps: s.steps }));
+  });
+  it('still scores a lip that runs on level either side (Hechey Track)', () => {
+    const s = scoreEdge(clump(120), geo);
+    assert.ok(Math.abs(s.step - 22) <= 2, JSON.stringify({ step: s.step }));
+  });
+});
+
 describe('edge sweep: a slope is not a step', () => {
   it('lets a slanted edge past the end be (a grass patch, a sloping lip)', () => {
     const W = 400;
