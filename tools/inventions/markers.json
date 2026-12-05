@@ -1450,6 +1450,9 @@
     "invented: * stay Glitch's. tools/inventions/inventions.json entry": "remake-pace",
     "ours: * Ours (register G983, Austin 2026-11-17): players": "remake-pace"
   },
+  "public/js/pack-arrivals.js": {
+    "ours: * Ours, on top of that: the line that says what came": "pack-arrival-bag-line"
+  },
   "public/js/pack-flight.js": {
     "guess: /** Guessed float height (the client's CSS offset is lost):": "pack-flight-rise",
     "guess: in the client source: PACK_FLIGHT.risePx is the guessed stand-in": "pack-flight-rise",
@@ -2266,6 +2269,7 @@
     "ours: is zoomed out to 50%. Press Cmd+0 to reset it.\" Ours: Glitch was a": "zoomed-out-browser-hint"
   },
   "public/style.css": {
+    "ours: #1026 (ours, Modern): a bag something just went into lights": "pack-arrival-bag-line",
     "ours: #745 fast boot fallback (Austin 2026-11-28, ours; js/whats-new.js offerWhatsNewFallback): a": "whats-new-fast-boot-link",
     "ours: #782 the House Radio (ours; js/house-radio.js,": "ours-house-radio",
     "ours: #842 (Austin 2026-11-30, ours; js/map-places.js): a region's special places, a": "map-places",

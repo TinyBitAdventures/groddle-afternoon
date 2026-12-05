@@ -10654,6 +10654,32 @@
    ],
    "why": "Glitch had no timed grace: a jump was refused while `jumping`, and walking off a ledge left one jump for the air (hasJumpedSinceFloor) that only the floor re-armed (AvatarPhysicsHandler.as 204-214, 281-287, 731-746). The remake's buffer and coyote window are local control-feel comforts; since lane fly1205 the coyote jump is that same one jump, so a jump never re-arms it and mashing jump no longer flies.",
    "rows": []
+  },
+  {
+   "id": "pack-arrival-bag-line",
+   "title": "A stack that goes into a closed bag is named with its bag in the line that tells of it (\"(in your Bigger Green Bag)\"), and in Modern the bag's slot lights up briefly",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/pack-arrivals.js",
+     "symbol": "bagArrivals, noteArrivalLine, arrivalNote, ARRIVAL_NAME_MS, BAG_LIT_MS"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "the arrivals kept for the line"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "lightArrivedBags"
+    },
+    {
+     "file": "public/style.css",
+     "symbol": ".pack-slot.pack-bag-arrived (Modern)"
+    }
+   ],
+   "why": "#1026: a pack whose slots all hold bags puts what arrives into a bag, and a closed bag's stacks are not on the page. Glitch showed the move by flying the item's icon to the closed bag's slot (PackDisplayManager.as translateSlotCenterToGlobal 1039-1065, AnnouncementController.as 1310-1331), but its lines never named the bag. Lane bagline1205 names it and lights the slot; nothing changes where things go.",
+   "rows": []
   }
  ]
 }
