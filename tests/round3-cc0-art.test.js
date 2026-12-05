@@ -18,11 +18,11 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=8a20bfc4';
-import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=87251226';
-import { glitchLayerMatrix } from '../public/js/street-render.js?v=7bab7372';
-import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=37410ac7';
-import * as esq from '../public/js/quest-rooms/esquibeth.js?v=c86d4115';
+import { FLOORS, RAINBOW_ART, radiantLayout, rainbowY, room as glareRoom } from '../public/js/quest-rooms/radiant-glare.js?v=d9607796';
+import { room as lightRoom } from '../public/js/quest-rooms/light-perspective.js?v=f14dd954';
+import { glitchLayerMatrix } from '../public/js/street-render.js?v=6b789413';
+import { FLOOR_WASH, MOON, VOYAGE_DECOS, VOYAGE_FLOOR, VOYAGE_OWL, VOYAGE_STONE, VOYAGE_STUMP, VOYAGE_W, WASHING, WASHING_LINE, violetMatrix, voyageGroundPlan } from '../public/js/purple-journey-scene.js?v=99b00297';
+import * as esq from '../public/js/quest-rooms/esquibeth.js?v=592d82e4';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from '../public/js/quest-rooms/esquibeth-art.js?v=69de54da';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

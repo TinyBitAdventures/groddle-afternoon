@@ -42,10 +42,10 @@ import {
 } from '../graves-mp.js?v=4e19fd71';
 import { HELL_SPRITES } from '../hell.js?v=e64460bc';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=8d7a8f4e';
-import { standOnFeet } from '../sprite-feet.js?v=84ad991e';
-import { hellFeature } from './hell-feature.js?v=db1f824d';
-import { hellTicketsFeature } from './hell-tickets-feature.js?v=5b087560';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=612c749b';
+import { standOnFeet } from '../sprite-feet.js?v=e5e4d168';
+import { hellFeature } from './hell-feature.js?v=c5d3ee82';
+import { hellTicketsFeature } from './hell-tickets-feature.js?v=0aee92e7';
 
 export const GRAVES_MP_FEATURE_ID = 'graves-mp';
 const CLASS_ID = 'graveside_marker';

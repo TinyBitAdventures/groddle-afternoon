@@ -17,8 +17,8 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
-import { FEATURES } from '../public/js/features/index.js?v=05dd890a';
-import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
+import { FEATURES } from '../public/js/features/index.js?v=8bf32fd1';
+import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { groupHallStreetFeature, hallLevelOf } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
 import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=8e607cd9';

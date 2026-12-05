@@ -114,13 +114,13 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('Note Pole: Place is its way down (note_pole.js canDrop {ok: 0})', async () => {
-    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=1b6acb8b');
+    const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=b8bfbae5');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note_pole'), 'Use Place to set the Note Pole down.');
     assert.equal(homeStreetMpFeature.packDropBlockReason('note'), null);
   });
 
   it('fox bait and brushes drop anywhere but a Preserve', async () => {
-    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=f24f41ed');
+    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=a2f88c8f');
     // No street loaded: not a Preserve.
     assert.equal(foxesFeature.packDropBlockReason('fox_bait'), null);
     assert.equal(foxesFeature.packDropBlockReason('fox_brush'), null);

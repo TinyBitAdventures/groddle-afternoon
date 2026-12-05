@@ -23,9 +23,9 @@ import { GAME_DIR, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import {
   EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_SOUND, normaliseEmitter, calmEmitter, emitterPool, effectsCost,
   createRumbleClock, rumbleShare, rumbleEnvelope, createStreetEffects, seededRandom,
-} from '../public/js/street-effects.js?v=33d3df32';
-import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=9f717765';
-import { useDraftArt } from '../public/js/builder/draft-play.js?v=53130386';
+} from '../public/js/street-effects.js?v=c20b7add';
+import { zoneEffectsFeature } from '../public/js/features/zone-effects-feature.js?v=e7a7e296';
+import { useDraftArt } from '../public/js/builder/draft-play.js?v=6ca62d0c';
 import { run, effectOps, rumbleOps, effectsReport, placeOps, ladderTiling, LADDER_TILINGS } from '../tools/builder/cli.mjs';
 import * as textures from '../public/js/textures.js?v=612c749b';
 import { installNewArt } from '../public/js/builder/new-art.js?v=e13c0169';

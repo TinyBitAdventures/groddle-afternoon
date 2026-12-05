@@ -29,8 +29,8 @@ import { noteWoodCare } from '../public/js/woodcutting.js?v=528f6fef';
 import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=d2daed62';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=c1f847fe';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
-import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=0a548cd4';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=1b5c6e62';
+import { normalizeAchievementSnapshot } from '../public/js/player-save.js?v=7f9e71e5';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

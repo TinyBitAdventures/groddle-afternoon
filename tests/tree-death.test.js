@@ -40,10 +40,10 @@ import {
   useBottle,
 } from '../public/js/tree-poison.js?v=909e3004';
 import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=d3c48c0f';
-import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { FEATURES } from '../public/js/features/index.js?v=05dd890a';
-import { adoptedPlan } from '../public/js/features/patches-feature.js?v=cadafb89';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=cadafb89';
+import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
+import { FEATURES } from '../public/js/features/index.js?v=8bf32fd1';
+import { adoptedPlan } from '../public/js/features/patches-feature.js?v=3410daf4';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=3410daf4';
 import {
   decorateTreeVerbs,
   streetTreeIndex,

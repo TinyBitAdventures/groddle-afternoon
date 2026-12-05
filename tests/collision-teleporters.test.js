@@ -12,7 +12,7 @@ import { AINT_THAT_DRY_TSID, CHITI_TIGA_TSID, HARRISA_HARA_TSID, SHIM_SHIRI_TSID
 import { SNOWED_IN_TSID as REBUILT_SNOWED_IN_TSID } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=e9938eba';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=f1f6c55a';
-import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=a1151641';
+import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

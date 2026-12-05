@@ -25,10 +25,10 @@ import {
   hasBuff,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from '../public/js/buffs.js?v=d51ed3ea';
-import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=97d00649';
-import { applyRewards } from '../public/js/quests.js?v=7667f985';
-import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=0a548cd4';
+} from '../public/js/buffs.js?v=fa5aa157';
+import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=146d5b90';
+import { applyRewards } from '../public/js/quests.js?v=d0178b0a';
+import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=7f9e71e5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

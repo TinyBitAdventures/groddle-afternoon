@@ -12,8 +12,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STUCK_TEXT, bareCommand, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
-import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=e33dda67';
-import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=a1151641';
+import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=61da75ac';
+import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
 import { TRAP_JUMPS, renderTraps, trapLinesOf } from '../tools/ecology/build-street-traps.mjs';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=e9938eba';
 import { validateShippedStreet } from '../public/js/builder/validate.js?v=0e80560b';
@@ -61,7 +61,9 @@ let clock = 1_000_000;
 
 describe('/stuck hint: the floors it knows', () => {
   it('lists Level 3 West\'s pit and leaves out Piene Question, whose ladders are in reach of a jump', () => {
-    assert.deepEqual(Object.keys(STREET_TRAPS[LEVEL_3_WEST]).sort(), ['_pl1271533147724', '_pl1271533157246', '_pl1278705608815', 'pl1271537898408', 'plat_1335378574757']);
+    // #987: the six ledges west of the pit trap a new player's jump (0.7105) under Glitch's air control.
+    assert.deepEqual(Object.keys(STREET_TRAPS[LEVEL_3_WEST]).sort(), ['_pl1271036952035', '_pl1271036952067', '_pl1271036952088', '_pl1271036952130', '_pl1271531412304', '_pl1271531415433',
+      '_pl1271533147724', '_pl1271533157246', '_pl1278705608815', 'pl1271537898408', 'plat_1335378574757']);
     assert.equal(STREET_TRAPS[PIENE], undefined);
   });
 
@@ -174,7 +176,7 @@ describe('/stuck hint: the floors it knows', () => {
 
   it('asks about feet on the floor and the jump you have now', () => {
     const lines = trapLinesOn(street(LEVEL_3_WEST), STREET_TRAPS);
-    assert.equal(lines.length, 5);
+    assert.equal(lines.length, 11);
     assert.equal(onTrapFloor(lines, { x: 2250, y: 966, onGround: true }, 0.7105), true);
     assert.equal(onTrapFloor(lines, { x: 2250, y: 966, onGround: true }, 1), true);
     assert.equal(onTrapFloor(lines, { x: 2250, y: 966, onGround: true }, 1.05), false, 'High Jumper III, spinach');

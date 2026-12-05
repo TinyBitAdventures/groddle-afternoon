@@ -14,7 +14,7 @@ import { gameFiles, gameText } from '../tools/build-economy.mjs';
 import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=ef57cd3c';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 
-import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=2db15225';
+import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=25fa97ee';
 import { createIconState, pickUpIcon, placeIcon } from '../public/js/giant-icons.js?v=7cd59228';
 import { GNOME_CLASS } from '../public/js/garden-gnome.js?v=47493894';
 import { NOTE_POLE_CLASS } from '../public/js/home-street-mp.js?v=d421c9ae';

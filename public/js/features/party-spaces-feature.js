@@ -85,8 +85,8 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../party-spaces.js?v=d5aca8a6';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=8d7a8f4e';
+} from '../party-spaces.js?v=a0e9506c';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { readVisitScene } from '../neighbours-mp.js?v=e767e235';
 import { STREET_INDEX } from '../street-loader.js?v=b8ea30df';
 import { isNeighbourSceneTsid } from '../neighbours.js?v=13f35acd';
