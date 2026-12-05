@@ -518,7 +518,10 @@ export function spiritBobY(nowMs, phaseMs = 0, bob = SPIRIT_BOB) {
  * PURE: whether a spirit in this clip takes the bob: only while it floats (the lead's call on Austin's "match
  * it", 12-05). The Groddle, Firebog and Ix spirits float in every clip; the Uralia spirit never takes it: asleep
  * it rests on the ground (groundIdle), and off the ground its hover art bobs by itself (raise, hoverIdle,
- * hoverTalk, hoverCry, lower).
+ * hoverTalk, hoverCry, lower). Checked in the art (refs1205 sheet_vmotion, 12-05): no Firebog or Ix state rests on
+ * the ground or bobs by itself. The Firebog lantern hangs its vines from a body that holds its height (top 0..1,
+ * the vine tips swing 8 px: idle_move, talk, idle_cry, medium and large alike); the Ix spirit's head holds its
+ * height while its tentacle tips wave 4 px clear of the ground line (idle; talk nods the head 4 px).
  */
 export function spiritBobs(variant, clip) {
   void clip;
