@@ -2797,11 +2797,11 @@
   ]
  },
  "release": {
-  "game": "0.94.0",
+  "game": "0.95.0",
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5348,
+  "commits": 5355,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2843,6 +2843,11 @@
     "date": "2026-12-05",
     "kind": "fix",
     "text": "WebKit tests run again after Arch's woff2 1.0.3"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A Sno Cone dropped online can be bemoaned for its iMG, and melts after 30 minutes"
    },
    {
     "date": "2026-12-05",
@@ -2898,21 +2903,6 @@
     "date": "2026-12-05",
     "kind": "new",
     "text": "Roof hatches in flat-roofed houses too, and out onto the roof with no frame at the door (#1008, #1009)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A saved GPS route to a street no road reaches goes on load (#1018)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A spirit resting on the ground does not bob (I362)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Max Luck doubles a shuck's seeds, as in Glitch"
    }
   ]
  },
