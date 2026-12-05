@@ -35,7 +35,8 @@ import { cpus } from 'node:os';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
 import { GAME_DIR } from '../repos.mjs';
-import { reachStreet, streetBuff, STAND_STEP } from '../../public/js/builder/reach-graph.js?v=464b3cc1';
+import { reachStreet, streetBuff, STAND_STEP } from '../../public/js/builder/reach-graph.js?v=780a1110';
+import { gravityFlipStreets } from '../builder/validator-context.mjs';
 
 /** Jump multiplier for the reach run: the best triple jump (movement.js rawTripleJumpMultiplier 1.8). */
 export const UNREACHED_JUMP = 1.8;
@@ -76,6 +77,8 @@ export function overlapRuns(a, b) {
 export const PLAIN_NOTE = 'Stand runs a plain jump does not reach from any arrival (a new player, no triple jump; tools/ecology/build-unreached-floors.mjs); the planner keeps rocks and quoins off them.';
 const ECOLOGY = join(GAME_DIR, 'public/assets/content/street-ecology.json');
 const json = (p) => JSON.parse(readFileSync(p, 'utf8'));
+/** #1019: the gut tubes, where the player turns gravity over (the reach model steps the flip). */
+const FLIP_STREETS = gravityFlipStreets();
 
 /** Why the model is only approximate on a street (calibrate.mjs approximateWhy). */
 function approximate(street) {
@@ -119,7 +122,7 @@ export function unreachedFloorsBoth(street, arrivals) {
     const key = `${jump}:${tripleJump}`;
     if (seenJump.has(key)) continue;
     seenJump.add(key);
-    const r = reachStreet(street, arr, { buff: { ...b, jump }, tripleJump });
+    const r = reachStreet(street, arr, { buff: { ...b, jump }, tripleJump, gravityFlip: FLIP_STREETS.has(street.tsid) });
     // Nothing stands: the arrivals are broken, not the floors (PHY-001); list nothing.
     if (!r.arrivals.some((a) => a.stands)) return null;
     const mine = {};

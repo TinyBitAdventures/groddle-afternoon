@@ -102,6 +102,7 @@ import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.j
 import { partySpaceForStreet } from '../party-spaces.js?v=a0e9506c';
 import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=6f5a3b6a';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';
 export const LIGHT_BEAM_CLASS = 'light_beam';
@@ -469,9 +470,7 @@ function startRun(engine, street, def) {
     prevX: null,
     pinned: false,
     arrivalChecked: false,
-    ceilings: def.ceilings
-      ? new Set((street.platforms || []).filter((pl) => pl.pc_perm == null || Number(pl.pc_perm) === 1).map((pl) => pl.id))
-      : null,
+    ceilings: def.ceilings ? gutCeilingIds(street) : null,
     signs: [],
     signData: null,
   };
@@ -544,8 +543,7 @@ function respawn(engine, msg) {
 }
 
 function avatarHeight(p) {
-  const h = Math.abs(Number(p.height) || 0);
-  return h >= 16 && h <= 160 ? h * 0.85 : BODY_H;
+  return gutBodyHeight(p.height, BODY_H);
 }
 
 /**
@@ -571,13 +569,6 @@ function clampCeiling(engine, p, height) {
   }
 }
 
-function ceilingYAt(pl, x) {
-  const x0 = Math.min(pl.x1, pl.x2);
-  const x1 = Math.max(pl.x1, pl.x2);
-  if (x < x0 || x > x1) return null;
-  return x1 > x0 ? pl.y1 + ((pl.y2 - pl.y1) * (x - pl.x1)) / (pl.x2 - pl.x1) : pl.y1;
-}
-
 /**
  * Reversed gravity (the gut tubes' gravity -1, Purplysa's x-0.1 pads): as in
  * the client (AvatarAnimationState, AvatarPhysicsHandler) the avatar stays
@@ -593,26 +584,8 @@ function stepInverted(engine, p, height) {
     run.pinned = false;
     return false;
   }
-  const head = p.y - height;
-  const prevHead = run.prevY == null ? null : run.prevY - height;
-  let best = null;
-  for (const pl of engine.platforms || []) {
-    if (!run.ceilings.has(pl.id)) continue;
-    const y = ceilingYAt(pl, p.x);
-    if (y == null) continue;
-    if (run.pinned && y >= head - 12 && y <= head + 28) {
-      if (best == null || Math.abs(y - head) < Math.abs(best - head)) best = y;
-    } else if (p.vy < 0 && prevHead != null && prevHead >= y - 2 && head < y) {
-      if (best == null || y > best) best = y;
-    }
-  }
-  if (best != null && p.vy <= 0.5) {
-    p.y = best + height;
-    p.vy = 0;
-    run.pinned = true;
-  } else {
-    run.pinned = false;
-  }
+  // The hold itself is gut-gravity.js pinToCeiling, which the reach graph steps too (#1019).
+  pinToCeiling(run, p, height, engine.platforms, run.ceilings);
   return true;
 }
 
@@ -633,7 +606,7 @@ function flipGravity(engine) {
   const flip = run?.def?.gravityToggle;
   if (!flip || engine.busy() || engine.transientInstance()) return false;
   const now = performance.now();
-  if (now - (run.flippedAt || -1e9) < 300) return false;
+  if (now - (run.flippedAt || -1e9) < GRAVITY_FLIP_GAP_MS) return false;
   run.flippedAt = now;
   const inverted = locationEventsApi.gravity() < 0;
   fireAll(engine, [inverted ? flip.normal : flip.invert], 'flip');

@@ -58,3 +58,13 @@ export function shippedStreetFiles() {
   const dir = pub('assets/streets');
   return readdirSync(dir).filter((f) => /^[GL][A-Z0-9]+\.json$/.test(f) && !isZoneTsid(f.slice(0, -5))).map((f) => [f.replace(/\.json$/, ''), join(dir, f)]);
 }
+
+/**
+ * #1019: the streets whose gravity a player turns over at will (puzzle-triggers.json defs with a
+ * gravityToggle: the gut tubes), by tsid (G form). The reach model steps them with the flip
+ * (reach-graph.js `gravityFlip`); everywhere else gravity is the street's own.
+ */
+export function gravityFlipStreets() {
+  const defs = JSON.parse(readFileSync(pub('assets/content/puzzle-triggers.json'), 'utf8')).streets || {};
+  return new Set(Object.entries(defs).filter(([, d]) => d?.gravityToggle).map(([t]) => `G${String(t).slice(1)}`));
+}

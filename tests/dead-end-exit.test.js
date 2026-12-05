@@ -21,7 +21,7 @@ import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzl
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=44a61cab';
 import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=9a8ecd68';
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=dceed1a0';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=a14ecb2c';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=76e8a42c';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=5bd93de7';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=e831d3b2';
 import { interrogationRoomFeature } from '../public/js/features/interrogation-room-feature.js?v=f47aa9b7';

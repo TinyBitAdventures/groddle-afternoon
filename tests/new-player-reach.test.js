@@ -38,7 +38,7 @@ import { join } from 'node:path';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=c2032552';
 import { avatarHitBox, behindFloor, boxesTouch } from '../public/js/reach.js?v=4a16bf56';
 import { verbRange } from '../public/js/walk-over.js?v=2e13eecb';
-import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=464b3cc1';
+import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=780a1110';
 import { QUOIN_REACH_MOVES, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=d7c4e3ec';
 import { rockShapeSheet } from '../public/js/mining.js?v=4b23301a';
 import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=a0f4449d';
@@ -59,7 +59,7 @@ import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
-import { shippedStreetFiles } from '../tools/builder/validator-context.mjs';
+import { gravityFlipStreets, shippedStreetFiles } from '../tools/builder/validator-context.mjs';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => JSON.parse(readFileSync(join(root, rel), 'utf8'));
@@ -67,6 +67,7 @@ const ecology = read('public/assets/content/street-ecology.json');
 const index = read('public/assets/streets/index.json').streets;
 setStreetEcologyCatalog(ecology);
 
+const FLIP_STREETS = gravityFlipStreets();
 const FULL = process.env.GRODDLE_REACH_FULL === '1';
 const HUBS = (process.env.GRODDLE_REACH_HUBS || '').split(',').map((s) => s.trim()).filter(Boolean);
 /** How far across a standing spot is looked for (a running jump carries about 250 px before it lands). */
@@ -113,7 +114,8 @@ function approximate(street) {
  * Each answers 'stand', 'jump' or null.
  */
 function streetReach(street, arrivals) {
-  const r = reachStreet(street, arrivals);
+  // #1019: on the gut tubes the player turns gravity over at will, as the planner's catalog has it.
+  const r = reachStreet(street, arrivals, { gravityFlip: FLIP_STREETS.has(street.tsid) });
   const world = streetWorld(street);
   const plats = platformsScreen(street);
   const stands = [];

@@ -17,6 +17,13 @@
  *    every 48 px.
  * 4. Breadth-first search from each arrival; the reverse graph from the exits finds traps; a
  *    widest-path search keeps each route's tightest margin.
+ * 5. `gravityFlip` (the gut tubes, #1019): a player turns gravity over at any moment (Space, Up
+ *    and Down; every jump key flips as it jumps, so there is no plain jump), and reversed the head
+ *    holds on the source ceilings (gut-gravity.js, the game's own rule). Ceiling points every 8 px
+ *    along each ceiling; from a floor a jump that flips, flipped back after GRAVITY_FLIP_GAP_MS or
+ *    later or never; a walk-off flipped in the air; along a ceiling a held walk; from a ceiling a
+ *    flip back down, and flipped again in the fall. The bend boxes that turn a traveller over
+ *    are not modelled (a flip undoes each one).
  *
  * Limits (also in every report header, REACH_LIMITS): plain jump only (no triple jump, no coyote
  * time, no jump buffer); mid-air steering is "hold toward" only; fixed 60 fps steps; items, NPCs
@@ -29,6 +36,7 @@ import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMA
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=6c28eb4a';
 import { physicsMultipliers } from '../location-events.js?v=961d1578';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
+import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=6f5a3b6a';
 
 export const STAND_STEP = 8;
 export const JUMP_STEP = 16;
@@ -85,7 +93,7 @@ export function streetBuff(street) {
  * (tools/ecology/build-unreached-floors.mjs); off, the plain-jump model of REACH_LIMITS.
  * `maxFrames`: a longer arc than MAX_FRAMES, for a place whose falls take longer (tests/room-traps.test.js).
  */
-export function streetWorld(street, { buff = null, scale = null, tripleJump = false, maxFrames = null } = {}) {
+export function streetWorld(street, { buff = null, scale = null, tripleJump = false, maxFrames = null, gravityFlip = false } = {}) {
   const b = streetBuff(street);
   const lines = platformsScreen(street);
   const W = streetWidth(street);
@@ -149,6 +157,8 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
     // #817: a room taller than a 6 s fall (the falling room's slow 9,000 px drop) gives its own arc length.
     maxFrames: Number.isFinite(maxFrames) && maxFrames > MAX_FRAMES ? maxFrames : null,
     ground: (x, y, vy) => avatarGround(col(x), x, y, vy, { street, bottom, fallback: bottom }),
+    // #1019: a street whose gravity the player turns over (the gut tubes' gravityToggle).
+    flip: gravityFlip ? { ceilings: gutCeilingIds(street), height: gutBodyHeight(GUT_AVATAR_HEIGHT * (scale || b.scale), 34) } : null,
   };
   return world;
 }
@@ -191,6 +201,60 @@ export function runArc(world, body, { dir = 0, airJumpAt = -1, record = false, m
     if (b.y > world.H + 400) break;
   }
   return { points, landed: null, minY, frames: maxFrames };
+}
+
+/** GRAVITY_FLIP_GAP_MS in 60 fps frames: the soonest a second flip follows the first. */
+export const FLIP_GAP_FRAMES = Math.ceil((GRAVITY_FLIP_GAP_MS * 60) / 1000);
+
+/**
+ * PURE (#1019): one arc on a street whose gravity the player turns over (world.flip). `inverted`:
+ * gravity reversed at the start; `flips`: the frames it turns over (Space, Up or Down, at least
+ * FLIP_GAP_FRAMES apart); `pinned`: the head starts pressed on a ceiling. Reversed, the frame is the
+ * game's: the shared stepper with the feature's ceilings (ceilings off, the street's top and
+ * bottom), then the hold on the source ceilings (gut-gravity.js pinToCeiling, puzzles-feature.js
+ * stepInverted). Ends when the feet land on a stand point the right way up (`landed`, `node`) or,
+ * reversed after the last flip, when the avatar has rested two frames against a ceiling or the
+ * street's top (`rest`, `pinned`). `walk`: hold `dir` to the end instead, calling `onPin(x, y)` on
+ * each frame the head is held on a ceiling (a walk along it), until it stops moving.
+ */
+export function flipArc(world, body, { dir = 0, inverted = false, flips = [], pinned = false, launch = false, walk = false, onPin = null, maxFrames = world.maxFrames || MAX_FRAMES } = {}) {
+  const fl = world.flip;
+  const b = { x: body.x, y: body.y, vx: body.vx || 0, vy: body.vy || 0, onGround: Boolean(body.onGround), accelPerc: body.accelPerc || 0 };
+  const state = { pinned: Boolean(pinned), prevY: b.y };
+  const up = { ...world.buff, gravity: -(world.buff.gravity ?? 1) };
+  const last = flips.length ? Math.max(...flips) : -1;
+  let minY = b.y;
+  let left = !b.onGround;
+  let still = 0;
+  for (let f = 0; f < maxFrames; f += 1) {
+    if (flips.includes(f)) {
+      inverted = !inverted;
+      if (!inverted) state.pinned = false;
+    }
+    steerBody(b, dir, world.buff, 1, { onGround: b.onGround || (launch && f === 0) });
+    const x0 = b.x;
+    const y0 = b.y;
+    stepAvatar(b, { buff: inverted ? up : world.buff, platforms: world.col(b.x), barriers: world.barriers, worldW: world.W, worldH: inverted ? world.H : 0, bodyScale: world.scale, ceilings: !inverted, ground: world.ground });
+    if (inverted) pinToCeiling(state, b, fl.height, world.col(b.x), fl.ceilings);
+    state.prevY = b.y;
+    if (b.y < minY) minY = b.y;
+    if (!b.onGround) left = true;
+    if (!inverted && b.onGround && left) {
+      const node = world.onLand ? world.onLand(b.x, b.y) : 0;
+      if (node >= 0 && !walk) return { landed: { x: b.x, y: b.y }, minY, frames: f + 1, node };
+      left = false;
+    }
+    if (!inverted || f < last) continue;
+    if (walk) {
+      if (state.pinned && onPin) onPin(b.x, b.y);
+      still = Math.abs(b.x - x0) < 0.05 && Math.abs(b.y - y0) < 0.05 ? still + 1 : 0;
+      if (still >= 10) break;
+      continue;
+    }
+    still = Math.abs(b.y - y0) < 0.01 ? still + 1 : 0;
+    if (still >= 2) return { landed: null, rest: { x: b.x, y: b.y }, pinned: state.pinned, minY, frames: f + 1 };
+  }
+  return { landed: null, rest: null, minY, frames: maxFrames };
 }
 
 /**
@@ -597,9 +661,9 @@ export function buildReachGraph(street, opts = {}) {
       ...(spec?.kind === 'hop' ? { hopY: spec.y ?? null, jump: Boolean(spec.jump) } : {}),
     } : null);
   };
-  // 2. Jumps from every 16 px and from each end.
+  // 2. Jumps from every 16 px and from each end (on a flip street every jump flips: section 5).
   lineNodes.forEach((ln) => {
-    if (!ln) return;
+    if (!ln || world.flip) return;
     const every = Math.max(1, Math.round(JUMP_STEP / STAND_STEP));
     for (let k = 0; k < ln.count; k += 1) {
       if (k % every !== 0 && k !== ln.count - 1) continue;
@@ -620,12 +684,13 @@ export function buildReachGraph(street, opts = {}) {
       const start = { x: g.x[end], y: g.y[end], vx: side * speed, vy: 0, onGround: true, accelPerc: speed === max ? runUpPerc(world.buff, max) : 0 };
       const fall = runArc(world, start, { dir: speed === max ? side : 0 });
       addLanding(end, fall, { kind: 'fall', start, dir: speed === max ? side : 0 });
-      const airFrames = Math.min(fall.frames, 60);
+      const airFrames = world.flip ? 0 : Math.min(fall.frames, 60);
       for (let f = 0; f < airFrames; f += 4) {
         addLanding(end, runArc(world, start, { dir: side, airJumpAt: f }), { kind: 'air', start, airJumpAt: f, dir: side });
       }
     }
   }
+  if (world.flip) addFlipEdges({ world, g, lines, lineNodes, dangling, addLanding, roomAt, runSpeed, keepSpecs: opts.keepSpecs === true });
   // 3. Ladders.
   const ladders = [];
   for (const wall of world.walls) {
@@ -669,6 +734,117 @@ export function buildReachGraph(street, opts = {}) {
   }
   g.freeze();
   return { world, graph: g, lineNodes, ladders, nearestOn, landingNode };
+}
+
+/** Flip-back frames tried after a flip (the soonest a second flip comes, and later). */
+const FLIP_BACK_AT = Object.freeze([FLIP_GAP_FRAMES, 30, 45]);
+/** Frames into a walk-off a flip is tried at. */
+const FLIP_IN_AIR_AT = Object.freeze([4, 12, 24]);
+
+/**
+ * Section 5 (#1019): the flip edges of a street whose gravity the player turns over (world.flip).
+ * Ceiling points (kind 'c') every STAND_STEP along each source ceiling, the feet where the game
+ * holds them under it; edges from floors and walk-offs up to ceilings and back, along ceilings,
+ * and from ceilings down to floors.
+ */
+function addFlipEdges({ world, g, lines, lineNodes, dangling, addLanding, roomAt, runSpeed, keepSpecs }) {
+  const { ceilings, height } = world.flip;
+  const ceilNodes = lines.map(() => null);
+  lines.forEach((p, i) => {
+    if (!ceilings.has(p.id) || p.x1 === p.x2) return;
+    const a = Math.max(24, Math.min(p.x1, p.x2));
+    const z = Math.min(world.W - 24, Math.max(p.x1, p.x2));
+    if (z < a) return;
+    const first = g.x.length;
+    let count = 0;
+    for (let x = a; ; x += STAND_STEP) {
+      const xx = Math.min(x, z);
+      g.node(xx, ceilingYAt(p, xx) + height, i, 'c');
+      count += 1;
+      if (x >= z) break;
+    }
+    ceilNodes[i] = { first, count, x0: a, x1: z };
+  });
+  /** The ceiling point a body is held at: a ceiling over its head within 2 px. */
+  const pinNode = (x, y) => {
+    let best = -1;
+    let bestD = 2.5;
+    for (const p of world.gcol(x)) {
+      const cn = ceilNodes[p.index];
+      if (!cn) continue;
+      const cy = ceilingYAt(p, x);
+      if (cy == null) continue;
+      const d = Math.abs(cy + height - y);
+      if (d >= bestD) continue;
+      bestD = d;
+      best = cn.first + Math.max(0, Math.min(cn.count - 1, Math.round((x - cn.x0) / STAND_STEP)));
+    }
+    return best;
+  };
+  const detail = (from, kind, dir, extra = {}) => (keepSpecs ? { kind, from, x: g.x[from], y: g.y[from], dir, ...extra } : null);
+  /** Where an arc that ends reversed comes to: a ceiling point, or from the street's top a flip back down. */
+  const toRest = (from, r, spec) => {
+    if (!r.rest) return;
+    if (r.pinned) {
+      const n = pinNode(r.rest.x, r.rest.y);
+      if (n >= 0) g.edge(from, n, Infinity, detail(from, 'flip', spec.dir, { to: n, lx: r.rest.x, ly: r.rest.y }));
+      return;
+    }
+    for (const dir of [-1, 0, 1]) {
+      addLanding(from, flipArc(world, { x: r.rest.x, y: r.rest.y }, { dir, inverted: true, flips: [FLIP_GAP_FRAMES] }), { kind: 'flip', dir });
+    }
+  };
+  /** An arc that flips at `at` (and back FLIP_BACK_AT later, or never). */
+  const flipBoth = (from, body, { dir, inverted, at, launch = false, pinned = false }) => {
+    toRest(from, flipArc(world, body, { dir, inverted, flips: [at], launch, pinned }), { dir });
+    for (const back of FLIP_BACK_AT) {
+      addLanding(from, flipArc(world, body, { dir, inverted, flips: [at, at + back], launch, pinned }), { kind: 'flip', dir });
+    }
+  };
+  // From floors: every jump key flips as it jumps (a standing jump each way and straight up, a running one).
+  const jumpV = JUMP_SPEED * world.buff.jump;
+  const every = Math.max(1, Math.round(JUMP_STEP / STAND_STEP));
+  lineNodes.forEach((ln) => {
+    if (!ln) return;
+    for (let k = 0; k < ln.count; k += 1) {
+      if (k % every !== 0 && k !== ln.count - 1) continue;
+      const s = ln.first + k;
+      const specs = [[0, 0], [-1, 0], [1, 0]];
+      for (const dir of [-1, 1]) specs.push([dir, dir * runSpeed(roomAt(s, dir))]);
+      for (const [dir, vx] of specs) {
+        const body = { x: g.x[s], y: g.y[s], vx, vy: jumpV, onGround: false, accelPerc: vx ? runUpPerc(world.buff, vx) : 0 };
+        flipBoth(s, body, { dir, inverted: false, at: 0, launch: true });
+      }
+    }
+  });
+  // Walking off a free end, flipped in the air.
+  const max = WALK_MAX * world.buff.speed;
+  for (const [end, side] of dangling) {
+    for (const speed of [max, 1]) {
+      const body = { x: g.x[end], y: g.y[end], vx: side * speed, vy: 0, onGround: true, accelPerc: speed === max ? runUpPerc(world.buff, max) : 0 };
+      for (const at of FLIP_IN_AIR_AT) flipBoth(end, body, { dir: speed === max ? side : 0, inverted: false, at });
+    }
+  }
+  // From ceilings: a held walk along it, a flip back down (and over again in the fall).
+  ceilNodes.forEach((cn) => {
+    if (!cn) return;
+    for (let k = 0; k < cn.count; k += 1) {
+      const c = cn.first + k;
+      const body = { x: g.x[c], y: g.y[c], vx: 0, vy: 0, onGround: false };
+      for (const dir of [-1, 1]) {
+        const seen = new Set();
+        flipArc(world, body, { dir, inverted: true, pinned: true, walk: true, onPin: (x, y) => {
+          const n = pinNode(x, y);
+          if (n >= 0 && n !== c && !seen.has(n)) { seen.add(n); g.edge(c, n, Infinity, detail(c, 'ceiling', dir, { to: n })); }
+        } });
+      }
+      if (k % every !== 0 && k !== cn.count - 1) continue;
+      for (const dir of [-1, 0, 1]) {
+        addLanding(c, flipArc(world, body, { dir, inverted: true, pinned: true, flips: [0] }), { kind: 'flip', dir });
+        for (const back of FLIP_BACK_AT) toRest(c, flipArc(world, body, { dir, inverted: true, pinned: true, flips: [0, back] }), { dir });
+      }
+    }
+  });
 }
 
 /** A barrier stops a walk from xa to xb at feet y (the stepper's own rule, blockBarrierCrossing). */
