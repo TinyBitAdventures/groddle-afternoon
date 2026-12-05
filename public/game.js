@@ -9765,9 +9765,13 @@ function createSpriteOutline(source, opts = {}) {
 function clearHoverGlow() {
   if (!hoverTarget) return;
   const t = hoverTarget;
-  dropRims(t._hoverGlow);
+  const rims = t._hoverRimOn ? t._hoverGlow : null;
   t._hoverGlow = null;
   t._hoverRimOn = false;
+  hoverTarget = null;
+  // hl1205: the rim goes back to the reach glow when the thing is still in reach, so a walk that
+  // lets go of the mouse's focus (forgetInteractionFocus) never leaves it rimless for a frame.
+  if (!handBackHoverRims(t, rims)) dropRims(rims);
   if (app?.canvas) {
     app.canvas.dataset.hoverTarget = '';
     app.canvas.dataset.hoverRims = '';
@@ -9777,7 +9781,6 @@ function clearHoverGlow() {
   // pointer came over it dropped a Chicken or Piggy that had walked up or down a slope since
   // (game.js followWalkFloor) into the ground or the air (lane CHICKLOOP, Austin 2026-11-01).
   if (t.sprite && !t.sprite.destroyed) t.sprite.tint = 0xffffff;
-  hoverTarget = null;
   hoverByPointer = false;
 }
 
@@ -9826,9 +9829,10 @@ function syncHoverRims() {
   const has = Boolean(target._hoverRimOn);
   if (want && (!has || rimsStale(target._hoverGlow, target))) {
     dropRims(target._hoverGlow);
-    // The reach glow's rim gives way to the hover's (#669: one rim per thing).
-    dropReachGlow(target);
-    target._hoverGlow = addTargetRims(target);
+    // #669: one rim per thing. hl1205: the hover takes over the reach glow's rim rather than
+    // dropping it and drawing its own (Glitch kept one glow per sprite, set once: TSSprite.as glow
+    // 59-64; a mouse-over only set has_mouse, LocationItemstackView.as 665-668).
+    target._hoverGlow = takeReachGlow(target) || addTargetRims(target);
     target._hoverRimOn = true;
   } else if (!want && has) {
     dropRims(target._hoverGlow);
@@ -9905,6 +9909,35 @@ function dropReachGlow(target) {
   reachGlows.delete(target);
   dropRims(rims);
 }
+/** The reach glow's line in canvas data (QA): the glowing classes. */
+function syncReachGlowLine() {
+  const line = [...reachGlows.keys()].map((t) => t.classId || '').join(',');
+  if (app?.canvas && app.canvas.dataset.reachGlow !== line) app.canvas.dataset.reachGlow = line;
+}
+/**
+ * hl1205 (Austin 2026-12-05): one rim per thing, with one owner. The hover takes the reach glow's
+ * rims (still tracing the thing's art) and hands them back when it lets go (handBackHoverRims), as
+ * Glitch's MiddleGroundRenderer glowed what the avatar touched and swept the rest each step
+ * (_findInteractionSprites 1092-1131), whatever the mouse did. Deleting the rim on a mouse-over and
+ * leaving the next one to the 150 ms re-read blinked it while walking and moving the mouse.
+ */
+function takeReachGlow(target) {
+  const rims = reachGlows.get(target);
+  if (!rims) return null;
+  reachGlows.delete(target);
+  syncReachGlowLine();
+  if (!rimsStale(rims, target)) return rims;
+  dropRims(rims);
+  return null;
+}
+/** The hover's rims back to the reach glow, when the thing glows in reach without the hover. */
+function handBackHoverRims(target, rims) {
+  if (!rims?.length || reachGlows.has(target) || !entityLayer || entityLayer.destroyed) return false;
+  if (rimsStale(rims, target) || !reachGlowWanted().includes(target)) return false;
+  reachGlows.set(target, rims);
+  syncReachGlowLine();
+  return true;
+}
 /** No reach glow: a phone (its chips name things), before the start, under a menu, an act, a mode or a move. */
 function reachGlowOff() {
   if (TOUCH_PHONE || !state.started || menuTarget || currentAction || isScreenFxBlocking()) return true;
@@ -9927,8 +9960,7 @@ function updateReachGlow(now = performance.now()) {
     const want = new Set(reachGlowWanted());
     for (const t of [...reachGlows.keys()]) if (!want.has(t) || rimsStale(reachGlows.get(t), t)) dropReachGlow(t);
     for (const t of want) if (!reachGlows.has(t) && entityLayer && !entityLayer.destroyed) reachGlows.set(t, addTargetRims(t));
-    const line = [...reachGlows.keys()].map((t) => t.classId || '').join(',');
-    if (app?.canvas && app.canvas.dataset.reachGlow !== line) app.canvas.dataset.reachGlow = line;
+    syncReachGlowLine();
     syncHoverRims();
     syncPostGlow();
   }
@@ -15220,6 +15252,7 @@ function playGameEventSound(counter) {
 function unregisterTarget(target) {
   if (!target) return;
   if (hoverTarget === target) clearHoverGlow();
+  dropReachGlow(target);
   interactables = interactables.filter((entry) => entry !== target);
   if (target.sprite?.parent) target.sprite.parent.removeChild(target.sprite);
   if (target.sprite && !target.sprite.destroyed) target.sprite.destroy({ children: true });
