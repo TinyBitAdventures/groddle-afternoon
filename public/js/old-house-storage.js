@@ -100,26 +100,67 @@ export function isTrophyCaseClass(cls) {
 }
 
 /**
- * #919 (Austin 2026-12-02): a trophy let go over a trophy case in Decorate said nothing and stood on
- * the floor in front of it. Now it stays where it was and this says how a case works (its Open,
- * bag_trophycase_base verbs.open).
+ * #1017 (Austin 2026-12-05; #919 before it): a trophy let go on a trophy case, carried in Decoration
+ * Mode or dragged from the pack, goes in the case's next open slot (casePut, as the case's Open puts
+ * one). Ours: Glitch's case took trophies only through its Open (bag_trophycase_base verbs.open,
+ * TrophyCaseDialog.as); arranging stays there. A case is a plank (the Ok one 283 x 34) with its
+ * trophies standing on top, so a drop counts from the case's art up to a trophy's height over it
+ * (the trophy's own, at least CASE_DROP_RISE, the 50 px they are shown at: placeTrophies).
  */
-export const TROPHY_CASE_HINT = 'Click the case and choose Open to arrange your trophies.';
+export const CASE_DROP_RISE = 50;
+
+/** A case's catch box for drops: its art `b` ({ x, y, w, h }) and `rise` over its top. */
+export function caseDropBox(b, rise = CASE_DROP_RISE) {
+  const r = Math.max(0, Number(rise) || 0);
+  return b ? { x: b.x, y: b.y - r, w: b.w, h: b.h + r } : null;
+}
+
+/** How far over a case a piece `cls` `h` tall still counts as let go on it: a trophy its height (at least CASE_DROP_RISE), anything else CASE_DROP_RISE. */
+export function caseDropRise(cls, h) {
+  return caseTakes(cls) ? Math.max(CASE_DROP_RISE, Math.round(Number(h) || 0)) : CASE_DROP_RISE;
+}
 
 /**
- * The trophy case a trophy (`cls`, `h` tall) let go at room point `at` falls on: its feet or its
- * middle inside a case's bounds (`boundsOf(item)` → { x, y, w, h }). `pieces` front-most first.
- * Null for anything else, or off every case.
+ * The trophy case a piece `h` tall let go at room point `at` falls on (any piece: a non-trophy is
+ * told why it does not go in): its feet or its middle inside a case's catch box (caseDropBox of
+ * `boundsOf(item)` → { x, y, w, h }, `rise` over it). `pieces` front-most first; `exclude` the id
+ * of the piece carried (a case moved over itself). Null off every case.
  */
-export function trophyCaseUnderDrop(cls, at, h, pieces, boundsOf) {
-  if (!isTrophyDecor(cls) || !at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return null;
+export function trophyCaseAtDrop(at, h, pieces, boundsOf, { exclude = null, rise = CASE_DROP_RISE } = {}) {
+  if (!at || !Number.isFinite(at.x) || !Number.isFinite(at.y)) return null;
   const points = [at, { x: at.x, y: at.y - Math.max(0, Number(h) || 0) / 2 }];
   for (const item of pieces || []) {
-    if (!isTrophyCaseClass(item?.classTsid)) continue;
-    const b = boundsOf(item);
+    if (!isTrophyCaseClass(item?.classTsid) || (exclude != null && item.id === exclude)) continue;
+    const b = caseDropBox(boundsOf(item), rise);
     if (b && points.some((p) => p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h)) return item;
   }
   return null;
+}
+
+/** The trophy case a trophy (`cls`) let go at `at` goes in (trophyCaseAtDrop), or null for anything else. */
+export function trophyCaseUnderDrop(cls, at, h, pieces, boundsOf) {
+  return caseTakes(cls) ? trophyCaseAtDrop(at, h, pieces, boundsOf, { rise: caseDropRise(cls, h) }) : null;
+}
+
+/** Ours (#1017): the words for a drop on a case. */
+export const CASE_DROP_TEXT = Object.freeze({
+  // While a trophy is held over a case it can go in.
+  dropTip: 'Drop to put it on show',
+  // `decorating`: the case's Open is not offered in Decoration Mode (home-storage-feature draw).
+  full: (decorating = false) => (decorating ? 'This trophy case is full. Leave Decorate and open it to take one down.' : 'This trophy case is full. Open it to take one down.'),
+  put: (trophy, caseName) => `You put the ${trophy} on show in your ${caseName}.`,
+});
+
+/**
+ * Whether a drop of `cls` on case `row` goes in: { ok, slot } (the next open slot), or refused with
+ * reason not_trophy (it lands where it was let go, with OLD_STORAGE_TEXT.onlyTrophies) or full.
+ */
+export function caseDropPlan(row, cls, { decorating = false } = {}) {
+  if (!isTrophyCaseClass(row?.classTsid)) return { ok: false, reason: 'not_case' };
+  if (!caseTakes(cls)) return { ok: false, reason: 'not_trophy', msg: OLD_STORAGE_TEXT.onlyTrophies };
+  const slot = normalizeCaseTrophies(row.classTsid, row.trophies).indexOf(null);
+  if (slot < 0) return { ok: false, reason: 'full', msg: CASE_DROP_TEXT.full(decorating) };
+  return { ok: true, slot };
 }
 
 export function isOldSdbClass(cls) {

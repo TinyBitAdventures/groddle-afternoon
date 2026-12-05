@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c0f1d187';
+import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=28555b3b';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=612c749b';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=831d28e1';
@@ -54,8 +54,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=93483eba';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=e767e235';
-import { homesFeature } from './homes-feature.js?v=52b0f306';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=4f9f2575';
+import { homesFeature } from './homes-feature.js?v=7276f845';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -88,7 +88,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayCopies,
-} from '../home-storage.js?v=2b8a08cf';
+} from '../home-storage.js?v=8b3b438a';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -100,7 +100,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=4de90fef';
+} from '../old-house-storage.js?v=ce3eea6e';
 import {
   closeStorageWindow,
   openCabinetWindow,
@@ -1507,6 +1507,23 @@ export const homeStorageFeature = {
     drawnKey = '';
     refreshVisit(engine);
     return null;
+  },
+
+  /**
+   * #1017: a trophy dropped on one of your trophy cases (homes-feature) goes in its next open slot
+   * the way the case's Open puts one (casePut from furniture storage, then saved and redrawn; an open
+   * case window shows it). The trophy must be in furniture storage already. Returns casePut's answer.
+   */
+  homeCaseFill(uid, cls, engine) {
+    const row = ownRow(uid);
+    if (!row || !isTrophyCaseClass(row.classTsid)) return { ok: false, reason: 'not_case' };
+    const res = casePut(ownState().decor, row, cls);
+    if (!res.ok) return res;
+    last = `case:${row.id}:${normalizeCaseTrophies(row.classTsid, row.trophies).map((c) => c || '-').join('/')}`;
+    changed(engine);
+    if (win?.kind === 'trophycase' && win.uid === row.id) win.handle.update({ display: normalizeCaseTrophies(row.classTsid, row.trophies), stored: privateTrophies(ownState().decor) });
+    publish(engine);
+    return res;
   },
 
   verbsFor(target, engine) {
