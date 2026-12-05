@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { flamingGrinderFreeCrushes } from '../public/js/buff-triggers.js?v=c9d5d1d3';
-import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=bb1c3e11';
+import { buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=a6aae440';
 import { applyBuff, createBuffState, hasBuff, removeBuff, tickBuffs } from '../public/js/buffs.js?v=fa5aa157';
 import {
   RECIPE_CATALOG,

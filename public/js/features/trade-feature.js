@@ -73,7 +73,7 @@ import {
   goodsWithHeldTags,
 } from '../trade.js?v=79c6ea5b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { beginDrag, registerDropTarget } from '../drop-targets.js?v=d5325567';
+import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=93483eba';
 
 export const TRADE_FEATURE_ID = 'trade';

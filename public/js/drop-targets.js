@@ -29,6 +29,11 @@
 
 const targets = new Map();
 let drag = null;
+/**
+ * #1014: the touch lifts installed ({ end, holding }). A drag that begins ends every other lift
+ * first, its picture with it, as Glitch's Cursor.as startDragWith called endDrag() before a new drag.
+ */
+const lifts = new Set();
 let overNow = null; // { target, res }
 let mark = null; // the document element whose dataset carries the QA marks
 
@@ -64,11 +69,16 @@ export function currentDrag() {
   return drag;
 }
 
-/** A drag begins: every target hears start (an unfinished one ends first). */
-export function beginDrag(stack, { input = 'mouse' } = {}) {
+/**
+ * A drag begins: every target hears start (an unfinished one ends first, and #1014 any touch lift
+ * other than `lift`, the one starting it, with its ghost).
+ */
+export function beginDrag(stack, { input = 'mouse', lift = null } = {}) {
+  for (const l of lifts) if (l !== lift && l.holding()) l.end();
   if (drag) endDrag();
   if (!stack?.cls && stack?.from === 'pack') return null;
   drag = { stack, input };
+  dragHeardAt = Date.now();
   for (const t of ordered()) t.start?.(drag);
   setMark('dropOver', '');
   return drag;
@@ -186,6 +196,41 @@ export function installDropRegistry(doc = globalThis.document) {
   });
   // A source redrawn by its own drop is gone from the page, so its dragend may never bubble here: the drop ends the drag too.
   doc.addEventListener('dragend', () => endDrag());
+  // #1014 watchdog: a mouse drag hears the browser's drag events (drag at the source, dragover under the
+  // pointer) several times a second until it ends; one that has heard none for 5 s has no pointer
+  // left (a source refused or gone, its dragend lost) and ends, so no drag state outlives it.
+  const hear = () => { dragHeardAt = Date.now(); };
+  doc.addEventListener('drag', hear, true);
+  doc.addEventListener('dragover', hear, true);
+  doc.addEventListener('dragstart', hear, true);
+  if (!dragWatch) {
+    const view = doc.defaultView || globalThis;
+    dragWatch = view.setInterval?.(() => {
+      if (drag?.input === 'mouse' && Date.now() - dragHeardAt > MOUSE_DRAG_SILENT_MS) endDrag();
+    }, 1000) || null;
+    dragWatch?.unref?.();
+  }
+}
+
+/** #1014: when a mouse drag last heard a drag event, and the one watchdog timer. */
+let dragHeardAt = 0;
+let dragWatch = null;
+
+/** #1014: a mouse drag that hears no drag event this long has lost its pointer and ends. */
+export const MOUSE_DRAG_SILENT_MS = 5000;
+
+/**
+ * #1014: every touch lift lets go (no drop): the street changed, the page went to the background.
+ * Returns how many were holding.
+ */
+export function endTouchLifts() {
+  let n = 0;
+  for (const l of lifts) {
+    if (!l.holding()) continue;
+    n += 1;
+    l.end();
+  }
+  return n;
 }
 
 /**
@@ -197,6 +242,8 @@ export function installDropRegistry(doc = globalThis.document) {
 export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350, doc = globalThis.document } = {}) {
   if (!box || !doc) return () => {};
   let touch = null;
+  /** #1014: when a finger last came down on the box (a native drag soon after is that finger's). */
+  let fingerAt = -Infinity;
   const end = () => {
     if (!touch) return;
     const t = touch;
@@ -204,11 +251,17 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
     clearTimeout(t.timer);
     t.ghost?.remove?.();
     onEnd?.(t.slot, t.on);
-    if (t.on && drag) endDrag();
+    if (t.on && drag?.input === 'touch') endDrag();
   };
+  const lift = { end: () => end(), holding: () => Boolean(touch) };
+  lifts.add(lift);
   const atPoint = (x, y) => dropPoint(doc, x, y, doc.elementFromPoint?.(x, y) || null);
   const down = (event) => {
-    if (event.pointerType !== 'touch' || touch) return;
+    if (event.pointerType !== 'touch') return;
+    fingerAt = Date.now();
+    // #1014: a lift whose finger never came up (its pointerup taken by the browser's own drag) no longer
+    // holds every later touch: a new finger ends it first, ghost and drag with it (Cursor.as startDragWith).
+    if (touch) end();
     const slot = event.target?.closest?.(selector);
     if (!slot || !box.contains(slot)) return;
     const t = { slot, id: event.pointerId, x: event.clientX, y: event.clientY, on: false, ghost: null };
@@ -216,13 +269,14 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
     t.timer = setTimeout(() => {
       if (touch !== t) return;
       const stack = stackOf(slot);
-      if (!stack) {
+      // #1014: the browser's own drag took the finger: no lift.
+      if (!stack || t.native) {
         touch = null;
         return;
       }
       t.on = true;
       onLift?.(slot);
-      beginDrag(stack, { input: 'touch' });
+      beginDrag(stack, { input: 'touch', lift });
       const r = slot.getBoundingClientRect();
       const ghost = slot.cloneNode?.(true);
       if (ghost) {
@@ -262,7 +316,30 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
   // Lifted, the finger drags the stack: no scrolling, no long-press menu, no native drag on top.
   const noScroll = (event) => { if (touch?.on) event.preventDefault(); };
   const noMenu = (event) => { if (touch) event.preventDefault(); };
-  const noNative = (event) => { if (touch?.on) event.preventDefault(); };
+  /**
+   * #1014: a finger's long press on a draggable slot is the browser's own drag on Android (about 400 ms,
+   * ahead of the 350 ms lift on a busy phone), which then owns the finger: no pointerup or pointercancel
+   * reaches the page. A finger's native drag is refused here and goes no further (the slot's own
+   * dragstart never hears it, so no is-dragging and no drag); the lift carries the stack instead.
+   */
+  const noNative = (event) => {
+    const finger = Boolean(touch) || Date.now() - fingerAt < NATIVE_TOUCH_DRAG_MS || event.sourceCapabilities?.firesTouchEvents === true;
+    if (!finger) return;
+    event.preventDefault();
+    event.stopPropagation?.();
+    if (touch && !touch.on) touch.native = true;
+  };
+  // A native drag that went ahead anyway (not cancelable) ends the lift when it ends.
+  const nativeEnd = () => { if (touch) end(); };
+  // #1014 watchdog: no finger left on the screen (the last touch event lists none), or the page hidden:
+  // the lift has no pointer and lets go.
+  // (A moment later: a lift's own pointerup, dispatched with the touchend, drops it first.)
+  const fingers = (event) => {
+    const t = touch;
+    if (!t || (event.touches?.length ?? 1) !== 0) return;
+    setTimeout(() => { if (touch === t) end(); }, 250);
+  };
+  const hidden = () => { if (doc.visibilityState === 'hidden') end(); };
   box.addEventListener('pointerdown', down);
   box.addEventListener('pointermove', move);
   box.addEventListener('touchmove', noScroll, { passive: false });
@@ -270,8 +347,13 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
   box.addEventListener('dragstart', noNative, true);
   doc.addEventListener('pointerup', up);
   doc.addEventListener('pointercancel', cancel);
+  doc.addEventListener('dragend', nativeEnd, true);
+  doc.addEventListener('touchend', fingers, { capture: true, passive: true });
+  doc.addEventListener('touchcancel', fingers, { capture: true, passive: true });
+  doc.addEventListener('visibilitychange', hidden);
   return () => {
     end();
+    lifts.delete(lift);
     box.removeEventListener?.('pointerdown', down);
     box.removeEventListener?.('pointermove', move);
     box.removeEventListener?.('touchmove', noScroll, { passive: false });
@@ -279,8 +361,15 @@ export function touchLift(box, { selector, stackOf, onLift, onEnd, holdMs = 350,
     box.removeEventListener?.('dragstart', noNative, true);
     doc.removeEventListener?.('pointerup', up);
     doc.removeEventListener?.('pointercancel', cancel);
+    doc.removeEventListener?.('dragend', nativeEnd, true);
+    doc.removeEventListener?.('touchend', fingers, { capture: true, passive: true });
+    doc.removeEventListener?.('touchcancel', fingers, { capture: true, passive: true });
+    doc.removeEventListener?.('visibilitychange', hidden);
   };
 }
+
+/** #1014: a native drag this soon after a finger came down on a lift's box is that finger's (refused). */
+export const NATIVE_TOUCH_DRAG_MS = 1500;
 
 /** A pack slot's stack, as the mouse and the touch lift both carry it. */
 export function packStackOf(slot, extra = {}) {

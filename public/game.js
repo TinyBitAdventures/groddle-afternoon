@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=69f6625d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1d74cb6b';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=79177f92';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -566,7 +566,7 @@ import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e83
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=831d28e1';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
-import { beginDrag, currentDrag, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=d5325567';
+import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
 import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/gain-float.js?v=caf16853';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
@@ -1245,7 +1245,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=faace8b3';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=80a5cb4d';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -7260,6 +7260,9 @@ function renderPackRow(box, slots, opts = {}) {
       // a trade, another player (G332), a home's boxes and rooms, a plot and a thing on the street each
       // take it up in their own start, and the touch lift (setupPackDrops) carries the same stack.
       slot.addEventListener('dragstart', (event) => {
+        // #1014: a drag refused (a finger's native drag: the touch lift carries the stack) starts nothing:
+        // no is-dragging (a see-through stack), no drag holding the pack bar or the camera.
+        if (event.defaultPrevented) return;
         closePackPopover();
         if (event.dataTransfer) {
           event.dataTransfer.effectAllowed = 'move';
@@ -29415,6 +29418,9 @@ function clearWorldEntities({ keepWindows = false } = {}) {
   heldKeys.releaseAll('street');
   // #679 (Austin 2026-11-25): a held stick stops at the new street; its finger re-pressed the keys each frame.
   touchControls?.releaseStick?.();
+  // #1014: no lift or drag carries over to the new street (its ghost, the held pack bar, the pinned camera).
+  endTouchLifts();
+  endDrag();
   clearHoverGlow();
   releaseSignpostFocus();
   clearSignpostBoardHover();

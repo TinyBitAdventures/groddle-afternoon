@@ -6,7 +6,7 @@
  */
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=4e2084b6';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=c3c20fce';
 import { stackMaxOf } from '../public/js/pack-slots.js?v=831d28e1';
 
 function fakeEngine(inv) {

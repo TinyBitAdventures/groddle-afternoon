@@ -26,7 +26,7 @@ import { isBagClass } from '../pack-slots.js?v=831d28e1';
 import { dropFor, dropTip } from '../world-drop.js?v=1e5a6cfc';
 import { canUseTool } from '../tools.js?v=4fd24b95';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
-import { registerDropTarget } from '../drop-targets.js?v=d5325567';
+import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedStack, markDragged } from '../drag-stack.js?v=93483eba';
 
 export const WORLD_DROP_FEATURE_ID = 'world-drop';

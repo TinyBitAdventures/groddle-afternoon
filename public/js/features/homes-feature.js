@@ -113,8 +113,8 @@ import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=831d28e1';
-import { registerDropTarget } from '../drop-targets.js?v=d5325567';
-import { showWorldDropTip } from './world-drop-feature.js?v=13cb6586';
+import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
+import { showWorldDropTip } from './world-drop-feature.js?v=d9882bda';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=93483eba';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {

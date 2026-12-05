@@ -41,7 +41,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=4fd24b95';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=2b8a08cf';
 import { stackMaxOf } from '../pack-slots.js?v=831d28e1';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=84e73e21';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=9bbd61bf';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { floorYAt } from '../group-hall-lot.js?v=6105c82c';
 import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=56149591';
@@ -69,7 +69,7 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=83ab42ed';
-import { hallRoomScene } from './homes-feature.js?v=91606881';
+import { hallRoomScene } from './homes-feature.js?v=5aa7c60b';
 import { drawTowerExit } from './home-tower-feature.js?v=15dc420c';
 import { enterHall } from './group-hall-street-feature.js?v=58ff941e';
 

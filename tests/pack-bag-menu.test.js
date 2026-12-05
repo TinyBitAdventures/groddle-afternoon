@@ -44,7 +44,7 @@ describe('a bag slot opens its Options', () => {
     assert.match(bagBlock, /event\.pointerType === 'touch' \|\| event\.pointerType === 'pen'\) return;/);
     // The bar's own long press (setupPackDrops, R9: the drop registry's touchLift) lifts the slot after the hold.
     assert.match(fnSource('setupPackDrops'), /touchLift\(bar, \{/);
-    assert.match(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/js/drop-targets.js'), 'utf8'), /t\.timer = setTimeout\(\(\) => \{[\s\S]*beginDrag\(stack, \{ input: 'touch' \}\);/);
+    assert.match(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/js/drop-targets.js'), 'utf8'), /t\.timer = setTimeout\(\(\) => \{[\s\S]*beginDrag\(stack, \{ input: 'touch', lift \}\);/);
   });
 
   it('opens the same popover as the tray\'s Options, anchored to that bag', () => {

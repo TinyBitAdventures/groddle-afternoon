@@ -27,7 +27,7 @@
 
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=de434291';
 import { bindContextTrigger } from './context-menu.js?v=80c8984b';
-import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=d5325567';
+import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=1d3855c2';
 
 const CSS = `
 .hst-win { position: fixed; z-index: calc(var(--z-panel) - 1); left: 50%; top: calc(max(64px, 9vh) + var(--safe-t, 0px)); transform: translateX(-50%);
@@ -468,6 +468,8 @@ export function openCabinetWindow(opts) {
     return s ? { from: 'cabinet', grid, index: i, cls: s.classTsid, count: s.count } : null;
   };
   grid.addEventListener('dragstart', (e) => {
+    // #1014: a finger's native drag is refused (touchLift below carries the stack): no drag from it.
+    if (e.defaultPrevented) return;
     const b = e.target?.closest?.('[data-hst-slot]');
     const stack = cabinetStack(b);
     if (!stack) return;
