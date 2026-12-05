@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=57be6e35';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=b695918d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=85598fc3';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=15cd8c6e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=49f1b706';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=c3c9e42d';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -794,7 +794,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=b8ea30df';
 import { loadStreetExt } from './js/street-ext.js?v=2bc8e39a';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=9c48e1e7';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=53130386';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=269d9e9a';
@@ -835,7 +835,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=7a27f949';
+} from './js/street-render.js?v=7bab7372';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -946,7 +946,7 @@ import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './j
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=9e12f889';
-import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=5a383b85';
+import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=f1f5e7f7';
 import './js/classic/classic-zoom.js?v=3029dcb8';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
@@ -1206,7 +1206,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=b95237
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=ede427f2';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=f8954b11';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1244,12 +1244,12 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=bd4e8fa8';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=21075c6a';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
-import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=217623af';
+import { markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=b7de69ac';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
@@ -1263,7 +1263,7 @@ import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, set
 import * as textureUrls from './js/textures.js?v=8d7a8f4e';
 import { setLazySheets } from './js/sprite-sheets.js?v=0497a3e3';
 import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
-import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=1e2b129a';
+import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e59a2edd';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
@@ -1287,7 +1287,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=a7d7a071'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3207fa94';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=86c209c5';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=84ad991e';
@@ -9937,7 +9937,7 @@ const READBACK_FAIL = new URLSearchParams(location.search).get('readback') === '
 function motionPreference() {
   try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ? 'reduce' : ''; } catch { return ''; }
 }
-/** #1000: the backend Pixi started ('webgl' | 'webgpu') and whether it is not the one asked for (main sets them). */
+/** #1000: the backend Pixi started ('webgl' | 'webgpu' | 'canvas') and whether it is not the one asked for (main sets them). */
 let rendererUsed = '';
 let rendererFallback = false;
 function runRenderProbe() {
@@ -37330,8 +37330,9 @@ async function main() {
     gcFrequency: 5000,
   });
   // #1000: Pixi 8 takes WebGPU without a word when the browser gives no WebGL (the preference is only the first
-  // try); the game plays on, says so once (js/renderer-fallback.js, after the arrival line) and the report's
-  // device line reads "webgpu (fallback)". QA: canvas data renderer, rendererFallback.
+  // try), and Canvas 2D when it gives no GPU at all; the game plays on, says so once (js/renderer-fallback.js,
+  // after the arrival line) and the report's device line reads "webgpu (fallback)" or "canvas (fallback)".
+  // QA: canvas data renderer, rendererFallback.
   rendererUsed = rendererBackend(app.renderer);
   rendererFallback = rendererFellBack(rendererPreference(), rendererUsed);
   app.canvas.dataset.renderer = rendererUsed;
@@ -39656,7 +39657,7 @@ async function main() {
         notice: (text) => toast(text, ZOOM_HINT_MS),
       }), 2500);
     }
-    // #1000: on a backup renderer (Pixi fell back to WebGPU), one notice a session says how to get WebGL back,
+    // #1000: on a backup renderer (Pixi fell back to WebGPU or Canvas 2D), one notice a session says how to get WebGL back,
     // after the arrival lines (a burst would cut Classic's growl short).
     {
       const store = sessionStore(window);

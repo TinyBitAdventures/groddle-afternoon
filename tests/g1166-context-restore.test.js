@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { redrawCachedTextures } from '../public/js/pixi-fixes.js?v=0f42b75e';
-import { renderProbeLine } from '../public/js/render-probe.js?v=1e2b129a';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=c1ca402d';
+import { renderProbeLine } from '../public/js/render-probe.js?v=e59a2edd';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=a59c29ff';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');

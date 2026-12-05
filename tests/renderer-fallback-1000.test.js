@@ -1,19 +1,23 @@
 /**
  * #1000 (Yen, Austin's call 2026-12-04): sprites drawn wrong after Chrome turned WebGL off for the site. The game
- * asks Pixi for WebGL and Pixi 8 quietly fell back to WebGPU. Now the game plays on and says so once a session
- * ("Your browser has turned off WebGL for this site, ..."), in Modern and Classic, a click closes it, never on
- * ?renderer=webgpu; and the report's device line reads "webgpu (fallback)" so the check digest shows it.
+ * asks Pixi for WebGL, and Pixi 8 quietly falls back: to WebGPU when only WebGL is gone, to its Canvas 2D renderer
+ * when the browser has turned the whole GPU off (the 12-05 reproduction: a crash-looping GPU process leaves
+ * getContext('webgl') and requestAdapter() both null). Now the game plays on and says so once a session ("Your
+ * browser has turned off WebGL for this site, ..."), in Modern and Classic, a click closes it, never on
+ * ?renderer=webgpu; and the report's device line names the real renderer, "webgpu (fallback)" or
+ * "canvas (fallback)", so the check digest shows it.
  *
- * Browser part: Chrome with WebGL turned off (--disable-webgl) and WebGPU on, at 1536x897, solo. Holds the
- * browser lock, one hold per case (each under 55 s once the lock is taken; the case's time allows for the wait).
+ * Browser part, 1536x897, solo: Chrome with WebGL off and WebGPU on (Modern, ?renderer=webgpu), and Chrome with
+ * the GPU off (no WebGL, no WebGPU: Modern and Classic). Holds the browser lock, one hold per case (each under
+ * 55 s once the lock is taken; the case's time allows for the wait).
  */
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import {
   RENDERER_FALLBACK_TEXT, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, rendererFellBack,
-} from '../public/js/renderer-fallback.js?v=217623af';
-import { renderProbeLine } from '../public/js/render-probe.js?v=1e2b129a';
+} from '../public/js/renderer-fallback.js?v=b7de69ac';
+import { probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=e59a2edd';
 
 const root = join(import.meta.dirname, '..');
 const { openBrowser } = await import('../tools/qa/browser.mjs');
@@ -25,6 +29,8 @@ describe('#1000 a renderer Pixi fell back to', () => {
   it('rendererBackend and rendererFellBack: WebGPU when WebGL was asked for is a fallback', () => {
     assert.equal(rendererBackend({ name: 'webgl', gl: {} }), 'webgl');
     assert.equal(rendererBackend({ name: 'webgpu' }), 'webgpu');
+    assert.equal(rendererBackend({ name: 'canvas' }), 'canvas', 'no GPU at all: Pixi\'s Canvas 2D renderer');
+    assert.equal(rendererFellBack('webgl', 'canvas'), true);
     assert.equal(rendererBackend({ gl: {} }), 'webgl');
     assert.equal(rendererBackend(null), '');
     assert.equal(rendererFellBack('webgl', 'webgpu'), true);
@@ -39,6 +45,7 @@ describe('#1000 a renderer Pixi fell back to', () => {
     markRendererFallbackShown(store);
     assert.equal(rendererFallbackDue({ asked: 'webgl', used: 'webgpu', store }), null, 'once a session');
     assert.equal(rendererFallbackDue({ asked: 'webgl', used: 'webgl', store: memStore() }), null);
+    assert.equal(rendererFallbackDue({ asked: 'webgl', used: 'canvas', store: memStore() }), RENDERER_FALLBACK_TEXT, 'Canvas 2D too');
     assert.equal(rendererFallbackDue({ asked: 'webgpu', used: 'webgpu', store: memStore() }), null, '?renderer=webgpu');
     assert.equal(rendererFallbackDue({ asked: 'webgpu', used: 'webgl', store: memStore() }), null, '?renderer=webgpu on a browser with none');
     const throwing = { get() { throw new Error('refused'); }, set() { throw new Error('refused'); } };
@@ -48,7 +55,13 @@ describe('#1000 a renderer Pixi fell back to', () => {
     assert.match(rendererFallbackHtml(), /<button type="button"[^>]*>Got it<\/button>/, 'a button: the card takes the click that closes it');
   });
 
-  it('the device line says "webgpu (fallback)"', () => {
+  it('the device line names the renderer: "webgpu (fallback)", "canvas (fallback)"', () => {
+    const fake = (name) => ({ name, resolution: 1, extract: { pixels: () => ({ pixels: new Uint8Array([255, 0, 255, 255]) }) } });
+    const PIXI = { RenderTexture: { create: () => ({ destroy() {} }) }, Graphics: class { rect() { return this; } fill() { return this; } destroy() {} } };
+    const r = (name) => Object.assign(fake(name), { render() {} });
+    assert.equal(probeRenderTexture(PIXI, r('canvas'), { fallback: true }).api, 'canvas', 'not "webgpu" for a renderer without GL');
+    assert.equal(probeRenderTexture(PIXI, r('webgpu')).api, 'webgpu');
+    assert.match(renderProbeLine(probeRenderTexture(PIXI, r('canvas'), { fallback: true })), / · canvas \(fallback\)$/);
     const probe = { ok: true, plain: true, api: 'webgpu', gl: '', resolution: 1 };
     assert.match(renderProbeLine({ ...probe, fallback: true }), / · webgpu \(fallback\)$/);
     assert.match(renderProbeLine(probe), / · webgpu$/);
@@ -60,9 +73,14 @@ describe('#1000 a renderer Pixi fell back to', () => {
  * Boots /play/ in a Chrome without WebGL; returns what the canvas and the notices say, whether Got it closed
  * the notice, and whether the session remembers it.
  */
-async function boot(query, { expectNotice = true } = {}) {
+/** Chrome with WebGL off and WebGPU on: Pixi takes WebGPU. */
+const NO_WEBGL = ['--disable-webgl', '--disable-3d-apis', '--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU'];
+/** Chrome with the GPU off (no WebGL, no WebGPU), as after a GPU crash loop: Pixi takes Canvas 2D. */
+const NO_GPU = ['--disable-gpu', '--disable-webgl', '--disable-3d-apis', '--disable-features=WebGPU'];
+
+async function boot(query, { expectNotice = true, extra = NO_WEBGL } = {}) {
   const server = await startServer({ root: join(root, 'public'), port: 0 });
-  const { browser, close } = await openBrowser({ label: '#1000 renderer fallback', extra: ['--disable-webgl', '--disable-3d-apis', '--enable-unsafe-webgpu', '--enable-features=Vulkan,WebGPU'] });
+  const { browser, close } = await openBrowser({ label: '#1000 renderer fallback', extra });
   const kill = setTimeout(() => close(), 55000);
   try {
     const page = await browser.newPage({ viewport: { width: 1536, height: 897 } });
@@ -104,8 +122,8 @@ async function boot(query, { expectNotice = true } = {}) {
   }
 }
 
-describe('#1000 in the game, WebGL turned off', () => {
-  it('Modern: WebGPU, the notice that Got it closes, once a session, the line says fallback', { timeout: 240000 }, async () => {
+describe('#1000 in the game, WebGL or the whole GPU turned off', () => {
+  it('WebGL off, Modern: WebGPU, the notice that Got it closes, once a session, the line says fallback', { timeout: 240000 }, async () => {
     const { first, closed, session } = await boot('');
     assert.equal(first.renderer, 'webgpu');
     assert.equal(first.fallback, '1');
@@ -117,16 +135,29 @@ describe('#1000 in the game, WebGL turned off', () => {
     assert.equal(session, '1', 'marked for the session (rendererFallbackDue: not again)');
   });
 
-  it('Classic: the same notice on the growl line, Got it closes it', { timeout: 240000 }, async () => {
-    const { first, closed } = await boot('&ui=classic');
+  it('GPU off, Modern: Canvas 2D, the same notice, the line says "canvas (fallback)"', { timeout: 240000 }, async () => {
+    const { first, closed, session } = await boot('', { extra: NO_GPU });
+    assert.equal(first.renderer, 'canvas');
+    assert.equal(first.fallback, '1');
+    assert.match(first.line, /canvas \(fallback\)/);
+    assert.doesNotMatch(first.line, /webgpu/);
+    assert.equal(first.notice, RENDERER_FALLBACK_TEXT);
+    assert.equal(closed, true);
+    assert.equal(session, '1');
+  });
+
+  it('GPU off, Classic: the notice on the growl line, Got it closes it', { timeout: 240000 }, async () => {
+    const { first, closed } = await boot('&ui=classic', { extra: NO_GPU });
     assert.equal(first.ui, 'classic');
+    assert.equal(first.renderer, 'canvas');
+    assert.match(first.line, /canvas \(fallback\)/);
     assert.equal(first.notice, RENDERER_FALLBACK_TEXT, 'on the growl line');
     assert.equal(first.log, true);
     assert.equal(first.logButton, false);
     assert.equal(closed, true, 'Got it closes the growl line');
   });
 
-  it('?renderer=webgpu: asked for, so no notice and no fallback', { timeout: 240000 }, async () => {
+  it('WebGL off, ?renderer=webgpu: asked for, so no notice and no fallback', { timeout: 240000 }, async () => {
     const { first } = await boot('&renderer=webgpu', { expectNotice: false });
     assert.equal(first.renderer, 'webgpu');
     assert.equal(first.fallback, '0');

@@ -94,7 +94,9 @@ export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
       out.maxRenderbuffer = Number(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)) || 0;
     } catch { /* a lost context */ }
   } else {
-    out.api = 'webgpu';
+    // #1000 (repro 12-05): a browser that has turned the whole GPU off gives neither WebGL nor WebGPU, and
+    // Pixi 8 boots its Canvas 2D renderer: the line names it ("canvas"), not "webgpu".
+    out.api = renderer?.name === 'canvas' ? 'canvas' : 'webgpu';
   }
   const one = (stencil) => {
     let rt = null;
@@ -129,7 +131,8 @@ export function probeRenderTexture(PIXI, renderer, { fallback = false } = {}) {
  * restore dropped (`dropped`, "bakes dropped N") and how many draws of a destroyed texture there
  * have been since it (`dead`, since boot when there was none: "dead draws N", each drawn as nothing
  * by js/pixi-fixes.js guardDestroyedSources), e.g. "restores 2 · bakes dropped 25 · dead draws 0".
- * #1000: a backend Pixi fell back to reads "webgpu (fallback)".
+ * #1000: the renderer is "webgl2", "webgl", "webgpu" or "canvas", with " (fallback)" when the game did not
+ * ask for it ("canvas (fallback)": the browser turned the GPU off).
  */
 export function renderProbeLine(probe, { resolution, restores = 0, motion = '', dropped = 0, dead = 0 } = {}) {
   if (!probe) return '';
@@ -146,7 +149,7 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
     restored > 0 ? `bakes dropped ${Math.max(0, Number(dropped) || 0)}` : '',
     restored > 0 || deadDraws > 0 ? `dead draws ${deadDraws}` : '',
     motion ? `motion ${String(motion).slice(0, 12)}` : '',
-    // #1000: "webgpu (fallback)" when Pixi took WebGPU because the browser gave no WebGL.
+    // #1000: "webgpu (fallback)" / "canvas (fallback)" when Pixi took another renderer because the browser gave no WebGL.
     probe.api ? `${probe.api}${probe.fallback ? ' (fallback)' : ''}` : '',
     probe.gl || '',
   ].filter(Boolean).join(' · ').slice(0, 200);

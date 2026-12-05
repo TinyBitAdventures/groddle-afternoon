@@ -1,10 +1,11 @@
 /**
  * #1000 (Yen, Austin's call 2026-12-04): the game asks Pixi for WebGL, and Pixi 8 quietly takes WebGPU when the
- * browser gives no WebGL (its preference list: Chrome turns WebGL off for a site after the GPU process crashes
- * a few times). WebGPU draws some of the game wrong, so the game keeps playing and says so, once per session:
- * a notice in plain words on how to get WebGL back. Not when the player asked for WebGPU (`?renderer=webgpu`),
- * and the report's device line says "webgpu (fallback)" (js/render-probe.js renderProbeLine) so the digest
- * shows it. Ours: Glitch ran in Flash and had nothing like it.
+ * browser gives no WebGL (its preference list), and its Canvas 2D renderer when there is no WebGPU either
+ * (Chrome turns the whole GPU off after its GPU process crashes a few times: the 12-05 reproduction). Either
+ * draws some of the game wrong, so the game keeps playing and says so, once per session: a notice in plain
+ * words on how to get WebGL back. Not when the player asked for WebGPU (`?renderer=webgpu`), and the report's
+ * device line says "webgpu (fallback)" or "canvas (fallback)" (js/render-probe.js renderProbeLine) so the
+ * digest shows it. Ours: Glitch ran in Flash and had nothing like it.
  */
 
 /** The notice's words. */
@@ -20,10 +21,13 @@ export const RENDERER_FALLBACK_DELAY_MS = 5000;
 /** How long the notice stays (js/notify.js caps a notice at NOTICE_MAX_MS); a click on it closes it sooner. */
 export const RENDERER_FALLBACK_MS = 12000;
 
-/** PURE: the backend a Pixi 8 renderer runs on, 'webgl' | 'webgpu' | '' (renderer.name, else whether it has a GL context). */
+/**
+ * PURE: the backend a Pixi 8 renderer runs on, 'webgl' | 'webgpu' | 'canvas' | '' (renderer.name, else whether
+ * it has a GL context). 'canvas': the browser gave neither WebGL nor WebGPU (its GPU turned off after crashes).
+ */
 export function rendererBackend(renderer) {
   const name = String(renderer?.name || '').toLowerCase();
-  if (name === 'webgl' || name === 'webgpu') return name;
+  if (name === 'webgl' || name === 'webgpu' || name === 'canvas') return name;
   if (renderer?.gl) return 'webgl';
   return renderer ? 'webgpu' : '';
 }
