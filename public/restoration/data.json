@@ -2797,135 +2797,135 @@
   ]
  },
  "release": {
-  "game": "0.93.0",
-  "deployed": "2026-12-04"
+  "game": "0.94.0",
+  "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5204,
+  "commits": 5251,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-04",
-    "kind": "improve",
-    "text": "5 more streets carry on past their right end, the last of the main sweep"
+    "kind": "fix",
+    "text": "Steer in the air as Glitch did, and at the same pace on 120 and 144 Hz screens"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Map menu of a street being built names its project board again"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The meditation music plays for the whole meditation"
    },
    {
     "date": "2026-12-04",
     "kind": "improve",
-    "text": "1,033 streets carry on past their right end after the edge check's new rules"
+    "text": "Today's Feat says how many of yours are still counting"
    },
    {
     "date": "2026-12-04",
     "kind": "improve",
-    "text": "The edge check stops flagging ground carried on and small steps at a clean end"
+    "text": "The Fire drops into a fireplace anywhere over its firebox opening"
    },
    {
     "date": "2026-12-04",
-    "kind": "improve",
-    "text": "Street ends that failed the wider edge check get the repair rules"
+    "kind": "fix",
+    "text": "A fox leaving its preserve stops at the Ranger"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Your home street keeps its own house when your Quarter lot is plain; the lot's house shows there only when you pick it"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Name the real renderer when the browser has turned the whole GPU off"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Say so when the browser has turned WebGL off and the game runs on a backup renderer"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "No name chip over the snow streets' icicles and lights"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Map vendor, shrine and subway tips stay on across the whole icon"
    },
    {
     "date": "2026-12-04",
     "kind": "new",
-    "text": "917 streets carry on past their right end in their own art"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "The street extensions gate adds a later sweep's streets to its record"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Surveyor's Stroll carries its ground on past its end at 1920"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "Street ends the edge check failed since get the repair rules"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "The busiest street ends that failed the edge check get the repair rules too"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Street ends that failed the edge check get repair rules"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Rube Song comes with the Vine Radio now that the Rube plays his own cue"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Extremely Rare Items Vendor's encyclopedia page says he stands on Haqiq Cedony at night"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Trophy Case making QA hook tops up energy without writing the tank"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "The Extremely Rare Items Vendor's autoplay plays through the step log"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Domestic Completist's parts list builds again with the made Trophy Case in the recipes"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "improve",
-    "text": "The Rube comes to the server's own yappi youpi"
-   },
-   {
-    "date": "2026-12-04",
-    "kind": "fix",
-    "text": "Flip turns your Quarter lot's house round, and Randomize shows it can't change it"
+    "text": "Every home-street house has a small plaque by its door, saying Staff for an administrator"
    },
    {
     "date": "2026-12-04",
     "kind": "new",
-    "text": "Your Quarter lot's own house can be your home street's house too, picked as a style in Customize your house"
+    "text": "An administrator's house says Staff on its plaque, for everyone online"
    },
    {
     "date": "2026-12-04",
-    "kind": "new",
-    "text": "A lot claimed on Isalan Interval Quarter starts with the block's own Alakol house"
+    "kind": "fix",
+    "text": "A visitor's gardening on a home bed asks first and pays only on the site's yes"
    },
    {
     "date": "2026-12-04",
-    "kind": "new",
-    "text": "Isalan Interval Quarter in Alakol: a QUARTER signpost on Isalan Interval leads to its 1100 block of seven Alakol house lots"
+    "kind": "fix",
+    "text": "A visitor's verbs on a home ask first and pay only on the site's yes"
    },
    {
     "date": "2026-12-04",
-    "kind": "new",
-    "text": "Tiny Speck's five Alakol houses, drawn from their own art with and without the For Sale sign"
+    "kind": "fix",
+    "text": "A visitor's Pet and Water on a home tree stay done once the site counts them"
    },
    {
     "date": "2026-12-04",
-    "kind": "new",
-    "text": "Reaching level 60 shows Glitch's own level-up screen, with preview links"
+    "kind": "fix",
+    "text": "The world no longer goes white when the Qurazy banner plays on Intel graphics"
    },
    {
     "date": "2026-12-04",
-    "kind": "new",
-    "text": "The Extremely Rare Items Vendor stands on Haqiq Cedony at night"
+    "kind": "fix",
+    "text": "The Favor panel scrolls on a phone held sideways, so every Giant can be reached"
    },
    {
     "date": "2026-12-04",
-    "kind": "improve",
-    "text": "Baqala and the quoin hubs Roobrik and Balzare have their own quoins"
+    "kind": "fix",
+    "text": "A fox at the farthest bait can be brushed from where you stand"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Beam Me Down is laid out as the snaps show it, with its Back to Top, and Paradise exits take a click"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "The Kristel Kaos hot spring throws you up to the floating islands, and Oppidan Avenue's model town shrinks you"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Jethimadh Tower's locked room doors show the door again, not just a padlock"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "A Greeter Twig goes back in a Storage Display Box, shown as not for sale"
+   },
+   {
+    "date": "2026-12-04",
+    "kind": "fix",
+    "text": "Musicblocks you have heard stay on your Vine Radio"
    }
   ]
  },
  "tests": 1936,
- "generatedAt": "2026-12-04"
+ "generatedAt": "2026-12-05"
 }
