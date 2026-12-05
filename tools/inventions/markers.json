@@ -917,6 +917,9 @@
   "public/js/foxes-mp.js": {
     "ours: * Ours: how long a leaving fox still counts on the": "ours-foxes"
   },
+  "public/js/foxes.js": {
+    "ours: // Ours (Austin 2026-12-04): a leaving fox ends its run": "fox-leaves-at-ranger"
+  },
   "public/js/funpickle.js": {
     "remake-own: * The remake's own rule (desk FUNPICKLE): from level": "funpickle-tuning"
   },

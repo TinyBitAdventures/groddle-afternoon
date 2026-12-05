@@ -110,7 +110,7 @@ export const FOX_TIMING = Object.freeze({
   igniteRangerDistance: 600,
   baitCrowdRadius: 400,
   baitCrowdMax: 4, // baits.length > 4 blocks a fifth
-  exitBeyondSpawner: 500, // leaving: spawner.x -/+ 500
+  exitBeyondSpawner: 500, // leaving: spawner.x -/+ 500 (only with no Ranger; a preserve's fox leaves at the Ranger)
   rangerHitBoxW: 250, // apiSetHitBox(250, 1000)
   rangerHitBoxH: 1000,
   rangerPushBack: 100, // moveAvatar(ranger.x +/- 100)
@@ -286,6 +286,10 @@ export function foxDestination(fox, world) {
   const geo = world.geo;
   const baits = world.baits || [];
   if (fox.leaving) {
+    // Ours (Austin 2026-12-04): a leaving fox ends its run at the Ranger. npc_fox.js 574-578 runs it to
+    // spawner.x -/+ 500, but our spawner sits 260 px inside the Ranger, so that took it 240 px out of the
+    // preserve. The realtime server's foxes_walk.go foxDest keeps the same rule.
+    if (Number.isFinite(world.rangerX)) return { destX: world.rangerX, kind: 'exit' };
     const sx = Number.isFinite(world.spawnerX) ? world.spawnerX : fox.x;
     const destX = sx < fox.x ? sx - FOX_TIMING.exitBeyondSpawner : sx + FOX_TIMING.exitBeyondSpawner;
     return { destX, kind: 'exit' };

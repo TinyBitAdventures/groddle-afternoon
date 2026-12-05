@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 
 import { DRAGON_PLAN_MOVES, SALMON_SWIM, creatureOf, dragonPlan, dragonWalkAt, salmonSwimAt } from '../public/js/street-creatures.js?v=130d2995';
 import { FIRE_DRAGON_WALK } from '../public/js/fire-dragon.js?v=b7f3d751';
-import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=bc1d86ca';
-import { FOX_TIMING } from '../public/js/foxes.js?v=0fb17ccd';
+import { foxLegFrom, foxOnLeg } from '../public/js/foxes-mp.js?v=445b6cfa';
+import { FOX_TIMING } from '../public/js/foxes.js?v=e29fd5b2';
 import { SHARED_NODE_CLASSES, applyNodeState, freshenNode, sharedNodeVerb } from '../public/js/street-objects.js?v=52e7cf45';
 import { createResourceNode } from '../public/js/resource-nodes.js?v=a0f4449d';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=63e6fec7';

@@ -10335,6 +10335,25 @@
    "ruling": "Austin 2026-12-04 (#1000, Yen): keep the silent fallback and show a notice.",
    "noCompare": "A line of words; Glitch had no renderer fallback to show.",
    "rows": []
+  },
+  {
+   "id": "fox-leaves-at-ranger",
+   "title": "A fox leaving its preserve ends its run at the Ranger, not 500 px past the spawner",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/foxes.js",
+     "symbol": "foxDestination"
+    },
+    {
+     "file": "../groddle-afternoon-server/foxes_walk.go",
+     "symbol": "foxDest"
+    }
+   ],
+   "why": "npc_fox.js 574-578 runs a leaving fox to spawner.x -/+ 500. The archive kept no spawner or Ranger coordinates, so preserveLayout puts the spawner 260 px inside the Ranger, and that exit took the fox 240 px out of the preserve in all 51 preserves (live chat, Amythien in Kobah Habitat). Ours: it runs to the Ranger and is gone there; with no Ranger (the fox demo) the source exit stays.",
+   "ruling": "Austin 2026-12-04 (live chat)",
+   "rows": []
   }
  ]
 }

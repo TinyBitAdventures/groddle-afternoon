@@ -30,17 +30,17 @@ import {
   rangerGreeting,
   splitConversation,
   stepFox,
-} from '../public/js/foxes.js?v=0fb17ccd';
+} from '../public/js/foxes.js?v=e29fd5b2';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=4fd24b95';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=99b139ce';
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=f2769c80';
+} from '../public/js/features/foxes-feature.js?v=f24f41ed';
 import { wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=b695918d';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=f2769c80';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=f24f41ed';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));
@@ -218,11 +218,11 @@ describe('fox movement', () => {
     assert.deepEqual(foxDestination(toBait, world()), { destX: 3000, kind: 'bait', baitId: 'b1' });
   });
 
-  it('leaves when no bait remains and exits 500 px past the spawner', () => {
+  it('leaves when no bait remains and exits at the Ranger (ours; the source ran 500 px past the spawner)', () => {
     const fox = createFox({ x: 2000, dir: 'right' });
     assert.equal(foxDestination(fox, world({ baits: [] })).kind, 'leave');
     fox.leaving = true;
-    assert.deepEqual(foxDestination(fox, world()), { destX: 160, kind: 'exit' });
+    assert.deepEqual(foxDestination(fox, world()), { destX: 400, kind: 'exit' });
   });
 
   it('eats bait on arrival, pauses at markers, and turns at edges', () => {
@@ -249,7 +249,7 @@ describe('fox movement', () => {
     assert.equal(fox.destX, 2200);
   });
 
-  it('eats the last bait, then leaves and despawns past the spawner', () => {
+  it('eats the last bait, then leaves and despawns at the Ranger', () => {
     const fox = createFox({ x: 2900, y: 0, dir: 'right' });
     fox.state = 'idle';
     const w = world({ markers: [] });
@@ -259,7 +259,7 @@ describe('fox movement', () => {
     w.baits = [];
     for (let i = 0; i < 200 && !fox.gone; i += 1) stepFox(fox, 100, w);
     assert.equal(fox.gone, true);
-    assert.equal(fox.x, 160);
+    assert.equal(fox.x, 400);
   });
 
   it('turns around over a gap in the floor', () => {
