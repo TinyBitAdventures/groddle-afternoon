@@ -99,6 +99,17 @@ describe('#940: art a street end hides never shows past it', () => {
     }
   });
 
+  it('Marylpole Mount Quarter ships cut, passed by the sweep at every gated screen, rail included', () => {
+    assert.deepEqual(Object.keys(json('tools/street-ext/cut.json').streets).includes(MARYLPOLE), true);
+    const shipped = json(`public/assets/street-ext/${MARYLPOLE}.json`);
+    assert.deepEqual(shipped.right.cut, ['middleground']);
+    assert.ok(json('public/assets/street-ext/index.json').streets[MARYLPOLE], 'in the index');
+    const g = json('tools/street-ext/gate.json').streets[MARYLPOLE];
+    assert.equal(g.pass, true);
+    assert.ok(g.screens.rail, 'gated at the Social rail screen');
+    for (const t of [SAMDOL, JONNA, EMPTY_VIA]) assert.equal(json('tools/street-ext/cut.json').streets[t], undefined);
+  });
+
   it('the edge mirrors\' clip keeps the end clipped and hands back to it; the bakes leave it out', () => {
     const src = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
     assert.match(src, /if \(extCutsLayer\(streetExt, layer\.id\)\) lc\.extEndClip = lc\.addChild\(extEndClip\(PIXI, lw\)\);/);

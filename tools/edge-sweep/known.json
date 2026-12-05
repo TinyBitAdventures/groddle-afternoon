@@ -3,7 +3,8 @@
  "streets": {
   "GCR117DK18O11FF": { "classes": ["seam"], "why": "Bonebottle Sands: Tiny Speck's own fir trunk stands at the end; its edge is the seam (lane ext2 review 2026-12-03)" },
   "GCR10157DMK1L0G": { "classes": ["seam"], "why": "Addingfoot Trip: the end's own fir trunk is the vertical edge (lane ext2 review 2026-12-03)" },
-  "GDONEDVHC4030KF": { "classes": ["bare", "flat"], "why": "Gregarious Towers Basement: a dark room whose end is its black wall; the sky past it is black too (lane ext2 review 2026-12-03)" }
+  "GDONEDVHC4030KF": { "classes": ["bare", "flat"], "why": "Gregarious Towers Basement: a dark room whose end is its black wall; the sky past it is black too (lane ext2 review 2026-12-03)" },
+  "GQRMM1200BLOCK1": { "classes": ["flat"], "why": "Marylpole Mount Quarter, 1200 block (#940): cut at its end, its dirt and grass carry on past it; the plain earth rows there read flat beside the end's pebbles, where the old edge's broken grass slabs did not (lane ext5 review 2026-12-04, 1000 x 650 and the rail)" }
  },
  "screens": {}
 }

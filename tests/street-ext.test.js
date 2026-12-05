@@ -63,7 +63,10 @@ describe('street extension data (public/assets/street-ext)', () => {
   it('holds only decos of the street\'s own art, never a platform, wall, ladder, box or signpost', () => {
     for (const tsid of checked) {
       const ext = extOf(tsid);
-      assert.deepEqual(Object.keys(ext.right).sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'lifts', 'shift', 'w'], `${tsid}: an extension is decos, its lifts, its backstop line and its fade only`);
+      // `cut` (END CUT, #940): the walking layers whose own art is clipped at the end, on cut.json's streets only.
+      assert.ok(!('cut' in ext.right) || Array.isArray(ext.right.cut), `${tsid}: cut is a list of layers`);
+      assert.deepEqual(Object.keys(ext.right).filter((k) => k !== 'cut').sort(), ['backstop', 'dy', 'fade', 'flags', 'groundTop', 'layers', 'lifts', 'shift', 'w'], `${tsid}: an extension is decos, its lifts, its backstop line, its fade and its cut layers only`);
+      if ('cut' in ext.right) for (const id of ext.right.cut) assert.ok(ext.right.layers[id] || ext.right.lifts[id] !== undefined, `${tsid}: cuts its own layer ${id}`);
       const street = json(`public/assets/streets/${tsid}.json`);
       for (const [layerId, decos] of Object.entries(ext.right.layers)) {
         const layer = street.layers.find((l) => l.id === layerId);
