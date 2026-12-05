@@ -21,7 +21,7 @@ import { Display, fakePixi } from './fake-scene.js';
 import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=b1724c55';
 import { DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { LOT_MAILBOX, mailboxLine } from '../public/js/quarter-lot-look.js?v=523f586b';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=a5a42158';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ee2d4687';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

@@ -26,7 +26,7 @@ import {
   signpostX,
   streetFixtures,
 } from '../public/js/home-street-fixtures.js?v=de830437';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=d88b99b3';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=0e747be7';
 
 const root = join(import.meta.dirname, '..', 'public', 'js');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

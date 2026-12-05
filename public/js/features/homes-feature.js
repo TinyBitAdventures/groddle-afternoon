@@ -2940,9 +2940,9 @@ export function houseContainer(PIXI, house, { staff = false } = {}) {
     box.addChild(plaque);
     box.staffPlaque = plaque;
   }
-  // A chassis house has no plaque of its own: the small one by its door (ours, Austin 2026-12-04), Staff on it
-  // for an administrator.
-  const home = lot ? null : homePlaqueAt(ops);
+  // A chassis house has no plaque of its own: an administrator's has the small one by its door, Staff on it
+  // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05: "Staff houses only"): a player's house has none, as in Glitch.
+  const home = lot || !staff ? null : homePlaqueAt(ops);
   if (home) {
     const plaque = homePlaqueView(PIXI, home, { staff, texture: textureFromUrl(HOME_PLAQUE_URL) });
     plaque.houseLayer = 'plaque';
