@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { HOUSE_HEADROOM, HOUSE_STYLE_IDS, houseFitViewH, houseLot } from '../public/js/home-house.js?v=44e7ad4b';
-import { homeStreetLayout } from '../public/js/home-cultivation.js?v=634cb1e6';
+import { homeStreetLayout } from '../public/js/home-cultivation.js?v=fd0ab723';
 import { LANDSCAPE_PHONE_FIT_MIN_SHARE, MIN_PACK_HEIGHT, stageFor } from '../public/js/location-view.js?v=0cd392dd';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=880d972a';
 

@@ -23,8 +23,8 @@ import {
   placementCheck,
   quoteYardExpansion,
   removeCultivation,
-} from '../public/js/home-cultivation.js?v=634cb1e6';
-import { cultivationIcon } from '../public/js/features/homes-feature.js?v=8db105cb';
+} from '../public/js/home-cultivation.js?v=fd0ab723';
+import { cultivationIcon } from '../public/js/features/homes-feature.js?v=97908808';
 
 const root = join(import.meta.dirname, '..', 'public');
 const rich = () => ({ level: 60, imagination: 1_000_000 });

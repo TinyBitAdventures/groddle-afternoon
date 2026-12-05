@@ -83,6 +83,8 @@ import {
   composeTower,
   contributeItems,
   towerBounds,
+  towerRoofLines,
+  TOWER_ROOF_PREFIX,
   createTowerState,
   elevatorMark,
   elevatorStops,
@@ -114,7 +116,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../home-tower.js?v=f35c4716';
+} from '../home-tower.js?v=a97b0090';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
@@ -295,11 +297,25 @@ function protoSprite(PIXI, state) {
   return spr;
 }
 
+/**
+ * #1009: the Tower top's line in the street's lines (engine.platforms), replaced on every draw: a flat
+ * top's (home-tower.js towerRoofLines), none for any other top, a scaffolding or no Tower.
+ */
+export function setTowerRoofLines(engine, lines = []) {
+  const plats = engine?.platforms;
+  if (!Array.isArray(plats)) return;
+  for (let i = plats.length - 1; i >= 0; i -= 1) {
+    if (String(plats[i]?.id || '').startsWith(TOWER_ROOF_PREFIX)) plats.splice(i, 1);
+  }
+  plats.push(...lines);
+}
+
 /** The built Tower's chassis and name sign into its street container. */
 function drawExterior(engine, box) {
   const { PIXI } = engine;
   for (const child of box.removeChildren()) child.destroy({ children: true });
   box.addChild(chassisContainer(PIXI, tower.style, extraFloors(tower), tower.config, tower.facingRight));
+  setTowerRoofLines(engine, towerRoofLines(tower.style, extraFloors(tower), tower.config, tower.facingRight, box.x, box.y));
   // QA: the world y of the Tower's top (the home street must show it; cameraY is on the canvas).
   const bounds = towerBounds(composeTower(tower.style, extraFloors(tower), tower.config, tower.facingRight));
   engine.setData('towerTopY', Math.round(box.y + bounds.t));
@@ -328,8 +344,11 @@ export function visitorTowerView(engine, towerState, { x, groundY, built }) {
   // #523: the item's x,y is the foot (where the player stands); the art stands on its stage's bottom centre.
   box.y = groundY;
   box.zIndex = 6;
+  setTowerRoofLines(engine, []);
   if (built && towerState?.built) {
     box.addChild(chassisContainer(PIXI, towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight));
+    // #1009: the owner's flat Tower top holds a visitor too.
+    setTowerRoofLines(engine, towerRoofLines(towerState.style, extraFloors(towerState), towerState.config, towerState.facingRight, x, groundY));
     if (towerState.name) {
       box.addChild(nameSign(PIXI, towerState.name, towerState.style, towerState.facingRight));
     }
@@ -387,6 +406,8 @@ function spawnStreet(engine, { item, x, groundY }) {
   streetView = { container: null, target: null };
   tower.floor = null;
   const { PIXI } = engine;
+  // #1009: a scaffolding or no Tower stands no top line; a built one's drawExterior sets it.
+  setTowerRoofLines(engine, []);
   if (item) {
     const box = new PIXI.Container();
     box.x = x;

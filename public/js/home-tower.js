@@ -453,6 +453,55 @@ export function towerBounds(ops) {
   return Number.isFinite(l) ? { l, r, t, b, w: r - l, h: b - t } : { l: 0, r: 0, t: 0, b: 0, w: 0, h: 0 };
 }
 
+/**
+ * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower tops a player can stand on. Glitch's
+ * Tower stood no lines outside (furniture_tower_chassis.js 466-473 getPlatsAndWalls, and
+ * catalog_furniture.js gives the chassis plats {}). Austin 2026-12-05: "Similar to the apartments, I like
+ * the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go
+ * up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do
+ * not have a flat roof and shouldn't have an option to go up top."
+ *
+ * Classed from each style's Top Floor art (every floor_top choice drawn as composeTower lays it, facing
+ * right, its silhouette's top measured column by column): flat are the Tree Tower's sawn stump (5), the
+ * Quarry Tower's level rock tops (1, and 3 between its two raised corners) and the Adobe Tower's
+ * battlements (1) and log-beamed roof (3). Not flat: the Tower's mansard domes (1, 2, 5, 6: a railed walk
+ * crowns each, but the roof under it is domed) and its pitched slate roofs (3, 4, 7), the Tree Tower's
+ * flower caps (1-4), hollow stump (6) and leafy crowns (7, 8), the Quarry Tower's posts and rope (2), every
+ * Mushroom Tower cap (1-4), the Spaceship Tower's funnels (1-4) and the Adobe Tower's rounded top (2).
+ * Each is [x1, x2, y]: shares of the top article's drawn box, from its left and from its top, facing right.
+ */
+export const TOWER_FLAT_TOPS = Object.freeze({
+  tree: Object.freeze({ 5: Object.freeze([0.06, 0.94, 0.05]) }),
+  quarry: Object.freeze({ 1: Object.freeze([0.22, 0.95, 0.07]), 3: Object.freeze([0.06, 0.86, 0.2]) }),
+  adobe: Object.freeze({ 1: Object.freeze([0.07, 0.93, 0.09]), 3: Object.freeze([0.04, 0.86, 0.03]) }),
+});
+
+/** Ids of the Tower top's line on a home street (towerRoofLines). */
+export const TOWER_ROOF_PREFIX = 'home-tower-roof-';
+
+/**
+ * PURE: the line a built Tower's flat top stands (TOWER_FLAT_TOPS), in world px with the Tower's foot at
+ * (x, groundY): [{ id, x1, y1, x2, y2, pc_perm: -1, item_perm: 0, reachOpen: true }], or [] for a top that is
+ * not flat. It rides on the top article wherever composeTower lays it, so it rises with every floor and
+ * turns with Flip. Like the apartment balcony's ledge (#854) it is a floor a jump lands on from below, and
+ * walking off its end is a fall to the street; players only, so a stack let go up there drops to the street.
+ */
+export function towerRoofLines(styleId, extra = 0, config = null, facingRight = true, x = 0, groundY = 0, { prefix = TOWER_ROOF_PREFIX } = {}) {
+  const style = TOWER_ART[styleId] ? styleId : 'base';
+  const cfg = normalizeTowerConfig(style, config || {});
+  const row = TOWER_FLAT_TOPS[style]?.[cfg.floor_top];
+  if (!row) return [];
+  const top = composeTower(style, extra, cfg, facingRight).find((op) => op.part === 'floor_top');
+  if (!top) return [];
+  const b = towerBounds([top]);
+  const [a, c, fy] = row;
+  const s1 = facingRight === false ? 1 - c : a;
+  const s2 = facingRight === false ? 1 - a : c;
+  const fx = Number(x) || 0;
+  const y = Math.round((Number(groundY) || 0) + b.t + fy * b.h);
+  return [{ id: `${prefix}0`, x1: Math.round(fx + b.l + s1 * b.w), y1: y, x2: Math.round(fx + b.l + s2 * b.w), y2: y, pc_perm: -1, item_perm: 0, reachOpen: true }];
+}
+
 /* ------------------------------------------------------------------ */
 /* Facing (Flip)                                                        */
 /* ------------------------------------------------------------------ */

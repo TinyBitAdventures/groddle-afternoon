@@ -29,7 +29,7 @@
 import { readbackCanvas } from './render-probe.js?v=e59a2edd';
 import { isLoaded, whenLoaded } from './textures.js?v=612c749b';
 import { homeShotBands, homeShotRows, homeShotScale, homeShotSize } from './home-shot.js?v=8198618a';
-import { homeFrameFor } from './home-layout-scene.js?v=8b8ab944';
+import { homeFrameFor } from './home-layout-scene.js?v=4aa294d7';
 import { withPublicView } from './public-picture.js?v=1a0b03fa';
 
 /** How long a texture still loading is waited for before the picture is drawn anyway (ms). */

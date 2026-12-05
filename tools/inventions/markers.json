@@ -1142,6 +1142,8 @@
     "ours: a missing restoration asks the site again (ours).": "ours-home-street"
   },
   "public/js/home-tower.js": {
+    "invented: * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower tops a player": "tower-flat-top-line",
+    "ours: * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower": "tower-flat-top-line",
     "remake-own: * then the remake's own word filter (js/word-filter.js). The regex has": "word-filter"
   },
   "public/js/home-trophies.js": {
