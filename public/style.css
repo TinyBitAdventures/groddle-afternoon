@@ -15929,7 +15929,9 @@ html:not(.stage-pinned)[data-ui="modern"] #wrap > .top-bar {
    renderHubMapSvg) and their tips (js/ui/map-icon-tips.js). The icons draw in the map's own units,
    so they scale with it as the labels do. */
 .map-icon { cursor: default; outline: none; }
-.map-icon-ring { fill: none; stroke: transparent; stroke-width: 1.5; }
+/* #1002: the ring takes the pointer over its whole box (fill: none alone left only its stroke, so the tip
+   blinked off in the glyph's gaps), as Glitch's MapHub.as 680-698 took the icon's whole Bitmap rectangle. */
+.map-icon-ring { fill: none; stroke: transparent; stroke-width: 1.5; pointer-events: all; }
 .map-icon:focus-visible .map-icon-ring { stroke: var(--focus); fill: color-mix(in srgb, var(--focus) 18%, transparent); }
 .map-icon-tip {
   position: absolute; z-index: var(--z-world);
