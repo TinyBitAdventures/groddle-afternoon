@@ -68,15 +68,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=109900d2';
-import { addQuarterArm } from './quarter-feature.js?v=919237d9';
-import { QUARTER_TEXT, normalizeHeld } from '../quarter.js?v=b1724c55';
+import { addQuarterArm } from './quarter-feature.js?v=e61e54bc';
+import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=e5196764';
+import { towerMark } from '../apartment-tower-look.js?v=fa8639ab';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=e767e235';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=572d649c';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=f4eb2f56';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=63f8854a';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=15dc420c';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=f35c4716';
-import { projectApi } from './street-jobs-feature.js?v=3586580f';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=6649c30c';
+import { projectApi } from './street-jobs-feature.js?v=3eef49b0';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a20eea47';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -115,7 +116,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=d421c9ae';
+} from '../home-street-mp.js?v=e0607efd';
 import { standOnFeet } from '../sprite-feet.js?v=4ee12389';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -127,6 +128,11 @@ const CLASS_POLE = 'mp_note_pole';
 const CLASS_SALE = 'mp_furn_sale';
 const CLASS_PILE = 'mp_currant_pile';
 const CLASS_PROTO = 'mp_restore_proto';
+/** neighbours-mp-feature's CLASS_DOOR: a visited home street's house door, whose menu gains the apartment (#1024). */
+export const VISIT_DOOR_CLASS = 'mp_home_door';
+const GO_APARTMENT = 'go_apartment';
+/** #1024: the apartment mark's height (world px) and its gap over the door's top (the door piece's own top, homes-feature houseDoorTop). */
+const APT_MARK = Object.freeze({ h: 40, gap: 20 });
 const FLOOR_Y = 620;
 const SIGN_ART = { arm: 'assets/ui/signpost/signpost_arm.webp' };
 /** The friends' arms' hit box height (world px): under the post's top arm, Back to Ur (its centre 171 px up). */
@@ -248,7 +254,7 @@ function createSession(engine, client) {
   /** The home I visit now: { owner, name, room, key, view, data, listed, pieces, roomX, houseX }. */
   let visit = null;
   /** What this feature drew in the scene now (the engine clears sprites and targets with the scene). */
-  let drawn = { where: '', signpost: null, poles: new Map(), sales: new Map(), piles: new Map(), protos: new Map() };
+  let drawn = { where: '', signpost: null, aptMark: null, poles: new Map(), sales: new Map(), piles: new Map(), protos: new Map() };
   /** The homes-feature scene my own home's things were drawn in (a new one means draw again). */
   let drawnScene = null;
   let last = '';
@@ -264,6 +270,8 @@ function createSession(engine, client) {
   function publish() {
     engine.setData?.('hsSignpost', (where() === 'visit' ? visit?.data?.signpost || [] : own.neighbors || []).map((n) => n.name).join(','));
     engine.setData?.('hsQuarterArm', drawn.signpost?.quarter?.label || '');
+    engine.setData?.('hsFriendApartment', visitApartment()?.label || '');
+    engine.setData?.('hsAptMark', drawn.aptMark ? `${Math.round(drawn.aptMark.box.x)},${Math.round(drawn.aptMark.box.y)}` : '');
     const poles = currentPoles();
     engine.setData?.('hsPoles', `${poles.length}:${poles.filter((p) => p.note).length}`);
     engine.setData?.('hsTags', [...drawn.sales.values()].filter((s) => s.listing).map((s) => `${s.uid}=${s.listing.price}`).join(','));
@@ -319,8 +327,9 @@ function createSession(engine, client) {
   /** Takes away everything drawn (a scene that went already took its sprites: unregistering again is harmless). */
   function clearDrawn() {
     drop(drawn.signpost);
+    drop(drawn.aptMark);
     for (const m of [drawn.poles, drawn.sales, drawn.piles, drawn.protos]) for (const e of m.values()) drop(e);
-    drawn = { where: '', signpost: null, poles: new Map(), sales: new Map(), piles: new Map(), protos: new Map() };
+    drawn = { where: '', signpost: null, aptMark: null, poles: new Map(), sales: new Map(), piles: new Map(), protos: new Map() };
   }
 
   function addTarget(spec) {
@@ -766,7 +775,7 @@ function createSession(engine, client) {
     // R5 (G1313): an upper floor of the house (floor 1 or 2) is the house too, its x its own; its Note
     // Poles, sales and restorations are the ground floor's and the yard's, so none show up there.
     visit = { owner: info.owner, name: info.name, room: info.room, floor: info.room === 'interior' ? Number(info.floor) || 0 : 0, key: info.key === true, view: info.view, data: null, listed: new Map(),
-      pieces: info.spots?.pieces || [], roomX: Number(info.spots?.roomX) || 0, houseX: 0 };
+      pieces: info.spots?.pieces || [], roomX: Number(info.spots?.roomX) || 0, houseX: 0, door: info.room === 'street' ? info.spots?.door || null : null };
     const v = visitorHomeState(info.view);
     visit.houseX = homeStreetLayout(v.cult).houseX;
     visit.yardHouseX = homeStreetLayout(v.backCult).houseX;
@@ -794,6 +803,7 @@ function createSession(engine, client) {
     if (visit.room === 'street') {
       const layout = homeStreetLayout(visit.state.cult);
       drawSignpost(signpostX(layout), STREET_GROUND_Y, signpostArms(visit.data.signpost).filter(Boolean), { owner: false, held: normalizeHeld(visit.data.quarter), ownerName: visit.name || '' });
+      drawApartmentMark();
     }
     drawPoles();
     if (visit.room === 'interior') {
@@ -801,6 +811,53 @@ function createSession(engine, client) {
     }
     drawVisitProtos();
     publish();
+  }
+
+  /**
+   * #1024 (ours, Austin 2026-12-05; inventions friend-apartment-door): the apartment the owner of the
+   * home street I visit holds (the site's HomeStreet `apartment`), or null: on their home street only,
+   * never my own (where() 'visit'), and only as the site tells it (none while they hide their name on
+   * its door from me, Quarter::apartmentFor).
+   */
+  function visitApartment() {
+    if (where() !== 'visit' || visit?.room !== 'street' || visit.floor > 0) return null;
+    return friendApartment(visit.data?.apartment);
+  }
+
+  /** Their house door's verb after Go inside / Knock: to their apartment's door. */
+  function apartmentDoorVerbs() {
+    const apt = visitApartment();
+    if (!apt) return null;
+    return [{ id: GO_APARTMENT, label: APARTMENT_TEXT.friendVerb(possessive(visit.name)), tooltip: APARTMENT_TEXT.friendTip(apt.label), enabled: true, reason: '' }];
+  }
+
+  function goApartment() {
+    const apt = visitApartment();
+    if (!apt) return false;
+    if (engine.query?.('friendApartmentGo', { street: apt.tsid, lot: apt.lot }, engine) == null) notice(QUARTER_TEXT.off, 2600);
+    return true;
+  }
+
+  /**
+   * The small tower at their door (Tiny Speck's tower decos, as the Home window pictures your own:
+   * js/apartment-tower-look.js towerMark), over the door's top, clear of the house's number plaque
+   * beside it, so a visitor can tell they have an apartment. Only while they hold one.
+   */
+  function drawApartmentMark() {
+    drop(drawn.aptMark);
+    drawn.aptMark = null;
+    const apt = visitApartment();
+    const door = visit?.door;
+    if (!apt || !door || !Number.isFinite(door.x) || !engine.PIXI || !engine.entityLayer) return;
+    const box = towerMark(engine.PIXI, apt.tower, { h: APT_MARK.h });
+    // The door's hit box reaches from the ground to the door piece's top (homes-feature visitor populate).
+    const doorH = Number(door.height) > 0 ? Number(door.height) : 150;
+    box.x = Math.round(door.x);
+    box.y = Math.round((Number.isFinite(door.y) ? door.y : STREET_GROUND_Y) - doorH - APT_MARK.gap);
+    box.zIndex = 10;
+    box.eventMode = 'none';
+    engine.entityLayer.addChild(box);
+    drawn.aptMark = { box, apt };
   }
 
   /** A friend's worn-out cultivations here: their shared Restore project (quest.js type 5). */
@@ -1386,6 +1443,11 @@ function createSession(engine, client) {
       runSale({ state: { uid: Number(uid) } }, verbId);
       return true;
     },
+    /** #1024: a visited house door's extra verb (neighbours-mp-feature's door), and running it. */
+    apartmentDoorVerbs,
+    goApartment,
+    /** QA: the friend's apartment their door leads to ({ label, tsid, lot, tower }), or null. */
+    visitApartment,
     onVisit,
     placePole,
     loadOwn,
@@ -1611,13 +1673,19 @@ export const homeStreetMpFeature = {
     return session ? session.runVerb(target, verbId) : false;
   },
 
-  /** Ticket 51: furniture_base's sale verbs on a cabinet or a box (the storage feature owns their target). */
+  /**
+   * Ticket 51: furniture_base's sale verbs on a cabinet or a box (the storage feature owns their target).
+   * #1024: a visited house door (neighbours-mp-feature's) gains "Go to <name>'s apartment" when they hold one.
+   */
   extraVerbs(target) {
-    if (!session || target?.classId !== 'home_storage') return null;
+    if (!session) return null;
+    if (target?.classId === VISIT_DOOR_CLASS) return session.apartmentDoorVerbs();
+    if (target?.classId !== 'home_storage') return null;
     return session.storageSaleVerbs(target.state?.uid);
   },
 
   runVerbOverride(target, verbId) {
+    if (session && target?.classId === VISIT_DOOR_CLASS && verbId === GO_APARTMENT) return session.goApartment() ? true : null;
     if (!session || target?.classId !== 'home_storage' || !String(verbId).startsWith('furn_')) return null;
     return session.storageSaleRun(target.state?.uid, verbId) ? true : null;
   },

@@ -119,12 +119,12 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=634cb
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=c7e74f7d';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=572d649c';
+import { butlerApi } from './butler-feature.js?v=429108ca';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=63f8854a';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
-import { homeMusicFile } from '../homes.js?v=b2991853';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=ba823a10';
+import { homeMusicFile } from '../homes.js?v=fa162acd';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=e36b73b8';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=523f586b';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -195,9 +195,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=e767e235';
+} from '../neighbours-mp.js?v=f4eb2f56';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=788967aa';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=1c88f80c';
 import { takeDragged } from '../drag-stack.js?v=93483eba';
 import { worldPoint } from './world-drop-feature.js?v=13cb6586';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f35c4716';

@@ -428,6 +428,9 @@ export const APARTMENT_TEXT = Object.freeze({
   buyAsk: (price) => `Buy this apartment for ${currantsText(price)} currants?`, // ours
   giveUpVerb: 'Give up this apartment', // ours
   sellVerb: 'Sell this apartment', // ours
+  // #1024 (Austin 2026-12-05): a friend's house door leads to their apartment too (ours). `whose`: "Ada's", "nubbins'".
+  friendVerb: (whose) => `Go to ${whose} apartment`, // ours
+  friendTip: (label) => `Travel to the door of ${label}`, // ours
 });
 
 /** A street's kind of home (one of each per player, Austin 2026-11-30): 'apartment' on a floor, else 'lot'. */
@@ -974,6 +977,19 @@ export function homeArm(held) {
   const h = normalizeHeld(held);
   if (!h || isApartmentStreet(h.street)) return null;
   return { label: lotName(h.lot, h.street), tsid: h.street, lot: h.lot };
+}
+
+/**
+ * #1024 (ours, Austin 2026-12-05: "visiting someone's house also gives us a way to go to their
+ * apartment"): the apartment a home street's owner holds ({ street, lot }, the site's HomeStreet
+ * `apartment`) as their house door's way there: its words ("260 Gregarious Towers"), the floor and
+ * door it leads to, and the tower it is in (js/tower-floors.js TOWERS id, for the door's marker).
+ * An apartment only: a Quarter lot is the signpost's (homeArm), which stays houses only.
+ */
+export function friendApartment(held) {
+  const h = normalizeHeld(held);
+  if (!h || !isApartmentStreet(h.street)) return null;
+  return { label: lotName(h.lot, h.street), tsid: h.street, lot: h.lot, tower: quarterOfStreet(h.street)?.tower || '' };
 }
 
 export const quarterIndexEntry = (street) => ({

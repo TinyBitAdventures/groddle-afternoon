@@ -66,3 +66,64 @@ export function towerThumb(towerId, { w = 64, h = 52 } = {}) {
   box.append(stage);
   return box;
 }
+
+/** Drawn marks by tower and height: one canvas each, drawn once (a Promise of the canvas, or null). */
+const MARKS = new Map();
+
+/**
+ * PURE: the mark's size for a tower at `h` px tall (the picture's own proportions): { w, h, k }, k the
+ * street-px to mark-px scale.
+ */
+export function towerMarkSize(towerId, h = 40) {
+  const { bounds } = towerLook(towerId);
+  const k = h / bounds.h;
+  return { w: Math.round(bounds.w * k), h: Math.round(h), k };
+}
+
+/**
+ * #1024 (Austin 2026-12-05: "Maybe ... a small building icon to show they have an apartment"): the
+ * same picture of the tower as the Home window's (towerThumb, Tiny Speck's CC0 decos, nothing new
+ * drawn) as a small mark in the world, drawn once into a canvas at `res` times its size (a 30x
+ * shrink straight onto the street would shimmer without mipmaps) and shown at 1/res. A PIXI
+ * Container, its bottom middle at 0,0; the picture comes in when its decos have loaded (empty with
+ * no DOM, as in the tests).
+ */
+export function towerMark(PIXI, towerId, { h = 40, res = 2 } = {}) {
+  const box = new PIXI.Container();
+  box.label = 'apartment-mark';
+  const size = towerMarkSize(towerId, h);
+  box._markW = size.w;
+  box._markH = size.h;
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return box;
+  const key = `${towerId}:${h}:${res}`;
+  if (!MARKS.has(key)) MARKS.set(key, drawMark(towerId, size, res).catch(() => null));
+  MARKS.get(key).then((canvas) => {
+    if (!canvas || box.destroyed) return;
+    const sprite = new PIXI.Sprite(PIXI.Texture.from(canvas));
+    sprite.anchor?.set?.(0.5, 1);
+    sprite.scale.set(1 / res);
+    box.addChild(sprite);
+  });
+  return box;
+}
+
+function drawMark(towerId, size, res) {
+  const { boxes, bounds } = towerLook(towerId);
+  const load = (file) => new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = `${DECO_DIR}${file}.webp`;
+  });
+  return Promise.all(boxes.map((p) => load(p.file))).then((imgs) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, size.w * res);
+    canvas.height = Math.max(1, size.h * res);
+    const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = true;
+    g.imageSmoothingQuality = 'high';
+    const k = size.k * res;
+    boxes.forEach((p, i) => g.drawImage(imgs[i], (p.l - bounds.l) * k, (p.t - bounds.t) * k, p.w * k, p.h * k));
+    return canvas;
+  });
+}
