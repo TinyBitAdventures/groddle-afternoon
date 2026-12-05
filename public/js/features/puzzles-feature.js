@@ -100,7 +100,7 @@ import {
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { partySpaceForStreet } from '../party-spaces.js?v=a0e9506c';
-import { anchorBottomCentre } from '../sprite-feet.js?v=e5e4d168';
+import { anchorBottomCentre } from '../sprite-feet.js?v=4ee12389';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';

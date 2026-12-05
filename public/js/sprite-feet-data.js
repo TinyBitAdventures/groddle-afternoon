@@ -1210,6 +1210,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/home-tower/tree_floor_ground_7.webp": [454,167,227,159],
   "assets/sprites/home-tower/tree_floor_top_5.webp": [233,105,116.5,104],
   "assets/sprites/home-tower/tree_floor_top_8.webp": [471,291,235.5,290],
+  "assets/sprites/house-plaque/plaque_oval.webp": [219,198,109.5,189],
   "assets/sprites/icons/abbasid_ribs.webp": [47,34,23.5,33],
   "assets/sprites/icons/ace_of_spades_broken.webp": [43,45,21.5,44],
   "assets/sprites/icons/alchemical_tongs_broken.webp": [41,40,20.5,39],

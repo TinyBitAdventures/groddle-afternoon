@@ -11,7 +11,7 @@
 
 import { textureFromUrl } from './textures.js?v=612c749b';
 import { playSheetOverlay } from './overlay-art.js?v=b4730bcd';
-import { anchorBottomCentre } from './sprite-feet.js?v=e5e4d168';
+import { anchorBottomCentre } from './sprite-feet.js?v=4ee12389';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 
 const DECO_DIR = 'assets/decos/groddle/';
