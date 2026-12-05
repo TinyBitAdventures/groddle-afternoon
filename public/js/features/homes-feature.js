@@ -5219,13 +5219,11 @@ function decorateBannerActions(engine) {
       className: 'hb-skin-modern',
       disabled: !costs.count || costs.locked,
       title: `${towerApi.label()} has ${state.floors} of ${TOWER_CONFIG.MAX_FLOORS} floors. Each new floor is a project at the Workbench on the floor under construction.${costs.count && !costs.locked ? ` The next floor will cost ${[...items, ...workRows].join(', ')}.` : ''}`,
-      attrs: { 'data-tower-expand': '1' },
-      onClick: () => {
-        const res = towerApi.beginExpansion(engine);
-        renderBar(engine);
-        // tower_move_players: the feature takes the owner up to the floor under construction.
-        if (res.ok) engine.toast('Up to the new floor: the Workbench is there.', 2600);
-      },
+      attrs: { 'data-tower-expand': '1', 'aria-haspopup': 'dialog', 'aria-controls': 'homes-expand' },
+      // kevbob (12-05): one click started the floor, before you saw what it takes. Modern opens the
+      // same cost dialog as Classic (HouseExpandDialog TYPE_FLOOR, DecorateToolbarUI.as 322-336), whose
+      // "Click here to get going!" starts it (houses_expand_tower, inc_houses.js 1579-1589).
+      onClick: () => openHouseExpandDialog(engine, 'tower'),
     }, classic];
   }
   const quote = quoteHouseExpansion(floors, houseDecor, engine.inv);
