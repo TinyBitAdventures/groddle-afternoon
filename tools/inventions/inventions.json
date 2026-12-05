@@ -1374,7 +1374,7 @@
    "id": "remake-floor-walk",
    "title": "The floor walk's speed-up and slow-down (0.58 px a frame to full speed in 8 frames, 0.78 a frame coasting, a 15 px slide)",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/avatar-step.js",
@@ -1386,6 +1386,7 @@
     }
    ],
    "why": "The remake's own walk from before the client's rules were read; #987 (2026-12-05) moved the air to the client's rule and left the floor as it was for a ruling. Glitch (AvatarPhysicsHandler.as 312-316, 350-400; config_base.js normal): a held key builds a percentage by vx_accel_add_in_floor 0.3 a second and adds vx_max x it each 17 ms step, so full speed takes 20 steps (0.33 s, a 34 px run-up at our 264 px/s); let go, friction_floor 4.3 slows it 7% a step and under friction_thresh 80 px/s it stops dead, a 41 px slide. Ours reaches full speed in 0.13 s and slides 15 px.",
+   "ruling": "Austin 2026-12-04 (#987 air control): keep the remake's floor walk for now; revisit after players have the Glitch air control.",
    "rows": []
   },
   {
