@@ -5,8 +5,8 @@
 #   tools/qa/setup-webkit.sh        # then: openBrowser({ engine: 'webkit' }) in tools/qa/browser.mjs
 #
 # It downloads the Ubuntu 24.04 WebKit build for the Playwright version in node_modules, unpacks it
-# where Playwright looks, and copies the four libraries that build needs from Ubuntu 24.04 packages
-# (icu 74, libxml2 2.9, libvpx 9, flite) into the build's own sys/lib folder. Nothing is installed
+# where Playwright looks, and copies the five libraries that build needs from Ubuntu 24.04 packages
+# (icu 74, libxml2 2.9, libvpx 9, flite, woff2 1.0.2) into the build's own sys/lib folder. Nothing is installed
 # system-wide and no sudo is used. Re-run it after a Playwright upgrade.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -29,7 +29,9 @@ for pocket in noble-updates noble; do
   done
 done
 mkdir -p "$TMP/x" "$TMP/lib"
-for pkg in libicu74 libxml2 libvpx9 libflite1; do
+# libwoff1 (woff2 1.0.2): the build links libwoff2dec.so.1.0.2 by its full version, so Arch's woff2
+# 1.0.3 (2026-12-05) stopped WebKit launching and every WebKit test skipped as "no WebKit".
+for pkg in libicu74 libxml2 libvpx9 libflite1 libwoff1; do
   f=$(awk -v p="$pkg" '/^Package: /{n=$2} /^Filename: /{ if (n==p) { print $2; exit } }' "$TMP/Packages")
   [[ -n "$f" ]] || { echo "no Ubuntu 24.04 package $pkg" >&2; exit 1; }
   curl -fsSL -o "$TMP/$pkg.deb" "http://archive.ubuntu.com/ubuntu/$f"

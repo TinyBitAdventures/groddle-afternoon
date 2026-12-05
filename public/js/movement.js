@@ -6,7 +6,10 @@
  * - glitch-client AvatarPhysicsHandler.calcTripleJumpMultiplier
  * - GameServerJS inc_data_imagination jump_triple_1/2/3 rewards
  *
- * The small input buffer and coyote allowance are local control-feel comforts.
+ * The small input buffer and coyote allowance are local control-feel comforts. Glitch had no timed
+ * grace: a jump was refused while `jumping`, and walking off a ledge left one jump for the air
+ * (hasJumpedSinceFloor) that only the floor re-armed (AvatarPhysicsHandler.as 204-214, 281-287,
+ * 731-746). The coyote window is the same one jump, so a jump never re-arms it (fly1205).
  */
 
 export const TRIPLE_JUMP_WINDOW_MS = 500;
@@ -156,7 +159,10 @@ export function resolveQueuedJump(state, {
   const at = Math.max(0, finite(now));
   noteGrounded(state, grounded, at);
   const floorJump = state.grounded === true;
-  const coyoteJump = !floorJump && at - finite(state.lastGroundedAt) <= Math.max(0, finite(coyoteMs));
+  // fly1205: the coyote jump is the one jump leaving the ground gives (hasJumpedSinceFloor); a jump
+  // spends it and only the ground gives it back, so quick presses no longer chain into flight.
+  const coyoteJump = !floorJump && state.jumpedSinceFloor === false
+    && at - finite(state.lastGroundedAt) <= Math.max(0, finite(coyoteMs));
   const airJump = !floorJump && !coyoteJump && state.jumpedSinceFloor === false;
   if (!floorJump && !coyoteJump && !airJump) return { ok: false, reason: 'airborne_buffered' };
 
@@ -193,7 +199,6 @@ export function resolveQueuedJump(state, {
 
   state.jumps = Math.max(0, Math.floor(finite(state.jumps))) + 1;
   state.grounded = false;
-  state.lastGroundedAt = at;
   state.jumpedSinceFloor = true;
   return {
     ok: true,

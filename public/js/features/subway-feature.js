@@ -45,7 +45,7 @@ import { REPORT_WINDOW_SELECTOR, SCREEN_SELECTOR, START_CARD_SELECTOR, WINDOW_SE
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=26140fed';
 import { doorsFeature } from './doors-feature.js?v=ec929c03';
 import { createMapZoom } from '../map-zoom.js?v=6c01a35b';
-import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=450f5aae';
+import { bindSubwayMap, renderSubwayMapSvg, subwayPaper } from '../map-views.js?v=e893f10b';
 import { frameTexture, textureFromUrl } from '../textures.js?v=612c749b';
 import {
   CAR_FLOOR,
@@ -97,7 +97,7 @@ import {
   stationSpots,
   stepRide,
   ticketOffer,
-} from '../subway.js?v=9fb0bded';
+} from '../subway.js?v=ac1783b0';
 import { BOARD_ANSWER_MS, SUBWAY_MP_TEXT, applyTrain, riderChanges, trainOf } from '../subway-mp.js?v=ffd57d82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=3e376839';
 

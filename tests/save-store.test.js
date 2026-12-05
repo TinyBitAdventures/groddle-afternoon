@@ -36,14 +36,14 @@ import { HANDOFF_KEY, claimCharacter, leaveHandoff, listenForClaims, takeHandoff
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { spawnSync } from 'node:child_process';
 import { persist as persistGarden } from '../public/js/features/shared-gardens-feature.js?v=1c2ea87e';
-import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=f134b248';
+import { persist as persistPatch } from '../public/js/features/shared-patches-feature.js?v=607b43df';
 import { persist as persistTrade } from '../public/js/features/trade-feature.js?v=d8cdbb03';
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=72ab6d5f';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=68d8db5d';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=4885693c';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=6c619a67';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=35e1bd50';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=a398a4f7';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=13d63c08';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=2fe33f85';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=21ee64c8';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=17aaa980';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
