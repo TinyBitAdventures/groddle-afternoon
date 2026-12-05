@@ -8,6 +8,9 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { HERB_SEEDS, runTransform } from '../public/js/item-transforms.js?v=e4440b91';
 
@@ -48,4 +51,25 @@ describe('shucking loses seeds as Glitch did', () => {
       assert.equal(four.got, 4, 'both seeds kept and doubled');
     });
   }
+
+  it('Max Luck multiplies by bonus_multiplier whatever the bonus roll (purple_flower.js 352-354)', () => {
+    // herbalism_1: success 100, bonus_multiplier 2, bonus_chance 0.2 (catalog_skill_packages.js 1258-1263).
+    const inv = createInventory({ rookswort: 1 });
+    const off = runTransform('rookswort', 'shuck', 1, inv, pc(), ['herbalism_1'], rolls(0.1, 0.99));
+    assert.equal(off.got, 2, 'the bonus roll missed: two seeds');
+    const inv2 = createInventory({ rookswort: 1 });
+    const on = runTransform('rookswort', 'shuck', 1, inv2, pc(), ['herbalism_1'], rolls(0.1, 0.99), { maxLuck: true });
+    assert.equal(on.got, 4, 'Max Luck: doubled anyway');
+    const inv3 = createInventory({ silvertongue: 1 });
+    const lost = runTransform('silvertongue', 'shuck', 1, inv3, pc(), ['herbalism_1'], rolls(0.1, 0.2, 0.2, 0.99), { maxLuck: true });
+    assert.equal(lost.got, 0, 'nothing kept doubles to nothing: destroyed');
+    // No skill: bonus_multiplier 1 (1252-1256), so Max Luck adds nothing.
+    const inv4 = createInventory({ rookswort: 1 });
+    assert.equal(runTransform('rookswort', 'shuck', 1, inv4, pc(), [], rolls(0.1), { maxLuck: true }).got, 2);
+  });
+
+  it('the pack verb passes the Max Luck buff (supply-feature.js)', () => {
+    const feature = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public/js/features/supply-feature.js'), 'utf8');
+    assert.match(feature, /const maxLuck = \(engine\.activeBuffIds\?\.\(\) \|\| \[\]\)\.includes\('max_luck'\);\n\s*const res = runTransform\([^\n]*Math\.random, \{ maxLuck \}\);/);
+  });
 });

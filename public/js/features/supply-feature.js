@@ -691,7 +691,9 @@ function runTransformVerb(classTsid, verbId, engine) {
   if (!ITEM_TRANSFORMS[classTsid] && !HERB_SEEDS[classTsid]) return false;
   const [verb] = String(verbId).split(':');
   // `<verb>:<n>` from the How many chooser (report #101), `:1`, or `:all` (the supply demo).
-  const res = runTransform(classTsid, verb, transformVerbCount(verbId), engine.inv, engine.pc, learned(engine));
+  // Max Luck doubles a shuck's seeds (herb_base onExtractSeedsComplete, purple_flower.js 352).
+  const maxLuck = (engine.activeBuffIds?.() || []).includes('max_luck');
+  const res = runTransform(classTsid, verb, transformVerbCount(verbId), engine.inv, engine.pc, learned(engine), Math.random, { maxLuck });
   // G444: gandlevery.js 359-372: the seeds that landed count seeds_extracted (Shucks To Be You).
   if (res.ok && HERB_SEEDS[classTsid] && res.got > 0 && res.out) engine.achievement?.(`herb_seeds_extracted:${res.out}`, res.got);
   // items/item.js 719-739 notifyVerb after a handler that succeeded: quests count VERB:<class>:<verb>
