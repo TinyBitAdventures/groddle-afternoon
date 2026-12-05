@@ -488,8 +488,9 @@ describe('one module: no direct notice DOM writes outside it', () => {
     assert.doesNotMatch(html, /id="toast"/);
     assert.doesNotMatch(html, /id="activity-feed"/);
     const game = read('public/game.js');
-    assert.match(game, /function toast\(msg, ms = 3000\) \{\n\s+notify\.notice\(wholeStatAmounts\(msg\), \{ ms \}\);\n\}/);
-    assert.match(game, /function pushActivity\(msg\) \{[\s\S]{0,400}notify\.activity\(msg, \{ labelOf \}\);/);
+    // #1026: both name the closed bag a just-arrived stack went into (bagNoted) before the notifier.
+    assert.match(game, /function toast\(msg, ms = 3000\) \{\n\s+notify\.notice\(wholeStatAmounts\(bagNoted\(msg\)\), \{ ms \}\);\n\}/);
+    assert.match(game, /function pushActivity\(msg\) \{[\s\S]{0,900}notify\.activity\(msg, \{ labelOf: gainKey \?/);
     assert.match(game, /import \{ createNotifier[^}]*\} from '\.\/js\/notify\.js\?v=[0-9a-f]{8}';/);
     // The engine's toast and pushActivity are those functions (features call engine.toast).
     assert.match(game, /\n  toast,\n  pushActivity,\n/);

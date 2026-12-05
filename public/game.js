@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=80cbf4cf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b09cb503';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4cb61c56';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=d1c3bc46';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1219,6 +1219,7 @@ import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=c9d79ec5';
 import { flyItemToPack, noteFlown, unflownItems } from './js/pack-flight.js?v=8da4ab78';
+import { BAG_LIT_MS, arrivalNote } from './js/pack-arrivals.js?v=1b996635';
 import { createMusicVoice } from './js/music-voice.js?v=0bee11df';
 import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=d4bbb29d';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
@@ -4439,7 +4440,59 @@ let notifyModalSince = -Infinity;
 
 /** An info notice, top centre (js/notify.js notice). */
 function toast(msg, ms = 3000) {
-  notify.notice(wholeStatAmounts(msg), { ms });
+  notify.notice(wholeStatAmounts(bagNoted(msg)), { ms });
+}
+
+/**
+ * #1026: a line about something that just came into the pack and went into a closed bag names the
+ * bag (features/bags-feature.js packArrivalNote, js/pack-arrivals.js). toast and pushActivity both ask,
+ * so a line shown both ways reads the same (and the notifier shows it once).
+ */
+function bagNoted(msg) {
+  if (typeof msg !== 'string' || !msg) return msg;
+  return features.query('packArrivalNote', msg, engine) ?? msg;
+}
+
+/** #1026: the bags something just went into (key -> when it landed), lit for BAG_LIT_MS in Modern. */
+const arrivedBags = new Map();
+let arrivedBagsTimer = 0;
+
+/**
+ * #1026: Modern lights the slot of each bag something just went into (style.css .pack-bag-arrived).
+ * Classic does not: Glitch lit no bag; its pick-up flew the icon to the bag's slot (pack-arrivals.js).
+ */
+function lightArrivedBags(keys = []) {
+  if (!modernUi() || typeof document === 'undefined') return;
+  const now = performance.now();
+  for (const k of keys) if (k) arrivedBags.set(String(k), now);
+  if (!arrivedBags.size) return;
+  // After the redraw this change brings (the pack row is drawn again from the layout).
+  if (typeof requestAnimationFrame === 'function') requestAnimationFrame(() => relightArrivedBags());
+  else relightArrivedBags();
+}
+
+/** Puts the light on the lit bags' slots as drawn now (a redraw makes new slots), and takes it off when it ends. */
+function relightArrivedBags() {
+  if (typeof document === 'undefined') return;
+  const now = performance.now();
+  for (const [key, at] of arrivedBags) if (now - at >= BAG_LIT_MS || !modernUi()) arrivedBags.delete(key);
+  for (const el of document.querySelectorAll('.pack-slot.pack-bag-arrived')) {
+    if (!arrivedBags.has(el.dataset.packBag || '')) el.classList.remove('pack-bag-arrived');
+  }
+  for (const [key, at] of arrivedBags) {
+    for (const el of document.querySelectorAll('.pack-slot[data-pack-bag]')) {
+      if (el.dataset.packBag !== key || el.classList.contains('pack-bag-arrived')) continue;
+      // A slot drawn again partway through picks the light up where it was.
+      el.style.setProperty('--bag-lit-delay', `${-Math.round(now - at)}ms`);
+      el.classList.add('pack-bag-arrived');
+    }
+  }
+  setCanvasData('packBagLit', [...arrivedBags.keys()].join(','));
+  clearTimeout(arrivedBagsTimer);
+  if (arrivedBags.size) {
+    const next = Math.min(...[...arrivedBags.values()].map((at) => at + BAG_LIT_MS - now));
+    arrivedBagsTimer = setTimeout(relightArrivedBags, Math.max(16, next + 16));
+  }
 }
 
 /**
@@ -5115,10 +5168,13 @@ function setBar(id, value) {
  */
 function pushActivity(msg) {
   if (!msg) return;
-  if (typeof msg === 'string') msg = wholeStatAmounts(msg);
+  if (typeof msg === 'string') msg = wholeStatAmounts(bagNoted(msg));
   else if (msg && typeof msg === 'object' && msg.effects) msg = { ...msg, effects: wholeEffects(msg.effects) };
+  else if (msg && typeof msg === 'object' && typeof msg.text === 'string' && !msg.html) msg = { ...msg, text: bagNoted(msg.text) };
   const labelOf = (id) => ITEM_LABELS[id] || id;
-  notify.activity(msg, { labelOf });
+  // #1026: a gain's item that went into a closed bag says which ("+5 Cherry (in your Bigger Bag)"); the float stays short.
+  const gainKey = msg && typeof msg === 'object' && msg.effects?.items ? `gain:${msg.base || msg.text || ''}` : null;
+  notify.activity(msg, { labelOf: gainKey ? (id) => `${labelOf(id)}${arrivalNote(features.query('packArrivalOf', id, gainKey, engine))}` : labelOf });
   // G1016: an item that flew into the pack (flyToPackFrom) is not floated from the avatar as well.
   if (msg && typeof msg === 'object' && msg.effects) floatGains(effectTokens({ ...msg.effects, items: unflownItems(msg.effects.items) }, labelOf));
 }
@@ -7718,6 +7774,7 @@ function renderPackBar() {
     countEl.dataset.packTipSub = count.label;
   }
   renderOpenBagRow(packLayout, openKey);
+  if (arrivedBags.size) relightArrivedBags();
 }
 
 /** G255: the quest log markup last drawn (updateHud redraws only when it changes). */
@@ -10526,7 +10583,11 @@ function packFlightTarget(classTsid) {
     const r = el.getBoundingClientRect();
     return r.width && r.height ? { r, x: r.left + r.width / 2, y: r.top + r.height / 2 } : null;
   };
-  const slot = centre(findPackSlotElement(classTsid));
+  // #1026: a stack that went into a closed bag lands on the bag's slot (PackDisplayManager.as 1052-1062:
+  // "it is a closed container, so get the pt for the slot of its icon view instead").
+  const bagKey = features.query('packArrivalBag', classTsid) || '';
+  const bagEl = bagKey ? [...document.querySelectorAll('.pack-slot[data-pack-bag]')].find((el) => el.dataset.packBag === bagKey) : null;
+  const slot = centre(bagEl) || centre(findPackSlotElement(classTsid));
   const view = document.getElementById('pack-scroll')?.getBoundingClientRect();
   if (slot && (!view || (slot.x >= view.left && slot.x <= view.right))) return { x: slot.x, y: slot.y };
   const bar = centre(document.getElementById('pack-items')) || centre(document.getElementById('pack-bar'));
@@ -16541,6 +16602,10 @@ const engine = {
   floatText: (x, y, text, color, opts) => floatText(x, y, text, color, opts),
   /** #498: an item given from `source` (a street display object or a point) flies into its pack slot; after refreshPack. */
   flyToPack: (classTsid, count, source) => flyToPackFrom(classTsid, count, source),
+  /** #1026: something just went into these closed bags (features/bags-feature.js): Modern lights their slots. */
+  packBagsArrived: (keys) => lightArrivedBags(keys),
+  /** An item's label as the pack and the log show it. */
+  itemLabelOf: (id) => ITEM_LABELS[id] || ITEM_CATALOG[id]?.label || '',
   /** A quoin's amount at the quoin (x, y), as Glitch drew it (quoinGotText). */
   quoinGotText: (x, y, text, color) => quoinGotText(x, y, text, color),
   /** NOTIFY zones: a banner's box in #game-root px (null releases it); notices, the Enter hint and speech keep off it. */
