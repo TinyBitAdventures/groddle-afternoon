@@ -59,7 +59,7 @@
  * restore a stale one after a later croak).
  */
 
-import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=4e31764e';
+import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=4e31764e';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=b91097e9';
 
 /**
@@ -515,7 +515,7 @@ export function legStep(route, graph, where = {}, { rides = null, stations = [],
  * know (homes, instances, Hell One).
  * @returns {{ state: object, events: string[] }}
  */
-export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWorld = false, locked = undefined, rides = null, oneWay = null, startCut = null, ...rest } = {}) {
+export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWorld = false, locked = undefined, rides = null, allRides = undefined, oneWay = null, startCut = null, ...rest } = {}) {
   let s = normalizeRouteState(state);
   const events = [];
   const r = s.route;
@@ -541,6 +541,12 @@ export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWo
     if (path && path.length > 1) {
       s = { ...s, route: { ...r, path } };
       events.push('rerouted');
+    } else if (noWayThere(graph, currentTsid, r.destination, { ...rest, locked, rides: allRides === undefined ? rides : allRides, oneWay })) {
+      // #1018: a route kept from before the fix (or set off the map) to a street no road reaches: on a
+      // street on the map it goes, and the GPS says Glitch's line once (ROUTE_TEXT.cantGetThere), as
+      // planRoute refuses one now. `allRides`: every ride, so a gate that turns you back is no seal.
+      s = { ...s, route: null, lastCleared: 'unreachable' };
+      events.push('unreachable');
     } else {
       events.push('reroute-failed');
     }

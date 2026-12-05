@@ -458,6 +458,17 @@ export function lockedOnTheWay(graph, from, to, opts = {}) {
 }
 
 /**
+ * #1018: true when `from` is a street on the map and no road at all leads to `to` from it: built or not,
+ * every key held, every ride in `opts.rides` (a sealed street: Axis Denyde and the other teleport-only
+ * streets). False off the map, where a route waits for a street on it.
+ */
+export function noWayThere(graph, from, to, opts = {}) {
+  noLooseClosures(opts, 'noWayThere');
+  if (!graphKey(graph, from)) return false;
+  return !routeOver(graph, from, to, new Set(), { ...opts, startCut: null }, ALL_KEYS);
+}
+
+/**
  * The Map's "No road there yet" (Austin 2026-11-15): when findRoute finds nothing, whether the
  * roads would get there once built. { closed: true } when every destination is itself under
  * construction; { through: [street keys] } with the closed streets on the shortest way there when

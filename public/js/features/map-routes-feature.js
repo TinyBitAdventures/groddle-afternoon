@@ -1580,8 +1580,10 @@ export const mapRoutesFeature = {
     const apply = () => {
       const from = state.route ? enterFrom(engine) : null;
       if (from) {
-        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), oneWay, startCut: cutHere(engine) });
+        const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine) });
         state = res.state;
+        // #1018: a saved route to a street no road reaches (bandits' Axis Denyde) went on load or here: Glitch's line, once.
+        if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
         if (res.events.includes('arrived')) {
           // locations/location.js 310-313: pc.quests_inc_counter('map_dest_reached', 1).
           engine.achievement?.('map_destination_reached', 1);
