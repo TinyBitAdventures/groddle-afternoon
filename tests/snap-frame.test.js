@@ -664,7 +664,7 @@ describe('the console\'s Snaps (console/console.js, src/AdminConsolePage.php)', 
 
   it('the page: a Snaps panel under the board notes, with its filter; Hide only from a confirm step', () => {
     const page = readFileSync(join(SITE_DIR, 'src/AdminConsolePage.php'), 'utf8');
-    assert.match(page, /public const ASSET_KEY = 'skin-21';/);
+    assert.match(page, /public const ASSET_KEY = 'skin-22';/);
     const boards = page.slice(page.indexOf('data-console-tabpanel="boards"'), page.indexOf('data-console-tabpanel="community"'));
     assert.match(boards, /<ul class="console-snaplist" data-console-snaps hidden><\/ul>/);
     for (const show of ['reported', 'public', 'hidden']) assert.match(boards, new RegExp(`data-show="${show}"`));

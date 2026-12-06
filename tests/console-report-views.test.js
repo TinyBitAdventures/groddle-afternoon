@@ -57,7 +57,7 @@ describe('the Reports tab as two views (console/console.js, console.css)', { ski
     assert.match(thread, /<span class="console-chip" data-console-thread-status><\/span>/, 'the status rides in the bar');
     assert.match(thread, /<button type="button" class="console-menu-btn" aria-haspopup="menu" aria-label="More for this report" data-console-thread-menu>⋯<\/button>/, 'so does the menu');
     for (const hook of ['data-console-thread-working', 'data-console-thread-unworking', 'data-console-thread-close', 'data-console-thread-reopen', 'data-console-thread-subject', 'data-console-thread-meta', 'data-console-context', 'data-console-picture-link', 'data-console-reply']) assert.ok(page.includes(hook), hook);
-    assert.match(page, /ASSET_KEY = 'skin-21'/, 'console.js and console.css changed, so their key moved');
+    assert.match(page, /ASSET_KEY = 'skin-22'/, 'console.js and console.css changed, so their key moved');
   });
 
   it('a row opens its report from the list\'s view, and Back goes back to that entry; Previous and Next replace it', () => {
@@ -113,6 +113,8 @@ describe('the Reports tab as two views (console/console.js, console.css)', { ski
     assert.match(phone, /font-size: 16px; \}/, 'no iOS zoom on a field');
     assert.match(phone, /body\.console-page:has\(#minn-cornerbar\) :is\(\.console-tickets > \.console-panel-head, \.console-thread-bar\) \{[^}]*padding-left: 66px;/);
     assert.match(phone, /body\.console-page:has\(#minn-cornerbar\) \.site-nav-app \.wordmark \{ padding-left: 66px; \}/);
+    assert.match(phone, /body\.console-page:has\(#minn-cornerbar\) \.console-head \{[^}]*min-height: 62px; padding-left: 66px; \}/, 'the Console title clear of the mark');
+    assert.match(phone, /body\.console-page:has\(#minn-cornerbar\) \.console-pane:has\(> \.console-body > \.console-reports\[hidden\]\) > \.console-head \{ position: sticky; top: 0;/, 'every other tab scrolls under the head, not the mark');
     assert.doesNotMatch(css, /#minn-cornerbar \{|#minn-bar[ {]/, 'the Minn bar itself is the engine\'s');
     // The tab chosen stays in the phone's row of tabs.
     assert.match(src('console/console.js'), /keepTabInView\(tabs\.find\(\(t\) => t\.dataset\.consoleTab === id\)\);/);
