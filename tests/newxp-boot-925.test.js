@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { CLOUD_LETTERS, training1Layout, tutorialWindowLocked } from '../public/js/newxp.js?v=9a059fcf';
+import { CLOUD_LETTERS, training1Layout, tutorialWindowLocked } from '../public/js/newxp.js?v=0fb0847b';
 import { ALWAYS_OPEN_WINDOWS, WINDOW_BUTTONS, buttonsForWindow, windowForButton, windowForKey } from '../public/js/window-gate.js?v=8a3ab784';
-import { TELEPORTER_DROP, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=abf8d9eb';
+import { TELEPORTER_DROP, __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=bda11594';
 
 const root = join(import.meta.dirname, '..');
 const feature = readFileSync(join(root, 'public/js/features/newxp-feature.js'), 'utf8');

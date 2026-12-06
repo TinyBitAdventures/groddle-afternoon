@@ -22,7 +22,7 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
-import { homesFeature } from './homes-feature.js?v=6f31d1df';
+import { homesFeature } from './homes-feature.js?v=b19babde';
 import { INTERIOR } from '../home-decor.js?v=e631d695';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=a141706a';

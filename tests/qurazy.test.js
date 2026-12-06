@@ -37,9 +37,9 @@ import {
   qurazyFeatureState,
   qurazyStreetEligible,
   resetQurazyFeatureForTests,
-} from '../public/js/features/qurazy-feature.js?v=beb0f4d9';
-import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=beb0f4d9';
-import { GENTLE_ISLAND } from '../public/js/newxp.js?v=9a059fcf';
+} from '../public/js/features/qurazy-feature.js?v=7913eafe';
+import * as qurazyModule from '../public/js/features/qurazy-feature.js?v=7913eafe';
+import { GENTLE_ISLAND } from '../public/js/newxp.js?v=0fb0847b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = join(here, '../public');

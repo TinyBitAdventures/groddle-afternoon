@@ -39,7 +39,7 @@
  */
 
 import { GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
-import { chickenPauseRoll, seededRandom } from './street-creatures.js?v=66ec6a3d';
+import { chickenPauseRoll, seededRandom } from './street-creatures.js?v=777d3e7b';
 
 /** Speeds (px/s), pauses and windows per class. */
 export const YARD_WANDER = Object.freeze({

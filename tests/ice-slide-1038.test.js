@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as le from '../public/js/location-events.js?v=38d93b15';
-import * as st from '../public/js/avatar-step.js?v=c29cd884';
+import * as st from '../public/js/avatar-step.js?v=f7bad831';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const load = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));
@@ -140,8 +140,11 @@ describe('#1038 sliding on Stafli Joli', () => {
     assert.ok(st.isIcy(w.buff));
     assert.ok(Math.abs(w.body.vx - st.WALK_MAX * 1.5) < 1e-9);
     const slide = w.coast();
-    assert.ok(slide.frames >= 90 && slide.px >= 100, `slid ${slide.px} px in ${slide.frames} frames`);
-    assert.ok(slide.px > 5 * 20);
+    // The client's friction (vx -= vx x 0.86 x secs, stopped under 80 px/s) from the ice's 396 px/s:
+    // (396 - 80) / 0.86 = 367 px over 1.9 s by the integral; 362 px in 112 frames stepped.
+    assert.ok(Math.abs(slide.px - 362) <= 15, `slid ${slide.px} px`);
+    assert.ok(slide.frames >= 105 && slide.frames <= 120, `${slide.frames} frames`);
+    assert.ok(slide.px > 20 * 15, 'twenty times the bank');
   });
 
   it('leaving the ice resets: back on the bank it walks and stops like normal ground', () => {
@@ -169,6 +172,20 @@ describe('#1038 sliding on Stafli Joli', () => {
     // Once turned it walks back at the ice's speed.
     w.hold(-1, 30);
     assert.ok(Math.abs(w.body.vx + st.WALK_MAX * 1.5) < 1e-9);
+  });
+
+  it('the slide is the same at 30, 60 and 120 fps', () => {
+    const ice = { ...st.NORMAL_BUFF, friction: 0.2, speed: 1.5 };
+    const at = (dt) => {
+      const b = { vx: st.WALK_MAX * 1.5, onGround: true, accelPerc: 0, steerDir: 0 };
+      let px = 0;
+      for (let t = 0; b.vx !== 0 && t < 6000; t += dt) {
+        st.steerBody(b, 0, ice, dt);
+        px += b.vx * dt;
+      }
+      return px;
+    };
+    for (const dt of [0.5, 2]) assert.ok(Math.abs(at(dt) - at(1)) < 10, `dt ${dt}: ${Math.round(at(dt))} vs ${Math.round(at(1))}`);
   });
 
   it('turn around on normal ground: unchanged (0.58 a frame, turned in 8 frames)', () => {
@@ -213,5 +230,18 @@ describe('#1038 turn-around rule (AvatarController.as 377-378)', () => {
     const air = { vx: 4.4, onGround: false, accelPerc: 1 };
     st.steerBody(air, -1, st.NORMAL_BUFF, 1);
     assert.ok(Math.abs(air.vx) < 1e-9, 'the air spends its carried push at once (#987)');
+  });
+});
+
+describe('#1038 sliding on Sliding Skimmers', () => {
+  const s = load(SKIMMERS);
+  const box = s.eventBoxes.find((b) => b.source === 'ice');
+  const { left } = edges(box);
+  it('released on the lake it glides about 281 px (friction 1.29, 449 px/s)', () => {
+    const w = walker(s, left - 60).hold(1, 60);
+    assert.deepEqual(w.fired, ['slippery_physics']);
+    assert.ok(Math.abs(w.buff.speed - 1.7) < 1e-9);
+    const slide = w.coast();
+    assert.ok(Math.abs(slide.px - 281) <= 15, `slid ${slide.px} px`);
   });
 });

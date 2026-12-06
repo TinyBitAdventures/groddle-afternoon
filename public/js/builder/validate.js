@@ -47,10 +47,10 @@
  *     error there (the site refuses it too), near one stays a warning.
  */
 import { compileSchema } from './schema-check.js?v=cc9d1af4';
-import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=3348a254';
+import { reachStreet, REACH_LIMITS, TIGHT_MARGIN, LANDING_TRIES, AIR_JUMP_TRIES, LANDING_SHARE, streetBuff } from './reach-graph.js?v=b35938d4';
 import { platformsScreen, barriersScreen, isStandable, isSolidFromBelow, isItemFloor, assertStreetGeometry, avatarHeadReach, platformYAt, worldToScreen, streetWidth, streetHeight } from '../street-model.js?v=c2032552';
 import { gardenPlacementRequest, planStreetPlacements, populationForStreet, rockPlacementRequest, shrinePlacementRequest, streetReservedSpots, treePlacementRequest } from '../street-ecology.js?v=2fd532d4';
-import { jumpApex } from '../avatar-step.js?v=c29cd884';
+import { jumpApex } from '../avatar-step.js?v=f7bad831';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
 import { STY_RULES, styleFindings } from './style-rules.js?v=34ed7ed4';
 import { EFFECT_LIMITS, effectsCost, normaliseEmitter, rumbleShare, emitterAnchor } from '../street-effects.js?v=45483045';

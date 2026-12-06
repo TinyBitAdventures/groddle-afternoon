@@ -16,10 +16,10 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=283cb973';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=0a9aaf21';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=f5acf2aa';
 import { groundStacks } from '../public/js/ground-stacks.js?v=22792362';
 import { bemoanSnoCone } from '../public/js/sno-cones.js?v=ee56fdb9';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=deb91da2';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=622edf9f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const STREET = 'GQRMM1200BLOCK1';

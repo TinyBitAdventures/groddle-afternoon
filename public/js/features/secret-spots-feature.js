@@ -29,7 +29,7 @@
  * secretCount, secretOverlay, secretGrowl, secretDemo, secretBox.
  */
 
-import { emblemCostFor } from '../shrines.js?v=29172f94';
+import { emblemCostFor } from '../shrines.js?v=fc1a85c6';
 import {
   ELEVEN_BADGE,
   SECRET_MARKER_SIZE,

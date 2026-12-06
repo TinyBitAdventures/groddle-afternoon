@@ -4,9 +4,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { applyCreatureState, sharedCreatureLabel } from '../public/js/street-creatures.js?v=66ec6a3d';
+import { applyCreatureState, sharedCreatureLabel } from '../public/js/street-creatures.js?v=777d3e7b';
 import { tendVerbStates } from '../public/js/tend-status.js?v=38a12db3';
-import { animalStatusLabel } from '../public/js/animals.js?v=ab208a03';
+import { animalStatusLabel } from '../public/js/animals.js?v=91722312';
 
 // features/street-objects-feature.js: the shared label, else the animal's own.
 const subtitle = (state) => sharedCreatureLabel('npc_butterfly', state) || animalStatusLabel('npc_butterfly', state);

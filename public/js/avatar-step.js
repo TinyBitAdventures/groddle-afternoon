@@ -219,6 +219,16 @@ export function coastX(vx, onGround, buff, dt = 1) {
     const max = WALK_MAX * (buff.speed ?? 1);
     return clamp(airFrictionX(vx, buff, dt), -max, max);
   }
+  if (isIcy(buff)) {
+    // #1038: on ice the client's own floor friction (AvatarPhysicsHandler.as 385-401): under
+    // friction_thresh vx stops dead, else `vx += -vx * friction_floor * secs` each 17 ms step
+    // (dt frames of it here, so the slide is the same at any frame rate). Stafli Joli's 0.86 glides
+    // about 1.9 s; the 0.78 rule below would stop it in under a second.
+    const thresh = FRICTION_THRESH * (buff.frictionThresh ?? 1);
+    if (Math.abs(vx) < thresh) return 0;
+    const k = 1 - (NORMAL_FRICTION_FLOOR * (buff.friction ?? 1)) / 60;
+    return k > 0 ? vx * k ** dt : 0;
+  }
   const next = vx * coastDecay(onGround, buff) ** dt;
   return Math.abs(next) < 0.05 ? 0 : next;
 }

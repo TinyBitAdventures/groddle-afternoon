@@ -35,8 +35,8 @@ import {
   setFramedSnapSource,
   snapFramedIn,
 } from '../public/js/snap-frame.js?v=3afa9ae2';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=6f31d1df';
-import { snapFrameFeature } from '../public/js/features/snap-frame-feature.js?v=b09d2637';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b19babde';
+import { snapFrameFeature } from '../public/js/features/snap-frame-feature.js?v=4701d9b5';
 import { furnitureDef, furnitureSize, pieceArt, pieceScale, renderOrder } from '../public/js/home-decor.js?v=e631d695';
 import { saleHitBox } from '../public/js/home-street-mp.js?v=11a4f1b5';
 import { pickTarget } from '../public/js/pick.js?v=6b3f7a0d';

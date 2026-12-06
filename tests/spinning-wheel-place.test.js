@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { wheelSpawnPoint } from '../public/js/spinning-wheel.js?v=83d23dcb';
 import { platformsScreen, platformYAt, isStandable } from '../public/js/street-model.js?v=c2032552';
-import { streetBottomY } from '../public/js/avatar-step.js?v=c29cd884';
+import { streetBottomY } from '../public/js/avatar-step.js?v=f7bad831';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = path.join(root, 'public/assets/streets');

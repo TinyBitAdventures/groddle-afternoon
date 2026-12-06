@@ -11,10 +11,10 @@
 import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { LINES } from '../public/js/newxp.js?v=9a059fcf';
+import { LINES } from '../public/js/newxp.js?v=0fb0847b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { FEATURES } from '../public/js/features/index.js?v=00520c01';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=311d39b3';
+import { FEATURES } from '../public/js/features/index.js?v=9df1d547';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=eac0cbcf';
 import {
   BADGE,
   GREETER_TEXT,
