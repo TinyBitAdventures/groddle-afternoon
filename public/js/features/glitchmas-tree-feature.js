@@ -300,6 +300,7 @@ function grantKeepsake(engine, { year, lit: wasLit, text = '' } = {}) {
   engine.playSound?.('DISCOVER_USEFUL_NEW_ITEM');
   engine.updateHud?.();
   lastKeepsake = `${y}:${wasLit ? 'lit' : 'unlit'}`;
+  publish(engine);
   engine.save?.();
   return true;
 }
@@ -330,8 +331,11 @@ function soloHelped() {
 }
 
 /** The ornaments' names: online the server's top 11, solo you once you helped. */
+/** QA only: the list groddleTree.lighters(list) set stands in for the server's, solo too. */
+let qaTops = false;
+
 function topHelpers(engine) {
-  if (multiplayer(engine)) return lighters;
+  if (multiplayer(engine) || qaTops) return lighters;
   return soloHelped() ? [{ id: 0, name: 'You', cost: 1 }] : [];
 }
 
@@ -1033,7 +1037,7 @@ function openPanel(engine) {
     ]),
     el('div', { class: 'row' }, [el('b', { text: 'Time of day' }), b('Day', () => qaTime(engine, 'day')), b('Dusk', () => qaTime(engine, 'dusk')), b('Night', () => qaTime(engine, 'night')), b('Live', () => qaTime(engine, 'live'))]),
     el('div', { class: 'row' }, [el('b', { text: 'Art' }), b('Grok drop', () => qaArt(engine, 'grok')), b('Tiny Speck fallback', () => qaArt(engine, 'tinyspeck'))]),
-    el('div', { class: 'row' }, [el('b', { text: 'Rewards (this page only)' }), b('Keepsake, lit', () => { kept = {}; grantKeepsake(engine, { year: season.key.split(':')[1] || '2026', lit: true }); }), b('Keepsake, never lit', () => { kept = {}; grantKeepsake(engine, { year: season.key.split(':')[1] || '2026', lit: false }); }), b('Admire again', () => { admiredDay = ''; }), b('11 helpers', () => { lighters = normalizeLighters(Array.from({ length: 11 }, (_, i) => ({ id: i + 1, name: `Helper ${i + 1}`, cost: 100 - i }))); helpers = 23; sig = ''; })]),
+    el('div', { class: 'row' }, [el('b', { text: 'Rewards (this page only)' }), b('Keepsake, lit', () => { kept = {}; grantKeepsake(engine, { year: season.key.split(':')[1] || '2026', lit: true }); }), b('Keepsake, never lit', () => { kept = {}; grantKeepsake(engine, { year: season.key.split(':')[1] || '2026', lit: false }); }), b('Admire again', () => { admiredDay = ''; }), b('11 helpers', () => { qaTops = true; lighters = normalizeLighters(Array.from({ length: 11 }, (_, i) => ({ id: i + 1, name: `Helper ${i + 1}`, cost: 100 - i }))); helpers = 23; sig = ''; })]),
     ...(solo ? [el('div', { class: 'row' }, [el('b', { text: 'Season end' }), b('Pack away (Jan 4)', () => qaDateSet(engine, '2027-01-04')), b('Reset the tree', () => qaReset(engine))])] : []),
     status,
   ]);
@@ -1082,7 +1086,7 @@ export const glitchmasTreeFeature = {
       forgetKeepsake: () => { kept = {}; lastKeepsake = ''; publish(engine); return true; },
       admire: () => admire(engine),
       forgetAdmire: () => { admiredDay = ''; publish(engine); return true; },
-      lighters: (list) => { if (Array.isArray(list)) { lighters = normalizeLighters(list); helpers = Math.max(helpers, lighters.length); sig = ''; redraw(engine); } return topHelpers(engine); },
+      lighters: (list) => { if (Array.isArray(list)) { qaTops = true; lighters = normalizeLighters(list); helpers = Math.max(helpers, lighters.length); sig = ''; redraw(engine); } return topHelpers(engine); },
       now: () => treeNow(),
     });
   },

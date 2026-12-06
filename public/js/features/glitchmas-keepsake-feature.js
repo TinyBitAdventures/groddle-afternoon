@@ -11,13 +11,15 @@
  * - The switch is the placed row's `lit` (home-decor normalizePlaced), saved with the house; a tree
  *   picked up goes back dark.
  *
- * QA: window.groddleKeepsake: state(), toggle(uid), lit(uid, on); canvas data keepsakes (uid:lit, ';'),
+ * QA: window.groddleKeepsake: state(), toggle(uid), lit(uid, on), place(x, lit) (one set straight into the room
+ * on show, for shots); canvas data keepsakes (uid:lit, ';'),
  * keepsakesVisit (count lit in a visited house).
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { homesFeature } from './homes-feature.js?v=38a62fef';
+import { INTERIOR } from '../home-decor.js?v=74894a3b';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, keepsakeLit, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=b5a3cb3e';
 
 export const GLITCHMAS_KEEPSAKE_ID = 'glitchmas-keepsake';
@@ -187,6 +189,16 @@ export const glitchmasKeepsakeFeature = {
       state: () => ({ here: treesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), x, y })), visit: visitTreesHere(engine).length, drawn: drawn.size }),
       toggle: (uid) => setLit(engine, uid, !keepsakeLit(ownRow(engine, uid))),
       lit: (uid, on = true) => setLit(engine, uid, on),
+      place: (x = 400, on = false) => {
+        const st = ownRoom(engine);
+        if (!st?.decor?.placed) return null;
+        const id = st.decor.placed.reduce((m, r) => Math.max(m, r.id || 0), 0) + 1;
+        st.decor.placed.push({ id, classTsid: KEEPSAKE_CLASS, slot: 'floor', x: Math.round(Number(x) || 400), y: INTERIOR.floorY, facingRight: true, z: 0, on: null, ...(on ? { lit: true } : {}) });
+        homesFeature.refreshFurniture(engine);
+        engine.save?.();
+        redraw(engine, true);
+        return id;
+      },
     });
   },
 
