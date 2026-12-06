@@ -83,6 +83,9 @@ function php(op, args = []) {
       'words' => AdminStripe::listWords($a),
       'mail' => array_map(fn ($p) => $p[0] === 'stopped' ? PlayerMail::supportStopped(...array_slice($p, 1)) : PlayerMail::supportThanks(...array_slice($p, 1)), $a),
       'closed' => DonatePages::chooserBody($a[0]),
+      'receiptRef' => array_map(fn ($r) => Supports::receiptRef($r), $a),
+      'receiptUrl' => array_map(fn ($d) => Supports::receiptUrl($d), $a),
+      'paid' => array_map(fn ($p) => DonatePages::paymentWords($p), $a),
       'consts' => ['once' => [Supports::ONCE_PRESETS, Supports::ONCE_MIN, Supports::ONCE_MAX], 'month' => [Supports::MONTH_PRESETS, Supports::MONTH_MIN, Supports::MONTH_MAX], 'tolerance' => StripeWebhook::TOLERANCE, 'live' => StripeKeys::LIVE, 'copy' => DonatePages::COPY],
     };
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);`;
@@ -323,6 +326,68 @@ describe('the pages\' checks and words (DonatePages)', { skip: skipPure }, () =>
     assert.match(closed, /action="\/contribute\/support\/manage\/"/);
   });
 
+  it('a payment in words: the day it came in and the amount', () => {
+    assert.deepEqual(php('paid', [{ cents: 500, paid_at: '2026-12-06 14:02:00' }, { cents: 750, paid_at: '2027-01-06 00:10:00' }, { cents: 2500, paid_at: 'nonsense' }]),
+      ['6 Dec 2026, $5', '6 Jan 2027, $7.50', '$25']);
+  });
+
+  it('which Stripe call holds a payment\'s receipt: an invoice for a month, a payment_intent for one time, none for anything else', () => {
+    assert.deepEqual(php('receiptRef', ['in_1QabcDEF234', 'pi_3QabcDEF234', 'cs_test_fixture000001', 'in_../x', 'pi_', '', 'ch_3QabcDEF234']),
+      [['invoice', 'in_1QabcDEF234'], ['payment_intent', 'pi_3QabcDEF234'], null, null, null, null, null]);
+  });
+
+  it('the receipt link from both of Stripe\'s shapes, and only ever a Stripe https address', () => {
+    const inv = 'https://invoice.stripe.com/i/acct_1Fixture/test_YWNjdF8x';
+    const rcpt = 'https://pay.stripe.com/receipts/payment/CAcaFwoVYWNjdF8x';
+    assert.deepEqual(php('receiptUrl', [
+      { object: 'invoice', id: 'in_1', status: 'paid', hosted_invoice_url: inv },
+      { object: 'payment_intent', id: 'pi_1', latest_charge: { object: 'charge', id: 'ch_1', receipt_url: rcpt } },
+      { object: 'payment_intent', id: 'pi_1', latest_charge: 'ch_1' },
+      { object: 'payment_intent', id: 'pi_1', charges: { data: [{ object: 'charge', receipt_url: rcpt }] } },
+      { object: 'invoice', id: 'in_1', hosted_invoice_url: null },
+      { object: 'invoice', id: 'in_1', hosted_invoice_url: 'https://invoice.stripe.com.evil.test/i/x' },
+      { object: 'payment_intent', latest_charge: { receipt_url: 'http://pay.stripe.com/receipts/x' } },
+      { object: 'payment_intent', latest_charge: { receipt_url: 'javascript:alert(1)' } },
+      { object: 'customer', hosted_invoice_url: inv },
+      {},
+    ]), [inv, rcpt, '', rcpt, '', '', '', '', '', '']);
+  });
+
+  it('Your support lists each support\'s payments, newest first, twelve at most, a Receipt link where Stripe has one, never a Stripe id', () => {
+    const month = { id: 3, kind: 'month', cents: 500, status: 'active', cancel_at_end: 0, named: 0, created_at: '2026-01-06 10:00:00' };
+    const once = { id: 4, kind: 'once', cents: 2500, status: 'paid', cancel_at_end: 0, named: 0, created_at: '2026-03-02 10:00:00' };
+    const monthly = Array.from({ length: 14 }, (_, i) => ({ id: 100 + i, support_id: 3, ref: `in_fixture${String(i).padStart(4, '0')}`, cents: 500, paid_at: `2026-${String(i % 12 + 1).padStart(2, '0')}-06 10:00:00`.replace(/^2026-(0[1-2])-(.*)$/, (m, mm, rest) => (i >= 12 ? `2027-${mm}-${rest}` : m)) }));
+    const payments = [...monthly].reverse().concat([{ id: 50, support_id: 4, ref: 'pi_fixture0004', cents: 2500, paid_at: '2026-03-02 10:05:00' }, { id: 51, support_id: 9, ref: 'cs_test_fixture000009', cents: 300, paid_at: '2026-03-03 10:05:00' }]);
+    const b = php('body', [{ signedIn: true, nonce: 'abcdef0123', manageable: true, mine: [month, once, { id: 9, kind: 'once', cents: 300, status: 'paid', cancel_at_end: 0, named: 0, created_at: '2026-03-03 10:00:00' }], payments, sponsors: '', portalLogin: '', test: true }]);
+    const lists = [...b.matchAll(/<ul class="donate-paid"[^>]*>(.*?)<\/ul>/g)].map((m) => m[1]);
+    assert.equal(lists.length, 3, 'one list under each support');
+    const items = [...lists[0].matchAll(/<li>(.*?)<\/li>/g)].map((m) => m[1].replace(/<[^>]+>/g, ''));
+    assert.equal(items.length, 12);
+    assert.equal(items[0], '6 Feb 2027, $5 Receipt', 'newest first');
+    assert.equal(items[11], '6 Mar 2026, $5 Receipt');
+    assert.match(b, /<p class="donate-paid-more">and 2 earlier payments<\/p>/);
+    assert.match(lists[0], /<a href="\/contribute\/support\/receipt\/113\/" rel="nofollow noopener" data-donate-receipt>Receipt<\/a>/);
+    assert.match(lists[1], /2 Mar 2026, \$25 <a href="\/contribute\/support\/receipt\/50\/"/);
+    assert.equal(lists[2], '<li>3 Mar 2026, $3</li>', 'no receipt link when Stripe has no receipt call for it');
+    assert.ok(!/in_fixture|pi_fixture|cs_test_/.test(b), 'Stripe ids stay on the server');
+    assert.ok(!/stripe\.com\/(i|receipts)\//.test(b), 'no receipt address on our page: they are fetched on click');
+    assert.match(b, /<p class="donate-receipts">Each Receipt opens Stripe&#039;s page for that payment, which has the official receipt\.<\/p>/);
+    const single = php('body', [{ signedIn: true, nonce: 'abcdef0123', manageable: false, mine: [once], payments: [payments.at(-2)], sponsors: '', portalLogin: '', test: true }]);
+    assert.ok(!/donate-paid-more/.test(single));
+    const none = php('body', [{ signedIn: true, nonce: 'abcdef0123', manageable: false, mine: [], payments: [], sponsors: '', portalLogin: '', test: true }]);
+    assert.ok(!/donate-paid|donate-receipts/.test(none));
+    const anon = php('body', [{ signedIn: false, nonce: '', mine: [], payments, sponsors: '', portalLogin: '', test: true }]);
+    assert.ok(!/donate-paid|data-donate-receipt/.test(anon), 'a visitor sees no payments');
+  });
+
+  it('switched off, a one-time supporter sees their payments with words that fit them', () => {
+    const once = { id: 4, kind: 'once', cents: 2500, status: 'paid', cancel_at_end: 0, named: 0, created_at: '2026-03-02 10:00:00' };
+    const closed = php('closed', [{ signedIn: true, nonce: 'abcdef0123', manageable: false, closed: true, test: false, mine: [once], payments: [{ id: 50, support_id: 4, ref: 'pi_fixture0004', cents: 2500, paid_at: '2026-03-02 10:05:00' }], sponsors: '', portalLogin: '' }]);
+    assert.match(closed, /data-donate-closed>The site isn&#039;t taking new support right now\. Your past support and its receipts are below\.</);
+    assert.ok(!/action="\/contribute\/support\/manage\/"/.test(closed));
+    assert.match(closed, /data-donate-receipt>Receipt</);
+  });
+
   it('thanks in words for each outcome', () => {
     const row = (kind, status, cents, named = 0, user = 0) => ({ kind, status, cents, named, user_id: user });
     const [none, paid, active, mineActive, processing] = php('thanks', [[null, 0], [row('once', 'paid', 1000), 0], [row('month', 'active', 300, 1, 5), 0], [row('month', 'active', 300, 1, 5), 5], [row('once', 'processing', 500), 0]]);
@@ -412,6 +477,19 @@ describe('declared: tables, routes, console panel (minn.json, Extension.php, Adm
     assert.ok(m.tables.groddle_stripe_events.includes('PRIMARY KEY  (event_id)'), 'one row an event');
     assert.ok(!JSON.stringify([m.tables.groddle_supports, m.tables.groddle_support_payments]).match(/card|last4|brand|exp_/i));
     assert.ok(m.needs.http.includes('https://api.stripe.com/v1/'));
+  });
+
+  it('receipts: a route of ours taking a payment id, asking Stripe on click; no receipt address is ever stored', () => {
+    const src = site('src/DonatePages.php');
+    assert.match(src, /public const RECEIPT = '\/contribute\/support\/receipt\/';/);
+    assert.match(src, /#\[Route\(Method::Get, self::RECEIPT \. '\{id:\[1-9\]\[0-9\]\{0,18\}\}\/', policy: new Policy\(Access::Public\)\)\]\n    public function receipt\(Request \$request, string \$id\): Response/);
+    const m = JSON.parse(site('minn.json'));
+    assert.deepEqual(m.tables.groddle_support_payments.filter((c) => !/KEY/.test(c)).map((c) => c.split(' ')[0]), ['id', 'support_id', 'ref', 'cents', 'currency', 'paid_at', 'gift_id']);
+    assert.ok(!/receipt|hosted_invoice/i.test(JSON.stringify(m.tables)));
+    const api = site('src/StripeApi.php');
+    assert.match(api, /'invoices\/' \. \$id/);
+    assert.match(api, /'payment_intents\/' \. \$id, \[\], '', \['expand' => \['latest_charge'\]\]/);
+    assert.ok(!/receipt_url|hosted_invoice_url/.test(site('src/Supports.php').replace(/\/\*\*\n     \* PURE: the receipt address[\s\S]*?\n    \}\n/, '')), 'only the pick reads them');
   });
 
   it('the console\'s routes are administrators only; the webhook is open and signed; the pages are registered', () => {
@@ -662,6 +740,47 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.invoices.second.body.outcome, 'payment');
     assert.equal(r.invoices.secondAgain.body.outcome, 'duplicate payment');
     assert.deepEqual([r.invoices.row.paid_cents, r.invoices.row.payments], [1500, 2]);
+  });
+
+  it('Your support lists a supporter\'s own payments with a Receipt link each; never another person\'s', () => {
+    const [in1, in2, pi1] = r.receipts.ids;
+    const page = html(r.receipts.list);
+    assert.match(page, new RegExp(`href="/contribute/support/receipt/${in2}/"[^>]*>Receipt</a>`));
+    assert.match(page, new RegExp(`href="/contribute/support/receipt/${in1}/"[^>]*>Receipt</a>`));
+    assert.ok(!page.includes(`/receipt/${pi1}/`), 'a visitor\'s payment is not on a player\'s page');
+    assert.equal((page.match(/data-donate-receipt>/g) || []).length, 2, 'two months paid');
+    assert.match(page, /\$7\.50 Receipt|, \$7\.50 <a/);
+  });
+
+  it('Receipt: 404 with no detail for anyone but the payment\'s owner, before Stripe is asked', () => {
+    for (const k of ['otherPlayer', 'visitor', 'visitorsPayment', 'missing']) assert.deepEqual(r.receipts[k], { status: 404, miss: true }, k);
+    assert.equal(r.receipts.callsAfterRefusals, 0);
+  });
+
+  it('Receipt: the owner goes straight to Stripe\'s page, read live (an invoice\'s hosted page; a payment\'s charge receipt)', () => {
+    assert.deepEqual([r.receipts.mine.status, r.receipts.mine.headers.Location, r.receipts.mine.headers['Cache-Control']], [303, 'https://invoice.stripe.com/i/acct_fixture/test_in_fixture0002', 'private, no-store']);
+    assert.deepEqual(r.receipts.invoiceUrl, ['https://api.stripe.com/v1/invoices/in_fixture0002']);
+    assert.deepEqual([r.receipts.intent.status, r.receipts.intent.headers.Location], [303, 'https://pay.stripe.com/receipts/payment/test_pi_fixture0031']);
+    assert.equal(r.receipts.intentUrl, 'https://api.stripe.com/v1/payment_intents/pi_fixture0031?expand%5B0%5D=latest_charge');
+    assert.equal(r.receipts.stored, false, 'no receipt address in any table');
+  });
+
+  it('Receipt: Stripe down or no keys shows the chooser with a short message; clicking again and again is throttled', () => {
+    assert.deepEqual([r.receipts.stripeDown.status, said(r.receipts.stripeDown)], [502, 'Stripe isn&#039;t answering right now, so the receipt can&#039;t be shown. Try again in a little while.']);
+    assert.deepEqual(r.afterRemove.receipt, { status: 404, miss: true });
+    assert.deepEqual([r.afterRemove.receiptOwner.status, said(r.afterRemove.receiptOwner)], [503, 'Receipts can&#039;t be shown right now. Stripe&#039;s emails to you have them too.']);
+    assert.equal(r.receipts.throttle.last, 429);
+    assert.equal(r.receipts.throttle.calls, r.receipts.throttle.limit, 'every try counts, none past the limit reaches Stripe');
+  });
+
+  it('Receipt works with the switch off, and a supporter with nothing left to manage still sees their payments', () => {
+    assert.deepEqual([r.off.receipt.status, r.off.receipt.headers.Location], [303, 'https://invoice.stripe.com/i/acct_fixture/test_in_fixture0001']);
+    assert.equal(r.subscription.chooserAfterEnd.status, 200);
+    assert.match(html(r.subscription.chooserAfterEnd), /Your past support and its receipts are below/);
+    assert.ok(!/donate-card|action="\/contribute\/support\/manage\/"/.test(html(r.subscription.chooserAfterEnd)));
+    assert.equal((html(r.subscription.chooserAfterEnd).match(/data-donate-receipt>/g) || []).length, 2);
+    assert.deepEqual(r.subscription.otherAfterEnd, { status: 404, miss: true }, 'nothing of their own: still the 404');
+    assert.equal(r.subscription.receiptAfterEnd.status, 303);
   });
 
   it('a named supporter shows on the Contribute page; Donate opens the chooser; without keys it is GitHub Sponsors', () => {

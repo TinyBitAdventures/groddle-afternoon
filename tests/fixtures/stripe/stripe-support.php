@@ -130,7 +130,7 @@ try {
     // == The fake Stripe: answers by path, keeps what it was sent ==
     $n = 0;
     $sessions = [];   // id => the session Stripe would read back
-    $fail = ['create' => false, 'balance' => false];
+    $fail = ['create' => false, 'balance' => false, 'receipt' => false];
     $fake = new Fake([
         'api.stripe.com/v1/balance' => static function (Outbound $o) use (&$fail): mixed {
             return $fail['balance']
@@ -154,6 +154,18 @@ try {
             return $s;
         },
         'api.stripe.com/v1/billing_portal/sessions' => static fn (Outbound $o): array => ['id' => 'bps_fixture', 'url' => 'https://billing.stripe.com/p/session/test_fixture'],
+        // Receipts, read on click: an invoice's hosted page, a payment_intent's charge receipt (only when expanded).
+        'api.stripe.com/v1/invoices/*' => static function (Outbound $o) use (&$fail): mixed {
+            $id = basename((string) parse_url($o->url, PHP_URL_PATH));
+            return $fail['receipt'] ? Fake::reply(['error' => ['message' => 'Something went wrong']], 500)
+                : ['id' => $id, 'object' => 'invoice', 'status' => 'paid', 'hosted_invoice_url' => 'https://invoice.stripe.com/i/acct_fixture/test_' . $id];
+        },
+        'api.stripe.com/v1/payment_intents/*' => static function (Outbound $o) use (&$fail): mixed {
+            $id = basename((string) parse_url($o->url, PHP_URL_PATH));
+            $expanded = str_contains(urldecode((string) parse_url($o->url, PHP_URL_QUERY)), 'expand[0]=latest_charge');
+            return $fail['receipt'] ? Fake::reply(['error' => ['message' => 'Something went wrong']], 500)
+                : ['id' => $id, 'object' => 'payment_intent', 'status' => 'succeeded', 'latest_charge' => $expanded ? ['id' => 'ch_fixture', 'object' => 'charge', 'receipt_url' => 'https://pay.stripe.com/receipts/payment/test_' . $id] : 'ch_fixture'];
+        },
     ]);
     $http = $fake->http(['https://api.stripe.com/v1/']);
 
@@ -186,6 +198,9 @@ try {
     $page = static function (int $as, Method $method, string $path, array $form = [], array $headers = [], array $query = []) use ($request, $seams, $answer, $root): array {
         $r = $request($method, $path, null, $headers, $query, $form);
         $pages = new DonatePages($seams($as, $r), $root);
+        if (str_starts_with($path, DonatePages::RECEIPT)) {
+            return $answer(static fn () => $pages->receipt($r, trim(substr($path, strlen(DonatePages::RECEIPT)), '/')));
+        }
         $fn = match ($path) {
             DonatePages::BASE => 'chooser',
             DonatePages::CHECKOUT => 'checkout',
@@ -358,6 +373,25 @@ try {
     $out['invoices']['row'] = $row((int) $monthly['id']);
     $out['invoices']['mails'] = count($mails);
 
+    // == Receipts: Your support lists the payments; Receipt asks Stripe on click, for the payment's owner only ==
+    $payId = static fn (string $ref): int => (int) $db->value('SELECT id FROM ' . $db->table(Supports::PAYMENTS) . ' WHERE ref = ?', [$ref]);
+    $receiptOf = static fn (string $ref): string => DonatePages::RECEIPT . $payId($ref) . '/';
+    $receiptCalls = static fn (): int => count($fake->sent('api.stripe.com/v1/invoices/*')) + count($fake->sent('api.stripe.com/v1/payment_intents/*'));
+    $out['receipts'] = [
+        'ids' => [$payId('in_fixture0001'), $payId('in_fixture0002'), $payId('pi_fixture0001')],
+        'list' => $page(PLAYER, Method::Get, DonatePages::BASE),
+        'otherPlayer' => $page(OTHER, Method::Get, $receiptOf('in_fixture0002')),
+        'visitor' => $page(0, Method::Get, $receiptOf('in_fixture0002')),
+        'visitorsPayment' => $page(PLAYER, Method::Get, $receiptOf('pi_fixture0001')),
+        'missing' => $page(PLAYER, Method::Get, DonatePages::RECEIPT . '999999/'),
+        'callsAfterRefusals' => $receiptCalls(),
+        'mine' => $page(PLAYER, Method::Get, $receiptOf('in_fixture0002')),
+    ];
+    $out['receipts']['invoiceUrl'] = array_values(array_map(static fn (Outbound $o): string => $o->url, $fake->sent('api.stripe.com/v1/invoices/*')));
+    $fail['receipt'] = true;
+    $out['receipts']['stripeDown'] = $page(PLAYER, Method::Get, $receiptOf('in_fixture0001'));
+    $fail['receipt'] = false;
+
     // == Named on the Contribute page, and Manage support ==
     $data = json_decode((string) file_get_contents($dataJson), true);
     $out['shrine'] = [
@@ -384,6 +418,7 @@ try {
         'otherChooser' => $page(OTHER, Method::Get, DonatePages::BASE),
         'manage' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)]),
         'checkout' => $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500', '_wpnonce' => $nonce(PLAYER)]),
+        'receipt' => $page(PLAYER, Method::Get, $receiptOf('in_fixture0001')),
     ];
 
     // == Subscription changes ==
@@ -401,6 +436,10 @@ try {
     // The same end told again under another event id: the support's own claim keeps it to one email.
     $out['subscription']['deletedAgain'] = $hook($b = $event('evt_fixture022', 'customer.subscription.deleted', $sub('canceled', false)), StripeWebhook::sign($b, $wh, $now));
     $out['subscription']['mailsAfterAgain'] = count($mails);
+    // Switched off with nothing left to manage: the supporter still sees their payments, and Receipt still works.
+    $out['subscription']['chooserAfterEnd'] = $page(PLAYER, Method::Get, DonatePages::BASE);
+    $out['subscription']['otherAfterEnd'] = $page(OTHER, Method::Get, DonatePages::BASE);
+    $out['subscription']['receiptAfterEnd'] = $page(PLAYER, Method::Get, $receiptOf('in_fixture0002'));
     $admin(Method::Put, '/settings', ['enabled' => true]);
 
     // == Payments as ledger gifts (the console's toggle) ==
@@ -429,6 +468,20 @@ try {
     $out['ledger']['onGifts'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
     $out['ledger']['chooserAnon'] = $page(0, Method::Get, DonatePages::BASE);
 
+    // == A one-time receipt: the payment_intent read with its latest charge expanded ==
+    $out['receipts']['intent'] = $page(PLAYER, Method::Get, $receiptOf('pi_fixture0031'));
+    $pis = $fake->sent('api.stripe.com/v1/payment_intents/*');
+    $out['receipts']['intentUrl'] = $pis === [] ? null : end($pis)->url;
+    // Nothing the receipts read was stored: no receipt address in any of our tables.
+    $out['receipts']['stored'] = json_encode([$db->rows('SELECT * FROM ' . $db->table(Supports::TABLE)), $db->rows('SELECT * FROM ' . $db->table(Supports::PAYMENTS)), $db->rows('SELECT * FROM ' . $db->table('options')), $db->rows('SELECT * FROM ' . $db->table(Supports::EVENTS))]);
+    $out['receipts']['stored'] = (bool) preg_match('#invoice\.stripe\.com|pay\.stripe\.com|receipts/payment#', $out['receipts']['stored']);
+    // Clicking again and again is throttled per player, before Stripe is asked.
+    $tries = [];
+    for ($i = 0; $i < DonatePages::RECEIPT_LIMIT + 1; $i++) {
+        $tries[] = $page(PLAYER, Method::Get, $receiptOf('pi_fixture0031'))['status'];
+    }
+    $out['receipts']['throttle'] = ['last' => end($tries), 'calls' => $receiptCalls(), 'limit' => DonatePages::RECEIPT_LIMIT];
+
     // == The console's list, and every key removed ==
     $out['console'] = $admin(Method::Get, '')['body'];
     $out['removeWebhook'] = $admin(Method::Delete, '/keys', null, ['only' => 'webhook'])['body']['keys'] ?? null;
@@ -439,6 +492,8 @@ try {
         'checkout' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500'], $originOk),
         'option' => $site->option(StripeKeys::OPTION),
         'cancelled' => $page(0, Method::Get, DonatePages::CANCELLED),
+        'receipt' => $page(OTHER, Method::Get, $receiptOf('in_fixture0001')),
+        'receiptOwner' => $page(PLAYER, Method::Get, $receiptOf('in_fixture0001')),
     ];
     $out['mails'] = $mailsOut();
     $logs = json_encode([$db->rows('SELECT * FROM ' . $db->table('groddle_admin_actions')), $db->rows('SELECT * FROM ' . $db->table(Supports::EVENTS))]);
