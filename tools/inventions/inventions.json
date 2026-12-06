@@ -7578,7 +7578,7 @@
   },
   {
    "id": "day-night-skies",
-   "title": "Day/night skies: an outdoor street's own sky gradient (the home street and back yard too) follows Ur's clock (sunset tones at dawn and dusk, dark blue with stars at night, its own sky by day), the far layers tinted by depth",
+   "title": "Day/night skies: an outdoor street's own sky gradient (the home street, back yard, apartment balcony and the neighbour streets too) follows Ur's clock (sunset tones at dawn and dusk, dark blue with stars at night, its own sky by day), the far layers tinted by depth",
    "kind": "visual",
    "status": "kept",
    "where": [
@@ -7603,6 +7603,18 @@
      "symbol": "drawLandscape"
     },
     {
+     "file": "public/js/sky-clock-view.js",
+     "symbol": "clockSkyView"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "apartmentBackground"
+    },
+    {
+     "file": "public/js/features/neighbour-scene.js",
+     "symbol": "buildNeighbourBackground"
+    },
+    {
      "file": "public/js/loading-sky.js",
      "symbol": "loadingCardSky"
     },
@@ -7611,8 +7623,8 @@
      "symbol": "composeStripPixels"
     }
    ],
-   "why": "Glitch drew every location's one top/bottom gradient at every hour (DrawUtil.drawVerticalGradientBG) and had no world tint; the remake's Dametime tint washed the whole street. Ours: each look is derived from the street's own two colours (the dawn, dusk and night mixes of the decision mockups), the far parallax layers take a tint by depth (the furthest the most) so forest streets with little sky still read as night, a seeded star field at night, the world tint halved at dawn and dusk where the sky does that work, changed at most once a game minute. Outdoor streets of the world's regions, and home places: the home street (yours and a visited one) and the back yard follow it from their home style's own sky, the stars and far-layer tint drawn on the home landscape (homes-feature.js drawLandscape); the house rooms and Tower floors stay indoors, and in the house the yard keeps the clock's sky wherever it is seen from while the world tint goes back to the indoor one in the room. Never ownLight places, indoor ecology rows, other scenes, the cave, Naraka, quest, party, Seams, Moshi and Vortex hubs, a home style with its own stars, or a sky already dark (average luma under 80). Night tint off turns it off too. The loading card's street picture follows too (loading-sky.js): every strip is rendered with its sky left out plus a small far-layer map (tools/loading-strips/build.mjs) and painted with the destination's look at the hour, its far layers tinted by that map and the world tint over it, where the place follows the clock; by day and elsewhere it is drawn over the street's own day sky, the picture the painted strips were (the Imagination hub's Back to world tile and the encyclopedia's street pages too).",
-   "ruling": "Austin 2026-11-27 (#749, compostghost's idea): build the sky and stars; stray thoughts later; then yes to the home street (yours and visited ones) and the back yard; 2026-12-02: \"The loading image preview, can we match the sky to be the current in-game sky color: day/night/sunset and etc.\"",
+   "why": "Glitch drew every location's one top/bottom gradient at every hour (DrawUtil.drawVerticalGradientBG) and had no world tint; the remake's Dametime tint washed the whole street. Ours: each look is derived from the street's own two colours (the dawn, dusk and night mixes of the decision mockups), the far parallax layers take a tint by depth (the furthest the most) so forest streets with little sky still read as night, a seeded star field at night, the world tint halved at dawn and dusk where the sky does that work, changed at most once a game minute. Outdoor streets of the world's regions, and home places: the home street (yours and a visited one) and the back yard follow it from their home style's own sky, the stars and far-layer tint drawn on the home landscape (homes-feature.js drawLandscape); the house rooms and Tower floors stay indoors, and in the house the yard keeps the clock's sky wherever it is seen from while the world tint goes back to the indoor one in the room. The apartment's balcony (yours and a visited one) follows it the same way from the 2011 render's sky: homePlace 'balcony', the balcony left of the room's edge out of doors and the room indoors, its far mountains, forest and pines tinted by depth, the stars and meteors behind the pines (homes-feature.js apartmentBackground). The Visiting Stone's neighbour streets follow it as a home street does (neighbour-scene.js). Every background that is not a public street draws it with sky-clock-view.js clockSkyView; a split scene whose open air ends short of its room gives its own outsideX (sky-clock.js homePlaceAt). Never ownLight places, indoor ecology rows, other scenes, the cave, Naraka, quest, party, Seams, Moshi and Vortex hubs, a home style with its own stars, or a sky already dark (average luma under 80). Night tint off turns it off too. The loading card's street picture follows too (loading-sky.js): every strip is rendered with its sky left out plus a small far-layer map (tools/loading-strips/build.mjs) and painted with the destination's look at the hour, its far layers tinted by that map and the world tint over it, where the place follows the clock; by day and elsewhere it is drawn over the street's own day sky, the picture the painted strips were (the Imagination hub's Back to world tile and the encyclopedia's street pages too).",
+   "ruling": "Austin 2026-11-27 (#749, compostghost's idea): build the sky and stars; stray thoughts later; then yes to the home street (yours and visited ones) and the back yard; 2026-12-02: \"The loading image preview, can we match the sky to be the current in-game sky color: day/night/sunset and etc.\"; 2026-12-06 (#1044): \"change apartments so sky there shows night sky when appropriate\", the balcony and the neighbour home streets",
    "noCompare": "A colour shift of each street's own sky gradient and a star field drawn in code, not a picture; Tiny Speck drew no night sky to set beside it.",
    "rows": []
   },

@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d470f1b3';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6d99e3c5';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8e647602';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -797,7 +797,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=27d96846';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=873f0415';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=3b4f4a45';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=4e61c93a';
@@ -838,7 +838,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=c5da2923';
+} from './js/street-render.js?v=01ecbc0a';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -946,9 +946,9 @@ import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
-import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
+import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=43cb50fb';
-import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
+import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=978cc27b';
 import './js/classic/classic-zoom.js?v=3029dcb8';
@@ -1252,7 +1252,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=12248c09';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=cd44ac6e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=da0cd121';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d4031fd0';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -4263,12 +4263,17 @@ function updateDametimeChrome(now = dametimeDisplayNow()) {
 const skyClock = { view: null, minute: NaN, on: null, place: null, share: 1, look: null };
 function applySkyClock(light = daylightState(dametimeDisplayNow())) {
   const view = bgLayer;
-  if (!view?.setSkyLook) return 1;
+  if (!view?.setSkyLook) {
+    // A view with no sky of its own to shift: the last street's look must not linger in the QA data.
+    if (app?.canvas) app.canvas.dataset.sky = 'own';
+    return 1;
+  }
   const minute = Math.floor(light.hour * 60);
   const on = nightTintOn() && skyFollowsClock(currentStreet, { interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false });
   // #749 at home: in the house the yard's sky keeps the clock's look wherever it is seen from (no
   // flash at the door); standing in the room the world tint is the indoor one (eased, setAtmosphere).
-  const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, x: player?.x });
+  // #1044: an apartment's balcony and its room the same ('balcony').
+  const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, outsideX: view.outsideX, x: player?.x });
   if (skyClock.view === view && skyClock.minute === minute && skyClock.on === on && skyClock.place === place) return skyClock.share;
   const look = on ? skyLook(currentStreet.gradient.top, currentStreet.gradient.bottom, minute / 60) : null;
   view.setSkyLook(look);
@@ -40701,7 +40706,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=6c29fa2f').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=d13c00c7').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,
@@ -40723,7 +40728,7 @@ async function main() {
         place: () => ({
           street: currentStreet,
           interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
-          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, x: player?.x }),
+          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, x: player?.x }),
         }),
         isMuted: () => state.muted || audioHushed(),
         playSoundLoop: (key, opts) => playSoundLoop(key, opts),

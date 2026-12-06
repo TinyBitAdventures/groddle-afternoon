@@ -25,7 +25,7 @@ import { signWords } from './deco-sign.js?v=e98e50f9';
 import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 import { buildDoorSprite } from './door-view.js?v=a9e1b48b';
 import { visibleDoors } from './doors.js?v=b91097e9';
-import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
+import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=98daf61b';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';
 
 const DECO_BASE = 'assets/decos/groddle/';
