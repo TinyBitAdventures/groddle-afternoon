@@ -31,11 +31,11 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=d00b3532');
+const { housePlatforms, refreshFurnitureLines, settleStacksOntoFloor, visitorHomeScene, visitorHomeState } = await import('../public/js/features/homes-feature.js?v=d8c91e90');
 const {
   INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, flipFurniture, furniturePlatforms, isFurnitureLine, moveFurniture,
   pickUpFurniture, placeFurniture, surfaceHeight, wallTopY, furnitureSize,
-} = await import('../public/js/home-decor.js?v=99d6da9b');
+} = await import('../public/js/home-decor.js?v=e631d695');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=60575d2a');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=1994500f');
 const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=8d5344ca');

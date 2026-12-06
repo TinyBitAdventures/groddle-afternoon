@@ -2322,9 +2322,9 @@
   ]
  },
  "badges": {
-  "total": 669,
+  "total": 670,
   "officialArt": 661,
-  "reimaginedArt": 8
+  "reimaginedArt": 9
  },
  "skills": {
   "total": 110,
@@ -2671,7 +2671,14 @@
       ]
      }
     ],
-    "badges": [],
+    "badges": [
+     {
+      "id": "gx_tree_lighter",
+      "name": "Tree Lighter",
+      "desc": "Helped raise, trim and light the Glitchmas Tree in Groddle Forest Junction.",
+      "icon": "/assets/badges/gx_tree_lighter.webp"
+     }
+    ],
     "secret": 1,
     "play": "../play/?autostart=1&fresh=1&resetgame=1&questoffer=off&season=glitchmas&seasondemo=1&practice=1"
    },
@@ -2801,9 +2808,109 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5355,
+  "commits": 5393,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "17 more street ends (1,330)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Edge sweep reaches the subway car, hall rooms and shaded ends"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "COVER ALPHA and BACKSTOP OPEN street-end rules"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Edge sweep reaches party spaces and teleporter ends"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "Glitchmas Tree slice 3: every helper's own ornament and the String of Lights (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "5 more street ends ship: 3 with the SEAM rules, 2 as eye-reviewed exceptions to the floor reading"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "the Glitchmas Tree's canvas data says the keepsake at once; QA can set one in a room (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "Glitchmas Tree slice 2: keepsakes, Tree Lighter, top helpers, Admire, Calendar and Map (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A vendor's Max buys what fits in your pack, at most 999, and Buy says how many slots it fills"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Street ends still failing with a seam at the join get the SEAM rules: NEAR STRADDLE and SEAM JOIN"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Signpost number keys sit beside their arms again when the browser has the GPU off"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A Quarter block no longer shows every lot For Sale, your own included, when its owners load late"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "19 more street ends ship from the ext6 leftovers, cleared by OWN COLOURS, ANY SCREEN"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "The edge sweep can give a slow street longer to come to rest at its end (--wait-ms)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Past a street extension, a colour the street shows at another gate screen is its own (OWN COLOURS, ANY SCREEN)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A hidden Quarter lot sign no longer shows its arm on its owner's home street signpost to visitors"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A hidden apartment door no longer shows the way there or the tower mark at its owner's house"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "the big Glitchmas Tree, 66 bulbs, its night and camera (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "the Glitchmas Tree's QA panel and season online"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "Light the Glitchmas Tree, slice 1 (G1375)"
+   },
    {
     "date": "2026-12-05",
     "kind": "fix",
@@ -2823,89 +2930,9 @@
     "date": "2026-12-05",
     "kind": "fix",
     "text": "A pick-up that goes into a closed bag says which bag, and Modern lights it"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Mashing jump no longer lets you fly; a jump never re-arms the coyote jump"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A thing in reach keeps its blue rim while you walk and move the mouse"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "A friend's house door leads to their apartment, and a small tower over it shows they have one"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "WebKit tests run again after Arch's woff2 1.0.3"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A Sno Cone dropped online can be bemoaned for its iMG, and melts after 30 minutes"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Le Voyage Violet plays its own music"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "96 more street ends ship from the ext5 leftovers, 36 of them as eye-reviewed exceptions to the floor reading"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "A gate record says when a small step at the join went by"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The gut tubes' sides stop the avatar"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A window waiting on Play here covers the game with one Play here, on every screen"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper station signs and Subway Map, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper subway car ads, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A house entered while the window waits on Play here keeps its floor and machines"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A player's home-street house has no plaque by its door; only staff houses show the Staff one"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The phantom's heartbeat plays as loud as Glitch played it (#1022)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "Roof hatches in flat-roofed houses too, and out onto the roof with no frame at the door (#1008, #1009)"
    }
   ]
  },
- "tests": 1977,
+ "tests": 1985,
  "generatedAt": "2026-12-05"
 }

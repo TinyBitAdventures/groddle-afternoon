@@ -18,7 +18,7 @@ import { SEED_CATALOG } from '../public/js/garden.js?v=5dc9b224';
 import { itemBaseCost } from '../public/js/vendor.js?v=0b9b7ef0';
 import { COLLECTION_TROPHIES } from '../public/js/collection-trophies.js?v=e45565a7';
 import { badgeOfTrophy } from '../public/js/home-trophies.js?v=28e0e831';
-import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=ad76d551';
+import { trophyInfoFeature, CLASS_TROPHY } from '../public/js/features/trophy-info-feature.js?v=25d311cb';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');
