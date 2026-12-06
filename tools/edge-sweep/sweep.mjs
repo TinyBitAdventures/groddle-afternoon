@@ -234,6 +234,33 @@ try {
           walk(app.stage);
           return true;
         };
+        // NO AVATAR (lane ext8, 2026-12-06): the avatar stands 30 px in from the end, its hair and
+        // shoulder on the seam's column; its edge there read as a hard edge at the end (Clavatus
+        // Stippe, Jeban Journey: the seam rows ran beside the avatar alone). The scored picture is
+        // the street without it: the one stage node at the player's place with its fields (placeAvatar).
+        window.edgeSweepNoAvatar = (on) => {
+          const app = window.edgeSweepApp;
+          const me = window.groddleQA?.snapshot?.()?.player;
+          if (!app || !me) return false;
+          const found = [];
+          const walk = (c) => {
+            for (const k of c.children || []) {
+              if ('onGround' in k && 'vx' in k && k.x === me.x && k.y === me.y) found.push(k);
+              else walk(k);
+            }
+          };
+          walk(app.stage);
+          if (found.length !== 1) return false;
+          const k = found[0];
+          if (on) {
+            if (k.edgeSweepAvatarWas === undefined) k.edgeSweepAvatarWas = k.visible;
+            k.visible = false;
+          } else if (k.edgeSweepAvatarWas !== undefined) {
+            k.visible = k.edgeSweepAvatarWas;
+            k.edgeSweepAvatarWas = undefined;
+          }
+          return true;
+        };
       }, [zoom, drawer]);
       const tab = await ctx.newPage();
       let first = true;
@@ -289,6 +316,8 @@ try {
               if (el.parentElement && (el.parentElement === document.body || el.parentElement.contains(c))) el.style.opacity = '0';
             }
           });
+          // NO AVATAR: the street alone is scored (a page without the hook keeps the avatar, as before).
+          const noAvatar = await tab.evaluate(() => window.edgeSweepNoAvatar?.(true) || false);
           await tab.waitForTimeout(150);
           const png = (await tab.screenshot()).toString('base64');
           // BARE: the same view with the sky gradient alone (edgeSweepSkyOnly), for scoreEdge.
@@ -354,7 +383,9 @@ try {
           const vh = screen.viewport.height;
           const clipX = endClipX(res, vw);
           await tab.screenshot({ path: join(out, 'ends', `${st.tsid}.jpg`), type: 'jpeg', quality: 70, scale: 'css', clip: { x: clipX, y: 0, width: vw - clipX, height: vh } });
-          scores[st.tsid] = { label: st.label, hub: st.hub, ...res };
+          // The end's picture as scored (no avatar), then the avatar back.
+          if (noAvatar) await tab.evaluate(() => window.edgeSweepNoAvatar(false));
+          scores[st.tsid] = { label: st.label, hub: st.hub, ...res, ...(noAvatar ? { noAvatar: true } : {}) };
         } catch (e) {
           if (e === LATER) {
             todo.unshift(st);

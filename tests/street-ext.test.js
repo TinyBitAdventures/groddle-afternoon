@@ -453,6 +453,15 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.match(src, /window\.groddleQA\?\.endShade\?\.\(\)/);
   });
 
+  it('scores the street without the avatar (lane ext8: its edge on the end column read as a seam)', () => {
+    // Clavatus Stippe and Jeban Journey failed on seam rows that ran beside the avatar alone.
+    const src = readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8');
+    assert.match(src, /'onGround' in k && 'vx' in k && k\.x === me\.x && k\.y === me\.y/);
+    assert.ok(src.indexOf('edgeSweepNoAvatar?.(true)') < src.indexOf("const png = (await tab.screenshot())"), 'hidden before the scored picture');
+    assert.ok(src.indexOf("path: join(out, 'ends'") < src.indexOf('edgeSweepNoAvatar(false)'), "the end's picture is the scored one");
+    assert.match(src, /noAvatar \? \{ noAvatar: true \} : \{\}/);
+  });
+
   it('gates the Social rail screen (#993: a dark block past the end showed only with the drawer as its rail)', () => {
     assert.ok(GATE_SCREENS.includes('rail'));
     // The sweep's preset (tools/edge-sweep/sweep.mjs runs a sweep when imported: read as text).
