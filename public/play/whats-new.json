@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.96.0",
+      "date": "2026-12-06",
+      "lines": [
+        "Light the Glitchmas Tree in Groddle Forest Junction from December 12: raise it, trim it, string its 66 lights.",
+        "Everyone who helps gets a felt Glitchmas Tree for home; helpers of the lit tree get the Tree Lighter badge.",
+        "A vendor's Max buys only what fits in your pack, at most 999, and Buy says how many slots it fills.",
+        "A hidden apartment name hides the way there too, and a Quarter block no longer shows your own lot For Sale.",
+        "1,330 streets carry on past their right end, shrines sit on flat ground and rocks no longer pile up."
+      ]
+    },
+    {
       "version": "v0.95.0",
       "date": "2026-12-05",
       "lines": [
@@ -202,17 +213,6 @@
         "Slide a machine along the floor in your house or Tower: drag it, or on a phone, hold, then drag.",
         "Eight more reactions to pick from: 👏 😊 🤔 😍 🔥 👀 😅 and 💯.",
         "What's new in the Menu shows every version, with ‹ › or the arrow keys to step through them."
-      ]
-    },
-    {
-      "version": "v0.78.0",
-      "date": "2026-11-27",
-      "lines": [
-        "Walk onto a crack or Manhole rug on an upper floor of your house and you drop to the floor below.",
-        "Decoration Mode scrolls into the back yard, so you can pick up and move what lies there.",
-        "Things dragged from your pack land where you let go in your back yard.",
-        "The Bureaucratic Hall has its eight waiting chairs, and you stand on its floor again.",
-        "Prices read the number then ₡ everywhere: shops, vendors, storage, mail and auctions."
       ]
     }
   ]

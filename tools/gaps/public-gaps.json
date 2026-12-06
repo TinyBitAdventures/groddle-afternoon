@@ -8630,7 +8630,7 @@
     {
       "id": "G1360",
       "area": "Streets",
-      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. Nearly 1,300 streets now carry on in their own art; about a hundred more wait to be checked again before they do."
+      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,330 streets now carry on in their own art; fewer than a hundred more wait to be checked again before they do."
     },
     {
       "id": "G1361",
@@ -9530,6 +9530,129 @@
         "game:6ead4c8042f",
         "server:765726e"
       ]
+    },
+    {
+      "id": "F460",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "A vendor's Max could buy more than your pack could hold, up to a full stack, and Buy never said how many slots it would fill.",
+      "report": 1027,
+      "commits": [
+        "game:6e2fb8e990c"
+      ]
+    },
+    {
+      "id": "F461",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "An apartment whose name was hidden still showed the way there, and a small tower, at its owner's house.",
+      "report": 1026,
+      "commits": [
+        "game:20ccfe64d11",
+        "site:d8324ca"
+      ]
+    },
+    {
+      "id": "F462",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Quarter lot whose sign was hidden still showed its arm on the owner's home street signpost.",
+      "report": 1026,
+      "commits": [
+        "game:0288d4528e0",
+        "site:685a706"
+      ]
+    },
+    {
+      "id": "F463",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Visiting a house whose Quarter lot sign was hidden told the visitor that lot's street and number.",
+      "report": 1026,
+      "commits": [
+        "game:3a5cc91a2a7",
+        "site:ca8435e"
+      ]
+    },
+    {
+      "id": "F464",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A Quarter block could show every lot For Sale, your own included, while it was still finding out who owns them.",
+      "report": 1031,
+      "commits": [
+        "game:c1fea0b29bb"
+      ]
+    },
+    {
+      "id": "F465",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "With the browser's graphics acceleration off, signpost number keys sat far below their arms.",
+      "report": 1030,
+      "commits": [
+        "game:2cf65672e08"
+      ]
+    },
+    {
+      "id": "F466",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "Pressing Enter, E or Act at a garden did nothing instead of tending it.",
+      "commits": [
+        "game:5b686ec8824"
+      ]
+    },
+    {
+      "id": "F467",
+      "area": "Shrines and favor",
+      "show": "fixing",
+      "text": "Some shrines stood on a slope or on a trunk top, half hanging in the air.",
+      "report": 1029,
+      "commits": [
+        "game:2540d82122c",
+        "game:1ca6d694ce6",
+        "server:7658717",
+        "server:1b2c88b"
+      ]
+    },
+    {
+      "id": "F468",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Rocks and nodes could stand on top of each other, or in a Street Spirit's walk.",
+      "report": 1034,
+      "commits": [
+        "game:ab2f1d50514",
+        "server:913ac78"
+      ]
+    },
+    {
+      "id": "F469",
+      "area": "Food, buffs and making",
+      "show": "fixing",
+      "text": "The buff for a too-guilty mind showed a blank picture while it counted down.",
+      "report": 1032,
+      "commits": [
+        "game:19fc9a454aa"
+      ]
+    },
+    {
+      "id": "F470",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Sniffing or tasting a Piggy Plop showed nothing on screen.",
+      "report": 1033,
+      "commits": [
+        "game:0430c05b59b"
+      ]
+    },
+    {
+      "id": "F471",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "At the end of the 1200 block of Marylpole Mount Quarter, a small edge still shows in the grass up the hill by day, and the ground past the end looks a little darker at night.",
+      "report": 940
     }
   ]
 }

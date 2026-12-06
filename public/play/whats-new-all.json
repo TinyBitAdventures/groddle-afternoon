@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.96.0",
+      "date": "2026-12-06",
+      "lines": [
+        "Light the Glitchmas Tree in Groddle Forest Junction from December 12: raise it, trim it, string its 66 lights.",
+        "Everyone who helps gets a felt Glitchmas Tree for home; helpers of the lit tree get the Tree Lighter badge.",
+        "A vendor's Max buys only what fits in your pack, at most 999, and Buy says how many slots it fills.",
+        "A hidden apartment name hides the way there too, and a Quarter block no longer shows your own lot For Sale.",
+        "1,330 streets carry on past their right end, shrines sit on flat ground and rocks no longer pile up."
+      ]
+    },
+    {
       "version": "v0.95.0",
       "date": "2026-12-05",
       "lines": [
