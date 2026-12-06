@@ -9147,9 +9147,12 @@ function startStreetTrack(url, loop, fadeSec, outSec = STREET_TRACK_FADE_SEC, se
   // I375: a visitor joins the owner's track part way in (round a loop: the seek past its end wraps).
   if (seekSec > 0) {
     const el = voice.el;
+    // The point moves on while the file's first bytes arrive, so it is read when the seek happens.
+    const asked = performance.now();
     const seek = () => {
       const d = el.duration;
-      try { el.currentTime = loop && Number.isFinite(d) && d > 0 ? seekSec % d : Math.min(seekSec, Number.isFinite(d) && d > 0.5 ? d - 0.5 : seekSec); } catch { /* starts from the top */ }
+      const at = seekSec + (performance.now() - asked) / 1000;
+      try { el.currentTime = loop && Number.isFinite(d) && d > 0 ? at % d : Math.min(at, Number.isFinite(d) && d > 0.5 ? d - 0.5 : at); } catch { /* starts from the top */ }
     };
     if (el.readyState >= 1) seek();
     else el.addEventListener('loadedmetadata', seek, { once: true });
