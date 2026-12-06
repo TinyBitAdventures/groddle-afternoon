@@ -414,6 +414,7 @@ import {
   finishParadiseRun,
   paradiseObjective,
   paradiseExitClosedLine,
+  paradiseExitOpen,
   paradiseRunProgress,
   paradiseTicketCost,
   paradiseObjectiveComplete,
@@ -426,7 +427,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=e001d4f1';
+} from './js/paradise-flight.js?v=e7b3ca5c';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -598,7 +599,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=f7cf5302';
+} from './js/player-save.js?v=c83efe6b';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -26912,8 +26913,9 @@ function spawnParadiseExit(course) {
     door.label = 'paradise-exit-door';
     root.addChild(door);
   }
-  // Report 131: shut until the course's goal is met, and dimmed till then (G978: the planks and their
-  // sign are gone); walking into it says why (paradiseExitClosedLine).
+  // Report 131: shut until the course's goal is met (Cloud Rings' is open from the start, #131), and
+  // dimmed till then (G978: the planks and their sign are gone); walking into it says why
+  // (paradiseExitClosedLine).
   root.alpha = 0.82;
   entityLayer.addChild(root);
   // #987: a click (or Enter) takes it, never walking into it. Glitch's Paradise way out was the
@@ -26931,6 +26933,8 @@ function spawnParadiseExit(course) {
     },
   });
   paradiseExit = { sprite: root, active: false, arrow, lineAt: 0, target };
+  // #131: Cloud Rings' way home is open from the start (paradiseExitOpen), as Glitch's instance_exit was.
+  if (paradiseExitOpen(paradiseRun)) showParadiseExitOpen();
   return paradiseExit;
 }
 
@@ -27431,12 +27435,18 @@ function passParadiseRingEntry(entry) {
   return true;
 }
 
-function unlockParadiseExit() {
+/** The way home drawn open and taking a click; no words (unlockParadiseExit says the course is done). */
+function showParadiseExitOpen() {
   if (!paradiseExit || paradiseExit.active) return;
   paradiseExit.active = true;
   if (paradiseExit.arrow) paradiseExit.arrow.visible = true;
   paradiseExit.sprite.alpha = 1;
   paradiseExit.sprite.scale.set(1.05);
+}
+
+function unlockParadiseExit() {
+  if (!paradiseExit || paradiseCompletionAnnounced) return;
+  showParadiseExitOpen();
   playSfx('quest', { volume: 0.62, rate: 1.08 });
   const course = paradiseCourse();
   toast(course.completion, 4800);
@@ -27489,6 +27499,12 @@ async function returnFromParadise({ abandon = false } = {}) {
 function completeParadiseAtExit() {
   if (!paradiseIsInstanced() || !paradiseExit?.active || paradiseTransitionBusy) return false;
   const result = finishParadiseRun(paradiseRun, Date.now(), { multiplier: quoinState.multiplier });
+  // #131: an exit open before the goal is met (Cloud Rings, as Glitch's instance_exit: GSJS main.js
+  // 1069-1081) lets you out at once; the rings flown have paid, the course's end reward waits for all five.
+  if (!result.ok && result.reason === 'objective_incomplete' && paradiseExitOpen(paradiseRun)) {
+    returnFromParadise({ abandon: true });
+    return true;
+  }
   if (!result.ok) return false;
   const course = paradiseCourse();
   const applied = applyParadiseReward(result.completionReward);

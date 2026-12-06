@@ -1959,7 +1959,7 @@
       "encyclopedia/facts/feats.json": "b924c00d",
       "encyclopedia/facts/sounds.json": "05102f99",
       "encyclopedia/items/data.json": "3b3e7bce",
-      "encyclopedia/items/facts.json": "d77b7f3d",
+      "encyclopedia/items/facts.json": "4f7416c0",
       "encyclopedia/search.json": "63ad73d5",
       "play/whats-new-all.json": "06cc030b",
       "play/whats-new.json": "ed292d1a",

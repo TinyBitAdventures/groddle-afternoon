@@ -359,8 +359,12 @@ export const PARADISE_COURSES = Object.freeze({
     exit: Object.freeze({ x: 3420, y: 690 }),
     pickupCount: 18,
     ringCount: 5,
-    objective: 'Fly through all 5 cloud rings, then find the exit',
-    completion: 'Every cloud ring is singing. The way home is open!',
+    // #131 (Austin 2026-12-06, "open exit as in glitch"): the way home is open from the start. Glitch's
+    // Paradise way out was the template's instance_exit signpost, which let you out with no condition
+    // (GSJS main.js 1069-1081); the rings pay as you fly them and all five finish the course.
+    exitOpen: true,
+    objective: 'Fly through all 5 cloud rings',
+    completion: 'Every cloud ring is singing!',
     ringRewards: Object.freeze([720, 120, 954, 720, 1200]),
     rewards: Object.freeze([
       reward('xp', 120),
@@ -734,6 +738,13 @@ export function paradiseObjectiveComplete(run) {
     : run.collected.length >= course.pickupCount;
 }
 
+/** #131: whether the course's way home lets you out now: from the start where the course says so (exitOpen), else once its goal is met. */
+export function paradiseExitOpen(run) {
+  const course = PARADISE_COURSES[run?.courseId];
+  if (!run || !course) return false;
+  return Boolean(course.exitOpen) || paradiseObjectiveComplete(run);
+}
+
 export function paradiseRunProgress(run) {
   const course = PARADISE_COURSES[run?.courseId];
   if (!run || !course) {
@@ -753,7 +764,7 @@ export function paradiseObjective(run) {
   if (!course) return 'Activate a Ticket to Paradise';
   if (run.status === 'complete') return course.completion;
   const progress = paradiseRunProgress(run);
-  if (progress.complete) return 'The way home is open';
+  if (progress.complete) return course.exitOpen ? course.completion : 'The way home is open';
   if (course.ringCount) {
     return `${course.objective} · ${progress.rings}/${progress.ringTotal} rings`;
   }
@@ -761,17 +772,13 @@ export function paradiseObjective(run) {
 }
 
 /**
- * Report 131: what the shut way home says when you touch it, naming how many are left; '' when the
- * goal is met (or there is no run). The rule itself stays paradiseObjectiveComplete's.
+ * Report 131: what the shut way home says when you touch it, naming how many are left; '' when it is
+ * open (paradiseExitOpen: Cloud Rings' always is) or there is no run.
  */
 export function paradiseExitClosedLine(run) {
   const course = PARADISE_COURSES[run?.courseId];
-  if (!course) return '';
+  if (!course || paradiseExitOpen(run)) return '';
   const progress = paradiseRunProgress(run);
-  if (progress.complete) return '';
-  if (course.ringCount) {
-    return `The way home is shut until you fly through all ${progress.ringTotal} rings: ${progress.ringTotal - progress.rings} more to go.`;
-  }
   const things = PARADISE_STAR_COURSES.includes(course.id) ? 'stars' : 'quoins';
   return `The way home is shut until you collect all ${progress.total} ${things}: ${progress.total - progress.collected} more to go.`;
 }

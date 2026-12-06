@@ -11075,6 +11075,25 @@
    "rows": [
     "G1375"
    ]
+  },
+  {
+   "id": "cloud-rings-exit-gate",
+   "title": "Cloud Rings' way home stayed shut until all 5 rings were flown",
+   "kind": "behaviour",
+   "status": "dropped",
+   "where": [
+    {
+     "file": "public/js/paradise-flight.js",
+     "symbol": "PARADISE_COURSES.cloud_rings"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "completeParadiseAtExit"
+    }
+   ],
+   "why": "#131: the remake kept the Cloud Rings exit shut until every ring was flown (\"Fly through all 5 cloud rings, then find the exit\"), with no source: the Cloud Rings location was never archived, and Glitch's Paradise way out was the template's instance_exit signpost, which let you out with no condition (GSJS main.js 1069-1081). Now the exit is open from the start (exitOpen); the rings still pay as you fly them, and all five still finish the course with its end reward. The other courses' exits still wait for their goal.",
+   "ruling": "Austin 2026-12-06 (#131): \"open exit as in glitch\"",
+   "rows": []
   }
  ]
 }

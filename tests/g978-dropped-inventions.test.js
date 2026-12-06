@@ -142,7 +142,9 @@ describe('G978: no SHUT planks over a closed Paradise exit', () => {
     dropped('paradise-exit-shut-sign');
     assert.doesNotMatch(game, /paradiseExitShutSign|text: 'SHUT'|paradiseExit\.shut/);
     assert.match(fn(game, 'spawnParadiseExit'), /root\.alpha = 0\.82;/);
-    assert.match(fn(game, 'unlockParadiseExit'), /paradiseExit\.sprite\.alpha = 1;/);
+    // #131: the open look is showParadiseExitOpen's (unlockParadiseExit and Cloud Rings' always-open exit).
+    assert.match(fn(game, 'unlockParadiseExit'), /showParadiseExitOpen\(\);/);
+    assert.match(fn(game, 'showParadiseExitOpen'), /paradiseExit\.sprite\.alpha = 1;/);
   });
 });
 

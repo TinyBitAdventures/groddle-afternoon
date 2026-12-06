@@ -27,6 +27,7 @@ import {
   eatParadiseTicket,
   finishParadiseRun,
   paradiseExitClosedLine,
+  paradiseExitOpen,
   paradiseObjective,
   paradiseObjectiveComplete,
   paradiseRunProgress,
@@ -37,7 +38,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from '../public/js/paradise-flight.js?v=e001d4f1';
+} from '../public/js/paradise-flight.js?v=e7b3ca5c';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');
@@ -226,7 +227,7 @@ test('course endings enforce their source objectives and reward once', () => {
     assert.equal(passParadiseRing(cloud, index, 1000 + index).ok, true);
   }
   assert.equal(paradiseRunProgress(cloud).complete, true);
-  assert.match(paradiseObjective(cloud), /way home/i);
+  assert.equal(paradiseObjective(cloud), 'Every cloud ring is singing!');
   // #560: the recorded +500 is benefit 4, paid times the multiplier (1 here).
   assert.equal(finishParadiseRun(cloud, 2000).completionReward.amount, 4);
   assert.equal(finishParadiseRun(cloud, 2100).reason, 'complete');
@@ -332,15 +333,38 @@ test('the pack popover offers Eat beside Activate and asks Hell before activatin
 });
 
 test('report 131: the shut way home names how many are left', () => {
-  const rings = createParadiseRun('cloud_rings', { now: 1000 });
-  assert.equal(paradiseExitClosedLine(rings), 'The way home is shut until you fly through all 5 rings: 5 more to go.');
-  rings.rings.push(0, 1, 2, 3);
-  assert.equal(paradiseExitClosedLine(rings), 'The way home is shut until you fly through all 5 rings: 1 more to go.');
-  rings.rings.push(4);
-  assert.equal(paradiseObjectiveComplete(rings), true);
-  assert.equal(paradiseExitClosedLine(rings), '');
   assert.match(paradiseExitClosedLine(createParadiseRun('radial_heights', { now: 1000 })), /collect all 53 stars: 53 more to go\.$/);
   assert.match(paradiseExitClosedLine(createParadiseRun('starlit_night', { now: 1000 })), /collect all 22 quoins: 22 more to go\.$/);
+});
+
+// #131 (Austin 2026-12-06, "open exit as in glitch"): Cloud Rings' way home lets you out with no rings
+// flown, as Glitch's instance_exit signpost did (GSJS main.js 1069-1081: connect with no condition).
+// The rings still pay as you fly them, and all five still finish the course with its end reward.
+test('#131: the Cloud Rings exit is open from the start; the rings pay and all five finish the course', () => {
+  const rings = createParadiseRun('cloud_rings', { now: 1000 });
+  assert.equal(PARADISE_COURSES.cloud_rings.exitOpen, true);
+  assert.equal(paradiseExitOpen(rings), true, 'open with 0 rings flown');
+  assert.equal(paradiseExitClosedLine(rings), '', 'nothing says it is shut');
+  assert.equal(paradiseObjective(rings), 'Fly through all 5 cloud rings · 0/5 rings', 'no "then find the exit"');
+  assert.equal(finishParadiseRun(rings, 1100).reason, 'objective_incomplete', 'no end reward for an early exit');
+  assert.equal(passParadiseRing(rings, 0, 1200).reward.amount > 0, true, 'a ring still pays');
+  rings.rings.push(1, 2, 3, 4);
+  assert.equal(paradiseObjectiveComplete(rings), true);
+  assert.equal(finishParadiseRun(rings, 1300).ok, true, 'all five finish it');
+  // The other courses keep their gate (their way home waits for the goal).
+  for (const id of ['radial_heights', 'starlit_night', 'slip_n_slide']) {
+    assert.equal(paradiseExitOpen(createParadiseRun(id, { now: 1000 })), false, id);
+  }
+  // game.js: the open exit is shown open when the course is set up, and a click on it with rings left
+  // goes home (no end reward), the one-click way out of #987.
+  const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
+  const spawn = game.slice(game.indexOf('function spawnParadiseExit('), game.indexOf('function paradiseExitArch('));
+  assert.match(spawn, /if \(paradiseExitOpen\(paradiseRun\)\) showParadiseExitOpen\(\);/);
+  const leave = game.slice(game.indexOf('function completeParadiseAtExit('), game.indexOf('function paradiseWayBack('));
+  assert.match(leave, /if \(!result\.ok && result\.reason === 'objective_incomplete' && paradiseExitOpen\(paradiseRun\)\) \{\n\s+returnFromParadise\(\{ abandon: true \}\);\n\s+return true;/);
+  const unlock = game.slice(game.indexOf('function unlockParadiseExit('), game.indexOf('async function returnFromParadise('));
+  assert.match(unlock, /if \(!paradiseExit \|\| paradiseCompletionAnnounced\) return;\n\s+showParadiseExitOpen\(\);/, 'all five still announce the finish');
+  assert.match(game, /if \(target\?\.classId === 'paradise_exit' && verbId === 'leave'\) \{\n\s+if \(!completeParadiseAtExit\(\)\)/);
 });
 
 test('report 131: the sky runs on below every course and the closed exit shows its boards', () => {
