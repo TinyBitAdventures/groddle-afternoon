@@ -149,7 +149,8 @@ describe('#745: What\'s new on the loading card', () => {
     assert.deepEqual(checkFile(), []);
     const data = JSON.parse(read(`public/${WHATS_NEW_PATH}`));
     for (const r of data.releases) for (const l of r.lines) assert.doesNotMatch(l, /[–—]/);
-    assert.ok(data.releases.some((r) => r.version === 'v0.78.0' && r.lines.length), 'seeded with v0.78.0');
+    // Seeded with v0.78.0 (#745); the short file keeps only the newest KEEP_RELEASES, so the whole history holds it.
+    assert.ok(JSON.parse(read(`public/${WHATS_NEW_ALL_PATH}`)).releases.some((r) => r.version === 'v0.78.0' && r.lines.length), 'seeded with v0.78.0');
     assert.deepEqual(data, recentOf(JSON.parse(read(`public/${WHATS_NEW_ALL_PATH}`))), 'the short file is the newest releases of the whole history');
     assert.equal(data.releases.length, KEEP_RELEASES);
   });
