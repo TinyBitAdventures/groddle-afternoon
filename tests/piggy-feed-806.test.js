@@ -17,8 +17,8 @@ import { dirname, join } from 'node:path';
 import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=1703e40b');
-const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=9159252e');
+const { listAnimalFeedOptions, feedAnimal, createAnimalState } = await import('../public/js/animals.js?v=8a4b13cf');
+const { takePlop, examinePlop } = await import('../public/js/animal-husbandry.js?v=7a18d3c4');
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

@@ -1174,6 +1174,25 @@ export const SOIL_FOOTPRINT = 120;
 export const SOIL_STEADY_FLOOR = Object.freeze({ maxSlope: 0.25, ledgeRun: 0, edgeDrop: 12, keep: true });
 
 /**
+ * #1029 (R2, G727 left): a planned shrine stands on flat ground. The planner put Ounaas Means' shrine
+ * on the curved top of a fallen trunk (a 0.29 line with the floor 6,000 px wide under it), one end of
+ * the shrine 21 px over the air; Glitch had it on the ground near x 4387. Shrines are drawn level, so
+ * on a sloped or bumpy line an end hangs or sinks: 21 planned shrines did (12 with an end more than
+ * 18 px off their floor). Austin 2026-12-05: "the slope rule now, exact spots later". A planned
+ * shrine is flat when the floor under its whole footprint (PLACEMENT_FOOTPRINTS.shrine) stays within
+ * SHRINE_FLAT_PX of its foot (floorUnevenUnder), and on the ground when no floor lies under it (a
+ * trunk top or ledge has one: the spot's `under`). One that is not both moves, at its group's turn,
+ * to the nearest free flat ground spot (else the nearest flat one), as a tree moves off a ledge in
+ * its crown (planStreetPlacements `shrineMoved`). A shrine pinned from a picture never moves.
+ */
+export const SHRINE_FLAT_PX = 18;
+
+/** PURE: whether a planner spot holds a shrine flat (#1029: its footprint's floor within SHRINE_FLAT_PX). */
+export function shrineFlatAt(platforms, spot, footprint = PLACEMENT_FOOTPRINTS.shrine) {
+  return floorUnevenUnder(platforms, spot, footprint / 2) <= SHRINE_FLAT_PX;
+}
+
+/**
  * Big things stand on level ground (the placements audit, 2026-11-12): the planner had a Street
  * Spirit on a 1.38 slope (Mullat), a mailbox on 1.78 against Saani Shim's rock face and a Bean Tree
  * standing into Anrasan Glance's cliff. Of the rocks players' 2012 snaps show, 98.5% stand on a
@@ -2395,7 +2414,7 @@ function scaledDistance(a, b, verticalScale = 1.75) {
 export function planStreetPlacements(
   platforms,
   requests,
-  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true } = {}
+  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true, shrineGround = true } = {}
 ) {
   const candidates = buildPlatformCandidates(platforms, { worldW, seed, unreached, plainUnreached });
   // Front decos (frontDecoCovers) keep nothing clear; they only rank the spots they hide.
@@ -2457,6 +2476,8 @@ export function planStreetPlacements(
   const crownMoved = [];
   const crownLeft = [];
   const pinMoved = [];
+  // #1029: planned shrines moved off a sloped line or a trunk top ({ key, index, from, flatOnly? }).
+  const shrineMoved = [];
   // A moved quoin hangs over its floor: later groups may stand under it, so only the others are kept clear.
   const crowdsReachMoved = (candidate, clearance) => reachMoved.some((m) => !isQuoinGroup(m.key) && scaledDistance(candidate, m) < Math.max(1, clearance + m.clearance));
   // The spots the groups after a request (by its index) up to REACH_LOOKAHEAD_END take when nothing moves into reach.
@@ -2465,7 +2486,7 @@ export function planStreetPlacements(
     if (!lookahead) {
       const end = (requests || []).findIndex((r) => r?.key === REACH_LOOKAHEAD_END);
       const base = end > requestIndex
-        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false })
+        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false, shrineGround: false })
         : null;
       lookahead = { base, end };
     }
@@ -2836,6 +2857,58 @@ export function planStreetPlacements(
       delete point.afloat;
       canopies.push(canopyOf(point));
     }
+    // #1029: a planned shrine on a sloped line or a trunk top (shrineFlatAt, `under`) moves now to the
+    // nearest free spot on flat ground (flat with a floor under it when no ground is flat), ranked first
+    // by what the loop takes only when nothing else is left (tierOf's 4 and up) and room, then the big
+    // scenery's spots after it (laterSpots), then crowding, then nearness. Its old spot stays taken (a
+    // ghost), so the groups after it are planned as before but where they would crowd it (REACH_MOVED_TIER).
+    if (shrineGround && request.key === 'shrine') {
+      const flat = new Map();
+      const flatAt = (c) => {
+        if (!flat.has(c.id)) flat.set(c.id, shrineFlatAt(platforms, c, footprint));
+        return flat.get(c.id);
+      };
+      let later = null;
+      for (const [index, point] of groups.shrine.entries()) {
+        if (!point || point.fixed) continue;
+        const at = pool.find((c) => c.id === point.id);
+        if (!at || (!((at.under || 0) > 0) && flatAt(at))) continue;
+        if (!later) later = laterSpots(requestIndex);
+        let best = null;
+        let bestRank = null;
+        for (const c of pool) {
+          if (used.has(c.id) || c.item === false || !flatAt(c)) continue;
+          let near = 2;
+          for (const o of [...occupied, ...reachMoved]) {
+            if (o === point || o.ghost) continue;
+            near = Math.min(near, scaledDistance(c, o) / Math.max(1, clearance + o.clearance));
+          }
+          const cramped = footprint > 0 && (c.room || 0) < footprint ? 1 : 0;
+          const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
+          const rank = [(c.under || 0) > 0 ? 1 : 0, Math.floor(tierOf(c, 2) / 4) + cramped, crowdsLater, tierOf(c, near), Math.hypot(c.x - point.x, c.y - point.y)];
+          if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
+          best = c;
+          bestRank = rank;
+        }
+        // The spot it was planned on stays when nothing flatter is left (a perch only for a sloped perch).
+        if (!best || (bestRank[0] && (at.under || 0) > 0 && flatAt(at))) continue;
+        const ghost = { ...point, ghost: true };
+        occupied[occupied.indexOf(point)] = ghost;
+        ghosts.set(point, ghost);
+        reachMoved.push(point);
+        used.add(best.id);
+        shrineMoved.push({ key: 'shrine', index, from: { x: point.x, y: point.y }, ...(bestRank[0] ? { flatOnly: true } : {}) });
+        for (const list of [perches, steep, branch, blocked]) {
+          const k = list.findIndex((e) => e.key === 'shrine' && e.index === index);
+          if (k >= 0) list.splice(k, 1);
+        }
+        if ((best.under || 0) >= footprint) perches.push({ key: 'shrine', index });
+        if (covers.has(best.id)) blocked.push({ key: 'shrine', index, fixture: covers.get(best.id).key });
+        Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
+        if (best.afloat) point.afloat = true;
+        else delete point.afloat;
+      }
+    }
     let plannedIndex = 0;
     for (const point of groups[request.key]) {
       if (!point || point.fixed) continue;
@@ -2859,7 +2932,7 @@ export function planStreetPlacements(
   }
 
   const seated = seatOnFloor(groups, requests, platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, seated };
 }
 
 /**
