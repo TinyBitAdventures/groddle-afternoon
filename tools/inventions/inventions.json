@@ -10985,6 +10985,57 @@
    "rows": [
     "G1375"
    ]
+  },
+  {
+   "id": "glitchmas-tree-ornaments",
+   "title": "Every helper of the Glitchmas Tree hangs one ornament of their own, named on hover (a tap shows it on a phone): it takes one of the tree's 22 red ornament spots in pack 1's A colours, so the tree never grows more crowded; past 22 they are hung all the same and counted. Spot and colour come from a seed of the season and the player (FNV-1a), the same on every screen, and the server keeps who hung what; solo, your own once you helped. The top 11's bigger ornaments name their helper on hover too",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "hungFor"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "showTag"
+    }
+   ],
+   "why": "Austin's coordinator 2026-12-05 (G1375 slice 3; plan 2.4 and pick 12, the mockup's personal ornaments; Glitch players hung their own on every tree in Mesob Medium). Ours: Glitch had no town tree. Server: groddle-afternoon-server glitchmas_tree.go treeHang, the row's hung.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-string-of-lights",
+   "title": "The String of Lights (pack 1's D icon): wound round your felt Glitchmas Tree keepsake at home, it hangs 21 of pack 1's B bulbs along the tree's stitched garlands, glowing and twinkling when the tree is lit and showing their glass when it is not, for visitors too; taken down it goes back in the pack. Every helper of a town tree that got lit gets one with the keepsake (not sold, not traded)",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-keepsake.js",
+     "symbol": "STRING_SPOTS"
+    },
+    {
+     "file": "public/js/features/glitchmas-keepsake-feature.js",
+     "symbol": "setStrung"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "grantKeepsake"
+    }
+   ],
+   "items": [
+    {
+     "id": "string_of_lights",
+     "def": "public/js/glitchmas-keepsake.js#STRING_ITEM",
+     "how": "Given with the felt Glitchmas Tree keepsake to everyone who helped light the town's Glitchmas Tree in Groddle Forest Junction."
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375 slice 3; plan 4.1: the String of Lights item, drop D, to light a home tree). Ours. How it is got is proposed: with the lit keepsake (no currant faucet, works solo and online through the same owed keepsake); the other way is a Glitchmas vendor item at a Bulb's price.",
+   "rows": [
+    "G1375"
+   ]
   }
  ]
 }

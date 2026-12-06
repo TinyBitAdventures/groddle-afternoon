@@ -48,7 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=28e0e831';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=7e21b4b7';
-import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=b5a3cb3e';
+import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=a141706a';
 import {
   FURNITURE_CATALOG,
   FURNITURE_STARTER_KIT,
@@ -538,6 +538,7 @@ function normalizePlaced(row) {
   }
   // G1375: a Glitchmas Tree keepsake's lights (js/glitchmas-keepsake.js), kept with the house.
   if (classTsid === KEEPSAKE_CLASS && row?.lit === true) out.lit = true;
+  if (classTsid === KEEPSAKE_CLASS && row?.strung === true) out.strung = true;
   // G683: a 2011 trophy case's trophies on show (js/old-house-storage.js).
   if (isTrophyCaseClass(classTsid) && Array.isArray(row?.trophies)) {
     const trophies = normalizeCaseTrophies(classTsid, row.trophies);

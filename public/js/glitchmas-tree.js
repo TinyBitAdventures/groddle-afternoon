@@ -85,6 +85,11 @@ export const TREE_TEXT = Object.freeze({
   keepsake: 'Thank you for helping light the Glitchmas Tree! A little felt Glitchmas Tree for your home came with the post.',
   keepsakeUnlit: 'The Glitchmas Tree was packed away before it was lit, but thank you for helping! A little felt Glitchmas Tree for your home came with the post.',
   keepsakeWhere: 'It is in your pack: set it up at home in Decorate.',
+  // Slice 3: a lit tree's helpers get a String of Lights with it.
+  keepsakeString: 'A String of Lights came with it too, to wind round it.',
+  hungName: (name) => `${name}'s ornament`,
+  topName: (name, rank) => (rank === 0 ? `${name}, the top helper` : `${name}, a top helper`),
+  keepsakeStringWhere: 'Both are in your pack: set the tree up at home in Decorate, then String the lights on it.',
   admire: 'Admire',
   admireTip: (mood) => `Gaze up at the lights. +${mood} mood once a game day.`,
   admired: (mood) => `You gaze up at the Glitchmas Tree's lights. +${mood} mood.`,
@@ -533,6 +538,56 @@ export const LIGHTER_SPOTS = Object.freeze([
   [445, 205], [395, 340], [520, 345], [335, 480], [600, 470], [455, 485],
   [280, 630], [690, 610], [455, 635], [215, 800], [765, 780],
 ].map(([x, y]) => Object.freeze({ x, y })));
+
+/**
+ * Slice 3 (G1375; ours, the mockup's): every helper hangs one ornament of their own, named on hover.
+ * They take the tree's 22 red ornament spots (ORNAMENT_SPOTS): a helper's spot shows their ornament
+ * (one of pack 1's A four, by their seed) where Tiny Speck's red one hung, so the tree never gets more
+ * crowded; the spots not taken keep the red. The first 22 helpers' are drawn; later ones are hung all
+ * the same (the server keeps them) and counted in the Look. Each player's seed is the season's job and
+ * their id (FNV-1a), so the spot and colour are the same on every screen, and the server
+ * (glitchmas_tree.go treeHang) keeps who hung what, as it keeps the contributions.
+ */
+export const HUNG_MAX = ORNAMENT_SPOTS.length;
+export const HUNG_ORNAMENTS = LIGHTER_ORNAMENTS;
+/** Steps between the spots tried in turn (coprime with HUNG_MAX, so every spot is tried once). */
+export const HUNG_STEP = 7;
+
+/** PURE: FNV-1a (32 bit) of `${job}:${id}`, the seed both sides use. */
+export function hungSeed(job, id) {
+  let h = 0x811c9dc5;
+  for (const ch of `${job}:${Math.floor(Number(id) || 0)}`) {
+    h ^= ch.charCodeAt(0) & 0xff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/** PURE: a player's ornament on this season's tree: its variant, and the first spot free in their seed's order (-1: all taken). */
+export function hungFor(job, id, taken = new Set()) {
+  const seed = hungSeed(job, id);
+  let spot = -1;
+  for (let k = 0; k < HUNG_MAX; k++) {
+    const at = (seed + k * HUNG_STEP) % HUNG_MAX;
+    if (!taken.has(at)) { spot = at; break; }
+  }
+  return { v: seed % HUNG_ORNAMENTS.length, spot };
+}
+
+/** PURE: the server's hung ornaments, checked: [{ id, name, v, spot }], one per spot, named. */
+export function normalizeHung(list) {
+  const seen = new Set();
+  const out = [];
+  for (const o of Array.isArray(list) ? list : []) {
+    const name = String(o?.name || '').trim().slice(0, 40);
+    const spot = Math.floor(Number(o?.spot));
+    const v = Math.floor(Number(o?.v));
+    if (!name || !(spot >= 0 && spot < HUNG_MAX) || seen.has(spot) || !(v >= 0 && v < HUNG_ORNAMENTS.length)) continue;
+    seen.add(spot);
+    out.push({ id: Math.floor(Number(o?.id) || 0), name, v, spot });
+  }
+  return out;
+}
 
 /** The Look's line on the tree with its top helpers' names (and how many more helped). */
 export function treeLookText(stage, lit, bulbs, lighters = [], helpers = 0) {

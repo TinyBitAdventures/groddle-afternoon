@@ -10,22 +10,28 @@
  *   breathe in three groups (keepsakeTwinkle); steady under reduced motion.
  * - The switch is the placed row's `lit` (home-decor normalizePlaced), saved with the house; a tree
  *   picked up goes back dark.
+ * - Slice 3: a String of Lights wound round it (the row's `strung`) hangs 21 little bulbs on its
+ *   garlands: glowing on the fx layer and twinkling when the tree is lit, their glass shown in the
+ *   room (under the darkening) when it is not. Taken down, the String goes back in the pack.
  *
- * QA: window.groddleKeepsake: state(), toggle(uid), lit(uid, on), place(x, lit) (one set straight into the room
+ * QA: window.groddleKeepsake: state(), toggle(uid), lit(uid, on), string(uid, on), giveString(), place(x, lit) (one set straight into the room
  * on show, for shots); canvas data keepsakes (uid:lit, ';'),
  * keepsakesVisit (count lit in a visited house).
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { textureFromUrl } from '../textures.js?v=612c749b';
-import { homesFeature } from './homes-feature.js?v=38a62fef';
-import { INTERIOR } from '../home-decor.js?v=74894a3b';
-import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, keepsakeLit, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=b5a3cb3e';
+import { homesFeature } from './homes-feature.js?v=8259edf4';
+import { INTERIOR } from '../home-decor.js?v=ea605094';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_LIGHTS, KEEPSAKE_STAR, KEEPSAKE_TEXT as T, STRING_BULB, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, keepsakeLit, keepsakeStrung, keepsakeTwinkle } from '../glitchmas-keepsake.js?v=a141706a';
 
 export const GLITCHMAS_KEEPSAKE_ID = 'glitchmas-keepsake';
 export const CLASS_KEEPSAKE_TARGET = 'glitchmas_keepsake';
 const VERB_ON = 'keepsake_light_up';
 const VERB_OFF = 'keepsake_lights_out';
+const VERB_STRING = 'keepsake_string_on';
+const VERB_UNSTRING = 'keepsake_string_off';
 
 let engineRef = null;
 /** Drawn now: key -> { target?, box, lights: Container, row }. */
@@ -67,14 +73,14 @@ function treesHere(engine) {
 function visitTreesHere(engine) {
   if (!visit || visit.tsid !== engine?.streetTsid) return [];
   return (visit.pieces || [])
-    .filter((p) => keepsakeLit(p?.item) && p.box && !p.box.destroyed)
+    .filter((p) => (keepsakeLit(p?.item) || keepsakeStrung(p?.item)) && p.box && !p.box.destroyed)
     .map(({ item, box }) => ({ row: item, x: (box.parent?.x || 0) + box.x, y: box.y }));
 }
 
 function clearDrawn(engine) {
   for (const e of drawn.values()) {
     if (e.target) engine?.unregister?.(e.target);
-    for (const c of [e.box, e.lights]) if (c && !c.destroyed) c.destroy({ children: true });
+    for (const c of [e.box, e.lights, e.string]) if (c && !c.destroyed) c.destroy({ children: true });
   }
   drawn = new Map();
 }
@@ -85,8 +91,8 @@ function sceneKey(engine) {
   if (!here.length && !away.length) return '';
   const st = homesFeature._state?.();
   if (st?.scene && !st.scene.__keepsakeId) st.scene.__keepsakeId = Math.random().toString(36).slice(2);
-  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}`).join(',');
-  const theirs = away.map(({ row, x, y }) => `v${row.id}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}`).join(',');
+  const own = here.map(({ row, x, y }) => `${row.id}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
+  const theirs = away.map(({ row, x, y }) => `v${row.id}:${Math.round(x)}:${Math.round(y)}:${row.facingRight !== false}:${keepsakeLit(row)}:${keepsakeStrung(row)}`).join(',');
   return `${engine.streetTsid}:${st?.scene?.__keepsakeId || ''}:${visit?.seq || 0}|${own}|${theirs}`;
 }
 
@@ -106,6 +112,32 @@ function lightsFor(engine, { row, x, y }) {
     c.addChild(s);
   }
   (engine.fxLayer || engine.entityLayer).addChild(c);
+  return c;
+}
+
+/**
+ * The String of Lights' bulbs over one tree, mirrored with it: lit, their glowing art on the fx layer
+ * (above the darkening, twinkling); dark, their glass in the room just in front of the tree.
+ */
+function stringFor(engine, { row, x, y }, lit) {
+  const { PIXI } = engine;
+  const c = new PIXI.Container();
+  c.x = Math.round(x);
+  c.y = Math.round(y);
+  c.label = 'keepsake-string';
+  c.zIndex = 14;
+  const flip = row.facingRight === false ? -1 : 1;
+  STRING_SPOTS.forEach((p, i) => {
+    const s = new PIXI.Sprite(textureFromUrl(STRING_BULB_ART(STRING_COLOURS[i % STRING_COLOURS.length], lit)));
+    s.anchor.set(STRING_BULB.anchorX, STRING_BULB.anchorY);
+    s.width = STRING_BULB.w;
+    s.height = STRING_BULB.h;
+    s.x = p.x * flip;
+    s.y = p.y + 1;
+    s.rotation = ((i * 5) % 7 - 3) / 14; // each hangs a little its own way
+    c.addChild(s);
+  });
+  (lit ? engine.fxLayer || engine.entityLayer : engine.entityLayer).addChild(c);
   return c;
 }
 
@@ -133,15 +165,19 @@ function draw(engine) {
       featureId: GLITCHMAS_KEEPSAKE_ID,
       classId: CLASS_KEEPSAKE_TARGET,
       label: T.name,
-      subtitle: keepsakeLit(t.row) ? T.subtitleLit : T.subtitleDark,
+      subtitle: keepsakeLit(t.row) ? (keepsakeStrung(t.row) ? T.subtitleStrung : T.subtitleLit) : T.subtitleDark,
       sprite: box,
       chooserIcon: KEEPSAKE_ART.path,
       // uid: the piece's id, so pressing on it still lifts it to move (homes-feature targetIsPiece).
       state: { uid: t.row.id, itemClass: KEEPSAKE_CLASS },
     });
-    drawn.set(t.row.id, { target, box, lights: keepsakeLit(t.row) ? lightsFor(engine, t) : null, row: t.row });
+    const lit = keepsakeLit(t.row);
+    drawn.set(t.row.id, { target, box, lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, row: t.row });
   }
-  for (const t of visitTreesHere(engine)) drawn.set(`v${t.row.id}`, { lights: lightsFor(engine, t), row: t.row });
+  for (const t of visitTreesHere(engine)) {
+    const lit = keepsakeLit(t.row);
+    drawn.set(`v${t.row.id}`, { lights: lit ? lightsFor(engine, t) : null, string: keepsakeStrung(t.row) ? stringFor(engine, t, lit) : null, row: t.row });
+  }
 }
 
 function redraw(engine, force = false) {
@@ -159,6 +195,32 @@ function twinkle(now) {
     if (!kids || e.lights.destroyed) continue;
     for (let k = 0; k < 3; k++) if (kids[k]) kids[k].alpha = a[k];
   }
+  // A lit String's bulbs breathe in the same three groups, one bulb in three each.
+  for (const e of drawn.values()) {
+    if (!e.string || e.string.destroyed || !keepsakeLit(e.row)) continue;
+    e.string.children.forEach((b, i) => { b.alpha = 0.55 + 0.45 * a[i % 3]; });
+  }
+}
+
+/** Wind your String of Lights round your tree `uid` (one from the pack), or take it down (back to the pack). */
+function setStrung(engine, uid, on) {
+  const row = ownRow(engine, uid);
+  if (!row || keepsakeStrung(row) === on) return false;
+  if (on) {
+    if (countItem(engine.inv, STRING_CLASS) < 1) return false;
+    removeItem(engine.inv, STRING_CLASS, 1);
+    row.strung = true;
+  } else {
+    ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+    if (addItem(engine.inv, STRING_CLASS, 1) === false) return false;
+    delete row.strung;
+  }
+  engine.updateHud?.();
+  engine.save?.();
+  engine.playSound?.('CLICK_SUCCESS');
+  engine.pushActivity?.(on ? T.strungLine : T.unstrungLine);
+  redraw(engine, true);
+  return true;
 }
 
 /** Light up or out your tree `uid`; saves the house. */
@@ -176,7 +238,7 @@ function setLit(engine, uid, on) {
 
 function publish(engine) {
   if (!engine?.setData) return;
-  engine.setData('keepsakes', treesHere(engine).map(({ row }) => `${row.id}:${keepsakeLit(row) ? 1 : 0}`).join(';'));
+  engine.setData('keepsakes', treesHere(engine).map(({ row }) => `${row.id}:${keepsakeLit(row) ? 1 : 0}${keepsakeStrung(row) ? 's' : ''}`).join(';'));
   engine.setData('keepsakesVisit', String(visitTreesHere(engine).length));
 }
 
@@ -186,9 +248,11 @@ export const glitchmasKeepsakeFeature = {
   init(engine) {
     engineRef = engine;
     exposeQA('groddleKeepsake', {
-      state: () => ({ here: treesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), x, y })), visit: visitTreesHere(engine).length, drawn: drawn.size }),
+      state: () => ({ here: treesHere(engine).map(({ row, x, y }) => ({ uid: row.id, lit: keepsakeLit(row), strung: keepsakeStrung(row), x, y })), visit: visitTreesHere(engine).length, drawn: drawn.size }),
       toggle: (uid) => setLit(engine, uid, !keepsakeLit(ownRow(engine, uid))),
       lit: (uid, on = true) => setLit(engine, uid, on),
+      string: (uid, on = true) => setStrung(engine, uid, on),
+      giveString: () => { ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] }); addItem(engine.inv, STRING_CLASS, 1); engine.updateHud?.(); return countItem(engine.inv, STRING_CLASS); },
       place: (x = 400, on = false) => {
         const st = ownRoom(engine);
         if (!st?.decor?.placed) return null;
@@ -233,13 +297,21 @@ export const glitchmasKeepsakeFeature = {
     const row = ownRow(engine, target?.state?.uid);
     if (!row) return [];
     const on = keepsakeLit(row);
-    return [on
+    const verbs = [on
       ? { id: VERB_OFF, label: T.lightsOut, tooltip: T.lightsOutTip, enabled: true, primary: true, durationMs: 0 }
       : { id: VERB_ON, label: T.lightUp, tooltip: T.lightUpTip, enabled: true, primary: true, durationMs: 0 }];
+    if (keepsakeStrung(row)) verbs.push({ id: VERB_UNSTRING, label: T.stringOff, tooltip: T.stringOffTip, enabled: true, durationMs: 0 });
+    else if (countItem(engine.inv, STRING_CLASS) > 0) verbs.push({ id: VERB_STRING, label: T.stringOn, tooltip: T.stringOnTip, enabled: true, durationMs: 0 });
+    return verbs;
   },
 
   runVerb(target, verbId, engine) {
-    if (target?.classId !== CLASS_KEEPSAKE_TARGET || (verbId !== VERB_ON && verbId !== VERB_OFF)) return false;
+    if (target?.classId !== CLASS_KEEPSAKE_TARGET) return false;
+    if (verbId === VERB_STRING || verbId === VERB_UNSTRING) {
+      setStrung(engine, target?.state?.uid, verbId === VERB_STRING);
+      return true;
+    }
+    if (verbId !== VERB_ON && verbId !== VERB_OFF) return false;
     setLit(engine, target?.state?.uid, verbId === VERB_ON);
     return true;
   },

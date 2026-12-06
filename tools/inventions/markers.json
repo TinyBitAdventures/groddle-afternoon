@@ -659,6 +659,7 @@
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
+    "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
@@ -1010,10 +1011,14 @@
     "ours: boxFull: 'A Gift Box holds three stacks.', // ours (capacity": "remake-copy",
     "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts"
   },
+  "public/js/glitchmas-keepsake.js": {
+    "ours: * The String of Lights (slice 3, G1375; ours, pack 1's D icon): wound round a keepsake you": "glitchmas-tree-string-of-lights"
+  },
   "public/js/glitchmas-tree.js": {
     "glitch-had-none: * Ours (inventions register glitchmas-tree-*): Glitch never had a town tree, a tree lighting or": "glitchmas-tree-project",
     "invented: * Ours (inventions register glitchmas-tree-*): Glitch never had a": "glitchmas-tree-project",
     "ours: * Ours (inventions register glitchmas-tree-*): Glitch": "glitchmas-tree-project",
+    "ours: * Slice 3 (G1375; ours, the mockup's): every helper hangs one ornament": "glitchmas-tree-ornaments",
     "ours: DESIGNED_ACHIEVEMENTS takes it (ours:": "glitchmas-tree-badge",
     "ours: and G site; cut by tools/glitchmas-art/build.py, ours); 'tinyspeck' the": "glitchmas-tree-art"
   },

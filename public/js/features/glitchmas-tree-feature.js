@@ -40,13 +40,13 @@ import { addItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
-import { KEEPSAKE_ITEM } from '../glitchmas-keepsake.js?v=b5a3cb3e';
+import { KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=e3539cfe';
+import { projectApi } from './street-jobs-feature.js?v=10b3fce0';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=99c8d1b8';
 import {
   ART_FIT_W,
@@ -89,6 +89,7 @@ import {
   treeNotices,
   treeStage,
   ADMIRE_MOOD,
+  HUNG_ORNAMENTS,
   LIGHTER_ART,
   LIGHTER_SPOTS,
   LIGHTER_W,
@@ -97,10 +98,12 @@ import {
   admireDue,
   keepsakeDue,
   lighterOrnament,
+  hungFor,
+  normalizeHung,
   normalizeLighters,
   treeLookText,
   treeYear,
-} from '../glitchmas-tree.js?v=565aa835';
+} from '../glitchmas-tree.js?v=8b22958c';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];
@@ -143,6 +146,10 @@ let kept = {}; // the seasons whose keepsake you have: { '2026': true }
 let admiredDay = ''; // the game day you last admired the lit tree
 let keepsakeApplying = new Set();
 let lastKeepsake = '';
+let hung = []; // slice 3: the helpers' own ornaments ({ id, name, v, spot }; online the server's row)
+let hungAll = 0; // how many have hung one (online the server's count; more than are drawn past HUNG_MAX)
+let qaHung = false;
+let tag = null; // the name shown over the ornament under the pointer: { text: PIXI.Text, sp, until }
 
 const multiplayer = (engine) => engine?.mode === 'multiplayer';
 const nowForCalendar = (engine) => qaDate ?? parseSeasonDate(engine?.param?.('seasondate')) ?? Date.now();
@@ -248,6 +255,8 @@ function watch(engine) {
     if (row && id === jobId && Array.isArray(row.lighters)) {
       lighters = normalizeLighters(row.lighters);
       helpers = Math.max(0, Math.floor(Number(row.helpers) || 0));
+      hung = normalizeHung(row.hung);
+      hungAll = Math.max(hung.length, Math.floor(Number(row.hungAll) || 0));
       sig = '';
     }
     if (!row || id !== jobId || !Number.isFinite(Number(row.scale))) return;
@@ -293,10 +302,15 @@ function grantKeepsake(engine, { year, lit: wasLit, text = '' } = {}) {
   kept = { ...kept, [y]: true };
   ensureItem(TREE_KEEPSAKE, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
   addItem(engine.inv, TREE_KEEPSAKE, 1);
+  // Slice 3 (proposed): a lit tree's helpers get a String of Lights for it too.
+  if (wasLit) {
+    ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+    addItem(engine.inv, STRING_CLASS, 1);
+  }
   if (wasLit) engine.achievement?.(TREE_BADGE_COUNTER, 1);
-  const body = text || (wasLit ? TREE_TEXT.keepsake : TREE_TEXT.keepsakeUnlit);
+  const body = `${text || (wasLit ? TREE_TEXT.keepsake : TREE_TEXT.keepsakeUnlit)}${wasLit ? ` ${TREE_TEXT.keepsakeString}` : ''}`;
   engine.pushActivity?.(body);
-  engine.award?.({ kind: 'season', kicker: TREE_TEXT.kicker, title: TREE_TEXT.keepsakeTitle, body: `${body} ${TREE_TEXT.keepsakeWhere}`, iconUrl: KEEPSAKE_ITEM.icon, primaryLabel: 'OK' });
+  engine.award?.({ kind: 'season', kicker: TREE_TEXT.kicker, title: TREE_TEXT.keepsakeTitle, body: `${body} ${wasLit ? TREE_TEXT.keepsakeStringWhere : TREE_TEXT.keepsakeWhere}`, iconUrl: KEEPSAKE_ITEM.icon, primaryLabel: 'OK' });
   engine.playSound?.('DISCOVER_USEFUL_NEW_ITEM');
   engine.updateHud?.();
   lastKeepsake = `${y}:${wasLit ? 'lit' : 'unlit'}`;
@@ -339,6 +353,51 @@ function topHelpers(engine) {
   return soloHelped() ? [{ id: 0, name: 'You', cost: 1 }] : [];
 }
 
+/** Slice 3: the helpers' own ornaments: online the server's, solo yours once you helped. */
+function hungHere(engine) {
+  if (multiplayer(engine) || qaHung) return hung;
+  if (!soloHelped() || !jobId) return [];
+  return [{ id: 0, name: 'You', ...hungFor(jobId, 0) }];
+}
+
+/** The name over an ornament: shown while the pointer is on it (a tap shows it for a moment). */
+function showTag(engine, sp, ms = 0) {
+  const who = sp?._who;
+  if (!who || !view || !engine?.PIXI) return;
+  const fx = engine.fxLayer || engine.entityLayer;
+  if (!tag || tag.text.destroyed) {
+    const text = new engine.PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
+    text.anchor.set(0.5, 1);
+    text.label = 'xmas-ornament-name';
+    tag = { text, sp: null, until: 0 };
+  }
+  if (tag.text.parent !== fx) fx.addChild(tag.text);
+  tag.text.text = who;
+  const at = fx.toLocal(sp.getGlobalPosition());
+  tag.text.x = Math.round(at.x);
+  tag.text.y = Math.round(at.y - 4);
+  tag.text.visible = true;
+  tag.sp = sp;
+  tag.until = ms ? Date.now() + ms : 0;
+  engine.setData?.('xmasTag', who);
+}
+
+function hideTag(engine, sp = null) {
+  if (!tag || (sp && tag.sp !== sp)) return;
+  if (!tag.text.destroyed) tag.text.visible = false;
+  tag.sp = null;
+  engine?.setData?.('xmasTag', '');
+}
+
+/** An ornament the pointer can name: hover shows whose it is, a tap shows it for a moment (phones). */
+function nameable(engine, sp) {
+  // Its own picture is its hover area (no wider: the ornaments hang close, and the nearest should answer).
+  sp.eventMode = 'static';
+  sp.on('pointerover', () => showTag(engine, sp));
+  sp.on('pointerout', () => hideTag(engine, sp));
+  sp.on('pointertap', () => showTag(engine, sp, 2500));
+}
+
 /* -------------------------------------------------------------- the tree */
 
 function groundAt(engine, x, refY) {
@@ -366,6 +425,7 @@ const local = (px, py) => ({ x: (px - PINE.trunkX) * pineK(), y: (py - PINE.file
 
 function clearTree(engine) {
   releaseCamera(engine);
+  hideTag(engine);
   if (!view) return;
   if (view.board) engine.unregister?.(view.board);
   if (view.look) engine.unregister?.(view.look);
@@ -421,6 +481,7 @@ function spawnTree(engine) {
     const q = local(p.x, p.y);
     s.x = q.x;
     s.y = q.y;
+    nameable(engine, s);
     return s;
   });
   // The swags: pack 2's E fitted to each arc's chord (its cut ends at the arc's ends), else a gold line.
@@ -458,6 +519,8 @@ function spawnTree(engine) {
     s.y = q.y;
     s.rotation = ((p.x * 5 + p.y * 7) % 13 - 6) / 70;
     s.visible = false;
+    s.scale.set(LIGHTER_W / 35);
+    nameable(engine, s);
     return s;
   });
   trim.addChild(tinsel, ...ornaments, ...tops);
@@ -512,7 +575,7 @@ function spawnTree(engine) {
   root._worldHitW = TREE_AT.w * 0.6;
   root._worldHitH = TREE_AT.h;
   const look = engine.register({ classId: 'glitchmas_tree', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.tree, subtitle: '', sprite: root, artHeight: TREE_AT.h });
-  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, tops, boardSprite, label, board, look, pine, night, starTopY: root.y - starTopHeight(treeArt(artSet)) };
+  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, tops, ornaments, boardSprite, label, board, look, pine, night, starTopY: root.y - starTopHeight(treeArt(artSet)) };
   redraw(engine, true);
 }
 
@@ -661,7 +724,7 @@ function redraw(engine, force = false) {
   const on = st.stage >= 2 && lightsOn(daylight(), { litAt, now: Date.now() });
   const motion = !globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
   const top = topHelpers(engine);
-  const s = `${st.stage}:${st.bulbs}:${on}:${artSet}:${st.status?.status}:${top.map((c) => c.name).join('|')}`;
+  const s = `${st.stage}:${st.bulbs}:${on}:${artSet}:${st.status?.status}:${top.map((c) => c.name).join('|')}:${hungHere(engine).map((o) => `${o.spot}${o.v}${o.name}`).join('|')}`;
   if (!force && s === sig) return twinkle(on && motion && st.stage >= 3);
   sig = s;
   const art = treeArt(artSet);
@@ -694,9 +757,17 @@ function redraw(engine, force = false) {
       fitBulb(b.on, art.bulbBox);
     }
   });
+  // Slice 3: a helper's own ornament in their spot (pack 1's A by their seed); the rest stay Tiny Speck's red.
+  const mine = new Map(hungHere(engine).map((o) => [o.spot, o]));
+  view.ornaments.forEach((sp, i) => {
+    const o = mine.get(i);
+    sp.texture = textureFromUrl(o ? LIGHTER_ART(HUNG_ORNAMENTS[o.v]) : ORNAMENT_ART);
+    sp._who = o ? TREE_TEXT.hungName(o.name) : null;
+  });
   view.tops.forEach((sp, i) => {
     const who = top[i];
     sp.visible = Boolean(who) && st.stage >= 2;
+    sp._who = who ? TREE_TEXT.topName(who.name, i) : null;
     if (!sp.visible) return;
     sp.texture = textureFromUrl(LIGHTER_ART(lighterOrnament(i)));
     sp.scale.set(LIGHTER_W / 35); // cut on ornament_xmas's 35 x 52 canvas
@@ -818,6 +889,7 @@ function publish(engine, st = standing(), on = false) {
   engine.setData('xmasJob', registered || 'none');
   engine.setData('xmasArt', artSet);
   engine.setData('xmasTops', String(view ? topHelpers(engine).length : 0));
+  engine.setData('xmasHung', String(view ? hungHere(engine).length : 0));
   engine.setData('xmasKept', Object.keys(kept).sort().join(',') || 'none');
   engine.setData('xmasKeepsake', lastKeepsake || 'none');
   engine.setData('xmasAdmired', admiredDay || 'none');
@@ -1088,6 +1160,10 @@ export const glitchmasTreeFeature = {
       forgetAdmire: () => { admiredDay = ''; publish(engine); return true; },
       lighters: (list) => { if (Array.isArray(list)) { qaTops = true; lighters = normalizeLighters(list); helpers = Math.max(helpers, lighters.length); sig = ''; redraw(engine); } return topHelpers(engine); },
       now: () => treeNow(),
+      // Slice 3.
+      hung: (list) => { if (Array.isArray(list)) { qaHung = true; hung = normalizeHung(list); hungAll = hung.length; sig = ''; redraw(engine); } return hungHere(engine); },
+      tag: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; showTag(engine, sp); return tag?.text?.visible ? tag.text.text : ''; },
+      point: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; if (!sp) return null; const b = sp.getBounds(); const c = engine.app?.canvas || document.querySelector('canvas'); const r = c?.getBoundingClientRect?.(); const k = r && engine.renderer?.screen?.width ? r.width / engine.renderer.screen.width : 1; return { cx: (b.x + b.width / 2) * k, cy: (b.y + b.height / 2) * k }; },
     });
   },
 
@@ -1102,11 +1178,14 @@ export const glitchmasTreeFeature = {
   },
 
   onStreetClear(engine) {
+    if (tag?.text && !tag.text.destroyed) tag.text.destroy();
+    tag = null;
     clearTree(engine);
   },
 
   onTick(dtMs, now, engine) {
     watch(engine);
+    if (tag?.until && Date.now() > tag.until) hideTag(engine);
     if (refreshSeason(engine)) {
       ensureJob(engine);
       if (engine.street) spawnTree(engine);
