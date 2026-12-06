@@ -439,13 +439,18 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.equal(verdict(tinted).pass, true, 'a few new pixels are no class');
   });
 
-  it('sweeps party spaces and streets with a teleporter at the end (PARTY SPACES, STAND CLEAR, lane ext7)', () => {
+  it('sweeps party spaces, rides, hall rooms, shaded ends and streets with a teleporter at the end (lane ext7)', () => {
     // A party space sends anyone without a party back, and a walk-in teleporter at the end took the
     // avatar to another street: the sweep waited for a camera that never came (21 never checked).
     const src = readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8');
     assert.match(src, /partydemo=\$\{party\.id\}/);
     assert.match(src, /STAND_BACK = Object\.freeze\(\[30, 180, 330\]\)/);
     assert.match(src, /if \(now && now !== t\) return 'gone';/);
+    // The subway car (a ride bought by its demo), the held-back hall rooms (&halls=1), and an END SHADE
+    // street (#914: no edge mirror, the shade alone) settle too.
+    assert.match(src, /subwaydemo=1&subwayautoplay=ride&subwayhold=1/);
+    assert.match(src, /hallHeld\(st\.tsid\) \? '&halls=1' : ''/);
+    assert.match(src, /window\.groddleQA\?\.endShade\?\.\(\)/);
   });
 
   it('gates the Social rail screen (#993: a dark block past the end showed only with the drawer as its rail)', () => {

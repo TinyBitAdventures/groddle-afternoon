@@ -136,6 +136,18 @@ const { platformsScreen } = await import(join(GAME, 'public/js/street-model.js')
 // PARTY SPACES (lane ext7): a party space is private (party-spaces-feature onStreetEnter sends anyone
 // without a live party back); the game's own QA route, &partydemo=<template>, throws one and enters it.
 const partySpaceOf = await import(join(GAME, 'public/js/party-spaces.js')).then((m) => m.partySpaceForStreet).catch(() => () => null);
+// THE SUBWAY CAR: with no ride it sends you to the platform (subway-feature onStreetEnter); &subwaydemo
+// with autoplay=ride and hold buys a ticket (papers and fare granted) and stops in the moving train, about 10 s on.
+const isCar = await import(join(GAME, 'public/js/subway.js')).then((m) => m.isCarTsid).catch(() => () => false);
+// HALL ROOMS: refused while the group hall work is held back (group-hall-lot.js hallHeldStreet); &halls=1 opens them.
+const hallHeld = await import(join(GAME, 'public/js/group-hall-lot.js')).then((m) => m.hallHeldStreet).catch(() => () => false);
+/** The game's own QA route onto a street that a plain streetdemo can't reach, or null. */
+function routeOf(tsid) {
+  const party = partySpaceOf(tsid);
+  if (party) return `partydemo=${party.id}`;
+  if (isCar(tsid)) return 'subwaydemo=1&subwayautoplay=ride&subwayhold=1&subwayfast=1&subwaypapers=1&subwaycurrants=500';
+  return null;
+}
 /**
  * STAND CLEAR (lane ext7): where to stand, nearest the end first. A walk-in teleporter at a street's
  * right end (the lost floor's way back to Goorsh Gam, Yellow Yawning's tube to Shim Shiri) took the
@@ -229,19 +241,21 @@ try {
         const st = todo.shift();
         let at = standAt(st.tsid);
         try {
-          const party = partySpaceOf(st.tsid);
+          const route = routeOf(st.tsid);
+          const halls = hallHeld(st.tsid) ? '&halls=1' : '';
           for (let k = 0; ; k++) {
             at = standAt(st.tsid, STAND_BACK[k]);
-            if (party) {
-              // A fresh page each time: the party demo throws the party once the game has started.
-              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&partydemo=${party.id}`, { timeout: 40_000 });
-              await tab.waitForFunction((t) => window.groddleQA?.snapshot?.()?.street?.tsid === t, st.tsid, { timeout: 15_000 });
+            if (route) {
+              // A fresh page each time: the demo (a party thrown, a ticket bought) runs once the game has started.
+              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&${route}`, { timeout: 40_000 });
+              await tab.waitForFunction((t) => window.groddleQA?.snapshot?.()?.street?.tsid === t, st.tsid, { timeout: 20_000 });
               await tab.waitForTimeout(400);
               await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
               first = true;
-            } else if (first) {
-              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
-              first = false;
+            } else if (first || halls) {
+              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day${halls}&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
+              // A page opened with the halls held back open is used for that street alone.
+              first = Boolean(halls);
             } else {
               await tab.evaluate((t) => window.groddleQA.audio.travel(t), st.tsid);
               await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
@@ -255,7 +269,9 @@ try {
               const s = window.groddleQA?.edgeMirrors?.();
               const f = window.groddleQA?.cameraFrame?.();
               // A phone held sideways reserves nothing for its Social sheet (it docks beside the street): at rest at the end is enough.
-              return s?.ready && s.builds >= 1 && f?.rest?.x && f?.rest?.y && f.camX >= W - f.viewW - 1 && 'ok';
+              // END SHADE (#914): a street that asks for one gets no edge mirror, only the shade past its ends.
+              const drawn = (s?.ready && s.builds >= 1) || Boolean(window.groddleQA?.endShade?.());
+              return drawn && f?.rest?.x && f?.rest?.y && f.camX >= W - f.viewW - 1 && 'ok';
             }, [at.W, st.tsid], { timeout: Number(args['wait-ms']) || 8_000 }).then((h) => h.jsonValue());
             if (settled === 'ok') {
               await tab.waitForTimeout(400);
