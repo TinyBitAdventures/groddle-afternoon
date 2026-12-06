@@ -275,7 +275,8 @@ describe('the Contribute page (tools/contribute/to-minn.mjs)', () => {
     assert.ok(content.includes('href="/play/"') && content.includes('href="/play/online/"'));
     assert.match(content, /press R\b/);
     assert.ok(content.includes(`<a href="mailto:${EMAIL}">${EMAIL}</a>`), 'the address as a mail link and as text');
-    assert.ok(content.includes(`href="${SPONSORS}"`));
+    // Sponsors is the shrine block's to draw (a line under the street without Stripe), so the words hold either way.
+    assert.ok(!content.includes('GitHub Sponsors') && content.includes('<!-- wp:groddle/contribute-shrine /-->'));
     assert.match(content, /free to play and open source\. I have no plans to charge for it or to run ads\./);
     assert.match(content, /CC0/);
   });

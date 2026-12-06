@@ -802,6 +802,10 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.match(r.shrine.html, /Thanks to our supporters: Zz Tester\./);
     assert.match(r.shrine.sponsors, /href="https:\/\/github\.com\/sponsors\/[^"]+" target="_blank" rel="noopener" data-ct-shrine>/);
     assert.ok(!/ct-support-more/.test(r.shrine.sponsors));
+    // Austin 2026-12-06: with Stripe, nothing on the street sends people to GitHub first; without it, the line under it does.
+    assert.match(r.shrine.html, /<p class="ct-menu-foot">Opens the support page: give once or monthly/);
+    assert.ok(!/Opens GitHub Sponsors|Or go straight to/.test(r.shrine.html));
+    assert.match(r.shrine.sponsors, /<p class="ct-sponsors-line">Or go straight to <a href="https:\/\/github\.com\/sponsors\/[^"]+" target="_blank" rel="noopener">GitHub Sponsors<\/a>\.<\/p>/);
   });
 
   it('Manage support: a Customer Portal session for the player\'s own customer, nonce checked', () => {
