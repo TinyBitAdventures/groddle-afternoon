@@ -100,7 +100,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="robots" content="noindex" />
   <title>Groddle Afternoon · Multiplayer</title>
-    <link rel="stylesheet" href="style.css?v=857b2555" />
+    <link rel="stylesheet" href="style.css?v=0a09049c" />
   <!-- The UI font, self-hosted (style.css @font-face; OFL in assets/fonts/nunito/): the roman latin file, before first paint. -->
   <link rel="preload" href="assets/fonts/nunito/nunito-roman-latin.woff2" as="font" type="font/woff2" crossorigin />
   <!-- The Classic interface (js/classic/ui-mode.js sets <html data-ui="classic">); every rule is scoped to it. -->
@@ -122,6 +122,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Groddle" />
   <meta name="theme-color" content="#2a2a2a" />
+  <!-- #1035: the game draws its own colours (Modern's dark parts included) and has no dark theme for a
+       browser to make: "only light" stops Android Chrome's auto dark theme for sites repainting it
+       (pale words on pale card art). style.css says the same on :root. -->
+  <meta name="color-scheme" content="only light" />
   <style>
     /* The sign-in gate (js/online-boot.js) covers the shell until the save is loaded. */
     body.online-gated #wrap { display: none; }

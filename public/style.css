@@ -1108,6 +1108,10 @@
 /* #942 (R60): Safari on an iPhone turned sideways enlarges text it judges too small (text size adjust);
    the play pages set their own sizes, as play/phone/phone.css and restoration.css already say. */
 :root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* #1035: the game is light only to a browser: Android Chrome's auto dark theme for sites (and desktop
+   force dark) must not repaint its art and words; Modern's dark parts are its own colours, not a scheme.
+   play/index.html says it first, in <meta name="color-scheme">, before this sheet loads. */
+:root { color-scheme: only light; }
 :root[data-ui="modern"] { font-weight: var(--fw-regular); }
 
 * { box-sizing: border-box; }
