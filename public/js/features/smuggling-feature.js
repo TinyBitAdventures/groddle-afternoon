@@ -45,7 +45,7 @@ import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=27d96846';
 import { isStandable, worldToScreen } from '../street-model.js?v=c2032552';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { hellFeature } from './hell-feature.js?v=00c80cb5';
-import { questRoomConverse } from './quest-instances-feature.js?v=d72574bc';
+import { questRoomConverse } from './quest-instances-feature.js?v=77baf80e';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,
@@ -622,7 +622,7 @@ async function offerSts(engine) {
     title: def.title,
     kicker: TEXT.smugglerLabel,
     beats,
-    choices: [{ label: accept, value: 'yes' }, { label: 'Not right now', value: 'no' }],
+    choices: [{ label: accept, value: 'yes' }, { label: 'Not right now', value: 'no', cancel: true }],
   });
   if (answer !== 'yes') return 'declined';
   // smuggle_the_smuggler_part1.js onStarted: no working tool, no start.

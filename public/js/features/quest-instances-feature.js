@@ -215,7 +215,7 @@ const ROOM_MODULES = {
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=599a9949'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=96b9a0d6'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=7d47eed1'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=3c6d1fd1'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=9fa2c109'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=c77cc703'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=23e3adc7'),
@@ -617,10 +617,27 @@ function buildChrome(engine) {
   dialog.close.addEventListener('click', () => dialog.resolve?.(null));
 }
 
-/** #107: the choice Escape and a click outside make: `cancel`, else the choice marked `cancel: true`. */
+/**
+ * #1040: a choice that reads as a way out (Cancel, Never mind, Not right now...) or whose value is
+ * 'cancel' is the dialog's cancel even unmarked, as ChoicesDialog's cancel_value was the dismiss choice.
+ */
+export const DISMISS_LABEL = /^\s*(?:cancel|never ?mind|not (?:right )?now|not yet|no,? thanks?|maybe later)\s*[.!]?\s*$/i;
+
+/** True when a choice is a way out of its dialog (marked, valued 'cancel', or labelled as one). */
+export function isDismissChoice(c) {
+  if (!c || typeof c !== 'object') return false;
+  if (c.cancel === true || c.value === 'cancel') return true;
+  return DISMISS_LABEL.test(String(c.label ?? c.txt ?? ''));
+}
+
+/**
+ * #107: the choice Escape and a click outside make: `cancel`, else the choice marked `cancel: true`,
+ * else (#1040) the one valued 'cancel' or labelled as a way out.
+ */
 export function cancelChoice(choices, cancel) {
   if (cancel !== undefined) return cancel;
-  const marked = Array.isArray(choices) ? choices.find((c) => c?.cancel === true) : null;
+  if (!Array.isArray(choices)) return undefined;
+  const marked = choices.find((c) => c?.cancel === true) || choices.find((c) => c?.value === 'cancel') || choices.find((c) => isDismissChoice(c));
   return marked ? marked.value ?? '' : undefined;
 }
 

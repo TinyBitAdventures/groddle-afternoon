@@ -150,7 +150,7 @@ import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import { patchesFeature } from './patches-feature.js?v=755f2623';
 import { homesFeature } from './homes-feature.js?v=ef8f4f7d';
 import { streetTreeIndex } from './tree-death-feature.js?v=a5209b1f';
-import { questRoomConverse } from './quest-instances-feature.js?v=d72574bc';
+import { questRoomConverse } from './quest-instances-feature.js?v=77baf80e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4fd24b95';
@@ -1492,7 +1492,7 @@ function runPotionVerb(classTsid, verbId, engine, copy) {
       title: def.name,
       kicker: 'Quaff',
       text: def.tooltip,
-      choices: [...keys.map((k) => ({ label: labelOf(k), value: k })), { label: 'Cancel', value: 'cancel' }],
+      choices: [...keys.map((k) => ({ label: labelOf(k), value: k })), { label: 'Cancel', value: 'cancel', cancel: true }],
     }).then((key) => {
       if (key && key !== 'cancel' && key !== 'ok') usePotionNow(engine, classTsid, { key, copy });
     });
