@@ -7,7 +7,7 @@ import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a957fb60';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4d730c10';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
 import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5b42008d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=cf3be373';
@@ -413,8 +413,6 @@ import {
   eatParadiseTicket,
   finishParadiseRun,
   paradiseObjective,
-  paradiseExitClosedLine,
-  paradiseExitOpen,
   paradiseRunProgress,
   paradiseTicketCost,
   paradiseObjectiveComplete,
@@ -427,7 +425,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from './js/paradise-flight.js?v=e7b3ca5c';
+} from './js/paradise-flight.js?v=d8cf3c48';
 import {
   RADIAL_ARRIVAL_EVENTS,
   RADIAL_FLITTERBUG_EVENTS,
@@ -439,12 +437,12 @@ import {
   radialStarNumbers,
   radialTick,
 } from './js/radial-heights.js?v=7c58fed3';
-import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=eb5c7fd9';
+import { paradiseControls, resolveParadiseCourseAlias } from './js/paradise-courses.js?v=dc5d5109';
 import {
   buildParadiseCourseArt,
   paradiseCoursePreloadUrls,
   paradiseCourseRuntime,
-} from './js/paradise-course-runtime.js?v=53a3feae';
+} from './js/paradise-course-runtime.js?v=f481923d';
 import { installWorldText, loadWorldFont, NAMEPLATE_STYLE, WORLD_FONT_FAMILY, worldCanvasFont, worldLabelStyle } from './js/world-text.js?v=6b49f88c';
 import {
   createAchievementState,
@@ -599,7 +597,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=c83efe6b';
+} from './js/player-save.js?v=dcabd603';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -12224,10 +12222,7 @@ function runVerbFinish(target, verbId) {
     return;
   }
   if (target?.classId === 'paradise_exit' && verbId === 'leave') {
-    if (!completeParadiseAtExit()) {
-      const line = paradiseRun ? paradiseExitClosedLine(paradiseRun) : '';
-      if (line) toast(line, 3600);
-    }
+    leaveParadiseAtExit();
     return;
   }
   if (target?.classId === 'npc_piggy' && verbId === 'talk_to') {
@@ -15547,7 +15542,7 @@ const HELD_PLACES = {
   },
   paradise: {
     label: () => paradiseCourse()?.name || 'Paradise',
-    here: () => paradiseIsInstanced() && !paradiseTransitionBusy && !paradiseStartPromise && paradiseRun.status !== 'complete',
+    here: () => paradiseIsInstanced() && !paradiseTransitionBusy && !paradiseStartPromise && paradiseRun.status === 'running',
     run: () => paradiseRun,
     back: () => paradiseSourceLocation,
     hud: 'paradise-flight-hud',
@@ -26913,10 +26908,6 @@ function spawnParadiseExit(course) {
     door.label = 'paradise-exit-door';
     root.addChild(door);
   }
-  // Report 131: shut until the course's goal is met (Cloud Rings' is open from the start, #131), and
-  // dimmed till then (G978: the planks and their sign are gone); walking into it says why
-  // (paradiseExitClosedLine).
-  root.alpha = 0.82;
   entityLayer.addChild(root);
   // #987: a click (or Enter) takes it, never walking into it. Glitch's Paradise way out was the
   // template's instance_exit signpost or door (GHFQOLEIHN63P27 signpost_1339609697365): the server
@@ -26927,14 +26918,11 @@ function spawnParadiseExit(course) {
     label: art?.kind === 'signpost' ? art.arm : 'Exit',
     subtitle: 'Back to where you came from',
     sprite: root,
-    state: {
-      get open() { return Boolean(paradiseExit?.active); },
-      get closedLine() { return paradiseRun ? paradiseExitClosedLine(paradiseRun) : ''; },
-    },
   });
-  paradiseExit = { sprite: root, active: false, arrow, lineAt: 0, target };
-  // #131: Cloud Rings' way home is open from the start (paradiseExitOpen), as Glitch's instance_exit was.
-  if (paradiseExitOpen(paradiseRun)) showParadiseExitOpen();
+  paradiseExit = { sprite: root, active: false, arrow, target };
+  // #131 (Austin 2026-12-06, "do what Glitch did"): the way home is open from the start on every
+  // course, as Glitch's instance_exit signpost or door was (finishParadiseRun).
+  showParadiseExitOpen();
   return paradiseExit;
 }
 
@@ -27435,7 +27423,7 @@ function passParadiseRingEntry(entry) {
   return true;
 }
 
-/** The way home drawn open and taking a click; no words (unlockParadiseExit says the course is done). */
+/** The way home drawn open and taking a click; no words (announceParadiseComplete says the course is done). */
 function showParadiseExitOpen() {
   if (!paradiseExit || paradiseExit.active) return;
   paradiseExit.active = true;
@@ -27444,9 +27432,8 @@ function showParadiseExitOpen() {
   paradiseExit.sprite.scale.set(1.05);
 }
 
-function unlockParadiseExit() {
+function announceParadiseComplete() {
   if (!paradiseExit || paradiseCompletionAnnounced) return;
-  showParadiseExitOpen();
   playSfx('quest', { volume: 0.62, rate: 1.08 });
   const course = paradiseCourse();
   toast(course.completion, 4800);
@@ -27496,32 +27483,20 @@ async function returnFromParadise({ abandon = false } = {}) {
   }
 }
 
-function completeParadiseAtExit() {
+/**
+ * #131 (Austin 2026-12-06, "do what Glitch did"): a click on the way home takes you back at once,
+ * goal met or not, and pays nothing; the quoins paid as you took them (finishParadiseRun).
+ */
+function leaveParadiseAtExit() {
   if (!paradiseIsInstanced() || !paradiseExit?.active || paradiseTransitionBusy) return false;
-  const result = finishParadiseRun(paradiseRun, Date.now(), { multiplier: quoinState.multiplier });
-  // #131: an exit open before the goal is met (Cloud Rings, as Glitch's instance_exit: GSJS main.js
-  // 1069-1081) lets you out at once; the rings flown have paid, the course's end reward waits for all five.
-  if (!result.ok && result.reason === 'objective_incomplete' && paradiseExitOpen(paradiseRun)) {
-    returnFromParadise({ abandon: true });
-    return true;
-  }
+  const result = finishParadiseRun(paradiseRun);
   if (!result.ok) return false;
-  const course = paradiseCourse();
-  const applied = applyParadiseReward(result.completionReward);
-  paradiseState.completions[course.id] = (paradiseState.completions[course.id] || 0) + 1;
-  savePlayerState();
-  updateHud();
-  playSfx('quest', { volume: 0.72, rate: 1.1 });
-  openScriptedQuestDialogue({
-    title: course.name,
-    kicker: 'Paradise complete',
-    beats: [{
-      text: `${course.completion} ${applied.copy}.`,
-      response: 'Return to Ur',
-    }],
-    onComplete: () => returnFromParadise(),
-  });
-  renderParadiseFlightHud();
+  if (result.complete) {
+    const course = paradiseCourse();
+    paradiseState.completions[course.id] = (paradiseState.completions[course.id] || 0) + 1;
+    savePlayerState();
+  }
+  returnFromParadise({ abandon: !result.complete });
   return true;
 }
 
@@ -27913,7 +27888,7 @@ function updateParadiseFlight(dt) {
     }
   }
   if (course.id === 'radial_heights') updateRadialScripts(course, now, features.query('avatarBodyScale', engine) ?? 1);
-  if (paradiseRun.status === 'complete') {
+  if (paradiseRun.status !== 'running') {
     if (autoplayActive && isQuestDialogueOpen() && now >= paradiseAutoNextAt) {
       paradiseAutoNextAt = now + 170;
       advanceQuestDialogue();
@@ -27954,21 +27929,10 @@ function updateParadiseFlight(dt) {
     course.id !== 'starlit_night' ||
     starlitMoonPlainAlpha(bgLayer?.paradiseMoonFadeStartedAt, now) <= 0;
   if (paradiseObjectiveComplete(paradiseRun) && starlitRevealComplete) {
-    unlockParadiseExit();
+    announceParadiseComplete();
   }
   // #987: the open exit waits for a click (paradise_exit, runVerbFinish), never a touch: Radial
   // Heights' last stars hang over its exit cloud.
-  // Report 131: touching it while it is shut says why, and how many are left.
-  if (
-    paradiseExit && !paradiseExit.active && now >= paradiseExit.lineAt &&
-    Math.hypot(paradiseExit.sprite.x - player.x, paradiseExit.sprite.y - player.y) < 74
-  ) {
-    const line = paradiseExitClosedLine(paradiseRun);
-    if (line) {
-      paradiseExit.lineAt = now + 5000;
-      toast(line, 3600);
-    }
-  }
 
   if (autoplayActive && now >= paradiseAutoNextAt) {
     paradiseAutoNextAt = now + 170;
@@ -27986,7 +27950,7 @@ function updateParadiseFlight(dt) {
       player.vy = 0;
       if (course.movement === 'slide' && pickup) player.onGround = false;
       // #987: at the open exit the autoplay takes it as a click would.
-      if (!ring && !pickup && completeParadiseAtExit()) return;
+      if (!ring && !pickup && leaveParadiseAtExit()) return;
     }
   }
   renderParadiseFlightHud();

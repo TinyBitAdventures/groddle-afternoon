@@ -245,11 +245,10 @@ export function getVerbsFor(target, ctx) {
   }
 
   if (classId === 'paradise_exit') {
-    // #987: a Paradise course's way out, taken by a click (game.js spawnParadiseExit).
+    // #987: a Paradise course's way out, taken by a click (game.js spawnParadiseExit); open from the
+    // start, as Glitch's instance_exit was (#131).
     add('leave', 'leave', {
       sort: 10,
-      enabled: s.open !== false,
-      reason: s.open === false ? (s.closedLine || 'The way home is shut.') : '',
       tooltip: 'Back to where you came from',
     });
   }

@@ -26,8 +26,6 @@ import {
   createParadiseState,
   eatParadiseTicket,
   finishParadiseRun,
-  paradiseExitClosedLine,
-  paradiseExitOpen,
   paradiseObjective,
   paradiseObjectiveComplete,
   paradiseRunProgress,
@@ -38,7 +36,7 @@ import {
   slipTerrainY,
   starlitMoonPlainAlpha,
   starlitRevealAlpha,
-} from '../public/js/paradise-flight.js?v=e7b3ca5c';
+} from '../public/js/paradise-flight.js?v=d8cf3c48';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');
@@ -221,23 +219,23 @@ test('private runs have no time limit (Glitch asked "Are you stuck?" at four min
   assert.equal(run.status, 'running');
 });
 
-test('course endings enforce their source objectives and reward once', () => {
+test('a course is complete when its goal is met, and leaving ends the run once', () => {
   const cloud = createParadiseRun('cloud_rings', { now: 0 });
   for (let index = 0; index < 5; index += 1) {
     assert.equal(passParadiseRing(cloud, index, 1000 + index).ok, true);
   }
   assert.equal(paradiseRunProgress(cloud).complete, true);
   assert.equal(paradiseObjective(cloud), 'Every cloud ring is singing!');
-  // #560: the recorded +500 is benefit 4, paid times the multiplier (1 here).
-  assert.equal(finishParadiseRun(cloud, 2000).completionReward.amount, 4);
-  assert.equal(finishParadiseRun(cloud, 2100).reason, 'complete');
+  const done = finishParadiseRun(cloud);
+  assert.deepEqual([done.ok, done.reason, done.complete], [true, 'complete', true]);
+  assert.equal(done.completionReward, undefined, 'leaving pays nothing');
+  assert.equal(finishParadiseRun(cloud).ok, false, 'once');
 
   const radial = createParadiseRun('radial_heights', { now: 0 });
-  assert.equal(finishParadiseRun(radial, 1000).reason, 'objective_incomplete');
   for (let index = 0; index < PARADISE_COURSES.radial_heights.pickupCount; index += 1) {
     collectParadisePickup(radial, index, 1100 + index);
   }
-  assert.equal(finishParadiseRun(radial, 2000).ok, true);
+  assert.equal(finishParadiseRun(radial).complete, true);
 });
 
 test('client ships real ticket art, a flight HUD, and deterministic QA entry', () => {
@@ -332,48 +330,57 @@ test('the pack popover offers Eat beside Activate and asks Hell before activatin
   assert.equal((game.match(/dead: playerIsDead\(\)/g) || []).length >= 3, true);
 });
 
-test('report 131: the shut way home names how many are left', () => {
-  assert.match(paradiseExitClosedLine(createParadiseRun('radial_heights', { now: 1000 })), /collect all 53 stars: 53 more to go\.$/);
-  assert.match(paradiseExitClosedLine(createParadiseRun('starlit_night', { now: 1000 })), /collect all 22 quoins: 22 more to go\.$/);
-});
-
-// #131 (Austin 2026-12-06, "open exit as in glitch"): Cloud Rings' way home lets you out with no rings
-// flown, as Glitch's instance_exit signpost did (GSJS main.js 1069-1081: connect with no condition).
-// The rings still pay as you fly them, and all five still finish the course with its end reward.
-test('#131: the Cloud Rings exit is open from the start; the rings pay and all five finish the course', () => {
-  const rings = createParadiseRun('cloud_rings', { now: 1000 });
-  assert.equal(PARADISE_COURSES.cloud_rings.exitOpen, true);
-  assert.equal(paradiseExitOpen(rings), true, 'open with 0 rings flown');
-  assert.equal(paradiseExitClosedLine(rings), '', 'nothing says it is shut');
-  assert.equal(paradiseObjective(rings), 'Fly through all 5 cloud rings · 0/5 rings', 'no "then find the exit"');
-  assert.equal(finishParadiseRun(rings, 1100).reason, 'objective_incomplete', 'no end reward for an early exit');
-  assert.equal(passParadiseRing(rings, 0, 1200).reward.amount > 0, true, 'a ring still pays');
-  rings.rings.push(1, 2, 3, 4);
-  assert.equal(paradiseObjectiveComplete(rings), true);
-  assert.equal(finishParadiseRun(rings, 1300).ok, true, 'all five finish it');
-  // The other courses keep their gate (their way home waits for the goal).
-  for (const id of ['radial_heights', 'starlit_night', 'slip_n_slide']) {
-    assert.equal(paradiseExitOpen(createParadiseRun(id, { now: 1000 })), false, id);
+// #131 (Austin 2026-12-06, "do what Glitch did"): every course's way home lets you out from the start
+// and leaving pays nothing, as Glitch's instance_exit signpost or door did (GSJS main.js 1069-1081,
+// location.js 1488-1493; paradise_ticket.js launchInstance 280-299 sets no completion hook). The
+// quoins and rings pay as you take them; the ticket was spent when it was activated.
+test('#131: every course\'s exit lets you out with nothing collected and pays nothing', () => {
+  const now = Date.UTC(2026, 11, 6);
+  for (const course of Object.values(PARADISE_COURSES)) {
+    // A fresh day each: there are more courses than the 11-a-day limit.
+    const state = createParadiseState({}, now);
+    assert.equal(activateParadiseTicket(state, course.id, { imagination: 99999, now }).ok, true, course.id);
+    const tickets = JSON.stringify(state);
+    assert.equal(course.completionReward, undefined, `${course.id} has no end reward`);
+    assert.equal(course.exitOpen, undefined, `${course.id}: no per-course gate left`);
+    const run = createParadiseRun(course.id, { now: 1000 });
+    assert.doesNotMatch(paradiseObjective(run), /way home|exit/i, course.id);
+    assert.doesNotMatch(course.completion, /way home/i, course.id);
+    const before = JSON.stringify(run.rewardTotals);
+    const left = finishParadiseRun(run);
+    assert.deepEqual([left.ok, left.reason, left.complete], [true, 'left', false], course.id);
+    assert.equal(JSON.stringify(run.rewardTotals), before, `${course.id}: no currants or iMG on the way out`);
+    assert.equal(JSON.stringify(state), tickets, `${course.id}: the ticket count is the same after leaving`);
   }
-  // game.js: the open exit is shown open when the course is set up, and a click on it with rings left
-  // goes home (no end reward), the one-click way out of #987.
+  // Quoins and rings still pay as they are taken, and leaving after adds nothing.
+  const rings = createParadiseRun('cloud_rings', { now: 1000 });
+  assert.equal(passParadiseRing(rings, 0, 1200).reward.amount > 0, true, 'a ring pays');
+  assert.equal(collectParadisePickup(rings, 1, 1300).reward.amount > 0, true, 'a quoin pays');
+  const paid = JSON.stringify(rings.rewardTotals);
+  assert.equal(finishParadiseRun(rings).reason, 'left');
+  assert.equal(JSON.stringify(rings.rewardTotals), paid);
+  assert.equal(paradiseObjective(createParadiseRun('cloud_rings', { now: 1000 })), 'Fly through all 5 cloud rings · 0/5 rings');
+  // game.js: the exit is shown open when the course is set up; a click on it goes home at once,
+  // marked complete only if the goal was met, and nothing is applied on the way out.
   const game = fs.readFileSync(path.join(publicDir, 'game.js'), 'utf8');
   const spawn = game.slice(game.indexOf('function spawnParadiseExit('), game.indexOf('function paradiseExitArch('));
-  assert.match(spawn, /if \(paradiseExitOpen\(paradiseRun\)\) showParadiseExitOpen\(\);/);
-  const leave = game.slice(game.indexOf('function completeParadiseAtExit('), game.indexOf('function paradiseWayBack('));
-  assert.match(leave, /if \(!result\.ok && result\.reason === 'objective_incomplete' && paradiseExitOpen\(paradiseRun\)\) \{\n\s+returnFromParadise\(\{ abandon: true \}\);\n\s+return true;/);
-  const unlock = game.slice(game.indexOf('function unlockParadiseExit('), game.indexOf('async function returnFromParadise('));
-  assert.match(unlock, /if \(!paradiseExit \|\| paradiseCompletionAnnounced\) return;\n\s+showParadiseExitOpen\(\);/, 'all five still announce the finish');
-  assert.match(game, /if \(target\?\.classId === 'paradise_exit' && verbId === 'leave'\) \{\n\s+if \(!completeParadiseAtExit\(\)\)/);
+  assert.match(spawn, /\n\s+showParadiseExitOpen\(\);\n\s+return paradiseExit;/);
+  assert.doesNotMatch(spawn, /alpha = 0\.82/, 'not dimmed');
+  const leave = game.slice(game.indexOf('function leaveParadiseAtExit('), game.indexOf('function paradiseWayBack('));
+  assert.match(leave, /returnFromParadise\(\{ abandon: !result\.complete \}\);/);
+  assert.doesNotMatch(leave, /applyParadiseReward|completionReward/);
+  assert.doesNotMatch(game, /paradiseExitClosedLine|paradiseExitOpen|completeParadiseAtExit|unlockParadiseExit/);
+  const announce = game.slice(game.indexOf('function announceParadiseComplete('), game.indexOf('async function returnFromParadise('));
+  assert.doesNotMatch(announce, /showParadiseExitOpen/, 'the finish only announces; the exit was open already');
+  assert.match(game, /if \(target\?\.classId === 'paradise_exit' && verbId === 'leave'\) \{\n\s+leaveParadiseAtExit\(\);/);
 });
 
-test('report 131: the sky runs on below every course and the closed exit shows its boards', () => {
+test('report 131: the sky runs on below every course', () => {
   const game = fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '../public/game.js'), 'utf8');
   const paint = game.slice(game.indexOf('function paintParadiseSky('), game.indexOf('const stars = new PIXI.Graphics();', game.indexOf('function paintParadiseSky(')));
   assert.match(paint, /sky\.rect\(0, course\.height, course\.width, PARADISE_SKY_BELOW\)/);
   const below = Number(/const PARADISE_SKY_BELOW = (\d+);/.exec(game)[1]);
   // The camera shows at most the pack allowance plus the pack strip past the course: 132 + 132 px at most.
   assert.ok(below >= 600, 'more than any window shows');
-  assert.doesNotMatch(game, /paradiseExit\.shut/); // G978: no SHUT boards; the closed exit is dimmed
-  assert.match(game, /paradiseExitClosedLine\(paradiseRun\)/);
+  assert.doesNotMatch(game, /paradiseExit\.shut/); // G978: no SHUT boards
 });

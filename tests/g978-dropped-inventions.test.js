@@ -137,13 +137,16 @@ describe('G978: no Stoot memorial on unnnn', () => {
   });
 });
 
-describe('G978: no SHUT planks over a closed Paradise exit', () => {
-  it('the closed exit is only dimmed until the goal is met', () => {
+describe('G978: no SHUT planks over a Paradise exit', () => {
+  it('no planks, and (#131, Austin 2026-12-06) no shut exit at all: it is open from the start', () => {
     dropped('paradise-exit-shut-sign');
+    for (const id of ['paradise-exit-waits-for-goal', 'paradise-finish-reward']) {
+      assert.equal(entry(id)?.status, 'dropped', id);
+      assert.match(entry(id).ruling, /Austin 2026-12-06 \(#131\)/, id);
+    }
     assert.doesNotMatch(game, /paradiseExitShutSign|text: 'SHUT'|paradiseExit\.shut/);
-    assert.match(fn(game, 'spawnParadiseExit'), /root\.alpha = 0\.82;/);
-    // #131: the open look is showParadiseExitOpen's (unlockParadiseExit and Cloud Rings' always-open exit).
-    assert.match(fn(game, 'unlockParadiseExit'), /showParadiseExitOpen\(\);/);
+    assert.doesNotMatch(fn(game, 'spawnParadiseExit'), /root\.alpha = 0\.82;/);
+    assert.match(fn(game, 'spawnParadiseExit'), /showParadiseExitOpen\(\);/);
     assert.match(fn(game, 'showParadiseExitOpen'), /paradiseExit\.sprite\.alpha = 1;/);
   });
 });

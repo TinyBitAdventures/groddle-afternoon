@@ -384,16 +384,35 @@ const unreleased = Object.freeze({
   releaseLine: PARADISE_UNCONFIRMED_RELEASE_LINE,
 });
 
-const course = (def) => Object.freeze({
-  ringCount: 0,
-  starterTicket: false,
-  exitLabel: '', // the scene paints its own EXIT plank
-  progressNoun: 'quoins',
-  skyStars: 0,
-  ...def,
-  pickupCount: def.pickups.length,
-  rewards: Object.freeze(def.rewards),
-});
+/**
+ * #131 (Austin 2026-12-06, "do what Glitch did"): the "exit +1,098 / +954 / +858" in the recordings
+ * is a Qurazy quoin by the exit door, taken on the way in, not a payment for leaving: every recording
+ * that reaches the door shows a glowing quoin just before it, and the amount follows the player's
+ * level, not their quoin multiplier (items/quoin.js 207-209 config.qurazy_rewards[level - 1], full
+ * mood x1.2: 1,098 at level 60, 954 at 54, 858 at 50; a level-16 player took 138 at Mountain
+ * Scaling's door, qjZT5cPUcnM 0:35). Mountain Scaling (qjZT5cPUcnM, VcM5yWeRlgE 1:01), Abysmal Thrill
+ * (bcy0gFFZ4bw 0:42), Arbor Hollow (JgWvGd7FcKA 1:50), Bippity Bop (ySRo7sXl3OU 1:17) and Cloud
+ * Flight (vI76UyqikgQ 1:11). The leaving itself paid nothing (9ZnoxQLVNsc: the same iMG either side
+ * of the door). `doorQurazy` sets that quoin at chest height just short of the door.
+ */
+export const PARADISE_DOOR_QURAZY_OFFSET = Object.freeze({ x: -60, y: -45 });
+const doorQurazyAt = (exit) => pt(exit.x + PARADISE_DOOR_QURAZY_OFFSET.x, exit.y + PARADISE_DOOR_QURAZY_OFFSET.y);
+
+const course = (def) => {
+  const pickups = def.doorQurazy ? [...def.pickups, doorQurazyAt(def.exit)] : def.pickups;
+  const rewards = def.doorQurazy ? [...def.rewards, qurazy()] : def.rewards;
+  return Object.freeze({
+    ringCount: 0,
+    starterTicket: false,
+    exitLabel: '', // the scene paints its own EXIT plank
+    progressNoun: 'quoins',
+    skyStars: 0,
+    ...def,
+    pickups: Object.freeze(pickups),
+    pickupCount: pickups.length,
+    rewards: Object.freeze(rewards),
+  });
+};
 
 export const EXTRA_PARADISE_COURSES = Object.freeze({
   aerial_boost: course({
@@ -414,7 +433,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     platforms: AERIAL_PLATFORMS,
     pickups: AERIAL_PICKUPS,
     objective: 'Bounce up the clouds and collect 24 quoins',
-    completion: 'You bounced all the way to the top. The way home is open!',
+    completion: 'You bounced all the way to the top.',
     controls: 'Arrows steer · land on clouds to bounce · hold Spacebar for more',
     controlsHint: 'Clouds bounce you upward. Arrow keys steer; hold Spacebar as you land for a bigger bounce.',
     // TOUCH: a phone has the stick and Jump, not arrow keys and a Spacebar.
@@ -428,7 +447,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), mood(), xp(), currants(), xp(600), energy(), xp(), favor(),
       mood(), xp(), currants(), xp(), energy(), xp(), mood(), xp(3000),
     ],
-    completionReward: xp(1098),
   }),
   mountain_scaling: course({
     id: 'mountain_scaling',
@@ -447,9 +465,10 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     cloudY: 820,
     spawn: pt(150, 640),
     exit: pt(4180, 520),
+    doorQurazy: true,
     platforms: MOUNTAIN_PLATFORMS,
     pickups: MOUNTAIN_PICKUPS,
-    objective: 'Scale the crags and collect 20 quoins',
+    objective: 'Scale the crags and collect 21 quoins',
     // source: recorded completion text over the exit cliff
     completion: "Whether you're big or small, scaling mountains is some tough business! Congratulations! You made it!",
     controls: 'Arrows walk · Spacebar jumps · mind the clouds',
@@ -465,7 +484,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), currants(), xp(360), mood(), xp(), currants(), xp(), energy(),
       xp(360), currants(), xp(), xp(3000),
     ],
-    completionReward: xp(1098),
   }),
   abysmal_thrill: course({
     id: 'abysmal_thrill',
@@ -485,14 +503,15 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     ceilingY: 140,
     spawn: pt(260, 3280),
     exit: pt(1130, 430),
+    doorQurazy: true,
     platforms: ABYSMAL_PLATFORMS,
     pickups: ABYSMAL_PICKUPS,
     // source: recorded sign beside the start
     signs: freezeList([{ x: 600, y: 3170, text: 'Jump to\nfloat up', size: 30 }]),
     // Jal-style jetpack water (gravity 362, vy_jump -713 capped by vy_max 447 of 1190/570/670).
     physics: Object.freeze({ gravity: 0.128, strokeVy: -7.5, terminalVy: 6.4, maxVx: 2.95, airAccel: 0.2, drag: 0.993 }),
-    objective: 'Float up through the deep and collect 22 quoins',
-    completion: 'You floated right out of the abyss. The way home is open!',
+    objective: 'Float up through the deep and collect 23 quoins',
+    completion: 'You floated right out of the abyss.',
     controls: 'Spacebar swims up · arrows steer',
     controlsHint: 'Jump to float up: each Spacebar press is a swim stroke. Arrow keys steer.',
     // TOUCH: a phone has the stick and Jump, not arrow keys and a Spacebar.
@@ -509,7 +528,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), energy(), xp(), mood(), xp(), currants(), xp(480), energy(),
       xp(), mood(), xp(), currants(), xp(600), xp(),
     ],
-    completionReward: xp(954),
   }),
   arbor_hollow: course({
     id: 'arbor_hollow',
@@ -528,10 +546,11 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     dropX: ARBOR_DROP_X,
     spawn: pt(200, ARBOR_FLOOR_Y),
     exit: pt(1480, ARBOR_FLOOR_Y),
+    doorQurazy: true,
     platforms: ARBOR_PLATFORMS,
     pickups: ARBOR_PICKUPS,
-    objective: 'Climb to the nest and back down for 23 quoins',
-    completion: 'Up to the nest and all the way back down. The way home is open!',
+    objective: 'Climb to the nest and back down for 24 quoins',
+    completion: 'Up to the nest and all the way back down.',
     controls: 'Arrows walk · Spacebar jumps',
     controlsHint: 'Arrow keys walk, Spacebar jumps. Climb the branches to the nest, then drop down the far side.',
     // TOUCH: a phone has the stick and Jump, not arrow keys and a Spacebar.
@@ -546,7 +565,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), mood(), xp(), favor(), xp(), energy(), xp(3000),
       xp(), xp(480), xp(), xp(720), xp(240), xp(), xp(480), xp(),
     ],
-    completionReward: xp(954),
   }),
   bippity_bop: course({
     id: 'bippity_bop',
@@ -564,6 +582,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     ceilingY: 150,
     spawn: pt(190, 700),
     exit: pt(4470, 690),
+    doorQurazy: true,
     platforms: BIPPITY_PLATFORMS,
     pickups: BIPPITY_PICKUPS,
     // source: recorded text at the start and beside the exit
@@ -571,8 +590,8 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       { x: 660, y: 560, text: 'Ever wonder what\nbeing inside a cloud\nwould feel like?', size: 26 },
       { x: 4080, y: 560, text: 'Fluffy.\nLike marshmallows\nand cotton candy.', size: 26 },
     ]),
-    objective: 'Bounce through the cloud and collect 24 quoins',
-    completion: 'Fluffy. Like marshmallows and cotton candy. The way home is open!',
+    objective: 'Bounce through the cloud and collect 25 quoins',
+    completion: 'Fluffy. Like marshmallows and cotton candy.',
     controls: 'Arrows steer · hold Spacebar to bounce higher',
     controlsHint: 'The cloud floor bounces you along. Arrow keys steer; hold Spacebar as you land to bounce higher.',
     // TOUCH: a phone has the stick and Jump, not arrow keys and a Spacebar.
@@ -586,7 +605,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(600), mood(), xp(), energy(), xp(), currants(), mood(), xp(),
       energy(), xp(), currants(), xp(600), mood(), xp(), energy(), xp(240),
     ],
-    completionReward: xp(858),
   }),
   cloud_flight: course({
     id: 'cloud_flight',
@@ -603,9 +621,10 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     height: 1000,
     spawn: pt(200, 520),
     exit: pt(3800, 470),
+    doorQurazy: true,
     pickups: CLOUD_FLIGHT_PICKUPS,
-    objective: 'Sail over the tree-tops and collect 22 quoins',
-    completion: 'You tickled every tree-top. The way home is open!',
+    objective: 'Sail over the tree-tops and collect 23 quoins',
+    completion: 'You tickled every tree-top.',
     prompt: 'PRESS SPACEBAR TO FLY!',
     transitionColors: Object.freeze([0x1b8cc7, 0xe6f3f6]),
     skyStars: 40,
@@ -615,7 +634,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       xp(), favor(), xp(), energy(), xp(), currants(), xp(480), mood(),
       xp(), energy(), xp(), currants(), mood(), xp(600),
     ],
-    completionReward: xp(954),
   }),
   updraft: course({
     id: 'updraft',
@@ -641,7 +659,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     zones: UPDRAFT_ZONES,
     physics: Object.freeze({ gravity: 0.14, terminalVy: 2.6, diveGravity: 0.3, diveVy: 5.5, lift: 0.34, maxRise: 4.2, windVx: 3.2, fastVx: 5.4, slowVx: -1.4, windResponse: 0.06 }),
     objective: 'Glide right on the wind and grab 24 quoins',
-    completion: 'You rode the wind all the way across. The way home is open!',
+    completion: 'You rode the wind all the way across.',
     controls: 'The wind carries you · Spacebar rises · Down dives · arrows speed or slow',
     controlsHint: 'The wind carries you right. Hold Spacebar to ride upward, Down to dive; arrows speed up or hold back.',
     // TOUCH: a phone has the stick and Jump, not arrow keys and a Spacebar.
@@ -654,7 +672,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       currants(), mood(), xp(), energy(), xp(480), currants(), xp(), mood(),
       xp(), energy(), xp(360), currants(), xp(), mood(), xp(), xp(600),
     ],
-    completionReward: xp(954),
   }),
   sky_plunge: course({
     id: 'sky_plunge',
@@ -685,7 +702,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     objective: 'Can you collect every quoin? 26 in the clouds',
     // The special message for every quoin (remake copy after Radial Heights'
     // source sign "Good work, you've got all the stars!", GHFQOLEIHN63P27).
-    completion: "Good work, you've got every quoin! The way home is open!",
+    completion: "Good work, you've got every quoin!",
     // The every-quoin music: the Rainbow Run A Cappella intro, over the
     // course's own CLOUD_DROP_2 loop (assets/content/ambient-music.json).
     musicFile: 'CLOUD_DROP_2',
@@ -704,7 +721,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       currants(), mood(), xp(), energy(), xp(), currants(), xp(480), mood(),
       xp(), energy(), xp(), currants(), xp(360), mood(), xp(), energy(), qurazy(), xp(600),
     ],
-    completionReward: xp(954),
   }),
   drafty_uplift: course({
     id: 'drafty_uplift',
@@ -728,7 +744,7 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
     signs: freezeList(DRAFTY_UPLIFT_JOKES.map((joke) => ({ ...joke, size: 20 }))),
     physics: Object.freeze({ rise: 2.4, boostRise: 4.2, sink: 2.2, response: 0.08, maxVx: 3.6, airAccel: 0.26, liftOffVy: -6 }),
     objective: 'Drift up the draught and collect 22 quoins',
-    completion: "It's the little things that make life great, champ. The way home is open!",
+    completion: "It's the little things that make life great, champ.",
     controls: 'The draught lifts you · Spacebar rises faster · Down sinks',
     controlsHint: 'Jump into the draught and it lifts you. Spacebar rises faster, Down sinks, arrows steer.',
     // TOUCH: a phone has the stick and Jump, not arrow keys and a Spacebar.
@@ -741,7 +757,6 @@ export const EXTRA_PARADISE_COURSES = Object.freeze({
       mood(), currants(), xp(), energy(), xp(), mood(), xp(480), currants(),
       xp(), energy(), xp(), mood(), xp(), xp(600),
     ],
-    completionReward: xp(954),
   }),
 });
 

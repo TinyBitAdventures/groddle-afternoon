@@ -44,7 +44,7 @@ globalThis.fetch = async (url) => {
   return { ok: true, status: 200, headers: { get: () => null }, json: async () => ({}), text: async () => '' };
 };
 
-const { normalizePlayerSave } = await import('../public/js/player-save.js?v=c83efe6b');
+const { normalizePlayerSave } = await import('../public/js/player-save.js?v=dcabd603');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=8010f5ba');
 const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=6823ce0c');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=00ef7fa9');

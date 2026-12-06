@@ -58,13 +58,14 @@ describe('#156 Paradise energy and mood rewards', () => {
     assert.match(r.blocked, /super pooped/);
   });
 
-  it('game.js credits Paradise quoins, Cloud Rings and the finish reward through it', () => {
+  it('game.js credits Paradise quoins and Cloud Rings through it', () => {
     const fn = game.slice(game.indexOf('function applyParadiseReward'), game.indexOf('function paradiseStarPickup'));
     assert.match(fn, /creditMetabolicReward\(pc, rewardDef\.type, amount\)/);
     assert.doesNotMatch(fn, /clamp\([^)]*,\s*0,\s*100\)/);
     assert.doesNotMatch(fn, /already full/);
-    // The four callers: pickups, rings, the finish, and Radial Heights' scripted quoins (G1119).
-    assert.equal((game.match(/applyParadiseReward\(result\.(reward|completionReward)\)/g) || []).length, 4);
+    // The three callers: pickups, rings and Radial Heights' scripted quoins (G1119); leaving pays nothing (#131).
+    assert.equal((game.match(/applyParadiseReward\(result\.reward\)/g) || []).length, 3);
+    assert.doesNotMatch(game, /completionReward\)/);
   });
 
   it('the source: Paradise skips the daily limit and quoins add through metabolics', { skip: !existsSync(gsjs) && 'no GSJS checkout' }, () => {

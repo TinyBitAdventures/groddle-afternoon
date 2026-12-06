@@ -24,7 +24,8 @@ import {
   resolveParadiseCourseAlias,
   stepParadiseBody,
   usesParadiseBody,
-} from '../public/js/paradise-courses.js?v=eb5c7fd9';
+  PARADISE_DOOR_QURAZY_OFFSET,
+} from '../public/js/paradise-courses.js?v=dc5d5109';
 import {
   PARADISE_COURSES,
   PARADISE_DAILY_LIMIT,
@@ -38,7 +39,7 @@ import {
   paradiseSkyStops,
   paradiseTicketCost,
   resolveParadiseReward,
-} from '../public/js/paradise-flight.js?v=e7b3ca5c';
+} from '../public/js/paradise-flight.js?v=d8cf3c48';
 import { QURAZY_REWARDS } from '../public/js/quoins.js?v=d7c4e3ec';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 
@@ -102,12 +103,13 @@ test('new tickets share the source price curve, eleven-a-day cap and four-minute
   assert.equal(state.visits.aerial_boost, 2);
   const run = createParadiseRun('mountain_scaling', { now: 0 });
   assert.equal(run.expiresAt, undefined, 'no time limit: the stuck prompt at four minutes instead');
-  assert.equal(finishParadiseRun(run, 1000).reason, 'objective_incomplete');
   for (let index = 0; index < PARADISE_COURSES.mountain_scaling.pickupCount; index += 1) {
     assert.equal(collectParadisePickup(run, index, 2000).ok, true);
   }
-  // #560: the recorded +1098 (x100, full mood) is benefit 9, paid times the player's multiplier.
-  assert.equal(finishParadiseRun(run, 3000, { multiplier: 100 }).completionReward.amount, 900);
+  // #131: leaving pays nothing; the recorded "exit +1098" is the door Qurazy, paid when taken.
+  const done = finishParadiseRun(run);
+  assert.equal(done.complete, true);
+  assert.equal(done.completionReward, undefined);
 });
 
 test('rewards line up one-to-one with pickups and keep recorded amounts', () => {
@@ -118,8 +120,8 @@ test('rewards line up one-to-one with pickups and keep recorded amounts', () => 
     assert.ok(course.pickupCount >= 20, course.id);
     for (const entry of course.rewards) {
       if (entry.type === 'qurazy') {
-        // Level-indexed when collected (resolveParadiseReward).
-        assert.equal(course.id, 'sky_plunge');
+        // Level-indexed when collected (resolveParadiseReward): Sky Plunge's, and the door Qurazy.
+        assert.ok(course.id === 'sky_plunge' || (course.doorQurazy && entry === course.rewards.at(-1)), course.id);
         continue;
       }
       assert.ok(types.has(entry.type), `${course.id} ${entry.type}`);
@@ -135,14 +137,23 @@ test('rewards line up one-to-one with pickups and keep recorded amounts', () => 
     if (course.palette) assert.equal(course.palette.length, 4);
   }
   assert.deepEqual(Object.values(EXTRA_PARADISE_COURSES).filter((c) => c.palette).map((c) => c.id).sort(), ['abysmal_thrill']);
-  // Recorded endings: Mountain Scaling +1098, Abysmal / Arbor / Cloud Flight +954, Bippity Bop +858.
-  assert.equal(EXTRA_PARADISE_COURSES.mountain_scaling.completionReward.recorded, 1098);
-  assert.equal(EXTRA_PARADISE_COURSES.abysmal_thrill.completionReward.recorded, 954);
-  assert.equal(EXTRA_PARADISE_COURSES.arbor_hollow.completionReward.recorded, 954);
-  assert.equal(EXTRA_PARADISE_COURSES.cloud_flight.completionReward.recorded, 954);
-  assert.equal(EXTRA_PARADISE_COURSES.bippity_bop.completionReward.recorded, 858);
-  assert.equal(EXTRA_PARADISE_COURSES.mountain_scaling.rewards.at(-1).recorded, 3000);
-  assert.equal(EXTRA_PARADISE_COURSES.mountain_scaling.rewards.at(-1).benefit, 25);
+  // #131: the recorded endings (Mountain Scaling +1098, Abysmal / Arbor / Cloud Flight +954, Bippity
+  // Bop +858) are a Qurazy quoin just short of the door, level-paid, taken on the way in; no course
+  // pays for leaving.
+  const doors = Object.values(EXTRA_PARADISE_COURSES).filter((c) => c.doorQurazy).map((c) => c.id).sort();
+  assert.deepEqual(doors, ['abysmal_thrill', 'arbor_hollow', 'bippity_bop', 'cloud_flight', 'mountain_scaling']);
+  for (const id of doors) {
+    const c = EXTRA_PARADISE_COURSES[id];
+    assert.equal(c.completionReward, undefined, id);
+    assert.equal(c.rewards.at(-1).type, 'qurazy', id);
+    assert.deepEqual({ ...c.pickups.at(-1) }, { x: c.exit.x + PARADISE_DOOR_QURAZY_OFFSET.x, y: c.exit.y + PARADISE_DOOR_QURAZY_OFFSET.y }, id);
+  }
+  for (const c of Object.values(EXTRA_PARADISE_COURSES)) assert.equal(c.completionReward, undefined, c.id);
+  // At level 60 the door Qurazy pays 915 (x1.2 full mood = the recorded 1,098), with no multiplier.
+  const door = resolveParadiseReward(EXTRA_PARADISE_COURSES.mountain_scaling.rewards.at(-1), { level: 60, multiplier: 100 });
+  assert.deepEqual([door.type, door.amount, door.quoin], ['xp', 915, 'qurazy']);
+  assert.equal(EXTRA_PARADISE_COURSES.mountain_scaling.rewards.at(-2).recorded, 3000);
+  assert.equal(EXTRA_PARADISE_COURSES.mountain_scaling.rewards.at(-2).benefit, 25);
   assert.equal(EXTRA_PARADISE_COURSES.mountain_scaling.rewards.find((r) => r.type === 'favor').giantId, 'zille');
   assert.equal(EXTRA_PARADISE_COURSES.abysmal_thrill.rewards.find((r) => r.type === 'favor').giantId, 'ti');
   // The Arbor nest quoin is the +3000 one.

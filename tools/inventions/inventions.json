@@ -11118,23 +11118,48 @@
    ]
   },
   {
-   "id": "cloud-rings-exit-gate",
-   "title": "Cloud Rings' way home stayed shut until all 5 rings were flown",
+   "id": "paradise-exit-waits-for-goal",
+   "title": "A Paradise course's way home stayed shut until its goal was met",
    "kind": "behaviour",
    "status": "dropped",
    "where": [
     {
      "file": "public/js/paradise-flight.js",
-     "symbol": "PARADISE_COURSES.cloud_rings"
+     "symbol": "paradiseExitClosedLine",
+     "gone": true
     },
     {
      "file": "public/game.js",
-     "symbol": "completeParadiseAtExit"
+     "symbol": "unlockParadiseExit",
+     "gone": true
     }
    ],
-   "why": "#131: the remake kept the Cloud Rings exit shut until every ring was flown (\"Fly through all 5 cloud rings, then find the exit\"), with no source: the Cloud Rings location was never archived, and Glitch's Paradise way out was the template's instance_exit signpost, which let you out with no condition (GSJS main.js 1069-1081). Now the exit is open from the start (exitOpen); the rings still pay as you fly them, and all five still finish the course with its end reward. The other courses' exits still wait for their goal.",
-   "ruling": "Austin 2026-12-06 (#131): \"open exit as in glitch\"",
+   "why": "#131: the remake kept every Paradise exit shut (dimmed, \"The way home is shut until you collect all N ...\") until every quoin, star or ring was taken, with no source. Glitch let you leave every course at any time: paradise_ticket.js launchInstance 280-299 starts no quest and sets no exit check or completion hook, and the instance_exit signpost or door sent you home with no condition (main.js 1069-1081, location.js 1488-1493; Radial Heights GHFQOLEIHN63P27.xml signpost_1339609697365, Starlit Night GHFCVOD2GN631RJ.xml door_1340398529213). Every exit is now open from the start (Cloud Rings first, then all thirteen courses); the 4-minute Are you stuck? prompt (paradise_ticket.js 296) is unchanged.",
+   "ruling": "Austin 2026-12-06 (#131): \"open exit as in glitch\", then \"See what Glitch did for the paradise course exit and do that\"",
    "rows": []
+  },
+  {
+   "id": "paradise-finish-reward",
+   "title": "An iMG payment for leaving a finished Paradise course",
+   "kind": "behaviour",
+   "status": "dropped",
+   "where": [
+    {
+     "file": "public/js/paradise-flight.js",
+     "symbol": "completionReward",
+     "gone": true
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "completeParadiseAtExit",
+     "gone": true
+    }
+   ],
+   "why": "#131: the remake paid a course's completionReward (300 to 1,098 iMG, times the quoin multiplier) on leaving a finished course. GSJS has no payout on a Paradise exit. The amounts came from the \"exit +N\" in the course recordings, which is a Qurazy quoin set just short of the door and taken on the way in (level-paid: 1,098 at level 60, 954 at 54, 858 at 50, 138 for a level-16 player), and leaving itself paid nothing (9ZnoxQLVNsc: the same iMG either side of the door). The five recorded courses (Mountain Scaling, Abysmal Thrill, Arbor Hollow, Bippity Bop, Cloud Flight) now have that Qurazy at the door (paradise-courses.js doorQurazy); the rest have no end payment.",
+   "ruling": "Austin 2026-12-06 (#131): \"See what Glitch did for the paradise course exit and do that\"",
+   "rows": [
+    "G1069"
+   ]
   }
  ]
 }

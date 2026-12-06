@@ -17,8 +17,8 @@ import {
   finishParadiseRun,
   paradiseTicketCost,
   passParadiseRing,
-} from '../public/js/paradise-flight.js?v=e7b3ca5c';
-import { recordedBenefit } from '../public/js/paradise-courses.js?v=eb5c7fd9';
+} from '../public/js/paradise-flight.js?v=d8cf3c48';
+import { recordedBenefit } from '../public/js/paradise-courses.js?v=dc5d5109';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=e311b45c';
 
@@ -49,8 +49,8 @@ describe('#560 Paradise quoins pay the quoin multiplier', () => {
           assert.ok(def.benefit >= 1, `${course.id} ${i}`);
           assert.equal(got.reward.amount, def.benefit * m, `${course.id} ${i} x${m}`);
         }
-        const done = finishParadiseRun(run, 2000, { multiplier: m });
-        if (!course.ringCount) assert.equal(done.completionReward.amount, course.completionReward.benefit * m, course.id);
+        // #131: leaving pays nothing at any multiplier.
+        assert.equal(finishParadiseRun(run).completionReward, undefined, course.id);
       }
     }
   });
@@ -84,7 +84,7 @@ describe('#560 Paradise quoins pay the quoin multiplier', () => {
     const game = read('public/game.js');
     assert.match(game, /collectParadisePickup\(paradiseRun, entry\.index, Date\.now\(\), \{ level: pc\.level, multiplier: quoinState\.multiplier \}\)/);
     assert.match(game, /passParadiseRing\(paradiseRun, entry\.index, Date\.now\(\), \{ multiplier: quoinState\.multiplier \}\)/);
-    assert.match(game, /finishParadiseRun\(paradiseRun, Date\.now\(\), \{ multiplier: quoinState\.multiplier \}\)/);
+    assert.match(game, /finishParadiseRun\(paradiseRun\);/, '#131: leaving grants nothing, so it takes no multiplier');
   });
 
   it('Beam Me Down quoins are benefit 1 and pay through quoinPay with the multiplier', () => {

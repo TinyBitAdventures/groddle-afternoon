@@ -49,7 +49,7 @@ const read = (p) => readFileSync(join(root, p), 'utf8');
 const scenes = await import('../public/js/puzzle-scenes.js?v=5bb118a5');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
 const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=07d97195');
-const { getVerbsFor } = await import('../public/content.js?v=a957fb60');
+const { getVerbsFor } = await import('../public/content.js?v=4d730c10');
 const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=0230b429');
 
 function makeEngine() {
@@ -135,28 +135,27 @@ describe('#987 Beam Me Down, as the street snaps lay it out', () => {
 describe('#987 Paradise ways out take a click, as Glitch\'s did', () => {
   it('game.js never completes a course by walking near its exit', () => {
     const game = read('public/game.js');
-    assert.doesNotMatch(game, /paradiseExit\.sprite\.y - player\.y\s*\)\s*<\s*\d+\s*\)\s*\{\s*completeParadiseAtExit/);
-    const calls = [...game.matchAll(/(?<!function )completeParadiseAtExit\(\)/g)].length;
+    assert.doesNotMatch(game, /paradiseExit\.sprite\.y - player\.y\s*\)\s*<\s*\d+\s*\)\s*\{\s*leaveParadiseAtExit/);
+    const calls = [...game.matchAll(/(?<!function )leaveParadiseAtExit\(\)/g)].length;
     assert.equal(calls, 2, 'only the leave verb and the autoplay take it');
     assert.match(game, /classId: 'paradise_exit'/);
     assert.match(game, /target\?\.classId === 'paradise_exit' && verbId === 'leave'/);
   });
 
-  it('a click or Enter on an open exit leaves; a shut one opens the menu that says why', () => {
+  it('a click or Enter on the exit leaves; it is never shut (#131)', () => {
     assert.equal(GLITCH_ONE_CLICK_DOORS.paradise_exit, 'leave');
-    const verbs = (open) => getVerbsFor({ classId: 'paradise_exit', state: { open, closedLine: 'The way home is shut until you collect all 53 stars: 3 more to go.' } }, { pc: {}, inv: {} });
-    const choice = oneClickChoice({ classId: 'paradise_exit' }, verbs(true));
+    const verbs = getVerbsFor({ classId: 'paradise_exit', state: {} }, { pc: {}, inv: {} });
+    const choice = oneClickChoice({ classId: 'paradise_exit' }, verbs);
     assert.equal(choice.kind, 'run');
     assert.equal(choice.verb.id, 'leave');
-    assert.equal(oneClickChoice({ classId: 'paradise_exit' }, verbs(false)).kind, 'menu');
-    assert.match(verbs(false)[0].reason, /3 more to go/);
+    assert.notEqual(verbs[0].enabled, false);
   });
 
   it('Radial Heights: no part of the exit cloud under the Qurazies takes you out on touch', () => {
     const street = JSON.parse(read('public/assets/streets/GHFQOLEIHN63P27.json'));
     const cloud = street.platforms.find((p) => p.id === 'plat_1339609697363');
     const src = read('public/game.js');
-    const r = Number(/paradiseExit\.sprite\.y - player\.y\s*\)\s*<\s*(\d+)\s*\)\s*\{\s*completeParadiseAtExit/.exec(src)?.[1] || 0);
+    const r = Number(/paradiseExit\.sprite\.y - player\.y\s*\)\s*<\s*(\d+)\s*\)\s*\{\s*leaveParadiseAtExit/.exec(src)?.[1] || 0);
     const exit = { x: 500, y: 1645 };
     let auto = 0;
     for (let x = cloud.x1 + 1000; x <= cloud.x2 + 1000; x += 1) if (Math.hypot(exit.x - x, exit.y - (cloud.y1 + 2000)) < r) auto += 1;
