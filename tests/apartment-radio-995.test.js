@@ -20,11 +20,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=02c9de94';
+import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=fec86779';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=ff10b017';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=3710dcd3';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=91a212d8';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=e8010a0d';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=d4ae49e1';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=8e362ebb';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -160,4 +160,14 @@ describe('#995 visitors let into the apartment hear it', () => {
 
 after(() => {
   homesFeature.restore(null, null);
+});
+
+describe('#995 the apartment\'s own words', () => {
+  it('its menu and lines name the apartment, not the house', () => {
+    const house = ownApt({ apartment: true });
+    const engine = fakeEngine({ house });
+    radioFeature._verb(engine, 'radio_stop');
+    assert.ok(engine.lines.some((l) => /Your apartment plays its own music/.test(l)), engine.lines.join(' | '));
+    radioFeature._verb(engine, 'radio_play');
+  });
 });

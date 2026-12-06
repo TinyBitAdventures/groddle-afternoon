@@ -38,8 +38,8 @@ import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=be6da670';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=3710dcd3';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=8fe951cf';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d4ae49e1';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -71,7 +71,7 @@ import {
   houseRadioPick,
   houseRadioRowState,
   visitHouseRadio,
-} from '../house-radio.js?v=02c9de94';
+} from '../house-radio.js?v=fec86779';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -330,7 +330,7 @@ let announcedHouse = '';
 
 /** The words under the House Radio's name in its menu. */
 function houseSubtitle(here, list, index) {
-  if (!list) return here.mode === 'house' && !here.house.on ? HOUSE_RADIO_TEXT.stopped : HOUSE_RADIO_TEXT.houseMusic;
+  if (!list) return here.mode === 'house' && !here.house.on ? HOUSE_RADIO_TEXT.stopped : here.apartment ? HOUSE_RADIO_TEXT.apartmentMusic : HOUSE_RADIO_TEXT.houseMusic;
   const where = list.tracks.length > 1 ? `, track ${index + 1} of ${list.tracks.length}` : '';
   if (here.mode === 'house' && here.res?.same && !(preview && preview.until > now())) return HOUSE_RADIO_TEXT.playingSame(list.label);
   return HOUSE_RADIO_TEXT.playing(`${list.label}${where}`);
@@ -606,11 +606,13 @@ function runRadioVerb(engine, verbId) {
 function houseOwnerVerbs(engine) {
   const here = radioHere(engine);
   const on = here?.mode === 'house' && here.house.on;
+  // #995: in your apartment, the apartment's words.
+  const place = here?.apartment ? 'apartment' : 'house';
   return [
     on
-      ? { id: 'radio_stop', label: RADIO_TEXT.stop, enabled: true, reason: '', tooltip: 'Your house plays its own music again', durationMs: 0 }
+      ? { id: 'radio_stop', label: RADIO_TEXT.stop, enabled: true, reason: '', tooltip: `Your ${place} plays its own music again`, durationMs: 0 }
       : { id: 'radio_play', label: RADIO_TEXT.play, enabled: true, reason: '', tooltip: 'Play your House Radio', durationMs: 0 },
-    { id: 'radio_choose', label: RADIO_TEXT.choose, enabled: true, reason: '', tooltip: 'Pick what your house plays. Your visitors hear it too.', durationMs: 0 },
+    { id: 'radio_choose', label: RADIO_TEXT.choose, enabled: true, reason: '', tooltip: `Pick what your ${place} plays. Your visitors hear it too.`, durationMs: 0 },
     { id: 'radio_examine', label: RADIO_TEXT.examineVerb, enabled: true, reason: '', tooltip: '', durationMs: 0 },
   ];
 }
@@ -642,7 +644,7 @@ function runHouseVerb(engine, here, verbId) {
     }
     engine.refreshStreetMusic?.();
   } else if (verbId === 'radio_stop') {
-    setHouse(engine, { on: false }, HOUSE_RADIO_TEXT.stopLine);
+    setHouse(engine, { on: false }, here.apartment ? HOUSE_RADIO_TEXT.stopLineApartment : HOUSE_RADIO_TEXT.stopLine);
     last = 'house:stop';
   } else if (verbId === 'radio_play') {
     setHouse(engine, { on: true }, HOUSE_RADIO_TEXT.playLine);
@@ -900,12 +902,12 @@ function renderHouse(engine, here) {
   const on = here.house.on;
   const sw = el('div', { class: 'vr-switch-row' });
   const label = el('div', { class: 'vr-switch-text' });
-  label.append(el('strong', { id: 'vr-house-on-label' }, HOUSE_RADIO_TEXT.on), el('span', {}, on ? HOUSE_RADIO_TEXT.onSub(list?.label || '') : HOUSE_RADIO_TEXT.offSub));
+  label.append(el('strong', { id: 'vr-house-on-label' }, HOUSE_RADIO_TEXT.on), el('span', {}, on ? HOUSE_RADIO_TEXT.onSub(list?.label || '') : here.apartment ? HOUSE_RADIO_TEXT.offSubApartment : HOUSE_RADIO_TEXT.offSub));
   const toggle = el('button', { type: 'button', role: 'switch', class: 'vr-switch', 'aria-checked': on ? 'true' : 'false', 'aria-labelledby': 'vr-house-on-label', dataset: { vrHouseOn: '' } });
   toggle.append(el('span', { class: 'vr-switch-knob', 'aria-hidden': 'true' }));
   toggle.addEventListener('click', () => {
     const next = !radioHere(engine)?.house?.on;
-    setHouse(engine, { on: next }, next ? HOUSE_RADIO_TEXT.playLine : HOUSE_RADIO_TEXT.stopLine);
+    setHouse(engine, { on: next }, next ? HOUSE_RADIO_TEXT.playLine : here.apartment ? HOUSE_RADIO_TEXT.stopLineApartment : HOUSE_RADIO_TEXT.stopLine);
     last = next ? 'house:on' : 'house:off';
     publish(engine);
   });
