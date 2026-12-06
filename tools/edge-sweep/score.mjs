@@ -310,6 +310,11 @@ export function knownFor(known, screen) {
  * end in `after`. Colours are binned by hue (24), saturation (4) and value (4), grey and dark pixels
  * by value alone; a bin counts as present when it or a neighbour holds at least 0.2% of the
  * reference. `top` skips the HUD's toast. Gate class `foreign` at FOREIGN_MIN.
+ * OWN COLOURS, ANY SCREEN (lane ext7, v0.96): `more` are further pictures of the same street's own art
+ * (gate.mjs passes the before pictures of its other gate screens). The extension copies a window 600
+ * to 1100 px in from the end, further back than the narrow screens' pictures reach: a bush or a
+ * mushroom shelf from there read as foreign at 1000 x 650 though the street has it (29 of ext6's 44
+ * foreign leftovers). Their colours count as the street's own.
  */
 export const FOREIGN_MIN = 0.035;
 
@@ -349,10 +354,11 @@ function presentBins(pic, x0, x1, top, into) {
   }
 }
 
-export function foreignShare(before, after, endX, { top = 140, gap = 8 } = {}) {
+export function foreignShare(before, after, endX, { top = 140, gap = 8, more = [] } = {}) {
   const NB = (FH * FS + 1) * FV;
   const ref = [];
   presentBins(before, 0, before.width, Math.min(top, before.height), ref);
+  for (const pic of more) presentBins(pic, 0, pic.width, Math.min(top, pic.height), ref);
   presentBins(after, 0, Math.max(1, Math.min(after.width, Math.round(endX))), Math.min(top, after.height), ref);
   if (!ref.length) return 0;
   const count = new Uint32Array(NB);

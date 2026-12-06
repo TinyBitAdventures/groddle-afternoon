@@ -21,6 +21,7 @@
  *       open. rail (v0.94, #993 and #940: both showed only with the drawer folded to its rail, which
  *       leaves ~41 world px past the end): 1912 x 914 at DPR 1.7, Wide, the drawer as the rail.
  *       --streets-file=<file> reads the street list (commas or lines). --port=<n> serves on it.
+ *       --wait-ms=<n>: how long a street may take to come to rest at its end (default 8000; a slow street's own run).
  *
  * Serves this checkout's public/ (tools/qa/serve.mjs), or --game=<checkout> (a before run on another
  * commit). Never the live site.
@@ -132,13 +133,35 @@ const { openBrowser } = await import(join(ROOT, 'tools/qa/browser.mjs'));
 const { startServer } = await import(join(ROOT, 'tools/qa/serve.mjs'));
 const R = await import(join(GAME, 'public/js/street-render.js'));
 const { platformsScreen } = await import(join(GAME, 'public/js/street-model.js'));
+// PARTY SPACES (lane ext7): a party space is private (party-spaces-feature onStreetEnter sends anyone
+// without a live party back); the game's own QA route, &partydemo=<template>, throws one and enters it.
+const partySpaceOf = await import(join(GAME, 'public/js/party-spaces.js')).then((m) => m.partySpaceForStreet).catch(() => () => null);
+// THE SUBWAY CAR: with no ride it sends you to the platform (subway-feature onStreetEnter); &subwaydemo
+// with autoplay=ride and hold buys a ticket (papers and fare granted) and stops in the moving train, about 10 s on.
+const isCar = await import(join(GAME, 'public/js/subway.js')).then((m) => m.isCarTsid).catch(() => () => false);
+// HALL ROOMS: refused while the group hall work is held back (group-hall-lot.js hallHeldStreet); &halls=1 opens them.
+const hallHeld = await import(join(GAME, 'public/js/group-hall-lot.js')).then((m) => m.hallHeldStreet).catch(() => () => false);
+/** The game's own QA route onto a street that a plain streetdemo can't reach, or null. */
+function routeOf(tsid) {
+  const party = partySpaceOf(tsid);
+  if (party) return `partydemo=${party.id}`;
+  if (isCar(tsid)) return 'subwaydemo=1&subwayautoplay=ride&subwayhold=1&subwayfast=1&subwaypapers=1&subwaycurrants=500';
+  return null;
+}
+/**
+ * STAND CLEAR (lane ext7): where to stand, nearest the end first. A walk-in teleporter at a street's
+ * right end (the lost floor's way back to Goorsh Gam, Yellow Yawning's tube to Shim Shiri) took the
+ * avatar standing 30 px in to another street, and the sweep waited for a camera that never came.
+ */
+export const STAND_BACK = Object.freeze([30, 180, 330]);
+const LATER = Symbol('later');
 
 /** Where to stand at a street's right end: its width less 30, a little over the floor reaching furthest right. */
-function standAt(tsid) {
+function standAt(tsid, back = STAND_BACK[0]) {
   const street = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets', `${tsid}.json`), 'utf8'));
   const W = street.bounds.r - street.bounds.l;
   const H = street.bounds.b - street.bounds.t;
-  return { W, x: W - 30, y: R.edgeMirrorGroundY(platformsScreen(street), 'right', H) - 20 };
+  return { W, x: W - back, y: R.edgeMirrorGroundY(platformsScreen(street), 'right', H) - 20 };
 }
 
 // --port: the lane's own port (lane rules); 0 picks a free one.
@@ -216,24 +239,49 @@ try {
       let first = true;
       while (todo.length && Date.now() - t0 < batchMs) {
         const st = todo.shift();
-        const at = standAt(st.tsid);
+        let at = standAt(st.tsid);
         try {
-          if (first) {
-            await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
-            first = false;
-          } else {
-            await tab.evaluate((t) => window.groddleQA.audio.travel(t), st.tsid);
-            await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
+          const route = routeOf(st.tsid);
+          const halls = hallHeld(st.tsid) ? '&halls=1' : '';
+          for (let k = 0; ; k++) {
+            at = standAt(st.tsid, STAND_BACK[k]);
+            if (route) {
+              // A fresh page each time: the demo (a party thrown, a ticket bought) runs once the game has started.
+              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day&${route}`, { timeout: 40_000 });
+              await tab.waitForFunction((t) => window.groddleQA?.snapshot?.()?.street?.tsid === t, st.tsid, { timeout: 20_000 });
+              await tab.waitForTimeout(400);
+              await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
+              first = true;
+            } else if (first || halls) {
+              await tab.goto(`${base}/play/?autostart=1&fresh=1&resetgame=1&questoffer=off&hstip=0&prompt=off&timedemo=day${halls}&streetdemo=${st.tsid}&streetx=${Math.round(at.x)}&streety=${Math.round(at.y)}`, { timeout: 40_000 });
+              // A page opened with the halls held back open is used for that street alone.
+              first = Boolean(halls);
+            } else {
+              await tab.evaluate((t) => window.groddleQA.audio.travel(t), st.tsid);
+              await tab.evaluate(([x, y]) => window.groddleQA.placeAvatar(x, y), [at.x, at.y]);
+            }
+            await tab.waitForTimeout(300);
+            // At rest at the right end (past where the camera stops without a reserve), the strips built;
+            // STAND CLEAR: 'gone' once the street is another (a walk-in teleporter took the avatar).
+            const settled = await tab.waitForFunction(([W, t]) => {
+              const now = window.groddleQA?.snapshot?.()?.street?.tsid;
+              if (now && now !== t) return 'gone';
+              const s = window.groddleQA?.edgeMirrors?.();
+              const f = window.groddleQA?.cameraFrame?.();
+              // A phone held sideways reserves nothing for its Social sheet (it docks beside the street): at rest at the end is enough.
+              // END SHADE (#914): a street that asks for one gets no edge mirror, only the shade past its ends.
+              const drawn = (s?.ready && s.builds >= 1) || Boolean(window.groddleQA?.endShade?.());
+              return drawn && f?.rest?.x && f?.rest?.y && f.camX >= W - f.viewW - 1 && 'ok';
+            }, [at.W, st.tsid], { timeout: Number(args['wait-ms']) || 8_000 }).then((h) => h.jsonValue());
+            if (settled === 'ok') {
+              await tab.waitForTimeout(400);
+              if ((await tab.evaluate(() => window.groddleQA?.snapshot?.()?.street?.tsid)) === st.tsid) break;
+            }
+            if (k + 1 >= STAND_BACK.length) throw new Error(`never stays on ${st.tsid}`);
+            first = true;
+            // The browser lock is held under 55 s: a retry this late waits for the next batch.
+            if (Date.now() - t0 > batchMs - 4_000) throw LATER;
           }
-          await tab.waitForTimeout(300);
-          // At rest at the right end (past where the camera stops without a reserve), the strips built.
-          await tab.waitForFunction((W) => {
-            const s = window.groddleQA?.edgeMirrors?.();
-            const f = window.groddleQA?.cameraFrame?.();
-            // A phone held sideways reserves nothing for its Social sheet (it docks beside the street): at rest at the end is enough.
-            return s?.ready && s.builds >= 1 && f?.rest?.x && f?.rest?.y && f.camX >= W - f.viewW - 1;
-          }, at.W, { timeout: 8_000 });
-          await tab.waitForTimeout(400);
           await tab.evaluate(() => {
             const c = document.querySelector('canvas');
             for (const el of document.body.querySelectorAll('*')) {
@@ -308,6 +356,11 @@ try {
           await tab.screenshot({ path: join(out, 'ends', `${st.tsid}.jpg`), type: 'jpeg', quality: 70, scale: 'css', clip: { x: clipX, y: 0, width: vw - clipX, height: vh } });
           scores[st.tsid] = { label: st.label, hub: st.hub, ...res };
         } catch (e) {
+          if (e === LATER) {
+            todo.unshift(st);
+            first = true;
+            break;
+          }
           scores[st.tsid] = { label: st.label, hub: st.hub, error: String(e.message || e).slice(0, 200) };
           // A page that failed may be stuck: start the next street on a fresh load.
           first = true;

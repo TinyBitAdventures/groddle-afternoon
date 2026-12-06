@@ -141,6 +141,17 @@ describe('foreign: colours past the end the street never had (Gregarious Towers,
     assert.equal(foreignShare(before, lighter, 100, { top: 0 }), 0, 'a near shade is the same colour');
   });
 
+  it('counts the street\'s colours at its other screens as its own (OWN COLOURS, ANY SCREEN, lane ext7)', () => {
+    const moss = [70, 150, 60];
+    const before = pic(200, 200, room);
+    const after = pic(200, 200, (x, y) => (x >= 100 && y > 100 ? moss : room(x, y)));
+    assert.ok(foreignShare(before, after, 100, { top: 0 }) >= FOREIGN_MIN, 'a bush from further back reads foreign on the narrow screen alone');
+    const wider = pic(400, 200, (x, y) => (x < 60 ? moss : room(x, y)));
+    assert.equal(foreignShare(before, after, 100, { top: 0, more: [wider] }), 0);
+    const elsewhere = pic(400, 200, room);
+    assert.ok(foreignShare(before, pic(200, 200, (x, y) => (x >= 100 && y < 120 ? sky : room(x, y))), 100, { top: 0, more: [elsewhere] }) >= 0.5, 'a colour no screen shows stays foreign');
+  });
+
   it('reads the end picture where the sweep clipped it', () => {
     assert.equal(endClipX({ endCss: 678 }, 1000), 450);
     assert.equal(endClipX({ endCss: 1000 }, 1000), 0, 'an end at the view\'s edge: the whole view');
