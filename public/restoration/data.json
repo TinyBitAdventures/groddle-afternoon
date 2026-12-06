@@ -2801,9 +2801,14 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5367,
+  "commits": 5369,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "no seam where Marylpole Mount Quarter, 1200 block ends: the bank, grass and stones meet"
+   },
    {
     "date": "2026-12-06",
     "kind": "fix",
