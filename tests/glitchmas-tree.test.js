@@ -37,7 +37,7 @@ import {
   treeNotices,
   treeScale,
   treeStage,
-} from '../public/js/glitchmas-tree.js?v=565aa835';
+} from '../public/js/glitchmas-tree.js?v=8b22958c';
 import {
   contributeItems,
   jobStatus,
