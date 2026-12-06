@@ -20,11 +20,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=fec86779';
+import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=3fab60e9';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=e8010a0d';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=d4ae49e1';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=8e362ebb';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=826d2a62';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=31889224';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=c357d90b';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -98,7 +98,7 @@ describe('#995 your apartment plays your House Radio where it stands', () => {
     const tray = src.slice(src.indexOf('const list = listPlaceable(decor, engine.inv)'));
     const line = tray.slice(0, tray.indexOf('\n'));
     assert.ok(!/inApartment\(\)\) && row\.classTsid === HOUSE_RADIO_CLASS/.test(line), line);
-    assert.match(line, /inTower\(\) && row\.classTsid === HOUSE_RADIO_CLASS/);
+    assert.match(line, /row\.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere\(\)/);
   });
 
   it('its owner\'s menu in the apartment is the House Radio\'s: Stop and Play keep its switch', () => {
@@ -111,14 +111,18 @@ describe('#995 your apartment plays your House Radio where it stands', () => {
     assert.equal(radioFeature.streetMusicOverride({ tsid: APT }, engine).key, 'region:76');
   });
 
-  it('the save carries its state with the apartment, so a visitor let into the apartment reads it', () => {
+  it('the save carries the apartment\'s own choice with the apartment, so a visitor let into the apartment reads it', () => {
     homesFeature.restore({ decor: createHomeDecorState({ starterKit: true, houseRadio: { owned: true, on: true, pick: 'region:27' } }), apartment: { placed: [radioRow] } }, null);
+    // A save without one: the apartment's choice starts at the default (on, the same as the street radio).
     const saved = JSON.parse(JSON.stringify(homesFeature.save()));
-    assert.deepEqual(saved.apartment.houseRadio, { owned: true, on: true, pick: 'region:27' });
-    // The source of truth stays the house's (decor.houseRadio): a stale copy in the apartment never wins.
-    homesFeature.restore({ ...saved, apartment: { ...saved.apartment, houseRadio: { owned: true, on: false, pick: 'region:76' } } }, null);
-    assert.deepEqual(homesFeature.homeHouseRadioState().state, { owned: true, on: true, pick: 'region:27' });
-    assert.deepEqual(JSON.parse(JSON.stringify(homesFeature.save())).apartment.houseRadio, { owned: true, on: true, pick: 'region:27' });
+    assert.deepEqual(saved.apartment.houseRadio, { owned: true, on: true, pick: SAME_AS_STREET });
+    // Its own choice, set there, keeps with the apartment; the house's stays the house's.
+    homesFeature.homeHouseRadioSet({ pick: 'region:76' }, homeEngine(APT));
+    const again = JSON.parse(JSON.stringify(homesFeature.save()));
+    assert.deepEqual(again.apartment.houseRadio, { owned: true, on: true, pick: 'region:76' });
+    assert.deepEqual(again.decor.houseRadio, { owned: true, on: true, pick: 'region:27' });
+    homesFeature.restore(again, null);
+    assert.equal(homesFeature.homeHouseRadio(homeEngine(APT)).state.pick, 'region:76');
   });
 });
 

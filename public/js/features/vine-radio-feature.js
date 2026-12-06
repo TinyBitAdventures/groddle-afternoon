@@ -38,8 +38,8 @@ import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=8fe951cf';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d4ae49e1';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=8c9c034c';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=31889224';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -64,14 +64,14 @@ import {
   HOUSE_RADIO_ART,
   HOUSE_RADIO_CLASS,
   HOUSE_RADIO_ICON,
-  HOUSE_RADIO_PRICE,
+  HOUSE_RADIO_MAX,
   HOUSE_RADIO_TEXT,
   SAME_AS_STREET,
   houseRadioBuyCheck,
   houseRadioPick,
   houseRadioRowState,
   visitHouseRadio,
-} from '../house-radio.js?v=fec86779';
+} from '../house-radio.js?v=3fab60e9';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -845,31 +845,43 @@ function currantsEl(n, cls = '') {
   return span;
 }
 
-/** #782: the House Radio's row in the Vine Radio's sheet: the offer, then where it waits, then owned. */
+/**
+ * #782: the House Radio's row in the Vine Radio's sheet: the offer, then where it waits, then owned.
+ * #995: once every one owned stands, an owner is offered a second (two at most), in this row and in
+ * the House Radio's own sheet too.
+ */
 function renderBuy(engine) {
   const box = sheet.querySelector('[data-vr-buy]');
   if (!box) return;
-  const info = sheetMode === 'street' ? engine.query?.('homeHouseRadioState', engine) : null;
-  box.hidden = !info;
+  const info = engine.query?.('homeHouseRadioState', engine) || null;
+  const state = info ? houseRadioRowState({ owned: info.state.owned, placed: info.placed, count: info.owned ?? (info.state.owned ? 1 : 0), stored: info.stored ?? null }) : '';
+  // The House Radio's own sheet shows the row only for a second one (or one waiting to be placed).
+  const show = info && (sheetMode === 'street' || state === 'second' || state === 'bought');
+  box.hidden = !show;
   box.textContent = '';
-  if (!info) return;
-  const state = houseRadioRowState({ owned: info.state.owned, placed: info.placed });
+  if (!show) return;
   box.dataset.state = state;
   const purse = Number(engine.pc?.currants) || 0;
   const icon = el('img', { class: 'vr-buy-icon', src: HOUSE_RADIO_ICON, alt: '', width: 31, height: 48 });
   const text = el('div', { class: 'vr-buy-text' });
   const title = el('div', { class: 'vr-buy-title' });
-  if (state === 'offer') title.append(el('span', { class: 'vr-buy-new' }, HOUSE_RADIO_TEXT.rowNew));
-  title.append(el('strong', {}, HOUSE_RADIO_TEXT.name));
-  if (state === 'offer') title.append(currantsEl(HOUSE_RADIO_PRICE, 'vr-buy-price'));
-  text.append(title, el('span', { class: 'vr-buy-lead' }, state === 'offer' ? HOUSE_RADIO_TEXT.rowLead : state === 'bought' ? HOUSE_RADIO_TEXT.bought : info.where === 'apartment' ? HOUSE_RADIO_TEXT.ownedApartment : HOUSE_RADIO_TEXT.owned));
+  const selling = state === 'offer' || state === 'second';
+  const check = selling ? houseRadioBuyCheck({ vineOwned: true, owned: state === 'second', count: info.owned || 0, currants: purse }) : null;
+  if (selling) title.append(el('span', { class: 'vr-buy-new' }, HOUSE_RADIO_TEXT.rowNew));
+  title.append(el('strong', {}, state === 'second' ? HOUSE_RADIO_TEXT.secondTitle : HOUSE_RADIO_TEXT.name));
+  if (selling) title.append(currantsEl(check.price, 'vr-buy-price'));
+  const lead = state === 'offer' ? HOUSE_RADIO_TEXT.rowLead
+    : state === 'second' ? HOUSE_RADIO_TEXT.secondLead
+      : state === 'bought' ? HOUSE_RADIO_TEXT.bought
+        : (info.owned || 0) >= HOUSE_RADIO_MAX ? HOUSE_RADIO_TEXT.ownedTwo
+          : info.where === 'apartment' ? HOUSE_RADIO_TEXT.ownedApartment : HOUSE_RADIO_TEXT.owned;
+  text.append(title, el('span', { class: 'vr-buy-lead' }, lead));
   const act = el('div', { class: 'vr-buy-act' });
-  if (state === 'offer') {
-    const check = houseRadioBuyCheck({ vineOwned: true, owned: false, currants: purse });
+  if (selling) {
     const buy = el('button', { type: 'button', class: 'content-action-btn vr-buy-go', dataset: { vrBuyGo: '' }, disabled: !check.ok, title: check.ok ? '' : check.text }, HOUSE_RADIO_TEXT.buy);
     buy.addEventListener('click', () => {
       const out = engine.query?.('homeHouseRadioBuy', engine);
-      last = out?.ok ? 'house:bought' : `house:buy:${out?.reason || 'no'}`;
+      last = out?.ok ? (state === 'second' ? 'house:bought2' : 'house:bought') : `house:buy:${out?.reason || 'no'}`;
       renderSheet(engine);
       publish(engine);
     });

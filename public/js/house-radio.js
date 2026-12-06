@@ -8,12 +8,17 @@
  *   saveFurnitureUpgrade): the purse goes down in the save, a loss the site's ledger always accepts
  *   (LedgerMath::reconcile), for a piece the player keeps. It goes into the house's furniture
  *   storage, never the pack.
- * - One per house: once owned it cannot be bought again; it stands on a house floor or in your
- *   apartment (#995), placed in Decorate, never on a Tower floor.
+ * - A second one (#995, Austin 2026-12-06: "let's allow eligible players be able to purchase an
+ *   additional vine radio"): an owner of the House Radio (the only way to have one is the first
+ *   purchase above) may buy one more, for HOUSE_RADIO_SECOND_PRICE, from the same row; two at most
+ *   (HOUSE_RADIO_MAX), one for the house and one for your apartment. One stands in each place at
+ *   most (houseRadioPlaceRefusal); they stand on a house floor or in your apartment, placed in
+ *   Decorate, never on a Tower floor.
  * - Where it plays: where it stands. In the house, every house floor and the back yard (the ground
  *   floor's scene), not the Tower; in your apartment (#995, I374), its room and balcony (one scene).
- *   In storage it is quiet. The apartment shares the house's furniture storage, so the one piece moves
- *   between them in Decorate.
+ *   In storage it is quiet. The apartment shares the house's furniture storage, so a piece moves
+ *   between them in Decorate. Each place keeps its own choice (on, pick), so with two they can play
+ *   different music.
  * - What it plays: by default 'street', the same as the Vine Radio, live; so the door between the
  *   home street and the house never restarts the music (game.js setAmbientForStreet carries on the
  *   same radio:<key>, #474). Or its own pick from the Vine Radio's unlocks (a region, a theme track,
@@ -25,11 +30,14 @@
  * - Never traded (Austin 2026-11-28, a hard rule): it cannot be sold to a vendor or in the house,
  *   auctioned, mailed, given, traded or dropped (houseRadioRefusal; every path asks it).
  *
- * Pure: no Pixi, no DOM. Its state is kept with the house's decor (homes-feature, decor.houseRadio
- * on the ground floor), so a visitor allowed inside reads it from the owner's save with the decor
- * (site src/Neighbours.php forVisitor). #995: the save writes a copy with the apartment
- * (homes.apartment.houseRadio), which the site sends to a visitor let into the apartment and not the
- * house; the house's copy is the one the owner's game reads.
+ * Pure: no Pixi, no DOM. The house's state is kept with the house's decor (homes-feature,
+ * decor.houseRadio on the ground floor: what is owned, `count`, and the house's choice), so a visitor
+ * allowed inside reads it from the owner's save with the decor (site src/Neighbours.php forVisitor).
+ * #995: the apartment's choice is kept with the apartment (homes.apartment.houseRadio), which the
+ * site sends to a visitor let into the apartment.
+ *
+ * The ledger: the site's LedgerMath counts only tradeable classes (data/economy.json), and the House
+ * Radio is none, so a purchase reads to it as a lower purse, a loss it always accepts.
  */
 
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_NO_TRADE, houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
@@ -37,6 +45,14 @@ import { cleanPick, normalizeRadioState } from './vine-radio.js?v=858eca19';
 
 export { HOUSE_RADIO_CLASS, houseRadioRefusal };
 export const HOUSE_RADIO_PRICE = 2000;
+/**
+ * #995: the second one's price. Ours (Austin can change it): the same piece at the same price as the
+ * first, which sits in the Furniture Store's band for a large piece (Sofa 1,500, Bed 1,700, Door
+ * 2,500; homes-catalog.js FURNITURE_STORE) and above an apartment itself (1,500, quarter.js APARTMENT_POL).
+ */
+export const HOUSE_RADIO_SECOND_PRICE = 2000;
+/** #995: the most one player owns: one for the house, one for the apartment. */
+export const HOUSE_RADIO_MAX = 2;
 /** tools/house-radio-art/build.mjs: 84 x 128 world px, its feet on the art's bottom edge. */
 export const HOUSE_RADIO_ART = Object.freeze({ path: 'assets/sprites/furniture/furniture_house_radio@3x.webp', w: 84, h: 128, foot: -18 });
 export const HOUSE_RADIO_ICON = 'assets/sprites/icons/furniture_house_radio.webp';
@@ -86,6 +102,12 @@ export const HOUSE_RADIO_TEXT = Object.freeze({
   ownLine: (label) => `Your House Radio is playing ${label}.`,
   towerNo: 'The House Radio stays in your house, not the Tower.',
   oneOnly: 'One House Radio per house.',
+  twoOnly: 'Two House Radios at most: one for your house, one for your apartment.',
+  oneHere: 'One House Radio stands here already. The other is for your apartment or your house.',
+  secondTitle: 'A second House Radio',
+  secondLead: 'One for your house and one for your apartment, each playing its own music. Two at most.',
+  secondBoughtLine: (price) => `You paid ${price.toLocaleString('en-US')} currants for a second House Radio. It waits in your furniture: place it in Decorate.`,
+  ownedTwo: 'Two owned · one for your house, one for your apartment',
   needVine: 'You need a Vine Radio first.',
   noTrade: HOUSE_RADIO_NO_TRADE,
   visitorTitle: (owner) => `${owner} House Radio`,
@@ -103,6 +125,8 @@ export function normalizeHouseRadio(seed = {}) {
   const raw = String(src.pick ?? SAME_AS_STREET);
   const own = raw === SAME_AS_STREET ? '' : cleanPick(raw);
   const out = { owned: src.owned === true, on: src.on !== false, pick: own || SAME_AS_STREET };
+  // #995: a second one bought (kept only when it is 2: a save from before reads as one).
+  if (out.owned && Math.floor(Number(src.count)) >= HOUSE_RADIO_MAX) out.count = HOUSE_RADIO_MAX;
   if (own === 'blocks') {
     const blocks = normalizeRadioState({ on: true, pick: 'blocks', blocks: src.blocks }).blocks;
     if (blocks?.length) out.blocks = blocks;
@@ -141,18 +165,47 @@ export function houseRadioPick({ house, placed = false, street = null, streetOut
   return own === 'blocks' ? { pick: 'blocks', blocks: h.blocks || [], same: false } : { pick: own, same: false };
 }
 
-/** May this player buy one now? { ok, reason } (pure). */
-export function houseRadioBuyCheck({ vineOwned = false, owned = false, currants = 0, price = HOUSE_RADIO_PRICE } = {}) {
-  if (!vineOwned) return { ok: false, reason: 'vine', text: HOUSE_RADIO_TEXT.needVine };
-  if (owned) return { ok: false, reason: 'owned', text: HOUSE_RADIO_TEXT.oneOnly };
-  if ((Number(currants) || 0) < price) return { ok: false, reason: 'short', text: HOUSE_RADIO_TEXT.short(price) };
-  return { ok: true, reason: '', text: '' };
+/** How many House Radios a saved state owns (0, 1 or 2; pure). */
+export function houseRadioCount(house) {
+  const h = normalizeHouseRadio(house);
+  return h.owned ? h.count || 1 : 0;
 }
 
-/** The Buy row's state (pure): 'offer' (not bought), 'bought' (in storage), 'owned' (standing in the house). */
-export function houseRadioRowState({ owned = false, placed = false } = {}) {
+/**
+ * May this player buy one now? { ok, reason, text, price, second } (pure). The first needs the Vine
+ * Radio; #995 a second needs the first (owning the House Radio is what makes a player eligible), and
+ * there are never more than HOUSE_RADIO_MAX.
+ */
+export function houseRadioBuyCheck({ vineOwned = false, owned = false, count = owned ? 1 : 0, currants = 0, price = null } = {}) {
+  const have = owned ? Math.max(1, Math.floor(Number(count)) || 1) : 0;
+  const second = have >= 1;
+  const cost = price ?? (second ? HOUSE_RADIO_SECOND_PRICE : HOUSE_RADIO_PRICE);
+  if (have >= HOUSE_RADIO_MAX) return { ok: false, reason: 'max', text: HOUSE_RADIO_TEXT.twoOnly, price: cost, second };
+  if (!second && !vineOwned) return { ok: false, reason: 'vine', text: HOUSE_RADIO_TEXT.needVine, price: cost, second };
+  if ((Number(currants) || 0) < cost) return { ok: false, reason: 'short', text: HOUSE_RADIO_TEXT.short(cost), price: cost, second };
+  return { ok: true, reason: '', text: '', price: cost, second };
+}
+
+/**
+ * The Buy row's state (pure): 'offer' (not bought), 'bought' (one waits in storage), 'second' (#995:
+ * every one owned stands, and a second may be bought), 'owned' (all HOUSE_RADIO_MAX owned and standing).
+ */
+export function houseRadioRowState({ owned = false, placed = false, count = owned ? 1 : 0, stored = null } = {}) {
   if (!owned) return 'offer';
-  return placed ? 'owned' : 'bought';
+  const waiting = stored == null ? !placed : stored > 0;
+  if (waiting) return 'bought';
+  return count >= HOUSE_RADIO_MAX ? 'owned' : 'second';
+}
+
+/**
+ * #995: why a House Radio cannot be placed in this room, or '' (pure): never on a Tower floor, and one
+ * stands in each place at most (`standingHere`: one stands in this place already, the house's floors
+ * counting as one place).
+ */
+export function houseRadioPlaceRefusal({ tower = false, standingHere = false } = {}) {
+  if (tower) return HOUSE_RADIO_TEXT.towerNo;
+  if (standingHere) return HOUSE_RADIO_TEXT.oneHere;
+  return '';
 }
 
 /** The House Radio as a placeable piece (js/home-decor.js furnitureDef), like the trophies. */
@@ -179,13 +232,14 @@ export const HOUSE_RADIO_DECOR = Object.freeze({
  */
 export function visitHouseRadio(v, { owner = '', ownerId = '', room = 'interior' } = {}) {
   const apartment = room === 'apartment';
-  const house = normalizeHouseRadio(apartment ? v?.apartment?.houseRadio || v?.decor?.houseRadio : v?.decor?.houseRadio);
+  // #995: each place keeps its own choice; the apartment's is with the apartment.
+  const house = normalizeHouseRadio(apartment ? v?.apartment?.houseRadio : v?.decor?.houseRadio);
   const placed = houseRadioPlaced(apartment ? [v?.apartment] : [v?.decor, ...(v?.floors?.upper || [])]);
   if (!house.owned || !placed) return null;
   return {
     owner: String(owner || ''),
     ownerId: String(ownerId ?? ''),
-    house,
+    house: (({ count, ...rest }) => rest)(house),
     street: normalizeRadioState(v?.cult?.radio),
     streetOut: v?.cult?.radioOut === true,
   };
