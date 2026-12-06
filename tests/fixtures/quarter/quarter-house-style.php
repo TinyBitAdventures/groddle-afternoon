@@ -194,6 +194,10 @@ try {
     $out['oldLookAlone'] = $look(ADA, ['look' => 'own']);
     $out['oldLookWithSign'] = $look(ADA, ['look' => 'own', 'showName' => false]);
     $out['adaFrontAfterOldLook'] = $front(BO, ALAKOL, 1151);
+    // #1026: her lot's name now hidden, a visitor gets the lot's house alone, never its street and number; she gets both.
+    $out['boVisitsAdaHidden'] = $visit(BO, ADA);
+    $out['adaVisitsAdaHidden'] = $visit(ADA, ADA);
+    $out['guestVisitsAdaHidden'] = $visit(0, ADA);
     // Back to her Frog House: both places again.
     $out['adaUnpick'] = $look(ADA, ['homeHouse' => false]);
     $out['adaFrontUnpicked'] = $front(BO, ALAKOL, 1151);

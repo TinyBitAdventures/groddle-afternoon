@@ -26,7 +26,7 @@ import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=ec793c
 import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=08dad202';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=86265397';
 import { housePickerModel } from '../public/js/ui/house-picker.js?v=831e7f92';
-import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c91c5712';
+import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=eecb5f20';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -286,6 +286,10 @@ describe('house1205: the site draws one style for the lot and the home street, f
     assert.match(r.oldLookAlone.threw || '', /Not a lot look/, 'a look alone changes nothing');
     assert.deepEqual(r.oldLookWithSign, { status: 'saved', homeHouse: true, hasLook: false }, 'beside a sign change it is dropped');
     assert.equal(r.adaFrontAfterOldLook.homeHouse, true, 'the pick is untouched');
+    // #1026 (Austin 2026-12-05: "if the name is hidden, only the owner sees the arm"): the sign hid above.
+    assert.deepEqual(r.boVisitsAdaHidden, { chassis: 'frog', lotHouse: { sprite: 'door_asset_alakol_2' } }, 'a visitor: the house alone, no street or number');
+    assert.deepEqual(r.guestVisitsAdaHidden.lotHouse, { sprite: 'door_asset_alakol_2' }, 'signed out: the same');
+    assert.deepEqual(r.adaVisitsAdaHidden.lotHouse, { street: II, lot: 1151, sprite: 'door_asset_alakol_2' }, 'the owner keeps both');
     assert.equal(r.badPick, null);
     assert.equal(r.aptPick, null);
     assert.match(r.noLot.threw || '', /lot in the Quarter/);

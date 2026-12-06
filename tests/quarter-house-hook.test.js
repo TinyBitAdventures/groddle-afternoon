@@ -36,9 +36,9 @@ import {
 import { createHomeState, keptLotHouse, normalizeHomeState, normalizeLotHouse, setHomeHouse, setHomeLotHouse } from '../public/js/homes.js?v=ec793c2c';
 import { lotHouseOf } from '../public/js/quarter.js?v=08dad202';
 import { housePickerChoose, housePickerModel } from '../public/js/ui/house-picker.js?v=831e7f92';
-import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=39762460';
-import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c91c5712';
-import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=69d93eed';
+import { houseFixtureX, visitorHomeState } from '../public/js/features/homes-feature.js?v=5d6340c4';
+import { lotMirrored, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=eecb5f20';
+import { normalizeHomeView, visitLotHouse } from '../public/js/neighbours-mp.js?v=9ce783b7';
 import { homeStreetLayout } from '../public/js/home-cultivation.js?v=1c9647f6';
 import { signpostX } from '../public/js/home-street-fixtures.js?v=de830437';
 import { Display, fakePixi } from './fake-scene.js';
@@ -280,6 +280,15 @@ describe('visitors see the same house, from the site\'s claims (neighbours-mp.js
     assert.equal(visitorHomeState(own).house.chassis, 'frog');
     const forged = normalizeHomeView({ owner: { id: 7, name: 'Ada' }, home: { owned: true, style: 'meadow', house: { chassis: 'lot', config: { sprite: 'door_asset_alakol_2' } } } });
     assert.equal(visitorHomeState(forged).house.chassis, 'cottage', 'a save naming a lot house shows none');
+  });
+
+  it('#1026: a hidden lot comes as its sprite alone, still drawn, with no street or number kept', () => {
+    assert.deepEqual(visitLotHouse({ sprite: 'door_asset_alakol_2' }), { sprite: 'door_asset_alakol_2' });
+    assert.equal(visitLotHouse({ sprite: 'door_asset_nope' }), null, 'only a house some lot stands as');
+    assert.equal(visitLotHouse({ sprite: 'door_asset_alakol_2', street: II }), null, 'half a lot is no lot');
+    const view = normalizeHomeView({ owner: { id: 7, name: null, hidden: true }, home: { owned: true, style: 'meadow', house: { chassis: 'frog', config: {}, facingRight: false }, lotHouse: { sprite: 'door_asset_alakol_2' } } });
+    assert.deepEqual(view.home.lotHouse, { sprite: 'door_asset_alakol_2' });
+    assert.equal(visitorHomeState(view).house.config.sprite, 'door_asset_alakol_2');
   });
 });
 

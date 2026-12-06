@@ -12,7 +12,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homeLiveParts, homeLivePrints } from '../public/js/home-live.js?v=c3741080';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=39762460';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=5d6340c4';
 import { PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -38,7 +38,7 @@ describe("visitors see the owner's house (online)", () => {
   it('the site sends the house with the home (Neighbours::homeHouse)', { skip: !existsSync(join(SITE_DIR, 'src/Neighbours.php')) && 'no site checkout' }, () => {
     const src = readFileSync(join(SITE_DIR, 'src/Neighbours.php'), 'utf8');
     // The Quarter lot's own house rides along since alakolq1204 (site 42772fd: 'lotHouse' => Quarter::lotHouse).
-    assert.match(src, /'home' => \['owned' => true, 'style' => self::homeStyle\(\$theirs\), 'house' => self::homeHouse\(\$theirs\)(, 'lotHouse' => Quarter::lotHouse\(\$this->minn, \$owner\))?\]/);
+    assert.match(src, /'home' => \['owned' => true, 'style' => self::homeStyle\(\$theirs\), 'house' => self::homeHouse\(\$theirs\)(, 'lotHouse' => Quarter::lotHouse\(\$this->minn, \$owner, \$me\))?\]/);
     let out;
     try {
       const state = JSON.stringify({ systems: { home: { owned: true, house: { chassis: 'firebog', config: { door: 3, 'bad key': 2, top: 99 }, facingRight: true } } } });
