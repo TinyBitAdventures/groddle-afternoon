@@ -386,6 +386,27 @@ export function radioOwned(questState) {
 }
 
 /**
+ * The Vine Radio nudge (Austin 2026-12-06: players finished the crabs' quest and never found the
+ * radio). Ours (inventions ours-vine-radio-nudge): the next time the owner is on their home street
+ * with the radio not out, the Cultivate button pulses once and this note shows by it, until Cultivate
+ * opens, the radio goes out or they leave the street. Once per player, saved ('done').
+ */
+export const RADIO_NUDGE_TEXT = 'Your Vine Radio is waiting in Cultivate.';
+
+/**
+ * PURE: the nudge's next step. `saved` is '' (not shown yet) or 'done'; `showing` whether the note
+ * is up now. Returns { saved, show }. A radio already out (or Cultivate open) ends it unshown.
+ */
+export function radioNudgeStep(saved, { owned = false, out = false, onStreet = false, cultivating = false, showing = false } = {}) {
+  const done = saved === 'done';
+  if (!owned) return { saved: done ? 'done' : '', show: false };
+  if (out || cultivating) return { saved: 'done', show: false };
+  if (showing) return { saved: 'done', show: onStreet };
+  if (done) return { saved: 'done', show: false };
+  return onStreet ? { saved: 'done', show: true } : { saved: '', show: false };
+}
+
+/**
  * A visited home street's radio (neighbours-mp-feature, from the owner's saved street): null unless
  * it stands out, else { owner, ownerId, state } (its music choice).
  */

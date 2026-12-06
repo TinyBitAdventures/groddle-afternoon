@@ -12,7 +12,7 @@ import { after, before, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { CHOOSER_FALLBACK_PICTURE, chooserTilePicture } from '../public/js/enter-chooser.js?v=b366c26e';
-import { HOME_DOOR_PICTURE } from '../public/js/features/homes-feature.js?v=cb9ace23';
+import { HOME_DOOR_PICTURE } from '../public/js/features/homes-feature.js?v=93293b75';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

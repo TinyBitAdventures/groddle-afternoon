@@ -18,17 +18,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=ab8446bc';
-import { createQuestState } from '../public/js/quests.js?v=82aba434';
-import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=e406c1e3';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=fabdb5e0';
+import { createQuestState } from '../public/js/quests.js?v=f92900bf';
+import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=7f84429d';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=0d267c70';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=1651fbc5';
 import { routeGraph } from '../public/js/map-routes.js?v=d76a3c2c';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=33ce2c35';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=185a71f3';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=854f24a3';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=d5f4e96c';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');

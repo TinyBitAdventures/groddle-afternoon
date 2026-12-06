@@ -167,7 +167,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=fb16f1d3';
+} from '../home-decor.js?v=2c90eac8';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -242,26 +242,26 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=46050042';
+} from '../home-cultivation.js?v=90b76a59';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
-import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=7c2b5739';
-import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=66d9c782';
+import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
+import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=71c7a7f9';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=a25343ac';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=854f24a3';
+import { projectApi } from './street-jobs-feature.js?v=d5f4e96c';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=96553ae4';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=83590fa9';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=caa0e074';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=fc0fb114';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=61bf5224';
 import { patchesFeature, plotStill } from './patches-feature.js?v=755f2623';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=0b365984';
@@ -309,7 +309,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7e3723d7';
 import { pickFront } from '../pick.js?v=6b3f7a0d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
-import { payDrop } from './drops-feature.js?v=8c957c5d';
+import { payDrop } from './drops-feature.js?v=3b8c8511';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=8b3b438a';
@@ -344,7 +344,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=7ee0838a';
+} from '../home-floors.js?v=de3d5194';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -354,7 +354,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=35837c03';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=15b1f025';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
@@ -789,6 +789,11 @@ let furnupLast = '';
 let furnupSpent = 0;
 let autoplay = null;
 let ui = null;
+/**
+ * The Vine Radio nudge (vine-radio-feature tickNudge, Austin 2026-12-06): the note shown by the
+ * Cultivate button on your home street ('' none), and whether the button has had its one pulse.
+ */
+let cultivateNudge = { text: '', pulsed: false };
 /** #687: HouseExpandDialog is open (Decoration Mode's Expand), and what it last drew. */
 let expandOpen = false;
 let expandDrawn = '';
@@ -4664,6 +4669,11 @@ const CSS = `
 .homes-modes[hidden]{display:none}
 .homes-modes button{border:none;border-radius:var(--radius-pill);padding:var(--sp-3) var(--sp-7);font-weight:700;font-size:var(--fs-sm);cursor:pointer;background:color-mix(in srgb, var(--surface-card) 94%, transparent);color:var(--text-brown);box-shadow:var(--shadow-2)}
 .homes-modes button.on{background:var(--accent);color:var(--text-inverse)}
+.homes-modes button.is-nudged{box-shadow:var(--shadow-2),0 0 0 2px var(--accent)}
+.homes-modes button.is-nudge-pulse{animation:homes-nudge-pulse 1.4s ease-out 1}
+@keyframes homes-nudge-pulse{0%{transform:scale(1)}30%{transform:scale(1.12)}60%{transform:scale(.97)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion: reduce){.homes-modes button.is-nudge-pulse{animation:none}}
+.homes-nudge{position:absolute;top:calc(100% + var(--sp-3));left:50%;transform:translateX(-50%);margin:0;padding:var(--sp-2) var(--sp-5);border-radius:var(--radius-pill);background:var(--surface-card);color:var(--text-brown);font-size:var(--fs-sm);font-weight:700;white-space:nowrap;box-shadow:var(--shadow-2);pointer-events:none}
 .homes-styles{position:absolute;left:50%;top:56px;transform:translateX(-50%);z-index:calc(var(--z-panel) + 10);width:min(600px,calc(100% - 20px));max-height:calc(100% - 150px);display:flex;flex-direction:column;background:var(--surface-card);border-radius:var(--radius-2xl);box-shadow:0 12px 32px color-mix(in srgb, var(--c-sand-24) 28%, transparent);border:1px solid color-mix(in srgb, var(--c-umber-41) 18%, transparent);font-family:var(--font-ui);color:var(--text);overflow:hidden}
 .homes-styles[hidden]{display:none}
 .homes-styles header{display:flex;align-items:center;gap:var(--sp-4);padding:9px var(--sp-6) 7px;background:linear-gradient(180deg,var(--surface-parchment),var(--c-cream-91));border-bottom:1px solid color-mix(in srgb, var(--c-umber-41) 15%, transparent)}
@@ -5139,8 +5149,12 @@ function renderModes(engine) {
   const atHome = Boolean(ctx.inHome && scene);
   ui.modes.hidden = !atHome || Boolean(mode) || Boolean(scene.construction);
   if (!atHome || scene.construction) return;
+  // The Vine Radio nudge: on the home street only, one pulse, then the note until it clears.
+  const nudged = Boolean(cultivateNudge.text) && scene.room !== 'interior';
+  const pulse = nudged && !cultivateNudge.pulsed;
+  if (pulse) cultivateNudge.pulsed = true;
   const yardButtons = [
-    el('button', { type: 'button', id: 'homes-cultivate-btn', text: 'Cultivate', onclick: () => setMode(engine, 'cultivate') }),
+    el('button', { type: 'button', id: 'homes-cultivate-btn', class: `${nudged ? 'is-nudged' : ''}${pulse ? ' is-nudge-pulse' : ''}`.trim(), text: 'Cultivate', onclick: () => setMode(engine, 'cultivate') }),
     // HouseSignDialog.as: the street sign's (in the yard, the Magic Rock's) "Change Style" button.
     el('button', { type: 'button', id: 'homes-style-btn', text: STYLE_TEXT.button, onclick: () => openStyleDialog(engine) }),
   ];
@@ -5154,7 +5168,7 @@ function renderModes(engine) {
         // Decorate on the Walls tab, the house's swatches and its own (js/apartment-style.js).
         ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = 'wall'; setMode(engine, 'decorate'); } })] : []),
       ]
-      : yardButtons)
+      : [...yardButtons, ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
   );
 }
 
@@ -11890,6 +11904,20 @@ export const homesFeature = {
    * drawn last: game.js sets a room's music before it draws the room, so the way out of the house
    * finds the street's radio playing and carries the same music on (#474).
    */
+  /** The Vine Radio nudge: Cultivate is open (vine-radio-feature clears its note). */
+  homeCultivating() {
+    return mode === 'cultivate';
+  },
+
+  /** The Vine Radio nudge: show `text` by the Cultivate button with one pulse, or '' to clear it. */
+  homeCultivateNudge(text, engine) {
+    const next = String(text || '');
+    if (next === cultivateNudge.text) return true;
+    cultivateNudge = { text: next, pulsed: false };
+    renderModes(engine);
+    return true;
+  },
+
   homeRadioStreetState() {
     return { out: radioOut(cult), state: radioState(cult) };
   },
