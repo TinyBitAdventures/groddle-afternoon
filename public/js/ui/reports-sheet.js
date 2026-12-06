@@ -117,14 +117,14 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=563c7e0f';
+import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=a36ca36c';
 import { createReactionUI } from './reaction-strip.js?v=fd1d080e';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=2e291c10';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=b41b7931';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=ce5c024b';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=edeb8d65';
-import { lightboxLink } from './picture-lightbox.js?v=36979a58';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=66340b96';
+import { lightboxLink } from './picture-lightbox.js?v=e1cf21d5';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=a6499409';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=2442af5b';
 
 /** How long Send waits for a picture still drawing before it sends the world-only one (ms). */
@@ -1199,11 +1199,14 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       const pic = urls.length > 1 ? urls : urls[0] || null;
       let r;
       let without = false;
+      // #1000 follow-up: the device and graphics line as it is now goes with each reply, not only the report.
+      let ctx = null;
+      try { ctx = context(); } catch { ctx = null; }
       try {
-        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), pic);
+        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), pic, ctx);
       } catch (err) {
         if (!pic || !pictureRefused(err)) throw err;
-        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX));
+        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), null, ctx);
         without = true;
       }
       if (pic && !without) hold(null);

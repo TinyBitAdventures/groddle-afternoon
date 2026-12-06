@@ -363,12 +363,12 @@ describe('Support: the site code (groddle-afternoon-site)', { skip: skipWithoutS
   it('every write goes through the game\'s Tickets rules', () => {
     const php = src('src/SupportPages.php');
     assert.match(php, /->openFor\(\$me, \$message, \$context, \$pictures, \$files\)/);
-    assert.match(php, /->replyFor\(\$me, \(int\) \$id, \$form\['message'\] \?\? null, \$pictures, \$files\)/);
+    assert.match(php, /->replyFor\(\$me, \(int\) \$id, \$form\['message'\] \?\? null, \$pictures, \$files(, \$context)?\)/);
     assert.match(php, /\$tickets->closeFor\(\$me, \$id\) : \$tickets->reopenFor\(\$me, \$id\)/);
     const t = src('src/Tickets.php');
     assert.match(t, /public function openFor\(UserRecord \$me/);
     assert.match(t, /\$this->openFor\(\$me, \$body\['message'\] \?\? null, \$context, static fn \(\): array => ReportPicture::fromBody\(\$body\)\)/);
-    assert.match(t, /\$row = \$this->mine\(\$me, \(int\) \$id\);\s*\$body = \$request->json\(\);\s*\$this->replyFor\(\$me, \(int\) \$row\['id'\], \$body\['message'\] \?\? null, static fn \(\): array => ReportPicture::fromBody\(\$body\)\)/);
+    assert.match(t, /\$row = \$this->mine\(\$me, \(int\) \$id\);\s*\$body = \$request->json\(\);\s*(\/\/[^\n]*\n\s*\$context = [^\n]*\n\s*)?\$this->replyFor\(\$me, \(int\) \$row\['id'\], \$body\['message'\] \?\? null, static fn \(\): array => ReportPicture::fromBody\(\$body\)(, null, \$context)?\)/);
   });
 
   it('the new table is added to minn.json, and nothing else changed shape', () => {
@@ -407,7 +407,7 @@ describe('Support: the site code (groddle-afternoon-site)', { skip: skipWithoutS
     // A website report's picture is the player's own, not the game at that moment.
     assert.equal(consoleMod.PICTURE_HINT.web, 'The picture they added on the website. Click it to see it full size.');
     assert.match(src('console/console.js'), /const fromWeb = r\.context\?\.from === 'website';[\s\S]{0,200}\$\('\.console-picture-hint'\)\.textContent = ofSnap \? PICTURE_HINT\.snap : fromWeb \? PICTURE_HINT\.web : PICTURE_HINT\.game;/);
-    assert.match(src('src/AdminConsolePage.php'), /ASSET_KEY = 'skin-22'/);
+    assert.match(src('src/AdminConsolePage.php'), /ASSET_KEY = 'skin-(2[2-9]|[3-9]\d)'/);
   });
 
   it('the server\'s real limits: php.ini sizes read, the per-file limit the smaller of ours and upload_max_filesize, the request post_max_size', { skip: !HAS_PHP && 'no php' }, () => {

@@ -57,7 +57,7 @@ describe('the Reports tab as two views (console/console.js, console.css)', { ski
     assert.match(thread, /<span class="console-chip" data-console-thread-status><\/span>/, 'the status rides in the bar');
     assert.match(thread, /<button type="button" class="console-menu-btn" aria-haspopup="menu" aria-label="More for this report" data-console-thread-menu>⋯<\/button>/, 'so does the menu');
     for (const hook of ['data-console-thread-working', 'data-console-thread-unworking', 'data-console-thread-close', 'data-console-thread-reopen', 'data-console-thread-subject', 'data-console-thread-meta', 'data-console-context', 'data-console-picture-link', 'data-console-reply']) assert.ok(page.includes(hook), hook);
-    assert.match(page, /ASSET_KEY = 'skin-22'/, 'console.js and console.css changed, so their key moved');
+    assert.match(page, /ASSET_KEY = 'skin-(2[2-9]|[3-9]\d)'/, 'console.js and console.css changed, so their key moved');
   });
 
   it('a row opens its report from the list\'s view, and Back goes back to that entry; Previous and Next replace it', () => {

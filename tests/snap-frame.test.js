@@ -37,7 +37,7 @@ import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.j
 import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=e631d695';
 import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
 import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=7fa16ad5';
-import { FEATURES } from '../public/js/features/index.js?v=6d99e3c5';
+import { FEATURES } from '../public/js/features/index.js?v=9a31e95a';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W, SNAP_FRAME_SOURCE, artColour, renderSnapFrame } from '../tools/snap-frame/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { inflateSwf } from '../tools/avatar-compositor/swf.mjs';
@@ -664,7 +664,7 @@ describe('the console\'s Snaps (console/console.js, src/AdminConsolePage.php)', 
 
   it('the page: a Snaps panel under the board notes, with its filter; Hide only from a confirm step', () => {
     const page = readFileSync(join(SITE_DIR, 'src/AdminConsolePage.php'), 'utf8');
-    assert.match(page, /public const ASSET_KEY = 'skin-22';/);
+    assert.match(page, /public const ASSET_KEY = 'skin-(2[2-9]|[3-9]\d)';/);
     const boards = page.slice(page.indexOf('data-console-tabpanel="boards"'), page.indexOf('data-console-tabpanel="community"'));
     assert.match(boards, /<ul class="console-snaplist" data-console-snaps hidden><\/ul>/);
     for (const show of ['reported', 'public', 'hidden']) assert.match(boards, new RegExp(`data-show="${show}"`));

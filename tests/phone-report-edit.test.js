@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canEditFirst } from '../public/js/reports.js?v=563c7e0f';
+import { canEditFirst } from '../public/js/reports.js?v=a36ca36c';
 
 const js = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'js', 'phone', 'companion.js'), 'utf8');
 
