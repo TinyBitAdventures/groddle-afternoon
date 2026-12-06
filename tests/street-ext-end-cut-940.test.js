@@ -56,7 +56,8 @@ describe('#940: art a street end hides never shows past it', () => {
 
   it('a cut street\'s copies join at its end, lined up by the art, not 35 px over its hill', () => {
     const { s, all, W, H } = pieces(MARYLPOLE);
-    const ext = JSON.parse(extensionFile(MARYLPOLE, manifest, readRepair(), new Set([MARYLPOLE])));
+    // The builder's own cut end (the street ships its hand end since #940's hand pass, below).
+    const ext = buildExtension(s, { available: manifest, repair: readRepair().has(MARYLPOLE), cut: true });
     assert.deepEqual(ext.right.cut, ['middleground']);
     assert.equal(extCutsLayer(ext, 'middleground'), true);
     assert.equal(extCutsLayer(ext, 'middleplus'), false);
