@@ -642,6 +642,7 @@
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
+    "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -2063,6 +2064,13 @@
     "ours: // Ours.": "ours-trade",
     "ours: players read, from the source (file:line) or ours where it had none.": "ours-trade",
     "ours: settling: 'Finishing the trade...', // ours (G335: the site's ledger is moving both": "remake-copy"
+  },
+  "public/js/treehouse.js": {
+    "guess: /** Behind the room (guessed pieces, as the render): the sky, the pines and": "treehouse-room",
+    "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
+    "ours: * Where the test treehouse stands (ours): Doon Way (GLIF37ASJFE1AVQ, Groddle Forest),": "treehouse-solo-test",
+    "ours: The words (ours).": "treehouse-room",
+    "remake-own: * The remake's own (inventions: treehouse-room,": "treehouse-room"
   },
   "public/js/trophy-case-styles.js": {
     "glitch-had-none: The made trophy case's class (ours: Glitch had no made case).": "trophy-case-recipe",

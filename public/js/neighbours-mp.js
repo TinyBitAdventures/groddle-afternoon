@@ -30,8 +30,8 @@ import { normalizeVisitGnomes } from './garden-gnome.js?v=348e61f0';
 import { normalizeVisitIcons } from './giant-icons.js?v=a7320361';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=5d9faaf4';
 import { housePlace, isHousePlace } from './home-floors.js?v=0c0feabc';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=70142731';
-import { blockOf, lotHouseOf } from './quarter.js?v=08dad202';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=fb4bfe79';
+import { blockOf, lotHouseOf } from './quarter.js?v=066b6528';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';

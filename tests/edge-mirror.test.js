@@ -21,7 +21,7 @@ import {
   edgeMirrorWidths,
   parallaxLayerOffset,
   wholeTexels,
-} from '../public/js/street-render.js?v=47d86530';
+} from '../public/js/street-render.js?v=79571c03';
 import { cameraTargetX } from '../public/js/movement.js?v=534ada94';
 
 describe('edge mirror widths', () => {

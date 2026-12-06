@@ -6,10 +6,12 @@
 import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
+// Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
+import './js/qa-treehouse.js?v=90048865';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=80cbf4cf';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0f030199';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a75ffb58';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=d1c3bc46';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -156,7 +158,7 @@ import {
 } from './js/legalize-it.js?v=410b3860';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=29db1c45';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ac1783b0';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=44b023df';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=9801e291';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=c921bf92';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -598,11 +600,12 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=3afb19c4';
+} from './js/player-save.js?v=2986bd36';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
+  HOME_TREEHOUSE_TSID,
   HOME_PLACE_TEXT,
   HOME_STYLES,
   apartmentReturn,
@@ -621,8 +624,8 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=ec793c2c';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=7e3723d7';
+} from './js/homes.js?v=8c42cc3c';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=b940ab47';
 import { houseLabel, shownHouse } from './js/home-house.js?v=236e0f1e';
 import { houseThumb } from './js/ui/house-picker.js?v=831e7f92';
 import { towerThumb } from './js/apartment-tower-look.js?v=fa8639ab';
@@ -797,7 +800,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=27d96846';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1311a1de';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=2421f623';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=fa002300';
@@ -838,7 +841,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=47d86530';
+} from './js/street-render.js?v=79571c03';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -947,7 +950,7 @@ import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zo
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=43cb50fb';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=4d7f248e';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=978cc27b';
@@ -1206,7 +1209,7 @@ import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=258b000d';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=412b5504';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=b9523765';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=480fcd43';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
@@ -1250,7 +1253,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=248e4cf6';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=27fc3173';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1259,11 +1262,11 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=03fc4f58';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=d1956983';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=7a887845';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=44db01ea';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
 import * as textureUrls from './js/textures.js?v=612c749b';
@@ -18429,7 +18432,7 @@ function dropPackItem(classTsid, requested = 1) {
     { x, y },
     // A script is one to a stack on the ground too (js/tools.js ownStack). In the house (any floor, a Tower
     // floor too) a pile has no stack limit (Austin 2026-11-24; js/world-items.js pileMaxOf).
-    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
+    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
   );
   closePackPopover();
   if (!result.ok) {
@@ -28241,7 +28244,7 @@ function releasePackedIlmenskieJones() {
 
 function homeIsInstanced() {
   return homeState.inHome === true &&
-    [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID].includes(currentStreetTsid);
+    [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID].includes(currentStreetTsid);
 }
 
 /**
@@ -28276,7 +28279,8 @@ function atHomeHere() {
 
 /** #865: a map trip or signpost refused while at home or in your apartment: the way out of where you are. */
 function homeLeaveHint() {
-  return homePlaceHere() === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : HOME_PLACE_TEXT.leaveHome;
+  const place = homePlaceHere();
+  return place === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : place === 'treehouse' ? HOME_PLACE_TEXT.leaveTreehouse : HOME_PLACE_TEXT.leaveHome;
 }
 
 function updateHomeChrome() {
@@ -29304,13 +29308,17 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
   }
   // #865: your apartment is not home: the trip home starts there too, the apartment its way back.
   if (homePlaceHere() === 'apartment') return teleportHomeFromApartment({ room });
-  if (homeIsInstanced()) return { ok: false, reason: 'already_home' };
+  // Your treehouse (js/treehouse.js, solo test) is a place of its own too, but never a way back: the trip
+  // home leaves by its door, the street there its way back (homeState.returnLocation, set going in).
+  const fromTreehouse = homePlaceHere() === 'treehouse' && homeState.returnLocation?.tsid;
+  if (!fromTreehouse && homeIsInstanced()) return { ok: false, reason: 'already_home' };
   const blocked = homeTripBlock();
   if (blocked) {
     toast(blocked.msg);
     return { ok: false, reason: blocked.reason === 'tutorial' ? 'tutorial' : 'instance' };
   }
   const source = homeTripSource();
+  if (fromTreehouse) features.query('leaveTreehouseForHome', engine);
   // Ticket 57: a stay at home a scene left behind (it leads back home) is over once you teleport.
   if (homeState.inHome) homeState.inHome = false;
   const result = beginHomeVisit(homeState, source);
@@ -29402,6 +29410,9 @@ async function backToApartmentTrip() {
  */
 function homeTripSource() {
   const back = engine.inScene() ? engine.sceneReturnTo : null;
+  // In your treehouse: the street at its door (homeState.returnLocation, its way back since going in).
+  const tree = homePlaceHere() === 'treehouse' ? homeState.returnLocation : null;
+  if (tree?.tsid) return { ...tree, label: tree.label || tree.tsid, hubName: tree.hubName || '' };
   if (back?.tsid) {
     const meta = STREET_INDEX.streets?.[back.tsid];
     return { tsid: back.tsid, label: meta?.label || back.label || back.tsid, hubName: meta?.hubName || '', x: back.x, y: back.y };
@@ -29420,6 +29431,8 @@ async function switchHomeRoom(room) {
   // #865: from your apartment the house and the home street are a trip home (its Go outside led to
   // the home street and left the apartment's way back behind).
   if (homePlaceHere() === 'apartment') return (await teleportHomeFromApartment({ room }))?.ok === true;
+  // Your treehouse likewise (teleportHome leaves by its door's street).
+  if (homePlaceHere() === 'treehouse') return (await teleportHome({ room }))?.ok === true;
   const result = room === 'interior'
     ? enterHomeInterior(homeState)
     : leaveHomeInterior(homeState);
@@ -29482,8 +29495,8 @@ async function returnFromHome() {
 async function returnFromHomeTrip() {
   // #865: home's way back is your apartment (you teleported home from it): back into it.
   if (homePlaceHere() !== 'apartment' && apartmentReturn(homeState)) return backToApartmentTrip();
-  // Out of your apartment by its door (homes-feature): back into its hall, no "Back in Ur".
-  const apartment = currentStreetTsid === HOME_APARTMENT_TSID ? currentStreet?.label || '' : '';
+  // Out of your apartment (or treehouse) by its door (homes-feature): back into its hall or street, no "Back in Ur".
+  const apartment = currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? currentStreet?.label || '' : '';
   const result = endHomeVisit(homeState);
   if (!result.ok) return false;
   const destination = homeReturnDestination(result.returnLocation);

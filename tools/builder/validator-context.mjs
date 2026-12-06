@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { GAME_DIR } from '../repos.mjs';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=47d86530';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=79571c03';
 import { ANIM_DECOS } from '../../public/js/deco-anim-list.js?v=e5f4d34a';
 import { SHARP_DECOS } from '../../public/js/deco-sharp-list.js?v=3005a64c';
 import { compileSchema } from '../../public/js/builder/schema-check.js?v=cc9d1af4';

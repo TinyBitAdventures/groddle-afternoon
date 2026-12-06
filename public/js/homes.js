@@ -19,13 +19,19 @@
  */
 
 import { isLotHouse, normalizeHouse } from './home-house.js?v=236e0f1e';
-import { blockOf, lotHouseOf } from './quarter.js?v=08dad202';
+import { blockOf, lotHouseOf } from './quarter.js?v=066b6528';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';
 export const HOME_INTERIOR_TSID = 'RH_HOME_INT';
 /** Your apartment (js/apartment.js): a room of your home, as the house is (features/homes-feature.js apartmentScene). */
 export const HOME_APARTMENT_TSID = 'RH_HOME_APT';
+/**
+ * Your treehouse (js/treehouse.js, solo QA only for now, Austin 2026-12-05): the small home, a place of its own
+ * entered by its door on a Groddle Forest street, as the apartment is by its hall's (features/homes-feature.js
+ * treehouseScene). Never a way back: a trip home from it leaves by its door's street (game.js teleportHome).
+ */
+export const HOME_TREEHOUSE_TSID = 'RH_HOME_TREE';
 
 // The three home styles; no blurbs (Austin, desk STYLECOPY): the Selection Machine had none
 // (homestreet_ticket_dispenser.js description is empty), only "Pick <Style> Style".
@@ -91,7 +97,7 @@ function cleanText(value, fallback = '') {
 
 function normalizeReturn(seed = {}) {
   const tsid = cleanTsid(seed?.tsid);
-  if (!tsid || tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID) return null;
+  if (!tsid || tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || tsid === HOME_TREEHOUSE_TSID) return null;
   const row = {
     tsid,
     label: cleanText(seed?.label, tsid),
@@ -272,12 +278,14 @@ export function setHomeHouse(state, house) {
  * refusals. 'street' (your home street), 'house' (inside your house), 'tower' (a floor of your
  * Tower), 'apartment' (your apartment), or null (out in the world, a Quarter lot included: a lot is
  * your house's place on a real street, and its door takes you home). Your apartment is a place of
- * its own, a travel home, not your home: your home is the house on its street.
+ * its own, a travel home, not your home: your home is the house on its street. 'treehouse' (your
+ * treehouse, js/treehouse.js) is one too.
  * `tsid` the street you are on, `towerFloor` true on a Tower floor.
  */
 export function homePlaceOf(state, { tsid = '', towerFloor = false } = {}) {
   if (state?.owned !== true || state.inHome !== true) return null;
   if (tsid === HOME_APARTMENT_TSID) return 'apartment';
+  if (tsid === HOME_TREEHOUSE_TSID) return 'treehouse';
   if (tsid === HOME_STREET_TSID) return 'street';
   if (tsid === HOME_INTERIOR_TSID) return towerFloor ? 'tower' : 'house';
   return null;
@@ -304,6 +312,9 @@ export const HOME_PLACE_TEXT = Object.freeze({
   leaveHome: 'Use the signpost by your house, or Back to world on X, to leave home.',
   leaveApartment: 'Use the door to leave your apartment, or teleport home.',
   noApartment: "You don't have an apartment!",
+  /** Your treehouse (js/treehouse.js): a place of its own, left by its door or a trip home. */
+  treehouse: 'You are in your treehouse.',
+  leaveTreehouse: 'Use the door to leave your treehouse, or teleport home.',
 });
 
 /**
@@ -353,9 +364,9 @@ export function backIntoApartment(state) {
   return { ok: true, tsid: HOME_APARTMENT_TSID, ...back };
 }
 
-/** Ticket 67: your home street or your house (any floor of it), or your apartment (js/apartment.js). */
+/** Ticket 67: your home street or your house (any floor of it), your apartment (js/apartment.js) or your treehouse (js/treehouse.js). */
 export function isHomePlaceTsid(tsid) {
-  return tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || tsid === HOME_APARTMENT_TSID;
+  return tsid === HOME_STREET_TSID || tsid === HOME_INTERIOR_TSID || tsid === HOME_APARTMENT_TSID || tsid === HOME_TREEHOUSE_TSID;
 }
 
 /**

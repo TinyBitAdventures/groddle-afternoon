@@ -10702,6 +10702,57 @@
    ],
    "why": "#1023 (R50): a cone dropped online lies on the shared ground, so bemoaning it is asked of the realtime server (ground_bemoan, drops_cones.go) and settled there. Glitch had one server and no wait to speak of: sno_cone_blue.js verbs.bemoan 82-98 gave 19 iMG a cone and apiDelete 334-338 took it at once, with no line for a bemoan in flight or a server that could not be reached. Lane cone1205 adds those two lines, in the shape of drops-mp's other one-at-a-time lines; the bemoan itself, its iMG and Glitch's own line are the source's.",
    "rows": []
+  },
+  {
+   "id": "treehouse-room",
+   "title": "The treehouse room laid out again: a walk line on its deck, walls at its two doors, the door out on the right, furniture through the house's machinery",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE, treehouseFloorLines, treehouseDecorSeed, TREEHOUSE_FURNISHED_AT, TREEHOUSE_TEXT"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "treehouseScene, treehouseBackground, treehouseDoorSprite, enterTreehouse, treehouseFurnish, treehouseGiveBack"
+    },
+    {
+     "file": "public/js/homes.js",
+     "symbol": "HOME_TREEHOUSE_TSID, HOME_PLACE_TEXT.treehouse"
+    }
+   ],
+   "why": "Glitch's treehouses (inc_data_pols_prod.js, the gf01-gf09 styles on their trunks; Realty listed 65 of Groddle Forest's 613 for sale on 2011-10-01 from the Doon quarter) were one-room homes bought for 4,000 currants; the room's layout file (its template's walk lines and walls) is lost. Kept Glitch's: Tiny Speck's own treehouse_interior_01 (the round log room, its deck and the shelf under it) at its stage size, door_asset_treehouse_interior as the way out, the cabinet and trophy case it came with (bag_cabinet_treehouse_3_3, bag_trophycase_treehouse). Ours (guessed from the art and the 2011 render): the walk line on the deck at the house floor's 620, the walls (150 left by the baked-in door, 1245 right by the door out), the door out on the right where the render has it, eight 150 px furniture segments between them, no swatches, no Expand, no back yard; the sky, pines and trunk_base behind the room; furniture and storage shared with the house (as a Tower floor and the apartment); the words.",
+   "ruling": "",
+   "noCompare": "Tiny Speck's own treehouse room and door art; the layout is the lost part, nothing new was drawn.",
+   "rows": [
+    "G1376"
+   ]
+  },
+  {
+   "id": "treehouse-solo-test",
+   "title": "A test treehouse in solo only: ?qa=treehouse grants one on Doon Way in its own save slice, -inside/-furnished/-sale/-clear; never online, nothing to buy",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE_SPOT, treehouseQaAsk, normalizeTreehouseSlice, treehouseSliceSave, grantTestTreehouse, treehouseDoor"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "treehouseFeature, drawDoor, qaStep"
+    },
+    {
+     "file": "public/js/qa-treehouse.js",
+     "symbol": "expandQaTreehouse"
+    }
+   ],
+   "why": "Austin 2026-12-05: restore the treehouse as a third kind of home, testable in solo, not purchasable until a later release; its discovery path and price undecided. Ours: the test spot (Doon Way x 760, the Ground 01 house gf07: flat forest floor, and the Doon quarter Realty listed the forest's treehouses from), the save slice ({ v: 1, held }), the QA links and their steps, the For Sale board shown only by ?qa=treehouse-sale (DoorView.as 228-232's board, Glitch's own art), the door's Enter and look verbs, and clearing it into a Moving Box. The online page reads, writes and draws none of it.",
+   "ruling": "",
+   "rows": [
+    "G1376"
+   ]
   }
  ]
 }

@@ -43,12 +43,12 @@ import { untradeableReason, addToGoods } from '../public/js/trade.js?v=79c6ea5b'
 import { giveReason, boxReason } from '../public/js/gifts.js?v=5e86404e';
 import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=40209326';
 import { shareReason } from '../public/js/drops-mp.js?v=5d9faaf4';
-import { canSellClass } from '../public/js/home-street-mp.js?v=cb364637';
+import { canSellClass } from '../public/js/home-street-mp.js?v=aec5082b';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=2b5adbea';
 import { auctionable } from '../public/js/auctions.js?v=8067c85f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=e75b9e83';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=b822ab6e';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=fbb12a9d';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=75b7227d';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=2332f989';
 import { page } from './social-fake-dom.js';
 
@@ -258,8 +258,8 @@ describe('4. placing it in Decorate', () => {
   it('is never placed on a Tower floor, and a Tower floor\'s tray leaves it out', () => {
     const src = read('public/js/features/homes-feature.js');
     assert.match(src, /if \(classTsid === HOUSE_RADIO_CLASS && inTower\(\)\) \{\n\s+engine\.toast\?\.\(HOUSE_RADIO_TEXT\.towerNo, 2600\);\n\s+return;/);
-    // (nor in your apartment, js/apartment.js)
-    assert.match(src, /filter\(\(row\) => !\(\(inTower\(\) \|\| inApartment\(\)\) && row\.classTsid === HOUSE_RADIO_CLASS\)/);
+    // (nor in your apartment, js/apartment.js, nor your treehouse, js/treehouse.js: `away`)
+    assert.match(src, /const away = inApartment\(\) \|\| inTreehouse\(\);\n\s+const list = listPlaceable\(decor, engine\.inv\)\.filter\(\(row\) => !\(\(inTower\(\) \|\| away\) && row\.classTsid === HOUSE_RADIO_CLASS\)/);
   });
 
   it('a house file cannot make one', () => {
