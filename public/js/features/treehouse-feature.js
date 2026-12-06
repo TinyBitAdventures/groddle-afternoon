@@ -3,8 +3,8 @@
  * the treehouses to this release?").
  *
  * - The quarter: Doon Way Treehouses (js/treehouse-quarter.js), the 1100 block's seven lots on branch-board
- *   porches up in the pines, a street of the index (tools/build-treehouse-quarter.mjs). Doon Way gets its
- *   signpost to it as it loads (prepareStreet), solo and online. Never on the map.
+ *   porches up in the pines, a street of the index, with Doon Way's QUARTER signpost to it in Doon Way's own
+ *   file (tools/build-treehouse-quarter.mjs). Never on the map.
  * - Its lots, drawn as street doors are (js/door-view.js buildDoorSprite): yours plain ("Enter your treehouse",
  *   "Sell this treehouse", your name shown or hidden on its door); another's plain with "Owned by <name>" (a
  *   visit: Knock on the door, or Go inside with a key to their house: neighbours-mp-feature visitTreehouse);
@@ -47,12 +47,11 @@ import {
   treehouseQaAsk,
   treehouseSliceSave,
 } from '../treehouse.js?v=556f845f';
-import { floorYAt, lotDoorSpot, quarterLot, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=1387b75d';
+import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=1387b75d';
 import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=d01021d0';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
-const SIGN_ID = 'signpost_treehouses';
 /** How often an online page asks the site what it holds when nothing else asked (ms). */
 const HELD_GAP_MS = 120000;
 const QUARTER_TEXT_OFF = 'The Quarter can not be reached right now.'; // quarter.go quarterTextOff
@@ -613,13 +612,6 @@ export const treehouseFeature = {
     if (multiplayer(engine) && slice.held?.qa) slice = { ...slice, held: null };
     if (slice.held) blockStreet(slice.held.street);
     publish(engine);
-  },
-
-  /** Doon Way's signpost to the quarter (both modes; never on the map). */
-  prepareStreet(street) {
-    if (!street || !isParent(street.tsid) || !Array.isArray(street.platforms) || !street.bounds) return;
-    if ((street.signposts || []).some((s) => s.id === SIGN_ID)) return;
-    street.signposts = [...(street.signposts || []), treehouseQuarterSignpost(street)];
   },
 
   /** A reload saved on round 2's one street: its lots are the 1100 block's. */

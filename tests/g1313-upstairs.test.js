@@ -221,7 +221,7 @@ describe('the realtime server: every floor of the house is the house (homes.go)'
     assert.match(homes, /func homeOwner\(street string\) \(owner int64, house bool\) \{\n\tif o, _ := houseFloorOwner\(street\); o > 0 \{\n\t\treturn o, true/);
     assert.doesNotMatch(homes, /An upper house floor is the owner's own room \(G153\): nobody else joins it/);
     // (and the apartment's street, js/apartment.js: the owner's walk-outs reach it too)
-    assert.match(homes, /for _, street := range (houseStreets\(id\)|append\(houseStreets\(id\), apartmentStreet\(id\)\)) \{/);
+    assert.match(homes, /for _, street := range (houseStreets\(id\)|append\(houseStreets\(id\), apartmentStreet\(id\)(, treehouseStreet\(id\))?\)) \{/);
     const drops = readFileSync(serverPath('drops.go'), 'utf8');
     assert.match(drops, /dropFloorSiteRe = regexp\.MustCompile\(`\^HOUSE-\(\[1-9\]\[0-9\]\{0,17\}\)-\(\[12\]\)\$`\)/);
     // The Go tests: TestEveryFloorOfTheHouseIsTheHouse, TestLetInAndSummonedVisitorsGoUpstairs,

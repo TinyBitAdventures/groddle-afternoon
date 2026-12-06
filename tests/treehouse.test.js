@@ -68,14 +68,14 @@ const {
   treehouseWayThere,
 } = await import('../public/js/treehouse.js?v=556f845f');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=8c42cc3c');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=00498b3f');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ddb61426');
 const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=28474d0c');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=60e65192');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=066b6528');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=1387b75d');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=1387b75d');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, LISTING_SEEDS, LIST_MAX, LIST_MIN, fnv1a, heldKey, isListed, listingCount, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=d01021d0');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
@@ -258,14 +258,13 @@ describe('Doon Way Treehouses: one block of seven lots, a street of the index', 
   it('the built blocks are current (tools/build-treehouse-quarter.mjs) and in the street index, never in the Quarters', () => {
     const files = buildTreehouseQuarter();
     for (const [f, text] of Object.entries(files)) assert.equal(text, readFileSync(join(root, 'public/assets/streets', f), 'utf8'), f);
-    assert.deepEqual(treehouseQuarterStreet(doonCopy(), TREEHOUSE_BLOCKS[0]), QUARTER);
+    assert.deepEqual(treehouseQuarterStreet({ ...doonCopy(), signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }, TREEHOUSE_BLOCKS[0]), QUARTER);
     assert.equal(TREEHOUSE_BLOCKS.length, 1);
     assert.equal(TREEHOUSE_LOTS.length, 7, 'Austin 2026-12-06: "Doon Way Treehouses with 7 lots"');
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     assert.equal(index.streets[BLOCK].file, `assets/streets/${BLOCK}.json`);
     assert.ok(!QUARTERS.some((q) => q.label === TREEHOUSE_QUARTER.label), 'not one of the Quarters');
-    assert.ok(!readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8').includes('GTRDW'), "Doon Way's file is as archived");
   });
 
   it("its `quarter` is the site's and the realtime server's: kind treehouse, 2,000 currants, the seven lots", () => {
@@ -279,24 +278,19 @@ describe('Doon Way Treehouses: one block of seven lots, a street of the index', 
     assert.equal(treehouseWayThere(BLOCK, 1120), null);
   });
 
-  it("Doon Way's signpost to it in both modes, once; the block's way back lands beside it", () => {
-    for (const mode of ['solo', 'multiplayer']) {
-      const doon = doonCopy();
-      treehouseFeature.prepareStreet(doon, streetEngine({ mode }));
-      treehouseFeature.prepareStreet(doon, streetEngine({ mode }));
-      const signs = doon.signposts.filter((s) => s.id === 'signpost_treehouses');
-      assert.equal(signs.length, 1, mode);
-      assert.equal(signs[0].x, TREEHOUSE_QUARTER.parentSignX);
-      assert.equal(signs[0].y, floorYAt(DOON.platforms, TREEHOUSE_QUARTER.parentSignX), "on Doon Way's floor");
-      assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [[`L${BLOCK.slice(1)}`, 'Doon Way Treehouses, 1100 block']]);
-      assert.equal(signs[0].connects[0].arrive.x + DOON.bounds.l, QUARTER.signposts[0].x + 110, "by the block's own signpost");
-    }
+  it("Doon Way's QUARTER signpost to it is in Doon Way's own file, once; the block's way back lands beside it", () => {
+    const signs = DOON.signposts.filter((s) => s.id === 'signpost_treehouses');
+    assert.equal(signs.length, 1);
+    assert.deepEqual(signs[0], treehouseQuarterSignpost({ ...DOON, signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }), 'as built');
+    assert.equal(signs[0].x, TREEHOUSE_QUARTER.parentSignX);
+    assert.equal(signs[0].y, floorYAt(DOON.platforms, TREEHOUSE_QUARTER.parentSignX), "on Doon Way's floor");
+    assert.deepEqual(signs[0].quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 1 });
+    assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [[`L${BLOCK.slice(1)}`, 'Doon Way Treehouses, 1100 block']]);
+    assert.equal(signs[0].connects[0].arrive.x + DOON.bounds.l, QUARTER.signposts[0].x + 110, "by the block's own signpost");
+    assert.equal(DOON.stats.signpostCount, DOON.signposts.length);
     const back = QUARTER.signposts[0].connects[0];
     assert.equal(back.tsid.slice(1), TREEHOUSE_QUARTER.parent.slice(1));
     assert.equal(back.arrive.x + DOON.bounds.l, TREEHOUSE_QUARTER.parentSignX + 90);
-    const other = { ...doonCopy(), tsid: 'GA5101HF7F429V5' };
-    treehouseFeature.prepareStreet(other, streetEngine());
-    assert.ok(!other.signposts.some((s) => s.id === 'signpost_treehouses'));
     // Round 2's street goes to the 1100 block.
     assert.equal(treehouseFeature.enterGate(LEGACY_TREEHOUSE_TSID)?.tsid, BLOCK);
     assert.equal(treehouseFeature.reloadLocation({ tsid: LEGACY_TREEHOUSE_TSID, x: 1, y: 2 })?.tsid, BLOCK);

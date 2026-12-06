@@ -268,7 +268,8 @@ describe('one lot per player across blocks (pols_canBuy has_other)', () => {
 describe('the next block is data, not code', () => {
   it('the server and site name no block; the server\'s data lists both from the street JSON', () => {
     const data = quartersData();
-    assert.deepEqual(Object.keys(data.streets), QUARTER_BLOCKS.map((b) => b.tsid).sort());
+    // + Doon Way Treehouses' block (js/treehouse.js, 2026-12-06: kind treehouse, not one of QUARTERS).
+    assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1'].sort());
     assert.deepEqual(data.streets[B1200.tsid], { label: 'Marylpole Mount Quarter, 1200 block', kind: 'lot', lots: blockLots(B1200) });
     if (HAS_SERVER) {
       assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');

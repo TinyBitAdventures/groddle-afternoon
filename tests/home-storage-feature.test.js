@@ -107,7 +107,7 @@ describe('it joins the house and the furniture sales without a second hit box', 
   it('no targets while Decoration or Cultivation Mode is on (the builder keeps its own Display)', () => {
     assert.match(feature, /const editing = w === 'own' && ownState\(\)\.mode;/);
     // Apartment keys (2026-11-30): in the apartment its key opens the cabinets, and its boxes sell to nobody.
-    assert.match(feature, /const selectable = !editing && \(owner \|\| \(isSdbClass\(row\.classTsid\) && !visit\?\.apartment\) \|\| \(visit\?\.key && visit\.tower == null\)\);/);
+    assert.match(feature, /const selectable = !editing && \(owner \|\| \(isSdbClass\(row\.classTsid\) && !visit\?\.apartment && !visit\?\.treehouse\) \|\| \(visit\?\.key && visit\.tower == null\)\);/);
   });
 });
 
