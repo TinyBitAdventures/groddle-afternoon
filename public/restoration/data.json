@@ -1282,8 +1282,8 @@
    "group": "late",
    "name": "Fortune Cookies, Plates of Beans and other small things",
    "status": "source",
-   "blurb": "Put a written note in a Fortune Cookie and break it for a Fortune to read, type /beans in Local chat for a Plate of Beans to overthink (again and again, each time with one more \"really\"), turn a Great Hog Haul Ticket into the Hog Haul, chop Wood Trees with the Class Axe, and hit the Balls on Plexus and Nandu Pitha. Their verbs, words, numbers and art come from the source. Only the three numbers behind the Ball’s hit survive, not what the game did with them, so the way it flies and bounces is reimagined.",
-   "multiplayer": null,
+   "blurb": "Put a written note in a Fortune Cookie and break it for a Fortune to read, type /beans in Local chat for a Plate of Beans to overthink (again and again, each time with one more \"really\"), turn a Great Hog Haul Ticket into the Hog Haul, chop Wood Trees with the Class Axe, and hit the Ball on Plexus. Their verbs, words, numbers and art come from the source. Only the three numbers behind the Ball’s hit survive, not what the game did with them, so the way it flies and bounces is reimagined. The Ball on Nandu Pitha is ours: the “Ball” listed there in the archived world data was a player, not an object.",
+   "multiplayer": "The Balls on Plexus and Nandu Pitha are the street’s: everyone there sees the same ball and can kick it to each other.",
    "spot": null,
    "evidence": [
     "public/js/small-items.js",
@@ -1371,7 +1371,7 @@
  },
  "back": 76,
  "possible": 77,
- "multiplayer": 42,
+ "multiplayer": 43,
  "quests": {
   "total": 445,
   "story": 245,
@@ -2801,7 +2801,7 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5355,
+  "commits": 5356,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2906,6 +2906,6 @@
    }
   ]
  },
- "tests": 1976,
- "generatedAt": "2026-12-05"
+ "tests": 1977,
+ "generatedAt": "2026-12-06"
 }

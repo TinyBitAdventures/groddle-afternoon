@@ -58,7 +58,7 @@ export const PLAY_ROUTES = Object.freeze({
   artifacts: `${BASE}&artifactdemo=rocks`,
   'door-drink': `${BASE}&doordrinkdemo=1`,
   crabs: `${BASE}&crabdemo=1&crabblocks=3`,
-  // A Ball beside you to hit (the real ones are on Plexus and Nandu Pitha).
+  // A Ball beside you to hit (Glitch's is on Plexus; the one on Nandu Pitha is ours).
   'small-items': `${BASE}&smallitemdemo=ball`,
   // Beside a Fruit Tree with its first story offered (convodemo meets its level and shrine terms, dev offer rules).
   conversations: `${BASE}&convodemo=brief_thoughts_of_the_fruit_tree_1`,

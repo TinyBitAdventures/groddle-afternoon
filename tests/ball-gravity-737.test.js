@@ -4,7 +4,8 @@
  * away and then stopped". Austin's ruling: it flies by the street's gravity. Glitch's ball.js called
  * apiHitTheBall(200, 10, 0.5), whose engine code is lost, so 200 px is the normal-gravity hit; the
  * same knock under less gravity carries farther, higher and longer (a launch's range and height go
- * as 1/g). It stays inside the street, and online each player keeps their own ball.
+ * as 1/g). It stays inside the street. Since 2026-12-06 (lane ball1206) online the ball is the
+ * street's (the server's balls.go sends the flight; tests/ball-shared-1206.test.js).
  * Run: node --test tests/ball-gravity-737.test.js
  */
 import { describe, it } from 'node:test';
@@ -12,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BALL_HIT, ballHitPose, planBallHit } from '../public/js/small-items.js?v=0b9ea3fa';
+import { BALL_HIT, ballHitPose, planBallHit } from '../public/js/small-items.js?v=55744f88';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const read = (rel) => readFileSync(join(here, '..', rel), 'utf8');
@@ -63,12 +64,13 @@ describe('#737 the Ball flies by the street\'s gravity', () => {
     assert.ok(flight(planBallHit(3000, 2900, { ...wide, gravity: 1 })) <= BALL_HIT.distance * 5);
   });
 
-  it('the hit reads the street\'s gravity (location events), its ceiling, and nothing goes online', () => {
+  it('the hit reads the street\'s gravity (location events) and its ceiling, solo and online', () => {
     const feature = read('public/js/features/small-items-feature.js');
     const hit = feature.slice(feature.indexOf('export function hitBall('), feature.indexOf('function tickBall('));
     assert.match(hit, /gravity: engine\.query\?\.\('streetGravity', engine\)/);
     assert.match(hit, /maxLift:/);
-    assert.doesNotMatch(hit, /realtime|send\(|broadcast/);
+    const leg = feature.slice(feature.indexOf('function applyLeg('), feature.indexOf('function takeLeg('));
+    assert.match(leg, /gravity: engine\.query\?\.\('streetGravity', engine\)/);
     const events = read('public/js/features/location-events-feature.js');
     assert.match(events, /\n  streetGravity\(engine\) \{/);
   });
