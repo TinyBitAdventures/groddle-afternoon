@@ -10,7 +10,8 @@
  *    sales), cultivation prototypes (CULTIVATION_CLASSES, js/home-cultivation.js),
  *    the Tower (js/home-tower.js), bags (js/pack-slots.js BAG_DEFS,
  *    js/bag-names.js, js/elemental-pouch.js), party packs (js/party-spaces.js)
- *    door keys (the locked doors in assets/streets/G*.json, js/doors.js) and
+ *    door keys (js/door-key-opens.js: the locked doors in assets/streets/G*.json, hidden ones
+ *    unnamed, tools/build-door-key-opens.mjs) and
  *    street projects (assets/content/street-jobs.json: the item and work
  *    requirements of every project class a street, an upgrade or a yard
  *    restoration runs, js/street-jobs.js), on every item they name.
@@ -21,7 +22,7 @@
  *
  * Lines are plain text (the page escapes them); our own words, no em-dashes.
  */
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -70,6 +71,7 @@ export async function loadUses(root) {
     J('home-tower.js'), J('pack-slots.js'), J('pack-slots-data.js'), J('party-spaces.js'), J('home-street-mp.js'), J('bag-names.js'),
     J('doors.js'), J('elemental-pouch.js'),
   ]);
+  const keyOpens = await J('door-key-opens.js');
   const curated = readCurated();
   const gen = new Map();
 
@@ -175,27 +177,12 @@ export async function loadUses(root) {
     ]);
   }
 
-  // Door keys: every locked door in the streets that takes each key (js/doors.js checkDoorEntry uses one key a trip).
-  const streetsDir = join(pub, 'assets', 'streets');
-  const doorsByKey = new Map();
-  for (const f of readdirSync(streetsDir).filter((x) => /^G[A-Z0-9]+\.json$/.test(x)).sort()) {
-    const street = JSON.parse(readFileSync(join(streetsDir, f), 'utf8'));
-    for (const door of doors.visibleDoors(street)) {
-      if (!door.key_id || !doors.doorDestination(door, { rng: () => 0 })) continue;
-      // #959: a random-destination door (a tower basement's) shows Glitch's own words for it.
-      const to = door.destinations?.length ? doors.DOOR_TEXT.unknown : door.connect?.label || 'somewhere else';
-      const text = `from ${street.label}${street.hubName ? ` (${street.hubName})` : ''} to ${to}`;
-      if (!doorsByKey.has(door.key_id)) doorsByKey.set(door.key_id, []);
-      if (!doorsByKey.get(door.key_id).includes(text)) doorsByKey.get(door.key_id).push(text);
-    }
-  }
+  // Door keys (#1040): the generated "Opens:" line (js/door-key-opens.js; a hidden door is not named),
+  // and a trip through uses one key (js/doors.js checkDoorEntry).
   for (const key of Object.keys(doors.DOOR_KEYS)) {
-    const list = doorsByKey.get(Number(key)) || [];
-    if (!list.length) continue;
-    gen.set(doors.doorKeyClass(key), [
-      `Opens the locked ${list.length === 1 ? 'door' : 'doors'} ${list.join('; ')}.`,
-      'Each trip through a locked door uses up one key.',
-    ]);
+    const opens = keyOpens.doorKeyOpensText(Number(key));
+    if (!opens) continue;
+    gen.set(doors.doorKeyClass(key), [opens, 'Each trip through a locked door uses up one key.']);
   }
 
   // Street projects: which items and tools the playable project classes ask for.

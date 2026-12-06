@@ -45,7 +45,7 @@ import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=27d96846';
 import { isStandable, worldToScreen } from '../street-model.js?v=c2032552';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { hellFeature } from './hell-feature.js?v=00c80cb5';
-import { questRoomConverse } from './quest-instances-feature.js?v=6b1e6e15';
+import { questRoomConverse } from './quest-instances-feature.js?v=8d269521';
 import {
   CONTRABAND,
   CONTRABAND_ITEM,

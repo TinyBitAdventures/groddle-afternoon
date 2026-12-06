@@ -11094,6 +11094,37 @@
    "why": "Glitch kept the bubble over the crab until answered or the 30 s timeoutRequest (dont_take_focus ignores required_distance). #1041: the call-out followed the player; now it stays over the crab and closes when they leave.",
    "ruling": "Austin 2026-12-06",
    "rows": []
-  }
+  },
+ {
+  "id": "key-opens-hint",
+  "title": "Each coloured door key says what it opens: an \"Opens:\" line after Glitch's own description on the key's Get Info card and Encyclopedia page, a short one on its pack card and under each key in the Keycutter Tonic's key menu; a door on a street with no road to it, or on a hidden floor, is only \"a hidden door\"",
+  "kind": "UI",
+  "status": "kept",
+  "ruling": "Austin 2026-12-06 (#1040)",
+  "where": [
+   {
+    "file": "tools/build-door-key-opens.mjs",
+    "symbol": "opensWords"
+   },
+   {
+    "file": "public/js/door-key-opens.js",
+    "symbol": "doorKeyOpensText"
+   },
+   {
+    "file": "public/js/item-info.js",
+    "symbol": "itemInfoCard"
+   },
+   {
+    "file": "public/js/features/potions-feature.js",
+    "symbol": "runPotionVerb"
+   },
+   {
+    "file": "tools/catalog/uses.mjs",
+    "symbol": "loadUses"
+   }
+  ],
+  "why": "#1040: the Keycutter Tonic seemed pointless because nothing told a player what a key is for. Glitch's door_key_N descriptions (items/door_key_1..12.js) never named a door; players learned it from the fan wiki. The lines are built from every keyed door in the street data (key_id N opens door_key_N, players/inc_items.js has_key); Glitch's descriptions are kept word for word.",
+  "rows": []
+ }
  ]
 }

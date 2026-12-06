@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d470f1b3';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=28e531ca';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=21aab447';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1249,10 +1249,11 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=12248c09';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=cd44ac6e';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=90e6410e';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=d42db8f4';
+import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ea176df7';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=8b28d02c';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -2077,6 +2078,8 @@ function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
     growSec: seed ? Math.round((seed.grow1Ms + seed.grow2Ms) / 1000) : 0,
     use,
     bonusImg,
+    // #1040: a door key says which doors it opens, after Glitch's own description.
+    opens: doorKeyOpensText(cls),
   });
 }
 
@@ -6631,6 +6634,8 @@ function renderPackPopover(classTsid, anchor = null) {
   if (pop.hidden) closeWorldMenusForPack();
   pop.hidden = false;
   pop.dataset.vmDefault = plainWords(slot.desc || 'A thing from Ur.');
+  // #1040: a door key's short "Opens:" line under its description (the whole line is in Get Info).
+  const keyOpens = doorKeyOpensShort(classTsid);
   pop.dataset.vmLevel = level === 'sub' ? `sub:${subVerb.id}` : level === 'count' ? `count:${countVerb.id}` : level;
   // ENCYC: the card's "In the Encyclopedia" when the item has a page (GetInfoDialog.as 142-163: "See in Encyclopedia").
   const markup = `
@@ -6648,6 +6653,7 @@ function renderPackPopover(classTsid, anchor = null) {
     ${dropPrompt}
     ${countPrompt}
     <p class="vm-detail pack-pop-desc" aria-live="polite">${escapeHtml(plainWords(slot.desc || 'A thing from Ur.'))}</p>
+    ${keyOpens ? `<p class="pack-pop-opens" data-key-opens>${escapeHtml(keyOpens)}</p>` : ''}
     ${encyclopedia.linkMarkup(encyclopediaItemSubject(classTsid), 'pack-pop-ency')}`;
   // updateHud redraws an open popover on every HUD change (buff timers, energy): rebuilding
   // the same markup swaps the buttons under the pointer and their hover blinks. Same content,

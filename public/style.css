@@ -3609,6 +3609,14 @@ button.play-context-head:focus-visible {
   color: var(--c-sand-44);
   font-size: var(--fs-sm);
 }
+/* #1040: a door key's "Opens:" line under its description (js/door-key-opens.js). */
+.pack-pop-opens {
+  margin: var(--sp-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--fs-s);
+  line-height: 1.35;
+}
+[data-ui="modern"] #pack-popover .pack-pop-opens { padding-inline: calc(2px + var(--sp-4)); }
 /* #503: a tool's mode line (a Hoe's aggressive hoeing), set beside its condition. */
 .pack-tool-mode {
   font-weight: 700;
@@ -4987,6 +4995,9 @@ html[data-street-cards] .quest-dialogue { visibility: hidden; }
   cursor: pointer;
 }
 .quest-dialogue-cancel[hidden] { display: none; }
+/* #1040: a choice's short line under its label (the Keycutter Tonic's "Opens: ..." under each key). */
+.quest-dialogue-card [data-qi-choices] button.has-hint { max-width: 100%; white-space: normal; }
+.quest-dialogue-card [data-qi-choices] .qi-choice-hint { display: inline-block; width: 100%; margin-top: var(--sp-1); font-size: var(--fs-xs); font-weight: var(--fw-regular); line-height: var(--lh-snug); text-decoration: none; opacity: 0.85; }
 /* #107: a long choice list (the Play Cube's "Which memory?") scrolls on its own; its cancel choice
    ("Never mind") is pinned under it, always in view. */
 .quest-dialogue:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-card.qi-pinned {
@@ -16983,6 +16994,7 @@ body.is-booting .touch-controls { display: none; }
 .item-info-main { min-width: 0; }
 .item-info-body p { margin: 0 0 var(--sp-3); font-size: var(--fs-md); }
 .item-info-body .item-info-date { color: var(--text-muted); font-size: var(--fs-sm); }
+.item-info-body .item-info-opens { color: var(--text-muted); }
 .item-info-blocks { list-style: none; margin: var(--sp-4) 0 0; padding: 0; display: grid; gap: var(--sp-2); }
 .item-info-block { display: flex; align-items: flex-start; gap: var(--sp-4); padding: var(--sp-3) var(--sp-4); border-radius: var(--radius-md); font-size: var(--fs-sm); line-height: var(--lh-snug); }
 .item-info-block.is-warn { background: var(--status-danger-soft); color: var(--text-danger); }

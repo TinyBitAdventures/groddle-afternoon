@@ -78,7 +78,7 @@ describe('What it is for', () => {
     // online, against an item with no use at all (the verbs every item has, Find Sellers and the
     // chat link): a lane that adds a use fails here until uses.json says what it is for.
     const inventory = await import('../public/js/inventory.js?v=3be7988a');
-    const { FEATURES } = await import('../public/js/features/index.js?v=28e531ca');
+    const { FEATURES } = await import('../public/js/features/index.js?v=21aab447');
     const PROBE = 'zz_catalog_use_probe';
     inventory.ensureItem(PROBE, { label: 'Probe', baseCost: 10 });
     const verbsOf = (cls, mode) => {
@@ -109,8 +109,10 @@ describe('What it is for', () => {
     assert.match(lines('bag_toolbox_red').lines[0], new RegExp(`holds ${pack.BAG_DEFS.bag_toolbox_red.capacity} tools`));
     assert.match(lines('bag_furniture_cabinet').lines.join(' '), new RegExp(`its ${storage.cabinetDef('bag_furniture_cabinet').capacity} slots`));
     // A key opens the doors whose key_id is its number (js/doors.js checkDoorEntry), and a trip uses one up.
+    // #1040: the generated "Opens:" line (js/door-key-opens.js); Doonboggle Trail, with no road to it, is a hidden door.
     const key1 = lines('door_key_1').lines;
-    assert.match(key1[0], /^Opens the locked doors from Doonboggle Trail \(Gentle Island\) to Ethereal Endeavour/);
+    assert.match(key1[0], /^Opens: a locked door in Corridor Two \(Jethimadh Tower\), into Room 4;.* and a hidden door\.$/);
+    assert.doesNotMatch(key1[0], /Doonboggle|Ethereal/);
     assert.equal(key1[1], 'Each trip through a locked door uses up one key.');
     assert.match(page('musicblock_sb_secret_01'), /The first time you hear this tune it pays 1,000 iMG\./);
     assert.match(page('furniture_chair'), /Set it on the floor of your house, or of a Tower floor, in Decorate mode\./);

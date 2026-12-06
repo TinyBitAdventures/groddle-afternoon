@@ -1371,6 +1371,8 @@
 :root[data-ui="classic"] #pack-popover :is(.vm-key, .vm-lock) { display: none; }
 :root[data-ui="classic"] #pack-popover .vm-row { display: inline-flex; align-items: center; gap: 3px; }
 :root[data-ui="classic"] #pack-popover .vm-row[aria-disabled="true"] { cursor: default; opacity: 0.48; }
+/* #1040: a door key's "Opens:" line under its description, in the footer line's words. */
+:root[data-ui="classic"] #pack-popover .pack-pop-opens { box-sizing: border-box; width: 0; min-width: calc(100% - 10 * var(--cu)); margin: calc(3 * var(--cu)) calc(5 * var(--cu)) 0; font: var(--fs-classic-count)/var(--lh-snug) var(--font-classic-body); color: var(--c-classic-text); }
 /* The pack band (#pack-bar) lets clicks through to the world; the menu over it takes its own (Modern's
    rule is under [data-ui="modern"]): without this a Classic stack's Drop, Back and count went to the street. */
 :root[data-ui="classic"] #pack-popover { pointer-events: auto; }
@@ -2521,6 +2523,8 @@
 :root[data-ui="classic"] .quest-dialogue:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-actions button:is(:hover, :focus-visible),
 :root[data-ui="classic"] #award-screen[data-kind="quest"] .award-next:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
 :root[data-ui="classic"] .quest-dialogue:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-cancel { background: none; border-color: transparent; box-shadow: none; color: var(--c-classic-dialog-text); font-weight: 700; text-decoration: underline; }
+/* #1040: a choice's short line under its label (the Keycutter Tonic's key menu), in the body face. */
+:root[data-ui="classic"] .quest-dialogue-card [data-qi-choices] .qi-choice-hint { font: var(--fs-classic-count)/var(--lh-snug) var(--font-classic-body); }
 /* The quest-complete screen is the box over the live game, not a full screen. */
 :root[data-ui="classic"] #award-screen[data-kind="quest"] { background: none; }
 :root[data-ui="classic"] #award-screen[data-kind="quest"] :is(.award-rays, .award-badge, .award-more) { display: none; }

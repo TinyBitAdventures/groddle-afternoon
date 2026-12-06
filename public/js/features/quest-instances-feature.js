@@ -644,7 +644,8 @@ export function cancelChoice(choices, cancel) {
 /**
  * A conversation in the quest dialogue card. `text` may carry the source
  * `<split butt_txt="..."/>` beats; `choices` replaces the last beat's button
- * with several ([{ label, value }]). Resolves with the chosen value.
+ * with several ([{ label, value, hint? }]; a hint is a short line under the label). Resolves with
+ * the chosen value.
  * `timeout` (source seconds) closes it on its own and resolves with
  * `timeoutValue` or null (G198, js/prompt-timeout.js).
  * `size: 'bubble'` (#356): a one-line conversation as Glitch drew it, a talk bubble no wider than
@@ -701,6 +702,14 @@ function converse(engine, { title = '', kicker = '', text = '', beats = null, ch
         // focus went; with several choices the focused one (the first) answers, as before.
         if (opts.length === 1) b.setAttribute('data-enter-primary', '');
         b.textContent = opt.label;
+        // #1040: a choice may carry a short line under its label (the Keycutter Tonic's "Opens: ..." per key).
+        if (opt.hint) {
+          const hint = document.createElement('span');
+          hint.className = 'qi-choice-hint';
+          hint.textContent = opt.hint;
+          b.appendChild(hint);
+          b.classList.add('has-hint');
+        }
         b.addEventListener('click', () => {
           if (!last) {
             index += 1;
