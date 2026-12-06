@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BEMOAN_VERB, meltSnoCones, snoConesFeature } from '../public/js/features/sno-cones-feature.js?v=a11f8d34';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d1f495fb';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=d93fd1fa';
 import { groundStacks } from '../public/js/ground-stacks.js?v=22792362';
 import { bemoanSnoCone } from '../public/js/sno-cones.js?v=ee56fdb9';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';

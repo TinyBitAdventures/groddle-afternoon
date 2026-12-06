@@ -17,7 +17,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createMinnAccount } from '../public/js/minn-account.js?v=6531d78b';
+import { createMinnAccount } from '../public/js/minn-account.js?v=8a4babb1';
 import { REPORT_PICTURE } from '../public/js/reports.js?v=563c7e0f';
 import {
   DEVICE_KEY,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=4b350386';
+} from '../public/js/phone/companion-data.js?v=82275756';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

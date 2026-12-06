@@ -219,6 +219,8 @@ export function letterRow(letter) {
     attachment: item,
     currants,
     attachmentsClaimed: !goods || letter.collected === true,
+    // mail1206: read on the website is read here.
+    ...(letter.read === true ? { read: true } : {}),
     playerMail: letter.id,
     ...(returned ? {} : { fromId: n0(letter.from?.id) }),
     ...(letter.reply?.text && !returned ? { quote: { text: String(letter.reply.text).slice(0, 500), from: String(letter.reply.from?.name || '').slice(0, 80) } } : {}),

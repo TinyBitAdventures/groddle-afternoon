@@ -23,7 +23,7 @@
 import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=563c7e0f';
 import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=40209326';
 import { addedYouOnly, normalizeList } from '../buddies.js?v=1f136f8a';
-import { letterRow, normalizePlayerMailSlice } from '../player-mail.js?v=ebe3ff8f';
+import { letterRow, normalizePlayerMailSlice } from '../player-mail.js?v=70562124';
 
 /** The player mail feature's save slice (js/features/player-mail-feature.js PLAYER_MAIL_FEATURE_ID). */
 const PLAYER_MAIL_SLICE = 'player-mail';
@@ -213,6 +213,7 @@ export function mailRows(state, now = Date.now()) {
     currants: m.currants,
     collected: m.attachmentsClaimed === true,
     onItsWay: m.express === true && m.inMailbox !== true,
+    playerMail: m.playerMail || null,
   }));
 }
 
@@ -223,9 +224,11 @@ export function mailRows(state, now = Date.now()) {
  * groddle/v1/mail's (null when it could not be read: the save's rows stand).
  * `taken` (takenMailIds) holds the letters the save already has: one read and
  * archived, or deleted, is not in the inbox rows but never comes back as new (#282).
+ * mail1206: the site's read and deleted marks (js/mail-marks.js).
  */
 export function mergePlayerMail(rows, answer, now = Date.now(), taken = null) {
-  const out = Array.isArray(rows) ? rows.map((r) => ({ ...r })) : [];
+  const deleted = new Set((Array.isArray(answer?.deleted) ? answer.deleted : []).map(String));
+  const out = (Array.isArray(rows) ? rows : []).filter((r) => !(r.playerMail && deleted.has(r.playerMail))).map((r) => ({ ...r }));
   const byId = new Map(out.map((r) => [r.id, r]));
   for (const letter of Array.isArray(answer?.letters) ? answer.letters : []) {
     const m = letterRow(letter, { sessionStart: now });
@@ -233,6 +236,7 @@ export function mergePlayerMail(rows, answer, now = Date.now(), taken = null) {
     const have = byId.get(m.id);
     if (have) {
       if (letter.collected) have.collected = true;
+      if (letter.read === true) have.unread = false;
       continue;
     }
     if (taken?.has?.(m.id)) continue;
@@ -242,7 +246,7 @@ export function mergePlayerMail(rows, answer, now = Date.now(), taken = null) {
       text: m.text,
       snippet: snippetOf(m.text),
       at: m.deliveryAt || m.sentAt,
-      unread: true,
+      unread: letter.read !== true,
       item: m.attachment ? { id: m.attachment.classTsid, count: m.attachment.count } : null,
       currants: m.currants,
       collected: m.attachmentsClaimed === true,
