@@ -2808,9 +2808,19 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5413,
+  "commits": 5419,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "no seam where Marylpole Mount Quarter, 1200 block ends: the bank, grass and stones meet"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "The ghost hunt measures Revdyo Rake's shrine where the street really has it"
+   },
    {
     "date": "2026-12-06",
     "kind": "fix",
@@ -2920,16 +2930,6 @@
     "date": "2026-12-05",
     "kind": "new",
     "text": "19 more street ends ship from the ext6 leftovers, cleared by OWN COLOURS, ANY SCREEN"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "The edge sweep can give a slow street longer to come to rest at its end (--wait-ms)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Past a street extension, a colour the street shows at another gate screen is its own (OWN COLOURS, ANY SCREEN)"
    }
   ]
  },
