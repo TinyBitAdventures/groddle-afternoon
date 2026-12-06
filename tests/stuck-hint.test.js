@@ -15,8 +15,8 @@ import { STUCK_TEXT, bareCommand, slashPlan } from '../public/js/slash-commands.
 import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=f5bce76b';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
 import { TRAP_JUMPS, renderTraps, trapLinesOf } from '../tools/ecology/build-street-traps.mjs';
-import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=780a1110';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=7dd92f67';
+import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=e9a52d48';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=62a956ce';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEVEL_3_WEST = 'GLI107JLRU11EM2';

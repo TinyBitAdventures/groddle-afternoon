@@ -22,8 +22,8 @@ import { physicsMultipliers } from '../public/js/location-events.js?v=961d1578';
 import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=17bb6927';
 import { NO_UPGRADE_PHYSICS_STREETS, ignoresUpgradePhysics, remakeMovementMultipliers } from '../public/js/imagination.js?v=1bdfd77c';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=534ada94';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=780a1110';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=7dd92f67';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=e9a52d48';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=62a956ce';
 import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=03a37b81';
 import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=89ed7790';
 

@@ -36,7 +36,7 @@ import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMA
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=6c28eb4a';
 import { physicsMultipliers } from '../location-events.js?v=961d1578';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
-import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=6f5a3b6a';
+import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=94caf7b0';
 
 export const STAND_STEP = 8;
 export const JUMP_STEP = 16;
