@@ -4540,6 +4540,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
       const holder = new PIXI.Container();
       holder.label = `street-ext-${layer.id}`;
       holder.zIndex = ext.zIndex;
+      // #749: tinted with its layer by the sky clock (setSkyLook), never as a layer of its own.
+      holder.skyTintOf = lc;
       holder.eventMode = 'none';
       const clip = new PIXI.Graphics();
       clip.rect(lw, -EXT_CLIP_FAR, EXT_CLIP_FAR, EXT_CLIP_FAR * 2).fill(0xffffff);
@@ -4794,12 +4796,21 @@ export function buildStreetView(street, PIXI, opts = {}) {
     } else if (skyStars) {
       skyStars.visible = false;
     }
-    const far = root.children.filter((c) => c !== skyView && c !== skyMeteors && c.label !== 'ground-skirt' && (c.edgeOf || c.skyTintOf || c).zIndex < 0);
-    const zs = far.map((c) => (c.edgeOf || c.skyTintOf || c).zIndex);
+    // NIGHT PAST THE END (#940, lane ext8): a street extension's layer (holder or container) takes
+    // its own layer's tint, so the middleground's copies stay untinted as the middleground does; the
+    // backstop is the ground's colour and stays untinted as the ground skirt does. Counted as far
+    // layers (backstop at -1050), they took the night's full far tint past the end and flattened the
+    // real far layers' depth on every extended street.
+    const owner = (c) => {
+      const o = c.edgeOf || c.skyTintOf || c;
+      return o.extOf || o;
+    };
+    const far = root.children.filter((c) => c !== skyView && c !== skyMeteors && c.label !== 'ground-skirt' && c.label !== 'street-ext-backstop' && owner(c).zIndex < 0);
+    const zs = far.map((c) => owner(c).zIndex);
     const zMin = Math.min(...zs);
     const zMax = Math.max(...zs);
     for (const c of far) {
-      const z = (c.edgeOf || c.skyTintOf || c).zIndex;
+      const z = owner(c).zIndex;
       c.tint = next ? farLayerTint(next.art, zMax > zMin ? (zMax - z) / (zMax - zMin) : 1) : 0xffffff;
     }
     return true;

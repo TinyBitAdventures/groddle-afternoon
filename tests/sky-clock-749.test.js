@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildStreetView } from '../public/js/street-render.js?v=c5da2923';
+import { buildStreetView } from '../public/js/street-render.js?v=9d2bdfbd';
 import {
   NO_SKY_HUBS,
   farLayerTint,
@@ -72,7 +72,7 @@ function fakePixi() {
     circle() { this.circles += 1; return this; }
     clear() { this.circles = 0; return this; }
   }
-  for (const verb of ['rect', 'fill', 'ellipse', 'roundRect', 'moveTo', 'lineTo', 'stroke']) {
+  for (const verb of ['rect', 'fill', 'ellipse', 'roundRect', 'moveTo', 'lineTo', 'stroke', 'poly']) {
     Graphics.prototype[verb] = function chain() { return this; };
   }
   class Sprite extends Container {
@@ -113,10 +113,10 @@ function withDocument(fn) {
   }
 }
 
-function buildView(tsid) {
+function buildView(tsid, streetExt = null) {
   const s = street(tsid);
   const PIXI = fakePixi();
-  const root = withDocument(() => buildStreetView({ ...s, signposts: [] }, PIXI, { available: new Set() }));
+  const root = withDocument(() => buildStreetView({ ...s, signposts: [] }, PIXI, { available: new Set(), streetExt }));
   root.updateParallax(0, 0, 1000, 600, 732);
   return { s, root };
 }
@@ -161,6 +161,24 @@ describe('#749: an outdoor street\'s own sky follows the clock', () => {
     assert.equal(root.skyView.children.find((c) => c.label === 'sky-stars').visible, false);
     for (const lc of root.layerContainers) assert.equal(lc.tint, 0xffffff, lc.label);
     assert.equal(root.skyLookNow(), null);
+  });
+
+  it('#940 at night: past the end the extension keeps its own layer\'s tint and the backstop none, and the far layers their depth', () => {
+    const MARYLPOLE = 'GQRMM1200BLOCK1';
+    const ext = JSON.parse(read(`public/assets/street-ext/${MARYLPOLE}.json`));
+    const plain = buildView(MARYLPOLE);
+    const { s, root } = buildView(MARYLPOLE, ext);
+    for (const v of [plain.root, root]) v.setSkyLook(skyLook(s.gradient.top, s.gradient.bottom, NIGHT));
+    const byLabel = (v) => Object.fromEntries(v.children.filter((c) => c.zIndex < 0 && c.label && !/^street-ext/.test(c.label)).map((c) => [c.label, c.tint]));
+    assert.deepEqual(byLabel(root), byLabel(plain.root), 'the far layers are tinted as on the street without an extension');
+    const far = root.layerContainers.filter((lc) => lc.zIndex < 0 && !lc.extOf).sort((a, b) => a.zIndex - b.zIndex);
+    assert.ok(luma(far[0].tint) < luma(far.at(-1).tint) - 2, `the furthest is darker: ${far.map((lc) => luma(lc.tint)).map(Math.round)}`);
+    const holder = root.children.find((c) => c.label === 'street-ext-middleground');
+    assert.ok(holder, 'the middleground\'s extension is drawn');
+    assert.equal(holder.tint, 0xffffff, 'the copies past the end stay as the middleground does');
+    const backstop = root.children.find((c) => c.label === 'street-ext-backstop');
+    assert.ok(backstop, 'the backstop is drawn');
+    assert.equal(backstop.tint, 0xffffff, 'the ground past the end is the ground\'s own colour, as the skirt');
   });
 
   it('the far layers take the tint by depth on Hechey Track (the furthest the most), the front ones none', () => {
