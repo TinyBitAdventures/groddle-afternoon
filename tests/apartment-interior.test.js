@@ -35,7 +35,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=70142731');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=08dad202');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=4aa37c94');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=eecf0afc');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e75b9e83');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=751959ad');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=ec793c2c');
@@ -391,6 +391,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
     _quarterState().lots.set(240, { lot: 240, owner: { id: 7, name: 'Ada' } });
     quarterFeature.onStreetEnter(engine.street, { ...engine, mode: 'solo' });
     _quarterState().lots.set(240, { lot: 240, owner: { id: 7, name: 'Ada' } });
+    _quarterAnswered(engine.street.tsid);
     const t = doorOf(engine, 240);
     const verbs = quarterFeature.verbsFor(t, engine);
     assert.deepEqual(verbs.map((v) => v.label), ['Knock on the door']);

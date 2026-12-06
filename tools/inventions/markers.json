@@ -785,6 +785,7 @@
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature), and the apartment": "home-quarter-arm",
     "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
+    "ours: a lot says while its owners are not known yet (ours).": "quarter-owners-pending",
     "remake-own: lots (register G1186; rules, sources and the remake's choices": "shared-quarter-lots"
   },
   "public/js/features/quest-instances-feature.js": {

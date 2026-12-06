@@ -10702,6 +10702,20 @@
    ],
    "why": "#1023 (R50): a cone dropped online lies on the shared ground, so bemoaning it is asked of the realtime server (ground_bemoan, drops_cones.go) and settled there. Glitch had one server and no wait to speak of: sno_cone_blue.js verbs.bemoan 82-98 gave 19 iMG a cone and apiDelete 334-338 took it at once, with no line for a bemoan in flight or a server that could not be reached. Lane cone1205 adds those two lines, in the shape of drops-mp's other one-at-a-time lines; the bemoan itself, its iMG and Glitch's own line are the source's.",
    "rows": []
+  },
+  {
+   "id": "quarter-owners-pending",
+   "title": "An online Quarter block whose owners the site has not answered yet draws each lot's own house with no For Sale sign, says \"Checking who owns this location.\" and offers no Buy until the answer lands",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "ownersPending"
+    }
+   ],
+   "why": "#1031: the client drew a block before the site's GET quarter/<street> answered, so every lot showed For Sale, the viewer's own included, and offered to sell it to them. Glitch had no wait to draw: the server held each house's owner (inc_pols.js pols_setOwner) and DoorView.as 228-232 showed the sign only for for_sale. Lane fix1206 draws the plain lot house with no sign while the owners are unknown (Claude's default pending Austin's word; one function to change).",
+   "rows": []
   }
  ]
 }

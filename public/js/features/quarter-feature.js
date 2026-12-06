@@ -224,8 +224,18 @@ let generation = 0;
 let last = '';
 /** Online: { client, account, off: [unsubscribe] }. */
 let online = null;
+/**
+ * Online: the site's answer in flight, { tsid, gen, promise, again } (#1031: one per street visit; a
+ * request for the street you left never stands in for the one you are on).
+ */
 let fetching = null;
 let fetchedAt = 0;
+/** Online: the block street whose owners `lots` holds, as the site last answered ('' until it has). */
+let lotsFor = '';
+/** #1031: a failed answer is asked again after a short wait, a few times a visit. */
+const RETRY_MS = [1000, 2000, 4000, 8000];
+let retryIn = 0;
+let retries = 0;
 let pending = '';
 /** The block a claim or give-up was sent from, for naming the lot in the answer. */
 let pendingStreet = '';
@@ -259,6 +269,8 @@ function publish(engine) {
   engine.setData?.('quarterLots', lotsKey(lots));
   engine.setData?.('quarterMine', String(lotOf(lots, myId(engine)) || 0));
   engine.setData?.('quarterLast', last);
+  // QA (#1031): '1' while the block's owners are not known yet.
+  engine.setData?.('quarterPending', ownersPending(engine) ? '1' : '');
 }
 
 function tell(engine, line, ms = 3600) {
@@ -329,8 +341,9 @@ function plateText(PIXI, text) {
  * once claimed (Glitch's quarter.js create_pols_from_markers 91-113 made each lot's house from its
  * marker, and buying it, inc_pols.js pols_buyHouse / pols_setOwner 65-123, changed only its owner).
  */
-export function lotArt(spot, row) {
-  const sale = row ? null : doorSaleArt(spot?.sprite);
+export function lotArt(spot, row, pending = false) {
+  // #1031: no sign while the owners are not known yet (ownersPending).
+  const sale = row || pending ? null : doorSaleArt(spot?.sprite);
   return sale || `${DECO_BASE}${spot?.sprite}.png`;
 }
 
@@ -339,7 +352,8 @@ function lotView(engine, at) {
   // The lots are in world space; the entity layer is in screen space (x - bounds.l, y - bounds.t), as doors are.
   const B = engine.street?.bounds || { l: 0, t: 0 };
   const spot = { ...at, x: at.x - B.l, y: at.y - B.t };
-  const row = lots.get(spot.lot) || null;
+  const unknown = ownersPending(engine);
+  const row = unknown ? null : lots.get(spot.lot) || null;
   // One value for the picture and the lines (#790, #807).
   const own = drawnHouse(spot, row);
   let art;
@@ -366,7 +380,7 @@ function lotView(engine, at) {
       art._worldHitH = top;
     }
   } else {
-    const tex = textureFromUrl(lotArt(spot, row));
+    const tex = textureFromUrl(lotArt(spot, row, unknown));
     art = new PIXI.Sprite(tex);
     anchorBottomCentre(art, 'deco');
     const mirror = lotMirrored(row);
@@ -411,7 +425,7 @@ function lotView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(spot.lot, engine.street?.tsid),
-    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${ownedLine(engine, row)}` : QUARTER_TEXT.forSale,
+    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${ownedLine(engine, row)}` : unknown ? CHECKING_TEXT : QUARTER_TEXT.forSale,
     sprite: art,
     quarterLot: spot.lot,
   });
@@ -427,9 +441,10 @@ function lotView(engine, at) {
  */
 function apartmentView(engine, at) {
   const { PIXI } = engine;
-  const row = lots.get(at.lot) || null;
+  const unknown = ownersPending(engine);
+  const row = unknown ? null : lots.get(at.lot) || null;
   const sale = engine.decoViews?.get?.(`apt_sale_${at.lot}`) || null;
-  if (sale && !sale.destroyed) sale.visible = !row;
+  if (sale && !sale.destroyed) sale.visible = !row && !unknown;
   const T = quarterTextFor(engine.street?.tsid);
   const B = engine.street?.bounds || { l: 0, t: 0 };
   const tex = textureFromUrl(`${DECO_BASE}${at.sprite}.png`);
@@ -458,7 +473,7 @@ function apartmentView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(at.lot, engine.street?.tsid),
-    subtitle: row ? ownedLine(engine, row, T) : T.forSale,
+    subtitle: row ? ownedLine(engine, row, T) : unknown ? CHECKING_TEXT : T.forSale,
     sprite: hit,
     quarterLot: at.lot,
   });
@@ -592,18 +607,39 @@ function onBlock(engine) {
   return Boolean(engine.street?.quarter && isQuarterTsid(engine.street.tsid));
 }
 
+/**
+ * #1031: online, a block whose owners the site has not answered yet. Its lots draw their own house with
+ * no For Sale sign and offer no Buy until it does (Claude's default pending Austin's word: one place to change).
+ */
+export function ownersPending(engine) {
+  return multiplayer(engine) && onBlock(engine) && lotsFor !== engine.street.tsid;
+}
+/** #1031: what a lot says while its owners are not known yet (ours). */
+const CHECKING_TEXT = 'Checking who owns this location.';
+
 /** The owners and their houses from the site, then redrawn. */
 async function refresh(engine, { force = false } = {}) {
   if (!online || !onBlock(engine)) return null;
-  if (fetching) return fetching;
-  if (!force && Date.now() - fetchedAt < REFRESH_GAP_MS) return null;
   const tsid = engine.street.tsid;
+  // #1031: only this street's own request, from this visit, answers for it; asked again while it is
+  // out (a claim, a give-up, a sign), it asks once more when it lands.
+  if (fetching && fetching.tsid === tsid && fetching.gen === generation) {
+    if (force) fetching.again = true;
+    return fetching.promise;
+  }
+  if (!force && lotsFor === tsid && Date.now() - fetchedAt < REFRESH_GAP_MS) return null;
   const mine = generation;
-  fetching = (async () => {
+  const entry = { tsid, gen: mine, promise: null, again: false };
+  fetching = entry;
+  retryIn = 0;
+  entry.promise = (async () => {
+    let failed = false;
     try {
       const answer = await online.account.quarter(tsid);
-      fetchedAt = Date.now();
       if (mine !== generation || engine.street?.tsid !== tsid) return null;
+      fetchedAt = Date.now();
+      lotsFor = tsid;
+      retries = 0;
       lots = withLooks(normalizeLots(answer?.lots, blockLotNumbers(engine.street)), answer?.lots);
       // #854: a site that keeps an apartment's own show_name says so (src/Quarter.php SIGN_KINDS).
       aptSignOk = Array.isArray(answer?.signKinds) && answer.signKinds.includes('apartment');
@@ -620,13 +656,20 @@ async function refresh(engine, { force = false } = {}) {
       if (any) settleHomestead(engine, any.street);
       draw(engine);
     } catch (err) {
+      failed = true;
       console.warn('[quarter]', err?.message || err);
     } finally {
-      fetching = null;
+      if (fetching === entry) fetching = null;
     }
+    const here = mine === generation && engine.street?.tsid === tsid;
+    // #1031: a deploy window or a Wi-Fi blip: asked again shortly (onTick), a few times a visit.
+    if (failed && here && retries < RETRY_MS.length) retryIn = RETRY_MS[retries++];
+    else if (!failed && here && entry.again) refresh(engine, { force: true });
+    // Landed for a street you have left: the block you are on asks for its own if nothing is out for it.
+    else if (!here && !fetching && ownersPending(engine)) refresh(engine, { force: true });
     return lots;
   })();
-  return fetching;
+  return entry.promise;
 }
 
 function ensureOnline(engine) {
@@ -712,7 +755,7 @@ function freeOnFloor(engine, tsid) {
   const all = blockLots(block).length;
   if (!multiplayer(engine)) return all - (blockOf(slice.apartment.street) === block && slice.apartment.lot ? 1 : 0);
   // The floor you stand on reads the table drawn now.
-  if (blockOf(engine.street?.tsid) === block && fetchedAt) return all - lots.size;
+  if (blockOf(engine.street?.tsid) === block && lotsFor === engine.street.tsid) return all - lots.size;
   const row = floorFree.get(block.tsid);
   return Number.isInteger(row?.free) ? row.free : null;
 }
@@ -772,6 +815,7 @@ function ask(engine, { title = QUARTER_TEXT.forSale, kicker, text, yes, no, onYe
 
 /** The buy verb: "Buy this lot for 4,000 currants?", then the claim (a lot with no price claims at once). */
 function askBuy(engine, lot) {
+  if (ownersPending(engine)) return tell(engine, CHECKING_TEXT);
   const street = engine.street?.tsid;
   const why = claimWhy(engine, lot);
   const price = lotPrice(engine.street, lot);
@@ -1415,7 +1459,10 @@ export const quarterFeature = {
     const want = Number(engine.param?.('quarterlot'));
     if (!multiplayer(engine) && isQuarterLot(want, blockLotNumbers(street)) && !slice[homeKind(street.tsid)].lot) slice = { ...slice, [homeKind(street.tsid)]: { street: blockOf(street.tsid).tsid, lot: want, paid: 0 } };
     if (multiplayer(engine)) {
-      // What the last visit knew until the site answers (empty the first time: all For Sale).
+      // What the last visit to this block knew until the site answers; another block's owners say
+      // nothing here, so its lots wait for the site with no For Sale sign (#1031, ownersPending).
+      if (lotsFor !== street.tsid) lots = new Map();
+      retries = 0;
       ensureOnline(engine);
       draw(engine);
       refresh(engine, { force: true });
@@ -1442,6 +1489,7 @@ export const quarterFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    retryIn = 0;
     clearViews(engine);
     if (soloArm) {
       dropSoloArm(engine);
@@ -1451,6 +1499,14 @@ export const quarterFeature = {
 
   onTick(dtMs, now, engine) {
     tickSoloArm(engine);
+    // #1031: a failed answer asked again after its wait.
+    if (retryIn > 0) {
+      retryIn -= Math.max(0, Number(dtMs) || 0);
+      if (retryIn <= 0) {
+        retryIn = 0;
+        refresh(engine, { force: true });
+      }
+    }
   },
 
   verbsFor(target, engine) {
@@ -1460,6 +1516,8 @@ export const quarterFeature = {
     }
     const lot = target?.quarterLot;
     if (!lot) return [];
+    // #1031: nothing to buy or sell until the site says who owns the block's lots.
+    if (ownersPending(engine)) return [{ id: 'quarter_checking', label: 'Checking who owns it', tooltip: CHECKING_TEXT, enabled: false, reason: CHECKING_TEXT, durationMs: 0 }];
     const row = lots.get(lot);
     const T = quarterTextFor(engine.street?.tsid);
     if (!row) {
@@ -1525,6 +1583,11 @@ export function _quarterState() {
   return { slice: { lot: { ...slice.lot }, apartment: { ...slice.apartment } }, lots, held: { lot: { ...held.lot }, apartment: { ...held.apartment } }, views: views.length, pending, last };
 }
 
+/** For tests: the site has answered for this block street (#1031 ownersPending). */
+export function _quarterAnswered(tsid) {
+  lotsFor = String(tsid || '');
+}
+
 export function _resetQuarter() {
   slice = normalizeQuarterSlice(null);
   soloLook = normalizeLotLook(null);
@@ -1535,6 +1598,11 @@ export function _resetQuarter() {
   views = [];
   floorFree.clear();
   online = null;
+  fetching = null;
+  fetchedAt = 0;
+  lotsFor = '';
+  retryIn = 0;
+  retries = 0;
   pending = '';
   last = '';
   held = { lot: noHolding(), apartment: noHolding() };
