@@ -394,3 +394,149 @@ export function foreignShare(before, after, endX, { top = 140, gap = 8, more = [
   for (const b of past) if (!present[b]) miss += 1;
   return miss / past.length;
 }
+
+/**
+ * SLAB (lane ext9, 2026-12-06): flat filled blocks past a street's end. Nightshade Woods' olive slab
+ * (box COVER dropped its ground copies, so the extension's BACKSTOP stood bare 124 to 320 px past the
+ * end at 1920 and 2560) passed every class above: its rows were not one colour end to end, only a block
+ * of them. Two measures, both in world px (geo.ppw: device px per world px), on cells of SLAB_CELL world px:
+ *   - `back`: the backstop as it shows: cells past the end that change when the backstop is hidden
+ *     (`back`, the same view with street-ext-backstop off). The backstop is one flat colour by design,
+ *     there to fill small gaps under the carried ground; a large block of it is the slab.
+ *   - `flat`: the largest block past the end of one even colour (any source), and the largest block of
+ *     that colour, as even, in the street just inside (`inside`): a plain cave wall or water carries on
+ *     as itself; a block with no match inside is new.
+ * Each: { area, w, h, x0 } of the largest block (x0: how far past the end it starts), `area` alone summed
+ * for `back.total`. PURE and self-contained (sweep.mjs runs it in the page).
+ */
+export function slabScore(img, back, geo) {
+  const CELL = 4;
+  const { data, width } = img;
+  const ppw = Number(geo.ppw) || 1;
+  const c = Math.max(2, Math.round(CELL * ppw));
+  const endX = Math.round(geo.endX);
+  const x1 = Math.min(width - 1, Math.round(geo.stripX1));
+  const y0 = Math.max(0, Math.round(geo.y0 || 0));
+  const y1 = Math.min(img.height, Math.round(geo.y1 || img.height));
+  const span = x1 - endX;
+  const out = { back: null, flat: null };
+  if (!(span > c * 4)) return out;
+  const inX0 = Math.max(0, endX - Math.max(span, Math.round(400 * ppw)));
+  const rows = Math.floor((y1 - y0) / c);
+  const grid = (xa, xb) => ({ x0: xa, cols: Math.floor((xb - xa) / c) });
+  const past = grid(endX + 2, x1);
+  const inside = grid(inX0, endX - 2);
+  const s = Math.max(1, Math.floor(c / 4));
+  /** Largest 4-neighbour group of cells where ok(i) and join(i, j). */
+  const groups = (g, ok, join) => {
+    const n = g.cols * rows;
+    const seen = new Uint8Array(n);
+    const found = [];
+    for (let i0 = 0; i0 < n; i0++) {
+      if (seen[i0] || !ok(i0)) continue;
+      seen[i0] = 1;
+      const stack = [i0];
+      let cells = 0;
+      let cx0 = Infinity;
+      let cx1 = -1;
+      let cy0 = Infinity;
+      let cy1 = -1;
+      while (stack.length) {
+        const i = stack.pop();
+        cells++;
+        const cx = i % g.cols;
+        const cy = (i - cx) / g.cols;
+        cx0 = Math.min(cx0, cx);
+        cx1 = Math.max(cx1, cx);
+        cy0 = Math.min(cy0, cy);
+        cy1 = Math.max(cy1, cy);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= g.cols || ny >= rows) continue;
+          const j = ny * g.cols + nx;
+          if (seen[j] || !ok(j) || !join(i, j)) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      found.push({ cells, cx0, cx1, cy0, cy1, i0 });
+    }
+    return found.sort((a, b) => b.cells - a.cells);
+  };
+  const box = (g, b) => (b ? { area: Math.round(b.cells * CELL * CELL), w: (b.cx1 - b.cx0 + 1) * CELL, h: (b.cy1 - b.cy0 + 1) * CELL, x0: Math.round(((g.x0 + b.cx0 * c) - endX) / ppw) } : null);
+  // The backstop as it shows.
+  if (back && back.length === data.length) {
+    const on = new Uint8Array(past.cols * rows);
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < past.cols; cx++) {
+        let n = 0;
+        let d = 0;
+        for (let y = y0 + cy * c; y < y0 + (cy + 1) * c; y += s) {
+          for (let x = past.x0 + cx * c; x < past.x0 + (cx + 1) * c; x += s) {
+            const i = (y * width + x) * 4;
+            n++;
+            if (Math.abs(data[i] - back[i]) + Math.abs(data[i + 1] - back[i + 1]) + Math.abs(data[i + 2] - back[i + 2]) > 24) d++;
+          }
+        }
+        on[cy * past.cols + cx] = d * 2 >= n ? 1 : 0;
+      }
+    }
+    const g = groups(past, (i) => on[i] === 1, () => true);
+    out.back = { ...(box(past, g[0]) || { area: 0, w: 0, h: 0, x0: 0 }), total: Math.round(g.reduce((t, b) => t + b.cells, 0) * CELL * CELL) };
+  }
+  // Even cells (each channel within 4 over the cell) and their colour.
+  const even = (g) => {
+    const col = new Float32Array(g.cols * rows * 3);
+    const ok = new Uint8Array(g.cols * rows);
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < g.cols; cx++) {
+        const lo = [255, 255, 255];
+        const hi = [0, 0, 0];
+        const sum = [0, 0, 0];
+        let n = 0;
+        for (let y = y0 + cy * c; y < y0 + (cy + 1) * c; y += s) {
+          for (let x = g.x0 + cx * c; x < g.x0 + (cx + 1) * c; x += s) {
+            const i = (y * width + x) * 4;
+            n++;
+            for (let k = 0; k < 3; k++) {
+              const v = data[i + k];
+              if (v < lo[k]) lo[k] = v;
+              if (v > hi[k]) hi[k] = v;
+              sum[k] += v;
+            }
+          }
+        }
+        const j = cy * g.cols + cx;
+        ok[j] = hi[0] - lo[0] <= 4 && hi[1] - lo[1] <= 4 && hi[2] - lo[2] <= 4 ? 1 : 0;
+        for (let k = 0; k < 3; k++) col[j * 3 + k] = sum[k] / n;
+      }
+    }
+    const near = (i, j, tol) => Math.abs(col[i * 3] - col[j * 3]) + Math.abs(col[i * 3 + 1] - col[j * 3 + 1]) + Math.abs(col[i * 3 + 2] - col[j * 3 + 2]) <= tol;
+    return { col, ok, near };
+  };
+  const ep = even(past);
+  const pg = groups(past, (i) => ep.ok[i] === 1, (i, j) => ep.near(i, j, 9));
+  if (pg[0]) {
+    const top = pg[0];
+    const rgb = [0, 1, 2].map((k) => Math.round(ep.col[top.i0 * 3 + k]));
+    let match = 0;
+    if (inside.cols > 0) {
+      const ei = even(inside);
+      const like = (i) => ei.ok[i] === 1 && Math.abs(ei.col[i * 3] - rgb[0]) + Math.abs(ei.col[i * 3 + 1] - rgb[1]) + Math.abs(ei.col[i * 3 + 2] - rgb[2]) <= 18;
+      const ig = groups(inside, like, (i, j) => ei.near(i, j, 9));
+      match = ig[0] ? Math.round(ig[0].cells * CELL * CELL) : 0;
+    }
+    out.flat = { ...box(past, top), rgb, inside: match };
+  }
+  return out;
+}
+
+/**
+ * SLAB (lane ext9): the backstop showing as a block past the end (slabScore `back`): at least SLAB_MIN_W
+ * by SLAB_MIN_H world px in one piece. Nightshade Woods' olive slab was ~200 x 120. The backstop is
+ * there to fill small gaps under the carried ground (a sliver between two hills is right).
+ */
+export const SLAB_MIN_W = 48;
+export const SLAB_MIN_H = 32;
+export const slabDefect = (slab) => Boolean(slab?.back && slab.back.w >= SLAB_MIN_W && slab.back.h >= SLAB_MIN_H && slab.back.area >= SLAB_MIN_W * SLAB_MIN_H);

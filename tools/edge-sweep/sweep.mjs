@@ -30,7 +30,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDefects, endClipX, knownFor, scoreEdge } from './score.mjs';
+import { edgeDefects, endClipX, knownFor, scoreEdge, slabScore } from './score.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GAME = resolve(String(process.argv.find((a) => a.startsWith('--game='))?.slice(7) || ROOT));
@@ -125,6 +125,10 @@ export const SCREENS = {
   },
   // The Social drawer folded to its rail (#993's 1912 x 914 screen; #940 at 1687 x 967 has the same reserve).
   rail: { viewport: { width: 1912, height: 914 }, deviceScaleFactor: 1.7, zoom: 0, drawer: 'rail' },
+  // SLAB (lane ext9): full-width screens, Wide (it shows the most world past an end), the drawer open.
+  // ultra is #1042's 3440 x 1323 (Switchback, an M2 Max); qhd-wide is 2560 x 1310 in Wide.
+  'qhd-wide': { viewport: { width: 2560, height: 1310 }, deviceScaleFactor: 1, zoom: 0 },
+  ultra: { viewport: { width: 3440, height: 1323 }, deviceScaleFactor: 1, zoom: 0 },
 };
 const screen = SCREENS[args.screen || 'austin'];
 if (!screen) throw new Error(`unknown --screen ${args.screen}: ${Object.keys(SCREENS).join(', ')}`);
@@ -168,6 +172,7 @@ function standAt(tsid, back = STAND_BACK[0]) {
 const server = await startServer({ root: join(GAME, 'public'), port: Number(args.port) || 0 });
 const base = `http://127.0.0.1:${server.address().port}`;
 const scoreSrc = `(${scoreEdge.toString()})`;
+const slabSrc = `(${slabScore.toString()})`;
 let done = 0;
 try {
   while (todo.length) {
@@ -261,6 +266,28 @@ try {
           }
           return true;
         };
+        // SLAB (lane ext9): one stage node by its label on or off (the extension's backstop).
+        window.edgeSweepHideLabel = (label, on) => {
+          const app = window.edgeSweepApp;
+          if (!app) return false;
+          let n = 0;
+          const walk = (c) => {
+            for (const k of c.children || []) {
+              if (k.label === label) {
+                if (on) {
+                  if (k.edgeSweepLabelWas === undefined) k.edgeSweepLabelWas = k.visible;
+                  k.visible = false;
+                } else if (k.edgeSweepLabelWas !== undefined) {
+                  k.visible = k.edgeSweepLabelWas;
+                  k.edgeSweepLabelWas = undefined;
+                }
+                n++;
+              } else walk(k);
+            }
+          };
+          walk(app.stage);
+          return n > 0;
+        };
       }, [zoom, drawer]);
       const tab = await ctx.newPage();
       let first = true;
@@ -328,7 +355,15 @@ try {
             await tab.evaluate(() => window.edgeSweepSkyOnly(false));
             await tab.waitForTimeout(80);
           }
-          const res = await tab.evaluate(async ({ png, skyPng, W, groundY, src }) => {
+          // SLAB: the same view without the extension's backstop (slabScore's `back`).
+          let backPng = null;
+          if (await tab.evaluate(() => window.edgeSweepHideLabel?.('street-ext-backstop', true))) {
+            await tab.waitForTimeout(120);
+            backPng = (await tab.screenshot()).toString('base64');
+            await tab.evaluate(() => window.edgeSweepHideLabel('street-ext-backstop', false));
+            await tab.waitForTimeout(80);
+          }
+          const res = await tab.evaluate(async ({ png, skyPng, backPng, W, groundY, src, slabSrc }) => {
             const scoreEdge = (0, eval)(src);
             const f = window.groddleQA.cameraFrame();
             const mirrors = window.groddleQA.edgeMirrors();
@@ -375,9 +410,18 @@ try {
             geo.ext = Boolean(ext?.drawn);
             geo.groundY = toY(groundY);
             const score = scoreEdge(data, geo);
+            let back = null;
+            if (backPng) {
+              const im3 = new Image();
+              im3.src = `data:image/png;base64,${backPng}`;
+              await im3.decode();
+              g.drawImage(im3, 0, 0);
+              back = g.getImageData(0, 0, img.width, img.height).data;
+            }
+            const slab = (0, eval)(slabSrc)(data, back, { ...geo, ppw: scale * dpr });
             const frame = null;
-            return { score, camX: f.camX, viewW: f.viewW, endCss: geo.endX / dpr, strips: right.map((s) => `${s.layer}:${s.mode}${s.slice ? ':slice' : ''}`), past: geo.endX < geo.stripX1 - 40, ext: ext ? { drawn: ext.drawn, made: ext.made, flags: ext.flags } : null, framed: Boolean(frame?.shown) };
-          }, { png, skyPng, W: at.W, groundY: at.y + 20, src: scoreSrc });
+            return { score, slab, camX: f.camX, viewW: f.viewW, endCss: geo.endX / dpr, strips: right.map((s) => `${s.layer}:${s.mode}${s.slice ? ':slice' : ''}`), past: geo.endX < geo.stripX1 - 40, ext: ext ? { drawn: ext.drawn, made: ext.made, flags: ext.flags } : null, framed: Boolean(frame?.shown) };
+          }, { png, skyPng, backPng, W: at.W, groundY: at.y + 20, src: scoreSrc, slabSrc });
           // The right half of the view (all of it where a narrow street sits framed or centred).
           const vw = screen.viewport.width;
           const vh = screen.viewport.height;
