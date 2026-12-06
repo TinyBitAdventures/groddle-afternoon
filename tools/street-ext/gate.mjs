@@ -111,7 +111,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const a = join(root, `after-${sc}`, 'ends', `${tsid}.jpg`);
     const b = join(root, `before-${sc}`, 'ends', `${tsid}.jpg`);
     if (!existsSync(a) || !existsSync(b)) return 0;
-    const share = foreignShare(rgb(b), rgb(a), rec.endCss - endClipX(rec, GATE_SCREEN_W[sc]));
+    // OWN COLOURS, ANY SCREEN (lane ext7): the street's before pictures at its other gate screens are its own colours too.
+    const more = gated.filter((o) => o !== sc).map((o) => join(root, `before-${o}`, 'ends', `${tsid}.jpg`)).filter((p) => existsSync(p)).map(rgb);
+    const share = foreignShare(rgb(b), rgb(a), rec.endCss - endClipX(rec, GATE_SCREEN_W[sc]), { more });
     return Math.round(share * 1e4) / 1e4;
   };
   const streets = {};
