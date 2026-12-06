@@ -2801,9 +2801,59 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5355,
+  "commits": 5367,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Marylpole Mount Quarter, 1200 block's dirt bank and grass run on past its end"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "17 more street ends (1,330)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Edge sweep reaches the subway car, hall rooms and shaded ends"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "COVER ALPHA and BACKSTOP OPEN street-end rules"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Edge sweep reaches party spaces and teleporter ends"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "5 more street ends ship: 3 with the SEAM rules, 2 as eye-reviewed exceptions to the floor reading"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Street ends still failing with a seam at the join get the SEAM rules: NEAR STRADDLE and SEAM JOIN"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "19 more street ends ship from the ext6 leftovers, cleared by OWN COLOURS, ANY SCREEN"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "The edge sweep can give a slow street longer to come to rest at its end (--wait-ms)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Past a street extension, a colour the street shows at another gate screen is its own (OWN COLOURS, ANY SCREEN)"
+   },
    {
     "date": "2026-12-05",
     "kind": "fix",
@@ -2863,49 +2913,9 @@
     "date": "2026-12-05",
     "kind": "improve",
     "text": "A gate record says when a small step at the join went by"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The gut tubes' sides stop the avatar"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A window waiting on Play here covers the game with one Play here, on every screen"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper station signs and Subway Map, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper subway car ads, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A house entered while the window waits on Play here keeps its floor and machines"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A player's home-street house has no plaque by its door; only staff houses show the Staff one"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The phantom's heartbeat plays as loud as Glitch played it (#1022)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "Roof hatches in flat-roofed houses too, and out onto the roof with no frame at the door (#1008, #1009)"
    }
   ]
  },
- "tests": 1978,
- "generatedAt": "2026-12-05"
+ "tests": 1979,
+ "generatedAt": "2026-12-06"
 }
