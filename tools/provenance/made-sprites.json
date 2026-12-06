@@ -767,7 +767,7 @@
       "experiment": true,
       "experimentNote": "G1375 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
       "uses": [
-        "the Tree Lighter badge's centre picture (tools/badge-art/badge-specs.json xmas_tree_lighter; the badge itself is slice 2)"
+        "the Tree Lighter badge's centre picture (tools/badge-art/badge-specs.json gx_tree_lighter, public/assets/badges/gx_tree_lighter.webp; G1375 slice 2)"
       ],
       "prompt": "Draw more holiday pieces for the video game Glitch (Tiny Speck, 2011-2012), for its winter festival \"Glitchmas\". Players build a big town Glitchmas tree together in three steps: they bring in and raise a big snowy pine, trim it with garlands and ornaments, then string it with lights and a star. These pieces show those steps and the reward. They go beside Tiny Speck's own art and pieces I already have, so they must look like they were drawn by the same artists. I need FIVE separate pictures, one at a time, in this order: PICTURE E first, then (when I ask) F, G, H and C2.\n\nAttachment 1 shows the big snowy pine as the game draws it beside a Glitch avatar (about 440 wide and 600 tall in game pixels; the avatar is about 60 wide and 110 tall). Attachment 2 shows Tiny Speck's own Glitchmas art: the style to match. Attachment 3 is the colour palette. Attachment 4 shows the ornaments, bulbs and star I already have for this tree: match their look and line. Attachment 5 shows Tiny Speck's badges (only for PICTURE H).\n\nPICTURE E, garland swags (1536 x 1024): three swags of gold tinsel garland, each a single loose U-shaped drape that hangs between two points, seen from the front, as if draped across the front of the big pine in attachment 1. E1 short (for near the top of the tree), E2 medium, E3 long (for near the bottom): about 1 : 1.6 : 2.3 in width, each drooping about a quarter of its width. Chunky, fluffy flat tinsel in gold with lighter and darker gold, a thin darker gold outline, both ends cut off cleanly (no hooks, no tree). Stacked one above the other with space between them.\n\nPICTURE F, the tree's stand (1536 x 1024): what the big pine stands in once it is raised, seen from the front: a round wooden tub bound with two dark iron hoops, half hidden by a round felt tree skirt in candy red with a cream scalloped edge and a few cream stitches, lying on the snow, with three small wrapped presents (orange, green, ice blue, ribbons in gold) at its front. The top of the tub is open where the trunk goes in (a dark opening, no tree). As wide as the bottom of the pine in attachment 1 (about 300 game pixels).\n\nPICTURE G, the empty tree site (1536 x 1024): the spot BEFORE the tree arrives, seen from the front, on snow: a freshly dug round hole with a mound of brown earth beside it, a neat stack of five wooden planks, a coil of rope, a spade stuck upright in the snow, and a small wooden sign on a stake with a simple pine tree shape painted on it (no words). About 400 game pixels wide, low (most of it under 150 game pixels tall). Cosy and expectant, like a project waiting for helpers.\n\nPICTURE H, a badge picture (1024 x 1024): the picture in the middle of a Glitch badge called \"Tree Lighter\", for everyone who helped light the town tree: the top of a snowy pine with the lit star on its tip and two or three lit bulbs on a short swag of wire, glowing warmly. ONLY the centre picture, with a thick white sticker edge all round it like the pictures in the badges of attachment 5. No round badge, no rim, no disc, no numbers, no stars around it, no text.\n\nPICTURE C2, the star topper again (1536 x 1024): the same star as in attachment 4 (five points, flat gold paper with a gentle texture, a darker gold edge, a short dark green collar at the bottom) drawn twice side by side. Left: the star SWITCHED OFF: plain flat gold, NO glow, NO halo, NO rays, nothing around it but transparency. Right: the same star LIT, paler and brighter in the middle, with a few short soft rays and a soft gold halo.\n\nColour: only the palette in attachment 3, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachment 2: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (only lit things may have a soft halo).\n\nOutput: each picture one PNG, the pieces ALONE (no tree unless asked, no avatar, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Snow appears only as a small patch under F and G, not a scene. A small margin round every piece, nothing touching another piece. No shadow beyond the snow patch, no text, no labels, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
       "inputs": [
@@ -782,6 +782,273 @@
         "model": "H-badge.png  GPT Image 2.6 Sunburst (T3 Canvas), transparency ON, Ultra 4K 1:1, 5 refs, returned 2880x2880 RGBA; centre picture only, thick white sticker edge, snowy pine top with lit star and three bulbs; no disc, rim, numbers or text; alpha max 254, 2026-12-05",
         "cut": "trimmed to the picture by its alpha, resized to fit 396 px, lossless WebP; the medallion is drawn by tools/badge-art/generate-badges.mjs",
         "pack": "research/art-briefs/glitchmas-tree-pack2-2026-12-05 (outside git): prompt.txt, attach/, drop/"
+      }
+    },
+    "xmas_ornament_gold": {
+      "file": "public/assets/sprites/made/glitchmas/xmas_ornament_gold@3x.webp",
+      "sha256": "2918d31f63a4f71cf96c3db99bc3cabd0b4de3d6d1792fc0a6ff5d20c1a53a3c",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-03",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "a top helper's ornament on the town Glitchmas Tree, the gold swirl one (js/glitchmas-tree.js LIGHTER_ORNAMENTS, G1375 slice 2)"
+      ],
+      "prompt": "Draw new holiday pieces for the video game Glitch (Tiny Speck, 2011-2012), for its winter festival \"Glitchmas\": hanging tree ornaments, little string-light bulbs, a star for the top of a big snowy pine tree, and a pack icon for a String of Lights. They go on Tiny Speck's own Glitchmas trees, so they must look like they were drawn by the same artists. I need FOUR separate pictures, one at a time, in this order: PICTURE A first, then (when I ask) B, C and D.\n\nAttachment 1 shows the sizes: the big snowy pine as the game draws it beside a Glitch avatar, with a red box where an ornament hangs, small blue boxes where the bulbs sit along a swag, and an orange box where the star sits on the tip; on the right it shows the layout of each picture (the boxes the pieces must fit in). Attachment 2 shows Tiny Speck's own Glitchmas art: the red ornament with gold and red swirls, the two Christmas trees, the cracker, the present, the card and the candy cane. This is the style to match. Attachment 3 shows how Tiny Speck drew a light switched off and switched on (the same lamp, flat and plain when off, bright with a soft halo when on). Attachment 4 is the colour palette.\n\nPICTURE A, four ornaments (1536 x 1024): four new hanging tree ornaments in a row, each in its own box as in attachment 1, all the same size as each other, the same shape family as Tiny Speck's red ornament in attachment 2 (a round glossy bauble with a small gold cap and a thin gold hanging loop at the top), but each with its own colour and pattern:\nA1 a gold bauble with wine-red swirls (the red ornament's colours swapped);\nA2 a pale icy blue bauble with a white snowflake and a few white dots;\nA3 a pine green bauble with cream and candy-red stripes going round it;\nA4 a pink Piggy ornament: a round pink pig face (Glitch's Piggy: big round snout, two small ears, two dot eyes) with the same gold cap and loop on top.\nEach one hangs straight down, seen from the front, with a simple soft highlight on the upper left like the red ornament.\n\nPICTURE B, light bulbs (1536 x 1024): small string-light bulbs, the old-fashioned rounded kind, each with a little dark green socket cap at the top, all pointing straight down. Top row: five bulbs SWITCHED ON, one each in warm gold, red, green, ice blue and pink, glowing: bright pale centre, saturated colour at the edge, and a soft round halo of the same colour around each bulb. Bottom row: the SAME five bulbs SWITCHED OFF: the same shapes and colours but darker and flatter, no halo, a small dull highlight. Each bulb in its own box as in attachment 1, all the same size. No wire between them.\n\nPICTURE C, star topper (1536 x 1024): a five-pointed star to stand on the very tip of the big snowy pine in attachment 2, in the same flat paper-cut style as that pine and the candy cane (flat colour with a gentle paper texture, a darker same-colour edge), with a short dark green collar at the bottom that slips over the tip of the tree. Left: the star OFF, plain gold. Right: the same star LIT, brighter and paler in the middle, with a few short soft rays and a soft gold halo around it. Same size, side by side.\n\nPICTURE D, a pack icon (800 x 800): a \"String of Lights\" item for the player's pack: a loose coil of dark green wire with six or seven switched-on bulbs on it in mixed colours (gold, red, green, ice blue, pink), the coil tied with one small red ribbon. A chunky, readable item icon in the style of the Glitchmas Cracker, Present and Card icons in attachment 2, seen slightly from above. It must read clearly when shrunk to 40 x 40 pixels.\n\nColour: only the palette in attachment 4, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachment 2: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the glow of a lit bulb or the lit star may be a soft halo).\n\nOutput: each picture one PNG at the size given, the pieces ALONE (no tree, no avatar, no table, no hands, no background scene) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Every piece inside its own box from attachment 1 with a small margin, nothing touching another piece. No shadow on the ground, no text, no labels, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the canvas card with the pine, an avatar and the pieces' boxes, drawn for the brief (attach 1-measurements-ours.png)",
+        "sprite:Tiny Speck's Glitchmas trees and decorations (glitch-items and glitch-locations, CC0) as the style sheet (attach 2-style-tiny-speck-glitchmas.png)",
+        "own:the palette card (attach 4-palette-ours.png)"
+      ],
+      "source": {
+        "model": "A-ornaments.png  GPT Image 2.6 Sunburst (T3 Canvas), transparency ON, 4:3 Standard 1K, 4 refs, returned 1024x768 RGBA; four baubles with gold cap and loop, front view; alpha max 254, 2026-12-03",
+        "cut": "the gold swirl bauble cut from A-ornaments.png by its cell, its soft halo cut under alpha 90, fitted 105 px wide on ornament_xmas's 105 x 156 canvas (loop at the top): tools/glitchmas-art/build.py ornaments_a",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04 (outside git): prompt.txt, attach/, drop/",
+        "sheet_sha256": "fa227867bea7b991540f7ea970d6bb75a840d5a39450480e7317889c91993ec2"
+      }
+    },
+    "xmas_ornament_ice": {
+      "file": "public/assets/sprites/made/glitchmas/xmas_ornament_ice@3x.webp",
+      "sha256": "9acbfec22b78af5780fb6ad0e24c6048d3dfa1c0934e8d4cebdd8e8dcea99110",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-03",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "a top helper's ornament on the town Glitchmas Tree, the icy snowflake one (js/glitchmas-tree.js LIGHTER_ORNAMENTS, G1375 slice 2)"
+      ],
+      "prompt": "Draw new holiday pieces for the video game Glitch (Tiny Speck, 2011-2012), for its winter festival \"Glitchmas\": hanging tree ornaments, little string-light bulbs, a star for the top of a big snowy pine tree, and a pack icon for a String of Lights. They go on Tiny Speck's own Glitchmas trees, so they must look like they were drawn by the same artists. I need FOUR separate pictures, one at a time, in this order: PICTURE A first, then (when I ask) B, C and D.\n\nAttachment 1 shows the sizes: the big snowy pine as the game draws it beside a Glitch avatar, with a red box where an ornament hangs, small blue boxes where the bulbs sit along a swag, and an orange box where the star sits on the tip; on the right it shows the layout of each picture (the boxes the pieces must fit in). Attachment 2 shows Tiny Speck's own Glitchmas art: the red ornament with gold and red swirls, the two Christmas trees, the cracker, the present, the card and the candy cane. This is the style to match. Attachment 3 shows how Tiny Speck drew a light switched off and switched on (the same lamp, flat and plain when off, bright with a soft halo when on). Attachment 4 is the colour palette.\n\nPICTURE A, four ornaments (1536 x 1024): four new hanging tree ornaments in a row, each in its own box as in attachment 1, all the same size as each other, the same shape family as Tiny Speck's red ornament in attachment 2 (a round glossy bauble with a small gold cap and a thin gold hanging loop at the top), but each with its own colour and pattern:\nA1 a gold bauble with wine-red swirls (the red ornament's colours swapped);\nA2 a pale icy blue bauble with a white snowflake and a few white dots;\nA3 a pine green bauble with cream and candy-red stripes going round it;\nA4 a pink Piggy ornament: a round pink pig face (Glitch's Piggy: big round snout, two small ears, two dot eyes) with the same gold cap and loop on top.\nEach one hangs straight down, seen from the front, with a simple soft highlight on the upper left like the red ornament.\n\nPICTURE B, light bulbs (1536 x 1024): small string-light bulbs, the old-fashioned rounded kind, each with a little dark green socket cap at the top, all pointing straight down. Top row: five bulbs SWITCHED ON, one each in warm gold, red, green, ice blue and pink, glowing: bright pale centre, saturated colour at the edge, and a soft round halo of the same colour around each bulb. Bottom row: the SAME five bulbs SWITCHED OFF: the same shapes and colours but darker and flatter, no halo, a small dull highlight. Each bulb in its own box as in attachment 1, all the same size. No wire between them.\n\nPICTURE C, star topper (1536 x 1024): a five-pointed star to stand on the very tip of the big snowy pine in attachment 2, in the same flat paper-cut style as that pine and the candy cane (flat colour with a gentle paper texture, a darker same-colour edge), with a short dark green collar at the bottom that slips over the tip of the tree. Left: the star OFF, plain gold. Right: the same star LIT, brighter and paler in the middle, with a few short soft rays and a soft gold halo around it. Same size, side by side.\n\nPICTURE D, a pack icon (800 x 800): a \"String of Lights\" item for the player's pack: a loose coil of dark green wire with six or seven switched-on bulbs on it in mixed colours (gold, red, green, ice blue, pink), the coil tied with one small red ribbon. A chunky, readable item icon in the style of the Glitchmas Cracker, Present and Card icons in attachment 2, seen slightly from above. It must read clearly when shrunk to 40 x 40 pixels.\n\nColour: only the palette in attachment 4, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachment 2: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the glow of a lit bulb or the lit star may be a soft halo).\n\nOutput: each picture one PNG at the size given, the pieces ALONE (no tree, no avatar, no table, no hands, no background scene) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Every piece inside its own box from attachment 1 with a small margin, nothing touching another piece. No shadow on the ground, no text, no labels, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the canvas card with the pine, an avatar and the pieces' boxes, drawn for the brief (attach 1-measurements-ours.png)",
+        "sprite:Tiny Speck's Glitchmas trees and decorations (glitch-items and glitch-locations, CC0) as the style sheet (attach 2-style-tiny-speck-glitchmas.png)",
+        "own:the palette card (attach 4-palette-ours.png)"
+      ],
+      "source": {
+        "model": "A-ornaments.png  GPT Image 2.6 Sunburst (T3 Canvas), transparency ON, 4:3 Standard 1K, 4 refs, returned 1024x768 RGBA; four baubles with gold cap and loop, front view; alpha max 254, 2026-12-03",
+        "cut": "the icy snowflake bauble cut from A-ornaments.png by its cell, its soft halo cut under alpha 90, fitted 105 px wide on ornament_xmas's 105 x 156 canvas (loop at the top): tools/glitchmas-art/build.py ornaments_a",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04 (outside git): prompt.txt, attach/, drop/",
+        "sheet_sha256": "fa227867bea7b991540f7ea970d6bb75a840d5a39450480e7317889c91993ec2"
+      }
+    },
+    "xmas_ornament_stripe": {
+      "file": "public/assets/sprites/made/glitchmas/xmas_ornament_stripe@3x.webp",
+      "sha256": "724effc2dd49b7ccb6aced8e2e92e9f9a80e24ad122e1ccd056eb2de7f560bae",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-03",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "a top helper's ornament on the town Glitchmas Tree, the striped green and red one (js/glitchmas-tree.js LIGHTER_ORNAMENTS, G1375 slice 2)"
+      ],
+      "prompt": "Draw new holiday pieces for the video game Glitch (Tiny Speck, 2011-2012), for its winter festival \"Glitchmas\": hanging tree ornaments, little string-light bulbs, a star for the top of a big snowy pine tree, and a pack icon for a String of Lights. They go on Tiny Speck's own Glitchmas trees, so they must look like they were drawn by the same artists. I need FOUR separate pictures, one at a time, in this order: PICTURE A first, then (when I ask) B, C and D.\n\nAttachment 1 shows the sizes: the big snowy pine as the game draws it beside a Glitch avatar, with a red box where an ornament hangs, small blue boxes where the bulbs sit along a swag, and an orange box where the star sits on the tip; on the right it shows the layout of each picture (the boxes the pieces must fit in). Attachment 2 shows Tiny Speck's own Glitchmas art: the red ornament with gold and red swirls, the two Christmas trees, the cracker, the present, the card and the candy cane. This is the style to match. Attachment 3 shows how Tiny Speck drew a light switched off and switched on (the same lamp, flat and plain when off, bright with a soft halo when on). Attachment 4 is the colour palette.\n\nPICTURE A, four ornaments (1536 x 1024): four new hanging tree ornaments in a row, each in its own box as in attachment 1, all the same size as each other, the same shape family as Tiny Speck's red ornament in attachment 2 (a round glossy bauble with a small gold cap and a thin gold hanging loop at the top), but each with its own colour and pattern:\nA1 a gold bauble with wine-red swirls (the red ornament's colours swapped);\nA2 a pale icy blue bauble with a white snowflake and a few white dots;\nA3 a pine green bauble with cream and candy-red stripes going round it;\nA4 a pink Piggy ornament: a round pink pig face (Glitch's Piggy: big round snout, two small ears, two dot eyes) with the same gold cap and loop on top.\nEach one hangs straight down, seen from the front, with a simple soft highlight on the upper left like the red ornament.\n\nPICTURE B, light bulbs (1536 x 1024): small string-light bulbs, the old-fashioned rounded kind, each with a little dark green socket cap at the top, all pointing straight down. Top row: five bulbs SWITCHED ON, one each in warm gold, red, green, ice blue and pink, glowing: bright pale centre, saturated colour at the edge, and a soft round halo of the same colour around each bulb. Bottom row: the SAME five bulbs SWITCHED OFF: the same shapes and colours but darker and flatter, no halo, a small dull highlight. Each bulb in its own box as in attachment 1, all the same size. No wire between them.\n\nPICTURE C, star topper (1536 x 1024): a five-pointed star to stand on the very tip of the big snowy pine in attachment 2, in the same flat paper-cut style as that pine and the candy cane (flat colour with a gentle paper texture, a darker same-colour edge), with a short dark green collar at the bottom that slips over the tip of the tree. Left: the star OFF, plain gold. Right: the same star LIT, brighter and paler in the middle, with a few short soft rays and a soft gold halo around it. Same size, side by side.\n\nPICTURE D, a pack icon (800 x 800): a \"String of Lights\" item for the player's pack: a loose coil of dark green wire with six or seven switched-on bulbs on it in mixed colours (gold, red, green, ice blue, pink), the coil tied with one small red ribbon. A chunky, readable item icon in the style of the Glitchmas Cracker, Present and Card icons in attachment 2, seen slightly from above. It must read clearly when shrunk to 40 x 40 pixels.\n\nColour: only the palette in attachment 4, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachment 2: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the glow of a lit bulb or the lit star may be a soft halo).\n\nOutput: each picture one PNG at the size given, the pieces ALONE (no tree, no avatar, no table, no hands, no background scene) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Every piece inside its own box from attachment 1 with a small margin, nothing touching another piece. No shadow on the ground, no text, no labels, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the canvas card with the pine, an avatar and the pieces' boxes, drawn for the brief (attach 1-measurements-ours.png)",
+        "sprite:Tiny Speck's Glitchmas trees and decorations (glitch-items and glitch-locations, CC0) as the style sheet (attach 2-style-tiny-speck-glitchmas.png)",
+        "own:the palette card (attach 4-palette-ours.png)"
+      ],
+      "source": {
+        "model": "A-ornaments.png  GPT Image 2.6 Sunburst (T3 Canvas), transparency ON, 4:3 Standard 1K, 4 refs, returned 1024x768 RGBA; four baubles with gold cap and loop, front view; alpha max 254, 2026-12-03",
+        "cut": "the striped green and red bauble cut from A-ornaments.png by its cell, its soft halo cut under alpha 90, fitted 105 px wide on ornament_xmas's 105 x 156 canvas (loop at the top): tools/glitchmas-art/build.py ornaments_a",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04 (outside git): prompt.txt, attach/, drop/",
+        "sheet_sha256": "fa227867bea7b991540f7ea970d6bb75a840d5a39450480e7317889c91993ec2"
+      }
+    },
+    "xmas_ornament_piggy": {
+      "file": "public/assets/sprites/made/glitchmas/xmas_ornament_piggy@3x.webp",
+      "sha256": "477dbf477d25ba3ae7422918fbd7296ab79e4d0213eb2f56e014fb2b26483514",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-03",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "a top helper's ornament on the town Glitchmas Tree, the Piggy one (js/glitchmas-tree.js LIGHTER_ORNAMENTS, G1375 slice 2)"
+      ],
+      "prompt": "Draw new holiday pieces for the video game Glitch (Tiny Speck, 2011-2012), for its winter festival \"Glitchmas\": hanging tree ornaments, little string-light bulbs, a star for the top of a big snowy pine tree, and a pack icon for a String of Lights. They go on Tiny Speck's own Glitchmas trees, so they must look like they were drawn by the same artists. I need FOUR separate pictures, one at a time, in this order: PICTURE A first, then (when I ask) B, C and D.\n\nAttachment 1 shows the sizes: the big snowy pine as the game draws it beside a Glitch avatar, with a red box where an ornament hangs, small blue boxes where the bulbs sit along a swag, and an orange box where the star sits on the tip; on the right it shows the layout of each picture (the boxes the pieces must fit in). Attachment 2 shows Tiny Speck's own Glitchmas art: the red ornament with gold and red swirls, the two Christmas trees, the cracker, the present, the card and the candy cane. This is the style to match. Attachment 3 shows how Tiny Speck drew a light switched off and switched on (the same lamp, flat and plain when off, bright with a soft halo when on). Attachment 4 is the colour palette.\n\nPICTURE A, four ornaments (1536 x 1024): four new hanging tree ornaments in a row, each in its own box as in attachment 1, all the same size as each other, the same shape family as Tiny Speck's red ornament in attachment 2 (a round glossy bauble with a small gold cap and a thin gold hanging loop at the top), but each with its own colour and pattern:\nA1 a gold bauble with wine-red swirls (the red ornament's colours swapped);\nA2 a pale icy blue bauble with a white snowflake and a few white dots;\nA3 a pine green bauble with cream and candy-red stripes going round it;\nA4 a pink Piggy ornament: a round pink pig face (Glitch's Piggy: big round snout, two small ears, two dot eyes) with the same gold cap and loop on top.\nEach one hangs straight down, seen from the front, with a simple soft highlight on the upper left like the red ornament.\n\nPICTURE B, light bulbs (1536 x 1024): small string-light bulbs, the old-fashioned rounded kind, each with a little dark green socket cap at the top, all pointing straight down. Top row: five bulbs SWITCHED ON, one each in warm gold, red, green, ice blue and pink, glowing: bright pale centre, saturated colour at the edge, and a soft round halo of the same colour around each bulb. Bottom row: the SAME five bulbs SWITCHED OFF: the same shapes and colours but darker and flatter, no halo, a small dull highlight. Each bulb in its own box as in attachment 1, all the same size. No wire between them.\n\nPICTURE C, star topper (1536 x 1024): a five-pointed star to stand on the very tip of the big snowy pine in attachment 2, in the same flat paper-cut style as that pine and the candy cane (flat colour with a gentle paper texture, a darker same-colour edge), with a short dark green collar at the bottom that slips over the tip of the tree. Left: the star OFF, plain gold. Right: the same star LIT, brighter and paler in the middle, with a few short soft rays and a soft gold halo around it. Same size, side by side.\n\nPICTURE D, a pack icon (800 x 800): a \"String of Lights\" item for the player's pack: a loose coil of dark green wire with six or seven switched-on bulbs on it in mixed colours (gold, red, green, ice blue, pink), the coil tied with one small red ribbon. A chunky, readable item icon in the style of the Glitchmas Cracker, Present and Card icons in attachment 2, seen slightly from above. It must read clearly when shrunk to 40 x 40 pixels.\n\nColour: only the palette in attachment 4, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachment 2: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the glow of a lit bulb or the lit star may be a soft halo).\n\nOutput: each picture one PNG at the size given, the pieces ALONE (no tree, no avatar, no table, no hands, no background scene) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Every piece inside its own box from attachment 1 with a small margin, nothing touching another piece. No shadow on the ground, no text, no labels, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the canvas card with the pine, an avatar and the pieces' boxes, drawn for the brief (attach 1-measurements-ours.png)",
+        "sprite:Tiny Speck's Glitchmas trees and decorations (glitch-items and glitch-locations, CC0) as the style sheet (attach 2-style-tiny-speck-glitchmas.png)",
+        "own:the palette card (attach 4-palette-ours.png)"
+      ],
+      "source": {
+        "model": "A-ornaments.png  GPT Image 2.6 Sunburst (T3 Canvas), transparency ON, 4:3 Standard 1K, 4 refs, returned 1024x768 RGBA; four baubles with gold cap and loop, front view; alpha max 254, 2026-12-03",
+        "cut": "the Piggy bauble cut from A-ornaments.png by its cell, its soft halo cut under alpha 90, fitted 105 px wide on ornament_xmas's 105 x 156 canvas (loop at the top): tools/glitchmas-art/build.py ornaments_a",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04 (outside git): prompt.txt, attach/, drop/",
+        "sheet_sha256": "fa227867bea7b991540f7ea970d6bb75a840d5a39450480e7317889c91993ec2"
+      }
+    },
+    "string_of_lights_icon": {
+      "file": "public/assets/sprites/made/glitchmas/string_of_lights_icon@3x.webp",
+      "sha256": "7c24cac7665c510db804613437cf2a9a649dc763c0c9d41c2cbd95b307e143f6",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst",
+      "made": "2026-12-03",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the String of Lights pack icon (js/glitchmas-keepsake.js, G1375 slice 3)"
+      ],
+      "prompt": "Draw new holiday pieces for the video game Glitch (Tiny Speck, 2011-2012), for its winter festival \"Glitchmas\": hanging tree ornaments, little string-light bulbs, a star for the top of a big snowy pine tree, and a pack icon for a String of Lights. They go on Tiny Speck's own Glitchmas trees, so they must look like they were drawn by the same artists. I need FOUR separate pictures, one at a time, in this order: PICTURE A first, then (when I ask) B, C and D.\n\nAttachment 1 shows the sizes: the big snowy pine as the game draws it beside a Glitch avatar, with a red box where an ornament hangs, small blue boxes where the bulbs sit along a swag, and an orange box where the star sits on the tip; on the right it shows the layout of each picture (the boxes the pieces must fit in). Attachment 2 shows Tiny Speck's own Glitchmas art: the red ornament with gold and red swirls, the two Christmas trees, the cracker, the present, the card and the candy cane. This is the style to match. Attachment 3 shows how Tiny Speck drew a light switched off and switched on (the same lamp, flat and plain when off, bright with a soft halo when on). Attachment 4 is the colour palette.\n\nPICTURE A, four ornaments (1536 x 1024): four new hanging tree ornaments in a row, each in its own box as in attachment 1, all the same size as each other, the same shape family as Tiny Speck's red ornament in attachment 2 (a round glossy bauble with a small gold cap and a thin gold hanging loop at the top), but each with its own colour and pattern:\nA1 a gold bauble with wine-red swirls (the red ornament's colours swapped);\nA2 a pale icy blue bauble with a white snowflake and a few white dots;\nA3 a pine green bauble with cream and candy-red stripes going round it;\nA4 a pink Piggy ornament: a round pink pig face (Glitch's Piggy: big round snout, two small ears, two dot eyes) with the same gold cap and loop on top.\nEach one hangs straight down, seen from the front, with a simple soft highlight on the upper left like the red ornament.\n\nPICTURE B, light bulbs (1536 x 1024): small string-light bulbs, the old-fashioned rounded kind, each with a little dark green socket cap at the top, all pointing straight down. Top row: five bulbs SWITCHED ON, one each in warm gold, red, green, ice blue and pink, glowing: bright pale centre, saturated colour at the edge, and a soft round halo of the same colour around each bulb. Bottom row: the SAME five bulbs SWITCHED OFF: the same shapes and colours but darker and flatter, no halo, a small dull highlight. Each bulb in its own box as in attachment 1, all the same size. No wire between them.\n\nPICTURE C, star topper (1536 x 1024): a five-pointed star to stand on the very tip of the big snowy pine in attachment 2, in the same flat paper-cut style as that pine and the candy cane (flat colour with a gentle paper texture, a darker same-colour edge), with a short dark green collar at the bottom that slips over the tip of the tree. Left: the star OFF, plain gold. Right: the same star LIT, brighter and paler in the middle, with a few short soft rays and a soft gold halo around it. Same size, side by side.\n\nPICTURE D, a pack icon (800 x 800): a \"String of Lights\" item for the player's pack: a loose coil of dark green wire with six or seven switched-on bulbs on it in mixed colours (gold, red, green, ice blue, pink), the coil tied with one small red ribbon. A chunky, readable item icon in the style of the Glitchmas Cracker, Present and Card icons in attachment 2, seen slightly from above. It must read clearly when shrunk to 40 x 40 pixels.\n\nColour: only the palette in attachment 4, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachment 2: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the glow of a lit bulb or the lit star may be a soft halo).\n\nOutput: each picture one PNG at the size given, the pieces ALONE (no tree, no avatar, no table, no hands, no background scene) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). Every piece inside its own box from attachment 1 with a small margin, nothing touching another piece. No shadow on the ground, no text, no labels, no frame, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the canvas card with the pine, an avatar and the pieces' boxes, drawn for the brief (attach 1-measurements-ours.png)",
+        "sprite:Tiny Speck's Glitchmas trees and decorations (glitch-items and glitch-locations, CC0) as the style sheet (attach 2-style-tiny-speck-glitchmas.png)",
+        "sprite:Tiny Speck's gz_ai_rg_bulb lit and off decos (glitch-locations, CC0) (attach 3-style-tiny-speck-lights.png)",
+        "own:the palette card (attach 4-palette-ours.png)"
+      ],
+      "source": {
+        "model": "D-lights-icon.png  GPT Image 2.6 Sunburst (T3 Canvas), transparency ON, 1:1 Standard 1K, 4 refs, returned 1024x1024 RGBA; green coil, red ribbon, 6 lit bulbs; alpha max 254, 2026-12-03",
+        "cut": "cut by its alpha, its coloured halo cut under alpha 70, fitted to a 120 px square: tools/glitchmas-art/build.py lights_icon",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04 (outside git): prompt.txt, attach/, drop/",
+        "sheet_sha256": "e171a78048a62fc2957435bf34418590d63c6fb1952d9daa0219fd42168cbe5e"
+      }
+    },
+    "glitchmas_tree": {
+      "file": "public/assets/sprites/made/glitchmas/glitchmas_tree@3x.webp",
+      "sha256": "acac156a50266bfab22a5247db9d2a6c0d16690f87c1ce970c9a48c52d530678",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "tools/glitchmas-art/build.py (Pillow)",
+      "made": "2026-12-05",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the Glitchmas Tree keepsake, home furniture (js/glitchmas-keepsake.js KEEPSAKE_ART, G1375 slice 2)"
+      ],
+      "prompt": "Scale Tiny Speck's never-shipped felt tree_xmas (rendered at 8x) to a 135 px home tree, and make its lights from its own stitched garland.",
+      "inputs": [
+        "sprite:misc/tree_xmas (Tiny Speck, glitch-items, CC0, never shipped), rendered at 8x by FFDec for the 12-04 mockup (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas@8x-cc0.webp)"
+      ],
+      "source": {
+        "sheet_sha256": "cda826fe73f9b31375f4515e526a6a45675fe8a183ea90867ce0399c6abba3c6",
+        "cut": "resized to 405 px wide (3x of 135): tools/glitchmas-art/build.py keepsake",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04/ref (outside git)"
+      }
+    },
+    "glitchmas_tree_lights_1": {
+      "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_lights_1@3x.webp",
+      "sha256": "19de480087c81dfcd5a6bcfc15f138dcc7298215e4a579cf4ef2bc4bc3c35205",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "tools/glitchmas-art/build.py (Pillow)",
+      "made": "2026-12-05",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the keepsake's lights, group 1 of 3, breathing in turn (js/glitchmas-keepsake.js KEEPSAKE_LIGHTS)"
+      ],
+      "prompt": "Scale Tiny Speck's never-shipped felt tree_xmas (rendered at 8x) to a 135 px home tree, and make its lights from its own stitched garland.",
+      "inputs": [
+        "sprite:misc/tree_xmas (Tiny Speck, glitch-items, CC0, never shipped), rendered at 8x by FFDec for the 12-04 mockup (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas@8x-cc0.webp)",
+        "made:the 12-04 mockup's lights layer 1 (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas_lights_1@8x-ours.webp)"
+      ],
+      "source": {
+        "sheet_sha256": "f300398114b2eba343f28df014c2307a3eb6a74d461c2b1f50e39fd0c69f65e7",
+        "cut": "the garland stitches of tree_xmas recoloured gold, coral or ice by the 12-04 mockup's masks.py (one group in three), thickened and given a soft halo of their own colour: tools/glitchmas-art/build.py keepsake",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04/ref (outside git)"
+      }
+    },
+    "glitchmas_tree_lights_2": {
+      "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_lights_2@3x.webp",
+      "sha256": "ac2b531a73b6200fe64267d0315dc466df64c5c8936d4f8627389a208b12efc5",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "tools/glitchmas-art/build.py (Pillow)",
+      "made": "2026-12-05",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the keepsake's lights, group 2 of 3, breathing in turn (js/glitchmas-keepsake.js KEEPSAKE_LIGHTS)"
+      ],
+      "prompt": "Scale Tiny Speck's never-shipped felt tree_xmas (rendered at 8x) to a 135 px home tree, and make its lights from its own stitched garland.",
+      "inputs": [
+        "sprite:misc/tree_xmas (Tiny Speck, glitch-items, CC0, never shipped), rendered at 8x by FFDec for the 12-04 mockup (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas@8x-cc0.webp)",
+        "made:the 12-04 mockup's lights layer 2 (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas_lights_2@8x-ours.webp)"
+      ],
+      "source": {
+        "sheet_sha256": "85cb02aacc8e3845b73aee059d12c98077efe95a40d46a0810b5de44ea2d58a3",
+        "cut": "the garland stitches of tree_xmas recoloured gold, coral or ice by the 12-04 mockup's masks.py (one group in three), thickened and given a soft halo of their own colour: tools/glitchmas-art/build.py keepsake",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04/ref (outside git)"
+      }
+    },
+    "glitchmas_tree_lights_3": {
+      "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_lights_3@3x.webp",
+      "sha256": "7392c182edf575c8c2617ca76da7bc6974618dd7f0848687fba11659c83052af",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "tools/glitchmas-art/build.py (Pillow)",
+      "made": "2026-12-05",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the keepsake's lights, group 3 of 3, breathing in turn (js/glitchmas-keepsake.js KEEPSAKE_LIGHTS)"
+      ],
+      "prompt": "Scale Tiny Speck's never-shipped felt tree_xmas (rendered at 8x) to a 135 px home tree, and make its lights from its own stitched garland.",
+      "inputs": [
+        "sprite:misc/tree_xmas (Tiny Speck, glitch-items, CC0, never shipped), rendered at 8x by FFDec for the 12-04 mockup (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas@8x-cc0.webp)",
+        "made:the 12-04 mockup's lights layer 3 (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas_lights_3@8x-ours.webp)"
+      ],
+      "source": {
+        "sheet_sha256": "4dc1f38cefc6535ba8b14930b7c5a5313ea85520a5065367e038d1cf3fd41b50",
+        "cut": "the garland stitches of tree_xmas recoloured gold, coral or ice by the 12-04 mockup's masks.py (one group in three), thickened and given a soft halo of their own colour: tools/glitchmas-art/build.py keepsake",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04/ref (outside git)"
+      }
+    },
+    "glitchmas_tree_star": {
+      "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_star@3x.webp",
+      "sha256": "ceb353f8ba6996ca85f61b7b82199fc1a454a6a64f7a8f27dbaaa333fa830f30",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "tools/glitchmas-art/build.py (Pillow)",
+      "made": "2026-12-05",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the keepsake's star glow when lit (js/glitchmas-keepsake.js KEEPSAKE_STAR)"
+      ],
+      "prompt": "Scale Tiny Speck's never-shipped felt tree_xmas (rendered at 8x) to a 135 px home tree, and make its lights from its own stitched garland.",
+      "inputs": [
+        "sprite:misc/tree_xmas (Tiny Speck, glitch-items, CC0, never shipped), rendered at 8x by FFDec for the 12-04 mockup (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas@8x-cc0.webp)",
+        "made:the 12-04 mockup's star glow (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas_star_glow@8x-ours.webp)"
+      ],
+      "source": {
+        "sheet_sha256": "354af332cf15223ab47d1dc623dbc78924495e418f1980a7dd879d195e04c46b",
+        "cut": "tree_xmas's own stitched star, pale gold, with a soft halo: tools/glitchmas-art/build.py keepsake",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04/ref (outside git)"
+      }
+    },
+    "glitchmas_tree_icon": {
+      "file": "public/assets/sprites/made/glitchmas/glitchmas_tree_icon@3x.webp",
+      "sha256": "bcd812097bc0174960ead26c55f25df4ef114196d6561187de6379da277bd856",
+      "licence": "own-work-CC0",
+      "author": "Austin Ginder (directed), Claude",
+      "tool": "tools/glitchmas-art/build.py (Pillow)",
+      "made": "2026-12-05",
+      "experiment": true,
+      "experimentNote": "G1375 slice 2 (2026-12-05): the Glitchmas Tree's art waits on Austin's review of the lineup; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the Glitchmas Tree keepsake's pack icon (js/glitchmas-keepsake.js KEEPSAKE_ICON)"
+      ],
+      "prompt": "Scale Tiny Speck's never-shipped felt tree_xmas (rendered at 8x) to a 135 px home tree, and make its lights from its own stitched garland.",
+      "inputs": [
+        "sprite:misc/tree_xmas (Tiny Speck, glitch-items, CC0, never shipped), rendered at 8x by FFDec for the 12-04 mockup (research/art-briefs/glitchmas-tree-2026-12-04/ref/tree_xmas@8x-cc0.webp)"
+      ],
+      "source": {
+        "sheet_sha256": "cda826fe73f9b31375f4515e526a6a45675fe8a183ea90867ce0399c6abba3c6",
+        "cut": "the lit keepsake (tree, lights, star) trimmed and fitted to a 120 px square: tools/glitchmas-art/build.py keepsake",
+        "pack": "research/art-briefs/glitchmas-tree-2026-12-04/ref (outside git)"
       }
     }
   }

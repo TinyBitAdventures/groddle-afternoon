@@ -5,7 +5,7 @@ off and on) and its star topper (off and lit), cut from Grok Bot's 2026-12-03 dr
 fallback set from Tiny Speck's own CC0 art (the felt star cut from tree_xmas; the bulbs are the
 groddle decos gz_ai_rg_bulb_off/lit, used as they are, so nothing is written for them).
 
-Drop: research/art-briefs/glitchmas-tree-2026-12-04/drop/ (B-bulbs.png; A ornaments and D the
+Drop: research/art-briefs/glitchmas-tree-2026-12-04/drop/ (B-bulbs.png; A the ornaments for the top helpers and D the
 String of Lights icon wait for slice 2/3), pack 2's research/art-briefs/glitchmas-tree-pack2-2026-12-05/drop/
 (E-garlands.png the three tinsel swags, F-stand.png the tree's stand, G-site.png the empty site,
 C2-star.png the star off and lit, replacing pack 1's C; H-badge.png the Tree Lighter badge's centre
@@ -282,8 +282,93 @@ def pack2():
     return out
 
 
+ORNAMENT_A = ['gold', 'ice', 'stripe', 'piggy']  # pack 1's A, left to right
+KEEPSAKE = os.path.join(BRIEF, 'ref', 'tree_xmas@8x-cc0.webp')
+KEEPSAKE_LIGHTS = [os.path.join(BRIEF, 'ref', f'tree_xmas_lights_{k}@8x-ours.webp') for k in (1, 2, 3)]
+KEEPSAKE_STAR = os.path.join(BRIEF, 'ref', 'tree_xmas_star_glow@8x-ours.webp')
+# The keepsake felt tree at 1x: 135 wide (the 12-04 mockup's home size S), 243 tall.
+KEEPSAKE_W = 135
+ICON = 40  # a pack icon's 1x box (the @3x file is 120)
+
+
+def ornaments_a():
+    """Pack 1's A: four baubles (gold swirl, icy snowflake, striped, Piggy) for the top helpers' place
+    on the town tree (slice 2). Each is cut to its own cell, its soft halo cut under alpha 90 so it
+    sits crisp on the pine, and set on ornament_xmas's own 35 x 52 canvas (loop at the top)."""
+    a = load('A-ornaments.png')
+    boxes = bodies(a[:, :, 3])
+    assert len(boxes) == 4, boxes
+    out = {}
+    for name, (x0, y0, x1, y1) in zip(ORNAMENT_A, boxes):
+        m = np.zeros(a.shape[:2], bool)
+        m[max(0, y0 - 4):y1 + 5, max(0, x0 - 4):x1 + 5] = True
+        img = fit(a, m, 105, cut=90)
+        canvas = Image.new('RGBA', (105, 156), (0, 0, 0, 0))
+        k = min(1, 156 / img.height)
+        if k < 1:
+            img = img.resize((max(1, round(img.width * k)), 156), Image.LANCZOS)
+        canvas.paste(img, ((105 - img.width) // 2, 0), img)
+        out[f'xmas_ornament_{name}'] = canvas
+    return out
+
+
+def keepsake():
+    """The keepsake (slice 2): Tiny Speck's felt tree_xmas (CC0, rendered at 8x by FFDec for the 12-04
+    mockup) at 3x its 135 px home size; its lights in three groups (the stitched garland's own
+    dashes recoloured gold, coral and ice by the mockup's masks.py, ours) each with a soft halo of its
+    own colour, and the star's glow. All on the tree's canvas so the layers stack without moving."""
+    base = Image.open(KEEPSAKE).convert('RGBA')
+    W, H = base.size
+    w3 = KEEPSAKE_W * 3
+    h3 = round(H * w3 / W)
+    out = {'glitchmas_tree': base.resize((w3, h3), Image.LANCZOS)}
+    for k, f in enumerate(KEEPSAKE_LIGHTS, 1):
+        # The 8x dashes thin out at 3x: each is thickened a little, then given a halo of its own colour.
+        lay = Image.open(f).convert('RGBA').resize((w3, h3), Image.LANCZOS).filter(ImageFilter.MaxFilter(3))
+        halo = lay.filter(ImageFilter.GaussianBlur(7))
+        ha = np.array(halo)
+        ha[:, :, 3] = np.clip(ha[:, :, 3].astype(float) * 3.2, 0, 235).astype(np.uint8)
+        out[f'glitchmas_tree_lights_{k}'] = Image.alpha_composite(Image.fromarray(ha), lay)
+    star = Image.open(KEEPSAKE_STAR).convert('RGBA').resize((w3, h3), Image.LANCZOS)
+    glow = star.filter(ImageFilter.GaussianBlur(14))
+    ga = np.array(glow)
+    ga[:, :, 3] = np.clip(ga[:, :, 3].astype(float) * 1.6, 0, 255).astype(np.uint8)
+    out['glitchmas_tree_star'] = Image.alpha_composite(Image.fromarray(ga), star)
+    # The pack icon: the felt tree lit, fitted to a 120 px square (3x of 40).
+    lit = out['glitchmas_tree']
+    for k in (1, 2, 3):
+        lit = Image.alpha_composite(lit, out[f'glitchmas_tree_lights_{k}'])
+    lit = Image.alpha_composite(lit, out['glitchmas_tree_star'])
+    lit = lit.crop(lit.getbbox())
+    s = ICON * 3 / max(lit.size)
+    icon = lit.resize((max(1, round(lit.width * s)), max(1, round(lit.height * s))), Image.LANCZOS)
+    canvas = Image.new('RGBA', (ICON * 3, ICON * 3), (0, 0, 0, 0))
+    canvas.paste(icon, ((ICON * 3 - icon.width) // 2, (ICON * 3 - icon.height) // 2), icon)
+    out['glitchmas_tree_icon'] = canvas
+    return out
+
+
+def lights_icon():
+    """Pack 1's D: the String of Lights pack icon (slice 3), its coloured halo cut under alpha 70 so
+    the icon reads on the pack's paper, fitted to the 120 px icon square."""
+    a = load('D-lights-icon.png')
+    parts = components(a[:, :, 3])
+    m = np.zeros(a.shape[:2], bool)
+    for p in parts:
+        m |= p
+    img = fit(a, m, ICON * 3, cut=70)
+    if img.height > ICON * 3:
+        img = img.resize((max(1, round(img.width * ICON * 3 / img.height)), ICON * 3), Image.LANCZOS)
+    canvas = Image.new('RGBA', (ICON * 3, ICON * 3), (0, 0, 0, 0))
+    canvas.paste(img, ((ICON * 3 - img.width) // 2, (ICON * 3 - img.height) // 2), img)
+    return {'string_of_lights_icon': canvas}
+
+
 def build():
     pieces = {}
+    pieces.update(ornaments_a())
+    pieces.update(keepsake())
+    pieces.update(lights_icon())
     pieces.update(ornament())
     pieces.update(bulbs())
     pieces.update(stars())
@@ -299,7 +384,10 @@ def build():
 
 def inputs():
     out = {}
-    for f in ('drop/B-bulbs.png', 'ref/felt-star-from-tree_xmas@8x-cc0.webp', 'ref/ornament_xmas@4x-cc0.png'):
+    for f in ('drop/B-bulbs.png', 'ref/felt-star-from-tree_xmas@8x-cc0.webp', 'ref/ornament_xmas@4x-cc0.png',
+              'drop/A-ornaments.png', 'drop/D-lights-icon.png', 'ref/tree_xmas@8x-cc0.webp',
+              'ref/tree_xmas_lights_1@8x-ours.webp', 'ref/tree_xmas_lights_2@8x-ours.webp',
+              'ref/tree_xmas_lights_3@8x-ours.webp', 'ref/tree_xmas_star_glow@8x-ours.webp'):
         with open(os.path.join(BRIEF, f), 'rb') as fh:
             out[f] = sha(fh.read())
     for f in ('E-garlands.png', 'F-stand.png', 'G-site.png', 'C2-star.png', 'H-badge.png'):
