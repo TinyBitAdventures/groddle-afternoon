@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=08dad202';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ae94a5bd';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c91c5712';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -366,6 +366,7 @@ describe('online: the site\'s ledger pays; the purse follows once per op', () =>
     globalThis.document = { baseURI: 'https://example.test/play/online/' };
     try {
       quarterFeature.restore(undefined, engine);
+      _quarterAnswered(engine.street.tsid); // the site has answered who owns the block (#1031 ownersPending)
       quarterFeature.onStreetEnter(engine.street, engine);
       quarterFeature.runVerb(lotTarget(engine, 1155), 'quarter_claim', engine);
       assert.deepEqual(client.sent, [{ t: 'quarter_claim', lot: 1155 }], 'the server is sent the lot, never a price');

@@ -40,7 +40,7 @@ import {
 import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=8b3b438a';
 import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=e631d695';
 import { QUARTERS } from '../public/js/quarter.js?v=08dad202';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ae94a5bd';
+import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c91c5712';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -339,6 +339,7 @@ describe('Homesteader on a first claim (achievements/homesteader.js), with the h
     globalThis.document = { baseURI: 'https://example.test/play/online/' };
     try {
       quarterFeature.restore(undefined, engine);
+      _quarterAnswered(block.tsid); // the site has answered who owns the block (#1031 ownersPending)
       quarterFeature.onStreetEnter(block, engine);
       quarterFeature.runVerb(lotTarget(engine, 1155), 'quarter_claim', engine);
       assert.deepEqual(engine.log.badges, [], 'asked, not yet settled');
