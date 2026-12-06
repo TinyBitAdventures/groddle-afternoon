@@ -68,12 +68,12 @@
  * streetMapReady (1 the card shows with its picture, 0 it waits unseen for it), streetMapArt (ART:
  * waiting for the view | loading:<images left> | capped:<images left> | loaded), streetMapCache (REVISIT:
  * hit, the street's last picture showed at once | miss), streetMapCacheKb (the cache's size),
- * streetMapSnapMs (the last snapshot's cost), streetMapSnaps (how many taken), streetMapResnapWhy (#913: the last asked-for resnap), streetMapWalk (the last click: kind:x, or
+ * streetMapSnapMs (the last snapshot's cost), streetMapPicPx (SHARP MAP: the picture's device px @ how much larger it was drawn), streetMapSnaps (how many taken), streetMapResnapWhy (#913: the last asked-for resnap), streetMapWalk (the last click: kind:x, or
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
 import { STREET_ENTITY_KINDS } from '../street-render.js?v=c5da2923';
-import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=978cc27b';
+import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=fd8e2594';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
 import { onUiModeChange } from '../classic/ui-mode.js?v=23bd0530';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
@@ -253,11 +253,15 @@ function snap(engine) {
     H: geom?.H,
     viewW: engine.viewWidth,
     entities: snapshotEntities(engine),
+    // SHARP MAP: drawn larger, then shrunk by halves, so the shrink skips nothing.
+    supersample: snapshotScale(size, { W: geom?.W, H: geom?.H }),
   });
   lastSnapAt = performance.now();
   snapKey = liveKey(engine);
   const ms = lastSnapAt - t0;
   engine.setData?.('streetMapSnapMs', ms.toFixed(1));
+  // SHARP MAP: the picture's device px and how much larger it was drawn (QA).
+  engine.setData?.('streetMapPicPx', `${size.width}x${size.height}@${snapshotScale(size, { W: geom?.W, H: geom?.H }).toFixed(2)}`);
   // REVISIT: kept for a walk back once the art is all in (never a capped, half-loaded picture).
   if (canvas && view.setPicture(canvas) && street.tsid && (!art || art.loaded)) {
     pictureCache.put(street.tsid, view.pictureForCache());
