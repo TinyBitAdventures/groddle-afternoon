@@ -144,6 +144,18 @@ describe('house1205: the lot\'s house follows the owner\'s house style (no Lot l
     assert.equal(signWords(again), 'Ur');
   });
 
+  it('#1026 a hidden apartment door never hides the lot\'s sign, and hiding the sign keeps the door\'s own choice (solo save)', () => {
+    const saved = { street: TSID, lot: 1205, paid: 4000, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, showName: false } };
+    const engine = claimed(1205, { saved });
+    assert.equal(signWords(engine), 'Ur', 'the lot\'s sign shows the name');
+    assert.equal(quarterFeature.verbsFor(lotTarget(engine, 1205), engine).find((v) => v.id === 'quarter_sign').label, LOT_LOOK_TEXT.hideName);
+    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_sign', engine);
+    assert.equal(signWords(engine), null, 'the sign hidden');
+    assert.deepEqual(quarterFeature.save(), { street: TSID, lot: 1205, paid: 4000, showName: false, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, showName: false } });
+    quarterFeature.runVerb(lotTarget(engine, 1205), 'quarter_sign', engine);
+    assert.deepEqual(quarterFeature.save(), saved, 'shown again: the door stays hidden');
+  });
+
   it('only the owner gets the sign verbs', () => {
     const engine = claimed(1205);
     const ids = quarterFeature.verbsFor(lotTarget(engine, 1205), engine).map((v) => v.id);
