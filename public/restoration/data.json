@@ -2808,9 +2808,19 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5394,
+  "commits": 5399,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "The Glitchmas Tree meets the game's guard tests (G1375)"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Enter, E or Act on a garden tends it again"
+   },
    {
     "date": "2026-12-05",
     "kind": "new",
@@ -2910,26 +2920,6 @@
     "date": "2026-12-05",
     "kind": "new",
     "text": "Light the Glitchmas Tree, slice 1 (G1375)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The Play here screen keeps clear of the phone's status bar through --safe-t (wake1205)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The roof hatch anchors through anchorBottomCentre (small1205)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "The Enter chooser shows which things have locked actions"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A pick-up that goes into a closed bag says which bag, and Modern lights it"
    }
   ]
  },
