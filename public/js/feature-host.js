@@ -12,7 +12,8 @@
  *   prepareStreet(street, engine),        // mutate labels/hub before the street is built
  *   onStreetEnter(street, engine, opts),  // spawn world entities
  *   onStreetClear(engine),                // drop references before entities are destroyed
- *   onTick(dtMs, now, engine),            // every frame
+ *   onTick(dtMs, now, engine),            // every frame (#1043: a feature with onStreetEnter is not
+ *                                         //    ticked while a street is arriving, see streetClear)
  *   onNewDay(now, engine),
  *   onEvent(counter, amount, engine, detail) // every badge counter the game emits; detail is optional ({ animal } on feeds)
  *   verbsFor(target, engine)              // -> verb list | null for targets it owns
@@ -153,9 +154,12 @@ export function createFeatureHost(features = [], { onError } = {}) {
   const lastGood = new Map();
   /** Feature id -> the saved slice its restore() could not take, written back unchanged. */
   const kept = new Map();
-  const eachGuarded = (hook, ...args) => {
+  /** #1043: a street is on its way in (cleared, its onStreetEnter not run yet). */
+  let arriving = false;
+  const eachGuarded = (hook, args, only = null) => {
     for (const feature of list) {
       if (typeof feature[hook] !== 'function') continue;
+      if (only && !only(feature)) continue;
       try {
         feature[hook](...args);
       } catch (err) {
@@ -188,13 +192,29 @@ export function createFeatureHost(features = [], { onError } = {}) {
       each('prepareStreet', street, engine);
     },
     streetEnter(street, engine, opts = {}) {
+      arriving = false;
       each('onStreetEnter', street, engine, opts);
     },
-    streetClear(engine) {
+    /**
+     * The street's entities go. `arriving`: a street is on its way in (game.js enterStreet), and its
+     * features' onStreetEnter comes once it is built; any other clear (a home, a quest room) is a
+     * scene with no onStreetEnter, whose features tick as before.
+     */
+    streetClear(engine, { arriving: next = false } = {}) {
+      arriving = next === true;
       each('onStreetClear', engine);
     },
+    /**
+     * #1043: frames run while a street loads (enterStreet awaits its files after the old street is
+     * cleared). A feature with onStreetEnter owns street content, so it is not ticked until that
+     * street has arrived: its tick drew the street's animals then, and onStreetEnter drew them again.
+     */
     tick(dtMs, now, engine) {
-      eachGuarded('onTick', dtMs, now, engine);
+      eachGuarded('onTick', [dtMs, now, engine], arriving ? (feature) => typeof feature.onStreetEnter !== 'function' : null);
+    },
+    /** QA: true between a street's clear and its features' onStreetEnter (#1043). */
+    arriving() {
+      return arriving;
     },
     /** QA: the per-frame errors caught so far (`<feature>.<hook>|<message>`). */
     caught() {

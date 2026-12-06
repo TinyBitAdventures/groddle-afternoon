@@ -10,7 +10,7 @@ import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';
 import { normalizeEmotionalBearState } from './emotional-bear.js?v=1c88a46a';
 import { normalizeHomeState } from './homes.js?v=ec793c2c';
 import { normalizeMailboxState } from './mailbox.js?v=40209326';
-import { normalizeFeatureSlices } from './feature-host.js?v=eefaa9f0';
+import { normalizeFeatureSlices } from './feature-host.js?v=ba6b69dc';
 import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=e873ae20';
 import { cleanBuild } from './save-build.js?v=588eae75';
 

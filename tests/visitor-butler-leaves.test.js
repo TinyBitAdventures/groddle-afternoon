@@ -23,9 +23,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=4aefac09';
-import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=eefaa9f0';
-import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=43a03024';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=214c0887';
+import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=ba6b69dc';
+import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=6bc5dcb2';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -223,6 +223,7 @@ describe('one throw no longer stops the game loop (report 116)', () => {
     // The features tick inside the frame, each in the host's own guard.
     const frame = game.slice(game.indexOf('const gameFrame = (ticker) => {'), game.indexOf("frameFailed('game loop', err);"));
     assert.ok(frame.includes("run('features', () => features.tick(ms, Date.now(), engine));"));
-    assert.match(read('public/js/feature-host.js'), /tick\(dtMs, now, engine\) \{\n\s*eachGuarded\('onTick', dtMs, now, engine\);/);
+    // #1043: while a street arrives, features that own street content wait (tests/street-arrival-doubles-1043.test.js).
+    assert.match(read('public/js/feature-host.js'), /tick\(dtMs, now, engine\) \{\n\s*eachGuarded\('onTick', \[dtMs, now, engine\], /);
   });
 });

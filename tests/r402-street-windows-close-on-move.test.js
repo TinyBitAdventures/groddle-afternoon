@@ -52,7 +52,7 @@ describe('#402: windows tied to the street close on any move', () => {
     // G944: only a visited home rebuilt in place for its owner's change (scene.keepWindows) is no move.
     assert.match(src, /enterScene\(scene\) \{\n(?: {4}\/\/[^\n]*\n)? {4}clearWorldEntities\(\{ keepWindows: scene\.keepWindows === true \}\);/, 'a scene is a move');
     const enter = fn('enterStreet');
-    assert.match(enter, /\n {2}clearWorldEntities\(\);/, 'a street is a move');
+    assert.match(enter, /\n {2}clearWorldEntities\(\{ arriving: true \}\);/, 'a street is a move');
   });
 
   it('a home room rebuilt in place (decorating) keeps its windows', () => {
