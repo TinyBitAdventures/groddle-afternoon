@@ -13,6 +13,10 @@
  * (src/PlayerMail.php supportThanks / supportStopped, sent by Supports once per support, to the address given to
  * Stripe or the account's own, never logged).
  *
+ * Austin 2026-12-06 too: support gives nothing back, so no supporter is ever named (no naming box in the chooser, a
+ * form's old "named" ignored and stored as 0, no "named" in Stripe's metadata, no names on the Contribute page even
+ * for a row that holds named 1, and a ledger source of "Stripe (one time)" or "Stripe (monthly)" only).
+ *
  * The pure parts run through php -r; the whole flow runs against a throwaway MariaDB database with Stripe answered
  * by Minn's Http\Fake (tests/fixtures/stripe/stripe-support.php): nothing here reaches the network.
  *
@@ -69,10 +73,10 @@ function php(op, args = []) {
       })(),
       'verify' => array_map(fn ($p) => StripeWebhook::verify($p[0], $p[1], $p[2], $p[3]), $a),
       'sign' => StripeWebhook::sign($a[0], $a[1], $a[2]),
-      'choice' => array_map(fn ($p) => Supports::choice($p[0], $p[1]), $a),
+      'choice' => array_map(fn ($f) => Supports::choice($f), $a),
       'dollars' => array_map(fn ($d) => Supports::dollars($d), $a),
       'params' => Supports::checkoutParams(...$a),
-      'gift' => array_map(fn ($p) => Supports::giftSource(...$p), $a),
+      'gift' => array_map(fn ($k) => Supports::giftSource($k), $a),
       'origin' => array_map(fn ($p) => DonatePages::sameOrigin(...$p), $a),
       'portal' => array_map(fn ($u) => DonatePages::portalLogin($u), $a),
       'scrub' => array_map(fn ($m) => StripeApi::scrub($m), $a),
@@ -205,49 +209,49 @@ describe('amounts and Checkout params (Supports): checked on the server, never a
     for (const bad of ['', 'five', '1.005', '-3', '1e3', '$', '9999999']) assert.equal(php('dollars', [bad])[0], null, bad);
   });
 
-  it('takes a preset or a custom amount in range, and names only a signed-in supporter who asked', () => {
+  it('takes a preset or a custom amount in range; an old form\'s "named" is ignored, never refused (Austin 2026-12-06: support names no one)', () => {
     const r = php('choice', [
-      [{ kind: 'once', amount: '1000' }, false],
-      [{ kind: 'month', amount: 'custom', custom: '7.50', named: '1' }, true],
-      [{ kind: 'once', amount: '2500', named: '1' }, false],
-      [{ kind: 'once', amount: '777' }, false],
-      [{ kind: 'once', amount: '300' }, false],
-      [{ kind: 'month', amount: '2500' }, false],
-      [{ kind: 'once', amount: 'custom', custom: '1.99' }, false],
-      [{ kind: 'once', amount: 'custom', custom: '500.01' }, false],
-      [{ kind: 'month', amount: 'custom', custom: '100.01' }, false],
-      [{ kind: 'month', amount: 'custom', custom: 'lots' }, false],
-      [{ kind: 'yearly', amount: '500' }, false],
-      [{ amount: '500', cents: 1, unit_amount: 1 }, false],
+      { kind: 'once', amount: '1000' },
+      { kind: 'month', amount: 'custom', custom: '7.50', named: '1' },
+      { kind: 'once', amount: '2500', named: '1' },
+      { kind: 'once', amount: '777' },
+      { kind: 'once', amount: '300' },
+      { kind: 'month', amount: '2500' },
+      { kind: 'once', amount: 'custom', custom: '1.99' },
+      { kind: 'once', amount: 'custom', custom: '500.01' },
+      { kind: 'month', amount: 'custom', custom: '100.01' },
+      { kind: 'month', amount: 'custom', custom: 'lots' },
+      { kind: 'yearly', amount: '500' },
+      { amount: '500', cents: 1, unit_amount: 1 },
     ]);
-    assert.deepEqual(r.slice(0, 3), [{ kind: 'once', cents: 1000, named: false }, { kind: 'month', cents: 750, named: true }, { kind: 'once', cents: 2500, named: false }]);
+    assert.deepEqual(r.slice(0, 3), [{ kind: 'once', cents: 1000 }, { kind: 'month', cents: 750 }, { kind: 'once', cents: 2500 }]);
     assert.deepEqual(r.slice(3), ['Choose an amount.', 'Choose an amount.', 'Choose an amount.', 'Choose an amount from $2 to $500.', 'Choose an amount from $2 to $500.', 'Choose an amount from $2 to $100 a month.',
       'Type an amount in dollars, like 15 or 7.50.', 'Choose one time or monthly.', 'Choose one time or monthly.']);
   });
 
   it('builds price_data in USD (recurring monthly), the site\'s success and cancel pages, and the support id everywhere', () => {
-    const once = php('params', [{ kind: 'once', cents: 1000, named: false }, 7, 'https://groddle.test/']);
+    const once = php('params', [{ kind: 'once', cents: 1000 }, 7, 'https://groddle.test/']);
     assert.deepEqual(once, {
       mode: 'payment',
       line_items: [{ price_data: { currency: 'usd', unit_amount: 1000, product_data: { name: 'Support Groddle Afternoon (one time)' } }, quantity: 1 }],
       success_url: 'https://groddle.test/contribute/support/thanks/?session_id={CHECKOUT_SESSION_ID}',
       cancel_url: 'https://groddle.test/contribute/support/cancelled/',
-      metadata: { groddle: '1', support_id: '7', user_id: '0', named: '0' },
+      metadata: { groddle: '1', support_id: '7', user_id: '0' },
       submit_type: 'pay',
-      payment_intent_data: { metadata: { groddle: '1', support_id: '7', user_id: '0', named: '0' } },
+      payment_intent_data: { metadata: { groddle: '1', support_id: '7', user_id: '0' } },
     });
-    const month = php('params', [{ kind: 'month', cents: 500, named: true }, 8, 'https://groddle.test', 42, 'p@groddle.test', '']);
+    const month = php('params', [{ kind: 'month', cents: 500 }, 8, 'https://groddle.test', 42, 'p@groddle.test', '']);
     assert.equal(month.mode, 'subscription');
     assert.deepEqual(month.line_items[0].price_data.recurring, { interval: 'month' });
     assert.equal(month.line_items[0].price_data.product_data.name, 'Support Groddle Afternoon (monthly)');
-    assert.deepEqual(month.subscription_data, { metadata: { groddle: '1', support_id: '8', user_id: '42', named: '1' } });
+    assert.deepEqual(month.subscription_data, { metadata: { groddle: '1', support_id: '8', user_id: '42' } });
     assert.equal(month.client_reference_id, '42');
     assert.equal(month.customer_email, 'p@groddle.test');
     assert.ok(!('submit_type' in month) && !('customer_creation' in month));
-    const again = php('params', [{ kind: 'once', cents: 500, named: false }, 9, 'https://groddle.test', 42, 'p@groddle.test', 'cus_abc123']);
+    const again = php('params', [{ kind: 'once', cents: 500 }, 9, 'https://groddle.test', 42, 'p@groddle.test', 'cus_abc123']);
     assert.equal(again.customer, 'cus_abc123', 'a known customer is reused');
     assert.ok(!('customer_email' in again));
-    assert.equal(php('params', [{ kind: 'once', cents: 500, named: false }, 9, 'https://groddle.test', 42, 'p@groddle.test', '']).customer_creation, 'always');
+    assert.equal(php('params', [{ kind: 'once', cents: 500 }, 9, 'https://groddle.test', 42, 'p@groddle.test', '']).customer_creation, 'always');
   });
 
   it('an invoice\'s subscription and our support id, in the API\'s older and newer shapes', () => {
@@ -259,9 +263,11 @@ describe('amounts and Checkout params (Supports): checked on the server, never a
     ]), [['sub_older1', 0], ['sub_newer1', 12], ['sub_object1', 13], ['', 0]]);
   });
 
-  it('a payment as a ledger gift says where it came from, and the character only when named', () => {
-    assert.deepEqual(php('gift', [['once', false, 'Zz'], ['month', false, 'Zz'], ['month', true, 'Zz Tester'], ['once', true, ''], ['once', true, 'a@b'], ['once', true, 'Q'.repeat(80)]]),
-      ['Stripe (one time)', 'Stripe (monthly)', 'Stripe (monthly), from Zz Tester', 'Stripe (one time)', 'Stripe (one time), from ab', `Stripe (one time), from ${'Q'.repeat(36)}`]);
+  it('a payment as a ledger gift says where it came from and never who (Austin 2026-12-06: support names no one)', () => {
+    assert.deepEqual(php('gift', ['once', 'month']), ['Stripe (one time)', 'Stripe (monthly)']);
+    const src = site('src/Supports.php');
+    assert.match(src, /public static function giftSource\(string \$kind\): string\n    \{\n        return \$kind === 'month' \? 'Stripe \(monthly\)' : 'Stripe \(one time\)';\n    \}/, 'the source is the kind alone: no name goes in');
+    assert.ok(!/namedSupporters|, from ' \. \$name/.test(src), 'nothing reads supporters\' names for the page or the ledger');
   });
 
   it('links a support to the test dashboard', () => {
@@ -306,12 +312,10 @@ describe('the pages\' checks and words (DonatePages)', { skip: skipPure }, () =>
     assert.match(copy.stripe, /card details never reach this site/);
   });
 
-  it('the chooser: two forms posting a choice (never a price), the nonce only for a signed-in player, the named box only for them', () => {
+  it('the chooser: two forms posting a choice (never a price), the nonce only for a signed-in player, no naming option for anyone', () => {
     const anon = php('body', [{ signedIn: false, nonce: '', mine: [], sponsors: 'https://github.com/sponsors/x', portalLogin: '', test: true }]);
     assert.equal((anon.match(/<form class="donate-card" method="post" action="\/contribute\/support\/checkout\/"/g) || []).length, 2);
     assert.ok(!/_wpnonce/.test(anon));
-    assert.ok(!/name="named"/.test(anon));
-    assert.match(anon, /Sign in first if you would like your character named/);
     assert.ok(!/name="(price|cents|unit_amount)"/.test(anon));
     assert.deepEqual([...anon.matchAll(/name="amount" value="(\w+)"/g)].map((m) => m[1]), ['500', '1000', '2500', 'custom', '300', '500', '1000', 'custom']);
     assert.match(anon, /GitHub Sponsors<\/a>/);
@@ -319,8 +323,14 @@ describe('the pages\' checks and words (DonatePages)', { skip: skipPure }, () =>
     assert.match(anon, /<p class="donate-terms" data-donate-terms>Support is voluntary and isn&#039;t tax-deductible\. It doesn&#039;t buy anything in the game\. Groddle Afternoon is a project of Anchor Development LLC\.<\/p>/);
     const player = php('body', [{ signedIn: true, nonce: 'abcdef0123', manageable: true, mine: [{ id: 3, kind: 'month', cents: 500, status: 'active', cancel_at_end: 0, named: 1, created_at: '2026-12-05 10:00:00' }], sponsors: '', portalLogin: '', test: true }]);
     assert.equal((player.match(/name="_wpnonce" value="abcdef0123"/g) || []).length, 3, 'both choices and Manage support');
-    assert.equal((player.match(/name="named" value="1"/g) || []).length, 2);
-    assert.match(player, /\$5 a month, active, from 5 Dec 2026 <span class="donate-tag">named<\/span>/);
+    assert.match(player, /\$5 a month, active, from 5 Dec 2026<\/li>/, 'a row from before 2026-12-06 with named 1 gets no tag');
+    // Austin 2026-12-06: support gives nothing back, so nothing on the page offers to name anyone.
+    for (const page of [anon, player]) {
+      assert.ok(!/name="named"|donate-named|donate-tag|Contribute page as a supporter|character named|be named|name me/i.test(page), 'no naming option');
+    }
+    const copy = php('consts').copy;
+    assert.ok(!('named' in copy) && !('namedOut' in copy) && !('thanksNamed' in copy));
+    for (const [k, v] of Object.entries(copy)) assert.ok(!/\bnamed?\b.*(contribute|supporter)|character'?s name/i.test(v), `${k} offers naming`);
     assert.match(player, /action="\/contribute\/support\/manage\/"/);
   });
 
@@ -400,7 +410,7 @@ describe('the pages\' checks and words (DonatePages)', { skip: skipPure }, () =>
     assert.match(none, /If your payment went through, Stripe emails you a receipt/);
     assert.match(paid, /Your support of \$10 one time came through/);
     assert.match(active, /Your monthly support of \$3 a month is set up/);
-    assert.match(active, /Your character&#039;s name is on the Contribute page now/);
+    for (const t of [active, mineActive]) assert.ok(!/name is on the Contribute page|named/i.test(t), 'a row with named 1 is thanked like any other');
     assert.ok(!/#yours/.test(active), 'Manage only for the supporter themselves');
     assert.match(mineActive, /href="\/contribute\/support\/#yours"/);
     assert.match(processing, /still confirming/);
@@ -565,13 +575,13 @@ describe('the console\'s Stripe panel script (console/stripe.js)', { skip: !HAS_
   it('the CLI line, and a support as a row of words with no card detail', () => {
     assert.equal(mod.listenCommand('https://groddle.localhost/wp-json/groddle/v1/stripe/webhook'), 'stripe listen --forward-to https://groddle.localhost/wp-json/groddle/v1/stripe/webhook');
     assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 750, kind: 'month', status: 'active', cancelAtEnd: true, named: true, signedIn: true, name: 'Zz', paidCents: 1500, payments: 2 }),
-      ['2026-12-05', '$7.50', 'monthly', 'active, ends this month', 'named', 'Zz', '$15 (2)']);
-    assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 500, kind: 'once', status: 'open', named: false, signedIn: false, paidCents: 0, payments: 0 }),
-      ['2026-12-05', '$5', 'one time', 'at Checkout', 'no', 'not signed in', '']);
+      ['2026-12-05', '$7.50', 'monthly', 'active, ends this month', 'Zz', '$15 (2)'], 'no named column (Austin 2026-12-06)');
+    assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 500, kind: 'once', status: 'open', signedIn: false, paidCents: 0, payments: 0 }),
+      ['2026-12-05', '$5', 'one time', 'at Checkout', 'not signed in', '']);
   });
 
   it('the ledger in words: automatic, and waiting for the import before it is in the database', () => {
-    assert.match(mod.ledgerWords(true), /^Every payment is added to the Contribute ledger: "Stripe \(one time\)"/);
+    assert.equal(mod.ledgerWords(true), 'Every payment is added to the Contribute ledger as "Stripe (one time)" or "Stripe (monthly)", without the supporter\'s name.');
     assert.match(mod.ledgerWords(false), /when the ledger is imported/);
   });
 
@@ -699,10 +709,11 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.checkout.playerParams.line_items[0].price_data.unit_amount, '750');
     assert.deepEqual(r.checkout.playerParams.line_items[0].price_data.recurring, { interval: 'month' });
     assert.equal(r.checkout.playerParams.client_reference_id, '2');
-    assert.equal(r.checkout.playerParams.metadata.named, '1');
-    assert.equal(r.checkout.anonNamed.status, 303, 'a Referer from our page will do');
+    assert.ok(!('named' in r.checkout.playerParams.metadata), 'the form sent named=1: no naming goes to Stripe');
+    assert.deepEqual(Object.keys(r.checkout.playerParams.metadata).sort(), ['groddle', 'support_id', 'user_id']);
+    assert.equal(r.checkout.anonNamed.status, 303, 'a Referer from our page will do; its named=1 is ignored, not refused');
     assert.deepEqual([r.checkout.stripeDown.status, said(r.checkout.stripeDown)], [502, 'Stripe isn&#039;t answering right now, so nothing was charged. Try again in a little while.']);
-    assert.deepEqual(r.checkout.rows.map((x) => [x.kind, x.cents, x.status, x.user_id, x.named]), [['once', 500, 'open', 0, 0], ['month', 750, 'open', 2, 1], ['once', 2500, 'open', 0, 0], ['once', 500, 'failed', 0, 0]], 'a visitor is never named');
+    assert.deepEqual(r.checkout.rows.map((x) => [x.kind, x.cents, x.status, x.user_id, x.named]), [['once', 500, 'open', 0, 0], ['month', 750, 'open', 2, 0], ['once', 2500, 'open', 0, 0], ['once', 500, 'failed', 0, 0]], 'every new support is stored with named 0, whatever the form sent');
     assert.deepEqual(r.checkout.throttle, [303, 303, 303, 303, 303, 303, 303, 303, 429]);
   });
 
@@ -801,12 +812,15 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.subscription.receiptAfterEnd.status, 303);
   });
 
-  it('a named supporter shows on the Contribute page; Support opens the chooser; without keys it is GitHub Sponsors', () => {
-    assert.deepEqual(r.shrine.named, ['Zz Tester']);
+  it('the Contribute page names no supporter, even one whose row says named=1; Support opens the chooser; without keys it is GitHub Sponsors', () => {
+    assert.ok(r.shrine.legacyNamed >= 1, 'a live support row with named 1 is in the database');
+    assert.match(r.shrine.block, /<a class="ct-shrine" id="ct-shrine" href="\/contribute\/support\/" data-ct-shrine>/, 'the block, drawn through its seam, with Stripe on');
+    for (const page of [r.shrine.block, r.shrine.html, r.shrine.sponsors]) {
+      assert.ok(!/Zz Tester|Zz Other|ct-supporters|data-ct-supporters|supporters:/i.test(page), 'no supporter names on the page');
+    }
     assert.match(r.shrine.html, /<a class="ct-shrine" id="ct-shrine" href="\/contribute\/support\/" data-ct-shrine>/);
     assert.match(r.shrine.html, /<a class="ct-menu-row" role="menuitem" href="\/contribute\/support\/" aria-keyshortcuts="1">/);
     assert.match(r.shrine.html, /href="\/contribute\/support\/#yours">Manage your support<\/a>/);
-    assert.match(r.shrine.html, /Thanks to our supporters: Zz Tester\./);
     assert.match(r.shrine.sponsors, /href="https:\/\/github\.com\/sponsors\/[^"]+" target="_blank" rel="noopener" data-ct-shrine>/);
     assert.ok(!/ct-support-more/.test(r.shrine.sponsors));
     // Austin 2026-12-06: with Stripe, nothing on the street sends people to GitHub first; without it, the line under it does.
@@ -836,11 +850,10 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.deepEqual(r.off.checkout, { status: 404, miss: true });
   });
 
-  it('subscription changes: ending at the period\'s end, then cancelled (and off the named list)', () => {
+  it('subscription changes: ending at the period\'s end, then cancelled', () => {
     assert.deepEqual([r.subscription.rowEnding.status, r.subscription.rowEnding.cancel_at_end], ['active', 1]);
     assert.equal(r.subscription.deleted.body.outcome, 'canceled');
     assert.equal(r.subscription.rowDeleted.status, 'canceled');
-    assert.deepEqual(r.subscription.namedAfter, []);
     assert.equal(r.subscription.manageAfter, 404);
   });
 
@@ -864,19 +877,20 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.ledger.import, 200);
     assert.match(r.ledger.importText, /^Imported \d+ costs and \d+ payments\. The page reads the database now\. Added 3 Stripe payments that came in before\.$/);
     assert.equal(r.ledger.importLog.stripe, 3);
-    assert.deepEqual(r.ledger.backfilled.map((g) => [g.source, g.cents]), [['Stripe (one time)', 500], ['Stripe (monthly), from Zz Tester', 750], ['Stripe (monthly), from Zz Tester', 750]], 'oldest first, named only for the named');
+    assert.deepEqual(r.ledger.backfilled.map((g) => [g.source, g.cents]), [['Stripe (one time)', 500], ['Stripe (monthly)', 750], ['Stripe (monthly)', 750]], 'oldest first, never named (the monthly one\'s form sent named=1)');
     assert.ok(r.ledger.backfilled.every((g) => g.given_on === r.ledger.today), 'dated the day each came in');
     assert.equal(r.ledger.owedAfter, 0);
     assert.match(r.ledger.importAgain, /already in the database/);
     assert.equal(r.ledger.afterAgain, 3, 'a second import adds nothing');
   });
 
-  it('after the import each payment is a gift at once, once per Stripe reference, named only for the named', () => {
+  it('after the import each payment is a gift at once, once per Stripe reference, never named', () => {
     assert.equal(r.ledger.afterOne, 1, 'the replay and the same payment under another event add no second gift');
     assert.ok(!('ledgerGifts' in r.ledger.settings));
     assert.equal(r.ledger.settings.ledgerImported, true);
     assert.equal(r.ledger.badPortal.status, 400);
-    assert.deepEqual(r.ledger.gifts, [{ source: 'Stripe (one time), from Zz Tester', cents: 1000 }, { source: 'Stripe (one time), from Zz Tester', cents: 2500 }, { source: 'Stripe (one time)', cents: 500 }, { source: 'Stripe (monthly), from Zz Tester', cents: 750 }]);
+    assert.deepEqual(r.ledger.gifts, [{ source: 'Stripe (one time)', cents: 1000 }, { source: 'Stripe (one time)', cents: 2500 }, { source: 'Stripe (one time)', cents: 500 }, { source: 'Stripe (monthly)', cents: 750 }]);
+    assert.ok(r.ledger.pageIn.every((g) => g.source === 'Stripe (one time)' || g.source === 'Stripe (monthly)'), 'no gift source carries a name');
     assert.equal(r.ledger.onGifts, 4, 'the thanks page and the webhook for the same payment make one gift; the same invoice twice makes one');
     assert.equal(r.ledger.owedAtEnd, 0);
     assert.equal(r.ledger.dupGiftIds, 0);
@@ -888,7 +902,7 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
   it('the console lists supports with the dashboard link and never a card detail', () => {
     const s = r.console.supports;
     assert.ok(s.length >= 10);
-    assert.deepEqual(Object.keys(s[0]).sort(), ['cancelAtEnd', 'cents', 'created', 'dashboard', 'id', 'kind', 'name', 'named', 'paidCents', 'payments', 'signedIn', 'status']);
+    assert.deepEqual(Object.keys(s[0]).sort(), ['cancelAtEnd', 'cents', 'created', 'dashboard', 'id', 'kind', 'name', 'paidCents', 'payments', 'signedIn', 'status']);
     const monthly = s.find((x) => x.kind === 'month');
     assert.equal(monthly.dashboard, 'https://dashboard.stripe.com/test/subscriptions/sub_fixture0001');
     assert.equal(s.find((x) => !x.signedIn).name, '', 'a visitor has no name');

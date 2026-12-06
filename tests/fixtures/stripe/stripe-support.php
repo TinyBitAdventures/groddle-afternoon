@@ -7,8 +7,8 @@
  * secret never sent back, sealed at rest), Test connection, Checkout started from the chooser (the params Stripe
  * got, the origin and nonce checks, the throttle, amounts refused), the webhook (good, bad, stale and replayed
  * signatures; idempotent by event id), the thanks page settling a monthly support without a webhook, invoices and
- * subscription changes, payments as ledger gifts, Manage support, the Contribute page's shrine, and the console's
- * list; the console's switch (off by default: the pages are the site's 404 until it is on, while the webhook and
+ * subscription changes, payments as ledger gifts (never a supporter's name), Manage support, the Contribute page's
+ * shrine (no supporter named, even a row from before 2026-12-06 that asked), and the console's list; the console's switch (off by default: the pages are the site's 404 until it is on, while the webhook and
  * Manage support keep working) and the supporters' two emails, captured from the engine's mail seam (Handoff), once
  * per support. The database (test_groddle_stripe_<hex>) is made here and dropped at the end; every person is made up.
  *
@@ -62,7 +62,7 @@ use Minn\Runtime\Handoff;
 
 const PREFIX = 'wp_';
 const ADMIN = 1;
-const PLAYER = 2;   // signed in: names their character
+const PLAYER = 2;   // signed in (an old form of theirs still sends named=1, which is ignored)
 const OTHER = 3;    // signed in: another player
 
 // Made-up keys, put together here so no key-shaped literal sits in the file.
@@ -392,11 +392,18 @@ try {
     $out['receipts']['stripeDown'] = $page(PLAYER, Method::Get, $receiptOf('in_fixture0001'));
     $fail['receipt'] = false;
 
-    // == Named on the Contribute page, and Manage support ==
+    // == The Contribute page names no supporter (Austin 2026-12-06: support gives nothing back), and Manage support ==
+    // A row from before then that asked to be named (named = 1) changes nothing: the block, drawn through its seam as
+    // the site draws it, never reads names.
+    $db->execute('UPDATE ' . $db->table(Supports::TABLE) . ' SET named = 1 WHERE user_id = ?', [PLAYER]);
     $data = json_decode((string) file_get_contents($dataJson), true);
+    $shrineSeams = $seams(0, $request(Method::Get, '/contribute/'));
+    (new ReflectionProperty(Seams::class, 'dir'))->setValue($shrineSeams, $extension);
+    Contribute::register($shrineSeams, $root);
     $out['shrine'] = [
-        'named' => (new Supports($db, $site, $http))->namedSupporters(),
-        'html' => Contribute::shrine($data, 'Click the shrine', 'Footer words', DonatePages::BASE, (new Supports($db, $site, $http))->namedSupporters()),
+        'legacyNamed' => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(Supports::TABLE) . ' WHERE named = 1 AND status = ?', ['active']),
+        'block' => (string) $shrineSeams->registrations()->blocks['groddle/contribute-shrine']['render'](['hint' => 'Click the shrine', 'footer' => 'Footer words'], ''),
+        'html' => Contribute::shrine($data, 'Click the shrine', 'Footer words', DonatePages::BASE),
         'sponsors' => Contribute::shrine($data, 'Click the shrine', 'Footer words'),
     ];
     $out['manage'] = [
@@ -428,7 +435,6 @@ try {
         'rowEnding' => $row((int) $monthly['id']),
         'deleted' => $hook($b = $event('evt_fixture021', 'customer.subscription.deleted', $sub('canceled', false)), StripeWebhook::sign($b, $wh, $now)),
         'rowDeleted' => $row((int) $monthly['id']),
-        'namedAfter' => (new Supports($db, $site, $http))->namedSupporters(),
         'manageAfter' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)])['status'],
     ];
     $out['subscription']['mails'] = $mailsOut();
@@ -463,7 +469,7 @@ try {
     $out['ledger']['afterAgain'] = count($stripeGifts());
     $out['ledger']['today'] = gmdate('Y-m-d');
     $giftsBefore = $count(ContributeLedger::GIFTS);
-    // A named player's one-time payment: a gift at once; the replay and the same payment under another event add none.
+    // A signed-in player's one-time payment (their old form still sends named=1): a gift at once; the replay and the same payment under another event add none.
     $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
     $s1 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
     $paid1 = ['id' => $s1['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 1000, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0030', 'metadata' => ['support_id' => (string) $s1['id']]];
@@ -473,7 +479,7 @@ try {
     $out['ledger']['afterOne'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
     $out['ledger']['settings'] = $admin(Method::Put, '/settings', ['portalLogin' => 'https://billing.stripe.com/p/login/test_fixture00'])['body'];
     $out['ledger']['badPortal'] = $admin(Method::Put, '/settings', ['portalLogin' => 'https://evil.test/login']);
-    // A named player's and an anonymous supporter's payments become gifts, named only for the named.
+    // A signed-in player's (named=1 sent, ignored) and an anonymous supporter's payments become gifts, neither named.
     $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '2500', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
     $s2 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
     $hook($b = $event('evt_fixture031', 'checkout.session.completed', ['id' => $s2['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 2500, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0031', 'metadata' => ['support_id' => (string) $s2['id']]]), StripeWebhook::sign($b, $wh, $now));
