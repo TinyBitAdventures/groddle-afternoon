@@ -10645,7 +10645,8 @@
    "id": "jump-buffer-coyote",
    "title": "A jump pressed a moment before landing still goes (a 140 ms input buffer), and a jump just after walking off a ledge counts as from the ground (the coyote window)",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05",
    "where": [
     {
      "file": "public/js/movement.js",
@@ -10659,7 +10660,8 @@
    "id": "pack-arrival-bag-line",
    "title": "A stack that goes into a closed bag is named with its bag in the line that tells of it (\"(in your Bigger Green Bag)\"), and in Modern the bag's slot lights up briefly",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05",
    "where": [
     {
      "file": "public/js/pack-arrivals.js",
@@ -10685,7 +10687,8 @@
    "id": "shared-sno-cone-bemoan-lines",
    "title": "Two lines for bemoaning a Sno Cone on the shared ground online: \"Wait a moment, you are still bemoaning a sno cone.\" while one bemoan is waiting on the server, and \"You can't bemoan that right now.\" when there is no server to ask",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05",
    "where": [
     {
      "file": "public/js/drops-mp.js",
