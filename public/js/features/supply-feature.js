@@ -53,7 +53,7 @@
 
 import { priceText } from '../price.js?v=35cd2331';
 import { ITEM_CATALOG, addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
-import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=4fd24b95';
+import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=ddaa9618';
 import {
   MACHINE_ASSEMBLIES,
   MACHINE_IDS,
@@ -86,7 +86,7 @@ import {
   stillOnPickup,
   stillStopsAt,
   stillWaitsToStart,
-} from '../machines.js?v=17f9b9ce';
+} from '../machines.js?v=09820459';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
 import { createSheetLoader } from '../sprite-sheets.js?v=8f5be1c4';
 import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=412b5504';

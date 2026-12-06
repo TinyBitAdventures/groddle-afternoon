@@ -13,7 +13,7 @@ import {
   useToolCondition,
   workStepCost,
   workUnitWear,
-} from '../public/js/tools.js?v=4fd24b95';
+} from '../public/js/tools.js?v=ddaa9618';
 
 const GSJS = new URL('../../glitch-GameServerJS/items/', import.meta.url);
 const jobs = JSON.parse(readFileSync(new URL('../public/assets/content/street-jobs.json', import.meta.url), 'utf8'));

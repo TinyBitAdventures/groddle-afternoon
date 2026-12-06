@@ -19,9 +19,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { page } from './social-fake-dom.js';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4fd24b95';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=ddaa9618';
 import { setCopyTagSelf } from '../public/js/copy-tags.js?v=93c2fa98';
-import { carriedNoteList, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=ef1b7fd6';
+import { carriedNoteList, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=c4d11da9';
 
 const root = join(import.meta.dirname, '..');
 const TABLE = readFileSync(join(root, 'public/assets/content/trade-items.json'), 'utf8');

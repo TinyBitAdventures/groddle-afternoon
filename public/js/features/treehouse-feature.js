@@ -48,6 +48,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=556f845f';
 import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=1387b75d';
+import { GAZETTE_TEXT } from '../gazette.js?v=56626595';
 import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=d01021d0';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
@@ -343,7 +344,7 @@ async function drawLots(street, engine) {
 /* Buying and selling                                                  */
 /* ------------------------------------------------------------------ */
 
-/** pols_canBuy for a treehouse lot here: null, or why ('unlisted', 'have', 'currants', 'no_home', 'taken', 'checking'). */
+/** pols_canBuy for a treehouse lot here: null, or why ('unlisted', 'have', 'paper', 'currants', 'no_home', 'taken', 'checking'). */
 function buyWhy(engine, lot) {
   const street = engine.street;
   if (!street || !quarterLot(street, lot)) return 'lot';
@@ -354,6 +355,8 @@ function buyWhy(engine, lot) {
   if (!L) return 'checking';
   if (!isListed(L, street.tsid, lot)) return 'unlisted';
   if (slice.held) return 'have';
+  // The Groddle Gazette (features/gazette-feature.js): today's copy in the pack (null: no such feature, a test).
+  if (engine.query?.('gazetteToday', engine) === false) return 'paper';
   if (purse(engine) < lotPriceHere(engine, lot)) return 'currants';
   if (engine.homeContext?.()?.owned !== true) return 'no_home';
   return null;
@@ -367,9 +370,10 @@ function lotPriceHere(engine, lot) {
   return Number.isInteger(p) && p >= 0 ? p : TREEHOUSE_PRICE;
 }
 
-function whyText(why, price) {
+function whyText(why, price, engine = null) {
   return {
     unlisted: TREEHOUSE_TEXT.unlisted,
+    paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine) || ''),
     have: TREEHOUSE_TEXT.hasOther,
     currants: `This location is for sale for ${price.toLocaleString('en-US')} currants (more than you have right now!)`, // inc_houses.js:348
     no_home: 'You need a home street first.', // Neighbours TEXT_NO_HOME
@@ -390,14 +394,14 @@ function offer(engine, lot) {
   const price = lotPriceHere(engine, lot);
   const why = buyWhy(engine, lot);
   if (why === 'checking' && multiplayer(engine)) askListing(engine);
-  if (why) return tell(engine, whyText(why, price) || TREEHOUSE_TEXT.notTodayLine);
+  if (why) return tell(engine, whyText(why, price, engine) || TREEHOUSE_TEXT.notTodayLine);
   return confirm(engine, { title: TREEHOUSE_TEXT.saleTip, kicker: treehouseLotName(lot), text: TREEHOUSE_TEXT.buyAsk(price), yes: TREEHOUSE_TEXT.buyTip(price), no: 'Just walk away', onYes: () => buy(engine, lot) });
 }
 
 function buy(engine, lot) {
   const price = lotPriceHere(engine, lot);
   const why = buyWhy(engine, lot);
-  if (why) return tell(engine, whyText(why, price));
+  if (why) return tell(engine, whyText(why, price, engine));
   const b = treehouseBlockOf(engine.street?.tsid);
   if (!multiplayer(engine)) {
     // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
@@ -717,6 +721,11 @@ export const treehouseFeature = {
   /** The day's listing as words for the Groddle Gazette (phase 2) and tests: { day, listed, sold, endsAt } or null. */
   treehouseListing(engine) {
     return currentListing(engine);
+  },
+
+  /** features/gazette-feature.js: ask the realtime server for today's listing (online; it answers treehouse_listing). */
+  treehouseAskListing(engine) {
+    return multiplayer(engine) ? askListing(engine) : null;
   },
 };
 

@@ -68,10 +68,10 @@ const {
   treehouseWayThere,
 } = await import('../public/js/treehouse.js?v=556f845f');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=8c42cc3c');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=14a73de1');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=28474d0c');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=d1f6490e');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=f9056e88');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
-const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=60e65192');
+const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=1f1e1551');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=066b6528');
 
@@ -439,6 +439,12 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
     const poor = await soloBlock({ currants: 1999 });
     buyTreehouse(poor, a);
     assert.match(poor.log.data.treehouseLast, /for sale for 2,000 currants \(more than you have right now!\)/);
+    // The Groddle Gazette (features/gazette-feature.js): without today's copy, the region to look in.
+    const paperless = await soloBlock();
+    paperless.query = (hook) => (hook === 'gazetteToday' ? false : hook === 'gazetteHint' ? 'Groddle Meadow' : null);
+    buyTreehouse(paperless, a);
+    assert.equal(paperless.log.data.treehouseLast, "Buying a treehouse takes today's Groddle Gazette. Today's copy blew somewhere into Groddle Meadow.");
+    assert.equal(treehouseFeature.treehouseHeld(paperless), null);
     const homeless = await soloBlock({ owned: false });
     buyTreehouse(homeless, a);
     assert.equal(homeless.log.data.treehouseLast, 'You need a home street first.');

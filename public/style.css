@@ -7979,6 +7979,13 @@ header.top-bar + .sub { display: none; }
 .st-home ul { margin: calc(var(--sp-2) * var(--st-k)) 0 0; padding-left: calc(1.6rem * var(--st-k)); }
 .st-home li { margin: calc(var(--sp-1) * var(--st-k)) 0; }
 .st-upgrade-badge { width: calc(54px * var(--st-k)); height: calc(54px * var(--st-k)); }
+.st-tip {
+  margin: calc(var(--sp-3) * var(--st-k)) calc(var(--sp-5) * var(--st-k)) 0;
+  font-size: calc(var(--fs-sm) * var(--st-k));
+  font-style: italic;
+  color: color-mix(in srgb, var(--text-inverse) 82%, transparent);
+}
+.st-tip[hidden] { display: none !important; }
 .st-upgrade { margin-left: auto; font-size: calc(var(--fs-sm) * var(--st-k)); color: color-mix(in srgb, var(--text-inverse) 82%, transparent); }
 @keyframes stDetailsIn {
   from { opacity: 0; }

@@ -16,7 +16,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=3990004c';
+} from './js/trant-care.js?v=49394d19';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -39,8 +39,8 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=5dc9b224';
-import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=4fd24b95';
+} from './js/garden.js?v=f2725e45';
+import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=ddaa9618';
 import { miningGemHint } from './js/gem-hints.js?v=8de32660';
 import {
   ROCK_CATALOG,
@@ -54,20 +54,20 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=4b23301a';
+} from './js/mining.js?v=67e4ac1c';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=aeeaf761';
+} from './js/animals.js?v=e4a7c0b2';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
-} from './js/animal-kinship.js?v=a507dfe1';
+} from './js/animal-kinship.js?v=fe34691c';
 import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=8fa29ce7';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
@@ -75,8 +75,8 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=528f6fef';
-import { findWorkingRookTool } from './js/rook-woods.js?v=b49398d0';
+} from './js/woodcutting.js?v=e1b71bc0';
+import { findWorkingRookTool } from './js/rook-woods.js?v=629218c4';
 import {
   HERDKEEPING,
   INCUBATION,

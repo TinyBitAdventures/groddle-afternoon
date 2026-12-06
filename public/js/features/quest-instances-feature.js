@@ -138,14 +138,14 @@ import {
   putOffOffer,
   questMoveNote,
   turnInQuest,
-} from '../quest-offers.js?v=e873ae20';
+} from '../quest-offers.js?v=8ae1c28d';
 import { parseQuestConversation } from '../quests.js?v=dff270f6';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
-import { runStreetTransition } from '../screen-fx.js?v=17cc101f';
+import { runStreetTransition } from '../screen-fx.js?v=bce4137e';
 import { tripSound } from '../street-trip.js?v=4167dd6b';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=8c42cc3c';
-import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=5facfc35';
+import { armPromptTimeout, promptTimeoutMs } from '../prompt-timeout.js?v=1267b286';
 import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=586e66f6';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
@@ -224,13 +224,13 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=dc81c7bf'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=9d7b5cac'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=047dfb45'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=4b258920'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=dae078c3'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=19b05aeb'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=54fbf116'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=d68646b5'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=77de7e76'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=b6ab4711'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=874c853d'),
-  penalty: () => import('../quest-rooms/penalty.js?v=e10a8864'),
+  penalty: () => import('../quest-rooms/penalty.js?v=9226cee3'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=f8d7ae91'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=e473a9d3'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=ece39561'),

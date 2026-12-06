@@ -38,14 +38,14 @@
  */
 
 import { withArticle } from './words.js?v=274023af';
-import { createAnimalState } from './animals.js?v=aeeaf761';
+import { createAnimalState } from './animals.js?v=e4a7c0b2';
 import { petPiggy } from './animal-mood.js?v=c8cc8797';
-import { trantFruitCycle } from './trant-care.js?v=3990004c';
+import { trantFruitCycle } from './trant-care.js?v=49394d19';
 import { fruitCapacityAt, resetTrantDay } from './trants.js?v=cf0fe1a3';
-import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=528f6fef';
-import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=0b365984';
+import { ensureWoodTreeState, noteWoodCare } from './woodcutting.js?v=e1b71bc0';
+import { GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_TIMERS, growTree, seedlingTimings } from './patches.js?v=de6e5902';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
-import { isNodeId, isRockId } from './yard-stock-mp.js?v=27828750';
+import { isNodeId, isRockId } from './yard-stock-mp.js?v=51859b0a';
 import { STICK_ANIMAL } from './yard-wander.js?v=119f4fbb';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=194c54a6';

@@ -715,6 +715,7 @@ const CARD_HTML = `
       <img class="st-upgrade-badge" data-st-upgrade-badge src="assets/sprites/loading/upgrade_badge.webp" alt="Upgraded since your last visit" hidden />
       <div class="st-upgrade" data-st-upgrade hidden></div>
     </div>
+    <p class="st-tip" data-st-tip hidden></p>
   </div>
   <div class="st-pol" data-st-pol hidden>
     <div class="st-pol-holder" data-st-pol-holder>
@@ -1006,6 +1007,7 @@ async function streetTransition(el, opts) {
   const home = q('[data-st-home]');
   const upgrade = q('[data-st-upgrade]');
   const badge = q('[data-st-upgrade-badge]');
+  const tip = q('[data-st-tip]');
   const splitEl = q('[data-st-split]');
   const leaving = q('[data-st-leaving]');
   const welcoming = q('[data-st-welcoming]');
@@ -1051,6 +1053,12 @@ async function streetTransition(el, opts) {
     upgrade.hidden = true;
   }
   if (badge) badge.hidden = true;
+  // A feature's tip for this street (features' loadingCardTip: the Groddle Gazette on Doon Way), plain text.
+  if (tip) {
+    tip.textContent = opts.tipText || '';
+    tip.hidden = !opts.tipText;
+  }
+  el.dataset.stTip = opts.tipText || '';
   el.dataset.stHomeTo = '';
   // G249: a home (location.js getLoadingInfo pol_type) gets the owner's card instead.
   const polLayout = showPolCard(el, opts.pol);

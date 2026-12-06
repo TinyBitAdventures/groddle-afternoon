@@ -24,12 +24,12 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=5dc9b224';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=f2725e45';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=b4823056';
-import { normalizeVisitIcons } from './giant-icons.js?v=1c0b958c';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=c7521e7f';
-import { housePlace, isHousePlace } from './home-floors.js?v=b318c905';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=8702650b';
+import { normalizeVisitIcons } from './giant-icons.js?v=102018cf';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=e4209ebd';
+import { housePlace, isHousePlace } from './home-floors.js?v=08873fff';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=fb4bfe79';
 import { blockOf, lotHouseOf } from './quarter.js?v=066b6528';
 import { isLotHouseSprite } from './lot-houses.js?v=db1ede49';

@@ -11,11 +11,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=09f0b436'; // the item catalog (the Greeter Twig's name)
-import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=60e65192';
+import '../public/js/features/index.js?v=1b9d72d1'; // the item catalog (the Greeter Twig's name)
+import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=1f1e1551';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=fa41adc3';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4fd24b95';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=ddaa9618';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

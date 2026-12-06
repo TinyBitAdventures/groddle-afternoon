@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=60e65192';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=1f1e1551';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -115,7 +115,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
   });
 
   it('#473: forty emblems on the floor all go in, whatever room the pack has (capacity 1000 stacks, stackmax 1)', async () => {
-    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=51b1bc94');
+    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=bdcea395');
     const state = room();
     const dropped = createDroppedItemState();
     const inv = { emblem_alph: 40 };
@@ -153,7 +153,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
  * side (ItemIconView.as 315-321), keeping its shape.
  */
 describe('#314 the shown item keeps its shape', async () => {
-  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=28474d0c');
+  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=f9056e88');
   it('fits the longer side into 34 px', () => {
     assert.equal(SDB_ITEM_WH, 34);
     const wine = displayIconScale(15, 48);
@@ -198,7 +198,7 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
   const fn = homes.slice(homes.indexOf('function boxToFloor('), homes.indexOf('function expandHouse('));
 
   it('what the box holds goes onto the floor beside it, the pack never holding it', async () => {
-    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=51b1bc94');
+    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=bdcea395');
     const state = room();
     const inv = { emblem_alph: 40 };
     displayDeposit(state, inv, 8, 'emblem_alph', 40);

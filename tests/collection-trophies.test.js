@@ -13,7 +13,7 @@ import { applyAchievementProgress, createAchievementState, getAchievementProgres
 import { COLLECTION_TROPHIES, COUNTED_ON_ARRIVAL, HELD_AT_ONCE, HELD_AT_ONCE_TEXT, collectionClasses, heldChanges, planCollectionTrophies } from '../public/js/collection-trophies.js?v=e45565a7';
 import { TROPHY_WHERE_TEXT } from '../public/js/home-trophies.js?v=28e0e831';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { vendorSellValue } from '../public/js/vendor.js?v=0b9b7ef0';
+import { vendorSellValue } from '../public/js/vendor.js?v=fffaacd5';
 import { collectionTrophiesFeature as feature } from '../public/js/features/collection-trophies-feature.js?v=4829d63a';
 
 const here = dirname(fileURLToPath(import.meta.url));

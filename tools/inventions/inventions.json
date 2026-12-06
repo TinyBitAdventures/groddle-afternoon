@@ -11290,6 +11290,40 @@
    "rows": [
     "G1376"
    ]
+  },
+  {
+   "id": "treehouse-gazette",
+   "title": "The Groddle Gazette: each Groddle day one copy lies on one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same for everyone; each player picks up one a day; it reads the day's treehouse listing (old copies marked stale); buying a treehouse needs today's copy, and without one the For Sale board and the loading card name the region it blew into",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/gazette.js",
+     "symbol": "GAZETTE_SPOTS, gazetteSpot, gazettePage, gazetteTagDay, hasTodaysGazette, GAZETTE_TEXT"
+    },
+    {
+     "file": "public/js/features/gazette-feature.js",
+     "symbol": "drawSpot, pickUp, readCopy, gazetteToday, gazetteHint, loadingCardTip"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "buyWhy (paper)"
+    },
+    {
+     "file": "public/js/screen-fx.js",
+     "symbol": "st-tip (data-st-tip)"
+    },
+    {
+     "file": "tools/encyclopedia/guides.mjs",
+     "symbol": "get-a-treehouse"
+    }
+   ],
+   "why": "Austin 2026-12-06: \"the random paper to actually acquire a treehouse and also the random place to look for the location of the random paper\". Glitch sold houses through its Realty pages and had no paper. Art: Tiny Speck's note_hint item icon (CC0).",
+   "ruling": "Austin 2026-12-06 (lane brief)",
+   "noCompare": "No Glitch counterpart.",
+   "rows": [
+    "G1376"
+   ]
   }
  ]
 }

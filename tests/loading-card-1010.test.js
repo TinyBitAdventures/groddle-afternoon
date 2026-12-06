@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
-const fx = await import('../public/js/screen-fx.js?v=17cc101f');
+const fx = await import('../public/js/screen-fx.js?v=bce4137e');
 const pre = await import('../public/js/strip-prefetch.js?v=b39767e7');
 
 const PLAIN = 'assets/loading-strips/GA5PPFP86NF2FOS.webp';
