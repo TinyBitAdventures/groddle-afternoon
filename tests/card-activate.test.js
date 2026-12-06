@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d40c9942';
 import { assignQuest, createQuestState } from '../public/js/quests.js?v=dff270f6';
-import { createAchievementState } from '../public/js/achievements.js?v=b5af17b1';
+import { createAchievementState } from '../public/js/achievements.js?v=eb1f20bc';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { buyDocument } from '../public/js/bureaucracy.js?v=2154f98b';
 import {
@@ -25,7 +25,7 @@ import {
   ensureLegalizeState,
   legalizeOnAccepted,
   qualificationVerb,
-} from '../public/js/legalize-it.js?v=410b3860';
+} from '../public/js/legalize-it.js?v=670aec1d';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

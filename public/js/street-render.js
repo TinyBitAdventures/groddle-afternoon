@@ -19,11 +19,11 @@ import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } f
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=e668afc5';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=e70ad15f';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre } from './sprite-feet.js?v=3e376839';
+import { anchorBottomCentre } from './sprite-feet.js?v=c445e40b';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=e98e50f9';
 import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
-import { buildDoorSprite } from './door-view.js?v=d486ac0e';
+import { buildDoorSprite } from './door-view.js?v=5fe70f06';
 import { visibleDoors } from './doors.js?v=b91097e9';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';

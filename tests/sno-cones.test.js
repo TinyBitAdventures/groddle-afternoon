@@ -24,7 +24,7 @@ import {
   applyAchievementProgress,
   createAchievementState,
   seedAchievementNearCompletion,
-} from '../public/js/achievements.js?v=b5af17b1';
+} from '../public/js/achievements.js?v=eb1f20bc';
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';
 

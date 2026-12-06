@@ -51,7 +51,7 @@ before(async () => {
   };
   globalThis.requestAnimationFrame ??= (fn) => setTimeout(() => fn(performance.now()), 4);
   textures = await import('../public/js/textures.js?v=612c749b');
-  overlay = await import('../public/js/item-overlay.js?v=a119009c');
+  overlay = await import('../public/js/item-overlay.js?v=7ce4cb59');
   ({ PICK_SHEETS: { pick: PICK } } = await import('../public/js/node-tools.js?v=47a93d54'));
 });
 

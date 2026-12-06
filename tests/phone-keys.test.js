@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=4f244e74';
+import { minimapOffOnDevice } from '../public/js/features/street-minimap-feature.js?v=2eb27d11';
 import { hubMapSubtitle } from '../public/js/panel-copy.js?v=2c6a8507';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
