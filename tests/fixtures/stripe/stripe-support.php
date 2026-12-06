@@ -1,0 +1,386 @@
+<?php
+/**
+ * Supporting Groddle with Stripe (Austin 2026-12-05), end to end without the network: runs the site repo's
+ * AdminStripe, StripeKeys, DonatePages, StripeWebhook, Supports and Contribute (groddle-afternoon-site src/) against
+ * a throwaway MariaDB database, with Stripe answered by a fake (Minn\Http\Fake: nothing leaves the machine), and
+ * prints what each step answered as JSON (tests/stripe-support.test.js): the console's keys (live keys refused, a
+ * secret never sent back, sealed at rest), Test connection, Checkout started from the chooser (the params Stripe
+ * got, the origin and nonce checks, the throttle, amounts refused), the webhook (good, bad, stale and replayed
+ * signatures; idempotent by event id), the thanks page settling a monthly support without a webhook, invoices and
+ * subscription changes, payments as ledger gifts, Manage support, the Contribute page's shrine, and the console's
+ * list. The database (test_groddle_stripe_<hex>) is made here and dropped at the end; every person is made up.
+ *
+ *   php tests/fixtures/stripe/stripe-support.php <engine public/minn> <groddle-afternoon-site> <data.json> <host> <user> <pass>
+ */
+
+declare(strict_types=1);
+
+[, $engine, $extension, $dataJson, $host, $user, $pass] = $argv;
+$scratch = sys_get_temp_dir() . '/groddle-stripe-' . bin2hex(random_bytes(4));
+mkdir($scratch . '/game/contribute', 0777, true);
+copy($dataJson, $scratch . '/game/contribute/data.json');
+mkdir($scratch . '/public', 0777, true);
+define('ABSPATH', $scratch . '/public/');
+define('MINN_ENGINE_DIR', $engine);
+// The site secret StripeKeys seals with (wp-config.php's on a real site).
+define('SECURE_AUTH_KEY', 'fixture secure auth key ' . str_repeat('x', 40));
+require $engine . '/src/Minn/Autoloader.php';
+Minn\Autoloader::register();
+spl_autoload_register(static function (string $class) use ($extension): void {
+    $prefix = 'Groddle\\Minn\\';
+    if (str_starts_with($class, $prefix) && is_file($file = $extension . '/src/' . substr($class, strlen($prefix)) . '.php')) {
+        require $file;
+    }
+});
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+use Groddle\Minn\AdminContribute;
+use Groddle\Minn\AdminStripe;
+use Groddle\Minn\Contribute;
+use Groddle\Minn\ContributeLedger;
+use Groddle\Minn\DonatePages;
+use Groddle\Minn\StaticRoot;
+use Groddle\Minn\StripeKeys;
+use Groddle\Minn\StripeWebhook;
+use Groddle\Minn\Supports;
+use Minn\Auth\Capabilities;
+use Minn\Auth\Nonce;
+use Minn\Content\Reader;
+use Minn\Content\Site;
+use Minn\Db;
+use Minn\Extension\Seams;
+use Minn\Http\Fake;
+use Minn\Http\Method;
+use Minn\Http\Outbound;
+use Minn\Http\Request;
+use Minn\Http\Response;
+use Minn\Http\RouteMiss;
+use Minn\RestError;
+
+const PREFIX = 'wp_';
+const ADMIN = 1;
+const PLAYER = 2;   // signed in: names their character
+const OTHER = 3;    // signed in: another player
+
+// Made-up keys, put together here so no key-shaped literal sits in the file.
+$pk = 'pk' . '_test_' . str_repeat('P', 24);
+$sk = 'sk' . '_test_' . str_repeat('S', 20) . 'k4242';
+$wh = 'whsec' . '_' . str_repeat('W', 24) . 'w9999';
+$live = ['sk' . '_live_' . str_repeat('L', 24), 'pk' . '_live_' . str_repeat('L', 24), 'rk' . '_live_' . str_repeat('L', 24)];
+
+function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
+{
+    $m = new mysqli($host, $user, $pass, $db ?? '');
+    $m->set_charset('utf8mb4');
+    return $m;
+}
+
+/** The form fields Stripe was sent, decoded (nested brackets as arrays). */
+function formOf(Outbound $o): array
+{
+    parse_str((string) $o->body, $f);
+    return $f;
+}
+
+$name = 'test_groddle_stripe_' . bin2hex(random_bytes(4));
+$root = connect($host, $user, $pass);
+$root->query("CREATE DATABASE `{$name}`");
+$out = ['db' => $name];
+try {
+    $conn = connect($host, $user, $pass, $name);
+    $conn->query("SET SESSION sql_mode = 'STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'");
+    $manifest = json_decode((string) file_get_contents($extension . '/minn.json'), true);
+    foreach ($manifest['tables'] as $t => $cols) {
+        $conn->query('CREATE TABLE ' . PREFIX . $t . ' (' . implode(', ', $cols) . ') ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    }
+    $conn->query('CREATE TABLE ' . PREFIX . "users (ID bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_login varchar(60) NOT NULL DEFAULT '', user_pass varchar(255) NOT NULL DEFAULT '', user_nicename varchar(50) NOT NULL DEFAULT '', user_email varchar(100) NOT NULL DEFAULT '', user_url varchar(100) NOT NULL DEFAULT '', user_registered datetime NOT NULL, user_activation_key varchar(255) NOT NULL DEFAULT '', user_status int(11) NOT NULL DEFAULT 0, display_name varchar(250) NOT NULL DEFAULT '', PRIMARY KEY (ID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $conn->query('CREATE TABLE ' . PREFIX . "options (option_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, option_name varchar(191) NOT NULL DEFAULT '', option_value longtext NOT NULL, autoload varchar(20) NOT NULL DEFAULT 'yes', PRIMARY KEY (option_id), UNIQUE KEY option_name (option_name)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $conn->query('CREATE TABLE ' . PREFIX . 'usermeta (umeta_id bigint(20) unsigned NOT NULL AUTO_INCREMENT, user_id bigint(20) unsigned NOT NULL DEFAULT 0, meta_key varchar(255) DEFAULT NULL, meta_value longtext, PRIMARY KEY (umeta_id), KEY user_id (user_id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    $conn->query('CREATE TABLE ' . PREFIX . "posts (ID bigint(20) unsigned NOT NULL AUTO_INCREMENT, post_author bigint(20) unsigned NOT NULL DEFAULT 0, post_date datetime NOT NULL DEFAULT '2000-01-01 00:00:00', post_content longtext NOT NULL, post_title text NOT NULL, post_status varchar(20) NOT NULL DEFAULT 'publish', post_type varchar(20) NOT NULL DEFAULT 'post', PRIMARY KEY (ID)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    $db = new Db($conn, PREFIX);
+    $site = new Site($db);
+    $site->setOption('home', 'https://groddle.test');
+    $site->setOption('timezone_string', 'UTC');
+    $site->setOption('groddle_static_root', $scratch . '/game');
+    foreach ([[ADMIN, 'zz-admin', 'administrator'], [PLAYER, 'Zz Tester', 'subscriber'], [OTHER, 'Zz Other', 'subscriber']] as [$id, $display, $role]) {
+        $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", gmdate('Y-m-d H:i:s'), $display]);
+        $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$role => true])]);
+    }
+    $caps = Capabilities::fromDb($db);
+
+    // == The fake Stripe: answers by path, keeps what it was sent ==
+    $n = 0;
+    $sessions = [];   // id => the session Stripe would read back
+    $fail = ['create' => false, 'balance' => false];
+    $fake = new Fake([
+        'api.stripe.com/v1/balance' => static function (Outbound $o) use (&$fail): mixed {
+            return $fail['balance']
+                ? Fake::reply(['error' => ['type' => 'invalid_request_error', 'message' => 'Invalid API Key provided: ' . 'sk' . '_test_' . str_repeat('Q', 20) . 'zzzz']], 401)
+                : ['object' => 'balance', 'livemode' => false, 'available' => [['amount' => 0, 'currency' => 'usd']]];
+        },
+        'api.stripe.com/v1/checkout/sessions/*' => static function (Outbound $o) use (&$sessions): mixed {
+            $id = basename((string) parse_url($o->url, PHP_URL_PATH));
+            return $sessions[$id] ?? Fake::reply(['error' => ['message' => 'No such checkout.session']], 404);
+        },
+        'api.stripe.com/v1/checkout/sessions' => static function (Outbound $o) use (&$n, &$sessions, &$fail): mixed {
+            if ($fail['create']) {
+                return Fake::reply(['error' => ['message' => 'Something went wrong']], 500);
+            }
+            $f = formOf($o);
+            $id = 'cs_test_fixture' . str_pad((string) ++$n, 6, '0', STR_PAD_LEFT);
+            $s = ['id' => $id, 'object' => 'checkout.session', 'mode' => $f['mode'], 'status' => 'open', 'payment_status' => 'unpaid', 'livemode' => false,
+                'url' => 'https://checkout.stripe.com/c/pay/' . $id, 'metadata' => $f['metadata'] ?? [], 'amount_total' => (int) $f['line_items'][0]['price_data']['unit_amount'], 'currency' => 'usd',
+                'customer' => $f['customer'] ?? null, 'client_reference_id' => $f['client_reference_id'] ?? null];
+            $sessions[$id] = $s;
+            return $s;
+        },
+        'api.stripe.com/v1/billing_portal/sessions' => static fn (Outbound $o): array => ['id' => 'bps_fixture', 'url' => 'https://billing.stripe.com/p/session/test_fixture'],
+    ]);
+    $http = $fake->http(['https://api.stripe.com/v1/']);
+
+    $readerFor = static fn (int $as): Reader => $as > 0 ? Reader::forUser($as, $caps, '', 'token-' . $as) : Reader::anonymous();
+    $request = static fn (Method $method, string $path, mixed $body = null, array $headers = [], array $query = [], array $form = []): Request => new Request($method, $path, $query, $headers, [], $body === null ? '' : (is_string($body) ? $body : (string) json_encode($body)), true, 'groddle.test', $form, [], '203.0.113.7');
+    $seams = static fn (int $as, Request $r): Seams => new Seams($db, $site, $r, $readerFor($as), $http);
+    $answer = static function (Closure $call): array {
+        try {
+            $r = $call();
+            $json = json_decode($r->body, true);
+            return ['status' => $r->status, 'headers' => $r->headers] + (is_array($json) ? ['body' => $json] : ['html' => $r->body]);
+        } catch (RestError $e) {
+            return ['status' => $e->status, 'code' => $e->errorCode, 'message' => $e->getMessage()];
+        } catch (RouteMiss) {
+            return ['status' => 404, 'miss' => true];
+        }
+    };
+    $admin = static function (Method $method, string $path, mixed $body = null, array $query = []) use ($request, $seams, $answer): array {
+        $r = $request($method, '/groddle/v1/admin/stripe' . $path, $body, [], $query);
+        $routes = new AdminStripe($seams(ADMIN, $r));
+        $fn = match (true) {
+            $path === '' => 'show',
+            $path === '/keys' => $method === Method::Delete ? 'removeKeys' : 'saveKeys',
+            $path === '/test' => 'test',
+            $path === '/settings' => 'settings',
+        };
+        return $answer(static fn () => $routes->{$fn}($r));
+    };
+    $root = StaticRoot::fromSite(new Seams($db, $site, $request(Method::Get, '/'), Reader::anonymous(), $http));
+    $page = static function (int $as, Method $method, string $path, array $form = [], array $headers = [], array $query = []) use ($request, $seams, $answer, $root): array {
+        $r = $request($method, $path, null, $headers, $query, $form);
+        $pages = new DonatePages($seams($as, $r), $root);
+        $fn = match ($path) {
+            DonatePages::BASE => 'chooser',
+            DonatePages::CHECKOUT => 'checkout',
+            DonatePages::THANKS => 'thanks',
+            DonatePages::CANCELLED => 'cancelled',
+            DonatePages::MANAGE => 'manage',
+        };
+        return $answer(static fn () => $pages->{$fn}($r));
+    };
+    $hook = static function (string $body, ?string $signature) use ($request, $seams, $answer): array {
+        $r = $request(Method::Post, '/groddle/v1/stripe/webhook', $body, $signature === null ? [] : ['stripe-signature' => $signature]);
+        return $answer(static fn () => (new StripeWebhook($seams(0, $r)))->receive($r));
+    };
+    $event = static fn (string $id, string $type, array $object): string => (string) json_encode(['id' => $id, 'object' => 'event', 'type' => $type, 'livemode' => false, 'data' => ['object' => $object]]);
+    $nonce = static fn (int $as): string => Nonce::create($as, 'token-' . $as);
+    $row = static fn (int $id): ?array => $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' WHERE id = ?', [$id]);
+    $count = static fn (string $t): int => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table($t));
+    $originOk = ['origin' => 'https://groddle.test'];
+
+    // == Before any key: the chooser is the site's 404, the console shows nothing saved, the shrine is GitHub Sponsors ==
+    $out['before'] = [
+        'state' => $admin(Method::Get, '')['body'],
+        'chooser' => $page(0, Method::Get, DonatePages::BASE),
+        'webhook' => $hook($event('evt_fixture000', 'checkout.session.completed', ['id' => 'cs_test_x']), null),
+    ];
+
+    // == Keys: live keys refused, a pair saved, never sent back ==
+    $out['keys'] = [
+        'live' => array_map(static fn (string $k) => $admin(Method::Put, '/keys', str_starts_with($k, 'pk') ? ['publishable' => $k, 'secret' => $sk] : ['publishable' => $pk, 'secret' => $k]), $live),
+        'swapped' => $admin(Method::Put, '/keys', ['publishable' => $sk, 'secret' => $pk]),
+        'alone' => $admin(Method::Put, '/keys', ['publishable' => $pk]),
+        'save' => $admin(Method::Put, '/keys', ['publishable' => $pk, 'secret' => $sk, 'webhook' => $wh]),
+    ];
+    $out['keys']['state'] = $admin(Method::Get, '');
+    $stored = (string) $site->option(StripeKeys::OPTION);
+    $everything = json_encode($out['keys']);
+    $out['keys']['leak'] = [
+        'secretInAnswers' => str_contains($everything, $sk) || str_contains($everything, substr($sk, 8, 20)),
+        'webhookInAnswers' => str_contains($everything, $wh) || str_contains($everything, substr($wh, 6, 20)),
+        'secretInOption' => str_contains($stored, $sk) || str_contains($stored, substr($sk, 8, 20)),
+        'webhookInOption' => str_contains($stored, $wh),
+        'autoload' => (string) $db->value('SELECT autoload FROM ' . $db->table('options') . ' WHERE option_name = ?', [StripeKeys::OPTION]),
+        'opens' => StripeKeys::fromSite($site)->secret() === $sk && StripeKeys::fromSite($site)->webhookSecret() === $wh,
+        'otherKeyOpens' => StripeKeys::fromSite($site, 'another site secret ' . str_repeat('y', 40))->secret(),
+        'log' => $db->rows('SELECT kind, detail FROM ' . $db->table('groddle_admin_actions') . ' ORDER BY id'),
+    ];
+    $out['keys']['leak']['inLog'] = str_contains(json_encode($out['keys']['leak']['log']), substr($sk, 8, 20));
+    // Replace the webhook secret alone: the pair stays.
+    $wh2 = 'whsec' . '_' . str_repeat('V', 24) . 'v1111';
+    $out['keys']['replaceWebhook'] = $admin(Method::Put, '/keys', ['webhook' => $wh2])['body']['keys'] ?? null;
+    $admin(Method::Put, '/keys', ['webhook' => $wh]);
+
+    // == Test connection ==
+    $out['test'] = ['ok' => $admin(Method::Post, '/test')['body']];
+    $fail['balance'] = true;
+    $out['test']['refused'] = $admin(Method::Post, '/test')['body'];
+    $fail['balance'] = false;
+
+    // == The chooser and Checkout ==
+    $out['chooser'] = [
+        'anon' => $page(0, Method::Get, DonatePages::BASE),
+        'player' => $page(PLAYER, Method::Get, DonatePages::BASE),
+    ];
+    $before = count($fake->sent('api.stripe.com/v1/checkout/sessions'));
+    $out['checkout'] = [
+        'noOrigin' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000']),
+        'otherOrigin' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000'], ['origin' => 'https://evil.test']),
+        'badNonce' => $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000', '_wpnonce' => 'abcdef0123'], $originOk),
+        'notPreset' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '777'], $originOk),
+        'tooSmall' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => 'custom', 'custom' => '1'], $originOk),
+        'tooBig' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'month', 'amount' => 'custom', 'custom' => '500'], $originOk),
+        'priceField' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500', 'unit_amount' => '1', 'cents' => '1'], $originOk),
+    ];
+    $out['checkout']['sentBeforeGood'] = count($fake->sent('api.stripe.com/v1/checkout/sessions')) - $before;
+    $sent = $fake->sent('api.stripe.com/v1/checkout/sessions');
+    $out['checkout']['anonParams'] = formOf(end($sent));
+    $out['checkout']['anonHeaders'] = end($sent)->headers;
+    $out['checkout']['player'] = $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'month', 'amount' => 'custom', 'custom' => '7.50', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
+    $sent = $fake->sent('api.stripe.com/v1/checkout/sessions');
+    $out['checkout']['playerParams'] = formOf(end($sent));
+    $out['checkout']['anonNamed'] = $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '2500', 'named' => '1'], ['referer' => 'https://groddle.test/contribute/support/']);
+    $fail['create'] = true;
+    $out['checkout']['stripeDown'] = $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500'], $originOk);
+    $fail['create'] = false;
+    $out['checkout']['rows'] = $db->rows('SELECT id, kind, cents, status, user_id, named, session_id FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id');
+    // The throttle: OTHER tries again and again.
+    $tries = [];
+    for ($i = 0; $i < DonatePages::CHECKOUT_LIMIT + 1; $i++) {
+        $tries[] = $page(OTHER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500', '_wpnonce' => $nonce(OTHER)])['status'];
+    }
+    $out['checkout']['throttle'] = $tries;
+
+    // == The webhook: a one-time payment settles once ==
+    $anon = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . " WHERE kind = 'once' AND cents = 500 AND user_id = 0 AND session_id IS NOT NULL ORDER BY id LIMIT 1");
+    $paid = ['id' => $anon['session_id'], 'object' => 'checkout.session', 'mode' => 'payment', 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 500, 'currency' => 'usd',
+        'payment_intent' => 'pi_fixture0001', 'customer' => null, 'metadata' => ['groddle' => '1', 'support_id' => (string) $anon['id']]];
+    $body = $event('evt_fixture001', 'checkout.session.completed', $paid);
+    $now = time();
+    $out['webhook'] = [
+        'good' => $hook($body, StripeWebhook::sign($body, $wh, $now)),
+        'replayed' => $hook($body, StripeWebhook::sign($body, $wh, $now)),
+        'badSignature' => $hook($body, StripeWebhook::sign($body, $wh . 'x', $now)),
+        'stale' => $hook($event('evt_fixture002', 'checkout.session.completed', $paid), StripeWebhook::sign($event('evt_fixture002', 'checkout.session.completed', $paid), $wh, $now - 600)),
+        'tampered' => $hook(str_replace('"amount_total":500', '"amount_total":5', $body), StripeWebhook::sign($body, $wh, $now)),
+        'noHeader' => $hook($body, null),
+        'otherType' => $hook($event('evt_fixture003', 'charge.refunded', ['id' => 'ch_x']), StripeWebhook::sign($event('evt_fixture003', 'charge.refunded', ['id' => 'ch_x']), $wh, $now)),
+        'live' => $hook($b = str_replace('"livemode":false', '"livemode":true', $event('evt_fixture004', 'checkout.session.completed', $paid)), StripeWebhook::sign($b, $wh, $now)),
+        'notOurs' => $hook($b = $event('evt_fixture005', 'checkout.session.completed', ['id' => 'cs_test_elsewhere000', 'status' => 'complete', 'payment_status' => 'paid', 'metadata' => []]), StripeWebhook::sign($b, $wh, $now)),
+    ];
+    // The same payment seen again under a new event id (Stripe's async_payment_succeeded) is not counted twice.
+    $out['webhook']['sameIntent'] = $hook($b = $event('evt_fixture006', 'checkout.session.async_payment_succeeded', $paid), StripeWebhook::sign($b, $wh, $now));
+    $out['webhook']['row'] = $row((int) $anon['id']);
+    $out['webhook']['payments'] = $db->rows('SELECT support_id, ref, cents FROM ' . $db->table(Supports::PAYMENTS) . ' ORDER BY id');
+    $out['webhook']['events'] = $db->rows('SELECT event_id, outcome FROM ' . $db->table(Supports::EVENTS) . ' ORDER BY event_id');
+    $out['webhook']['thanks'] = $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $anon['session_id']]);
+
+    // == The thanks page settles a monthly support without a webhook ==
+    $monthly = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' WHERE user_id = ? AND kind = ? ORDER BY id LIMIT 1', [PLAYER, 'month']);
+    $sessions[$monthly['session_id']] = array_replace($sessions[$monthly['session_id']], ['status' => 'complete', 'payment_status' => 'paid', 'subscription' => 'sub_fixture0001', 'customer' => 'cus_fixture0001', 'invoice' => 'in_fixture0001']);
+    $out['thanks'] = [
+        'unknown' => $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => 'cs_test_notours00000']),
+        'player' => $page(PLAYER, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']]),
+        'reads' => count($fake->sent('api.stripe.com/v1/checkout/sessions/' . $monthly['session_id'])),
+    ];
+    $out['thanks']['again'] = $page(PLAYER, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']])['status'];
+    $out['thanks']['readsAfter'] = count($fake->sent('api.stripe.com/v1/checkout/sessions/' . $monthly['session_id']));
+    $out['thanks']['row'] = $row((int) $monthly['id']);
+    // The webhook for the same session and the first invoice changes nothing more.
+    $done = $sessions[$monthly['session_id']];
+    $out['thanks']['webhookAfter'] = $hook($b = $event('evt_fixture010', 'checkout.session.completed', $done), StripeWebhook::sign($b, $wh, $now));
+    $inv = static fn (string $id, int $cents, bool $newShape) => $newShape
+        ? ['id' => $id, 'object' => 'invoice', 'amount_paid' => $cents, 'currency' => 'usd', 'customer' => 'cus_fixture0001', 'parent' => ['subscription_details' => ['subscription' => 'sub_fixture0001', 'metadata' => ['support_id' => (string) $monthly['id']]]]]
+        : ['id' => $id, 'object' => 'invoice', 'amount_paid' => $cents, 'currency' => 'usd', 'customer' => 'cus_fixture0001', 'subscription' => 'sub_fixture0001'];
+    $out['invoices'] = [
+        'first' => $hook($b = $event('evt_fixture011', 'invoice.paid', $inv('in_fixture0001', 750, true)), StripeWebhook::sign($b, $wh, $now)),
+        'second' => $hook($b = $event('evt_fixture012', 'invoice.paid', $inv('in_fixture0002', 750, false)), StripeWebhook::sign($b, $wh, $now)),
+        'secondAgain' => $hook($b = $event('evt_fixture013', 'invoice.paid', $inv('in_fixture0002', 750, true)), StripeWebhook::sign($b, $wh, $now)),
+    ];
+    $out['invoices']['row'] = $row((int) $monthly['id']);
+
+    // == Named on the Contribute page, and Manage support ==
+    $data = json_decode((string) file_get_contents($dataJson), true);
+    $out['shrine'] = [
+        'named' => (new Supports($db, $site, $http))->namedSupporters(),
+        'html' => Contribute::shrine($data, 'Click the shrine', 'Footer words', DonatePages::BASE, (new Supports($db, $site, $http))->namedSupporters()),
+        'sponsors' => Contribute::shrine($data, 'Click the shrine', 'Footer words'),
+    ];
+    $out['manage'] = [
+        'mine' => $page(PLAYER, Method::Get, DonatePages::BASE),
+        'go' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)]),
+        'badNonce' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => 'x']),
+        'nothing' => $page(OTHER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(OTHER)]),
+        'anon' => $page(0, Method::Post, DonatePages::MANAGE, [], $originOk),
+    ];
+    $portal = $fake->sent('api.stripe.com/v1/billing_portal/sessions');
+    $out['manage']['portalParams'] = $portal === [] ? null : formOf($portal[0]);
+    $out['manage']['portalCalls'] = count($portal);
+
+    // == Subscription changes ==
+    $sub = static fn (string $status, bool $cancelAtEnd) => ['id' => 'sub_fixture0001', 'object' => 'subscription', 'status' => $status, 'cancel_at_period_end' => $cancelAtEnd, 'customer' => 'cus_fixture0001', 'metadata' => ['support_id' => (string) $monthly['id']]];
+    $out['subscription'] = [
+        'endsAtPeriod' => $hook($b = $event('evt_fixture020', 'customer.subscription.updated', $sub('active', true)), StripeWebhook::sign($b, $wh, $now)),
+        'rowEnding' => $row((int) $monthly['id']),
+        'deleted' => $hook($b = $event('evt_fixture021', 'customer.subscription.deleted', $sub('canceled', false)), StripeWebhook::sign($b, $wh, $now)),
+        'rowDeleted' => $row((int) $monthly['id']),
+        'namedAfter' => (new Supports($db, $site, $http))->namedSupporters(),
+        'manageAfter' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)])['status'],
+    ];
+
+    // == Payments as ledger gifts (the console's toggle) ==
+    $out['ledger'] = ['toggleBeforeImport' => $admin(Method::Put, '/settings', ['ledgerGifts' => true])['body']['ledgerGifts'] ?? null];
+    $site->setOption(Supports::LEDGER_OPTION, '0');
+    $import = new AdminContribute(new Seams($db, $site, $req = $request(Method::Post, '/groddle/v1/admin/contribute/import'), $readerFor(ADMIN), $http));
+    $out['ledger']['import'] = $import->import($req)->status;
+    $giftsBefore = $count(ContributeLedger::GIFTS);
+    // Off: a payment is recorded, the ledger untouched.
+    $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
+    $s1 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
+    $hook($b = $event('evt_fixture030', 'checkout.session.completed', ['id' => $s1['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 1000, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0030', 'metadata' => ['support_id' => (string) $s1['id']]]), StripeWebhook::sign($b, $wh, $now));
+    $out['ledger']['offGifts'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
+    $out['ledger']['settings'] = $admin(Method::Put, '/settings', ['ledgerGifts' => true, 'portalLogin' => 'https://billing.stripe.com/p/login/test_fixture00'])['body'];
+    $out['ledger']['badPortal'] = $admin(Method::Put, '/settings', ['portalLogin' => 'https://evil.test/login']);
+    // On: a named player's and an anonymous supporter's payments become gifts, named only for the named.
+    $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '2500', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
+    $s2 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
+    $hook($b = $event('evt_fixture031', 'checkout.session.completed', ['id' => $s2['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 2500, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0031', 'metadata' => ['support_id' => (string) $s2['id']]]), StripeWebhook::sign($b, $wh, $now));
+    $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500'], $originOk);
+    $s3 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
+    $sessions[$s3['session_id']] = array_replace($sessions[$s3['session_id']], ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => 'pi_fixture0032']);
+    $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $s3['session_id']]);
+    $hook($b = $event('evt_fixture032', 'checkout.session.completed', $sessions[$s3['session_id']]), StripeWebhook::sign($b, $wh, $now));
+    $out['ledger']['gifts'] = $db->rows('SELECT source, cents FROM ' . $db->table(ContributeLedger::GIFTS) . ' ORDER BY id DESC LIMIT 2');
+    $out['ledger']['onGifts'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
+    $out['ledger']['chooserAnon'] = $page(0, Method::Get, DonatePages::BASE);
+
+    // == The console's list, and every key removed ==
+    $out['console'] = $admin(Method::Get, '')['body'];
+    $out['removeWebhook'] = $admin(Method::Delete, '/keys', null, ['only' => 'webhook'])['body']['keys'] ?? null;
+    $out['webhookWithout'] = $hook($b = $event('evt_fixture040', 'invoice.paid', $inv('in_fixture0003', 750, true)), StripeWebhook::sign($b, $wh, $now));
+    $out['removeAll'] = $admin(Method::Delete, '/keys')['body'] ?? null;
+    $out['afterRemove'] = [
+        'chooser' => $page(0, Method::Get, DonatePages::BASE)['status'],
+        'checkout' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500'], $originOk),
+        'option' => $site->option(StripeKeys::OPTION),
+        'cancelled' => $page(0, Method::Get, DonatePages::CANCELLED),
+    ];
+    $out['network'] = array_values(array_unique(array_map(static fn (Outbound $o): string => (string) parse_url($o->url, PHP_URL_HOST), $fake->sent())));
+} finally {
+    $root2 = connect($host, $user, $pass);
+    $root2->query("DROP DATABASE IF EXISTS `{$name}`");
+    @unlink($scratch . '/game/contribute/data.json');
+    @rmdir($scratch . '/game/contribute');
+    @rmdir($scratch . '/game');
+    @rmdir($scratch . '/public');
+    @rmdir($scratch);
+}
+echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_PARTIAL_OUTPUT_ON_ERROR);
