@@ -321,4 +321,8 @@ export const BUFF_ICONS = Object.freeze({
   crazy_coin_collector: 'potion_elixir_of_avarice', // quoin; the Elixir of Avarice gives it
   feeling_called_love: 'potion_amorous_philtre', // no item_class; the Amorous Philtre gives it
   please_wait: 'npc_cubimal_bureaucrat', // npc_bureaucrat; the Bureaucrat's own Cubimal
+  // #1032: quest_spawner and admin_widget have no iconic we can use (admin_widget.swf is a star from
+  // another game), so the familiar that offers quests and a grave stand in.
+  turn_off_quests: 'magic_rock', // quest_spawner; the Magic Rock offers the quests it holds
+  walking_dead: 'graveside_marker', // admin_widget; dead, and yet walking
 });

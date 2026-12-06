@@ -49,7 +49,7 @@ import {
   questTimerBuffs,
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
-} from '../buff-triggers.js?v=c9d5d1d3';
+} from '../buff-triggers.js?v=e3eaf5d1';
 import {
   addSkillPackageOverride,
   getSkillPackageOverride,
@@ -64,7 +64,7 @@ import { meditationFeature } from './meditation-feature.js?v=7d70a40d';
 import { teleportationFeature } from './teleportation-feature.js?v=68e7e020';
 import { rookAttackFeature } from './rook-attack-feature.js?v=aee44b3f';
 import { rubeFeature } from './rube-feature.js?v=d65ab52e';
-import { smugglingFeature } from './smuggling-feature.js?v=7f931f01';
+import { smugglingFeature } from './smuggling-feature.js?v=084bb680';
 import { hellFeature } from './hell-feature.js?v=afd1f4fd';
 import { isPooped } from '../hell.js?v=e64460bc';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';

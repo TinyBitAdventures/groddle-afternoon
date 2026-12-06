@@ -14,7 +14,7 @@ import { challengeGot, joinedCount, withJoinedCount } from '../public/js/challen
 import { CROWNS_TICKET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { MAYHEM_TEXT } from '../public/js/math-mayhem.js?v=9c703611';
 import { crownsFeature, crownsMpChallenge } from '../public/js/features/crowns-feature.js?v=4885693c';
-import { racesFeature } from '../public/js/features/races-feature.js?v=9e36a827';
+import { racesFeature } from '../public/js/features/races-feature.js?v=96b20da2';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 function fakeClient() {
