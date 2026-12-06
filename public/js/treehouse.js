@@ -107,8 +107,37 @@ export const TREEHOUSE = Object.freeze({
   wallSegments: 8,
   /** The art's low shelf under the deck (art only: no way down to it). */
   shelf: Object.freeze({ x1: 420, x2: 1175, y: 158 + 665 }),
-  /** From the left door (art, the lost yard's) to the way out. */
+  /** From the left door (art, the lost yard's) to the way out: where you arrive and furniture stands. */
   walkLeft: 150,
+  /**
+   * The open back (round 3, Austin 2026-12-05: "The backside of the treehouse isn't exitable. I'm thinking
+   * this should be like the apartment balcony which allows player to walk/jump out of the tree."; ours,
+   * inventions treehouse-back-ledge): no wall at the left. Past the round door (art, at x 20-115) the
+   * deck runs out `ledgeX` px as a ledge of its own boards (art column `plankX`, rows `plankY0`..`plankY1`
+   * drawn on), the round wall's edge at `wallX`; walk or jump off its end into the open air (`air`, as
+   * the apartment's: the camera may look `left` and `depth` below the room once you are out past
+   * `wallX`) and, `handoffY` down, Doon Way Treehouses takes over under your lot (js/balcony-jump.js's
+   * hand-over, features/balcony-jump-feature.js). `door`: the round door answers Enter (out onto the
+   * ledge, `stepX`); `safe`: where a refused fall puts you back.
+   */
+  back: Object.freeze({
+    wallX: 60,
+    ledgeX: -320,
+    plankX: 400,
+    plankY0: 452,
+    plankY1: 534,
+    stepX: -40,
+    door: Object.freeze({ x: 68, y: 626, w: 110, h: 200 }),
+    safe: Object.freeze({ x: 190, y: 620 }),
+    air: Object.freeze({
+      left: -900,
+      depth: 900,
+      handoffY: 980,
+      /** Under the pines: the forest's floor far below, and its rows going down, darker (as the apartment's air). */
+      forestDeep: 0x223a02,
+      pineRows: Object.freeze([600, 700, 820, 960, 1120, 1300, 1500, 1720].map((y, i) => Object.freeze({ y, tint: [0xe6e6e6, 0xd2d2d2, 0xbebebe, 0xaaaaaa, 0x969696, 0x868686, 0x787878, 0x6c6c6c][i] }))),
+    }),
+  }),
   walkRight: 1245,
   /** The way out: door_asset_treehouse_interior at the deck's right end, where the 2011 render has it. */
   door: Object.freeze({ sprite: 'door_asset_treehouse_interior', x: 1262, y: 626, w: 151, h: 220 }),
@@ -137,7 +166,26 @@ export const TREEHOUSE = Object.freeze({
 
 /** The walk lines (screen = world): the deck at the room's floor y, end to end. PURE. */
 export function treehouseFloorLines(floorY = 620) {
-  return [{ id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 }];
+  return [
+    // Round 3: the back ledge, out past the round door (nothing under its outer end: a walk off it falls clear).
+    { id: 'treehouse-back-ledge', x1: TREEHOUSE.back.ledgeX, y1: floorY, x2: 0, y2: floorY, pc_perm: -1, item_perm: -1 },
+    { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
+  ];
+}
+
+/** Round 3: out the back, past the round wall's edge (on the ledge or in the open air). PURE: `p` the avatar's { x, y }. */
+export function treehouseOutside(p) {
+  return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x < TREEHOUSE.back.wallX;
+}
+
+/** Round 3: where the camera may look on its left: the open air once you are out the back, else the art's edge (0). PURE. */
+export function treehouseCameraLeft(p) {
+  return treehouseOutside(p) ? TREEHOUSE.back.air.left : 0;
+}
+
+/** Round 3: fallen far enough off the back ledge to hand over to the street under your lot. PURE. */
+export function fallenOffTreehouse(p) {
+  return treehouseOutside(p) && p.y >= TREEHOUSE.back.air.handoffY;
 }
 
 /** The seed of the room's decor (home-decor.js): a house room eight segments wide, no starter kit of its own. */
@@ -160,6 +208,9 @@ export const TREEHOUSE_TEXT = Object.freeze({
   doorLabel: 'Door',
   leaveVerb: 'Leave',
   leaveTip: (street) => `Back to ${street}`,
+  backDoorLabel: 'Back door',
+  backVerb: 'Step out back',
+  backTip: 'Out onto the ledge behind your treehouse',
   forSale: 'Treehouse',
   forSaleTip: 'Nobody lives here yet',
   emptyLine: 'An empty treehouse. Nobody lives here yet.',

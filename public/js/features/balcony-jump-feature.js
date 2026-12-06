@@ -15,6 +15,12 @@
  * (js/rooftop.js, the lines marked `roof`) and come down at least ROOF_JUMP.minDrop below it, and the landing
  * is this one (landedOff): FOX_BAIT_LAND, a happy face and, the first time, the same quiet Activity line.
  * The street is already under the roof, so there is no hand-over. Canvas data roofJump (on | off | landed).
+ * Off the back of your treehouse (round 3, Austin 2026-12-05: "this should be like the apartment balcony
+ * which allows player to walk/jump out of the tree"; ours, inventions treehouse-back-ledge): the same fall
+ * and hand-over, from the ledge past the treehouse's round door (js/treehouse.js TREEHOUSE.back,
+ * fallenOffTreehouse) onto Doon Way Treehouses under your lot (features/treehouse-feature.js
+ * treehouseJumpLanding); a refused fall puts you back on the deck (TREEHOUSE.back.safe). Solo only, as
+ * the treehouse is.
  * QA: canvas data balconyJump (falling-air | out | falling | dropping | landed | refused:<why>) and
  * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
  * stands you on the ledge's outer end and steps you off it.
@@ -31,6 +37,7 @@ import {
 } from '../balcony-jump.js?v=67a047bd';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { roofJumpStep } from '../rooftop.js?v=b0bc8663';
+import { TREEHOUSE, fallenOffTreehouse, treehouseOutside } from '../treehouse.js?v=bcc03d2e';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
 let pending = null;
@@ -92,10 +99,10 @@ export function landedOff(engine, kind = 'balcony') {
 }
 
 /** Back on the balcony's floor (a travel block, or no way down found): safe, as you were before the jump. */
-function backOnBalcony(engine, why, line = '') {
+function backOnBalcony(engine, why, line = '', safe = BALCONY_SAFE) {
   pending = null;
   const p = engine.player;
-  if (p) Object.assign(p, { x: BALCONY_SAFE.x, y: BALCONY_SAFE.y, vx: 0, vy: 0, onGround: true });
+  if (p) Object.assign(p, { x: safe.x, y: safe.y, vx: 0, vy: 0, onGround: true });
   engine.snapCamera?.();
   engine.setData?.('balconyJump', `refused:${why}`);
   if (line) {
@@ -105,15 +112,19 @@ function backOnBalcony(engine, why, line = '') {
   return false;
 }
 
-/** Fallen far enough: the travel blocks, then the street (or back on the balcony). Resolves true once on the way. */
-export async function handOff(engine, hall) {
+/**
+ * Fallen far enough: the travel blocks, then the street (or back on the balcony). Resolves true once on the
+ * way. `landing` (round 3, the treehouse): the landing found another way than an apartment hall's tower;
+ * `safe` where a refused fall puts you back.
+ */
+export async function handOff(engine, hall, { landing: find = null, safe = BALCONY_SAFE } = {}) {
   if (pending || falling) return false;
   pending = { at: Date.now() };
-  const landing = await landingFor(hall);
-  if (!landing) return backOnBalcony(engine, 'noway');
+  const landing = find ? await find() : await landingFor(hall);
+  if (!landing) return backOnBalcony(engine, 'noway', '', safe);
   // The usual blocks, as a door out (quest rooms, Hell, a game under way, a closed road).
   const gate = engine.travelGate?.(landing.tsid, { via: 'door' });
-  if (gate && gate.ok === false) return backOnBalcony(engine, 'gate', gate.msg || 'You cannot go through right now.');
+  if (gate && gate.ok === false) return backOnBalcony(engine, 'gate', gate.msg || 'You cannot go through right now.', safe);
   pending = null;
   engine.playSound?.('SIGNPOST_TRAVEL', { volume: 0.7 });
   engine.setData?.('balconyJumpTo', `${landing.tsid}:${landing.spawnX},${landing.landY}`);
@@ -176,6 +187,14 @@ export const balconyJumpFeature = {
       }
       if (!pending && p.x < APARTMENT.ledge[0][0] && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
       if (!pending && fallenOffBalcony(p)) handOff(engine, hall);
+      return;
+    }
+    // Round 3: in your treehouse, a fall off its back ledge hands over to Doon Way Treehouses under your lot.
+    if (!falling && p && engine.query?.('treehouseHere', engine)) {
+      if (!pending && treehouseOutside(p) && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
+      if (!pending && fallenOffTreehouse(p)) {
+        handOff(engine, null, { landing: () => jumpLanding(engine.query?.('treehouseJumpLanding', engine)), safe: TREEHOUSE.back.safe });
+      }
       return;
     }
     // On the street behind the loading card: hold at the top of the drop until it has gone.

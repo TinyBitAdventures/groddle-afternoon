@@ -493,8 +493,10 @@
   "public/js/features/balcony-jump-feature.js": {
     "invented: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off a flat house": "rooftop-jump-off",
     "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "invented: player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge",
     "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
-    "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off"
+    "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off",
+    "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -2073,8 +2075,10 @@
   "public/js/treehouse.js": {
     "guess: /** Behind the room (guessed pieces, as the render): the sky, the pines and": "treehouse-room",
     "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
+    "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
     "ours: * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way": "treehouse-quarter-street",
     "ours: The words (ours).": "treehouse-room",
+    "ours: allows player to walk/jump out of the tree.\"; ours,": "treehouse-back-ledge",
     "remake-own: * The remake's own (inventions: treehouse-room,": "treehouse-room"
   },
   "public/js/trophy-case-styles.js": {

@@ -33,8 +33,8 @@ import {
   normalizeTreehouseSlice,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=eb49ec86';
-import { lotDoorSpot, lotLabelOf, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=38707275';
+} from '../treehouse.js?v=bcc03d2e';
+import { floorYAt, lotDoorSpot, lotLabelOf, quarterLot, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=26800a4d';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -317,6 +317,22 @@ export const treehouseFeature = {
       return true;
     }
     return false;
+  },
+
+  /**
+   * Round 3: where a fall off your treehouse's back ledge lands (features/balcony-jump-feature.js, as an
+   * apartment's tower street exit): the forest floor of Doon Way Treehouses under your lot, screen px
+   * ({ tsid, label, x, y }), or null (online, the quarter not registered, nothing held).
+   */
+  treehouseJumpLanding(engine) {
+    if (online(engine) || !ready() || !slice.held) return null;
+    const street = quarter.street;
+    const lot = quarterLot(street, slice.held.lot);
+    if (!lot || !street.bounds) return null;
+    const floors = (street.platforms || []).filter((p) => !String(p.id).startsWith('plat_treehouse_'));
+    const y = floorYAt(floors, lot.x);
+    if (y == null) return null;
+    return { tsid: TREEHOUSE_QUARTER.tsid, label: TREEHOUSE_QUARTER.label, x: Math.round(lot.x - street.bounds.l), y: Math.round(y - street.bounds.t) };
   },
 
   /** homes-feature and game.js: the treehouse you hold ({ street, lot, style }), or null; online always null. */
