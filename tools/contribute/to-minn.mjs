@@ -4,7 +4,7 @@
  * page"), which is its source from then on: the words are core blocks edited
  * in Minn Admin, and the two data sections are theme blocks drawn from
  * public/contribute/data.json (tools/contribute/build-data.mjs): the street
- * with Pot's shrine, whose Donate opens GitHub Sponsors
+ * with Pot's shrine, whose Support opens the support page or GitHub Sponsors
  * (groddle/contribute-shrine), and the open ledger, worked out on the day the
  * page is read (groddle/contribute-ledger). Austin's brief, 2026-11-03: point
  * people who loved Glitch at the ways to help (play and report, send original

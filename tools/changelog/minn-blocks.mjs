@@ -101,13 +101,13 @@ function musicblockTypes(leaf) {
 /**
  * The Contribute page's data blocks, drawn from public/contribute/data.json
  * (tools/contribute/build-data.mjs, the site's src/Contribute.php): the street
- * with the Giant's shrine whose Donate opens GitHub Sponsors, and the open
+ * with the Giant's shrine whose Support opens the support page or GitHub Sponsors, and the open
  * ledger, worked out on the day the page is read.
  */
 function contributeTypes(leaf) {
   const data = (name, title, description, attributes = {}) => ({ ...leaf(`contribute-${name}`, title, description, attributes), category: 'widgets', keywords: ['contribute', 'support'] });
   return {
-    'contribute-shrine': data('shrine', 'Contribute shrine', 'A little street with a Giant\'s shrine: click it for the game\'s menu, whose Donate opens GitHub Sponsors.', { hint: text('Click the shrine'), footer: text('Opens GitHub Sponsors in a new tab, to help with what the game costs to run.') }),
+    'contribute-shrine': data('shrine', 'Contribute shrine', 'A little street with a Giant\'s shrine: click it for the game\'s menu, whose Support opens the support page, or GitHub Sponsors.', { hint: text('Click the shrine'), footer: text('Opens GitHub Sponsors in a new tab, to help with what the game costs to run.') }),
     'contribute-ledger': data('ledger', 'Contribute ledger', 'The open ledger: money in and out since it started, worked out on the day the page is read.', { note: text('Updated automatically each month. Money in is added by hand when it arrives.') }),
   };
 }

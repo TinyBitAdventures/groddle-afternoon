@@ -111,7 +111,7 @@ describe('the console\'s Contribute tab script (console/contribute.js)', { skip:
     assert.match(mod.giftBody({ date: '', source: 'x', amount: '5' }).error, /day/);
     assert.match(mod.giftBody({ date: '2026-12-03', source: ' ', amount: '5' }).error, /where it came from/);
     assert.match(mod.giftBody({ date: '2026-12-03', source: 'x', amount: '0' }).error, /amount/);
-    assert.match(mod.NO_NAMES, /never who: don't type a sponsor's name/);
+    assert.match(mod.NO_NAMES, /never who: don't type a supporter's name/);
     assert.match(site('console/contribute.js'), /'data-ctb-no-names': '' \}, NO_NAMES/);
   });
 
@@ -148,7 +148,7 @@ describe('the ledger on a throwaway database (ContributeLedger, AdminContribute,
     assert.equal(r.import.status, 200);
     assert.equal(r.import.body.importedNow, true);
     assert.equal(r.import.body.imported, true);
-    assert.equal(r.import.body.text, `Imported ${data.costs.length} costs and ${data.in.length} gifts. The page reads the database now.`);
+    assert.equal(r.import.body.text, `Imported ${data.costs.length} costs and ${data.in.length} payments. The page reads the database now.`);
     assert.equal(r.importAgain.body.importedNow, false);
     assert.equal(r.importAgain.body.text, 'The ledger is already in the database: nothing was imported.');
     assert.deepEqual(r.afterImport, { start: data.start, costs: data.costs, in: data.in }, 'read back as data.json carries it');
@@ -163,7 +163,7 @@ describe('the ledger on a throwaway database (ContributeLedger, AdminContribute,
   it('gifts: added (one plain line), edited, deleted; dated from the start to today; a source, never a handle; an amount', () => {
     const msg = (k) => r.giftRefused[k].message;
     for (const k of Object.keys(r.giftRefused)) assert.equal(r.giftRefused[k].status, 400, k);
-    assert.equal(msg('before start'), "A gift is dated from 2026-11-01 (the ledger's start) to today.");
+    assert.equal(msg('before start'), "A payment is dated from 2026-11-01 (the ledger's start) to today.");
     assert.equal(msg('future'), msg('before start'));
     assert.equal(msg('a handle'), 'Where it came from, never who: no names, handles or addresses.');
     assert.equal(msg('nothing'), 'An amount above $0.');
