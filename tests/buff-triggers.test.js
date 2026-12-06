@@ -41,7 +41,7 @@ import {
   hasBuff,
   removeBuff,
   tickBuffs,
-} from '../public/js/buffs.js?v=900fbab4';
+} from '../public/js/buffs.js?v=dda3a86c';
 import { getSkillPackageOverride, skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
 import { miningProfile } from '../public/js/mining.js?v=4b23301a';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=a507dfe1';

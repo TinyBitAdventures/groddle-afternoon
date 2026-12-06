@@ -25,7 +25,7 @@ import {
   spiritVariantForHub,
   zuttoNear,
   zuttoNextClip,
-} from '../public/js/street-spirits.js?v=d1c3bc46';
+} from '../public/js/street-spirits.js?v=a946142d';
 import { dialoguePool, nextDialogue } from '../public/js/dialogue.js?v=fcfed1af';
 import {
   CONVO_BUBBLE_CHOICES,

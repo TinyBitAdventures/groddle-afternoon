@@ -24,7 +24,7 @@
  * apart: the splatter sits 275 px down on Ix, 255 on Firebog, 195 on Uralia.
  */
 
-import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from './street-spirits.js?v=d1c3bc46';
+import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from './street-spirits.js?v=a946142d';
 
 export const SHRINE_REGIONS = Object.freeze(['base', 'firebog', 'ix', 'uralia']);
 

@@ -17,8 +17,8 @@ import { homedir } from 'node:os';
 import {
   HOME_LAYOUT_ART_ROOTS, HOME_LAYOUT_KINDS, HOME_LAYOUT_LIMITS, HOME_LAYOUT_TEXTS, HOME_LAYOUT_VERSION,
   HOME_FRAME_WINDOW, boxFromCorners, buildHomeLayout, describeHomeThing, hexColour, homeLayoutJson, homeLayoutKeyOf, homeViewFrame, layoutArtPath, splitFrameToSheet,
-} from '../public/js/home-layout.js?v=4a554d56';
-import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=a7371d54';
+} from '../public/js/home-layout.js?v=5342fd83';
+import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=85fb7511';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=0cd392dd';
 import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=5d6340c4';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=1daccbb9';

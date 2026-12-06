@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildArrivals, render } from '../tools/build-street-arrivals.mjs';
-import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=619ab9b7';
+import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } from '../public/js/street-arrival.js?v=39146977';
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=27d96846';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=c2032552';
 import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=71ba8e0f';

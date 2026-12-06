@@ -15,7 +15,7 @@ import { setMetabolicGainGate, setMetabolicLossGate } from '../public/js/metabol
 import { createInventory, useItem } from '../public/js/inventory.js?v=3be7988a';
 import { createShrineState, donateToShrine } from '../public/js/shrines.js?v=fce7a972';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=4fd24b95';
-import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=9159252e';
+import { HERDKEEPING, capturePiggy, normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=7f062061';
 import { KITTY_PET, createKitty, petKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=8fa29ce7';
 import { runTransform } from '../public/js/item-transforms.js?v=412b5504';

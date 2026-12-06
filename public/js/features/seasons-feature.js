@@ -78,7 +78,7 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { isStandable } from '../street-model.js?v=c2032552';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=9159252e';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=7f062061';
 import { emblemCostFor } from '../shrines.js?v=fce7a972';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';

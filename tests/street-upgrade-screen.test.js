@@ -13,7 +13,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STREET_UPGRADE_BADGE, streetUpgradePayload, streetUpgradeText, upgradeChangedHere } from '../public/js/street-upgrade-screen.js?v=d7cf39a2';
-import { AWARD_BUTTON_IN, awardButtonLabel, awardScreenKind } from '../public/js/screen-fx.js?v=5648c0fd';
+import { AWARD_BUTTON_IN, awardButtonLabel, awardScreenKind } from '../public/js/screen-fx.js?v=17cc101f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

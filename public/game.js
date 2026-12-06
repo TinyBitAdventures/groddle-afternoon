@@ -15,7 +15,7 @@ import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, ent
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=a1e5c9d2';
+import { createPromptStack } from './js/prompt-stack.js?v=e75756bb';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -536,7 +536,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=900fbab4';
+} from './js/buffs.js?v=dda3a86c';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -564,7 +564,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=3be7988a';
 import { createStuckAsker } from './js/stuck-prompt.js?v=fc7ecb74';
-import { stockUseVerb } from './js/stock-use.js?v=08abff7a';
+import { stockUseVerb } from './js/stock-use.js?v=8c7a5f4b';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e831';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=9add268f';
@@ -575,8 +575,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=1703e40b';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=1703e40b';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=aeeaf761';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=aeeaf761';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -820,8 +820,8 @@ import {
 } from './js/street-model.js?v=c2032552';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=6c28eb4a';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=619ab9b7';
-import { tripStartSpot } from './js/trip-save.js?v=cebadf23';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=39146977';
+import { tripStartSpot } from './js/trip-save.js?v=383f94da';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=6105c82c';
 import {
   buildStreetView,
@@ -937,8 +937,8 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=5648c0fd';
-import { momentMoreText } from './js/ui/moment-card.js?v=d90356d3';
+} from './js/screen-fx.js?v=17cc101f';
+import { momentMoreText } from './js/ui/moment-card.js?v=de34a8ce';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=23bd0530';
@@ -956,7 +956,7 @@ import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imaginat
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=845fc26a';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=5facfc35';
 import {
   planTravel,
   listMapDestinations,
@@ -1030,7 +1030,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=1703e40b';
+} from './js/animals.js?v=aeeaf761';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1073,7 +1073,7 @@ import {
   learnFasterOpen,
   learnFasterSummary,
 } from './js/shrines.js?v=fce7a972';
-import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=129074a6';
+import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=556ed113';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=adab7c2b';
 import {
@@ -1179,8 +1179,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=71ba8e0f';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=aa8e3d24';
+} from './js/street-ecology.js?v=2fd532d4';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=a8ec0e2d';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=7ce4cb59';
@@ -1203,7 +1203,7 @@ import {
 } from './js/sound-moments.js?v=3c397ba9';
 import { energyMax, forceMetabolic, gainMetabolic, loseMood, moodMax, setMetabolicGainGate, setMetabolicLossGate, setMoodLossNotice } from './js/metabolics.js?v=48f784bf';
 import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
-import { installHiresIcons } from './js/icon-hires.js?v=49a2fe42';
+import { installHiresIcons } from './js/icon-hires.js?v=535d1168';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=258b000d';
@@ -33680,6 +33680,12 @@ function renderBuffStrip() {
     chip.title = `${row.def.name}: ${hellBuffDesc(row.def.classTsid, row.def.desc)}`;
     chip.setAttribute('aria-label', `${row.def.name}, ${formatBuffRemaining(row, now)}`);
     chip.innerHTML = `<img src="${escapeHtml(buffIconUrl(row))}" alt="" /><span>${escapeHtml(formatBuffRemaining(row, now))}</span>`;
+    // #1032: a missing icon falls back to the tray's own default (the bang or the apple), never a blank chip.
+    const chipImg = chip.querySelector('img');
+    if (chipImg) chipImg.onerror = () => {
+      chipImg.onerror = null;
+      chipImg.src = buffIconUrl({ def: row.def ? { ...row.def, itemClass: null } : null });
+    };
     chip.addEventListener('click', openBuffsPanel);
     strip.appendChild(chip);
   }

@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { ecologyForStreet, measuredTreeSlots, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=71ba8e0f';
+import { ecologyForStreet, measuredTreeSlots, populationForStreet, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';
 import { LGT_PRACTICE_TSID, lgtTrantEvents, lgtTrantVerbRefusal } from '../public/js/newxp.js?v=17bb6927';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

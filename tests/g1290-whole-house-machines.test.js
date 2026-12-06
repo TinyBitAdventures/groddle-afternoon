@@ -16,7 +16,7 @@ import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=e
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
 import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=e631d695';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../public/js/home-shot-render.js?v=51f3446c';
+import { renderHomeLocation } from '../public/js/home-shot-render.js?v=caa0e074';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class Obj {

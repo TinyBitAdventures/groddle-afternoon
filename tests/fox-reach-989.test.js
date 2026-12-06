@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { baitDropPlan, FOX_TIMING } from '../public/js/foxes.js?v=e29fd5b2';
-import * as foxFeature from '../public/js/features/foxes-feature.js?v=6a6eac21';
+import * as foxFeature from '../public/js/features/foxes-feature.js?v=5a465499';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

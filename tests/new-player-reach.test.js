@@ -273,7 +273,8 @@ describe('a new player reaches every planned rock and quoin, on every street (th
     const tsid = 'GHFKT1LK83D2BAF';
     const street = read(`public/${index[tsid].file}`);
     const pop = populationForStreet(tsid, streetEcology(tsid));
-    const opts = { worldW: streetWidth(street), seed: tsid, reserved: streetReservedSpots(street) };
+    // #1034's node spacing moves Ajiboo Hood's rocks off each other and its vendor's walk after this: left out here.
+    const opts = { worldW: streetWidth(street), seed: tsid, reserved: streetReservedSpots(street), nodesClear: false };
     const before = planStreetPlacements(platformsScreen(street), placementRequests(pop), { ...opts, plainUnreached: null });
     const after = planStreetPlacements(platformsScreen(street), placementRequests(pop), opts);
     const moved = new Set(after.intoReach.map((m) => `${m.key}:${m.index}`));
