@@ -38,7 +38,7 @@ import {
   paradiseSkyStops,
   paradiseTicketCost,
   resolveParadiseReward,
-} from '../public/js/paradise-flight.js?v=ce04121f';
+} from '../public/js/paradise-flight.js?v=c4b3d6e3';
 import { QURAZY_REWARDS } from '../public/js/quoins.js?v=d7c4e3ec';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 

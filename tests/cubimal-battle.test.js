@@ -36,12 +36,12 @@ import { ensureCubimalItems } from '../public/js/cubimals.js?v=e2411bbd';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4fd24b95';
 import { cleanCopyTagOf } from '../public/js/copy-tags.js?v=93c2fa98';
-import { FEATURES } from '../public/js/features/index.js?v=6d99e3c5';
+import { FEATURES } from '../public/js/features/index.js?v=00520c01';
 import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/features/cubimal-battle-feature.js?v=2668d293';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=daefe3f7';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=ff3a63a3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=eb1f20bc';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=deb91da2';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=29ee6542';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

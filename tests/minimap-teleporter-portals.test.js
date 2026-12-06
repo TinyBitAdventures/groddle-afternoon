@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { createStreetMinimap, doorLook, teleporterMarks } from '../public/js/ui/street-minimap.js?fresh=minimap-teleporter-portals';
 import { phoneSignRows, walkFromMap } from '../public/js/features/street-minimap-feature.js?fresh=minimap-teleporter-portals';
 import { hiddenFloorsFeature, mapShowsTeleporter, teleporterFloorGap, walkInTeleportersOn } from '../public/js/features/hidden-floors-feature.js?fresh=minimap-teleporter-portals';
-import { PLAIN_JUMP_APEX, TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
+import { PLAIN_JUMP_APEX, TELEPORTERS } from '../public/js/hidden-floors.js?v=3df33a8c';
 import { NARAKA_TELEPORTERS } from '../public/js/hell.js?v=e64460bc';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { CAVE_PIT_TELEPORTERS } from '../public/js/cave-pit.js?v=85aad63f';

@@ -25,8 +25,8 @@
  *     unlearnDone, unlearnLast, unlearnAutoplay, unlearnLearned.
  */
 
-import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=d40c9942';
-import { focusSkillInPanel } from '../skills-panel.js?v=6ae316b8';
+import { getQuestCatalog, getSkillCatalog } from '../content-catalogs.js?v=deb91da2';
+import { focusSkillInPanel } from '../skills-panel.js?v=db6307b8';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import {
   UNLEARN_CARD,
@@ -38,7 +38,7 @@ import {
   unlearnCheck,
   unlearnSkillName,
   unlearnStatus,
-} from '../unlearning.js?v=5f2f0950';
+} from '../unlearning.js?v=f59ed6a6';
 
 export const UNLEARNING_FEATURE_ID = 'unlearning';
 

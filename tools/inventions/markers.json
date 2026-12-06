@@ -1270,6 +1270,9 @@
   "public/js/local-companions.js": {
     "stand-in: * the named solo stand-ins shared by Collaborative Feats and Emotional": "solo-stand-ins"
   },
+  "public/js/location-events.js": {
+    "invented: * (Austin 2026-12-06, inventions entry ice-boxes-inferred): one box over the": "ice-boxes-inferred"
+  },
   "public/js/location-view.js": {
     "ours: which keeps its own fit (a dock without `zoom`); ours: a phone's sheets dock the": "phone-compact-layout",
     "remake-own: * Remake choices: the smallest view is the remake's old fixed 408": "ours-location-view"

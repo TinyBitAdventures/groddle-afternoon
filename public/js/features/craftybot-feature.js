@@ -59,7 +59,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4fd24b95';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=4c92a4b1';
 import { listDroppedStacks } from '../world-items.js?v=51b1bc94';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=ef8f4f7d';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=6f31d1df';
 import { cabinetTake, isCabinetClass } from '../home-storage.js?v=8b3b438a';
 import {
   CRAFTYBOT,

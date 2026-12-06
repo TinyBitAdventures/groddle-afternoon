@@ -24,8 +24,8 @@ import {
 } from '../public/js/street-ecology.js?v=2fd532d4';
 import { placementRequests, streetEcology } from '../tools/build-realtime-quoins.mjs';
 import { UNREACHED_JUMP, UNREACHED_JUMPS, overlapRuns, unreachedFloorsBoth, unreachedFloorsOf, unreachedJump } from '../tools/ecology/build-unreached-floors.mjs';
-import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=8d5344ca';
-import { jumpArc, streetWorld } from '../public/js/builder/reach-graph.js?v=780a1110';
+import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=c29cd884';
+import { jumpArc, streetWorld } from '../public/js/builder/reach-graph.js?v=3348a254';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
 import { shippedStreetFiles } from '../tools/builder/validator-context.mjs';
 

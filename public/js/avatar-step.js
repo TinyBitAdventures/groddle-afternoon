@@ -120,6 +120,21 @@ export function coastDecay(onGround, buff) {
   return 0.78;
 }
 
+/** config_base.js physics_configs.normal friction_floor (buff.friction is a street's friction_floor over it). */
+export const NORMAL_FRICTION_FLOOR = 4.3;
+/**
+ * #1038: AvatarController.as onRightOrLeftKey 371-385: "default location friction_floor is 4.3; we
+ * assume if it is less than 3, then it is icy, so do not reset velocity". Under it a turn-around
+ * keeps vx and only starts vx_accel_perc again (triggerResetVelocityXPerc); at or over it the
+ * client stopped vx dead (triggerResetVelocityX), which the remake's walk leaves as it is.
+ */
+export const ICY_FRICTION_FLOOR = 3;
+
+/** #1038: the effective floor friction is icy (Stafli Joli's lake: 4.3 x 0.2 = 0.86). */
+export function isIcy(buff) {
+  return NORMAL_FRICTION_FLOOR * (buff?.friction ?? 1) < ICY_FRICTION_FLOOR;
+}
+
 /** This frame's floor acceleration for a held key (the remake's walk). */
 export function steerAccel(buff) {
   return FLOOR_ACCEL * (buff.accel ?? 1);
@@ -152,12 +167,28 @@ export function steerBody(body, dir, buff = NORMAL_BUFF, dt = 1, { onGround = bo
   const max = WALK_MAX * (buff.speed ?? 1);
   const floor = onFloor(onGround, buff);
   const vx = Number(body.vx) || 0;
+  // A fresh press of Left or Right (the client's onRightOrLeftKey runs on the key, not each step).
+  const pressed = Boolean(dir) && body.steerDir !== dir;
+  body.steerDir = dir || 0;
   if (!dir) {
     body.accelPerc = 0;
     body.vx = coastX(vx, floor, buff, dt);
     return body;
   }
+  // #1038: on ice a turn-around keeps its speed; the push the other way builds from nothing.
+  const icyTurn = isIcy(buff) && vx * dir < 0;
+  if (icyTurn && pressed) body.accelPerc = 0;
   const p0 = Math.min(1, Math.max(0, Number(body.accelPerc) || 0));
+  if (floor && icyTurn) {
+    // The client's floor push (updateAvatarVelocities 344-362): vx_accel_perc rises by
+    // vx_accel_add_in_floor a second and each step adds vx_max x it; no floor friction while a key
+    // is held. Summed as the air's below. Once vx turns, the remake's walk takes over.
+    const rate = (FLOOR_ACCEL_ADD * (buff.accel ?? 1) ** 2) / 60;
+    const p1 = Math.min(1, p0 + rate * dt);
+    body.accelPerc = p1;
+    body.vx = clamp(vx + dir * max * dt * Math.min(1, (p0 + p1 + rate) / 2), -max, max);
+    return body;
+  }
   if (floor) {
     // buff.accel is the square root of the street's add_in_floor ratio (location-events.js physicsMultipliers).
     body.accelPerc = Math.min(1, p0 + (FLOOR_ACCEL_ADD * (buff.accel ?? 1) ** 2 * dt) / 60);
