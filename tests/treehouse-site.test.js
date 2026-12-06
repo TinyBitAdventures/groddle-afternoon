@@ -38,7 +38,15 @@ describe('the treehouse kind and its words (Quarter.php)', { skip: skipSite }, (
   it('kindOf: quarter.style "treehouse" is a treehouse, "apartment" an apartment, anything else a lot', () => {
     const kinds = quarter(`echo json_encode(array_map([Quarter::class, 'kindOf'], [['quarter' => ['style' => 'treehouse']], ['quarter' => ['style' => 'apartment']], ['quarter' => ['style' => 'quarter']], ['quarter' => []], null, ['quarter' => 'treehouse']]));`);
     assert.deepEqual(kinds, ['treehouse', 'apartment', 'lot', 'lot', 'lot', 'lot']);
-    assert.deepEqual(quarter('echo json_encode([Quarter::KIND_TREEHOUSE, Quarter::KINDS, Quarter::SIGN_KINDS]);'), ['treehouse', ['lot', 'apartment', 'treehouse'], ['lot', 'apartment']], 'a treehouse has no name sign');
+    assert.deepEqual(quarter('echo json_encode([Quarter::KIND_TREEHOUSE, Quarter::KINDS, Quarter::SIGN_KINDS]);'), ['treehouse', ['lot', 'apartment', 'treehouse'], ['lot', 'apartment', 'treehouse']], 'a treehouse hides its owner name apart from the others');
+  });
+
+  it('the look route takes {"kind":"treehouse","showName":bool}, showName only', () => {
+    const look = (body) => quarter(`echo json_encode(Quarter::lookRequest(json_decode(${JSON.stringify(JSON.stringify(body))}, true)));`);
+    assert.deepEqual(look({ kind: 'treehouse', showName: false }), { kind: 'treehouse', change: { show_name: 0 }, why: null });
+    assert.equal(look({ kind: 'treehouse', name: 'Oak' }).change, null, 'no name');
+    assert.equal(look({ kind: 'treehouse', homeHouse: true }).change, null, 'no house style');
+    assert.equal(look({ kind: 'tree', showName: false }).change, null);
   });
 
   it('a release may name kind "treehouse"; any other word is no release', () => {
@@ -120,25 +128,6 @@ describe('who sees the treehouse on a visit (Neighbours.php)', { skip: skipSite 
   });
 });
 
-describe('a treehouse is never on the Homes map (HomesMap.php)', { skip: skipSite }, () => {
-  it('placesFrom leaves a treehouse block out; a Quarter block stays', () => {
-    const files = {
-      'assets/streets/GQRTEST1100BLK1.json': { quarter: { style: 'quarter', lots: [{ lot: 1105, x: 0, sprite: 'quarter_house_a' }] } },
-      'assets/streets/GTRDW1100BLOCK1.json': { quarter: { style: 'treehouse', lots: [{ lot: 1105, x: 0, sprite: 'door_asset_treehouse_01', style: 'gf01' }] } },
-    };
-    const index = { GQRTEST1100BLK1: { label: 'Test Quarter, 1100 block', file: 'assets/streets/GQRTEST1100BLK1.json' }, GTRDW1100BLOCK1: { label: 'Doon Way Treehouses, 1100 block', file: 'assets/streets/GTRDW1100BLOCK1.json' } };
-    const places = php(['WordFilter', 'Neighbours', 'Quarter', 'HomesMap'], `$files = json_decode(${JSON.stringify(JSON.stringify(files))}, true); echo json_encode(Groddle\\Minn\\HomesMap::placesFrom(json_decode(${JSON.stringify(JSON.stringify(index))}, true), fn ($f) => $files[$f] ?? null));`);
-    const streets = places.areas.flatMap((a) => a.parts.map((p) => p.street));
-    assert.deepEqual(streets, ['GQRTEST1100BLK1']);
-  });
-
-  it('claims() reads no treehouse holding, and older snapshots are dropped', () => {
-    const src = readFileSync(join(SITE_DIR, 'src/HomesMap.php'), 'utf8');
-    assert.match(src, /WHERE q\.kind <> \? ORDER BY q\.street, q\.lot LIMIT ' \. Quarter::ROWS_MAX,\s*\[Quarter::KIND_TREEHOUSE\]/);
-    assert.match(src, /public const FORMAT = 6;/);
-  });
-});
-
 describe('a cabinet in the treehouse is keyed past the apartment\'s, behind the house\'s key (LedgerBoxes.php)', { skip: skipSite }, () => {
   const boxes = (body) => php(['Neighbours', 'LedgerFurniture', 'LedgerBoxes'], `use Groddle\\Minn\\LedgerBoxes as B; ${body}`);
 
@@ -206,10 +195,11 @@ const skipDb = skipSite
 const LOT_BLOCK = 'GQRTEST1100BLK1';
 const APT_FLOOR = 'GAPTTEST000FLR1';
 const TREE_BLOCK = 'GTRDW1100BLOCK1';
+const TREE_LOTS = [1105, 1115, 1125, 1135, 1145, 1155, 1165];
 const STREETS = {
-  [LOT_BLOCK]: { quarter: { style: 'quarter', price: 4000, lots: [{ lot: 1105, x: 100, y: 0, sprite: 'quarter_house_a' }] } },
-  [APT_FLOOR]: { quarter: { style: 'apartment', price: 1500, lots: [{ lot: 110, x: 100, y: 0, sprite: 'door' }] } },
-  [TREE_BLOCK]: { quarter: { style: 'treehouse', price: 2000, lots: [{ lot: 1105, x: 100, y: 0, sprite: 'treehouse_a', style: 'treehouse_oak' }, { lot: 1115, x: 400, y: 0, sprite: 'treehouse_b', style: 'treehouse_pine' }] } },
+  [LOT_BLOCK]: { label: 'Test Quarter, 1100 block', quarter: { style: 'quarter', price: 4000, lots: [{ lot: 1105, x: 100, y: 0, sprite: 'quarter_house_a' }, { lot: 1115, x: 400, y: 0, sprite: 'quarter_house_b' }] } },
+  [APT_FLOOR]: { label: 'Test Towers, floor 1', quarter: { style: 'apartment', price: 1500, lots: [{ lot: 110, x: 100, y: 0, sprite: 'door' }, { lot: 120, x: 200, y: 0, sprite: 'door' }] } },
+  [TREE_BLOCK]: { label: 'Doon Way Treehouses, 1100 block', quarter: { style: 'treehouse', price: 2000, lots: TREE_LOTS.map((lot, i) => ({ lot, x: 100 + 300 * i, y: 0, sprite: `door_asset_treehouse_0${(i % 5) + 1}`, style: i === 0 ? 'treehouse_oak' : `gf0${i}` })) } },
 };
 
 /**
@@ -235,6 +225,8 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 use Groddle\Minn\Characters;
 use Groddle\Minn\Economy;
+use Groddle\Minn\HomesMap;
+use Groddle\Minn\HomesPages;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\LedgerBoxes;
 use Groddle\Minn\LedgerStarter;
@@ -288,7 +280,7 @@ try {
     $at = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
     foreach (PLAYERS as $id => $char) {
         $homes = $id === 7 ? ['decor' => ['placed' => [['id' => 1, 'classTsid' => 'furniture_chair', 'slot' => 'floor', 'x' => 100, 'y' => 0]]], 'treehouse' => ['placed' => [['id' => 2, 'classTsid' => 'bag_furniture_cabinet', 'slot' => 'floor', 'x' => 200, 'y' => 0, 'contents' => [['classTsid' => 'apple', 'count' => 3]]]]]] : (object) [];
-        $state = ['inventory' => (object) [], 'player' => ['currants' => 10000], 'systems' => ['home' => ['owned' => true, 'style' => 'meadow'], 'features' => ['homes' => $homes]]];
+        $state = ['inventory' => (object) [], 'player' => ['currants' => 10000, 'level' => 10], 'systems' => ['home' => ['owned' => true, 'style' => 'meadow'], 'features' => ['homes' => $homes]]];
         $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize(['subscriber' => true])]);
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $char, strtolower($char), $at($now - 86400)]);
@@ -298,6 +290,7 @@ try {
     $ledger = new Ledger($db, Economy::shared(), Ledger::RATE, Ledger::CAPACITY);
     Ledger::atomically($db, function () use ($ledger, $now): void {
         $ledger->lock(7, $now);
+        $ledger->lock(8, $now);
     });
     $purse = static fn (int $id): ?int => ($p = $ledger->peek($id)) === null ? null : (int) $p['currants'];
 
@@ -319,7 +312,7 @@ try {
             return ['http' => $e->status, 'code' => $e->errorCode];
         }
     };
-    $claim = static fn (string $op, string $street, int $lot): array => $post(Quarter::CLAIM, ['op' => $op, 'id' => 7, 'street' => $street, 'lot' => $lot]);
+    $claim = static fn (string $op, string $street, int $lot, int $id = 7): array => $post(Quarter::CLAIM, ['op' => $op, 'id' => $id, 'street' => $street, 'lot' => $lot]);
     $release = static fn (string $op, array $extra = []): array => $post(Quarter::RELEASE, ['op' => $op, 'id' => 7] + $extra);
     $get = static fn (string $path, array $query = []): Request => new Request(Method::Get, $path, $query, [], [], '', true, 'groddle.test');
 
@@ -378,6 +371,56 @@ try {
         'takeByApartmentKey' => $move('cab-00000000000000c2', 10),
         'after' => $cabinet(9),
     ];
+
+    // —— Names: Bo holds treehouse 1115, his name shown; Ada hides hers for the treehouse only (the look route) ——
+    $out['boTreehouse'] = $claim('quarter-00000000000000d1', TREE_BLOCK, 1115, 8);
+    $t = $db->table(Quarter::TABLE);
+    $look = static function (int $id, array $body) use ($seams, $db, $t): array {
+        $r = new Request(Method::Post, '/groddle/v1/quarter/look', [], [], [], (string) json_encode($body), true, 'groddle.test');
+        try {
+            $a = json_decode((new Quarter($seams($id, $r)))->look($r)->body, true);
+        } catch (RestError $e) {
+            $a = ['http' => $e->status, 'code' => $e->errorCode];
+        }
+        $rows = [];
+        foreach ($db->rows("SELECT kind, show_name FROM {$t} WHERE user_id = ? ORDER BY kind", [$id]) as $row) {
+            $rows[(string) $row['kind']] = (int) $row['show_name'];
+        }
+        return ['answer' => $a, 'rows' => $rows];
+    };
+    $page = static function () use ($db, $site, $seams, $get, $public): array {
+        $files = [];
+        $index = [];
+        foreach (glob($public . '/assets/streets/*.json') as $f) {
+            $tsid = basename($f, '.json');
+            $files['assets/streets/' . $tsid . '.json'] = json_decode((string) file_get_contents($f), true);
+            $index[$tsid] = ['label' => $files['assets/streets/' . $tsid . '.json']['label'], 'file' => 'assets/streets/' . $tsid . '.json'];
+        }
+        $places = HomesMap::placesFrom($index, static fn (string $f): mixed => $files[$f] ?? null);
+        $h = $get('/homes/');
+        $snap = HomesMap::build($places, (new HomesMap($seams(0, $h), \Groddle\Minn\StaticRoot::fromSite($seams(0, $h))))->claims(), time());
+        return ['snap' => $snap, 'html' => HomesPages::body($snap, false), 'admin' => HomesPages::body($snap, true)];
+    };
+    $out['pageShown'] = $page();
+    $out['lookTree'] = $look(7, ['kind' => 'treehouse', 'showName' => false]);
+    $out['lookTreeName'] = $look(7, ['kind' => 'treehouse', 'name' => 'Oak']);
+    $out['treehouseForHidden'] = [Quarter::treehouseFor($db, 7, 12), Quarter::treehouseFor($db, 7, 7)];
+    $out['pageTreeHidden'] = $page();
+    $names = static function (int $as) use ($get, $seams): array {
+        $g = $get('/groddle/v1/quarter/' . TREE_BLOCK);
+        $o = [];
+        foreach (json_decode((new Quarter($seams($as, $g)))->block($g, TREE_BLOCK)->body, true)['lots'] as $l) {
+            $o[(string) $l['lot']] = $l['owner']['name'];
+        }
+        return $o;
+    };
+    $out['blockNames'] = ['owner' => $names(7), 'stranger' => $names(12), 'houseKey' => $names(9), 'apartmentKey' => $names(10)];
+    // The other way round: the lot and the apartment hidden, the treehouse shown.
+    $out['lookTreeBack'] = $look(7, ['kind' => 'treehouse', 'showName' => true]);
+    $look(7, ['kind' => 'lot', 'showName' => false]);
+    $out['lookAptHidden'] = $look(7, ['kind' => 'apartment', 'showName' => false]);
+    $out['pageOthersHidden'] = $page();
+    $out['treehouseFor'] = Quarter::treehouseFor($db, 7, 12);
 
     $out['releaseTreehouse'] = $release('quarter-00000000000000b2', ['kind' => 'treehouse']);
     $out['purseAfter'] = $purse(7);
@@ -438,7 +481,7 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.deepEqual(r.block.mine, { street: TREE_BLOCK, lot: 1105, paid: 2000 });
     assert.deepEqual(Object.keys(r.block.held), ['lot', 'apartment', 'treehouse']);
     assert.deepEqual(r.block.held.treehouse, r.block.mine);
-    assert.deepEqual(r.block.signKinds, ['lot', 'apartment']);
+    assert.deepEqual(r.block.signKinds, ['lot', 'apartment', 'treehouse']);
   });
 
   it('three held and none named: refused "which", the three named', () => {
@@ -472,6 +515,76 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.equal(c.takeByApartmentKey.status, 'refused');
     assert.equal(c.takeByApartmentKey.why, 'key');
     assert.deepEqual(c.after.contents, apples(2), 'the take counted against the cabinet');
+  });
+
+  // The Homes page's treehouse strip: each lot's <li>, by number.
+  const treeLis = (html) => {
+    const sec = html.slice(html.indexOf('id="doon-way-treehouses"'));
+    const strip = sec.slice(0, sec.indexOf('</section>'));
+    return Object.fromEntries([...strip.matchAll(/<li class="homes-lot"[^>]*><span class="homes-lot-no">(\d+)<\/span>.*?<\/li>/g)].map((m) => [Number(m[1]), m[0]]));
+  };
+
+  it('the Homes page lists the treehouse block\'s 7 lots, owners named by default and linked as a Quarter lot\'s', () => {
+    assert.deepEqual(r.boTreehouse.status, 'settled');
+    const { snap, html } = r.pageShown;
+    const area = snap.areas.find((a) => a.kind === 'treehouse');
+    assert.equal(area.name, 'Doon Way Treehouses');
+    assert.deepEqual(area.parts.map((p) => [p.street, p.label, p.lots.map((l) => l.lot)]), [[TREE_BLOCK, '1100 block', TREE_LOTS]]);
+    assert.deepEqual(snap.treehouses, { claimed: 2, total: 7 });
+    assert.deepEqual(snap.areas.map((a) => a.kind), ['quarter', 'treehouse', 'tower'], 'quarters, the treehouses, then towers');
+    const lis = treeLis(html);
+    assert.deepEqual(Object.keys(lis).map(Number), TREE_LOTS);
+    assert.match(lis[1105], /data-state="claimed"/);
+    assert.match(lis[1105], /<img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_treehouse_01\.webp"/);
+    assert.match(lis[1105], /<span class="homes-lot-who"><a href="\/players\/zz-ada\/">Zz Ada<\/a><\/span>/, 'shown by default, with the Players page link');
+    assert.match(lis[1115], /<a href="\/players\/zz-bo\/">Zz Bo<\/a>/);
+    assert.match(html, /<p class="homes-figure-n">2 <span>of 7<\/span><\/p><p class="homes-figure-label">Treehouses held/);
+    assert.match(html, /data-state="open" aria-hidden="true"><\/span>Treehouse nobody holds/);
+  });
+
+  it('a treehouse nobody holds is a plain lot: no "For sale", no price (the Gazette lists the day\'s), while a Quarter lot keeps both', () => {
+    const { snap, html } = r.pageShown;
+    const lis = treeLis(html);
+    for (const n of [1125, 1135, 1145, 1155, 1165]) {
+      assert.match(lis[n], /data-state="open"/, `${n}`);
+      assert.doesNotMatch(lis[n], /For sale|currants|homes-lot-price|data-state="free"/, `${n}`);
+    }
+    assert.ok(snap.areas.find((a) => a.kind === 'treehouse').parts[0].lots.every((l) => l.price === 0), 'no price in the snapshot either');
+    assert.match(html, /data-state="free"><span class="homes-lot-no">1115<\/span>.*?<span class="homes-lot-who">For sale<\/span><span class="homes-lot-price">4,000 currants<\/span>/, 'the Quarter\'s unsold lot still says so');
+    assert.doesNotMatch(html.slice(html.indexOf('id="doon-way-treehouses"'), html.indexOf('id="test-towers"')), /For sale|currants/);
+  });
+
+  it('hiding the treehouse\'s name: its own show_name only, no name and no link on the page, the house\'s and the apartment\'s untouched', () => {
+    assert.deepEqual(r.lookTree.answer, { status: 'saved', kind: 'treehouse', street: TREE_BLOCK, lot: 1105, showName: false, name: '' });
+    assert.deepEqual(r.lookTree.rows, { apartment: 1, lot: 1, treehouse: 0 });
+    assert.equal(r.lookTreeName.answer.http, 422, 'a treehouse takes no name');
+    const lis = treeLis(r.pageTreeHidden.html);
+    assert.match(lis[1105], /data-state="claimed".*<span class="homes-lot-who">Claimed<\/span><\/li>/);
+    assert.doesNotMatch(lis[1105], /Zz Ada|href/);
+    assert.match(lis[1115], /Zz Bo/, 'Bo\'s stays');
+    assert.match(r.pageTreeHidden.html, /<a href="\/players\/zz-ada\/">Zz Ada<\/a>/, 'her Quarter lot and apartment still name her');
+    assert.deepEqual(r.treehouseForHidden, [null, { street: TREE_BLOCK, lot: 1105 }], 'no way to it but for its owner');
+  });
+
+  it('on the block: a hidden treehouse name to its owner, a house key and a buddy only (an apartment key is not one)', () => {
+    assert.equal(r.blockNames.owner['1105'], 'Zz Ada');
+    assert.equal(r.blockNames.houseKey['1105'], 'Zz Ada');
+    assert.equal(r.blockNames.stranger['1105'], null);
+    assert.equal(r.blockNames.apartmentKey['1105'], null);
+    assert.equal(r.blockNames.stranger['1115'], 'Zz Bo');
+  });
+
+  it('the other way round: the lot and the apartment hidden, the treehouse shown', () => {
+    assert.deepEqual(r.lookAptHidden.rows, { apartment: 0, lot: 0, treehouse: 1 });
+    const html = r.pageOthersHidden.html;
+    assert.match(treeLis(html)[1105], /<a href="\/players\/zz-ada\/">Zz Ada<\/a>/);
+    assert.equal(html.match(/Zz Ada/g).length, 1, 'only on the treehouse');
+    assert.deepEqual(r.treehouseFor, { street: TREE_BLOCK, lot: 1105 });
+  });
+
+  it('/homes/admin/: the treehouses get their share and note', () => {
+    assert.match(r.pageShown.admin, /<a href="#doon-way-treehouses">Doon Way Treehouses<\/a> <strong>29%<\/strong>/);
+    assert.match(r.pageShown.admin, /5 treehouses left/);
   });
 
   it('giving the treehouse up: 80% back, no key taken, and no room left to visit', () => {
