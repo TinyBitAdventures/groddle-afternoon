@@ -266,6 +266,19 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * The staff pet cat (groddle-afternoon-site src/PetCat.php): petCat(owner) answers { cat: { name } | null }
+     * (none unless the owner is an administrator who keeps one); namePetCat(name) names your own and answers
+     * { cat: { name } }, throwing with the site's words when you keep none or nothing is left of the name.
+     */
+    async petCat(owner) {
+      return buddyCall('Loading the cat', `pet-cat/${Math.max(0, Math.floor(Number(owner) || 0))}`);
+    },
+
+    async namePetCat(name) {
+      return buddyCall('Naming your cat', 'pet-cat/name', { method: 'POST', body: { name: String(name || '') } });
+    },
+
+    /**
      * G328 slice 2 (groddle-afternoon-site src/ButlerParcels.php,
      * src/HomeTending.php): butlerParcels() answers { parcels: [{ id, from:
      * { id, name }, item: { c, n } | null, text, at }] } the owner's Butler

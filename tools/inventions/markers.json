@@ -683,6 +683,7 @@
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
+    "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
     "ours: members' shop, the open house and Go to my hall (ours).": "group-hall-social",
     "ours: of an apartment, onto its tower's street (ours).": "apartment-balcony-jump"
@@ -752,6 +753,11 @@
   },
   "public/js/features/peat-quest-mp-feature.js": {
     "invented: * G1187 (an invention, Austin 2026-11-23): everyone else on the street": "peat-helpers-see-the-timer"
+  },
+  "public/js/features/pet-cat-feature.js": {
+    "invented: * The staff pet cat (ours, inventions staff-pet-cat; Austin 2026-12-06). Rules and": "staff-pet-cat",
+    "ours: * The staff pet cat (ours, inventions staff-pet-cat; Austin 2026-12-06).": "staff-pet-cat",
+    "ours: never names or renames it, whatever they know (ours: the owner's own": "staff-pet-cat"
   },
   "public/js/features/player-verbs-mp-feature.js": {
     "guess: // G373 catalog_buffs.js 412-419: nobody guessed, show_rainbow('charades_gameover') at the": "not-an-invention"
@@ -1536,6 +1542,12 @@
   },
   "public/js/penumbra.js": {
     "no-source: * Mechanics seen in the video and rebuilt here (no source for any of": "ours-penumbra"
+  },
+  "public/js/pet-cat.js": {
+    "glitch-had-none: * Glitch had no owned pets: its Heli Kitties": "staff-pet-cat",
+    "invented: feature? I also want to name my cat.\"; ours, inventions": "staff-pet-cat",
+    "ours: a staff feature? I also want to name my cat.\"; ours,": "staff-pet-cat",
+    "ours: owner alone, any time, without Animal Kinship V (ours: their own pet); a visitor never,": "staff-pet-cat"
   },
   "public/js/physics-changers.js": {
     "ours: * Props: not archived. OUR OWN reading of the footage, measured as follows:": "ours-physics-changers",

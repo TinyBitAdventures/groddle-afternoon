@@ -34,9 +34,9 @@ import {
   tabOrder,
   writeMemory,
 } from '../public/js/groups.js?v=86392bb4';
-import { createMinnAccount } from '../public/js/minn-account.js?v=6531d78b';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=8f4d4f8a';
-import { FEATURES } from '../public/js/features/index.js?v=6d99e3c5';
+import { createMinnAccount } from '../public/js/minn-account.js?v=3a71e4a5';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=90fbd315';
+import { FEATURES } from '../public/js/features/index.js?v=52799291';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

@@ -23,8 +23,8 @@ import {
   normalizeMine,
   shareReason,
 } from '../public/js/drops-mp.js?v=c7521e7f';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=dd49a207';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=ebfdc9d4';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=e774033d';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=3fa3a1de';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

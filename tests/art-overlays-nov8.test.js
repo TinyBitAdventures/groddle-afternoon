@@ -13,7 +13,7 @@ import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
 import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=556ed113';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=6caf15b8';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=d906f154';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=7818bfef';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,
@@ -150,8 +150,9 @@ describe('G387 Camera Mode\'s eyeballing bubble (main.js 6853-6868, 6896-6899)',
   it('online the state rides the emote message, never as an emotion', () => {
     // G678 adds the letter words after them (tests/thornfad-letters.test.js).
     assert.deepEqual([...OVERLAY_EMOTES].slice(0, 2), ['eyeballing', 'eyeballing_done']);
-    // #807 adds quarter_lot (a Quarter lot's look changed: the block reads it again) after the letters.
-    assert.ok(OVERLAY_EMOTES.slice(2).every((e) => /^letter_/.test(e) || e === 'quarter_lot'));
+    // #807 adds quarter_lot (a Quarter lot's look changed: the block reads it again) after the letters, and the
+    // staff pet cat pet_cat and pet_cat_name (tests/pet-cat.test.js).
+    assert.ok(OVERLAY_EMOTES.slice(2).every((e) => /^letter_/.test(e) || ['quarter_lot', 'pet_cat', 'pet_cat_name'].includes(e)));
     for (const e of OVERLAY_EMOTES) assert.ok(!EMOTES.includes(e));
     const client = read('js/realtime-client.js');
     // G892: overlayWord adds the skill-package words (sp_<overlay>_<seconds>, tests/skill-bubbles.test.js).

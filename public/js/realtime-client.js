@@ -95,7 +95,11 @@ export const LETTER_WORDS = Object.freeze([...'abcdefghijklmnopqrstuvwxyz', 'hea
  * block reads the block again (features/quarter-feature.js; js/quarter-lot-look.js QUARTER_LOT_WORD).
  * Nothing is drawn over the sender.
  */
-export const OVERLAY_EMOTES = Object.freeze(['eyeballing', 'eyeballing_done', ...LETTER_WORDS, 'quarter_lot']);
+/**
+ * The staff pet cat (js/pet-cat.js): 'pet_cat', someone petted the cat on this home street (the others' copies
+ * curl up too); 'pet_cat_name', its owner renamed it (everyone else there reads the name again).
+ */
+export const OVERLAY_EMOTES = Object.freeze(['eyeballing', 'eyeballing_done', ...LETTER_WORDS, 'quarter_lot', 'pet_cat', 'pet_cat_name']);
 /**
  * G892: a skill-package word over a Glitch at work, sp_<overlay>_<seconds> (js/skill-bubbles.js
  * skillBubbleWord; players/inc_skill_packages.js 294-314). Also an 'overlay' event, never 'emoted'.
