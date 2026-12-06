@@ -996,6 +996,19 @@ export function renderHubMapSvg(view) {
     );
   }
 
+  // G1375: a season's pin (the Glitchmas Tree's star on Groddle Forest Junction): its picture over the
+  // street's middle, a little above its name, with the event in its title. Clicks pass through.
+  for (const s of view.streets || []) {
+    if (!s.loaded || s.hidden || !s.eventPin?.icon) continue;
+    const f = (n) => Number(Number(n).toFixed(1));
+    parts.push(
+      `<g class="map-event-pin" data-segment="${escapeXml(s.tsid)}" transform="translate(${f(s.mx)} ${f(s.my - 16)})" pointer-events="none">` +
+        `<title>${escapeXml(s.eventPin.label || '')}</title>` +
+        `<image href="${escapeXml(s.eventPin.icon)}" x="-11" y="-11" width="22" height="22"/>` +
+        `</g>`
+    );
+  }
+
   if (view.fgLocal) {
     parts.push(
       `<image class="map-fg" href="${escapeXml(view.fgLocal)}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" pointer-events="none"/>`

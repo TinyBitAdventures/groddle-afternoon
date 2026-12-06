@@ -557,6 +557,9 @@
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
+  "public/js/features/glitchmas-keepsake-feature.js": {
+    "ours: Tree keepsake in a home (G1375 slice 2; ours, CC0 tree_xmas): Light up / Lights": "glitchmas-tree-keepsake"
+  },
   "public/js/features/glitchmas-tree-feature.js": {
     "invented: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this module puts": "glitchmas-tree-project",
     "ours: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this": "glitchmas-tree-project"
@@ -652,6 +655,7 @@
     "ours: // #897: and the Snap Frame (ours: the source sold it nowhere; js/snap-frame.js": "snap-frame-store",
     "ours: // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05:": "staff-house-plaque",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
+    "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
@@ -1010,6 +1014,7 @@
     "glitch-had-none: * Ours (inventions register glitchmas-tree-*): Glitch never had a town tree, a tree lighting or": "glitchmas-tree-project",
     "invented: * Ours (inventions register glitchmas-tree-*): Glitch never had a": "glitchmas-tree-project",
     "ours: * Ours (inventions register glitchmas-tree-*): Glitch": "glitchmas-tree-project",
+    "ours: DESIGNED_ACHIEVEMENTS takes it (ours:": "glitchmas-tree-badge",
     "ours: and G site; cut by tools/glitchmas-art/build.py, ours); 'tinyspeck' the": "glitchmas-tree-art"
   },
   "public/js/greeters.js": {
@@ -2301,7 +2306,7 @@
     "remake-own: subway entrance, the hub map's subway icon (the remake's own: Glitch's minimap showed only signposts).": "minimap-subway-stations"
   },
   "tools/achievement-overrides.mjs": {
-    "ours: Pot Luck Day's five; G1195: Happy New Ur's one; ours):": "new-ur-party",
+    "ours: one; G1375: the Glitchmas Tree's Tree Lighter; ours):": "glitchmas-tree-badge",
     "remake-adds: * Badge conditions the remake adds where Tiny Speck's own file has none,": "ours-tools-achievement-overrides"
   },
   "tools/avatar-compositor/build.mjs": {

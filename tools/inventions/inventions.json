@@ -1155,7 +1155,18 @@
     "xmas_tinsel_3",
     "xmas_tree_stand",
     "xmas_tree_site",
-    "xmas_badge_tree_lighter"
+    "xmas_badge_tree_lighter",
+    "xmas_ornament_gold",
+    "xmas_ornament_ice",
+    "xmas_ornament_stripe",
+    "xmas_ornament_piggy",
+    "string_of_lights_icon",
+    "glitchmas_tree",
+    "glitchmas_tree_lights_1",
+    "glitchmas_tree_lights_2",
+    "glitchmas_tree_lights_3",
+    "glitchmas_tree_star",
+    "glitchmas_tree_icon"
    ]
   },
   {
@@ -10794,39 +10805,66 @@
   },
   {
    "id": "glitchmas-tree-keepsake",
-   "title": "A keepsake for every helper of the Glitchmas Tree, lit or not: Tiny Speck's felt tree_xmas with Light up / Lights out (slice 2: not built yet)",
+   "title": "A keepsake for every helper of the Glitchmas Tree, once a season, lit or not: Tiny Speck's never-shipped felt tree_xmas as home furniture (no_trade, never sold), with Light up / Lights out; lit, its own garland stitches glow in three breathing colours and its star shines, above the house's Dametime darkening at night, in your house and to visitors; online it rides the server's owed queue (project_keepsake, acked once saved) so a helper offline at the lighting gets it later; solo at the lighting or the season's end",
    "kind": "content",
    "status": "proposed",
    "where": [
     {
+     "file": "public/js/glitchmas-keepsake.js",
+     "symbol": "KEEPSAKE_DECOR"
+    },
+    {
+     "file": "public/js/features/glitchmas-keepsake-feature.js",
+     "symbol": "setLit"
+    },
+    {
      "file": "public/js/features/glitchmas-tree-feature.js",
-     "symbol": "openPanel"
+     "symbol": "grantKeepsake"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced lit"
     }
    ],
-   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md): the keepsake goes to every helper. Slice 1 names it in the QA panel only; the grant and the furniture verbs come in slice 2.",
+   "why": "Austin 2026-12-05 (G1375, plan research/plans/glitchmas-tree-2026-12-05.md 2.6, pick 7: to every helper even if the tree is not lit). [CC0, our use]: tree_xmas is Tiny Speck's (2009, tagged deleted, no_trade, no item file); the lights are its own stitches recoloured (ours). The plan says by mail: the realtime server cannot write a letter (only the site's LedgerMail can), so it arrives in the pack with a 'came with the post' card; a real letter needs a signed site route (Austin's call). Server: groddle-afternoon-server glitchmas_tree.go treeKeepsakes.",
    "rows": [
     "G1375"
+   ],
+   "items": [
+    {
+     "id": "glitchmas_tree",
+     "def": "public/js/glitchmas-keepsake.js#KEEPSAKE_ITEM",
+     "how": "Given to everyone who helped with the town's Glitchmas Tree in Groddle Forest Junction, once each Glitchmas: when the tree is lit, or when the season ends if it never was."
+    }
    ]
   },
   {
    "id": "glitchmas-tree-badge",
-   "title": "The Tree Lighter badge for every helper of the Glitchmas Tree (slice 2: not built yet; its centre is pack 2's H)",
+   "title": "The Tree Lighter badge (gx_tree_lighter, seasonal, one tier counted per Glitchmas helped): every helper of a tree that got lit; its centre is pack 2's H in the generated medallion (red disc, wood rim, stars)",
    "kind": "content",
    "status": "proposed",
    "where": [
     {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_BADGES"
+    },
+    {
+     "file": "tools/achievement-overrides.mjs",
+     "symbol": "DESIGNED_ACHIEVEMENTS"
+    },
+    {
      "file": "public/js/features/glitchmas-tree-feature.js",
-     "symbol": "openPanel"
+     "symbol": "grantKeepsake"
     }
    ],
-   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md): 'Tree Lighter' to every helper, lit or not. Slice 1 names it in the QA panel only.",
+   "why": "Austin 2026-12-05 (G1375, plan 4.3 pick 8). Ours: GSJS has no tree badge (its one Glitchmas badge is Pop Idol). Counted as glitchmas_tree:lit so later years can add tiers. 111 iMG and 11 favour with every Giant are ours, in Glitch's 11s.",
    "rows": [
     "G1375"
    ]
   },
   {
    "id": "glitchmas-tree-art",
-   "title": "The Glitchmas Tree's new art: Grok's bulbs (pack 1, five colours, on and off), star (pack 2's C2, off with no glow and lit), three tinsel swags (E), the stand (F: tub, red felt skirt, presents) and the empty site (G: hole, planks, rope, spade, a painted-pine sign), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos, the felt star from tree_xmas and Tiny Speck decos as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; the Tree Lighter badge's centre picture (H) ready for slice 2",
+   "title": "The Glitchmas Tree's new art: Grok's bulbs (pack 1, five colours, on and off), star (pack 2's C2, off with no glow and lit), three tinsel swags (E), the stand (F: tub, red felt skirt, presents) and the empty site (G: hole, planks, rope, spade, a painted-pine sign), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos, the felt star from tree_xmas and Tiny Speck decos as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; the Tree Lighter badge's centre picture (H) ready for slice 2; slice 2: pack 1's A ornaments (gold swirl, icy snowflake, striped, Piggy) for the top helpers, the keepsake cut from Tiny Speck's tree_xmas with its lights and star glow and its pack icon, and pack 1's D String of Lights icon for slice 3",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -10849,9 +10887,101 @@
     {
      "file": "tools/glitchmas-art/build.py",
      "symbol": "build"
+    },
+    {
+     "file": "tools/glitchmas-art/build.py",
+     "symbol": "ornaments_a"
+    },
+    {
+     "file": "tools/glitchmas-art/build.py",
+     "symbol": "keepsake"
     }
    ],
    "why": "Austin 2026-12-05 (G1375): the 12-03 Grok drop once he approves the lineup (bulbs and star in slice 1, ornaments later), Tiny Speck's decos as the fallback behind one switch. Provenance: tools/provenance/made-sprites.json. A compare entry (tools/made-art/compare.json) is owed when it is kept.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-lighters",
+   "title": "The Glitchmas Tree's top 11 helpers (over all three phases, by base cost) each hang an ornament on the trimmed tree, pack 1's A by rank (gold for the top, then icy, striped, Piggy), and the tree's Look names them and how many more helped; solo, your own one ornament",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "LIGHTER_SPOTS"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "treeLookText"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "topHelpers"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 2.4 and 2.6: names in the Look as the Harvest Table's, the top contributors honoured). Ours. The server's season rows carry lighters and helpers (glitchmas_tree.go treeRowJSON).",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-admire",
+   "title": "Admire on the lit Glitchmas Tree: +11 mood once a game day, the camera looking up to its star",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "admire"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "ADMIRE_MOOD"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan slice 2). Ours, in Glitch's 11s and its once-a-game-day habit (Egg Nog once a day, +11 iMG, egg_plain.js 196-209).",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-calendar-map",
+   "title": "While Glitchmas runs, the Calendar's Glitchmas row says how the town tree stands, the hub Map pins its star on Groddle Forest Junction, and the Map shows a card with the way there",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/calendar-feature.js",
+     "symbol": "glitchmasTreeLine"
+    },
+    {
+     "file": "public/js/map-graph.js",
+     "symbol": "map-event-pin"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "mapCards"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 2.4 'Everywhere'). Ours: Glitch had no map pins for events.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-console",
+   "title": "The console's Glitchmas Tree card for administrators: how the tree stands, its size before anything is in, set it out by hand, start again; each press in the Activity log",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_TEXT"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 3.3 item 4 and 3.4). Ours. Site: groddle-afternoon-site src/AdminGlitchmasTree.php, console/glitchmas-tree.js; server: glitchmas_tree.go adminGlitchmasTree.",
    "rows": [
     "G1375"
    ]

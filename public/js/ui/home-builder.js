@@ -56,6 +56,8 @@ export const FURNITURE_PANES = Object.freeze([
  */
 export const OURS_PANES = Object.freeze([
   { id: 'radios', label: 'radio', plural: 'radios', items: ['furniture_house_radio'] },
+  // G1375: the Glitchmas Tree keepsake (js/glitchmas-keepsake.js).
+  { id: 'keepsakes', label: 'keepsake', plural: 'keepsakes', items: ['glitchmas_tree'] },
 ]);
 
 const ALL_PANES = Object.freeze([...FURNITURE_PANES, ...OURS_PANES]);

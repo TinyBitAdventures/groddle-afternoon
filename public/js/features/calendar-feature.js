@@ -280,6 +280,11 @@ function render(engine, t) {
           li.append(go);
         }
       }
+      // G1375: while Glitchmas is on, how the town's Glitchmas Tree stands (glitchmas-tree-feature).
+      if (r.id === 'glitchmas' && r.on) {
+        const tree = engine?.query?.('glitchmasTreeLine', engine);
+        if (tree) li.append(el('small', 'cal-tree', tree));
+      }
       li.title = r.blurb;
       ul.append(li);
     }

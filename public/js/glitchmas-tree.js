@@ -80,6 +80,26 @@ export const TREE_TEXT = Object.freeze({
     `The Glitchmas Tree, lit by everyone in Ur${count ? `: ${count} ${count === 1 ? 'Glitch' : 'Glitches'} helped` : ''}. ${lit ? 'Its bulbs are glowing.' : 'Its bulbs come on at dusk.'}`,
   ][Math.max(0, Math.min(3, stage))],
   packed: 'Glitchmas is over. The Glitchmas Tree has been packed away until next year.',
+  // Slice 2: the keepsake's card (the server's treeTextKeptLit / treeTextKeptUnlit), Admire, the Look's names.
+  keepsakeTitle: 'A keepsake came with the post',
+  keepsake: 'Thank you for helping light the Glitchmas Tree! A little felt Glitchmas Tree for your home came with the post.',
+  keepsakeUnlit: 'The Glitchmas Tree was packed away before it was lit, but thank you for helping! A little felt Glitchmas Tree for your home came with the post.',
+  keepsakeWhere: 'It is in your pack: set it up at home in Decorate.',
+  admire: 'Admire',
+  admireTip: (mood) => `Gaze up at the lights. +${mood} mood once a game day.`,
+  admired: (mood) => `You gaze up at the Glitchmas Tree's lights. +${mood} mood.`,
+  admiredAgain: 'You have admired the Glitchmas Tree today. Its lights will still be here tomorrow.',
+  admireDark: 'The Glitchmas Tree is not lit yet. Help string its lights!',
+  lighters: (names, more) => (names.length ? ` Top helpers: ${names.join(', ')}${more > 0 ? `, and ${more} more` : ''}.` : ''),
+  ornamentOf: (name) => `${name}'s ornament`,
+  calendar: (stage, bulbs) => [
+    'The Glitchmas Tree in Groddle Forest Junction: help raise it.',
+    'The Glitchmas Tree in Groddle Forest Junction: help trim it.',
+    `The Glitchmas Tree in Groddle Forest Junction: ${bulbs} of ${BULBS} bulbs strung.`,
+    'The Glitchmas Tree in Groddle Forest Junction is lit. Its bulbs come on at dusk.',
+  ][Math.max(0, Math.min(3, stage))],
+  mapPin: (stage, bulbs) => (stage >= 3 ? 'Glitchmas Tree: lit' : stage >= 2 ? `Glitchmas Tree: ${bulbs} of ${BULBS} bulbs` : 'Glitchmas Tree project'),
+  mapWay: 'Show the way',
 });
 
 /** Global's lines (the server's glitchmas_tree.go says the same words; solo shows them in the activity log). */
@@ -437,4 +457,87 @@ export function treeNotices(told = {}, stage = 0, key = '') {
   // 'lit' is the lit moment's own (the feature's lit()); a stage notice says only the furthest one reached.
   if (at && at !== 'lit' && told?.[at] !== key) due.push(at);
   return due;
+}
+
+/* ------------------------------------------------------------------ slice 2 */
+
+/** The keepsake every helper gets once a season (js/glitchmas-keepsake.js) and the lit tree's badge. */
+export const TREE_KEEPSAKE = 'glitchmas_tree';
+export const TREE_BADGE = 'gx_tree_lighter';
+/** The badge's counter: one a Glitchmas helped light (so later years can add tiers). */
+export const TREE_BADGE_GROUP = 'glitchmas_tree';
+export const TREE_BADGE_COUNTER = `${TREE_BADGE_GROUP}:lit`;
+
+/**
+ * The Tree Lighter badge as tools/achievement-overrides.mjs DESIGNED_ACHIEVEMENTS takes it (ours: GSJS's
+ * one Glitchmas badge is Pop Idol; no tree badge). Seasonal; its picture is pack 2's H in the badge frame
+ * (tools/badge-art badge-specs.json gx_tree_lighter).
+ */
+export const TREE_BADGES = Object.freeze({
+  [TREE_BADGE]: Object.freeze({
+    classTsid: TREE_BADGE,
+    name: 'Tree Lighter',
+    desc: 'Helped raise, trim and light the Glitchmas Tree in Groddle Forest Junction.',
+    statusText: 'You helped light the Glitchmas Tree. Merry Glitchmas!',
+    category: 'seasonal',
+    url: '',
+    isSecret: false,
+    conditions: Object.freeze([Object.freeze({ id: 'c1', type: 'counter', group: TREE_BADGE_GROUP, name: 'lit', num: 1, desc: 'Helped light a Glitchmas Tree' })]),
+    rewards: Object.freeze({ xp: 111, favor: Object.freeze({ giant: 'all', points: 11 }) }),
+    icons: Object.freeze({}),
+  }),
+});
+
+/**
+ * Whether a keepsake is due to a player (pure): they helped, and it is not already given for this
+ * season (`kept` maps a season's year to true). `lit` says whether the badge comes with it.
+ */
+export function keepsakeDue({ helped = false, kept = {}, year = '' } = {}) {
+  const y = String(year || '');
+  return Boolean(helped && y && !kept?.[y]);
+}
+
+/** The season's year in a tree's id ('xmas-tree-2026' -> '2026'), '' for another id. */
+export const treeYear = (jobId) => /^xmas-tree-(\d{4})$/.exec(String(jobId || ''))?.[1] || '';
+
+/** Admire on the lit tree: +11 mood, once a game day (Glitch's 11s; Egg Nog's +11 is iMG). */
+export const ADMIRE_MOOD = 11;
+export function admireDue(lastDay, today) {
+  return Boolean(today) && String(lastDay || '') !== String(today);
+}
+
+/**
+ * The top helpers whose ornaments hang on the tree (the server's lighters: the top 11 over all three
+ * phases by base cost; solo, the player alone): [{ id, name, cost }], at most 11, names trimmed.
+ */
+export const LIGHTERS = 11;
+export function normalizeLighters(list) {
+  return (Array.isArray(list) ? list : [])
+    .map((c) => ({ id: Math.max(0, Math.floor(Number(c?.id) || 0)), name: String(c?.name || '').trim().slice(0, 40), cost: Math.max(0, Math.floor(Number(c?.cost) || 0)) }))
+    .filter((c) => c.name)
+    .slice(0, LIGHTERS);
+}
+
+/** Pack 1's A ornaments, by rank: gold for the top helper, then icy, striped, Piggy, in turn. */
+export const LIGHTER_ORNAMENTS = Object.freeze(['gold', 'ice', 'stripe', 'piggy']);
+export const lighterOrnament = (rank) => LIGHTER_ORNAMENTS[Math.max(0, Math.floor(Number(rank) || 0)) % LIGHTER_ORNAMENTS.length];
+export const LIGHTER_ART = (variant) => `assets/sprites/made/glitchmas/xmas_ornament_${variant}@3x.webp`;
+/** Drawn a little bigger than the red ornaments, so the helpers' read first. */
+export const LIGHTER_W = 34;
+
+/**
+ * Where the top 11's ornaments hang, in pine file px: the first on the tip under the star, then
+ * down the middle and out along the boughs, between the swags and clear of the 22 red ornaments.
+ */
+export const LIGHTER_SPOTS = Object.freeze([
+  [445, 205], [395, 340], [520, 345], [335, 480], [600, 470], [455, 485],
+  [280, 630], [690, 610], [455, 635], [215, 800], [765, 780],
+].map(([x, y]) => Object.freeze({ x, y })));
+
+/** The Look's line on the tree with its top helpers' names (and how many more helped). */
+export function treeLookText(stage, lit, bulbs, lighters = [], helpers = 0) {
+  const top = normalizeLighters(lighters);
+  const count = Math.max(top.length, Math.floor(Number(helpers) || 0));
+  const base = TREE_TEXT.lookAt(stage, lit, bulbs, stage >= 3 ? count : 0);
+  return stage >= 2 ? base + TREE_TEXT.lighters(top.map((c) => c.name), count - top.length) : base;
 }
