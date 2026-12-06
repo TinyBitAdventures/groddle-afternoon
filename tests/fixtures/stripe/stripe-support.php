@@ -8,7 +8,9 @@
  * got, the origin and nonce checks, the throttle, amounts refused), the webhook (good, bad, stale and replayed
  * signatures; idempotent by event id), the thanks page settling a monthly support without a webhook, invoices and
  * subscription changes, payments as ledger gifts, Manage support, the Contribute page's shrine, and the console's
- * list. The database (test_groddle_stripe_<hex>) is made here and dropped at the end; every person is made up.
+ * list; the console's switch (off by default: the pages are the site's 404 until it is on, while the webhook and
+ * Manage support keep working) and the supporters' two emails, captured from the engine's mail seam (Handoff), once
+ * per support. The database (test_groddle_stripe_<hex>) is made here and dropped at the end; every person is made up.
  *
  *   php tests/fixtures/stripe/stripe-support.php <engine public/minn> <groddle-afternoon-site> <data.json> <host> <user> <pass>
  */
@@ -56,6 +58,7 @@ use Minn\Http\Request;
 use Minn\Http\Response;
 use Minn\Http\RouteMiss;
 use Minn\RestError;
+use Minn\Runtime\Handoff;
 
 const PREFIX = 'wp_';
 const ADMIN = 1;
@@ -107,6 +110,22 @@ try {
         $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$role => true])]);
     }
     $caps = Capabilities::fromDb($db);
+    // PLAYER's character (the name the emails use; the username player-2 must never show).
+    $db->execute('INSERT INTO ' . $db->table('groddle_players') . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [PLAYER, 'Zz Tester', 'zztester', gmdate('Y-m-d H:i:s')]);
+
+    // == The mailer: every email the site sends is captured here (the engine's mail seam); $mailWorks false fails a send ==
+    $mails = [];
+    $mailWorks = true;
+    Handoff::bind(['mail' => static function (string $to, string $subject, string $body, string|array $headers = '') use (&$mails, &$mailWorks): bool {
+        if (!$mailWorks) {
+            return false;
+        }
+        $mails[] = ['to' => $to, 'subject' => $subject, 'body' => $body, 'headers' => $headers];
+        return true;
+    }]);
+    $mailsOut = static function () use (&$mails): array {
+        return array_map(static fn (array $m): array => ['to' => $m['to'], 'subject' => $m['subject']], $mails);
+    };
 
     // == The fake Stripe: answers by path, keeps what it was sent ==
     $n = 0;
@@ -192,6 +211,10 @@ try {
         'chooser' => $page(0, Method::Get, DonatePages::BASE),
         'webhook' => $hook($event('evt_fixture000', 'checkout.session.completed', ['id' => 'cs_test_x']), null),
     ];
+    // The switch on without keys: still the 404 until keys are ready. Then off again (the default).
+    $out['before']['onWithoutKeys'] = $admin(Method::Put, '/settings', ['enabled' => true])['body'];
+    $out['before']['chooserOnWithoutKeys'] = $page(0, Method::Get, DonatePages::BASE)['status'];
+    $admin(Method::Put, '/settings', ['enabled' => false]);
 
     // == Keys: live keys refused, a pair saved, never sent back ==
     $out['keys'] = [
@@ -224,6 +247,23 @@ try {
     $fail['balance'] = true;
     $out['test']['refused'] = $admin(Method::Post, '/test')['body'];
     $fail['balance'] = false;
+
+    // == The switch: off by default, keys or not; the pages are the site's 404 until it is on ==
+    $site->deleteOption(Supports::ENABLED_OPTION);
+    $out['switch'] = [
+        'state' => $admin(Method::Get, '')['body'],
+        'offered' => Supports::offered($site),
+        'chooser' => $page(0, Method::Get, DonatePages::BASE),
+        'playerChooser' => $page(PLAYER, Method::Get, DonatePages::BASE),
+        'checkout' => $page(0, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000'], $originOk),
+        'thanks' => $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => 'cs_test_notours00000']),
+        'cancelled' => $page(0, Method::Get, DonatePages::CANCELLED),
+        'sent' => count($fake->sent('api.stripe.com/v1/checkout/sessions')),
+    ];
+    $out['switch']['on'] = $admin(Method::Put, '/settings', ['enabled' => true])['body'];
+    $out['switch']['offeredAfter'] = Supports::offered($site);
+    $out['switch']['autoload'] = (string) $db->value('SELECT autoload FROM ' . $db->table('options') . ' WHERE option_name = ?', [Supports::ENABLED_OPTION]);
+    $out['switch']['log'] = json_decode((string) $db->value('SELECT detail FROM ' . $db->table('groddle_admin_actions') . ' ORDER BY id DESC LIMIT 1'), true);
 
     // == The chooser and Checkout ==
     $out['chooser'] = [
@@ -262,7 +302,7 @@ try {
     // == The webhook: a one-time payment settles once ==
     $anon = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . " WHERE kind = 'once' AND cents = 500 AND user_id = 0 AND session_id IS NOT NULL ORDER BY id LIMIT 1");
     $paid = ['id' => $anon['session_id'], 'object' => 'checkout.session', 'mode' => 'payment', 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 500, 'currency' => 'usd',
-        'payment_intent' => 'pi_fixture0001', 'customer' => null, 'metadata' => ['groddle' => '1', 'support_id' => (string) $anon['id']]];
+        'payment_intent' => 'pi_fixture0001', 'customer' => null, 'customer_details' => ['email' => 'zz-anon@groddle.test', 'name' => 'Zz Card Name'], 'metadata' => ['groddle' => '1', 'support_id' => (string) $anon['id']]];
     $body = $event('evt_fixture001', 'checkout.session.completed', $paid);
     $now = time();
     $out['webhook'] = [
@@ -282,30 +322,41 @@ try {
     $out['webhook']['payments'] = $db->rows('SELECT support_id, ref, cents FROM ' . $db->table(Supports::PAYMENTS) . ' ORDER BY id');
     $out['webhook']['events'] = $db->rows('SELECT event_id, outcome FROM ' . $db->table(Supports::EVENTS) . ' ORDER BY event_id');
     $out['webhook']['thanks'] = $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $anon['session_id']]);
+    $out['webhook']['mails'] = $mailsOut();
+    $out['webhook']['mailBody'] = $mails[0]['body'] ?? '';
+    $out['webhook']['mailHeaders'] = $mails[0]['headers'] ?? null;
 
     // == The thanks page settles a monthly support without a webhook ==
     $monthly = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' WHERE user_id = ? AND kind = ? ORDER BY id LIMIT 1', [PLAYER, 'month']);
     $sessions[$monthly['session_id']] = array_replace($sessions[$monthly['session_id']], ['status' => 'complete', 'payment_status' => 'paid', 'subscription' => 'sub_fixture0001', 'customer' => 'cus_fixture0001', 'invoice' => 'in_fixture0001']);
+    // The mail fails on the thanks page's settle: the claim is let go, so the webhook's event sends it.
+    $mailWorks = false;
     $out['thanks'] = [
         'unknown' => $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => 'cs_test_notours00000']),
         'player' => $page(PLAYER, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']]),
         'reads' => count($fake->sent('api.stripe.com/v1/checkout/sessions/' . $monthly['session_id'])),
     ];
+    $mailWorks = true;
+    $out['thanks']['mailsAfterFail'] = $mailsOut();
+    $out['thanks']['claimAfterFail'] = $row((int) $monthly['id'])['thanks_mailed_at'];
     $out['thanks']['again'] = $page(PLAYER, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']])['status'];
     $out['thanks']['readsAfter'] = count($fake->sent('api.stripe.com/v1/checkout/sessions/' . $monthly['session_id']));
     $out['thanks']['row'] = $row((int) $monthly['id']);
     // The webhook for the same session and the first invoice changes nothing more.
     $done = $sessions[$monthly['session_id']];
     $out['thanks']['webhookAfter'] = $hook($b = $event('evt_fixture010', 'checkout.session.completed', $done), StripeWebhook::sign($b, $wh, $now));
+    $out['thanks']['mails'] = $mailsOut();
+    $out['thanks']['mailBody'] = end($mails)['body'];
     $inv = static fn (string $id, int $cents, bool $newShape) => $newShape
         ? ['id' => $id, 'object' => 'invoice', 'amount_paid' => $cents, 'currency' => 'usd', 'customer' => 'cus_fixture0001', 'parent' => ['subscription_details' => ['subscription' => 'sub_fixture0001', 'metadata' => ['support_id' => (string) $monthly['id']]]]]
         : ['id' => $id, 'object' => 'invoice', 'amount_paid' => $cents, 'currency' => 'usd', 'customer' => 'cus_fixture0001', 'subscription' => 'sub_fixture0001'];
     $out['invoices'] = [
         'first' => $hook($b = $event('evt_fixture011', 'invoice.paid', $inv('in_fixture0001', 750, true)), StripeWebhook::sign($b, $wh, $now)),
-        'second' => $hook($b = $event('evt_fixture012', 'invoice.paid', $inv('in_fixture0002', 750, false)), StripeWebhook::sign($b, $wh, $now)),
+        'second' => $hook($b = $event('evt_fixture012', 'invoice.paid', ['customer_email' => 'zz-billing@groddle.test'] + $inv('in_fixture0002', 750, false)), StripeWebhook::sign($b, $wh, $now)),
         'secondAgain' => $hook($b = $event('evt_fixture013', 'invoice.paid', $inv('in_fixture0002', 750, true)), StripeWebhook::sign($b, $wh, $now)),
     ];
     $out['invoices']['row'] = $row((int) $monthly['id']);
+    $out['invoices']['mails'] = count($mails);
 
     // == Named on the Contribute page, and Manage support ==
     $data = json_decode((string) file_get_contents($dataJson), true);
@@ -325,6 +376,16 @@ try {
     $out['manage']['portalParams'] = $portal === [] ? null : formOf($portal[0]);
     $out['manage']['portalCalls'] = count($portal);
 
+    // == Switched off: the pages are the 404 again, but Manage support and the webhook keep working ==
+    $admin(Method::Put, '/settings', ['enabled' => false]);
+    $out['off'] = [
+        'anonChooser' => $page(0, Method::Get, DonatePages::BASE),
+        'playerChooser' => $page(PLAYER, Method::Get, DonatePages::BASE),
+        'otherChooser' => $page(OTHER, Method::Get, DonatePages::BASE),
+        'manage' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)]),
+        'checkout' => $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '500', '_wpnonce' => $nonce(PLAYER)]),
+    ];
+
     // == Subscription changes ==
     $sub = static fn (string $status, bool $cancelAtEnd) => ['id' => 'sub_fixture0001', 'object' => 'subscription', 'status' => $status, 'cancel_at_period_end' => $cancelAtEnd, 'customer' => 'cus_fixture0001', 'metadata' => ['support_id' => (string) $monthly['id']]];
     $out['subscription'] = [
@@ -335,6 +396,12 @@ try {
         'namedAfter' => (new Supports($db, $site, $http))->namedSupporters(),
         'manageAfter' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)])['status'],
     ];
+    $out['subscription']['mails'] = $mailsOut();
+    $out['subscription']['mailBody'] = end($mails)['body'];
+    // The same end told again under another event id: the support's own claim keeps it to one email.
+    $out['subscription']['deletedAgain'] = $hook($b = $event('evt_fixture022', 'customer.subscription.deleted', $sub('canceled', false)), StripeWebhook::sign($b, $wh, $now));
+    $out['subscription']['mailsAfterAgain'] = count($mails);
+    $admin(Method::Put, '/settings', ['enabled' => true]);
 
     // == Payments as ledger gifts (the console's toggle) ==
     $out['ledger'] = ['toggleBeforeImport' => $admin(Method::Put, '/settings', ['ledgerGifts' => true])['body']['ledgerGifts'] ?? null];
@@ -373,6 +440,9 @@ try {
         'option' => $site->option(StripeKeys::OPTION),
         'cancelled' => $page(0, Method::Get, DonatePages::CANCELLED),
     ];
+    $out['mails'] = $mailsOut();
+    $logs = json_encode([$db->rows('SELECT * FROM ' . $db->table('groddle_admin_actions')), $db->rows('SELECT * FROM ' . $db->table(Supports::EVENTS))]);
+    $out['mailLeak'] = array_values(array_filter(array_unique(array_column($mails, 'to')), static fn (string $to): bool => str_contains((string) $logs, $to)));
     $out['network'] = array_values(array_unique(array_map(static fn (Outbound $o): string => (string) parse_url($o->url, PHP_URL_HOST), $fake->sent())));
 } finally {
     $root2 = connect($host, $user, $pass);

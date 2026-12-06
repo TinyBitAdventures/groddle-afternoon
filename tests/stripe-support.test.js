@@ -6,7 +6,12 @@
  * (the few Stripe calls, through an injected client), src/Supports.php (amounts, Checkout params, the records and the
  * settling), src/StripeWebhook.php (the signed webhook, idempotent by event id), src/DonatePages.php (/contribute/
  * support/: the chooser, Checkout, thanks, cancelled, Manage support), src/AdminStripe.php + console/stripe.js (the
- * console's Stripe panel), src/Contribute.php (Donate opens the chooser while keys are saved).
+ * console's Stripe panel), src/Contribute.php (Donate opens the chooser while keys are ready and the switch is on).
+ *
+ * Austin 2026-12-06: the console's switch (off by default; the chooser, Checkout, thanks and cancelled are the site's
+ * 404 until keys are ready AND it is on; the webhook and Manage support keep working), and our own two emails
+ * (src/PlayerMail.php supportThanks / supportStopped, sent by Supports once per support, to the address given to
+ * Stripe or the account's own, never logged).
  *
  * The pure parts run through php -r; the whole flow runs against a throwaway MariaDB database with Stripe answered
  * by Minn's Http\Fake (tests/fixtures/stripe/stripe-support.php): nothing here reaches the network.
@@ -39,7 +44,7 @@ function php(op, args = []) {
   const code = `
     spl_autoload_register(function ($c) { $p = 'Groddle\\\\Minn\\\\'; if (str_starts_with($c, $p) && is_file($f = ${JSON.stringify(SITE_DIR)} . '/src/' . substr($c, strlen($p)) . '.php')) require $f; });
     require ${JSON.stringify(join(engineDir(), 'src/Minn/Autoloader.php'))}; Minn\\Autoloader::register();
-    use Groddle\\Minn\\{StripeKeys, StripeWebhook, Supports, DonatePages, StripeApi, AdminStripe};
+    use Groddle\\Minn\\{StripeKeys, StripeWebhook, Supports, DonatePages, StripeApi, AdminStripe, PlayerMail};
     $in = json_decode(stream_get_contents(STDIN), true);
     $a = $in['args'];
     $out = match ($in['op']) {
@@ -76,6 +81,8 @@ function php(op, args = []) {
       'body' => DonatePages::chooserBody($a[0]),
       'thanks' => array_map(fn ($p) => DonatePages::thanksBody($p[0], $p[1], 'n0nce00000'), $a),
       'words' => AdminStripe::listWords($a),
+      'mail' => array_map(fn ($p) => $p[0] === 'stopped' ? PlayerMail::supportStopped(...array_slice($p, 1)) : PlayerMail::supportThanks(...array_slice($p, 1)), $a),
+      'closed' => DonatePages::chooserBody($a[0]),
       'consts' => ['once' => [Supports::ONCE_PRESETS, Supports::ONCE_MIN, Supports::ONCE_MAX], 'month' => [Supports::MONTH_PRESETS, Supports::MONTH_MIN, Supports::MONTH_MAX], 'tolerance' => StripeWebhook::TOLERANCE, 'live' => StripeKeys::LIVE, 'copy' => DonatePages::COPY],
     };
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);`;
@@ -308,6 +315,14 @@ describe('the pages\' checks and words (DonatePages)', { skip: skipPure }, () =>
     assert.match(player, /action="\/contribute\/support\/manage\/"/);
   });
 
+  it('switched off, a supporter with something to manage sees Your support alone: no forms, no test note', () => {
+    const closed = php('closed', [{ signedIn: true, nonce: 'abcdef0123', manageable: true, closed: true, test: false, mine: [{ id: 3, kind: 'month', cents: 500, status: 'active', cancel_at_end: 0, named: 0, created_at: '2026-12-05 10:00:00' }], sponsors: '', portalLogin: '' }]);
+    assert.ok(!/donate-card/.test(closed));
+    assert.ok(!/Test mode/.test(closed));
+    assert.match(closed, /data-donate-closed>The site isn&#039;t taking new support right now\. You can still manage the monthly support you have\.</);
+    assert.match(closed, /action="\/contribute\/support\/manage\/"/);
+  });
+
   it('thanks in words for each outcome', () => {
     const row = (kind, status, cents, named = 0, user = 0) => ({ kind, status, cents, named, user_id: user });
     const [none, paid, active, mineActive, processing] = php('thanks', [[null, 0], [row('once', 'paid', 1000), 0], [row('month', 'active', 300, 1, 5), 0], [row('month', 'active', 300, 1, 5), 5], [row('once', 'processing', 500), 0]]);
@@ -321,11 +336,77 @@ describe('the pages\' checks and words (DonatePages)', { skip: skipPure }, () =>
   });
 });
 
+describe('the supporters\' emails (PlayerMail::supportThanks, ::supportStopped)', { skip: skipPure || (!existsSync(join(engineDir(), 'src/Minn/Autoloader.php')) && 'Minn Engine not found') }, () => {
+  const H = 'https://groddle.test';
+  let once; let month; let monthAnon; let monthNoPortal; let stopped; let visitor;
+  before(() => {
+    [once, month, monthAnon, monthNoPortal, stopped, visitor] = php('mail', [
+      ['thanks', H, 'no-reply@mg.groddle.test', 'Zz Tester', 'once', 1000, '', true],
+      ['thanks', H, '', 'Zz Tester', 'month', 750, `${H}/contribute/support/#yours`, true],
+      ['thanks', H, '', '', 'month', 300, 'https://billing.stripe.com/p/login/test_abc123', false],
+      ['thanks', H, '', '', 'month', 300, '', false],
+      ['stopped', H, '', 'Zz Tester', 500, `${H}/contribute/support/`],
+      ['thanks', H, '', '', 'once', 2500, '', false],
+    ]);
+  });
+  const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+  it('subjects in plain words, sent as HTML from Groddle Afternoon', () => {
+    assert.equal(once[0], 'Thank you for supporting Groddle Afternoon');
+    assert.equal(month[0], 'Thank you for supporting Groddle Afternoon');
+    assert.equal(stopped[0], 'Your monthly support has stopped');
+    assert.deepEqual(once[2], ['Content-Type: text/html; charset=UTF-8', 'From: Groddle Afternoon <no-reply@mg.groddle.test>']);
+    assert.deepEqual(month[2], ['Content-Type: text/html; charset=UTF-8', 'From: Groddle Afternoon <noreply@groddle.test>']);
+  });
+
+  it('one time: the amount, thanks, and that Stripe sends the official receipt', () => {
+    const t = text(once[1]);
+    assert.match(t, /Hi Zz Tester ,/);
+    assert.match(t, /Your gift of \$10 came through\. Thank you!/);
+    assert.match(t, /Stripe emails you the official receipt/);
+    assert.match(once[1], /href="https:\/\/groddle\.test\/contribute\/"/);
+    assert.match(text(visitor[1]), /Hi, Your gift of \$25 came through/);
+  });
+
+  it('monthly: the amount a month, Stripe\'s receipts each month, and Manage support', () => {
+    const t = text(month[1]);
+    assert.match(t, /Your monthly support of \$7\.50 a month is set up/);
+    assert.match(t, /Stripe charges your card once a month and emails you the official receipt each time/);
+    assert.match(month[1], /href="https:\/\/groddle\.test\/contribute\/support\/#yours"[^>]*>Manage support</);
+    assert.match(monthAnon[1], /href="https:\/\/billing\.stripe\.com\/p\/login\/test_abc123"[^>]*>Manage support</);
+    assert.match(text(monthAnon[1]), /sign in with this email address/);
+    assert.match(text(monthNoPortal[1]), /reply to any receipt from Stripe, or write to us from the bug button/);
+  });
+
+  it('stopped: the amount, a kind line, a way to start again, and Stripe\'s receipts', () => {
+    const t = text(stopped[1]);
+    assert.match(t, /Your monthly support of \$5 a month for Groddle Afternoon has stopped/);
+    assert.match(t, /Thank you for every month you gave/);
+    assert.match(stopped[1], /href="https:\/\/groddle\.test\/contribute\/support\/"[^>]*>Support again</);
+    assert.match(t, /Stripe sends the official receipts/);
+  });
+
+  it('house style: the email layout (inline styles, tables, light), no em-dashes, no tax claim, no stylesheet or script', () => {
+    for (const [, html] of [once, month, monthAnon, monthNoPortal, stopped, visitor]) {
+      assert.ok(!/[\u2014\u2013]/.test(html), 'no em or en dashes');
+      assert.ok(!/tax/i.test(text(html)));
+      assert.ok(!/<style|<link|<script|class="/i.test(html));
+      assert.match(html, /<meta name="color-scheme" content="light">/);
+      assert.match(html, /<table role="presentation"/);
+    }
+  });
+
+  it('a character name is escaped', () => {
+    const [x] = php('mail', [['thanks', H, '', '<b>Zz</b>', 'once', 500, '', true]]);
+    assert.ok(!x[1].includes('<b>Zz</b>') && x[1].includes('&lt;b&gt;Zz&lt;/b&gt;'));
+  });
+});
+
 describe('declared: tables, routes, console panel (minn.json, Extension.php, AdminConsolePage.php)', { skip: !HAS_SITE && 'no site repo' }, () => {
   it('three new tables, additive, with no column for card details; Stripe\'s API is the one new host', () => {
     const m = JSON.parse(site('minn.json'));
     const cols = (t) => m.tables[t].filter((c) => !/KEY/.test(c)).map((c) => c.split(' ')[0]);
-    assert.deepEqual(cols('groddle_supports'), ['id', 'kind', 'cents', 'currency', 'status', 'user_id', 'named', 'session_id', 'payment_intent', 'subscription_id', 'customer_id', 'livemode', 'cancel_at_end', 'paid_cents', 'payments', 'created_at', 'updated_at', 'settled_at']);
+    assert.deepEqual(cols('groddle_supports'), ['id', 'kind', 'cents', 'currency', 'status', 'user_id', 'named', 'session_id', 'payment_intent', 'subscription_id', 'customer_id', 'livemode', 'cancel_at_end', 'paid_cents', 'payments', 'created_at', 'updated_at', 'settled_at', 'email', 'thanks_mailed_at', 'stop_mailed_at']);
     assert.ok(m.tables.groddle_supports.includes('UNIQUE KEY session_id (session_id)'));
     assert.ok(m.tables.groddle_support_payments.includes('UNIQUE KEY ref (ref)'), 'one row a Stripe payment');
     assert.ok(m.tables.groddle_stripe_events.includes('PRIMARY KEY  (event_id)'), 'one row an event');
@@ -345,8 +426,18 @@ describe('declared: tables, routes, console panel (minn.json, Extension.php, Adm
     assert.match(ext, /\$minn->routes\(new DonatePages\(\$minn, \$root\)\);/);
   });
 
+  it('the switch is its own option, off unless it is \'1\', saved never autoloaded; the webhook never asks it', () => {
+    const sup = site('src/Supports.php');
+    assert.match(sup, /public const ENABLED_OPTION = 'groddle_stripe_enabled';/);
+    assert.match(sup, /return \(\$site->option\(self::ENABLED_OPTION\) \?\? ''\) === '1';/);
+    assert.match(site('src/AdminStripe.php'), /setOption\(Supports::ENABLED_OPTION, \$on \? '1' : '0', 'off'\)/);
+    assert.ok(!/offered|switchedOn|ENABLED_OPTION/.test(site('src/StripeWebhook.php')));
+    assert.match(site('src/Contribute.php'), /\$stripe = Supports::offered\(\$minn->site\);/);
+    assert.match(sup, /TODO: a daily catch-up check .*\n.*scheduled-job seam/);
+  });
+
   it('no WordPress functions, no logging of anything, private no-store answers', () => {
-    for (const f of ['StripeKeys', 'StripeApi', 'StripeWebhook', 'Supports', 'DonatePages', 'AdminStripe']) {
+    for (const f of ['StripeKeys', 'StripeApi', 'StripeWebhook', 'Supports', 'DonatePages', 'AdminStripe', 'PlayerMail']) {
       const src = site(`src/${f}.php`);
       assert.ok(!/\b(get_option|update_option|wp_remote_|wp_verify_nonce|esc_html|add_action|apply_filters|error_log|var_dump|print_r)\s*\(/.test(src), f);
     }
@@ -388,11 +479,19 @@ describe('the console\'s Stripe panel script (console/stripe.js)', { skip: !HAS_
       ['2026-12-05', '$5', 'one time', 'at Checkout', 'no', 'not signed in', '']);
   });
 
+  it('the switch in words', () => {
+    assert.match(mod.switchWords(true, true), /^On: the Contribute page's Donate opens the chooser/);
+    assert.match(mod.switchWords(true, false), /^On, but waiting for keys/);
+    assert.match(mod.switchWords(false, true), /^Off: the chooser is hidden .* The webhook and Manage support keep working/);
+    assert.equal(mod.switchWords(false, false), mod.switchWords(false, true));
+  });
+
   it('the activity log words never carry a key', async () => {
     const con = await import(pathToFileURL(join(SITE_DIR, 'console/console.js')).href);
     assert.equal(con.contributeLogWords({ op: 'stripe_keys', keys: { secret: 'sk_test_…4242' } }), 'saved Stripe test keys (sk_test_…4242)');
     assert.equal(con.contributeLogWords({ op: 'stripe_remove', only: 'all' }), 'removed the Stripe keys');
     assert.equal(con.contributeLogWords({ op: 'stripe_settings', ledgerGifts: true }), 'changed the Stripe settings (payments as ledger gifts on)');
+    assert.equal(con.contributeLogWords({ op: 'stripe_settings', enabled: false }), 'changed the Stripe settings (support off)');
   });
 });
 
@@ -438,6 +537,21 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.before.state.keys.ready, false);
     assert.equal(r.before.state.keys.secret, null);
     assert.equal(r.before.state.webhookUrl, 'https://groddle.test/wp-json/groddle/v1/stripe/webhook');
+    assert.equal(r.before.state.enabled, false, 'the switch is off by default');
+    assert.equal(r.before.onWithoutKeys.enabled, true);
+    assert.equal(r.before.onWithoutKeys.offered, false);
+    assert.match(r.before.onWithoutKeys.text, /waits for a publishable and a secret key/);
+    assert.equal(r.before.chooserOnWithoutKeys, 404, 'the switch alone opens nothing');
+  });
+
+  it('the switch: off by default with keys saved, every page the site\'s 404 and nothing sent to Stripe; on opens them', () => {
+    assert.deepEqual([r.switch.state.keys.ready, r.switch.state.enabled, r.switch.state.offered, r.switch.offered], [true, false, false, false]);
+    for (const k of ['chooser', 'playerChooser', 'checkout', 'thanks', 'cancelled']) assert.deepEqual(r.switch[k], { status: 404, miss: true }, k);
+    assert.equal(r.switch.sent, 0);
+    assert.deepEqual([r.switch.on.enabled, r.switch.on.offered, r.switch.offeredAfter], [true, true, true]);
+    assert.match(r.switch.on.text, /^Support is on/);
+    assert.equal(r.switch.autoload, 'off');
+    assert.deepEqual(r.switch.log, { op: 'stripe_settings', enabled: true });
   });
 
   it('the console refuses live keys and a lone publishable key, saves a test pair, and never sends a secret back', () => {
@@ -449,8 +563,9 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.keys.save.headers['Cache-Control'], 'private, no-store');
     assert.deepEqual(r.keys.state.body.keys, { ...r.keys.state.body.keys, ready: true, publishable: 'pk_test_…PPPP', secret: 'sk_test_…4242', webhook: 'whsec_…9999', sealed: true, opens: true });
     assert.deepEqual(r.keys.leak, { ...r.keys.leak, secretInAnswers: false, webhookInAnswers: false, secretInOption: false, webhookInOption: false, autoload: 'off', opens: true, otherKeyOpens: '', inLog: false });
-    assert.equal(r.keys.leak.log.length, 1);
-    assert.equal(r.keys.leak.log[0].kind, 'contribute');
+    const keyLog = r.keys.leak.log.filter((x) => JSON.parse(x.detail).op === 'stripe_keys');
+    assert.equal(keyLog.length, 1, 'one save, one line (the two switch lines before it are settings)');
+    assert.equal(keyLog[0].kind, 'contribute');
     assert.equal(r.keys.replaceWebhook.webhook, 'whsec_…1111', 'a blank box keeps the pair');
     assert.equal(r.keys.replaceWebhook.secret, 'sk_test_…4242');
   });
@@ -512,6 +627,14 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.match(html(r.webhook.thanks), /data-donate-thanks="paid"><p>Your gift of \$5 one time came through/);
   });
 
+  it('a settled one-time support emails thanks once, to the address given to Stripe, whatever replays', () => {
+    assert.deepEqual(r.webhook.mails, [{ to: 'zz-anon@groddle.test', subject: 'Thank you for supporting Groddle Afternoon' }], 'the replay, the same payment under another event and the thanks page send nothing more');
+    assert.match(r.webhook.mailBody, /Your gift of <strong>\$5<\/strong> came through/);
+    assert.match(r.webhook.mailBody, />Hi,</, 'a visitor: no name, never the name on the card');
+    assert.ok(!/Zz Card Name/.test(r.webhook.mailBody));
+    assert.ok(r.webhook.mailHeaders.includes('Content-Type: text/html; charset=UTF-8'));
+  });
+
   it('the thanks page settles a monthly support without a webhook, reading the session once', () => {
     assert.match(html(r.thanks.unknown), /data-donate-thanks="unknown"/);
     assert.match(html(r.thanks.player), /Your monthly support of \$7\.50 a month is set up/);
@@ -519,6 +642,19 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.thanks.readsAfter, 1, 'a settled support is not read again');
     assert.deepEqual([r.thanks.row.status, r.thanks.row.subscription_id, r.thanks.row.customer_id, r.thanks.row.paid_cents, r.thanks.row.payments], ['active', 'sub_fixture0001', 'cus_fixture0001', 750, 1]);
     assert.equal(r.thanks.webhookAfter.body.outcome, 'unchanged');
+  });
+
+  it('a monthly support\'s thanks: a failed send lets the claim go, the next event sends it once, to the account\'s email and the character\'s name', () => {
+    assert.equal(r.thanks.mailsAfterFail.length, 1, 'the failed send is not counted');
+    assert.equal(r.thanks.claimAfterFail, null);
+    assert.deepEqual(r.thanks.mails.at(-1), { to: 'p2@groddle.test', subject: 'Thank you for supporting Groddle Afternoon' });
+    assert.equal(r.thanks.mails.length, 2);
+    assert.match(r.thanks.mailBody, /Hi <strong>Zz Tester<\/strong>,/);
+    assert.ok(!/player-2/.test(r.thanks.mailBody), 'never the username');
+    assert.match(r.thanks.mailBody, /Your monthly support of <strong>\$7\.50 a month<\/strong> is set up/);
+    assert.match(r.thanks.mailBody, /href="https:\/\/groddle\.test\/contribute\/support\/#yours"/);
+    assert.equal(r.invoices.mails, 2, 'later invoices send no more thanks');
+    assert.equal(r.invoices.row.email, 'zz-billing@groddle.test', 'the address an invoice gives Stripe is kept for the next email');
   });
 
   it('each month\'s invoice counts once, whichever shape it comes in', () => {
@@ -548,12 +684,37 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.manage.portalCalls, 1);
   });
 
+  it('switched off: the pages are the 404 for everyone but a supporter managing their support, and Manage support works', () => {
+    assert.deepEqual(r.off.anonChooser, { status: 404, miss: true });
+    assert.deepEqual(r.off.otherChooser, { status: 404, miss: true });
+    assert.equal(r.off.playerChooser.status, 200);
+    assert.match(html(r.off.playerChooser), /data-donate-closed/);
+    assert.ok(!/donate-card/.test(html(r.off.playerChooser)));
+    assert.match(html(r.off.playerChooser), /\$7\.50 a month, active/);
+    assert.deepEqual([r.off.manage.status, r.off.manage.headers.Location], [303, 'https://billing.stripe.com/p/session/test_fixture']);
+    assert.deepEqual(r.off.checkout, { status: 404, miss: true });
+  });
+
   it('subscription changes: ending at the period\'s end, then cancelled (and off the named list)', () => {
     assert.deepEqual([r.subscription.rowEnding.status, r.subscription.rowEnding.cancel_at_end], ['active', 1]);
     assert.equal(r.subscription.deleted.body.outcome, 'canceled');
     assert.equal(r.subscription.rowDeleted.status, 'canceled');
     assert.deepEqual(r.subscription.namedAfter, []);
     assert.equal(r.subscription.manageAfter, 404);
+  });
+
+  it('the end of a monthly support emails once, with the switch off, to the address last given to Stripe', () => {
+    assert.deepEqual(r.subscription.mails.slice(2), [{ to: 'zz-billing@groddle.test', subject: 'Your monthly support has stopped' }]);
+    assert.match(r.subscription.mailBody, /Hi <strong>Zz Tester<\/strong>,/);
+    assert.match(r.subscription.mailBody, /Your monthly support of <strong>\$7\.50 a month<\/strong> for Groddle Afternoon has stopped/);
+    assert.match(r.subscription.mailBody, /href="https:\/\/groddle\.test\/contribute\/"[^>]*>Support again</, 'switched off: the Contribute page, not the 404');
+    assert.equal(r.subscription.deletedAgain.body.outcome, 'canceled');
+    assert.equal(r.subscription.mailsAfterAgain, 3);
+  });
+
+  it('every email: thanks once per settled support, none without an address, and no address in the logs', () => {
+    assert.deepEqual(r.mails.map((m) => m.to), ['zz-anon@groddle.test', 'p2@groddle.test', 'zz-billing@groddle.test', 'p2@groddle.test', 'p2@groddle.test']);
+    assert.deepEqual(r.mailLeak, []);
   });
 
   it('payments become ledger gifts only with the console\'s toggle, named only for the named', () => {
@@ -581,9 +742,8 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.webhookWithout.status, 503);
     assert.match(r.removeAll.text, /goes to GitHub Sponsors again/);
     assert.equal(r.afterRemove.chooser, 404);
-    assert.deepEqual([r.afterRemove.checkout.status, r.afterRemove.checkout.headers.Location], [303, '/contribute/support/']);
+    assert.deepEqual(r.afterRemove.checkout, { status: 404, miss: true });
     assert.equal(r.afterRemove.option, null);
-    assert.equal(r.afterRemove.cancelled.status, 200);
-    assert.match(html(r.afterRemove.cancelled), /no money moved/);
+    assert.deepEqual(r.afterRemove.cancelled, { status: 404, miss: true });
   });
 });
