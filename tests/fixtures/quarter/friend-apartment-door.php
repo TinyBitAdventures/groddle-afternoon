@@ -6,7 +6,8 @@
  * on the 1200 block and apartment 260 on Gregarious Towers floor 2 with her name hidden on its door
  * (show_name 0); Eve (11) holds only apartment 250 there, her name shown; Bo (8) holds nothing. Cy (9)
  * holds Ada's house key (not her apartment's), Di (10) has Ada on her buddy list, Fay (12) holds Ada's
- * apartment key; Eve ignores Bo. Then GET homes/<id>/street for Ada, Eve and Bo as each of them.
+ * apartment key; Eve ignores Bo. Then GET homes/<id>/street for Ada, Eve and Bo as each of them, and who
+ * still reads Ada's hidden name on the door itself (Quarter::nameShownTo).
  * Prints JSON; the database (test_groddle_friendapt_<hex>) is dropped at the end. Players are made up.
  *
  *   php tests/fixtures/quarter/friend-apartment-door.php <engine public/minn> <groddle-afternoon-site> <game public/> <host> <user> <pass>
@@ -103,6 +104,10 @@ try {
                 $out['street'][$owner][$as] = ['refused' => method_exists($e, 'getCode') ? get_class($e) . ':' . $e->getMessage() : get_class($e)];
             }
         }
+    }
+    // Who still reads Ada's hidden name on her apartment door itself (the plaque; nameShownTo).
+    foreach (array_keys(PLAYERS) as $as) {
+        $out['plate'][$as] = Quarter::nameShownTo($db, 7, $as, Quarter::KIND_APARTMENT, Quarter::showsName($db, 7, Quarter::KIND_APARTMENT));
     }
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();

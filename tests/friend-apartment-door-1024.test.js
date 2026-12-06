@@ -15,8 +15,10 @@
  * - A small tower beside that door (js/apartment-tower-look.js towerMark: the Home window's tower
  *   picture, Tiny Speck's decos) only while they hold one.
  * - The site sends the apartment on the home street's answer (groddle-afternoon-site src/HomeStreet.php
- *   `apartment`, src/Quarter.php apartmentFor), and keeps it back from one who may not read the owner's
- *   hidden door name (nameShownTo), as a blocked player gets no home street at all.
+ *   `apartment`, src/Quarter.php apartmentFor), and (#1026, Austin 2026-12-05: "A hidden apartment should
+ *   not display a travel option from their house front door") keeps it back from everyone but the owner
+ *   while they hide their name on its door, buddies and key holders too; a blocked player gets no home
+ *   street at all.
  *
  * Run: node --test tests/friend-apartment-door-1024.test.js
  */
@@ -261,7 +263,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
-describe('the site tells a visitor the apartment, unless its door hides the owner\'s name from them (HomeStreet `apartment`)', { skip: skipDb }, () => {
+describe('the site tells a visitor the apartment, unless its owner hides their name on its door (HomeStreet `apartment`)', { skip: skipDb }, () => {
   let r;
   before(() => {
     r = JSON.parse(execFileSync(PHP, [...phpArgs, join(root, 'tests/fixtures/quarter/friend-apartment-door.php'), engineDir, SITE_DIR, pub, db.host, db.user, db.pass], { timeout: 60000 }).toString());
@@ -280,14 +282,18 @@ describe('the site tells a visitor the apartment, unless its door hides the owne
     for (const as of [7, 9, 10, 11, 12]) assert.equal(r.street[11][as].quarter, null, 'no Quarter lot: still no sign arm');
   });
 
-  it('a hidden name on the door: to Ada, her buddy and her apartment key\'s holder only; the Quarter lot as before', () => {
+  it('a hidden name on the door (#1026, Austin 2026-12-05): to Ada only, no buddy or key exception; the Quarter lot as before', () => {
     assert.deepEqual(r.street[7][7].apartment, ada, 'the owner');
-    assert.deepEqual(r.street[7][10].apartment, ada, 'Ada on her buddy list');
-    assert.deepEqual(r.street[7][12].apartment, ada, 'her apartment\'s key');
+    assert.equal(r.street[7][10].apartment, null, 'Ada on her buddy list: no way there');
+    assert.equal(r.street[7][12].apartment, null, 'her apartment\'s key: no way there');
     assert.equal(r.street[7][8].apartment, null, 'a stranger');
-    assert.equal(r.street[7][9].apartment, null, 'her house key is not her apartment\'s');
+    assert.equal(r.street[7][9].apartment, null, 'her house key');
     assert.equal(r.street[7][11].apartment, null);
-    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[7][as].quarter, { street: 'GQRMM1200BLOCK1', lot: 1205 });
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[7][as].quarter, { street: 'GQRMM1200BLOCK1', lot: 1205 }, 'her lot\'s sign shows her name');
+  });
+
+  it('the buddy and the key-holder still read her hidden name on the door itself (nameShownTo, not ruled on)', () => {
+    assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: true, 11: false, 12: true });
   });
 
   it('no apartment: null (never what was paid)', () => {
