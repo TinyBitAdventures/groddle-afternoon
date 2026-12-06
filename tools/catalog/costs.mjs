@@ -78,7 +78,7 @@ export const NOT_SELLABLE = Object.freeze({
   'js/glitchmas-keepsake.js': ['glitchmas_tree', 'string_of_lights'],
 });
 /** How many `sellable: false` flags each file in NOT_SELLABLE carries (one entry may cover a loop). */
-export const NOT_SELLABLE_FLAGS = Object.freeze({ 'js/quest-rooms/catalog.js': 6, 'js/animal-husbandry.js': 2, 'js/features/small-items-feature.js': 2, 'js/features/imagination-feature.js': 2, 'js/features/swf-feature.js': 2, 'js/quest-rooms/juju-camp.js': 3 });
+export const NOT_SELLABLE_FLAGS = Object.freeze({ 'js/quest-rooms/catalog.js': 6, 'js/animal-husbandry.js': 2, 'js/features/small-items-feature.js': 2, 'js/features/imagination-feature.js': 2, 'js/features/swf-feature.js': 2, 'js/quest-rooms/juju-camp.js': 3, 'js/glitchmas-keepsake.js': 2 });
 
 /** Loads what the costs need from the remake (the repo root given). */
 export async function loadCosts(root) {

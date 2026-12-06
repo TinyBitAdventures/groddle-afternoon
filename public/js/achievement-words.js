@@ -122,6 +122,7 @@ export const ACHIEVEMENT_CONDITION_WORDS = Object.freeze({
   "ginger:sniff": "Sniff Ginger",
   "glitch_train": "Glitch Train Locations",
   "glitchmas_cracker:opened": "Glitchmas Crackers Pulled",
+  "glitchmas_tree:lit": "Glitchmas Trees Helped Light",
   "harvest_table:laid": "Dishes Laid on the Harvest Table",
   "heavy_gas:lift": "Lift Heavy Gas",
   "helium:inhale": "Inhale Helium",

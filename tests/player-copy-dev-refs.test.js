@@ -45,6 +45,9 @@ import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=0973f345';
 const NOT_SHOWN = [
   // &questofferaward=1 only (a QA route's award screen).
   ['js/features/quest-offers-feature.js', "subtitle: 'QA'"],
+  // ?qa=glitchmas only (the Glitchmas Tree's QA panel, G1375).
+  ['js/features/glitchmas-tree-feature.js', "'aria-label': 'Glitchmas Tree QA'"],
+  ['js/features/glitchmas-tree-feature.js', "text: 'Glitchmas Tree QA'"],
   // UNWIRED_FEATS' reasons are provenance for the restoration report; the Feats panel never shows them.
   ['js/solo-feats.js', 'reason: \'Counted plays of the Conch'],
   ['js/solo-feats.js', 'reason: "Celebrate / Mourn'],

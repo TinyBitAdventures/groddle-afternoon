@@ -46,6 +46,8 @@ export const DYNAMIC_FEEDS = Object.freeze([
   { key: 'powders:sneezeorama', file: 'server:hi.go', mark: '"powders:sneezeorama"' },
   { key: 'powders:sparkle_buddy', file: 'server:hi.go', mark: '"powders:sparkle_buddy"' },
   { key: 'feats:top_26', file: 'server:feats.go', mark: '"feats:top_26"' },
+  // G1375: the Glitchmas Tree's lit helpers (TREE_BADGE_COUNTER, built from TREE_BADGE_GROUP in js/glitchmas-tree.js).
+  { key: 'glitchmas_tree:lit', file: 'public/js/features/glitchmas-tree-feature.js', mark: 'engine.achievement?.(TREE_BADGE_COUNTER, 1)' },
 ]);
 
 /** Counters nothing in the game feeds, and why. */

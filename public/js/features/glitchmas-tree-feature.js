@@ -43,10 +43,11 @@ import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { yCamOffsetAnchor } from '../movement.js?v=534ada94';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c445e40b';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=99439f50';
+import { projectApi } from './street-jobs-feature.js?v=489f3437';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=99c8d1b8';
 import {
   ART_FIT_W,
@@ -367,7 +368,7 @@ function showTag(engine, sp, ms = 0) {
   const fx = engine.fxLayer || engine.entityLayer;
   if (!tag || tag.text.destroyed) {
     const text = new engine.PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
-    text.anchor.set(0.5, 1);
+    anchorBottomCentre(text, 'text');
     text.label = 'xmas-ornament-name';
     tag = { text, sp: null, until: 0 };
   }
@@ -559,10 +560,10 @@ function spawnTree(engine) {
   // The Job Board beside the trunk, on the signpost side.
   const boardSprite = new PIXI.Container();
   const sign = new PIXI.Sprite(textureFromUrl(BOARD_ART));
-  sign.anchor.set(0.5, 1);
+  anchorBottomCentre(sign, 'deco');
   // Two short lines, so the label stays clear of the hub signpost's (they end about 140 px to its left).
   const label = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, align: 'center', lineHeight: 14, stroke: { color: 0x2c4a2c, width: 3 } } });
-  label.anchor.set(0.5, 1);
+  anchorBottomCentre(label, 'text');
   label.y = -112;
   boardSprite.addChild(sign, label);
   boardSprite.x = x + TREE_AT.boardDx;
@@ -655,7 +656,7 @@ function drawStand(engine, stand) {
   const art = treeArt(artSet).stand;
   if (art) {
     const s = new PIXI.Sprite(textureFromUrl(art)); // cut 180 wide for a 264 px pine: kept in step with the pine
-    s.anchor.set(0.5, 1);
+    anchorBottomCentre(s, 'deco');
     s.scale.set(TREE_AT.w / 264);
     s.y = Math.round(6 * (TREE_AT.w / ART_FIT_W)); // its snow patch sits into the ground
     stand.addChild(s);
@@ -663,7 +664,7 @@ function drawStand(engine, stand) {
   }
   const skirt = new PIXI.Graphics().ellipse(0, -6, 92, 13).fill({ color: 0xb8202a }).ellipse(0, -6, 92, 13).stroke({ color: 0xf0e2c0, width: 3 });
   const tub = new PIXI.Sprite(textureFromUrl(DECO('barrel_1')));
-  tub.anchor.set(0.5, 1);
+  anchorBottomCentre(tub, 'deco');
   tub.width = 62;
   tub.height = 44;
   tub.y = -6;
@@ -676,24 +677,24 @@ function drawSite(engine, site) {
   const art = treeArt(artSet).site;
   if (art) {
     const s = new PIXI.Sprite(textureFromUrl(art)); // cut 240 wide for the 232 px pine: kept in step with the pine
-    s.anchor.set(0.5, 1);
+    anchorBottomCentre(s, 'deco');
     s.scale.set(TREE_AT.w / ART_FIT_W);
     s.y = Math.round(8 * (TREE_AT.w / ART_FIT_W)); // flush with the street: its snow patch sits into the ground, no floating slab
     site.addChild(s);
     return;
   }
   const snow = new PIXI.Sprite(textureFromUrl(DECO('k03_snowbank_01')));
-  snow.anchor.set(0.5, 1);
+  anchorBottomCentre(snow, 'deco');
   snow.width = 170;
   snow.height = 76;
   snow.x = 40;
   const mound = new PIXI.Sprite(textureFromUrl(DECO('dirt_mound_1')));
-  mound.anchor.set(0.5, 1);
+  anchorBottomCentre(mound, 'deco');
   mound.width = 150;
   mound.height = 38;
   mound.x = -40;
   const sign = new PIXI.Sprite(textureFromUrl(DECO('groddle_sign_blank_plank')));
-  sign.anchor.set(0.5, 1);
+  anchorBottomCentre(sign, 'deco');
   sign.scale.set(0.24); // 481 x 178: a low plank sign, 115 x 43
   sign.x = 105;
   sign.y = 2;
@@ -1064,8 +1065,8 @@ function qaReset(engine) {
 }
 
 function qaGo(engine) {
-  if (onTreeStreet(engine)) return;
-  engine.enter?.(TREE_STREET, { spawnX: TREE_AT.x - (engine.street?.bounds?.l ?? -3000) - 160 });
+  if (onTreeStreet(engine)) return true;
+  return engine.enter?.(TREE_STREET, { spawnX: TREE_AT.x - (engine.street?.bounds?.l ?? -3000) - 160 });
 }
 
 function el(tag, attrs = {}, kids = []) {
@@ -1163,7 +1164,7 @@ export const glitchmasTreeFeature = {
       // Slice 3.
       hung: (list) => { if (Array.isArray(list)) { qaHung = true; hung = normalizeHung(list); hungAll = hung.length; sig = ''; redraw(engine); } return hungHere(engine); },
       tag: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; showTag(engine, sp); return tag?.text?.visible ? tag.text.text : ''; },
-      point: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; if (!sp) return null; const b = sp.getBounds(); const c = engine.app?.canvas || document.querySelector('canvas'); const r = c?.getBoundingClientRect?.(); const k = r && engine.renderer?.screen?.width ? r.width / engine.renderer.screen.width : 1; return { cx: (b.x + b.width / 2) * k, cy: (b.y + b.height / 2) * k }; },
+      point: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; if (!sp) return null; const b = sp.getBounds(); const c = engine.canvas || document.querySelector('canvas'); const r = c?.getBoundingClientRect?.(); const k = r && engine.renderer?.screen?.width ? r.width / engine.renderer.screen.width : 1; return { cx: (b.x + b.width / 2) * k, cy: (b.y + b.height / 2) * k }; },
     });
   },
 

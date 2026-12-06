@@ -103,7 +103,8 @@ describe('G795: the game wiring', () => {
     // No visitor verb starts a floor: only construct, on a floor already going up.
     assert.doesNotMatch(read('public/js/features/neighbours-mp-feature.js'), /startExpansion|beginExpansion/);
     const j = read('public/js/features/street-jobs-feature.js');
-    assert.match(j, /if \(catalog\.classes && !catalog\.classes\[cls\] && def\?\.requirements\) catalog\.classes\[cls\] = def;/);
+    // G1375: a seasonal job's class (the Glitchmas Tree) always takes the table's own definition.
+    assert.match(j, /if \(catalog\.classes && \(!catalog\.classes\[cls\] \|\| rest\.kind === 'season'\) && def\?\.requirements\) catalog\.classes\[cls\] = def;/);
   });
 
   it('the realtime server\'s table carries each floor\'s class at divisor 1 (tools/build-realtime-projects.mjs)', () => {
