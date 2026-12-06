@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
-import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=978cc27b';
+import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=fd8e2594';
 import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=c5da2923';
 import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=43a03024';
 
