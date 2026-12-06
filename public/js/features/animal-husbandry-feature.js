@@ -2037,9 +2037,17 @@ function sniff(engine, where) {
   loseEnergy(engine.pc, lost); // G289 loss gate (inc_metabolics.js 108-122)
   const xp = gainXp(engine, PLOP.sniffXp);
   engine.pushActivity({ base: PLOP.sniffMsg, effects: { energy: -lost, xp } });
+  // #1033: Glitch sent the line as an activity the player saw (plop.js 196-197); on screen like Examine.
+  engine.toast(PLOP.sniffMsg, 2600);
   emit(engine, 'plop:sniff');
   lastAction = `sniff:${where}`;
   engine.updateHud();
+}
+
+function taste(engine, where) {
+  engine.pushActivity(PLOP.tasteMsg);
+  engine.toast(PLOP.tasteMsg, 4200);
+  lastAction = `taste:${where}`;
 }
 
 function collect(engine, entity) {
@@ -2429,10 +2437,7 @@ export const animalHusbandryFeature = {
       if (verb === 'pickup') heliPick(engine, pile);
       else if (verb === 'examine') examine(engine, pile);
       else if (verb === 'sniff') sniff(engine, 'ground');
-      else if (verb === 'taste') {
-        engine.pushActivity(PLOP.tasteMsg);
-        lastAction = 'taste';
-      }
+      else if (verb === 'taste') taste(engine, 'ground');
       return true;
     }
     const entity = placed.find((p) => p.target === target);
@@ -2650,7 +2655,7 @@ export const animalHusbandryFeature = {
         engine.updateHud();
         engine.save();
       } else if (verbId === 'sniff') sniff(engine, 'pack');
-      else if (verbId === 'taste') engine.pushActivity(PLOP.tasteMsg);
+      else if (verbId === 'taste') taste(engine, 'pack');
       publish(engine, true);
       return true;
     }
