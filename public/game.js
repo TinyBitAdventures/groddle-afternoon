@@ -1257,6 +1257,7 @@ import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
+import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
 import { watchGraphicsLoss } from './js/graphics-loss.js?v=c1d33a70';
 import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=513c86be';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
@@ -37579,6 +37580,9 @@ async function main() {
   rendererFallback = rendererFellBack(rendererPreference(), rendererUsed);
   app.canvas.dataset.renderer = rendererUsed;
   app.canvas.dataset.rendererFallback = rendererFallback ? '1' : '0';
+  // #1000: Canvas 2D skips colour filters; the art inside them draws from recoloured copies instead
+  // (js/canvas-colour-matrix.js), so Naraka and every tinted street keep their colours. Canvas data canvasColour.
+  if (rendererUsed === 'canvas') app.canvas.dataset.canvasColour = installCanvasColourTint(PIXI, app.renderer) ? '1' : '0';
   // #577/#578 (R30): a destroyed texture still held by a sprite draws as nothing, reported once per
   // texture, instead of throwing in the render every frame (js/pixi-fixes.js guardDestroyedSources).
   // Canvas data destroyedDraws counts them (QA).
