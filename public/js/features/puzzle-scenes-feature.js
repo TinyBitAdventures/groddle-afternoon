@@ -683,7 +683,7 @@ function drawConstellation(engine) {
 }
 
 /**
- * Ticket 61 (Friendly, 2026-11-03): stars were hidden under the top pills, the minimap, an
+ * Ticket 61 (a player, 2026-11-03): stars were hidden under the top pills, the minimap, an
  * open side panel and the EXIT door. The scene is rebuilt (no archived geometry; the video
  * shows the whole sky at once), so the sky layer is fitted into the largest part of the
  * view no window covers (js/puzzle-scenes.js fitSky), at most its own size, and fitted

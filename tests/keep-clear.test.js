@@ -45,10 +45,10 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=2fd532d4';
+} from '../public/js/street-ecology.js?v=4f3f7191';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { SHRINE_SPOTS } from '../public/js/shrine-spots-data.js?v=c45dc2c2';
-import { parallaxLayerOffset } from '../public/js/street-render.js?v=c5da2923';
+import { parallaxLayerOffset } from '../public/js/street-render.js?v=fe9e5087';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=27d96846';
 

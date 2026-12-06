@@ -1,5 +1,5 @@
 /**
- * #1001 (flask, Lotha Harte): hovering an icicle showed a chip, "Icicle". Glitch showed no tip at all over a
+ * #1001 (a player, Lotha Harte): hovering an icicle showed a chip, "Icicle". Glitch showed no tip at all over a
  * street toy: items/clickable_broadcaster.js gave it an empty tooltip (59, 168), and Itemstack.as 553-563 draws
  * no tip without one. So the street toys (Lotha Harte's icicles, Gaare Grims' and Icicle Dangles' lights)
  * register with noHoverName: the Enter hint chip never names them, on hover, after a click (the keyboard

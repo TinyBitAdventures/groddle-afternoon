@@ -1,5 +1,5 @@
 /**
- * Report #987 (Amythien): "Was Beam Me Down always so difficult? It feels impossible." A tap of
+ * Report #987: "Was Beam Me Down always so difficult? It feels impossible." A tap of
  * Left or Right in the air sent the avatar hundreds of px sideways and kept it going until it landed,
  * so a beam (and its quoins) could not be steered into.
  *

@@ -1,5 +1,5 @@
 /**
- * Friendly's follow-up on #284 (iPhone): with the full game remembered (localStorage groddle-play-device
+ * A player's follow-up on #284 (iPhone): with the full game remembered (localStorage groddle-play-device
  * "full"), Play always opened the game and there was no easy way back to the phone page's reports, mail
  * and friends. On a phone the Menu has a row that opens play/phone/ without forgetting the choice; the
  * phone page keeps its Play the game (and, on a touch tablet that remembers it, "Use this page instead").
@@ -9,14 +9,14 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { MENU_ROWS, PHONE_PAGE_LABEL, menuRowFor, phonePageHref } from '../public/js/ui/topbar.js?v=5af5b2f6';
-import { fullGameHref } from '../public/js/phone/companion-data.js?v=4b350386';
+import { MENU_ROWS, PHONE_PAGE_LABEL, menuRowFor, phonePageHref } from '../public/js/ui/topbar.js?v=cb012337';
+import { fullGameHref } from '../public/js/phone/companion-data.js?v=2b9a4cc2';
 
 const root = join(import.meta.dirname, '..');
 const topbar = readFileSync(join(root, 'public/js/ui/topbar.js'), 'utf8');
 const companion = readFileSync(join(root, 'public/js/phone/companion.js'), 'utf8');
 
-describe('Friendly on #284: the phone page from the Menu', () => {
+describe('#284 follow-up: the phone page from the Menu', () => {
   it('solo goes to the phone page with from=solo, so its full-game link comes back to solo', () => {
     assert.equal(phonePageHref('solo'), 'play/phone/?from=solo');
     assert.equal(fullGameHref('?from=solo'), 'play/');

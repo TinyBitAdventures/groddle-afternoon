@@ -1,5 +1,5 @@
 /**
- * Player report 114 (Friendly, 2026-11-06): "After going directly from my home street to your
+ * Player report 114 (2026-11-06): "After going directly from my home street to your
  * home street and then back to mine via your signpost - my signpost shows the destination to
  * your house with a lock beside it and won't allow me to go to your house."
  *
@@ -17,9 +17,9 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=7351b727';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=9ce783b7';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=ed6f87d8';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=00ef7fa9';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=f41560cb';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const ME = { id: 1, name: 'Bo' };

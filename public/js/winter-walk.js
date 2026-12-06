@@ -119,7 +119,7 @@ export function failInterruptedWinterWalk(questState, now = Date.now()) {
  * 559-562: up to x1.2). The amounts are Lily Linguistic's recording (2Xko9Hy-cLE, 2012-12-06:
  * +3000, +120, +600, +720 and a white +1098), which already carried her multiplier and her x1.2
  * mood bonus: the table once held those shown amounts and the game applied the player's own
- * multiplier and mood again (Friendly at x6: 120 -> 864, 3000 -> 19,800). The white +1098 was a
+ * multiplier and mood again (the reporter at x6: 120 -> 864, 3000 -> 19,800). The white +1098 was a
  * Qurazy quoin: 915 is qurazy_rewards[59], Lily's level 60 (config_base.js 263-323), x1.2; it is
  * level-scaled and takes no multiplier (quoin.js 207-210). That mote is a Qurazy (WINTER_MOTE_KINDS).
  *
@@ -163,7 +163,7 @@ function moteList(stage, list) {
 }
 
 /**
- * #220 (Friendly): a walk left or timed out was offered again with every mote back, so the motes
+ * #220: a walk left or timed out was offered again with every mote back, so the motes
  * could be taken over and over until the daily quoin limit. A run now lasts until the walk is
  * finished: the motes taken in it are kept in the quest save (story.winterWalk.runs[questId])
  * and a retry does not spawn them again. Finishing the walk clears the run, so the next repeat

@@ -1,5 +1,5 @@
 /**
- * I362 (#1012, compostghost; Austin: "check Glitch's art, match it"). Glitch footage: the Groddle street spirit
+ * I362 (#1012; Austin: "check Glitch's art, match it"). Glitch footage: the Groddle street spirit
  * bobs as one piece, about 3 game px up and down, a full cycle every 1.4 to 1.55 s, sine-eased (EwIsHFCAjiA
  * 2.0-7.9 s and 660-661.7 s; Mjo6k3dmrdI 4-17 s), not in its sheet frames: the client's item bob
  * (glitch-client LocationItemstackView.as startBob/doBob 189-199, easeInOutSine between +bob_amt and -bob_amt,
@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as spirits from '../public/js/street-spirits.js?v=a946142d';
+import * as spirits from '../public/js/street-spirits.js?v=cf3be373';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const feature = readFileSync(join(root, 'public/js/features/street-spirits-feature.js'), 'utf8');

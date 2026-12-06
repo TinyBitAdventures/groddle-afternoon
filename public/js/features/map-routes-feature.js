@@ -59,9 +59,9 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
+import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=0d267c70';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=37bd4a33';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=ac1783b0';
 import { countItem } from '../inventory.js?v=3be7988a';
 import { hellFeature } from './hell-feature.js?v=00c80cb5';
@@ -1585,7 +1585,7 @@ export const mapRoutesFeature = {
       if (from) {
         const res = enterStreet(state, roads(engine) || {}, from.tsid, { offWorld: from.offWorld, rides: ridesNow(engine), allRides: rides, oneWay, startCut: cutHere(engine) });
         state = res.state;
-        // #1018: a saved route to a street no road reaches (bandits' Axis Denyde) went on load or here: Glitch's line, once.
+        // #1018: a saved route to a street no road reaches (a player's Axis Denyde) went on load or here: Glitch's line, once.
         if (res.events.includes('unreachable')) engine.toast?.(ROUTE_TEXT.cantGetThere, 6000);
         if (res.events.includes('arrived')) {
           // locations/location.js 310-313: pc.quests_inc_counter('map_dest_reached', 1).

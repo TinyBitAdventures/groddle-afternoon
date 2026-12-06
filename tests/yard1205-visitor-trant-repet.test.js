@@ -26,7 +26,7 @@ import assert from 'node:assert/strict';
 import { after, describe, it } from 'node:test';
 import { execFileSync } from 'node:child_process';
 
-import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=f83d6c13';
+import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=b0662bde';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { quoteTrantCare } from '../public/js/trant-care.js?v=3990004c';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
@@ -157,7 +157,7 @@ describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the 
     const t = Date.now();
     const spice = { stage: 'tree', since: t, dueAt: 0, tree: { classId: 'trant_spice', grownAt: t - GAME_DAY_MS, resetAt: t, state: { classTsid: 'trant_spice', maturity: 10, health: 7, fruitCount: 9, harvestsToday: 0, petted: false, watered: false } } };
     const patch = { classTsid: 'patch', kind: 'patch', stage: 'dirty', since: t - 60 * MIN, dueAt: 0 };
-    const yard = { owner: 7, name: 'Sunny', patches: [{ key: 'patch:0', rx: 100, plot: spice }, { key: 'patch:1', rx: 300, plot: patch }], animals: [], mine: {} };
+    const yard = { owner: 7, name: 'Kit', patches: [{ key: 'patch:0', rx: 100, plot: spice }, { key: 'patch:1', rx: 300, plot: patch }], animals: [], mine: {} };
     globalThis.fetch = async (url) => {
       const body = /homes\/7\/yard/.test(String(url)) ? yard : /homes\/yard/.test(String(url)) ? { acts: [] } : {};
       return { ok: true, status: 200, headers: { get: () => null }, json: async () => JSON.parse(JSON.stringify(body)), text: async () => '' };
@@ -167,7 +167,7 @@ describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the 
     const client = { state: 'online', me: { id: 9 }, on: (ev, fn) => { handlers[ev] = fn; }, send: (type, m) => sent.push({ t: type, ...m }) };
     const counted = [];
     const toasts = [];
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=92aae41f');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=693904a6');
     const engine = {
       mode: 'multiplayer',
       started: true,

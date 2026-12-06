@@ -1,6 +1,6 @@
 /**
- * #385 (Jark, follow-up): at every subway station you stood at the bottom of the steps; the walking
- * line was one flat floor. In Glitch the platform line ran up the stairs to the entrance (Jark's own
+ * #385 (a follow-up): at every subway station you stood at the bottom of the steps; the walking
+ * line was one flat floor. In Glitch the platform line ran up the stairs to the entrance (the reporter's own
  * rebuild for Eleven draws it as a slope from the floor up to the entrance), and the surface doors'
  * arrival points into the stations (connect x, y) sit up the stairs. All 12 stations share one layout
  * (js/subway.js stationStreet), so all 12 climb.
@@ -13,8 +13,8 @@ import { join } from 'node:path';
 import { STATIONS, STATION_BOUNDS, STATION_FLOOR, STATION_STAIRS_LINE, SUBWAY_ART, stationArrival, stationFloorY, stationScreen } from '../public/js/subway.js?v=ac1783b0';
 import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8d5344ca';
 import { barriersScreen, platformsScreen, stuckWay } from '../public/js/street-model.js?v=c2032552';
-import { defaultArrival } from '../public/js/street-arrival.js?v=39146977';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=6a3cdd4d';
+import { defaultArrival } from '../public/js/street-arrival.js?v=4736bac7';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=8ac44b73';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const readJson = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));

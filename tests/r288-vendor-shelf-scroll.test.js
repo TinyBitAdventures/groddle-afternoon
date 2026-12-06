@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createScrollKeep } from '../public/js/ui/scroll-keep.js?v=2898b5b1';
+import { createScrollKeep } from '../public/js/ui/scroll-keep.js?v=106bd42d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

@@ -103,7 +103,7 @@ describe('hub layout', () => {
     assert.equal(drawer.compact, false);
   });
 
-  // #267 (Friendly, an upright iPhone 402 x 660): Skills and Quests ran off the left edge and Home and
+  // #267 (a player, an upright iPhone 402 x 660): Skills and Quests ran off the left edge and Home and
   // Back to world off the right, since the arc needs about 500 px across.
   it('on an upright phone the arc is compact and every tile stays on screen, clear of the Social rail', () => {
     const phone = hubLayout({ head: { x: 200, y: 260 }, feet: { x: 200, y: 330 }, root: { w: 402, h: 660 }, top: 64, bottom: 590, right: 50 });

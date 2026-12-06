@@ -14,7 +14,7 @@ import {
   createWinterWalkState,
   winterMoteCapped,
   winterMoteLimitNotice,
-} from '../public/js/winter-walk.js?v=faad1d46';
+} from '../public/js/winter-walk.js?v=2d2b2bac';
 import { QUEST_PLATE_CARDS, compactCount } from '../public/js/quest-plate.js?v=34cfdeea';
 import { quoinLimitPrompt } from '../public/js/quoins.js?v=d7c4e3ec';
 

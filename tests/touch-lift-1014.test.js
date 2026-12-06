@@ -1,5 +1,5 @@
 /**
- * #1014 (compostghost, 384x748 Brave on Android): one lost touch lift wedged every drag until a refresh.
+ * #1014 (a player, 384x748 Brave on Android): one lost touch lift wedged every drag until a refresh.
  * js/drop-targets.js touchLift ended a lift only on that finger's pointerup or pointercancel. Android's
  * own long-press drag of a draggable pack slot (about 400 ms, ahead of the 350 ms lift on a busy phone)
  * takes the finger and sends the page neither, so the lift stayed: its ghost on top of everything

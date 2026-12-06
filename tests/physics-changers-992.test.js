@@ -1,5 +1,5 @@
 /**
- * Report #992 (Dr Flavius): the hot spring in Kristel Kaos (The Seams) should lift you. It was a
+ * Report #992: the hot spring in Kristel Kaos (The Seams) should lift you. It was a
  * Collision-triggered Physics Changer (items/physics.js, IDOCHLLM1ID23SA) whose position and props
  * were never archived, so nothing on the street touched you there. The census covers all 20
  * changers the location files list (js/physics-changers.js); Oppidan Avenue's four shrink you in

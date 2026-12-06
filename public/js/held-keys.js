@@ -32,7 +32,7 @@ const LEFT_KEYS = new Set(['ArrowLeft', 'a', 'A']);
 const RIGHT_KEYS = new Set(['ArrowRight', 'd', 'D']);
 
 /**
- * Report 228 (Dr Flavius, Cloud Flight): -1, 1 or 0, the side of the newest walking key held.
+ * Report 228 (Cloud Flight): -1, 1 or 0, the side of the newest walking key held.
  * The client kept its held keys newest first (KeyBeacon.as _keyDownFire 278-283 moves a key to the
  * front on every keydown) and walked toward whichever side was pressed last
  * (AvatarPhysicsHandler.as 350-360, KeyBeacon.pressedBefore 223-225), so a key it still thought was

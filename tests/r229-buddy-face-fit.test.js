@@ -1,5 +1,5 @@
 /**
- * Report #229 (live, Friendly): the buddies' faces in the Social drawer's round avatars were cropped
+ * Report #229 (live): the buddies' faces in the Social drawer's round avatars were cropped
  * by the circle. The picture is the site's player tile (/players/<id>/tile, 200x288 at 2x, the head
  * at the top); it was drawn at 150% of the 32 px circle, so the head came out 33 px wide and its chin
  * ran past the bottom. At 120% the whole head sits inside, its middle on the circle's.

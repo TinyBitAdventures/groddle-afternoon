@@ -30,7 +30,7 @@ describe('admin butler messages (the team\'s Butlers only)', { skip }, () => {
     { id: 'butler-04', owner_id: 1, from_id: 520, class_tsid: 'apple', count: 3, message: '', created_at: '2026-11-13 09:30:00', taken_at: null },
     { id: 'butler-05', owner_id: 1, from_id: 520, class_tsid: '', count: 0, message: '', created_at: '2026-11-13 09:40:00', taken_at: null },
   ];
-  const names = { 1: 'Aeghor', 54: 'Review', 500: 'mr granberry', 520: 'Dr Flavius' };
+  const names = { 1: 'Iris', 54: 'Review', 500: 'Gus', 520: 'Hal' };
 
   it('lists only parcels owned by the team, never one a player left for another player', () => {
     const out = php(`echo json_encode(AdminButler::rowsOut($in['rows'], [1, 54], array_combine(array_map('intval', array_keys($in['names'])), array_values($in['names']))));`, { rows, names });
@@ -41,7 +41,7 @@ describe('admin butler messages (the team\'s Butlers only)', { skip }, () => {
   it('carries who, what, the words, when (UTC) and whether it was taken', () => {
     const [first, , apples] = php(`echo json_encode(AdminButler::rowsOut($in['rows'], [1, 54], array_combine(array_map('intval', array_keys($in['names'])), array_values($in['names']))));`, { rows, names });
     assert.deepEqual(first, {
-      id: 'butler-01', to: { id: 1, name: 'Aeghor' }, from: { id: 500, name: 'mr granberry' },
+      id: 'butler-01', to: { id: 1, name: 'Iris' }, from: { id: 500, name: 'Gus' },
       text: 'does it matter what I break it with?', item: { class: 'hooch', count: 1 }, at: '2026-11-11T20:00:00Z', taken: true,
     });
     assert.equal(apples.text, '');

@@ -1,5 +1,5 @@
 /**
- * Austin's calls of 2026-12-02 on chats and groups (#910 Friendly, idea I334; the group invite trace):
+ * Austin's calls of 2026-12-02 on chats and groups (#910, idea I334; the group invite trace):
  * - The chats a character keeps open are the character's, not the browser's: kept on the site
  *   (groddle/v1/groups/chats, every groups list carries them) so a phone and a computer match. Before,
  *   each browser kept its own (localStorage groddle-chats:<id>). The first list from a site that keeps
@@ -15,7 +15,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=573ed981';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 
 const GROUP = (id, name) => ({ id, name, description: '', mode: 'public', members: 3, role: 'member' });

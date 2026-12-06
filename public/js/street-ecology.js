@@ -32,7 +32,7 @@ import { decoCovers } from './barnacle-walls.js?v=50df3ab2';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=a946142d';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=cf3be373';
 import { STREET_INDEX } from './street-loader.js?v=27d96846';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';

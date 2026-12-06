@@ -11,7 +11,7 @@ import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e87
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
 } from '../public/js/patches.js?v=0b365984';
-import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=a946142d';
+import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=cf3be373';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));
 const game = readFileSync(pub('game.js'), 'utf8');

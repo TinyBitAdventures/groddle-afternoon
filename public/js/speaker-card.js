@@ -1,5 +1,5 @@
 /**
- * #313 (The Catface, Mr. Block's Playroom): a conversation card sits clear of the one talking.
+ * #313 (a player, Mr. Block's Playroom): a conversation card sits clear of the one talking.
  *
  * In Glitch a thing's conversation was a talk bubble over the thing itself, never a box in the
  * middle of the screen: ChoicesDialog._actuallyPresent (glitch-client

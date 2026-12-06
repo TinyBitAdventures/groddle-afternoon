@@ -1,5 +1,5 @@
 /**
- * Ticket 37 follow-up (mr granberry, live chat 2026-11-02): "sometimes the left/right arrow works, but
+ * Ticket 37 follow-up (live chat 2026-11-02): "sometimes the left/right arrow works, but
  * sometimes it makes me walk instead". The arrow keys switch chats only while a tab has the keyboard
  * (Tab or Shift+Tab to the row), the row shows a ring meanwhile, a click on a tab no longer takes the
  * keyboard, and Escape gives the keys back. The client's arrow keys were the avatar's unless a chat
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=573ed981';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { memoryStore, page } from './social-fake-dom.js';
 

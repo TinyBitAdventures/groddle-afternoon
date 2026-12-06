@@ -15,7 +15,7 @@
  *   tapped ladder to where it was tapped.
  * Both sit under every panel (z-hud), outside the safe area, and take only their own touches, so
  * a panel's scrolling and a tap on the world never reach them.
- * - FLOAT STICK (Friendly's idea; Austin 2026-11-13: an option, off by default): "Stick follows your
+ * - FLOAT STICK (a player's idea; Austin 2026-11-13: an option, off by default): "Stick follows your
  *   thumb" in the Menu's Settings group, kept on this device. On, the stick's corner grows to the
  *   lower left of the street (style.css LANDSCAPE-PANELS, data-float on #touch-controls): a thumb
  *   anywhere there places the stick and drags from it, and a quick tap there acts on the street as a

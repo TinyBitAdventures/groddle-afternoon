@@ -14,7 +14,7 @@
  * Both skins: Modern's accent purple, Classic's 2012 tool-wear teal under "Current location"
  * (css/classic.css, block bubble). Text is set as text.
  *
- * G805 (The Catface took the thin line for gone, 2026-11-14): a little stronger (a thicker track, a
+ * G805 (a player took the thin line for gone, 2026-11-14): a little stronger (a thicker track, a
  * bigger star with a ring of the bubble's colour so it reads over the track), and the first time it
  * shows for this viewer a hint under the bubble says what it is, while the track pulses twice (none
  * with reduced motion). Gone after FEATURED_HINT_MS, on a click or on Escape; kept as seen in this
@@ -23,7 +23,7 @@
  * #featured-project-row [data-featured-job].
  */
 
-import { FEATURED_TEXT as T, featuredLabel, featuredPillText, featuredStatus, featuredWhere } from '../featured-project.js?v=6a2819e9';
+import { FEATURED_TEXT as T, featuredLabel, featuredPillText, featuredStatus, featuredWhere } from '../featured-project.js?v=03092cd7';
 
 /** The line in the street name bubble; it keeps the old pill's id so routes and QA still find it. */
 export const FEATURED_PILL_ID = 'featured-project-pill';

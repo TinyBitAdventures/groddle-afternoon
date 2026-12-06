@@ -3,21 +3,21 @@
  * from features/chat-reactions-feature.js). A line with a reaction key (`line.rk`) gets:
  *
  * - an "add reaction" button (a face with a plus), shown while the line is hovered or has the
- *   keyboard, always focusable: "React to mr granberry's message". It opens the picker.
+ *   keyboard, always focusable: "React to Gus's message". It opens the picker.
  * - the picker: the reactions in a grid of PICKER_COLUMNS a row (two rows of eight; role menu, each a
  *   menuitemcheckbox checked when it is yours already). Left and Right step through the set, Up and
  *   Down move a row in the same column, Home and End go to the first and last, Enter or Space picks,
  *   Escape or a click elsewhere closes; the keyboard goes back to the button it came from.
  * - chips under the words, one a reaction with its count ("👍 2"): a click puts yours on or takes it
- *   off; hovering one (or giving it the keyboard) shows who ("Thumbs up: You and mr granberry"); its
- *   spoken name is "👍 2, you and mr granberry".
+ *   off; hovering one (or giving it the keyboard) shows who ("Thumbs up: You and Gus"); its
+ *   spoken name is "👍 2, you and Gus".
  *
  * Rows are kept between redraws (js/ui/keyed-nodes.js): `decorate(row, line)` runs on each row a
  * redraw uses and only adds the button and the strip once; `update(rk)` redraws the chips of the rows
  * showing that line in place (their words are never touched, so a selection in them stays). A chip
  * keeps its node while its reaction stays, so the keyboard stays on it after a toggle.
  */
-import { PICKER_COLUMNS, REACTIONS, addLabel, chipLabel, chipTip, isMine, pickerMove, reactionOf, sameReactions } from '../chat-reactions.js?v=e2c21ad4';
+import { PICKER_COLUMNS, REACTIONS, addLabel, chipLabel, chipTip, isMine, pickerMove, reactionOf, sameReactions } from '../chat-reactions.js?v=e2534d9c';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 

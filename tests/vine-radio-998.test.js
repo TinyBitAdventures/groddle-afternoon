@@ -1,5 +1,5 @@
 /**
- * #998 (flask): the Vine Radio's Musicblocks tab took only the blocks in the pack, so a block kept in
+ * #998: the Vine Radio's Musicblocks tab took only the blocks in the pack, so a block kept in
  * a cabinet left the radio and the saved medley shrank for visitors too. Austin 2026-12-04, "Heard
  * once unlocks": a musicblock you have played, or heard played for you (musicblocks.js heardAt, which
  * player-verbs-mp.js hearMusicblock also writes), stays on the radio for good, like regions (visited)
@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { RADIO_TEXT, normalizeRadioState } from '../public/js/vine-radio.js?v=2332f989';
 import { MUSICBLOCK_CATALOG, createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=8fa29ce7';
 import { hearMusicblock } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=07ae11e7';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=fe14c880';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

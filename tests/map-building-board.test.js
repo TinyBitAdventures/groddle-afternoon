@@ -1,5 +1,5 @@
 /**
- * Live chat 2026-12-01 (Bunny): the Map's menu for a street still being built said "This location does
+ * Live chat 2026-12-01 (a player): the Map's menu for a street still being built said "This location does
  * not allow navigation" and nothing about the project board. Since 1bf226b2ca2 (v0.85.0) Create Link for
  * Chat is the street menu's first row (InteractionMenuController.as 160-166); on a street being built
  * every row is greyed, so focus fell on that first row and its line filled the footer, and "Help build it
@@ -87,7 +87,7 @@ function gameFocusIndex(rows, building) {
   return new Function('focusIndex', `return ${pass ? pass[1] : 'null'};`)(focusIndex);
 }
 
-describe('Bunny 12-01: the Map menu of a street being built names the board that builds it', () => {
+describe('Live chat 12-01: the Map menu of a street being built names the board that builds it', () => {
   it('the footer says where to help build it when the menu opens (game.js openMapStreetMenu rows)', () => {
     const s = setup();
     s.menu.open({ title: 'Desmona Dr', at: { x: 300, y: 220 }, rows: BUILDING_ROWS, focusIndex: gameFocusIndex(BUILDING_ROWS, { note: NOTE }) });

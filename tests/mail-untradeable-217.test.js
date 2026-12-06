@@ -1,5 +1,5 @@
 /**
- * #217 (Kid Timecard, Austin 2026-11-12 "allow it, as Glitch did"): a full Firefly Jar and the
+ * #217 (Austin 2026-11-12 "allow it, as Glitch did"): a full Firefly Jar and the
  * Crabpod Headphones could not be mailed. Glitch's server refused only a bag with things in it
  * (inc_mail.js mail_can_send 26-29, main.js doMailSend 6663-6665 and 6691-6693); its client also
  * refused no_mail items and stacks soulbound to the sender (AbstractMailUI.as isDroppable 60-74)

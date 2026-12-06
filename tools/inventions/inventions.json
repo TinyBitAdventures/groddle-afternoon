@@ -7612,7 +7612,7 @@
     }
    ],
    "why": "Glitch drew every location's one top/bottom gradient at every hour (DrawUtil.drawVerticalGradientBG) and had no world tint; the remake's Dametime tint washed the whole street. Ours: each look is derived from the street's own two colours (the dawn, dusk and night mixes of the decision mockups), the far parallax layers take a tint by depth (the furthest the most) so forest streets with little sky still read as night, a seeded star field at night, the world tint halved at dawn and dusk where the sky does that work, changed at most once a game minute. Outdoor streets of the world's regions, and home places: the home street (yours and a visited one) and the back yard follow it from their home style's own sky, the stars and far-layer tint drawn on the home landscape (homes-feature.js drawLandscape); the house rooms and Tower floors stay indoors, and in the house the yard keeps the clock's sky wherever it is seen from while the world tint goes back to the indoor one in the room. Never ownLight places, indoor ecology rows, other scenes, the cave, Naraka, quest, party, Seams, Moshi and Vortex hubs, a home style with its own stars, or a sky already dark (average luma under 80). Night tint off turns it off too. The loading card's street picture follows too (loading-sky.js): every strip is rendered with its sky left out plus a small far-layer map (tools/loading-strips/build.mjs) and painted with the destination's look at the hour, its far layers tinted by that map and the world tint over it, where the place follows the clock; by day and elsewhere it is drawn over the street's own day sky, the picture the painted strips were (the Imagination hub's Back to world tile and the encyclopedia's street pages too).",
-   "ruling": "Austin 2026-11-27 (#749, compostghost's idea): build the sky and stars; stray thoughts later; then yes to the home street (yours and visited ones) and the back yard; 2026-12-02: \"The loading image preview, can we match the sky to be the current in-game sky color: day/night/sunset and etc.\"",
+   "ruling": "Austin 2026-11-27 (#749, a player's idea): build the sky and stars; stray thoughts later; then yes to the home street (yours and visited ones) and the back yard; 2026-12-02: \"The loading image preview, can we match the sky to be the current in-game sky color: day/night/sunset and etc.\"",
    "noCompare": "A colour shift of each street's own sky gradient and a star field drawn in code, not a picture; Tiny Speck drew no night sky to set beside it.",
    "rows": []
   },
@@ -9891,7 +9891,7 @@
     }
    ],
    "why": "Glitch refused a soulbound or no_trade item at the box: drop_ok_code (bag_furniture_sdb.js 624-636) asked takeable_drop_conditions, which refused the Greeter Twig (greeter_twig.js 214-219, soulbound), so #868 kept every untradeable class out. Ours (#996): it goes in and stays as the owner left it. sdbSelling is false for it, Set selling price is off with \"Not for sale: Greeter Twigs can't be traded.\", the owner's and visitors' hover and label say not for sale, a visitor's Purchase is off with the same words, and the site never lists or sells it (LedgerBoxes::shown, ::mine, ::buy and BoxSellers::find ask Economy::tradeable). Only the owner's Remove takes it out; a box that holds anything cannot be picked up or put up for sale. Find Sellers still never looks for it.",
-   "ruling": "Austin 2026-12-04 (#996, Dr Flavius): \"Allow display-only\": untradeable items may go into a display box, shown and kept as Not for sale (the owner's view from calls1203, 2026-12-02).",
+   "ruling": "Austin 2026-12-04 (#996): \"Allow display-only\": untradeable items may go into a display box, shown and kept as Not for sale (the owner's view from calls1203, 2026-12-02).",
    "rows": [
     "G1353"
    ]
@@ -10441,7 +10441,7 @@
     }
    ],
    "why": "Glitch ran in Flash and had no renderer choice. The remake asks Pixi for WebGL; Pixi 8 quietly takes WebGPU, or its Canvas 2D renderer when Chrome has turned the whole GPU off after repeated GPU process crashes (#1000, reproduced 12-05). Either may draw parts of the game wrong. Ours: the game keeps playing and shows one plain notice per session on how to get WebGL back (a notice card in Modern, the message line in Classic), never when the player asked for WebGPU (?renderer=webgpu), and the bug report's device line names the real renderer with (fallback).",
-   "ruling": "Austin 2026-12-04 (#1000, Yen): keep the silent fallback and show a notice.",
+   "ruling": "Austin 2026-12-04 (#1000): keep the silent fallback and show a notice.",
    "noCompare": "A line of words; Glitch had no renderer fallback to show.",
    "rows": []
   },
@@ -10460,7 +10460,7 @@
      "symbol": "foxDest"
     }
    ],
-   "why": "npc_fox.js 574-578 runs a leaving fox to spawner.x -/+ 500. The archive kept no spawner or Ranger coordinates, so preserveLayout puts the spawner 260 px inside the Ranger, and that exit took the fox 240 px out of the preserve in all 51 preserves (live chat, Amythien in Kobah Habitat). Ours: it runs to the Ranger and is gone there; with no Ranger (the fox demo) the source exit stays.",
+   "why": "npc_fox.js 574-578 runs a leaving fox to spawner.x -/+ 500. The archive kept no spawner or Ranger coordinates, so preserveLayout puts the spawner 260 px inside the Ranger, and that exit took the fox 240 px out of the preserve in all 51 preserves (live chat, a player in Kobah Habitat). Ours: it runs to the Ranger and is gone there; with no Ranger (the fox demo) the source exit stays.",
    "ruling": "Austin 2026-12-04 (live chat)",
    "rows": []
   },
@@ -10475,7 +10475,7 @@
      "symbol": "FIREBOX_OPENING, restLines"
     }
    ],
-   "why": "Glitch set a stack on the plat under the pointer only when x was inside the plat's ends (HandOfDecorator.as 1003-1008, PlatformLine.as getClosestToXYObject), and the firebox plat is 25 to 37 px wide in most styles against an opening drawn about 60 px wide, so the Fire Tabletop Decoration fell to the floor when let go over the visible firebox off its middle (live chat 2026-12-02, flask). Ours: each style's hearth reaches across its opening as drawn (measured on the @3x art at the hearth); things rest anywhere along it.",
+   "why": "Glitch set a stack on the plat under the pointer only when x was inside the plat's ends (HandOfDecorator.as 1003-1008, PlatformLine.as getClosestToXYObject), and the firebox plat is 25 to 37 px wide in most styles against an opening drawn about 60 px wide, so the Fire Tabletop Decoration fell to the floor when let go over the visible firebox off its middle (live chat 2026-12-02, a player). Ours: each style's hearth reaches across its opening as drawn (measured on the @3x art at the hearth); things rest anywhere along it.",
    "ruling": "Austin 2026-12-04 (live chat)",
    "rows": []
   },
@@ -10494,7 +10494,7 @@
      "symbol": "pushActivity(arrivalLine(...)) after the street loads"
     }
    ],
-   "why": "Glitch's loading card said \"Entering\" or \"Welcome to\" a place (glitch-client LoadingLocationView.as 137, 143). The remake wrote its own pun, \"A new afternoon begins on <street>\", on every load at any hour and in any place since the first commit (#1005, compostghost). It now names the part of the Groddle day by the clock the HUD shows (morning 5 to 12, afternoon 12 to 18, evening 18 to 21, night 21 to 5, with the world light's phases in game-day.js daylightState) and says \"in\" a house, Tower floor, apartment (yours, a visit's, an apartment tower's lobby or floor) or an interior street, \"on\" a street, home streets included.",
+   "why": "Glitch's loading card said \"Entering\" or \"Welcome to\" a place (glitch-client LoadingLocationView.as 137, 143). The remake wrote its own pun, \"A new afternoon begins on <street>\", on every load at any hour and in any place since the first commit (#1005). It now names the part of the Groddle day by the clock the HUD shows (morning 5 to 12, afternoon 12 to 18, evening 18 to 21, night 21 to 5, with the world light's phases in game-day.js daylightState) and says \"in\" a house, Tower floor, apartment (yours, a visit's, an apartment tower's lobby or floor) or an interior street, \"on\" a street, home streets included.",
    "ruling": "Austin 2026-12-05 (#1005): \"follow the clock\"; in for houses, Tower floors, apartments and interiors, on for streets including Your Home Street",
    "rows": []
   },
@@ -10517,7 +10517,7 @@
      "symbol": "lotHouseLines, lotView"
     }
    ],
-   "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 compostghost, #1009 Dr Flavius asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here.",
+   "why": "Glitch's POL houses were pictures that stood no lines, on their quarter streets and nowhere else (#1008 and #1009: players asked to jump on them). Only the flat roofs stand one, classed from the art (the 2x decos, the silhouette's top read column by column and the roof's front edge down each column): the Alakol houses (white modern boxes with a parapet round a sunken roof; Alakol 1 also its canopy slab, Alakol 4 its capped upper storey, each a plain jump above the terrace) and the small meadow houses (a wooden lid, thatch mat, snow slab, laid logs, plank lid). The large and medium meadow houses have pitched gables and stand none; so do Glitch's ten house styles, none of which is flat (they keep only their own catalog plats). As the apartment balcony's ledge (#854): a floor a jump lands on from below, no verb, no hint, and walking off an end falls to the street; players only (a stack let go up there drops to the street, never stranded), never in the way of reach (#805). Getting up: the roofs stand 226 to 316 px over the street on a home street and up to 367 on a block, above any plain jump (142 px, High Jumper III 158), so a triple jump (Baby at its best 367, Medium 417, Big 'Un 500), spinach or levitation gets a player up. The apartment ledge is a plain jump (90 px); no house has steps to make one here.",
    "ruling": "Austin 2026-12-05 (#1008, #1009): \"Similar to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a flat roof and shouldn't have an option to go up top.\" Then, after trying ladders up the roofs: \"Let's remove the ladders. We can keep the floor up to allow people to triple jump up onto the roofs. That's fine.\" Austin 2026-12-05, after trying a separate roof scene: \"The housing thing feels too disconnected. We need to not try to do a separate scene. ... go back to the original idea where folks can jump up to the top and access the roof, and then the camera view shifts upward so they can see the stars. Then when you jump off the roof, they're literally just jumping off the roof. It's not a cutscene or a teleport, and the camera goes down.\"",
    "rows": []
   },

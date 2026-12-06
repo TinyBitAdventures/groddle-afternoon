@@ -39,13 +39,13 @@ import {
   tendAct,
   tendCounters,
   tendedText,
-} from '../public/js/neighbours-mp.js?v=9ce783b7';
+} from '../public/js/neighbours-mp.js?v=f41560cb';
 import { createButlerState, giveGiftTo, newestVisit, nextHandover, normalizeButlerState, packagesAndMessagesForOwner, recordVisitor, setGift, visitorsReport } from '../public/js/butler.js?v=d131952b';
 import { GARDEN_SPEEDUP, SEED_CATALOG as GARDEN_SEEDS, createGarden, tickGarden } from '../public/js/garden.js?v=5dc9b224';
-import { butlerApi } from '../public/js/features/butler-feature.js?v=a194f3d6';
+import { butlerApi } from '../public/js/features/butler-feature.js?v=230bbc07';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e873ae20';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=4aefac09';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=aee33054';
 import { createMinnAccount } from '../public/js/minn-account.js?v=6531d78b';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -328,7 +328,7 @@ describe('ticket 112: the owner\'s gift for visitors and who visited, kept by th
     assert.equal(isButlerVisitOp('butler-00000000000000b1'), false);
     assert.match(butlerGiftOp(() => 0.5), /^bgift-8{16}$/);
     const stock = normalizeButlerStock({ gift: { c: 'chicken_egg', n: 9 }, legacy: false, visits: [
-      { id: 11, name: 'Cy', at: 3000 }, { id: 9, name: 'Dr Flavius', at: 2000 }, { id: 9, name: 'Dr Flavius', at: 1000 }, { id: 0, name: 'x', at: 5 }, { id: 4, at: 0 },
+      { id: 11, name: 'Cy', at: 3000 }, { id: 9, name: 'Hal', at: 2000 }, { id: 9, name: 'Hal', at: 1000 }, { id: 0, name: 'x', at: 5 }, { id: 4, at: 0 },
     ] });
     assert.deepEqual(stock.gift, { c: 'chicken_egg', n: 9 });
     assert.equal(stock.visits.length, 3);
@@ -340,13 +340,13 @@ describe('ticket 112: the owner\'s gift for visitors and who visited, kept by th
     const again = normalizeButlerState(JSON.parse(JSON.stringify(st)));
     const report = visitorsReport(again);
     assert.equal(report.count, 2);
-    assert.equal(report.output, 'Since the last time you asked me, the following people have visited your street: Dr Flavius and Cy.');
+    assert.equal(report.output, 'Since the last time you asked me, the following people have visited your street: Hal and Cy.');
     // Asked: just past the newest visit (the site's clock), so the next visit shows and these do not.
     again.lastWhoVisited = newestVisit(again) + 1;
     assert.equal(visitorsReport(again).count, 0);
-    applyButlerStock(again, normalizeButlerStock({ gift: null, visits: [{ id: 9, name: 'Dr Flavius', at: 4000 }] }));
+    applyButlerStock(again, normalizeButlerStock({ gift: null, visits: [{ id: 9, name: 'Hal', at: 4000 }] }));
     assert.equal(again.gift, null, 'the stock ran out');
-    assert.equal(visitorsReport(again).output, 'Since the last time you asked me, the following people have visited your street: Dr Flavius.');
+    assert.equal(visitorsReport(again).output, 'Since the last time you asked me, the following people have visited your street: Hal.');
     // A gift kept in the save from before stays until the site takes it in.
     const old = normalizeButlerState({ owned: true, gift: { classTsid: 'chicken_egg', count: 10 } });
     applyButlerStock(old, normalizeButlerStock({ gift: null, legacy: true, visits: [] }), { keepGift: true });
@@ -370,7 +370,7 @@ describe('ticket 112: the owner\'s gift for visitors and who visited, kept by th
     assert.deepEqual(normalizeGiftAnswer({ status: 'refused', why: 'short', text: "You don't have that any more." }), { ok: false, why: 'short', text: "You don't have that any more." });
     assert.equal(normalizeGiftAnswer({ status: 'given', op: 'nope' }), null);
     assert.equal(normalizeGiftAnswer(null), null);
-    assert.equal(VISITOR_BUTLER_TEXT.giftItem('Chicken Egg', 'Friendly'), 'Here is your Chicken Egg from Friendly. I hope you enjoy it!');
+    assert.equal(VISITOR_BUTLER_TEXT.giftItem('Chicken Egg', 'Wren'), 'Here is your Chicken Egg from Wren. I hope you enjoy it!');
     assert.doesNotMatch(VISITOR_BUTLER_TEXT.giftWaiting, /\u2014/);
   });
 

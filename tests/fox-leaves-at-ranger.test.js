@@ -1,4 +1,4 @@
-// Live chat 2026-12-04 (Amythien, Kobah Habitat): a fox leaving its preserve ran past the Ranger.
+// Live chat 2026-12-04 (a player, Kobah Habitat): a fox leaving its preserve ran past the Ranger.
 // npc_fox.js 574-578 sends a leaving fox to spawner.x -/+ 500, and our spawner sits 260 px inside the
 // Ranger (preserveLayout), so in every preserve it ran 240 px out. Austin: end the run at the Ranger.
 import { describe, it } from 'node:test';

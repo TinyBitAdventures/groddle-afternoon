@@ -540,7 +540,7 @@ export function paradiseQuoinScale(courseId) {
 }
 
 /**
- * Ticket 37 follow-up (mr granberry, 2026-11-02): a quoin at head height was taken walking on a
+ * Ticket 37 follow-up (2026-11-02): a quoin at head height was taken walking on a
  * street but not in Radial Heights or the other Paradise courses, which kept their own 34-47 px
  * circle 30 px over the feet. Glitch had one rule: items/quoin.js onPlayerCollision 156-159 runs
  * for streets, games, races, Rainbow Run and isParadiseLocation() alike (only the daily limit

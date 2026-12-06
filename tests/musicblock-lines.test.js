@@ -1,5 +1,5 @@
 /**
- * #311 (The Catface): picking up a Musicblock shows three lines over it (the activity line, the
+ * #311: picking up a Musicblock shows three lines over it (the activity line, the
  * "acquired" line and "Tunes n/5"); the top two faded after 55 frames (about 0.25 s at full
  * strength, gone in under a second) while the first lasted 110. Glitch's pickup had none of these
  * (musicblock_*.js only sendActivity and the tune), so they match the remake's own first line.

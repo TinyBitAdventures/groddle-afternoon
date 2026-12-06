@@ -1,5 +1,5 @@
 /**
- * #996 (Dr Flavius): a Greeter Twig (soulbound) taken out of a Storage Display Box could not go back
+ * #996: a Greeter Twig (soulbound) taken out of a Storage Display Box could not go back
  * in: displayRefusal refused anything js/tradeable.js marks soulbound or no_trade (#868, as Glitch's
  * drop_ok_code, bag_furniture_sdb.js 624-636). Austin 2026-12-04, "Allow display-only": an
  * untradeable item may go into a display box, shown and kept there as Not for sale (the calls1203
@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=6d99e3c5'; // the item catalog (the Greeter Twig's name)
-import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=e631d695';
+import '../public/js/features/index.js?v=5b42008d'; // the item catalog (the Greeter Twig's name)
+import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=880b04f2';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=8b3b438a';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4fd24b95';

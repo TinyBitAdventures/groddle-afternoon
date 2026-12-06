@@ -59,7 +59,7 @@
  */
 
 export const SOLO_DIVISOR = 50;
-import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=7a600707';
+import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=942ff929';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
 import { soloSkill } from './street-jobs-solo.js?v=7b93d622';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
@@ -491,7 +491,7 @@ export function openRoadsWanted(value, { multiplayer = false, path = '' } = {}) 
  * 'built' | 'done' | 'delayed' | 'cooldown' | 'active' | 'open'
  * plus the phase index and, for waits, when they end.
  * `opts.sharedWorld` (online): a street you have stood on keeps its road open for you (roadClosure,
- * closedStreets) but its project is still the world's to build. Report #294 (Dr Flavius): Yan Jaggery
+ * closedStreets) but its project is still the world's to build. Report #294: Yan Jaggery
  * was the featured project at 63% (the server's row, projects_featured.go) while his board called the
  * street already built, so he could not help with it.
  */
@@ -604,7 +604,7 @@ export function contributionBadgesReached(distinctPhases, before = distinctPhase
 
 /**
  * The open requirement a contribution goes to: the row `rid` when one is named, else the first open
- * one of its kind. Report #290 (Dr Flavius): the Jethimadh Tower's last phase asks for Urth Blocks in
+ * one of its kind. Report #290: the Jethimadh Tower's last phase asks for Urth Blocks in
  * both its buckets (r662, r669), and both rows are open at once; what he put in on the second row
  * went to the first. Glitch's client sent the row it was on (JobDetailsUI.as 231-235, 389-394
  * current_req.id), but GSJS took no notice of it: quest.js inc_item 1463-1478 and inc_currants
@@ -940,7 +940,7 @@ export function roadClosure(state, catalog, toTsid, signpostTsids = [], opts = {
 }
 
 /**
- * What a closed road says (ticket 37 follow-up, mr granberry 2026-11-02). It used to end "or use
+ * What a closed road says (ticket 37 follow-up, 2026-11-02). It used to end "or use
  * the Map", but nothing reaches a street still being built: Glitch hid its signpost arms and locked
  * its doors (locations/inc_jobs.js jobs_modify_connections 578-603), refused a teleport there ("Your
  * teleportation target is unavailable.", players/inc_teleportation.js 219-223) and made it no

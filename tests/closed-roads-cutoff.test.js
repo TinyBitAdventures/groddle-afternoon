@@ -1,4 +1,4 @@
-// Ticket 50 (calais, 2026-11-03): "Harbinger Health will strand you with no way to get back to the
+// Ticket 50 (a player, 2026-11-03): "Harbinger Health will strand you with no way to get back to the
 // Subway in Somewhat Sump". Austin, the same night on Wintry Place: a closed road out of a cold street.
 // A fresh world closed the road into Somewhat Sump (project 61, Build Somewhat Sump, offered on
 // Harbinger Heath), but the subway still came up there: ride in, walk out, and no road led back.
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, noteArrival, normalizeStreetJobState, openWayHome, roadClosure, wayHomeTerms } from '../public/js/street-jobs.js?v=0d267c70';
+import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, noteArrival, normalizeStreetJobState, openWayHome, roadClosure, wayHomeTerms } from '../public/js/street-jobs.js?v=37bd4a33';
 import { routeGraph } from '../public/js/map-routes.js?v=d76a3c2c';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
 import { WINTRY_PORTAL_TELEPORTERS, WINTRY_PLACE_TSID } from '../public/js/wintry-portal.js?v=1437deda';

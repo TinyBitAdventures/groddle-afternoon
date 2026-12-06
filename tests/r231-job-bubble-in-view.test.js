@@ -1,5 +1,5 @@
 /**
- * Report #231 (live, Dr Flavius): the "Project available" bubbles over the Street Spirits (the
+ * Report #231 (live): the "Project available" bubbles over the Street Spirits (the
  * vendors) sat off the top of the screen at some window sizes, reachable only by jumping. Glitch hung
  * the bubble over the giver's head (ActionIndicatorView.as 199-202); here it comes down into the view,
  * under the top bar's pills, as the client pushed its chat bubbles down over their speaker
@@ -11,8 +11,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { jobIndicatorTip } from '../public/js/job-indicator.js?v=68e2a41d';
-import { topClearOver } from '../public/js/features/street-jobs-feature.js?v=67fd7f64';
+import { jobIndicatorTip } from '../public/js/job-indicator.js?v=b3c85c83';
+import { topClearOver } from '../public/js/features/street-jobs-feature.js?v=fd8be973';
 
 const src = readFileSync(join(import.meta.dirname, '..', 'public', 'js', 'features', 'street-jobs-feature.js'), 'utf8');
 

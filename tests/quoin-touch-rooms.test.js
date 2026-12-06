@@ -1,4 +1,4 @@
-// Ticket 37 follow-up (mr granberry, 2026-11-02): after reports 32/37 a quoin at head height was taken
+// Ticket 37 follow-up (2026-11-02): after reports 32/37 a quoin at head height was taken
 // walking on a street, but not in Radial Heights or the other "Ticket to ..." courses, which kept their
 // own 34-47 px circle 30 px over the feet, nor in the quest rooms with their own small boxes. Glitch had
 // one rule for every quoin: items/quoin.js onPlayerCollision 156-159 runs for streets, games, races,
@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { quoinTouches } from '../public/js/quoins.js?v=d7c4e3ec';
-import { PARADISE_COURSES, PARADISE_STAR_COURSES, paradisePickupTouches, paradiseQuoinScale } from '../public/js/paradise-flight.js?v=ce04121f';
+import { PARADISE_COURSES, PARADISE_STAR_COURSES, paradisePickupTouches, paradiseQuoinScale } from '../public/js/paradise-flight.js?v=e001d4f1';
 import { touchesQuoin } from '../public/js/quest-rooms/kit.js?v=9609f44f';
 
 const root = join(import.meta.dirname, '..');

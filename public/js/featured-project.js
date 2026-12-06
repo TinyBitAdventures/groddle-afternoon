@@ -1,7 +1,7 @@
 /**
  * The featured street project (register G656, Austin 2026-11-11): "One featured street project at
  * a time, shown with the Feat and announced in Global. It might take many days before a project
- * is finished, so keep it until it's finished before opening the next one." Report #183 (Osprey):
+ * is finished, so keep it until it's finished before opening the next one." Report #183:
  * with the whole world waiting to be rebuilt, projects get lost; Glitch ran one well-publicised
  * project at a time. Glitch had no featured-project screen (Tiny Speck chose which streets opened),
  * so the screen and its words are ours.
@@ -16,7 +16,7 @@
  * (js/ui/featured-project.js).
  */
 
-import { projectReachable } from './open-roads.js?v=7a600707';
+import { projectReachable } from './open-roads.js?v=942ff929';
 
 export const FEATURED_TEXT = Object.freeze({
   tag: 'Featured',

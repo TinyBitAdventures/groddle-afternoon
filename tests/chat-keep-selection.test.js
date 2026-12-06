@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from '../public/js/ui/keyed-nodes.js?v=9ab4de5c';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=573ed981';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { FakeEl, memoryStore, page } from './social-fake-dom.js';
 
@@ -115,7 +115,7 @@ describe('rows kept between redraws: the Social drawer', () => {
   it('a new line, a refresh and the same lines again keep the rows that were there', () => {
     drawer.select('local');
     const at = Date.now();
-    drawer.push('local', { name: 'Friendly', text: 'see https://groddleafternoon.com/contribute/ ok', playerId: 7, at });
+    drawer.push('local', { name: 'Wren', text: 'see https://groddleafternoon.com/contribute/ ok', playerId: 7, at });
     drawer.push('local', { name: 'Ada', text: 'hello', mine: true, at: at + 1000 });
     const before = rows();
     assert.equal(before.length, 2);
@@ -127,7 +127,7 @@ describe('rows kept between redraws: the Social drawer', () => {
     assert.deepEqual(rows(), before, 'the same nodes after redraws');
     assert.equal(log().children.find((c) => c.getAttribute('data-social-time') !== null), time, 'the time line too');
     // A line comes: the earlier rows stay the same nodes, one is added.
-    drawer.push('local', { name: 'Friendly', text: 'nice', playerId: 7, at: at + 2000 });
+    drawer.push('local', { name: 'Wren', text: 'nice', playerId: 7, at: at + 2000 });
     const after = rows();
     assert.equal(after.length, 3);
     assert.equal(after[0], before[0]);
@@ -140,9 +140,9 @@ describe('rows kept between redraws: the Social drawer', () => {
   });
 
   it('a conversation keeps its rows while other conversations get lines', () => {
-    drawer.channel('im:7', { label: 'Friendly', section: 'private' });
+    drawer.channel('im:7', { label: 'Wren', section: 'private' });
     drawer.select('im:7');
-    drawer.push('im:7', { name: 'Friendly', text: 'Might be a little silly', playerId: 7 });
+    drawer.push('im:7', { name: 'Wren', text: 'Might be a little silly', playerId: 7 });
     drawer.push('im:7', { name: 'Ada', text: 'Oh... I should add link support', mine: true });
     const before = rows();
     for (let i = 0; i < 5; i++) drawer.push('local', { name: 'Fi', text: `line ${i}`, playerId: 9 });

@@ -38,8 +38,8 @@
  * #projects-ahead-list, cards [data-project] with [data-step].
  */
 
-import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=aa8ecf51';
-import { featuredTag } from './featured-project.js?v=f7ba80d0';
+import { PROJECTS_TEXT as T, shareLine, statusLine } from '../projects-tracker.js?v=c177df3e';
+import { featuredTag } from './featured-project.js?v=573f6b74';
 import { markOff } from './why-off.js?v=98613a13';
 
 export const PROJECTS_PANEL_ID = 'projects-panel';
@@ -295,7 +295,7 @@ export function needsSummary(needs) {
 }
 
 /**
- * One need (ticket 81, Friendly 2026-11-06): the tool's or item's picture with what is left on it,
+ * One need (ticket 81, a player 2026-11-06): the tool's or item's picture with what is left on it,
  * the task first and the count at the end, then whether you can do it now (a step after the
  * earlier ones says so, and still says what you would need for it).
  */

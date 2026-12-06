@@ -145,7 +145,7 @@ export function renderProbeLine(probe, { resolution, restores = 0, motion = '', 
     `res ${Math.round(res * 100) / 100}`,
     probe.maxTexture ? `tex ${probe.maxTexture}` : '',
     probe.maxRenderbuffer ? `rb ${probe.maxRenderbuffer}` : '',
-    // Faereluth (12-05): how many times the WebGL context was lost, and "(not back)" while one is still lost after the wait.
+    // A player (12-05): how many times the WebGL context was lost, and "(not back)" while one is still lost after the wait.
     Number(lost) > 0 ? `lost ${Number(lost)}${stuck ? ' (not back)' : ''}` : '',
     `restores ${restored}`,
     restored > 0 ? `bakes dropped ${Math.max(0, Number(dropped) || 0)}` : '',

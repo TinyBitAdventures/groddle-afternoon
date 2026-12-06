@@ -1,5 +1,5 @@
 /**
- * Ticket 61 (Friendly, 2026-11-03): in Constellation some stars sat under the top pills,
+ * Ticket 61 (a player, 2026-11-03): in Constellation some stars sat under the top pills,
  * the minimap, the open Activity panel and the EXIT door. The scene is rebuilt (no
  * archived geometry), so the piggy is fitted into the largest part of the view no window
  * covers (js/puzzle-scenes.js fitSky) and the field stars are scattered over the clear
@@ -14,7 +14,7 @@ import { CONSTELLATION, SKY_BOX, doorBox, fieldStars, fieldStarsIn, fitSky, skyP
 
 const root = join(import.meta.dirname, '..');
 const inside = (p, o, r = 0) => p.x + r > o.x && p.x - r < o.x + o.w && p.y + r > o.y && p.y - r < o.y + o.h;
-// Friendly's window (1440x707, Modern, Activity open), in scene pixels: the view is
+// The reporter's window (1440x707, Modern, Activity open), in scene pixels: the view is
 // x -200..900, y 0..408; the pills along the top, the minimap and the Activity panel on the right.
 const AREA = { x: -196, y: 0, w: 1092, h: CONSTELLATION.floorY - 44 };
 const FRIENDLY = [

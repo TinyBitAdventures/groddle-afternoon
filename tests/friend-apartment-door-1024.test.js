@@ -1,5 +1,5 @@
 /**
- * #1024 (flask, 2026-12-05): from a friend's home street she used to reach their apartment through the
+ * #1024 (a player, 2026-12-05): from a friend's home street she used to reach their apartment through the
  * signpost's Quarter arm, which v0.88 took away on purpose (#854: the sign names Quarter lots only).
  * Austin 2026-12-05: "keep the sign for houses only however visiting someone's house also gives us a
  * way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their
@@ -32,11 +32,11 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=7351b727';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6d7c3e26';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=9ce783b7';
-import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=08dad202';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=ed6f87d8';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=00ef7fa9';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=dae4cd4c';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=f41560cb';
+import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=aa40e008';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=fa8639ab';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -50,7 +50,7 @@ const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const GT2 = 'GDOBRNDMU2V2Q34'; // Gregarious Towers, floor 2
 const SD1 = 'GNV6EBBIS2V2JB8'; // Sabudana Drama Towers, floor 1
 const ME = { id: 1, name: 'Bo' };
-const NUB = { id: 7, name: 'nubbins' };
+const NUB = { id: 7, name: 'Bess' };
 const NUB_VIEW = { owner: NUB, home: { owned: true, style: 'meadow' }, homes: { decor: { placed: [] }, cult: { items: [] } }, key: false, pass: '', random: false, butler: null };
 const FRIENDS = [{ position: 0, id: 9, name: 'Cy' }];
 
@@ -65,7 +65,7 @@ describe('the sign stays houses only; the door names the apartment (js/quarter.j
     assert.equal(friendApartment({ street: 'GQRMM1100BLOCK1', lot: 1105 }), null, 'a Quarter lot is the sign\'s, not the door\'s');
     assert.equal(friendApartment(null), null);
     assert.equal(friendApartment({ street: GT2, lot: 1105 }), null, 'a door the floor does not have');
-    assert.equal(APARTMENT_TEXT.friendVerb("nubbins'"), "Go to nubbins' apartment");
+    assert.equal(APARTMENT_TEXT.friendVerb("Bess'"), "Go to Bess' apartment");
   });
 });
 
@@ -146,11 +146,11 @@ describe('a friend\'s house door (home-street-mp-feature, the real session)', ()
     assert.match(read('js/features/neighbours-mp-feature.js'), new RegExp(`const CLASS_DOOR = '${VISIT_DOOR_CLASS}';`));
   });
 
-  it('they hold an apartment: their door gets "Go to nubbins\' apartment" (StringUtil.nameApostrophe) after its own verb, which goes to that door', async () => {
+  it('they hold an apartment: their door gets "Go to Bess\' apartment" (StringUtil.nameApostrophe) after its own verb, which goes to that door', async () => {
     answers = { [`homes/${NUB.id}/street`]: { signpost: FRIENDS, poles: [], restores: [], sales: [], quarter: null, apartment: { street: GT2, lot: 260 } } };
     await visitNub();
     const verbs = homeStreetMpFeature.extraVerbs(theDoor());
-    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['go_apartment', "Go to nubbins' apartment", 'Travel to the door of 260 Gregarious Towers', true]]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['go_apartment', "Go to Bess' apartment", 'Travel to the door of 260 Gregarious Towers', true]]);
     assert.equal(engine.data.hsFriendApartment, '260 Gregarious Towers');
     // Still no Quarter arm for it on the sign.
     assert.equal(engine.data.hsQuarterArm, '');

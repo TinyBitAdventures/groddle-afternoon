@@ -1,5 +1,5 @@
 /**
- * #215 follow-up (Friendly, live 2026-11-12): "the first area, it shows you at like a signpost
+ * #215 follow-up (a player, live 2026-11-12): "the first area, it shows you at like a signpost
  * or something, and then the screen refreshes you and puts you where you need to be. In ...
  * Winter Haven, it starts with your character further to the left ... and then puts you to the
  * right. The last street (Homeward) is similar."

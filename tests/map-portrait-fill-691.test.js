@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as Z from '../public/js/map-zoom.js?v=6c01a35b';
+import * as Z from '../public/js/map-zoom.js?v=63723e4b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FRAME = [0, 0, 760, 460];

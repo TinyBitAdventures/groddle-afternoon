@@ -1002,7 +1002,7 @@ export function worldPendingNote(run, pending) {
 /**
  * Online, your contributions the server has not counted yet (the owed queue, js/feat-owed.js). They go at
  * the Feat's pace (feats-mp.js MP_PACE: about 30 a minute for most), so a long run of them kept counting
- * well after a player stopped and nothing said so (live chat 2026-12-02, flask and CoffeeSnob: about 40
+ * well after a player stopped and nothing said so (live chat 2026-12-02, two players: about 40
  * minutes). The line shows for every Feat while any are left, or '' with none.
  */
 export function owedNote(n) {

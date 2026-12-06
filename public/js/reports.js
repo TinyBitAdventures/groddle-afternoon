@@ -114,13 +114,13 @@ export const REPORT_TEXT = Object.freeze({
   // Austin 2026-11-03: the picture opens over the game (js/ui/picture-lightbox.js), named for screen readers.
   pictureLabel: 'Report picture',
   sentNoPicture: 'Thanks! Your message was sent, without the picture.',
-  // #225 (Friendly, 2026-11-12): a report an administrator replied to keeps a tag, closed or not.
+  // #225 (a player, 2026-11-12): a report an administrator replied to keeps a tag, closed or not.
   replied: 'Has a reply',
   repliedHint: 'An administrator replied to this report',
   // Read by the team (Austin 2026-11-12): an administrator has opened it since your last message.
   readByTeam: 'Read by the team',
   readByTeamHint: 'An administrator has opened this report since your last message',
-  // #261 (Friendly, 2026-11-13): each report's number, so a reply or a note can refer to it.
+  // #261 (a player, 2026-11-13): each report's number, so a reply or a note can refer to it.
   number: (id) => `Report #${id}`,
   // G791 (#216, #281): a picture with a reply, and one taken on purpose.
   take: 'Take a picture',
@@ -215,7 +215,7 @@ export function isPictureKey(e) {
 export const STATUS_WORDS = Object.freeze({ open: 'Open', answered: 'Answered', working: 'Working on it', closed: 'Closed' });
 
 /**
- * Ticket 115 (Friendly, 2026-11-06): the list's tabs, All and then each status the site keeps
+ * Ticket 115 (a player, 2026-11-06): the list's tabs, All and then each status the site keeps
  * (src/TicketStore.php STATUSES), named as the chips name them.
  */
 export const REPORT_TABS = Object.freeze(['all', 'open', 'answered', 'working', 'closed']);
@@ -317,7 +317,7 @@ export function matchesReport(t, query) {
 }
 
 /**
- * #225 (Friendly, 2026-11-12): whether a report's row carries the Has a reply tag. The site's
+ * #225 (a player, 2026-11-12): whether a report's row carries the Has a reply tag. The site's
  * adminReplied (an administrator wrote in it at some point) stays after the report closes, so a
  * closed report that was answered reads apart from one closed with no reply. Answered already
  * says so in its chip, so it has no tag.

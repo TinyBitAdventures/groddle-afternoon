@@ -3,7 +3,7 @@
  * looked back at the day just ended (players/player.js doNewDay 908-971 from inc_daily_history.js;
  * client NewDayView.as 296-430): "Yesterday, you gained 37,338 imagination and spent 6,052 energy"
  * (" - and reached Level N"), then a box each for new skills, collections complete, new badges and
- * quests finished. Players' snaps: refs.db 36826, 36832, 36850, 36882 (reelasitgets), 35954 (emdot).
+ * quests finished. Players' snaps: refs.db 36826, 36832, 36850, 36882, 35954.
  * The remake's screen had none of it, and the day's figures were not kept anywhere.
  * Run: node --test tests/new-day-yesterday.test.js
  */
@@ -29,7 +29,7 @@ import {
   _resetDailyHistoryForTest,
   dailyHistoryFeature,
   sampleDailyHistory,
-} from '../public/js/features/daily-history-feature.js?v=1ae77bdf';
+} from '../public/js/features/daily-history-feature.js?v=21acde5e';
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -60,7 +60,7 @@ describe('the day\'s record (inc_daily_history.js)', () => {
     for (const q of ['q1', 'q2', 'q3']) dailyPush(h, k, 'quests_completed', q);
     const recap = newDayRecap(h, k, { level: 29, isCollection: (id) => id.startsWith('collection_') });
     assert.deepEqual(recap, { dayKey: k, imagination: 12924, energy: 5834, newLevel: 29, quests: ['q1', 'q2', 'q3'], skills: [], badges: ['b1', 'b2', 'b3', 'b4', 'b5'], collections: ['collection_spices'] });
-    // emdot's snap (refs.db 35954), with imagination for xp and no long dash in the game's words.
+    // A player's snap (refs.db 35954), with imagination for xp and no long dash in the game's words.
     assert.equal(newDayYesterdayLine(recap), 'Yesterday, you gained 12,924 imagination and spent 5,834 energy, and reached Level 29');
     assert.deepEqual(newDayElements(recap).map((e) => e.lines), [['1 collection', 'complete'], ['5 new', 'badges'], ['3 quests', 'finished']]);
     assert.equal(newDayRecap(h, 'other'), null);

@@ -82,10 +82,10 @@
  * window.groddleBugReport.open('list'|'new'), .openTicket(id), .refresh() in multiplayer.
  */
 
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=563c7e0f';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=26e41de0';
-import { PICTURE_TEXT } from '../report-pictures.js?v=b41b7931';
-import { canvasTransparent } from '../render-probe.js?v=e70ad15f';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=a7ac9b66';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=3590cb12';
+import { PICTURE_TEXT } from '../report-pictures.js?v=656776f6';
+import { canvasTransparent } from '../render-probe.js?v=ac2e88d2';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=612c749b';
 
@@ -1199,7 +1199,7 @@ const STYLE = `
 /* The "2 marks" tag on a thumbnail whose picture has rings (G808). */
 #bug-report-panel .reports-thumb-marks { position: absolute; left: var(--space-1); bottom: var(--space-1); padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--danger); color: var(--text-inverse); font: var(--fw-heavy) var(--fs-2xs)/var(--lh-normal) var(--font-ui); white-space: nowrap; pointer-events: none; }
 #bug-report-panel .reports-thumb-marks[hidden] { display: none; }
-/* #264 (Friendly, an upright phone): Send sat just below the window's foot. The picture of a phone's
+/* #264 (a player, an upright phone): Send sat just below the window's foot. The picture of a phone's
    screen is tall, so its preview (up to 45% of the row across) stood about 270 px high. On a phone the
    window runs nearly to the foot of the screen (over the pack row), the preview is a short thumbnail and
    the box starts smaller, so Send shows without a scroll. */

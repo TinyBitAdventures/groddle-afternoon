@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SUBWAY_BOARD_STREETS, findRoute, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { isRide, legStep, rideLine, routeGraph, subwayRides } from '../public/js/map-routes.js?v=d76a3c2c';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=0d267c70';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=37bd4a33';
 import { SUBWAY_LINE as L } from '../public/js/subway-line.js?v=d74b3ee0';
 
 const PUB = join(import.meta.dirname, '..', 'public');

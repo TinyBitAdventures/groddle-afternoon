@@ -1,5 +1,5 @@
 /**
- * #1006 (compostghost, 384x748 Brave on a phone): creatures blinked out between animations. Phones
+ * #1006 (a player, 384x748 Brave on a phone): creatures blinked out between animations. Phones
  * run lite mode (G663, since v0.82), where a feature's sheets load on their first draw. The sheet
  * loader handed out a lazy sheet as ready on its 1x1 placeholder, so a clip switch (a Chicken taking
  * off, a crab turning, a spirit's next pose) put the creature on blank frames until the picture came.

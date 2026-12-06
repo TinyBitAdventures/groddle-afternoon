@@ -225,7 +225,7 @@ describe('the search and the boards on a throwaway database', { skip: skipDb }, 
     assert.deepEqual(r.team, [900, 905]);
     const staff = r.search.teamRows;
     assert.deepEqual(staff.ids, [r.ids.aeghorWaiting, r.ids.aeghor]);
-    for (const id of staff.ids) assert.deepEqual(staff.players[id], { id: 900, name: 'Aeghor', admin: true });
+    for (const id of staff.ids) assert.deepEqual(staff.players[id], { id: 900, name: 'Iris', admin: true });
     assert.equal(r.search.ednoreRow.players[r.ids.ednore].admin, true, 'an extra character of the login, with a player\'s role');
     assert.equal(r.search.subject.players[r.ids.ada].admin, false);
   });
@@ -235,7 +235,7 @@ describe('the search and the boards on a throwaway database', { skip: skipDb }, 
     assert.equal(r.kept, 5);
     const team = r.totals.filter((t) => t.admin).map((t) => t.id);
     assert.deepEqual(team, [900, 905]);
-    assert.deepEqual(r.rank, [910, 911], 'Aeghor\'s 5 points would top it');
+    assert.deepEqual(r.rank, [910, 911], 'Iris\'s 5 points would top it');
     assert.deepEqual(r.contribute, [910, 911], 'the Contribute page\'s board');
     assert.deepEqual(r.console.board, [910, 911], 'the console\'s Credits board');
   });

@@ -1,5 +1,5 @@
 /**
- * #990 (flask, a 1660x891 Mac window, Your Tower: "it doesn't seem possible to move the snap frame enough
+ * #990 (a player, a 1660x891 Mac window, Your Tower: "it doesn't seem possible to move the snap frame enough
  * to get the lowest part of whatever place you're in"). Since G1157 the camera stops the canvas's bottom at
  * the scene's bottom, the pack's 132 px reserve included, but a Snap keeps only the location view over that
  * reserve (game.js snapshotView), so looking all the way down the Snap ended 53 px over the feet on a Tower
@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { cameraLookWorldHeight } from '../public/js/movement.js?v=534ada94';
-import { frameBottomInset } from '../public/js/features/camera-mode-feature.js?v=0a2ad449';
+import { frameBottomInset } from '../public/js/features/camera-mode-feature.js?v=015bfa64';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

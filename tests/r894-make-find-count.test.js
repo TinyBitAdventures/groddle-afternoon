@@ -1,4 +1,4 @@
-// #894 (compostghost's Make window ideas, Austin approved 2026-12-02; both are the remake's own):
+// #894 (a player's Make window ideas, Austin approved 2026-12-02; both are the remake's own):
 //   I329 Find: beside an ingredient you are short of that a vendor sells, a Find button sets the
 //        route to the nearest vendor that sells it, of any kind (Potatoes: the Produce Vendor, the
 //        Gardening Tools Vendor or Uncle Friendly's Emporium), through the vendor finder.
@@ -10,8 +10,8 @@ import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, kindsSelling, vendorKinds } from '../public/js/vendor-finder.js?v=4a20e1e5';
-import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=b3cf84ed';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';
+import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=32698017';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4f3f7191';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 import { MAKE_COUNT_FALLBACK, clampMakeCount, haveLine, ingredientNeed, makeCountCap, makeCountFits, makeTooManyLine } from '../public/js/make-ingredients.js?v=e7dd5d0d';
 import { DEFAULT_TASK_LIMIT } from '../public/js/making.js?v=4c92a4b1';

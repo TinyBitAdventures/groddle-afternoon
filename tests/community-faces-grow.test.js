@@ -1,5 +1,5 @@
 /**
- * Website boards (Friendly's Bugs threads 6 and 8, 2026-11-12), groddle-afternoon-site:
+ * Website boards (a player's Bugs threads 6 and 8, 2026-11-12), groddle-afternoon-site:
  * - thread 6: the words box for a new topic and a reply grows with the text (community/community.js
  *   grow: up to GROW_ROWS lines or the box's CSS max-height, half the screen, then it scrolls), so a long
  *   post can be read back before it goes; the new-topic form had no grow at all.

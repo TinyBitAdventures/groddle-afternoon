@@ -1,5 +1,5 @@
 /**
- * #1000 (Yen, Austin's call 2026-12-04): the game asks Pixi for WebGL, and Pixi 8 quietly takes WebGPU when the
+ * #1000 (Austin's call 2026-12-04): the game asks Pixi for WebGL, and Pixi 8 quietly takes WebGPU when the
  * browser gives no WebGL (its preference list), and its Canvas 2D renderer when there is no WebGPU either
  * (Chrome turns the whole GPU off after its GPU process crashes a few times: the 12-05 reproduction). Either
  * draws some of the game wrong, so the game keeps playing and says so, once per session: a notice in plain
@@ -71,7 +71,7 @@ export function sessionStore(win = globalThis.window, key = RENDERER_FALLBACK_KE
 }
 
 /**
- * Faereluth (Intel UHD, 12-05): the graphics went mid-session and never came back. Pixi asks the browser for the
+ * A player (Intel UHD, 12-05): the graphics went mid-session and never came back. Pixi asks the browser for the
  * WebGL context again after a loss (GlContextSystem), and most come back within a moment; one that is not back
  * after CONTEXT_LOST_WAIT_MS gets a plain notice with a Reload button, in both interfaces (the notice above's
  * card and Classic's growl), and the report's render-probe line says "lost N (not back)".

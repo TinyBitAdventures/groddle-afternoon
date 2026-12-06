@@ -1,5 +1,5 @@
 /**
- * Faereluth (Intel UHD, 12-05): the game's graphics went mid-session and never came back, with no word: nothing
+ * A player (Intel UHD, 12-05): the game's graphics went mid-session and never came back, with no word: nothing
  * but Pixi listened for webglcontextlost, and js/renderer-fallback.js spoke only at boot. Now a loss not restored
  * within 3 s gets a plain notice with a Reload button (both skins, the backup-renderer notice's style), and the
  * report's render-probe line says "lost N (not back)". Fails on main 233abe6ff46 (no watch, no "lost" in the line).
@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as fallback from '../public/js/renderer-fallback.js?v=ffc7dca4';
-import { renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
+import * as fallback from '../public/js/renderer-fallback.js?v=7f046247';
+import { renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

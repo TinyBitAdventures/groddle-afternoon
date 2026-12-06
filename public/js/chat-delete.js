@@ -18,7 +18,7 @@
  *   chat_deleted then takes the line (and its thread's replies with it) away for everyone
  *   (features/groups-feature.js, features/chat-threads-feature.js).
  */
-import { parseKey } from './chat-reactions.js?v=e2c21ad4';
+import { parseKey } from './chat-reactions.js?v=e2534d9c';
 
 /** The words (no em-dashes: tests/chat-admin.test.js). */
 export const DELETE_TEXT = Object.freeze({

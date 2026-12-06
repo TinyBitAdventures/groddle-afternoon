@@ -1,5 +1,5 @@
 /**
- * Live chat 2026-12-04 (Sporkbender): the meditation music stopped partway through a meditation.
+ * Live chat 2026-12-04 (a player): the meditation music stopped partway through a meditation.
  * focusing_orb.js 1941-1944 (focused), 2007 (standing) and 2113 (transcendental) start the track with
  * pc.announce_music(key, 10): ten loops, so it plays the whole session. Ours played it once
  * (meditation-feature.js begin: playCue without loop), and a 27.8 s track ran out under Clearer Mind's
@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=c081e4f9';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=7578a52d';
 
 
 const feature = readFileSync(new URL('../public/js/features/meditation-feature.js', import.meta.url), 'utf8');

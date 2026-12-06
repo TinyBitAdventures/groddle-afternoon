@@ -75,7 +75,7 @@ try {
     $now = time();
     $at = static fn (int $t): string => gmdate('Y-m-d H:i:s', $t);
 
-    // == The people: an administrator (Aeghor), an extra character of the administrator's login (a
+    // == The people: an administrator (Iris), an extra character of the administrator's login (a
     // subscriber's role, as every extra character has), three players (one with no character name)
     // and the review account (EXCLUDED, a player's role) ==
     $person = static function (int $id, string $login, string $display, string $character, string $role) use ($db, $at, $now): void {
@@ -85,7 +85,7 @@ try {
             $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $character, strtolower($character), $at($now - 86400)]);
         }
     };
-    $person(900, 'staff-login', 'Staff', 'Aeghor', 'administrator');
+    $person(900, 'staff-login', 'Staff', 'Iris', 'administrator');
     $person(905, 'player-905', 'player-905', 'Ednore', 'subscriber');
     $db->execute('INSERT INTO ' . $db->table(Logins::TABLE) . ' (user_id, login_id, created_at) VALUES (?, ?, ?)', [905, 900, $at($now - 3600)]);
     $person(910, 'player-910', 'player-910', 'Ada', 'subscriber');

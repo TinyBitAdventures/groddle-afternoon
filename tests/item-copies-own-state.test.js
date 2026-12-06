@@ -1,4 +1,4 @@
-// Ticket 12 follow-up (mr granberry, 2026-11-04), after each tool started wearing on its own:
+// Ticket 12 follow-up (2026-11-04), after each tool started wearing on its own:
 // 1. "I got the firefly flute, I got a jar (it was empty), I played the flute and caught enough
 //    fireflies and the jar was filled. But now when I buy any empty jars, they are automatically full."
 // 2. "I bought [a Fancy Pick], I used it up, I couldn't repair it, the message was not informative
@@ -34,7 +34,7 @@ import {
   useToolCondition,
 } from '../public/js/tools.js?v=4fd24b95';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=3afb19c4';
+import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=f7cf5302';
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=9add268f';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=9163b8aa';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=0b9b7ef0';
@@ -44,7 +44,7 @@ import {
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=b7e112f5';
+} from '../public/js/features/resource-nodes-feature.js?v=abccec38';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=e873ae20';
 
 const root = join(import.meta.dirname, '..');

@@ -55,7 +55,7 @@
  * Read by the team (Austin 2026-11-12): [data-reports-read] in a row's line and, in a thread,
  * [data-reports-thread-read] under the newest message (js/reports.js readByTeamWords; datetime on both).
  *
- * Ticket 115 (Friendly, 2026-11-06): the list has tabs, All and each status with how many it holds,
+ * Ticket 115 (a player, 2026-11-06): the list has tabs, All and each status with how many it holds,
  * and a red count on a tab holding a reply you have not read. A real tablist: one tab in the Tab
  * order, the arrow keys, Home and End move between them (and show them). The list itself is in the
  * site's order (js/reports.js sortReports): unread first, then answered, open, working, closed.
@@ -117,14 +117,14 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=563c7e0f';
-import { createReactionUI } from './reaction-strip.js?v=fd1d080e';
-import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=2e291c10';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=b41b7931';
+import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=a7ac9b66';
+import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
+import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=656776f6';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=edeb8d65';
-import { lightboxLink } from './picture-lightbox.js?v=36979a58';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=66340b96';
+import { lightboxLink } from './picture-lightbox.js?v=373cb07b';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=9cc13e77';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=2442af5b';
 
 /** How long Send waits for a picture still drawing before it sends the world-only one (ms). */

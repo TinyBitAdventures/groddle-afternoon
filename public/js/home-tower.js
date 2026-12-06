@@ -46,7 +46,7 @@
 import { TOWER_ROOM_SPOTS } from './tower-rooms.js?v=4f1f6af7';
 import { TOWER_PART_CHOICES, TOWER_VARIANT_ART } from './home-tower-art.js?v=2e0b10e4';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { noWorkingToolMsg } from './street-jobs.js?v=0d267c70';
+import { noWorkingToolMsg } from './street-jobs.js?v=37bd4a33';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 
 export { TOWER_PART_CHOICES, TOWER_VARIANT_ART };
@@ -454,7 +454,7 @@ export function towerBounds(ops) {
 }
 
 /**
- * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower tops a player can stand on. Glitch's
+ * #1009 (ours, inventions: tower-flat-top-line): the Tower tops a player can stand on. Glitch's
  * Tower stood no lines outside (furniture_tower_chassis.js 466-473 getPlatsAndWalls, and
  * catalog_furniture.js gives the chassis plats {}). Austin 2026-12-05: "Similar to the apartments, I like
  * the idea of being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go

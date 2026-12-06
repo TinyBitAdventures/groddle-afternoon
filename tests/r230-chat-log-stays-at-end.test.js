@@ -1,5 +1,5 @@
 /**
- * Report #230 (live, Friendly): typing a long line in the Social drawer, the box grew a row at a
+ * Report #230 (live): typing a long line in the Social drawer, the box grew a row at a
  * time, the log above it got shorter, and the newest lines slid under the box: the log's scroll
  * stayed where it was. A log that was at its end stays at its end when its height changes (the box
  * growing or shrinking, a resize: js/ui/social-drawer.js keepLogEnd); one the player scrolled up
@@ -10,7 +10,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { page, memoryStore } from './social-fake-dom.js';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=573ed981';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 
 const src = readFileSync(new URL('../public/js/ui/social-drawer.js', import.meta.url), 'utf8');

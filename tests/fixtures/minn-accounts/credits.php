@@ -36,9 +36,9 @@ $input = static function (array $body): array {
 $totals = json_decode((string) file_get_contents($totalsFile), true);
 
 $full = [
-    ContributeCredits::entry(['id' => 502, 'points' => 179, 'reports' => 53], 'Friendly', 12, 'friendly', '2026-11-03 10:00:00'),
-    ContributeCredits::entry(['id' => 500, 'points' => 34, 'reports' => 8], 'mr <b>granberry</b>', 9, 'mr-granberry', null),
-    ContributeCredits::entry(['id' => 517, 'points' => 1, 'reports' => 1], 'calais', 3, 'calais', '2026-11-03 10:00:00'),
+    ContributeCredits::entry(['id' => 502, 'points' => 179, 'reports' => 53], 'Wren', 12, 'wren', '2026-11-03 10:00:00'),
+    ContributeCredits::entry(['id' => 500, 'points' => 34, 'reports' => 8], 'gus <b>bell</b>', 9, 'gus-bell', null),
+    ContributeCredits::entry(['id' => 517, 'points' => 1, 'reports' => 1], 'jo', 3, 'jo', '2026-11-03 10:00:00'),
     ContributeCredits::entry(['id' => 600, 'points' => 1, 'reports' => 1], '', 7, null, null),
 ];
 

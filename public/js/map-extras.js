@@ -11,7 +11,7 @@
  * (#939, R1; Austin 2026-12-03: it sat above the map, wrapped to two rows with the apartment button,
  * and the map drew at 556 x 337 where the world's is 761 x 461). Open or shut is kept while the game runs.
  *
- * Ticket 21 (Friendly: the Shortcuts and the destination squeezed the map, and the Shortcuts needed a
+ * Ticket 21 (a player: the Shortcuts and the destination squeezed the map, and the Shortcuts needed a
  * scrollbar): the Shortcuts line and the route card share one row (.map-bar), and the Shortcuts open
  * over the map at their full size; a click anywhere else on the Map shuts them.
  */

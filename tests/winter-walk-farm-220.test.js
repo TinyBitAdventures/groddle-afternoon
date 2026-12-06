@@ -1,5 +1,5 @@
 /**
- * #220 (Friendly, live 2026-11-12): "Winter Walk still allows you to leave or time out after
+ * #220 (a player, live 2026-11-12): "Winter Walk still allows you to leave or time out after
  * collecting quoins, and then you can just play it over and over collecting img quoins", with
  * motes of "+864", "+7,906" and "+19,800 iMG".
  *
@@ -13,7 +13,7 @@
  * multiplier (171-174) times the mood bonus (184 -> inc_stats.js stats_xp_apply_bonus 559-562).
  * The table held Lily Linguistic's shown amounts (2Xko9Hy-cLE: +120, +3000, +600, +720 and a
  * white +1098), which already carried her x1.2 mood bonus, and the game applied the player's own
- * multiplier and mood on top: Friendly at x6 got 120 x6 x1.2 = 864, 3000 x6 x1.1 = 19,800, and
+ * multiplier and mood on top: the reporter at x6 got 120 x6 x1.2 = 864, 3000 x6 x1.1 = 19,800, and
  * 1098 x6 x1.2 = 7,906. The +1098 was a Qurazy quoin: 915 is qurazy_rewards[59] (level 60,
  * config_base.js 263-323) x1.2; a Qurazy pays by level, takes no multiplier (quoin.js 207-210) and
  * stays outside the daily limit (159, 236).
@@ -42,7 +42,7 @@ import {
   winterMoteKind,
   winterWalkProgress,
   winterWalkRun,
-} from '../public/js/winter-walk.js?v=faad1d46';
+} from '../public/js/winter-walk.js?v=2d2b2bac';
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
 
 const root = join(import.meta.dirname, '..');
@@ -124,7 +124,7 @@ describe('#220 mote values follow the quoin rule', () => {
     return collectQuoin(qs, kind, pc(mood), { amount: benefit }).actual;
   };
 
-  it('the old table explains Friendly\'s three numbers (her x6 on amounts that already held a x1.2)', () => {
+  it('the old table explains the reporter\'s three numbers (her x6 on amounts that already held a x1.2)', () => {
     assert.equal(pay(120), 864);
     assert.equal(pay(1098), 7906);
     assert.equal(pay(3000, { mood: 85 }), 19800);
@@ -160,7 +160,7 @@ describe('#220 mote values follow the quoin rule', () => {
     assert.equal(full.collectedToday, 110);
   });
 
-  it('at Friendly\'s x6 and full mood a whole walk pays 350 iMG plus the Qurazy (G1068), not 35,280 or 50,242', () => {
+  it('at the reporter\'s x6 and full mood a whole walk pays 350 iMG plus the Qurazy (G1068), not 35,280 or 50,242', () => {
     const benefit = Object.values(WINTER_MOTE_REWARDS).flat().reduce((a, b) => a + b, 0);
     assert.equal(benefit, 49);
     assert.equal(Object.values(WINTER_MOTE_REWARDS).flat().reduce((sum, b) => sum + (b ? pay(b) : 0), 0), 350);

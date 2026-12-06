@@ -1,5 +1,5 @@
 /**
- * #1005 (compostghost, "Text on load"): every load said "A new afternoon begins on <street>", at any hour and
+ * #1005 ("Text on load"): every load said "A new afternoon begins on <street>", at any hour and
  * in any place (game.js since the first commit). Austin 2026-12-05: "follow the clock". The line names the
  * part of the Groddle day and says "in" a house, Tower floor, apartment or interior, "on" a street.
  */
@@ -7,10 +7,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 import { timestampForGameHour } from '../public/js/game-day.js?v=1d62b128';
-import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=ec793c2c';
-import { QUARTERS } from '../public/js/quarter.js?v=08dad202';
+import { HOME_APARTMENT_TSID, HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../public/js/homes.js?v=6823ce0c';
+import { QUARTERS } from '../public/js/quarter.js?v=aa40e008';
 
-const mod = await import('../public/js/arrival-line.js?v=43cb50fb').catch(() => ({}));
+const mod = await import('../public/js/arrival-line.js?v=a73c4671').catch(() => ({}));
 const at = (h, m = 0) => timestampForGameHour(Date.now(), h, m);
 
 describe('#1005 the arrival line follows the clock', () => {

@@ -118,7 +118,7 @@ export function isMine(chip, me) {
 }
 
 /**
- * PURE: who reacted, in words: "you and mr granberry", "Ada, Bo and 3 others". You first (as "you",
+ * PURE: who reacted, in words: "you and Gus", "Ada, Bo and 3 others". You first (as "you",
  * or "You" at the start with `capital`), the rest in the order they reacted.
  */
 export function whoText(by, me, { capital = false, max = NAMES_SHOWN } = {}) {
@@ -135,7 +135,7 @@ export function whoText(by, me, { capital = false, max = NAMES_SHOWN } = {}) {
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 }
 
-/** PURE: a chip's spoken name: "👍 2, you and mr granberry" (the Hi sign is "Hi 2, …"). */
+/** PURE: a chip's spoken name: "👍 2, you and Gus" (the Hi sign is "Hi 2, …"). */
 export function chipLabel(chip, me) {
   const def = reactionOf(chip?.key);
   if (!def) return '';
@@ -143,14 +143,14 @@ export function chipLabel(chip, me) {
   return `${def.glyph || def.label} ${n}, ${whoText(chip.by, me)}`;
 }
 
-/** PURE: a chip's tooltip: "Thumbs up: You and mr granberry". */
+/** PURE: a chip's tooltip: "Thumbs up: You and Gus". */
 export function chipTip(chip, me) {
   const def = reactionOf(chip?.key);
   if (!def) return '';
   return `${def.label}: ${whoText(chip.by, me, { capital: true })}`;
 }
 
-/** PURE: the add button's spoken name: "React to mr granberry's message" ("your message" for yours). */
+/** PURE: the add button's spoken name: "React to Gus's message" ("your message" for yours). */
 export function addLabel(line) {
   if (line?.mine) return 'React to your message';
   const name = String(line?.name || '').trim();

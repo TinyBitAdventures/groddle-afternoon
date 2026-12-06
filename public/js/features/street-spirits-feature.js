@@ -94,7 +94,7 @@ import {
   zuttoNear,
   zuttoNextClip,
   floorRun,
-} from '../street-spirits.js?v=a946142d';
+} from '../street-spirits.js?v=cf3be373';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -122,7 +122,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e873ae20';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
-import { questRoomConverse } from './quest-instances-feature.js?v=d72574bc';
+import { questRoomConverse } from './quest-instances-feature.js?v=eac31478';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=0b188145';
 import { questDoneAt } from '../quests.js?v=dff270f6';
 

@@ -38,7 +38,7 @@
  * OVERLAY_EMOTES), and each other client draws or drops the bubble over that
  * player (realtime-feature remoteAvatar). Solo has nobody else to see it.
  *
- * #271 (Friendly, iPhone, 2026-11-13: "Is there a way to enter camera mode without a keyboard?"):
+ * #271 (a player, iPhone, 2026-11-13: "Is there a way to enter camera mode without a keyboard?"):
  * on a phone (window.GRODDLE_DEVICE === 'phone') the Menu's World group has a Camera Mode row
  * (#menu-camera-btn, js/ui/topbar.js MENU_ROWS) that turns it on. While it is on, one finger
  * dragged on the street moves the look (dragLook: the street follows the finger, within the same
@@ -71,7 +71,7 @@
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=26140fed';
 import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
-import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
+import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
 import { HOME_SHOT_COPY } from '../home-shot.js?v=8198618a';
 

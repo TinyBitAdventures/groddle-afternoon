@@ -1,5 +1,5 @@
 /**
- * G805 (The Catface, 2026-11-14): after the featured project moved to a thin line under the street
+ * G805 (a player, 2026-11-14): after the featured project moved to a thin line under the street
  * name, a player took it for gone. The line is a little stronger (a thicker track, a bigger star
  * ringed in the bubble's colour), and the first time it is drawn for a viewer a hint under the bubble
  * says what it is, while the track pulses twice. Shown once per browser; never while the line is not
@@ -11,8 +11,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { FEATURED_TEXT } from '../public/js/featured-project.js?v=6a2819e9';
-import { FEATURED_HINT_ID, FEATURED_HINT_KEY, featuredHint, featuredHintSeen } from '../public/js/ui/featured-project.js?v=f7ba80d0';
+import { FEATURED_TEXT } from '../public/js/featured-project.js?v=03092cd7';
+import { FEATURED_HINT_ID, FEATURED_HINT_KEY, featuredHint, featuredHintSeen } from '../public/js/ui/featured-project.js?v=573f6b74';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

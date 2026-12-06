@@ -501,7 +501,7 @@ export function spiritForStreet(street = {}, forced = '') {
 }
 
 /**
- * I362 (#1012, compostghost; Austin: "check Glitch's art, match it"): in Glitch footage the Groddle street
+ * I362 (#1012; Austin: "check Glitch's art, match it"): in Glitch footage the Groddle street
  * spirit bobs as one piece, about 3 game px up and down, a full cycle every 1.4 to 1.55 s, sine-eased
  * (EwIsHFCAjiA 2.0-7.9 s and 660-661.7 s; Mjo6k3dmrdI 4-17 s). It is not in the sheet frames: it is the
  * client's item bob (glitch-client LocationItemstackView.as startBob/doBob 189-199: the view holder tweened

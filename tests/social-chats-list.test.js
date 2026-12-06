@@ -21,7 +21,7 @@ import {
   mountSocialDrawer,
   sectionOf,
   tabRow,
-} from '../public/js/ui/social-drawer.js?v=573ed981';
+} from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { paneLayout } from '../public/js/classic/classic-panes.js?v=04733b2a';
 import { memoryStore, page } from './social-fake-dom.js';
@@ -58,9 +58,9 @@ function busy() {
   t.drawer.channel('group:3', { label: 'Groddle Gardeners', note: '3 members' });
   t.drawer.channel('party', { label: 'Party', prefix: '/p ', note: '2 members' });
   t.drawer.channel('butler', { label: 'Jeeves', section: 'private', note: 'Butler', placeholder: 'IM Jeeves (try help)' });
-  t.say('trade', 'Friendly', 'selling 20 cherries, 2c each');
-  t.say('help', 'calais', 'how do I get back to the subway?');
-  t.say('group:3', 'Friendly', 'the bean patch is ready');
+  t.say('trade', 'Wren', 'selling 20 cherries, 2c each');
+  t.say('help', 'Jo', 'how do I get back to the subway?');
+  t.say('group:3', 'Wren', 'the bean patch is ready');
   t.drawer.open();
   return t;
 }
@@ -103,7 +103,7 @@ describe('the Chats list: rules', () => {
 
   it('a row\'s last line: who said it, only the words in a private chat with that one person', () => {
     assert.equal(lastLineText([]), '');
-    assert.equal(lastLineText([{ name: 'Friendly', text: 'the bean patch is ready' }]), 'Friendly: the bean patch is ready');
+    assert.equal(lastLineText([{ name: 'Wren', text: 'the bean patch is ready' }]), 'Wren: the bean patch is ready');
     assert.equal(lastLineText([{ name: 'Ada', text: 'on my way', mine: true }]), 'You: on my way');
     assert.equal(lastLineText([{ name: 'Kukui', text: 'thanks for the teleport' }], { label: 'Kukui', section: 'private' }), 'thanks for the teleport');
     assert.equal(lastLineText([{ note: true, text: 'Fi joined the party.' }]), 'Fi joined the party.');
@@ -137,7 +137,7 @@ describe('the Chats list: in the drawer', () => {
     const help = log.querySelector('[data-social-chat="help"]');
     assert.equal(help.querySelector('.social-chat-av').textContent, '?');
     assert.equal(help.querySelector('.social-chat-note').textContent, 'Everyone', 'channels are everyone');
-    assert.equal(help.querySelector('.social-chat-last').textContent, 'calais: how do I get back to the subway?');
+    assert.equal(help.querySelector('.social-chat-last').textContent, 'Jo: how do I get back to the subway?');
     assert.equal(help.classList.contains('is-unread'), true);
     assert.equal(help.querySelector('.social-badge').textContent, '1');
     const group = log.querySelector('[data-social-chat="group:3"]');
@@ -167,7 +167,7 @@ describe('the Chats list: in the drawer', () => {
     assert.equal(t.drawer.unread('trade'), 0);
     assert.equal(t.drawer.unread('chats'), 2);
     assert.equal(t.input.placeholder, 'Chat in Trade Channel', 'the channel\'s own words');
-    assert.match(t.dock.querySelector('[data-social-log]').textContent, /Friendly selling 20 cherries/);
+    assert.match(t.dock.querySelector('[data-social-log]').textContent, /Wren selling 20 cherries/);
     t.dock.querySelector('[data-social-back]').click();
     assert.equal(t.drawer.chat, '');
     assert.equal(t.drawer.tab, 'chats');

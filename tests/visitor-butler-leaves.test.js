@@ -1,5 +1,5 @@
 /**
- * Player report 116 (Friendly, 2026-11-06, Safari): "my screen shows that im at my house ...
+ * Player report 116 (2026-11-06, Safari): "my screen shows that im at my house ...
  * the location at the top of my screen [says Archimedes Acres] ... couldn't move ... my
  * focusing orb cooldown is stuck". The report's error list: greeting@neighbours-mp-feature.js
  * :589 tickButler@:606. Leaving a visited home street cleared the visit but kept the owner's
@@ -23,9 +23,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=4aefac09';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=aee33054';
 import { createErrorOnce, createFeatureHost, reportPageError } from '../public/js/feature-host.js?v=eefaa9f0';
-import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=43a03024';
+import { pageErrorLine, rememberError } from '../public/js/features/bug-report-feature.js?v=a63891bb';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

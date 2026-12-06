@@ -16,12 +16,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=1994500f';
-import { houseLines } from '../public/js/home-house.js?v=236e0f1e';
+import { houseLines } from '../public/js/home-house.js?v=45b5462b';
 import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=d0535a20';
 import { normalizeGroundStack } from '../public/js/drops-mp.js?v=c7521e7f';
-import { QUARTER_TSID } from '../public/js/quarter.js?v=08dad202';
+import { QUARTER_TSID } from '../public/js/quarter.js?v=aa40e008';
 import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=6d7c3e26';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=dae4cd4c';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

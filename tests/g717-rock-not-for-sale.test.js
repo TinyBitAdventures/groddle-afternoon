@@ -1,5 +1,5 @@
 /**
- * #317 (G717, The Catface): a vendor sold from an item's whole count, so the units the magic
+ * #317 (G717): a vendor sold from an item's whole count, so the units the magic
  * rock held for a full pack went with the stack, silently. The source's rock was a bag of its
  * own a store never looked in (inc_stores.js storeSell 261 counts the pack: countItemClass), so
  * a vendor lists, quotes and buys only the units in pack and bag slots (vendor.js opts.slotted,

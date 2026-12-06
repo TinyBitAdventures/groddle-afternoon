@@ -30,8 +30,8 @@ import {
   ROUTE_STOPS_SHOWN,
   signpostToward,
 } from '../public/js/map-routes.js?v=d76a3c2c';
-import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=8e2df3e8';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=d044736c';
+import { mapRoutesFeature, hopInReach, DOOR_REACH_Y } from '../public/js/features/map-routes-feature.js?v=92e00aa9';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=8ebb0dfa';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=00c80cb5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
@@ -43,7 +43,7 @@ import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=17cc101f';
 import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=e873ae20';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=4017bf44';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=482efa13';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
 import { resurrect } from '../public/js/hell.js?v=e64460bc';
 
@@ -1484,7 +1484,7 @@ describe('#104: a long route on the Map stays one short line', () => {
     // Up to two more than shown are listed whole: a count of one stop saves nothing.
     assert.deepEqual(routeStopsLine(['A', 'B', 'C', 'D', 'E']), { text: 'A → B → C → D → E', hidden: 0 });
     assert.deepEqual(routeStopsLine(['A', 'B', 'C', 'D', 'E', 'F']), { text: 'A → B → C → … 2 more stops … → F', hidden: 2 });
-    // Dr Flavius's Karnata route: 43 stops.
+    // A player's Karnata route: 43 stops.
     const stops = Array.from({ length: 43 }, (_, i) => `Street ${i + 1}`);
     stops[1] = 'Willo Let (by subway)';
     const line = routeStopsLine(stops);

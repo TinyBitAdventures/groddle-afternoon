@@ -1,5 +1,5 @@
 /**
- * Report #1013 (Dr Flavius): on each work unit given to a street project, the avatar and the texts
+ * Report #1013: on each work unit given to a street project, the avatar and the texts
  * near it (the bubble's "NN.N%", a sign's tag) drew about 183 px too high for one frame. The bubble's
  * "!" was rebuilt on every percent change and baked with Graphics.cacheAsTexture({ resolution: 8 })
  * (job-indicator.js icon()); Pixi baking a cached container in the middle of a frame misdrew that frame.
@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { createJobIndicator } from '../public/js/job-indicator.js?v=68e2a41d';
+import { createJobIndicator } from '../public/js/job-indicator.js?v=b3c85c83';
 import { rimArtParts } from '../public/js/enter-chooser.js?v=b366c26e';
 
 const root = join(import.meta.dirname, '..');

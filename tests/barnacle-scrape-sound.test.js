@@ -1,5 +1,5 @@
 /**
- * #310 (The Catface, Squatter's Quag): the scrape sound came only after the scrape was done. In
+ * #310 (a player, Squatter's Quag): the scrape sound came only after the scrape was done. In
  * Glitch the skill package announced the Scraper's class sound when the scrape began and stopped it
  * when it ended (players/inc_skill_packages.js 388, 424; mortar_barnacle.js 347 runSkillPackage
  * with the scraper as tool_item), and the barnacle's own BARNACLE_IS_RELEASED played at the end
@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { actionLoopFor } from '../public/js/sound-moments.js?v=3c397ba9';
-import { sfxFor } from '../public/js/features/resource-nodes-feature.js?v=b7e112f5';
+import { sfxFor } from '../public/js/features/resource-nodes-feature.js?v=abccec38';
 
 describe('#310 scraping sounds from the start', () => {
   it('the Scraper sound loops for the whole scrape of a barnacle or an ice knob', () => {
