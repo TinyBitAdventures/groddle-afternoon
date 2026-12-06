@@ -134,12 +134,13 @@ import {
   renameBag,
   roomFor,
   saleBags,
+  slotsFilled,
   takeBag,
   takesNoSlot,
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=831d28e1';
+} from '../pack-slots.js?v=9add268f';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=4fd24b95';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -1041,6 +1042,11 @@ export const bagsFeature = {
 
   packRoom(classTsid, count, engine) {
     return roomFor(engine?.inv || {}, slice.prefs, String(classTsid || ''), count, opts());
+  },
+
+  /** #1027: the new slots `count` more of a class fill (pack-slots.js slotsFilled; the vendor's Buy button). */
+  packSlotsFilled(classTsid, count, engine) {
+    return slotsFilled(engine?.inv || {}, slice.prefs, String(classTsid || ''), count, opts());
   },
 
   packMove(from, to, engine) {

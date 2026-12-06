@@ -32,6 +32,8 @@ import { decoCovers } from './barnacle-walls.js?v=50df3ab2';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=a946142d';
+import { STREET_INDEX } from './street-loader.js?v=27d96846';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';
 
@@ -1174,6 +1176,29 @@ export const SOIL_FOOTPRINT = 120;
 export const SOIL_STEADY_FLOOR = Object.freeze({ maxSlope: 0.25, ledgeRun: 0, edgeDrop: 12, keep: true });
 
 /**
+ * #1029 (R2, G727 left): a planned shrine stands on flat ground. The planner put Ounaas Means' shrine
+ * on the curved top of a fallen trunk (a 0.29 line with the floor 6,000 px wide under it), one end of
+ * the shrine 21 px over the air; Glitch had it on the ground near x 4387. Shrines are drawn level, so
+ * on a sloped or bumpy line an end hangs or sinks: 21 planned shrines did (12 with an end more than
+ * 18 px off their floor). Austin 2026-12-05: "the slope rule now, exact spots later". A planned
+ * shrine is flat when the floor under its whole footprint (PLACEMENT_FOOTPRINTS.shrine) stays within
+ * SHRINE_FLAT_PX of its foot (floorUnevenUnder), and on the ground when no floor lies under it (a
+ * trunk top or ledge has one: the spot's `under`). One that is not both moves, at its group's turn,
+ * to the nearest free flat ground spot (else the nearest flat one), as a tree moves off a ledge in
+ * its crown (planStreetPlacements `shrineMoved`), never to a spot the planner takes only when nothing
+ * else is left (behind a tree's art, a door) worse than its own, nor into a planned tree's, bed's or
+ * vendor's room. One already flat on a ledge or deck moves down only to ground it takes without
+ * crowding the groups after it, else stays (`shrineKept`: Revdyo Rake, whose Piggies walk all its
+ * ground; 6 streets). A shrine pinned from a picture never moves.
+ */
+export const SHRINE_FLAT_PX = 18;
+
+/** PURE: whether a planner spot holds a shrine flat (#1029: its footprint's floor within SHRINE_FLAT_PX). */
+export function shrineFlatAt(platforms, spot, footprint = PLACEMENT_FOOTPRINTS.shrine) {
+  return floorUnevenUnder(platforms, spot, footprint / 2) <= SHRINE_FLAT_PX;
+}
+
+/**
  * Big things stand on level ground (the placements audit, 2026-11-12): the planner had a Street
  * Spirit on a 1.38 slope (Mullat), a mailbox on 1.78 against Saani Shim's rock face and a Bean Tree
  * standing into Anrasan Glance's cliff. Of the rocks players' 2012 snaps show, 98.5% stand on a
@@ -2011,6 +2036,44 @@ function isClickFixture(fixture) {
   return fixture?.click === true || /^(signpost|door|mailbox|stone):/.test(fixture?.key || '');
 }
 /**
+ * #1034 (R2): no two nodes stand on each other, and none in a Street Spirit's walk. Glitch gives no
+ * rock spots for Ajiboo Hood, so the planner set its Metal Rock and a Sparkly Rock 85 px apart though
+ * 138 and 143 px wide, and both in the 200 px the Hardware Vendor (a Groddle Street Spirit) paces left
+ * of its spot (street-spirits.js paceRange): spacing was only a rank, and only the vendor's spot was
+ * kept clear. After a node group is planned (rocks and the resource nodes, nodeArtBox), a planned node
+ * whose art box reaches more than NODE_OVERLAP_PX into another node's (planned, measured or on a wall)
+ * or into a pacing spirit's walk (vendorPaceBlock) moves to the nearest free spot clear of both, as a
+ * rock moves into reach (its old spot a ghost, planStreetPlacements `nodeMoved`). Nodes the snaps or
+ * pictures show (fixed) never move.
+ */
+export const NODE_OVERLAP_PX = 10;
+
+/** PURE: whether two boxes { l, r, t, b } reach more than NODE_OVERLAP_PX into each other both ways. */
+export function boxesOverlap(a, b, px = NODE_OVERLAP_PX) {
+  return Math.min(a.r, b.r) - Math.max(a.l, b.l) > px && Math.min(a.b, b.b) - Math.max(a.t, b.t) > px;
+}
+
+/**
+ * PURE: the box a planned vendor sweeps (#1034): a Groddle Street Spirit on its floor paces paceRange
+ * from its spot (street-spirits-feature makePacer), so its whole walk, its body wide
+ * (PLACEMENT_FOOTPRINTS.vendor x PLACEMENT_HEIGHTS.vendor) and 20 px either way up and down; another
+ * region's spirit stands still (its spot's box). null without a spot.
+ */
+export function vendorPaceBlock(platforms, point, { hubId = null, worldW = Infinity } = {}) {
+  if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return null;
+  const w = PLACEMENT_FOOTPRINTS.vendor;
+  const h = PLACEMENT_HEIGHTS.vendor;
+  let range = null;
+  if (spiritVariantForHub(hubId) === 'groddle') {
+    const run = floorRun(platforms, point.x, point.y);
+    range = paceRange({ x: point.x, floorLeft: run.left, floorRight: run.right, worldW }, GRODDLE_PACE);
+  }
+  const left = range ? range.left : point.x;
+  const right = range ? range.right : point.x;
+  return { l: left - w / 2, r: right + w / 2, t: point.y - h - 20, b: point.y + 20, ...(range ? { pace: range } : {}) };
+}
+
+/**
  * R43 (#680): a planned rock's or node's art box [w, h] for the street furniture planned after it
  * (null: none kept). The `planned`-th planned rock by the shape rockSpawnPlan draws it in (the rocks
  * request's `art`, rockShapeFor on its spot's room), a node by FRONT_BOXES; a Salmon swims and a
@@ -2395,7 +2458,7 @@ function scaledDistance(a, b, verticalScale = 1.75) {
 export function planStreetPlacements(
   platforms,
   requests,
-  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true } = {}
+  { worldW = 2500, seed = '', reserved = [], tsid = seed, unreached = unreachedFloorsFor(tsid), plainUnreached = plainUnreachedFloorsFor(tsid), reseat = true, crownLedges = true, shrineGround = true, nodesClear = true, hubId = STREET_INDEX.streets?.[tsid]?.hubId ?? null } = {}
 ) {
   const candidates = buildPlatformCandidates(platforms, { worldW, seed, unreached, plainUnreached });
   // Front decos (frontDecoCovers) keep nothing clear; they only rank the spots they hide.
@@ -2457,6 +2520,15 @@ export function planStreetPlacements(
   const crownMoved = [];
   const crownLeft = [];
   const pinMoved = [];
+  // #1029: planned shrines moved off a sloped line or a trunk top ({ key, index, from, flatOnly? }).
+  const shrineMoved = [];
+  const shrineKept = [];
+  // #1034: planned nodes moved off another node or a spirit's walk ({ key, index, from, onto }), and any left (no clear spot).
+  const nodeMoved = [];
+  const nodeLeft = [];
+  // #1034: every node's art box so far ({ point, box }: measured, on a wall or planned, where it stands), and the pacing vendors' walks.
+  const nodeBoxes = fixtures.filter((f) => /^node:/.test(f.key || '') && f.block).map((f) => ({ point: f, box: f.block }));
+  const paceBlocks = [];
   // A moved quoin hangs over its floor: later groups may stand under it, so only the others are kept clear.
   const crowdsReachMoved = (candidate, clearance) => reachMoved.some((m) => !isQuoinGroup(m.key) && scaledDistance(candidate, m) < Math.max(1, clearance + m.clearance));
   // The spots the groups after a request (by its index) up to REACH_LOOKAHEAD_END take when nothing moves into reach.
@@ -2465,7 +2537,7 @@ export function planStreetPlacements(
     if (!lookahead) {
       const end = (requests || []).findIndex((r) => r?.key === REACH_LOOKAHEAD_END);
       const base = end > requestIndex
-        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false })
+        ? planStreetPlacements(platforms, requests.slice(0, end + 1), { worldW, seed, reserved, tsid, unreached, plainUnreached: null, reseat, crownLedges: false, shrineGround: false, nodesClear: false, hubId })
         : null;
       lookahead = { base, end };
     }
@@ -2836,6 +2908,147 @@ export function planStreetPlacements(
       delete point.afloat;
       canopies.push(canopyOf(point));
     }
+    // #1034: a planned node on another node's box or in a pacing spirit's walk moves now to the nearest
+    // free spot clear of both: ranked first by what the loop takes only when nothing else is left
+    // (tierOf's 4 and up) and room, then the big scenery's spots after it (laterSpots), then crowding,
+    // then nearness. Its old spot stays taken (a ghost), so the groups after it are planned as before
+    // but where they would crowd it (REACH_MOVED_TIER). One with no clear spot left stays (`nodeLeft`).
+    const nodeGroup = nodesClear && (request.key === 'rocks' || (request.key.startsWith('resource:') && !/npc_salmon|npc_firefly/.test(request.key)));
+    if (nodeGroup) {
+      let planned = 0;
+      const boxAt = (spot, i) => {
+        const size = nodeArtBox(request, spot, i, tsid);
+        if (!size) return null;
+        return { l: spot.x - size[0] / 2, r: spot.x + size[0] / 2, t: spot.y - size[1], b: spot.y };
+      };
+      const own = [];
+      for (const point of groups[request.key]) {
+        if (!point) continue;
+        const box = point.fixed
+          ? (point.block || boxAt(point, -1))
+          : boxAt(point, planned);
+        own.push({ point, planned: point.fixed ? -1 : planned, box });
+        if (!point.fixed) planned += 1;
+      }
+      const clash = (box, self) => box && (paceBlocks.some((b) => boxesOverlap(box, b))
+        || nodeBoxes.some((n) => n.box && boxesOverlap(box, n.box))
+        || own.some((n) => n !== self && n.box && boxesOverlap(box, n.box)));
+      let later = null;
+      const fitOf = fits.get(request.key) || null;
+      for (const [index, point] of groups[request.key].entries()) {
+        const self = own.find((n) => n.point === point);
+        if (!point || point.fixed || !self || !clash(self.box, self)) continue;
+        if (!later) later = laterSpots(requestIndex);
+        let best = null;
+        let bestRank = null;
+        let bestBox = null;
+        for (const c of pool) {
+          if (used.has(c.id) || c.item === false || !steadyAt(c) || measuredQuoin?.(c)) continue;
+          // Only a spot the loop would take while others are left: none covering a fixture, behind a
+          // floor or the front art, steep, on branch art, in a pen or out of its zone (tierOf's 4 and
+          // up), none only a triple jump lands on, and for the nodes #490 reseats, one it would take.
+          if ((plainUnreached && c.plainOut) || tierOf(c, 2) >= 4) continue;
+          if (fitOf && (!fitOf.fit(c) || hiddenBehindFront(c, request.key, fronts))) continue;
+          const box = boxAt(c, self.planned);
+          if (!box || clash(box, self)) continue;
+          let near = 2;
+          for (const o of [...occupied, ...reachMoved]) {
+            if (o === point || o.ghost) continue;
+            near = Math.min(near, scaledDistance(c, o) / Math.max(1, clearance + o.clearance));
+          }
+          const cramped = footprint > 0 && (c.room || 0) < Math.min(footprint, point.room || footprint) ? 1 : 0;
+          const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
+          const rank = [cramped, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
+          if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
+          best = c;
+          bestRank = rank;
+          bestBox = box;
+        }
+        if (!best) {
+          nodeLeft.push({ key: request.key, index });
+          continue;
+        }
+        const ghost = { ...point, ghost: true };
+        const at = occupied.indexOf(point);
+        if (at >= 0) occupied[at] = ghost;
+        ghosts.set(point, ghost);
+        reachMoved.push(point);
+        used.add(best.id);
+        nodeMoved.push({ key: request.key, index, from: { x: point.x, y: point.y } });
+        Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
+        if (best.afloat) point.afloat = true;
+        else delete point.afloat;
+        self.box = bestBox;
+      }
+      nodeBoxes.push(...own);
+    }
+    // #1029: a planned shrine on a sloped line or a trunk top (shrineFlatAt, `under`) moves now to the
+    // nearest free spot on flat ground (flat with a floor under it when no ground is flat), ranked first
+    // by what the loop takes only when nothing else is left (tierOf's 4 and up) and room, then the big
+    // scenery's spots after it (laterSpots), then crowding, then nearness. Its old spot stays taken (a
+    // ghost), so the groups after it are planned as before but where they would crowd it (REACH_MOVED_TIER).
+    if (shrineGround && request.key === 'shrine') {
+      const flat = new Map();
+      const flatAt = (c) => {
+        if (!flat.has(c.id)) flat.set(c.id, shrineFlatAt(platforms, c, footprint));
+        return flat.get(c.id);
+      };
+      let later = null;
+      for (const [index, point] of groups.shrine.entries()) {
+        if (!point || point.fixed) continue;
+        const at = pool.find((c) => c.id === point.id);
+        if (!at || (!((at.under || 0) > 0) && flatAt(at))) continue;
+        if (!later) later = laterSpots(requestIndex);
+        let best = null;
+        let bestRank = null;
+        // Never to a spot the loop takes only when nothing else is left (tierOf's 4 and up) worse than its own.
+        const ownTier = Math.floor(tierOf(at, 2) / 4);
+        // A shrine already flat on a floor over another (a ledge or deck) moves down only to ground it can
+        // take without crowding the groups after it (Revdyo Rake's Piggies walk all its ground): else it stays.
+        const flatPerch = flatAt(at);
+        for (const c of pool) {
+          if (used.has(c.id) || c.item === false || !flatAt(c) || Math.floor(tierOf(c, 2) / 4) > ownTier) continue;
+          if (flatPerch && ((c.under || 0) > 0 || later.some((o) => (PLACEMENT_HEIGHTS[o.key] || ANIMAL_PATROL[o.key]) && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)))) continue;
+          let near = 2;
+          let big = false;
+          for (const o of [...occupied, ...reachMoved]) {
+            if (o === point || o.ghost) continue;
+            const r = scaledDistance(c, o) / Math.max(1, clearance + o.clearance);
+            near = Math.min(near, r);
+            // Never into the room of the big scenery already planned (Batre Yrarg's tree over its shrine).
+            if (r < 1 && PLACEMENT_HEIGHTS[o.key]) big = true;
+          }
+          if (big) continue;
+          const cramped = footprint > 0 && (c.room || 0) < footprint ? 1 : 0;
+          // The walking animals too: they walk the ground a shrine moves down to (Revdyo Rake's Piggies took the vendor's stall).
+          const crowdsLater = later.some((o) => (PLACEMENT_HEIGHTS[o.key] || ANIMAL_PATROL[o.key]) && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
+          const rank = [(c.under || 0) > 0 ? 1 : 0, Math.floor(tierOf(c, 2) / 4) + cramped, crowdsLater, tierOf(c, near), Math.hypot(c.x - point.x, c.y - point.y)];
+          if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
+          best = c;
+          bestRank = rank;
+        }
+        // The spot it was planned on stays when nothing flatter is left (a perch only for a sloped perch).
+        if (!best) {
+          if (flatPerch) shrineKept.push({ key: 'shrine', index });
+          continue;
+        }
+        const ghost = { ...point, ghost: true };
+        occupied[occupied.indexOf(point)] = ghost;
+        ghosts.set(point, ghost);
+        reachMoved.push(point);
+        used.add(best.id);
+        shrineMoved.push({ key: 'shrine', index, from: { x: point.x, y: point.y }, ...(bestRank[0] ? { flatOnly: true } : {}) });
+        for (const list of [perches, steep, branch, blocked]) {
+          const k = list.findIndex((e) => e.key === 'shrine' && e.index === index);
+          if (k >= 0) list.splice(k, 1);
+        }
+        if ((best.under || 0) >= footprint) perches.push({ key: 'shrine', index });
+        if (covers.has(best.id)) blocked.push({ key: 'shrine', index, fixture: covers.get(best.id).key });
+        Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
+        if (best.afloat) point.afloat = true;
+        else delete point.afloat;
+      }
+    }
     let plannedIndex = 0;
     for (const point of groups[request.key]) {
       if (!point || point.fixed) continue;
@@ -2844,6 +3057,64 @@ export function planStreetPlacements(
       if (!size) continue;
       for (const at of ghosts.has(point) ? [point, ghosts.get(point)] : [point]) {
         nodeArt.push({ ...at, block: { l: at.x - size[0] / 2, r: at.x + size[0] / 2, t: at.y - size[1], b: at.y } });
+      }
+    }
+    // #1034: a planned vendor's walk (a Groddle Street Spirit paces from its spot), kept clear of every node after it.
+    // A vendor whose walk would cross a node that never moves (measured on the snaps or pictures: Hellinum
+    // Dum's Ice Nubbins) moves first, to the nearest free spot whose walk is clear and that the loop would
+    // take while others are left (tierOf under 4); with none (Hellinum Dum: the front snow covers every other floor) it keeps its own (`nodeLeft`).
+    if (nodesClear && request.key === 'vendor') {
+      const still = nodeBoxes.map((n) => n.box);
+      for (const [key, pts] of fixedOf) {
+        if (key !== 'rocks' && !(key.startsWith('resource:') && !/npc_salmon|npc_firefly/.test(key))) continue;
+        for (const p of pts) {
+          const size = p.block ? null : (key === 'rocks' ? [PLACEMENT_FOOTPRINTS.rocks, PLACEMENT_HEIGHTS.rocks] : FRONT_BOXES[key]);
+          still.push(p.block || (size ? { l: p.x - size[0] / 2, r: p.x + size[0] / 2, t: p.y - size[1], b: p.y } : null));
+        }
+      }
+      const crosses = (block) => block && still.some((b) => b && boxesOverlap(block, b));
+      let later = null;
+      for (const [index, point] of groups.vendor.entries()) {
+        if (!point) continue;
+        let block = vendorPaceBlock(platforms, point, { hubId, worldW });
+        if (!point.fixed && crosses(block)) {
+          if (!later) later = laterSpots(requestIndex);
+          let best = null;
+          let bestRank = null;
+          let bestBlock = null;
+          for (const c of pool) {
+            // Only a spot the loop would take while others are left (tierOf under 4: not behind the front art, a fixture clear).
+            if (used.has(c.id) || c.item === false || !steadyAt(c) || tierOf(c, 2) >= 4) continue;
+            let near = 2;
+            for (const o of [...occupied, ...reachMoved]) {
+              if (o === point || o.ghost) continue;
+              near = Math.min(near, scaledDistance(c, o) / Math.max(1, clearance + o.clearance));
+            }
+            const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
+            const cramped = footprint > 0 && (c.room || 0) < footprint ? 1 : 0;
+            const rank = [cramped, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
+            if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
+            const b = vendorPaceBlock(platforms, c, { hubId, worldW });
+            if (crosses(b)) continue;
+            best = c;
+            bestRank = rank;
+            bestBlock = b;
+          }
+          if (best) {
+            const ghost = { ...point, ghost: true };
+            const at = occupied.indexOf(point);
+            if (at >= 0) occupied[at] = ghost;
+            ghosts.set(point, ghost);
+            reachMoved.push(point);
+            used.add(best.id);
+            nodeMoved.push({ key: 'vendor', index, from: { x: point.x, y: point.y } });
+            Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
+            if (best.afloat) point.afloat = true;
+            else delete point.afloat;
+            block = bestBlock;
+          } else nodeLeft.push({ key: 'vendor', index });
+        }
+        if (block) paceBlocks.push(block);
       }
     }
     // G1236: a planned shrine, vendor or piece of street furniture is a thing players click, kept
@@ -2859,7 +3130,7 @@ export function planStreetPlacements(
   }
 
   const seated = seatOnFloor(groups, requests, platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, seated };
 }
 
 /**

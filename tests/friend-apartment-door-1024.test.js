@@ -15,8 +15,11 @@
  * - A small tower beside that door (js/apartment-tower-look.js towerMark: the Home window's tower
  *   picture, Tiny Speck's decos) only while they hold one.
  * - The site sends the apartment on the home street's answer (groddle-afternoon-site src/HomeStreet.php
- *   `apartment`, src/Quarter.php apartmentFor), and keeps it back from one who may not read the owner's
- *   hidden door name (nameShownTo), as a blocked player gets no home street at all.
+ *   `apartment`, src/Quarter.php apartmentFor), and (#1026, Austin 2026-12-05: "A hidden apartment should
+ *   not display a travel option from their house front door") keeps it back from everyone but the owner
+ *   while they hide their name on its door, buddies and key holders too; a blocked player gets no home
+ *   street at all. The lot's sign and the door are hidden apart (each its own show_name), and the home
+ *   street signpost's Quarter arm follows the lot's the same way (src/Quarter.php lotFor).
  *
  * Run: node --test tests/friend-apartment-door-1024.test.js
  */
@@ -29,10 +32,10 @@ import { join } from 'node:path';
 
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=4b720bd4';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=e7da4f2b';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ff07c3e';
-import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=610baa9c';
+import { homeStreetMpFeature, VISIT_DOOR_CLASS } from '../public/js/features/home-street-mp-feature.js?v=4a9f7afe';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=b9560604';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4200e12f';
+import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=3132eb5a';
 import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=066b6528';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=fa8639ab';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=27d96846';
@@ -261,7 +264,7 @@ const skipDb = (!HAS_SITE && 'no site repo')
   || (!existsSync(join(engineDir, 'src/Minn/Autoloader.php')) && 'Minn Engine not found (set MINN_ENGINE_DIR)')
   || (!reachable && 'no MariaDB to make a throwaway database on (set GRODDLE_TEST_MYSQL)');
 
-describe('the site tells a visitor the apartment, unless its door hides the owner\'s name from them (HomeStreet `apartment`)', { skip: skipDb }, () => {
+describe('the site tells a visitor the apartment, unless its owner hides their name on its door (HomeStreet `apartment`)', { skip: skipDb }, () => {
   let r;
   before(() => {
     r = JSON.parse(execFileSync(PHP, [...phpArgs, join(root, 'tests/fixtures/quarter/friend-apartment-door.php'), engineDir, SITE_DIR, pub, db.host, db.user, db.pass], { timeout: 60000 }).toString());
@@ -280,14 +283,43 @@ describe('the site tells a visitor the apartment, unless its door hides the owne
     for (const as of [7, 9, 10, 11, 12]) assert.equal(r.street[11][as].quarter, null, 'no Quarter lot: still no sign arm');
   });
 
-  it('a hidden name on the door: to Ada, her buddy and her apartment key\'s holder only; the Quarter lot as before', () => {
+  it('a hidden name on the door (#1026, Austin 2026-12-05): to Ada only, no buddy or key exception; the Quarter lot as before', () => {
     assert.deepEqual(r.street[7][7].apartment, ada, 'the owner');
-    assert.deepEqual(r.street[7][10].apartment, ada, 'Ada on her buddy list');
-    assert.deepEqual(r.street[7][12].apartment, ada, 'her apartment\'s key');
+    assert.equal(r.street[7][10].apartment, null, 'Ada on her buddy list: no way there');
+    assert.equal(r.street[7][12].apartment, null, 'her apartment\'s key: no way there');
     assert.equal(r.street[7][8].apartment, null, 'a stranger');
-    assert.equal(r.street[7][9].apartment, null, 'her house key is not her apartment\'s');
+    assert.equal(r.street[7][9].apartment, null, 'her house key');
     assert.equal(r.street[7][11].apartment, null);
-    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[7][as].quarter, { street: 'GQRMM1200BLOCK1', lot: 1205 });
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[7][as].quarter, { street: 'GQRMM1200BLOCK1', lot: 1205 }, 'her lot\'s sign shows her name');
+  });
+
+  it('the buddy and the key-holder still read her hidden name on the door itself (nameShownTo, not ruled on)', () => {
+    assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: true, 11: false, 12: true, 13: false });
+  });
+
+  it('#1026 the other way round: Gus hides his name on his lot only; his apartment still has its way, his lot\'s arm is his own', () => {
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[13][as].apartment, { street: GT2, lot: 270 }, `as ${as}`);
+    assert.deepEqual(r.street[13][13].quarter, { street: 'GQRMM1200BLOCK1', lot: 1215 }, 'the owner keeps his own arm');
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.equal(r.street[13][as].quarter, null, `no arm to a hidden lot as ${as} (lotFor)`);
+  });
+
+  it('#1026 the rows: each home\'s name by its own show_name (a buddy still reads a hidden one, not ruled on)', () => {
+    assert.equal(r.block[8][1205], 'Zz Ada', 'Ada\'s lot sign shows her name though her door hides it');
+    assert.equal(r.floor[8][260], null, 'her door hides it from a stranger');
+    assert.equal(r.block[8][1215], null, 'Gus\'s lot sign hides his name from a stranger');
+    assert.equal(r.floor[8][270], 'Zz Gus', 'his door shows it');
+    assert.equal(r.block[10][1215], 'Zz Gus', 'a buddy reads a hidden lot name (nameShownTo)');
+    assert.equal(r.floor[10][260], 'Zz Ada', 'and a hidden door name');
+    assert.equal(r.block[13][1215], 'Zz Gus', 'the owner his own');
+  });
+
+  it('#1026 the look route changes only the kind asked: the door and the lot sign are hidden and shown apart', () => {
+    assert.deepEqual(r.look, [
+      { kind: 'apartment', showName: true, rows: { apartment: 1, lot: 1 } },
+      { kind: 'lot', showName: false, rows: { apartment: 1, lot: 0 } },
+      { kind: 'apartment', showName: false, rows: { apartment: 0, lot: 0 } },
+      { kind: 'lot', showName: true, rows: { apartment: 0, lot: 1 } },
+    ]);
   });
 
   it('no apartment: null (never what was paid)', () => {

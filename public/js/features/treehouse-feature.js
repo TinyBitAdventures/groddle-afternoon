@@ -22,8 +22,8 @@
  * treehouseQa, treehouseQuarter ('' | 'loading' | 'ready' | 'failed'), treehouseLots.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=79571c03';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=4c7bccf8';
+import { loadDecoManifest } from '../street-render.js?v=a75e5728';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=87a5f325';
 import { registerDraftStreets, isDraftStreet } from '../street-loader.js?v=27d96846';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {

@@ -84,10 +84,10 @@ import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=d7c4e3ec';
 import { emblemCostFor } from '../shrines.js?v=fce7a972';
 import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=0b365984';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=4a94026a';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=dcc683d2';
 import { isPoisoned } from '../tree-poison.js?v=909e3004';
-import { furnitureSize } from '../home-decor.js?v=28555b3b';
-import { playPotionBottle } from '../potion-bottle-fx.js?v=1832420f';
+import { furnitureSize } from '../home-decor.js?v=e631d695';
+import { playPotionBottle } from '../potion-bottle-fx.js?v=a150c090';
 import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=612c749b';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -147,14 +147,14 @@ import {
   usePotion,
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { patchesFeature } from './patches-feature.js?v=92d2a638';
-import { homesFeature } from './homes-feature.js?v=e7da4f2b';
-import { streetTreeIndex } from './tree-death-feature.js?v=82aa440f';
-import { questRoomConverse } from './quest-instances-feature.js?v=4772beed';
+import { patchesFeature } from './patches-feature.js?v=755f2623';
+import { homesFeature } from './homes-feature.js?v=b9560604';
+import { streetTreeIndex } from './tree-death-feature.js?v=a5209b1f';
+import { questRoomConverse } from './quest-instances-feature.js?v=93398b1f';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4fd24b95';
-import { anchorBottomCentre } from '../sprite-feet.js?v=3e376839';
+import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const POTIONS_FEATURE_ID = 'potions';

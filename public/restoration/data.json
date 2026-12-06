@@ -2322,9 +2322,9 @@
   ]
  },
  "badges": {
-  "total": 669,
+  "total": 670,
   "officialArt": 661,
-  "reimaginedArt": 8
+  "reimaginedArt": 9
  },
  "skills": {
   "total": 110,
@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1094,
-  "sharp": 1091
+  "items": 1096,
+  "sharp": 1093
  },
  "imagination": {
   "total": 275,
@@ -2671,7 +2671,14 @@
       ]
      }
     ],
-    "badges": [],
+    "badges": [
+     {
+      "id": "gx_tree_lighter",
+      "name": "Tree Lighter",
+      "desc": "Helped raise, trim and light the Glitchmas Tree in Groddle Forest Junction.",
+      "icon": "/assets/badges/gx_tree_lighter.webp"
+     }
+    ],
     "secret": 1,
     "play": "../play/?autostart=1&fresh=1&resetgame=1&questoffer=off&season=glitchmas&seasondemo=1&practice=1"
    },
@@ -2797,115 +2804,135 @@
   ]
  },
  "release": {
-  "game": "0.95.0",
-  "deployed": "2026-12-05"
+  "game": "0.96.0",
+  "deployed": "2026-12-06"
  },
  "git": {
-  "commits": 5355,
+  "commits": 5422,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "kind": "fix",
-    "text": "The Play here screen keeps clear of the phone's status bar through --safe-t (wake1205)"
+    "text": "no seam where Marylpole Mount Quarter, 1200 block ends: the bank, grass and stones meet"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "The ghost hunt measures Revdyo Rake's shrine where the street really has it"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Marylpole Mount Quarter, 1200 block's dirt bank and grass run on past its end"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Moved shrines, rocks and nodes keep off the front art, the trees and the Piggies' ground"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Draw a hidden lot's house from its sprite alone on a visit (#1026)"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "The Glitchmas Tree meets the game's guard tests (G1375)"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Enter, E or Act on a garden tends it again"
    },
    {
     "date": "2026-12-05",
     "kind": "fix",
-    "text": "The roof hatch anchors through anchorBottomCentre (small1205)"
+    "text": "Rocks and nodes no longer stand on each other or in a Street Spirit's walk"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Shrines stand on flat ground, never tilted on a slope or a trunk top"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "\"A too-guilty mind\" shows the Tree Poison bottle, not a blank chip"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Sniffing or tasting a Piggy Plop shows its line on screen"
    },
    {
     "date": "2026-12-05",
     "kind": "new",
-    "text": "The Enter chooser shows which things have locked actions"
+    "text": "17 more street ends (1,330)"
    },
    {
     "date": "2026-12-05",
     "kind": "fix",
-    "text": "A pick-up that goes into a closed bag says which bag, and Modern lights it"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Mashing jump no longer lets you fly; a jump never re-arms the coyote jump"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A thing in reach keeps its blue rim while you walk and move the mouse"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "A friend's house door leads to their apartment, and a small tower over it shows they have one"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "WebKit tests run again after Arch's woff2 1.0.3"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A Sno Cone dropped online can be bemoaned for its iMG, and melts after 30 minutes"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Le Voyage Violet plays its own music"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "96 more street ends ship from the ext5 leftovers, 36 of them as eye-reviewed exceptions to the floor reading"
+    "text": "Edge sweep reaches the subway car, hall rooms and shaded ends"
    },
    {
     "date": "2026-12-05",
     "kind": "improve",
-    "text": "A gate record says when a small step at the join went by"
+    "text": "COVER ALPHA and BACKSTOP OPEN street-end rules"
    },
    {
     "date": "2026-12-05",
     "kind": "fix",
-    "text": "The gut tubes' sides stop the avatar"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A window waiting on Play here covers the game with one Play here, on every screen"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper station signs and Subway Map, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper subway car ads, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A house entered while the window waits on Play here keeps its floor and machines"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A player's home-street house has no plaque by its door; only staff houses show the Staff one"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The phantom's heartbeat plays as loud as Glitch played it (#1022)"
+    "text": "Edge sweep reaches party spaces and teleporter ends"
    },
    {
     "date": "2026-12-05",
     "kind": "new",
-    "text": "Roof hatches in flat-roofed houses too, and out onto the roof with no frame at the door (#1008, #1009)"
+    "text": "Glitchmas Tree slice 3: every helper's own ornament and the String of Lights (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "5 more street ends ship: 3 with the SEAM rules, 2 as eye-reviewed exceptions to the floor reading"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "the Glitchmas Tree's canvas data says the keepsake at once; QA can set one in a room (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "Glitchmas Tree slice 2: keepsakes, Tree Lighter, top helpers, Admire, Calendar and Map (G1375)"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A vendor's Max buys what fits in your pack, at most 999, and Buy says how many slots it fills"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "improve",
+    "text": "Street ends still failing with a seam at the join get the SEAM rules: NEAR STRADDLE and SEAM JOIN"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Signpost number keys sit beside their arms again when the browser has the GPU off"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "A Quarter block no longer shows every lot For Sale, your own included, when its owners load late"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "new",
+    "text": "19 more street ends ship from the ext6 leftovers, cleared by OWN COLOURS, ANY SCREEN"
    }
   ]
  },
- "tests": 1976,
- "generatedAt": "2026-12-05"
+ "tests": 1989,
+ "generatedAt": "2026-12-06"
 }

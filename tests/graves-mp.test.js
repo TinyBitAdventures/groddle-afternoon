@@ -36,7 +36,7 @@ class FakeImage {
 const PIXI = loadPixi();
 globalThis.PIXI = PIXI;
 globalThis.Image = FakeImage;
-const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=0f42b75e');
+const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=4dcac864');
 installPixiFixes(PIXI);
 
 const {
@@ -53,10 +53,10 @@ const {
 const { createHellState, croak, resurrect } = await import('../public/js/hell.js?v=e64460bc');
 const { normalizeHellTicketsState, remoteGraveVisit } = await import('../public/js/hell-tickets.js?v=ecefb248');
 const { createQuestState } = await import('../public/js/quests.js?v=dff270f6');
-const { hellFeature } = await import('../public/js/features/hell-feature.js?v=afd1f4fd');
-const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=02aaec90');
-const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=a3409c8a');
-const { FEATURES } = await import('../public/js/features/index.js?v=7a9d91d3');
+const { hellFeature } = await import('../public/js/features/hell-feature.js?v=00c80cb5');
+const { hellTicketsFeature } = await import('../public/js/features/hell-tickets-feature.js?v=1b612d30');
+const { gravesMpFeature } = await import('../public/js/features/graves-mp-feature.js?v=f1fa472c');
+const { FEATURES } = await import('../public/js/features/index.js?v=0a43d35d');
 
 const STREET = 'GLI2V0UN7RD1T2J';
 const HELL_ONE = 'GA5PPFP86NF2FOS';

@@ -38,9 +38,9 @@ import {
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=236e0f1e';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { addQuarterBoard } from '../public/js/street-render.js?v=79571c03';
+import { addQuarterBoard } from '../public/js/street-render.js?v=a75e5728';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=0230b429';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ff07c3e';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4200e12f';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -243,7 +243,7 @@ describe('one lot per player across blocks (pols_canBuy has_other)', () => {
     const engine = fakeEngine(block, { mode: 'multiplayer', client });
     const savedDoc = globalThis.document;
     const savedFetch = globalThis.fetch;
-    globalThis.document = { baseURI: 'https://example.test/play/online/' };
+    globalThis.document = { baseURI: 'https://example.test/play/online/', createElement: () => ({ getContext() {} }) };
     // The site's GET quarter/<street>: nobody on this block yet, and you hold 1105 on the other.
     globalThis.fetch = async () => ({ status: 200, ok: true, headers: { get: () => null }, json: async () => ({ street: block.tsid, lots: [], mine: { street: 'GQRMM1100BLOCK1', lot: 1105 } }) });
     try {
@@ -299,10 +299,15 @@ describe('the site: one lot across blocks and the owner\'s lot (src/Quarter.php,
     // visitors), one of each kind: `mine` the block's kind, `held` both.
     assert.match(q, /'mine' => \$held\[self::kindOf\(\$json\)\], 'held' => \$held/);
     // The home street's arm: the Quarter lot only, never an apartment (Austin 2026-12-01, #854).
-    const held = q.slice(q.indexOf('public static function held('), q.indexOf('public static function heldRow('));
+    // (The slice ends at the next function: apartmentFor, #1024, sits between held and heldRow.)
+    const from = q.indexOf('public static function held(');
+    const held = q.slice(from, q.indexOf('public static function', from + 1));
     assert.match(held, /\$row = self::heldRow\(\$db, \$id, self::KIND_LOT\);/);
     assert.doesNotMatch(held, /KIND_APARTMENT/, 'the home street\'s arm: the Quarter lot only');
     assert.match(q, /public static function held\(Db \$db, int \$id\): \?array/);
-    assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::held\(\$db, \$owner\),/);
+    // #1026: the arm reads lotFor (the lot, kept back from visitors while its sign hides the name).
+    const lotFor = q.slice(q.indexOf('public static function lotFor('), q.indexOf('public static function', q.indexOf('public static function lotFor(') + 1));
+    assert.match(lotFor, /self::placeFor\(\$db, \$owner, \$me, self::KIND_LOT\)/);
+    assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::lotFor\(\$db, \$owner, \$me\),/);
   });
 });

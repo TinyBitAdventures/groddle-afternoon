@@ -22,7 +22,7 @@ import {
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, extensionFile, fileHash, isLedge, joinLift, layerJoinLift, readGate, shipsExtension } from '../tools/street-ext/build.mjs';
 import { GATE_SCREENS, GATE_SCREENS_BEFORE_RAIL, verdict } from '../tools/street-ext/gate.mjs';
 import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, knownFor } from '../tools/edge-sweep/score.mjs';
-import { edgeMirrorGroundY } from '../public/js/street-render.js?v=79571c03';
+import { edgeMirrorGroundY } from '../public/js/street-render.js?v=a75e5728';
 import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
 
 const root = join(import.meta.dirname, '..');
@@ -304,7 +304,7 @@ describe('drawing it (street-render buildStreetView)', () => {
 /** buildStreetView over the fake Pixi tests/missing-decos-gap.test.js uses (no GPU: no filters, fade or mirrors). */
 async function buildFake(tsid, streetExt) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=79571c03');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=a75e5728');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...layer }) => layer) };
   return { view: buildStreetView(s, globalThis.PIXI, { available: manifest, streetExt }) };
@@ -437,6 +437,20 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.deepEqual(verdict(tinted).fails, ['austin:foreign']);
     tinted.austin.after.foreign = FOREIGN_MIN / 2;
     assert.equal(verdict(tinted).pass, true, 'a few new pixels are no class');
+  });
+
+  it('sweeps party spaces, rides, hall rooms, shaded ends and streets with a teleporter at the end (lane ext7)', () => {
+    // A party space sends anyone without a party back, and a walk-in teleporter at the end took the
+    // avatar to another street: the sweep waited for a camera that never came (21 never checked).
+    const src = readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8');
+    assert.match(src, /partydemo=\$\{party\.id\}/);
+    assert.match(src, /STAND_BACK = Object\.freeze\(\[30, 180, 330\]\)/);
+    assert.match(src, /if \(now && now !== t\) return 'gone';/);
+    // The subway car (a ride bought by its demo), the held-back hall rooms (&halls=1), and an END SHADE
+    // street (#914: no edge mirror, the shade alone) settle too.
+    assert.match(src, /subwaydemo=1&subwayautoplay=ride&subwayhold=1/);
+    assert.match(src, /hallHeld\(st\.tsid\) \? '&halls=1' : ''/);
+    assert.match(src, /window\.groddleQA\?\.endShade\?\.\(\)/);
   });
 
   it('gates the Social rail screen (#993: a dark block past the end showed only with the drawer as its rail)', () => {

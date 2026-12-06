@@ -46,6 +46,7 @@
  *
  * The world side is features/street-spirits-feature.js.
  */
+import { walkSurfaceY } from './walk-surface.js?v=d0535a20';
 
 export const STREET_SPIRITS_SOURCE = 'tinyspeck/glitch-GameServerJS items/street_spirit*.js (CC0)';
 
@@ -639,6 +640,24 @@ export function paceRange({ x, floorLeft = -Infinity, floorRight = Infinity, wor
   const run = Math.floor(Math.min(pace.distance, Math.max(left, right)));
   if (run < pace.minRun) return null;
   return left >= right ? { left: x - run, right: x } : { left: x, right: x + run };
+}
+
+/** #848, #1034: how far its floor runs either side of x (walking it in 2 px steps, as followFloorY), up to `reach`. */
+export function floorRun(platforms, x, y, reach = GRODDLE_PACE.distance + GRODDLE_PACE.floorInset + 20) {
+  const ends = {};
+  for (const sign of [-1, 1]) {
+    let fy = walkSurfaceY(platforms, x, y, { up: 8, down: 8 });
+    let at = x;
+    if (fy == null) return { left: x, right: x };
+    for (let d = 2; d <= reach; d += 2) {
+      const ny = walkSurfaceY(platforms, x + sign * d, fy, { up: 8, down: 8 });
+      if (ny == null) break;
+      fy = ny;
+      at = x + sign * d;
+    }
+    ends[sign < 0 ? 'left' : 'right'] = at;
+  }
+  return ends;
 }
 
 /** A street's offset into the clock, so the spirits of neighbouring streets are not in step. */

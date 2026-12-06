@@ -25,7 +25,7 @@ import {
   hasBuff,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from '../public/js/buffs.js?v=900fbab4';
+} from '../public/js/buffs.js?v=dda3a86c';
 import { accelerateActiveStudy, createSkillState, getStudyStatus, startSkillStudy } from '../public/js/skills.js?v=82eae41f';
 import { applyRewards } from '../public/js/quests.js?v=dff270f6';
 import { normalizeBuffSnapshot } from '../public/js/player-save.js?v=2986bd36';

@@ -54,15 +54,15 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=3be7988a';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
-import { ecologyForStreet } from '../street-ecology.js?v=71ba8e0f';
+import { ecologyForStreet } from '../street-ecology.js?v=2fd532d4';
 import { worldToScreen } from '../street-model.js?v=c2032552';
-import { signArmWidth } from '../street-render.js?v=79571c03';
+import { signArmWidth } from '../street-render.js?v=a75e5728';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=d40c9942';
 import { listRecipesProducing } from '../making.js?v=4c92a4b1';
 import { GIANTS } from '../shrines.js?v=fce7a972';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=3c6940ac';
+import { teleportationFeature } from './teleportation-feature.js?v=fdbf6682';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -152,7 +152,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=26d47c9e';
+} from '../street-jobs-mp.js?v=1651fbc5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { normalizeGroups } from '../groups.js?v=86392bb4';
@@ -177,7 +177,7 @@ import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=7b93d622';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=3e376839';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 
@@ -1186,7 +1186,7 @@ function finishPhase(engine, jobId) {
   const bits = [...rewardBits(paid), ...rewardBits(paidPerformance)];
   // Report #425: a solo project's divisor is its distance from the start's (js/street-jobs-solo.js).
   const d = jobDivisor(job);
-  const solo = job.kind === 'restore'
+  const solo = job.kind === 'restore' || job.kind === 'season'
     ? ''
     : `Solo amounts are 1/${d} of the original multiplayer totals, and the phase rewards scale by the same 1/${d}. ${topRewardText(job)}`;
   let title = `${job.title}: phase ${out.index + 1} of ${out.phaseCount}`;
@@ -1291,6 +1291,22 @@ function finishJob(engine, jobId, out, solo) {
     share: (p) => (shared(jobId) ? sharedShare(p) : 100),
   });
   if (job.kind === 'hall') return finishHall(engine, jobId, job, contributions, solo);
+  // G1375: a seasonal project (the Glitchmas Tree): no script, no road; its owner's hook says what changed.
+  if (job.kind === 'season') {
+    let after = '';
+    try {
+      after = external.get(jobId)?.onDone?.(engine, { jobId, out, job, byMe: !shared(jobId) || out?.finisher === true }) || '';
+    } catch (err) {
+      console.warn('season onDone', err);
+    }
+    return {
+      title: job.title,
+      steps: [
+        { text: `Hooray! The project ${job.title} has been completed! Your contributions: ${contributions}`, response: 'View Rewards' },
+        { text: after || plainText(def.completion || '') || job.title, response: 'OK' },
+      ],
+    };
+  }
   // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is planned
   // again where its members stand (features/group-hall-street-feature.js, on the level's change).
   if (job.kind === 'hallup') {
@@ -4105,7 +4121,8 @@ export const projectApi = {
     // G795: a job may bring phase classes the catalog lacks (a Tower floor's, js/home-tower.js towerFloorClass).
     const { classes: own, ...rest } = job || {};
     for (const [cls, def] of Object.entries(own && typeof own === 'object' ? own : {})) {
-      if (catalog.classes && !catalog.classes[cls] && def?.requirements) catalog.classes[cls] = def;
+      // G1375: a seasonal project's classes are its own, sized each season (re-registered at the server's scale).
+      if (catalog.classes && (!catalog.classes[cls] || rest.kind === 'season') && def?.requirements) catalog.classes[cls] = def;
     }
     if (!rest.phases?.every((p) => catalog.classes?.[p.classTsid])) return false;
     catalog.jobs[jobId] = { street: '', label: rest.label || rest.title, hub: '', connecting: [], ...rest };
@@ -4174,6 +4191,50 @@ export const projectApi = {
     const ok = cancelJob(state, jobId);
     if (ok && panelJobId === jobId) renderPanel(engine);
     return ok;
+  },
+  /**
+   * QA (G1375, solo only): set fields of a project's saved row ({ phase, got, readyAt, doneAt }) and
+   * redraw; for the seasonal QA panel's stage jumps. False online or for an unknown project.
+   */
+  qaRow(engine, jobId, patch = {}) {
+    if (!catalog?.jobs?.[jobId] || shared(jobId)) return false;
+    const row = (state.jobs[jobId] ||= normalizeStreetJobState({ jobs: { [jobId]: {} } }).jobs[jobId]);
+    if (patch.phase != null) row.phase = Math.max(0, Math.min(catalog.jobs[jobId].phases.length - 1, Math.floor(Number(patch.phase) || 0)));
+    if (patch.got) row.got = { ...patch.got };
+    if (patch.readyAt != null) row.readyAt = Math.max(0, Number(patch.readyAt) || 0);
+    if (patch.doneAt != null) row.doneAt = Math.max(0, Number(patch.doneAt) || 0);
+    if (!row.startedAt) row.startedAt = Date.now();
+    if (engine) {
+      engine.save?.();
+      if (panelJobId === jobId) renderPanel(engine);
+    }
+    return true;
+  },
+  /**
+   * QA (G1375, solo only): `n` of requirement `rid` arrive in the current phase as if other players
+   * gave them ('fill': all it still needs); a phase filled settles as one filled at the board does
+   * (its card and rewards by your share). skipDelay: the next phase opens at once.
+   */
+  qaGive(engine, jobId, rid, n, { skipDelay = false } = {}) {
+    if (!catalog?.jobs?.[jobId] || shared(jobId)) return false;
+    const req = phaseRequirements(state, catalog, jobId).find((r) => r.id === rid);
+    if (!req || req.done) return false;
+    const row = (state.jobs[jobId] ||= normalizeStreetJobState({ jobs: { [jobId]: {} } }).jobs[jobId]);
+    if (row.readyAt && row.readyAt > Date.now()) {
+      if (!skipDelay) return false;
+      row.readyAt = 0;
+    }
+    const add = n === 'fill' ? req.need - req.got : Math.max(0, Math.floor(Number(n) || 0));
+    row.got = { ...row.got, [rid]: Math.min(req.need, req.got + add) };
+    if (!row.startedAt) row.startedAt = Date.now();
+    if (phaseIsComplete(state, catalog, jobId)) {
+      finishPhase(engine, jobId);
+      const after = state.jobs[jobId];
+      if (skipDelay && after && !after.doneAt) after.readyAt = 0;
+    }
+    engine?.save?.();
+    if (engine && panelJobId === jobId) renderPanel(engine);
+    return true;
   },
   /** QA: seed and run the project to completion like &jobautoplay=1 (`hold` stops on the award). */
   autoplay(engine, jobId, { hold = false } = {}) {

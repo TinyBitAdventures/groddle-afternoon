@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=c2032552';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { populationForStreet } from '../public/js/street-ecology.js?v=71ba8e0f';
+import { populationForStreet } from '../public/js/street-ecology.js?v=2fd532d4';
 import { checkDoorEntry, doorAt, doorDestination } from '../public/js/doors.js?v=b91097e9';
 import { eventCounters, SEAM_STREETS } from '../public/js/quest-offers.js?v=e873ae20';
 import {
@@ -52,8 +52,8 @@ import {
   isRebuiltRoomTsid,
   rebuiltRoomEcology,
 } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
-import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=15cf6f10';
-import { FEATURES } from '../public/js/features/index.js?v=7a9d91d3';
+import { rebuiltRoomsFeature } from '../public/js/features/rebuilt-rooms-feature.js?v=303bb1e5';
+import { FEATURES } from '../public/js/features/index.js?v=0a43d35d';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

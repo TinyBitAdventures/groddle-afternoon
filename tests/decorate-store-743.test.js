@@ -142,7 +142,7 @@ describe('#743 prices read the number then Glitch\'s ₡ (Austin\'s ruling 2026-
     const files = ['public/game.js', 'public/play/index.html', 'public/play/online/index.html', 'public/js/features/drops-feature.js', 'public/js/features/mail-courier-feature.js', 'public/js/ui/storage-windows.js'];
     for (const f of files) assert.doesNotMatch(read(f), /◎/, f);
     assert.match(game, /<span class="tile-price">\$\{priceText\(row\.price\)\}<\/span>/);
-    assert.match(game, /: \$\{qty\} for \$\{priceText\(unit \* qty\)\}`/);
+    assert.match(game, /: \$\{qty\} for \$\{priceText\(unit \* qty\)\}/);
     const auctions = read('public/js/features/auctions-feature.js');
     assert.match(auctions, /const money = priceText;/);
     assert.doesNotMatch(auctions, / ₡/);

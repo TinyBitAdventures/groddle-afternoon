@@ -34,7 +34,7 @@ import {
   browseAchievementLog,
   achievementCategories,
   getAchievementProgress,
-} from '../public/js/achievements.js?v=b5af17b1';
+} from '../public/js/achievements.js?v=eb1f20bc';
 import {
   createSkillState,
   canLearnSkill,
@@ -53,7 +53,7 @@ import {
   listActiveBuffs,
   hasBuff,
   listBuffCatalog,
-} from '../public/js/buffs.js?v=900fbab4';
+} from '../public/js/buffs.js?v=dda3a86c';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const CONTENT = join(__dirname, '../public/assets/content');

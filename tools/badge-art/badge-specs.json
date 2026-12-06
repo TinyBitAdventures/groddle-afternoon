@@ -116,6 +116,20 @@
    "rim": "gold",
    "number": "",
    "deco": "laurel"
+  },
+  "gx_tree_lighter": {
+   "subject": "picture: the Glitchmas Tree's top, its star lit and three bulbs (made art, G1375)",
+   "picture": "public/assets/sprites/made/glitchmas/badge-tree-lighter.webp",
+   "box": {
+    "x": 90,
+    "y": 90,
+    "w": 84,
+    "h": 115
+   },
+   "disc": "red",
+   "rim": "wood",
+   "number": "",
+   "deco": "stars"
   }
  }
 }

@@ -39,7 +39,7 @@ async function drawAt(at, over = {}) {
   const { doc } = page();
   globalThis.document = doc;
   globalThis.window = { addEventListener() {}, removeEventListener() {} };
-  const mod = await import('../public/js/features/calendar-feature.js?v=bb385b34');
+  const mod = await import('../public/js/features/calendar-feature.js?v=afd90df7');
   const engine = soloEngine(over);
   mod.closeCalendar(engine);
   mod.openCalendar(engine, { at, timeZone: LA });

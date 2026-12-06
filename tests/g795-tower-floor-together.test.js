@@ -14,7 +14,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { TOWER_JOBS, createTowerState, elevatorStops, finishSharedExpansion, floorJobFor, readTowerFloorWire, startExpansion, towerFloorClass, towerFloorProject, towerFloorWire } from '../public/js/home-tower.js?v=52d1bd3f';
-import { normalizeTowers } from '../public/js/home-street-mp.js?v=aec5082b';
+import { normalizeTowers } from '../public/js/home-street-mp.js?v=ba25e8e2';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { SITE_DIR, sitePath, serverPath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -103,7 +103,8 @@ describe('G795: the game wiring', () => {
     // No visitor verb starts a floor: only construct, on a floor already going up.
     assert.doesNotMatch(read('public/js/features/neighbours-mp-feature.js'), /startExpansion|beginExpansion/);
     const j = read('public/js/features/street-jobs-feature.js');
-    assert.match(j, /if \(catalog\.classes && !catalog\.classes\[cls\] && def\?\.requirements\) catalog\.classes\[cls\] = def;/);
+    // G1375: a seasonal job's class (the Glitchmas Tree) always takes the table's own definition.
+    assert.match(j, /if \(catalog\.classes && \(!catalog\.classes\[cls\] \|\| rest\.kind === 'season'\) && def\?\.requirements\) catalog\.classes\[cls\] = def;/);
   });
 
   it('the realtime server\'s table carries each floor\'s class at divisor 1 (tools/build-realtime-projects.mjs)', () => {

@@ -69,8 +69,8 @@ import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=d0535a20';
 import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
-import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=1703e40b';
-import { standOnFeet } from '../sprite-feet.js?v=3e376839';
+import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=aeeaf761';
+import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import {
   BABY_ANIMALS,
   BATTERFLY,
@@ -127,16 +127,16 @@ import {
   resetIncubation,
   stepHogtie,
   stickPlaceState,
-} from '../animal-husbandry.js?v=9159252e';
-import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=aa8e3d24';
-import { flightGroundFor } from '../street-ecology.js?v=71ba8e0f';
+} from '../animal-husbandry.js?v=7f062061';
+import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=a8ec0e2d';
+import { flightGroundFor } from '../street-ecology.js?v=2fd532d4';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
-import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=7150fa24';
+import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=d4420ca4';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=c86e96ab';
+import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=119f4fbb';
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
@@ -2037,9 +2037,17 @@ function sniff(engine, where) {
   loseEnergy(engine.pc, lost); // G289 loss gate (inc_metabolics.js 108-122)
   const xp = gainXp(engine, PLOP.sniffXp);
   engine.pushActivity({ base: PLOP.sniffMsg, effects: { energy: -lost, xp } });
+  // #1033: Glitch sent the line as an activity the player saw (plop.js 196-197); on screen like Examine.
+  engine.toast(PLOP.sniffMsg, 2600);
   emit(engine, 'plop:sniff');
   lastAction = `sniff:${where}`;
   engine.updateHud();
+}
+
+function taste(engine, where) {
+  engine.pushActivity(PLOP.tasteMsg);
+  engine.toast(PLOP.tasteMsg, 4200);
+  lastAction = `taste:${where}`;
 }
 
 function collect(engine, entity) {
@@ -2429,10 +2437,7 @@ export const animalHusbandryFeature = {
       if (verb === 'pickup') heliPick(engine, pile);
       else if (verb === 'examine') examine(engine, pile);
       else if (verb === 'sniff') sniff(engine, 'ground');
-      else if (verb === 'taste') {
-        engine.pushActivity(PLOP.tasteMsg);
-        lastAction = 'taste';
-      }
+      else if (verb === 'taste') taste(engine, 'ground');
       return true;
     }
     const entity = placed.find((p) => p.target === target);
@@ -2650,7 +2655,7 @@ export const animalHusbandryFeature = {
         engine.updateHud();
         engine.save();
       } else if (verbId === 'sniff') sniff(engine, 'pack');
-      else if (verbId === 'taste') engine.pushActivity(PLOP.tasteMsg);
+      else if (verbId === 'taste') taste(engine, 'pack');
       publish(engine, true);
       return true;
     }

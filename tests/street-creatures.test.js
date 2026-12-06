@@ -37,14 +37,14 @@ import {
   restAt,
   sharedCreatureLabel,
   walkerAt,
-} from '../public/js/street-creatures.js?v=aa8e3d24';
-import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=2d4b0f19';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=58d4d80d';
-import { FEATURES } from '../public/js/features/index.js?v=7a9d91d3';
+} from '../public/js/street-creatures.js?v=a8ec0e2d';
+import { actMessage, createStreetCopy, guanoPiles, idKind, reconcile, takeObjs } from '../public/js/street-objects.js?v=d015ff7f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=20d6dd46';
+import { FEATURES } from '../public/js/features/index.js?v=0a43d35d';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=27d96846';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=71ba8e0f';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -285,7 +285,7 @@ describe('street animals: a Chicken\'s walk, turns and pauses (lane CHICKWALK)',
   });
 
   it('the art turns on the spot: the sprite is anchored under the bird (Chicken sheets are cut 27 px off centre)', async () => {
-    const { footOf } = await import('../public/js/sprite-feet.js?v=3e376839');
+    const { footOf } = await import('../public/js/sprite-feet.js?v=eb8243c3');
     const cell = { width: 148, height: 110 };
     const walk = footOf('assets/sprites/npc_chicken__x1_walk_png_1354830385.webp', cell);
     // The bird's middle across the walk (G515 measured 101 of the 148 px cell; R12's builder 101.5).

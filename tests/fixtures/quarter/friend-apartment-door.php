@@ -4,9 +4,12 @@
  * Quarter::apartmentFor), so the house door can lead there (tests/friend-apartment-door-1024.test.js).
  * Makes a throwaway MariaDB database with the site's tables (minn.json by DbDelta): Ada (7) holds lot 1205
  * on the 1200 block and apartment 260 on Gregarious Towers floor 2 with her name hidden on its door
- * (show_name 0); Eve (11) holds only apartment 250 there, her name shown; Bo (8) holds nothing. Cy (9)
- * holds Ada's house key (not her apartment's), Di (10) has Ada on her buddy list, Fay (12) holds Ada's
- * apartment key; Eve ignores Bo. Then GET homes/<id>/street for Ada, Eve and Bo as each of them.
+ * (show_name 0); Eve (11) holds only apartment 250 there, her name shown; Gus (13) holds lot 1215 with his
+ * name hidden on its sign and apartment 270 with it shown (#1026); Bo (8) holds nothing. Cy (9)
+ * holds Ada's house key (not her apartment's), Di (10) has Ada and Gus on her buddy list, Fay (12) holds Ada's
+ * apartment key; Eve ignores Bo. Then GET homes/<id>/street for Ada, Eve and Bo as each of them, and who
+ * still reads Ada's hidden name on the door itself (Quarter::nameShownTo), the block and floor rows as Bo, Di
+ * and Gus, and Ada's look route changes one kind at a time (#1026: each home's own show_name).
  * Prints JSON; the database (test_groddle_friendapt_<hex>) is dropped at the end. Players are made up.
  *
  *   php tests/fixtures/quarter/friend-apartment-door.php <engine public/minn> <groddle-afternoon-site> <game public/> <host> <user> <pass>
@@ -47,7 +50,7 @@ use Minn\Runtime\DbDelta;
 const PREFIX = 'wp_';
 const BLOCK = 'GQRMM1200BLOCK1';
 const FLOOR = 'GDOBRNDMU2V2Q34';
-const PLAYERS = [7 => 'Zz Ada', 8 => 'Zz Bo', 9 => 'Zz Cy', 10 => 'Zz Di', 11 => 'Zz Eve', 12 => 'Zz Fay'];
+const PLAYERS = [7 => 'Zz Ada', 8 => 'Zz Bo', 9 => 'Zz Cy', 10 => 'Zz Di', 11 => 'Zz Eve', 12 => 'Zz Fay', 13 => 'Zz Gus'];
 
 function connect(string $host, string $user, string $pass, ?string $db = null): mysqli
 {
@@ -86,6 +89,10 @@ try {
     $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES (?, ?, ?, ?, 1, 'lot')", [BLOCK, 1205, 7, $at($now)]);
     $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES (?, ?, ?, ?, 0, 'apartment')", [FLOOR, 260, 7, $at($now)]);
     $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES (?, ?, ?, ?, 1, 'apartment')", [FLOOR, 250, 11, $at($now)]);
+    // #1026: Gus the other way round: his name hidden on his lot's sign, shown on his apartment's door.
+    $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES (?, ?, ?, ?, 0, 'lot')", [BLOCK, 1215, 13, $at($now)]);
+    $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, kind) VALUES (?, ?, ?, ?, 1, 'apartment')", [FLOOR, 270, 13, $at($now)]);
+    $db->execute('INSERT INTO ' . $db->table(Buddies::TABLE) . ' (user_id, buddy_id, added_at) VALUES (?, ?, ?)', [10, 13, $at($now)]);
     Neighbours::grantKey($db, 7, 9, Neighbours::PLACE_HOUSE, true, $at($now));
     Neighbours::grantKey($db, 7, 12, Neighbours::PLACE_APARTMENT, true, $at($now));
     $db->execute('INSERT INTO ' . $db->table(Buddies::TABLE) . ' (user_id, buddy_id, added_at) VALUES (?, ?, ?)', [10, 7, $at($now)]);
@@ -93,7 +100,7 @@ try {
 
     $caps = Capabilities::fromDb($db);
     $seams = static fn (int $as, Request $r): Seams => new Seams($db, $site, $r, Reader::forUser($as, $caps, '', $as > 0 ? 'token-' . $as : ''));
-    foreach ([7, 8, 11] as $owner) {
+    foreach ([7, 8, 11, 13] as $owner) {
         foreach (array_keys(PLAYERS) as $as) {
             $r = new Request(Method::Get, "/groddle/v1/homes/{$owner}/street", [], [], [], '', true, 'groddle.test');
             try {
@@ -104,6 +111,39 @@ try {
             }
         }
     }
+    // Who still reads Ada's hidden name on her apartment door itself (the plaque; nameShownTo).
+    foreach (array_keys(PLAYERS) as $as) {
+        $out['plate'][$as] = Quarter::nameShownTo($db, 7, $as, Quarter::KIND_APARTMENT, Quarter::showsName($db, 7, Quarter::KIND_APARTMENT));
+    }
+    // #1026 the rows a visitor reads: each home's name by its own show_name (Bo a stranger, Di a buddy of both).
+    $names = static function (int $as, string $street) use ($seams): array {
+        $g = new Request(Method::Get, '/groddle/v1/quarter/' . $street, [], [], [], '', true, 'groddle.test');
+        $rows = [];
+        foreach (json_decode((new Quarter($seams($as, $g)))->block($g, $street)->body, true)['lots'] as $row) {
+            $rows[$row['lot']] = $row['owner']['name'] ?? null;
+        }
+        return $rows;
+    };
+    foreach ([8, 10, 13] as $as) {
+        $out['block'][$as] = $names($as, BLOCK);
+        $out['floor'][$as] = $names($as, FLOOR);
+    }
+    // #1026 the look route changes the kind it is asked for only: Ada shows her door, hides her lot, hides her door again.
+    $look = static function (int $id, array $body) use ($seams, $db, $t): array {
+        $r = new Request(Method::Post, '/groddle/v1/quarter/look', [], [], [], (string) json_encode($body), true, 'groddle.test');
+        $a = json_decode((new Quarter($seams($id, $r)))->look($r)->body, true);
+        $rows = [];
+        foreach ($db->rows("SELECT kind, show_name FROM {$t} WHERE user_id = ? ORDER BY kind", [$id]) as $row) {
+            $rows[(string) $row['kind']] = (int) $row['show_name'];
+        }
+        return ['kind' => $a['kind'] ?? null, 'showName' => $a['showName'] ?? null, 'rows' => $rows];
+    };
+    $out['look'] = [
+        $look(7, ['kind' => 'apartment', 'showName' => true]),
+        $look(7, ['showName' => false]),
+        $look(7, ['kind' => 'apartment', 'showName' => false]),
+        $look(7, ['showName' => true]),
+    ];
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {

@@ -38,7 +38,8 @@ describe('#558: Cultivation Mode never hands the arrows to a garden', () => {
   });
 
   it('a garden is never tended under an edit mode (the chooser path too)', () => {
-    assert.match(fnBody('startGardenTend'), /if \(features\.query\('homeEditMode', engine\)\) return false;\n\s+gardenTend = \{/);
+    assert.match(fnBody('gardenTendable'), /return !features\.query\('homeEditMode', engine\);/);
+    assert.equal(firstCode('startGardenTend', 2), "if (!gardenTendable(entity)) return false;\nconst garden = entity.state.garden;");
   });
 
   it('tending already under way stops when an edit mode comes on (Shift+C)', () => {

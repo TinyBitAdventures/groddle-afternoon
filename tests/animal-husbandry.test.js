@@ -10,6 +10,7 @@ import {
   BATTERFLY,
   HERDKEEPING,
   INCUBATION,
+  PLOP,
   REMOTE_MACHINES,
   STICK_DISTANCE,
   STICK_PLACE_ONLY,
@@ -51,11 +52,11 @@ import {
   stepHogtie,
   stickPlaceState,
   takePlop,
-} from '../public/js/animal-husbandry.js?v=9159252e';
-import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=1703e40b';
-import { getVerbsFor, runVerb } from '../public/content.js?v=80cbf4cf';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=71ba8e0f';
-import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=8940ce24';
+} from '../public/js/animal-husbandry.js?v=7f062061';
+import { animalStatusLabel, piggyFeedTip, pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount, listAnimalFeedOptions, createAnimalState } from '../public/js/animals.js?v=aeeaf761';
+import { getVerbsFor, runVerb } from '../public/content.js?v=d470f1b3';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';
+import { animalHusbandryFeature, batterflyPlacementGroups, normalizeHusbandrySlot } from '../public/js/features/animal-husbandry-feature.js?v=4d43fc15';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');
@@ -606,7 +607,7 @@ describe('the incubating Chicken\'s halfway line (npc_chicken.js onIncubationHal
 
 describe('#336 (G753): no piggy capture limit anywhere the player owns', () => {
   it('ownsPlace: the house, both yards and the Tower (home instance, owned); not a visit, not a street', async () => {
-    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=7150fa24');
+    const { ownsPlace } = await import('../public/js/features/animal-mood-feature.js?v=d4420ca4');
     const at = (streetTsid, home) => ({ streetTsid, ...(home ? { homeContext: () => home } : {}) });
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'house' })), true, 'house and back yard');
     assert.equal(ownsPlace(at('RH_HOME_INT', { inHome: true, owned: true, room: 'tower' })), true, 'Tower');
@@ -649,5 +650,62 @@ describe('#336 (G753): no piggy capture limit anywhere the player owns', () => {
     assert.equal(row({}).reason, HERDKEEPING.locationLimit, 'no owner flag off the home street: limited');
     const game = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/game.js'), 'utf8');
     assert.match(game, /ownsPlace: \(\(\{ inHome, owned \}\) => Boolean\(inHome && owned\)\)\(engine\.homeContext\(\)\),/);
+  });
+});
+
+describe('#1033 Piggy Plop Sniff and Taste show their line', () => {
+  function plopEngine() {
+    const calls = [];
+    return {
+      calls,
+      street: { tsid: 'GCR10K3BPJK1U6F', hubId: '56' },
+      streetTsid: 'GCR10K3BPJK1U6F',
+      inScene: () => false,
+      transientInstance: () => false,
+      inv: { plop: 1 },
+      learnedSkills: [],
+      pc: { energy: 50, mood: 50, xp: 0, imagination: 0 },
+      interactables: [],
+      toast: (m, ms) => calls.push(['toast', m, ms]),
+      pushActivity: (m) => calls.push(['activity', m]),
+      say: () => {},
+      setData: () => {},
+      param: () => null,
+      updateHud: () => {},
+      achievement: () => {},
+      streetSlot: (id, key) => (slots[key] ||= {}),
+    };
+  }
+  const slots = {};
+
+  it('Sniff from the pack costs 2 energy, gives 2 iMG and toasts the plop.js line (131-204)', () => {
+    normalizeHusbandryPack({});
+    const engine = plopEngine();
+    assert.equal(animalHusbandryFeature.runPackVerb('plop', 'sniff', engine), true);
+    assert.equal(PLOP.sniffMsg, "Not bad, actually. You've smelled worse. Indeed you have.");
+    assert.equal(engine.pc.energy, 48);
+    assert.deepEqual(engine.calls.find((c) => c[0] === 'toast').slice(0, 2), ['toast', PLOP.sniffMsg]);
+    const act = engine.calls.find((c) => c[0] === 'activity')[1];
+    assert.equal(act.base, PLOP.sniffMsg);
+    assert.equal(act.effects.energy, -2);
+    assert.equal(act.effects.xp, 2);
+    assert.equal(engine.inv.plop, 1, 'sniffing keeps the plop');
+  });
+
+  it('Taste from the pack toasts its line too', () => {
+    const engine = plopEngine();
+    assert.equal(animalHusbandryFeature.runPackVerb('plop', 'taste', engine), true);
+    assert.deepEqual(engine.calls.filter((c) => c[0] !== 'activity').map((c) => c.slice(0, 2)), [['toast', PLOP.tasteMsg]]);
+    assert.deepEqual(engine.calls.find((c) => c[0] === 'activity'), ['activity', PLOP.tasteMsg]);
+  });
+
+  it('the ground plop runs the same Sniff and Taste, and both put the line on screen as Examine does', () => {
+    const src = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../public/js/features/animal-husbandry-feature.js'), 'utf8');
+    assert.match(src, /verb === 'sniff'\) sniff\(engine, 'ground'\)/);
+    assert.match(src, /verb === 'taste'\) taste\(engine, 'ground'\)/);
+    const body = (name) => src.slice(src.indexOf(`function ${name}(engine`), src.indexOf('\n}\n', src.indexOf(`function ${name}(engine`)));
+    assert.match(body('sniff'), /engine\.toast\(PLOP\.sniffMsg/);
+    assert.match(body('taste'), /engine\.toast\(PLOP\.tasteMsg/);
+    assert.match(body('examine'), /engine\.toast\(res\.msg/);
   });
 });

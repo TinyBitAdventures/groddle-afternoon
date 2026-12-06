@@ -10,7 +10,7 @@
 import { getBuffCatalog } from './content-catalogs.js?v=d40c9942';
 import { energyMax, gainMetabolic, loseEnergy, loseMood, moodMax, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=c9d5d1d3';
+import { BUFF_ICONS, CONSUME_BUFFS, GANDLEVERY_MUNCH, SYSTEM_BUFF_ITEMS } from './buff-triggers.js?v=e3eaf5d1';
 import { ITEM_VERBS } from './item-verbs.js?v=ecade42e';
 import { SEASON_FOOD_BUFFS } from './seasons.js?v=fe887220';
 import { CRABATO_JUICE, CRABATO_JUICE_USE, CRAB_STATE_OF_MIND } from './crabs.js?v=887b13dc';

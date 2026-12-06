@@ -127,7 +127,7 @@ describe('#749 on the loading card: the trip and the card use it', () => {
     const back = HUB_TILES.find((t) => t.id === 'back');
     const st = hubTileState(back, { art: 'assets/loading-strips/GLI32G3NUTD100I.webp', sky: 'linear-gradient(180deg, #b5fdff 0%, #b5faff 100%)' });
     assert.equal(hubTileBackground(back, st), "url('assets/loading-strips/GLI32G3NUTD100I.webp'), linear-gradient(180deg, #b5fdff 0%, #b5faff 100%)");
-    const { runStreetTransition } = await import('../public/js/screen-fx.js?v=5648c0fd');
+    const { runStreetTransition } = await import('../public/js/screen-fx.js?v=17cc101f');
     const saved = { document: globalThis.document, raf: globalThis.requestAnimationFrame, window: globalThis.window, revoke: URL.revokeObjectURL };
     globalThis.document = { documentElement: Object.assign(new EventTarget(), { dataset: {} }) };
     globalThis.requestAnimationFrame = (cb) => setTimeout(cb, 0);

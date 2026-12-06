@@ -1134,7 +1134,39 @@
     "pld_badge_feast_bringer",
     "pld_badge_good_neighbor",
     "pld_badge_plume_fluffer",
-    "quest_book_award"
+    "quest_book_award",
+    "xmas_bulb_gold_on",
+    "xmas_bulb_gold_off",
+    "xmas_bulb_red_on",
+    "xmas_bulb_red_off",
+    "xmas_bulb_green_on",
+    "xmas_bulb_green_off",
+    "xmas_bulb_ice_on",
+    "xmas_bulb_ice_off",
+    "xmas_bulb_pink_on",
+    "xmas_bulb_pink_off",
+    "xmas_star_topper_off",
+    "xmas_star_topper_lit",
+    "xmas_star_felt_off",
+    "xmas_star_felt_lit",
+    "ornament_xmas",
+    "xmas_tinsel_1",
+    "xmas_tinsel_2",
+    "xmas_tinsel_3",
+    "xmas_tree_stand",
+    "xmas_tree_site",
+    "xmas_badge_tree_lighter",
+    "xmas_ornament_gold",
+    "xmas_ornament_ice",
+    "xmas_ornament_stripe",
+    "xmas_ornament_piggy",
+    "string_of_lights_icon",
+    "glitchmas_tree",
+    "glitchmas_tree_lights_1",
+    "glitchmas_tree_lights_2",
+    "glitchmas_tree_lights_3",
+    "glitchmas_tree_star",
+    "glitchmas_tree_icon"
    ]
   },
   {
@@ -6437,7 +6469,7 @@
     }
    ],
    "why": "Glitch's 2012 home streets replaced the quarters (locations/home.js: five neighbour arms, no house elsewhere), so no home street ever pointed at a quarter house. Ours: when the street's owner holds a Quarter lot, Tiny Speck's signpost arm on the post's top row pointing right, opposite Back to Ur, with the lot's name ('1105 Marylpole Mount Quarter', generate_pol_label); it takes the owner or a visitor to that block, standing at the lot. The five friends' arms stay as they were; its number key comes after theirs. Online on the friends' signpost; solo for your own lot, beside Back to Ur.",
-   "ruling": "Austin 2026-11-27: add a signpost arm from a player's home street to their quarter lot, keep all five friends' arms; 2026-12-01 (#854): never an apartment on it, a player with only an apartment gets no arm (the Map hops between home, house and apartment); 2026-12-05 (#1024): the sign stays houses only, a friend's house door leads to their apartment instead (friend-apartment-door)",
+   "ruling": "Austin 2026-11-27: add a signpost arm from a player's home street to their quarter lot, keep all five friends' arms; 2026-12-01 (#854): never an apartment on it, a player with only an apartment gets no arm (the Map hops between home, house and apartment); 2026-12-05 (#1024): the sign stays houses only, a friend's house door leads to their apartment instead (friend-apartment-door); 2026-12-05 (#1026, names hide apart on the apartment and the house, a hidden apartment gets no way there): lane aptpriv gives the arm the same rule, no arm for a visitor while the owner hides their name on the lot's sign (the site's Quarter::lotFor; the owner keeps theirs); Austin confirmed 2026-12-05: if the name is hidden, only the owner sees the arm",
    "rows": [
     "G1186"
    ]
@@ -6447,7 +6479,7 @@
    "title": "On a friend's home street, their house door's menu has \"Go to <name>'s apartment\" when they hold one, and a small tower over the door shows they have one",
    "kind": "UI",
    "status": "kept",
-   "ruling": "Austin 2026-12-05 (#1024): \"keep the sign for houses only however visiting someone's house also gives us a way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their apartment? Or maybe a small building icon to show they have an apartment.\"",
+   "ruling": "Austin 2026-12-05 (#1024): \"keep the sign for houses only however visiting someone's house also gives us a way to go to their apartment ... Maybe click on their door prompts to enter house or travel to their apartment? Or maybe a small building icon to show they have an apartment.\" Austin 2026-12-05 (#1026): \"players should be able to independently hide their name on their apartment and/or house. A hidden apartment should not display a travel option from their house front door.\"",
    "where": [
     {
      "file": "public/js/features/home-street-mp-feature.js",
@@ -6466,7 +6498,7 @@
      "symbol": "towerMark, towerMarkSize"
     }
    ],
-   "why": "Glitch's 2012 home streets had no apartments beside them and its apartments no way in from a friend's house (locations/home.js; Apt Suite pols on the tower floors). From v0.85 to v0.87 the Quarter arm on a home street's signpost named an apartment too; v0.88 took that off (#854: the sign names Quarter lots only), and a player missed reaching her friend's apartment from his home street (#1024). Ours: on another player's home street, when they hold an apartment (the site's HomeStreet `apartment`, Quarter::apartmentFor: its floor and door, never what was paid, and kept back from one who may not read the owner's hidden door name, nameShownTo, as a blocked player gets no home street at all), their house door's menu has a second verb after Go inside / Knock on the door: \"Go to <name>' apartment\" (StringUtil.nameApostrophe), which goes to that floor standing at their door (lotArrival, the apartment shortcut's arrival), a plain street move with its loading card; the door there knocks or lets in as any apartment door. Over the door's top (clear of the oval plaque beside the door, StaffPlaque), a small picture of the tower (40 px, the Home window's tower picture: Tiny Speck's abandoned apartment building base, extension, apartment sign and lobby door decos, drawn once into a canvas and shown at half size), only while they hold one. Your own home street is unchanged; the sign stays houses only (homeArm).",
+   "why": "Glitch's 2012 home streets had no apartments beside them and its apartments no way in from a friend's house (locations/home.js; Apt Suite pols on the tower floors). From v0.85 to v0.87 the Quarter arm on a home street's signpost named an apartment too; v0.88 took that off (#854: the sign names Quarter lots only), and a player missed reaching her friend's apartment from his home street (#1024). Ours: on another player's home street, when they hold an apartment (the site's HomeStreet `apartment`, Quarter::apartmentFor: its floor and door, never what was paid, and, #1026, kept back from everyone but the owner while they hide their name on its door, buddies and key holders too, as a blocked player gets no home street at all; the home street signpost's Quarter arm follows the lot sign's own choice the same way, Quarter::lotFor, and the two names hide apart), their house door's menu has a second verb after Go inside / Knock on the door: \"Go to <name>' apartment\" (StringUtil.nameApostrophe), which goes to that floor standing at their door (lotArrival, the apartment shortcut's arrival), a plain street move with its loading card; the door there knocks or lets in as any apartment door. Over the door's top (clear of the oval plaque beside the door, StaffPlaque), a small picture of the tower (40 px, the Home window's tower picture: Tiny Speck's abandoned apartment building base, extension, apartment sign and lobby door decos, drawn once into a canvas and shown at half size), only while they hold one. Your own home street is unchanged; the sign stays houses only (homeArm).",
    "noCompare": "Tiny Speck's own tower decos made small, as the Home window already shows them; nothing new was drawn.",
    "rows": [
     "G1186"
@@ -10645,7 +10677,8 @@
    "id": "jump-buffer-coyote",
    "title": "A jump pressed a moment before landing still goes (a 140 ms input buffer), and a jump just after walking off a ledge counts as from the ground (the coyote window)",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05",
    "where": [
     {
      "file": "public/js/movement.js",
@@ -10659,7 +10692,8 @@
    "id": "pack-arrival-bag-line",
    "title": "A stack that goes into a closed bag is named with its bag in the line that tells of it (\"(in your Bigger Green Bag)\"), and in Modern the bag's slot lights up briefly",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05",
    "where": [
     {
      "file": "public/js/pack-arrivals.js",
@@ -10685,7 +10719,8 @@
    "id": "shared-sno-cone-bemoan-lines",
    "title": "Two lines for bemoaning a Sno Cone on the shared ground online: \"Wait a moment, you are still bemoaning a sno cone.\" while one bemoan is waiting on the server, and \"You can't bemoan that right now.\" when there is no server to ask",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
+   "ruling": "Austin 2026-12-05",
    "where": [
     {
      "file": "public/js/drops-mp.js",
@@ -10702,6 +10737,344 @@
    ],
    "why": "#1023 (R50): a cone dropped online lies on the shared ground, so bemoaning it is asked of the realtime server (ground_bemoan, drops_cones.go) and settled there. Glitch had one server and no wait to speak of: sno_cone_blue.js verbs.bemoan 82-98 gave 19 iMG a cone and apiDelete 334-338 took it at once, with no line for a bemoan in flight or a server that could not be reached. Lane cone1205 adds those two lines, in the shape of drops-mp's other one-at-a-time lines; the bemoan itself, its iMG and Glitch's own line are the source's.",
    "rows": []
+  },
+  {
+   "id": "quarter-owners-pending",
+   "title": "An online Quarter block whose owners the site has not answered yet draws each lot's own house with no For Sale sign, says \"Checking who owns this location.\" and offers no Buy until the answer lands",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "ownersPending"
+    }
+   ],
+   "why": "#1031: the client drew a block before the site's GET quarter/<street> answered, so every lot showed For Sale, the viewer's own included, and offered to sell it to them. Glitch had no wait to draw: the server held each house's owner (inc_pols.js pols_setOwner) and DoorView.as 228-232 showed the sign only for for_sale. Lane fix1206 draws the plain lot house with no sign while the owners are unknown (Claude's default pending Austin's word; one function to change).",
+   "rows": []
+  },
+  {
+   "id": "vendor-buy-fills-slots",
+   "title": "A vendor's Buy button says how many pack slots the buy fills when it is more than one: \"Buy: 400 for 2,000₡ · fills 10 slots\"",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "vendorGoLabel"
+    },
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "slotsFilled"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "packSlotsFilled"
+    }
+   ],
+   "why": "#1027: a Max that bought a whole pack. Glitch's Buy button gave the count and the price only (StoreBuyUI.as), with the one-slot line \"Fits up to N in a backpack slot\" beside it (ItemInfoUI.as 225-227, #812). The slots a buy fills are counted from where the units would land now (pack and bags). The Max itself (afford, fit, 999: StoreBuyUI.as 598-601, inc_stores.js 168-196) is Glitch's.",
+   "rows": []
+  },
+  {
+   "id": "glitchmas-tree-project",
+   "title": "Light the Glitchmas Tree: a seasonal street project on Groddle Forest Junction each Glitchmas (December 12 to January 3), in three phases a Groddle day apart (raise the pine, trim it, string 66 lights), sized once at its opening from yesterday's players (20 players is 1x, 0.5x to 2x; the 66 Bulbs fixed), solo at about a fifth; Global hears the opening, each phase and the lighting once; packed away after January 3, fresh next year",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "treeJob"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_CLASSES"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "treeScale"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "ensureJob"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "finishJob season"
+    },
+    {
+     "file": "public/js/street-jobs-mp.js",
+     "symbol": "isSharedJob"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, ideas I351, plan research/plans/glitchmas-tree-2026-12-05.md): Glitch never ran a town tree project. Ours to review: the street (Harvest Table's spot), the amounts and rewards per phase, the solo fifth, the Global lines. The server holds it online (groddle-afternoon-server glitchmas_tree.go, kind \"season\").",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-lit",
+   "title": "The Glitchmas Tree drawn on its street for everyone as the project stands: the empty site and its sign, the bare pine in a stand, the trimmed pine (ornaments, tinsel), a bulb on a wire for every Bulb given, the star on the 66th; the bulbs glow from Dametime dusk to dawn and for a game hour after the lighting, which plays fireworks and a moment card; lit, the street darkens a little round it from dusk with a warm pool of light under it, and near it the camera looks up and leans toward it (the star framed at the lighting)",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "spawnTree"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "redraw"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "lit"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "lightsOn"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "BULB_SPOTS"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, research/plans/glitchmas-tree-2026-12-05.md 4.3): lights on at Dametime dusk, the star on the last bulb. Ours to review: the pine at Tiny Speck's own 440 x 600 (k03_tree02_snow_02; Austin 2026-12-05 \"this should be the big tree\"), in the west clearing at x -1410, the six swags (66 bulbs), 22 ornaments, 5 tinsel rows, the camera's look up, the night shade and light pool, the twinkle, the fireworks.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-keepsake",
+   "title": "A keepsake for every helper of the Glitchmas Tree, once a season, lit or not: Tiny Speck's never-shipped felt tree_xmas as home furniture (no_trade, never sold), with Light up / Lights out; lit, its own garland stitches glow in three breathing colours and its star shines, above the house's Dametime darkening at night, in your house and to visitors; online it rides the server's owed queue (project_keepsake, acked once saved) so a helper offline at the lighting gets it later; solo at the lighting or the season's end",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-keepsake.js",
+     "symbol": "KEEPSAKE_DECOR"
+    },
+    {
+     "file": "public/js/features/glitchmas-keepsake-feature.js",
+     "symbol": "setLit"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "grantKeepsake"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "normalizePlaced lit"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan research/plans/glitchmas-tree-2026-12-05.md 2.6, pick 7: to every helper even if the tree is not lit). [CC0, our use]: tree_xmas is Tiny Speck's (2009, tagged deleted, no_trade, no item file); the lights are its own stitches recoloured (ours). The plan says by mail: the realtime server cannot write a letter (only the site's LedgerMail can), so it arrives in the pack with a 'came with the post' card; a real letter needs a signed site route (Austin's call). Server: groddle-afternoon-server glitchmas_tree.go treeKeepsakes.",
+   "rows": [
+    "G1375"
+   ],
+   "items": [
+    {
+     "id": "glitchmas_tree",
+     "def": "public/js/glitchmas-keepsake.js#KEEPSAKE_ITEM",
+     "how": "Given to everyone who helped with the town's Glitchmas Tree in Groddle Forest Junction, once each Glitchmas: when the tree is lit, or when the season ends if it never was."
+    }
+   ]
+  },
+  {
+   "id": "glitchmas-tree-badge",
+   "title": "The Tree Lighter badge (gx_tree_lighter, seasonal, one tier counted per Glitchmas helped): every helper of a tree that got lit; its centre is pack 2's H in the generated medallion (red disc, wood rim, stars)",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_BADGES"
+    },
+    {
+     "file": "tools/achievement-overrides.mjs",
+     "symbol": "DESIGNED_ACHIEVEMENTS"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "grantKeepsake"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 4.3 pick 8). Ours: GSJS has no tree badge (its one Glitchmas badge is Pop Idol). Counted as glitchmas_tree:lit so later years can add tiers. 111 iMG and 11 favour with every Giant are ours, in Glitch's 11s.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-art",
+   "title": "The Glitchmas Tree's new art: Grok's bulbs (pack 1, five colours, on and off), star (pack 2's C2, off with no glow and lit), three tinsel swags (E), the stand (F: tub, red felt skirt, presents) and the empty site (G: hole, planks, rope, spade, a painted-pine sign), cut by tools/glitchmas-art/build.py, behind one switch (TREE_ART) with Tiny Speck's bulb decos, the felt star from tree_xmas and Tiny Speck decos as the fallback; Tiny Speck's ornament_xmas on the trimmed tree; the Tree Lighter badge's centre picture (H) ready for slice 2; slice 2: pack 1's A ornaments (gold swirl, icy snowflake, striped, Piggy) for the top helpers, the keepsake cut from Tiny Speck's tree_xmas with its lights and star glow and its pack icon, and pack 1's D String of Lights icon for slice 3",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_ART_SETS"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_ART"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "drawStand"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "drawSite"
+    },
+    {
+     "file": "tools/glitchmas-art/build.py",
+     "symbol": "build"
+    },
+    {
+     "file": "tools/glitchmas-art/build.py",
+     "symbol": "ornaments_a"
+    },
+    {
+     "file": "tools/glitchmas-art/build.py",
+     "symbol": "keepsake"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375): the 12-03 Grok drop once he approves the lineup (bulbs and star in slice 1, ornaments later), Tiny Speck's decos as the fallback behind one switch. Provenance: tools/provenance/made-sprites.json. A compare entry (tools/made-art/compare.json) is owed when it is kept.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-lighters",
+   "title": "The Glitchmas Tree's top 11 helpers (over all three phases, by base cost) each hang an ornament on the trimmed tree, pack 1's A by rank (gold for the top, then icy, striped, Piggy), and the tree's Look names them and how many more helped; solo, your own one ornament",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "LIGHTER_SPOTS"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "treeLookText"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "topHelpers"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 2.4 and 2.6: names in the Look as the Harvest Table's, the top contributors honoured). Ours. The server's season rows carry lighters and helpers (glitchmas_tree.go treeRowJSON).",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-admire",
+   "title": "Admire on the lit Glitchmas Tree: +11 mood once a game day, the camera looking up to its star",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "admire"
+    },
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "ADMIRE_MOOD"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan slice 2). Ours, in Glitch's 11s and its once-a-game-day habit (Egg Nog once a day, +11 iMG, egg_plain.js 196-209).",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-calendar-map",
+   "title": "While Glitchmas runs, the Calendar's Glitchmas row says how the town tree stands, the hub Map pins its star on Groddle Forest Junction, and the Map shows a card with the way there",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/calendar-feature.js",
+     "symbol": "glitchmasTreeLine"
+    },
+    {
+     "file": "public/js/map-graph.js",
+     "symbol": "map-event-pin"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "mapCards"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 2.4 'Everywhere'). Ours: Glitch had no map pins for events.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-console",
+   "title": "The console's Glitchmas Tree card for administrators: how the tree stands, its size before anything is in, set it out by hand, start again; each press in the Activity log",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "TREE_TEXT"
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375, plan 3.3 item 4 and 3.4). Ours. Site: groddle-afternoon-site src/AdminGlitchmasTree.php, console/glitchmas-tree.js; server: glitchmas_tree.go adminGlitchmasTree.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-ornaments",
+   "title": "Every helper of the Glitchmas Tree hangs one ornament of their own, named on hover (a tap shows it on a phone): it takes one of the tree's 22 red ornament spots in pack 1's A colours, so the tree never grows more crowded; past 22 they are hung all the same and counted. Spot and colour come from a seed of the season and the player (FNV-1a), the same on every screen, and the server keeps who hung what; solo, your own once you helped. The top 11's bigger ornaments name their helper on hover too",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-tree.js",
+     "symbol": "hungFor"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "showTag"
+    }
+   ],
+   "why": "Austin's coordinator 2026-12-05 (G1375 slice 3; plan 2.4 and pick 12, the mockup's personal ornaments; Glitch players hung their own on every tree in Mesob Medium). Ours: Glitch had no town tree. Server: groddle-afternoon-server glitchmas_tree.go treeHang, the row's hung.",
+   "rows": [
+    "G1375"
+   ]
+  },
+  {
+   "id": "glitchmas-tree-string-of-lights",
+   "title": "The String of Lights (pack 1's D icon): wound round your felt Glitchmas Tree keepsake at home, it hangs 21 of pack 1's B bulbs along the tree's stitched garlands, glowing and twinkling when the tree is lit and showing their glass when it is not, for visitors too; taken down it goes back in the pack. Every helper of a town tree that got lit gets one with the keepsake (not sold, not traded)",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/glitchmas-keepsake.js",
+     "symbol": "STRING_SPOTS"
+    },
+    {
+     "file": "public/js/features/glitchmas-keepsake-feature.js",
+     "symbol": "setStrung"
+    },
+    {
+     "file": "public/js/features/glitchmas-tree-feature.js",
+     "symbol": "grantKeepsake"
+    }
+   ],
+   "items": [
+    {
+     "id": "string_of_lights",
+     "def": "public/js/glitchmas-keepsake.js#STRING_ITEM",
+     "how": "Given with the felt Glitchmas Tree keepsake to everyone who helped light the town's Glitchmas Tree in Groddle Forest Junction."
+    }
+   ],
+   "why": "Austin 2026-12-05 (G1375 slice 3; plan 4.1: the String of Lights item, drop D, to light a home tree). Ours. How it is got is proposed: with the lit keepsake (no currant faucet, works solo and online through the same owed keepsake); the other way is a Glitchmas vendor item at a Bulb's price.",
+   "rows": [
+    "G1375"
+   ]
   },
   {
    "id": "treehouse-room",

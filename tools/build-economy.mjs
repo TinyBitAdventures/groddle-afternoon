@@ -115,7 +115,7 @@ import { creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3'
 import { FURNITURE_STARTER_KIT } from '../public/js/homes-catalog.js?v=021ff424';
 import { GIANTS } from '../public/js/shrines.js?v=fce7a972';
 import { FOUR_LETTER_QUEST_ID } from '../public/js/four-letter-quest.js?v=9540cc6f';
-import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=410b3860';
+import { LEGALIZE_QUEST_ID } from '../public/js/legalize-it.js?v=670aec1d';
 import { GREEDY_STREET_SPIRIT_QUEST_ID, GREEDY_STREET_SPIRIT_REPEAT_ID } from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import { WINTER_WALK_QUEST_ID, WINTER_WALK_REPEAT_QUEST_ID } from '../public/js/winter-walk.js?v=faad1d46';
 import { SUMMERS_DAY_QUEST_ID, SUMMERS_DAY_REPEAT_QUEST_ID } from '../public/js/summers-day.js?v=43a24cfc';
@@ -132,7 +132,7 @@ import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=5e86404e';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.
 // #927: the trades street scripts make with the player (Unnu Slight's dragon).
 import { streetRewardTransforms } from '../public/js/street-rewards.js?v=7fed7a86';
-import { KEPT_OWN } from '../public/js/drops-mp.js?v=5d9faaf4';
+import { KEPT_OWN } from '../public/js/drops-mp.js?v=c7521e7f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = sitePath('data', 'economy.json');

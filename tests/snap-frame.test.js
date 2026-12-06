@@ -34,10 +34,10 @@ import {
 } from '../public/js/snap-frame.js?v=3afa9ae2';
 import { isSnapUrl, snapStanding, viewerActions } from '../public/js/snaps.js?v=1b4695d7';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=021ff424';
-import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=28555b3b';
-import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=e7da4f2b';
-import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=743160da';
-import { FEATURES } from '../public/js/features/index.js?v=7a9d91d3';
+import { createHomeDecorState, normalizeHomeDecorState, placeFurniture, pickUpFurniture } from '../public/js/home-decor.js?v=e631d695';
+import { furnitureStoreProfile, homesFeature, stampFrameOwner, visitorHomeState } from '../public/js/features/homes-feature.js?v=b9560604';
+import { snapFrameFeature, CLASS_SNAP_FRAME_TARGET } from '../public/js/features/snap-frame-feature.js?v=e57ee3d8';
+import { FEATURES } from '../public/js/features/index.js?v=0a43d35d';
 import { SNAP_FRAME_ART_H, SNAP_FRAME_ART_W, SNAP_FRAME_SOURCE, artColour, renderSnapFrame } from '../tools/snap-frame/build.mjs';
 import { imageSize } from '../tools/image-size.mjs';
 import { inflateSwf } from '../tools/avatar-compositor/swf.mjs';
@@ -664,7 +664,7 @@ describe('the console\'s Snaps (console/console.js, src/AdminConsolePage.php)', 
 
   it('the page: a Snaps panel under the board notes, with its filter; Hide only from a confirm step', () => {
     const page = readFileSync(join(SITE_DIR, 'src/AdminConsolePage.php'), 'utf8');
-    assert.match(page, /public const ASSET_KEY = 'skin-20';/);
+    assert.match(page, /public const ASSET_KEY = 'skin-22';/);
     const boards = page.slice(page.indexOf('data-console-tabpanel="boards"'), page.indexOf('data-console-tabpanel="community"'));
     assert.match(boards, /<ul class="console-snaplist" data-console-snaps hidden><\/ul>/);
     for (const show of ['reported', 'public', 'hidden']) assert.match(boards, new RegExp(`data-show="${show}"`));

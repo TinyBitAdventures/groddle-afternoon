@@ -49,7 +49,7 @@ import {
   questTimerBuffs,
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
-} from '../buff-triggers.js?v=c9d5d1d3';
+} from '../buff-triggers.js?v=e3eaf5d1';
 import {
   addSkillPackageOverride,
   getSkillPackageOverride,
@@ -57,15 +57,15 @@ import {
   skillPackageDetails,
 } from '../skill-packages.js?v=bfb87281';
 import { smeltEnergyEach } from '../imagination-effects.js?v=0731ad34';
-import { husbandryPack } from '../animal-husbandry.js?v=9159252e';
+import { husbandryPack } from '../animal-husbandry.js?v=7f062061';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=bc41a7c3';
-import { teleportationFeature } from './teleportation-feature.js?v=3c6940ac';
-import { rookAttackFeature } from './rook-attack-feature.js?v=aee44b3f';
-import { rubeFeature } from './rube-feature.js?v=d65ab52e';
-import { smugglingFeature } from './smuggling-feature.js?v=0a2a6644';
-import { hellFeature } from './hell-feature.js?v=afd1f4fd';
+import { meditationFeature } from './meditation-feature.js?v=e8efefee';
+import { teleportationFeature } from './teleportation-feature.js?v=fdbf6682';
+import { rookAttackFeature } from './rook-attack-feature.js?v=c8932cee';
+import { rubeFeature } from './rube-feature.js?v=81792517';
+import { smugglingFeature } from './smuggling-feature.js?v=9b05bee2';
+import { hellFeature } from './hell-feature.js?v=00c80cb5';
 import { isPooped } from '../hell.js?v=e64460bc';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 

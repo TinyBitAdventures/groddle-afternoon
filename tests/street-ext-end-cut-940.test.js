@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildExtension, cutJoinLift, decoBox, decoKind, extensionFile, hiddenOverhang, layerJoinLift, readRepair } from '../tools/street-ext/build.mjs';
 import { extCutsLayer } from '../public/js/street-ext.js?v=1da62dd4';
-import { decoWhollyAboveTop, edgeMirrorGroundY } from '../public/js/street-render.js?v=79571c03';
+import { decoWhollyAboveTop, edgeMirrorGroundY } from '../public/js/street-render.js?v=a75e5728';
 import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
 
 const root = join(import.meta.dirname, '..');
@@ -56,7 +56,8 @@ describe('#940: art a street end hides never shows past it', () => {
 
   it('a cut street\'s copies join at its end, lined up by the art, not 35 px over its hill', () => {
     const { s, all, W, H } = pieces(MARYLPOLE);
-    const ext = JSON.parse(extensionFile(MARYLPOLE, manifest, readRepair(), new Set([MARYLPOLE])));
+    // The builder's own cut end (the street ships its hand end since #940's hand pass, below).
+    const ext = buildExtension(s, { available: manifest, repair: readRepair().has(MARYLPOLE), cut: true });
     assert.deepEqual(ext.right.cut, ['middleground']);
     assert.equal(extCutsLayer(ext, 'middleground'), true);
     assert.equal(extCutsLayer(ext, 'middleplus'), false);
@@ -124,7 +125,7 @@ const layer = (view, id) => view.layerContainers.find((lc) => lc.label === id);
 
 async function buildFake(tsid, withExt, cuts = new Set([MARYLPOLE])) {
   globalThis.PIXI = fakePixi();
-  const { buildStreetView } = await import('../public/js/street-render.js?v=79571c03');
+  const { buildStreetView } = await import('../public/js/street-render.js?v=a75e5728');
   const raw = json(`public/assets/streets/${tsid}.json`);
   const s = { ...raw, gradient: null, signposts: [], layers: raw.layers.map(({ filters, ...l }) => l) };
   const streetExt = withExt ? JSON.parse(extensionFile(tsid, manifest, readRepair(), cuts)) : null;

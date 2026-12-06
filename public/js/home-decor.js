@@ -48,6 +48,7 @@
 
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=28e0e831';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=7e21b4b7';
+import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=a141706a';
 import {
   FURNITURE_CATALOG,
   FURNITURE_STARTER_KIT,
@@ -59,7 +60,7 @@ import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, displayCopies, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayCopies } from './home-storage.js?v=8b3b438a';
 import { TOOL_CONDITION_CATALOG } from './tools.js?v=4fd24b95';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=ce3eea6e';
-import { stackMaxOf } from './pack-slots.js?v=831d28e1';
+import { stackMaxOf } from './pack-slots.js?v=9add268f';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
@@ -208,6 +209,7 @@ const MAX_STORAGE_STACK = 999;
 /** A placeable class's row: furniture, a trophy (js/home-trophies.js) or the House Radio (#782, js/house-radio.js). */
 export function furnitureDef(classTsid) {
   if (classTsid === HOUSE_RADIO_CLASS) return HOUSE_RADIO_DECOR;
+  if (classTsid === KEEPSAKE_CLASS) return KEEPSAKE_DECOR; // G1375: the Glitchmas Tree keepsake (js/glitchmas-keepsake.js)
   return FURNITURE_CATALOG[classTsid] || (isTrophyDecor(classTsid) ? TROPHY_DECOR[classTsid] : null) || (isOldStorageDecor(classTsid) ? OLD_STORAGE_DECOR[classTsid] : null);
 }
 
@@ -534,6 +536,9 @@ function normalizePlaced(row) {
     const snap = cleanSnapId(row?.snap);
     if (snap) out.snap = snap;
   }
+  // G1375: a Glitchmas Tree keepsake's lights (js/glitchmas-keepsake.js), kept with the house.
+  if (classTsid === KEEPSAKE_CLASS && row?.lit === true) out.lit = true;
+  if (classTsid === KEEPSAKE_CLASS && row?.strung === true) out.strung = true;
   // G683: a 2011 trophy case's trophies on show (js/old-house-storage.js).
   if (isTrophyCaseClass(classTsid) && Array.isArray(row?.trophies)) {
     const trophies = normalizeCaseTrophies(classTsid, row.trophies);
@@ -742,7 +747,7 @@ export function listPlaceable(state, inv = {}) {
   const out = [];
   // Trophies count from the one place that answers "which trophies do I own" (js/home-trophies.js, #876).
   const trophies = trophyHoldings({ storage: state.storage, inv });
-  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR]) {
+  for (const def of [...Object.values(FURNITURE_CATALOG), ...Object.values(TROPHY_DECOR), ...Object.values(OLD_STORAGE_DECOR), HOUSE_RADIO_DECOR, KEEPSAKE_DECOR]) {
     const styles = storedStyles(state, def.classTsid);
     const trophy = isTrophyDecor(def.classTsid) ? trophies[def.classTsid] || { stored: 0, packed: 0 } : null;
     const stored = trophy ? trophy.stored : Math.max(0, (state.storage[def.classTsid] || 0) - styles.length);

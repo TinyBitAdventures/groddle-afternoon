@@ -1220,6 +1220,12 @@
   "swf": "~/Documents/glitch-audit/glitch-items/quest_items/rook_hall_speaker/rook_hall_speaker.swf",
   "oga": "~/Documents/glitch-audit/opengameart/extracted_g174/glitch-assets/rook_hall_speaker/rook_hall_speaker__x1_stop_png_1354835940.png"
  },
+ "rook_head": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/rook_head/rook_head.swf",
+  "sprite": 107,
+  "frame": "idle1",
+  "seed": true
+ },
  "rube_potato": {
   "swf": "~/Documents/glitch-audit/glitch-items/rare_items/rube_potato/rube_potato.swf"
  },
@@ -1365,6 +1371,10 @@
  "treasure_map_1": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/treasure_map_1/treasure_map_1.swf",
   "frame": "iconic",
+  "seed": true
+ },
+ "tree_poison": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/tree_poison/tree_poison.swf",
   "seed": true
  },
  "trophy_bubble": {

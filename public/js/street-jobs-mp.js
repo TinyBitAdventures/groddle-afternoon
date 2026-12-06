@@ -76,7 +76,8 @@ export function isSharedJob(catalog, jobId) {
   const job = catalog?.jobs?.[jobId];
   const kind = job?.kind;
   // HOMES3: a home restoration is shared once it has the realtime server's id (projects.go kind "restore").
-  return kind === 'street' || kind === 'upgrade' || kind === 'hall' || kind === 'hallup' || (kind === 'restore' && typeof job.wire === 'string' && job.wire !== '');
+  // G1375: a seasonal project (the Glitchmas Tree, glitchmas_tree.go kind "season") is the server's too.
+  return kind === 'street' || kind === 'upgrade' || kind === 'hall' || kind === 'hallup' || kind === 'season' || (kind === 'restore' && typeof job.wire === 'string' && job.wire !== '');
 }
 
 /*

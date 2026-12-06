@@ -65,7 +65,7 @@ import { loadHandouts } from './handouts.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=d1c3bc46';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=a946142d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');

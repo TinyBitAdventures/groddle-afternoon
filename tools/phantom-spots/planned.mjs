@@ -27,7 +27,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../../public/js/street-ecology.js?v=71ba8e0f';
+} from '../../public/js/street-ecology.js?v=2fd532d4';
 import { placementRequests, plannedStreet, setCreatureEcology, streetEcology } from '../build-realtime-objects.mjs?v=9d65af5b';
 
 const KINDS = ['trees', 'vendor', 'shrine', 'rocks'];
@@ -39,9 +39,11 @@ export function plannedCovers(data) {
   const street = plannedStreet(data);
   const ecology = streetEcology(street.tsid);
   const population = populationForStreet(street.tsid, ecology, { starter: street.tsid === STREET_INDEX.default });
+  // Every group, as game.js enterStreet and the realtime builders plan them: a shrine or rock that
+  // moves (#1029, #892 reach) keeps off the spots the groups after it would take, so a list cut at the
+  // rocks planned Revdyo Rake's shrine down on its Piggies' ground, where the street never has it.
   const groups = placementRequests(population);
-  const last = groups.findIndex((g) => g.key === 'rocks');
-  const plan = planStreetPlacements(platformsScreen(street), groups.slice(0, last + 1), {
+  const plan = planStreetPlacements(platformsScreen(street), groups, {
     worldW: streetWidth(street),
     seed: street.tsid,
     reserved: streetReservedSpots(street),

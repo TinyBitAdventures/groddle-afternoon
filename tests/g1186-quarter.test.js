@@ -33,7 +33,7 @@ import {
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=236e0f1e';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=9ff07c3e';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4200e12f';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -267,10 +267,14 @@ describe('online: claims are the server\'s and the site\'s', () => {
   it('asks the server to claim, and another\'s front visits their home street', async () => {
     const client = fakeClient();
     const engine = fakeEngine({ mode: 'multiplayer', client });
-    globalThis.document = { baseURI: 'https://example.test/play/online/' };
+    globalThis.document = { baseURI: 'https://example.test/play/online/', createElement: () => ({ getContext() {} }) };
+    const savedFetch = globalThis.fetch;
+    // The site's GET quarter/<street> (#1031: no Buy until it answers): nobody on the block yet.
+    globalThis.fetch = async () => ({ status: 200, ok: true, headers: { get: () => null }, json: async () => ({ street: block.tsid, lots: [] }) });
     try {
       quarterFeature.restore(undefined, engine);
       quarterFeature.onStreetEnter(block, engine);
+      await new Promise((r) => setTimeout(r, 20));
       quarterFeature.runVerb(lotTarget(engine, 1155), 'quarter_claim', engine);
       assert.deepEqual(client.sent, [{ t: 'quarter_claim', lot: 1155 }]);
       assert.equal(quarterFeature.save(), undefined, 'online the lot is never in the save');
@@ -287,6 +291,7 @@ describe('online: claims are the server\'s and the site\'s', () => {
       assert.deepEqual(engine.log.home, [], 'not your own home');
       assert.equal(judgeClaim({ lots: st.lots, me: 9, lot: 1105 }), 'taken');
     } finally {
+      globalThis.fetch = savedFetch;
       delete globalThis.document;
     }
   });

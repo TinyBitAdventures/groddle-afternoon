@@ -26,12 +26,13 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=5dc9b224';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=348e61f0';
-import { normalizeVisitIcons } from './giant-icons.js?v=a7320361';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=5d9faaf4';
-import { housePlace, isHousePlace } from './home-floors.js?v=0c0feabc';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=13aab733';
+import { normalizeVisitIcons } from './giant-icons.js?v=66f6a8e0';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=c7521e7f';
+import { housePlace, isHousePlace } from './home-floors.js?v=98a7792b';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=fb4bfe79';
 import { blockOf, lotHouseOf } from './quarter.js?v=066b6528';
+import { isLotHouseSprite } from './lot-houses.js?v=db1ede49';
 
 /** The realtime server's street for a player's home street (homes.go). */
 export const HOME_STREET_PREFIX = 'HOME_';
@@ -572,8 +573,13 @@ function visitHouse(house) {
  * Austin 2026-12-04/05: the owner's Quarter lot's house when it is their picked house style (Customize your
  * house; { street, lot, sprite }: src/Quarter.php lotHouse, from the site's own claims and its home_house), or null.
  * The sprite must be the one that lot stands as (quarter.js lotHouseOf): no other house is drawn.
+ * #1026: while the owner hides their name on the lot's sign, a visitor gets the sprite alone ({ sprite }, no
+ * street or number: Quarter::lotHouse), drawn when it is a house some lot stands as (lot-houses.js).
  */
 export function visitLotHouse(row) {
+  if (row && typeof row === 'object' && !('street' in row) && !('lot' in row)) {
+    return isLotHouseSprite(row.sprite) ? { sprite: row.sprite } : null;
+  }
   const street = typeof row?.street === 'string' ? row.street : '';
   const lot = Number(row?.lot);
   const sprite = Number.isInteger(lot) ? lotHouseOf(street, lot) : '';

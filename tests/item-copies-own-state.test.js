@@ -35,16 +35,16 @@ import {
 } from '../public/js/tools.js?v=4fd24b95';
 import { ITEM_CATALOG, addItem, createInventory, ensureItem, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
 import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=2986bd36';
-import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=831d28e1';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=57af649f';
-import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=2b5adbea';
+import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=9add268f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=9163b8aa';
+import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=0b9b7ef0';
 import { ensureResourceItems } from '../public/js/resource-nodes.js?v=a0f4449d';
 import {
   fireflyJarCounts,
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=922aace0';
+} from '../public/js/features/resource-nodes-feature.js?v=b7e112f5';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=e873ae20';
 
 const root = join(import.meta.dirname, '..');
