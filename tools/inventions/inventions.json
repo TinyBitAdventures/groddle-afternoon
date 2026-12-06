@@ -11077,6 +11077,47 @@
    ]
   },
   {
+   "id": "magic-rock-items-count",
+   "title": "Items the Magic Rock holds count for recipes, street projects and shrine donations as if they were in the pack; vendors see only the pack",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pack-slots.js"
+    },
+    {
+     "file": "public/js/vendor.js",
+     "symbol": "slottedCount"
+    }
+   ],
+   "why": "#352: Glitch's magic rock was a hidden bag (inc_rewards.js 16-24, rewards_store 96-160) that recipes, project counts and shrines did not read. The remake's inventory is one count per class and the rock holds only what the pack layout cannot fit (pack-slots.js), so making, street projects and shrine donations read the whole count, rock-held units with it. Vendors read only the slots, as Glitch's store read the pack (vendor.js slottedCount, #317; inc_stores.js storeSell 261).",
+   "ruling": "Austin 2026-11-15 (ideas page, G775, #352): keep; rock-held items keep counting",
+   "rows": [
+    "G775"
+   ]
+  },
+  {
+   "id": "brillah-completist-earnable",
+   "title": "Brillah Completist can be earned: visit all 27 Brillah streets (hub 112)",
+   "kind": "data",
+   "status": "kept",
+   "where": [
+    {
+     "file": "tools/achievement-overrides.mjs",
+     "symbol": "ACHIEVEMENT_CONDITION_OVERRIDES.brillah_completist"
+    },
+    {
+     "file": "public/js/exploration.js",
+     "symbol": "topUpCompletists"
+    }
+   ],
+   "why": "#525: Tiny Speck's achievements/brillah_completist.js 17 has empty conditions, so Glitch never awarded it (the other hub Completists count streets_visited_in_hub, e.g. haraiva_completist.js 20-21). The remake takes Eleven Giants' rule (eleven-gsjs/achievements/brillah_completist.js 18-23: streets_visited_in_hub 112, 27 streets), and a save that walked Brillah before the rule gets it on load (topUpCompletists).",
+   "ruling": "Austin 2026-11-09 (#154, G128): make it earnable with Eleven Giants' rule (done 9451e53b1e)",
+   "rows": [
+    "G128"
+   ]
+  },
+  {
    "id": "cloud-rings-exit-gate",
    "title": "Cloud Rings' way home stayed shut until all 5 rings were flown",
    "kind": "behaviour",
