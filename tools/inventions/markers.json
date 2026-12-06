@@ -50,6 +50,7 @@
     "invented: * #833 follow-up (ours, inventions project-ask-make): where a recipe opened from": "project-ask-make",
     "invented: * G1009 (ours, inventions feast-day-piles): whether `classTsid` could be": "feast-day-piles",
     "invented: // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups'": "group-hall-social",
+    "invented: more than one pack slot says how many (ours, inventions": "vendor-buy-fills-slots",
     "no-source: // G258: jumping costs no energy (no source; players/player.js onPeriodicEnergyLoss is the": "jump-no-energy",
     "no-source: 16973-16978, 679); the old hub label had no source.": "not-an-invention",
     "no-source: perms (paradiseSourceGeometry). A course with no source street gets": "not-an-invention",
@@ -80,6 +81,7 @@
     "ours: ground it goes down a step ahead of the avatar (ours, 72 px the way it": "pack-drop-step-ahead",
     "ours: hint for a line you already said in the chain (ours; Glitch said nothing), once a session.": "featured-project",
     "ours: in the back alley (npc_bureaucrat.js 897), not ours.": "not-an-invention",
+    "ours: takes more than one pack slot says how many (ours, inventions": "vendor-buy-fills-slots",
     "reimagined: Official archived art first, then the reimagined generator output.": "badge-art-reimagined",
     "reimagined: icon.dataset.source = art.generated ? 'reimagined' :": "badge-art-reimagined",
     "reimagined: note.className = 'badge-reimagined';": "badge-art-reimagined",
@@ -785,6 +787,7 @@
     "ours: * The home street's quarter arm (ours, Austin 2026-11-27; inventions": "home-quarter-arm",
     "ours: * The home street's quarter arm (ours, home-street-mp-feature), and the apartment": "home-quarter-arm",
     "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
+    "ours: a lot says while its owners are not known yet (ours).": "quarter-owners-pending",
     "remake-own: lots (register G1186; rules, sources and the remake's choices": "shared-quarter-lots"
   },
   "public/js/features/quest-instances-feature.js": {
@@ -1469,6 +1472,7 @@
     "ours: * G1246 (ours, Austin 2026-11-24; Glitch never showed a bag's": "ours-bag-sort-badge",
     "ours: * Ours: Glitch dropped what a give could not fit on the": "pack-overflow-magic-rock",
     "ours: // Our own short words where the client only refused the": "ours-pack-slots",
+    "ours: button says it (\"fills 10 slots\"; the words are ours,": "vendor-buy-fills-slots",
     "ours: by v0.20.0-v0.23.0 goes straight into a pouch. Our own": "remake-copy",
     "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): dropped on a slot holding": "bag-packing-setting",
     "ours: tightly (js/bag-packing.js, Austin 2026-11-29, ours): the empty slots go to the end of the": "bag-packing-setting",

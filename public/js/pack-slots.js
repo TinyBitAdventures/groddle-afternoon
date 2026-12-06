@@ -928,6 +928,25 @@ export function roomFor(inv, prefs, cls, want = 1, opts = {}) {
 }
 
 /**
+ * #1027: how many more slots (the pack's and its bags') `want` more units of a class fill where they
+ * would land now: the vendor's Buy button says it ("fills 10 slots"; the words are ours, Glitch's
+ * button said only the price). 0 for a class that takes no slot.
+ */
+export function slotsFilled(inv, prefs, cls, want = 1, opts = {}) {
+  const n = Math.max(0, Math.floor(Number(want) || 0));
+  if (!cls || n <= 0 || takesNoSlot(cls)) return 0;
+  const held = (layout) => {
+    let k = 0;
+    for (const s of layout.pack.slots) if (!isEmptySlot(s) && s.cls === cls) k += 1;
+    for (const box of Object.values(layout.bags)) for (const s of box.slots) if (!isEmptySlot(s) && s.cls === cls) k += 1;
+    return k;
+  };
+  const base = layoutPack(inv, prefs, opts);
+  const after = layoutPack({ ...inv, [cls]: (Number(inv?.[cls]) || 0) + n }, base.prefs, opts);
+  return Math.max(0, held(after) - held(base));
+}
+
+/**
  * Move one stack (or a bag) to another container, as a drag does
  * (PackDisplayManager.as _findItemDragTargetSlot 660-760, the inventory move 1000+).
  * from = { container: 'pack'|bagKey, index }; to = { container: 'pack'|bagKey, index? } or { bag: bagKey }.

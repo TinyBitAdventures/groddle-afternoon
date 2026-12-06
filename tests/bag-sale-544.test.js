@@ -15,9 +15,9 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=3be7988a';
-import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=831d28e1';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=57af649f';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=2b5adbea';
+import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=9add268f';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=9163b8aa';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=0b9b7ef0';
 import { TRADE_TEXT } from '../public/js/trade.js?v=79c6ea5b';
 
 const root = join(import.meta.dirname, '..');

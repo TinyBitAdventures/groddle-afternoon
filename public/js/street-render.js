@@ -703,22 +703,91 @@ export const SIGN_MAX_ARMS = 9;
 const SIGN_KEY_W = 18;
 const SIGN_KEY_GAP = 3;
 
-/** The small key past an arm's tip (the top bar's key caps, in the signpost's wood colours). */
+/** The key cap's look (the top bar's key caps, in the signpost's wood colours). */
+const SIGN_KEY_LOOK = Object.freeze({ fill: 0xfdf8ee, fillAlpha: 0.95, line: 0x5a3a22, lineAlpha: 0.9, lineW: 1.5, radius: 4, text: 0x3a2a18, fontSize: 13, pad: 2 });
+const signKeyTextures = new WeakMap();
+
+/** A 0xRRGGBB colour and an alpha in canvas words. */
+function canvasColour(c, a = 1) {
+  return `rgba(${(c >> 16) & 255}, ${(c >> 8) & 255}, ${c & 255}, ${a})`;
+}
+
+/**
+ * #1030 (R66): a key cap's picture, painted once per number into a shared canvas texture. The cap was
+ * a Graphics and a Text baked with cacheAsTexture, and Pixi 8's Canvas 2D renderer (a browser with
+ * the GPU off, #1000) drew a cached container without the world layer's offset: the keys stood
+ * 405 px below their arms on Kalavana's 1000 px streets. A canvas texture draws in place on every
+ * renderer, stays smooth between pixels, and uploads itself again after a lost WebGL context. Kept
+ * only once the world font is in (canvas text never redraws when the font arrives). Null without a
+ * canvas (the cap is then drawn with Graphics and Text, unbaked).
+ * @param {typeof PIXI} PIXI
+ * @param {number|string} n
+ * @param {Document} [doc]
+ */
+export function signKeyTexture(PIXI, n, doc = globalThis.document) {
+  if (!PIXI?.Texture || !PIXI.CanvasSource || typeof doc?.createElement !== 'function') return null;
+  const key = String(n);
+  let made = signKeyTextures.get(PIXI);
+  if (!made) signKeyTextures.set(PIXI, (made = new Map()));
+  if (made.has(key)) return made.get(key);
+  const L = SIGN_KEY_LOOK;
+  const k = SIGN_TEXT_RESOLUTION;
+  const size = SIGN_KEY_W + L.pad * 2;
+  const canvas = doc.createElement('canvas');
+  canvas.width = size * k;
+  canvas.height = size * k;
+  const ctx = canvas.getContext?.('2d');
+  if (!ctx) return null;
+  ctx.scale(k, k);
+  ctx.translate(size / 2, size / 2);
+  const h = SIGN_KEY_W / 2;
+  const r = L.radius;
+  ctx.beginPath();
+  ctx.moveTo(-h + r, -h);
+  ctx.arcTo(h, -h, h, h, r);
+  ctx.arcTo(h, h, -h, h, r);
+  ctx.arcTo(-h, h, -h, -h, r);
+  ctx.arcTo(-h, -h, h, -h, r);
+  ctx.closePath();
+  ctx.fillStyle = canvasColour(L.fill, L.fillAlpha);
+  ctx.fill();
+  ctx.lineWidth = L.lineW;
+  ctx.strokeStyle = canvasColour(L.line, L.lineAlpha);
+  ctx.stroke();
+  const font = `700 ${L.fontSize}px ${SIGN_FONT_FAMILY}`;
+  ctx.font = font;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = canvasColour(L.text);
+  ctx.fillText(key, 0, 0.5);
+  const tex = new PIXI.Texture({ source: new PIXI.CanvasSource({ resource: canvas, resolution: k, scaleMode: 'linear' }) });
+  tex.label = `sign-key-${key}`;
+  if (doc.fonts?.check?.(font) !== false) made.set(key, tex);
+  return tex;
+}
+
+/** The small key past an arm's tip: a sprite of its shared picture (signKeyTexture). */
 function signKeyCap(PIXI, n) {
   const cap = new PIXI.Container();
   cap.label = 'sign-key';
+  const tex = signKeyTexture(PIXI, n);
+  if (tex) {
+    const face = new PIXI.Sprite(tex);
+    face.anchor?.set?.(0.5, 0.5);
+    face.roundPixels = false;
+    cap.addChild(face);
+    return cap;
+  }
+  const L = SIGN_KEY_LOOK;
   const box = new PIXI.Graphics();
-  box.roundRect(-SIGN_KEY_W / 2, -SIGN_KEY_W / 2, SIGN_KEY_W, SIGN_KEY_W, 4)
-    .fill({ color: 0xfdf8ee, alpha: 0.95 })
-    .stroke({ width: 1.5, color: 0x5a3a22, alpha: 0.9 });
-  const text = new PIXI.Text({ text: String(n), style: { fontFamily: SIGN_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x3a2a18 } });
+  box.roundRect(-SIGN_KEY_W / 2, -SIGN_KEY_W / 2, SIGN_KEY_W, SIGN_KEY_W, L.radius)
+    .fill({ color: L.fill, alpha: L.fillAlpha })
+    .stroke({ width: L.lineW, color: L.line, alpha: L.lineAlpha });
+  const text = new PIXI.Text({ text: String(n), style: { fontFamily: SIGN_FONT_FAMILY, fontSize: L.fontSize, fontWeight: '700', fill: L.text } });
   text.resolution = SIGN_TEXT_RESOLUTION;
   text.anchor.set(0.5, 0.5);
   text.y = 0.5;
   cap.addChild(box, text);
-  // Drawn once into a 3x texture: a thin vector outline re-rasterized at a fractional spot every
-  // frame the camera moves made the box edge shimmer; a baked texture glides smoothly between pixels.
-  if (typeof cap.cacheAsTexture === 'function') cap.cacheAsTexture({ resolution: SIGN_TEXT_RESOLUTION, antialias: true });
   return cap;
 }
 

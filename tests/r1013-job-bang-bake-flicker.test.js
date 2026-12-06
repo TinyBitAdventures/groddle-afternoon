@@ -6,8 +6,8 @@
  * Now the "!" is painted once into one shared canvas texture (jobBangTexture) and each face shows it as
  * a sprite: nothing is baked while playing (a project board's hover rim, which traces the sprites inside
  * the board, leaves the bubble out: noRim). The other cached container, a signpost's key cap
- * (street-render.js signKeyCap), is made once with its street and only shown and hidden after: a probe
- * showing and re-baking a street's four caps 20 times found no misdrawn frame, so it stays.
+ * (street-render.js signKeyCap), is made once with its street and only shown and hidden after; since #1030
+ * it shows a shared canvas texture too (Pixi's Canvas 2D renderer drew the baked caps far below their arms).
  *
  * Unit part: the bubble bakes nothing; its "!" sprites share one texture across redraws.
  * Browser part (1440x727, dpr 2, Modern, solo, holds the browser lock ~40 s): the jobdemo autoplay
@@ -67,11 +67,11 @@ function fakeDocument() {
 }
 
 describe('#1013: the bubble\'s "!" is not baked while playing', () => {
-  it('no cacheAsTexture in the bubble; the key caps bake only where a signpost is built', () => {
+  it('no cacheAsTexture in the bubble or the key caps; the caps are made only where a signpost is built', () => {
     const ind = readFileSync(join(root, 'public/js/job-indicator.js'), 'utf8');
     assert.doesNotMatch(ind, /\.cacheAsTexture\(/, 'job-indicator.js bakes nothing');
     const sr = readFileSync(join(root, 'public/js/street-render.js'), 'utf8');
-    assert.equal(sr.match(/\.cacheAsTexture\(/g)?.length, 1, 'one bake, in signKeyCap');
+    assert.doesNotMatch(sr, /\.cacheAsTexture\(/, 'no bake: the key caps show shared canvas textures (#1030)');
     const calls = sr.match(/= signKeyCap\(PIXI, /g) || [];
     assert.equal(calls.length, 3, 'made where a post or a scene board is built (buildSignpostSprite, the one-arm post, addSignBoard), never on show');
     assert.doesNotMatch(sr.slice(sr.indexOf('export function setSignpostKeys('), sr.indexOf('export function setSignpostKeys(') + 600), /signKeyCap|cacheAsTexture|updateCacheTexture/);

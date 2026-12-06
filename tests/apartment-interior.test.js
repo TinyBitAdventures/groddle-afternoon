@@ -35,13 +35,13 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=70142731');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=08dad202');
-const { quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=4aa37c94');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e75b9e83');
-const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=751959ad');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=30400b76');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d00b3532');
+const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=4160e87e');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=ec793c2c');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=2bea5d17');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7110e832');
 const { PHONE_HOME_MIN_VIEW_W, phoneStage, sceneViewCap, sceneViewWidthCap } = await import('../public/js/location-view.js?v=0cd392dd');
-const mbMod = import('../public/js/features/moving-box-feature.js?v=8772aefc');
+const mbMod = import('../public/js/features/moving-box-feature.js?v=ab2e7837');
 const { movingBoxFeature: mbFeature } = await mbMod;
 
 const root = join(import.meta.dirname, '..');
@@ -391,6 +391,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
     _quarterState().lots.set(240, { lot: 240, owner: { id: 7, name: 'Ada' } });
     quarterFeature.onStreetEnter(engine.street, { ...engine, mode: 'solo' });
     _quarterState().lots.set(240, { lot: 240, owner: { id: 7, name: 'Ada' } });
+    _quarterAnswered(engine.street.tsid);
     const t = doorOf(engine, 240);
     const verbs = quarterFeature.verbsFor(t, engine);
     assert.deepEqual(verbs.map((v) => v.label), ['Knock on the door']);
@@ -403,7 +404,7 @@ describe('a visitor at an apartment door lands in the owner\'s apartment (online
   });
 
   it('keeps a let-in proof per place: the apartment\'s never reads as the house\'s', async () => {
-    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=751959ad');
+    const { rememberInside, insideProof, forgetInside } = await import('../public/js/neighbours-mp.js?v=4160e87e');
     const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
     const exp = Math.floor(Date.now() / 1000) + 600;
     const apt = `${b64({ k: 'house_in', sub: 9, o: 7, at: 'apartment', exp })}.sig`;

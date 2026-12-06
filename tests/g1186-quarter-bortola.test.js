@@ -43,8 +43,8 @@ import {
 } from '../public/js/quarter.js?v=08dad202';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { addQuarterBoard } from '../public/js/street-render.js?v=47d86530';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=4aa37c94';
+import { addQuarterBoard } from '../public/js/street-render.js?v=47f43ff2';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=30400b76';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -283,7 +283,7 @@ describe('one lot per player across every quarter (pols_canBuy has_other)', () =
     const engine = fakeEngine(block, { mode: 'multiplayer', client });
     const savedDoc = globalThis.document;
     const savedFetch = globalThis.fetch;
-    globalThis.document = { baseURI: 'https://example.test/play/online/' };
+    globalThis.document = { baseURI: 'https://example.test/play/online/', createElement: () => ({ getContext() {} }) };
     let mine = { street: 'GQRMM1100BLOCK1', lot: 1105 };
     globalThis.fetch = async () => ({ status: 200, ok: true, headers: { get: () => null }, json: async () => ({ street: block.tsid, lots: [], mine }) });
     try {

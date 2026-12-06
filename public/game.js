@@ -7,9 +7,9 @@ import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=80cbf4cf';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=9dcac685';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0f030199';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=bb65b1d3';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=d1c3bc46';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -567,7 +567,7 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=fc7ecb74';
 import { stockUseVerb } from './js/stock-use.js?v=08abff7a';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e831';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=831d28e1';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=9add268f';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
@@ -591,8 +591,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=32ca72f6';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=8a427b6a';
+} from './js/world-items.js?v=51b1bc94';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=8f5aa8c2';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -726,7 +726,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=4c92a4b1';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=5787f828';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=80c72646';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -797,10 +797,10 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=27d96846';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=1311a1de';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=cc7eacc9';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=fa002300';
+import { bootHouseFile } from './js/house-file-loader.js?v=1f58c8ac';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -838,7 +838,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=47d86530';
+} from './js/street-render.js?v=47f43ff2';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1023,7 +1023,9 @@ import {
   VENDOR_BAG_HOLDS,
   vendorSellLine,
   itemBaseCost,
-} from './js/vendor.js?v=2b5adbea';
+  VENDOR_MAX_BUY,
+  vendorBuyMax,
+} from './js/vendor.js?v=0b9b7ef0';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1247,10 +1249,10 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=98950537';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=3c306686';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=cd44ac6e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=248e4cf6';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=ad76d551';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1259,7 +1261,7 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=03fc4f58';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=77d4e60d';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -1270,7 +1272,7 @@ import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
 import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e70ad15f';
-import { guardDestroyedSources, guardTickerRender, installPixiFixes, redrawCachedTextures } from './js/pixi-fixes.js?v=0f42b75e';
+import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=4dcac864';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';
@@ -36098,8 +36100,9 @@ function renderVendorDropZone() {
 }
 
 /** The vendor's Buy or Sell button: the count and what it costs or pays, "Buy: 12 for 132". */
-function vendorGoLabel(isBuy, qty, unit) {
-  return `${isBuy ? 'Buy' : 'Sell'}: ${qty} for ${priceText(unit * qty)}`;
+function vendorGoLabel(isBuy, qty, unit, slots = 0) {
+  // #1027: a buy that takes more than one pack slot says how many (ours, inventions vendor-buy-fills-slots).
+  return `${isBuy ? 'Buy' : 'Sell'}: ${qty} for ${priceText(unit * qty)}${isBuy && slots > 1 ? ` · fills ${slots} slots` : ''}`;
 }
 
 function renderVendorList() {
@@ -36153,11 +36156,11 @@ function renderVendorList() {
     const unit = isBuy ? vendorBuyUnitPrice(offer, pc.imaginationUpgrades) : quote.unitPrice;
     const have = isBuy ? countItem(inv, vendorSelected) : quote.have;
     const maxQ = isBuy
-      ? unit > 0
-        ? Math.max(1, Math.floor((pc.currants || 0) / unit))
-        : 99
+      ? vendorBuyMax(unit, pc.currants, features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine))
       : Math.max(1, quote.maxQty ?? have);
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
+    // #1027: the pack slots a buy of n fills (said on the Buy button when more than one).
+    const buySlots = (n) => (isBuy ? Number(features.query('packSlotsFilled', vendorSelected, Math.min(n, maxQ), engine)) || 0 : 0);
     // G803: online, Find auctions for what the vendor sells (StoreBuyUI.as 166-187; features/auctions-feature.js).
     const findAuctions = isBuy ? features.query('vendorFindAuctions', vendorSelected) : null;
     // #812: how many fit in a pack slot (StoreBuyUI.as 534-538 showed ItemInfoUI's pack_slot line).
@@ -36186,7 +36189,7 @@ function renderVendorList() {
           <span class="qty-break" aria-hidden="true"></span>
           ${justOneMarkup({ max: maxQ, attr: 'data-v-one' })}` : ''}
           <button type="button" class="btn-glitch-primary" data-v-go>
-            ${vendorGoLabel(isBuy, vendorQty, unit)}
+            ${vendorGoLabel(isBuy, vendorQty, unit, buySlots(vendorQty))}
           </button>
         </div>${vendorRefusal ? `
         <p class="vendor-refusal" role="alert">${escapeHtml(vendorRefusal.text)}</p>` : ''}${findAuctions ? `
@@ -36228,7 +36231,7 @@ function renderVendorList() {
       preview: (n) => {
         vendorQty = n;
         const go = detail.querySelector('[data-v-go]');
-        if (go) go.textContent = vendorGoLabel(isBuy, n, unit);
+        if (go) go.textContent = vendorGoLabel(isBuy, n, unit, buySlots(n));
       },
       confirm: (n) => {
         vendorQty = Math.max(1, Math.min(maxQ, n));
@@ -36424,7 +36427,8 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
     if (!offer) return false;
     label = offer.label || ITEM_CATALOG[cls]?.label || cls;
     unit = vendorBuyUnitPrice(offer, pc.imaginationUpgrades);
-    most = unit > 0 ? Math.max(1, Math.floor((pc.currants || 0) / unit)) : 99;
+    // #1027: the count chooser's own Max (afford, fit, 999).
+    most = vendorBuyMax(unit, pc.currants, features.query('packRoom', cls, VENDOR_MAX_BUY, engine));
     // vendor.js vendorBuy's own refusal.
     if (unit > (pc.currants || 0)) reason = "Sorry, you can't afford that."; // inc_stores.js 161, as vendorBuy says it
   } else {
@@ -37620,8 +37624,6 @@ async function main() {
       const dropped = bgLayer?.dropBakes?.() ?? 0;
       contextBakesDropped = dropped;
       app.canvas.dataset.contextBakesDropped = String(dropped);
-      // G1166 (#621): cached containers (a signpost's number keys) draw their pictures again.
-      app.canvas.dataset.contextCachesRedrawn = String(redrawCachedTextures(app.stage));
       runRenderProbe();
     });
   });
