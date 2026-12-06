@@ -86,9 +86,10 @@ describe('#782 the House Radio in a real page', { skip: (!playwright && 'no play
       await tab.waitForSelector('#vine-radio-panel:not([hidden]) [data-vr-buy][data-state="offer"]', { timeout: 10_000 });
       assert.match(await tab.textContent('#vine-radio-panel [data-vr-buy]'), /House Radio.*2,000/s);
       await tab.click('#vine-radio-panel [data-vr-buy-go]');
-      await tab.waitForSelector('#vine-radio-panel [data-vr-buy][data-state="bought"]', { timeout: 10_000 });
+      await tab.waitForSelector('#vine-radio-panel [data-vr-buy][data-state="another"]', { timeout: 10_000 });
       assert.equal((await tab.evaluate(() => window.groddleQA.hudStats({}))).currants, 3000);
-      assert.match(await tab.textContent('#vine-radio-panel [data-vr-buy]'), /In your furniture · place it in Decorate/);
+      // #995: no cap, so the row offers another at once, and says where the first waits.
+      assert.match(await tab.textContent('#vine-radio-panel [data-vr-buy]'), /Another House Radio.*2,000.*One waits in your furniture · place it in Decorate/s);
 
       // Go home and decorate: Decoration Mode on the radios, then place it from its tile.
       await tab.click('#vine-radio-panel [data-vr-buy-decorate]');

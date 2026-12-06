@@ -1,12 +1,14 @@
 /**
- * #995, Austin 2026-12-06: "let's allow eligible players be able to purchase an additional vine radio".
- * A second House Radio (js/house-radio.js): one for the house and one for the apartment.
+ * #995, Austin 2026-12-06: "let's allow eligible players be able to purchase an additional vine radio",
+ * then "Let's remove the radio cap. Players can buy more as needed." More House Radios
+ * (js/house-radio.js), one standing in each place.
  *
  * 1. Eligible: an owner of the House Radio (the only way to have one is the first purchase, which
  *    needs the Vine Radio from Tunes for Crabs); others are offered the first only, and only with the
- *    Vine Radio. Two at most.
- * 2. Bought where the first is: the House Radio row in the Vine Radio's Choose music sheet, and the
- *    House Radio's own sheet; HOUSE_RADIO_SECOND_PRICE currants, into furniture storage.
+ *    Vine Radio. No cap.
+ * 2. Bought where the first is: the House Radio row in the Vine Radio's Choose music sheet ("Another
+ *    House Radio" whenever one is owned, even while one waits in storage), and the House Radio's own
+ *    sheet; HOUSE_RADIO_MORE_PRICE currants each, into furniture storage.
  * 3. The ledger: the site's LedgerMath sees a lower purse, nothing else (the House Radio is no
  *    tradeable class), so the write stands with nothing clamped.
  * 4. One stands in each place (the house, the apartment); each place plays its own choice, "Same as my
@@ -22,22 +24,22 @@ import { join } from 'node:path';
 
 import {
   HOUSE_RADIO_CLASS,
-  HOUSE_RADIO_MAX,
+  HOUSE_RADIO_MORE_PRICE,
   HOUSE_RADIO_PRICE,
-  HOUSE_RADIO_SECOND_PRICE,
   HOUSE_RADIO_TEXT,
   SAME_AS_STREET,
   houseRadioBuyCheck,
   houseRadioCount,
   houseRadioPlaceRefusal,
   houseRadioRowState,
+  houseRadioWaiting,
   normalizeHouseRadio,
   visitHouseRadio,
-} from '../public/js/house-radio.js?v=1182c9ec';
+} from '../public/js/house-radio.js?v=71c7a7f9';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { createHomeDecorState } from '../public/js/home-decor.js?v=d13b4840';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=d97fa109';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=dd2ff69a';
+import { createHomeDecorState } from '../public/js/home-decor.js?v=fb16f1d3';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=cb9ace23';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=40c2d1a5';
 import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=66d9c782';
 import { page } from './social-fake-dom.js';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
@@ -95,39 +97,45 @@ function homeEngine(tsid) {
 
 const plays = (tsid) => radioFeature.streetMusicOverride({ tsid }, homeEngine(tsid))?.key || null;
 
-describe('1. eligible: owners of the House Radio, two at most', () => {
-  it('the check: the first needs the Vine Radio; the second needs the first, not the Vine Radio; never a third', () => {
-    assert.equal(HOUSE_RADIO_MAX, 2);
+describe('1. eligible: owners of the House Radio, no cap', () => {
+  it('the check: the first needs the Vine Radio; each after it needs the first, not the Vine Radio; no limit', () => {
+    assert.equal(HOUSE_RADIO_MORE_PRICE, 2000);
     assert.equal(houseRadioBuyCheck({ vineOwned: false, currants: 99999 }).reason, 'vine', 'no House Radio, no Vine Radio: nothing for sale');
-    assert.deepEqual(houseRadioBuyCheck({ vineOwned: true, currants: 99999 }), { ok: true, reason: '', text: '', price: HOUSE_RADIO_PRICE, second: false });
-    assert.deepEqual(houseRadioBuyCheck({ vineOwned: false, owned: true, count: 1, currants: 99999 }), { ok: true, reason: '', text: '', price: HOUSE_RADIO_SECOND_PRICE, second: true });
-    assert.equal(houseRadioBuyCheck({ owned: true, count: 1, currants: HOUSE_RADIO_SECOND_PRICE - 1 }).reason, 'short');
-    assert.deepEqual(houseRadioBuyCheck({ owned: true, count: 2, currants: 99999 }), { ok: false, reason: 'max', text: HOUSE_RADIO_TEXT.twoOnly, price: HOUSE_RADIO_SECOND_PRICE, second: true });
+    assert.deepEqual(houseRadioBuyCheck({ vineOwned: true, currants: 99999 }), { ok: true, reason: '', text: '', price: HOUSE_RADIO_PRICE, more: false });
+    assert.deepEqual(houseRadioBuyCheck({ vineOwned: false, owned: true, count: 1, currants: 99999 }), { ok: true, reason: '', text: '', price: HOUSE_RADIO_MORE_PRICE, more: true });
+    assert.equal(houseRadioBuyCheck({ owned: true, count: 1, currants: HOUSE_RADIO_MORE_PRICE - 1 }).reason, 'short');
+    for (const count of [2, 3, 12]) assert.deepEqual(houseRadioBuyCheck({ owned: true, count, currants: 99999 }), { ok: true, reason: '', text: '', price: HOUSE_RADIO_MORE_PRICE, more: true }, `owning ${count}`);
   });
 
-  it('the count saves only as 2 (an older save reads as one), and never past two', () => {
+  it('the count saves from 2 up (an older save reads as one), with no cap', () => {
     assert.equal(houseRadioCount({ owned: true }), 1);
     assert.equal(houseRadioCount({ owned: true, count: 2 }), 2);
-    assert.equal(houseRadioCount({ owned: true, count: 9 }), 2);
+    assert.equal(houseRadioCount({ owned: true, count: 9 }), 9);
+    assert.equal(houseRadioCount({ owned: true, count: 'x' }), 1);
     assert.equal(houseRadioCount({ owned: false, count: 2 }), 0);
     assert.deepEqual(normalizeHouseRadio({ owned: true, count: 1 }), { owned: true, on: true, pick: SAME_AS_STREET });
   });
 
-  it('homes-feature: an owner buys a second for its price, into furniture storage; a third is refused', () => {
+  it('homes-feature: an owner buys more at its price each, into furniture storage; a third and fourth too', () => {
     homesFeature.restore({ decor: createHomeDecorState({ starterKit: true, houseRadio: { owned: true, on: true, pick: SAME_AS_STREET }, placed: [row(1, 500)] }) }, null);
     const engine = { ...homeEngine(INT), pc: { currants: 2500 } };
     // No Vine Radio asked (query answers null for vineOwned): owning the House Radio is what counts.
     assert.deepEqual(homesFeature.homeHouseRadioBuy(engine), { ok: true });
-    assert.equal(engine.pc.currants, 2500 - HOUSE_RADIO_SECOND_PRICE);
+    assert.equal(engine.pc.currants, 2500 - HOUSE_RADIO_MORE_PRICE);
     const st = homesFeature._state().houseDecor;
     assert.equal(st.houseRadio.count, 2);
     assert.equal(st.storage[HOUSE_RADIO_CLASS], 1, 'into furniture storage');
     assert.equal(engine.inv[HOUSE_RADIO_CLASS], undefined, 'never the pack');
-    assert.ok(engine.lines.includes(HOUSE_RADIO_TEXT.secondBoughtLine(HOUSE_RADIO_SECOND_PRICE)));
+    assert.ok(engine.lines.includes(HOUSE_RADIO_TEXT.anotherBoughtLine(HOUSE_RADIO_MORE_PRICE)));
     const rich = { ...engine, pc: { currants: 99999 } };
-    assert.equal(homesFeature.homeHouseRadioBuy(rich).reason, 'max');
-    assert.equal(rich.pc.currants, 99999);
-    assert.equal(homesFeature._state().houseDecor.storage[HOUSE_RADIO_CLASS], 1);
+    assert.deepEqual(homesFeature.homeHouseRadioBuy(rich), { ok: true });
+    assert.deepEqual(homesFeature.homeHouseRadioBuy(rich), { ok: true });
+    assert.equal(rich.pc.currants, 99999 - 2 * HOUSE_RADIO_MORE_PRICE);
+    assert.equal(homesFeature._state().houseDecor.houseRadio.count, 4);
+    assert.equal(homesFeature._state().houseDecor.storage[HOUSE_RADIO_CLASS], 3);
+    // The count survives a save.
+    homesFeature.restore(JSON.parse(JSON.stringify(homesFeature.save())), null);
+    assert.equal(homesFeature.homeHouseRadioState().owned, 4);
   });
 
   it('a player without one cannot buy a second (nor a first without the Vine Radio)', () => {
@@ -139,7 +147,7 @@ describe('1. eligible: owners of the House Radio, two at most', () => {
   });
 });
 
-describe('2. the Buy row offers the second to eligible players with fewer than two', () => {
+describe('2. the Buy row offers Another House Radio to every owner', () => {
   let saved;
   before(() => {
     saved = globalThis.document;
@@ -151,13 +159,18 @@ describe('2. the Buy row offers the second to eligible players with fewer than t
     globalThis.document = saved;
   });
 
-  it('the rows: offer, bought (waiting), second, owned (two standing)', () => {
-    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 1, stored: 0 }), 'second');
-    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 2, stored: 1 }), 'bought');
-    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 2, stored: 0 }), 'owned');
+  it('the rows: offer, then another, whether some wait in storage or all stand', () => {
+    assert.equal(houseRadioRowState({ owned: false }), 'offer');
+    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 1, stored: 0 }), 'another');
+    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 2, stored: 1 }), 'another');
+    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 2, stored: 0 }), 'another');
+    assert.equal(houseRadioWaiting({ owned: true, placed: false }), 1);
+    assert.equal(houseRadioWaiting({ owned: true, placed: true }), 0);
+    assert.equal(houseRadioWaiting({ owned: true, placed: true, stored: 2 }), 2);
+    assert.equal(houseRadioWaiting({ owned: false, stored: 2 }), 0);
   });
 
-  it('in the House Radio\'s own sheet: A second House Radio, its price, Buy puts it in storage', () => {
+  it('in the House Radio\'s own sheet: Another House Radio, its price, Buy puts it in storage, and it stays for sale', () => {
     homesFeature.restore({ decor: createHomeDecorState({ starterKit: true, houseRadio: { owned: true, on: true, pick: SAME_AS_STREET }, placed: [row(1, 500)] }), cult: { radioOut: true, radio: playing } }, null);
     const engine = homeEngine(INT);
     engine.pc = { currants: 5000 };
@@ -167,21 +180,34 @@ describe('2. the Buy row offers the second to eligible players with fewer than t
     const panel = document.getElementById(RADIO_PANEL_ID);
     const buyRow = panel.querySelector('[data-vr-buy]');
     assert.equal(buyRow.hidden, false);
-    assert.equal(buyRow.dataset.state, 'second');
-    assert.ok(buyRow.textContent.includes(HOUSE_RADIO_TEXT.secondTitle));
-    assert.ok(buyRow.textContent.includes(HOUSE_RADIO_SECOND_PRICE.toLocaleString('en-US')));
+    assert.equal(buyRow.dataset.state, 'another');
+    assert.ok(buyRow.textContent.includes(HOUSE_RADIO_TEXT.anotherTitle));
+    assert.ok(buyRow.textContent.includes(HOUSE_RADIO_MORE_PRICE.toLocaleString('en-US')));
+    assert.ok(buyRow.textContent.includes(HOUSE_RADIO_TEXT.anotherLead));
+    assert.equal(buyRow.querySelector('[data-vr-buy-decorate]'), null, 'none waits: no Decorate button');
     buyRow.querySelector('[data-vr-buy-go]').click();
-    assert.equal(engine.pc.currants, 5000 - HOUSE_RADIO_SECOND_PRICE);
+    assert.equal(engine.pc.currants, 5000 - HOUSE_RADIO_MORE_PRICE);
     assert.equal(homesFeature._state().houseDecor.storage[HOUSE_RADIO_CLASS], 1);
-    // Now it waits in storage: the row says so, and offers no third.
-    assert.equal(panel.querySelector('[data-vr-buy]').dataset.state, 'bought');
+    // One waits in storage: the row says so, and still sells another, with no Decorate-first gate.
+    const after = panel.querySelector('[data-vr-buy]');
+    assert.equal(after.dataset.state, 'another');
+    assert.equal(after.hidden, false);
+    assert.ok(after.textContent.includes(HOUSE_RADIO_TEXT.anotherTitle));
+    assert.ok(after.textContent.includes(HOUSE_RADIO_TEXT.waiting(1)));
+    assert.ok(!after.querySelector('[data-vr-buy-go]').disabled, 'Buy stays live');
+    assert.ok(after.querySelector('[data-vr-buy-decorate]'), 'and a way to go and place it');
+    after.querySelector('[data-vr-buy-go]').click();
+    assert.equal(engine.pc.currants, 5000 - 2 * HOUSE_RADIO_MORE_PRICE);
+    assert.equal(homesFeature._state().houseDecor.storage[HOUSE_RADIO_CLASS], 2);
+    assert.ok(panel.querySelector('[data-vr-buy]').textContent.includes(HOUSE_RADIO_TEXT.waiting(2)));
     panel.querySelector('#vine-radio-close').click();
   });
 });
 
 describe('3. one in each place, each with its own music', () => {
-  it('a place with one standing refuses another; a Tower floor refuses it', () => {
+  it('a place with one standing refuses another (two in one room would fight over the music); a Tower floor refuses it', () => {
     assert.equal(houseRadioPlaceRefusal({ standingHere: true }), HOUSE_RADIO_TEXT.oneHere);
+    assert.equal(HOUSE_RADIO_TEXT.oneHere, 'One House Radio stands here already.');
     assert.equal(houseRadioPlaceRefusal({ tower: true }), HOUSE_RADIO_TEXT.towerNo);
     assert.equal(houseRadioPlaceRefusal({}), '');
   });
@@ -236,7 +262,7 @@ describe('3. one in each place, each with its own music', () => {
 });
 
 describe('4. the ledger takes the purchase (site LedgerMath)', { skip: skipWithoutSite || (!HAS_PHP && 'no php') }, () => {
-  it('the write after a second House Radio reads as a lower purse only, nothing clamped', () => {
+  it('the write after another House Radio reads as a lower purse only, nothing clamped', () => {
     const state = (currants, homes) => ({ playerState: JSON.stringify({ player: { currants }, inventory: { apple: 3 }, systems: { features: { homes } } }) });
     const one = { decor: { storage: {}, placed: [row(1, 500)], houseRadio: { owned: true } } };
     const two = { decor: { storage: { [HOUSE_RADIO_CLASS]: 1 }, placed: [row(1, 500)], houseRadio: { owned: true, count: 2 } } };
@@ -248,12 +274,12 @@ describe('4. the ledger takes the purchase (site LedgerMath)', { skip: skipWitho
       $b = LedgerMath::holdings(json_decode($argv[2], true), $e);
       $r = LedgerMath::reconcile($a, $b, 0.0, 50000.0, $e);
       echo json_encode([$a['currants'], $b['currants'], array_key_exists(${JSON.stringify(HOUSE_RADIO_CLASS)}, $b['items']), $r['delta']['currants'], $r['clamped']['currants'], $r['clamped']['items'] ?? []]);`;
-    const out = JSON.parse(String(execFileSync(PHP, ['-r', code, '--', JSON.stringify(state(5000, one)), JSON.stringify(state(5000 - HOUSE_RADIO_SECOND_PRICE, two))])));
+    const out = JSON.parse(String(execFileSync(PHP, ['-r', code, '--', JSON.stringify(state(5000, one)), JSON.stringify(state(5000 - HOUSE_RADIO_MORE_PRICE, two))])));
     const [before, afterBuy, seen, delta, clamped, clampedItems] = out;
     assert.equal(before, 5000);
-    assert.equal(afterBuy, 5000 - HOUSE_RADIO_SECOND_PRICE);
+    assert.equal(afterBuy, 5000 - HOUSE_RADIO_MORE_PRICE);
     assert.equal(seen, false, 'the House Radio is no tradeable class');
-    assert.equal(delta, -HOUSE_RADIO_SECOND_PRICE);
+    assert.equal(delta, -HOUSE_RADIO_MORE_PRICE);
     assert.equal(clamped, 0);
     assert.equal(Object.keys(clampedItems).length, 0);
   });

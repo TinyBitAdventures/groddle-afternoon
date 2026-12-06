@@ -45,8 +45,8 @@ import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=a6900ee0';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d97fa109';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=21711610';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=cb9ace23';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -72,14 +72,14 @@ import {
   HOUSE_RADIO_ART,
   HOUSE_RADIO_CLASS,
   HOUSE_RADIO_ICON,
-  HOUSE_RADIO_MAX,
   HOUSE_RADIO_TEXT,
   SAME_AS_STREET,
   houseRadioBuyCheck,
   houseRadioPick,
   houseRadioRowState,
+  houseRadioWaiting,
   visitHouseRadio,
-} from '../house-radio.js?v=1182c9ec';
+} from '../house-radio.js?v=71c7a7f9';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -897,17 +897,18 @@ function currantsEl(n, cls = '') {
 }
 
 /**
- * #782: the House Radio's row in the Vine Radio's sheet: the offer, then where it waits, then owned.
- * #995: once every one owned stands, an owner is offered a second (two at most), in this row and in
- * the House Radio's own sheet too.
+ * #782: the House Radio's row in the Vine Radio's sheet: the offer of the first. #995: then Another
+ * House Radio, for as long as the player likes (no cap), in this row and in the House Radio's own
+ * sheet too; while some wait in furniture storage the row says so and offers Go home and decorate.
  */
 function renderBuy(engine) {
   const box = sheet.querySelector('[data-vr-buy]');
   if (!box) return;
   const info = engine.query?.('homeHouseRadioState', engine) || null;
-  const state = info ? houseRadioRowState({ owned: info.state.owned, placed: info.placed, count: info.owned ?? (info.state.owned ? 1 : 0), stored: info.stored ?? null }) : '';
-  // The House Radio's own sheet shows the row only for a second one (or one waiting to be placed).
-  const show = info && (sheetMode === 'street' || state === 'second' || state === 'bought');
+  const state = info ? houseRadioRowState({ owned: info.state.owned }) : '';
+  const waiting = info ? houseRadioWaiting({ owned: info.state.owned, placed: info.placed, stored: info.stored ?? null }) : 0;
+  // The House Radio's own sheet shows the row only to an owner (Another House Radio).
+  const show = info && (sheetMode === 'street' || state === 'another');
   box.hidden = !show;
   box.textContent = '';
   if (!show) return;
@@ -916,30 +917,25 @@ function renderBuy(engine) {
   const icon = el('img', { class: 'vr-buy-icon', src: HOUSE_RADIO_ICON, alt: '', width: 31, height: 48 });
   const text = el('div', { class: 'vr-buy-text' });
   const title = el('div', { class: 'vr-buy-title' });
-  const selling = state === 'offer' || state === 'second';
-  const check = selling ? houseRadioBuyCheck({ vineOwned: true, owned: state === 'second', count: info.owned || 0, currants: purse }) : null;
-  if (selling) title.append(el('span', { class: 'vr-buy-new' }, HOUSE_RADIO_TEXT.rowNew));
-  title.append(el('strong', {}, state === 'second' ? HOUSE_RADIO_TEXT.secondTitle : HOUSE_RADIO_TEXT.name));
-  if (selling) title.append(currantsEl(check.price, 'vr-buy-price'));
-  const lead = state === 'offer' ? HOUSE_RADIO_TEXT.rowLead
-    : state === 'second' ? HOUSE_RADIO_TEXT.secondLead
-      : state === 'bought' ? HOUSE_RADIO_TEXT.bought
-        : (info.owned || 0) >= HOUSE_RADIO_MAX ? HOUSE_RADIO_TEXT.ownedTwo
-          : info.where === 'apartment' ? HOUSE_RADIO_TEXT.ownedApartment : HOUSE_RADIO_TEXT.owned;
+  const another = state === 'another';
+  const check = houseRadioBuyCheck({ vineOwned: true, owned: another, count: info.owned || 0, currants: purse });
+  title.append(el('span', { class: 'vr-buy-new' }, HOUSE_RADIO_TEXT.rowNew));
+  title.append(el('strong', {}, another ? HOUSE_RADIO_TEXT.anotherTitle : HOUSE_RADIO_TEXT.name));
+  title.append(currantsEl(check.price, 'vr-buy-price'));
+  const lead = !another ? HOUSE_RADIO_TEXT.rowLead : waiting ? HOUSE_RADIO_TEXT.waiting(waiting) : HOUSE_RADIO_TEXT.anotherLead;
   text.append(title, el('span', { class: 'vr-buy-lead' }, lead));
   const act = el('div', { class: 'vr-buy-act' });
-  if (selling) {
-    const buy = el('button', { type: 'button', class: 'content-action-btn vr-buy-go', dataset: { vrBuyGo: '' }, disabled: !check.ok, title: check.ok ? '' : check.text }, HOUSE_RADIO_TEXT.buy);
-    buy.addEventListener('click', () => {
-      const out = engine.query?.('homeHouseRadioBuy', engine);
-      last = out?.ok ? (state === 'second' ? 'house:bought2' : 'house:bought') : `house:buy:${out?.reason || 'no'}`;
-      renderSheet(engine);
-      publish(engine);
-    });
-    const have = el('span', { class: 'vr-buy-have' });
-    have.append(document.createTextNode(check.ok ? `${HOUSE_RADIO_TEXT.youHave} ` : `${check.text}. ${HOUSE_RADIO_TEXT.youHave} `), currantsEl(purse));
-    act.append(buy, have);
-  } else if (state === 'bought') {
+  const buy = el('button', { type: 'button', class: 'content-action-btn vr-buy-go', dataset: { vrBuyGo: '' }, disabled: !check.ok, title: check.ok ? '' : check.text }, HOUSE_RADIO_TEXT.buy);
+  buy.addEventListener('click', () => {
+    const out = engine.query?.('homeHouseRadioBuy', engine);
+    last = out?.ok ? (another ? 'house:bought-another' : 'house:bought') : `house:buy:${out?.reason || 'no'}`;
+    renderSheet(engine);
+    publish(engine);
+  });
+  const have = el('span', { class: 'vr-buy-have' });
+  have.append(document.createTextNode(check.ok ? `${HOUSE_RADIO_TEXT.youHave} ` : `${check.text}. ${HOUSE_RADIO_TEXT.youHave} `), currantsEl(purse));
+  act.append(buy, have);
+  if (waiting) {
     const go = el('button', { type: 'button', class: 'content-action-btn vr-buy-go', dataset: { vrBuyDecorate: '' } }, HOUSE_RADIO_TEXT.goDecorate);
     go.addEventListener('click', () => {
       closeSheet(engine);

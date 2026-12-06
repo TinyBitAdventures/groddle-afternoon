@@ -167,7 +167,7 @@ describe('a visit\'s tree, animal and Patch verbs ask first and pay only on the 
     const client = { state: 'online', me: { id: 9 }, on: (ev, fn) => { handlers[ev] = fn; }, send: (type, m) => sent.push({ t: type, ...m }) };
     const counted = [];
     const toasts = [];
-    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=77ea1e1f');
+    const { yardVerbsMpFeature } = await import('../public/js/features/yard-verbs-mp-feature.js?v=63c3d548');
     const engine = {
       mode: 'multiplayer',
       started: true,

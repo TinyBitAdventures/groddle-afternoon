@@ -167,7 +167,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=d13b4840';
+} from '../home-decor.js?v=fb16f1d3';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -248,12 +248,12 @@ import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=66d9c782';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=1182c9ec';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=71c7a7f9';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=b517b505';
+import { projectApi } from './street-jobs-feature.js?v=854f24a3';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=96553ae4';
@@ -344,7 +344,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=d6a3a167';
+} from '../home-floors.js?v=7ee0838a';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -354,7 +354,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=fa50da07';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=35837c03';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
@@ -11323,14 +11323,26 @@ function aptRadioState() {
   return own;
 }
 
-/** #995: why the House Radio can't be placed in the room shown now (a Tower floor; one stands in this place), or ''. */
-function houseRadioRefusalHere() {
-  return houseRadioPlaceRefusal({ tower: inTower(), standingHere: inApartment() ? houseRadioInApartment() : houseRadioInHouse() });
+/**
+ * #995: the places a House Radio may stand, one in each (no cap on how many are owned): each place's
+ * name, whether the room shown now is in it, and whether one stands there. A new home adds its row.
+ */
+function houseRadioPlaces() {
+  return [
+    { place: 'apartment', here: inApartment(), standing: houseRadioInApartment() },
+    { place: 'house', here: !inApartment(), standing: houseRadioInHouse() },
+  ];
 }
 
-/** #995: how many stand (house and apartment), and how many wait in furniture storage. */
+/** #995: why the House Radio can't be placed in the room shown now (a Tower floor; one stands in this place already), or ''. */
+function houseRadioRefusalHere() {
+  const here = houseRadioPlaces().find((p) => p.here);
+  return houseRadioPlaceRefusal({ tower: inTower(), standingHere: Boolean(here?.standing) });
+}
+
+/** #995: how many are owned, how many stand (one a place at most), and how many wait in furniture storage. */
 function houseRadioCounts() {
-  const standing = (houseRadioInHouse() ? 1 : 0) + (houseRadioInApartment() ? 1 : 0);
+  const standing = houseRadioPlaces().filter((p) => p.standing).length;
   return { owned: houseRadioCount(houseDecor.houseRadio), standing, stored: Math.max(0, Math.floor(Number(houseDecor.storage?.[HOUSE_RADIO_CLASS]) || 0)) };
 }
 
@@ -11367,7 +11379,7 @@ function buyHouseRadio(engine) {
   const st = houseRadioState();
   const vineOwned = ownsRadio(engine);
   const purse = Number(engine.pc?.currants) || 0;
-  // #995: an owner may buy a second (HOUSE_RADIO_SECOND_PRICE), two at most.
+  // #995: an owner may buy another (HOUSE_RADIO_MORE_PRICE), as many as they like.
   const count = houseRadioCount(st);
   const check = houseRadioBuyCheck({ vineOwned, owned: st.owned, count, currants: purse });
   if (!check.ok) {
@@ -11378,7 +11390,7 @@ function buyHouseRadio(engine) {
   houseDecor.houseRadio = normalizeHouseRadio({ ...st, owned: true, count: count + 1 });
   houseDecor.storage[HOUSE_RADIO_CLASS] = (Math.floor(Number(houseDecor.storage[HOUSE_RADIO_CLASS])) || 0) + 1;
   engine.playSound?.('PURCHASE_ITEM', { volume: 0.55 });
-  engine.pushActivity?.(check.second ? HOUSE_RADIO_TEXT.secondBoughtLine(check.price) : HOUSE_RADIO_TEXT.boughtLine(check.price));
+  engine.pushActivity?.(check.more ? HOUSE_RADIO_TEXT.anotherBoughtLine(check.price) : HOUSE_RADIO_TEXT.boughtLine(check.price));
   engine.updateHud?.();
   engine.save?.();
   publish(engine);
