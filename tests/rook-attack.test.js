@@ -597,3 +597,86 @@ describe('rook schedule: once a day (Austin 2026-11-04, as online)', () => {
     assert.equal(save.lastHeraldAt, 0);
   });
 });
+
+// #24 (6d0cc6503): a rooked tree kept a red tint (a grey one on a Heli Kitty) until a hover reset it to
+// white. The client marks a rooked thing only with the rooked_halo overlay (LisRookManager.as rook()),
+// so the tint stays 0xffffff before, during and after a hover.
+// #251 (e01671f44a0): Revive counted the dose about to be given, so two doses in read "(3/3)". It says
+// how many have helped; three cure it (items/include/rook.js 118, 359-375), the server's word.
+describe('rooked things online: tint and the Revive count (#24, #251)', async () => {
+  const { rookAttackFeature: feature } = await import('../public/js/features/rook-attack-feature.js?fresh=rook-attack-24-251');
+  const TSID = 'GA5215DAMMR2G95';
+  const ME = 500;
+  const sprite = (x) => ({ x, y: 800, tint: 0xffffff, visible: true, destroyed: false, scale: { x: 1, set() {} }, textures: [{}], gotoAndPlay() {}, play() {} });
+  const tree = { classId: 'trant_fruit', label: 'Fruit Tree', classIndex: 0, sprite: sprite(300), state: {} };
+  const kitty = { classId: 'npc_kitty_chicken', label: 'Heli Kitty', classIndex: 0, sprite: sprite(700), state: {} };
+  const piggy = { classId: 'npc_piggy', label: 'Piggy', classIndex: 0, sprite: sprite(1100), state: {} };
+  const handlers = {};
+  const sent = [];
+  const client = {
+    me: { id: ME }, state: 'online', street: TSID, players: [],
+    on: (k, fn) => { (handlers[k] ||= []).push(fn); },
+    send: (k, p) => { sent.push([k, p]); return true; },
+  };
+  const slotStore = {};
+  const engine = {
+    started: true, mode: 'multiplayer', street: { tsid: TSID, hubId: '58', hubName: 'Uralia' }, streetTsid: TSID,
+    interactables: [tree, kitty, piggy], player: { x: 300, y: 800 }, pc: { energy: 500, mood: 500 }, inv: {},
+    camera: { x: 0, y: 0, w: 1280 }, platforms: [], inScene: () => false, transientInstance: () => false,
+    homeContext: () => ({ inHome: false }), busy: () => false, acting: () => false, param: () => null,
+    setData: () => {}, say: () => {}, save: () => {}, toast: () => {}, pushActivity: () => {}, playSound: () => {},
+    updateHud: () => {}, refreshPack: () => {}, achievement: () => {}, floatText: () => {},
+    streetSlot: (id) => (slotStore[id] ||= {}), query: (k) => (k === 'realtimeClient' ? client : null), learnedSkills: [],
+  };
+  const fire = (k, m) => (handlers[k] || []).forEach((f) => f(m));
+  let clock = 50_000;
+  const tick = (n = 1) => { for (let i = 0; i < n; i += 1) { clock += 500; feature.onTick(500, clock, engine); } };
+  feature.onStreetClear(engine);
+  tick(8);
+  const rooked = (doses) => ({
+    'trant_fruit:0': { class: 'trant_fruit', doses: 0, by: [] },
+    'npc_kitty_chicken:0': { class: 'npc_kitty_chicken', doses: 0, by: [] },
+    ...(doses == null ? {} : { 'npc_piggy:0': { class: 'npc_piggy', doses, by: [11, 12].slice(0, doses) } }),
+  });
+
+  it('#24 a rooked tree (and kitty) keeps tint 0xffffff before, during and after a hover', () => {
+    fire('msg:rook', { street: TSID, snap: true, attack: null, rooked: rooked(0) });
+    tick(4);
+    assert.equal(feature.targetRooked(tree, engine), true, 'the tree is rooked');
+    assert.equal(feature.targetRooked(kitty, engine), true, 'the kitty is rooked');
+    assert.equal(tree.sprite.tint, 0xffffff, 'before a hover');
+    assert.equal(kitty.sprite.tint, 0xffffff, 'the kitty before a hover');
+    // A hover: game.js setHoverTarget writes no tint (only the rims), clearHoverGlow writes 0xffffff.
+    const game = fs.readFileSync(path.join(root, 'game.js'), 'utf8');
+    const setHover = game.slice(game.indexOf('function setHoverTarget('));
+    assert.doesNotMatch(setHover.slice(0, setHover.indexOf('\n}\n')), /\.tint\s*=/, 'a hover sets no tint');
+    const clear = game.slice(game.indexOf('function clearHoverGlow('), game.indexOf('function setHoverTarget('));
+    assert.match(clear, /t\.sprite\.tint = 0xffffff;/);
+    tick(4);
+    assert.equal(tree.sprite.tint, 0xffffff, 'during a hover');
+    tree.sprite.tint = 0xffffff; // clearHoverGlow
+    tick(4);
+    assert.equal(tree.sprite.tint, 0xffffff, 'after a hover');
+    assert.equal(kitty.sprite.tint, 0xffffff, 'the kitty after');
+  });
+
+  it('#251 Revive after two doses reads "2 of 3 have helped", and the third (the server) cures it', () => {
+    const revive = () => feature.verbOverride(piggy, engine)?.find((v) => v.id === 'rook_revive');
+    fire('msg:rook', { street: TSID, snap: true, attack: null, rooked: rooked(0) });
+    tick();
+    assert.equal(revive()?.label, 'Revive (0 of 3 have helped)');
+    fire('msg:rook', { street: TSID, snap: true, attack: null, rooked: rooked(2) });
+    tick();
+    assert.equal(feature.targetRooked(piggy, engine), true);
+    const v = revive();
+    assert.equal(v?.label, 'Revive (2 of 3 have helped)', 'not "(3/3)" with only two in');
+    assert.equal(v.enabled, true, 'a third player may still give the last dose');
+    feature.runVerbOverride(piggy, 'rook_revive', engine);
+    assert.deepEqual(sent.at(-1), ['rook_revive', { key: 'npc_piggy:0', balm: false }]);
+    // The server counts the third dose and stands it up (rook.go): its row leaves the rooked list.
+    fire('msg:rook', { street: TSID, snap: true, attack: null, rooked: rooked(null) });
+    tick();
+    assert.equal(feature.targetRooked(piggy, engine), null, 'cured');
+    feature.onStreetClear(engine);
+  });
+});

@@ -301,6 +301,31 @@ describe('party spaces feature in multiplayer (features/party-spaces-feature.js)
     client.msg({ t: 'party_space', space: null, why: 'closed' });
   });
 
+  // #254 (13cd440b808): Go with too little energy gave the refusal and dropped the invite. Glitch said
+  // "You don't have enough energy for that." and showed party_space_prompt again (inc_party.js 483-493),
+  // so a player can eat and then join.
+  it('#254: Go with too little energy brings the invite back, and it joins once fed', () => {
+    engine.streetTsid = 'GA5101HF7F429V5';
+    engine.data.partyModal = 'closed';
+    globalThis.document.getElementById = () => null;
+    const fed = engine.pc.energy;
+    engine.pc.energy = 40; // the teleport's 40 energy: Glitch refused at <= cost
+    events.length = 0;
+    client.msg({ t: 'party_space_prompt', space: { ...VIEW, creator: { id: 7, name: 'Cy' } }, pcs: ['Cy'] });
+    assert.equal(engine.data.partyModal, 'invite');
+    const modalEl = globalThis.document.body.children.at(-1);
+    modalEl.querySelector('[data-party-choice="go"]').click();
+    assert.ok(events.includes(`toast:${PARTY_TEXT.noEnergy}`), 'the refusal');
+    assert.equal(engine.pc.energy, 40, 'nothing paid');
+    assert.equal(engine.data.partyModal, 'invite', 'the invite is back up');
+    assert.equal(modalEl.hidden, false);
+    engine.pc.energy = fed;
+    modalEl.querySelector('[data-party-choice="go"]').click();
+    assert.equal(engine.pc.energy, fed - 40, 'fed, Go pays and opens the teleporter');
+    assert.equal(engine.data.partyModal, 'closed');
+    client.msg({ t: 'party_space', space: null, why: 'closed' });
+  });
+
   it('a refused street (kicked, over, a restart) drops the space', () => {
     engine.streetTsid = 'GA5101HF7F429V5';
     client.msg({ t: 'party_space', space: VIEW });
