@@ -167,7 +167,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=826d2a62';
+} from '../home-decor.js?v=d13b4840';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -242,25 +242,26 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=5be93340';
+} from '../home-cultivation.js?v=46050042';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
-import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=79c2922f';
-import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=858eca19';
+import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=7c2b5739';
+import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=66d9c782';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=3fab60e9';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=1182c9ec';
+import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=9cdb71e2';
+import { projectApi } from './street-jobs-feature.js?v=b517b505';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=74d2d475';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=96553ae4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=caa0e074';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=ccd92eee';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=fc0fb114';
 import { patchesFeature, plotStill } from './patches-feature.js?v=755f2623';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=0b365984';
@@ -308,7 +309,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7e3723d7';
 import { pickFront } from '../pick.js?v=6b3f7a0d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
-import { payDrop } from './drops-feature.js?v=b55bda48';
+import { payDrop } from './drops-feature.js?v=8c957c5d';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=8b3b438a';
@@ -343,7 +344,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=ee0a0290';
+} from '../home-floors.js?v=d6a3a167';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -353,7 +354,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=2fd94bd5';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=fa50da07';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
@@ -11921,6 +11922,20 @@ export const homesFeature = {
     // #995: each place's own choice (the apartment's kept with the apartment).
     const state = apartment ? aptRadioState() : houseRadioState();
     return { state, owned: state.owned, placed, here, tower, apartment, street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
+  },
+
+  /**
+   * I375 (Play where I am, js/play-where.js): true while any radio of yours that visitors can hear is
+   * on it (the Vine Radio out on your street, a House Radio standing in the house or the apartment,
+   * itself on it or on Same as my street radio while the Vine Radio is); null otherwise.
+   */
+  homeRadioWhereOn() {
+    const street = radioState(cult);
+    const vine = radioOut(cult) && street.on && street.pick === WHERE_PICK;
+    const follows = (st) => st.owned && st.on && (st.pick === WHERE_PICK || (st.pick === HOUSE_RADIO_SAME && vine));
+    const house = houseRadioInHouse() && follows(houseRadioState());
+    const apartment = houseRadioInApartment() && follows(aptRadioState());
+    return vine || house || apartment ? true : null;
   },
 
   /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995 `where` it stands. */

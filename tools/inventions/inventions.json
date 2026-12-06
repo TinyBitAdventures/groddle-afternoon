@@ -6705,6 +6705,33 @@
    ]
   },
   {
+   "id": "ours-play-where-i-am",
+   "title": "Play where I am: a home radio's third music choice, so visitors hear the music its owner is hearing, wherever the owner is",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/play-where.js",
+     "symbol": "wherePlaylist"
+    },
+    {
+     "file": "public/js/features/vine-radio-feature.js",
+     "symbol": "whereFor"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "homeRadioWhereOn"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "startStreetTrack"
+    }
+   ],
+   "why": "A player's idea (I375): let the vine play the soundtrack of where they are for any visitors, if they choose. Glitch had no radio a player could own. Ours: a third choice on the Vine Radio and both House Radios, off by default and saved with each radio. While the owner is online and away from home with a radio on it, their game sends the realtime server the track and how far into it (never a street, region or tsid; the server's listen.go keeps it in memory while they are connected); a visitor's radio on it plays that track from the same point and crossfades as it changes. It falls back to the radio's normal music (the street's own for the Vine Radio, Same as my street radio for a House Radio) while the owner is offline, appears offline, is on a quiet street or is at home. Visitors see only \"Playing where <owner> is\", never the region or a track title (the titles name regions); the owner's sheet says in one line that the location isn't shown. Hear street music instead still works.",
+   "ruling": "Austin 2026-12-06 (player idea I375): build it: the owner chooses it in Choose music, visitors on the owner's home follow the owner's music with a short crossfade, fall back when the owner is offline, hidden, silent or home; never show the region, label it \"Playing where <owner> is\".",
+   "rows": []
+  },
+  {
    "id": "street-flyer-wrap",
    "title": "Street Butterflies fly one way and come back in from the far end; Batterflies swing 170 px about their spot on an 18 s sine, off the street near an end",
    "kind": "behaviour",

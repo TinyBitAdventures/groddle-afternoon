@@ -34,23 +34,23 @@ import {
   houseRadioRowState,
   normalizeHouseRadio,
   visitHouseRadio,
-} from '../public/js/house-radio.js?v=3fab60e9';
-import { radioPlaylist } from '../public/js/vine-radio.js?v=858eca19';
+} from '../public/js/house-radio.js?v=1182c9ec';
+import { radioPlaylist } from '../public/js/vine-radio.js?v=66d9c782';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=826d2a62';
+import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=d13b4840';
 import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=72ba596c';
-import { validateHouseFile } from '../public/js/house-file.js?v=698d61d4';
+import { validateHouseFile } from '../public/js/house-file.js?v=be432ad0';
 import { untradeableReason, addToGoods } from '../public/js/trade.js?v=79c6ea5b';
 import { giveReason, boxReason } from '../public/js/gifts.js?v=5e86404e';
 import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=40209326';
 import { shareReason } from '../public/js/drops-mp.js?v=c7521e7f';
-import { canSellClass } from '../public/js/home-street-mp.js?v=9131b7bb';
+import { canSellClass } from '../public/js/home-street-mp.js?v=1a549a9b';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=0b9b7ef0';
 import { auctionable } from '../public/js/auctions.js?v=8067c85f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=31889224';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=c357d90b';
-import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=858eca19';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=d97fa109';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=dd2ff69a';
+import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=66d9c782';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -436,7 +436,7 @@ describe('8. the House Radio\'s sheet and the Vine Radio\'s Buy row', () => {
     globalThis.document = saved;
   });
 
-  it('Choose music on the House Radio opens its own sheet: Radio on, Same as my street radio, Its own music', () => {
+  it('Choose music on the House Radio opens its own sheet: Radio on, Same as my street radio, Its own music, Play where I am', () => {
     const house = ownHouse();
     const engine = fakeEngine({ house });
     engine.panelShell = null;
@@ -447,7 +447,7 @@ describe('8. the House Radio\'s sheet and the Vine Radio\'s Buy row', () => {
     assert.equal(panel.querySelector('.ui-sheet-title').textContent, HOUSE_RADIO_TEXT.name);
     assert.equal(engine.data.radioSheetMode, 'house');
     const choices = panel.querySelectorAll('[data-vr-choice-mode]');
-    assert.deepEqual(choices.map((c) => c.dataset.vrChoiceMode), [SAME_AS_STREET, 'own']);
+    assert.deepEqual(choices.map((c) => c.dataset.vrChoiceMode), [SAME_AS_STREET, 'own', 'where']); // I375: Play where I am, the third
     assert.equal(choices[0].getAttribute('aria-checked'), 'true');
     // Its own music: the Vine Radio's lists, without its Street style row.
     choices[1].click();
