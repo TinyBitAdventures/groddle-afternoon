@@ -442,20 +442,38 @@ try {
     $out['subscription']['receiptAfterEnd'] = $page(PLAYER, Method::Get, $receiptOf('in_fixture0002'));
     $admin(Method::Put, '/settings', ['enabled' => true]);
 
-    // == Payments as ledger gifts (the console's toggle) ==
-    $out['ledger'] = ['toggleBeforeImport' => $admin(Method::Put, '/settings', ['ledgerGifts' => true])['body']['ledgerGifts'] ?? null];
-    $site->setOption(Supports::LEDGER_OPTION, '0');
+    // == Every payment is a Contribute ledger gift (Austin 2026-12-06): owed until the ledger is imported, added
+    // by the import; then each new payment at once, once per Stripe reference ==
+    $site->setOption('groddle_stripe_ledger_gifts', '0');   // the old console toggle's row, left behind: ignored
+    $owed = static fn (): int => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table(Supports::PAYMENTS) . ' WHERE gift_id = 0 AND cents > 0');
+    $stripeGifts = static fn (): array => $db->rows('SELECT given_on, source, cents FROM ' . $db->table(ContributeLedger::GIFTS) . " WHERE source LIKE 'Stripe%' ORDER BY id");
+    $out['ledger'] = [
+        'oldToggle' => $admin(Method::Put, '/settings', ['ledgerGifts' => true]),
+        'owedBefore' => $owed(),
+        'giftsBeforeImport' => $count(ContributeLedger::GIFTS),
+    ];
     $import = new AdminContribute(new Seams($db, $site, $req = $request(Method::Post, '/groddle/v1/admin/contribute/import'), $readerFor(ADMIN), $http));
-    $out['ledger']['import'] = $import->import($req)->status;
+    $imported = $import->import($req);
+    $out['ledger']['import'] = $imported->status;
+    $out['ledger']['importText'] = json_decode($imported->body, true)['text'] ?? '';
+    $out['ledger']['importLog'] = json_decode((string) $db->value('SELECT detail FROM ' . $db->table('groddle_admin_actions') . ' ORDER BY id DESC LIMIT 1'), true);
+    $out['ledger']['backfilled'] = $stripeGifts();
+    $out['ledger']['owedAfter'] = $owed();
+    $out['ledger']['importAgain'] = json_decode($import->import($req)->body, true)['text'] ?? '';
+    $out['ledger']['afterAgain'] = count($stripeGifts());
+    $out['ledger']['today'] = gmdate('Y-m-d');
     $giftsBefore = $count(ContributeLedger::GIFTS);
-    // Off: a payment is recorded, the ledger untouched.
+    // A named player's one-time payment: a gift at once; the replay and the same payment under another event add none.
     $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
     $s1 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
-    $hook($b = $event('evt_fixture030', 'checkout.session.completed', ['id' => $s1['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 1000, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0030', 'metadata' => ['support_id' => (string) $s1['id']]]), StripeWebhook::sign($b, $wh, $now));
-    $out['ledger']['offGifts'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
-    $out['ledger']['settings'] = $admin(Method::Put, '/settings', ['ledgerGifts' => true, 'portalLogin' => 'https://billing.stripe.com/p/login/test_fixture00'])['body'];
+    $paid1 = ['id' => $s1['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 1000, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0030', 'metadata' => ['support_id' => (string) $s1['id']]];
+    $hook($b = $event('evt_fixture030', 'checkout.session.completed', $paid1), StripeWebhook::sign($b, $wh, $now));
+    $hook($b, StripeWebhook::sign($b, $wh, $now));
+    $hook($b = $event('evt_fixture033', 'checkout.session.async_payment_succeeded', $paid1), StripeWebhook::sign($b, $wh, $now));
+    $out['ledger']['afterOne'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
+    $out['ledger']['settings'] = $admin(Method::Put, '/settings', ['portalLogin' => 'https://billing.stripe.com/p/login/test_fixture00'])['body'];
     $out['ledger']['badPortal'] = $admin(Method::Put, '/settings', ['portalLogin' => 'https://evil.test/login']);
-    // On: a named player's and an anonymous supporter's payments become gifts, named only for the named.
+    // A named player's and an anonymous supporter's payments become gifts, named only for the named.
     $page(PLAYER, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '2500', 'named' => '1', '_wpnonce' => $nonce(PLAYER)]);
     $s2 = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
     $hook($b = $event('evt_fixture031', 'checkout.session.completed', ['id' => $s2['session_id'], 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 2500, 'currency' => 'usd', 'payment_intent' => 'pi_fixture0031', 'metadata' => ['support_id' => (string) $s2['id']]]), StripeWebhook::sign($b, $wh, $now));
@@ -464,8 +482,16 @@ try {
     $sessions[$s3['session_id']] = array_replace($sessions[$s3['session_id']], ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => 'pi_fixture0032']);
     $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $s3['session_id']]);
     $hook($b = $event('evt_fixture032', 'checkout.session.completed', $sessions[$s3['session_id']]), StripeWebhook::sign($b, $wh, $now));
-    $out['ledger']['gifts'] = $db->rows('SELECT source, cents FROM ' . $db->table(ContributeLedger::GIFTS) . ' ORDER BY id DESC LIMIT 2');
+    // A later month of the monthly support (an invoice), then the same invoice again.
+    $hook($b = $event('evt_fixture034', 'invoice.paid', $inv('in_fixture0009', 750, true)), StripeWebhook::sign($b, $wh, $now));
+    $hook($b = $event('evt_fixture035', 'invoice.paid', $inv('in_fixture0009', 750, false)), StripeWebhook::sign($b, $wh, $now));
+    $out['ledger']['gifts'] = array_reverse($db->rows('SELECT source, cents FROM ' . $db->table(ContributeLedger::GIFTS) . ' ORDER BY id DESC LIMIT 4'));
     $out['ledger']['onGifts'] = $count(ContributeLedger::GIFTS) - $giftsBefore;
+    $out['ledger']['owedAtEnd'] = $owed();
+    $out['ledger']['dupGiftIds'] = (int) $db->value('SELECT COUNT(*) - COUNT(DISTINCT gift_id) FROM ' . $db->table(Supports::PAYMENTS) . ' WHERE gift_id > 0');
+    // What the Contribute page draws: the ledger's money in, Stripe's lines among the rest.
+    $book = ContributeLedger::loadSafely($db);
+    $out['ledger']['pageIn'] = array_values(array_filter($book['in'] ?? [], static fn (array $g): bool => str_starts_with((string) $g['source'], 'Stripe')));
     $out['ledger']['chooserAnon'] = $page(0, Method::Get, DonatePages::BASE);
 
     // == A one-time receipt: the payment_intent read with its latest charge expanded ==

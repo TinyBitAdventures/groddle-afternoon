@@ -514,6 +514,12 @@ describe('declared: tables, routes, console panel (minn.json, Extension.php, Adm
     assert.match(sup, /TODO: a daily catch-up check .*\n.*scheduled-job seam/);
   });
 
+  it('the ledger toggle is gone: no option read, no setting, no checkbox; the import adds the gifts owed', () => {
+    for (const f of ['src/Supports.php', 'src/AdminStripe.php', 'console/stripe.js']) assert.ok(!/LEDGER_OPTION|groddle_stripe_ledger_gifts|ledgerGifts|data-cst-ledger/.test(site(f)), f);
+    assert.match(site('src/AdminContribute.php'), /->giftsOwed\(/);
+    assert.match(site('src/Supports.php'), /AND gift_id = 0/, 'a gift is claimed once per payment row');
+  });
+
   it('no WordPress functions, no logging of anything, private no-store answers', () => {
     for (const f of ['StripeKeys', 'StripeApi', 'StripeWebhook', 'Supports', 'DonatePages', 'AdminStripe', 'PlayerMail']) {
       const src = site(`src/${f}.php`);
@@ -555,6 +561,11 @@ describe('the console\'s Stripe panel script (console/stripe.js)', { skip: !HAS_
       ['2026-12-05', '$7.50', 'monthly', 'active, ends this month', 'named', 'Zz', '$15 (2)']);
     assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 500, kind: 'once', status: 'open', named: false, signedIn: false, paidCents: 0, payments: 0 }),
       ['2026-12-05', '$5', 'one time', 'at Checkout', 'no', 'not signed in', '']);
+  });
+
+  it('the ledger in words: automatic, and waiting for the import before it is in the database', () => {
+    assert.match(mod.ledgerWords(true), /^Every payment is added to the Contribute ledger as a gift/);
+    assert.match(mod.ledgerWords(false), /when the ledger is imported/);
   });
 
   it('the switch in words', () => {
@@ -836,13 +847,30 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.deepEqual(r.mailLeak, []);
   });
 
-  it('payments become ledger gifts only with the console\'s toggle, named only for the named', () => {
+  it('every payment is a Contribute ledger gift: owed until the import, which adds them; no toggle any more', () => {
+    assert.deepEqual([r.ledger.oldToggle.status, r.ledger.oldToggle.message], [400, 'Nothing to change.'], 'ledgerGifts is no setting now');
+    assert.equal(r.ledger.owedBefore, 3, 'the visitor\'s $5 and two months of $7.50, recorded before the ledger was imported');
     assert.equal(r.ledger.import, 200);
-    assert.equal(r.ledger.offGifts, 0);
-    assert.equal(r.ledger.settings.ledgerGifts, true);
+    assert.match(r.ledger.importText, /^Imported \d+ costs and \d+ gifts\. The page reads the database now\. Added 3 Stripe payments that came in before\.$/);
+    assert.equal(r.ledger.importLog.stripe, 3);
+    assert.deepEqual(r.ledger.backfilled.map((g) => [g.source, g.cents]), [['Stripe (one time)', 500], ['Stripe (monthly), from Zz Tester', 750], ['Stripe (monthly), from Zz Tester', 750]], 'oldest first, named only for the named');
+    assert.ok(r.ledger.backfilled.every((g) => g.given_on === r.ledger.today), 'dated the day each came in');
+    assert.equal(r.ledger.owedAfter, 0);
+    assert.match(r.ledger.importAgain, /already in the database/);
+    assert.equal(r.ledger.afterAgain, 3, 'a second import adds nothing');
+  });
+
+  it('after the import each payment is a gift at once, once per Stripe reference, named only for the named', () => {
+    assert.equal(r.ledger.afterOne, 1, 'the replay and the same payment under another event add no second gift');
+    assert.ok(!('ledgerGifts' in r.ledger.settings));
+    assert.equal(r.ledger.settings.ledgerImported, true);
     assert.equal(r.ledger.badPortal.status, 400);
-    assert.deepEqual(r.ledger.gifts, [{ source: 'Stripe (one time)', cents: 500 }, { source: 'Stripe (one time), from Zz Tester', cents: 2500 }]);
-    assert.equal(r.ledger.onGifts, 2, 'the thanks page and the webhook for the same payment make one gift');
+    assert.deepEqual(r.ledger.gifts, [{ source: 'Stripe (one time), from Zz Tester', cents: 1000 }, { source: 'Stripe (one time), from Zz Tester', cents: 2500 }, { source: 'Stripe (one time)', cents: 500 }, { source: 'Stripe (monthly), from Zz Tester', cents: 750 }]);
+    assert.equal(r.ledger.onGifts, 4, 'the thanks page and the webhook for the same payment make one gift; the same invoice twice makes one');
+    assert.equal(r.ledger.owedAtEnd, 0);
+    assert.equal(r.ledger.dupGiftIds, 0);
+    assert.equal(r.ledger.pageIn.length, 7, 'the Contribute page draws every one');
+    assert.deepEqual(Object.keys(r.ledger.pageIn[0]).sort(), ['cents', 'date', 'source']);
     assert.match(html(r.ledger.chooserAnon), /data-donate-portal-login/);
   });
 
