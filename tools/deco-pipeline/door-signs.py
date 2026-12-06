@@ -61,6 +61,9 @@ REST_MAX = 1.5      # check: mean premultiplied difference outside it, at most
 # Per deco, where the 2x house and the 3x For Sale art resampled to 2x differ more by lossy grain alone:
 # the apartment door is fine wood grain all over (its two 3x files agree to 0.74 outside the sign).
 REST_MAX_FOR = {'door_asset_apartment_pol': 2.0}
+# Per deco, a board hung on a long rope: its box is mostly the thin rope, so the box's mean difference is lower
+# (treehouses gf02 and gf04, 2026-12-05: board and rope gone in the shipped door, 15.87 and 19.18).
+SIGN_MIN_FOR = {'door_asset_treehouse_02': 15.0, 'door_asset_treehouse_04': 15.0}
 
 
 def sign_decos(work, index=None):
@@ -328,7 +331,7 @@ def cmd_check(args):
             continue
         # The pixel check: no sale sign on the house, and nothing else moved.
         sd, rd = region_diffs(build.decode_webp(plain_p), sale_at_2x(f, r['size2']), r['sign_box'])
-        if sd < SIGN_MIN:
+        if sd < SIGN_MIN_FOR.get(n, SIGN_MIN):
             bad.append(f'{n}: the shipped house still looks like its For Sale art inside the sign box ({sd})')
         if rd > REST_MAX_FOR.get(n, REST_MAX):
             bad.append(f'{n}: the shipped house differs from its For Sale art outside the sign ({rd})')

@@ -16,7 +16,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
+import { DOOR_SALE_ART, doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -28,12 +28,14 @@ const python = python311;
 const locations = join(homedir(), 'Documents/glitch-audit/research/audio-hunt/raw/glitch-locations');
 // + the five Alakol houses (pol_ext_alakol.swf, Isalan Interval Quarter 2026-12-04), each with its For Sale `sign` too.
 const HOUSES = [...['large', 'medium', 'small'].flatMap((s) => [1, 2, 3, 4, 5].map((i) => `door_asset_house_${s}_0${i}`)), ...[1, 2, 3, 4, 5].map((i) => `door_asset_alakol_${i}`)];
+// + the nine treehouses (js/treehouse.js, a solo test 2026-12-05), each with its For Sale `sign`: the board on a peg or hung on a rope.
+const TREEHOUSES = [1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => `door_asset_treehouse_0${i}`);
 
 describe('house decos carry no For Sale sign', () => {
   it('every POL house deco is rendered without its sign', () => {
     // And the apartment door (apartments, 2026-11-29): door_asset_apartment_pol's plaque is its `sign` too.
-    assert.deepEqual(Object.keys(signs.decos).sort(), [...HOUSES, 'door_asset_apartment_pol'].sort());
-    for (const n of HOUSES) {
+    assert.deepEqual(Object.keys(signs.decos).sort(), [...HOUSES, ...TREEHOUSES, 'door_asset_apartment_pol'].sort());
+    for (const n of [...HOUSES, ...TREEHOUSES]) {
       const r = plan[n];
       assert.deepEqual(r.hidden, ['sign'], `${n}: build.py hides the sign`);
       assert.equal(r.src_sha, signs.decos[n].nosign_sha, `${n}: built from the sign-free source`);
@@ -54,6 +56,19 @@ describe('house decos carry no For Sale sign', () => {
       if (n.startsWith('door_asset_alakol_')) assert.ok(x1 - x0 > 180 && x1 - x0 < 240 && y1 - y0 > 160 && y1 - y0 < 210 && x0 > s.size2[0] / 3, `${n}: ${s.sign_box}`);
       else assert.ok(x0 < 40 && x1 - x0 > 180 && x1 - x0 < 240 && y1 - y0 > 190 && y1 - y0 < 250, `${n}: ${s.sign_box}`);
       assert.ok(y1 >= s.size2[1] - 40, `${n}: the board stands on the ground`);
+    }
+  });
+
+  it('pixel check, treehouses: the shipped door differs from its For Sale art in the board only', () => {
+    for (const n of TREEHOUSES) {
+      const s = signs.decos[n];
+      assert.equal(s.plain_sha, plan[n].sha2, `${n}: measured the shipped ${n}.webp`);
+      // A board hung on its rope (gf02, gf04) is a thin change over a tall box.
+      assert.ok(s.sign_diff >= 15, `${n}: sign box differs by ${s.sign_diff}`);
+      assert.ok(s.rest_diff <= 1.5, `${n}: rest differs by ${s.rest_diff}`);
+      const [x0, , x1] = s.sign_box;
+      assert.ok(x1 - x0 > 120 && x1 - x0 < 250, `${n}: ${s.sign_box}`);
+      assert.deepEqual(plan[n].size2, s.size2, n);
     }
   });
 
@@ -80,7 +95,7 @@ describe('For Sale art for houses that are for sale', () => {
   it('ships one file per house at its best tier, and nothing else', () => {
     const shipped = new Set(readdirSync(join(pub, 'assets/decos/door-signs')));
     assert.deepEqual([...shipped].sort(), Object.values(DOOR_SALE_ART).sort());
-    for (const n of HOUSES) {
+    for (const n of [...HOUSES, ...TREEHOUSES]) {
       const file = doorSaleArt(n);
       assert.equal(file, `assets/decos/door-signs/${n}__forsale${plan[n].hires ? '@1.5x' : ''}.webp`);
       assert.ok(existsSync(join(pub, file)), file);
@@ -119,6 +134,6 @@ describe('For Sale art for houses that are for sale', () => {
 describe('door-signs.py --check', () => {
   it('sources, plan, files and the pixel check are current', { skip: (!existsSync(python) && 'needs python3.11') || (!existsSync(locations) && 'needs glitch-locations') }, () => {
     const out = execFileSync(python, ['-I', join(spike, 'tools/deco-pipeline/door-signs.py'), '--check'], { encoding: 'utf8', timeout: 600000 });
-    assert.match(out, /door-signs check: 21 decos, 0 problems/);
+    assert.match(out, /door-signs check: 30 decos, 0 problems/);
   });
 });
