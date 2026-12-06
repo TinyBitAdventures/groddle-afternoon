@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=021ff424';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { ceilingSprite, roomPieces, swatchPiece } from '../public/js/home-wallpaper.js?v=efeff56a';
-import { createHomeDecorState, listTextures, setHomeTexture, textureCategory } from '../public/js/home-decor.js?v=e631d695';
+import { createHomeDecorState, listTextures, setHomeTexture, textureCategory } from '../public/js/home-decor.js?v=2f4f6baa';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=72ba596c';
 
 const root = join(import.meta.dirname, '..');

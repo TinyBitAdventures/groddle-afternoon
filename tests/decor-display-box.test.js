@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=e631d695';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=2f4f6baa';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -74,7 +74,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     // R9 (G967): Decoration Mode's drop is a target of the drop registry (js/drop-targets.js).
     const wire = homes.slice(homes.indexOf('const decorateTarget = (engine) => ({'), homes.indexOf('// --- #470:'));
     const over = wire.slice(wire.indexOf('  over(d, at) {'), wire.indexOf('  leave() {'));
-    assert.match(over, /const hit = displayDropAt\(toRoom\(worldPoint\(engine, e\)\), packDrag\.classTsid\);\s+drawDisplayTarget\(engine, hit\);\s+drawPackMarker\(engine, hit \? null : packDropTarget\(engine, e\)\);/);
+    assert.match(over, /const hit = displayDropAt\(engine, toRoom\(worldPoint\(engine, e\)\), packDrag\.classTsid\);\s+drawDisplayTarget\(engine, hit\);\s+drawPackMarker\(engine, hit \? null : packDropTarget\(engine, e\)\);/);
     const drop = wire.slice(wire.indexOf('  drop(d, at) {'), wire.indexOf('  end() {'));
     // #515: the dragged stack's own count, and that stack gives it (js/drag-stack.js).
     assert.match(drop, /if \(hit\) \{[\s\S]{0,80}const res = depositInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\);/);
@@ -142,7 +142,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
 
   it('the Display list follows the same rule as the drop', () => {
     const fn = homes.slice(homes.indexOf('function displayableItems('));
-    assert.match(fn.slice(0, 400), /!displayRefusal\(box, cls, displayMeta\(cls\)\)/);
+    assert.match(fn.slice(0, 400), /!displayRefusal\(box, cls, displayMeta\(cls, engine\)\)/);
   });
 });
 
@@ -153,7 +153,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
  * side (ItemIconView.as 315-321), keeping its shape.
  */
 describe('#314 the shown item keeps its shape', async () => {
-  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=ef8f4f7d');
+  const { displayIconScale, SDB_ITEM_WH } = await import('../public/js/features/homes-feature.js?v=84013459');
   it('fits the longer side into 34 px', () => {
     assert.equal(SDB_ITEM_WH, 34);
     const wine = displayIconScale(15, 48);

@@ -129,6 +129,7 @@ import {
   createHomeDecorState,
   displayDeposit,
   displayKeepsCopies,
+  displayQuestReward,
   displayRefusal,
   displayWithdraw,
   DISPLAY_TEXT,
@@ -167,7 +168,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=e631d695';
+} from '../home-decor.js?v=2f4f6baa';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -252,7 +253,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=67fd7f64';
+import { projectApi } from './street-jobs-feature.js?v=197bec68';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bc6df7e8';
@@ -343,7 +344,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=98a7792b';
+} from '../home-floors.js?v=6cf7d4d7';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -353,7 +354,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=152306be';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=23eeef7f';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
@@ -5752,7 +5753,7 @@ function runFurnUpAutoplay(engine, how) {
 function displayableItems(engine) {
   const box = selected ? placedItem(decor, selected.id) : null;
   return Object.entries(engine.inv)
-    .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !displayRefusal(box, cls, displayMeta(cls)))
+    .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !displayRefusal(box, cls, displayMeta(cls, engine)))
     .map(([cls, n]) => ({ classTsid: cls, label: ITEM_CATALOG[cls].label, count: n, icon: ITEM_CATALOG[cls].icon || '' }))
     .sort((a, b) => a.label.localeCompare(b.label))
     .slice(0, 80);
@@ -7206,10 +7207,14 @@ function boxCopiesArrived(engine, cls, points) {
   receiveToolCopies(engine.toolState, cls, points.map((r) => ({ r })));
 }
 
-/** What the Display rule needs to know of a class (displayRefusal). */
-function displayMeta(cls) {
+/**
+ * What the Display rule needs to know of a class (displayRefusal). #996: a quest item that is its
+ * finished quest's reward (the Ancestral Paperweight after Carry That Weight II) is not blocked.
+ */
+function displayMeta(cls, engine) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  return { tool: Boolean(ITEM_CATALOG[cls]?.isTool), bag: isBagClass(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop') };
+  const blocked = (tags.includes('quest-item') || tags.includes('no_drop')) && !displayQuestReward(cls, engine?.questState?.completed);
+  return { tool: Boolean(ITEM_CATALOG[cls]?.isTool), bag: isBagClass(cls), blocked };
 }
 
 /** The Storage Display Box under a room point (the front-most), or null. */
@@ -7224,9 +7229,9 @@ function displayBoxAt(point) {
 }
 
 /** A drag over a box: { box, refusal } (refusal null when it takes `cls`), or null off every box. */
-function displayDropAt(point, cls) {
+function displayDropAt(engine, point, cls) {
   const box = displayBoxAt(point);
-  return box ? { box, refusal: displayRefusal(box, cls, displayMeta(cls)) } : null;
+  return box ? { box, refusal: displayRefusal(box, cls, displayMeta(cls, engine)) } : null;
 }
 
 /** Light the box a drag is over: green with the drop tip when it takes it, else red with why not. */
@@ -7369,7 +7374,7 @@ function clearCaseTarget(engine = null) {
  * #515: `ds` (js/drag-stack.js) is the stack dragged: it gives the units, not the first of its class.
  */
 function depositInBox(engine, box, cls, count, ds = null) {
-  const refusal = displayRefusal(box, cls, displayMeta(cls));
+  const refusal = displayRefusal(box, cls, displayMeta(cls, engine));
   if (refusal) return { ok: false, ...refusal };
   const n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), Number(engine.inv[cls]) || 0);
   if (!n) return { ok: false, reason: 'missing', msg: 'That stack is no longer in your pack.' };
@@ -7560,7 +7565,7 @@ const decorateTarget = (engine) => ({
       engine.setData('homeDrag', `pack:${packDrag.classTsid}:machine`);
       return { ok: true };
     }
-    const hit = displayDropAt(toRoom(worldPoint(engine, e)), packDrag.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, e)), packDrag.classTsid);
     drawDisplayTarget(engine, hit);
     drawPackMarker(engine, hit ? null : packDropTarget(engine, e));
     engine.setData('homeDrag', `pack:${packDrag.classTsid}:${hit ? 'sdb' : 'room'}`);
@@ -7588,7 +7593,7 @@ const decorateTarget = (engine) => ({
       dropMachineAtPointer(engine, was, e);
       return;
     }
-    const hit = displayDropAt(toRoom(worldPoint(engine, e)), was.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, e)), was.classTsid);
     const count = was.ds ? draggedCount(engine, was.ds) : was.count;
     if (hit) {
       endPackDrag(engine);
@@ -7655,7 +7660,7 @@ const boxTarget = (engine) => ({
   },
   over(d, at) {
     if (!boxDrag || !boxDropHere(engine)) return null;
-    const hit = displayDropAt(toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), boxDrag.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), boxDrag.classTsid);
     drawDisplayTarget(engine, hit);
     return hit ? { ok: !hit.refusal } : null;
   },
@@ -7665,7 +7670,7 @@ const boxTarget = (engine) => ({
   drop(d, at) {
     if (!boxDrag || !boxDropHere(engine)) return;
     const was = boxDrag;
-    const hit = displayDropAt(toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), was.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), was.classTsid);
     endBoxDrag(engine);
     if (!hit) return;
     // #515: the dragged stack goes in (bag_furniture_sdb.js deposit took the itemstack dropped).
@@ -8170,7 +8175,7 @@ function moveStackDrag(engine, e) {
     }
   }
   document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
-  const hit = drag.over === 'room' && row ? displayDropAt(toRoom(worldPoint(engine, e)), row.classTsid) : null;
+  const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(worldPoint(engine, e)), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
   const target = drag.over === 'room' && row && !hit ? stackSpotAt(toRoom(worldPoint(engine, e))) : null;
   // Over a like stack it joins (#593): the marker sits on that stack.
@@ -8195,7 +8200,7 @@ function endStackDrag(engine, e, cancelled) {
   if (!overCanvas(e)) return null;
   const p = toRoom(worldPoint(engine, e));
   const row = stackRow(engine, was.id);
-  const hit = row ? displayDropAt(p, row.classTsid) : null;
+  const hit = row ? displayDropAt(engine, p, row.classTsid) : null;
   if (hit) return stackIntoBox(engine, was.id, hit);
   return moveStack(engine, was.id, p);
 }

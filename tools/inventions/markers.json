@@ -1117,8 +1117,10 @@
     "ours: features/home-machines-feature homeYardMachines; ours: Glitch kept": "machine-back-yard-clearances"
   },
   "public/js/home-decor.js": {
+    "invented: * (inventions": "ours-sdb-display-only",
     "invented: own Apt Suite ones too (js/apartment-style.js; inventions:": "apartment-room-styles",
     "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
+    "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
     "ours: * Ours (live chat 2026-12-02, flask; Austin": "firebox-opening-drop",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",

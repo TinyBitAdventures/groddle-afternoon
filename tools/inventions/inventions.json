@@ -9873,7 +9873,7 @@
   },
   {
    "id": "ours-sdb-display-only",
-   "title": "An untradeable item (soulbound or no_trade, the Greeter Twig) goes in a Storage Display Box for display only: shown as Not for sale, never sold, taken out only by its owner",
+   "title": "An untradeable item (soulbound or no_trade, the Greeter Twig; the Ancestral Paperweight once Carry That Weight II is done) goes in a Storage Display Box for display only: shown as Not for sale, never sold, taken out only by its owner",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -9888,10 +9888,14 @@
     {
      "file": "public/js/features/home-storage-feature.js",
      "symbol": "boxHover"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "displayQuestReward"
     }
    ],
-   "why": "Glitch refused a soulbound or no_trade item at the box: drop_ok_code (bag_furniture_sdb.js 624-636) asked takeable_drop_conditions, which refused the Greeter Twig (greeter_twig.js 214-219, soulbound), so #868 kept every untradeable class out. Ours (#996): it goes in and stays as the owner left it. sdbSelling is false for it, Set selling price is off with \"Not for sale: Greeter Twigs can't be traded.\", the owner's and visitors' hover and label say not for sale, a visitor's Purchase is off with the same words, and the site never lists or sells it (LedgerBoxes::shown, ::mine, ::buy and BoxSellers::find ask Economy::tradeable). Only the owner's Remove takes it out; a box that holds anything cannot be picked up or put up for sale. Find Sellers still never looks for it.",
-   "ruling": "Austin 2026-12-04 (#996, Dr Flavius): \"Allow display-only\": untradeable items may go into a display box, shown and kept as Not for sale (the owner's view from calls1203, 2026-12-02).",
+   "why": "Glitch refused a soulbound or no_trade item at the box: drop_ok_code (bag_furniture_sdb.js 624-636) asked takeable_drop_conditions, which refused the Greeter Twig (greeter_twig.js 214-219, soulbound), so #868 kept every untradeable class out. Ours (#996): it goes in and stays as the owner left it. sdbSelling is false for it, Set selling price is off with \"Not for sale: Greeter Twigs can't be traded.\", the owner's and visitors' hover and label say not for sale, a visitor's Purchase is off with the same words, and the site never lists or sells it (LedgerBoxes::shown, ::mine, ::buy and BoxSellers::find ask Economy::tradeable). Only the owner's Remove takes it out; a box that holds anything cannot be picked up or put up for sale. Find Sellers still never looks for it. The Ancestral Paperweight (#996, reopened 2026-12-06): Carry That Weight II takes it back and gives it again as its reward (help_juju_bandits_2.js 48), but it keeps its quest-item tag, so the box refused it as something that may not leave the pack; Glitch refused it too (items/juju_paperweight.js canDrop false). Ours: once help_juju_bandits_2 is done, the box takes it (home-decor DISPLAY_AFTER_QUEST, asked by home-storage-feature displayBlocked and homes-feature displayMeta), display only like the Twig; it is still never tradeable and still cannot be dropped or given, and no other quest item loosens.",
+   "ruling": "Austin 2026-12-04 (#996, Dr Flavius): \"Allow display-only\": untradeable items may go into a display box, shown and kept as Not for sale (the owner's view from calls1203, 2026-12-02). Austin 2026-12-06 (#996, the Ancestral Paperweight): allow it into display-only boxes once help_juju_bandits_2 is done; never tradeable, can't be dropped or given; normal storage rules otherwise.",
    "rows": [
     "G1353"
    ]

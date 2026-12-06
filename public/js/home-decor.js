@@ -1314,6 +1314,22 @@ export function displayKeepsCopies(classTsid) {
 }
 
 /**
+ * #996 (Austin 2026-12-06): a quest item that is also its quest's reward goes in a display box once
+ * that quest is done. The Ancestral Paperweight is returned in Carry That Weight II and handed back
+ * as its reward (quests/help_juju_bandits_2.js 48 createItemFromFamiliar), but keeps its quest-item
+ * tag, so `blocked` refused it. Glitch refused it too (items/juju_paperweight.js canDrop false). It
+ * stays untradeable (display only, Not for sale) and still cannot be dropped or given
+ * (inventions ours-sdb-display-only).
+ */
+export const DISPLAY_AFTER_QUEST = Object.freeze({ juju_paperweight: 'help_juju_bandits_2' });
+
+/** PURE: whether `classTsid` is a quest reward a display box takes now, given the completed quest ids. */
+export function displayQuestReward(classTsid, completed = []) {
+  const quest = DISPLAY_AFTER_QUEST[cleanKey(classTsid)];
+  return Boolean(quest && Array.isArray(completed) && completed.includes(quest));
+}
+
+/**
  * Whether a Storage Display Box takes a class (bag_furniture_sdb.js verbs.deposit drop_ok_code
  * 624-636 and valid_items 668-708): not furniture, a bag (`bag`) or something that may not leave
  * the pack (`blocked`: a quest item, no_drop), and its own kind or an empty box. Returns null, or
