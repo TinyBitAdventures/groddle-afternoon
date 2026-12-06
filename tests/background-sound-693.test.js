@@ -16,7 +16,7 @@ import { createAudioResumer } from '../public/js/audio-resume.js?v=440d0096';
 import { createMusicVoice } from '../public/js/music-voice.js?v=0bee11df';
 import { BACKGROUND_SOUND_LABEL, backgroundSoundDefault, createBackgroundSound } from '../public/js/background-sound.js?v=d40d26b7';
 import { BACKGROUND_SOUND_KEY, loadBackgroundSound, saveBackgroundSound } from '../public/js/audio-pref.js?v=683f27c8';
-import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=5af5b2f6';
+import { backgroundSoundToggle } from '../public/js/ui/topbar.js?v=3bd86e5e';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -221,7 +221,7 @@ describe('#693 the background sound setting', () => {
     assert.match(prefs, /import \{ BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound \} from '\.\.\/background-sound\.js\?v=[0-9a-f]+';/);
     assert.match(prefs, /parts\.background\.addEventListener\('change', \(\) => setBackgroundSound\(parts\.background\.checked\)\);/);
     assert.match(prefs, /parts\.background\.checked = backgroundSoundOn\(\);/);
-    assert.match(prefs, /win\.append\([^)]*mapRow, (needRow, )?bgRow, (packBox, )?foot\);/);
+    assert.match(prefs, /win\.append\([^)]*mapRow, (needRow, )?bgRow, (packBox, )?(liteBox, )?foot\);/);
     assert.match(prefs, /onBackgroundSoundChange\(sync\);/);
   });
 });

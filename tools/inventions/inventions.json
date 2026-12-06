@@ -8334,6 +8334,33 @@
    "rows": []
   },
   {
+   "id": "lite-graphics-setting",
+   "title": "Lite graphics: a Settings choice, Off, On or Auto (the default, on for phones as before), that runs the phones' lite memory mode on any device",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/lite-memory.js",
+     "symbol": "createLiteGraphics"
+    },
+    {
+     "file": "public/js/lite-memory.js",
+     "symbol": "liteMemory"
+    },
+    {
+     "file": "public/js/ui/settings-window.js",
+     "symbol": "createSettingsWindow"
+    },
+    {
+     "file": "public/js/classic/classic-prefs.js",
+     "symbol": "createPreferences"
+    }
+   ],
+   "why": "The 2012 client ran in Flash on a computer and had no memory mode. The remake's lite mode (G663, #767) was phones only; a computer short of memory or on a weak graphics card had no way to ask for it (#1000 follow-up). Ours: \"Lite graphics\" in Modern's Settings (Display) and in Classic's Preferences, a device choice (localStorage groddle.liteGraphics): On keeps only the street in front of the player (rare sheets load when first drawn, the street left behind is let go, no big sharp copy of a deco drawn within its usual file), Off keeps everything as a computer does, Auto leaves it to the phone gate. It never changes play. ?lite=1 and ?lite=0 still win for QA.",
+   "ruling": "Austin 2026-12-06 (approved recommendation on #1000): a desktop Lite graphics setting reusing the phone lite mode, Off / On / Auto, in both interfaces",
+   "rows": []
+  },
+  {
    "id": "weather-796",
    "title": "Weather, as a solo preview behind ?weather=: light rain, rain and a thunderstorm with gentle lightning, low drifting fog, flurries and a blizzard, Firebog smoky haze and rising embers, and Naraka fire; ?weather=auto rolls each region's weather every three game hours; quiet weather sound (wind and air of our own, rain from Tiny Speck's waterfall recording and synthesized droplets, a distant thunder roll) beside Tiny Speck's fireplace crackle",
    "kind": "feature",

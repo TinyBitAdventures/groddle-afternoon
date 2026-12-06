@@ -18,6 +18,7 @@ import { CLASSIC, MODERN, onUiModeChange, setUiMode, uiState } from '../classic/
 import { CLASSIC_MIN_W, CLASSIC_MIN_H } from '../classic/classic-layout.js?v=194280e4';
 import { NEED_BUBBLES_LABEL, needBubbles } from '../need-bubbles.js?v=d619367f';
 import { NIGHT_TINT_LABEL } from '../night-tint.js?v=1dfc9c89';
+import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_SHORT_HINT, liteGraphics } from '../lite-memory.js?v=f62c843e';
 import { STREET_MAP_LABEL } from './street-minimap.js?v=978cc27b';
 import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL } from '../bag-packing.js?v=96fcfb56';
 import { BACKGROUND_SOUND_LABEL } from '../background-sound.js?v=d40d26b7';
@@ -51,6 +52,7 @@ export const SETTINGS_HINTS = Object.freeze({
   signOut: 'Saves, then back to sign-in.',
   multiplayer: 'A separate character, saved on the site.',
   backup: 'Three slots on your site account.',
+  liteGraphics: LITE_GRAPHICS_SHORT_HINT,
 });
 
 /** PURE: the tabs to show (Account only with something in it). */
@@ -237,6 +239,14 @@ export function createSettingsWindow(doc, opts = {}) {
       const s = switchInput(doc, 'settings-street-map', STREET_MAP_LABEL, opts.streetMap);
       draws.push(s.draw);
       box.append(settingRow(doc, { title: STREET_MAP_LABEL, hint: SETTINGS_HINTS.streetMap, control: s.input, data: { streetMapControl: 'settings' } }));
+    }
+    // LITE GRAPHICS (2026-12-06): Off / On / Auto, the phones' lite mode on any device (js/lite-memory.js).
+    {
+      const setting = opts.liteGraphics || liteGraphics;
+      const s = segmented(doc, LITE_GRAPHICS_LABEL, LITE_GRAPHICS_CHOICES.map((c) => [c.value, c.label]), { get: () => setting.get(), set: (v) => setting.set(v) });
+      setting.onChange?.(s.draw);
+      draws.push(s.draw);
+      box.append(settingRow(doc, { title: LITE_GRAPHICS_LABEL, hint: SETTINGS_HINTS.liteGraphics, control: s.box, data: { liteGraphicsControl: 'settings' } }));
     }
   };
 

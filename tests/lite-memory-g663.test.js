@@ -16,7 +16,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lazySheet, liteMemory } from '../public/js/lite-memory.js?v=94ba0983';
+import { lazySheet, liteMemory } from '../public/js/lite-memory.js?v=f62c843e';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -176,7 +176,9 @@ describe('G663: game.js and street-render.js wiring', () => {
   const game = read('public/game.js');
   const render = read('public/js/street-render.js');
   it('lite mode from the phone gate, lazy sheets and their wake', () => {
-    assert.match(game, /const LITE_MEMORY = liteMemory\(\{ phone: TOUCH_PHONE, param: new URLSearchParams\(location\.search\)\.get\('lite'\) \}\);\nsetLazySheets\(LITE_MEMORY\);/);
+    // LITE GRAPHICS (2026-12-06): the setting joins the phone gate, and a change applies at once.
+    assert.match(game, /let LITE_MEMORY = liteMemory\(\{ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice\(\) \}\);\nsetLazySheets\(LITE_MEMORY\);/);
+    assert.match(game, /onLiteGraphicsChange\(\(pref\) => \{\n\s*LITE_MEMORY = liteMemory\(\{ phone: TOUCH_PHONE, param: liteParam, pref \}\);\n\s*setLazySheets\(LITE_MEMORY\);\n\s*if \(LITE_MEMORY && app\?\.renderer\) textureUrls\.installLazyWake\(app\.renderer\);/);
     assert.match(game, /if \(LITE_MEMORY\) textureUrls\.installLazyWake\(app\.renderer\);/);
     assert.match(game, /LITE_MEMORY && lazySheet\(def\.url\) \? Promise\.resolve\(textureFromUrl\(def\.url, \{ lazy: true \}\)\) : loadTexture\(def\.url\)/);
   });

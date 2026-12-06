@@ -1212,7 +1212,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=b95237
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=5af5b2f6';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=3bd86e5e';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1272,7 +1272,7 @@ import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d5
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
 import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
-import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
+import { lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange } from './js/lite-memory.js?v=f62c843e';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=e70ad15f';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=4dcac864';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
@@ -1297,7 +1297,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=a7d7a071'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=5bae01fa';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3bcd4aa6';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=eb8243c3';
@@ -2482,8 +2482,17 @@ const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new U
  * of the street left behind before the next one loads (freeLeftStreet). QA: `&lite=1` turns it on
  * off a phone, `&lite=0` off on one.
  */
-const LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: new URLSearchParams(location.search).get('lite') });
+// LITE GRAPHICS (2026-12-06): the same mode as a setting on any device, Off / On / Auto (Auto: the phone gate).
+// It applies at once: sheets loaded from then on, and every street trip after it (the wake goes in on first use).
+const liteParam = new URLSearchParams(location.search).get('lite');
+let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice() });
 setLazySheets(LITE_MEMORY);
+onLiteGraphicsChange((pref) => {
+  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref });
+  setLazySheets(LITE_MEMORY);
+  if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
+  if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
+});
 
 /** Device px per CSS px the art may pick its files by: a capped phone keeps the 1x sheets. */
 function artDpr() {
@@ -37605,6 +37614,7 @@ async function main() {
   uploadGuard = uploadGuardParam === '1' || (TOUCH_PHONE && uploadGuardParam !== '0') ? textureUrls.guardImageUploads(app.renderer) : null;
   // G663: a lazy sheet loads the first time the renderer draws it.
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
+  app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
   // Faereluth (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
   // one not back within 3 s gets a plain notice with a Reload button (both skins: the notice card, Classic's growl).
   let contextLostNotice = null;
