@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import { DOOR_TEXT, TELEPORT_MARKERS, doorDestination, doorTooltip, normalizeDoorState } from '../public/js/doors.js?v=b91097e9';
 import { COLOUR_LEVEL_STREETS, exitDestinations } from '../public/js/puzzle-triggers.js?v=03a37b81';
 import { platformYBelow } from '../public/js/location-navigation.js?v=e9221d85';
-import { doorsFeature } from '../public/js/features/doors-feature.js?v=428cc3fc';
+import { doorsFeature } from '../public/js/features/doors-feature.js?v=1154643a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

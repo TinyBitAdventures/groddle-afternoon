@@ -9,7 +9,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { itemAskWords } from '../public/js/street-job-asks.js?v=00b5449f';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=2d9087a9';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=67fd7f64';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

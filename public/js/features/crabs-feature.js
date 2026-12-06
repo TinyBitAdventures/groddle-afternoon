@@ -88,7 +88,7 @@ import {
   normalizeCrabMemory,
   playToday,
 } from '../crabs.js?v=887b13dc';
-import { standOnFeet } from '../sprite-feet.js?v=c445e40b';
+import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 
 const ART = 'assets/sprites/crabs/';
 /** OGA npc_crab sheets: 131x129 cells, 6 columns; populated counts measured. */

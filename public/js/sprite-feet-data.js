@@ -1738,6 +1738,7 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/icons/rock_sparkly_3.webp": [169,86,84.5,80],
   "assets/sprites/icons/rook_hall_focusing_orb.webp": [121,160,60.5,149],
   "assets/sprites/icons/rook_hall_speaker.webp": [54,83,27,75],
+  "assets/sprites/icons/rook_head.webp": [47,70,23.5,56],
   "assets/sprites/icons/rookswort.webp": [35,42,17.5,41],
   "assets/sprites/icons/rooster_plume.webp": [40,40,20,37],
   "assets/sprites/icons/roux.webp": [25,41,12.5,40],

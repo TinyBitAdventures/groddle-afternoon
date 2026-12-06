@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1094,
-  "sharp": 1091
+  "items": 1096,
+  "sharp": 1093
  },
  "imagination": {
   "total": 275,
@@ -2808,9 +2808,24 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5399,
+  "commits": 5413,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Marylpole Mount Quarter, 1200 block's dirt bank and grass run on past its end"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Moved shrines, rocks and nodes keep off the front art, the trees and the Piggies' ground"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Draw a hidden lot's house from its sprite alone on a visit (#1026)"
+   },
    {
     "date": "2026-12-06",
     "kind": "fix",
@@ -2820,6 +2835,26 @@
     "date": "2026-12-06",
     "kind": "fix",
     "text": "Enter, E or Act on a garden tends it again"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Rocks and nodes no longer stand on each other or in a Street Spirit's walk"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Shrines stand on flat ground, never tilted on a slope or a trunk top"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "\"A too-guilty mind\" shows the Tree Poison bottle, not a blank chip"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Sniffing or tasting a Piggy Plop shows its line on screen"
    },
    {
     "date": "2026-12-05",
@@ -2895,34 +2930,9 @@
     "date": "2026-12-05",
     "kind": "improve",
     "text": "Past a street extension, a colour the street shows at another gate screen is its own (OWN COLOURS, ANY SCREEN)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A hidden Quarter lot sign no longer shows its arm on its owner's home street signpost to visitors"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A hidden apartment door no longer shows the way there or the tower mark at its owner's house"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "the big Glitchmas Tree, 66 bulbs, its night and camera (G1375)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "the Glitchmas Tree's QA panel and season online"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "Light the Glitchmas Tree, slice 1 (G1375)"
    }
   ]
  },
- "tests": 1985,
+ "tests": 1989,
  "generatedAt": "2026-12-06"
 }
