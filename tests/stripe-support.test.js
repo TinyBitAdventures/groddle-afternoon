@@ -50,7 +50,7 @@ function php(op, args = []) {
         $k = StripeKeys::fromArray([], $a[0]);
         $s = $k->seal('secret', $a[1]);
         $other = StripeKeys::fromArray([], $a[0] . 'x');
-        $flip = substr($s, 0, -3) . (substr($s, -3, 1) === 'A' ? 'B' : 'A') . substr($s, -2);
+        [$tag, $b64] = explode(':', $s, 2); $raw = base64_decode($b64); $raw[strlen($raw) - 1] = chr(ord($raw[strlen($raw) - 1]) ^ 1); $flip = $tag . ':' . base64_encode($raw);
         $none = StripeKeys::fromArray([], '');
         return ['sealed' => $s, 'opens' => $k->open('secret', $s), 'asWebhook' => $k->open('webhook', $s), 'otherKey' => $other->open('secret', $s), 'tampered' => $k->open('secret', $flip),
           'twice' => $k->seal('secret', $a[1]) !== $s, 'plain' => $none->seal('secret', $a[1]), 'plainOpens' => $none->open('secret', $none->seal('secret', $a[1])), 'sealing' => [$k->sealing(), $none->sealing()]];
