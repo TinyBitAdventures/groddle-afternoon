@@ -15,9 +15,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=b12937c0';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=a281ebfd';
-import { quarterFeature } from '../public/js/features/quarter-feature.js?v=42db98b4';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=4b720bd4';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=e7da4f2b';
+import { quarterFeature } from '../public/js/features/quarter-feature.js?v=9ff07c3e';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=610baa9c';
 import { SIGN_FIRST_ARM_Y } from '../public/js/street-render.js?v=79571c03';
 import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=066b6528';

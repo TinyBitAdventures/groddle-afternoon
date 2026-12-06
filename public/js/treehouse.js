@@ -112,30 +112,37 @@ export const TREEHOUSE = Object.freeze({
   /**
    * The open back (round 3, Austin 2026-12-05: "The backside of the treehouse isn't exitable. I'm thinking
    * this should be like the apartment balcony which allows player to walk/jump out of the tree."; ours,
-   * inventions treehouse-back-ledge): no wall at the left. Past the round door (art, at x 20-115) the
-   * deck runs out `ledgeX` px as a ledge of its own boards (art column `plankX`, rows `plankY0`..`plankY1`
-   * drawn on), the round wall's edge at `wallX`; walk or jump off its end into the open air (`air`, as
-   * the apartment's: the camera may look `left` and `depth` below the room once you are out past
-   * `wallX`) and, `handoffY` down, Doon Way Treehouses takes over under your lot (js/balcony-jump.js's
-   * hand-over, features/balcony-jump-feature.js). `door`: the round door answers Enter (out onto the
+   * inventions treehouse-back-ledge): no wall at the left. Past the round door (art, at x 20-115) a ledge
+   * of the rope-tied branch boards the quarter's porches stand on (round 4, Austin: "Use the branch
+   * boards"; `ledge`, drawn `scale` times its size behind the room, its high middle at the deck's end, its
+   * ragged end out in the air; its walk line TREEHOUSE_PORCH_LINE's outer half), the round wall's edge at
+   * `wallX`. Walk or jump off its end into the open air (`air`, as the apartment's: the camera may look
+   * `left` and `depth` below the room once you are out past `wallX`; the forest falls away below in hazy
+   * rows of pines, tall pines standing through it) and, `handoffY` down, Doon Way Treehouses takes over
+   * under your lot (features/balcony-jump-feature.js). `door`: the round door answers Enter (out onto the
    * ledge, `stepX`); `safe`: where a refused fall puts you back.
    */
   back: Object.freeze({
     wallX: 60,
-    ledgeX: -320,
-    plankX: 400,
-    plankY0: 452,
-    plankY1: 534,
+    ledge: Object.freeze({ sprite: 'platform_branch_boards_01_g1', w: 596, h: 184, scale: 1.3, joinX: 0, joinFx: 0.45 }),
     stepX: -40,
     door: Object.freeze({ x: 68, y: 626, w: 110, h: 200 }),
     safe: Object.freeze({ x: 190, y: 620 }),
     air: Object.freeze({
       left: -900,
       depth: 900,
-      handoffY: 980,
-      /** Under the pines: the forest's floor far below, and its rows going down, darker (as the apartment's air). */
-      forestDeep: 0x223a02,
-      pineRows: Object.freeze([600, 700, 820, 960, 1120, 1300, 1500, 1720].map((y, i) => Object.freeze({ y, tint: [0xe6e6e6, 0xd2d2d2, 0xbebebe, 0xaaaaaa, 0x969696, 0x868686, 0x787878, 0x6c6c6c][i] }))),
+      handoffY: 1000,
+      /** The haze the far forest fades into, and the forest's floor far below. */
+      haze: 0xa9c4b4,
+      forestDeep: 0x1f3604,
+      /** Rows of pines going down, far to near (a `veil` of the haze laid over the far ones before each nearer row). */
+      veil: 0.14,
+      pineRows: Object.freeze([520, 600, 700, 820, 960, 1120, 1300, 1500, 1720].map((y, i) => Object.freeze({ y, tint: [0xffffff, 0xf2f2f2, 0xe4e4e4, 0xd6d6d6, 0xc8c8c8, 0xbababa, 0xacacac, 0x9e9e9e, 0x909090][i] }))),
+      /** Tall pines standing up through the air beside you (Tiny Speck's, as the quarter's), the far one hazier. */
+      trees: Object.freeze([
+        Object.freeze({ sprite: 'tree_coniferous_fg_1', x: -780, y: 1950, w: 633, h: 1406, scale: 1.25, alpha: 0.7, tint: 0xb8c8b8 }),
+        Object.freeze({ sprite: 'tree_coniferous_fg_1', x: -420, y: 2050, w: 633, h: 1406, scale: 1.45, alpha: 1, tint: 0xdddddd }),
+      ]),
     }),
   }),
   walkRight: 1245,
@@ -150,15 +157,8 @@ export const TREEHOUSE = Object.freeze({
    * behind the art from `lowStart` (its underside curves in there).
    */
   edge: Object.freeze({ w: 900, splitY: 532, lowX: 1145, lowStart: 1240 }),
-  /** Behind the room (guessed pieces, as the render): the sky, the pines and the trunk under the room. */
-  sky: Object.freeze({ top: 0xb9dbe8, bottom: 0x51723f, x0: -900, x1: 2400, y0: -400, y1: 1300 }),
-  forestDeep: 0x2c4a1a,
-  pines: Object.freeze([
-    Object.freeze({ sprite: 'forestShape_pine', x: -260, y: 560, w: 560, h: 230 }),
-    Object.freeze({ sprite: 'forestShape_pine', x: 280, y: 520, w: 620, h: 250 }),
-    Object.freeze({ sprite: 'forestShape_pine', x: 900, y: 530, w: 600, h: 240 }),
-    Object.freeze({ sprite: 'forestShape_pine', x: 1500, y: 560, w: 560, h: 230 }),
-  ]),
+  /** Behind the room (guessed pieces, as the render): the sky and the trunk under the room (the pines: back.air). */
+  sky: Object.freeze({ top: 0xb9dbe8, x0: -900, x1: 2400, y0: -400, y1: 1300 }),
   trunk: Object.freeze({ sprite: 'treehouse_trunk_base', x: 800, y: 1300, w: 814, h: 658 }),
   /** The scene's height: the room and the top of its trunk under it. */
   height: 158 + 737 + 120,
@@ -166,11 +166,52 @@ export const TREEHOUSE = Object.freeze({
 
 /** The walk lines (screen = world): the deck at the room's floor y, end to end. PURE. */
 export function treehouseFloorLines(floorY = 620) {
-  return [
-    // Round 3: the back ledge, out past the round door (nothing under its outer end: a walk off it falls clear).
-    { id: 'treehouse-back-ledge', x1: TREEHOUSE.back.ledgeX, y1: floorY, x2: 0, y2: floorY, pc_perm: -1, item_perm: -1 },
-    { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
-  ];
+  const L = treehouseLedge(floorY);
+  const ledge = [];
+  // Round 3/4: the back ledge along the branch boards' top, out past the round door (nothing under its
+  // ragged end: a walk off it falls clear).
+  for (let i = 1; i < L.line.length; i += 1) {
+    const a = L.line[i - 1];
+    const b = L.line[i];
+    ledge.push({ id: `treehouse-back-ledge-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: -1 });
+  }
+  return [...ledge, { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 }];
+}
+
+/**
+ * The porch boards' walk line (platform_branch_boards_01_g1: the boards' top edge measured on the 2x
+ * render, 46 px down from it, so the needles' tips stand over the boards): [fx of its width, px above the
+ * deco's foot]. js/treehouse-quarter.js's porches and the treehouse's back ledge. PURE data.
+ */
+export const TREEHOUSE_PORCH_LINE = Object.freeze([[0.06, 58], [0.15, 106], [0.25, 116], [0.35, 132], [0.45, 138], [0.55, 130], [0.65, 96], [0.75, 58], [0.85, 38], [0.94, 12]]);
+
+/**
+ * Round 4: the back ledge laid out (world px): the boards' deco (bottom-centre x, y, drawn w x h) with its
+ * high point (`joinFx`) at the deck's end at `floorY`, and its walk line from the ragged outer end in to
+ * x 0 (the deck's own floor from there). PURE.
+ */
+export function treehouseLedge(floorY = 620) {
+  const L = TREEHOUSE.back.ledge;
+  const w = Math.round(L.w * L.scale);
+  const h = Math.round(L.h * L.scale);
+  const up = (fx) => Math.round((TREEHOUSE_PORCH_LINE.find(([f]) => f === fx)?.[1] || 0) * L.scale);
+  const x = Math.round(L.joinX - (L.joinFx - 0.5) * w);
+  const y = floorY + up(L.joinFx);
+  const line = TREEHOUSE_PORCH_LINE.filter(([fx]) => fx <= L.joinFx).map(([fx, u]) => ({ x: Math.round(x + (fx - 0.5) * w), y: y - Math.round(u * L.scale) }));
+  if (line[line.length - 1].x !== 0) line.push({ x: 0, y: floorY });
+  return { sprite: L.sprite, x, y, w, h, line, endX: line[0].x };
+}
+
+/** Round 4: the ledge's walk line height at world x (null past its ends). PURE. */
+export function treehouseLedgeY(x, floorY = 620) {
+  const { line } = treehouseLedge(floorY);
+  if (!(x >= line[0].x && x <= line[line.length - 1].x)) return null;
+  for (let i = 1; i < line.length; i += 1) {
+    const a = line[i - 1];
+    const b = line[i];
+    if (x <= b.x) return Math.round(a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x || 1));
+  }
+  return null;
 }
 
 /** Round 3: out the back, past the round wall's edge (on the ledge or in the open air). PURE: `p` the avatar's { x, y }. */

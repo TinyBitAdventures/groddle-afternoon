@@ -357,7 +357,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=fb4bfe79';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseOutside } from '../treehouse.js?v=bcc03d2e';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=466bd82b';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -10663,24 +10663,35 @@ function treehouseBackground(engine, state) {
   const back = new PIXI.Container();
   back.zIndex = -10;
   const sky = new PIXI.Graphics();
-  // Round 3: out past the open back, over the air and down past the room (as the apartment's, #854).
+  // Round 3/4: out past the open back, over the air and down past the room (as the apartment's, #854):
+  // the sky fades into a haze far below, the forest falling away in rows of pines, faint where they are
+  // far, darker as they near the floor, tall pines standing up through it (not a flat green field).
   const AIR = T.back.air;
   const skyX0 = Math.min(T.sky.x0, AIR.left - 120);
   const skyY1 = Math.max(T.sky.y1, T.height + AIR.depth + 200);
-  for (const band of skyBands(T.sky.top, T.sky.bottom, T.sky.y0, 640)) sky.rect(skyX0, band.y, T.sky.x1 - skyX0, band.h).fill(band.color);
+  for (const band of skyBands(T.sky.top, AIR.haze, T.sky.y0, 1300)) sky.rect(skyX0, band.y, T.sky.x1 - skyX0, band.h).fill(band.color);
   back.addChild(sky);
-  // Under the pines the forest runs on far below, rows of the same pines going down, each a little
-  // darker (the apartment's air), so the round room's gaps and a fall off the back show treetops, not a flat floor.
   const forest = new PIXI.Graphics();
-  forest.rect(skyX0, 600, T.sky.x1 - skyX0, skyY1 - 600).fill(AIR.forestDeep);
+  forest.rect(skyX0, 1500, T.sky.x1 - skyX0, skyY1 - 1500).fill(AIR.forestDeep);
   forest.label = 'treehouse-air-forest';
   back.addChild(forest);
+  // Far rows first; a thin veil of the haze over what is drawn before each nearer row, so the far ones fade.
   AIR.pineRows.forEach((row, i) => {
+    if (i) {
+      const veil = new PIXI.Graphics();
+      veil.rect(skyX0, T.sky.y0, T.sky.x1 - skyX0, skyY1 - T.sky.y0).fill({ color: AIR.haze, alpha: AIR.veil });
+      back.addChild(veil);
+    }
     for (let x = skyX0 + (i % 2 ? 190 : 0); x < T.sky.x1 + 230; x += 380) {
-      back.addChild(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 190, scale: 1, tint: row.tint }, x, row.y));
+      back.addChild(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 260, scale: 1, tint: row.tint }, x, row.y));
     }
   });
-  for (const P of T.pines) back.addChild(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y));
+  for (const tree of AIR.trees) {
+    const t = decoSprite(PIXI, { s: tree.sprite, w: Math.round(tree.w * tree.scale), h: Math.round(tree.h * tree.scale), scale: 1, tint: tree.tint }, tree.x, tree.y);
+    t.alpha = tree.alpha;
+    t.label = 'treehouse-air-tree';
+    back.addChild(t);
+  }
   // The trunk under the room (its dark top hidden behind the room's underside, as in the render).
   const K = T.trunk;
   back.addChild(decoSprite(PIXI, { s: K.sprite, w: K.w, h: K.h, scale: 1 }, K.x, K.y));
@@ -10706,8 +10717,6 @@ function treehouseBackground(engine, state) {
     { label: 'treehouse-room-edge', fromX: T.artW - 1.5, y0: 0, y1: E.splitY, x: T.artW - 1, z: 0 },
     // Behind the art from where its underside curves in: the log ends there stay in front.
     { label: 'treehouse-room-edge-low', fromX: E.lowX, y0: E.splitY, y1: T.artH, x: E.lowStart, z: -1 },
-    // Round 3: the back ledge, the deck's own boards run out past the round door (behind the art's jut).
-    { label: 'treehouse-back-ledge', fromX: T.back.plankX, y0: T.back.plankY0, y1: T.back.plankY1, x: T.back.ledgeX, z: -1, w: 30 - T.back.ledgeX },
   ].map((e) => {
     const sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
     sprite.label = e.label;
@@ -10725,13 +10734,21 @@ function treehouseBackground(engine, state) {
     for (const e of edges) {
       if (e.sprite.destroyed) continue;
       e.sprite.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(Math.floor(e.fromX * sx), Math.floor(e.y0 * sy), Math.max(1, Math.floor(sx)), Math.floor((e.y1 - e.y0) * sy)) });
-      e.sprite.width = e.w ?? E.w + T.artW - 1 - e.x;
+      e.sprite.width = E.w + T.artW - 1 - e.x;
       e.sprite.height = e.y1 - e.y0;
     }
   };
   if (art.texture?.source && isLoaded(art.texture.source)) stretch();
   else if (art.texture?.source) onLoaded(art.texture.source, stretch);
   root.edges = edges.map((e) => e.sprite);
+  // Round 4 (Austin: "Use the branch boards"): the back ledge, the porch boards the quarter's houses
+  // stand on, behind the room so the deck's end and the round door stand in front of their high middle.
+  const L = treehouseLedge(INTERIOR.floorY);
+  const ledge = decoSprite(PIXI, { s: L.sprite, w: L.w, h: L.h, scale: 1 }, L.x, L.y);
+  ledge.zIndex = -1;
+  ledge.label = 'treehouse-back-ledge';
+  root.addChild(ledge);
+  root.ledge = ledge;
   // Decorate's marks and the room's furniture are in room x from x0 (home-decor.js placementRoom).
   const house = new PIXI.Container();
   house.x = T.x0;
@@ -12129,7 +12146,7 @@ export const homesFeature = {
     if (target?.classId === 'treehouse_back_door' && verbId === 'treehouse_back') {
       // Out onto the back ledge, just past the round wall (a step off its end is the way down).
       const p = engine.player;
-      if (p) Object.assign(p, { x: TREEHOUSE.back.stepX, y: GROUND_Y, vx: 0, vy: 0, onGround: true });
+      if (p) Object.assign(p, { x: TREEHOUSE.back.stepX, y: treehouseLedgeY(TREEHOUSE.back.stepX, GROUND_Y) ?? GROUND_Y, vx: 0, vy: 0, onGround: true });
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.setData?.('homeTreehouseBack', 'out');
       return true;

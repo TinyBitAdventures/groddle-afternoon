@@ -2073,7 +2073,7 @@
     "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
   },
   "public/js/treehouse.js": {
-    "guess: /** Behind the room (guessed pieces, as the render): the sky, the pines and": "treehouse-room",
+    "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",
     "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
     "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
     "ours: * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way": "treehouse-quarter-street",

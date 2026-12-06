@@ -56,23 +56,25 @@ const {
   fallenOffTreehouse,
   treehouseCameraLeft,
   treehouseFloorLines,
+  treehouseLedge,
+  treehouseLedgeY,
   treehouseOutside,
   treehouseQaAsk,
   treehouseSliceSave,
-} = await import('../public/js/treehouse.js?v=bcc03d2e');
+} = await import('../public/js/treehouse.js?v=466bd82b');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=8c42cc3c');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=4c7ad773');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=a281ebfd');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=09b25df0');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=e7da4f2b');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=28555b3b');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=066b6528');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=26800a4d');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=81aad6ec');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
 const { isDraftStreet, STREET_INDEX } = await import('../public/js/street-loader.js?v=27d96846');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=a78a1215');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=8ac576d1');
 const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=67a047bd');
 const { QUARTERS } = await import('../public/js/quarter.js?v=066b6528');
 
@@ -453,7 +455,7 @@ describe('Doon Way Treehouses: lots up in the pines', () => {
 describe('the room: walk lines, walls, the door out and furniture', () => {
   it('one deck at the house floor, walk limits inside the art, furniture between them', () => {
     const lines = treehouseFloorLines(INTERIOR.floorY);
-    assert.deepEqual(lines.map((l) => [l.id, l.x1, l.y1, l.x2, l.y2]), [['treehouse-back-ledge', TREEHOUSE.back.ledgeX, 620, 0, 620], ['home-floor', 0, 620, TREEHOUSE.width, 620]]);
+    assert.deepEqual(lines.filter((l) => !l.id.startsWith('treehouse-back-ledge-')).map((l) => [l.id, l.x1, l.y1, l.x2, l.y2]), [['home-floor', 0, 620, TREEHOUSE.width, 620]]);
     assert.ok(TREEHOUSE.walkLeft >= 0 && TREEHOUSE.walkRight <= TREEHOUSE.artW, 'walls inside the art');
     assert.ok(TREEHOUSE.door.x > TREEHOUSE.walkRight - 20 && TREEHOUSE.door.x < TREEHOUSE.artW, 'the door at the walk line\'s end');
     assert.ok(TREEHOUSE.arriveX > TREEHOUSE.walkLeft && TREEHOUSE.arriveX < TREEHOUSE.walkRight, 'in by the door, on the deck');
@@ -474,7 +476,7 @@ describe('the room: walk lines, walls, the door out and furniture', () => {
     assert.equal(await homesFeature.enterTreehouse({ street: TREEHOUSE_QUARTER.tsid, x: -650, label: 'Doon Way Treehouses' }, homeEngine()), true);
     const scene = homesFeature.homeScene('interior', homeEngine());
     const edges = scene.background.edges;
-    assert.deepEqual(edges.map((e) => e.label), ['treehouse-room-edge', 'treehouse-room-edge-low', 'treehouse-back-ledge']);
+    assert.deepEqual(edges.map((e) => e.label), ['treehouse-room-edge', 'treehouse-room-edge-low']);
     assert.equal(edges[0].x, TREEHOUSE.artW - 1);
     assert.ok(edges[1].x < TREEHOUSE.artW - 80 && edges[1].zIndex < scene.background.art.zIndex, 'the low strip behind the curved underside');
     assert.ok(TREEHOUSE.edge.w >= 760, 'wider than the drawer and a wide window can show');
@@ -518,15 +520,25 @@ describe('the open back (round 3): out past the round door, off the ledge, down 
   const AT = { street: TREEHOUSE_QUARTER.tsid, x: -650, label: 'Doon Way Treehouses' };
   const B = TREEHOUSE.back;
 
-  it('a ledge of its own boards past the round door, nothing under its end; the walls hold only the front', async () => {
-    const ledge = treehouseFloorLines(620).find((l) => l.id === 'treehouse-back-ledge');
-    assert.ok(ledge.x1 < B.wallX - 200 && ledge.x2 === 0, 'out past the round wall');
+  it("a ledge of the porches' branch boards past the round door, nothing under its ragged end; the walls hold only the front", async () => {
+    const L = treehouseLedge(620);
+    const ledge = treehouseFloorLines(620).filter((l) => l.id.startsWith('treehouse-back-ledge-'));
+    assert.equal(L.sprite, 'platform_branch_boards_01_g1', "the quarter porches' boards (round 4: \"Use the branch boards\")");
+    assert.ok(manifest.has(L.sprite));
+    assert.equal(ledge[0].x1, L.endX);
+    assert.ok(L.endX < B.wallX - 250, 'well out past the round wall');
+    assert.deepEqual([ledge.at(-1).x2, ledge.at(-1).y2], [0, 620], "joins the deck's floor at its end");
+    for (let i = 1; i < ledge.length; i += 1) assert.equal(ledge[i].x1, ledge[i - 1].x2, 'one walk line, no gaps');
+    for (const l of ledge) assert.ok(Math.abs(l.y2 - l.y1) <= 0.9 * Math.abs(l.x2 - l.x1), `${l.id}: walkable`);
+    assert.ok(L.x - L.w / 2 < L.endX && L.x + L.w / 2 > 0, 'the boards drawn under the whole line');
+    assert.equal(treehouseLedgeY(B.stepX), Math.round(treehouseLedgeY(B.stepX)), 'a height where the round door steps you out');
+    assert.equal(treehouseLedgeY(L.endX - 1), null);
     assert.equal(treehouseOutside({ x: B.wallX - 1, y: 620 }), true);
     assert.equal(treehouseOutside({ x: TREEHOUSE.walkLeft, y: 620 }), false);
     assert.equal(treehouseCameraLeft({ x: 600, y: 620 }), 0, 'inside: the room framed as before');
-    assert.equal(treehouseCameraLeft({ x: B.ledgeX, y: 620 }), B.air.left, 'out there: the open air');
-    assert.equal(fallenOffTreehouse({ x: B.ledgeX - 50, y: B.air.handoffY - 1 }), false);
-    assert.equal(fallenOffTreehouse({ x: B.ledgeX - 50, y: B.air.handoffY }), true);
+    assert.equal(treehouseCameraLeft({ x: L.endX, y: 620 }), B.air.left, 'out there: the open air');
+    assert.equal(fallenOffTreehouse({ x: L.endX - 50, y: B.air.handoffY - 1 }), false);
+    assert.equal(fallenOffTreehouse({ x: L.endX - 50, y: B.air.handoffY }), true);
     assert.equal(fallenOffTreehouse({ x: 600, y: 5000 }), false, 'never from inside');
     assert.ok(B.air.handoffY > 620 + 200, 'a fall you see first');
     assert.equal(await homesFeature.enterTreehouse(AT, homeEngine()), true);
@@ -538,9 +550,11 @@ describe('the open back (round 3): out past the round door, off the ledge, down 
     assert.equal(bg.sourceWorldH, TREEHOUSE.height, 'inside: the room bottom');
     assert.equal(bg.cameraLeftFor({ x: B.stepX, y: 620 }), B.air.left);
     assert.equal(bg.sourceWorldH, undefined, 'out there: down past the room');
-    const end = bg.platformsScreen.filter((l) => Math.min(l.x1, l.x2) <= B.ledgeX - 10 && Math.max(l.x1, l.x2) >= B.ledgeX - 10);
+    const end = bg.platformsScreen.filter((l) => Math.min(l.x1, l.x2) <= L.endX - 10 && Math.max(l.x1, l.x2) >= L.endX - 10);
     assert.deepEqual(end, [], 'nothing to stand on past the ledge');
-    assert.ok(bg.edges.find((e) => e.label === 'treehouse-back-ledge').x === B.ledgeX, 'the ledge drawn to its end');
+    assert.equal(bg.ledge.label, 'treehouse-back-ledge');
+    assert.deepEqual([bg.ledge.x, bg.ledge.y], [L.x, L.y], 'the boards where the walk line is');
+    assert.ok(bg.ledge.zIndex < bg.art.zIndex, "behind the room: the deck's end in front");
   });
 
   it('both doors answer Enter from where you stand by them: the round one out onto the ledge, the other Leave', async () => {
@@ -556,7 +570,7 @@ describe('the open back (round 3): out past the round door, off the ledge, down 
     assert.deepEqual(homesFeature.verbsFor(t.backDoor, hx).map((v) => v.id), ['treehouse_back']);
     assert.equal(homesFeature.runVerb(t.backDoor, 'treehouse_back', hx), true);
     assert.equal(hx.player.x, B.stepX);
-    assert.equal(hx.player.y, 620);
+    assert.equal(hx.player.y, treehouseLedgeY(B.stepX), 'on the boards');
     assert.equal(treehouseOutside(hx.player), true, 'out on the ledge');
     assert.deepEqual(hx.travels, [], 'not a trip: the ledge is part of the room');
     assert.deepEqual(homesFeature.verbsFor(t.door, hx).map((v) => v.id), ['treehouse_leave']);
@@ -581,7 +595,7 @@ describe('the open back (round 3): out past the round door, off the ledge, down 
     const engine = {
       log,
       mode: 'solo',
-      player: { x: B.ledgeX - 60, y: B.air.handoffY + 5, vx: -2, vy: 4, onGround: false },
+      player: { x: treehouseLedge().endX - 60, y: B.air.handoffY + 5, vx: -2, vy: 4, onGround: false },
       streetTsid: TREEHOUSE_TSID,
       inTree: true,
       param: () => null,

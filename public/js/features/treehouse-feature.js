@@ -33,8 +33,8 @@ import {
   normalizeTreehouseSlice,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=bcc03d2e';
-import { floorYAt, lotDoorSpot, lotLabelOf, quarterLot, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=26800a4d';
+} from '../treehouse.js?v=466bd82b';
+import { floorYAt, lotDoorSpot, lotLabelOf, quarterLot, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=81aad6ec';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';

@@ -21,7 +21,7 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_QUARTER, TREEHOUSE_STYLES } from './treehouse.js?v=bcc03d2e';
+import { TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES } from './treehouse.js?v=466bd82b';
 
 export { TREEHOUSE_QUARTER };
 
@@ -47,11 +47,11 @@ export const QUARTER_ART = Object.freeze({
 });
 
 /**
- * The porch's walk line over its boards (fractions of its width; the boards' top edge, measured on the
- * 2x render, 46 px down from it: the needles' tips stand over the boards): [fx, px above the deco's foot]. Its middle is the
- * highest, where the door stands; both ends fall away, the open one to a drop.
+ * The porch's walk line over its boards (js/treehouse.js TREEHOUSE_PORCH_LINE, shared with the treehouse's
+ * back ledge): [fx, px above the deco's foot]. Its middle is the highest, where the door stands; both ends
+ * fall away, the open one to a drop.
  */
-export const PORCH_LINE = Object.freeze([[0.06, 58], [0.15, 106], [0.25, 116], [0.35, 132], [0.45, 138], [0.55, 130], [0.65, 96], [0.75, 58], [0.85, 38], [0.94, 12]]);
+export const PORCH_LINE = TREEHOUSE_PORCH_LINE;
 
 /** How high the porches stand over the forest floor (the door's sill, world px). */
 export const PORCH_RISE = 400;
