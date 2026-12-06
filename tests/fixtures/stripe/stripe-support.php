@@ -9,8 +9,11 @@
  * signatures; idempotent by event id), the thanks page settling a monthly support without a webhook, invoices and
  * subscription changes, payments as ledger gifts (never a supporter's name), Manage support, the Contribute page's
  * shrine (no supporter named, even a row from before 2026-12-06 that asked), and the console's list; the console's switch (off by default: the pages are the site's 404 until it is on, while the webhook and
- * Manage support keep working) and the supporters' two emails, captured from the engine's mail seam (Handoff), once
- * per support. The database (test_groddle_stripe_<hex>) is made here and dropped at the end; every person is made up.
+ * Manage support keep working) and the supporters' two emails, once per support. The emails go out as on the
+ * thanks page of a real site: no WordPress layer (no runtime, no wp_mail), so Groddle sends them itself (SiteMail)
+ * on the site's own transport, here the engine's log transport (minn_mail {"transport":"log"}, read back with
+ * MailLog); a failed send is an SMTP server that is not there. The engine's wp_mail seam (Handoff) is a tripwire:
+ * nothing may reach it. PHP's error log goes to a scratch file, read back for the failure lines. The database (test_groddle_stripe_<hex>) is made here and dropped at the end; every person is made up.
  *
  *   php tests/fixtures/stripe/stripe-support.php <engine public/minn> <groddle-afternoon-site> <data.json> <host> <user> <pass>
  */
@@ -21,8 +24,11 @@ declare(strict_types=1);
 $scratch = sys_get_temp_dir() . '/groddle-stripe-' . bin2hex(random_bytes(4));
 mkdir($scratch . '/game/contribute', 0777, true);
 copy($dataJson, $scratch . '/game/contribute/data.json');
-mkdir($scratch . '/public', 0777, true);
+mkdir($scratch . '/public/wp-content', 0777, true);
 define('ABSPATH', $scratch . '/public/');
+// The failure lines Supports writes (error_log) land here, read back at the end.
+ini_set('log_errors', '1');
+ini_set('error_log', $scratch . '/php-error.log');
 define('MINN_ENGINE_DIR', $engine);
 // The site secret StripeKeys seals with (wp-config.php's on a real site).
 define('SECURE_AUTH_KEY', 'fixture secure auth key ' . str_repeat('x', 40));
@@ -58,7 +64,10 @@ use Minn\Http\Request;
 use Minn\Http\Response;
 use Minn\Http\RouteMiss;
 use Minn\RestError;
+use Minn\Mail\MailLog;
+use Minn\Mail\MailSettings;
 use Minn\Runtime\Handoff;
+use Minn\Runtime\Runtime;
 
 const PREFIX = 'wp_';
 const ADMIN = 1;
@@ -113,19 +122,24 @@ try {
     // PLAYER's character (the name the emails use; the username player-2 must never show).
     $db->execute('INSERT INTO ' . $db->table('groddle_players') . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [PLAYER, 'Zz Tester', 'zztester', gmdate('Y-m-d H:i:s')]);
 
-    // == The mailer: every email the site sends is captured here (the engine's mail seam); $mailWorks false fails a send ==
-    $mails = [];
-    $mailWorks = true;
-    Handoff::bind(['mail' => static function (string $to, string $subject, string $body, string|array $headers = '') use (&$mails, &$mailWorks): bool {
-        if (!$mailWorks) {
-            return false;
-        }
-        $mails[] = ['to' => $to, 'subject' => $subject, 'body' => $body, 'headers' => $headers];
+    // == The mailer: the site's own transport, as on a page with no WordPress layer ==
+    // Every email lands in the engine's mail log; $mailWorks(false) points the transport at an SMTP server that isn't
+    // there, so a send fails. The wp_mail seam must never be asked (no layer here): it only counts.
+    $mailLog = MailLog::forSite();
+    $mailWorks = static function (bool $works) use ($site): void {
+        $site->setOption(MailSettings::OPTION, json_encode($works ? ['transport' => 'log'] : ['transport' => 'smtp', 'host' => '127.0.0.1', 'port' => 1, 'encryption' => 'none']));
+    };
+    $mailWorks(true);
+    $handoffMails = 0;
+    Handoff::bind(['mail' => static function () use (&$handoffMails): bool {
+        $handoffMails++;
         return true;
     }]);
-    $mailsOut = static function () use (&$mails): array {
-        return array_map(static fn (array $m): array => ['to' => $m['to'], 'subject' => $m['subject']], $mails);
+    $mails = static fn (): array => array_map(static fn (array $m): array => ['to' => (string) ($m['to'][0] ?? ''), 'subject' => (string) $m['subject'], 'body' => (string) $m['body'], 'from' => (string) $m['from']], is_file($mailLog) ? MailLog::read($mailLog) : []);
+    $mailsOut = static function () use ($mails): array {
+        return array_map(static fn (array $m): array => ['to' => $m['to'], 'subject' => $m['subject']], $mails());
     };
+    $errorLog = static fn (): array => array_values(array_filter(array_map(static fn (string $l): string => (string) preg_replace('/^\[[^\]]*\] /', '', $l), is_file($scratch . '/php-error.log') ? (file($scratch . '/php-error.log', FILE_IGNORE_NEW_LINES) ?: []) : []), static fn (string $l): bool => str_contains($l, 'Groddle Afternoon:')));
 
     // == The fake Stripe: answers by path, keeps what it was sent ==
     $n = 0;
@@ -338,30 +352,36 @@ try {
     $out['webhook']['events'] = $db->rows('SELECT event_id, outcome FROM ' . $db->table(Supports::EVENTS) . ' ORDER BY event_id');
     $out['webhook']['thanks'] = $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $anon['session_id']]);
     $out['webhook']['mails'] = $mailsOut();
-    $out['webhook']['mailBody'] = $mails[0]['body'] ?? '';
-    $out['webhook']['mailHeaders'] = $mails[0]['headers'] ?? null;
+    $out['webhook']['mailBody'] = $mails()[0]['body'] ?? '';
+    $out['webhook']['mailFrom'] = $mails()[0]['from'] ?? null;
 
     // == The thanks page settles a monthly support without a webhook ==
     $monthly = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' WHERE user_id = ? AND kind = ? ORDER BY id LIMIT 1', [PLAYER, 'month']);
     $sessions[$monthly['session_id']] = array_replace($sessions[$monthly['session_id']], ['status' => 'complete', 'payment_status' => 'paid', 'subscription' => 'sub_fixture0001', 'customer' => 'cus_fixture0001', 'invoice' => 'in_fixture0001']);
-    // The mail fails on the thanks page's settle: the claim is let go, so the webhook's event sends it.
-    $mailWorks = false;
+    // The mail fails on the thanks page's settle: logged, and the claim is let go, so the page loaded again sends it.
+    $mailWorks(false);
     $out['thanks'] = [
         'unknown' => $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => 'cs_test_notours00000']),
         'player' => $page(PLAYER, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']]),
         'reads' => count($fake->sent('api.stripe.com/v1/checkout/sessions/' . $monthly['session_id'])),
     ];
-    $mailWorks = true;
+    $mailWorks(true);
     $out['thanks']['mailsAfterFail'] = $mailsOut();
     $out['thanks']['claimAfterFail'] = $row((int) $monthly['id'])['thanks_mailed_at'];
+    $out['thanks']['errorLogAfterFail'] = $errorLog();
+    $out['thanks']['monthlyId'] = (int) $monthly['id'];
+    // Loaded again (no webhook yet): the live support's thanks is owed, so this page sends it; once more sends nothing.
     $out['thanks']['again'] = $page(PLAYER, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']])['status'];
+    $out['thanks']['mailsAfterAgain'] = $mailsOut();
+    $out['thanks']['againTwice'] = $page(0, Method::Get, DonatePages::THANKS, [], [], ['session_id' => $monthly['session_id']])['status'];
+    $out['thanks']['mailsAfterTwice'] = count($mails());
     $out['thanks']['readsAfter'] = count($fake->sent('api.stripe.com/v1/checkout/sessions/' . $monthly['session_id']));
     $out['thanks']['row'] = $row((int) $monthly['id']);
     // The webhook for the same session and the first invoice changes nothing more.
     $done = $sessions[$monthly['session_id']];
     $out['thanks']['webhookAfter'] = $hook($b = $event('evt_fixture010', 'checkout.session.completed', $done), StripeWebhook::sign($b, $wh, $now));
     $out['thanks']['mails'] = $mailsOut();
-    $out['thanks']['mailBody'] = end($mails)['body'];
+    $out['thanks']['mailBody'] = $mails()[1]['body'] ?? '';
     $inv = static fn (string $id, int $cents, bool $newShape) => $newShape
         ? ['id' => $id, 'object' => 'invoice', 'amount_paid' => $cents, 'currency' => 'usd', 'customer' => 'cus_fixture0001', 'parent' => ['subscription_details' => ['subscription' => 'sub_fixture0001', 'metadata' => ['support_id' => (string) $monthly['id']]]]]
         : ['id' => $id, 'object' => 'invoice', 'amount_paid' => $cents, 'currency' => 'usd', 'customer' => 'cus_fixture0001', 'subscription' => 'sub_fixture0001'];
@@ -371,7 +391,7 @@ try {
         'secondAgain' => $hook($b = $event('evt_fixture013', 'invoice.paid', $inv('in_fixture0002', 750, true)), StripeWebhook::sign($b, $wh, $now)),
     ];
     $out['invoices']['row'] = $row((int) $monthly['id']);
-    $out['invoices']['mails'] = count($mails);
+    $out['invoices']['mails'] = count($mails());
 
     // == Receipts: Your support lists the payments; Receipt asks Stripe on click, for the payment's owner only ==
     $payId = static fn (string $ref): int => (int) $db->value('SELECT id FROM ' . $db->table(Supports::PAYMENTS) . ' WHERE ref = ?', [$ref]);
@@ -438,10 +458,10 @@ try {
         'manageAfter' => $page(PLAYER, Method::Post, DonatePages::MANAGE, ['_wpnonce' => $nonce(PLAYER)])['status'],
     ];
     $out['subscription']['mails'] = $mailsOut();
-    $out['subscription']['mailBody'] = end($mails)['body'];
+    $out['subscription']['mailBody'] = array_reverse($mails())[0]['body'] ?? '';
     // The same end told again under another event id: the support's own claim keeps it to one email.
     $out['subscription']['deletedAgain'] = $hook($b = $event('evt_fixture022', 'customer.subscription.deleted', $sub('canceled', false)), StripeWebhook::sign($b, $wh, $now));
-    $out['subscription']['mailsAfterAgain'] = count($mails);
+    $out['subscription']['mailsAfterAgain'] = count($mails());
     // Switched off with nothing left to manage: the supporter still sees their payments, and Receipt still works.
     $out['subscription']['chooserAfterEnd'] = $page(PLAYER, Method::Get, DonatePages::BASE);
     $out['subscription']['otherAfterEnd'] = $page(OTHER, Method::Get, DonatePages::BASE);
@@ -528,8 +548,10 @@ try {
         'receiptOwner' => $page(PLAYER, Method::Get, $receiptOf('in_fixture0001')),
     ];
     $out['mails'] = $mailsOut();
-    $logs = json_encode([$db->rows('SELECT * FROM ' . $db->table('groddle_admin_actions')), $db->rows('SELECT * FROM ' . $db->table(Supports::EVENTS))]);
-    $out['mailLeak'] = array_values(array_filter(array_unique(array_column($mails, 'to')), static fn (string $to): bool => str_contains((string) $logs, $to)));
+    $out['errorLog'] = $errorLog();
+    $out['layer'] = ['booted' => Runtime::booted(), 'wpMail' => function_exists('wp_mail'), 'handoffMails' => $handoffMails];
+    $logs = json_encode([$db->rows('SELECT * FROM ' . $db->table('groddle_admin_actions')), $db->rows('SELECT * FROM ' . $db->table(Supports::EVENTS)), is_file($scratch . '/php-error.log') ? (string) file_get_contents($scratch . '/php-error.log') : '']);
+    $out['mailLeak'] = array_values(array_filter(array_unique(array_column($mails(), 'to')), static fn (string $to): bool => str_contains((string) $logs, $to)));
     $out['network'] = array_values(array_unique(array_map(static fn (Outbound $o): string => (string) parse_url($o->url, PHP_URL_HOST), $fake->sent())));
 } finally {
     $root2 = connect($host, $user, $pass);
@@ -537,6 +559,9 @@ try {
     @unlink($scratch . '/game/contribute/data.json');
     @rmdir($scratch . '/game/contribute');
     @rmdir($scratch . '/game');
+    @unlink($mailLog ?? '');
+    @unlink($scratch . '/php-error.log');
+    @rmdir($scratch . '/public/wp-content');
     @rmdir($scratch . '/public');
     @rmdir($scratch);
 }

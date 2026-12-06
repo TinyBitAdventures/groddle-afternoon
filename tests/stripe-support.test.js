@@ -48,7 +48,7 @@ function php(op, args = []) {
   const code = `
     spl_autoload_register(function ($c) { $p = 'Groddle\\\\Minn\\\\'; if (str_starts_with($c, $p) && is_file($f = ${JSON.stringify(SITE_DIR)} . '/src/' . substr($c, strlen($p)) . '.php')) require $f; });
     require ${JSON.stringify(join(engineDir(), 'src/Minn/Autoloader.php'))}; Minn\\Autoloader::register();
-    use Groddle\\Minn\\{StripeKeys, StripeWebhook, Supports, DonatePages, StripeApi, AdminStripe, PlayerMail};
+    use Groddle\\Minn\\{StripeKeys, StripeWebhook, Supports, DonatePages, StripeApi, AdminStripe, PlayerMail, SiteMail};
     $in = json_decode(stream_get_contents(STDIN), true);
     $a = $in['args'];
     $out = match ($in['op']) {
@@ -87,6 +87,9 @@ function php(op, args = []) {
       'words' => AdminStripe::listWords($a),
       'mail' => array_map(fn ($p) => $p[0] === 'stopped' ? PlayerMail::supportStopped(...array_slice($p, 1)) : PlayerMail::supportThanks(...array_slice($p, 1)), $a),
       'closed' => DonatePages::chooserBody($a[0]),
+      'failureLine' => array_map(fn ($p) => Supports::failureLine(...$p), $a),
+      'compose' => array_map(fn ($p) => SiteMail::compose(...$p), $a),
+      'termsText' => DonatePages::termsText(),
       'receiptRef' => array_map(fn ($r) => Supports::receiptRef($r), $a),
       'receiptUrl' => array_map(fn ($d) => Supports::receiptUrl($d), $a),
       'paid' => array_map(fn ($p) => DonatePages::paymentWords($p), $a),
@@ -468,10 +471,19 @@ describe('the supporters\' emails (PlayerMail::supportThanks, ::supportStopped)'
     assert.match(t, /Stripe sends the official receipts/);
   });
 
+  it('both emails carry the voluntary line, word for word as the support pages say it', () => {
+    const terms = 'Support is voluntary and isn\'t tax-deductible. It doesn\'t buy anything in the game. Groddle Afternoon is a project of Anchor Development LLC.';
+    assert.equal(php('termsText'), terms, 'DonatePages::termsText, the pages\' words');
+    for (const [, html] of [once, month, monthAnon, monthNoPortal, stopped, visitor]) {
+      assert.equal(text(html).split('Support is voluntary and isn&#039;t tax-deductible.').length, 2, 'once in each email');
+      assert.ok(text(html).includes(terms.replace(/'/g, '&#039;')));
+    }
+  });
+
   it('house style: the email layout (inline styles, tables, light), no em-dashes, no tax claim, no stylesheet or script', () => {
     for (const [, html] of [once, month, monthAnon, monthNoPortal, stopped, visitor]) {
       assert.ok(!/[\u2014\u2013]/.test(html), 'no em or en dashes');
-      assert.ok(!/tax/i.test(text(html)));
+      assert.ok(!/tax/i.test(text(html).replace('isn&#039;t tax-deductible', '')), 'no tax claim beyond the voluntary line');
       assert.ok(!/<style|<link|<script|class="/i.test(html));
       assert.match(html, /<meta name="color-scheme" content="light">/);
       assert.match(html, /<table role="presentation"/);
@@ -481,6 +493,37 @@ describe('the supporters\' emails (PlayerMail::supportThanks, ::supportStopped)'
   it('a character name is escaped', () => {
     const [x] = php('mail', [['thanks', H, '', '<b>Zz</b>', 'once', 500, '', true]]);
     assert.ok(!x[1].includes('<b>Zz</b>') && x[1].includes('&lt;b&gt;Zz&lt;/b&gt;'));
+  });
+
+  it('a failed send\'s log line: the support and the reason, never an address (SiteMail\'s reasons carry none; any that slips in is blanked)', () => {
+    const [a, b, c] = php('failureLine', [
+      ['thanks', 7, 'the SMTP server could not be reached or did not take it', 'zz@groddle.test'],
+      ['stopped', 9, 'refused  <zz@groddle.test>\nand other.person@example.com too', 'zz@groddle.test'],
+      ['thanks', 3, 'x'.repeat(400), ''],
+    ]);
+    assert.equal(a, 'Groddle Afternoon: support thanks email failed for support #7: the SMTP server could not be reached or did not take it');
+    assert.equal(b, 'Groddle Afternoon: support stopped email failed for support #9: refused <[address]> and [address] too');
+    assert.ok(c.endsWith('x'.repeat(200) + '...') && !c.includes('x'.repeat(201)));
+  });
+
+  it('sent without the WordPress layer, the email is still HTML from Groddle Afternoon (SiteMail::compose, the engine\'s Composer)', () => {
+    const [m] = php('mail', [['thanks', H, 'no-reply@mg.groddle.test', 'Zz Tester', 'once', 1000, '', true]]);
+    const [smtp, mail] = php('compose', [
+      ['smtp', 'no-reply@mg.groddle.test', 'Groddle Afternoon', 'zz@groddle.test', m[0], m[1]],
+      ['mail', 'no-reply@mg.groddle.test', 'Groddle Afternoon', 'zz@groddle.test', m[0], m[1]],
+    ]);
+    assert.match(smtp.headers, /^To: zz@groddle\.test\r$/m);
+    assert.match(smtp.headers, /^From: Groddle Afternoon <no-reply@mg\.groddle\.test>\r$/m);
+    assert.match(smtp.headers, /^Subject: Thank you for supporting Groddle Afternoon\r$/m);
+    assert.match(smtp.headers, /^Content-Type: text\/html; charset=UTF-8\r$/m);
+    // One long HTML line goes out quoted-printable, as the reference's mailer sends it.
+    assert.match(smtp.headers, /^Content-Transfer-Encoding: quoted-printable\r$/m);
+    const qp = (b) => Buffer.from(b.replace(/=\r\n/g, '').replace(/=([0-9A-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16))), 'latin1').toString('utf8');
+    assert.equal(qp(smtp.body).trim(), m[1]);
+    assert.ok(smtp.message.startsWith(smtp.headers) && smtp.message.endsWith(smtp.body));
+    assert.ok(!/^(To|Subject):/m.test(mail.headers), 'PHP mail() takes To and Subject as arguments');
+    assert.equal(mail.subject, 'Thank you for supporting Groddle Afternoon');
+    assert.match(mail.headers, /^Content-Type: text\/html; charset=UTF-8\r$/m);
   });
 });
 
@@ -537,9 +580,10 @@ describe('declared: tables, routes, console panel (minn.json, Extension.php, Adm
     assert.match(site('src/Supports.php'), /AND gift_id = 0/, 'a gift is claimed once per payment row');
   });
 
-  it('no WordPress functions, no logging of anything, private no-store answers', () => {
-    for (const f of ['StripeKeys', 'StripeApi', 'StripeWebhook', 'Supports', 'DonatePages', 'AdminStripe', 'PlayerMail']) {
-      const src = site(`src/${f}.php`);
+  it('no WordPress functions, no logging but a failed email\'s line, private no-store answers', () => {
+    for (const f of ['StripeKeys', 'StripeApi', 'StripeWebhook', 'Supports', 'DonatePages', 'AdminStripe', 'PlayerMail', 'SiteMail']) {
+      // The one log line: a failed email's support id and reason, never the address (Supports::failureLine).
+      const src = site(`src/${f}.php`).replace('error_log(self::failureLine(', '');
       assert.ok(!/\b(get_option|update_option|wp_remote_|wp_verify_nonce|esc_html|add_action|apply_filters|error_log|var_dump|print_r)\s*\(/.test(src), f);
     }
     assert.match(site('src/DonatePages.php'), /'Cache-Control', 'private, no-store'/);
@@ -739,7 +783,7 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.match(r.webhook.mailBody, /Your support of <strong>\$5<\/strong> came through/);
     assert.match(r.webhook.mailBody, />Hi,</, 'a visitor: no name, never the name on the card');
     assert.ok(!/Zz Card Name/.test(r.webhook.mailBody));
-    assert.ok(r.webhook.mailHeaders.includes('Content-Type: text/html; charset=UTF-8'));
+    assert.equal(r.webhook.mailFrom, 'Groddle Afternoon <noreply@groddle.test>');
   });
 
   it('the thanks page settles a monthly support without a webhook, reading the session once', () => {
@@ -751,11 +795,15 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.thanks.webhookAfter.body.outcome, 'unchanged');
   });
 
-  it('a monthly support\'s thanks: a failed send lets the claim go, the next event sends it once, to the account\'s email and the character\'s name', () => {
+  it('a monthly support\'s thanks: a failed send is logged and lets the claim go; the thanks page loaded again sends it once, to the account\'s email and the character\'s name', () => {
     assert.equal(r.thanks.mailsAfterFail.length, 1, 'the failed send is not counted');
-    assert.equal(r.thanks.claimAfterFail, null);
-    assert.deepEqual(r.thanks.mails.at(-1), { to: 'p2@groddle.test', subject: 'Thank you for supporting Groddle Afternoon' });
-    assert.equal(r.thanks.mails.length, 2);
+    assert.equal(r.thanks.claimAfterFail, null, 'the claim is let go');
+    assert.deepEqual(r.thanks.errorLogAfterFail, [`Groddle Afternoon: support thanks email failed for support #${r.thanks.monthlyId}: the SMTP server could not be reached or did not take it`]);
+    assert.equal(r.thanks.again, 200);
+    assert.deepEqual(r.thanks.mailsAfterAgain.at(-1), { to: 'p2@groddle.test', subject: 'Thank you for supporting Groddle Afternoon' }, 'the thanks page sends it, with no webhook');
+    assert.equal(r.thanks.mailsAfterAgain.length, 2);
+    assert.equal(r.thanks.mailsAfterTwice, 2, 'loaded once more: nothing more');
+    assert.deepEqual(r.thanks.mails, r.thanks.mailsAfterAgain, 'the webhook after the thanks page sends nothing again');
     assert.match(r.thanks.mailBody, /Hi <strong>Zz Tester<\/strong>,/);
     assert.ok(!/player-2/.test(r.thanks.mailBody), 'never the username');
     assert.match(r.thanks.mailBody, /Your monthly support of <strong>\$7\.50 a month<\/strong> is set up/);
@@ -868,7 +916,13 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
 
   it('every email: thanks once per settled support, none without an address, and no address in the logs', () => {
     assert.deepEqual(r.mails.map((m) => m.to), ['zz-anon@groddle.test', 'p2@groddle.test', 'zz-billing@groddle.test', 'p2@groddle.test', 'p2@groddle.test']);
-    assert.deepEqual(r.mailLeak, []);
+    assert.deepEqual(r.mailLeak, [], 'no address in the admin log, the events or the error log');
+    assert.equal(r.errorLog.length, 1, 'the one failed send, and nothing else');
+  });
+
+  it('Groddle sends them itself, with no WordPress layer: the site\'s own transport, never the wp_mail seam', () => {
+    assert.deepEqual(r.layer, { booted: false, wpMail: false, handoffMails: 0 });
+    assert.ok(r.mails.length > 0);
   });
 
   it('every payment is a Contribute ledger gift: owed until the import, which adds them; no toggle any more', () => {
