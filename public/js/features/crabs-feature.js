@@ -54,7 +54,7 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { cleanQuestMarkup } from '../quests.js?v=dff270f6';
 import { acceptOffer, npcQuestOffers } from '../quest-offers.js?v=e873ae20';
 import { CRAB_TUNES_COUNTER, RADIO_QUEST_ID } from '../vine-radio.js?v=2332f989';
-import { followPath } from '../street-creatures.js?v=a8ec0e2d';
+import { followPath } from '../street-creatures.js?v=baede030';
 import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { isStandable } from '../street-model.js?v=c2032552';
 import {
@@ -84,11 +84,14 @@ import {
   crabWantsMusic,
   ignoreToday,
   inCrabHitBox,
+  inCrabTalkReach,
   musicblocksInPack,
   normalizeCrabMemory,
   playToday,
-} from '../crabs.js?v=887b13dc';
+} from '../crabs.js?v=52ed145a';
 import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
+import { placeCardBySpeaker } from '../speaker-card.js?v=586e66f6';
+import { measureLocationViewport } from '../familiar.js?v=5ef4240b';
 
 const ART = 'assets/sprites/crabs/';
 /** OGA npc_crab sheets: 131x129 cells, 6 columns; populated counts measured. */
@@ -123,6 +126,8 @@ const FEET_PAD = 2;
  * centred on the cell (anchor 0.5) is 112 wide to reach both claws, and 86 tall from the feet.
  */
 const CRAB_HIT = Object.freeze({ w: 112, h: 86 });
+/** The standing crab's art starts 43 rows down its 129-row cell (the measure above). */
+const CRAB_ART_TOP = 43 / 129;
 
 let loader = null;
 let generation = 0;
@@ -296,26 +301,36 @@ function walkShared(engine, crab, p, dtMs) {
 
 // —— The call-out (onPlayerCollision / onConversation) ————————————————————
 
+/**
+ * #1041 (G1347): the call-out is a talk bubble over the crab, as Glitch drew it: npc_crab.js 737
+ * conversation_start(..., { required_distance: 100, dont_take_focus: true }) and ChoicesDialog.as
+ * _actuallyPresent 859-880 show chat_bubble at the crab (getPtForLIV, its pointer down at it) and
+ * keep it there as the crab and the camera move (registerDisposableSpriteChangeSubscriber); ChatBubble
+ * MAX_WIDTH 276. It was a 420 px box pinned at the bottom of the screen, where the camera keeps the
+ * player, so it followed them. It sits over the world, its hover chips and banners and under every
+ * panel and window, kept below the top bar and clear of an open side sheet or drawer.
+ */
+export const CRAB_BUBBLE_W = 276;
+
 const CSS = `
-#crab-talk { position: fixed; left: 50%; bottom: 22%; transform: translateX(-50%); z-index: calc(var(--z-panel) + 5); width: min(420px, calc(100vw - 32px)); background: var(--surface-card); color: var(--c-sand-33); border: 2px solid var(--c-orange-81); border-radius: var(--radius-2xl); box-shadow: 0 6px 22px color-mix(in srgb, var(--c-brown-27) 25%, transparent); font: inherit; }
+#crab-talk { position: absolute; left: var(--ct-x, 0); top: var(--ct-y, 0); z-index: calc(var(--z-overlay) + 1); width: min(${CRAB_BUBBLE_W}px, calc(100% - 16px)); box-sizing: border-box; background: var(--surface-card); color: var(--c-sand-33); border: 2px solid var(--c-orange-81); border-radius: var(--radius-2xl); box-shadow: 0 6px 22px color-mix(in srgb, var(--c-brown-27) 25%, transparent); font: inherit; font-size: var(--fs-sm); }
 #crab-talk[hidden] { display: none; }
-#crab-talk .ct-head { display: flex; align-items: center; gap: var(--sp-4); padding: 0.55rem var(--sp-7) 0; font-weight: 700; color: var(--text-danger); }
-#crab-talk .ct-text { margin: var(--sp-3) var(--sp-7) var(--sp-4); line-height: var(--lh-normal); }
-#crab-talk .ct-choices { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: flex-end; padding: 0 var(--sp-7) 0.8rem; max-height: 40vh; overflow: auto; }
-#crab-talk .ct-btn { font: inherit; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--sp-3) var(--sp-6); background: var(--surface-bright); cursor: pointer; display: inline-flex; align-items: center; gap: var(--sp-3); color: inherit; }
+#crab-talk[data-place="off"] { visibility: hidden; }
+/* The pointer at the crab (ChatBubble talk_bubble_point): under the bubble above it, over it below, at the side beside it. */
+#crab-talk::after { content: ""; position: absolute; width: 14px; height: 14px; background: inherit; border: inherit; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+#crab-talk[data-place="above"]::after { left: calc(var(--ct-tail, 50%) - 8px); bottom: -9px; }
+#crab-talk[data-place="below"]::after { left: calc(var(--ct-tail, 50%) - 8px); top: -9px; transform: rotate(225deg); }
+#crab-talk[data-place="right"]::after { top: calc(var(--ct-tail, 50%) - 8px); left: -9px; transform: rotate(135deg); }
+#crab-talk[data-place="left"]::after { top: calc(var(--ct-tail, 50%) - 8px); right: -9px; transform: rotate(-45deg); }
+#crab-talk .ct-head { display: flex; align-items: center; gap: var(--sp-4); padding: var(--sp-4) var(--sp-6) 0; font-weight: 700; color: var(--text-danger); }
+#crab-talk .ct-text { margin: var(--sp-2) var(--sp-6) var(--sp-4); line-height: var(--lh-normal); }
+#crab-talk .ct-choices { display: flex; flex-wrap: wrap; gap: var(--sp-3); justify-content: flex-end; padding: 0 var(--sp-6) var(--sp-5); max-height: 40vh; overflow: auto; }
+#crab-talk .ct-btn { font: inherit; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--sp-2) var(--sp-5); background: var(--surface-bright); cursor: pointer; display: inline-flex; align-items: center; gap: var(--sp-3); color: inherit; }
 #crab-talk .ct-btn img { width: 22px; height: 22px; object-fit: contain; }
 #crab-talk .ct-btn:hover, #crab-talk .ct-btn:focus-visible { background: var(--surface-parchment); }
 #crab-talk .ct-btn.primary { border-color: var(--c-red-75); background: var(--surface-parchment); font-weight: 700; }
-/* Report #262: on a phone the tunes wrapped right-aligned, the last beside "Never mind" on one row. A list
-   (three choices or more) is one choice a row there, full width, "Never mind" last as it is sent. */
-:root.touch-phone #crab-talk .ct-choices:has(> :nth-child(3)) { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; }
-@media (max-width: 560px) { #crab-talk .ct-choices:has(> :nth-child(3)) { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; } }
-@media (prefers-color-scheme: dark) {
-  #crab-talk { background: var(--surface-dark); color: var(--c-cream-93); border-color: var(--c-brown-48); }
-  #crab-talk .ct-btn { background: var(--c-sand-33); border-color: var(--c-sand-42); }
-  #crab-talk .ct-btn:hover, #crab-talk .ct-btn:focus-visible { background: var(--c-sand-36b); }
-  #crab-talk .ct-btn.primary { background: var(--c-red-37); border-color: var(--c-red-54b); }
-}
+/* Report #262: a list (three choices or more) is one choice a row, full width, "Never mind" last as it is sent. */
+#crab-talk .ct-choices:has(> :nth-child(3)) { flex-direction: column; flex-wrap: nowrap; justify-content: flex-start; align-items: stretch; }
 `;
 
 function ensureTalk() {
@@ -333,9 +348,60 @@ function ensureTalk() {
   talkEl.setAttribute('aria-label', 'The Crab');
   talkEl.innerHTML = '<div class="ct-head">Crab</div><p class="ct-text" data-ct-text></p><div class="ct-choices" data-ct-choices></div>';
   (document.getElementById('game-root') || document.body).appendChild(talkEl);
-  // dont_take_focus: the conversation never steals the keyboard.
-  talkEl.addEventListener('keydown', (e) => e.stopPropagation());
+  // dont_take_focus: the conversation never steals the keyboard. Its own keys stay its own, and
+  // Escape on a focused choice is "Never mind" (#1041, root R8: ChoicesDialog's cancel_value).
+  talkEl.addEventListener('keydown', (e) => {
+    e.stopPropagation();
+    if (e.key === 'Escape' && talk && talkEngine) {
+      e.preventDefault();
+      answer(talkEngine, 'play-music-no');
+    }
+  });
   return talkEl;
+}
+
+/** The engine the open call-out belongs to (for its own key and pointer handlers). */
+let talkEngine = null;
+/** The bubble's size when last drawn: it changes only when its words do. */
+let talkSize = null;
+
+/**
+ * #1041: put the bubble over its crab, inside the location viewport and clear of an open side sheet
+ * or the Social drawer (--inset-l / --inset-r); hidden while the crab is out of that view.
+ */
+function placeTalk(engine) {
+  if (!talk || !talkEl || talkEl.hidden) return;
+  const root = talkEl.offsetParent || talkEl.parentElement;
+  if (!root?.getBoundingClientRect) return;
+  if (!talkSize) talkSize = { w: talkEl.offsetWidth, h: talkEl.offsetHeight };
+  const vp = measureLocationViewport(root);
+  const css = globalThis.getComputedStyle?.(document.documentElement);
+  const inset = (name) => Math.max(0, parseFloat(css?.getPropertyValue(name)) || 0);
+  const left = inset('--inset-l');
+  const right = inset('--inset-r');
+  // Below the top bar where it lies over the world (Modern's pills, a phone's bar).
+  const bar = document.querySelector('header.top-bar');
+  const barRect = bar && bar.offsetParent !== null ? bar.getBoundingClientRect() : null;
+  const top = barRect && barRect.height > 0 ? Math.max(vp.y, Math.round(barRect.bottom - root.getBoundingClientRect().top)) : vp.y;
+  const view = { x: vp.x + left, y: top, w: Math.max(1, vp.w - left - right), h: Math.max(1, vp.y + vp.h - top) };
+  const cell = engine.speakerRectIn?.(talk.crab.target, root) || null;
+  // The bubble's pointer meets the crab's art, not the empty top of its cell (opaque rows 43 of 129 on).
+  const speaker = cell && { ...cell, top: cell.top + (cell.bottom - cell.top) * CRAB_ART_TOP };
+  const spot = speaker ? placeCardBySpeaker({ view, card: talkSize, speaker }) : null;
+  if (!spot) {
+    talkEl.dataset.place = 'off';
+    engine.setData('crabTalkPlace', 'off');
+    return;
+  }
+  const how = spot.how === 'beside' ? (spot.x >= speaker.right ? 'right' : 'left') : spot.how;
+  const tail = how === 'above' || how === 'below'
+    ? Math.min(talkSize.w - 18, Math.max(18, (speaker.left + speaker.right) / 2 - spot.x))
+    : Math.min(talkSize.h - 18, Math.max(18, (speaker.top + speaker.bottom) / 2 - spot.y));
+  talkEl.style.setProperty('--ct-x', `${spot.x}px`);
+  talkEl.style.setProperty('--ct-y', `${spot.y}px`);
+  talkEl.style.setProperty('--ct-tail', `${Math.round(tail)}px`);
+  talkEl.dataset.place = how;
+  engine.setData('crabTalkPlace', `${how}:${spot.x},${spot.y}`);
 }
 
 function renderTalk(engine, text, choices) {
@@ -360,13 +426,20 @@ function renderTalk(engine, text, choices) {
     box.appendChild(b);
   }
   el.hidden = false;
+  talkEngine = engine;
+  talkSize = null;
+  el.dataset.place = 'off';
+  placeTalk(engine);
   engine.setData('crabTalk', talk?.step || '');
 }
 
 function closeTalk(engine) {
   talk = null;
+  talkEngine = null;
+  talkSize = null;
   if (talkEl) talkEl.hidden = true;
   engine?.setData?.('crabTalk', '');
+  engine?.setData?.('crabTalkPlace', '');
 }
 
 function openOffer(engine, crab) {
@@ -636,7 +709,17 @@ function tickCrabs(engine, dtMs) {
     startMoving(engine, crab);
     engine.save();
     last = 'timeout';
-  }
+  } else if (talk && p && !inCrabTalkReach({ x: talk.crab.sprite.x, y: talk.crab.sprite.y }, p)) {
+    // #1041 (Austin 2026-12-06): walking out of the crab's reach closes its bubble, as the timeout
+    // does (the offer quiets it for the day, as walking off the street does; a half-picked tune
+    // just ends, and it may ask again when you come back).
+    const crab = talk.crab;
+    if (talk.step === 'offer') ignoreToday(crab.memory, dayKey());
+    closeTalk(engine);
+    startMoving(engine, crab);
+    engine.save();
+    last = 'walked-away';
+  } else if (talk) placeTalk(engine);
 }
 
 /** A save closed mid-listen keeps the borrowed headphones; give them back. */

@@ -222,6 +222,17 @@ export function crabWantsMusic(memory, { inv, dayKey, offering = false } = {}) {
   return { ok: true, reason: 'ask' };
 }
 
+/**
+ * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays up while the player is within the
+ * crab's reach: the 500 px of its collision box across, and twice its height up or down so a jump
+ * or a ledge over the crab does not count as walking away. Glitch kept it up until answered or the
+ * 30 s timeoutRequest (dont_take_focus ignores required_distance, npc_conversation.js 192-194).
+ */
+export function inCrabTalkReach(crab, player) {
+  if (!crab || !player) return false;
+  return Math.abs(player.x - crab.x) <= CRAB_HITBOX.w / 2 && Math.abs(player.y - crab.y) <= CRAB_HITBOX.h * 2;
+}
+
 /** apiSetHitBox(500, 200): the player is inside the crab's collision box. */
 export function inCrabHitBox(crab, player) {
   if (!crab || !player) return false;
