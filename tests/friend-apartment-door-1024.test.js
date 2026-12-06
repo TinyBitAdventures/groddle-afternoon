@@ -18,7 +18,8 @@
  *   `apartment`, src/Quarter.php apartmentFor), and (#1026, Austin 2026-12-05: "A hidden apartment should
  *   not display a travel option from their house front door") keeps it back from everyone but the owner
  *   while they hide their name on its door, buddies and key holders too; a blocked player gets no home
- *   street at all.
+ *   street at all. The lot's sign and the door are hidden apart (each its own show_name), and the home
+ *   street signpost's Quarter arm follows the lot's the same way (src/Quarter.php lotFor).
  *
  * Run: node --test tests/friend-apartment-door-1024.test.js
  */
@@ -293,7 +294,32 @@ describe('the site tells a visitor the apartment, unless its owner hides their n
   });
 
   it('the buddy and the key-holder still read her hidden name on the door itself (nameShownTo, not ruled on)', () => {
-    assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: true, 11: false, 12: true });
+    assert.deepEqual(r.plate, { 7: true, 8: false, 9: false, 10: true, 11: false, 12: true, 13: false });
+  });
+
+  it('#1026 the other way round: Gus hides his name on his lot only; his apartment still has its way, his lot\'s arm is his own', () => {
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.deepEqual(r.street[13][as].apartment, { street: GT2, lot: 270 }, `as ${as}`);
+    assert.deepEqual(r.street[13][13].quarter, { street: 'GQRMM1200BLOCK1', lot: 1215 }, 'the owner keeps his own arm');
+    for (const as of [7, 8, 9, 10, 11, 12]) assert.equal(r.street[13][as].quarter, null, `no arm to a hidden lot as ${as} (lotFor)`);
+  });
+
+  it('#1026 the rows: each home\'s name by its own show_name (a buddy still reads a hidden one, not ruled on)', () => {
+    assert.equal(r.block[8][1205], 'Zz Ada', 'Ada\'s lot sign shows her name though her door hides it');
+    assert.equal(r.floor[8][260], null, 'her door hides it from a stranger');
+    assert.equal(r.block[8][1215], null, 'Gus\'s lot sign hides his name from a stranger');
+    assert.equal(r.floor[8][270], 'Zz Gus', 'his door shows it');
+    assert.equal(r.block[10][1215], 'Zz Gus', 'a buddy reads a hidden lot name (nameShownTo)');
+    assert.equal(r.floor[10][260], 'Zz Ada', 'and a hidden door name');
+    assert.equal(r.block[13][1215], 'Zz Gus', 'the owner his own');
+  });
+
+  it('#1026 the look route changes only the kind asked: the door and the lot sign are hidden and shown apart', () => {
+    assert.deepEqual(r.look, [
+      { kind: 'apartment', showName: true, rows: { apartment: 1, lot: 1 } },
+      { kind: 'lot', showName: false, rows: { apartment: 1, lot: 0 } },
+      { kind: 'apartment', showName: false, rows: { apartment: 0, lot: 0 } },
+      { kind: 'lot', showName: true, rows: { apartment: 0, lot: 1 } },
+    ]);
   });
 
   it('no apartment: null (never what was paid)', () => {

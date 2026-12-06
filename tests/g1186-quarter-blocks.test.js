@@ -299,10 +299,15 @@ describe('the site: one lot across blocks and the owner\'s lot (src/Quarter.php,
     // visitors), one of each kind: `mine` the block's kind, `held` both.
     assert.match(q, /'mine' => \$held\[self::kindOf\(\$json\)\], 'held' => \$held/);
     // The home street's arm: the Quarter lot only, never an apartment (Austin 2026-12-01, #854).
-    const held = q.slice(q.indexOf('public static function held('), q.indexOf('public static function heldRow('));
+    // (The slice ends at the next function: apartmentFor, #1024, sits between held and heldRow.)
+    const from = q.indexOf('public static function held(');
+    const held = q.slice(from, q.indexOf('public static function', from + 1));
     assert.match(held, /\$row = self::heldRow\(\$db, \$id, self::KIND_LOT\);/);
     assert.doesNotMatch(held, /KIND_APARTMENT/, 'the home street\'s arm: the Quarter lot only');
     assert.match(q, /public static function held\(Db \$db, int \$id\): \?array/);
-    assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::held\(\$db, \$owner\),/);
+    // #1026: the arm reads lotFor (the lot, kept back from visitors while its sign hides the name).
+    const lotFor = q.slice(q.indexOf('public static function lotFor('), q.indexOf('public static function', q.indexOf('public static function lotFor(') + 1));
+    assert.match(lotFor, /self::placeFor\(\$db, \$owner, \$me, self::KIND_LOT\)/);
+    assert.match(readFileSync(join(SITE_DIR, 'src/HomeStreet.php'), 'utf8'), /'quarter' => Quarter::lotFor\(\$db, \$owner, \$me\),/);
   });
 });
