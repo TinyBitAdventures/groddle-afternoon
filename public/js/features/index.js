@@ -244,6 +244,8 @@ import { balconyJumpFeature } from './balcony-jump-feature.js?v=a017ebc3'; FEATU
 import { groundRulesFeature } from './ground-rules-feature.js?v=3bfb0256'; FEATURES.push(groundRulesFeature);
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=8bcddaf3'; FEATURES.push(itemDiscoveryFeature);
+// I378 (#1043): released animals on the Quarter's lot blocks, the same for everyone online (realtime server home_pets.go).
+import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=d958265c'; FEATURES.push(quarterPetsMpFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=54835aa9'; FEATURES.push(rookScratchFeature);
 import { chickenScareFeature } from './chicken-scare-feature.js?v=e39d72bb'; FEATURES.push(chickenScareFeature);
