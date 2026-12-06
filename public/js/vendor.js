@@ -452,3 +452,21 @@ export function createVendorSellQuote(inv, offers, classTsid, qty = 1, upgrades 
     vendorStocked: Boolean(offer),
   };
 }
+
+/** #1027: the most one buy takes (StoreBuyUI.as 598-601: max_buy_override, else 999). */
+export const VENDOR_MAX_BUY = 999;
+
+/**
+ * #1027: a vendor's Max: what you can afford, what fits in your pack and bags now (`room`, the room Buy
+ * keeps to, G152 packRoom: Glitch's server sold only what fit, inc_stores.js 168-196; null: not known)
+ * and 999 (StoreBuyUI.as 598-601: min(floor(currants / cost), count), then 999). At least 1, so the
+ * chooser opens and Buy says why. Max with no fit term filled a whole pack (#1027).
+ * @param {number} unit
+ * @param {number} currants
+ * @param {number|null} room
+ */
+export function vendorBuyMax(unit, currants, room = null) {
+  const afford = unit > 0 ? Math.floor((Number(currants) || 0) / unit) : VENDOR_MAX_BUY;
+  const fits = room == null ? VENDOR_MAX_BUY : Math.floor(Number(room) || 0);
+  return Math.max(1, Math.min(afford, fits, VENDOR_MAX_BUY));
+}

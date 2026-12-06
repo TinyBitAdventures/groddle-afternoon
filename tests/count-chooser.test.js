@@ -112,9 +112,9 @@ describe('ticket 92: what OK says follows the count as it is typed', () => {
   it('every count field in the game previews: vendor Buy and Sell, Drop, Eat more, Feed, storage, the How many dialog, the rook, shrines', () => {
     const fn = (src, name) => { const at = src.indexOf(`\nfunction ${name}(`); assert.ok(at >= 0, name); return src.slice(at, src.indexOf('\n}\n', at)); };
     const vendor = fn(game, 'renderVendorList');
-    assert.match(vendor, /preview: \(n\) => \{\n\s+vendorQty = n;[\s\S]*?go\.textContent = vendorGoLabel\(isBuy, n, unit\);/);
+    assert.match(vendor, /preview: \(n\) => \{\n\s+vendorQty = n;[\s\S]*?go\.textContent = vendorGoLabel\(isBuy, n, unit, buySlots\(n\)\);/);
     assert.doesNotMatch(vendor, /\[data-vq-val\]'\)\?\.addEventListener\('change'/, 'the field\'s own change redraw is gone');
-    assert.match(fn(game, 'vendorGoLabel'), /`\$\{isBuy \? 'Buy' : 'Sell'\}: \$\{qty\} for \$\{priceText\(unit \* qty\)\}`/);
+    assert.match(fn(game, 'vendorGoLabel'), /`\$\{isBuy \? 'Buy' : 'Sell'\}: \$\{qty\} for \$\{priceText\(unit \* qty\)\}\$\{isBuy && slots > 1 \? ` · fills \$\{slots\} slots` : ''\}`/);
     const pack = fn(game, 'renderPackPopover');
     assert.match(pack, /go\.textContent = `Drop \$\{packDropQty\}`;/);
     assert.match(pack, /go\.textContent = `\$\{eatMany\.verb\} \$\{packEatQty\}`;/);

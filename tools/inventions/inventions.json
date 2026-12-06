@@ -10716,6 +10716,28 @@
    ],
    "why": "#1031: the client drew a block before the site's GET quarter/<street> answered, so every lot showed For Sale, the viewer's own included, and offered to sell it to them. Glitch had no wait to draw: the server held each house's owner (inc_pols.js pols_setOwner) and DoorView.as 228-232 showed the sign only for for_sale. Lane fix1206 draws the plain lot house with no sign while the owners are unknown (Claude's default pending Austin's word; one function to change).",
    "rows": []
+  },
+  {
+   "id": "vendor-buy-fills-slots",
+   "title": "A vendor's Buy button says how many pack slots the buy fills when it is more than one: \"Buy: 400 for 2,000₡ · fills 10 slots\"",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "vendorGoLabel"
+    },
+    {
+     "file": "public/js/pack-slots.js",
+     "symbol": "slotsFilled"
+    },
+    {
+     "file": "public/js/features/bags-feature.js",
+     "symbol": "packSlotsFilled"
+    }
+   ],
+   "why": "#1027: a Max that bought a whole pack. Glitch's Buy button gave the count and the price only (StoreBuyUI.as), with the one-slot line \"Fits up to N in a backpack slot\" beside it (ItemInfoUI.as 225-227, #812). The slots a buy fills are counted from where the units would land now (pack and bags). The Max itself (afford, fit, 999: StoreBuyUI.as 598-601, inc_stores.js 168-196) is Glitch's.",
+   "rows": []
   }
  ]
 }

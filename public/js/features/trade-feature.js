@@ -74,7 +74,7 @@ import {
 } from '../trade.js?v=79c6ea5b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=93483eba';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=0f716036';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';

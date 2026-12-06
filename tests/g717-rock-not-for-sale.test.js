@@ -10,9 +10,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { layoutPack, stackMaxOf } from '../public/js/pack-slots.js?v=831d28e1';
-import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=2b5adbea';
-import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=57af649f';
+import { layoutPack, stackMaxOf } from '../public/js/pack-slots.js?v=9add268f';
+import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=0b9b7ef0';
+import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=9163b8aa';
 
 const root = join(import.meta.dirname, '..');
 const singles = (n) => Object.fromEntries(Array.from({ length: n }, (_, i) => [`zz_single_${i}`, 1]));
