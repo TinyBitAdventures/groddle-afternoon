@@ -561,13 +561,14 @@
         "glowOrbs": { "type": "object", "description": "Feature-owned." },
         "soundPads": { "type": "array", "description": "Feature-owned (tools/build-symphonious-maximus.mjs: sound pads on the bounce boxes, report #824)." },
         "soilArt": { "type": "array", "description": "Feature-owned." },
+        "treehouses": { "type": "object", "description": "Feature-owned (tools/build-treehouse-quarter.mjs, js/treehouse-quarter.js): a treehouse block's lots as drawn, each house, its door on the porch, the side its trunk stands and its vine." },
         "quarter": {
           "description": "Feature-owned (G1186, public/js/quarter.js, features/quarter-feature.js): a quarter block's house lots, each a number on its door, a foot in world space and the meadow house deco it shows while for sale; or (style apartment, js/quarter.js apartmentQuarterField) an apartment floor's doors, each with the floor line in front of it (ground).",
           "type": "object",
           "required": ["style", "label", "block", "parent", "lots"],
           "additionalProperties": false,
           "properties": {
-            "style": { "enum": ["normal", "apartment"] },
+            "style": { "enum": ["normal", "apartment", "treehouse"] },
             "label": { "type": "string", "minLength": 1, "maxLength": 48 },
             "cols": { "type": "integer", "minimum": 1, "maximum": 9 },
             "rows": { "type": "integer", "minimum": 1, "maximum": 20 },
@@ -580,19 +581,36 @@
               "minItems": 1,
               "maxItems": 20,
               "items": {
-                "type": "object",
-                "required": ["lot", "x", "y", "sprite", "w", "h"],
-                "additionalProperties": false,
-                "properties": {
-                  "lot": { "type": "integer", "minimum": 100, "maximum": 9999 },
-                  "x": { "type": "number" },
-                  "y": { "type": "number" },
-                  "sprite": { "type": "string" },
-                  "w": { "type": "number", "exclusiveMinimum": 0 },
-                  "h": { "type": "number", "exclusiveMinimum": 0 },
-                  "ground": { "type": "number", "description": "An apartment door's floor line in front of it, world y (a visit stands there)." },
-                  "price": { "type": "integer", "minimum": 0, "maximum": 50000, "description": "This lot's own price, where it differs from the block's." }
-                }
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "required": ["lot", "x", "y", "sprite", "w", "h"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "lot": { "type": "integer", "minimum": 100, "maximum": 9999 },
+                      "x": { "type": "number" },
+                      "y": { "type": "number" },
+                      "sprite": { "type": "string" },
+                      "w": { "type": "number", "exclusiveMinimum": 0 },
+                      "h": { "type": "number", "exclusiveMinimum": 0 },
+                      "ground": { "type": "number", "description": "An apartment door's floor line in front of it, world y (a visit stands there)." },
+                      "price": { "type": "integer", "minimum": 0, "maximum": 50000, "description": "This lot's own price, where it differs from the block's." }
+                    }
+                  },
+                  {
+                    "description": "A treehouse lot (style treehouse, js/treehouse-quarter.js): its number, its house style (js/treehouse.js TREEHOUSE_STYLES), the hanging treehouse deco and its door's foot on the porch.",
+                    "type": "object",
+                    "required": ["lot", "style", "sprite", "x", "y"],
+                    "additionalProperties": false,
+                    "properties": {
+                      "lot": { "type": "integer", "minimum": 100, "maximum": 9999 },
+                      "style": { "type": "string", "pattern": "^gf0[1-9]$" },
+                      "sprite": { "type": "string" },
+                      "x": { "type": "number" },
+                      "y": { "type": "number" }
+                    }
+                  }
+                ]
               }
             }
           }

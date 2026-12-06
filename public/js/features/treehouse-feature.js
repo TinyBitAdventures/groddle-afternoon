@@ -499,6 +499,16 @@ function parentArrive() {
   return a ? { spawnX: a.x, spawnY: a.y } : { spawnX: TREEHOUSE_QUARTER.parentSignX + 90 + 3000, spawnY: 963 };
 }
 
+/** A QA trip (R46: engine.enter's answer read; a refused trip is noted and the step tries again). */
+async function tripTo(engine, tsid, spot) {
+  const ok = await engine.enter?.(tsid, spot);
+  if (ok === false) {
+    last = `trip refused: ${tsid}`;
+    publish(engine);
+  }
+  return ok;
+}
+
 function goToPorch(engine) {
   const h = slice.held;
   if (!h) return false;
@@ -506,14 +516,14 @@ function goToPorch(engine) {
   const street = streets.get(h.street) || blockStreet(h.street);
   const spot = street && lotDoorSpot(street, h.lot);
   if (!spot) return false;
-  engine.enter?.(h.street, spot);
+  tripTo(engine, h.street, spot);
   return false;
 }
 
 function goToSignpost(engine) {
   if (isParent(engine.street?.tsid)) return true;
   blockStreet(TREEHOUSE_BLOCKS[0].tsid);
-  engine.enter?.(TREEHOUSE_QUARTER.parent, parentArrive());
+  tripTo(engine, TREEHOUSE_QUARTER.parent, parentArrive());
   return false;
 }
 
