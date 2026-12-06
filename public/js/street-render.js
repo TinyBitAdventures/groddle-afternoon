@@ -16,6 +16,7 @@ import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './te
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=b9523765';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
 import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=7a887845';
+import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js?v=077a1201';
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=e668afc5';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=e70ad15f';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
@@ -1930,8 +1931,9 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
   const key = colour.matrix.join(',');
   const bake = () => {
     if (lc.destroyed) return;
-    // #940: the end clip (extEndClip), added after this call, is no deco.
-    const decos = sprites.filter((child) => !child.edgeClip);
+    // #940: the end clip (extEndClip), added after this call, is no deco. A deco drawn from its
+    // vector timeline (js/deco-vector.js) takes the layer's colour as it is drawn.
+    const decos = sprites.filter((child) => !child.edgeClip && !child.decoVector?.ready);
     let bytes = 0;
     const fresh = new Set();
     for (const spr of decos) {
@@ -1951,7 +1953,7 @@ function bakeLayerColour(PIXI, renderer, lc, colour, cache) {
     lc.filters = null;
     lc.recoloured = { colour, key };
   };
-  const pending = new Set(sprites.map((spr) => spr.texture.source).filter((base) => !isLoaded(base)));
+  const pending = new Set(sprites.filter((spr) => !spr.decoVector?.ready).map((spr) => spr.texture.source).filter((base) => !isLoaded(base)));
   if (!pending.size) {
     bake();
     return;
@@ -4218,6 +4220,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   root.blurTileStats = () => blurTileStats(blurState);
   // Decos are destroyed with the view but not their textures; free the copies.
   root.once('destroyed', () => {
+    vectorClips?.destroy();
     for (const texture of recolourCache.textures.values()) texture.destroy(true);
     recolourCache.textures.clear();
     for (const layer of blurState.layers) {
@@ -4328,6 +4331,16 @@ export function buildStreetView(street, PIXI, opts = {}) {
   /** Placements that play their deco's timeline (js/deco-anim.js), all on one clock from now. */
   const animClock = performance.now();
   const animViews = [];
+  // Playing decos a street draws past their strip play from their vector timeline (js/deco-vector.js).
+  // QA: ?vectordecos=0 plays their strips instead (before/after shots, fps).
+  const vectorOff = typeof location !== 'undefined' && /[?&]vectordecos=0(&|$)/.test(String(location.search || ''));
+  const vectorClips = vectorRenderer(renderer) && !vectorOff
+    ? createVectorClips(PIXI, renderer, {
+      clock: animClock,
+      resolution: () => streetBakeResolution(renderer, recolourCache.resolutionCap),
+      colourFilter: (matrix) => flashColorMatrixFilter(PIXI, matrix),
+    })
+    : null;
   const animates = (deco, art) => Boolean(PIXI.AnimatedSprite) && isAnimatedDeco(deco, art);
   /**
    * The far and blurred sharp copies this street can afford at the renderer's resolution now: at
@@ -4491,7 +4504,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
       // BLUR DENSITY: a blurred deco on its routed file may take its 3x file for the bake (blurArtUpgrades).
       if (blur && !own && !animated && !lostBlur && !pick) spr.blurArtUrl = url;
       if (animated) {
-        attachAnim(PIXI, spr, sprite, {
+        const playStrip = () => attachAnim(PIXI, spr, sprite, {
           clock: animClock,
           resolution: streetBakeResolution(renderer, recolourCache.resolutionCap),
           far,
@@ -4499,6 +4512,11 @@ export function buildStreetView(street, PIXI, opts = {}) {
           size: sizeDeco,
           onReady: (s) => (s.parent === into && into.recoloured ? recolourAnim(PIXI, renderer, recolourCache, s, into) : false),
         });
+        // Past what its strip holds for this screen, a deco plays its vector timeline (a blurred
+        // layer bakes at its own density: those keep the strip).
+        if (vectorClips && wantsVector(sprite, deco, streetBakeResolution(renderer, recolourCache.resolutionCap), { far, blur })) {
+          vectorClips.attach(spr, sprite, { layer: into, deco, size: sizeDeco, fallback: playStrip });
+        } else playStrip();
         animViews.push(spr);
       }
       drawn += 1;
@@ -4596,14 +4614,17 @@ export function buildStreetView(street, PIXI, opts = {}) {
       stopped: ready.filter((s) => !s.playing).length,
       strips: strips.size,
       threeX: [...strips].filter((u) => /@1\.5x\.webp$/.test(u)).length,
+      // Drawn from their vector timeline (js/deco-vector.js), and those clips.
+      vector: live.filter((s) => s.decoVector?.ready).length,
       // Still on their first frame: strip not in yet, or a recoloured layer past its budget.
-      still: [...new Set(live.filter((s) => !s.decoAnim?.ready).map((s) => s.decoAnim?.name))],
+      still: [...new Set(live.filter((s) => !s.decoAnim?.ready && !s.decoVector?.ready).map((s) => s.decoAnim?.name || s.decoVector?.name))],
       // With `detail`: each deco, its frame and its box on the stage (QA crops).
       ...(detail ? {
         views: live.map((s) => {
           const b = s.getBounds?.();
-          return { name: s.decoAnim?.name, playing: Boolean(s.playing), frame: s.currentFrame, box: b ? [b.x, b.y, b.width, b.height].map(Math.round) : null };
+          return { name: s.decoAnim?.name || s.decoVector?.name, playing: Boolean(s.playing), frame: s.currentFrame, vector: Boolean(s.decoVector?.ready), box: b ? [b.x, b.y, b.width, b.height].map(Math.round) : null };
         }),
+        clips: vectorClips?.report() || [],
       } : {}),
     };
   };
@@ -4852,6 +4873,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
         dropped += 1;
       }
     }
+    vectorClips?.redraw();
     root.edgeMirrorRebuild?.();
     // G1166: the ground skirt and the front layers' fades are render textures too.
     root.groundSkirtRebuild?.();
@@ -4874,6 +4896,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
   };
   root.cullDecos = (camX, camY, vpW, vpH, force = false) => {
     const now = performance.now();
+    vectorClips?.tick(now);
     if (cullAgain) {
       cullAgain = false;
       force = true;
