@@ -254,7 +254,11 @@ import { potLuckFeature } from './pot-luck-feature.js?v=68e15385'; FEATURES.push
 import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=cbab0122'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=61067f8a'; FEATURES.push(feastDayFeature);
-import { calendarFeature } from './calendar-feature.js?v=bb385b34'; FEATURES.push(calendarFeature);
+// G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
+import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=61d6b1a0'; FEATURES.push(glitchmasTreeFeature);
+// G1375 slice 2: the Glitchmas Tree keepsake in a home (Light up / Lights out, its lights over the night).
+import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=b262afdc'; FEATURES.push(glitchmasKeepsakeFeature);
+import { calendarFeature } from './calendar-feature.js?v=afd90df7'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=bdb1dd93'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=fa543380'; FEATURES.push(newUrPartyFeature);

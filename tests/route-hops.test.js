@@ -19,7 +19,7 @@ import { stationByTsid } from '../public/js/subway.js?v=ac1783b0';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=780a1110';
 import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=e6a15c09';
 import { postReachY } from '../public/js/street-model.js?v=c2032552';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=26d47c9e';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=1651fbc5';
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=47f43ff2';
 import { obtainableItems } from '../tools/job-obtainable.mjs';

@@ -192,7 +192,7 @@ import {
   placeCostText,
   swatchFilters,
   trayFilters,
-} from '../ui/home-builder.js?v=4995ef90';
+} from '../ui/home-builder.js?v=72ba596c';
 import { RECIPE_CATALOG } from '../making.js?v=4c92a4b1';
 import { plotGivenBack } from '../garden.js?v=5dc9b224';
 import {
@@ -247,6 +247,7 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=de830437';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=2332f989';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
+import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
@@ -699,6 +700,10 @@ export function ensureFurnitureItems() {
     donatable: false,
     tags: ['no_trade', 'no_auction', 'no_rube', 'no_vendor', 'no_mail', 'no_drop'],
   });
+  // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree, never traded.
+  ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
+  // Slice 3: its String of Lights (ours, pack 1's D icon), never traded either.
+  ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
   // G318: items/wall_segment.js 8.
   ensureItem('wall_segment', { label: 'Wall Segment', desc: 'On its own, it would just fall over. But among a house and other Wall Segments, it becomes the building block of home expansions. Useful for widening and adding floors to houses.' });
 }

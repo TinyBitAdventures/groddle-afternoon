@@ -74,6 +74,8 @@ export const NOT_SELLABLE = Object.freeze({
   'js/features/greeters-feature.js': ['bag_greeter_badge'],
   // hallbooks1203: a Book bound from notes (ours), never sold (js/books.js BOOK_ITEM).
   'js/books.js': ['book'],
+  // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas), never sold.
+  'js/glitchmas-keepsake.js': ['glitchmas_tree', 'string_of_lights'],
 });
 /** How many `sellable: false` flags each file in NOT_SELLABLE carries (one entry may cover a loop). */
 export const NOT_SELLABLE_FLAGS = Object.freeze({ 'js/quest-rooms/catalog.js': 6, 'js/animal-husbandry.js': 2, 'js/features/small-items-feature.js': 2, 'js/features/imagination-feature.js': 2, 'js/features/swf-feature.js': 2, 'js/quest-rooms/juju-camp.js': 3 });

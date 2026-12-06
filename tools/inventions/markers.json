@@ -559,6 +559,13 @@
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
     "ours: // ours: icon_place_conditions hid Place in someone": "icon-place-refusal-words"
   },
+  "public/js/features/glitchmas-keepsake-feature.js": {
+    "ours: Tree keepsake in a home (G1375 slice 2; ours, CC0 tree_xmas): Light up / Lights": "glitchmas-tree-keepsake"
+  },
+  "public/js/features/glitchmas-tree-feature.js": {
+    "invented: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this module puts": "glitchmas-tree-project",
+    "ours: * rules are js/glitchmas-tree.js (ours; inventions register glitchmas-tree-*); this": "glitchmas-tree-project"
+  },
   "public/js/features/greeters-feature.js": {
     "ours: * the new player \"Did <name> help?\" (ours) when the greet ends, Great! / Meh., sent to the": "self-sufficient-greeters",
     "ours: land; nobody coming is the familiar's apology (ours:": "self-sufficient-greeters",
@@ -650,9 +657,11 @@
     "ours: // #897: and the Snap Frame (ours: the source sold it nowhere; js/snap-frame.js": "snap-frame-store",
     "ours: // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05:": "staff-house-plaque",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
+    "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
     "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
+    "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
@@ -1004,6 +1013,17 @@
     "ours: 'There is nobody here to give it to.', // ours": "remake-copy",
     "ours: boxFull: 'A Gift Box holds three stacks.', // ours (capacity": "remake-copy",
     "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts"
+  },
+  "public/js/glitchmas-keepsake.js": {
+    "ours: * The String of Lights (slice 3, G1375; ours, pack 1's D icon): wound round a keepsake you": "glitchmas-tree-string-of-lights"
+  },
+  "public/js/glitchmas-tree.js": {
+    "glitch-had-none: * Ours (inventions register glitchmas-tree-*): Glitch never had a town tree, a tree lighting or": "glitchmas-tree-project",
+    "invented: * Ours (inventions register glitchmas-tree-*): Glitch never had a": "glitchmas-tree-project",
+    "ours: * Ours (inventions register glitchmas-tree-*): Glitch": "glitchmas-tree-project",
+    "ours: * Slice 3 (G1375; ours, the mockup's): every helper hangs one ornament": "glitchmas-tree-ornaments",
+    "ours: DESIGNED_ACHIEVEMENTS takes it (ours:": "glitchmas-tree-badge",
+    "ours: and G site; cut by tools/glitchmas-art/build.py, ours); 'tinyspeck' the": "glitchmas-tree-art"
   },
   "public/js/greeters.js": {
     "invented: * Ours (the Inventions entry self-sufficient-greeters, Austin": "self-sufficient-greeters",
@@ -2295,7 +2315,7 @@
     "remake-own: subway entrance, the hub map's subway icon (the remake's own: Glitch's minimap showed only signposts).": "minimap-subway-stations"
   },
   "tools/achievement-overrides.mjs": {
-    "ours: Pot Luck Day's five; G1195: Happy New Ur's one; ours):": "new-ur-party",
+    "ours: one; G1375: the Glitchmas Tree's Tree Lighter; ours):": "glitchmas-tree-badge",
     "remake-adds: * Badge conditions the remake adds where Tiny Speck's own file has none,": "ours-tools-achievement-overrides"
   },
   "tools/avatar-compositor/build.mjs": {

@@ -1149,7 +1149,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=bf926107';
+} from './js/map-graph.js?v=98780cef';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=e893f10b';
@@ -31092,6 +31092,8 @@ async function openMap(hubId, { find = '', focus = '', view: pickedView = '' } =
   // #403: the names of streets you have not been to are dimmed (MapStreet.as 125); the street you are on counts (MapHub.as 559).
   let unvisited = 0;
   for (const st of view.streets || []) {
+    // G1375: a season's pin on a street (the Glitchmas Tree on Groddle Forest Junction), current street too.
+    if (st.loaded) st.eventPin = features.query('mapEventPin', st.loadedTsid || st.tsid, engine) || null;
     if (!st.loaded || st.current) continue;
     st.building = Boolean(features.query('streetUnderConstruction', st.loadedTsid || st.tsid, engine));
     if (st.building) building += 1;

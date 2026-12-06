@@ -40,7 +40,7 @@ const { roomPieces } = await import('../public/js/home-wallpaper.js?v=efeff56a')
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=8d5344ca');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=c2032552');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
-const { decorLook } = await import('../public/js/ui/home-builder.js?v=4995ef90');
+const { decorLook } = await import('../public/js/ui/home-builder.js?v=72ba596c');
 const { cutFloorLines } = await import('../public/js/home-floor-holes.js?v=3d768959');
 const { restingStackYAt } = await import('../public/js/walk-surface.js?v=d0535a20');
 

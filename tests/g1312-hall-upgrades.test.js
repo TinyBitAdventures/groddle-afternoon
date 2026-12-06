@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=62f2318d';
 import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=26d47c9e';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=1651fbc5';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=0d267c70';
 import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=74c7070a';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
