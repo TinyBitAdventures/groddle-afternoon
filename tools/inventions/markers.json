@@ -1234,7 +1234,8 @@
   },
   "public/js/house-radio.js": {
     "glitch-had-none: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio",
-    "ours: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio"
+    "ours: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio",
+    "ours: one after the first, with no limit on how many. Ours (Austin can": "ours-house-radio"
   },
   "public/js/imagination.js": {
     "remake-own: * Remake choices (documented in the skill doc): the tutorial is": "ours-imagination"
@@ -1556,6 +1557,9 @@
   },
   "public/js/play-here-prompt.js": {
     "glitch-had-none: * empty). Glitch never let that happen: a connection that went 3.5": "not-an-invention"
+  },
+  "public/js/play-where.js": {
+    "ours: a player's report #1037; Austin 2026-12-06). Ours: Glitch": "ours-play-where-i-am"
   },
   "public/js/player-im.js": {
     "ours: \"<Name> is <reason>.\" (RightSideManager.as:600); ours after them.": "ours-player-im",

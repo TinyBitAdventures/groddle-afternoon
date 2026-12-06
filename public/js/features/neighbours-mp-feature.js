@@ -115,16 +115,16 @@ import { runStreetTransition } from '../screen-fx.js?v=bce4137e';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=3be7988a';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=64241d67';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=1c9647f6';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=46050042';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=f2725e45';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=b9943e66';
-import { towerRoofSpot } from './home-tower-feature.js?v=71683c24';
+import { butlerApi } from './butler-feature.js?v=9b1f7feb';
+import { towerRoofSpot } from './home-tower-feature.js?v=a798a72a';
 import { ROOF_HATCH_TEXT, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=f9056e88';
-import { visitRadio } from '../vine-radio.js?v=2332f989';
-import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=adada460';
+import { visitRadio } from '../vine-radio.js?v=66d9c782';
+import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=5eb58b71';
 import { homeMusicFile } from '../homes.js?v=8c42cc3c';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=fb4bfe79';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=556f845f';
@@ -199,9 +199,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=522b14ff';
+} from '../neighbours-mp.js?v=53cf8abc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=ed0bdb85';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=ba86553b';
 import { takeDragged } from '../drag-stack.js?v=1392d0df';
 import { worldPoint } from './world-drop-feature.js?v=1da2488f';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=52d1bd3f';
@@ -542,8 +542,9 @@ function createSession(engine, client) {
       musicFile: homeMusicFile(streetStyleFor(visitorHomeState(visit.view).streetStyle, visitorHomeState(visit.view).style)),
       // G1245: the owner's Vine Radio, out on their street: its music plays here instead (street only).
       homeRadio: room === 'street' ? visitRadio(visitorHomeState(visit.view).cult, { owner: visit.name, ownerId: visit.owner }) : null,
-      // #782: the owner's House Radio, on every floor of the house (and its back yard), never the Tower.
-      houseRadio: room === 'interior' ? visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner }) : null,
+      // #782: the owner's House Radio, on every floor of the house (and its back yard), never the Tower;
+      // #995 or in their apartment, when it stands there (the apartment's copy of its state).
+      houseRadio: room === 'interior' || room === 'apartment' || room === 'treehouse' ? visitHouseRadio(visitorHomeState(visit.view), { owner: visit.name, ownerId: visit.owner, room }) : null,
       // G944: rebuilt in place for the owner's change: the windows open here stay.
       keepWindows: quiet,
     };
@@ -576,7 +577,7 @@ function createSession(engine, client) {
       else if (room === 'treehouse') engine.query?.('homeStorageVisit', { owner: visit.owner, name: visit.name, room, floor: 0, key: visit.key === true, spots }, engine);
       // G1245: the owner's Vine Radio (features/vine-radio-feature.js draws it, its notes and label; null when none stands here).
       // #782: and the House Radio standing on this floor (its furniture box), if it stands here.
-      const housePiece = room === 'interior' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
+      const housePiece = room === 'interior' || room === 'apartment' || room === 'treehouse' ? (spots?.pieces || []).find((p) => p.item?.classTsid === HOUSE_RADIO_CLASS) || null : null;
       engine.query?.('homeRadioVisit', { owner: visit.owner, name: visit.name, room, radio: room === 'street' ? spots?.radio || null : null, housePiece: housePiece ? { box: housePiece.box, x: housePiece.box.x + (Number(spots?.roomX) || 0), y: housePiece.box.y } : null, quiet: quiet === true }, engine);
       if (room === 'street') {
         spawnVisitorButler(built.groundY);

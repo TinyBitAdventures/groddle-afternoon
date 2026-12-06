@@ -14,13 +14,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=d40c9942';
-import { createQuestState } from '../public/js/quests.js?v=dff270f6';
-import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=8ae1c28d';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=ab8446bc';
+import { createQuestState } from '../public/js/quests.js?v=82aba434';
+import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=98523c3b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=0e779678';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=fa29cdff';
 import * as station from '../public/js/meditation-station.js?v=0fa61e10';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

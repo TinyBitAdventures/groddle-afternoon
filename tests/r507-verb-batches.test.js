@@ -23,7 +23,7 @@ import {
   verbBatchWornLine,
 } from '../public/js/making.js?v=4492a262';
 import { getToolCondition, createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
-import { makingOutputAchievementCounters } from '../public/js/achievements.js?v=eb1f20bc';
+import { makingOutputAchievementCounters } from '../public/js/achievements.js?v=3dd94993';
 
 const root = join(import.meta.dirname, '..');
 const recipes = JSON.parse(readFileSync(join(root, 'public/assets/content/recipes.json'), 'utf8'));

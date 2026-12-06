@@ -29,7 +29,7 @@
  * accepted | declined | quiet), room23Last, room23RepeatPaid, room23ExitIn.
  */
 
-import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=8ae1c28d';
+import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=98523c3b';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import * as kit from '../quest-rooms/kit.js?v=d19aa114';

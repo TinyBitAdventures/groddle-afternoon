@@ -27,29 +27,30 @@ import {
   SAME_AS_STREET,
   houseRadioBuyCheck,
   houseRadioPick,
+  houseRadioPlaceRefusal,
   houseRadioPlaced,
   houseRadioPlaysHere,
   houseRadioRefusal,
   houseRadioRowState,
   normalizeHouseRadio,
   visitHouseRadio,
-} from '../public/js/house-radio.js?v=7e21b4b7';
-import { radioPlaylist } from '../public/js/vine-radio.js?v=2332f989';
+} from '../public/js/house-radio.js?v=5eb58b71';
+import { radioPlaylist } from '../public/js/vine-radio.js?v=66d9c782';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=1f1e1551';
+import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=fd08f194';
 import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=72ba596c';
-import { validateHouseFile } from '../public/js/house-file.js?v=de5b754d';
+import { validateHouseFile } from '../public/js/house-file.js?v=9d6f5f74';
 import { untradeableReason, addToGoods } from '../public/js/trade.js?v=d868902a';
 import { giveReason, boxReason } from '../public/js/gifts.js?v=97c4b246';
 import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=40209326';
 import { shareReason } from '../public/js/drops-mp.js?v=e4209ebd';
-import { canSellClass } from '../public/js/home-street-mp.js?v=44f28f85';
+import { canSellClass } from '../public/js/home-street-mp.js?v=a1511c4e';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=fffaacd5';
 import { auctionable } from '../public/js/auctions.js?v=8fe1e111';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=f9056e88';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=c2a00524';
-import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=2332f989';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=adada460';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=e474b44d';
+import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=66d9c782';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -166,7 +167,7 @@ describe('2. every house floor and the back yard, never the Tower', () => {
 
   it('homes-feature tells a house floor from a Tower floor by the room being entered (asked mid-build)', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const here = engine\.streetTsid === HOME_INTERIOR_TSID && !tower;/);
+    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const treehouse = engine\.streetTsid === TREEHOUSE_TSID;\n\s+const here = \(engine\.streetTsid === HOME_INTERIOR_TSID && !tower\) \|\| apartment \|\| treehouse;/);
   });
 
   it('its owner\'s menu is Stop (Play when off), Choose music, Examine; Stop and Play keep the switch', () => {
@@ -182,19 +183,20 @@ describe('2. every house floor and the back yard, never the Tower', () => {
   });
 });
 
-describe('3. getting it: 2,000 currants, only with the Vine Radio, one per house', () => {
-  it('the check: the Vine Radio first, one per house, then the price', () => {
+describe('3. getting it: 2,000 currants, only with the Vine Radio; #995 then as many more as wanted', () => {
+  it('the check: the Vine Radio first, then the price; no cap (tests/house-radio-second-995.test.js)', () => {
     assert.equal(HOUSE_RADIO_PRICE, 2000);
     assert.equal(houseRadioBuyCheck({ vineOwned: false, currants: 9999 }).reason, 'vine');
-    assert.equal(houseRadioBuyCheck({ vineOwned: true, owned: true, currants: 9999 }).reason, 'owned');
-    assert.deepEqual(houseRadioBuyCheck({ vineOwned: true, currants: 1999 }), { ok: false, reason: 'short', text: 'You need 2,000 currants' });
+    assert.equal(houseRadioBuyCheck({ vineOwned: true, owned: true, count: 2, currants: 9999 }).ok, true);
+    assert.deepEqual(houseRadioBuyCheck({ vineOwned: true, currants: 1999 }), { ok: false, reason: 'short', text: 'You need 2,000 currants', price: 2000, more: false });
     assert.equal(houseRadioBuyCheck({ vineOwned: true, currants: 2000 }).ok, true);
   });
 
-  it('the row reads offer, then bought (in furniture), then owned (standing in the house)', () => {
+  it('the row reads offer, then Another House Radio (#995) once one is owned, placed or not', () => {
     assert.equal(houseRadioRowState({ owned: false }), 'offer');
-    assert.equal(houseRadioRowState({ owned: true, placed: false }), 'bought');
-    assert.equal(houseRadioRowState({ owned: true, placed: true }), 'owned');
+    assert.equal(houseRadioRowState({ owned: true, placed: false }), 'another');
+    assert.equal(houseRadioRowState({ owned: true, placed: true }), 'another');
+    assert.equal(houseRadioRowState({ owned: true, placed: true, count: 2, stored: 0 }), 'another');
   });
 
   it('buying takes 2,000 from the purse once and puts one House Radio in furniture storage, never the pack', () => {
@@ -206,7 +208,12 @@ describe('3. getting it: 2,000 currants, only with the Vine Radio, one per house
     assert.equal(st.houseDecor.storage[HOUSE_RADIO_CLASS], 1);
     assert.equal(st.houseDecor.houseRadio.owned, true);
     assert.equal(engine.inv[HOUSE_RADIO_CLASS], undefined);
-    assert.equal(homesFeature.homeHouseRadioBuy({ ...engine, pc: { currants: 9000 } }).reason, 'owned', 'one per house');
+    // #995: another is for sale to an owner, and another after that.
+    const rich = { ...engine, pc: { currants: 9000 } };
+    assert.deepEqual(homesFeature.homeHouseRadioBuy(rich), { ok: true });
+    assert.equal(rich.pc.currants, 7000);
+    assert.deepEqual(homesFeature.homeHouseRadioBuy(rich), { ok: true }, 'no cap');
+    assert.equal(rich.pc.currants, 5000);
     assert.equal(engine.pc.currants, 500);
     // The state saves with the house's decor and comes back.
     const saved = JSON.parse(JSON.stringify(homesFeature.save()));
@@ -228,7 +235,7 @@ describe('3. getting it: 2,000 currants, only with the Vine Radio, one per house
   it('pays as a furniture style does: the purse in the save, no new money path', () => {
     const src = read('public/js/features/homes-feature.js');
     const buy = src.slice(src.indexOf('function buyHouseRadio('), src.indexOf('async function decorateHouseRadio('));
-    assert.match(buy, /engine\.pc\.currants = Math\.max\(0, purse - HOUSE_RADIO_PRICE\);/);
+    assert.match(buy, /engine\.pc\.currants = Math\.max\(0, purse - check\.price\);/);
     assert.ok(!/fetch|account\.|ledger\//.test(buy));
   });
 });
@@ -257,9 +264,11 @@ describe('4. placing it in Decorate', () => {
 
   it('is never placed on a Tower floor, and a Tower floor\'s tray leaves it out', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /if \(classTsid === HOUSE_RADIO_CLASS && inTower\(\)\) \{\n\s+engine\.toast\?\.\(HOUSE_RADIO_TEXT\.towerNo, 2600\);\n\s+return;/);
-    // (nor in your apartment, js/apartment.js, nor your treehouse, js/treehouse.js: `away`)
-    assert.match(src, /const away = inApartment\(\) \|\| inTreehouse\(\);\n\s+const list = listPlaceable\(decor, engine\.inv\)\.filter\(\(row\) => !\(\(inTower\(\) \|\| away\) && row\.classTsid === HOUSE_RADIO_CLASS\)/);
+    // #995: one rule for both (houseRadioPlaceRefusal: a Tower floor, or one standing in this place already).
+    assert.equal(houseRadioPlaceRefusal({ tower: true }), HOUSE_RADIO_TEXT.towerNo);
+    assert.match(src, /const radioNo = classTsid === HOUSE_RADIO_CLASS \? houseRadioRefusalHere\(\) : '';\n\s+if \(radioNo\) \{\n\s+engine\.toast\?\.\(radioNo, 2600\);\n\s+return;/);
+    assert.match(src, /filter\(\(row\) => !\(row\.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere\(\)\)/);
+    assert.match(src, /return houseRadioPlaceRefusal\(\{ tower: inTower\(\), standingHere:/);
   });
 
   it('a house file cannot make one', () => {
@@ -286,8 +295,18 @@ describe('5. visitors let in hear it on every floor; their switch covers the who
     assert.equal(visitHouseRadio({ ...view, decor: { ...view.decor, houseRadio: { owned: false } } }), null);
     // Upstairs counts too: it plays on every floor wherever it stands.
     assert.ok(visitHouseRadio({ ...view, decor: { ...view.decor, placed: [] }, floors: { upper: [{ placed: view.decor.placed }] } }));
+    // Lane treehome1206: one standing in the owner's treehouse plays for a visitor let in there, with the treehouse's own choice.
+    const tree = { ...view, decor: { ...view.decor, placed: [] }, treehouse: { placed: view.decor.placed, houseRadio: { owned: true, on: false, pick: SAME_AS_STREET } } };
+    assert.deepEqual(visitHouseRadio(tree, { owner: 'Pip', ownerId: 42, room: 'treehouse' })?.house, { owned: true, on: false, pick: SAME_AS_STREET });
+    assert.equal(visitHouseRadio(tree, { owner: 'Pip', ownerId: 42 }), null, 'not in the house');
+    assert.equal(visitHouseRadio(view, { owner: 'Pip', ownerId: 42, room: 'treehouse' }), null, 'none in the treehouse');
+    // ... and the owner's: the treehouse is a place of its own in houseRadioPlaces (one each), its choice kept with it.
+    const hf = read('public/js/features/homes-feature.js');
+    assert.match(hf, /\{ place: 'treehouse', here: inTreehouse\(\), standing: houseRadioInTreehouse\(\) \}/);
+    assert.match(hf, /\{ place: 'house', here: !inApartment\(\) && !inTreehouse\(\), standing: houseRadioInHouse\(\) \}/);
+    assert.match(hf, /if \(engine\?\.streetTsid === TREEHOUSE_TSID\) \{\n\s+const tree = treehouseDecor\(\);/);
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner \}\) : null,/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
     assert.match(read('public/game.js'), /houseRadio: scene\.houseRadio \|\| null,/);
   });
 
@@ -427,7 +446,7 @@ describe('8. the House Radio\'s sheet and the Vine Radio\'s Buy row', () => {
     globalThis.document = saved;
   });
 
-  it('Choose music on the House Radio opens its own sheet: Radio on, Same as my street radio, Its own music', () => {
+  it('Choose music on the House Radio opens its own sheet: Radio on, Same as my street radio, Its own music, Play where I am', () => {
     const house = ownHouse();
     const engine = fakeEngine({ house });
     engine.panelShell = null;
@@ -438,7 +457,7 @@ describe('8. the House Radio\'s sheet and the Vine Radio\'s Buy row', () => {
     assert.equal(panel.querySelector('.ui-sheet-title').textContent, HOUSE_RADIO_TEXT.name);
     assert.equal(engine.data.radioSheetMode, 'house');
     const choices = panel.querySelectorAll('[data-vr-choice-mode]');
-    assert.deepEqual(choices.map((c) => c.dataset.vrChoiceMode), [SAME_AS_STREET, 'own']);
+    assert.deepEqual(choices.map((c) => c.dataset.vrChoiceMode), [SAME_AS_STREET, 'own', 'where']); // I375: Play where I am, the third
     assert.equal(choices[0].getAttribute('aria-checked'), 'true');
     // Its own music: the Vine Radio's lists, without its Street style row.
     choices[1].click();
