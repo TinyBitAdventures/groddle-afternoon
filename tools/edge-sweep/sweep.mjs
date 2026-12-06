@@ -21,6 +21,7 @@
  *       open. rail (v0.94, #993 and #940: both showed only with the drawer folded to its rail, which
  *       leaves ~41 world px past the end): 1912 x 914 at DPR 1.7, Wide, the drawer as the rail.
  *       --streets-file=<file> reads the street list (commas or lines). --port=<n> serves on it.
+ *       --wait-ms=<n>: how long a street may take to come to rest at its end (default 8000; a slow street's own run).
  *
  * Serves this checkout's public/ (tools/qa/serve.mjs), or --game=<checkout> (a before run on another
  * commit). Never the live site.
@@ -232,7 +233,7 @@ try {
             const f = window.groddleQA?.cameraFrame?.();
             // A phone held sideways reserves nothing for its Social sheet (it docks beside the street): at rest at the end is enough.
             return s?.ready && s.builds >= 1 && f?.rest?.x && f?.rest?.y && f.camX >= W - f.viewW - 1;
-          }, at.W, { timeout: 8_000 });
+          }, at.W, { timeout: Number(args['wait-ms']) || 8_000 });
           await tab.waitForTimeout(400);
           await tab.evaluate(() => {
             const c = document.querySelector('canvas');
