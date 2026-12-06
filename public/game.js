@@ -7,9 +7,9 @@ import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=ec3bec16';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=4ee31131';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=716fb19d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cfc0ac9e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -575,8 +575,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=e293a949';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=e293a949';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=aeeaf761';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=aeeaf761';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -797,7 +797,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=27d96846';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f7db6c8b';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=ac6b9a83';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=fa002300';
@@ -820,8 +820,8 @@ import {
 } from './js/street-model.js?v=c2032552';
 import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from './js/ladder-top-signposts.js?v=6c28eb4a';
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
-import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=b600d078';
-import { tripStartSpot } from './js/trip-save.js?v=bf684047';
+import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=39146977';
+import { tripStartSpot } from './js/trip-save.js?v=383f94da';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=6105c82c';
 import {
   buildStreetView,
@@ -1028,7 +1028,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=e293a949';
+} from './js/animals.js?v=aeeaf761';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1177,8 +1177,8 @@ import {
   gardenPlacementRequest,
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
-} from './js/street-ecology.js?v=e4f047f1';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=12f7bca8';
+} from './js/street-ecology.js?v=2fd532d4';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=a8ec0e2d';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
 import { itemOverlayStats } from './js/item-overlay.js?v=a119009c';
@@ -1250,7 +1250,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=cd66b225';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=2ce5b23b';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=8e39171c';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=b7bf52a8';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';

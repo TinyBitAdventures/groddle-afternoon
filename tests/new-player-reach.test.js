@@ -53,8 +53,8 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=e4f047f1';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=106fd38f';
+} from '../public/js/street-ecology.js?v=2fd532d4';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=4bc66e20';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { placementRequests, streetEcology, streetQuoinLayout } from '../tools/build-realtime-quoins.mjs';
@@ -273,7 +273,8 @@ describe('a new player reaches every planned rock and quoin, on every street (th
     const tsid = 'GHFKT1LK83D2BAF';
     const street = read(`public/${index[tsid].file}`);
     const pop = populationForStreet(tsid, streetEcology(tsid));
-    const opts = { worldW: streetWidth(street), seed: tsid, reserved: streetReservedSpots(street) };
+    // #1034's node spacing moves Ajiboo Hood's rocks off each other and its vendor's walk after this: left out here.
+    const opts = { worldW: streetWidth(street), seed: tsid, reserved: streetReservedSpots(street), nodesClear: false };
     const before = planStreetPlacements(platformsScreen(street), placementRequests(pop), { ...opts, plainUnreached: null });
     const after = planStreetPlacements(platformsScreen(street), placementRequests(pop), opts);
     const moved = new Set(after.intoReach.map((m) => `${m.key}:${m.index}`));

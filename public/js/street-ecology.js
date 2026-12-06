@@ -1185,7 +1185,11 @@ export const SOIL_STEADY_FLOOR = Object.freeze({ maxSlope: 0.25, ledgeRun: 0, ed
  * SHRINE_FLAT_PX of its foot (floorUnevenUnder), and on the ground when no floor lies under it (a
  * trunk top or ledge has one: the spot's `under`). One that is not both moves, at its group's turn,
  * to the nearest free flat ground spot (else the nearest flat one), as a tree moves off a ledge in
- * its crown (planStreetPlacements `shrineMoved`). A shrine pinned from a picture never moves.
+ * its crown (planStreetPlacements `shrineMoved`), never to a spot the planner takes only when nothing
+ * else is left (behind a tree's art, a door) worse than its own, nor into a planned tree's, bed's or
+ * vendor's room. One already flat on a ledge or deck moves down only to ground it takes without
+ * crowding the groups after it, else stays (`shrineKept`: Revdyo Rake, whose Piggies walk all its
+ * ground; 6 streets). A shrine pinned from a picture never moves.
  */
 export const SHRINE_FLAT_PX = 18;
 
@@ -2518,6 +2522,7 @@ export function planStreetPlacements(
   const pinMoved = [];
   // #1029: planned shrines moved off a sloped line or a trunk top ({ key, index, from, flatOnly? }).
   const shrineMoved = [];
+  const shrineKept = [];
   // #1034: planned nodes moved off another node or a spirit's walk ({ key, index, from, onto }), and any left (no clear spot).
   const nodeMoved = [];
   const nodeLeft = [];
@@ -2929,6 +2934,7 @@ export function planStreetPlacements(
         || nodeBoxes.some((n) => n.box && boxesOverlap(box, n.box))
         || own.some((n) => n !== self && n.box && boxesOverlap(box, n.box)));
       let later = null;
+      const fitOf = fits.get(request.key) || null;
       for (const [index, point] of groups[request.key].entries()) {
         const self = own.find((n) => n.point === point);
         if (!point || point.fixed || !self || !clash(self.box, self)) continue;
@@ -2938,6 +2944,11 @@ export function planStreetPlacements(
         let bestBox = null;
         for (const c of pool) {
           if (used.has(c.id) || c.item === false || !steadyAt(c) || measuredQuoin?.(c)) continue;
+          // Only a spot the loop would take while others are left: none covering a fixture, behind a
+          // floor or the front art, steep, on branch art, in a pen or out of its zone (tierOf's 4 and
+          // up), none only a triple jump lands on, and for the nodes #490 reseats, one it would take.
+          if ((plainUnreached && c.plainOut) || tierOf(c, 2) >= 4) continue;
+          if (fitOf && (!fitOf.fit(c) || hiddenBehindFront(c, request.key, fronts))) continue;
           const box = boxAt(c, self.planned);
           if (!box || clash(box, self)) continue;
           let near = 2;
@@ -2947,7 +2958,7 @@ export function planStreetPlacements(
           }
           const cramped = footprint > 0 && (c.room || 0) < Math.min(footprint, point.room || footprint) ? 1 : 0;
           const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
-          const rank = [Math.floor(tierOf(c, 2) / 4) + cramped, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
+          const rank = [cramped, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
           if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
           best = c;
           bestRank = rank;
@@ -2990,22 +3001,37 @@ export function planStreetPlacements(
         if (!later) later = laterSpots(requestIndex);
         let best = null;
         let bestRank = null;
+        // Never to a spot the loop takes only when nothing else is left (tierOf's 4 and up) worse than its own.
+        const ownTier = Math.floor(tierOf(at, 2) / 4);
+        // A shrine already flat on a floor over another (a ledge or deck) moves down only to ground it can
+        // take without crowding the groups after it (Revdyo Rake's Piggies walk all its ground): else it stays.
+        const flatPerch = flatAt(at);
         for (const c of pool) {
-          if (used.has(c.id) || c.item === false || !flatAt(c)) continue;
+          if (used.has(c.id) || c.item === false || !flatAt(c) || Math.floor(tierOf(c, 2) / 4) > ownTier) continue;
+          if (flatPerch && ((c.under || 0) > 0 || later.some((o) => (PLACEMENT_HEIGHTS[o.key] || ANIMAL_PATROL[o.key]) && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)))) continue;
           let near = 2;
+          let big = false;
           for (const o of [...occupied, ...reachMoved]) {
             if (o === point || o.ghost) continue;
-            near = Math.min(near, scaledDistance(c, o) / Math.max(1, clearance + o.clearance));
+            const r = scaledDistance(c, o) / Math.max(1, clearance + o.clearance);
+            near = Math.min(near, r);
+            // Never into the room of the big scenery already planned (Batre Yrarg's tree over its shrine).
+            if (r < 1 && PLACEMENT_HEIGHTS[o.key]) big = true;
           }
+          if (big) continue;
           const cramped = footprint > 0 && (c.room || 0) < footprint ? 1 : 0;
-          const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
+          // The walking animals too: they walk the ground a shrine moves down to (Revdyo Rake's Piggies took the vendor's stall).
+          const crowdsLater = later.some((o) => (PLACEMENT_HEIGHTS[o.key] || ANIMAL_PATROL[o.key]) && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
           const rank = [(c.under || 0) > 0 ? 1 : 0, Math.floor(tierOf(c, 2) / 4) + cramped, crowdsLater, tierOf(c, near), Math.hypot(c.x - point.x, c.y - point.y)];
           if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
           best = c;
           bestRank = rank;
         }
         // The spot it was planned on stays when nothing flatter is left (a perch only for a sloped perch).
-        if (!best || (bestRank[0] && (at.under || 0) > 0 && flatAt(at))) continue;
+        if (!best) {
+          if (flatPerch) shrineKept.push({ key: 'shrine', index });
+          continue;
+        }
         const ghost = { ...point, ghost: true };
         occupied[occupied.indexOf(point)] = ghost;
         ghosts.set(point, ghost);
@@ -3035,7 +3061,8 @@ export function planStreetPlacements(
     }
     // #1034: a planned vendor's walk (a Groddle Street Spirit paces from its spot), kept clear of every node after it.
     // A vendor whose walk would cross a node that never moves (measured on the snaps or pictures: Hellinum
-    // Dum's Ice Nubbins) moves first, to the nearest free spot whose walk is clear, ranked as the shrine's.
+    // Dum's Ice Nubbins) moves first, to the nearest free spot whose walk is clear and that the loop would
+    // take while others are left (tierOf under 4); with none (Hellinum Dum: the front snow covers every other floor) it keeps its own (`nodeLeft`).
     if (nodesClear && request.key === 'vendor') {
       const still = nodeBoxes.map((n) => n.box);
       for (const [key, pts] of fixedOf) {
@@ -3056,7 +3083,8 @@ export function planStreetPlacements(
           let bestRank = null;
           let bestBlock = null;
           for (const c of pool) {
-            if (used.has(c.id) || c.item === false || !steadyAt(c)) continue;
+            // Only a spot the loop would take while others are left (tierOf under 4: not behind the front art, a fixture clear).
+            if (used.has(c.id) || c.item === false || !steadyAt(c) || tierOf(c, 2) >= 4) continue;
             let near = 2;
             for (const o of [...occupied, ...reachMoved]) {
               if (o === point || o.ghost) continue;
@@ -3064,7 +3092,7 @@ export function planStreetPlacements(
             }
             const crowdsLater = later.some((o) => PLACEMENT_HEIGHTS[o.key] && scaledDistance(c, o) < Math.max(1, clearance + o.clearance)) ? 1 : 0;
             const cramped = footprint > 0 && (c.room || 0) < footprint ? 1 : 0;
-            const rank = [Math.floor(tierOf(c, 2) / 4) + cramped, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
+            const rank = [cramped, crowdsLater, tierOf(c, near), Math.abs(c.x - point.x) + Math.abs(c.y - point.y)];
             if (bestRank && rank.reduce((d, v, k) => d || v - bestRank[k], 0) >= 0) continue;
             const b = vendorPaceBlock(platforms, c, { hubId, worldW });
             if (crosses(b)) continue;
@@ -3102,7 +3130,7 @@ export function planStreetPlacements(
   }
 
   const seated = seatOnFloor(groups, requests, platforms);
-  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, nodeMoved, nodeLeft, seated };
+  return { seed: String(seed), groups, occupied: [...occupied.filter((p) => !p.ghost), ...reachMoved], candidateCount: candidates.length, fallbacks, perches, blocked, steep, branch, moved, intoReach, crownMoved, crownLeft, pinMoved, shrineMoved, shrineKept, nodeMoved, nodeLeft, seated };
 }
 
 /**

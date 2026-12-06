@@ -30,7 +30,9 @@ describe('G174 catalog icons', () => {
     assert.ok(added.length >= 236, `${added.length} plan entries`);
     const catalog = new Set(JSON.parse(readFileSync(join(root, 'public/encyclopedia/items/data.json'), 'utf8')).items.map((i) => i.id));
     // Items left out by decision drop from the catalog but keep their recovered icon (G333: greeters, Austin 2026-10-27).
-    const leftOut = new Set(['bag_greeter_badge']);
+    // #1032: two buff icons (BUFF_ICONS), not items: the Tree Poison art of A too-guilty mind (the
+    // potion is potion_tree_poison) and the Rook's head of Rook's Wrath.
+    const leftOut = new Set(['bag_greeter_badge', 'tree_poison', 'rook_head']);
     // A tool's broken pack icon (ticket 63, js/tools.js BROKEN_TOOL_ICONS) is its item's other state.
     const state = (id) => (id.endsWith('_broken') ? id.slice(0, -'_broken'.length) : id);
     // A variant folded into its thing's page (#505) keeps its icon for the world and the pack.

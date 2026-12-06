@@ -21,7 +21,7 @@ import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/j
 import { normalizeGroundStack } from '../public/js/drops-mp.js?v=5d9faaf4';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=08dad202';
 import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=0b27e240';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=551b5a0d';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

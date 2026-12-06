@@ -24,8 +24,8 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=e4f047f1';
-import { UNPLANNED_RESOURCE_CLASSES, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=106fd38f';
+} from '../public/js/street-ecology.js?v=2fd532d4';
+import { UNPLANNED_RESOURCE_CLASSES, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=4bc66e20';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=27d96846';
 
@@ -94,14 +94,15 @@ describe('#490 planned nodes stay out from behind the front art', () => {
       // R43 (#680): a covered node moves before the next group is planned, so the groups after it are
       // planned round where it stands (never moved by it later); up to the first group with a move, and
       // in that group every node but the moved ones, the layout is the plan without the move.
-      const movedKeys = new Set(after.moved.map((m) => `${m.key}:${m.index}`));
+      // #1034: a node moved off another node's box or a spirit's walk (nodeMoved) moves at its turn too.
+      const movedKeys = new Set([...after.moved, ...after.nodeMoved, ...before.nodeMoved].map((m) => `${m.key}:${m.index}`));
       for (const { key } of placementRequests(pop)) {
         (before.groups[key] || []).forEach((p, i) => {
           if (movedKeys.has(`${key}:${i}`)) return;
           const q = after.groups[key][i];
           assert.deepEqual([q.x, q.y], [p.x, p.y], `${tsid} ${key}:${i} moved without being covered`);
         });
-        if (after.moved.some((m) => m.key === key)) break;
+        if ([...after.moved, ...after.nodeMoved, ...before.nodeMoved].some((m) => m.key === key)) break;
       }
     }
     // Census (2026-11-18): only the covered planned nodes move (344 rows of the server data/objects.json;

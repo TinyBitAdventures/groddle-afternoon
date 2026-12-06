@@ -24,7 +24,7 @@ import {
   shrineFlatAt,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=e4f047f1';
+} from '../public/js/street-ecology.js?v=2fd532d4';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=c2032552';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 
@@ -76,15 +76,25 @@ describe('#1029 shrines stand on flat ground', () => {
 
   it('none stands on a trunk top or ledge (a floor under it) while flat ground is left', () => {
     const perched = [];
+    const kept = [];
     for (const { tsid, label, platforms, worldW, plan, point } of plans) {
       if (point.fixed) continue;
       const cands = buildPlatformCandidates(platforms, { worldW, seed: tsid, unreached: unreachedFloorsFor(tsid), plainUnreached: plainUnreachedFloorsFor(tsid) });
       const at = cands.find((c) => c.id === point.id);
       if (!((at?.under || 0) > 0)) continue;
       if (plan.shrineMoved.some((m) => m.flatOnly)) continue;
+      // Kept flat on its ledge or deck: its free ground is behind the art or walked by the groups after it.
+      if (plan.shrineKept.length) {
+        assert.ok(shrineFlatAt(platforms, point), label);
+        kept.push(label);
+        continue;
+      }
       perched.push(label);
     }
     assert.deepEqual(perched, []);
+    // 2026-12-06: Mutta Maart (its free ground under a tree's art), Revdyo Rake (its Piggies walk it all),
+    // and four whose free ground is in a tree's room (Batre Yrarg's tree stood 18 px over its moved shrine).
+    assert.deepEqual(kept.sort(), ['Batre Yrarg', 'Larceny Ladder', 'Luump Yasa', 'Mutta Maart', 'Revdyo Rake', 'The Landing']);
   });
 
   it('the planner moved the tilted and perched shrines and nothing else; with shrineGround off it plans them as before', () => {

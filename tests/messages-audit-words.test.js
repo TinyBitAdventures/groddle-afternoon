@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { PARTY_TEXT } from '../public/js/party-spaces.js?v=a0e9506c';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=0973f345';
 import { SETTINGS_COPY } from '../public/js/account-forms.js?v=683e1475';
-import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=bd03a886';
+import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=7f062061';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -27,10 +27,10 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   vendorPaceBlock,
-} from '../public/js/street-ecology.js?v=e4f047f1';
+} from '../public/js/street-ecology.js?v=2fd532d4';
 import { floorRun, paceRange, spiritVariantForHub } from '../public/js/street-spirits.js?v=a946142d';
-import { floorRun as featureFloorRun } from '../public/js/features/street-spirits-feature.js?v=b0a1215d';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=106fd38f';
+import { floorRun as featureFloorRun } from '../public/js/features/street-spirits-feature.js?v=a738f4bc';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=4bc66e20';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -48,7 +48,7 @@ const MOVING = /npc_salmon|npc_firefly/;
 /** One street's overlaps on the shared layout: node on node, node on the vendor's spot or its walk. */
 async function overlaps(tsid) {
   const loaded = await loadStreetDataFromFs(tsid, join(root, 'public/assets/streets')).catch(() => null);
-  if (!loaded?.platforms?.length) return { hits: [], plan: null };
+  if (!loaded?.platforms?.length) return { hits: [], kept: [], plan: null };
   const data = plannedStreet(loaded);
   const starter = tsid === index.default;
   const ecology = streetEcology(tsid);
@@ -70,6 +70,7 @@ async function overlaps(tsid) {
     things.push(box(`node:${key}`, x, y - 2, w, h, walls.has(key)));
   }
   const hits = [];
+  const kept = [];
   for (let a = 0; a < things.length; a += 1) {
     for (let b = a + 1; b < things.length; b += 1) {
       if (things[a].fixed && things[b].fixed) continue;
@@ -88,12 +89,15 @@ async function overlaps(tsid) {
     }
     const still = box('vendor', v.x, v.y, W, H);
     const walk = range ? { l: range.left - W / 2, r: range.right + W / 2, t: v.y - H - 20, b: v.y + 20 } : still;
+    // A vendor with no spot left whose walk is clear and that is not behind the front art (nodeLeft)
+    // keeps its own: only a node Glitch's pictures put there (fixed) may stand in its walk then.
+    const stays = plan.nodeLeft.some((n) => n.key === 'vendor');
     for (const t of things) {
       if (boxesOverlap(still, t)) hits.push(`${data.label}: ${t.key} on the vendor`);
-      else if (boxesOverlap(walk, t)) hits.push(`${data.label}: ${t.key} in the vendor's walk ${Math.round(walk.l)}-${Math.round(walk.r)}`);
+      else if (boxesOverlap(walk, t)) (stays && t.fixed ? kept : hits).push(`${data.label}: ${t.key} in the vendor's walk ${Math.round(walk.l)}-${Math.round(walk.r)}`);
     }
   }
-  return { hits, plan };
+  return { hits, kept, plan };
 }
 
 describe('#1034 nodes clear of each other and of a Street Spirit\'s walk', () => {
@@ -117,12 +121,17 @@ describe('#1034 nodes clear of each other and of a Street Spirit\'s walk', () =>
   it('every street: no node on another, on the vendor or in its walk', { timeout: 600000 }, async () => {
     const all = [];
     const left = [];
+    const keptAll = [];
     for (const tsid of Object.keys(index.streets)) {
-      const { hits, plan } = await overlaps(tsid);
+      const { hits, kept, plan } = await overlaps(tsid);
       all.push(...hits);
+      keptAll.push(...kept);
       if (plan?.nodeLeft?.length) left.push(`${index.streets[tsid].label}: ${JSON.stringify(plan.nodeLeft)}`);
     }
     assert.deepEqual(all, []);
-    assert.deepEqual(left, []);
+    // Hellinum Dum: its sliding foreground snow covers every floor but the Hardware Vendor's, and Glitch's
+    // own pictures put Ice Nubbins along all of them, so its spirit keeps its spot and walks past two.
+    assert.deepEqual(left, ['Hellinum Dum: [{"key":"vendor","index":0}]']);
+    assert.deepEqual(keptAll, ["Hellinum Dum: node:ice_knob:3 in the vendor's walk 2285-2591", "Hellinum Dum: node:ice_knob:4 in the vendor's walk 2285-2591"]);
   });
 });

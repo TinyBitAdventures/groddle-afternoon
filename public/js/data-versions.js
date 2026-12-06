@@ -1884,7 +1884,7 @@
       "encyclopedia/facts/sounds.json": "05102f99",
       "encyclopedia/items/data.json": "3b3e7bce",
       "encyclopedia/items/facts.json": "d77b7f3d",
-      "encyclopedia/search.json": "74a9be8f",
+      "encyclopedia/search.json": "63ad73d5",
       "play/whats-new-all.json": "a81eac22",
       "play/whats-new.json": "c373f1d9",
       "restoration/gaps.json": "9938b3a2",
