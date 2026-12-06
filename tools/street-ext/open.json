@@ -1,0 +1,10 @@
+{
+ "about": "Streets whose extension failed the edge sweep with a flat block of ground colour past an end that is open under its ground line, rebuilt with BACKSTOP OPEN (no backstop there, tools/street-ext/build.mjs). Each: the classes it failed before. Only these use the rule, so every other street keeps the bytes its gate record names; a listed street ships only when its sweep passes.",
+ "streets": {
+  "GA9QTSIOV4F31QH": "foreign",
+  "GHFQOLEIHN63P27": "seam",
+  "GHVDIELDQQ7228K": "seam",
+  "GIF126GSMBU1V2Q": "seam",
+  "GTJ11V9DK812UNL": "seam"
+ }
+}

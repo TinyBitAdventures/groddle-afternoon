@@ -2,6 +2,8 @@
  "about": "Streets whose extension still failed the edge sweep with a seam at the join after the MEND rules, rebuilt with the SEAM rules (MEND, NEAR STRADDLE and SEAM JOIN, tools/street-ext/build.mjs). Each: the classes it failed before. Only these use the rules, so every other street keeps the bytes its gate record names; a listed street ships only when its sweep passes.",
  "streets": {
   "GA5NV05NFJS2NIF": "seam",
+  "GDODG1KQLOS2GNO": "bare seam",
+  "GDOLMQFMNOS24AJ": "bare seam",
   "GHFNIVJNP4D2IM6": "seam",
   "GHVN4R7V7OA3MFN": "seam",
   "GUVNMB7AOOS28EK": "bare seam"

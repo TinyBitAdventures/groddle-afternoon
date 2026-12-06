@@ -1,0 +1,10 @@
+{
+ "about": "Streets whose extension failed the edge sweep after COVER dropped copies under the boxes of pieces in front that are never copied, rebuilt with COVER ALPHA (the REPAIR rules, COVER read from solid px, tools/street-ext/build.mjs). Each: the classes it failed before. Only these use the rule, so every other street keeps the bytes its gate record names; a listed street ships only when its sweep passes.",
+ "streets": {
+  "GA5GNCQ4T3137M7": "foreign",
+  "GA5QLASKPD13NEM": "foreign",
+  "GDODG1KQLOS2GNO": "bare seam",
+  "GDOLMQFMNOS24AJ": "bare seam",
+  "GIF10O20NQU1B2P": "foreign"
+ }
+}
