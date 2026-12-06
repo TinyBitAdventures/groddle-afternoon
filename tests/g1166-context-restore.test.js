@@ -27,7 +27,8 @@ describe('G1166 no cached pictures to draw again after a restored context', () =
     const game = read('game.js');
     assert.doesNotMatch(game, /redrawCachedTextures|\.cacheAsTexture\(/);
     assert.doesNotMatch(read('js/pixi-fixes.js'), /export function redrawCachedTextures/);
-    assert.match(game, /app\.canvas\.addEventListener\('webglcontextrestored', \(\) => \{[\s\S]{0,700}bgLayer\?\.dropBakes\?\.\(\)/);
+    // #1000: the one restore path for every backend (js/graphics-loss.js watchGraphicsLoss).
+    assert.match(game, /watchGraphicsLoss\(\{[\s\S]{0,900}onRestored: \(\) => \{[\s\S]{0,700}bgLayer\?\.dropBakes\?\.\(\)/);
   });
 });
 

@@ -1257,7 +1257,8 @@ import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
-import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=ffc7dca4';
+import { watchGraphicsLoss } from './js/graphics-loss.js?v=c1d33a70';
+import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=513c86be';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
@@ -37616,25 +37617,33 @@ async function main() {
       if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
     },
   });
-  app.canvas.addEventListener('webglcontextlost', () => {
-    contextLossWatch.lost();
-    app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
-  });
   document.addEventListener('click', (e) => {
     if (e.target?.closest?.('.context-lost-reload')) location.reload();
   });
-  app.canvas.addEventListener('webglcontextrestored', () => {
-    contextLossWatch.restored();
-    contextRestores += 1;
-    app.canvas.dataset.contextRestores = String(contextRestores);
-    destroyedDrawsAtRestore = destroyedDraws;
-    // Pixi has its new context once this event is through (GlContextSystem handleContextRestored).
-    requestAnimationFrame(() => {
-      const dropped = bgLayer?.dropBakes?.() ?? 0;
-      contextBakesDropped = dropped;
-      app.canvas.dataset.contextBakesDropped = String(dropped);
-      runRenderProbe();
-    });
+  // #1000: one loss and restore path for every backend (js/graphics-loss.js): a lost WebGL context, a lost
+  // WebGPU device (Pixi asks for a new one) and a dropped Canvas 2D canvas all count here, and each restore
+  // bakes the street's backdrop again. Canvas data contextLost, contextRestores, contextBakesDropped.
+  watchGraphicsLoss({
+    renderer: app.renderer,
+    canvas: app.canvas,
+    backend: rendererUsed,
+    onLost: () => {
+      contextLossWatch.lost();
+      app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
+    },
+    onRestored: () => {
+      contextLossWatch.restored();
+      contextRestores += 1;
+      app.canvas.dataset.contextRestores = String(contextRestores);
+      destroyedDrawsAtRestore = destroyedDraws;
+      // Pixi's systems have the new context or device once its contextChange is through.
+      requestAnimationFrame(() => {
+        const dropped = bgLayer?.dropBakes?.() ?? 0;
+        contextBakesDropped = dropped;
+        app.canvas.dataset.contextBakesDropped = String(dropped);
+        runRenderProbe();
+      });
+    },
   });
   runRenderProbe();
   // QA: &maxfps=N holds the game to N frames a second (jump timing at a low frame rate).

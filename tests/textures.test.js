@@ -231,7 +231,8 @@ describe('#312 (G708): a failed image upload is sent again (guardImageUploads)',
     const game = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
     const render = readFileSync(new URL('../public/js/street-render.js', import.meta.url), 'utf8');
     assert.match(game, /uploadGuard = uploadGuardParam === '1' \|\| \(TOUCH_PHONE && uploadGuardParam !== '0'\) \? textureUrls\.guardImageUploads\(app\.renderer\) : null;/);
-    assert.match(game, /app\.canvas\.addEventListener\('webglcontextrestored', \(\) => \{[\s\S]{0,400}bgLayer\?\.dropBakes\?\.\(\)/);
+    // #1000: every backend's restore (js/graphics-loss.js watchGraphicsLoss), WebGL's included.
+    assert.match(game, /onRestored: \(\) => \{[\s\S]{0,600}bgLayer\?\.dropBakes\?\.\(\)/);
     // Every colour bake and blur tile is forgotten, the next cull bakes what is near again.
     assert.match(render, /root\.dropBakes = \(\) => \{[\s\S]{0,900}entry\.texture = null;[\s\S]{0,400}freeBlurTile\(tile, blurState\);[\s\S]{0,200}root\.edgeMirrorRebuild\?\.\(\);[\s\S]{0,200}root\.groundSkirtRebuild\?\.\(\);\s*cullAgain = true;/);
     // G1166 (#621): the ground skirt and the front layers' fades are render textures too: torn

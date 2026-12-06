@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as fallback from '../public/js/renderer-fallback.js?v=ffc7dca4';
+import * as fallback from '../public/js/renderer-fallback.js?v=513c86be';
 import { renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -68,8 +68,9 @@ describe('a lost WebGL context that does not come back says so', () => {
 
   it('game.js listens for webglcontextlost, feeds the watch to the report line, and reloads on the button', () => {
     const game = read('public/game.js');
-    assert.match(game, /addEventListener\('webglcontextlost', \(\) => \{\n\s*contextLossWatch\.lost\(\);/);
-    assert.match(game, /addEventListener\('webglcontextrestored', \(\) => \{\n\s*contextLossWatch\.restored\(\);/);
+    // #1000: every backend's loss lands here (js/graphics-loss.js watchGraphicsLoss), not only WebGL's.
+    assert.match(game, /onLost: \(\) => \{\n\s*contextLossWatch\.lost\(\);/);
+    assert.match(game, /onRestored: \(\) => \{\n\s*contextLossWatch\.restored\(\);/);
     assert.match(game, /function contextLossCounts\(\) \{\n\s*return \{[^\n]*\.\.\.\(contextLossWatch\?\.counts\(\) \|\| \{\}\) \};/);
     assert.match(game, /closest\?\.\('\.context-lost-reload'\)\) location\.reload\(\)/);
     assert.match(game, /notify\.notice\(CONTEXT_LOST_TEXT, \{ ms: RENDERER_FALLBACK_MS, html: contextLostHtml\(\), log: false \}\)/);

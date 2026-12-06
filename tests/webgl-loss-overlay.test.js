@@ -4,8 +4,8 @@
  * Qurazy banner's SVG frames drawn on a GPU 2D canvas took the GPU process down ("SharedContextState
  * context lost via Skia", a restart every 2 s; SwiftShader never lost it). Overlay frames now draw on a
  * CPU-backed canvas (js/overlay-art.js frameContext).
- * The browser part also forces a loss with WEBGL_lose_context and checks the restore (game.js
- * webglcontextrestored: bakes dropped and drawn again, cached containers redrawn) brings the world back.
+ * The browser part also forces a loss with WEBGL_lose_context and checks the restore (game.js watchGraphicsLoss
+ * onRestored, js/graphics-loss.js: bakes dropped and drawn again) brings the world back.
  * Holds the browser lock. Run: node --test tests/webgl-loss-overlay.test.js
  */
 import assert from 'node:assert/strict';
