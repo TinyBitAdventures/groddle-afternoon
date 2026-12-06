@@ -65,8 +65,9 @@ describe('the console\'s addresses (console/console.js)', { skip: skipWithoutSit
     assert.match(js, /addEventListener\('hashchange', fromAddress\);/);
     assert.match(js, /    fromAddress\(\);\n/);
     assert.match(js, /if \(location\.hash \|\| url !== location\.pathname \+ location\.search\) history\.replaceState\(null, '', url\);/);
-    assert.match(js, /go\(id === 'reports' \? \{ tab: id, id: tickets\.open \|\| 0, q: tickets\.q \} : \{ tab: id \}\);/);
-    assert.match(js, /async function openTicket\(id, focus = true\) \{\n    go\(\{ tab: 'reports', id \}\);/);
+    // The address names a report only while the report's view is shown (on a phone the list and the report take turns).
+    assert.match(js, /go\(id === 'reports' \? \{ tab: id, id: tickets\.view === 'report' \? tickets\.open : 0, q: tickets\.q \} : \{ tab: id \}\);/);
+    assert.match(js, /async function openTicket\(id, focus = true, \{ push = true \} = \{\}\) \{\n(?:    \/\/.*\n)*    go\(\{ tab: 'reports', id \}, \{ push,/);
     assert.doesNotMatch(js, /history\.replaceState\(null, '', '#/, 'no tab writes a hash any more');
     for (const f of ['moderation', 'server', 'ledger', 'analytics']) assert.doesNotMatch(src(`console/${f}.js`), /location\.hash/, `${f}.js leaves the address to console.js`);
     assert.match(readFileSync(join(root, 'public/js/builder/editor.js'), 'utf8'), /href: '\/console\/drafts\/', class: 'builder-back'/);
@@ -81,7 +82,7 @@ describe('the console\'s addresses (console/console.js)', { skip: skipWithoutSit
     assert.match(page, /#\[Route\(Method::Get, self::PATH \. '\{tab:reports\|chat\}\/\{id:\\d\+\}\/', policy: new Policy\(Access::Public\)\)\]\n    public function item\(Request \$request\): Response\n    \{\n        return \$this->page\(\$request\);/);
     assert.match(page, /#\[Route\(Method::Get, self::PATH \. '\{tab:' \. self::TABS \. '\}', policy: new Policy\(Access::Public\)\)\]\n    public function bareTab/);
     assert.match(page, /\$back = self::isConsolePath\(\$request->path\) \? \$request->path \. \$request->queryStringWithout\(\) : self::PATH;/);
-    assert.match(page, /ASSET_KEY = 'skin-20'/);
+    assert.match(page, /ASSET_KEY = 'skin-21'/);
     assert.match(page, /SERVER_ASSET_KEY = 'server-5'/);
     assert.match(page, /ANALYTICS_ASSET_KEY = 'analytics-4'/);
     assert.match(page, /LEDGER_ASSET_KEY = 'ledger-3'/);
