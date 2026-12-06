@@ -252,7 +252,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=fd175778';
+import { projectApi } from './street-jobs-feature.js?v=af6cf908';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5b1ff02d';
@@ -358,7 +358,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=fb4bfe79';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=466bd82b';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=556f845f';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -10908,7 +10908,7 @@ export function normalizeTreehouseAt(row) {
  */
 export async function enterTreehouse(engine, at) {
   const spot = normalizeTreehouseAt(at);
-  if (!spot || engine?.mode === 'multiplayer' || typeof engine?.homeTravel !== 'function') return false;
+  if (!spot || typeof engine?.homeTravel !== 'function') return false;
   const was = treeAt;
   treeAt = spot;
   let res = null;
@@ -11330,7 +11330,7 @@ function homeScene(room, engine) {
     floorArrivalX = null;
     return apartmentScene(engine);
   }
-  if (room === 'interior' && treeAt && engine.mode !== 'multiplayer') {
+  if (room === 'interior' && treeAt) {
     towerApi.clearFloor();
     floors.at = 0;
     floorArrivalX = null;
@@ -11880,10 +11880,10 @@ export const homesFeature = {
     aptCult = slice?.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? createBalconyState(slice.apartment.balcony) : null;
     aptAt = normalizeApartmentAt(slice?.apartmentAt);
     aptLive = false;
-    // Your treehouse (js/treehouse.js): a solo test place; an online page never shows it.
-    const solo = engine?.mode !== 'multiplayer';
-    treeDecor = solo && slice?.treehouse && typeof slice.treehouse === 'object' ? normalizeHomeDecorState({ ...slice.treehouse, ...treehouseDecorSeed() }) : null;
-    treeAt = solo ? normalizeTreehouseAt(slice?.treehouseAt) : null;
+    // Your treehouse (js/treehouse.js; online since 2026-12-06, the site keeps who holds it): its room, kept
+    // with the house's furniture storage, and where you are in it.
+    treeDecor = slice?.treehouse && typeof slice.treehouse === 'object' ? normalizeHomeDecorState({ ...slice.treehouse, ...treehouseDecorSeed() }) : null;
+    treeAt = normalizeTreehouseAt(slice?.treehouseAt);
     treeLive = false;
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)

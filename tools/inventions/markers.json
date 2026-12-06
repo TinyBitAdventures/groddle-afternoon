@@ -2091,6 +2091,11 @@
     "ours: players read, from the source (file:line) or ours where it had none.": "ours-trade",
     "ours: settling: 'Finishing the trade...', // ours (G335: the site's ledger is moving both": "remake-copy"
   },
+  "public/js/treehouse-listing.js": {
+    "invented: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing",
+    "ours: * Today's treehouse listing (ours; Austin 2026-12-06: \"Daily listings that each": "treehouse-daily-listing",
+    "remake-own: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing"
+  },
   "public/js/treehouse-quarter.js": {
     "glitch-had-none: * to the forest floor (Glitch had no fall damage). Its one signpost leads back to": "treehouse-porch-drop",
     "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",
@@ -2101,6 +2106,8 @@
     "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
     "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
     "ours: * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way": "treehouse-quarter-street",
+    "ours: // Online and for sale (2026-12-06; ours unless": "treehouse-online",
+    "ours: 2026-12-06: \"A price around 2,000 currants\"; ours, Glitch's was 4,000), written into": "treehouse-online",
     "ours: The words (ours).": "treehouse-room",
     "ours: allows player to walk/jump out of the tree.\"; ours,": "treehouse-back-ledge",
     "remake-own: * The remake's own (inventions: treehouse-room,": "treehouse-room"

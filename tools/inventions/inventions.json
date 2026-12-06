@@ -11104,7 +11104,7 @@
   },
   {
    "id": "treehouse-solo-test",
-   "title": "A test treehouse in solo only: ?qa=treehouse grants lot 1125 of Doon Way Treehouses in its own save slice, -inside/-furnished/-quarter/-clear; never online, nothing to buy",
+   "title": "QA test treehouse in solo: ?qa=treehouse grants lot 1125 of Doon Way Treehouses free in its save slice, -inside/-furnished/-quarter/-clear; the links do nothing online, and a test treehouse never goes online",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
@@ -11114,14 +11114,14 @@
     },
     {
      "file": "public/js/features/treehouse-feature.js",
-     "symbol": "treehouseFeature, drawLots, qaStep, goToPorch, goToSignpost"
+     "symbol": "qaStep, goToPorch, goToSignpost, clearTreehouse, restore (a test one dropped online)"
     },
     {
      "file": "public/js/qa-treehouse.js",
      "symbol": "expandQaTreehouse"
     }
    ],
-   "why": "Austin 2026-12-05: restore the treehouse as a third kind of home, testable in solo, not purchasable until a later release; its discovery path and price undecided. Ours: the test lot (1125 of Doon Way Treehouses, the LHang 02 gf02 with its dreamcatcher; round 1's door on Doon Way's floor, slice v1, moves there), the save slice ({ v: 2, held: { street, lot, style } }), the QA links and their steps (?qa=treehouse onto its porch, -inside and -furnished in, -quarter by Doon Way's signpost, -clear), the other lots' For Sale boards (DoorView.as 228-232's board, Glitch's own art) with a look and nothing to buy, the door's Enter and look verbs, and clearing it into a Moving Box. The online page reads, writes and draws none of it.",
+   "why": "Austin 2026-12-05: restore the treehouse as a third kind of home, testable in solo, not purchasable until a later release; its discovery path and price undecided. Ours: the QA links stay solo; since 2026-12-06 a treehouse is bought (treehouse-online), so the grant is a test tool only, marked qa and worth nothing when given up.",
    "ruling": "",
    "rows": [
     "G1376"
@@ -11129,13 +11129,13 @@
   },
   {
    "id": "treehouse-quarter-street",
-   "title": "Doon Way Treehouses: a solo-only quarter street of seven treehouse lots up in the pines, signposted from Doon Way",
+   "title": "Doon Way Treehouses: a quarter of treehouse lots up in the pines (one block of seven, the 1100), a street of the index signposted from Doon Way",
    "kind": "placement",
    "status": "proposed",
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE_QUARTER"
+     "symbol": "TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseBlockOf, treehouseWayThere, LEGACY_TREEHOUSE_TSID"
     },
     {
      "file": "public/js/treehouse-quarter.js",
@@ -11143,22 +11143,18 @@
     },
     {
      "file": "tools/build-treehouse-quarter.mjs",
-     "symbol": "buildTreehouseQuarter"
+     "symbol": "buildTreehouseQuarter, treehouseIndexEntry"
     },
     {
-     "file": "public/assets/content/treehouse-quarter.json",
+     "file": "public/assets/streets/GTRDW1100BLOCK1.json",
      "symbol": "(built)"
     },
     {
      "file": "public/js/features/treehouse-feature.js",
-     "symbol": "loadQuarter, bootStreets, prepareStreet, enterGate, reloadLocation"
-    },
-    {
-     "file": "public/game.js",
-     "symbol": "bootStreets await before the first street"
+     "symbol": "prepareStreet, enterGate, reloadLocation"
     }
    ],
-   "why": "Austin 2026-12-05 round 2: \"Looks like the tree house is on the ground. Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: the street (tsid GTRDOONWAYTREES, label Doon Way Treehouses) made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots numbered 1105-1165 as the quarters are, of the six hanging styles (LHang and RHang alternating), its one signpost back to Doon Way at its left end, and Doon Way's signpost to it at x 760 (where round 1's test door stood). It is in no street index or quarter list: a solo page with a treehouse link or a test treehouse registers it (registerDraftStreets) and adds the signpost; online, neither, and a trip to it lands on Doon Way.",
+   "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. One block now (cols 1, rows 1); another is a constant away. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block.",
    "ruling": "",
    "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
    "rows": [
@@ -11231,6 +11227,58 @@
    "why": "Austin 2026-12-05 round 3: \"The backside of the treehouse isn't exitable. I'm thinking this should be like the apartment balcony which allows player to walk/jump out of the tree.\" The room's round door at its left end is art only (the lost yard's), so Enter there said nothing was near. Ours: no wall at the back; past the round door a ledge of the rope-tied branch boards the quarter's porches stand on (round 4, Austin: \"Use the branch boards\"; platform_branch_boards_01_g1 at 1.3x behind the room, its high middle at the deck's end, its walk line the porch line's outer half down to the ragged end about 300 px out); the round door answers Enter (Step out back, onto the ledge); out there the camera may look into the open air left of and below the room (the apartment's #854 model), whose forest falls away in rows of pines fading into a haze, two of Tiny Speck's tall pines standing up through it, rather than a flat green field; walk or jump off the end and, 360 px down, the apartment balcony's own hand-over (balcony-jump-feature handOff, travel blocks first) puts you on Doon Way Treehouses' forest floor under your lot, falling the last 160 px, with its landing thump and happy face (no damage). A refused fall puts you back on the deck. Solo only, as the treehouse is. The door on the right stays the way out to your porch.",
    "ruling": "",
    "noCompare": "No original to show: Glitch's treehouse room had no open back and its yard layout is lost; the ledge is Tiny Speck's own porch boards.",
+   "rows": [
+    "G1376"
+   ]
+  },
+  {
+   "id": "treehouse-online",
+   "title": "Treehouses online: a third home beside a Quarter lot and an apartment, one each, 2,000 currants, bought at its door's For Sale board when listed today, sold back for 80%",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "treehouseFeature, drawLots, buyWhy, offer, buy, askSell, sell, ensureOnline, takeAnswer, refresh, askHeld, setNameShown"
+    },
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE_PRICE, TREEHOUSE_POL, normalizeTreehouseHeld (paid, day, showName), TREEHOUSE_TEXT"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "enterTreehouse, restore treeDecor/treeAt (both modes)"
+    },
+    {
+     "file": "public/js/neighbours-mp.js",
+     "symbol": "TREEHOUSE_STREET_PREFIX, homeStreetFor treehouse, sharedHomeStreet treehouse"
+    }
+   ],
+   "why": "Austin 2026-12-06: \"Can we add the treehouses to this release?\"; one Quarter lot, one apartment and one treehouse at once; \"A price around 2,000 currants\". Glitch: a treehouse was a house bought from the Realty page or its For Sale board for 4,000 currants (inc_data_pols_prod.js gf02 cost), the familiar offering it (inc_houses.js 318-361), sold back for 80% (inc_pols.js pols_sellHouse 126-158), one house per player. Ours: the price halved, one of each kind, the Quarters' claim and release (realtime quarter.go, site Quarter.php kind treehouse), a listed lot only (treehouse-daily-listing), the house's keys open it (TREE_<id> on the realtime server), your name on its door shown or hidden apart from house and apartment.",
+   "ruling": "Austin 2026-12-06 (lane brief): small-home slot, found through a paper, daily listings each sell once, price about 2,000, reuse Quarter rules and the house's keys",
+   "noCompare": "Glitch's numbers and lines are cited; the slot rule and the price are ours.",
+   "rows": [
+    "G1376"
+   ]
+  },
+  {
+   "id": "treehouse-daily-listing",
+   "title": "Today's treehouse listing: each Groddle day 3 to 8 treehouse lots are for sale, picked the same for everyone by a hash of the day; a sold lot leaves the listing; only a listed lot can be bought",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse-listing.js",
+     "symbol": "fnv1a, listingDay, listingCount, treehouseListing, isListed, normalizeListing, LIST_MIN, LIST_MAX, LISTING_SEEDS"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "currentListing, askListing, treehouse_listing"
+    }
+   ],
+   "why": "Austin 2026-12-06: \"Daily listings that each sell once\", \"A few lots are listed each day (about 3 to 8, a constant), and a sold lot leaves the listing for everyone. Only a listed lot can be bought.\" Glitch listed every house for sale on its Realty page, no daily pick. Ours: FNV-1a over seed|day|street|lot ranks the lots, the realtime server (seed groddle-online) decides it online, a solo game its own (groddle-solo).",
+   "ruling": "Austin 2026-12-06 (lane brief)",
+   "noCompare": "No Glitch counterpart.",
    "rows": [
     "G1376"
    ]

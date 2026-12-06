@@ -55,15 +55,46 @@ export const TREEHOUSE_STYLES = Object.freeze({
 export const GLITCH_TREEHOUSE_COST = 4000;
 
 /**
- * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way Treehouses, a street of
+ * The price (Austin 2026-12-06: "A price around 2,000 currants"; ours, Glitch's was 4,000), written into every
+ * block's street JSON as `quarter.price`, the one place the game, the realtime server and the site read it.
+ * Selling it back pays 80% of what was paid (js/quarter.js sellBack: pols_sellHouse 126-158).
+ */
+export const TREEHOUSE_PRICE = 2000;
+
+/** Glitch's 4,000 (inc_data_pols_prod.js gf01..gf09), cited by the blocks' `quarter.pol`. */
+export const TREEHOUSE_POL = Object.freeze({ uid: 'gf02', label: 'GF Quarter LHang 02', price: GLITCH_TREEHOUSE_COST });
+
+/**
+ * Where a block's seven lots stand (street px, the door's middle), left to right, and their number's last two
+ * digits (x5, as the quarters number their lots).
+ */
+const LOT_SLOTS = Object.freeze([
+  Object.freeze({ n: 5, x: -2050 }),
+  Object.freeze({ n: 15, x: -1350 }),
+  Object.freeze({ n: 25, x: -650 }),
+  Object.freeze({ n: 35, x: 50 }),
+  Object.freeze({ n: 45, x: 750 }),
+  Object.freeze({ n: 55, x: 1450 }),
+  Object.freeze({ n: 65, x: 2150 }),
+]);
+
+/** The six hanging treehouses, LHang and RHang alternating; each block starts two further along, so blocks differ. */
+const STYLE_CYCLE = Object.freeze(['gf01', 'gf04', 'gf02', 'gf05', 'gf03', 'gf06']);
+
+/**
+ * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way Treehouses, streets of
  * hanging treehouses up in the pines, entered by a signpost on Doon Way (GLIF37ASJFE1AVQ, Groddle Forest),
  * the street whose quarter Realty listed 65 of the forest's 613 treehouses for sale from on 2011-10-01.
- * Seven lots of the six hanging styles (LHang and RHang alternating), numbered x5 as the quarters are;
- * `x` the door's street px. `parentSignX` where Doon Way's signpost to it stands (the open run right of
- * its clearing, where the round-1 test door stood); `signX` its own signpost back, at its left end.
+ * Blocks as the Quarters have them (groups/quarter.js: a grid of block streets, "<x><y>00 block"): `cols` x
+ * `rows` blocks, each seven lots of the six hanging styles, numbered "<x><y>##". Austin 2026-12-06: "Let's add
+ * Doon Way Treehouses with 7 lots": one block, the 1100, its lots 1105 .. 1165; with a few listed a day they
+ * sell out, and that scarcity is the point. Another block is `rows` one more and
+ * node tools/build-treehouse-quarter.mjs (then tools/build-realtime-quarters.mjs). `parentSignX`
+ * where Doon Way's signpost to it stands (the open run right of its clearing); `signX` each block's own
+ * signpost back, at its left end. Never on the map (the Groddle Gazette tells the way in words).
  */
-export const TREEHOUSE_QUARTER = Object.freeze({
-  tsid: 'GTRDOONWAYTREES',
+const QUARTER_BASE = Object.freeze({
+  id: 'DW',
   label: 'Doon Way Treehouses',
   parent: 'GLIF37ASJFE1AVQ',
   parentLabel: 'Doon Way',
@@ -71,21 +102,83 @@ export const TREEHOUSE_QUARTER = Object.freeze({
   hubName: 'Groddle Forest',
   parentSignX: 760,
   signX: -2620,
-  /** The built street (tools/build-treehouse-quarter.mjs), fetched and registered on a solo page only. */
-  file: 'assets/content/treehouse-quarter.json',
-  lots: Object.freeze([
-    Object.freeze({ lot: 1105, x: -2050, style: 'gf01' }),
-    Object.freeze({ lot: 1115, x: -1350, style: 'gf04' }),
-    Object.freeze({ lot: 1125, x: -650, style: 'gf02' }),
-    Object.freeze({ lot: 1135, x: 50, style: 'gf05' }),
-    Object.freeze({ lot: 1145, x: 750, style: 'gf03' }),
-    Object.freeze({ lot: 1155, x: 1450, style: 'gf06' }),
-    Object.freeze({ lot: 1165, x: 2150, style: 'gf01' }),
-  ]),
+  price: TREEHOUSE_PRICE,
+  pol: TREEHOUSE_POL,
+  cols: 1,
+  rows: 1,
 });
 
-/** The test treehouse (?qa=treehouse): lot 1125 of the quarter, the LHang 02 with its dreamcatcher. */
-export const TREEHOUSE_SPOT = Object.freeze({ street: TREEHOUSE_QUARTER.tsid, streetLabel: TREEHOUSE_QUARTER.label, lot: 1125, style: 'gf02' });
+/** A block's tsid: GTRDW<x><y>00BLOCK1 (15 letters, as the Quarters' GQRMM1100BLOCK1). */
+export const treehouseBlockTsid = (x, y) => `GTR${QUARTER_BASE.id}${x}${y}00BLOCK1`;
+
+function treehouseBlocks(q) {
+  const out = [];
+  for (let x = 1; x <= q.cols; x += 1) {
+    for (let y = 1; y <= q.rows; y += 1) {
+      const i = out.length;
+      out.push(Object.freeze({
+        tsid: treehouseBlockTsid(x, y),
+        quarter: q.id,
+        x,
+        y,
+        index: i,
+        label: `${q.label}, ${x}${y}00 block`,
+        lots: Object.freeze(LOT_SLOTS.map((s, j) => Object.freeze({ lot: x * 1000 + y * 100 + s.n, x: s.x, style: STYLE_CYCLE[(j + 2 * i) % STYLE_CYCLE.length] }))),
+      }));
+    }
+  }
+  return Object.freeze(out);
+}
+
+export const TREEHOUSE_QUARTER = Object.freeze({ ...QUARTER_BASE, blocks: treehouseBlocks(QUARTER_BASE) });
+
+/** Every treehouse block, in grid order (column by column), and every lot of every block. */
+export const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
+export const TREEHOUSE_LOTS = Object.freeze(TREEHOUSE_BLOCKS.flatMap((b) => b.lots.map((l) => Object.freeze({ street: b.tsid, ...l }))));
+
+/** The QA test treehouse (?qa=treehouse): the 1100 block's third lot, a gf02. */
+export const TREEHOUSE_SPOT = Object.freeze({ street: TREEHOUSE_BLOCKS[0].tsid, lot: 1125, style: 'gf02' });
+
+/** Round 2's one street (solo saves from before the blocks): its lots are the 1100 block's. */
+export const LEGACY_TREEHOUSE_TSID = 'GTRDOONWAYTREES';
+
+const tsidBody = (t) => String(t || '').slice(1);
+
+/** The block a street is (either tsid prefix; round 2's one street as the 1100 block), or null. PURE. */
+export function treehouseBlockOf(tsid) {
+  const body = tsidBody(tsid);
+  if (!body) return null;
+  if (body === tsidBody(LEGACY_TREEHOUSE_TSID)) return TREEHOUSE_BLOCKS[0];
+  return TREEHOUSE_BLOCKS.find((b) => tsidBody(b.tsid) === body) || null;
+}
+
+/** A treehouse block street? PURE. */
+export const isTreehouseBlock = (tsid) => Boolean(treehouseBlockOf(tsid));
+
+/** A lot of a block ({ lot, x, style }), or null. PURE. */
+export function treehouseLot(tsid, lot) {
+  return treehouseBlockOf(tsid)?.lots.find((l) => l.lot === Number(lot)) || null;
+}
+
+/** "1125 Doon Way Treehouses" (generate_pol_label's "<x><y>## <Name>"). PURE. */
+export const treehouseLotName = (lot) => `${lot} ${TREEHOUSE_QUARTER.label}`;
+
+const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
+const nth = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
+
+/**
+ * How to get to a lot in words (Austin 2026-12-06: "Doon Way Treehouses, 2nd block, the third tree"): the
+ * block's place on the signpost's list (when there is more than one) and the tree counted from the block's
+ * signpost, at its left end. PURE: null for no such lot.
+ */
+export function treehouseWayThere(tsid, lot) {
+  const b = treehouseBlockOf(tsid);
+  const j = b ? b.lots.findIndex((l) => l.lot === Number(lot)) : -1;
+  if (j < 0) return null;
+  // One block (the 1100) needs no block named.
+  const block = TREEHOUSE_BLOCKS.length > 1 ? `, ${nth(b.index + 1)} block` : '';
+  return `${TREEHOUSE_QUARTER.label}${block}, the ${ORDINALS[j]} tree from the signpost`;
+}
 
 /** Round 1's test door on Doon Way's forest floor (slice v1): a save holding it moves to the quarter's test lot. */
 export const ROUND1_SPOT = Object.freeze({ street: 'GLIF37ASJFE1AVQ', x: 760, style: 'gf07' });
@@ -255,12 +348,34 @@ export const TREEHOUSE_TEXT = Object.freeze({
   forSale: 'Treehouse',
   forSaleTip: 'Nobody lives here yet',
   emptyLine: 'An empty treehouse. Nobody lives here yet.',
+  // Online and for sale (2026-12-06; ours unless cited).
+  saleTip: 'This location is for sale!', // inc_houses.js:336
+  notTodayLine: "An empty treehouse. Nobody lives here yet, and it isn't for sale today.",
+  checking: "Checking today's listings.",
+  buyVerb: 'Buy this treehouse',
+  buyTip: (price) => `Purchase location for ${Math.max(0, Math.floor(Number(price) || 0)).toLocaleString('en-US')} currants`, // inc_houses.js:339
+  buyAsk: (price) => `Buy this treehouse for ${Math.max(0, Math.floor(Number(price) || 0)).toLocaleString('en-US')} currants?`,
+  bought: (label, paid) => `${label} is yours!${paid > 0 ? ` You paid ${Math.floor(paid).toLocaleString('en-US')} currants.` : ''}`,
+  unlisted: "That treehouse isn't for sale today.",
+  hasOther: "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.", // inc_houses.js:344, the kind named
+  none: "You don't have a treehouse.",
+  sellVerb: 'Sell this treehouse',
+  sellTip: (paid) => (paid > 0 ? `Sell it back for ${Math.floor((paid * 4) / 5).toLocaleString('en-US')} currants, 80% of the ${Math.floor(paid).toLocaleString('en-US')} you paid.` : 'It was a test one, so giving it up brings nothing back.'),
+  sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${Math.floor((paid * 4) / 5).toLocaleString('en-US')} currants?` : `Give up ${label}?`),
+  sold: (label, back) => (back > 0 ? `You sold ${label} for ${Math.floor(back).toLocaleString('en-US')} currants.` : `You gave up ${label}.`),
+  owned: (name) => `Owned by ${name}`, // doors.js doorTooltip
+  hideName: 'Hide my name on the door',
+  showName: 'Show my name on the door',
+  nameHidden: 'Your name is hidden on your treehouse door now.',
+  nameShown: 'Your name shows on your treehouse door now.',
+  knockVerb: 'Knock on the door',
+  insideVerb: 'Go inside',
+  visitTip: (name) => `${name}'s treehouse`,
   granted: 'A treehouse in Doon Way Treehouses is yours, for testing.',
   cleared: 'Your test treehouse is gone. Its furniture is back in your Furniture tab.',
   clearRefused: "Not everything in your treehouse could be packed safely, so it's still yours. Everything is where it was.",
   noTreehouse: "You don't have a treehouse!",
   decorateNote: 'Set out your furniture on the deck.',
-  online: 'Treehouses are not open yet.',
 });
 
 /** The QA links (solo only; game-mode.js: the online page strips every query). */
@@ -292,12 +407,24 @@ export const TREEHOUSE_SLICE_VERSION = 2;
 /** A held treehouse ({ street, lot, style }: a lot of the quarter), or null. PURE. */
 export function normalizeTreehouseHeld(row) {
   if (!row || typeof row !== 'object') return null;
-  const street = typeof row.street === 'string' && /^G[A-Z0-9]{1,23}$/.test(row.street) ? row.street : '';
+  const block = typeof row.street === 'string' ? treehouseBlockOf(row.street) : null;
   const lot = Math.round(Number(row.lot));
-  const style = TREEHOUSE_STYLES[row.style] ? row.style : '';
-  const spot = TREEHOUSE_QUARTER.lots.find((l) => l.lot === lot);
-  if (street !== TREEHOUSE_QUARTER.tsid || !spot || !style) return null;
-  return { street, lot, style, ...(row.qa === true ? { qa: true } : {}) };
+  const spot = block?.lots.find((l) => l.lot === lot);
+  if (!spot) return null;
+  // The lot's own style (each lot stands as one treehouse); round 2's one street is the 1100 block.
+  // `paid` (what it cost: selling back brings 80%), `day` (the Groddle day it was bought: the solo listing keeps
+  // it listed as sold that day) and `showName` false (your name hidden on its door; solo, the site keeps it online).
+  const paid = Math.floor(Number(row.paid));
+  const day = Math.floor(Number(row.day));
+  return {
+    street: block.tsid,
+    lot,
+    style: spot.style,
+    ...(Number.isFinite(paid) && paid > 0 ? { paid: Math.min(paid, 50000) } : {}),
+    ...(Number.isFinite(day) && day > 0 ? { day } : {}),
+    ...(row.showName === false ? { showName: false } : {}),
+    ...(row.qa === true ? { qa: true } : {}),
+  };
 }
 
 /**

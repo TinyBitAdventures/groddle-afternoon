@@ -21,9 +21,9 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES } from './treehouse.js?v=466bd82b';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=556f845f';
 
-export { TREEHOUSE_QUARTER };
+export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
@@ -124,9 +124,9 @@ export function lotLayout({ lot, x, style }, floorY) {
   };
 }
 
-/** Every lot laid out on the street's floor (`platforms`: the floor's walk lines). PURE. */
-export function quarterLotLayouts(platforms, quarter = TREEHOUSE_QUARTER) {
-  return quarter.lots.map((l) => {
+/** Every lot of a block laid out on the street's floor (`platforms`: the floor's walk lines). PURE. */
+export function quarterLotLayouts(platforms, block = TREEHOUSE_BLOCKS[0]) {
+  return block.lots.map((l) => {
     const lay = lotLayout(l, floorYAt(platforms, l.x));
     // The vine stands on the floor where it hangs, a few hundred px from the lot's middle.
     if (lay) lay.vine.bottom = floorYAt(platforms, lay.vine.x) ?? lay.floorY;
@@ -154,14 +154,16 @@ const dropped = new Set(DROPPED_TREES);
 const layerId = (l) => l.id || l.name;
 
 /**
- * The street (street JSON, as the loader takes it) from Doon Way's (`doon`, its archived JSON): its sky,
- * layers and forest floor with its tall trees left out, the lots' pines, porches, vines and walk lines
- * added, its signposts swapped for the one back to Doon Way, and `treehouses` (the lots: lot, style,
- * the house's place and size, its door, its porch) for features/treehouse-feature.js. PURE.
+ * One block's street (street JSON, as the loader takes it) from Doon Way's (`doon`, its archived JSON): its
+ * sky, layers and forest floor with its tall trees left out, the lots' pines, porches, vines and walk lines
+ * added, its signposts swapped for the one back to Doon Way, `treehouses` (the lots: lot, style, the house's
+ * place and size, its door, its porch) for features/treehouse-feature.js, and `quarter` (style "treehouse",
+ * the price, the lot numbers), the block as the realtime server (tools/build-realtime-quarters.mjs) and the
+ * site (src/Quarter.php lotsOf, kindOf, priceOf) read every quarter block. PURE.
  */
-export function treehouseQuarterStreet(doon, quarter = TREEHOUSE_QUARTER) {
+export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarter = TREEHOUSE_QUARTER) {
   const floorLines = clone(doon.platforms);
-  const lots = quarterLotLayouts(floorLines, quarter);
+  const lots = quarterLotLayouts(floorLines, block);
   if (lots.some((l) => !l)) throw new Error('a treehouse lot has no forest floor under it');
   const layers = clone(doon.layers).map((l) => {
     const keep = layerId(l) === 'middleground' || layerId(l) === 'foreground'
@@ -191,10 +193,10 @@ export function treehouseQuarterStreet(doon, quarter = TREEHOUSE_QUARTER) {
   const parentY = floorYAt(floorLines, quarter.parentSignX);
   const B = doon.bounds;
   return {
-    source: `reconstruction: ${quarter.label} (not in tinyspeck/glitch-locations: Groddle Forest's treehouse quarters were made at run time and their templates are lost); Doon Way's sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), its tall trees left out, with Tiny Speck's pines, branch boards, vines and hanging treehouse decos (pol_ext_forest, CC0) as the lots`,
+    source: `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: Groddle Forest's treehouse quarters were made at run time and their templates are lost); Doon Way's sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), its tall trees left out, with Tiny Speck's pines, branch boards, vines and hanging treehouse decos (pol_ext_forest, CC0) as the lots`,
     reconstructed: true,
-    tsid: quarter.tsid,
-    label: quarter.label,
+    tsid: block.tsid,
+    label: block.label,
     hubId: quarter.hubId,
     hubName: quarter.hubName,
     swf_file: doon.swf_file,
@@ -212,6 +214,15 @@ export function treehouseQuarterStreet(doon, quarter = TREEHOUSE_QUARTER) {
       h: 200,
       connects: [{ tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: { x: quarter.parentSignX + 90 - B.l, y: parentY - B.t } }],
     }],
+    quarter: {
+      style: 'treehouse',
+      label: quarter.label,
+      block: { x: block.x, y: block.y },
+      parent: quarter.parent,
+      price: quarter.price,
+      pol: quarter.pol.uid,
+      lots: lots.map((l) => ({ lot: l.lot, style: l.style, sprite: l.sprite, x: l.door.x, y: l.door.y })),
+    },
     treehouses: {
       label: quarter.label,
       parent: quarter.parent,
@@ -235,18 +246,26 @@ export function treehouseQuarterStreet(doon, quarter = TREEHOUSE_QUARTER) {
   };
 }
 
-/** Doon Way's signpost to the quarter (added on a solo page with the treehouse open; features/treehouse-feature.js). PURE. */
-export function treehouseQuarterSignpost(doon, quarterStreet, quarter = TREEHOUSE_QUARTER) {
+/**
+ * Doon Way's signpost to the quarter (features/treehouse-feature.js adds it to Doon Way as it loads): a QUARTER
+ * board (SignpostView.as 211-238, as the Quarters' signposts: street-render addQuarterBoard) whose blocks open
+ * as a menu (LocationSelectorDialog showQuarters). Every block is laid out alike, so each arrives where its
+ * own signpost back stands (each block is Doon Way's floor). PURE.
+ */
+export function treehouseQuarterSignpost(doon, quarter = TREEHOUSE_QUARTER) {
   const y = floorYAt(doon.platforms, quarter.parentSignX);
-  const B = quarterStreet.bounds;
-  const sign = quarterStreet.signposts[0];
+  // Every block is Doon Way's floor and bounds (treehouseQuarterStreet), so its signpost back stands at
+  // signX on that floor, and you arrive just right of it.
+  const B = doon.bounds;
+  const signY = floorYAt(doon.platforms, quarter.signX);
   return {
     id: 'signpost_treehouses',
     x: quarter.parentSignX,
     y,
     w: 150,
     h: 200,
-    connects: [{ tsid: `L${quarter.tsid.slice(1)}`, label: quarter.label, hub_id: quarter.hubId, arrive: { x: sign.x + 110 - B.l, y: sign.y - B.t } }],
+    quarter: { style: 'normal', label: quarter.label, cols: quarter.cols, rows: quarter.rows },
+    connects: quarter.blocks.map((b) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive: { x: quarter.signX + 110 - B.l, y: signY - B.t } })),
   };
 }
 
@@ -266,3 +285,6 @@ export function lotDoorSpot(street, lot) {
 export function lotLabelOf(lot, quarter = TREEHOUSE_QUARTER) {
   return `${lot} ${quarter.label}`;
 }
+
+/** The block a street is (js/treehouse.js treehouseBlockOf), re-exported for the feature. */
+export { treehouseBlockOf };

@@ -45,6 +45,8 @@ export const HOUSE_STREET_PREFIX = 'HOUSE_';
  * floor (tower.js:584-620). The remake's floors are rooms of their own.
  */
 export const TOWER_STREET_PREFIX = 'TOWER_';
+/** The realtime server's street for a player's treehouse room (homes.go TREE_<id>, 2026-12-06). */
+export const TREEHOUSE_STREET_PREFIX = 'TREE_';
 /** The scene tsid a visitor stands in on someone's home street or in their house. */
 export const VISIT_SCENE_PREFIX = 'MPH_';
 
@@ -239,6 +241,8 @@ export function homeStreetFor(ownerId, room = 'street', floor = 0) {
   if (room === 'tower') return `${TOWER_STREET_PREFIX}${id}_${towerFloorOf(floor)}`;
   // The owner's apartment (js/apartment.js): APT_<id>, a place of the house's (homes.go apartmentOwner).
   if (room === 'apartment') return `${APARTMENT_STREET_PREFIX}${id}`;
+  // The owner's treehouse (js/treehouse.js): TREE_<id>, opened by a house key or a knock at its door (homes.go).
+  if (room === 'treehouse') return `${TREEHOUSE_STREET_PREFIX}${id}`;
   if (room !== 'interior') return `${HOME_STREET_PREFIX}${id}`;
   const f = houseFloorOf(floor);
   return f ? `${HOUSE_STREET_PREFIX}${id}_${f}` : `${HOUSE_STREET_PREFIX}${id}`;
@@ -320,11 +324,13 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
  * they are there. A Tower floor is TOWER_<id>_<floor> for its owner and its
  * visitors alike (MPVISIT), and so is an upper house floor, HOUSE_<id>_<floor> (G1249; R5, G1313).
  */
-export function sharedHomeStreet({ visit = null, me = 0, inHome = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false } = {}) {
+export function sharedHomeStreet({ visit = null, me = 0, inHome = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false } = {}) {
   if (visit?.owner) return homeStreetFor(visit.owner, visit.room, visit.floor);
   if (!inHome || !positiveId(me)) return '';
   // Your own apartment (js/apartment.js): APT_<id>, shared with those you let in.
   if (apartment) return homeStreetFor(me, 'apartment');
+  // Your own treehouse (js/treehouse.js): TREE_<id>, shared with those you let in and your house's key-holders.
+  if (treehouse) return homeStreetFor(me, 'treehouse');
   if (Number.isInteger(ownTowerFloor) && ownTowerFloor >= 0) return homeStreetFor(me, 'tower', ownTowerFloor);
   // G1249: an upper house floor is a street of its own, shared as the ground floor is (R5, G1313).
   if (Number(houseFloor) > 0) return houseFloorStreet(me, Number(houseFloor));

@@ -57,7 +57,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=b9560604';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=af568716';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=a75e5728';
 import { homeStreetLayout } from '../home-cultivation.js?v=1c9647f6';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
@@ -115,6 +115,7 @@ import {
   lotPrice,
   sellBack,
 } from '../quarter.js?v=066b6528';
+import { isTreehouseBlock } from '../treehouse.js?v=556f845f';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -691,6 +692,9 @@ function ensureOnline(engine) {
     if (lotsKey(next) !== lotsKey(lots)) refresh(engine, { force: true });
   });
   const answered = (msg) => {
+    // On a treehouse block a claim or sale is the treehouse's (features/treehouse-feature.js), answered on the
+    // same kinds: not this feature's unless it asked.
+    if (!pending && isTreehouseBlock(engine.street?.tsid)) return;
     const street = pendingStreet || engine.street?.tsid;
     pending = '';
     pendingStreet = '';

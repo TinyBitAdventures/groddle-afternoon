@@ -119,14 +119,15 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=1c964
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=5dc9b224';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=80384a1a';
+import { butlerApi } from './butler-feature.js?v=346d59c1';
 import { towerRoofSpot } from './home-tower-feature.js?v=5b1ff02d';
 import { ROOF_HATCH_TEXT, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=b9560604';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=af568716';
 import { visitRadio } from '../vine-radio.js?v=2332f989';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=7e21b4b7';
 import { homeMusicFile } from '../homes.js?v=8c42cc3c';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=fb4bfe79';
+import { TREEHOUSE_TSID } from '../treehouse.js?v=556f845f';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -197,9 +198,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=3132eb5a';
+} from '../neighbours-mp.js?v=ad87d0de';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=89e5bd10';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=38af9943';
 import { takeDragged } from '../drag-stack.js?v=0f716036';
 import { worldPoint } from './world-drop-feature.js?v=5488cca0';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=52d1bd3f';
@@ -2364,7 +2365,9 @@ function createSession(engine, client) {
       const ownTowerFloor = Number.isInteger(scene?.tower) ? scene.tower : null;
       // Your apartment (js/apartment.js): APT_<id>, shared with those you let in.
       const apartment = scene?.apartment === true && engine.streetTsid === APARTMENT_TSID;
-      return sharedHomeStreet({ visit, me: me(), inHome: home.inHome === true, room: home.room, houseFloor, ownTowerFloor, apartment });
+      // Your treehouse (js/treehouse.js): TREE_<id>, shared with those you let in.
+      const treehouse = scene?.treehouse === true && engine.streetTsid === TREEHOUSE_TSID;
+      return sharedHomeStreet({ visit, me: me(), inHome: home.inHome === true, room: home.room, houseFloor, ownTowerFloor, apartment, treehouse });
     },
     /** The scene went away (an ordinary street, a reload): the visit is over. */
     left() {
