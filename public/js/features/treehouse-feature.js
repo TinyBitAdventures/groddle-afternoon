@@ -31,7 +31,7 @@
 import { loadDecoManifest } from '../street-render.js?v=a75e5728';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=87a5f325';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
-import { createMinnAccount } from '../minn-account.js?v=6531d78b';
+import { createMinnAccount } from '../minn-account.js?v=6bd61e81';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   LEGACY_TREEHOUSE_TSID,
@@ -478,6 +478,18 @@ function enterTreehouse(engine) {
   return engine.query?.('enterTreehouse', { street: slice.held?.street || engine.street?.tsid, x: v.door.x, label: TREEHOUSE_QUARTER.label }, engine);
 }
 
+/** The forest floor of a block under a lot, screen px ({ tsid, label, x, y }), or null (its street not loaded yet). */
+function landingUnder(tsid, lotNo) {
+  const b = treehouseBlockOf(tsid);
+  const street = b ? streets.get(b.tsid) || blockStreet(b.tsid) : null;
+  const lot = street ? quarterLot(street, Number(lotNo)) : null;
+  if (!lot || !street.bounds) return null;
+  const floors = (street.platforms || []).filter((p) => !String(p.id).startsWith('plat_treehouse_'));
+  const y = floorYAt(floors, lot.x);
+  if (y == null) return null;
+  return { tsid: street.tsid, label: street.label, x: Math.round(lot.x - street.bounds.l), y: Math.round(y - street.bounds.t) };
+}
+
 /* ------------------------------------------------------------------ */
 /* QA                                                                  */
 /* ------------------------------------------------------------------ */
@@ -687,14 +699,12 @@ export const treehouseFeature = {
    * floor of its block under your lot, screen px ({ tsid, label, x, y }), or null (nothing held, its street not loaded).
    */
   treehouseJumpLanding() {
-    const h = slice.held;
-    const street = h ? streets.get(h.street) || blockStreet(h.street) : null;
-    const lot = street ? quarterLot(street, h.lot) : null;
-    if (!lot || !street.bounds) return null;
-    const floors = (street.platforms || []).filter((p) => !String(p.id).startsWith('plat_treehouse_'));
-    const y = floorYAt(floors, lot.x);
-    if (y == null) return null;
-    return { tsid: street.tsid, label: street.label, x: Math.round(lot.x - street.bounds.l), y: Math.round(y - street.bounds.t) };
+    return slice.held ? landingUnder(slice.held.street, slice.held.lot) : null;
+  },
+
+  /** A visit inside someone's treehouse (neighbours-mp-feature treehouseVisitHere { street, lot }): the floor under that lot. */
+  treehouseLotLanding(at) {
+    return at ? landingUnder(at.street, at.lot) : null;
   },
 
   /** homes-feature, game.js and the Home window: the treehouse you hold ({ street, lot, style, ... }), or null. */

@@ -189,11 +189,14 @@ export const balconyJumpFeature = {
       if (!pending && fallenOffBalcony(p)) handOff(engine, hall);
       return;
     }
-    // Round 3: in your treehouse, a fall off its back ledge hands over to Doon Way Treehouses under your lot.
-    if (!falling && p && engine.query?.('treehouseHere', engine)) {
+    // Round 3: in your treehouse, a fall off its back ledge hands over to Doon Way Treehouses under your lot;
+    // in someone else's (a visit, 2026-12-06) under theirs, the visit ending there.
+    const treeVisit = !falling && p ? engine.query?.('treehouseVisitHere', engine) : null;
+    if (!falling && p && (treeVisit || engine.query?.('treehouseHere', engine))) {
       if (!pending && treehouseOutside(p) && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
       if (!pending && fallenOffTreehouse(p)) {
-        handOff(engine, null, { landing: () => jumpLanding(engine.query?.('treehouseJumpLanding', engine)), safe: TREEHOUSE.back.safe });
+        const landing = () => jumpLanding(treeVisit ? engine.query?.('treehouseLotLanding', treeVisit, engine) : engine.query?.('treehouseJumpLanding', engine));
+        handOff(engine, null, { landing, safe: TREEHOUSE.back.safe });
       }
       return;
     }

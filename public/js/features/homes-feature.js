@@ -167,7 +167,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=e631d695';
+} from '../home-decor.js?v=60e65192';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -252,7 +252,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=af6cf908';
+import { projectApi } from './street-jobs-feature.js?v=54a26e3e';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5b1ff02d';
@@ -311,7 +311,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=0b8608cc';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=8b3b438a';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=fa41adc3';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -343,7 +343,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=98a7792b';
+} from '../home-floors.js?v=b318c905';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -353,7 +353,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=152306be';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=a3473b69';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=fb4bfe79';
@@ -9613,6 +9613,8 @@ export function visitorHomeState(view = {}) {
     floors: visitorFloors(slice.floors, slice.decor),
     // The owner's apartment (js/apartment.js; Neighbours::homesSlice `apartment`), for one let in.
     apartment: normalizeHomeDecorState({ ...(slice.apartment && typeof slice.apartment === 'object' ? slice.apartment : {}), ...apartmentDecorSeed() }),
+    // The owner's treehouse room (js/treehouse.js; Neighbours::homesSlice `treehouse`), for a key-holder of the house or one let in.
+    treehouse: normalizeHomeDecorState({ ...(slice.treehouse && typeof slice.treehouse === 'object' ? slice.treehouse : {}), ...treehouseDecorSeed() }),
     // Its balcony's bed (BALCONY_BED), or the template's 2 x 2 garden when the save holds none yet.
     aptBalcony: createBalconyState(slice.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? slice.apartment.balcony : {}),
     cult: normalizeCultivationState(slice.cult || {}),
@@ -9621,7 +9623,7 @@ export function visitorHomeState(view = {}) {
     yardStyle: YARD_STYLE_BY_KEY[slice.yardStyle]?.built ? slice.yardStyle : null,
   };
   // #897: a Snap Frame here shows its owner's Snap (the site checks it is theirs and still public).
-  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, ...v.towerDecor], view?.owner?.id);
+  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, v.treehouse, ...v.towerDecor], view?.owner?.id);
   return v;
 }
 
@@ -9912,6 +9914,38 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // The balcony as the owner keeps it: its gardens tended by the owner or the apartment's key (neighbours-mp mayTendBalcony).
           const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn });
           return { exit, gardens, pieces, roomX: A.x0 };
+        },
+      };
+    });
+  }
+  if (room === 'treehouse') {
+    // The owner's treehouse (js/treehouse.js, 2026-12-06), as they keep it: display only, its door back to the
+    // block's porch, its back ledge open (a fall lands under the lot: features/balcony-jump-feature.js).
+    return withOwnersHome({ ...v, decor: v.treehouse }, () => {
+      const T = TREEHOUSE;
+      const background = treehouseBackground(shim, v.treehouse);
+      const furniture = renderOrder(v.treehouse).map((item) => ({ ...item }));
+      return {
+        width: T.width,
+        height: background.worldH,
+        groundY: GROUND_Y,
+        background,
+        platforms: background.platformsScreen,
+        spawnX: T.arriveX,
+        floor: 0,
+        populate(eng) {
+          const { PIXI } = eng;
+          const layers = addFurnitureLayers(eng, T.x0);
+          const pieces = [];
+          furniture.forEach((item, i) => {
+            const box = furnitureView(PIXI, item);
+            box.zIndex = i;
+            furnitureHolder(layers, item).addChild(box);
+            pieces.push({ item, box });
+          });
+          const exit = treehouseDoorSprite(eng);
+          eng.entityLayer.addChild(exit);
+          return { exit, gardens: [], pieces, roomX: T.x0 };
         },
       };
     });

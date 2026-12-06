@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=d40c9942';
 import { listRecipesProducing } from '../making.js?v=4c92a4b1';
 import { GIANTS } from '../shrines.js?v=fce7a972';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=c36522d1';
+import { teleportationFeature } from './teleportation-feature.js?v=dc338c14';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -154,7 +154,7 @@ import {
   leaderboard,
 } from '../street-jobs-mp.js?v=1651fbc5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { createMinnAccount } from '../minn-account.js?v=6531d78b';
+import { createMinnAccount } from '../minn-account.js?v=6bd61e81';
 import { normalizeGroups } from '../groups.js?v=86392bb4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=68e2a41d';

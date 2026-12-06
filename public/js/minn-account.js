@@ -186,11 +186,11 @@ export function createMinnAccount(opts = {}) {
      */
     /**
      * G1018: `inside` is the realtime server's let-in proof (neighbours-mp insideQuery), if any. `via`
-     * ('lot' or 'apartment'): the visit came through that door, so an owner who hides their name there
+     * ('lot', 'apartment' or 'treehouse'): the visit came through that door, so an owner who hides their name there
      * comes back as { id, name: null, hidden: true } (Austin 2026-12-01).
      */
     async home(id, inside = '', via = '') {
-      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', via === 'lot' || via === 'apartment' ? `via=${via}` : ''].filter(Boolean).join('&');
+      const q = [inside ? `in=${encodeURIComponent(inside)}` : '', via === 'lot' || via === 'apartment' || via === 'treehouse' ? `via=${via}` : ''].filter(Boolean).join('&');
       return askHome(id, (owner) => buddyCall('Finding their home', `homes/${owner}${q ? `?${q}` : ''}`));
     },
 

@@ -26,10 +26,10 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=5dc9b224';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=13aab733';
-import { normalizeVisitIcons } from './giant-icons.js?v=66f6a8e0';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=b4823056';
+import { normalizeVisitIcons } from './giant-icons.js?v=1c0b958c';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=c7521e7f';
-import { housePlace, isHousePlace } from './home-floors.js?v=98a7792b';
+import { housePlace, isHousePlace } from './home-floors.js?v=b318c905';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=fb4bfe79';
 import { blockOf, lotHouseOf } from './quarter.js?v=066b6528';
 import { isLotHouseSprite } from './lot-houses.js?v=db1ede49';
@@ -47,6 +47,8 @@ export const HOUSE_STREET_PREFIX = 'HOUSE_';
 export const TOWER_STREET_PREFIX = 'TOWER_';
 /** The realtime server's street for a player's treehouse room (homes.go TREE_<id>, 2026-12-06). */
 export const TREEHOUSE_STREET_PREFIX = 'TREE_';
+/** A visit scene in someone's treehouse: MPH_<id>_TREE. */
+export const TREEHOUSE_SCENE_SUFFIX = '_TREE';
 /** The scene tsid a visitor stands in on someone's home street or in their house. */
 export const VISIT_SCENE_PREFIX = 'MPH_';
 
@@ -114,6 +116,9 @@ export const NEIGHBOURS_TEXT = Object.freeze({
   houseLocked: 'That house is locked.',
   veryWell: 'Very well',
   keyGiven: (name, place = 'house') => `${name} sent you a key to their ${place === 'apartment' ? 'apartment' : 'house'}! (Keys can be found at your Magic Rock.)`,
+  /** Ours: let in at a treehouse door (the realtime server's words come first). */
+  letYouInTree: (name) => `${name || 'The owner'} has let you into their treehouse.`,
+  treeLocked: 'That treehouse is locked.',
   // Ours: the source sent the keyring's update alone.
   keyTaken: (name, place = 'house') => `${name} took back the key to their ${place === 'apartment' ? 'apartment' : 'house'}.`,
   /** inc_houses.js 452-457: a blocked visitor at the door. */
@@ -283,6 +288,7 @@ export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
   if (!id) return '';
   if (room === 'tower') return `${VISIT_SCENE_PREFIX}${id}_T${towerFloorOf(floor)}`;
   if (room === 'apartment') return `${VISIT_SCENE_PREFIX}${id}${APARTMENT_SCENE_SUFFIX}`;
+  if (room === 'treehouse') return `${VISIT_SCENE_PREFIX}${id}${TREEHOUSE_SCENE_SUFFIX}`;
   if (room !== 'interior') return `${VISIT_SCENE_PREFIX}${id}`;
   const f = houseFloorOf(floor);
   return `${VISIT_SCENE_PREFIX}${id}_IN${f || ''}`;
@@ -290,9 +296,10 @@ export function visitSceneTsid(ownerId, room = 'street', floor = 0) {
 
 /** { owner, room, floor } a visit scene tsid names (floor 0 on the street and the house's ground floor), or null. */
 export function readVisitScene(tsid) {
-  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d|_APT)?$/.exec(String(tsid || ''));
+  const m = /^MPH_([1-9]\d{0,17})(_IN[12]?|_T\d|_APT|_TREE)?$/.exec(String(tsid || ''));
   if (!m) return null;
   if (m[2] === APARTMENT_SCENE_SUFFIX) return { owner: Number(m[1]), room: 'apartment', floor: 0 };
+  if (m[2] === TREEHOUSE_SCENE_SUFFIX) return { owner: Number(m[1]), room: 'treehouse', floor: 0 };
   if (m[2]?.startsWith('_T')) return { owner: Number(m[1]), room: 'tower', floor: Number(m[2].slice(2)) };
   if (m[2]) return { owner: Number(m[1]), room: 'interior', floor: Number(m[2].slice(3)) || 0 };
   return { owner: Number(m[1]), room: 'street', floor: 0 };
@@ -312,8 +319,8 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
   if (!scene?.owner) return null;
   const at = Number.isFinite(Number(x)) && x !== null ? Math.round(Number(x)) : null;
   if (scene.room === 'interior') return through ? null : { owner: scene.owner, room: 'street', floor: 0, at: null, door: true };
-  // An apartment's outside is its hall, the street the visit came from: nothing is asked again.
-  if (scene.room === 'apartment') return null;
+  // An apartment's outside is its hall, a treehouse's its block: the street the visit came from, nothing asked again.
+  if (scene.room === 'apartment' || scene.room === 'treehouse') return null;
   if (scene.room === 'tower') return { owner: scene.owner, room: 'tower', floor: Number(scene.floor) || 0, at, door: false };
   return { owner: scene.owner, room: 'street', floor: 0, at, door: false };
 }
@@ -389,6 +396,10 @@ const insideProofs = new Map();
 /** The two places a let-in proof names (homes.go placeHouse, placeApartment; the site's Neighbours::PLACE_*). */
 export const INSIDE_HOUSE = 'house';
 export const INSIDE_APARTMENT = 'apartment';
+/** The owner's treehouse (js/treehouse.js; homes.go placeTreehouse, 2026-12-06): a knock at its door lets you in there only. */
+export const INSIDE_TREEHOUSE = 'treehouse';
+const INSIDE_PLACES = [INSIDE_HOUSE, INSIDE_APARTMENT, INSIDE_TREEHOUSE];
+const insidePlace = (place) => (INSIDE_PLACES.includes(place) ? place : INSIDE_HOUSE);
 
 /** Keeps a let-in proof for owner (anything not shaped like one is ignored). */
 export function rememberInside(owner, proof, now = Date.now()) {
@@ -401,8 +412,8 @@ export function rememberInside(owner, proof, now = Date.now()) {
     const body = token.split('.')[0].replace(/-/g, '+').replace(/_/g, '/');
     const claims = JSON.parse(atob(body + '='.repeat((4 - (body.length % 4)) % 4)));
     exp = Number(claims?.exp) || 0;
-    // The place it lets you into (homes.go insideProof "at"): the house's, or the apartment's. None: the house's.
-    if (claims?.at === INSIDE_APARTMENT) at = INSIDE_APARTMENT;
+    // The place it lets you into (homes.go insideProof "at"): the house's, the apartment's or the treehouse's. None: the house's.
+    at = insidePlace(claims?.at);
   } catch { /* not a proof */ }
   if (exp * 1000 <= now) return false;
   insideProofs.set(`${id}:${at}`, { token, until: exp * 1000 });
@@ -415,7 +426,7 @@ export function rememberInside(owner, proof, now = Date.now()) {
  */
 export function insideProof(owner, now = Date.now(), place = INSIDE_HOUSE) {
   const id = positiveId(owner);
-  const p = id ? insideProofs.get(`${id}:${place === INSIDE_APARTMENT ? INSIDE_APARTMENT : INSIDE_HOUSE}`) : null;
+  const p = id ? insideProofs.get(`${id}:${insidePlace(place)}`) : null;
   return p && p.until > now ? p.token : '';
 }
 
@@ -426,15 +437,14 @@ export function insideProof(owner, now = Date.now(), place = INSIDE_HOUSE) {
 export function insideProofUntil(owner) {
   const id = positiveId(owner);
   if (!id) return 0;
-  const untils = [INSIDE_HOUSE, INSIDE_APARTMENT].map((at) => insideProofs.get(`${id}:${at}`)?.until || 0).filter((u) => u > 0);
+  const untils = INSIDE_PLACES.map((at) => insideProofs.get(`${id}:${at}`)?.until || 0).filter((u) => u > 0);
   return untils.length ? Math.min(...untils) : 0;
 }
 
-/** Forgets owner's let-in proofs, both places (walked out, or the owner went offline). */
+/** Forgets owner's let-in proofs, every place (walked out, or the owner went offline). */
 export function forgetInside(owner) {
   const id = positiveId(owner);
-  insideProofs.delete(`${id}:${INSIDE_HOUSE}`);
-  insideProofs.delete(`${id}:${INSIDE_APARTMENT}`);
+  for (const at of INSIDE_PLACES) insideProofs.delete(`${id}:${at}`);
 }
 
 /**
@@ -443,7 +453,7 @@ export function forgetInside(owner) {
  * without a live let-in proof must not.
  */
 export function lostInside(shown, read) {
-  return Boolean((shown?.inside === true && read?.inside !== true) || (shown?.insideApartment === true && read?.insideApartment !== true));
+  return ['inside', 'insideApartment', 'insideTreehouse'].some((k) => shown?.[k] === true && read?.[k] !== true);
 }
 
 /** `in=<proof>` for a site query, joined with `sep` ('?' or '&'), or ''. */
@@ -592,6 +602,13 @@ export function visitLotHouse(row) {
   return sprite && sprite === row?.sprite ? { street: blockOf(street).tsid, lot, sprite } : null;
 }
 
+/** The owner's treehouse lot in a visit answer ({ street, lot, style }), checked, or null. PURE. */
+function visitTreehouse(row) {
+  const lot = Number(row?.lot);
+  const street = typeof row?.street === 'string' && /^G[A-Z0-9]{8,23}$/.test(row.street) ? row.street : '';
+  return street && Number.isInteger(lot) && lot > 0 ? { street, lot, style: typeof row.style === 'string' ? row.style.slice(0, 8) : '' } : null;
+}
+
 /**
  * The site's visit answer, checked: null unless it names an owner with a home. An owner who hides their
  * name at the door the visit came by (Neighbours::home `via`, Austin 2026-12-01) comes with none: `hidden`.
@@ -621,6 +638,10 @@ export function normalizeHomeView(answer) {
     backYardLive: answer.inside === true,
     // The owner's apartment (js/apartment.js): shown only to its owner or one let in at its door (Neighbours::forVisitor).
     insideApartment: answer.insideApartment === true,
+    // The owner's treehouse (js/treehouse.js, 2026-12-06): its room (homes.treehouse) and where it stands, shown
+    // only to its owner, a key-holder of the house or one let in at its door (Neighbours::forVisitor).
+    insideTreehouse: answer.insideTreehouse === true,
+    treehouse: visitTreehouse(answer.treehouse),
     pass: typeof answer.pass?.token === 'string' && answer.pass.token ? answer.pass.token : '',
     // R31 (#522): how long the site said the pass is good for (Neighbours::PASS_TTL), in seconds.
     passTtl: typeof answer.pass?.token === 'string' && answer.pass.token ? visitPassTtl(answer.pass.expiresIn) : 0,

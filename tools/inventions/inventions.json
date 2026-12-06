@@ -11251,7 +11251,15 @@
     },
     {
      "file": "public/js/neighbours-mp.js",
-     "symbol": "TREEHOUSE_STREET_PREFIX, homeStreetFor treehouse, sharedHomeStreet treehouse"
+     "symbol": "TREEHOUSE_STREET_PREFIX, TREEHOUSE_SCENE_SUFFIX, INSIDE_TREEHOUSE, homeStreetFor treehouse, sharedHomeStreet treehouse, NEIGHBOURS_TEXT.letYouInTree, treeLocked"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "visitTreehouse, enterTreehouseVisit, openTreehouseKnock, treehouseDoorVerbs, treehouseVisited, CLASS_TREE_EXIT"
+    },
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "TREEHOUSE_BOX_UID_BASE"
     }
    ],
    "why": "Austin 2026-12-06: \"Can we add the treehouses to this release?\"; one Quarter lot, one apartment and one treehouse at once; \"A price around 2,000 currants\". Glitch: a treehouse was a house bought from the Realty page or its For Sale board for 4,000 currants (inc_data_pols_prod.js gf02 cost), the familiar offering it (inc_houses.js 318-361), sold back for 80% (inc_pols.js pols_sellHouse 126-158), one house per player. Ours: the price halved, one of each kind, the Quarters' claim and release (realtime quarter.go, site Quarter.php kind treehouse), a listed lot only (treehouse-daily-listing), the house's keys open it (TREE_<id> on the realtime server), your name on its door shown or hidden apart from house and apartment.",

@@ -29,9 +29,9 @@ const body = new FakeEl('body');
 const menu = new FakeEl('div');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: (id) => (id === 'more-list' ? menu : null), querySelector: () => null };
 
-const nmp = await import('../public/js/neighbours-mp.js?v=ad87d0de');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=7d2e3695');
-const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=8b3b438a');
+const nmp = await import('../public/js/neighbours-mp.js?v=abcc38ef');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=5df6f85f');
+const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=fa41adc3');
 const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=4f4c2f6b');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=df91afd0');
 const { QUARTERS } = await import('../public/js/quarter.js?v=066b6528');
@@ -99,8 +99,8 @@ describe('apartment keys: the rules (js/neighbours-mp.js)', () => {
   it('keys an apartment cabinet past every Tower floor, as the site and the server do', () => {
     assert.equal(APARTMENT_BOX_UID_BASE, 100000000);
     assert.equal(boxSiteUid(5, null, { apartment: true }), 100000005);
-    assert.deepEqual(boxPlaceOf(100000005), { tower: null, apartment: true, id: 5 });
-    assert.deepEqual(boxPlaceOf(5), { tower: null, apartment: false, id: 5 });
+    assert.deepEqual(boxPlaceOf(100000005), { tower: null, apartment: true, treehouse: false, id: 5 });
+    assert.deepEqual(boxPlaceOf(5), { tower: null, apartment: false, treehouse: false, id: 5 });
     assert.equal(boxSiteUid(5), 5);
   });
 });
