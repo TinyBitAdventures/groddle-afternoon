@@ -18,7 +18,7 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../public/js/quarter-pets-mp.js?v=2cc80598';
+} from '../public/js/quarter-pets-mp.js?v=749edb46';
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 
 const BLOCK = 'GQRMM1100BLOCK1';
@@ -97,10 +97,11 @@ describe('released animals on a lot block: the rows the server keeps', () => {
 
   it('a connect sends every block with animals and clears a block told before that has none now', () => {
     const own = new Map([[BLOCK, [{ id: 'a1', class: 'npc_piggy', x: 1, homeX: 1 }]]]);
-    assert.deepEqual(connectPuts(own, { [BLOCK2]: 'a1:npc_piggy:5:', RH_HOME_EXT: 'x' }), [
-      { street: BLOCK2, rows: [] },
-      { street: BLOCK, rows: own.get(BLOCK) },
-    ]);
+    const puts = connectPuts(own, { [BLOCK2]: 'a1:npc_piggy:5:', RH_HOME_EXT: 'x' });
+    assert.deepEqual(puts.find((p) => p.street === BLOCK).rows, own.get(BLOCK));
+    assert.deepEqual(puts.find((p) => p.street === BLOCK2).rows, []);
+    assert.ok(puts.every((p) => petBlockOf(p.street) === p.street), 'lot blocks only');
+    assert.ok(puts.length >= 4 && puts.filter((p) => p.rows.length).length === 1, 'every lot block, empty ones clear');
     let sent = ackSent({}, BLOCK, own.get(BLOCK));
     assert.equal(sent[BLOCK], petRowsKey(own.get(BLOCK)));
     sent = ackSent(sent, BLOCK, []);
@@ -117,7 +118,7 @@ describe('the migration: the save\'s animals reach the store once', () => {
   it('a connect puts the whole set; again and again it is the same set, so nothing doubles', async () => {
     const a = await game(1, 'Ada', { street: 'GLI10ELSEWHERE', slots: { [BLOCK]: herd(piggy('a1', 600, 'wilbur'), chicken('a2', 700)), GLI10ELSEWHERE: herd(piggy('a1', 50)) }, tag: 'mig' });
     a.client.hear('hello', { id: 1, name: 'Ada' });
-    const puts = a.client.sent.filter((s) => s.kind === 'pets_put');
+    const puts = a.client.sent.filter((s) => s.kind === 'pets_put' && s.rows.length);
     assert.equal(puts.length, 1, 'only the lot block: a public street\'s animals stay the save\'s');
     assert.equal(puts[0].street, BLOCK);
     assert.deepEqual(puts[0].rows.map((r) => r.id), ['a1', 'a2']);
@@ -125,14 +126,14 @@ describe('the migration: the save\'s animals reach the store once', () => {
     assert.deepEqual(Object.keys(a.feature.save().sent), [BLOCK]);
     // A reconnect (or a reload) sends the same set: the server keeps it as it is (pets_put replaces).
     a.client.hear('hello', { id: 1, name: 'Ada' });
-    const again = a.client.sent.filter((s) => s.kind === 'pets_put');
+    const again = a.client.sent.filter((s) => s.kind === 'pets_put' && s.rows.length);
     assert.equal(again.length, 2);
     assert.deepEqual(again[1].rows, puts[0].rows);
     // Restored from the save, the next session knows what the store holds.
     const b = await game(1, 'Ada', { street: 'GLI10ELSEWHERE', slots: { [BLOCK]: herd() }, tag: 'mig2' });
     b.feature.restore(a.feature.save(), b.engine);
     b.client.hear('hello', { id: 1, name: 'Ada' });
-    const clear = b.client.sent.filter((s) => s.kind === 'pets_put');
+    const clear = b.client.sent.filter((s) => s.kind === 'pets_put' && s.street === BLOCK);
     assert.deepEqual(clear, [{ kind: 'pets_put', street: BLOCK, rows: [] }], 'all set free since: the store is told, nothing left behind');
   });
 
@@ -247,5 +248,15 @@ describe('what a visitor may do to someone else\'s animal', () => {
     cy.client.hear('pets', { street: BLOCK, owners: [{ id: 1, name: 'Ada', rows: [{ id: 'a1', class: 'npc_piggy', x: 600, homeX: 600 }] }] });
     cy.client.hear('pets_acted', { street: BLOCK, owner: 1, id: 'a1', verb: 'nibble', by: 4 });
     assert.equal(cy.data.petsLast, 'acted:1:a1:nibble');
+  });
+});
+
+describe('someone else\'s animals are their owner\'s business here', () => {
+  it('the mood feature leaves them out of hunger walks and crowds (a neighbour\'s herd never sends yours away)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../public/js/features/animal-mood-feature.js', import.meta.url), 'utf8');
+    const body = (name) => src.slice(src.indexOf(`function ${name}(`), src.indexOf('\n}\n', src.indexOf(`function ${name}(`)));
+    assert.match(body('livePiggies'), /!t\.quarterPet/);
+    assert.match(body('crowdAnimals'), /!t\.quarterPet/);
   });
 });

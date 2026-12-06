@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=8ed6e838';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=afb48bf1';
 import { HERDKEEPING } from '../public/js/animal-husbandry.js?v=7f062061';
 
 const piggy = (state = {}) => ({ classId: 'npc_piggy', label: 'Piggy', state, sprite: { visible: true, destroyed: false } });

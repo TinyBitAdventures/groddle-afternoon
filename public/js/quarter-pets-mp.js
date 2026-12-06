@@ -11,8 +11,7 @@
  * see the owner's stored save through the site).
  *
  * - Your page sends the realtime server all of your animals on each lot block (`pets_put`, which
- *   replaces your set there): at every connect, for each block your save has animals on or once
- *   sent some to, and on the block whenever one arrives, leaves or is named. Sending the same set
+ *   replaces your set there): at every connect, for every lot block (none there clears it), and on the block whenever one arrives, leaves or is named. Sending the same set
  *   again changes nothing, so the save's animals reach the store at the first connect after the
  *   update and are never doubled; your save stays where your game keeps them.
  * - Everyone on the block is sent every owner's animals; each page draws them on their own walk
@@ -34,7 +33,7 @@
 import { createAnimalState, resetAnimalDay } from './animals.js?v=aeeaf761';
 import { allowedVerbs } from './yard-verbs-mp.js?v=f83d6c13';
 import { rowFloor } from './animal-husbandry.js?v=7f062061';
-import { isQuarterTsid, quarterOfStreet } from './quarter.js?v=08dad202';
+import { QUARTER_BLOCKS, isQuarterTsid, quarterOfStreet } from './quarter.js?v=08dad202';
 
 export const PETS_MP_ID = 'quarter-pets-mp';
 export const PET_CLASSES = Object.freeze(['npc_piggy', 'npc_chicken', 'npc_butterfly']);
@@ -85,13 +84,18 @@ export function petRowsKey(rows) {
   return (rows || []).map((r) => `${r.id}:${r.class}:${r.homeX}:${r.name || ''}`).join('|');
 }
 
+/** Every lot block (G tsids; apartment floors are not lots). */
+export const LOT_BLOCKS = Object.freeze(QUARTER_BLOCKS.map((b) => petBlockOf(b.tsid)).filter(Boolean));
+
 /**
- * The puts a connect sends: every block your save has animals on, and every block the store was
- * told about before (now none there: [] clears it). `own`: Map block -> rows; `sent`: { block: key }.
+ * The puts a connect sends: every lot block, each with your animals there or none ([] clears what
+ * the store kept from before: set free since, or a save that no longer has them), so the store
+ * always ends up as your save has it. `own`: Map block -> rows; `sent`: { block: key } (a block
+ * told before that is no longer a lot block is cleared too).
  */
 export function connectPuts(own, sent = {}) {
   const out = [];
-  const blocks = new Set([...own.keys(), ...Object.keys(sent || {})]);
+  const blocks = new Set([...LOT_BLOCKS, ...own.keys(), ...Object.keys(sent || {})]);
   for (const street of [...blocks].sort()) {
     if (!petBlockOf(street)) continue;
     out.push({ street, rows: own.get(street) || [] });

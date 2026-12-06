@@ -31,7 +31,7 @@ import { rubeFeature } from './rube-feature.js?v=2c40eda5';
 import { unlearningFeature } from './unlearning-feature.js?v=db14ea11';
 import { dropsFeature } from './drops-feature.js?v=0b8608cc';
 import { masterGardenFeature } from './master-garden-feature.js?v=e3464b6c';
-import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=8ed6e838';
+import { animalHusbandryFeature } from './animal-husbandry-feature.js?v=afb48bf1';
 import { questInstancesFeature } from './quest-instances-feature.js?v=eaaaa7f2';
 import { partySpacesFeature } from './party-spaces-feature.js?v=d7736b1c';
 import { seasonsFeature } from './seasons-feature.js?v=8c7febdf';
@@ -89,7 +89,7 @@ import { enchantedForestFeature } from './enchanted-forest-feature.js?v=804b037e
 import { jujuBanditsFeature } from './juju-bandits-feature.js?v=7974f6d7'; FEATURES.push(jujuBanditsFeature);
 import { craftybotFeature } from './craftybot-feature.js?v=45c962bb'; FEATURES.push(craftybotFeature);
 import { moodDecayFeature } from './mood-decay-feature.js?v=017331f4'; FEATURES.push(moodDecayFeature);
-import { animalMoodFeature } from './animal-mood-feature.js?v=03ff8219'; FEATURES.push(animalMoodFeature);
+import { animalMoodFeature } from './animal-mood-feature.js?v=739348a2'; FEATURES.push(animalMoodFeature);
 import { butlerFeature } from './butler-feature.js?v=5db04a74'; FEATURES.push(butlerFeature);
 import { mailCourierFeature } from './mail-courier-feature.js?v=0206bf59'; FEATURES.push(mailCourierFeature);
 import { pouchFeature } from './elemental-pouch-feature.js?v=4317dea5'; FEATURES.push(pouchFeature);
@@ -182,7 +182,7 @@ import { snapsFeature } from './snaps-feature.js?v=b03d28c2'; FEATURES.push(snap
 import { homeStreetMpFeature } from './home-street-mp-feature.js?v=9bbb0af7'; FEATURES.push(homeStreetMpFeature);
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=be879d2a'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
-import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=ada2e038'; FEATURES.push(yardVerbsMpFeature);
+import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=5ffb9ef9'; FEATURES.push(yardVerbsMpFeature);
 import { homeMachinesFeature } from './home-machines-feature.js?v=a31fbe4e'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=04d25f99'; FEATURES.push(homeStorageFeature);
 import { snapFrameFeature } from './snap-frame-feature.js?v=00320a67'; FEATURES.push(snapFrameFeature);
@@ -245,10 +245,10 @@ import { groundRulesFeature } from './ground-rules-feature.js?v=3bfb0256'; FEATU
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=8bcddaf3'; FEATURES.push(itemDiscoveryFeature);
 // I378 (#1043): released animals on the Quarter's lot blocks, the same for everyone online (realtime server home_pets.go).
-import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=d958265c'; FEATURES.push(quarterPetsMpFeature);
+import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=58458fbc'; FEATURES.push(quarterPetsMpFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=54835aa9'; FEATURES.push(rookScratchFeature);
-import { chickenScareFeature } from './chicken-scare-feature.js?v=e39d72bb'; FEATURES.push(chickenScareFeature);
+import { chickenScareFeature } from './chicken-scare-feature.js?v=cd771af1'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=32749323'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).

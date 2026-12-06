@@ -45,15 +45,17 @@ import {
   petRowsKey,
   relayedVerb,
   visitorMay,
-} from '../quarter-pets-mp.js?v=2cc80598';
+} from '../quarter-pets-mp.js?v=749edb46';
 
 const HUSBANDRY_ID = 'animal-husbandry';
 const OWN_CHECK_MS = 1000;
+/** A put the server has not answered in this long is sent again (a dropped frame, a socket that went). */
+const PUT_RETRY_MS = 5000;
 
 let online = null; // { client, off: [] }
 let sent = {}; // { block: key } of my sets the server holds
 let copies = {}; // { "owner:id": animal state } my uses today on others' animals
-let putting = new Map(); // block -> rows sent and not yet answered
+let putting = new Map(); // block -> { rows, at } sent and not yet answered
 let latest = new Map(); // block -> the server's last list
 let drawn = new Map(); // "owner:id" -> { owner, ownerName, row, sprite, target, walk, drive }
 let entered = '';
@@ -105,7 +107,7 @@ function ownBlocks(engine) {
 
 function put(street, rows) {
   if (!online || online.client.send?.('pets_put', { street, rows }) === false) return false;
-  putting.set(street, rows);
+  putting.set(street, { rows, at: Date.now() });
   lastAction = `put:${street}:${rows.length}`;
   return true;
 }
@@ -122,7 +124,8 @@ function checkOwn(engine) {
   const rows = ownRowsOn(engine, block);
   const key = petRowsKey(rows);
   const pending = putting.get(block);
-  if (pending ? petRowsKey(pending) === key : (sent[block] || '') === key) return;
+  const waiting = pending && Date.now() - pending.at < PUT_RETRY_MS;
+  if (waiting ? petRowsKey(pending.rows) === key : (sent[block] || '') === key) return;
   put(block, rows);
 }
 
@@ -142,7 +145,7 @@ function ensureOnline(engine) {
   });
   listen('msg:pets_put_ok', (msg) => {
     const street = String(msg?.street || '');
-    const rows = putting.get(street);
+    const rows = putting.get(street)?.rows;
     if (!rows) return;
     putting.delete(street);
     // The server holds what I sent (n of them); else it is sent again at the next check or connect.
@@ -319,11 +322,33 @@ function exposeQa(engine) {
       block: hereBlock(engine),
       me: myId(),
       sent: { ...sent },
-      putting: Object.fromEntries([...putting].map(([b, rows]) => [b, rows.length])),
+      putting: Object.fromEntries([...putting].map(([b, p]) => [b, p.rows.length])),
       drawn: [...drawn.values()].map((e) => ({ owner: e.owner, id: e.row.id, classId: e.row.classId, homeX: e.row.homeX, name: e.row.name, x: Math.round(e.sprite?.x ?? 0), label: e.target?.label, uses: { ...(e.target?.state || {}) } })),
       last: lastAction,
     }),
     put: () => putAll(engine),
+    /** Someone else's animal drawn here ("<owner>:<id>"): no verb, its menu ids; a verb, run it as a click would. */
+    act(key, verbId) {
+      const e = drawn.get(String(key));
+      if (!e?.target) return false;
+      const verbs = engine.targetVerbs?.(e.target) || [];
+      if (!verbId) return verbs.map((v) => `${v.id}${v.enabled === false ? '!' : ''}`);
+      const row = verbs.find((v) => v.id === verbId);
+      if (!row || row.enabled === false) return row?.reason || 'no such verb';
+      const began = engine.beginVerb?.(e.target, row) !== false;
+      lastAction = `qa:${key}:${verbId}:${began ? (engine.actingOn?.(e.target) ? 'acting' : 'began') : 'refused'}`;
+      publish(engine);
+      return began;
+    },
+    /** Stand beside it (the verb's walk-over is the game's; this saves a long walk in a QA run). */
+    standNear(key) {
+      const e = drawn.get(String(key));
+      const p = engine.player;
+      if (!p || !e?.sprite) return false;
+      p.x = e.sprite.x - 40;
+      p.vx = 0;
+      return true;
+    },
   });
 }
 
@@ -362,6 +387,7 @@ export const quarterPetsMpFeature = {
     if (entered && wall >= checkAt) {
       checkAt = wall + OWN_CHECK_MS;
       checkOwn(engine);
+      if (drawn.size) publish(engine);
     }
   },
 

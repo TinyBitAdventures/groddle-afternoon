@@ -472,6 +472,7 @@
     "ours: * does (ours for a stick: Glitch's stick drop was a plain": "magic-stick-drop-places"
   },
   "public/js/features/animal-mood-feature.js": {
+    "ours: // (ours: their owner's page keeps their mood), so a": "quarter-pets-visitor-limits",
     "ours: checks reach from where it keeps them; a walk of our own across the street": "ours-animal-mood"
   },
   "public/js/features/auctions-feature.js": {
