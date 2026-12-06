@@ -93,7 +93,8 @@ import {
   vendorStandInParts,
   zuttoNear,
   zuttoNextClip,
-} from '../street-spirits.js?v=d1c3bc46';
+  floorRun,
+} from '../street-spirits.js?v=a946142d';
 import {
   TALK_CLASSES,
   TALK_ORDER,
@@ -121,7 +122,7 @@ import {
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e873ae20';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
-import { questRoomConverse } from './quest-instances-feature.js?v=32347dea';
+import { questRoomConverse } from './quest-instances-feature.js?v=eaa11b7b';
 import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=0b188145';
 import { questDoneAt } from '../quests.js?v=dff270f6';
 
@@ -410,23 +411,8 @@ export function dress(engine, target, variant, look) {
 /* #848: the Groddle spirit's pace                                      */
 /* ------------------------------------------------------------------ */
 
-/** How far its floor runs either side of x (walking it in 2 px steps, as followFloorY), up to `reach`. */
-export function floorRun(platforms, x, y, reach = GRODDLE_PACE.distance + GRODDLE_PACE.floorInset + 20) {
-  const ends = {};
-  for (const sign of [-1, 1]) {
-    let fy = walkSurfaceY(platforms, x, y, { up: 8, down: 8 });
-    let at = x;
-    if (fy == null) return { left: x, right: x };
-    for (let d = 2; d <= reach; d += 2) {
-      const ny = walkSurfaceY(platforms, x + sign * d, fy, { up: 8, down: 8 });
-      if (ny == null) break;
-      fy = ny;
-      at = x + sign * d;
-    }
-    ends[sign < 0 ? 'left' : 'right'] = at;
-  }
-  return ends;
-}
+// #1034: floorRun moved to street-spirits.js (the planner keeps nodes off the pace too); re-exported here.
+export { floorRun };
 
 /** A Groddle spirit on an ordinary street paces (not in a private place or scene; QA &spiritpace=off). */
 function makePacer(engine, s) {

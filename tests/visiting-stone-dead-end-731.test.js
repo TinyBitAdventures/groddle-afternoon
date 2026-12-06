@@ -28,7 +28,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=e494f924';
+} from '../public/js/street-ecology.js?v=e4f047f1';
 import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=a1226fa6';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 

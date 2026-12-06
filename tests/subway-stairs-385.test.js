@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { STATIONS, STATION_BOUNDS, STATION_FLOOR, STATION_STAIRS_LINE, SUBWAY_ART, stationArrival, stationFloorY, stationScreen } from '../public/js/subway.js?v=ac1783b0';
 import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8d5344ca';
 import { barriersScreen, platformsScreen, stuckWay } from '../public/js/street-model.js?v=c2032552';
-import { defaultArrival } from '../public/js/street-arrival.js?v=7b9e2179';
+import { defaultArrival } from '../public/js/street-arrival.js?v=b600d078';
 import { subwayFeature } from '../public/js/features/subway-feature.js?v=8dabbd9e';
 
 const PUB = join(import.meta.dirname, '..', 'public');
