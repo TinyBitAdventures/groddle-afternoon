@@ -34,7 +34,7 @@ import {
   treehouseQaAsk,
   treehouseSliceSave,
 } from '../treehouse.js?v=466bd82b';
-import { floorYAt, lotDoorSpot, lotLabelOf, quarterLot, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=81aad6ec';
+import { floorYAt, lotDoorSpot, lotLabelOf, quarterLot, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=4da195d4';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';

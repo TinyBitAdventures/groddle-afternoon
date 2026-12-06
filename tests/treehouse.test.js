@@ -63,14 +63,14 @@ const {
   treehouseSliceSave,
 } = await import('../public/js/treehouse.js?v=466bd82b');
 const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=8c42cc3c');
-const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=09b25df0');
+const { treehouseFeature, resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=d3f0b839');
 const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=e7da4f2b');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=28555b3b');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=066b6528');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=81aad6ec');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=4da195d4');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
 const { isDraftStreet, STREET_INDEX } = await import('../public/js/street-loader.js?v=27d96846');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');

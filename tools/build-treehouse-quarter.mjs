@@ -11,7 +11,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TREEHOUSE_QUARTER, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=81aad6ec';
+import { TREEHOUSE_QUARTER, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=4da195d4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const OUT = join(root, 'public', TREEHOUSE_QUARTER.file);
