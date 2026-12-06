@@ -81,6 +81,12 @@ describe('street extension data (public/assets/street-ext)', () => {
     }
   });
 
+  /** Hand ends that carry a sprite the name rules call a thing, on purpose: street, sprite, why. */
+  const HAND_THINGS = {
+    // Lane ext9: Penumbra's floor and ledge are the newxp black cover itself, not a shade at the end.
+    GIFM2QAIQ1C31JV: new Set(['newxpblack_blackcover_01a']),
+  };
+
   it('never copies a building, sign or other thing, nor a tree on a walking layer: nothing stands twice', () => {
     for (const tsid of checked) {
       const ext = extOf(tsid);
@@ -90,7 +96,8 @@ describe('street extension data (public/assets/street-ext)', () => {
         const li = street.layers.findIndex((l) => l.id === layerId);
         const far = (street.layers[li].z ?? li) < (street.layers[mz].z ?? mz);
         for (const d of decos) {
-          assert.ok(!OBJECT_NAME.test(d.sprite), `${tsid}: ${d.sprite} is a thing`);
+          const allowed = ext.made === 'hand' && HAND_THINGS[tsid]?.has(d.sprite);
+          assert.ok(allowed || !OBJECT_NAME.test(d.sprite), `${tsid}: ${d.sprite} is a thing`);
           if (!far) assert.ok(!TREE_NAME.test(d.sprite), `${tsid} ${layerId}: ${d.sprite} is a tree on a walking layer`);
         }
       }
