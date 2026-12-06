@@ -3,61 +3,63 @@
  * Region id -> its map background, upscaled and softened from the region's 150 x 91 thumbnail in
  * Tiny Speck's CC0 world-map file (glitch-overlays/world_map.fla, z_hub_maps_small/sm_*.jpg; G471):
  * x1 fills the 760 x 460 frame, x2 is the same at twice the size for Retina screens.
+ * `thumb`: that thumbnail; a hub that shows it in its map's corner draws this painting there
+ * instead (js/map-graph.js mapThumbArt, MAPTHUMB).
  * `repainted`: the region's painting was repainted for the remake from that thumbnail (G522,
  * provenance in tools/provenance/repainted-maps.json). `noThumb`: the region has no thumbnail, so
  * its repaint was made from its street layout (G569).
  * Provenance (symbol, sha256, recipe): assets/maps/art/bg/backgrounds.json.
  */
 export const HUB_MAP_BACKGROUNDS = Object.freeze({
-  '27': Object.freeze({ x1: 'assets/maps/art/bg/ix.webp', x2: 'assets/maps/art/bg/ix@2x.webp', repainted: true }), // Ix
+  '27': Object.freeze({ x1: 'assets/maps/art/bg/ix.webp', x2: 'assets/maps/art/bg/ix@2x.webp', thumb: 'assets/maps/art/thumbs/sm_ix.jpg', repainted: true }), // Ix
   '40': Object.freeze({ x1: 'assets/maps/art/bg/naraka.webp', x2: 'assets/maps/art/bg/naraka@2x.webp', repainted: true, noThumb: true }), // Naraka
   '50': Object.freeze({ x1: 'assets/maps/art/bg/ilmenskiecaverns.webp', x2: 'assets/maps/art/bg/ilmenskiecaverns@2x.webp', repainted: true, noThumb: true }), // Ilmenskie Caverns
-  '51': Object.freeze({ x1: 'assets/maps/art/bg/uralia.webp', x2: 'assets/maps/art/bg/uralia@2x.webp', repainted: true }), // Uralia
-  '56': Object.freeze({ x1: 'assets/maps/art/bg/groddleforest.webp', x2: 'assets/maps/art/bg/groddleforest@2x.webp', repainted: true }), // Groddle Forest
-  '58': Object.freeze({ x1: 'assets/maps/art/bg/groddlemeadow.webp', x2: 'assets/maps/art/bg/groddlemeadow@2x.webp', repainted: true }), // Groddle Meadow
-  '63': Object.freeze({ x1: 'assets/maps/art/bg/shimlamirch.webp', x2: 'assets/maps/art/bg/shimlamirch@2x.webp', repainted: true }), // Shimla Mirch
-  '64': Object.freeze({ x1: 'assets/maps/art/bg/groddleheights.webp', x2: 'assets/maps/art/bg/groddleheights@2x.webp', repainted: true }), // Groddle Heights
+  '51': Object.freeze({ x1: 'assets/maps/art/bg/uralia.webp', x2: 'assets/maps/art/bg/uralia@2x.webp', thumb: 'assets/maps/art/thumbs/sm_uralia.jpg', repainted: true }), // Uralia
+  '56': Object.freeze({ x1: 'assets/maps/art/bg/groddleforest.webp', x2: 'assets/maps/art/bg/groddleforest@2x.webp', thumb: 'assets/maps/art/thumbs/sm_groddleforest.jpg', repainted: true }), // Groddle Forest
+  '58': Object.freeze({ x1: 'assets/maps/art/bg/groddlemeadow.webp', x2: 'assets/maps/art/bg/groddlemeadow@2x.webp', thumb: 'assets/maps/art/thumbs/sm_groddlemeadow.jpg', repainted: true }), // Groddle Meadow
+  '63': Object.freeze({ x1: 'assets/maps/art/bg/shimlamirch.webp', x2: 'assets/maps/art/bg/shimlamirch@2x.webp', thumb: 'assets/maps/art/thumbs/sm_shimlamirch.jpg', repainted: true }), // Shimla Mirch
+  '64': Object.freeze({ x1: 'assets/maps/art/bg/groddleheights.webp', x2: 'assets/maps/art/bg/groddleheights@2x.webp', thumb: 'assets/maps/art/thumbs/sm_groddleheights.jpg', repainted: true }), // Groddle Heights
   '66': Object.freeze({ x1: 'assets/maps/art/bg/theseams.webp', x2: 'assets/maps/art/bg/theseams@2x.webp', repainted: true, noThumb: true }), // The Seams
-  '71': Object.freeze({ x1: 'assets/maps/art/bg/jethimadh.webp', x2: 'assets/maps/art/bg/jethimadh@2x.webp', repainted: true }), // Jethimadh
-  '72': Object.freeze({ x1: 'assets/maps/art/bg/chakraphool.webp', x2: 'assets/maps/art/bg/chakraphool@2x.webp', repainted: true }), // Chakra Phool
-  '75': Object.freeze({ x1: 'assets/maps/art/bg/bortola.webp', x2: 'assets/maps/art/bg/bortola@2x.webp', repainted: true }), // Bortola
-  '76': Object.freeze({ x1: 'assets/maps/art/bg/alakol.webp', x2: 'assets/maps/art/bg/alakol@2x.webp', repainted: true }), // Alakol
+  '71': Object.freeze({ x1: 'assets/maps/art/bg/jethimadh.webp', x2: 'assets/maps/art/bg/jethimadh@2x.webp', thumb: 'assets/maps/art/thumbs/sm_jethimadh.jpg', repainted: true }), // Jethimadh
+  '72': Object.freeze({ x1: 'assets/maps/art/bg/chakraphool.webp', x2: 'assets/maps/art/bg/chakraphool@2x.webp', thumb: 'assets/maps/art/thumbs/sm_chakraphool.jpg', repainted: true }), // Chakra Phool
+  '75': Object.freeze({ x1: 'assets/maps/art/bg/bortola.webp', x2: 'assets/maps/art/bg/bortola@2x.webp', thumb: 'assets/maps/art/thumbs/sm_bortola.jpg', repainted: true }), // Bortola
+  '76': Object.freeze({ x1: 'assets/maps/art/bg/alakol.webp', x2: 'assets/maps/art/bg/alakol@2x.webp', thumb: 'assets/maps/art/thumbs/sm_alakol.jpg', repainted: true }), // Alakol
   '78': Object.freeze({ x1: 'assets/maps/art/bg/ilmenskiedeeps.webp', x2: 'assets/maps/art/bg/ilmenskiedeeps@2x.webp', repainted: true, noThumb: true }), // Ilmenskie Deeps
-  '85': Object.freeze({ x1: 'assets/maps/art/bg/kajuu.webp', x2: 'assets/maps/art/bg/kajuu@2x.webp', repainted: true }), // Kajuu
-  '86': Object.freeze({ x1: 'assets/maps/art/bg/baqala.webp', x2: 'assets/maps/art/bg/baqala@2x.webp', repainted: true }), // Baqala
-  '88': Object.freeze({ x1: 'assets/maps/art/bg/karnata.webp', x2: 'assets/maps/art/bg/karnata@2x.webp', repainted: true }), // Karnata
-  '89': Object.freeze({ x1: 'assets/maps/art/bg/andra.webp', x2: 'assets/maps/art/bg/andra@2x.webp', repainted: true }), // Andra
-  '90': Object.freeze({ x1: 'assets/maps/art/bg/choru.webp', x2: 'assets/maps/art/bg/choru@2x.webp', repainted: true }), // Choru
-  '91': Object.freeze({ x1: 'assets/maps/art/bg/zhambu.webp', x2: 'assets/maps/art/bg/zhambu@2x.webp', repainted: true }), // Zhambu
-  '92': Object.freeze({ x1: 'assets/maps/art/bg/tamila.webp', x2: 'assets/maps/art/bg/tamila@2x.webp', repainted: true }), // Tamila
-  '93': Object.freeze({ x1: 'assets/maps/art/bg/salatu.webp', x2: 'assets/maps/art/bg/salatu@2x.webp', repainted: true }), // Salatu
-  '95': Object.freeze({ x1: 'assets/maps/art/bg/xalanga.webp', x2: 'assets/maps/art/bg/xalanga@2x.webp', repainted: true }), // Xalanga
-  '97': Object.freeze({ x1: 'assets/maps/art/bg/muufo.webp', x2: 'assets/maps/art/bg/muufo@2x.webp', repainted: true }), // Muufo
-  '98': Object.freeze({ x1: 'assets/maps/art/bg/besara.webp', x2: 'assets/maps/art/bg/besara@2x.webp', repainted: true }), // Besara
-  '99': Object.freeze({ x1: 'assets/maps/art/bg/kalavana.webp', x2: 'assets/maps/art/bg/kalavana@2x.webp', repainted: true }), // Kalavana
-  '100': Object.freeze({ x1: 'assets/maps/art/bg/vantalu.webp', x2: 'assets/maps/art/bg/vantalu@2x.webp', repainted: true }), // Vantalu
-  '101': Object.freeze({ x1: 'assets/maps/art/bg/aranna.webp', x2: 'assets/maps/art/bg/aranna@2x.webp', repainted: true }), // Aranna
-  '102': Object.freeze({ x1: 'assets/maps/art/bg/ormonos.webp', x2: 'assets/maps/art/bg/ormonos@2x.webp', repainted: true }), // Ormonos
-  '105': Object.freeze({ x1: 'assets/maps/art/bg/lida.webp', x2: 'assets/maps/art/bg/lida@2x.webp', repainted: true }), // Lida
-  '106': Object.freeze({ x1: 'assets/maps/art/bg/pollokoo.webp', x2: 'assets/maps/art/bg/pollokoo@2x.webp', repainted: true }), // Pollokoo
-  '107': Object.freeze({ x1: 'assets/maps/art/bg/callopee.webp', x2: 'assets/maps/art/bg/callopee@2x.webp', repainted: true }), // Callopee
-  '109': Object.freeze({ x1: 'assets/maps/art/bg/rasana.webp', x2: 'assets/maps/art/bg/rasana@2x.webp', repainted: true }), // Rasana
-  '110': Object.freeze({ x1: 'assets/maps/art/bg/massadoe.webp', x2: 'assets/maps/art/bg/massadoe@2x.webp', repainted: true }), // Massadoe
-  '112': Object.freeze({ x1: 'assets/maps/art/bg/brillah.webp', x2: 'assets/maps/art/bg/brillah@2x.webp', repainted: true }), // Brillah
-  '113': Object.freeze({ x1: 'assets/maps/art/bg/tahli.webp', x2: 'assets/maps/art/bg/tahli@2x.webp', repainted: true }), // Tahli
-  '114': Object.freeze({ x1: 'assets/maps/art/bg/firozi.webp', x2: 'assets/maps/art/bg/firozi@2x.webp', repainted: true }), // Firozi
-  '116': Object.freeze({ x1: 'assets/maps/art/bg/haraiva.webp', x2: 'assets/maps/art/bg/haraiva@2x.webp', repainted: true }), // Haraiva
-  '119': Object.freeze({ x1: 'assets/maps/art/bg/folivoria.webp', x2: 'assets/maps/art/bg/folivoria@2x.webp', repainted: true }), // Folivoria
-  '120': Object.freeze({ x1: 'assets/maps/art/bg/cauda.webp', x2: 'assets/maps/art/bg/cauda@2x.webp', repainted: true }), // Cauda
-  '121': Object.freeze({ x1: 'assets/maps/art/bg/sura.webp', x2: 'assets/maps/art/bg/sura@2x.webp', repainted: true }), // Sura
-  '123': Object.freeze({ x1: 'assets/maps/art/bg/fenneq.webp', x2: 'assets/maps/art/bg/fenneq@2x.webp', repainted: true }), // Fenneq
-  '126': Object.freeze({ x1: 'assets/maps/art/bg/roobrik.webp', x2: 'assets/maps/art/bg/roobrik@2x.webp', repainted: true }), // Roobrik
-  '128': Object.freeze({ x1: 'assets/maps/art/bg/balzare.webp', x2: 'assets/maps/art/bg/balzare@2x.webp', repainted: true }), // Balzare
-  '131': Object.freeze({ x1: 'assets/maps/art/bg/haoma.webp', x2: 'assets/maps/art/bg/haoma@2x.webp', repainted: true }), // Haoma
-  '133': Object.freeze({ x1: 'assets/maps/art/bg/kloro.webp', x2: 'assets/maps/art/bg/kloro@2x.webp', repainted: true }), // Kloro
-  '136': Object.freeze({ x1: 'assets/maps/art/bg/jal.webp', x2: 'assets/maps/art/bg/jal@2x.webp', repainted: true }), // Jal
-  '137': Object.freeze({ x1: 'assets/maps/art/bg/nottis.webp', x2: 'assets/maps/art/bg/nottis@2x.webp', repainted: true }), // Nottis
-  '140': Object.freeze({ x1: 'assets/maps/art/bg/samudra.webp', x2: 'assets/maps/art/bg/samudra@2x.webp', repainted: true }), // Samudra
-  '141': Object.freeze({ x1: 'assets/maps/art/bg/drifa.webp', x2: 'assets/maps/art/bg/drifa@2x.webp', repainted: true }), // Drifa
-  '143': Object.freeze({ x1: 'assets/maps/art/bg/vortex.webp', x2: 'assets/maps/art/bg/vortex@2x.webp', repainted: true }), // Vortex of Random
+  '85': Object.freeze({ x1: 'assets/maps/art/bg/kajuu.webp', x2: 'assets/maps/art/bg/kajuu@2x.webp', thumb: 'assets/maps/art/thumbs/sm_kajuu.jpg', repainted: true }), // Kajuu
+  '86': Object.freeze({ x1: 'assets/maps/art/bg/baqala.webp', x2: 'assets/maps/art/bg/baqala@2x.webp', thumb: 'assets/maps/art/thumbs/sm_baqala.jpg', repainted: true }), // Baqala
+  '88': Object.freeze({ x1: 'assets/maps/art/bg/karnata.webp', x2: 'assets/maps/art/bg/karnata@2x.webp', thumb: 'assets/maps/art/thumbs/sm_karnata.jpg', repainted: true }), // Karnata
+  '89': Object.freeze({ x1: 'assets/maps/art/bg/andra.webp', x2: 'assets/maps/art/bg/andra@2x.webp', thumb: 'assets/maps/art/thumbs/sm_andra.jpg', repainted: true }), // Andra
+  '90': Object.freeze({ x1: 'assets/maps/art/bg/choru.webp', x2: 'assets/maps/art/bg/choru@2x.webp', thumb: 'assets/maps/art/thumbs/sm_choru.jpg', repainted: true }), // Choru
+  '91': Object.freeze({ x1: 'assets/maps/art/bg/zhambu.webp', x2: 'assets/maps/art/bg/zhambu@2x.webp', thumb: 'assets/maps/art/thumbs/sm_zhambu.jpg', repainted: true }), // Zhambu
+  '92': Object.freeze({ x1: 'assets/maps/art/bg/tamila.webp', x2: 'assets/maps/art/bg/tamila@2x.webp', thumb: 'assets/maps/art/thumbs/sm_tamila.jpg', repainted: true }), // Tamila
+  '93': Object.freeze({ x1: 'assets/maps/art/bg/salatu.webp', x2: 'assets/maps/art/bg/salatu@2x.webp', thumb: 'assets/maps/art/thumbs/sm_salatu.jpg', repainted: true }), // Salatu
+  '95': Object.freeze({ x1: 'assets/maps/art/bg/xalanga.webp', x2: 'assets/maps/art/bg/xalanga@2x.webp', thumb: 'assets/maps/art/thumbs/sm_xalanga.jpg', repainted: true }), // Xalanga
+  '97': Object.freeze({ x1: 'assets/maps/art/bg/muufo.webp', x2: 'assets/maps/art/bg/muufo@2x.webp', thumb: 'assets/maps/art/thumbs/sm_muufo.jpg', repainted: true }), // Muufo
+  '98': Object.freeze({ x1: 'assets/maps/art/bg/besara.webp', x2: 'assets/maps/art/bg/besara@2x.webp', thumb: 'assets/maps/art/thumbs/sm_besara.jpg', repainted: true }), // Besara
+  '99': Object.freeze({ x1: 'assets/maps/art/bg/kalavana.webp', x2: 'assets/maps/art/bg/kalavana@2x.webp', thumb: 'assets/maps/art/thumbs/sm_kalavana.jpg', repainted: true }), // Kalavana
+  '100': Object.freeze({ x1: 'assets/maps/art/bg/vantalu.webp', x2: 'assets/maps/art/bg/vantalu@2x.webp', thumb: 'assets/maps/art/thumbs/sm_vantalu.jpg', repainted: true }), // Vantalu
+  '101': Object.freeze({ x1: 'assets/maps/art/bg/aranna.webp', x2: 'assets/maps/art/bg/aranna@2x.webp', thumb: 'assets/maps/art/thumbs/sm_aranna.jpg', repainted: true }), // Aranna
+  '102': Object.freeze({ x1: 'assets/maps/art/bg/ormonos.webp', x2: 'assets/maps/art/bg/ormonos@2x.webp', thumb: 'assets/maps/art/thumbs/sm_ormonos.jpg', repainted: true }), // Ormonos
+  '105': Object.freeze({ x1: 'assets/maps/art/bg/lida.webp', x2: 'assets/maps/art/bg/lida@2x.webp', thumb: 'assets/maps/art/thumbs/sm_lida.jpg', repainted: true }), // Lida
+  '106': Object.freeze({ x1: 'assets/maps/art/bg/pollokoo.webp', x2: 'assets/maps/art/bg/pollokoo@2x.webp', thumb: 'assets/maps/art/thumbs/sm_pollokoo.jpg', repainted: true }), // Pollokoo
+  '107': Object.freeze({ x1: 'assets/maps/art/bg/callopee.webp', x2: 'assets/maps/art/bg/callopee@2x.webp', thumb: 'assets/maps/art/thumbs/sm_callopee.jpg', repainted: true }), // Callopee
+  '109': Object.freeze({ x1: 'assets/maps/art/bg/rasana.webp', x2: 'assets/maps/art/bg/rasana@2x.webp', thumb: 'assets/maps/art/thumbs/sm_rasana.jpg', repainted: true }), // Rasana
+  '110': Object.freeze({ x1: 'assets/maps/art/bg/massadoe.webp', x2: 'assets/maps/art/bg/massadoe@2x.webp', thumb: 'assets/maps/art/thumbs/sm_massadoe.jpg', repainted: true }), // Massadoe
+  '112': Object.freeze({ x1: 'assets/maps/art/bg/brillah.webp', x2: 'assets/maps/art/bg/brillah@2x.webp', thumb: 'assets/maps/art/thumbs/sm_brillah.jpg', repainted: true }), // Brillah
+  '113': Object.freeze({ x1: 'assets/maps/art/bg/tahli.webp', x2: 'assets/maps/art/bg/tahli@2x.webp', thumb: 'assets/maps/art/thumbs/sm_tahli.jpg', repainted: true }), // Tahli
+  '114': Object.freeze({ x1: 'assets/maps/art/bg/firozi.webp', x2: 'assets/maps/art/bg/firozi@2x.webp', thumb: 'assets/maps/art/thumbs/sm_firozi.jpg', repainted: true }), // Firozi
+  '116': Object.freeze({ x1: 'assets/maps/art/bg/haraiva.webp', x2: 'assets/maps/art/bg/haraiva@2x.webp', thumb: 'assets/maps/art/thumbs/sm_haraiva.jpg', repainted: true }), // Haraiva
+  '119': Object.freeze({ x1: 'assets/maps/art/bg/folivoria.webp', x2: 'assets/maps/art/bg/folivoria@2x.webp', thumb: 'assets/maps/art/thumbs/sm_folivoria.jpg', repainted: true }), // Folivoria
+  '120': Object.freeze({ x1: 'assets/maps/art/bg/cauda.webp', x2: 'assets/maps/art/bg/cauda@2x.webp', thumb: 'assets/maps/art/thumbs/sm_cauda.jpg', repainted: true }), // Cauda
+  '121': Object.freeze({ x1: 'assets/maps/art/bg/sura.webp', x2: 'assets/maps/art/bg/sura@2x.webp', thumb: 'assets/maps/art/thumbs/sm_sura.jpg', repainted: true }), // Sura
+  '123': Object.freeze({ x1: 'assets/maps/art/bg/fenneq.webp', x2: 'assets/maps/art/bg/fenneq@2x.webp', thumb: 'assets/maps/art/thumbs/sm_fenneq.jpg', repainted: true }), // Fenneq
+  '126': Object.freeze({ x1: 'assets/maps/art/bg/roobrik.webp', x2: 'assets/maps/art/bg/roobrik@2x.webp', thumb: 'assets/maps/art/thumbs/sm_roobrik.jpg', repainted: true }), // Roobrik
+  '128': Object.freeze({ x1: 'assets/maps/art/bg/balzare.webp', x2: 'assets/maps/art/bg/balzare@2x.webp', thumb: 'assets/maps/art/thumbs/sm_balzare.jpg', repainted: true }), // Balzare
+  '131': Object.freeze({ x1: 'assets/maps/art/bg/haoma.webp', x2: 'assets/maps/art/bg/haoma@2x.webp', thumb: 'assets/maps/art/thumbs/sm_haoma.jpg', repainted: true }), // Haoma
+  '133': Object.freeze({ x1: 'assets/maps/art/bg/kloro.webp', x2: 'assets/maps/art/bg/kloro@2x.webp', thumb: 'assets/maps/art/thumbs/sm_kloro.jpg', repainted: true }), // Kloro
+  '136': Object.freeze({ x1: 'assets/maps/art/bg/jal.webp', x2: 'assets/maps/art/bg/jal@2x.webp', thumb: 'assets/maps/art/thumbs/sm_jal.jpg', repainted: true }), // Jal
+  '137': Object.freeze({ x1: 'assets/maps/art/bg/nottis.webp', x2: 'assets/maps/art/bg/nottis@2x.webp', thumb: 'assets/maps/art/thumbs/sm_nottis.jpg', repainted: true }), // Nottis
+  '140': Object.freeze({ x1: 'assets/maps/art/bg/samudra.webp', x2: 'assets/maps/art/bg/samudra@2x.webp', thumb: 'assets/maps/art/thumbs/sm_samudra.jpg', repainted: true }), // Samudra
+  '141': Object.freeze({ x1: 'assets/maps/art/bg/drifa.webp', x2: 'assets/maps/art/bg/drifa@2x.webp', thumb: 'assets/maps/art/thumbs/sm_drifa.jpg', repainted: true }), // Drifa
+  '143': Object.freeze({ x1: 'assets/maps/art/bg/vortex.webp', x2: 'assets/maps/art/bg/vortex@2x.webp', thumb: 'assets/maps/art/thumbs/sm_vortex.jpg', repainted: true }), // Vortex of Random
 });

@@ -5,7 +5,7 @@
  */
 
 import { listMapDestinations, planTravel, resolveLoadedTsid, tsidAliases } from './travel.js?v=7fd6e363';
-import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=d6a23c90';
+import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
@@ -149,6 +149,22 @@ export function isPlaceholderMap(bg) {
  *   street stands now (game.js streetShrineGiant: its ecology row as enterStreet reads it, a built
  *   street upgrade's own Giant included), so the icon says what the street shows; '' for none.
  */
+/** MAPTHUMB: world-map thumb path -> the region painting made from it (hub-map-backgrounds.js `thumb`). */
+const THUMB_PAINTINGS = new Map(Object.values(HUB_MAP_BACKGROUNDS).filter((b) => b.thumb).map((b) => [b.thumb, b]));
+
+/**
+ * MAPTHUMB (Austin 2026-12-06: "The small thumbnail map here is blurry"): the picture a hub's corner
+ * thumb draws (pure). The 150 x 91 world-map thumb was blown up to about 280 x 170 CSS px on a 2x
+ * screen; the region's painting (tools/map-backgrounds/build.mjs) was made from that thumb and frames
+ * the same view, so the corner draws it, picked like the map's own painting: the 760 x 460 file at
+ * 1x, the 1520 x 920 one on a Retina screen. A thumb with no painting keeps itself.
+ */
+export function mapThumbArt(thumbLocal, dpr = Number(globalThis.devicePixelRatio) || 1) {
+  const art = THUMB_PAINTINGS.get(String(thumbLocal || ''));
+  if (!art) return String(thumbLocal || '');
+  return dpr > 1 ? art.x2 : art.x1;
+}
+
 export function buildHubMapView(hubData, currentTsid, streetIndex = {}, { shrineAt = null } = {}) {
   const available = Object.keys(streetIndex || {});
   const mapW = hubData.mapW || 760;
@@ -237,6 +253,8 @@ export function buildHubMapView(hubData, currentTsid, streetIndex = {}, { shrine
   const bgSoft = soft ? (dpr > 1 ? soft.x2 : soft.x1) : '';
   // MAPSIZE: the Retina file too, which a 1x screen takes once the Map draws past 760 x 460 (game.js fitMapCanvas).
   const bgSoftHi = soft ? soft.x2 : '';
+  // MAPTHUMB (Austin 2026-12-06): a hub that shows the thumb in its corner draws the painting made from it.
+  const thumbArt = thumbLocal ? mapThumbArt(thumbLocal, dpr) : '';
   // G522: the region's painting was repainted for the remake from its thumbnail (tools/provenance/repainted-maps.json).
   const bgRepainted = Boolean(soft?.repainted);
   // G569: 40 hubs (Underground Puzzles, Abbasid, Old Groddle Forest, the POLs, Party Locations,
@@ -254,6 +272,7 @@ export function buildHubMapView(hubData, currentTsid, streetIndex = {}, { shrine
     bgLocal,
     fgLocal,
     thumbLocal,
+    thumbArt,
     bgSoft,
     bgSoftHi,
     bgRepainted,
@@ -924,10 +943,11 @@ export function renderHubMapSvg(view) {
     parts.push(
       `<path class="map-hill" d="M0,${h} L0,${h - 70} Q180,${h - 100} 360,${h - 60} T760,${h - 80} L760,${h} Z" fill="#8a7a55" opacity="0.5"/>`
     );
-    // World-map thumb (150×91) as corner identity when full painting missing
+    // World-map thumb (150×91) as corner identity when full painting missing; MAPTHUMB: drawn from the
+    // region's painting made from it (view.thumbArt, mapThumbArt), keyed like the map's other art.
     if (view.thumbLocal) {
       parts.push(
-        `<image class="map-thumb" href="${escapeXml(view.thumbLocal)}" x="${w - 168}" y="12" width="150" height="91" opacity="0.92"/>`
+        `<image class="map-thumb" href="${escapeXml(keyedArt(view.thumbArt || view.thumbLocal))}" x="${w - 168}" y="12" width="150" height="91" preserveAspectRatio="none" opacity="0.92"/>`
       );
       parts.push(
         `<rect x="${w - 168}" y="12" width="150" height="91" fill="none" stroke="#5a5040" stroke-width="2" opacity="0.6"/>`

@@ -30,7 +30,7 @@ import {
   renderHubMapSvg,
   SUBWAY_ICON_NUDGE,
   youBox,
-} from '../public/js/map-graph.js?v=98780cef';
+} from '../public/js/map-graph.js?v=168e0447';
 import { mapIconStep, mapIconTipPlace } from '../public/js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { selectVendorProfile } from '../public/js/vendor.js?v=0b9b7ef0';
 import { CLASSIC_ART } from '../public/js/classic/classic-art.js?v=37201593';
