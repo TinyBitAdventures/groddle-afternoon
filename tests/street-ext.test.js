@@ -439,6 +439,15 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.equal(verdict(tinted).pass, true, 'a few new pixels are no class');
   });
 
+  it('sweeps party spaces and streets with a teleporter at the end (PARTY SPACES, STAND CLEAR, lane ext7)', () => {
+    // A party space sends anyone without a party back, and a walk-in teleporter at the end took the
+    // avatar to another street: the sweep waited for a camera that never came (21 never checked).
+    const src = readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8');
+    assert.match(src, /partydemo=\$\{party\.id\}/);
+    assert.match(src, /STAND_BACK = Object\.freeze\(\[30, 180, 330\]\)/);
+    assert.match(src, /if \(now && now !== t\) return 'gone';/);
+  });
+
   it('gates the Social rail screen (#993: a dark block past the end showed only with the drawer as its rail)', () => {
     assert.ok(GATE_SCREENS.includes('rail'));
     // The sweep's preset (tools/edge-sweep/sweep.mjs runs a sweep when imported: read as text).
