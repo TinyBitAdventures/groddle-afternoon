@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1094,
-  "sharp": 1091
+  "items": 1096,
+  "sharp": 1093
  },
  "imagination": {
   "total": 275,
@@ -2801,9 +2801,34 @@
   "deployed": "2026-12-05"
  },
  "git": {
-  "commits": 5355,
+  "commits": 5363,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Moved shrines, rocks and nodes keep off the front art, the trees and the Piggies' ground"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Rocks and nodes no longer stand on each other or in a Street Spirit's walk"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Shrines stand on flat ground, never tilted on a slope or a trunk top"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "\"A too-guilty mind\" shows the Tree Poison bottle, not a blank chip"
+   },
+   {
+    "date": "2026-12-05",
+    "kind": "fix",
+    "text": "Sniffing or tasting a Piggy Plop shows its line on screen"
+   },
    {
     "date": "2026-12-05",
     "kind": "fix",
@@ -2878,34 +2903,9 @@
     "date": "2026-12-05",
     "kind": "improve",
     "text": "Sharper station signs and Subway Map, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "improve",
-    "text": "Sharper subway car ads, redrawn from their vectors at 4x"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A house entered while the window waits on Play here keeps its floor and machines"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A player's home-street house has no plaque by its door; only staff houses show the Staff one"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "The phantom's heartbeat plays as loud as Glitch played it (#1022)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "Roof hatches in flat-roofed houses too, and out onto the roof with no frame at the door (#1008, #1009)"
    }
   ]
  },
  "tests": 1979,
- "generatedAt": "2026-12-05"
+ "generatedAt": "2026-12-06"
 }
