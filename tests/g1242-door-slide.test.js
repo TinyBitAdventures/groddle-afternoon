@@ -23,9 +23,9 @@ import {
   expandHouseFloors,
   slideDoor,
   unexpandHouseFloors,
-} from '../public/js/home-floors.js?v=98a7792b';
-import { createHomeDecorState, placeFurniture, placementSpan, furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=e631d695';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
+} from '../public/js/home-floors.js?v=00819679';
+import { createHomeDecorState, placeFurniture, placementSpan, furnitureSize, interiorWidth } from '../public/js/home-decor.js?v=ff10b017';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=3710dcd3';
 
 const GLITCH = join(homedir(), 'Documents/glitch-audit');
 const read = (f) => (existsSync(join(GLITCH, f)) ? readFileSync(join(GLITCH, f), 'utf8') : null);

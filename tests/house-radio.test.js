@@ -33,23 +33,23 @@ import {
   houseRadioRowState,
   normalizeHouseRadio,
   visitHouseRadio,
-} from '../public/js/house-radio.js?v=7e21b4b7';
-import { radioPlaylist } from '../public/js/vine-radio.js?v=2332f989';
+} from '../public/js/house-radio.js?v=02c9de94';
+import { radioPlaylist } from '../public/js/vine-radio.js?v=858eca19';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
-import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=e631d695';
+import { createHomeDecorState, displayRefusal, furnitureDef, isFurniture, listPlaceable, placeFurniture } from '../public/js/home-decor.js?v=ff10b017';
 import { furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=72ba596c';
-import { validateHouseFile } from '../public/js/house-file.js?v=4999dc79';
+import { validateHouseFile } from '../public/js/house-file.js?v=dce00d55';
 import { untradeableReason, addToGoods } from '../public/js/trade.js?v=79c6ea5b';
 import { giveReason, boxReason } from '../public/js/gifts.js?v=5e86404e';
 import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../public/js/mailbox.js?v=40209326';
 import { shareReason } from '../public/js/drops-mp.js?v=c7521e7f';
-import { canSellClass } from '../public/js/home-street-mp.js?v=11a4f1b5';
+import { canSellClass } from '../public/js/home-street-mp.js?v=8add50ff';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=0b9b7ef0';
 import { auctionable } from '../public/js/auctions.js?v=8067c85f';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=07ae11e7';
-import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=2332f989';
+import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=3710dcd3';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=91a212d8';
+import { RADIO_PANEL_ID } from '../public/js/vine-radio.js?v=858eca19';
 import { page } from './social-fake-dom.js';
 
 const root = join(import.meta.dirname, '..');
@@ -166,7 +166,7 @@ describe('2. every house floor and the back yard, never the Tower', () => {
 
   it('homes-feature tells a house floor from a Tower floor by the room being entered (asked mid-build)', () => {
     const src = read('public/js/features/homes-feature.js');
-    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const here = engine\.streetTsid === HOME_INTERIOR_TSID && !tower;/);
+    assert.match(src, /const tower = towerApi\.currentFloor\(\) != null;\n\s+const apartment = engine\.streetTsid === APARTMENT_TSID;\n\s+const here = \(engine\.streetTsid === HOME_INTERIOR_TSID && !tower\) \|\| apartment;/);
   });
 
   it('its owner\'s menu is Stop (Play when off), Choose music, Examine; Stop and Play keep the switch', () => {
@@ -258,8 +258,8 @@ describe('4. placing it in Decorate', () => {
   it('is never placed on a Tower floor, and a Tower floor\'s tray leaves it out', () => {
     const src = read('public/js/features/homes-feature.js');
     assert.match(src, /if \(classTsid === HOUSE_RADIO_CLASS && inTower\(\)\) \{\n\s+engine\.toast\?\.\(HOUSE_RADIO_TEXT\.towerNo, 2600\);\n\s+return;/);
-    // (nor in your apartment, js/apartment.js)
-    assert.match(src, /filter\(\(row\) => !\(\(inTower\(\) \|\| inApartment\(\)\) && row\.classTsid === HOUSE_RADIO_CLASS\)/);
+    // (#995: your apartment's tray offers it: tests/apartment-radio-995.test.js)
+    assert.match(src, /filter\(\(row\) => !\(inTower\(\) && row\.classTsid === HOUSE_RADIO_CLASS\)/);
   });
 
   it('a house file cannot make one', () => {
@@ -287,7 +287,7 @@ describe('5. visitors let in hear it on every floor; their switch covers the who
     // Upstairs counts too: it plays on every floor wherever it stands.
     assert.ok(visitHouseRadio({ ...view, decor: { ...view.decor, placed: [] }, floors: { upper: [{ placed: view.decor.placed }] } }));
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner \}\) : null,/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
     assert.match(read('public/game.js'), /houseRadio: scene\.houseRadio \|\| null,/);
   });
 

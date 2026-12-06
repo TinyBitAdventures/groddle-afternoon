@@ -7,6 +7,8 @@
  *   plays, notes drift up from it and a small label names the music; stopped, it stands still.
  * - The owner's menu: Stop (Play when stopped), Choose music, Next track, Examine. A visitor's: Hear
  *   street music instead (just for them, on this visit; then Hear the radio) and Examine.
+ * - #995: the House Radio stands in your apartment too (placed in Decorate) and plays there, for you
+ *   and the visitors let into the apartment, as in the house (js/house-radio.js).
  * - Choose music: a side sheet of the panel shell (on the left in Modern, a bottom sheet on a phone
  *   through the phone layout, a 2012 window in Classic: css/classic.css lists #vine-radio-panel with
  *   the other windows), tabs Regions, Theme tracks and Musicblocks, Street style music first. Listen
@@ -36,8 +38,8 @@ import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=9ce783b7';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=ef8f4f7d';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=be6da670';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=3710dcd3';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -56,7 +58,7 @@ import {
   radioSubtitle,
   radioBlocks,
   radioUnlocks,
-} from '../vine-radio.js?v=2332f989';
+} from '../vine-radio.js?v=858eca19';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import {
   HOUSE_RADIO_ART,
@@ -69,11 +71,13 @@ import {
   houseRadioPick,
   houseRadioRowState,
   visitHouseRadio,
-} from '../house-radio.js?v=7e21b4b7';
+} from '../house-radio.js?v=02c9de94';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
 const HOME_INTERIOR_TSID = 'RH_HOME_INT';
+/** #995 (I374): your apartment; the House Radio plays there when it stands there, as in the house. */
+const HOME_APARTMENT_TSID = 'RH_HOME_APT';
 /** #782: the House Radio's leaf sway while it plays (radians of skew, and the period). */
 const SWAY = Object.freeze({ skew: 0.03, periodMs: 2400 });
 const SCAN_MS = 400;
@@ -116,9 +120,9 @@ const now = () => Date.now();
 const isOwner = (here) => here?.mode === 'own' || here?.mode === 'house';
 const isVisitor = (here) => here?.mode === 'visit' || here?.mode === 'housevisit';
 const isHouse = (here) => here?.mode === 'house' || here?.mode === 'housevisit';
-/** A visit's home: its street scene's tsid (its house floors and Tower floors add _IN<n> / _T<n>). */
+/** A visit's home: its street scene's tsid (its house floors, Tower floors and apartment add _IN<n> / _T<n> / _APT). */
 export function visitHomeKey(tsid) {
-  return String(tsid || '').replace(/_(IN|T)\d*$/, '');
+  return String(tsid || '').replace(/_(IN\d*|T\d*|APT)$/, '');
 }
 /** #782: this visitor chose street music for this visit (the whole visit: street, house, Tower). */
 function visitOptedOut(engine) {
@@ -172,8 +176,9 @@ function radioHere(engine, street = engine?.street) {
     const at = visit && visit.tsid === street.tsid ? visit : null;
     return { mode: 'visit', state: normalizeRadioState(street.homeRadio.state), owner: street.homeRadio.owner, x: at?.x, y: at?.y };
   }
-  // #782: the House Radio, in your own house or in a house you visit.
-  if ((street?.tsid || engine?.streetTsid) === HOME_INTERIOR_TSID) return houseHere(engine);
+  // #782: the House Radio, in your own house or in a house you visit; #995 or your own apartment, or one you visit.
+  const room = street?.tsid || engine?.streetTsid;
+  if (room === HOME_INTERIOR_TSID || room === HOME_APARTMENT_TSID) return houseHere(engine);
   if (street?.houseRadio) return houseVisitHere(engine, street);
   return null;
 }
@@ -188,7 +193,7 @@ function houseHere(engine) {
   const h = engine?.query?.('homeHouseRadio', engine);
   if (!h || !h.owned || !h.here) return null;
   const res = houseRadioPick({ house: h.state, placed: h.placed, street: h.street, streetOut: h.streetOut });
-  return { mode: 'house', house: h.state, placed: h.placed, res, state: houseState(res), piece: h.piece, streetQuiet: !houseRadioPick({ house: { ...h.state, on: true, pick: SAME_AS_STREET }, placed: true, street: h.street, streetOut: h.streetOut }) };
+  return { mode: 'house', house: h.state, placed: h.placed, apartment: h.apartment === true, res, state: houseState(res), piece: h.piece, streetQuiet: !houseRadioPick({ house: { ...h.state, on: true, pick: SAME_AS_STREET }, placed: true, street: h.street, streetOut: h.streetOut }) };
 }
 
 /** #782: a visited house's House Radio (the scene carries it, js/house-radio.js visitHouseRadio), or null. */
@@ -855,7 +860,7 @@ function renderBuy(engine) {
   if (state === 'offer') title.append(el('span', { class: 'vr-buy-new' }, HOUSE_RADIO_TEXT.rowNew));
   title.append(el('strong', {}, HOUSE_RADIO_TEXT.name));
   if (state === 'offer') title.append(currantsEl(HOUSE_RADIO_PRICE, 'vr-buy-price'));
-  text.append(title, el('span', { class: 'vr-buy-lead' }, state === 'offer' ? HOUSE_RADIO_TEXT.rowLead : state === 'bought' ? HOUSE_RADIO_TEXT.bought : HOUSE_RADIO_TEXT.owned));
+  text.append(title, el('span', { class: 'vr-buy-lead' }, state === 'offer' ? HOUSE_RADIO_TEXT.rowLead : state === 'bought' ? HOUSE_RADIO_TEXT.bought : info.where === 'apartment' ? HOUSE_RADIO_TEXT.ownedApartment : HOUSE_RADIO_TEXT.owned));
   const act = el('div', { class: 'vr-buy-act' });
   if (state === 'offer') {
     const check = houseRadioBuyCheck({ vineOwned: true, owned: false, currants: purse });
@@ -889,7 +894,8 @@ function renderHouse(engine, here) {
   box.textContent = '';
   if (sheetMode !== 'house' || here?.mode !== 'house') return;
   const chips = el('div', { class: 'vr-chips', dataset: { vrChips: '' } });
-  HOUSE_RADIO_TEXT.chips.forEach((words, i) => chips.append(el('span', { class: `vr-chip${i === 2 ? ' vr-chip-no' : ''}` }, words)));
+  // #995: in your apartment, where it plays there.
+  (here.apartment ? HOUSE_RADIO_TEXT.chipsApartment : HOUSE_RADIO_TEXT.chips).forEach((words, i) => chips.append(el('span', { class: `vr-chip${i === 2 ? ' vr-chip-no' : ''}` }, words)));
   const list = radioList(engine, here);
   const on = here.house.on;
   const sw = el('div', { class: 'vr-switch-row' });
@@ -935,7 +941,7 @@ function renderSheet(engine) {
   const icon = sheet.querySelector('[data-vr-icon]');
   if (icon) icon.src = house ? HOUSE_RADIO_ICON : RADIO_ART.url;
   sheet.querySelector('#vine-radio-close')?.setAttribute('aria-label', `Close ${house ? HOUSE_RADIO_TEXT.name : RADIO_TEXT.choose} (Esc)`);
-  sheet.querySelector('[data-vr-lead]').textContent = house ? HOUSE_RADIO_TEXT.sheetLead : RADIO_TEXT.sheetLead;
+  sheet.querySelector('[data-vr-lead]').textContent = house ? (here?.apartment ? HOUSE_RADIO_TEXT.sheetLeadApartment : HOUSE_RADIO_TEXT.sheetLead) : RADIO_TEXT.sheetLead;
   sheet.dataset.mode = sheetMode;
   const nowBox = sheet.querySelector('[data-vr-now]');
   const list = radioList(engine, here);

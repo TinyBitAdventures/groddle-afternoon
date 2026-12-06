@@ -57,7 +57,7 @@
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=612c749b';
-import { butlerApi } from '../features/butler-feature.js?v=a194f3d6';
+import { butlerApi } from '../features/butler-feature.js?v=2d9753db';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
 
 // source: questInstanceLocation(..., 5*60) -> instances_schedule_exit_prompt (a prompt, not a clock).

@@ -167,7 +167,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=e631d695';
+} from '../home-decor.js?v=ff10b017';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=28e0e831';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=ce3eea6e';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -242,25 +242,25 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=1c9647f6';
+} from '../home-cultivation.js?v=5be93340';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
-import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=de830437';
-import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=2332f989';
+import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=79c2922f';
+import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=858eca19';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
-import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=7e21b4b7';
+import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioPlaced, normalizeHouseRadio } from '../house-radio.js?v=02c9de94';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=67fd7f64';
+import { projectApi } from './street-jobs-feature.js?v=9cf7f14a';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bc6df7e8';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=74d2d475';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=caa0e074';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=b9523765';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b7e112f5';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=ccd92eee';
 import { patchesFeature, plotStill } from './patches-feature.js?v=755f2623';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=0b365984';
@@ -308,7 +308,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7e3723d7';
 import { pickFront } from '../pick.js?v=6b3f7a0d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
-import { payDrop } from './drops-feature.js?v=0b8608cc';
+import { payDrop } from './drops-feature.js?v=b55bda48';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=8b3b438a';
@@ -343,7 +343,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=98a7792b';
+} from '../home-floors.js?v=00819679';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -353,7 +353,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=152306be';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=c66ec529';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
@@ -5312,9 +5312,9 @@ function decorateModel(engine) {
 
 /** The furniture bag: every piece you can place (storage, then the pack), its filter row and counts. */
 function furnitureTray(engine) {
-  // #782: a Tower floor's tray leaves the House Radio out (it stands in the house only).
-  // Your apartment: no Door (it builds a house floor) and no House Radio (it plays in the house).
-  const list = listPlaceable(decor, engine.inv).filter((row) => !((inTower() || inApartment()) && row.classTsid === HOUSE_RADIO_CLASS) && !(inApartment() && row.classTsid === DOOR_CLASS));
+  // #782: a Tower floor's tray leaves the House Radio out (it plays in the house, and #995 your apartment).
+  // Your apartment: no Door (it builds a house floor).
+  const list = listPlaceable(decor, engine.inv).filter((row) => !(inTower() && row.classTsid === HOUSE_RADIO_CLASS) && !(inApartment() && row.classTsid === DOOR_CLASS));
   const filters = trayFilters(list);
   if (!filters.some((f) => f.id === trayFilter)) trayFilter = 'all';
   const rows = filterTiles(list, trayFilter);
@@ -9174,20 +9174,23 @@ function holeDemo(engine) {
  * QA (#782): &houseradiodemo=owned puts a bought House Radio in furniture storage; =placed[@x][:pick]
  * also stands it on the ground floor at room x (520 unless given; `,<plat>` picks its plat: bookshelf, chair or front), playing `pick` (region:<hub>,
  * track:<id>, blocks; the same as the street radio unless given). Once, on the ground floor.
+ * #995: =apartment[@x][:pick] stands it in your apartment instead, once you are in it.
  */
 let houseRadioDemoDone = false;
 function houseRadioDemo(engine) {
   const raw = String(engine.param('houseradiodemo') || '');
-  if (!raw || houseRadioDemoDone || houseFloorHere() !== 0) return;
-  houseRadioDemoDone = true;
+  if (!raw || houseRadioDemoDone) return;
   const cut = raw.indexOf(':');
   const pick = cut < 0 ? '' : raw.slice(cut + 1);
   const [want, spot = ''] = (cut < 0 ? raw : raw.slice(0, cut)).split('@');
+  if (want === 'apartment' ? !inApartment() : houseFloorHere() !== 0) return;
+  houseRadioDemoDone = true;
   const [at, plat] = spot.split(',');
   const st = houseRadioState();
   houseDecor.houseRadio = normalizeHouseRadio({ ...st, owned: true, on: true, pick: pick || st.pick });
   if (!houseRadioStands() && !houseDecor.storage[HOUSE_RADIO_CLASS]) houseDecor.storage[HOUSE_RADIO_CLASS] = 1;
   if (want === 'placed' && !houseRadioStands()) placeFurniture(houseDecor, {}, HOUSE_RADIO_CLASS, { x: Number(at) || 520, ...(plat ? { plat } : {}) });
+  if (want === 'apartment' && !houseRadioStands()) placeFurniture(apartmentDecor(), {}, HOUSE_RADIO_CLASS, { x: Number(at) || 400, ...(plat ? { plat } : {}) });
   engine.save();
   renderFurniture(engine);
   publish(engine);
@@ -11312,8 +11315,18 @@ function houseRadioState() {
 }
 
 /** Does the House Radio stand on any house floor (not counting storage)? */
-function houseRadioStands() {
+function houseRadioInHouse() {
   return houseRadioPlaced([houseDecor, ...(floors.upper || [])]);
+}
+
+/** #995: does it stand in your apartment? */
+function houseRadioInApartment() {
+  return Boolean(aptDecor) && houseRadioPlaced([aptDecor]);
+}
+
+/** Does it stand anywhere it plays (the house or your apartment), not in storage? */
+function houseRadioStands() {
+  return houseRadioInHouse() || houseRadioInApartment();
 }
 
 /** The House Radio standing on the floor shown now: { item, view, x (world), y }, or null. */
@@ -11449,7 +11462,8 @@ export const homesFeature = {
       floors: { ...floors, upper: floors.upper.map(({ storage, styles, ...rest }) => rest) },
       // Your apartment's furniture (js/apartment.js; storage is the house's), and where you are in it.
       // Its balcony's bed (BALCONY_BED) rides with it, so a visitor let in sees it (the site sends `apartment` whole).
-      ...(aptDecor || aptCult ? { apartment: { ...(aptDecor ? (({ storage, styles, ...rest }) => rest)(aptDecor) : {}), ...(aptCult ? { balcony: aptCult } : {}) } } : {}),
+      // #995: and a copy of the House Radio's state (the house's is the one read), for a visitor let into the apartment only.
+      ...(aptDecor || aptCult ? { apartment: { ...(aptDecor ? (({ storage, styles, houseRadio, ...rest }) => rest)(aptDecor) : {}), ...(aptDecor && houseRadioState().owned ? { houseRadio: houseRadioState() } : {}), ...(aptCult ? { balcony: aptCult } : {}) } } : {}),
       ...(aptAt ? { apartmentAt: aptAt } : {}),
       streetGround: savedStreetGround,
       houseVisits,
@@ -11870,8 +11884,9 @@ export const homesFeature = {
 
   /**
    * #782: the House Radio in your own house: { state, owned, placed, here, piece }, where `here` is
-   * true on a house floor or in the back yard (not the Tower, not the street) and `piece` is the one
-   * standing on this floor ({ item, view, x, y }, or null). Null when you own no home or are away.
+   * true on a house floor or in the back yard (not the Tower, not the street), or (#995) in your
+   * apartment, `placed` whether it stands in that place (the house, or the apartment), and `piece` is
+   * the one standing in this room ({ item, view, x, y }, or null). Null when you own no home or are away.
    */
   homeHouseRadio(engine) {
     const home = engine?.homeContext?.();
@@ -11880,13 +11895,15 @@ export const homesFeature = {
     // Asked while game.js sets the music for a scene it is still building (renderHomeScene), so
     // where you are is read from the room being entered, not the scene drawn last.
     const tower = towerApi.currentFloor() != null;
-    const here = engine.streetTsid === HOME_INTERIOR_TSID && !tower;
-    return { state, owned: state.owned, placed: houseRadioStands(), here, tower, street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
+    const apartment = engine.streetTsid === APARTMENT_TSID;
+    const here = (engine.streetTsid === HOME_INTERIOR_TSID && !tower) || apartment;
+    const placed = apartment ? houseRadioInApartment() : houseRadioInHouse();
+    return { state, owned: state.owned, placed, here, tower, apartment, street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
   },
 
-  /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street). */
+  /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995 `where` it stands. */
   homeHouseRadioState() {
-    return { state: houseRadioState(), placed: houseRadioStands() };
+    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInApartment() ? 'apartment' : '' };
   },
 
   /** #782: keep a new House Radio choice ({ on, pick, blocks }) with the house; the new state, or null. */
