@@ -66,6 +66,7 @@ import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-item
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=d1c3bc46';
+import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -190,6 +191,15 @@ export const ABSENT_SYSTEM_VERB = /teleportation token/i;
 export const ITEM_TEXT_OVERRIDES = Object.freeze({
   teleportation_script: [['as long as you have a Teleportation Token or the energy to pay', 'as long as you have the energy to pay']],
 });
+/**
+ * A note from the archive under "In the remake", where players read the item's page: facts about
+ * the item the archive gets wrong or that players ask about (the Ball: who the "Ball" on Nandu
+ * Pitha was, Austin 2026-12-06).
+ */
+export const ITEM_ARCHIVE_NOTES = Object.freeze({
+  ball: Object.freeze([BALL_NANDU_NOTE, BALL_NANDU_OURS]),
+});
+
 function overrideDesc(id, desc) {
   let out = desc;
   for (const [from, to] of ITEM_TEXT_OVERRIDES[id] || []) {
@@ -1291,7 +1301,9 @@ ${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) 
       <div class="wrap">
         <h2 id="remake-h">In the remake</h2>
         <div class="cat-remake-body">
-          <p class="cat-status-text">${esc(nr ? nr.remake : STATUS_TEXT[e.status])}</p>${remakeBody}
+          <p class="cat-status-text">${esc(nr ? nr.remake : STATUS_TEXT[e.status])}</p>${remakeBody}${ITEM_ARCHIVE_NOTES[it.id] ? `
+          <h3 class="cat-archive-h">A note from the archive</h3>
+          ${ITEM_ARCHIVE_NOTES[it.id].map((t) => `<p class="cat-archive-note">${esc(t)}</p>`).join('\n          ')}` : ''}
         </div>
       </div>
     </section>

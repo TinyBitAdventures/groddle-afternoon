@@ -16,6 +16,8 @@ import {
   BALL_END_CLEAR,
   BALL_HIT,
   BALL_ITEM,
+  BALL_NANDU_NOTE,
+  BALL_NANDU_OURS,
   BALL_STREETS,
   ballBounds,
   ballFlight,
@@ -318,5 +320,22 @@ describe('the server\'s layout (data/balls.json)', () => {
     assert.deepEqual(d.streets[PLEXUS], { label: 'Plexus', origin: 'glitch', home: 5200, min: 100, max: 5900, distance: 690, ms: 2300 });
     assert.deepEqual(d.streets[NANDU], { label: 'Nandu Pitha', origin: 'ours', home: 4400, min: 100, max: 5900, distance: 200, ms: 667 });
     assert.equal(d.body, BALL_HIT.draw.w / 2);
+  });
+});
+
+describe('the encyclopedia says who Ball was', () => {
+  const page = (rel) => readFileSync(join(root, 'public/encyclopedia', rel, 'index.html'), 'utf8');
+  const html = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+  it('the note, word for word, on the Ball\'s page and on Nandu Pitha\'s, with no em-dash', () => {
+    assert.match(BALL_NANDU_NOTE, /^The "Ball" listed on Nandu Pitha in the archived world data was a player, not an object: /);
+    for (const t of [BALL_NANDU_NOTE, BALL_NANDU_OURS]) {
+      assert.ok(!t.includes('—'), 'no em-dash');
+      assert.ok(page('items/ball').includes(`<p class="cat-archive-note">${html(t)}</p>`), 'item page');
+      assert.ok(page('streets/nandu-pitha').includes(`<p class="cat-archive-note">${html(t)}</p>`), 'street page');
+    }
+    assert.ok(!page('streets/plexus').includes('cat-archive-note'));
+    // The public handle only: no tsid, profile or other player in what players read.
+    assert.doesNotMatch(BALL_NANDU_NOTE + BALL_NANDU_OURS, /PUV|profile|level|naked/i);
   });
 });

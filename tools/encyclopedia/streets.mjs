@@ -33,6 +33,15 @@ import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
 import { hallHeldStreet } from '../../public/js/group-hall-lot.js?v=6105c82c';
+import { BALL_NANDU_NOTE, BALL_NANDU_OURS } from '../../public/js/small-items.js?v=55744f88';
+
+/**
+ * A note from the archive on a street's page, under its pictures: what the saved world shows that
+ * players ask about (Nandu Pitha's "Ball", Austin 2026-12-06).
+ */
+export const STREET_ARCHIVE_NOTES = Object.freeze({
+  GA9DURMSIAA2S1T: Object.freeze([BALL_NANDU_NOTE, BALL_NANDU_OURS]),
+});
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');
@@ -374,7 +383,9 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   const about = `<div class="cat-cols">
         <div>
           ${pictures(e, p)}
-          ${words.length ? `<div class="cat-desc">${words.join('')}</div>\n          <p class="cat-source">In Tiny Speck’s words, from their street data.</p>` : ''}
+          ${words.length ? `<div class="cat-desc">${words.join('')}</div>\n          <p class="cat-source">In Tiny Speck’s words, from their street data.</p>` : ''}${STREET_ARCHIVE_NOTES[st.tsid] ? `
+          <h3 class="cat-archive-h">A note from the archive</h3>
+          ${STREET_ARCHIVE_NOTES[st.tsid].map((t) => `<p class="cat-archive-note">${esc(t)}</p>`).join('\n          ')}` : ''}
         </div>
         <dl class="cat-facts">
           ${facts.join('\n          ')}

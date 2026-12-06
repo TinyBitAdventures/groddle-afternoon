@@ -223,10 +223,10 @@
  },
  "ball": {
   "lines": [
-   "Hit it to knock it about 200 px away from you; it bounces and comes to rest where it lands. One lies on Plexus and one on Nandu Pitha."
+   "Hit it to knock it away from you (standing on it, the way you face); it bounces and comes to rest where it lands, farther on a light street. Tiny Speck's lies on Plexus; the one on Nandu Pitha is the remake's own. Online everyone on the street shares the same ball."
   ],
   "evidence": [
-   "public/js/small-items.js:22-31 Ball: hit, placed on Plexus and Nandu Pitha",
+   "public/js/small-items.js header: Ball, hit; Glitch's on Plexus, ours on Nandu Pitha; balls.go shares each online",
    "public/js/small-items.js BALL_HIT distance 200, bounce 0.5; BALL_STREETS",
    "public/js/features/small-items-feature.js:299-326 hit plans and plays the arc; 408 verb Hit"
   ]
