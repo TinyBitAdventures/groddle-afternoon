@@ -22,7 +22,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, endClipX, foreignShare, knownFor } from '../edge-sweep/score.mjs';
-import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate } from './build.mjs';
+import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate, readVetoed } from './build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The screens the gate needs (tools/edge-sweep/sweep.mjs SCREENS). */
@@ -147,4 +147,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(GATE_PATH, `${JSON.stringify(gate)}\n`);
   const n = Object.values(sorted);
   console.log(`gate: ${n.length} streets, ${n.filter((r) => r.pass).length} pass`);
+  // VETOED (lane ext9): a pass on the veto list still never ships (build.mjs); say so.
+  const vetoed = readVetoed();
+  const held = Object.keys(sorted).filter((t) => sorted[t].pass && vetoed.has(t));
+  if (held.length) console.log(`gate: ${held.length} of them vetoed by eye (tools/street-ext/vetoed.json), not shipped: ${held.join(' ')}`);
 }

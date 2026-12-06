@@ -1,0 +1,14 @@
+{
+ "about": "Streets whose extension passed (or could pass) the edge sweep but reads wrong by eye: never shipped, whatever gate.json says (tools/street-ext/build.mjs reads this list; tests/street-ext-veto.test.js fails if one ships). Each: its name, the lane that looked, and what it showed. Take a street off only after a new build of it is checked by eye.",
+ "streets": {
+  "GA912TJ0KF328Q3": "Megna Burrow (ext8): the snow ledge copies cut square; its COVER ALPHA build passed the gate but the ledge still reads cut",
+  "GA961CLV4G8252G": "Okara Cast (ext8): its SEAM build passed the gate but stands a black column past the end",
+  "GCRMCBQCRN12OFL": "Brunnan Bafflings (ext8): passed the gate, but a flat khaki column stands beside the rock",
+  "GHVSP6MKGDT2VUK": "Ajiga Habitat (ext8): passed the gate, but a white log copy floats, cut square",
+  "GIF152TCV8720Q6": "Kebra Glories (ext8): passed the gate, but a flat olive column and a pale triangle stand in the sky",
+  "GIFI4FP9GRU2CC8": "Sabudana Drama Towers (ext8): passed the gate, but a wall sign copies into the sky",
+  "GLI23UJNDHD1A4V": "Upper Valley Heights (ext8): its SEAM build passed the gate but a grass lip ends in a stub",
+  "GLI32IDPUTD1F2R": "Ritzrock Rise (ext8): passed the gate, but a bright grass patch hangs on the dirt wall",
+  "GUVMHFM3U2V2T72": "Egret Taun Towers, floor 1 (ext8): passed the gate, but the floor stops at the wall and a white band runs on at floor height (no gate record kept)"
+ }
+}
