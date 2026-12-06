@@ -1,124 +1,174 @@
 /**
  * The treehouse, solo test only (js/treehouse.js; Austin 2026-12-05: test it in solo, nothing to buy yet).
  *
- * - The slice: the treehouse you hold ({ v, held: { street, x, style } }), saved in a solo save only. An
- *   online page never reads it, writes it, draws the door or grants one (engine.mode).
- * - The door on its street (Doon Way, TREEHOUSE_SPOT): the Ground 01 treehouse drawn as a street door is
- *   (js/door-view.js buildDoorSprite): plain while it is yours, with its For Sale board while nobody's
- *   (DoorView.as 228-232; the board is drawn only for the QA view, ?qa=treehouse-sale). Yours: "Enter
- *   your treehouse" (homes-feature enterTreehouse: the trip home lands in the room, this street at the
- *   door its way back). Nobody's: a look, nothing to buy (no price, no familiar, no Realty).
+ * - The slice: the treehouse you hold ({ v, held: { street, lot, style } }: a lot of Doon Way Treehouses),
+ *   saved in a solo save only. An online page never reads it, writes it, draws a door or grants one.
+ * - The quarter (js/treehouse-quarter.js; round 2, "Shouldn't it be up in the trees?"): Doon Way
+ *   Treehouses, built by tools/build-treehouse-quarter.mjs into a file no street index lists. On a solo
+ *   page that asks for a treehouse (a ?qa=treehouse link) or holds a test one, it is fetched and
+ *   registered as a street (js/street-loader.js registerDraftStreets), and Doon Way gets a signpost to it
+ *   (prepareStreet). Online: neither, and a trip to it goes to Doon Way (enterGate).
+ * - Its lots: the hanging treehouses on their porches up in the pines, drawn as street doors are
+ *   (js/door-view.js buildDoorSprite): yours plain ("Enter your treehouse": homes-feature enterTreehouse,
+ *   the porch its way back, so Leave puts you out on it, a step from a drop to the forest floor), the
+ *   rest with their For Sale boards (DoorView.as 228-232), a look and nothing to buy (no price, no
+ *   familiar, no Realty).
  *
- * QA (solo; js/treehouse.js treehouseQaAsk): ?qa=treehouse grants the test treehouse and stands you at its
- * door on Doon Way; ?qa=treehouse-inside (and -furnished, its cabinet and trophy case set out) takes you in;
- * ?qa=treehouse-sale shows the door for sale; ?qa=treehouse-clear takes it away (its furniture back in
- * storage, what it held in a Moving Box: homes-feature treehouseGiveBack). Canvas data: treehouseHeld,
- * treehouseDoor ('owned' | 'sale' | ''), treehouseQa.
+ * QA (solo; js/treehouse.js treehouseQaAsk): ?qa=treehouse grants the test treehouse (lot 1125) and stands
+ * you on its porch; ?qa=treehouse-inside (and -furnished, its cabinet and trophy case set out) takes you
+ * in; ?qa=treehouse-quarter (or -sale) stands you by Doon Way's signpost to the quarter, nothing granted;
+ * ?qa=treehouse-clear takes it away (its furniture back in storage, what it held in a Moving Box:
+ * homes-feature treehouseGiveBack). Canvas data: treehouseHeld, treehouseDoor ('owned' | 'sale' | ''),
+ * treehouseQa, treehouseQuarter ('' | 'loading' | 'ready' | 'failed'), treehouseLots.
  */
 
 import { loadDecoManifest } from '../street-render.js?v=79571c03';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=4c7bccf8';
-import { groundYAt } from '../quarter.js?v=066b6528';
+import { registerDraftStreets, isDraftStreet } from '../street-loader.js?v=27d96846';
+import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import {
-  TREEHOUSE_SPOT,
+  TREEHOUSE_QUARTER,
   TREEHOUSE_TEXT,
   grantTestTreehouse,
   normalizeTreehouseSlice,
-  treehouseDoor,
-  treehouseDoorArrivalX,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=a1fd301d';
+} from '../treehouse.js?v=eb49ec86';
+import { lotDoorSpot, lotLabelOf, treehouseQuarterSignpost } from '../treehouse-quarter.js?v=38707275';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
+const SIGN_ID = 'signpost_treehouses';
 
 let slice = normalizeTreehouseSlice(null);
 let ask = null;
 let qa = { stage: 'idle', at: 0 };
-let view = null; // { sprite, target, door, owned }
+let views = []; // { sprite, target, lot, owned }
 let generation = 0;
+let quarter = { state: '', street: null, promise: null };
 
 const online = (engine) => engine?.mode === 'multiplayer';
-const sameStreet = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b).slice(1);
+const body = (tsid) => String(tsid || '').slice(1);
+const sameStreet = (a, b) => Boolean(a && b) && body(a) === body(b);
+const isQuarter = (tsid) => sameStreet(tsid, TREEHOUSE_QUARTER.tsid);
+const isParent = (tsid) => sameStreet(tsid, TREEHOUSE_QUARTER.parent);
+
+/** Solo, and asked for (a treehouse QA link) or a test treehouse held: the quarter and its signpost exist. */
+function open(engine) {
+  return !online(engine) && Boolean(ask || slice.held);
+}
 
 function publish(engine) {
-  engine?.setData?.('treehouseHeld', slice.held ? `${slice.held.street}:${slice.held.x}:${slice.held.style}` : '');
-  engine?.setData?.('treehouseDoor', view ? (view.owned ? 'owned' : 'sale') : '');
+  engine?.setData?.('treehouseHeld', slice.held ? `${slice.held.street}:${slice.held.lot}:${slice.held.style}` : '');
+  const mine = views.find((v) => v.owned);
+  engine?.setData?.('treehouseDoor', mine ? 'owned' : views.length ? 'sale' : '');
+  engine?.setData?.('treehouseLots', views.map((v) => `${v.lot}${v.owned ? '*' : ''}`).join(','));
   engine?.setData?.('treehouseQa', ask ? `${ask}:${qa.stage}` : '');
+  engine?.setData?.('treehouseQuarter', quarter.state);
 }
 
-/** The door this street shows, if any: yours, or (the QA view) the test spot for sale. */
-function doorHere(street, engine) {
-  if (online(engine) || !street) return null;
-  const held = slice.held && sameStreet(slice.held.street, street.tsid) ? slice.held : null;
-  const sale = !held && ask === 'sale' && sameStreet(TREEHOUSE_SPOT.street, street.tsid) ? TREEHOUSE_SPOT : null;
-  const at = held || sale;
-  if (!at || !street.bounds) return null;
-  const g = groundYAt(street.platforms, at.x);
-  const door = treehouseDoor(at, { bounds: street.bounds, groundY: g == null ? null : g - street.bounds.t, forSale: !held });
-  return door ? { door, owned: Boolean(held), at } : null;
+/**
+ * Fetch and register Doon Way Treehouses (solo, open only); resolves true once it is a street. game.js
+ * awaits it after the save is read, so a reload on the quarter comes back there. `fetchImpl` for tests.
+ */
+function loadQuarter(engine, { fetchImpl = fetchRetry, register = registerDraftStreets } = {}) {
+  if (!open(engine)) return Promise.resolve(false);
+  if (quarter.promise) return quarter.promise;
+  quarter.state = 'loading';
+  publish(engine);
+  quarter.promise = (async () => {
+    try {
+      const res = await fetchImpl(TREEHOUSE_QUARTER.file);
+      if (!res?.ok) throw new Error(`HTTP ${res?.status}`);
+      const street = await res.json();
+      if (online(engine)) throw new Error('online');
+      register({ [TREEHOUSE_QUARTER.tsid]: { label: TREEHOUSE_QUARTER.label, hubId: TREEHOUSE_QUARTER.hubId, hubName: TREEHOUSE_QUARTER.hubName, reconstructed: true } }, { [TREEHOUSE_QUARTER.tsid]: street });
+      quarter.street = street;
+      quarter.state = 'ready';
+      return true;
+    } catch (err) {
+      console.warn('[treehouse] quarter', err?.message || err);
+      quarter.state = 'failed';
+      quarter.promise = null;
+      return false;
+    } finally {
+      publish(engine);
+    }
+  })();
+  return quarter.promise;
 }
 
-function clearView(engine) {
-  if (!view) return;
-  if (view.target) engine.unregister?.(view.target);
-  if (view.sprite?.parent) view.sprite.parent.removeChild(view.sprite);
-  if (view.sprite && !view.sprite.destroyed) view.sprite.destroy();
-  view = null;
+const ready = () => quarter.state === 'ready' && quarter.street;
+
+/** Where a trip to Doon Way by the quarter's signpost lands (screen px): the quarter's way back, as built. */
+function parentArrive() {
+  const a = quarter.street?.signposts?.[0]?.connects?.[0]?.arrive;
+  return a ? { spawnX: a.x, spawnY: a.y } : { spawnX: TREEHOUSE_QUARTER.parentSignX + 90 + 3000, spawnY: 963 };
 }
 
-async function drawDoor(street, engine) {
+function clearViews(engine) {
+  for (const v of views) {
+    if (v.target) engine.unregister?.(v.target);
+    if (v.sprite?.parent) v.sprite.parent.removeChild(v.sprite);
+    if (v.sprite && !v.sprite.destroyed) v.sprite.destroy();
+  }
+  views = [];
+}
+
+/** The quarter's lots: yours plain, the rest for sale (solo only; the street online is never reached). */
+async function drawLots(street, engine) {
   const mine = ++generation;
-  clearView(engine);
-  const here = doorHere(street, engine);
-  if (!here) return publish(engine);
+  clearViews(engine);
+  if (online(engine) || !street?.treehouses || !isQuarter(street.tsid) || !street.bounds) return publish(engine);
   const available = await loadDecoManifest();
   if (mine !== generation || engine.street !== street) return;
-  const { sprite } = buildDoorSprite(engine.PIXI, here.door, available);
-  // The house's door, not the whole tree: what you click is the arch and its steps.
-  sprite._worldHitW = Math.round(here.door.w * 0.42);
-  sprite._worldHitH = Math.round(here.door.h * 0.62);
-  sprite.zIndex = DOOR_Z;
-  sprite.label = here.owned ? 'treehouse-door' : 'treehouse-door-sale';
-  engine.entityLayer.addChild(sprite);
-  const target = engine.register({
-    classId: DOOR_CLASS,
-    featureId: TREEHOUSE_FEATURE_ID,
-    label: here.owned ? TREEHOUSE_TEXT.houseName : TREEHOUSE_TEXT.forSale,
-    subtitle: here.owned ? TREEHOUSE_TEXT.enterTip : TREEHOUSE_TEXT.forSaleTip,
-    sprite,
-    state: { owned: here.owned },
-  });
-  view = { sprite, target, door: here.door, owned: here.owned, at: here.at };
+  const B = street.bounds;
+  for (const l of street.treehouses.lots) {
+    const owned = Boolean(slice.held && slice.held.lot === l.lot);
+    const door = { sprite: l.sprite, x: Math.round(l.x - B.l), y: Math.round(l.y - B.t), w: l.w, h: l.h, for_sale: !owned };
+    const { sprite } = buildDoorSprite(engine.PIXI, door, available);
+    // The house up its tree, its door near the porch: most of the art is the house you click.
+    sprite._worldHitW = Math.round(l.w * 0.8);
+    sprite._worldHitH = Math.round(l.h * 0.8);
+    sprite.zIndex = DOOR_Z;
+    sprite.label = owned ? 'treehouse-door' : 'treehouse-door-sale';
+    engine.entityLayer.addChild(sprite);
+    const target = engine.register({
+      classId: DOOR_CLASS,
+      featureId: TREEHOUSE_FEATURE_ID,
+      label: owned ? TREEHOUSE_TEXT.houseName : lotLabelOf(l.lot),
+      subtitle: owned ? TREEHOUSE_TEXT.enterTip : TREEHOUSE_TEXT.forSaleTip,
+      sprite,
+      state: { owned, lot: l.lot },
+    });
+    views.push({ sprite, target, lot: l.lot, owned, door: l.door });
+  }
   publish(engine);
 }
 
 /** Through your treehouse's door (homes-feature enterTreehouse); false when it could not start. */
 function enterTreehouse(engine) {
-  if (!view?.owned || online(engine)) return false;
+  const v = views.find((x) => x.owned);
+  if (!v || online(engine)) return false;
   engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
-  const street = engine.street;
-  return engine.query?.('enterTreehouse', { street: street?.tsid, x: view.at.x, label: street?.label || TREEHOUSE_SPOT.streetLabel }, engine);
+  return engine.query?.('enterTreehouse', { street: TREEHOUSE_QUARTER.tsid, x: v.door.x, label: TREEHOUSE_QUARTER.label }, engine);
 }
 
-/** QA: to the door's street (a street trip; the door is drawn on arrival), then standing at it. */
-function goToDoor(engine) {
-  const at = slice.held || TREEHOUSE_SPOT;
-  if (!sameStreet(engine.street?.tsid, at.street)) {
-    engine.enter?.(at.street);
-    return false;
-  }
-  if (!view) return false;
-  const x = treehouseDoorArrivalX(view.door);
-  if (engine.player && Number.isFinite(x)) {
-    engine.player.x = x;
-    // Just over the forest floor: the avatar settles onto it.
-    engine.player.y = view.door.y - 40;
-    engine.player.vx = 0;
-    engine.player.vy = 0;
-  }
-  return true;
+/** QA: to your porch on the quarter (a street trip to its spot). True once there with the lots drawn. */
+function goToPorch(engine) {
+  if (!ready()) return false;
+  if (isQuarter(engine.street?.tsid)) return views.some((v) => v.owned);
+  const spot = lotDoorSpot(quarter.street, slice.held?.lot);
+  if (!spot) return false;
+  engine.enter?.(TREEHOUSE_QUARTER.tsid, spot);
+  return false;
+}
+
+/** QA: to Doon Way by the quarter's signpost. True once there. */
+function goToSignpost(engine) {
+  if (isParent(engine.street?.tsid)) return true;
+  engine.enter?.(TREEHOUSE_QUARTER.parent, parentArrive());
+  return false;
 }
 
 /** QA: take the test treehouse away (homes-feature treehouseGiveBack packs what it held first). */
@@ -132,7 +182,7 @@ function clearTreehouse(engine) {
   slice = { ...slice, held: null };
   engine.save?.();
   engine.toast?.(TREEHOUSE_TEXT.cleared, 3500);
-  if (engine.street) drawDoor(engine.street, engine);
+  if (engine.street) drawLots(engine.street, engine);
   return res;
 }
 
@@ -143,7 +193,7 @@ function qaStep(engine, now) {
   if (engine.busy?.({ ignoreHome: true }) || engine.acting?.()) return;
   if (ask === 'clear') {
     if (engine.query?.('treehouseHere', engine)) {
-      // Out of the room before it goes (Back to world, to its door).
+      // Out of the room before it goes (Back to world, to its porch).
       engine.homeTravel?.('return');
       qa = { stage: 'idle', at: now + 2500 };
       return;
@@ -153,7 +203,7 @@ function qaStep(engine, now) {
     return publish(engine);
   }
   if (qa.stage === 'idle') {
-    if (ask !== 'sale') {
+    if (ask !== 'quarter') {
       const res = grantTestTreehouse(slice);
       if (res.ok) {
         slice = res.slice;
@@ -163,6 +213,7 @@ function qaStep(engine, now) {
       // Glitch's treehouse came with its cabinet and trophy case: into furniture storage once (and set out in the room for -furnished).
       engine.query?.('treehouseFurnish', { place: ask === 'furnished' }, engine);
     }
+    loadQuarter(engine);
     qa = { stage: 'travel', at: now + 300 };
     return publish(engine);
   }
@@ -173,7 +224,8 @@ function qaStep(engine, now) {
       qa = { stage: 'travel', at: now + 2500 };
       return;
     }
-    if (!goToDoor(engine)) {
+    const there = ask === 'quarter' ? goToSignpost(engine) : goToPorch(engine);
+    if (!there) {
       qa = { stage: 'travel', at: now + 1500 };
       return;
     }
@@ -206,13 +258,40 @@ export const treehouseFeature = {
     publish(engine);
   },
 
+  /** game.js, once the save is read and before the first street: the quarter registered when it is open. */
+  bootStreets(engine, opts) {
+    return loadQuarter(engine, opts);
+  },
+
+  /** Doon Way's signpost to the quarter (solo, open, the quarter registered); online never. */
+  prepareStreet(street, engine) {
+    if (!street || !isParent(street.tsid) || !open(engine) || !ready()) return;
+    if ((street.signposts || []).some((s) => s.id === SIGN_ID)) return;
+    street.signposts = [...(street.signposts || []), treehouseQuarterSignpost(street, quarter.street)];
+  },
+
+  /** A trip to the quarter where it is not open (online, or not registered): Doon Way by its signpost spot. */
+  enterGate(tsid, engine) {
+    if (!isQuarter(tsid)) return null;
+    if (!online(engine) && ready() && isDraftStreet(TREEHOUSE_QUARTER.tsid)) return null;
+    return { tsid: TREEHOUSE_QUARTER.parent, ...parentArrive() };
+  },
+
+  /** A reload saved on the quarter where it is not open: back on Doon Way by the signpost. */
+  reloadLocation(loc, engine) {
+    if (!loc || !isQuarter(loc.tsid)) return null;
+    if (!online(engine) && ready()) return null;
+    const a = parentArrive();
+    return { tsid: TREEHOUSE_QUARTER.parent, x: a.spawnX, y: a.spawnY };
+  },
+
   onStreetEnter(street, engine) {
-    drawDoor(street, engine);
+    drawLots(street, engine);
   },
 
   onStreetClear(engine) {
     generation += 1;
-    clearView(engine);
+    clearViews(engine);
   },
 
   onTick(_dtMs, now, engine) {
@@ -240,7 +319,7 @@ export const treehouseFeature = {
     return false;
   },
 
-  /** homes-feature and game.js: the treehouse you hold ({ street, x, style }), or null; online always null. */
+  /** homes-feature and game.js: the treehouse you hold ({ street, lot, style }), or null; online always null. */
   treehouseHeld(engine) {
     return online(engine) ? null : slice.held ? { ...slice.held } : null;
   },
@@ -251,6 +330,7 @@ export function resetTreehouseForTests() {
   slice = normalizeTreehouseSlice(null);
   ask = null;
   qa = { stage: 'idle', at: 0 };
-  view = null;
+  views = [];
   generation = 0;
+  quarter = { state: '', street: null, promise: null };
 }

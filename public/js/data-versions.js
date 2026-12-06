@@ -20,6 +20,7 @@
       "assets/content/street-ecology.json": "f2a44177",
       "assets/content/style-profiles.json": "5c4d6995",
       "assets/content/trade-items.json": "30095d82",
+      "assets/content/treehouse-quarter.json": "60505d0a",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated.webp": "540a25bf",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated@1.5x.webp": "1b18f64d",
       "assets/decos/animated/falling_leaves_01_anatumunsday.webp": "b9ba2f54",

@@ -12,7 +12,7 @@ export const QA_TREEHOUSE = Object.freeze({ homedemo: 'owned', questoffer: 'off'
 /** PURE: the search string `search` with a treehouse QA link filled in (unchanged without one, or online). */
 export function expandQaTreehouse(search, { mode = GAME_MODE } = {}) {
   const p = new URLSearchParams(search || '');
-  if (mode === MULTIPLAYER || !/^treehouse(-inside|-furnished|-sale|-clear)?$/.test(p.get('qa') || '')) return String(search || '');
+  if (mode === MULTIPLAYER || !/^treehouse(-inside|-furnished|-quarter|-sale|-clear)?$/.test(p.get('qa') || '')) return String(search || '');
   for (const [k, v] of Object.entries(QA_TREEHOUSE)) if (!p.has(k)) p.set(k, v);
   return `?${p.toString()}`;
 }

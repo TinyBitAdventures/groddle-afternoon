@@ -10715,14 +10715,14 @@
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "treehouseScene, treehouseBackground, treehouseDoorSprite, enterTreehouse, treehouseFurnish, treehouseGiveBack"
+     "symbol": "treehouseScene, treehouseBackground, treehouseDoorSprite, enterTreehouse, treehouseFurnish, treehouseGiveBack (its edge strips)"
     },
     {
      "file": "public/js/homes.js",
      "symbol": "HOME_TREEHOUSE_TSID, HOME_PLACE_TEXT.treehouse"
     }
    ],
-   "why": "Glitch's treehouses (inc_data_pols_prod.js, the gf01-gf09 styles on their trunks; Realty listed 65 of Groddle Forest's 613 for sale on 2011-10-01 from the Doon quarter) were one-room homes bought for 4,000 currants; the room's layout file (its template's walk lines and walls) is lost. Kept Glitch's: Tiny Speck's own treehouse_interior_01 (the round log room, its deck and the shelf under it) at its stage size, door_asset_treehouse_interior as the way out, the cabinet and trophy case it came with (bag_cabinet_treehouse_3_3, bag_trophycase_treehouse). Ours (guessed from the art and the 2011 render): the walk line on the deck at the house floor's 620, the walls (150 left by the baked-in door, 1245 right by the door out), the door out on the right where the render has it, eight 150 px furniture segments between them, no swatches, no Expand, no back yard; the sky, pines and trunk_base behind the room; furniture and storage shared with the house (as a Tower floor and the apartment); the words.",
+   "why": "Glitch's treehouses (inc_data_pols_prod.js, the gf01-gf09 styles on their trunks; Realty listed 65 of Groddle Forest's 613 for sale on 2011-10-01 from the Doon quarter) were one-room homes bought for 4,000 currants; the room's layout file (its template's walk lines and walls) is lost. Kept Glitch's: Tiny Speck's own treehouse_interior_01 (the round log room, its deck and the shelf under it) at its stage size, door_asset_treehouse_interior as the way out, the cabinet and trophy case it came with (bag_cabinet_treehouse_3_3, bag_trophycase_treehouse). Ours (guessed from the art and the 2011 render): the walk line on the deck at the house floor's 620, the walls (150 left by the baked-in door, 1245 right by the door out), the door out on the right where the render has it, eight 150 px furniture segments between them, no swatches, no Expand, no back yard; the sky, pines and trunk_base behind the room; past the art's straight right end (round 2, Austin: \"can we expand out the right side edge?\"), its own last columns drawn on 900 px (the wall and deck from the cut, the room under the deck behind its curved underside), as the apartment's edge is; furniture and storage shared with the house (as a Tower floor and the apartment); the words.",
    "ruling": "",
    "noCompare": "Tiny Speck's own treehouse room and door art; the layout is the lost part, nothing new was drawn.",
    "rows": [
@@ -10731,25 +10731,103 @@
   },
   {
    "id": "treehouse-solo-test",
-   "title": "A test treehouse in solo only: ?qa=treehouse grants one on Doon Way in its own save slice, -inside/-furnished/-sale/-clear; never online, nothing to buy",
+   "title": "A test treehouse in solo only: ?qa=treehouse grants lot 1125 of Doon Way Treehouses in its own save slice, -inside/-furnished/-quarter/-clear; never online, nothing to buy",
    "kind": "behaviour",
    "status": "proposed",
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE_SPOT, treehouseQaAsk, normalizeTreehouseSlice, treehouseSliceSave, grantTestTreehouse, treehouseDoor"
+     "symbol": "TREEHOUSE_SPOT, ROUND1_SPOT, treehouseQaAsk, normalizeTreehouseSlice, treehouseSliceSave, grantTestTreehouse"
     },
     {
      "file": "public/js/features/treehouse-feature.js",
-     "symbol": "treehouseFeature, drawDoor, qaStep"
+     "symbol": "treehouseFeature, drawLots, qaStep, goToPorch, goToSignpost"
     },
     {
      "file": "public/js/qa-treehouse.js",
      "symbol": "expandQaTreehouse"
     }
    ],
-   "why": "Austin 2026-12-05: restore the treehouse as a third kind of home, testable in solo, not purchasable until a later release; its discovery path and price undecided. Ours: the test spot (Doon Way x 760, the Ground 01 house gf07: flat forest floor, and the Doon quarter Realty listed the forest's treehouses from), the save slice ({ v: 1, held }), the QA links and their steps, the For Sale board shown only by ?qa=treehouse-sale (DoorView.as 228-232's board, Glitch's own art), the door's Enter and look verbs, and clearing it into a Moving Box. The online page reads, writes and draws none of it.",
+   "why": "Austin 2026-12-05: restore the treehouse as a third kind of home, testable in solo, not purchasable until a later release; its discovery path and price undecided. Ours: the test lot (1125 of Doon Way Treehouses, the LHang 02 gf02 with its dreamcatcher; round 1's door on Doon Way's floor, slice v1, moves there), the save slice ({ v: 2, held: { street, lot, style } }), the QA links and their steps (?qa=treehouse onto its porch, -inside and -furnished in, -quarter by Doon Way's signpost, -clear), the other lots' For Sale boards (DoorView.as 228-232's board, Glitch's own art) with a look and nothing to buy, the door's Enter and look verbs, and clearing it into a Moving Box. The online page reads, writes and draws none of it.",
    "ruling": "",
+   "rows": [
+    "G1376"
+   ]
+  },
+  {
+   "id": "treehouse-quarter-street",
+   "title": "Doon Way Treehouses: a solo-only quarter street of seven treehouse lots up in the pines, signposted from Doon Way",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE_QUARTER"
+    },
+    {
+     "file": "public/js/treehouse-quarter.js",
+     "symbol": "treehouseQuarterStreet, treehouseQuarterSignpost, DROPPED_TREES, lotLabelOf"
+    },
+    {
+     "file": "tools/build-treehouse-quarter.mjs",
+     "symbol": "buildTreehouseQuarter"
+    },
+    {
+     "file": "public/assets/content/treehouse-quarter.json",
+     "symbol": "(built)"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "loadQuarter, bootStreets, prepareStreet, enterGate, reloadLocation"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "bootStreets await before the first street"
+    }
+   ],
+   "why": "Austin 2026-12-05 round 2: \"Looks like the tree house is on the ground. Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: the street (tsid GTRDOONWAYTREES, label Doon Way Treehouses) made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots numbered 1105-1165 as the quarters are, of the six hanging styles (LHang and RHang alternating), its one signpost back to Doon Way at its left end, and Doon Way's signpost to it at x 760 (where round 1's test door stood). It is in no street index or quarter list: a solo page with a treehouse link or a test treehouse registers it (registerDraftStreets) and adds the signpost; online, neither, and a trip to it lands on Doon Way.",
+   "ruling": "",
+   "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
+   "rows": [
+    "G1376"
+   ]
+  },
+  {
+   "id": "treehouse-canopy-platforms",
+   "title": "Each treehouse hangs on a porch of branch boards 400 px up a tall pine, a walk line along the boards and a vine from the forest floor to the porch's open end",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse-quarter.js",
+     "symbol": "HANG_ART, QUARTER_ART, PORCH_LINE, PORCH_RISE, lotLayout, quarterLotLayouts, vineDecos"
+    }
+   ],
+   "why": "The editor's treehouse_marker_1 (groddle1, an outline only) marks a hanging lot as a house whose branch runs into a trunk; how the hanging houses met their trees on the live streets is lost. Ours: the pine (tree_coniferous_fg_1) whose trunk runs through the house's own trunk piece, the house's door on a porch of platform_branch_boards_01_g1 400 px over the floor (its walk line traced along the boards' top), the porch running out away from the trunk, and ladder_vine_1 stacked from the floor up to the porch's open end as its ladder. Every piece is Tiny Speck's CC0 art; the arrangement is ours.",
+   "ruling": "",
+   "noCompare": "No hanging treehouse street survives to compare: Glitch's quarter streets were made at run time and their templates are lost; every piece is Tiny Speck's art.",
+   "rows": [
+    "G1376"
+   ]
+  },
+  {
+   "id": "treehouse-porch-drop",
+   "title": "Out the treehouse door onto its porch; walk off an end and you drop to the forest floor (no fall damage), then climb the vine back up",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "enterTreehouse (the porch as the way back)"
+    },
+    {
+     "file": "public/js/treehouse-quarter.js",
+     "symbol": "lotLayout (porch ends open, the vine)"
+    }
+   ],
+   "why": "Austin 2026-12-05 round 2: \"Can we walk out of the treehouse and fall down?\" Ours: entering from the porch keeps it as the home's way back, so Leave puts you out on the porch up the tree; nothing stands past either end of a porch but the forest floor, so walking off drops you there through the street's own physics, with no damage (Glitch had no fall damage); the vine at the open end is the way back up (its top hands you onto the porch, street-model.js ladderTopDeck).",
+   "ruling": "",
+   "noCompare": "A way of moving, not art: nothing new was drawn and no original street with a treehouse porch survives.",
    "rows": [
     "G1376"
    ]

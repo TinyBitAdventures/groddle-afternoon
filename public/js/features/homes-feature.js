@@ -357,7 +357,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=fb4bfe79';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseDecorSeed, treehouseFloorLines } from '../treehouse.js?v=a1fd301d';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseDecorSeed, treehouseFloorLines } from '../treehouse.js?v=eb49ec86';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -10684,6 +10684,38 @@ function treehouseBackground(engine, state) {
   art.zIndex = 0;
   art.label = 'treehouse-room';
   root.addChild(art);
+  // Past its right edge (round 2, Austin 2026-12-05: "can we expand out the right side edge?"): the art
+  // stops in a straight cut there, so its own last columns are drawn on (as the apartment's are): the
+  // wall and the deck from the cut, the room under the deck and its shelf from a column further in.
+  const E = T.edge;
+  const edges = [
+    { label: 'treehouse-room-edge', fromX: T.artW - 1.5, y0: 0, y1: E.splitY, x: T.artW - 1, z: 0 },
+    // Behind the art from where its underside curves in: the log ends there stay in front.
+    { label: 'treehouse-room-edge-low', fromX: E.lowX, y0: E.splitY, y1: T.artH, x: E.lowStart, z: -1 },
+  ].map((e) => {
+    const sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    sprite.label = e.label;
+    sprite.x = e.x;
+    sprite.y = T.artTop + e.y0;
+    sprite.zIndex = e.z;
+    root.addChild(sprite);
+    return { ...e, sprite };
+  });
+  const stretch = () => {
+    const src = art.texture?.source;
+    if (!src?.width || !src?.height || !PIXI.Rectangle) return;
+    const sx = src.width / T.artW;
+    const sy = src.height / T.artH;
+    for (const e of edges) {
+      if (e.sprite.destroyed) continue;
+      e.sprite.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(Math.floor(e.fromX * sx), Math.floor(e.y0 * sy), Math.max(1, Math.floor(sx)), Math.floor((e.y1 - e.y0) * sy)) });
+      e.sprite.width = E.w + T.artW - 1 - e.x;
+      e.sprite.height = e.y1 - e.y0;
+    }
+  };
+  if (art.texture?.source && isLoaded(art.texture.source)) stretch();
+  else if (art.texture?.source) onLoaded(art.texture.source, stretch);
+  root.edges = edges.map((e) => e.sprite);
   // Decorate's marks and the room's furniture are in room x from x0 (home-decor.js placementRoom).
   const house = new PIXI.Container();
   house.x = T.x0;

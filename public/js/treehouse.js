@@ -28,9 +28,10 @@
  *   art only. The right-hand door is the way out; the left one, which led to the lost yard, is art.
  * - Behind the room: the sky and the forest's pines, and the trunk it stands on (Tiny Speck's own
  *   pieces, as the render shows them).
- * - Its door stands on Doon Way (the street the 2011 Realty listed most treehouses from) as the
- *   Ground 01 style, which stands on its own roots; nothing sells it yet: no price, no familiar,
- *   no Realty. A QA link grants one in a solo save and takes it away again; online never.
+ * - Its door stands on a lot of Doon Way Treehouses, a quarter street up in the pines entered from
+ *   Doon Way (js/treehouse-quarter.js; the street the 2011 Realty listed most treehouses from); the
+ *   other lots show their For Sale boards and nothing sells them yet: no price, no familiar, no
+ *   Realty. A QA link grants one in a solo save and takes it away again; online never.
  */
 
 import { HOME_TREEHOUSE_TSID } from './homes.js?v=8c42cc3c';
@@ -54,13 +55,40 @@ export const TREEHOUSE_STYLES = Object.freeze({
 export const GLITCH_TREEHOUSE_COST = 4000;
 
 /**
- * Where the test treehouse stands (ours): Doon Way (GLIF37ASJFE1AVQ, Groddle Forest), the street whose
- * quarter Realty listed 65 of the forest's 613 treehouses for sale from on 2011-10-01. A flat forest floor of
- * 6,000 px with its signposts at the ends; `x` is a street px (the archived street's own, -3000..3000),
- * on the open run right of the clearing, clear of its fruit trees, signposts and Patch.
- * `style` the Ground 01 house: the hang styles hung off a big trunk that the lost quarter streets had.
+ * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way Treehouses, a street of
+ * hanging treehouses up in the pines, entered by a signpost on Doon Way (GLIF37ASJFE1AVQ, Groddle Forest),
+ * the street whose quarter Realty listed 65 of the forest's 613 treehouses for sale from on 2011-10-01.
+ * Seven lots of the six hanging styles (LHang and RHang alternating), numbered x5 as the quarters are;
+ * `x` the door's street px. `parentSignX` where Doon Way's signpost to it stands (the open run right of
+ * its clearing, where the round-1 test door stood); `signX` its own signpost back, at its left end.
  */
-export const TREEHOUSE_SPOT = Object.freeze({ street: 'GLIF37ASJFE1AVQ', streetLabel: 'Doon Way', x: 760, style: 'gf07' });
+export const TREEHOUSE_QUARTER = Object.freeze({
+  tsid: 'GTRDOONWAYTREES',
+  label: 'Doon Way Treehouses',
+  parent: 'GLIF37ASJFE1AVQ',
+  parentLabel: 'Doon Way',
+  hubId: '56',
+  hubName: 'Groddle Forest',
+  parentSignX: 760,
+  signX: -2620,
+  /** The built street (tools/build-treehouse-quarter.mjs), fetched and registered on a solo page only. */
+  file: 'assets/content/treehouse-quarter.json',
+  lots: Object.freeze([
+    Object.freeze({ lot: 1105, x: -2050, style: 'gf01' }),
+    Object.freeze({ lot: 1115, x: -1350, style: 'gf04' }),
+    Object.freeze({ lot: 1125, x: -650, style: 'gf02' }),
+    Object.freeze({ lot: 1135, x: 50, style: 'gf05' }),
+    Object.freeze({ lot: 1145, x: 750, style: 'gf03' }),
+    Object.freeze({ lot: 1155, x: 1450, style: 'gf06' }),
+    Object.freeze({ lot: 1165, x: 2150, style: 'gf01' }),
+  ]),
+});
+
+/** The test treehouse (?qa=treehouse): lot 1125 of the quarter, the LHang 02 with its dreamcatcher. */
+export const TREEHOUSE_SPOT = Object.freeze({ street: TREEHOUSE_QUARTER.tsid, streetLabel: TREEHOUSE_QUARTER.label, lot: 1125, style: 'gf02' });
+
+/** Round 1's test door on Doon Way's forest floor (slice v1): a save holding it moves to the quarter's test lot. */
+export const ROUND1_SPOT = Object.freeze({ street: 'GLIF37ASJFE1AVQ', x: 760, style: 'gf07' });
 
 /**
  * The room, world px (the art's stage, 1352.6 x 736.95, drawn at its own size with its top-left at
@@ -86,8 +114,15 @@ export const TREEHOUSE = Object.freeze({
   door: Object.freeze({ sprite: 'door_asset_treehouse_interior', x: 1262, y: 626, w: 151, h: 220 }),
   /** Where you stand coming in: beside that door. */
   arriveX: 1180,
+  /**
+   * Past the art's straight cut at its right end (the camera looks there beside the Social drawer, and on
+   * a wide window): its own columns drawn on `w` px, the wall and deck's from the cut down to `splitY`
+   * (art y, the deck's underside), the room under the deck and its shelf's from art x `lowX` below,
+   * behind the art from `lowStart` (its underside curves in there).
+   */
+  edge: Object.freeze({ w: 900, splitY: 532, lowX: 1145, lowStart: 1240 }),
   /** Behind the room (guessed pieces, as the render): the sky, the pines and the trunk under the room. */
-  sky: Object.freeze({ top: 0xb9dbe8, bottom: 0x51723f, x0: -900, x1: 2250, y0: -400, y1: 1300 }),
+  sky: Object.freeze({ top: 0xb9dbe8, bottom: 0x51723f, x0: -900, x1: 2400, y0: -400, y1: 1300 }),
   forestDeep: 0x2c4a1a,
   pines: Object.freeze([
     Object.freeze({ sprite: 'forestShape_pine', x: -260, y: 560, w: 560, h: 230 }),
@@ -128,7 +163,7 @@ export const TREEHOUSE_TEXT = Object.freeze({
   forSale: 'Treehouse',
   forSaleTip: 'Nobody lives here yet',
   emptyLine: 'An empty treehouse. Nobody lives here yet.',
-  granted: 'A treehouse on Doon Way is yours, for testing.',
+  granted: 'A treehouse in Doon Way Treehouses is yours, for testing.',
   cleared: 'Your test treehouse is gone. Its furniture is back in your Furniture tab.',
   clearRefused: "Not everything in your treehouse could be packed safely, so it's still yours. Everything is where it was.",
   noTreehouse: "You don't have a treehouse!",
@@ -137,12 +172,13 @@ export const TREEHOUSE_TEXT = Object.freeze({
 });
 
 /** The QA links (solo only; game-mode.js: the online page strips every query). */
-export const TREEHOUSE_QA = Object.freeze(['treehouse', 'treehouse-inside', 'treehouse-furnished', 'treehouse-sale', 'treehouse-clear']);
+export const TREEHOUSE_QA = Object.freeze(['treehouse', 'treehouse-inside', 'treehouse-furnished', 'treehouse-quarter', 'treehouse-sale', 'treehouse-clear']);
 
 /**
- * PURE: which treehouse QA link this page asks for: 'grant' (?qa=treehouse: yours, and you on Doon Way at
- * its door), 'inside' (yours, and you inside), 'furnished' (inside, with its cabinet and trophy case set
- * out), 'sale' (the door with its For Sale board, nobody's, nothing to buy), 'clear' (yours no more), or
+ * PURE: which treehouse QA link this page asks for: 'grant' (?qa=treehouse: yours, and you on its porch
+ * in Doon Way Treehouses), 'inside' (yours, and you inside), 'furnished' (inside, with its cabinet and
+ * trophy case set out), 'quarter' (?qa=treehouse-quarter, or -sale: Doon Way by the quarter's signpost,
+ * nothing granted; its lots for sale, nothing to buy), 'clear' (yours no more), or
  * null. Never online: `mode` the page's (engine.mode), and a multiplayer page answers null whatever it says.
  */
 export function treehouseQaAsk(qa, mode = 'solo') {
@@ -151,31 +187,38 @@ export function treehouseQaAsk(qa, mode = 'solo') {
     case 'treehouse': return 'grant';
     case 'treehouse-inside': return 'inside';
     case 'treehouse-furnished': return 'furnished';
-    case 'treehouse-sale': return 'sale';
+    case 'treehouse-quarter':
+    case 'treehouse-sale': return 'quarter';
     case 'treehouse-clear': return 'clear';
     default: return null;
   }
 }
 
-/** The slice's version (bump with a migration in normalizeTreehouseSlice when its shape changes). */
-export const TREEHOUSE_SLICE_VERSION = 1;
+/** The slice's version (bump with a migration in normalizeTreehouseSlice when its shape changes). v2: a lot of the quarter. */
+export const TREEHOUSE_SLICE_VERSION = 2;
 
-/** A held treehouse ({ street, x, style }), or null. PURE. */
+/** A held treehouse ({ street, lot, style }: a lot of the quarter), or null. PURE. */
 export function normalizeTreehouseHeld(row) {
   if (!row || typeof row !== 'object') return null;
   const street = typeof row.street === 'string' && /^G[A-Z0-9]{1,23}$/.test(row.street) ? row.street : '';
-  const x = Math.round(Number(row.x));
+  const lot = Math.round(Number(row.lot));
   const style = TREEHOUSE_STYLES[row.style] ? row.style : '';
-  if (!street || !Number.isFinite(x) || Math.abs(x) > 20000 || !style) return null;
-  return { street, x, style, ...(row.qa === true ? { qa: true } : {}) };
+  const spot = TREEHOUSE_QUARTER.lots.find((l) => l.lot === lot);
+  if (street !== TREEHOUSE_QUARTER.tsid || !spot || !style) return null;
+  return { street, lot, style, ...(row.qa === true ? { qa: true } : {}) };
 }
 
 /**
  * The save slice (features/treehouse-feature.js, systems.features.treehouse): { v, held } where `held`
- * is the treehouse you hold, or null. A slice from a newer build keeps what this one can read. PURE.
+ * is the treehouse you hold, or null. v1 (round 1: a door on Doon Way's floor, { street, x, style })
+ * moves to the quarter's test lot. A slice from a newer build keeps what this one can read. PURE.
  */
 export function normalizeTreehouseSlice(slice) {
-  return { v: TREEHOUSE_SLICE_VERSION, held: normalizeTreehouseHeld(slice?.held) };
+  const old = slice?.held;
+  if ((Number(slice?.v) || 1) < 2 && old && old.street === ROUND1_SPOT.street) {
+    return { v: TREEHOUSE_SLICE_VERSION, held: normalizeTreehouseHeld({ street: TREEHOUSE_SPOT.street, lot: TREEHOUSE_SPOT.lot, style: TREEHOUSE_SPOT.style, qa: old.qa === true }) };
+  }
+  return { v: TREEHOUSE_SLICE_VERSION, held: normalizeTreehouseHeld(old) };
 }
 
 /** The slice as saved: undefined when nothing is held (no empty slice in the save). PURE. */
@@ -188,7 +231,7 @@ export function treehouseSliceSave(slice) {
 export function grantTestTreehouse(slice, spot = TREEHOUSE_SPOT) {
   const now = normalizeTreehouseSlice(slice);
   if (now.held) return { ok: false, reason: 'held', slice: now };
-  return { ok: true, slice: { ...now, held: { street: spot.street, x: spot.x, style: spot.style, qa: true } } };
+  return { ok: true, slice: { ...now, held: { street: spot.street, lot: spot.lot, style: spot.style, qa: true } } };
 }
 
 /**
