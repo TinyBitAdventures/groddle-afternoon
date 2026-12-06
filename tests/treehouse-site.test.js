@@ -120,6 +120,45 @@ describe('who sees the treehouse on a visit (Neighbours.php)', { skip: skipSite 
   });
 });
 
+describe('a treehouse is never on the Homes map (HomesMap.php)', { skip: skipSite }, () => {
+  it('placesFrom leaves a treehouse block out; a Quarter block stays', () => {
+    const files = {
+      'assets/streets/GQRTEST1100BLK1.json': { quarter: { style: 'quarter', lots: [{ lot: 1105, x: 0, sprite: 'quarter_house_a' }] } },
+      'assets/streets/GTRDW1100BLOCK1.json': { quarter: { style: 'treehouse', lots: [{ lot: 1105, x: 0, sprite: 'door_asset_treehouse_01', style: 'gf01' }] } },
+    };
+    const index = { GQRTEST1100BLK1: { label: 'Test Quarter, 1100 block', file: 'assets/streets/GQRTEST1100BLK1.json' }, GTRDW1100BLOCK1: { label: 'Doon Way Treehouses, 1100 block', file: 'assets/streets/GTRDW1100BLOCK1.json' } };
+    const places = php(['WordFilter', 'Neighbours', 'Quarter', 'HomesMap'], `$files = json_decode(${JSON.stringify(JSON.stringify(files))}, true); echo json_encode(Groddle\\Minn\\HomesMap::placesFrom(json_decode(${JSON.stringify(JSON.stringify(index))}, true), fn ($f) => $files[$f] ?? null));`);
+    const streets = places.areas.flatMap((a) => a.parts.map((p) => p.street));
+    assert.deepEqual(streets, ['GQRTEST1100BLK1']);
+  });
+
+  it('claims() reads no treehouse holding, and older snapshots are dropped', () => {
+    const src = readFileSync(join(SITE_DIR, 'src/HomesMap.php'), 'utf8');
+    assert.match(src, /WHERE q\.kind <> \? ORDER BY q\.street, q\.lot LIMIT ' \. Quarter::ROWS_MAX,\s*\[Quarter::KIND_TREEHOUSE\]/);
+    assert.match(src, /public const FORMAT = 6;/);
+  });
+});
+
+describe('a cabinet in the treehouse is keyed past the apartment\'s, behind the house\'s key (LedgerBoxes.php)', { skip: skipSite }, () => {
+  const boxes = (body) => php(['Neighbours', 'LedgerFurniture', 'LedgerBoxes'], `use Groddle\\Minn\\LedgerBoxes as B; ${body}`);
+
+  it('place / keyPlace: treehouse uids from 200,000,000, opened by the house\'s key; the others as before', () => {
+    const r = boxes('echo json_encode([B::TREEHOUSE_UID_BASE, B::treehouseUid(5), B::place(200000005), B::place(100000005), B::place(5), B::keyPlace(200000005), B::keyPlace(100000005), B::keyPlace(5)]);');
+    assert.equal(r[0], 200000000);
+    assert.equal(r[1], 200000005);
+    assert.deepEqual(r[2], { tower: null, apartment: false, treehouse: true, id: 5 });
+    assert.deepEqual(r[3], { tower: null, apartment: true, id: 5 });
+    assert.deepEqual(r[4], { tower: null, apartment: false, id: 5 });
+    assert.deepEqual(r.slice(5), ['house', 'apartment', 'house']);
+  });
+
+  it('cabinetRow finds the piece in homes.treehouse; a treehouse uid is never a display box', () => {
+    const state = { systems: { features: { homes: { decor: { placed: [] }, apartment: { placed: [{ id: 5, classTsid: 'bag_furniture_smallcabinet' }] }, treehouse: { placed: [{ id: 5, classTsid: 'bag_cabinet_treehouse_3_3' }] } } } } };
+    const r = boxes(`$s = json_decode(${JSON.stringify(JSON.stringify(state))}); echo json_encode([B::cabinetRow($s, 200000005)?->classTsid, B::cabinetRow($s, 100000005)?->classTsid, B::cabinetRow($s, 200000006), B::boxRow($s, 200000005)]);`);
+    assert.deepEqual(r, ['bag_cabinet_treehouse_3_3', 'bag_furniture_smallcabinet', null, null]);
+  });
+});
+
 describe('the ledger counts the treehouse\'s furniture as the house\'s (LedgerMath.php)', { skip: skipSite }, () => {
   it('a piece set out in the treehouse is a move, not a loss or a gain', () => {
     const run = (where) => {
@@ -197,6 +236,8 @@ mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 use Groddle\Minn\Characters;
 use Groddle\Minn\Economy;
 use Groddle\Minn\Ledger;
+use Groddle\Minn\LedgerBoxes;
+use Groddle\Minn\LedgerStarter;
 use Groddle\Minn\MultiplayerSave;
 use Groddle\Minn\Neighbours;
 use Groddle\Minn\Quarter;
@@ -315,6 +356,29 @@ try {
         'houseLetIn' => $visit(12, ['in' => $proof(12, 'house')]),
     ];
 
+    // The treehouse's cabinet (piece 2): the house's key opens it, the apartment's does not.
+    $uid = LedgerBoxes::treehouseUid(2);
+    $cabinet = static function (int $as) use ($get, $seams, $uid): array {
+        $h = $get('/groddle/v1/homes/7/cabinets/' . $uid);
+        try {
+            return json_decode((new LedgerBoxes($seams($as, $h)))->cabinetRoute($h, '7', (string) $uid)->body, true);
+        } catch (RestError $e) {
+            return ['http' => $e->status, 'code' => $e->errorCode];
+        }
+    };
+    $move = static function (string $op, int $actor) use ($db, $ledger, $uid): array {
+        return Ledger::atomically($db, fn () => LedgerBoxes::cabinetMove($db, $ledger, Economy::shared(), LedgerStarter::table(), $op, $actor, 7, $uid, 'take', null, 'apple', 1, time()));
+    };
+    $out['cabinet'] = [
+        'owner' => $cabinet(7),
+        'houseKey' => $cabinet(9),
+        'apartmentKey' => $cabinet(10),
+        'stranger' => $cabinet(8),
+        'takeByHouseKey' => $move('cab-00000000000000c1', 9),
+        'takeByApartmentKey' => $move('cab-00000000000000c2', 10),
+        'after' => $cabinet(9),
+    ];
+
     $out['releaseTreehouse'] = $release('quarter-00000000000000b2', ['kind' => 'treehouse']);
     $out['purseAfter'] = $purse(7);
     $out['keysAfter'] = [Neighbours::keyIn($db, 7, 9, Neighbours::PLACE_HOUSE), Neighbours::keyIn($db, 7, 10, Neighbours::PLACE_APARTMENT)];
@@ -393,6 +457,21 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
       assert.equal(r.visits[who].insideTreehouse, false, who);
     }
     assert.equal(r.visits.houseLetIn.house, true, 'a house let-in still opens the house');
+  });
+
+  it('the treehouse\'s cabinet opens to the owner and a house key, never an apartment key or a stranger', () => {
+    const c = r.cabinet;
+    const apples = (n) => c.owner.contents.map((s) => (s && s.classTsid === 'apple' ? { ...s, count: n } : s));
+    assert.equal(c.owner.uid, 200000002);
+    assert.equal(c.owner.class, 'bag_furniture_cabinet');
+    assert.ok(c.owner.contents.some((s) => s && s.classTsid === 'apple' && s.count === 3), JSON.stringify(c.owner.contents));
+    assert.deepEqual(c.houseKey, c.owner);
+    assert.equal(c.apartmentKey.http, 403);
+    assert.equal(c.stranger.http, 403);
+    assert.equal(c.takeByHouseKey.status, 'settled', JSON.stringify(c.takeByHouseKey));
+    assert.equal(c.takeByApartmentKey.status, 'refused');
+    assert.equal(c.takeByApartmentKey.why, 'key');
+    assert.deepEqual(c.after.contents, apples(2), 'the take counted against the cabinet');
   });
 
   it('giving the treehouse up: 80% back, no key taken, and no room left to visit', () => {
