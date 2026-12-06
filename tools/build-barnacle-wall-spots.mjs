@@ -29,7 +29,7 @@ import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BARNACLE_VARIANT_FACES, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=50df3ab2';
-import { DECO_TWINS } from '../public/js/street-render.js?v=a75e5728';
+import { DECO_TWINS } from '../public/js/street-render.js?v=88834362';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import {
   ecologyForStreet,

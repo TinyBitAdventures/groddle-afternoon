@@ -315,6 +315,17 @@ export const HOME_PLACE_TEXT = Object.freeze({
   /** Your treehouse (js/treehouse.js): a place of its own, left by its door or a trip home. */
   treehouse: 'You are in your treehouse.',
   leaveTreehouse: 'Use the door to leave your treehouse, or teleport home.',
+  /** Lane treehome1206 (three homes): the Home window in and about your treehouse. */
+  yourTreehouse: 'Your treehouse',
+  leaveTreehouseVerb: 'Leave treehouse',
+  leaveTreehouseTip: 'Out by its door, onto its porch on Doon Way Treehouses',
+  /** Out in the world, the homes you have named: a house and an apartment keep awayBoth's words. */
+  awayPlaces: ({ apartment = false, treehouse = false } = {}) => {
+    if (apartment && !treehouse) return 'Your home and your apartment are one thought away.';
+    if (treehouse && !apartment) return 'Your home and your treehouse are one thought away.';
+    if (apartment && treehouse) return 'Your home, your apartment and your treehouse are one thought away.';
+    return 'Your places are one thought away.';
+  },
 });
 
 /**

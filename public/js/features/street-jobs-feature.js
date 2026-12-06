@@ -56,13 +56,13 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, remo
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
 import { ecologyForStreet } from '../street-ecology.js?v=2fd532d4';
 import { worldToScreen } from '../street-model.js?v=c2032552';
-import { signArmWidth } from '../street-render.js?v=a75e5728';
+import { signArmWidth } from '../street-render.js?v=88834362';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=ab8446bc';
 import { listRecipesProducing } from '../making.js?v=4492a262';
 import { GIANTS } from '../shrines.js?v=7ecf79d4';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=cad2b8c9';
+import { teleportationFeature } from './teleportation-feature.js?v=efa00735';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,

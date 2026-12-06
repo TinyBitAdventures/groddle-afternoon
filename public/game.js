@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=449667fa';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=1b9c07f3';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=48ae29e2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -600,7 +600,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=075bd674';
+} from './js/player-save.js?v=69dc07c6';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -624,8 +624,8 @@ import {
   isHomePlaceTsid,
   setHomeHouse,
   setHomeLotHouse,
-} from './js/homes.js?v=8c42cc3c';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=b940ab47';
+} from './js/homes.js?v=1e14d7c6';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=01c4caf1';
 import { houseLabel, shownHouse } from './js/home-house.js?v=236e0f1e';
 import { houseThumb } from './js/ui/house-picker.js?v=831e7f92';
 import { towerThumb } from './js/apartment-tower-look.js?v=fa8639ab';
@@ -800,7 +800,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=27d96846';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=2a7bca88';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=efe7dae7';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=08dc668e';
@@ -841,7 +841,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=a75e5728';
+} from './js/street-render.js?v=88834362';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -949,9 +949,9 @@ import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
-import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=dbd21266';
-import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=4d7f248e';
-import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=b0afdb9f';
+import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
+import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=6ba8a50b';
+import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
 import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=978cc27b';
 import './js/classic/classic-zoom.js?v=3029dcb8';
@@ -1255,7 +1255,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=12248c09';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=cd44ac6e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=17f04fe8';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=2e12cd65';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1264,7 +1264,7 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=5937d894';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=8d5461e6';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -4266,12 +4266,17 @@ function updateDametimeChrome(now = dametimeDisplayNow()) {
 const skyClock = { view: null, minute: NaN, on: null, place: null, share: 1, look: null };
 function applySkyClock(light = daylightState(dametimeDisplayNow())) {
   const view = bgLayer;
-  if (!view?.setSkyLook) return 1;
+  if (!view?.setSkyLook) {
+    // A view with no sky of its own to shift: the last street's look must not linger in the QA data.
+    if (app?.canvas) app.canvas.dataset.sky = 'own';
+    return 1;
+  }
   const minute = Math.floor(light.hour * 60);
   const on = nightTintOn() && skyFollowsClock(currentStreet, { interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false });
   // #749 at home: in the house the yard's sky keeps the clock's look wherever it is seen from (no
   // flash at the door); standing in the room the world tint is the indoor one (eased, setAtmosphere).
-  const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, x: player?.x });
+  // #1044: an apartment's balcony and its room the same ('balcony').
+  const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, outsideX: view.outsideX, x: player?.x });
   if (skyClock.view === view && skyClock.minute === minute && skyClock.on === on && skyClock.place === place) return skyClock.share;
   const look = on ? skyLook(currentStreet.gradient.top, currentStreet.gradient.bottom, minute / 60) : null;
   view.setSkyLook(look);
@@ -28289,7 +28294,8 @@ function homePlaceCount() {
   if (homeState.owned !== true) return 0;
   // Lane hallsocial1203: your groups' halls are places too (features/group-hall-social-feature.js hallPlaces).
   const halls = features.query('hallPlaces', engine);
-  return (features.query('apartmentShortcut', engine) ? 2 : 1) + (Array.isArray(halls) ? halls.length : 0);
+  // Lane treehome1206: and your treehouse (features/treehouse-feature.js treehouseShortcut).
+  return 1 + (features.query('apartmentShortcut', engine) ? 1 : 0) + (features.query('treehouseShortcut', engine) ? 1 : 0) + (Array.isArray(halls) ? halls.length : 0);
 }
 
 /** #865: in your home proper (its street, the house, a Tower floor), not your apartment. */
@@ -28376,7 +28382,8 @@ function renderHomePanel() {
   const place = homePlaceHere();
   const atHome = atHomeProper(place);
   const inApartment = place === 'apartment';
-  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : 'One thought away';
+  const inTreehouse = place === 'treehouse';
+  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : inTreehouse ? HOME_PLACE_TEXT.yourTreehouse : 'One thought away';
   const unread = unreadMailCount(mailboxState, Date.now());
   // Ours (apartment-shortcut, Austin 2026-11-30; home-places-and-apartment-command): your apartment's floor at its door (features/quarter-feature.js),
   // only while you hold one, from anywhere (at home too).
@@ -28394,6 +28401,14 @@ function renderHomePanel() {
     places.push({
       id: 'apartment', pic: 'tower', name: apartment.label, sub: apartment.towerLabel || 'Your apartment',
       here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment.tip,
+    });
+  }
+  // Lane treehome1206 (three homes): your treehouse, a picture of its house, its porch one click away.
+  const treehouse = features.query('treehouseShortcut', engine);
+  if (treehouse) {
+    places.push({
+      id: 'treehouse', pic: 'treehouse', name: treehouse.label, sub: treehouse.sub,
+      here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse.tip,
     });
   }
   // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups' halls online (Teleport home's rules).
@@ -28416,6 +28431,8 @@ function renderHomePanel() {
   // Out in the world with both, the window speaks of both places, not of one home: off your home it is
   // titled "Your places" (at home, still "<Region> home").
   const awayBoth = picker && !place;
+  // Lane treehome1206: the homes you have, named (a house and an apartment keep their old line).
+  const awayLine = HOME_PLACE_TEXT.awayPlaces({ apartment: Boolean(apartment), treehouse: Boolean(treehouse) });
   if (title && picker && !atHome) title.textContent = HOME_PLACE_TEXT.yourPlaces;
   // The actions where they work (at home; Leave apartment in it); with none, no empty box: its visits and
   // unread line goes to the footer.
@@ -28423,20 +28440,21 @@ function renderHomePanel() {
     ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
            <button type="button" data-home-action="return">Return to Ur</button>`
-    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>` : '';
+    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>`
+      : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>` : '';
   // The home's visits and unread mail, by the home's actions (its mailbox); none in your apartment,
   // which has no mailbox (an old leftover of #865: "2 unread" beside Leave apartment).
-  const metaLine = inApartment ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
+  const metaLine = inApartment || inTreehouse ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
   if (homeMeta && !actions && metaLine) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
       <div>
-        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : awayBoth ? HOME_PLACE_TEXT.whereTo : `Your ${escapeHtml(style.label)} home`}</h3>
-        <p>${escapeHtml(awayBoth ? HOME_PLACE_TEXT.awayBoth : locationCopy)}</p>
+        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : inTreehouse ? escapeHtml(treehouse?.label || HOME_PLACE_TEXT.yourTreehouse) : awayBoth ? HOME_PLACE_TEXT.whereTo : `Your ${escapeHtml(style.label)} home`}</h3>
+        <p>${escapeHtml(awayBoth ? awayLine : locationCopy)}</p>
       </div>
     </div>
-    <div class="home-places" role="list" aria-label="Your places">${places.map((p, i) => placeRow(p, i)).join('')}</div>
+    <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-place-cols:${Math.min(places.length, 4)}">${places.map((p, i) => placeRow(p, i)).join('')}</div>
     ${actions ? `<div class="home-owned-actions">
       ${actions}
       ${metaLine ? `<span class="home-owned-meta">${metaLine}</span>` : ''}
@@ -28447,6 +28465,17 @@ function renderHomePanel() {
     if (slot.dataset.homePlacePic === 'hall') {
       const img = document.createElement('img');
       img.src = 'assets/decos/groddle/community_machine_room_ext.webp';
+      img.alt = '';
+      img.width = 72;
+      img.height = 60;
+      img.style.objectFit = 'contain';
+      slot.append(img);
+      return;
+    }
+    // Lane treehome1206: the treehouse's card shows its house as it hangs on the block (Tiny Speck's door_asset_treehouse_0N).
+    if (slot.dataset.homePlacePic === 'treehouse') {
+      const img = document.createElement('img');
+      img.src = `assets/decos/groddle/${treehouse?.sprite || 'door_asset_treehouse_02'}.webp`;
       img.alt = '';
       img.width = 72;
       img.height = 60;
@@ -28466,6 +28495,7 @@ function renderHomePanel() {
       else if (action === 'outside') await switchHomeRoom('street');
       else if (action === 'mail') openMailboxPanel();
       else if (action === 'apartment') features.query('apartmentShortcutGo', engine);
+      else if (action === 'treehouse') features.query('treehouseShortcutGo', engine);
       else if (action === 'hall') features.query('hallPlaceGo', button.dataset.homeHall, engine);
     });
   });
@@ -30894,12 +30924,16 @@ function renderHomeMapCallout(panel) {
   const place = homePlaceHere();
   const atHome = homeState.owned && atHomeProper(place);
   const inApartment = homeState.owned && place === 'apartment';
+  const inTreehouse = homeState.owned && place === 'treehouse';
   if (atHome) {
     box.classList.add('map-home-return');
     title.textContent = 'You are at home';
     detail.textContent = `Return to Ur takes you back to ${homeReturnDestination().label}.`;
   } else if (inApartment) {
     title.textContent = 'You are in your apartment';
+    detail.textContent = 'Teleport home, or leave by its door.';
+  } else if (inTreehouse) {
+    title.textContent = 'You are in your treehouse';
     detail.textContent = 'Teleport home, or leave by its door.';
   } else if (homeState.owned) {
     const style = HOME_STYLES[homeState.style] || HOME_STYLES.meadow;
@@ -30947,6 +30981,9 @@ function renderHomeMapCallout(panel) {
   // Not in the apartment itself: the place you are in is no trip (#865).
   const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
   if (apartment && !inApartment) actions.append(mapApartmentButton(apartment));
+  // Lane treehome1206: and your treehouse's porch, under the same rules (not from inside it).
+  const treehouse = homeState.owned ? features.query('treehouseShortcut', engine) : null;
+  if (treehouse && !inTreehouse) actions.append(mapTreehouseButton(treehouse));
   box.append(copy, actions);
   const card = panel.querySelector('.map-card');
   const mapCanvas = panel.querySelector('.map-canvas');
@@ -30969,6 +31006,21 @@ function mapApartmentButton(apartment) {
   return button;
 }
 
+/** Lane treehome1206: the Map home card's treehouse button (homeShortcutsChanged redraws it in place). */
+function mapTreehouseButton(treehouse) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'content-action-btn';
+  button.textContent = treehouse.label;
+  button.title = treehouse.tip;
+  button.dataset.mapHomeTreehouse = '1';
+  button.addEventListener('click', () => {
+    closeMap();
+    features.query('treehouseShortcutGo', engine);
+  });
+  return button;
+}
+
 /**
  * Online the site says which apartment you hold after the Home window or the Map has opened
  * (features/quarter-feature.js askHeld): the window draws again, the Map card's button in place.
@@ -30979,8 +31031,11 @@ function homeShortcutsChangedNow() {
   const actions = panel && !panel.hidden ? panel.querySelector('.map-home-card .map-home-actions') : null;
   if (!actions) return;
   actions.querySelector('[data-map-home-apartment]')?.remove();
+  actions.querySelector('[data-map-home-treehouse]')?.remove();
   const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
   if (apartment && homePlaceHere() !== 'apartment') actions.append(mapApartmentButton(apartment));
+  const treehouse = homeState.owned ? features.query('treehouseShortcut', engine) : null;
+  if (treehouse && homePlaceHere() !== 'treehouse') actions.append(mapTreehouseButton(treehouse));
 }
 
 /**
@@ -40731,7 +40786,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=6c29fa2f').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=d13c00c7').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,
@@ -40753,7 +40808,7 @@ async function main() {
         place: () => ({
           street: currentStreet,
           interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
-          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, x: player?.x }),
+          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, x: player?.x }),
         }),
         isMuted: () => state.muted || audioHushed(),
         playSoundLoop: (key, opts) => playSoundLoop(key, opts),

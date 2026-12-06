@@ -28,7 +28,7 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh() } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=a75e5728';
+import { loadDecoManifest } from '../street-render.js?v=88834362';
 import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=87a5f325';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { createMinnAccount } from '../minn-account.js?v=6bd61e81';
@@ -38,6 +38,7 @@ import {
   TREEHOUSE_BLOCKS,
   TREEHOUSE_PRICE,
   TREEHOUSE_QUARTER,
+  TREEHOUSE_STYLES,
   TREEHOUSE_TEXT,
   grantTestTreehouse,
   normalizeTreehouseHeld,
@@ -46,10 +47,10 @@ import {
   treehouseLotName,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=556f845f';
-import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=1387b75d';
-import { GAZETTE_TEXT } from '../gazette.js?v=56626595';
-import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=d01021d0';
+} from '../treehouse.js?v=e42bee71';
+import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=0d9f9c3b';
+import { GAZETTE_TEXT } from '../gazette.js?v=73d1b325';
+import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=0ea97b8f';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -711,6 +712,40 @@ export const treehouseFeature = {
   /** A visit inside someone's treehouse (neighbours-mp-feature treehouseVisitHere { street, lot }): the floor under that lot. */
   treehouseLotLanding(at) {
     return at ? landingUnder(at.street, at.lot) : null;
+  },
+
+  /**
+   * Lane treehome1206 (three homes): the Home window's and the Map's treehouse card, once you have a home
+   * street and hold a treehouse: { label, sub, style, sprite, tip }, or null.
+   */
+  treehouseShortcut(engine) {
+    const h = slice.held;
+    if (!h || engine?.homeContext?.()?.owned !== true) return null;
+    const st = TREEHOUSE_STYLES[h.style] || TREEHOUSE_STYLES.gf02;
+    return { label: treehouseLotName(h.lot), sub: TREEHOUSE_TEXT.yourTreehouse, style: st.id, sprite: st.sprite, tip: TREEHOUSE_TEXT.shortcutTip(treehouseLotName(h.lot)) };
+  },
+
+  /**
+   * The trip there: Teleport home's checks first (its refusals, in its words), then to your treehouse's
+   * porch on its block. True once under way, false when refused, null with no treehouse.
+   */
+  treehouseShortcutGo(engine) {
+    const h = slice.held;
+    if (!h) return null;
+    if (engine?.homeContext?.()?.owned !== true) return false;
+    const blocked = engine.homeTripBlock?.();
+    if (blocked) {
+      engine.toast?.(blocked.msg);
+      return false;
+    }
+    const street = streets.get(h.street) || blockStreet(h.street);
+    const go = (st) => {
+      const spot = st && lotDoorSpot(st, h.lot);
+      if (spot) tripTo(engine, h.street, spot);
+    };
+    if (street) go(street);
+    else loadStreetData(h.street).then(go, () => {});
+    return true;
   },
 
   /** homes-feature, game.js and the Home window: the treehouse you hold ({ street, lot, style, ... }), or null. */

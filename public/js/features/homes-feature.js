@@ -253,7 +253,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=4a7fb927';
+import { projectApi } from './street-jobs-feature.js?v=85b2a9ea';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=a798a72a';
@@ -286,7 +286,7 @@ import {
 } from '../home-styles.js?v=ec5d2f69';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
-import { oneArmSignpost } from '../street-render.js?v=a75e5728';
+import { oneArmSignpost } from '../street-render.js?v=88834362';
 import { ROCK_CATALOG } from '../mining.js?v=67e4ac1c';
 import {
   HOUSE_SIGN,
@@ -305,7 +305,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=b940ab47';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=01c4caf1';
 import { pickFront } from '../pick.js?v=6b3f7a0d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
@@ -349,7 +349,8 @@ import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { farLayerTint, starField } from '../sky-clock.js?v=dbd21266';
+import { farLayerTint, gradientColourAt } from '../sky-clock.js?v=98daf61b';
+import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=24c39091';
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=236e0f1e';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
@@ -357,9 +358,9 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=abedd57e';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=fb4bfe79';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=8b60ffd2';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=556f845f';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=e42bee71';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -2623,9 +2624,6 @@ function gradientTexture(PIXI, ...colors) {
   return { texture, canvas };
 }
 
-/** The star field's least size: drawn again wider for a wider view (#749 at home). */
-const HOME_STAR_FIELD = { w: 2048, h: 900 };
-
 /** The recipes' field: its back edge at y 586 on the old 620 px street (tools/home-styles/recipes.mjs). */
 const RECIPE_FIELD_TOP = 586;
 const RECIPE_FIELD_DEPTH = OLD_STREET_GROUND_Y - RECIPE_FIELD_TOP;
@@ -2853,81 +2851,40 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
   root.addChild(near);
 
   // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js setSkyLook draws it
-  // on a public street. The look's three stops over the style's own gradient, the stars pinned to
-  // the view over it (the sky is as far as it goes), each layer tinted by depth (farLayerTint: the
-  // furthest the most); the field, the house and what stands in the yard take only the world tint.
-  let skyLookKey = 'day';
-  let skyLookNow = null;
-  let skyStars = null;
-  const drawStars = (w, h) => {
-    if (!skyStars) {
-      skyStars = new PIXI.Graphics();
-      skyStars.label = 'sky-stars';
-      skyStars.zIndex = -99.5;
-      root.addChild(skyStars);
-    } else {
-      skyStars.clear();
-    }
-    for (const star of starField(w, h, 7)) skyStars.circle(star.x, star.y, star.r).fill({ color: 0xffffff, alpha: star.alpha });
-    skyStars.fieldW = w;
-    skyStars.fieldH = h;
-  };
-  // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars are, just in
-  // front of the style's furthest layer (zIndex -90) and behind the nearer ones, as on a street.
-  let skyMeteors = null;
-  const meteorLayer = () => {
-    if (!skyMeteors) {
-      skyMeteors = new PIXI.Graphics();
-      skyMeteors.label = 'sky-meteors';
-      skyMeteors.zIndex = style.layers.length > 1 ? -89.5 : -98.5;
-      skyMeteors.viewW = 0;
-      skyMeteors.viewH = 0;
-      root.addChild(skyMeteors);
-    }
-    return skyMeteors;
-  };
-  const setSkyLook = (look) => {
-    const next = look && !look.day ? look : null;
-    const key = next ? next.key : 'day';
-    if (key === skyLookKey) return false;
-    skyLookKey = key;
-    skyLookNow = next;
-    paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : evenStops(style.sky));
-    skyPaint.texture.source?.update?.();
-    root.skyTop = next ? `#${hex6(next.stops[0])}` : daySkyTop;
-    if (next && next.stars > 0) {
-      if (!skyStars) drawStars(HOME_STAR_FIELD.w, HOME_STAR_FIELD.h);
-      skyStars.visible = true;
-      skyStars.alpha = next.stars;
-    } else if (skyStars) {
-      skyStars.visible = false;
-    }
-    const n = farLayers.length;
-    farLayers.forEach((lc, li) => {
-      lc.tint = next ? farLayerTint(next.art, n > 1 ? (n - 1 - li) / (n - 1) : 1) : 0xffffff;
-    });
-    return true;
-  };
+  // on a public street (js/sky-clock-view.js). The look's three stops over the style's own gradient,
+  // the stars pinned to the view over it (the sky is as far as it goes), each layer tinted by depth
+  // (farLayerTint: the furthest the most); the field, the house and what stands in the yard take only
+  // the world tint. Meteors just in front of the style's furthest layer (zIndex -90), as on a street.
+  const clockSky = clockSkyView(PIXI, root, {
+    starZ: -99.5,
+    meteorZ: style.layers.length > 1 ? -89.5 : -98.5,
+    paint: (next) => {
+      paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : evenStops(style.sky));
+      skyPaint.texture.source?.update?.();
+      root.skyTop = next ? `#${hex6(next.stops[0])}` : daySkyTop;
+    },
+    tint: (next) => {
+      const n = farLayers.length;
+      farLayers.forEach((lc, li) => {
+        lc.tint = next ? farLayerTint(next.art, n > 1 ? (n - 1 - li) / (n - 1) : 1) : 0xffffff;
+      });
+    },
+  });
 
   return {
     artist,
     // #749 at home: the style's sky for the clock (top and bottom of its gradient), and whether it paints its own stars.
     skyGradient: { top: hex6(style.sky[0]), bottom: hex6(style.sky[style.sky.length - 1]), ownStars: Boolean(style.stars) },
-    setSkyLook,
-    skyLookNow: () => skyLookNow,
-    meteorLayer,
+    setSkyLook: clockSky.setSkyLook,
+    skyLookNow: clockSky.skyLookNow,
+    meteorLayer: clockSky.meteorLayer,
     update(camX, camY, vpW, skyH) {
       sky.x = camX;
       sky.y = camY;
       sky.width = vpW;
       sky.height = skyH;
-      if (skyMeteors) Object.assign(skyMeteors, { x: camX, y: camY, viewW: vpW, viewH: skyH });
       for (const lc of parallax) lc.x = camX * (1 - lc.parallaxF);
-      if (skyStars?.visible) {
-        if (vpW > skyStars.fieldW || skyH > skyStars.fieldH) drawStars(Math.max(skyStars.fieldW, Math.ceil(vpW)), Math.max(skyStars.fieldH, Math.ceil(skyH)));
-        skyStars.x = camX;
-        skyStars.y = camY;
-      }
+      clockSky.place(camX, camY, vpW, skyH);
     },
   };
 }
@@ -10245,6 +10202,25 @@ function houseFloorScene(engine, index) {
 // ---------------------------------------------------------------------------
 
 /**
+ * #1044: the balcony's back pieces, back to front (zIndex in apartmentBackground's `back`): the sky, the
+ * clock's stars, the far mountains, the meteors, the forest and pines, the tower's wall. The forest's
+ * and the pines' depth for the clock's tint (farLayerTint: 1 the furthest, as the mountains).
+ */
+const APT_SKY_Z = Object.freeze({ sky: -100, stars: -99.5, mountains: -99, meteors: -98.5, forest: -98, wall: -97 });
+const APT_FOREST_DEPTH = 0.6;
+const APT_PINE_DEPTH = 0.35;
+
+/**
+ * #1044 (lane treehome1206): the treehouse's back pieces, back to front (zIndex in treehouseBackground's
+ * `back`): the sky, the clock's stars, the deep forest and its rows of pines (each row and the haze veil
+ * before it a step nearer), the meteors, the tall pines, the trunk. Depths for the clock's tint
+ * (farLayerTint: 1 the furthest): the rows from 1 to the tall pines', the trunk nearest.
+ */
+const TREE_SKY_Z = Object.freeze({ sky: -100, stars: -99.5, forest: -99, meteors: -98.6, trees: -98, trunk: -97 });
+const TREE_PINE_DEPTH = 0.35;
+const TREE_TRUNK_DEPTH = 0.2;
+
+/**
  * The apartment's backdrop, for you or a visitor (js/apartment.js APARTMENT): behind the balcony the
  * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny Speck's
  * apartment_room, the whole Apt Suite at its stage size. Its lines: the walk line across the whole
@@ -10259,48 +10235,83 @@ function apartmentBackground(engine, state) {
   root.sortableChildren = true;
   const back = new PIXI.Container();
   back.zIndex = -10;
+  // #1044: the clock sky's stars and meteors stand among these pieces, by zIndex (APT_SKY_Z).
+  back.sortableChildren = true;
   // The render's sky lightens toward the hills: bands from its blue to the pale horizon, no hard edge.
   const sky = new PIXI.Graphics();
+  sky.zIndex = APT_SKY_Z.sky;
+  sky.label = 'apartment-sky';
   // #854: the sky reaches out over the open air past the balcony and down past the room's bottom.
   const skyX0 = Math.min(A.sky.x0, A.air.left - 120);
   const skyY1 = Math.max(A.sky.y1, A.height + A.air.depth + 200);
-  for (const band of skyBands(A.sky.top, A.sky.bottom, A.sky.y0, A.mountain.y)) sky.rect(skyX0, band.y, A.sky.x1 - skyX0, band.h).fill(band.color);
-  sky.rect(skyX0, A.mountain.y, A.sky.x1 - skyX0, skyY1 - A.mountain.y).fill(A.sky.bottom);
+  // #1044: the clock's look (three stops) over the same span, or the render's own two colours by day.
+  const paintSky = (look) => {
+    sky.clear();
+    const bands = look
+      ? skyBands(0, 0, A.sky.y0, A.mountain.y).map((band, i, all) => ({ ...band, color: gradientColourAt(look.stops, look.at, all.length > 1 ? i / (all.length - 1) : 0) }))
+      : skyBands(A.sky.top, A.sky.bottom, A.sky.y0, A.mountain.y);
+    for (const band of bands) sky.rect(skyX0, band.y, A.sky.x1 - skyX0, band.h).fill(band.color);
+    sky.rect(skyX0, A.mountain.y, A.sky.x1 - skyX0, skyY1 - A.mountain.y).fill(look ? look.stops[2] : A.sky.bottom);
+  };
+  paintSky(null);
   back.addChild(sky);
+  // #1044: the far pieces the clock's look tints by depth (farLayerTint), each with its own colour.
+  const far = [];
   // blur_mountain_01 is a black silhouette the streets recolour (their layer matrix); here one small
   // matrix makes it the render's blue-grey mountain (its alpha kept; offsets in 0..1, as street-render.js).
-  const M = A.mountain;
-  const hill = decoSprite(PIXI, { s: M.sprite, w: M.w, h: M.h, scale: 1 }, M.x, M.y);
-  if (PIXI.ColorMatrixFilter) {
-    const f = new PIXI.ColorMatrixFilter();
-    const c = (shift) => ((M.color >> shift) & 0xff) / 255;
-    f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
-    hill.filters = [f];
-  }
-  back.addChild(hill);
+  const mountain = (P) => {
+    const hill = decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y);
+    hill.zIndex = APT_SKY_Z.mountains;
+    if (PIXI.ColorMatrixFilter) {
+      const f = new PIXI.ColorMatrixFilter();
+      const recolour = (color) => {
+        const c = (shift) => ((color >> shift) & 0xff) / 255;
+        f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
+      };
+      recolour(P.color);
+      hill.filters = [f];
+      // The matrix sets the colour outright (a sprite tint would not show): the tint goes into it.
+      far.push({ depth: 1, apply: (t) => recolour(multiplyColour(P.color, t)) });
+    } else {
+      far.push({ depth: 1, apply: (t) => { hill.tint = t; } });
+    }
+    back.addChild(hill);
+  };
+  mountain(A.mountain);
   // #854: the far mountain carried on over the open air, the same recolour.
-  const AM = A.airMountain;
-  const hill2 = decoSprite(PIXI, { s: AM.sprite, w: AM.w, h: AM.h, scale: 1 }, AM.x, AM.y);
-  if (PIXI.ColorMatrixFilter) {
-    const f = new PIXI.ColorMatrixFilter();
-    const c = (shift) => ((AM.color >> shift) & 0xff) / 255;
-    f.matrix = [0, 0, 0, 0, c(16), 0, 0, 0, 0, c(8), 0, 0, 0, 0, c(0), 0, 0, 0, 1, 0];
-    hill2.filters = [f];
-  }
-  back.addChild(hill2);
+  mountain(A.airMountain);
   // #854: under the pines the forest runs on far below (the pines' own green), so a fall past the
   // balcony drops toward the treetops.
   const forest = new PIXI.Graphics();
   forest.rect(skyX0, 538, A.sky.x1 - skyX0, skyY1 - 538).fill(A.air.forestDeep);
   forest.label = 'apartment-air-forest';
+  forest.zIndex = APT_SKY_Z.forest;
+  far.push({ depth: APT_FOREST_DEPTH, apply: (t) => { forest.tint = t; } });
   back.addChild(forest);
+  const tinted = (spr, base, depth) => {
+    spr.zIndex = APT_SKY_Z.forest;
+    far.push({ depth, apply: (t) => { spr.tint = multiplyColour(base, t); } });
+    back.addChild(spr);
+  };
   // Rows of the same pines further down, each a little darker, so the forest falls away below you.
   A.air.pineRows.forEach((row, i) => {
     for (let x = skyX0 + (i % 2 ? 190 : 0); x < A.sky.x1 + 230; x += 380) {
-      back.addChild(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 190, scale: 1, tint: row.tint }, x, row.y));
+      tinted(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 190, scale: 1, tint: row.tint }, x, row.y), row.tint, APT_FOREST_DEPTH);
     }
   });
-  for (const P of [...A.airPines, ...A.pines]) back.addChild(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y));
+  for (const P of [...A.airPines, ...A.pines]) tinted(decoSprite(PIXI, { s: P.sprite, w: P.w, h: P.h, scale: 1 }, P.x, P.y), 0xffffff, APT_PINE_DEPTH);
+  // #1044 (ours, inventions day-night-skies): the balcony's sky follows the clock as a back yard's
+  // does, seen from the balcony or the room: the stars over the sky, meteors in front of the far
+  // mountains and behind the pines, the pieces tinted by depth. The room itself stays indoors
+  // (homePlace 'balcony': js/sky-clock.js homePlaceAt, the room from houseX on).
+  const clockSky = clockSkyView(PIXI, back, {
+    starZ: APT_SKY_Z.stars,
+    meteorZ: APT_SKY_Z.meteors,
+    paint: paintSky,
+    tint: (look) => {
+      for (const piece of far) piece.apply(look ? farLayerTint(look.art, piece.depth) : 0xffffff);
+    },
+  });
   // Past the art: the tower's own timber dark over the room (the floor above), at its right and under it.
   const outside = new PIXI.Graphics();
   outside.rect(A.x0, A.sky.y0, A.width + 700 - A.x0, A.artTop + 2 - A.sky.y0).fill(HOME_OUTSIDE_FILL);
@@ -10309,6 +10320,7 @@ function apartmentBackground(engine, state) {
   outside.rect(0, A.height - 2, A.width + 700, A.air.depth + 400).fill(A.air.wall);
   for (let y = A.height + 60; y < A.height + A.air.depth + 300; y += 90) outside.rect(0, y, A.width + 700, 6).fill(A.air.wallDark);
   outside.label = 'apartment-tower-wall';
+  outside.zIndex = APT_SKY_Z.wall;
   back.addChild(outside);
   root.addChild(back);
   const art = new PIXI.Sprite(textureFromUrl(decoUrl(A.art)));
@@ -10358,7 +10370,14 @@ function apartmentBackground(engine, state) {
   root.marks = marks;
   root.house = house;
   root.houseX = A.x0;
-  root.homePlace = 'room';
+  // #1044: the balcony is out of doors, the room from houseX on indoors (js/sky-clock.js HOME_PLACES).
+  root.homePlace = 'balcony';
+  root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
+  root.setSkyLook = clockSky.setSkyLook;
+  root.skyLookNow = clockSky.skyLookNow;
+  root.meteorLayer = clockSky.meteorLayer;
+  // The scene is drawn in world px (no parallax): only the stars and meteors follow the view.
+  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => clockSky.place(camX, camY, vpW, skyH);
   root.skyTop = HOME_OUTSIDE_SKY;
   // #854: the open air (js/apartment.js APARTMENT.air): below the room and left of it, where the
   // camera looks only once you are out on the ledge or past it (game.js cameraTargetForPlayer).
@@ -10708,39 +10727,86 @@ function treehouseBackground(engine, state) {
   root.sortableChildren = true;
   const back = new PIXI.Container();
   back.zIndex = -10;
+  // #1044 (lane treehome1206): the clock sky's stars and meteors stand among these pieces, by zIndex (TREE_SKY_Z).
+  back.sortableChildren = true;
   const sky = new PIXI.Graphics();
+  sky.zIndex = TREE_SKY_Z.sky;
+  sky.label = 'treehouse-sky';
   // Round 3/4: out past the open back, over the air and down past the room (as the apartment's, #854):
   // the sky fades into a haze far below, the forest falling away in rows of pines, faint where they are
   // far, darker as they near the floor, tall pines standing up through it (not a flat green field).
   const AIR = T.back.air;
   const skyX0 = Math.min(T.sky.x0, AIR.left - 120);
   const skyY1 = Math.max(T.sky.y1, T.height + AIR.depth + 200);
-  for (const band of skyBands(T.sky.top, AIR.haze, T.sky.y0, 1300)) sky.rect(skyX0, band.y, T.sky.x1 - skyX0, band.h).fill(band.color);
+  // #1044: the clock's look (three stops) over the same span, or the room's own sky into the haze by day.
+  const veils = [];
+  const paintSky = (look) => {
+    sky.clear();
+    const bands = look
+      ? skyBands(0, 0, T.sky.y0, 1300).map((band, i, all) => ({ ...band, color: gradientColourAt(look.stops, look.at, all.length > 1 ? i / (all.length - 1) : 0) }))
+      : skyBands(T.sky.top, AIR.haze, T.sky.y0, 1300);
+    for (const band of bands) sky.rect(skyX0, band.y, T.sky.x1 - skyX0, band.h).fill(band.color);
+    sky.rect(skyX0, 1300, T.sky.x1 - skyX0, skyY1 - 1300).fill(look ? look.stops[2] : AIR.haze);
+    // The haze between the rows takes the horizon's colour, so at night the far rows fade into the dark.
+    for (const veil of veils) {
+      veil.clear();
+      veil.rect(skyX0, T.sky.y0, T.sky.x1 - skyX0, skyY1 - T.sky.y0).fill({ color: look ? look.stops[2] : AIR.haze, alpha: AIR.veil });
+    }
+  };
   back.addChild(sky);
+  // #1044: the far pieces the clock's look tints by depth (farLayerTint: 1 the furthest).
+  const far = [];
+  const tinted = (piece, base, depth) => {
+    far.push({ depth, apply: (t) => { piece.tint = multiplyColour(base, t); } });
+    back.addChild(piece);
+    return piece;
+  };
   const forest = new PIXI.Graphics();
   forest.rect(skyX0, 1500, T.sky.x1 - skyX0, skyY1 - 1500).fill(AIR.forestDeep);
   forest.label = 'treehouse-air-forest';
-  back.addChild(forest);
+  forest.zIndex = TREE_SKY_Z.forest;
+  tinted(forest, 0xffffff, 1);
   // Far rows first; a thin veil of the haze over what is drawn before each nearer row, so the far ones fade.
+  const rows = AIR.pineRows.length;
   AIR.pineRows.forEach((row, i) => {
+    const z = TREE_SKY_Z.forest + 0.01 * (2 * i + 1);
     if (i) {
       const veil = new PIXI.Graphics();
-      veil.rect(skyX0, T.sky.y0, T.sky.x1 - skyX0, skyY1 - T.sky.y0).fill({ color: AIR.haze, alpha: AIR.veil });
+      veil.zIndex = z - 0.01;
+      veils.push(veil);
       back.addChild(veil);
     }
+    const depth = rows > 1 ? 1 - ((1 - TREE_PINE_DEPTH) * i) / (rows - 1) : 1;
     for (let x = skyX0 + (i % 2 ? 190 : 0); x < T.sky.x1 + 230; x += 380) {
-      back.addChild(decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 260, scale: 1, tint: row.tint }, x, row.y));
+      const pine = decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 260, scale: 1, tint: row.tint }, x, row.y);
+      pine.zIndex = z;
+      tinted(pine, row.tint, depth);
     }
   });
   for (const tree of AIR.trees) {
     const t = decoSprite(PIXI, { s: tree.sprite, w: Math.round(tree.w * tree.scale), h: Math.round(tree.h * tree.scale), scale: 1, tint: tree.tint }, tree.x, tree.y);
     t.alpha = tree.alpha;
     t.label = 'treehouse-air-tree';
-    back.addChild(t);
+    t.zIndex = TREE_SKY_Z.trees;
+    tinted(t, tree.tint ?? 0xffffff, TREE_PINE_DEPTH);
   }
   // The trunk under the room (its dark top hidden behind the room's underside, as in the render).
   const K = T.trunk;
-  back.addChild(decoSprite(PIXI, { s: K.sprite, w: K.w, h: K.h, scale: 1 }, K.x, K.y));
+  const trunk = decoSprite(PIXI, { s: K.sprite, w: K.w, h: K.h, scale: 1 }, K.x, K.y);
+  trunk.zIndex = TREE_SKY_Z.trunk;
+  tinted(trunk, 0xffffff, TREE_TRUNK_DEPTH);
+  paintSky(null);
+  // #1044 (lane treehome1206): the back ledge's sky follows the clock as the apartment's balcony does: the
+  // stars over the sky, meteors in front of the far forest and behind the tall pines, the pieces tinted by
+  // depth. The room stays indoors (homePlace 'balcony': js/sky-clock.js homePlaceAt, the room from outsideX on).
+  const clockSky = clockSkyView(PIXI, back, {
+    starZ: TREE_SKY_Z.stars,
+    meteorZ: TREE_SKY_Z.meteors,
+    paint: paintSky,
+    tint: (look) => {
+      for (const piece of far) piece.apply(look ? farLayerTint(look.art, piece.depth) : 0xffffff);
+    },
+  });
   root.addChild(back);
   const art = new PIXI.Sprite(textureFromUrl(decoUrl(T.art)));
   const fit = () => {
@@ -10808,7 +10874,15 @@ function treehouseBackground(engine, state) {
   root.marks = marks;
   root.house = house;
   root.houseX = T.x0;
-  root.homePlace = 'room';
+  // #1044 (lane treehome1206): the back ledge is out of doors, the room from its back wall on indoors.
+  root.homePlace = 'balcony';
+  root.outsideX = T.back.wallX;
+  root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.back.air.haze), ownStars: false };
+  root.setSkyLook = clockSky.setSkyLook;
+  root.skyLookNow = clockSky.skyLookNow;
+  root.meteorLayer = clockSky.meteorLayer;
+  // The scene is drawn in world px (no parallax): only the stars and meteors follow the view.
+  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => clockSky.place(camX, camY, vpW, skyH);
   root.skyTop = HOME_OUTSIDE_SKY;
   root.room = {
     ...roomPieces(state, { floorY: INTERIOR.floorY }),
@@ -10884,7 +10958,8 @@ function treehouseScene(engine) {
     treehouse: true,
     spawnFor(opts = {}) {
       if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return Math.max(T.walkLeft, Math.min(T.walkRight, opts.spawnX));
-      if (homeX(engine) != null) return Math.max(T.walkLeft, Math.min(T.walkRight, T.x0 + homeX(engine)));
+      // QA: ?homex= past the round back wall (T.x0 + homex < back.wallX) stands you out on the ledge (back.stepX), as Enter at its door does.
+      if (homeX(engine) != null) return T.x0 + homeX(engine) < T.back.wallX ? T.back.stepX : Math.max(T.walkLeft, Math.min(T.walkRight, T.x0 + homeX(engine)));
       return T.arriveX;
     },
     spawnTargets() {

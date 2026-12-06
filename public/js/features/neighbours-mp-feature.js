@@ -119,15 +119,15 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=46050
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=f2725e45';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=9b1f7feb';
+import { butlerApi } from './butler-feature.js?v=981cb823';
 import { towerRoofSpot } from './home-tower-feature.js?v=a798a72a';
 import { ROOF_HATCH_TEXT, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=adada460';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=c1f22421';
 import { visitRadio } from '../vine-radio.js?v=66d9c782';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=5eb58b71';
-import { homeMusicFile } from '../homes.js?v=8c42cc3c';
-import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=fb4bfe79';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=556f845f';
+import { homeMusicFile } from '../homes.js?v=1e14d7c6';
+import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=8b60ffd2';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=e42bee71';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -199,9 +199,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=53cf8abc';
+} from '../neighbours-mp.js?v=bb7310f1';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=ba86553b';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=06d31a9a';
 import { takeDragged } from '../drag-stack.js?v=1392d0df';
 import { worldPoint } from './world-drop-feature.js?v=1da2488f';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=52d1bd3f';

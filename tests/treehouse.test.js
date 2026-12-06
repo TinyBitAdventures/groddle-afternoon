@@ -54,6 +54,7 @@ const {
   TREEHOUSE_SLICE_VERSION,
   TREEHOUSE_SPOT,
   TREEHOUSE_STYLES,
+  TREEHOUSE_TEXT,
   TREEHOUSE_TSID,
   grantTestTreehouse,
   normalizeTreehouseSlice,
@@ -62,25 +63,26 @@ const {
   treehouseFloorLines,
   treehouseLedge,
   treehouseLedgeY,
+  treehouseLotName,
   treehouseOutside,
   treehouseQaAsk,
   treehouseSliceSave,
   treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=556f845f');
-const { HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=8c42cc3c');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=d1f6490e');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=adada460');
+} = await import('../public/js/treehouse.js?v=e42bee71');
+const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=1e14d7c6');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=3a0dbeee');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=c1f22421');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=fd08f194');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=066b6528');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=1387b75d');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=0d9f9c3b');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, LISTING_SEEDS, LIST_MAX, LIST_MIN, fnv1a, heldKey, isListed, listingCount, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=d01021d0');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, LISTING_SEEDS, LIST_MAX, LIST_MIN, fnv1a, heldKey, isListed, listingCount, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=0ea97b8f');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=fbe46778');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=67a047bd');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=d12aa2d7');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=3eeeb2da');
 const { QUARTERS } = await import('../public/js/quarter.js?v=066b6528');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
@@ -830,5 +832,49 @@ describe('the open back (round 3): out past the round door, off the ledge, down 
     assert.equal(e.player.y, B.safe.y);
     assert.equal(treehouseOutside(e.player), false, 'inside again');
     _resetBalconyJump();
+  });
+});
+
+describe('Three homes (lane treehome1206): the Home window and the Map list your treehouse', () => {
+  it('treehouseShortcut: none without a treehouse or a home; with both its lot, its house and a tip', () => {
+    const e = streetEngine();
+    treehouseFeature.restore({ v: 2, held: null }, e);
+    assert.equal(treehouseFeature.treehouseShortcut(e), null);
+    treehouseFeature.restore({ v: 2, held: { ...HELD, paid: 2000 } }, e);
+    const card = treehouseFeature.treehouseShortcut(e);
+    assert.equal(card.label, treehouseLotName(HELD.lot));
+    assert.equal(card.sub, TREEHOUSE_TEXT.yourTreehouse);
+    assert.equal(card.sprite, TREEHOUSE_STYLES.gf02.sprite);
+    assert.match(card.tip, /porch/);
+    const homeless = { ...e, homeContext: () => ({ owned: false }) };
+    assert.equal(treehouseFeature.treehouseShortcut(homeless), null, 'a treehouse is not your home: no card without one');
+  });
+
+  it("treehouseShortcutGo: Teleport home's refusals first, then to your porch", async () => {
+    const e = streetEngine();
+    treehouseFeature.restore({ v: 2, held: { ...HELD, paid: 2000 } }, e);
+    const refused = { ...e, homeTripBlock: () => ({ msg: 'Not while you are busy.' }) };
+    assert.equal(treehouseFeature.treehouseShortcutGo(refused), false);
+    assert.deepEqual(e.log.toasts, ['Not while you are busy.']);
+    assert.equal(e.log.entered.length, 0);
+    assert.equal(treehouseFeature.treehouseShortcutGo(e), true);
+    for (let i = 0; i < 50 && !e.log.entered.length; i++) await settle();
+    assert.equal(e.log.entered[0]?.[0], HELD.street, 'to its block');
+  });
+
+  it("the window's away line names the homes you have", () => {
+    assert.equal(HOME_PLACE_TEXT.awayPlaces({ apartment: true }), HOME_PLACE_TEXT.awayBoth);
+    assert.match(HOME_PLACE_TEXT.awayPlaces({ treehouse: true }), /home and your treehouse/);
+    assert.match(HOME_PLACE_TEXT.awayPlaces({ apartment: true, treehouse: true }), /home, your apartment and your treehouse/);
+  });
+
+  it('game.js: a treehouse place card, its picture and trip, counted; the Map card button', () => {
+    const read = (rel) => readFileSync(join(root, rel), 'utf8');
+    const game = read('public/game.js');
+    assert.match(game, /features\.query\('treehouseShortcut', engine\) \? 1 : 0/);
+    assert.match(game, /id: 'treehouse', pic: 'treehouse'/);
+    assert.match(game, /else if \(action === 'treehouse'\) features\.query\('treehouseShortcutGo', engine\);/);
+    assert.match(game, /if \(treehouse && !inTreehouse\) actions\.append\(mapTreehouseButton\(treehouse\)\);/);
+    assert.match(read('public/style.css'), /grid-template-columns: repeat\(var\(--home-place-cols, auto-fit\), minmax\(0, 1fr\)\)/);
   });
 });

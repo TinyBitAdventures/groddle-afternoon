@@ -5,6 +5,11 @@
  * CC0 deco under assets/decos/groddle/ drawn at its true aspect; four looks
  * (Groddle meadow, Firebog, Uralia, and a K03 snow street) are varied per
  * neighbour by a stable hash.
+ *
+ * #1044 (ours, inventions day-night-skies): the sky follows Ur's clock as a home street's does
+ * (js/sky-clock-view.js): the look's gradient over the style's own, stars at night, meteors during
+ * a shower, the far layers tinted by depth. The scene says so with `homePlace` 'street' and its
+ * style's sky as `skyGradient` (game.js enterScene homeSkyFields).
  */
 
 import { NEIGHBOUR_SCENE, hash01, neighbourLayout } from '../neighbours.js?v=13f35acd';
@@ -12,6 +17,8 @@ import { textureFromUrl } from '../textures.js?v=612c749b';
 import { sharpRoomDeco } from '../deco-hires.js?v=480fcd43';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
+import { farLayerTint } from '../sky-clock.js?v=98daf61b';
+import { clockSkyView } from '../sky-clock-view.js?v=24c39091';
 
 const DECO = 'assets/decos/groddle/';
 /** The widest view the parallax layers must cover (js/landscape-reach.js). */
@@ -149,17 +156,23 @@ function decoSprite(PIXI, name, scale, x, y, flip = false) {
   return spr;
 }
 
+const hex6 = (c) => (Number(c) >>> 0).toString(16).padStart(6, '0').slice(-6);
+
+/** Paint a 2 x 256 sky canvas with stops [[at 0..1, 0xrrggbb], ...]. */
+function paintSkyCanvas(canvas, stops) {
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 256);
+  for (const [at, c] of stops) grad.addColorStop(at, `#${hex6(c)}`);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 2, 256);
+}
+
 function gradientTexture(PIXI, top, bottom) {
   const canvas = document.createElement('canvas');
   canvas.width = 2;
   canvas.height = 256;
-  const ctx = canvas.getContext('2d');
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0, `#${top.toString(16).padStart(6, '0')}`);
-  grad.addColorStop(1, `#${bottom.toString(16).padStart(6, '0')}`);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 2, 256);
-  return PIXI.Texture.from(canvas);
+  paintSkyCanvas(canvas, [[0, top], [1, bottom]]);
+  return { texture: PIXI.Texture.from(canvas), canvas };
 }
 
 /** Yard props sit on the ground at hashed spots away from the house and stone. */
@@ -207,7 +220,8 @@ export function buildNeighbourBackground(PIXI, neighbour) {
   const { width, groundY } = layout;
   const root = new PIXI.Container();
   root.sortableChildren = true;
-  const sky = new PIXI.Sprite(gradientTexture(PIXI, style.sky[0], style.sky[1]));
+  const skyPaint = gradientTexture(PIXI, style.sky[0], style.sky[1]);
+  const sky = new PIXI.Sprite(skyPaint.texture);
   sky.zIndex = -100;
   root.addChild(sky);
 
@@ -298,6 +312,27 @@ export function buildNeighbourBackground(PIXI, neighbour) {
   }
   root.addChild(props);
 
+  // #1044: the clock's sky (js/sky-clock-view.js), meteors just in front of the furthest layer.
+  const clockSky = clockSkyView(PIXI, root, {
+    starZ: -99.5,
+    meteorZ: parallax.length > 1 ? -89.5 : -98.5,
+    paint: (next) => {
+      paintSkyCanvas(skyPaint.canvas, next ? [[0, next.stops[0]], [next.at, next.stops[1]], [1, next.stops[2]]] : [[0, style.sky[0]], [1, style.sky[1]]]);
+      skyPaint.texture.source?.update?.();
+    },
+    tint: (next) => {
+      const n = parallax.length;
+      parallax.forEach((lc, li) => {
+        lc.tint = next ? farLayerTint(next.art, n > 1 ? (n - 1 - li) / (n - 1) : 1) : 0xffffff;
+      });
+    },
+  });
+  root.homePlace = 'street';
+  root.skyGradient = { top: hex6(style.sky[0]), bottom: hex6(style.sky[1]), ownStars: false };
+  root.setSkyLook = clockSky.setSkyLook;
+  root.skyLookNow = clockSky.skyLookNow;
+  root.meteorLayer = clockSky.meteorLayer;
+
   root.worldH = NEIGHBOUR_SCENE.groundY + 102;
   root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => {
     sky.x = camX;
@@ -305,6 +340,7 @@ export function buildNeighbourBackground(PIXI, neighbour) {
     sky.width = vpW;
     sky.height = skyH;
     for (const lc of parallax) lc.x = camX * (1 - lc.parallaxF);
+    clockSky.place(camX, camY, vpW, skyH);
   };
   return root;
 }

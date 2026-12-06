@@ -34,7 +34,7 @@
  *   Realty. A QA link grants one in a solo save and takes it away again; online never.
  */
 
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=8c42cc3c';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=1e14d7c6';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -337,6 +337,9 @@ export const TREEHOUSE_FURNISHED_AT = Object.freeze({ bag_cabinet_treehouse_3_3:
 export const TREEHOUSE_TEXT = Object.freeze({
   label: 'Your Treehouse',
   houseName: 'Treehouse',
+  /** Lane treehome1206 (three homes): the Home window's and the Map's treehouse card. */
+  yourTreehouse: 'Your treehouse',
+  shortcutTip: (label) => `Teleport to the porch of ${label}`,
   enterVerb: 'Enter your treehouse',
   enterTip: 'Into your treehouse',
   doorLabel: 'Door',

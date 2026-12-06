@@ -40,9 +40,9 @@ import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=7ecf79d4';
 import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=066b6528';
-import { TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=556f845f';
-import { LIST_MAX, LIST_MIN, LISTING_DAY_MS } from '../../public/js/treehouse-listing.js?v=d01021d0';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=56626595';
+import { TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=e42bee71';
+import { LIST_MAX, LIST_MIN, LISTING_DAY_MS } from '../../public/js/treehouse-listing.js?v=0ea97b8f';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=73d1b325';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');

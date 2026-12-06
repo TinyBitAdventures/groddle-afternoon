@@ -9932,7 +9932,8 @@ header.top-bar + .sub { display: none; }
 /* #865 (Austin 2026-12-01): your places, each a picture of it (your house, your apartment's tower) to tap and go. */
 .home-places {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  /* Lane treehome1206: one column a place (house, apartment, treehouse, a hall: up to 4 a row). */
+  grid-template-columns: repeat(var(--home-place-cols, auto-fit), minmax(0, 1fr));
   gap: var(--sp-6);
   margin-top: var(--sp-9);
 }
@@ -14853,6 +14854,13 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   animation: ui-sheet-center-in var(--motion-med) var(--ease-out);
 }
 [data-ui="modern"] #home-panel .home-card { width: min(520px, 100%); }
+/* Lane treehome1206 (three homes): wider with three places or more, so the cards stand in one row. */
+[data-ui="modern"] #home-panel .home-card:has(.home-places[data-places="3"]),
+[data-ui="modern"] #home-panel .home-card:has(.home-places[data-places="4"]),
+[data-ui="modern"] #home-panel .home-card:has(.home-places[data-places="5"]) { width: min(700px, 100%); }
+@media (max-width: 560px) {
+  .home-places { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+}
 [data-ui="modern"] #mail-panel .mail-card { width: min(900px, 100%); }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-head, .mail-head) { flex: none; flex-wrap: nowrap; justify-content: flex-start; min-height: 0; border-bottom: 0; }
 [data-ui="modern"] :is(#home-panel, #mail-panel) :is(.home-head-title, .mail-head-title) { flex: 1 1 auto; min-width: 0; }

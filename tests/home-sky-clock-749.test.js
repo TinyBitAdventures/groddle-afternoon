@@ -20,9 +20,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { after, before, describe, it } from 'node:test';
 
-import { homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=dbd21266';
+import { homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=98daf61b';
 import { streetLook, yardLook } from '../public/js/home-styles.js?v=ec5d2f69';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=adada460';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, drawLandscape } from '../public/js/features/homes-feature.js?v=c1f22421';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -184,7 +184,7 @@ describe('#749 at home: the game hands the home scenes to the clock sky', () => 
   });
   it('in the house the world tint follows where you stand (the yard outdoors, the room indoors)', () => {
     const apply = game.slice(game.indexOf('function applySkyClock('), game.indexOf('const ATMOSPHERE_EASE_MS'));
-    assert.match(apply, /homePlaceAt\(currentStreet\?\.homePlace, \{ houseX: view\.houseX, x: player\?\.x \}\)/);
+    assert.match(apply, /homePlaceAt\(currentStreet\?\.homePlace, \{ houseX: view\.houseX, outsideX: view\.outsideX, x: player\?\.x \}\)/);
     assert.match(apply, /skyClock\.place === place/);
   });
 });
