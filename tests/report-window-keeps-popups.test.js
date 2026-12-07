@@ -32,8 +32,10 @@ describe('the report window moves nothing under it', () => {
   });
 
   it('a feature\'s conversation card still is one', () => {
-    assert.equal(isZoneDialog(fake('crab-talk')), true);
     assert.equal(isZoneDialog(fake('quest-dialogue')), true);
+    assert.equal(isZoneDialog(fake('butler-dialog')), true);
+    // #1041: the Crab's ask is a talk bubble over the crab now (speech in the world, not a window).
+    assert.equal(isZoneDialog(fake('crab-talk')), false);
   });
 
   it('keeps what was never a zone', () => {
