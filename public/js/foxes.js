@@ -20,6 +20,7 @@ import { canUseTool, useToolCondition } from './tools.js?v=4fd24b95';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
+import { landingY, nearestSurfaceY } from './walk-surface.js?v=d0535a20';
 
 export const FOX_ID = 'npc_fox';
 export const FOX_RANGER_ID = 'npc_fox_ranger';
@@ -486,6 +487,19 @@ export function baitDropPlan(playerX, rng = Math.random) {
     x += FOX_TIMING.baitDropSpacing;
   }
   return out;
+}
+
+/**
+ * #1050: where a bait comes to rest at x when the player who lit it stands at lighterY. dropFoxBaits
+ * (location.js 4347-4362) creates each bait at pc.y - 1000 and lets it fall onto the highest line that
+ * holds items beneath that point. Solo and online use this one rule, so every page on a preserve puts
+ * a bait on the same line, the lighter's or the one over it. A line-less x falls back to the line
+ * nearest the lighter, then to the lighter's own height.
+ */
+export function baitLandY(platforms, x, lighterY) {
+  const y = Number(lighterY);
+  if (!Number.isFinite(y)) return null;
+  return landingY(platforms, x, y - FOX_TIMING.baitDropHeight) ?? nearestSurfaceY(platforms, x, y) ?? y;
 }
 
 /**

@@ -15,7 +15,7 @@
  *   three baits 300 px apart from randInt(x, x - 400).
  */
 
-import { baitDropPlan } from './foxes.js?v=e29fd5b2';
+import { baitDropPlan } from './foxes.js?v=a879f79a';
 
 /** inc_npcs.js:132: max_foxes = getNumActivePlayers() / 3. */
 export const FOX_PLAYERS_PER_FOX = 3;
@@ -47,7 +47,9 @@ export function normalizeBaits(list) {
   for (const b of Array.isArray(list) ? list : []) {
     const id = serverId(b?.id);
     const x = Number(b?.x);
-    if (id && Number.isFinite(x)) out.push({ id, x });
+    // #1050: y is the lighter's height (foxes.go stores it); a server without it sends none.
+    const y = b?.y == null ? null : Number(b.y);
+    if (id && Number.isFinite(x)) out.push({ id, x, y: Number.isFinite(y) ? y : null });
   }
   return out;
 }
