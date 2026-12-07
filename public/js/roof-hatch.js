@@ -71,6 +71,19 @@ export function towerHatchX(tower, { floor = 0, width = 1178, construction = fal
   return Math.round(width / 2);
 }
 
+/**
+ * PURE (#1063, ours, Austin 2026-12-07): entering a Tower from its roof lands on the top finished floor
+ * (floors - 1, never the floor under construction), where the hatch is; the street door still goes to floor 0.
+ */
+export function towerRoofEntryFloor(tower) {
+  return Math.max(0, Math.floor(Number(tower?.floors) || 1) - 1);
+}
+
+/** PURE (#1063): where on that floor: under the hatch (its x), or the floor's middle where it would stand when the Tower has none. */
+export function towerRoofEntryX(tower, { floor = towerRoofEntryFloor(tower), width = 1178 } = {}) {
+  return towerHatchX(tower, { floor, width }) ?? Math.round(width / 2);
+}
+
 /** PURE: true for a house (home-house.js { chassis, config }) whose style has a flat roof. */
 export function houseHasFlatRoof(house) {
   return house?.chassis === LOT_HOUSE_CHASSIS && lotHouseHasRoof(house.config?.sprite);

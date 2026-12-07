@@ -256,8 +256,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
 import { projectApi } from './street-jobs-feature.js?v=c32fd2c9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
-import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=486b1b2a';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=71027273';
+import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=40db68db';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=89867202';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=480fcd43';
@@ -9988,7 +9988,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         background,
         platforms: background.platformsScreen,
         // tower_get_teleport_point (w - 150) from outside; the elevator (x 200) between floors.
-        spawnX: opts.via === 'elevator' ? TOWER_GEO.elevatorX + 70 : TOWER_GEO.arriveX,
+        // #1063: in from the Tower's top, under the top floor's hatch.
+        spawnX: opts.via === 'roof' ? towerRoofEntryX(v.tower, { floor, width }) : opts.via === 'elevator' ? TOWER_GEO.elevatorX + 70 : TOWER_GEO.arriveX,
         floor,
         construction,
         populate(eng) {
@@ -10189,6 +10190,8 @@ function towerFloorScene(engine, floor) {
     background,
     spawnFor(opts = {}) {
       if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return Math.max(80, Math.min(width - 80, opts.spawnX));
+      // #1063: in from the Tower's top, under the top floor's hatch.
+      if (via === 'roof') return towerRoofEntryX(towerApi.state(), { floor, width });
       if (homeX(engine) != null) return homeX(engine);
       // tower_get_teleport_point (w - 150) from outside; the elevator connect (x 200) between floors.
       if (via === 'door' || (!via && floor === 0)) return TOWER_GEO.arriveX;
