@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * EDGE REACH HOLES (#1042, lane ext9, 2026-12-06): sky the edge reach uncovers inside a street near its
- * right end. Locutus's Switchback at 3440 x 1323 showed a flat orange block over the floor: with the
+ * right end. A player's Switchback at 3440 x 1323 showed a flat orange block over the floor: with the
  * Social drawer open the far cave layer slid ~130 px further than Glitch's slide (street-render
  * parallaxSlideWidth) and the street's own sky gradient showed through where the front ground row
  * ends. Per street, at the end zone's camera stops (the furthest, and one and two reserves back), the

@@ -1,5 +1,5 @@
 /**
- * #1042 (Locutus, Switchback GLI4HC7IO2E1U31 at 3440 x 1323, M2 Max): a flat orange block over the floor
+ * #1042 (a player, Switchback GLI4HC7IO2E1U31 at 3440 x 1323, M2 Max): a flat orange block over the floor
  * in the lower left of the view, near the right end with the Social drawer open. Not the extension:
  * the EDGE REACH slide (street-render parallaxSlideWidth, v0.90.0) moved the far cave layer `sky` about
  * 130 px right of Glitch's slide, so where the front ground row ends the far layer's ground piece no
