@@ -155,7 +155,13 @@ describe('holdCloseToFloor (AvatarAnimationState close_limit)', () => {
     assert.match(game, /import \{ holdCloseToFloor \} from '\.\/js\/slope-walk\.js\?v=[0-9a-f]{8}';/);
     assert.match(step, /import \{ stickToSlope \} from '\.\/slope-walk\.js\?v=[0-9a-f]{8}';/);
     assert.match(game, /stepAvatar\(player, \{/);
-    assert.match(step, /const wasGrounded = body\.onGround === true;[\s\S]{0,400}avatarFall\(body, buff, dt\);/);
+    // On the floor is read before this frame's fall (gutroof2 put #1019's gut-gravity notes between them).
+    const body = step.slice(step.indexOf('export function stepAvatar('));
+    const grounded = body.indexOf('const wasGrounded = body.onGround === true;');
+    const fall = body.indexOf('avatarFall(body, buff, dt);');
+    const moved = body.indexOf('const prevX = body.x;');
+    assert.ok(grounded > 0 && grounded < fall && fall < moved, 'stepAvatar: wasGrounded, then avatarFall, then the move');
+    assert.doesNotMatch(body.slice(grounded, fall), /body\.(onGround|vy|y) [-+*]?=/, 'nothing between them moves the body');
     assert.match(step, /body\.vy \+= GRAVITY \* \(buff\.gravity \?\? 1\) \* dt;/);
     assert.match(step, /stickToSlope\(\{ wasGrounded, vy: body\.vy, dx: body\.x - prevX, feetY: body\.y, groundY: floor \}\)/);
     assert.match(game, /holdCloseToFloor\(avatarAnimState\(/);
