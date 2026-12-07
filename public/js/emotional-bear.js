@@ -142,6 +142,29 @@ export function emotionalBearIcon(state) {
   return `assets/sprites/emotional-bear/iconic_${emotionalBearIconState(state)}.webp`;
 }
 
+/**
+ * The emote files (tools/emote-art/bears.py): `<animation>.webp` fits the 220 x 226 css box at 1x;
+ * `<animation>@3x.webp` is the same scene drawn from the SWF at 3 times the zoom. The game draws the
+ * emotes up to 260 css px wide (Anthropomorphize's 1.18 scale, the online overlay's 260 px), 520 device
+ * px on a 2x screen: the 1x file blurred there (Austin 2026-12-06, lane bearanim1206; 3x, not 4x, for
+ * the download).
+ */
+export const EMOTIONAL_BEAR_FX_BOX = 220;
+export const EMOTIONAL_BEAR_FX_HIRES = 3;
+/** Device px the 1x file may spend on one of its own pixels before the sharp copy is used (js/sharp-art.js ART_SLACK). */
+const FX_SLACK = 1.25;
+
+/**
+ * PURE: the emote file for an animation drawn `drawnCssPx` wide on a `dpr` screen: the 1x file while
+ * it holds up, else the @3x copy.
+ */
+export function emotionalBearAnimationUrl(animation, { drawnCssPx = EMOTIONAL_BEAR_FX_BOX, dpr = 1 } = {}) {
+  const wide = Number(drawnCssPx) > 0 ? Number(drawnCssPx) : EMOTIONAL_BEAR_FX_BOX;
+  const need = (wide * Math.max(1, Number(dpr) || 1)) / EMOTIONAL_BEAR_FX_BOX;
+  const suffix = need > FX_SLACK ? `@${EMOTIONAL_BEAR_FX_HIRES}x` : '';
+  return `assets/sprites/emotional-bear/${animation}${suffix}.webp`;
+}
+
 export function emotionalBearUpgradeQuote(state, inventory, upgrade) {
   const normalized = normalizeEmotionalBearState(state);
   const itemId = upgrade === 'kiss'

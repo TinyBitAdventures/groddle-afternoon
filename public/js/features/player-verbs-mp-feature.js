@@ -49,6 +49,7 @@
  */
 
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { emotionalBearAnimationUrl } from '../emotional-bear.js?v=982d25a0';
 import { gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { ensureQuestOfferState } from '../quest-offers.js?v=e873ae20';
@@ -184,10 +185,11 @@ function createSession(engine, client) {
     // The Plank's own swing (plank.js 70-78: its emote_animation, 90 frames played once in 3 s of the
     // overlay's 10; tools/emote-art/build.py), as the bear's emotes are its own states. Shown at the
     // sheet's own 490 px: the client drew the SWF itself at 225% of the view's short side.
-    const src = `${splank ? SPLANK_ART : `assets/sprites/emotional-bear/${overlay.anim}.webp`}?play=${Date.now()}`;
-    requestAnimationFrame(() => { img.src = src; });
     fx.querySelector('p').textContent = caption;
     fx.hidden = false;
+    // The bear's emotes are drawn up to 260 css px: the @3x copy where the 1x file would stretch.
+    const art = () => (splank ? SPLANK_ART : emotionalBearAnimationUrl(overlay.anim, { drawnCssPx: img.getBoundingClientRect().width, dpr: globalThis.devicePixelRatio }));
+    requestAnimationFrame(() => { img.src = `${art()}?play=${Date.now()}`; });
     clearTimeout(fxTimer);
     fxTimer = setTimeout(() => { fx.hidden = true; img.src = ''; }, Math.max(1000, overlay.ms));
   }

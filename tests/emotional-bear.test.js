@@ -17,7 +17,7 @@ import {
   normalizeEmotionalBearState,
   performEmotionalBearAction,
   upgradeEmotionalBear,
-} from '../public/js/emotional-bear.js?v=1c88a46a';
+} from '../public/js/emotional-bear.js?v=982d25a0';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');
 

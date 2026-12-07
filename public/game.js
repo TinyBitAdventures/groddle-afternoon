@@ -9,13 +9,13 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d470f1b3';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6d99e3c5';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9bd4e88f';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
 import { avatarHitBox, behindFloor, bodyReachDistance, OUT_OF_REACH_LINE, playerClickBox } from './js/reach.js?v=4a16bf56';
 import { createVogOverlay } from './js/vog-overlay.js?v=d3b3a9b5';
-import { createPromptStack } from './js/prompt-stack.js?v=e75756bb';
+import { createPromptStack } from './js/prompt-stack.js?v=87467ca3';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
@@ -319,6 +319,7 @@ import {
   GARLIC_BREATH_BUFF,
   createEmotionalBearState,
   emotionalBearActionQuote,
+  emotionalBearAnimationUrl,
   emotionalBearHasUpgrade,
   emotionalBearIcon,
   emotionalBearIconState,
@@ -326,7 +327,7 @@ import {
   listEmotionalBearActions,
   performEmotionalBearAction,
   upgradeEmotionalBear,
-} from './js/emotional-bear.js?v=1c88a46a';
+} from './js/emotional-bear.js?v=982d25a0';
 import {
   LAST_FEAT_STREET_IDS,
   LAST_FEAT_STREET_LABELS,
@@ -598,7 +599,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=3afb19c4';
+} from './js/player-save.js?v=6e9af4ba';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -937,8 +938,8 @@ import {
   STREET_CARD_UP,
   POL_OWNER_SIZE,
   awardAutoCloseMs,
-} from './js/screen-fx.js?v=17cc101f';
-import { momentMoreText } from './js/ui/moment-card.js?v=de34a8ce';
+} from './js/screen-fx.js?v=60c71dd8';
+import { momentMoreText } from './js/ui/moment-card.js?v=6d4e5c6e';
 import { CHAT_MAX_CHARS, chatBubbleText } from './js/ui/chat-input.js?v=5289fa8a';
 // HUB: the hub is the Modern skin's; Classic owns X in its skin (js/classic/classic-hub.js).
 import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js/classic/ui-mode.js?v=23bd0530';
@@ -956,7 +957,7 @@ import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imaginat
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
 import { applyFamiliarLook, familiarCardHeading, familiarLook, logCardFit, skillArtFor, skillLearnedActivity } from './js/familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from './js/speaker-card.js?v=586e66f6';
-import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=5facfc35';
+import { armPromptTimeout, promptTimeoutMs } from './js/prompt-timeout.js?v=4eaeef3c';
 import {
   planTravel,
   listMapDestinations,
@@ -1203,7 +1204,7 @@ import {
 } from './js/sound-moments.js?v=3c397ba9';
 import { energyMax, forceMetabolic, gainMetabolic, loseMood, moodMax, setMetabolicGainGate, setMetabolicLossGate, setMoodLossNotice } from './js/metabolics.js?v=48f784bf';
 import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
-import { installHiresIcons } from './js/icon-hires.js?v=535d1168';
+import { installHiresIcons } from './js/icon-hires.js?v=64ae6b48';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
 import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=258b000d';
@@ -1249,10 +1250,10 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=12248c09';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f6c05883';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=cd44ac6e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=da0cd121';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=4ff12275';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -5667,7 +5668,9 @@ function showEmotionalBearFx(animation, copy, durationMs, anthropomorphize = fal
   art.src = '';
   art.alt = `${copy} Emotional Bear animation`;
   requestAnimationFrame(() => {
-    art.src = `assets/sprites/emotional-bear/${animation}.webp?play=${Date.now()}`;
+    // The @3x copy where the 1x file would stretch: Anthropomorphize draws the box 1.18x, a 2x screen doubles it.
+    const drawnCssPx = art.getBoundingClientRect().width;
+    art.src = `${emotionalBearAnimationUrl(animation, { drawnCssPx, dpr: window.devicePixelRatio })}?play=${Date.now()}`;
   });
   emotionalBearFxTimer = window.setTimeout(() => {
     fx.hidden = true;

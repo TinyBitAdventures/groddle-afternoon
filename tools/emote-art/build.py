@@ -21,6 +21,8 @@ The Emotional Bear's four emotes are built here too, from its SWF (tools/emote-a
         The bear emotes are compared with a fresh FFDec render of their scenes (Java, FFDec and glitch-items
         found), else with the alpha boxes in bears.json.
   --only plank|bears    one of the two; --no-render   check the bear emotes against bears.json without FFDec
+  --fresh               re-encode the bear's 1x emotes too (by default a 1x file bears.json describes is kept)
+The bear's @3x emote copies and 3x pack icon states are built and checked with the emotes (bears.py).
 """
 import glob
 import hashlib
@@ -116,7 +118,7 @@ def main():
         import bears
         with tempfile.TemporaryDirectory() as work:
             if '--check' not in sys.argv:
-                bears.build(work)
+                bears.build(work, fresh='--fresh' in sys.argv)
             else:
                 if '--no-render' in sys.argv:
                     bears.can_render = lambda: False
