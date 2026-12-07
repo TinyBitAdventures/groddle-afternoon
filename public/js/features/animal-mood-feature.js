@@ -303,8 +303,10 @@ function isRooked(target, engine) {
 }
 
 function livePiggies(engine) {
+  // I378: someone else's released Piggy on a Quarter block (quarter-pets-mp-feature) is its owner's: its
+  // hunger and mood are theirs, so this page's copy never walks to food or sulks.
   return (engine.interactables || []).filter((t) => t?.classId === 'npc_piggy'
-    && t.state && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t.featureId);
+    && t.state && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t.featureId && !t.quarterPet);
 }
 
 function recordFor(target) {
@@ -854,7 +856,9 @@ function crowdActive(engine) {
 
 /** countItemClass: the live animals of a class on this street (leaving ones count until they are gone). */
 function crowdAnimals(engine, classId) {
-  return (engine.interactables || []).filter((t) => t?.classId === classId && !t.featureId && t.state
+  // I378: someone else's released animals on a Quarter block neither count toward nor feel a crowd here
+  // (ours: their owner's page keeps their mood), so a neighbour's herd never sends yours away.
+  return (engine.interactables || []).filter((t) => t?.classId === classId && !t.featureId && !t.quarterPet && t.state
     && t.sprite && !t.sprite.destroyed && t.sprite.visible !== false && !t._crowdGone);
 }
 

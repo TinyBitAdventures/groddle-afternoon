@@ -478,6 +478,7 @@
     "ours: * does (ours for a stick: Glitch's stick drop was a plain": "magic-stick-drop-places"
   },
   "public/js/features/animal-mood-feature.js": {
+    "ours: // (ours: their owner's page keeps their mood), so a": "quarter-pets-visitor-limits",
     "ours: checks reach from where it keeps them; a walk of our own across the street": "ours-animal-mood"
   },
   "public/js/features/auctions-feature.js": {
@@ -815,6 +816,9 @@
     "ours: * doors are for sale (ours; Glitch's lift listed the floors only,": "tower-apartments",
     "ours: a lot says while its owners are not known yet (ours).": "quarter-owners-pending",
     "remake-own: lots (register G1186; rules, sources and the remake's choices": "shared-quarter-lots"
+  },
+  "public/js/features/quarter-pets-mp-feature.js": {
+    "ours: * #1043; rules, sources and what is ours in js/quarter-pets-mp.js; the realtime server": "quarter-pets-visitor-limits"
   },
   "public/js/features/quest-instances-feature.js": {
     "no-source: tower chain, location.js 443-456). Three have no source fail": "ours-quest-instances"
@@ -1647,6 +1651,11 @@
     "invented: * it (shown by default). Ours (inventions": "quarter-lot-name-sign",
     "invented: * its saved `look` are gone (inventions quarter-lot-look-toggle, dropped); an old save's": "quarter-lot-look-toggle",
     "ours: * it (shown by default). Ours (inventions": "quarter-lot-name-sign"
+  },
+  "public/js/quarter-pets-mp.js": {
+    "invented: owner's save, out of a visitor's reach (tools/inventions).": "quarter-pets-visitor-limits",
+    "ours: * - Ours: feed, incubate, naming and capture stay the": "quarter-pets-visitor-limits",
+    "ours: // Ours: a visitor's menu leaves the owner's verbs off;": "quarter-pets-visitor-limits"
   },
   "public/js/quarter.js": {
     "glitch-had-none: * Glitch's words, and the remake's where Glitch had none.": "shared-quarter-lots",

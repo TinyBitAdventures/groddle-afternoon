@@ -11196,6 +11196,28 @@
    ]
   },
   {
+   "id": "quarter-pets-visitor-limits",
+   "title": "Someone else's released animals on a Quarter lot block: feed, incubate, naming and capture are the owner's; a visitor's pet leaves the owner's animal's mood alone, and others' animals never crowd yours",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/quarter-pets-mp.js",
+     "symbol": "visitorMay"
+    },
+    {
+     "file": "public/js/features/quarter-pets-mp-feature.js",
+     "symbol": "runVerbOverride"
+    },
+    {
+     "file": "public/js/features/animal-mood-feature.js",
+     "symbol": "crowdAnimals"
+    }
+   ],
+   "why": "Glitch let a visitor in a home location feed, incubate, capture (npc_piggy.js 384, 459: once in 42 game days, XP to non-owners) and name a never-named animal (include/animal_naming.js:12-18), and every act moved the one shared animal's mood and hunger. In the remake the animal's own state lives in the owner's save, out of a visitor's reach, so for v0.97 (I378, #1043, lane pets1206) visitors get the care verbs that have no owner check and pay the actor (pet, nibble, massage, milk, squeeze, each limited a day per player on the visitor's own copy) and the rest stays the owner's, as the home street's visitors already have it (yard-verbs-mp). Glitch counted every animal on a location toward its crowd (getSadnessMax), so a neighbour's herd could make yours sad and leave; here another owner's animals neither count toward nor feel a crowd on your page, and their hunger walks are their owner's, so nobody loses an animal to a neighbour's.",
+   "rows": []
+  },
+  {
    "id": "crab-bubble-closes-out-of-reach",
    "title": "A crab's call-out bubble closes when you walk out of its reach (the offer then quiets it for the day, as its 30 s timeout does)",
    "kind": "behaviour",
