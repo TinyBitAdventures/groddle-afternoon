@@ -9,14 +9,16 @@
  *   "|gazette|" + day) % length]. Each player may pick up one copy a day; it stays for the others.
  * - A copy is the day it was printed (its pack tag). Read it: that day's treehouse listing, each lot still for
  *   sale or sold. A copy from an earlier day reads too, marked stale, with the listing it printed.
+ * - Recycle (Austin 2026-12-07, idea I383; ours: Glitch's papers had only pick up, give, drop, read and write
+ *   on, its one recycle on Gift Boxes) takes a copy out of the pack for nothing; today's asks first.
  * - Buying a listed treehouse needs today's copy in the pack (features/treehouse-feature.js buyWhy 'paper').
  *   Without one the lot says which region today's copy blew into (the place to look), never the street.
  *
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay, listingDayEnds } from './treehouse-listing.js?v=99847e90';
-import { treehouseLotName } from './treehouse.js?v=aca20b3c';
+import { LISTING_SEEDS, fnv1a, listingDay, listingDayEnds } from './treehouse-listing.js?v=315480da';
+import { treehouseLotName } from './treehouse.js?v=a46b9cf4';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -106,6 +108,14 @@ export const GAZETTE_TEXT = Object.freeze({
   pickTip: 'Pick up today\'s Groddle Gazette',
   readVerb: 'read',
   readTip: 'Read the treehouse listings',
+  recycleVerb: 'recycle',
+  recycleTip: 'Recycle this copy (nothing comes back for it)',
+  recycled: 'You recycled an old Groddle Gazette.',
+  recycledToday: 'You recycled today\'s Groddle Gazette.',
+  recycleTitle: 'Recycle today\'s Groddle Gazette?',
+  recycleAsk: 'Buying a treehouse takes today\'s copy, and you can only pick up one a day. Recycle it anyway?',
+  recycleYes: 'Recycle it',
+  recycleNo: 'Keep it',
   spotLabel: 'Groddle Gazette',
   spotSub: 'Today\'s paper, blown here by the wind',
   picked: (street) => `You picked up today's Groddle Gazette${street ? ` on ${street}` : ''}.`,

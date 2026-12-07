@@ -16,7 +16,7 @@
  *   listing) and "listed" (for sale) until then. Only a listed lot may be bought.
  */
 
-import { TREEHOUSE_LOTS } from './treehouse.js?v=aca20b3c';
+import { TREEHOUSE_LOTS } from './treehouse.js?v=a46b9cf4';
 
 /** js/game-day.js GAME_EPOCH_MS and GAME_DAY_MS (the realtime server's objects.go gameEpochMs, gameDayMs). */
 export const LISTING_EPOCH_MS = 1_238_562_000_000;

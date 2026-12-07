@@ -42,8 +42,8 @@ import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=537c792
 import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=d76a3c2c';
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { afterStreetCard, runStreetTransition, streetCardUp } from '../public/js/screen-fx.js?v=25d6c68a';
-import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=f5973d8e';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=711feeef';
+import { EMITTED_EVENTS } from '../public/js/quest-offers.js?v=fb039185';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=5f495f77';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
 import { resurrect } from '../public/js/hell.js?v=542c0e6f';
 

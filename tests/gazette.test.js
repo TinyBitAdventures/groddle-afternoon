@@ -25,13 +25,13 @@ globalThis.Image ??= class { set src(_) {} };
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
-const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=352883ad');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=bf2d6422');
-const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=99847e90');
-const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=aca20b3c');
-const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=69b5afca');
-const { ITEM_CATALOG, countItem } = await import('../public/js/inventory.js?v=a765eb41');
-const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=ddaa9618');
+const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=94a6b313');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=d28bbc87');
+const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=315480da');
+const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=a46b9cf4');
+const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=f0f05182');
+const { ITEM_CATALOG, addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
+const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=ddaa9618');
 
 const INDEX = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
 
@@ -150,10 +150,59 @@ describe('the feature (features/gazette-feature.js)', () => {
     gazetteFeature.init(e);
     assert.equal(ITEM_CATALOG[GAZETTE_CLASS].label, 'Groddle Gazette');
     assert.equal(ITEM_CATALOG[GAZETTE_CLASS].icon, 'assets/sprites/icons/note_hint.webp');
-    assert.deepEqual(gazetteFeature.packVerbs(GAZETTE_CLASS, e).map((v) => v.id), ['gazette_read']);
+    assert.deepEqual(gazetteFeature.packVerbs(GAZETTE_CLASS, e).map((v) => v.id), ['gazette_read', 'gazette_recycle']);
     assert.equal(gazetteFeature.itemDisplayName(GAZETTE_CLASS, null, e, String(gazetteDay())).label, 'Groddle Gazette');
     assert.equal(gazetteFeature.itemDisplayName(GAZETTE_CLASS, null, e, String(gazetteDay() - 1)).label, 'Old Groddle Gazette');
     assert.equal(gazetteFeature.itemDisplayName('note', null, e, '1'), null);
+  });
+
+  it('recycle (I383): the chosen copy leaves the pack, any day\'s, nothing back; today\'s asks first; online it saves as any pack change', () => {
+    const day = gazetteDay();
+    for (const mode of ['solo', 'multiplayer']) {
+      resetGazetteForTests();
+      const taken = [];
+      const e = engineOn(null, { mode, query: (hook, ...a) => (hook === 'packTakeUnit' ? taken.push(a.slice(0, 3)) : null) });
+      gazetteFeature.init(e);
+      const before = { ...e.inv };
+      // Three copies: two old ones and today's.
+      for (const d of [day - 3, day, day - 1]) {
+        addItem(e.inv, GAZETTE_CLASS, 1);
+        setCopyTag(e.toolState, GAZETTE_CLASS, countItem(e.inv, GAZETTE_CLASS) - 1, String(d));
+      }
+      // An old copy, the one picked (pack place 2): gone at once, with its own day; the others stay as they were.
+      assert.equal(gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, { copy: 2 }), true);
+      assert.equal(countItem(e.inv, GAZETTE_CLASS), 2);
+      assert.deepEqual(copyTags(e.toolState, GAZETTE_CLASS), [String(day - 3), String(day)]);
+      assert.deepEqual(taken, [[GAZETTE_CLASS, 2, 1]], 'its own slot empties');
+      assert.deepEqual(e.log.toasts, ['You recycled an old Groddle Gazette.']);
+      assert.deepEqual(e.log.activity, ['You recycled an old Groddle Gazette.']);
+      assert.equal(e.log.saves, 1, `${mode}: saved as any pack change`);
+      assert.deepEqual(Object.keys(e.inv).filter((k) => k !== GAZETTE_CLASS && e.inv[k] !== before[k]), [], 'nothing given back');
+      // Today's copy asks first; "Keep it" keeps it.
+      const asked = [];
+      e.scriptedDialogue = (o) => asked.push(o);
+      gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, { copy: 1 });
+      assert.equal(asked.length, 1);
+      assert.equal(asked[0].title, GAZETTE_TEXT.recycleTitle);
+      assert.match(asked[0].beats[0].text, /Buying a treehouse takes today's copy/);
+      assert.equal(asked[0].cancelLabel, 'Keep it');
+      assert.equal(countItem(e.inv, GAZETTE_CLASS), 2, 'nothing goes until the yes');
+      assert.equal(gazetteFeature.gazetteToday(e), true);
+      // The yes: today's copy goes; no copy today now, and the day's pick-up stays spent.
+      asked[0].onComplete();
+      assert.deepEqual(copyTags(e.toolState, GAZETTE_CLASS), [String(day - 3)]);
+      assert.equal(gazetteFeature.gazetteToday(e), false);
+      assert.equal(e.log.toasts.at(-1), "You recycled today's Groddle Gazette.");
+      assert.equal(e.log.saves, 2);
+      // The last one (no copy named: the one in use) and then none: a recycle with none is not handled.
+      delete e.scriptedDialogue;
+      gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, {});
+      assert.equal(countItem(e.inv, GAZETTE_CLASS), 0);
+      assert.equal(e.log.data.gazetteCopies, '');
+      assert.equal(gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, {}), true);
+      assert.equal(e.log.saves, 3, 'nothing more to recycle, nothing saved');
+      assert.equal(gazetteFeature.runPackVerb('note', 'gazette_recycle', e, {}), false);
+    }
   });
 
   it('the loading card tip: Doon Way and the treehouse block, naming the region, gone once you have today\'s', () => {

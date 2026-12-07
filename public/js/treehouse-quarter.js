@@ -21,7 +21,7 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=aca20b3c';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=a46b9cf4';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
 
@@ -54,11 +54,15 @@ export const QUARTER_ART = Object.freeze({
 export const PORCH_LINE = TREEHOUSE_PORCH_LINE;
 
 /**
- * How far the porch's walk line dips in front of the door (Austin 2026-12-06: "he walks too high" at the door;
- * the boards' top under the house stands about 12 px over the drawn door's foot): [fx, px lower]. The boards'
- * deco and the house stay put; only where you stand moves, and the door's own spot with it.
+ * How far the drawn door's foot stands under the house art's sill (`HANG_ART` sill; Austin 2026-12-06: "he walks
+ * too high" at the door, when feet stood on the sill): px. #1060 follow-up: the porch's boards are placed so their
+ * walk line (Glitch's, over the boards' top face) meets the door there, so feet are on the boards all along the
+ * porch and at the door's foot in front of it; no dip in the line.
  */
-export const PORCH_DOOR_DIP = Object.freeze([[0.35, 6], [0.45, 14], [0.55, 6]]);
+export const PORCH_DOOR_FOOT = 14;
+
+/** Where on the porch's width the door stands (the boards' high middle). */
+export const PORCH_DOOR_FX = 0.45;
 
 /** How high the porches stand over the forest floor (the door's sill, world px). */
 export const PORCH_RISE = 400;
@@ -96,13 +100,13 @@ export function lotLayout({ lot, x, style }, floorY) {
   const houseY = r(sill + (1 - art.sill) * st.h);
   const trunkX = r(houseX + (art.trunkX - 0.5) * st.w);
   const trunkRight = trunkX > x;
-  // The porch: its highest point (fx 0.45) under the door, running out away from the trunk.
+  // The porch: its high middle (fx 0.45) under the door, running out away from the trunk; its boards set so
+  // their walk line there is the door's foot (PORCH_DOOR_FOOT under the sill).
   const P = QUARTER_ART.porch;
-  const top = Math.max(...PORCH_LINE.map(([, up]) => up));
-  const porchX = r(x - (0.45 - 0.5) * P.w);
-  const porchY = sill + top;
-  const dip = (fx) => PORCH_DOOR_DIP.find(([f]) => f === fx)?.[1] || 0;
-  const line = PORCH_LINE.map(([fx, up]) => ({ x: r(porchX + (fx - 0.5) * P.w), y: porchY - up + dip(fx) }));
+  const atDoor = PORCH_LINE.find(([f]) => f === PORCH_DOOR_FX)[1] * (P.h / BOARDS_NATIVE_H);
+  const porchX = r(x - (PORCH_DOOR_FX - 0.5) * P.w);
+  const porchY = r(sill + PORCH_DOOR_FOOT + atDoor);
+  const line = PORCH_LINE.map(([fx, up]) => ({ x: r(porchX + (fx - 0.5) * P.w), y: r(porchY - up * (P.h / BOARDS_NATIVE_H)) }));
   // The open end: the end away from the trunk; the vine hangs just inside it.
   const open = trunkRight ? line[1] : line[line.length - 2];
   const pine = QUARTER_ART.pine;
@@ -114,7 +118,7 @@ export function lotLayout({ lot, x, style }, floorY) {
     h: st.h,
     x: houseX,
     y: houseY,
-    door: { x: r(x), y: sill + dip(0.45) },
+    door: { x: r(x), y: sill + PORCH_DOOR_FOOT },
     trunkX,
     trunkSide: trunkRight ? 'right' : 'left',
     floorY,

@@ -360,11 +360,17 @@ export function treehouseFloorLines(floorY = 620) {
 }
 
 /**
- * The porch boards' walk line (platform_branch_boards_01_g1: the boards' top edge measured on the 2x
- * render, 46 px down from it, so the needles' tips stand over the boards): [fx of its width, px above the
- * deco's foot]. js/treehouse-quarter.js's porches and the treehouse's back ledge. PURE data.
+ * The porch boards' walk line (platform_branch_boards_01_g1), as Tiny Speck ran it: along the middle of the
+ * boards' top face (#1060 follow-up: it sat 46 px under the top edge and players walked under the boards).
+ * The medians over every placed copy of the boards in the 2012 street files, measured by
+ * tools/build-treehouse-porch-line.mjs (--check keeps this current): [fx of its width, px above the deco's
+ * foot in the sprite's own TREEHOUSE_BOARDS_NATIVE_H]. js/treehouse-quarter.js's porches and the treehouse's
+ * back ledge. PURE data.
  */
-export const TREEHOUSE_PORCH_LINE = Object.freeze([[0.06, 58], [0.15, 106], [0.25, 116], [0.35, 132], [0.45, 138], [0.55, 130], [0.65, 96], [0.75, 58], [0.85, 38], [0.94, 12]]);
+export const TREEHOUSE_PORCH_LINE = Object.freeze([[0.06, 108], [0.15, 126], [0.25, 148], [0.35, 165], [0.45, 164], [0.55, 156], [0.65, 123], [0.75, 89], [0.85, 67], [0.94, 67]]);
+
+/** The boards' sprite's own height (its deco manifest's), the unit TREEHOUSE_PORCH_LINE is in. */
+export const TREEHOUSE_BOARDS_NATIVE_H = 184.2;
 
 /**
  * Round 4: the back ledge laid out (world px): the boards' deco (bottom-centre x, y, drawn w x h) with its
@@ -375,10 +381,11 @@ export function treehouseLedge(floorY = 620) {
   const L = TREEHOUSE.back.ledge;
   const w = Math.round(L.w * L.scale);
   const h = Math.round(L.h * L.scale);
-  const up = (fx) => Math.round((TREEHOUSE_PORCH_LINE.find(([f]) => f === fx)?.[1] || 0) * L.scale);
+  const k = (L.h / TREEHOUSE_BOARDS_NATIVE_H) * L.scale;
+  const up = (fx) => Math.round((TREEHOUSE_PORCH_LINE.find(([f]) => f === fx)?.[1] || 0) * k);
   const x = Math.round(L.joinX - (L.joinFx - 0.5) * w);
   const y = floorY + up(L.joinFx);
-  const line = TREEHOUSE_PORCH_LINE.filter(([fx]) => fx <= L.joinFx).map(([fx, u]) => ({ x: Math.round(x + (fx - 0.5) * w), y: y - Math.round(u * L.scale) }));
+  const line = TREEHOUSE_PORCH_LINE.filter(([fx]) => fx <= L.joinFx).map(([fx, u]) => ({ x: Math.round(x + (fx - 0.5) * w), y: y - Math.round(u * k) }));
   if (line[line.length - 1].x !== 0) line.push({ x: 0, y: floorY });
   return { sprite: L.sprite, x, y, w, h, line, endX: line[0].x };
 }
@@ -455,10 +462,11 @@ export const TREEHOUSE_TEXT = Object.freeze({
   sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${Math.floor((paid * 4) / 5).toLocaleString('en-US')} currants?` : `Give up ${label}?`),
   sold: (label, back) => (back > 0 ? `You sold ${label} for ${Math.floor(back).toLocaleString('en-US')} currants.` : `You gave up ${label}.`),
   owned: (name) => `Owned by ${name}`, // doors.js doorTooltip
-  hideName: 'Hide my name on the door',
-  showName: 'Show my name on the door',
-  nameHidden: 'Your name is hidden on your treehouse door now.',
-  nameShown: 'Your name shows on your treehouse door now.',
+  // #1060: the name is on a plank under the porch (js/treehouse-name-plank.js), not the door.
+  hideName: 'Hide my name on the porch',
+  showName: 'Show my name on the porch',
+  nameHidden: 'Your name is off your porch now.',
+  nameShown: 'Your name is on a plank under your porch now.',
   knockVerb: 'Knock on the door',
   insideVerb: 'Go inside',
   visitTip: (name) => `${name}'s treehouse`,

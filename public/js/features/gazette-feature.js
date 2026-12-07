@@ -8,6 +8,10 @@
  * - In the pack a copy reads (js/note-view.js): its day's treehouse listing, each lot for sale or sold
  *   (online the realtime server's word, asked for as it opens: features/treehouse-feature.js), or, from an
  *   earlier day, marked stale. Its pack name says which (itemDisplayName).
+ * - Recycle (idea I383) takes the chosen copy out of the pack, any day's, and gives nothing back; today's asks
+ *   first (buying a treehouse takes it, and the day's pick-up is spent). It leaves as any pack change does
+ *   (the chosen slot: bags-feature packTakeUnit; then the save, online the site's as a Drop off the shared
+ *   ground), its day's tag with it.
  * - features/treehouse-feature.js asks gazetteToday before a lot is bought, and gazetteHint for the
  *   region to name when you have none; game.js asks loadingCardTip for the loading card's tip line.
  *
@@ -17,16 +21,16 @@
  * you), gazetteDay (the day you last picked one up), gazetteCopies (the days of the copies in the pack).
  */
 
-import { addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
-import { copyForVerb, copyTags, setCopyTag } from '../tools.js?v=ddaa9618';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { openNoteView } from '../note-view.js?v=e6c257ae';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=99847e90';
-import { TREEHOUSE_QUARTER, treehouseBlockOf } from '../treehouse.js?v=aca20b3c';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } from '../gazette.js?v=352883ad';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=315480da';
+import { TREEHOUSE_QUARTER, treehouseBlockOf } from '../treehouse.js?v=a46b9cf4';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } from '../gazette.js?v=94a6b313';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -171,6 +175,48 @@ function readCopy(engine, copy = null, now = Date.now()) {
   return publish(engine);
 }
 
+/** Recycle the chosen copy: out of the pack, nothing back. Today's asks first. */
+function recycleCopy(engine, copy = null, now = Date.now()) {
+  const days = packDays(engine);
+  if (!days.length) return false;
+  const at = Math.max(0, copyForVerb(engine.toolState, GAZETTE_CLASS, copy));
+  const day = days[at] ?? null;
+  const today = gazetteDay(now);
+  const go = () => {
+    // The pack may have changed while the question was up: the same day's copy, wherever it is now.
+    const now2 = packDays(engine);
+    const k = now2[at] === day ? at : now2.indexOf(day);
+    if (k < 0 || countItem(engine.inv, GAZETTE_CLASS) <= 0) return publish(engine);
+    engine.query?.('packTakeUnit', GAZETTE_CLASS, k, 1, engine);
+    takeToolCopy(engine.toolState, GAZETTE_CLASS, { copy: k });
+    removeItem(engine.inv, GAZETTE_CLASS, 1);
+    last = `recycled:${day ?? '-'}`;
+    const line = day === today ? GAZETTE_TEXT.recycledToday : GAZETTE_TEXT.recycled;
+    engine.toast?.(line, 3000);
+    engine.pushActivity?.(line);
+    engine.refreshPack?.();
+    engine.save?.();
+    return publish(engine);
+  };
+  // An old copy goes at once; today's asks (without a dialogue, a test, the yes is taken).
+  if (day !== today || typeof engine.scriptedDialogue !== 'function') {
+    go();
+    return true;
+  }
+  last = 'recycle:ask';
+  publish(engine);
+  engine.scriptedDialogue({
+    title: GAZETTE_TEXT.recycleTitle,
+    kicker: GAZETTE_ITEM.label,
+    beats: [{ text: GAZETTE_TEXT.recycleAsk, response: GAZETTE_TEXT.recycleYes }],
+    cancelable: true,
+    primaryLabel: GAZETTE_TEXT.recycleYes,
+    cancelLabel: GAZETTE_TEXT.recycleNo,
+    onComplete: go,
+  });
+  return true;
+}
+
 async function goToSpot(engine) {
   const s = todaysSpot(engine);
   const street = await loadStreetData(s.tsid).catch(() => null);
@@ -242,12 +288,17 @@ export const gazetteFeature = {
 
   packVerbs(classTsid) {
     if (classTsid !== GAZETTE_CLASS) return [];
-    return [{ id: 'gazette_read', label: GAZETTE_TEXT.readVerb, tooltip: GAZETTE_TEXT.readTip, enabled: true, reason: '', primary: true }];
+    return [
+      { id: 'gazette_read', label: GAZETTE_TEXT.readVerb, tooltip: GAZETTE_TEXT.readTip, enabled: true, reason: '', primary: true },
+      { id: 'gazette_recycle', label: GAZETTE_TEXT.recycleVerb, tooltip: GAZETTE_TEXT.recycleTip, enabled: true, reason: '' },
+    ];
   },
 
   runPackVerb(classTsid, verbId, engine, opts = {}) {
-    if (classTsid !== GAZETTE_CLASS || verbId !== 'gazette_read') return false;
-    readCopy(engine, opts.copy ?? null);
+    if (classTsid !== GAZETTE_CLASS) return false;
+    if (verbId === 'gazette_read') readCopy(engine, opts.copy ?? null);
+    else if (verbId === 'gazette_recycle') recycleCopy(engine, opts.copy ?? null);
+    else return false;
     return true;
   },
 
