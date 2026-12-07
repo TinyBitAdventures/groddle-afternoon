@@ -11535,6 +11535,34 @@
    ]
   },
   {
+   "id": "treehouse-change-style",
+   "title": "Change your treehouse: the owner of a Doon Way treehouse picks any of Tiny Speck's six hanging treehouses for their lot, free, from their own door's menu; everyone on the block sees it",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE_PICKS, TREEHOUSE_STYLE_NAMES, isTreehousePick, normalizeTreehouseHeld treeStyle"
+    },
+    {
+     "file": "public/js/treehouse-quarter.js",
+     "symbol": "lotStyled, vineSideOf, lotLayout vines"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "setTreeStyle, openStylePicker, styleLot"
+    },
+    {
+     "file": "public/js/ui/treehouse-picker.js",
+     "symbol": "openTreehousePicker, treehousePickerCards"
+    }
+   ],
+   "why": "Glitch never let an owner change a treehouse: a lot's style (gf01..gf09, inc_data_pols_prod.js 178-274) was set by the street's builder (items/lot_marker.js pol_chassis, locations/inc_pols_write.js pols_setDoorUid) and the only way to another was to sell back for 80% and buy another lot. Ours: the six hanging ones (LHang 01-03, RHang 01-03), named by us from their art, offered in a window that wears the house's Customize window's look; the pick is kept at once, free as Customize your house is. The lot's porch and walk line stay (every hanging style's door stands on the same boards); its house, pine and vine move to the style's side. Kept solo in the treehouse slice (`treeStyle`), online in the site's groddle_quarter_lots.tree_style (POST quarter/look kind treehouse), '' for the lot's own, cleared with the lot.",
+   "ruling": "Austin 2026-12-07 (a player asking why their lot 1135 looked bigger than the others): \"Is it possible there are different treehouse styles from Glitch? If so can we allow folks to customize their treehouse to pick one of the different styles?\"; then the six hanging styles only (the three Ground ones wait for a ground-level block), free, on your own door's menu, blank for the lot's own style.",
+   "noCompare": "Tiny Speck's own treehouse decos unchanged; the window is a picker, no drawing of ours.",
+   "rows": []
+  },
+  {
    "id": "treehouse-canopy-platforms",
    "title": "Each treehouse hangs on a porch of branch boards 400 px up a tall pine, a walk line along the boards and a vine from the forest floor to the porch's open end",
    "kind": "placement",

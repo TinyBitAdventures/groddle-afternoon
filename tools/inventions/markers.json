@@ -999,6 +999,10 @@
   "public/js/features/tree-death-feature.js": {
     "stand-in: pours by itself: the drawn drops were its stand-in.": "not-an-invention"
   },
+  "public/js/features/treehouse-feature.js": {
+    "invented: * Lane treestyle (ours, inventions treehouse-change-style): your treehouse drawn as": "treehouse-change-style",
+    "ours: * Lane treestyle (ours, inventions treehouse-change-style): your": "treehouse-change-style"
+  },
   "public/js/features/vendor-finder-feature.js": {
     "ours: * #894 (I329, ours): the Make window's Find button asks": "make-find-vendor"
   },
@@ -2211,6 +2215,7 @@
     "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
   },
   "public/js/treehouse.js": {
+    "glitch-had-none: * Glitch never let an owner change one: a lot's style was set": "treehouse-change-style",
     "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",
     "invented: * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, laid out": "treehouse-yard",
     "invented: * Ours (inventions treehouse-yard): its layout measured off the": "treehouse-yard",
@@ -2218,12 +2223,17 @@
     "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
     "invented: * treehouse?\"; ours, inventions treehouse-room). The art is cut flat at its top": "treehouse-room",
     "ours: * Ours (inventions treehouse-yard): its layout measured": "treehouse-yard",
+    "invented: to pick one of the different styles?\"; ours, inventions": "treehouse-change-style",
     "ours: * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way": "treehouse-quarter-street",
+    "ours: * house is. The names are ours (Glitch's are its editor's \"GF Quarter LHang 01\"": "treehouse-change-style",
     "ours: * treehouse?\"; ours, inventions treehouse-room). The art is cut flat": "treehouse-room",
+    "ours: // Lane treestyle (ours): picking another of the": "treehouse-change-style",
     "ours: // Online and for sale (2026-12-06; ours unless": "treehouse-online",
     "ours: 2026-12-06: \"A price around 2,000 currants\"; ours, Glitch's was 4,000), written into": "treehouse-online",
+    "ours: The picks' names (ours, from the art: what each one's roof or door": "treehouse-change-style",
     "ours: The words (ours).": "treehouse-room",
     "ours: allows player to walk/jump out of the tree.\"; ours,": "treehouse-back-ledge",
+    "ours: treehouse to pick one of the different styles?\"; ours, inventions": "treehouse-change-style",
     "remake-own: * The remake's own (inventions: treehouse-room,": "treehouse-room"
   },
   "public/js/trophy-case-styles.js": {
@@ -2326,6 +2336,11 @@
   },
   "public/js/ui/topbar.js": {
     "ours: // #745 (ours, Austin 2026-11-27): What's new opens its window": "whats-new-loading-card"
+  },
+  "public/js/ui/treehouse-picker.js": {
+    "glitch-had-none: * its card. Glitch had no such window: a treehouse kept the style of its": "treehouse-change-style",
+    "invented: (lane treestyle, Austin 2026-12-07; ours, inventions treehouse-change-style): a": "treehouse-change-style",
+    "ours: treehouse (lane treestyle, Austin 2026-12-07; ours, inventions treehouse-change-style): a": "treehouse-change-style"
   },
   "public/js/ui/whats-new-window.js": {
     "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",

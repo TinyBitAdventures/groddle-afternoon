@@ -70,18 +70,18 @@ const {
   treehouseQaAsk,
   treehouseSliceSave,
   treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=9ca5f78e');
+} = await import('../public/js/treehouse.js?v=ecb95466');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=696c5dfa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e4087d2f');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=431e1084');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=56ada371');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=6248b720');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=4c49fc88');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=0a6828f8');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=65f2c7fa');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=e301762e');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=9c633459');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=9211b363');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=ea2a9722');
@@ -452,7 +452,7 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
     await settle();
     assert.ok(treehouseFeature.treehouseListing(solo).sold.some((l) => l.lot === lot), 'sold today');
     assert.equal(doorOf(solo, lot).state.owned, true);
-    assert.deepEqual(treehouseFeature.verbsFor(doorOf(solo, lot), solo).map((v) => v.id), ['treehouse_enter', 'treehouse_sell', 'treehouse_name']);
+    assert.deepEqual(treehouseFeature.verbsFor(doorOf(solo, lot), solo).map((v) => v.id), ['treehouse_enter', 'treehouse_sell', 'treehouse_name', 'treehouse_style'], 'lane treestyle: Change your treehouse last');
   });
 
   it('refused: a second treehouse, too few currants, no home street (every free lot is listed)', async () => {

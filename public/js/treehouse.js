@@ -54,6 +54,30 @@ export const TREEHOUSE_STYLES = Object.freeze({
   gf09: Object.freeze({ id: 'gf09', sprite: 'door_asset_treehouse_09', w: 428, h: 373, label: 'GF Quarter Ground 03', hang: null }),
 });
 
+/**
+ * Lane treestyle (Austin 2026-12-07, a player on lot 1135 asking why theirs looks bigger: "can we allow folks to
+ * customize their treehouse to pick one of the different styles?"; ours, inventions treehouse-change-style).
+ * Glitch never let an owner change one: a lot's style was set by the street's builder (lot_marker.js
+ * pol_chassis, inc_pols_write.js pols_setDoorUid), and the only way to another was to sell back for 80% and buy
+ * another lot. Here the owner of a treehouse picks any of the six hanging ones (the quarter's lots all hang on a
+ * pine's trunk; the three Ground ones stand on their own roots and are not offered), free, as Customize your
+ * house is. The names are ours (Glitch's are its editor's "GF Quarter LHang 01" and so on).
+ */
+export const TREEHOUSE_PICKS = Object.freeze(['gf01', 'gf02', 'gf03', 'gf04', 'gf05', 'gf06']);
+
+/** The picks' names (ours, from the art: what each one's roof or door has). */
+export const TREEHOUSE_STYLE_NAMES = Object.freeze({
+  gf01: 'Twig Nest',
+  gf02: 'Plank Roof',
+  gf03: 'Thatch',
+  gf04: 'Mossy Nest',
+  gf05: 'Chimney',
+  gf06: 'Beehive',
+});
+
+/** A style an owner may pick? PURE. */
+export const isTreehousePick = (style) => TREEHOUSE_PICKS.includes(style);
+
 /** Glitch's price (inc_data_pols_prod.js "cost": "4000"): kept as a fact, read by nothing yet. */
 export const GLITCH_TREEHOUSE_COST = 4000;
 
@@ -581,6 +605,13 @@ export const TREEHOUSE_TEXT = Object.freeze({
   showName: 'Show my name on the porch',
   nameHidden: 'Your name is off your porch now.',
   nameShown: 'Your name is on a plank under your porch now.',
+  // Lane treestyle (ours): picking another of the six.
+  styleVerb: 'Change your treehouse',
+  styleTip: 'Pick another style of treehouse for this lot. It is free.',
+  styleTitle: 'Change your treehouse',
+  styleNote: 'Every style is free here. In the original a treehouse kept the style of its lot.',
+  styleOwn: "This lot's own",
+  styleChanged: (name) => `Your treehouse is a ${name} now.`,
   knockVerb: 'Knock on the door',
   insideVerb: 'Go inside',
   visitTip: (name) => `${name}'s treehouse`,
@@ -617,7 +648,7 @@ export function treehouseQaAsk(qa, mode = 'solo') {
 /** The slice's version (bump with a migration in normalizeTreehouseSlice when its shape changes). v2: a lot of the quarter. */
 export const TREEHOUSE_SLICE_VERSION = 2;
 
-/** A held treehouse ({ street, lot, style }: a lot of the quarter), or null. PURE. */
+/** A held treehouse ({ street, lot, style, treeStyle? }: a lot of the quarter), or null. PURE. */
 export function normalizeTreehouseHeld(row) {
   if (!row || typeof row !== 'object') return null;
   const block = typeof row.street === 'string' ? treehouseBlockOf(row.street) : null;
@@ -629,10 +660,13 @@ export function normalizeTreehouseHeld(row) {
   // it listed as sold that day) and `showName` false (your name hidden on its door; solo, the site keeps it online).
   const paid = Math.floor(Number(row.paid));
   const day = Math.floor(Number(row.day));
+  // Lane treestyle: `treeStyle` the style its owner picked (none: the lot's own), and `style` the one it draws.
+  const picked = isTreehousePick(row.treeStyle) && row.treeStyle !== spot.style ? row.treeStyle : '';
   return {
     street: block.tsid,
     lot,
-    style: spot.style,
+    style: picked || spot.style,
+    ...(picked ? { treeStyle: picked } : {}),
     ...(Number.isFinite(paid) && paid > 0 ? { paid: Math.min(paid, 50000) } : {}),
     ...(Number.isFinite(day) && day > 0 ? { day } : {}),
     ...(row.showName === false ? { showName: false } : {}),

@@ -12,8 +12,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defaultHouseConfig } from '../public/js/home-house.js?v=45b5462b';
 import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=696c5dfa';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=431e1084';
-import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=918cfad5';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=6248b720';
+import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=de8220ce';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -51,7 +51,7 @@ describe('the Customize window', () => {
 // (ChassisManager.as scaleVP 189-247); the phone now docks the window and fits the street beside it.
 describe('the Customize window on a phone (G1178)', () => {
   it('docks as a sheet along the bottom upright and a column at the left sideways', async () => {
-    const { housePickerDockOf } = await import('../public/js/ui/house-picker.js?v=918cfad5');
+    const { housePickerDockOf } = await import('../public/js/ui/house-picker.js?v=de8220ce');
     const rootRect = { left: 0, top: 0, right: 402, bottom: 812, width: 402, height: 812 };
     assert.deepEqual(housePickerDockOf({ left: 0, top: 455, right: 402, bottom: 812, width: 402, height: 357 }, rootRect, true), { side: 'bottom', css: 357 });
     const wide = { left: 0, top: 0, right: 812, bottom: 402, width: 812, height: 402 };
