@@ -97,7 +97,9 @@ export function gnomePlaceFor(scene, { inHome = false, visiting = false } = {}) 
   if (scene.room === 'street') return 'street';
   if (scene.room !== 'interior') return null;
   if (scene.tower != null) return `tower:${scene.tower}`;
-  return scene.houseFloor ? `house:${scene.houseFloor}` : 'house';
+  if (Number(scene.houseFloor) > 0) return `house:${scene.houseFloor}`;
+  // #1064: the house's ground floor only when the scene says so (homes-feature place 'house'): the apartment, the treehouse, any later home is not it.
+  return scene.place === 'house' ? 'house' : null;
 }
 
 /**

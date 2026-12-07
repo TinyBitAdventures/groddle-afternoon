@@ -36,13 +36,13 @@ import {
   teachMenu,
   tickGnome,
   visitGnomePlace,
-} from '../public/js/garden-gnome.js?v=56a896b5';
-import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=b8262726';
+} from '../public/js/garden-gnome.js?v=dcd57b38';
+import { gardenGnomeFeature as feature } from '../public/js/features/garden-gnome-feature.js?v=245ac2ce';
 import { worldArtFor } from '../public/js/world-art.js?v=950c8816';
 import { GNOME_ART, GNOME_ART_DIR } from '../public/js/garden-gnome-art.js?v=994b7c76';
 import { HOME_STREET_TSID } from '../public/js/homes.js?v=696c5dfa';
-import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=18e14648';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=279c2663';
+import { normalizeHomeView, readVisitScene } from '../public/js/neighbours-mp.js?v=babb1838';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=6f5b3233';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -89,7 +89,11 @@ describe('placing', () => {
   it('is your own home only', () => {
     const home = { inHome: true };
     assert.equal(gnomePlaceFor({ room: 'street' }, home), 'street');
-    assert.equal(gnomePlaceFor({ room: 'interior' }, home), 'house');
+    assert.equal(gnomePlaceFor({ room: 'interior', place: 'house' }, home), 'house');
+    // #1064: only the house scene is the house (the apartment, the treehouse, an unmarked room are not).
+    assert.equal(gnomePlaceFor({ room: 'interior' }, home), null);
+    assert.equal(gnomePlaceFor({ room: 'interior', treehouse: true }, home), null);
+    assert.equal(gnomePlaceFor({ room: 'interior', apartment: true }, home), null);
     assert.equal(gnomePlaceFor({ room: 'interior', houseFloor: 2 }, home), 'house:2');
     assert.equal(gnomePlaceFor({ room: 'interior', tower: 3 }, home), 'tower:3');
     assert.equal(gnomePlaceFor({ room: 'street' }, { inHome: false }), null);
@@ -416,7 +420,7 @@ describe('someone else\'s gnome, on a visit (multiplayer)', () => {
     assert.equal(visitGnomePlace({ room: 'tower', floor: 12 }), null);
     // The owner's own names for the same rooms.
     assert.equal(gnomePlaceFor({ room: 'street' }, { inHome: true }), 'street');
-    assert.equal(gnomePlaceFor({ room: 'interior' }, { inHome: true }), 'house');
+    assert.equal(gnomePlaceFor({ room: 'interior', place: 'house' }, { inHome: true }), 'house');
     assert.equal(gnomePlaceFor({ room: 'interior', tower: 2 }, { inHome: true }), 'tower:2');
     assert.equal(gnomePlaceFor({ room: 'interior', houseFloor: 1 }, { inHome: true }), 'house:1');
   });
