@@ -11075,6 +11075,34 @@
    "rows": [
     "G1375"
    ]
+  },
+  {
+   "id": "lot-change-house",
+   "title": "Change your house from your own Quarter lot, and a note in Change Style that it changes the street, with a link to Change your house",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "redrawOwnLot"
+    },
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "QUARTER_TEXT.houseVerb"
+    },
+    {
+     "file": "public/js/home-styles.js",
+     "symbol": "STYLE_TEXT.houseNote"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "openHouseCustomize"
+    }
+   ],
+   "why": "Report #1046: a player who bought a lot in an Alakol block for its house could not find how to change their house: Customize opened only from the house door on the home street (furniture_chassis.js verbs.customize), and the Change Style button they found changes the street. Glitch had neither the lot verb nor the note (its Quarter lots were houses of their own). The verb opens the same Customize window (one house style, so a pick changes the lot and the home street alike); the note is one line and a link, on the street's Change Style only (the yard's window is inside the house, where the house can't be changed). Not on an apartment's door or a treehouse's (their own verbs; a treehouse's look is fixed).",
+   "rows": [
+    "#1046"
+   ]
   }
  ]
 }

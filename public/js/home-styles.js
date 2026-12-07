@@ -55,6 +55,9 @@ export const STYLE_TEXT = Object.freeze({
   no: 'Nevermind',
   needImg: 'You need more imagination',
   notAtHome: 'You can only change your style at home.',
+  // #1046 (ours): Change Style is the street's look; the house is changed on its own.
+  houseNote: 'Change Style changes your street. Your house is separate.',
+  houseLink: 'Change your house',
 });
 
 /** HouseStylesDialog.as inside the house (is_external_street false). */

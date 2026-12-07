@@ -22,11 +22,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { shownHouse } from '../public/js/home-house.js?v=236e0f1e';
-import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=ec793c2c';
-import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=08dad202';
+import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=3e36aff2';
+import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=cd98149f';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=86265397';
 import { housePickerModel } from '../public/js/ui/house-picker.js?v=831e7f92';
-import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6d7c3e26';
+import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3f8c0d66';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -104,7 +104,7 @@ describe('house1205: one house style, on the home street and the Quarter lot ali
     assert.deepEqual(atHome(engine), { chassis: 'whimsy' });
     assert.deepEqual(onLot(engine, 1125), { chassis: 'whimsy' }, 'the owner\'s House of Whimsy on the lot');
     const ids = quarterFeature.verbsFor(lotTarget(engine, 1125), engine).map((v) => v.id);
-    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign'], 'no Lot look verb');
+    assert.deepEqual(ids, ['quarter_visit', 'quarter_house', 'quarter_release', 'quarter_name', 'quarter_sign'], 'no Lot look verb');
     assert.equal(quarterFeature.runVerb(lotTarget(engine, 1125), 'quarter_look', engine), false, 'an old verb does nothing');
     // Customize your house: the lot's Meadow House picked.
     const sprite = lotHouseOf(MM, 1125);

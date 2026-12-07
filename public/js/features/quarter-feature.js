@@ -57,14 +57,15 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=ef8f4f7d';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf, openHouseCustomize } from './homes-feature.js?v=98a3dd11';
+import { refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c5da2923';
 import { homeStreetLayout } from '../home-cultivation.js?v=1c9647f6';
 import { signpostX } from '../home-street-fixtures.js?v=de830437';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=ce3eea6e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=70142731';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=401a2104';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=e2021dc4';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
 import {
@@ -114,7 +115,7 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=08dad202';
+} from '../quarter.js?v=cd98149f';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -650,6 +651,7 @@ async function refresh(engine, { force = false } = {}) {
         const one = heldRowFrom(answer?.mine);
         held = { lot: noHolding(), apartment: noHolding() };
         if (one.lot) held[homeKind(one.street)] = one;
+        refreshHousePicker();
       }
       // A home claimed before Homesteader came back (the site's word that it is held).
       const any = HOME_KINDS.map((k) => held[k]).find((h) => h.lot);
@@ -1072,6 +1074,27 @@ export function setLotHouseShown(engine, show) {
   })();
 }
 
+/**
+ * #1046: your own lot drawn again after a change in Customize your house opened from it (homes-feature
+ * openHouseCustomize `away`): solo from the save, online your row takes your house now (the site reads it
+ * from your next save) and your pick (held `homeHouse`), so the lot shows what your home street shows.
+ */
+function redrawOwnLot(engine) {
+  if (!onBlock(engine) || isApartmentStreet(engine.street?.tsid)) return false;
+  if (!multiplayer(engine)) {
+    lots = soloLots(engine);
+    draw(engine);
+    return true;
+  }
+  const h = held.lot;
+  const row = h?.lot && blockOf(h.street) === blockOf(engine.street.tsid) ? lots.get(h.lot) : null;
+  if (!row || row.owner.id !== myId(engine)) return false;
+  const home = engine.homeContext?.() || {};
+  lots.set(h.lot, { ...row, house: home.house || row.house, style: home.style || row.style, homeHouse: h.homeHouse === true });
+  draw(engine);
+  return true;
+}
+
 /** #807: the owner's Name this lot box (the source's askPlayer name box, ui/name-prompt.js). */
 function askLotName(engine, row) {
   openNamePrompt({
@@ -1184,6 +1207,8 @@ function takeHeld(answer, engine = null) {
   held = { lot: heldRowFrom(answer.held.lot), apartment: heldRowFrom(answer.held.apartment) };
   heldAt = Date.now();
   if (engine) syncLotHouse(engine);
+  // #1046: an open Customize your house window draws again, its lot card now known.
+  refreshHousePicker();
   return `${held.apartment.street}:${held.apartment.lot}` !== before;
 }
 
@@ -1547,6 +1572,8 @@ export const quarterFeature = {
       const paid = myPaid(engine);
       return [
         { id: 'quarter_visit', label: T.homeVerb, tooltip: T.homeVerb, enabled: true, durationMs: 0 },
+        // #1046: Customize your house from the lot (its house is your house style, the lot's own one a card in it).
+        { id: 'quarter_house', label: T.houseVerb, tooltip: T.houseTip, enabled: true, durationMs: 0 },
         { id: 'quarter_release', label: paid > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(paid), enabled: !pending, durationMs: 0 },
         // #807: the lot's name sign (a Quarter lot; an apartment draws no house or sign).
         ...(isApartmentStreet(engine.street?.tsid) ? [] : lookVerbs(row, { enabled: !pending })),
@@ -1573,6 +1600,7 @@ export const quarterFeature = {
       const look = normalizeLotLook(row);
       if (verbId === 'quarter_sign') return setLotLook(engine, { showName: !look.showName }) || true;
       if (verbId === 'quarter_name') return askLotName(engine, row) || true;
+      if (verbId === 'quarter_house' && !isApartmentStreet(engine.street?.tsid)) return openHouseCustomize(engine, { away: { onChange: () => redrawOwnLot(engine) } }) || true;
     }
     return false;
   },

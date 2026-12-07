@@ -37,7 +37,7 @@ import {
   mailboxLine,
   normalizeLotLook,
 } from '../public/js/quarter-lot-look.js?v=86265397';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6d7c3e26';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=3f8c0d66';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -159,7 +159,7 @@ describe('house1205: the lot\'s house follows the owner\'s house style (no Lot l
   it('only the owner gets the sign verbs', () => {
     const engine = claimed(1205);
     const ids = quarterFeature.verbsFor(lotTarget(engine, 1205), engine).map((v) => v.id);
-    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(ids, ['quarter_visit', 'quarter_house', 'quarter_release', 'quarter_name', 'quarter_sign']);
     assert.deepEqual(quarterFeature.verbsFor(lotTarget(engine, 1215), engine).map((v) => v.id), ['quarter_claim']);
   });
 });

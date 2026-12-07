@@ -1201,6 +1201,9 @@
     "ours: Ours: poles one home keeps (the site reads at most": "ours-home-street",
     "ours: a missing restoration asks the site again (ours).": "ours-home-street"
   },
+  "public/js/home-styles.js": {
+    "ours: // #1046 (ours): Change Style is the street's look; the house": "lot-change-house"
+  },
   "public/js/home-tower.js": {
     "glitch-had-none: * let folks cancel\"; Glitch had no way to give a started floor up: tower.js": "tower-floor-cancel",
     "invented: * #1009 (Dr Flavius; ours, inventions: tower-flat-top-line): the Tower tops a player": "tower-flat-top-line",
@@ -1652,6 +1655,7 @@
     "ours: giveUpVerb: 'Give up this lot', // ours (a lot claimed free: nothing comes": "housing-prices",
     "ours: homeVerb: 'Go to your home street', // ours": "shared-quarter-lots",
     "ours: house door leads to their apartment too (ours). `whose`: \"Ada's\",": "friend-apartment-door",
+    "ours: houseVerb: 'Change your house', // ours": "lot-change-house",
     "ours: it up brings (pols_sellHouse, factor 0.8): ours.": "housing-prices",
     "ours: lot for ${currantsText(price)} currants?`, // ours": "housing-prices",
     "ours: noHome: 'You need a home street first.', // ours (groddle-afternoon-site Neighbours": "shared-quarter-lots",
@@ -1660,7 +1664,9 @@
     "ours: sellNo: 'Keep it', // ours": "housing-prices",
     "ours: sellVerb: 'Sell this apartment', // ours": "housing-prices",
     "ours: sellVerb: 'Sell this lot', // ours (Glitch's word,": "housing-prices",
+    "ours: shows on this lot and on your home street.', // ours": "lot-change-house",
     "ours: the familiar's choice, inc_houses.js 333-356): ours, and its two": "housing-prices",
+    "ours: way to Customize your house from their lot (ours): one house style, here and at": "lot-change-house",
     "remake-own: * The remake's own (inventions:": "shared-quarter-lots",
     "remake-own: * The remake's own (inventions: tower-apartments): an apartment's": "tower-apartments"
   },

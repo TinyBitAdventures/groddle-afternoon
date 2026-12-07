@@ -252,7 +252,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=b4730bcd';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { fadeInNewNear } from '../poof-fade.js?v=dfe38feb';
-import { projectApi } from './street-jobs-feature.js?v=67fd7f64';
+import { projectApi } from './street-jobs-feature.js?v=22a1b778';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=52d1bd3f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=30603cdd';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bc6df7e8';
@@ -282,7 +282,7 @@ import {
   yardLook,
   yardStyleChoices,
   yardStyleFor,
-} from '../home-styles.js?v=ec5d2f69';
+} from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
 import { oneArmSignpost } from '../street-render.js?v=c5da2923';
@@ -304,7 +304,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7e3723d7';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=041a388d';
 import { pickFront } from '../pick.js?v=6b3f7a0d';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
@@ -356,7 +356,7 @@ import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=152306be';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=401a2104';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -3537,7 +3537,8 @@ let houseDocked = false;
  */
 function lookAtHouse(engine) {
   const p = engine?.player;
-  if (!p || typeof engine.setCameraLook !== 'function') return;
+  // #1046: opened on your Quarter lot, the window has no home-street house to frame.
+  if (houseAway || !p || typeof engine.setCameraLook !== 'function') return;
   const h = shownOwnHouse(engine);
   const { bounds } = houseLot(h.chassis, h.config, h.facingRight);
   const x = homeStreetLayout(cult).houseX;
@@ -3556,19 +3557,33 @@ function releaseHouseLook() {
 }
 
 /**
+ * #1046: the window opened from your own Quarter lot (quarter-feature's Change your house), not your home
+ * street: { onChange() } redraws the lot after each change. Null when it was opened at home.
+ */
+let houseAway = null;
+
+/**
  * furniture_chassis.js verbs.customize -> furniture_upgrade_start (every style with its config,
  * all free here); the client opened ChassisManager on it. Each change is kept at once and the
  * street redrawn round it (ChassisManager previewed every change in place).
+ * #1046: `away` ({ onChange }) opens it from your Quarter lot too (the same window, the same one house
+ * style: the home street and the lot both change); the lot is redrawn by onChange.
  */
-export function openHouseCustomize(engine) {
-  if (!onOwnHomeStreet() || !engine.homeContext?.().inHome) {
+export function openHouseCustomize(engine, { away = null } = {}) {
+  if (!away && (!onOwnHomeStreet() || !engine.homeContext?.().inHome)) {
     engine.toast?.('You can change your house on your home street.', 2400);
     return false;
   }
   if (mode) setMode(engine, null);
+  if (housePickerOpen()) closeHousePicker();
+  const changed = () => houseAway?.onChange?.();
   const ok = openHousePicker({
     getHouse: () => ownHouse(engine),
-    apply: (next, what) => applyHouse(engine, next, what),
+    apply: (next, what) => {
+      const result = applyHouse(engine, next, what);
+      if (result?.ok) changed();
+      return result;
+    },
     // Austin 2026-12-04: your Quarter lot's own house as a style (quarter-feature quarterHouseCard), only while
     // you hold the lot. Austin 2026-12-05: whichever you pick shows on your home street and on your lot alike.
     lotCard: () => engine.query?.('quarterHouseCard', engine) || null,
@@ -3577,9 +3592,11 @@ export function openHouseCustomize(engine) {
       lookAtHouse(engine);
       refreshHousePicker();
       homePictureStale(engine, 'house');
+      changed();
     }),
     onClose: () => {
       releaseHouseLook();
+      houseAway = null;
       engine.setData?.('homeHousePicker', '0');
     },
     // G1178 (#625): on a phone the window docks (a sheet at the bottom upright, a column at the
@@ -3593,7 +3610,8 @@ export function openHouseCustomize(engine) {
     },
   });
   if (ok) {
-    engine.setData?.('homeHousePicker', '1');
+    houseAway = away;
+    engine.setData?.('homeHousePicker', away ? 'lot' : '1');
     lookAtHouse(engine);
   }
   return ok;
@@ -4676,6 +4694,8 @@ const CSS = `
 .homes-styles .hs-actions button{border:1px solid color-mix(in srgb, var(--c-umber-41) 20%, transparent);background:var(--surface-bright);border-radius:var(--radius-md);padding:var(--sp-3) 11px;font-size:var(--fs-sm);font-weight:700;color:var(--text-brown);cursor:pointer}
 .homes-styles .hs-actions button.primary{background:var(--c-blue-63);border-color:var(--c-blue-63);color:var(--text-inverse)}
 .homes-styles .hs-actions button:disabled{opacity:.45;cursor:not-allowed}
+.homes-styles .hs-house{margin:0;padding:var(--sp-3) var(--sp-6);display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--sp-1) var(--sp-3);font-size:var(--fs-sm);color:var(--c-brown-53);border-bottom:1px solid color-mix(in srgb, var(--c-umber-41) 12%, transparent)}
+.homes-styles .hs-house-link{border:0;background:transparent;padding:0;font:inherit;font-weight:700;color:var(--c-blue-63);text-decoration:underline;cursor:pointer}
 .homes-styles .hs-note{margin:var(--sp-3) var(--sp-6) 0;font-size:var(--fs-sm);color:var(--c-brown-53)}
 .homes-styles .hs-grid{flex:1;overflow:auto;isolation:isolate;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:var(--sp-4);padding:var(--sp-5) var(--sp-6) var(--sp-6)}
 .homes-styles .hs-tile{display:flex;flex-direction:column;gap:var(--sp-2);border:2px solid transparent;background:var(--surface-parchment);border-radius:var(--radius-lg);padding:var(--sp-2);cursor:pointer;text-align:left;font:inherit;color:var(--c-sand-33)}
@@ -5086,6 +5106,12 @@ function applyStreetStyle(engine, key) {
   return result;
 }
 
+/** #1046: the Change Style window's Change your house: this window shuts and the house's Customize window opens. */
+function openHouseFromStyle(engine) {
+  closeStyleDialog(engine);
+  return openHouseCustomize(engine);
+}
+
 function renderStyleDialog(engine) {
   const box = ui?.styles;
   if (!box || box.hidden) return;
@@ -5126,8 +5152,15 @@ function renderStyleDialog(engine) {
     title: row.label,
     onclick: () => pickStyle(engine, row.key),
   }, [stylePreviewEl(row.look), el('span', { class: 'hs-label', text: row.label })])));
+  // #1046: Change Style is the street's; the house is changed on its own (the house's Customize window).
+  const house = styleRoom() === 'street'
+    ? el('p', { class: 'hs-house' }, [
+      el('span', { text: STYLE_TEXT.houseNote }),
+      el('button', { type: 'button', id: 'homes-style-house', class: 'hs-house-link', text: STYLE_TEXT.houseLink, onclick: () => openHouseFromStyle(engine) }),
+    ])
+    : null;
   const scrollTop = box.querySelector('.hs-grid')?.scrollTop || 0;
-  box.replaceChildren(header, sel, ...(note ? [note] : []), grid);
+  box.replaceChildren(header, ...(house ? [house] : []), sel, ...(note ? [note] : []), grid);
   grid.scrollTop = scrollTop;
   paintStylePreviews(choices);
 }
@@ -11590,6 +11623,8 @@ export const homesFeature = {
   },
 
   onStreetEnter(street, engine) {
+    // #1046: the window opened on your Quarter lot is for that lot's street.
+    if (houseAway && housePickerOpen()) closeHousePicker();
     // Ordinary streets: no home scene, so the mode bar must be gone.
     if (!engine.homeContext?.().inHome) {
       if (housePickerOpen()) closeHousePicker();
