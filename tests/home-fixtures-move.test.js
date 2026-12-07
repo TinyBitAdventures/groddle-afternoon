@@ -22,7 +22,7 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=f3755491';
+} from '../public/js/home-cultivation.js?v=66398f4c';
 import {
   MOVABLE_FIXTURES,
   MOVABLE_FIXTURE_IDS,
@@ -30,8 +30,8 @@ import {
   fixtureFits,
   fixtureText,
   savedFixtureRx,
-} from '../public/js/home-street-fixtures.js?v=7c2b5739';
-import { HOUSE_STYLE_KEYS, homesFeature, houseDoorway, houseFixtureX } from '../public/js/features/homes-feature.js?v=26e3e830';
+} from '../public/js/home-street-fixtures.js?v=db14c1f3';
+import { HOUSE_STYLE_KEYS, homesFeature, houseDoorway, houseFixtureX } from '../public/js/features/homes-feature.js?v=6c71b2ad';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', 'js', rel), 'utf8');
 const atFor = (layout, style) => {

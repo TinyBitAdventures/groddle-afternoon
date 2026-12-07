@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PARTY_TEXT } from '../public/js/party-spaces.js?v=a0e9506c';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=7e77cb04';
+import { PARTY_TEXT } from '../public/js/party-spaces.js?v=71f3d8f0';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=d61bb95e';
 import { SETTINGS_COPY } from '../public/js/account-forms.js?v=683e1475';
-import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=5134a921';
+import { machineCrowdWarning } from '../public/js/animal-husbandry.js?v=a57f75c4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

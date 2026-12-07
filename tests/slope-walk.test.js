@@ -11,7 +11,7 @@ import { join } from 'node:path';
 
 import { SLOPE_STICK, holdCloseToFloor, stickToSlope } from '../public/js/slope-walk.js?v=9af1e505';
 import { isStandable, platformYAt, platformsScreen, resolveGround } from '../public/js/street-model.js?v=c2032552';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=8d5344ca';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=f7bad831';
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
 import { avatarAnimState } from '../public/js/avatar-anims.js?v=fb921bf4';
 import { landingY } from '../public/js/walk-surface.js?v=d0535a20';

@@ -48,8 +48,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const scenes = await import('../public/js/puzzle-scenes.js?v=5bb118a5');
 const { BEAM_ME_DOWN, beamAt, beamQuoins } = scenes;
-const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=07d97195');
-const { getVerbsFor } = await import('../public/content.js?v=4d730c10');
+const { puzzleScenesFeature } = await import('../public/js/features/puzzle-scenes-feature.js?v=07a6d12f');
+const { getVerbsFor } = await import('../public/content.js?v=7ecde7a9');
 const { GLITCH_ONE_CLICK_DOORS, oneClickChoice } = await import('../public/js/world-context-menu.js?v=0230b429');
 
 function makeEngine() {

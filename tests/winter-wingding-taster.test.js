@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 import { DROP_TABLES, DROP_ITEMS } from '../public/js/drop-tables-data.js?v=c51a6400';
 import { rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
 import { CRACKER } from '../public/js/seasons.js?v=fe887220';
-import { PARTY_PACKS, PARTY_SPACES, isPartyPack, partyPackDurationSeconds } from '../public/js/party-spaces.js?v=a0e9506c';
+import { PARTY_PACKS, PARTY_SPACES, isPartyPack, partyPackDurationSeconds } from '../public/js/party-spaces.js?v=71f3d8f0';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');

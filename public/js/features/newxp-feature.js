@@ -145,7 +145,7 @@ import {
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=17bb6927';
+} from '../newxp.js?v=0fb0847b';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -154,8 +154,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=cc65fda1';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=f92900bf';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=7f84429d';
+import { assignQuest, completeQuest } from '../quests.js?v=2f756580';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f269176c';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -166,16 +166,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=5c7b22a7';
-import { getQuestCatalog } from '../content-catalogs.js?v=fabdb5e0';
-import { locationEventsApi } from './location-events-feature.js?v=2333c152';
+} from '../newxp-replay.js?v=2ede68c6';
+import { getQuestCatalog } from '../content-catalogs.js?v=dc0caf9e';
+import { locationEventsApi } from './location-events-feature.js?v=fa425b21';
 import * as kit from '../quest-rooms/kit.js?v=9609f44f';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=612c749b';
 import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b4730bcd';
-import { HOME_MACHINE } from '../home-ticket.js?v=8da951ff';
-import { createAnimalState } from '../animals.js?v=6c555e1b';
+import { HOME_MACHINE } from '../home-ticket.js?v=8ae35cd1';
+import { createAnimalState } from '../animals.js?v=66114a44';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STREET_SOUND, STREET_SOUND_EVERY_MS, streetSoundEvent, streetSoundsFor } from '../public/js/street-sounds-mp.js?v=ba6b367a';
-import { createEventRuntime, dueEventTimers, echoLight, runLocationEvent, sharedSoundEvents } from '../public/js/location-events.js?v=961d1578';
-import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=2333c152';
+import { STREET_SOUND, STREET_SOUND_EVERY_MS, streetSoundEvent, streetSoundsFor } from '../public/js/street-sounds-mp.js?v=2423220e';
+import { createEventRuntime, dueEventTimers, echoLight, runLocationEvent, sharedSoundEvents } from '../public/js/location-events.js?v=38d93b15';
+import { locationEventsApi, locationEventsFeature } from '../public/js/features/location-events-feature.js?v=fa425b21';
 import { streetSoundsData } from '../tools/build-realtime-street-sounds.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

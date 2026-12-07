@@ -53,8 +53,8 @@ describe('G978: no dot bursts', () => {
 describe('G978: flyers fly on (npc_butterfly.js flyAround)', () => {
   it('a yard Butterfly never stops in the air and flies level at its own height; street flyers too', async () => {
     dropped('flyer-hover-bob');
-    const { YARD_WANDER, yardPlan, yardWanderAt } = await import('../public/js/yard-wander.js?v=b32d687e');
-    const { CREATURE_PATHS, flierAt, flierPlan } = await import('../public/js/street-creatures.js?v=187d31cd');
+    const { YARD_WANDER, yardPlan, yardWanderAt } = await import('../public/js/yard-wander.js?v=7a983389');
+    const { CREATURE_PATHS, flierAt, flierPlan } = await import('../public/js/street-creatures.js?v=81310e55');
     assert.equal('pauses' in YARD_WANDER.npc_butterfly, false);
     assert.equal('bob' in YARD_WANDER.npc_butterfly, false);
     const plan = yardPlan({ id: 'a5', classId: 'npc_butterfly', left: 300, right: 800 });
@@ -82,7 +82,7 @@ describe('G978: the party booster is an invisible box', () => {
     assert.doesNotMatch(feature, /Overlay|bulbs|confetti/);
     assert.match(fn(feature, 'spawnBooster'), /booster = \{ x: point\.x, y: point\.y, w: 70, h: 40, cooldownUntil: 0 \};/);
     assert.doesNotMatch(fn(feature, 'spawnBooster'), /PIXI|Graphics/);
-    const { PARTY_SPACES } = await import('../public/js/party-spaces.js?v=a0e9506c');
+    const { PARTY_SPACES } = await import('../public/js/party-spaces.js?v=71f3d8f0');
     for (const s of Object.values(PARTY_SPACES)) assert.ok(!('ambience' in s) && !('palette' in s), s.id);
   });
 });

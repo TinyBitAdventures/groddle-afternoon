@@ -580,6 +580,59 @@ export function shroomCapBox(rect, floors) {
   return { x: Math.round((x1 + x2) / 2), y: Math.round(bottom), w: Math.round(x2 - x1), h: Math.round(bottom - top) + up };
 }
 
+/**
+ * #1038: the frozen lakes. Two streets carry ice scripts: Stafli Joli (LHV894HP4MA3ME7.xml
+ * `slippery`: friction_floor x0.2, vx_max x1.5; `normal`: physics_reset) and Sliding Skimmers
+ * (LHF6E6PK0UC34J5.xml `slippery_physics`: x0.3, x1.7; `normal_physics`: reset all). Collision
+ * boxes fired them, and none of their positions were archived: Sliding Skimmers lists three
+ * Collision-triggered Event Box objrefs, Stafli Joli's 2013 snapshot none. Inferred placement
+ * (Austin 2026-12-06, inventions entry ice-boxes-inferred): one box over the stretch of the walk
+ * line where the street's art under the feet is the frozen lake (FullStreetTemplates, the lake's
+ * blue along the platform line, gaps under 150 px joined; a player's 2013 snap of Stafli Joli
+ * "don't step on the ice!" shows players standing out on it). Entering fires the street's ice
+ * event, leaving it the reset, so the snowy banks stay normal ground. The box reaches
+ * ICE_BOX_UP over the floor so a hop on the ice stays on the ice.
+ * x1/x2: world x along the walk line.
+ */
+export const ICE_STREETS = Object.freeze({
+  GHV894HP4MA3ME7: Object.freeze({ x1: -2240, x2: -1460, onEnter: 'slippery', onExit: 'normal', ctebObjrefs: 0 }),
+  GHF6E6PK0UC34J5: Object.freeze({ x1: -2190, x2: 860, onEnter: 'slippery_physics', onExit: 'normal_physics', ctebObjrefs: 3 }),
+});
+/** #1038: how far an ice box reaches over the highest floor under it (a normal jump rises 143 px). */
+export const ICE_BOX_UP = 180;
+
+/**
+ * PURE (#1038): a street's inferred ice boxes ({ id, x, y, w, h, onEnter, onExit, source,
+ * inferred }, screen space, bottom-centre), or [] when it is not an ice street or lacks the events.
+ */
+export function inferIceBoxes(street, events) {
+  const row = ICE_STREETS[street?.tsid];
+  if (!row || !events?.[row.onEnter] || !events?.[row.onExit]) return [];
+  const l = street.bounds?.l || 0;
+  const x1 = row.x1 - l;
+  const x2 = row.x2 - l;
+  const yAt = (p, x) => (p.x2 === p.x1 ? Math.max(p.y1, p.y2) : p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / (p.x2 - p.x1));
+  const ys = [];
+  for (const p of floorLines(street)) {
+    if (p.x2 < x1 || p.x1 > x2) continue;
+    ys.push(yAt(p, Math.max(p.x1, x1)), yAt(p, Math.min(p.x2, x2)));
+  }
+  if (!ys.length) return [];
+  const bottom = Math.round(Math.max(...ys));
+  const top = Math.round(Math.min(...ys));
+  return [{
+    id: 'ice_1',
+    x: Math.round((x1 + x2) / 2),
+    y: bottom,
+    w: x2 - x1,
+    h: bottom - top + ICE_BOX_UP,
+    onEnter: [row.onEnter],
+    onExit: [row.onExit],
+    source: 'ice',
+    inferred: true,
+  }];
+}
+
 /** Point (screen feet) inside a bottom-centre box. */
 export function inEventBox(box, x, y) {
   return Math.abs(x - box.x) <= box.w / 2 && y <= box.y + 4 && y >= box.y - box.h;
@@ -825,7 +878,7 @@ export function buildStreetEvents({ setting = null, events = {}, ctebCount = 0, 
       }
     }
     out.events = events;
-    const boxes = street ? inferEventBoxes(street, events, ctebCount) : [];
+    const boxes = street ? [...inferEventBoxes(street, events, ctebCount), ...inferIceBoxes(street, events)] : [];
     if (boxes.length) out.eventBoxes = boxes;
   }
   return out;

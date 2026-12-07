@@ -651,6 +651,27 @@
    ]
   },
   {
+   "id": "ice-boxes-inferred",
+   "title": "Ice boxes over the frozen lakes of Stafli Joli and Sliding Skimmers: walking onto the lake fires the street's own ice event (you slide), walking off it fires its reset; where each box sits is inferred from the street art",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/location-events.js",
+     "symbol": "ICE_STREETS"
+    },
+    {
+     "file": "public/js/location-events.js",
+     "symbol": "inferIceBoxes"
+    }
+   ],
+   "why": "Report #1038. The events are Tiny Speck's (LHV894HP4MA3ME7.xml slippery/normal, LHF6E6PK0UC34J5.xml slippery_physics/normal_physics); the collision boxes that fired them were never archived (Sliding Skimmers lists 3 Collision-triggered Event Box objrefs, Stafli Joli's 2013 snapshot none). One box per lake over the walk line where the art under the feet is lake ice (FullStreetTemplates), 180 px tall so a hop stays on the ice.",
+   "ruling": "Austin 2026-12-06 (#1038, G1377): approved, inferred placement",
+   "rows": [
+    "G1377"
+   ]
+  },
+  {
    "id": "barnacle-facing-out",
    "title": "Edge barnacles mirrored to face outward",
    "kind": "visual",
