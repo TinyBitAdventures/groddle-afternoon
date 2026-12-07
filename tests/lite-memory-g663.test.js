@@ -183,10 +183,11 @@ describe('G663: game.js and street-render.js wiring', () => {
     assert.match(game, /LITE_MEMORY && lazySheet\(def\.url\) \? Promise\.resolve\(textureFromUrl\(def\.url, \{ lazy: true \}\)\) : loadTexture\(def\.url\)/);
   });
   it('the new street asks for its art in a new generation, and the old street\'s goes right after it is built', () => {
-    const at = game.indexOf('const streetAskedIn = LITE_MEMORY ? textureUrls.nextAskGeneration() : 0;');
+    // #1045: every street asks in a new generation (a computer keeps the last two streets' art).
+    const at = game.indexOf('const streetAskedIn = textureUrls.nextAskGeneration();');
     assert.ok(at > 0);
     assert.ok(at < game.indexOf('bgLayer = buildStreetView(data, PIXI, {'), 'before the view asks for its art');
-    assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, {'));
+    assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);\n  else freeOldStreets(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, {'));
     assert.match(game, /textureUrls\.releaseIdleImages\(\{ match: STREET_ART_URL, onGpu, askedBefore: askedIn \}\)/);
   });
   it('a phone never takes a big sharp copy for a deco drawn within its usual file', () => {

@@ -200,7 +200,7 @@ describe('R59b: a Rook fight after its herald uploads nothing, a frame at a time
     hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });
     hires.installHiresFirstDraw(renderer, textures.whenLoaded);
     try {
-      budget = (await import('../public/js/upload-pump.js?v=d79e2717')).UPLOAD_FRAME_BYTES;
+      budget = (await import('../public/js/upload-pump.js?v=93c3c2ff')).UPLOAD_FRAME_BYTES;
     } catch {
       /* before R59b there was no pump: one frame's share is still about 6 MB */
     }

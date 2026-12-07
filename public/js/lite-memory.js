@@ -117,3 +117,19 @@ export const liteGraphics = lite;
 export function lazySheet(url) {
   return /(^|\/)assets\/sprites\/(spinning-wheel|quests)\//.test(String(url || ''));
 }
+
+/**
+ * #1045 (R59e): how many streets' art a trip keeps decoded: the street in front and, on a computer,
+ * the one walked through before it (a walk back there draws from memory). Lite mode keeps only the street
+ * in front. Before, a computer kept every street's decoded art until it had been off the GPU for 30 s,
+ * so a run through six streets in half a minute held all six: Firefox's page grew from 1.7 to about
+ * 4 GB. Art older than these streets leaves the image cache on the trip (js/textures.js
+ * releaseIdleImages askedBefore); whatever still draws it keeps it.
+ */
+export const STREETS_KEPT = Object.freeze({ lite: 1, computer: 2 });
+
+/** PURE: the oldest street generation kept when generation `gen` is built (askedBefore). */
+export function keptFromGeneration(gen, kept = STREETS_KEPT.computer) {
+  const n = Math.max(1, Math.floor(Number(kept) || 1));
+  return Math.max(0, Math.floor(Number(gen) || 0) - (n - 1));
+}

@@ -67,7 +67,7 @@ describe('#284: the street left behind leaves the GPU when the next one is built
   it('enterStreet unloads the old street art right after destroying its view', () => {
     assert.match(
       game,
-      /bgLayer\.destroy\(\{ children: true \}\);\n\s*\/\/ #284[^\n]*\n\s*textureUrls\.unloadGpuCopies\(\{ match: STREET_ART_URL, managed: app\?\.renderer\?\.texture\?\.managedTextures \}\);\n\s*\}\n(?:\s*\/\/ G663[^\n]*\n\s*const streetAskedIn = [^\n]*\n)?\s*bgLayer = buildStreetView\(data, PIXI, \{/
+      /bgLayer\.destroy\(\{ children: true \}\);\n\s*\/\/ #284[^\n]*\n\s*textureUrls\.unloadGpuCopies\(\{ match: STREET_ART_URL, managed: app\?\.renderer\?\.texture\?\.managedTextures \}\);\n(?:\s*\/\/ #1045[^\n]*\n\s*if \(Number\.isFinite\(leftStreetGpuStart\)\) gpuSheetsUnloaded \+= unloadUndrawnSince\(app\?\.renderer, leftStreetGpuStart\);\n)?\s*\}\n(?:\s*leftStreetGpuStart = gpuClock\(app\?\.renderer\) \?\? NaN;\n)?(?:\s*\/\/ G663[^\n]*\n(?:\s*\/\/ #1045[^\n]*\n)?\s*const streetAskedIn = [^\n]*\n)?\s*bgLayer = buildStreetView\(data, PIXI, \{/
     );
   });
 });

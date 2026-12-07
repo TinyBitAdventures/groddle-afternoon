@@ -55,16 +55,55 @@ export function queueUpload(run, bytes = 0) {
   });
 }
 
+/**
+ * #1045: frames stop in a tab out of sight (no requestAnimationFrame), and an image load now waits on
+ * the pump (js/textures.js fills its pictures in through it): a timer runs the share then, so a load
+ * started in a hidden tab still lands. Whichever comes first runs it; the other finds it done.
+ */
+export const PUMP_FALLBACK_MS = 120;
+
 function schedule() {
-  if (scheduled || !queue.length) return;
+  if (scheduled || !queue.length) {
+    if (!queue.length) settleDrained();
+    return;
+  }
   const next = scheduler();
   if (!next) {
     // No frames (Node): everything now, in order.
     while (queue.length) runJob(queue.shift());
+    settleDrained();
     return;
   }
   scheduled = true;
-  next(pumpFrame);
+  const turn = ++pumpTurn;
+  const run = () => {
+    if (turn !== pumpTurn || !scheduled) return;
+    pumpFrame();
+  };
+  next(run);
+  if (!frameScheduler && typeof setTimeout === 'function') {
+    const t = setTimeout(run, PUMP_FALLBACK_MS);
+    t?.unref?.();
+  }
+}
+let pumpTurn = 0;
+
+/** #1045: waiters for an empty queue (whenUploadsDrained). */
+let drainWaiters = [];
+function settleDrained() {
+  if (queue.length || !drainWaiters.length) return;
+  const waiting = drainWaiters;
+  drainWaiters = [];
+  for (const done of waiting) done(true);
+}
+
+/**
+ * #1045: resolves once every queued upload has run (at once when none waits). The street trip's
+ * loading card waits on it (with its other waits, under a time cap) so a street is shown whole.
+ */
+export function whenUploadsDrained() {
+  if (!queue.length) return Promise.resolve(true);
+  return new Promise((resolve) => drainWaiters.push(resolve));
 }
 
 function runJob(job) {
@@ -132,4 +171,34 @@ export function uploadStats() {
 /** Test seam. */
 export function resetUploadStats() {
   for (const k of Object.keys(stats)) stats[k] = 0;
+}
+
+/**
+ * #1045 (R59e): the GPU's side of the street keep. Pixi's texture GC frees a picture's GPU copy once
+ * it has gone undrawn for 20 s (game.js gcMaxUnusedTime), so a run through a street every 5 s held
+ * the creature, tree and spirit sheets of four streets at once (GPU textures over 1 GB in Chrome).
+ * On a trip, the GPU copies Pixi itself may free (autoGarbageCollect: an image or canvas it can upload
+ * again) that nothing has drawn since `since` (renderer.gc.now when the street left behind began) are
+ * unloaded now: what the street in front and the one just left drew stays. Bakes and render textures
+ * (no other copy) are never touched. Returns how many were unloaded.
+ */
+export function unloadUndrawnSince(r, since) {
+  const managed = r?.texture?.managedTextures;
+  if (!managed || !Number.isFinite(since)) return 0;
+  let n = 0;
+  for (const s of [...managed]) {
+    if (!s || s.destroyed || !s.autoGarbageCollect || typeof s.unload !== 'function') continue;
+    const used = s._gcLastUsed;
+    if (!(typeof used === 'number' && used >= 0 && used < since)) continue;
+    s.unload();
+    n += 1;
+  }
+  stats.idleUnloads = (stats.idleUnloads || 0) + n;
+  return n;
+}
+
+/** #1045: the clock Pixi stamps a drawn texture with (renderer.gc.now), or null without one. */
+export function gpuClock(r) {
+  const now = r?.gc?.now;
+  return Number.isFinite(now) ? now : null;
 }

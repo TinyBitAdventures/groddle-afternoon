@@ -739,7 +739,7 @@ import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=27a96f00';
 import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=0d874557';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
-import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=02863960';
+import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=4dd16c5a';
 import {
   createGarden,
   fitGardenToBed,
@@ -1221,7 +1221,7 @@ import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
-import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=0cc4be82';
+import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=a2b2698d';
 import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=c9d79ec5';
@@ -1278,8 +1278,9 @@ import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d5
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=0ae2f08a';
 import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
-import { lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange } from './js/lite-memory.js?v=94ba0983';
+import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
+import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=4dcac864';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
@@ -2501,6 +2502,26 @@ onLiteGraphicsChange((pref) => {
   if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
   if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
 });
+/**
+ * #1045 (R59e): on a computer in Firefox, pictures decode off the main thread and fill in a few MB a
+ * frame, a street's decos reach the GPU before it is shown, and the loading card waits for them
+ * (js/textures.js setImagePipeline, whenLoadsSettled). Lite mode and other browsers keep <img> (WebKit
+ * counts an ImageBitmap's pixels in full). QA: `&imgpipe=0` turns it off, `&imgpipe=1` on anywhere.
+ */
+// Firefox only for now: in Chrome the decoded ImageBitmaps are held in full where an <img>'s decoded
+// copy may be thrown away (a street every 5 s peaked about 200 MB higher, 2.4-2.6 GB against 2.2-2.3),
+// and Chrome already decodes an <img> off the main thread.
+const IMAGE_PIPE_PARAM = new URLSearchParams(location.search).get('imgpipe');
+const IMAGE_PIPE_BROWSER = /\bFirefox\//.test(navigator.userAgent);
+const IMAGE_PIPE = IMAGE_PIPE_PARAM === '1' || (!LITE_MEMORY && IMAGE_PIPE_BROWSER && IMAGE_PIPE_PARAM !== '0');
+// Firefox decodes createImageBitmap on the page's own thread (js/textures.js DECODE_VIAS): it decodes
+// through an <img> and copies into a canvas instead. QA: `&decodevia=worker|canvas`.
+const DECODE_VIA = new URLSearchParams(location.search).get('decodevia') || (/\bFirefox\//.test(navigator.userAgent) ? 'canvas' : 'worker');
+textureUrls.setImagePipeline({ offThread: IMAGE_PIPE, pump: IMAGE_PIPE, preUpload: IMAGE_PIPE ? (url) => STREET_ART_URL.test(url) : null, via: DECODE_VIA });
+/** #1045: the longest the loading card waits for a street's pictures (a slow connection shows it filling in). */
+const ARRIVE_ART_WAIT_MS = 4000;
+/** #1045: the picture-load mark taken as the street being entered began (whenLoadsSettled). */
+let streetArtMark = 0;
 
 /** Device px per CSS px the art may pick its files by: a capped phone keeps the 1x sheets. */
 function artDpr() {
@@ -5077,6 +5098,26 @@ function freeLeftStreet(askedIn) {
   return released;
 }
 const liteFreed = { trips: 0, images: 0 };
+/** #1045: Pixi's clock (renderer.gc.now) when the street in front began (unloadUndrawnSince). */
+let leftStreetGpuStart = NaN;
+let gpuSheetsUnloaded = 0;
+/** #1045 QA: trips whose card waited for the street's pictures, the last wait, and waits cut short. */
+const arriveArt = { trips: 0, lastMs: 0, capped: 0 };
+
+/**
+ * #1045 (R59e): a computer keeps the art of the street in front and the one before it
+ * (STREETS_KEPT); older streets' decoded decos leave the image cache on the trip, not 30 s after
+ * they left the GPU. Art a kept street asked for stays, so a walk back decodes nothing.
+ */
+function freeOldStreets(askedIn) {
+  const onGpu = new Set(app?.renderer?.texture?.managedTextures || []);
+  const released = textureUrls.releaseIdleImages({ match: STREET_ART_URL, onGpu, askedBefore: keptFromGeneration(askedIn, STREETS_KEPT.computer) });
+  imagesReleased += released;
+  streetKeep.trips += 1;
+  streetKeep.images += released;
+  return released;
+}
+const streetKeep = { trips: 0, images: 0 };
 
 /** #478: each street's Home to: list as its card last showed it, this session. */
 const homeToSeen = new Map();
@@ -5170,6 +5211,15 @@ async function streetTripTo(tsid, opts = {}) {
     },
     onMid: async () => {
       data = await load({ quiet: true });
+      // #1045 (R59e): the card stays up until the street's pictures are decoded and on the GPU
+      // (at most ARRIVE_ART_WAIT_MS), so the street is shown whole and its first seconds stay smooth.
+      if (IMAGE_PIPE && data) {
+        const t0 = performance.now();
+        const settled = await textureUrls.whenLoadsSettled(streetArtMark, { maxMs: ARRIVE_ART_WAIT_MS });
+        arriveArt.trips += 1;
+        arriveArt.lastMs = Math.round(performance.now() - t0);
+        if (!settled) arriveArt.capped += 1;
+      }
       // #215: a scene places the avatar (opts.arrive) before the card lifts, so the first frame shown has it there.
       opts.arrive?.(data);
     },
@@ -19127,7 +19177,7 @@ const PLAYER_STATE_STORAGE_KEY = 'playerState';
  * stats). No grant, quest, travel, avatar move, pinch, speech, Imagination pick or Mayhem lever.
  */
 const READ_ONLY_QA = Object.freeze([
-  'groundSkirt', 'edgeMirrors', 'recolourStats', 'blurTiles', 'signArms', 'memoryStats', 'renderStats', 'drawnArt', 'itemOverlays',
+  'groundSkirt', 'edgeMirrors', 'recolourStats', 'blurTiles', 'signArms', 'memoryStats', 'gpuTop', 'renderStats', 'drawnArt', 'itemOverlays',
   'drawnTextures', 'spinningWheel', 'cameraFrame', 'speech', 'pickups', 'streetDeco', 'animDecos', 'quoins',
   'vectorBakes', 'idleState', 'snapshot', 'frameStageThrows', 'pickStats', 'pickAt',
   ['notify', ['notices', 'entries', 'stats', 'screensPending']],
@@ -29815,6 +29865,8 @@ async function enterStreet(tsid, opts = {}) {
   const arrivalsTable = Number.isFinite(opts.spawnX) ? null : loadStreetArrivals();
   // G1208 (#590): a load begun after this one owns the scene; this one stops at its next step.
   const load = streetLoads.begin();
+  // #1045: the loading card waits for the pictures asked for from here on (streetTripTo).
+  streetArtMark = textureUrls.loadMark();
   const data = await loadStreetData(tsid);
   if (load.stale()) return null;
   assertStreetGeometry(data);
@@ -29860,9 +29912,13 @@ async function enterStreet(tsid, opts = {}) {
     bgLayer.destroy({ children: true });
     // #284: the street left behind leaves the GPU now, not 20 s into the next (js/textures.js).
     textureUrls.unloadGpuCopies({ match: STREET_ART_URL, managed: app?.renderer?.texture?.managedTextures });
+    // #1045 (R59e): sheets nothing has drawn since the street left behind began leave the GPU too.
+    if (Number.isFinite(leftStreetGpuStart)) gpuSheetsUnloaded += unloadUndrawnSince(app?.renderer, leftStreetGpuStart);
   }
-  // G663 (lite mode): this street's view asks for its art from here on (freeLeftStreet below).
-  const streetAskedIn = LITE_MEMORY ? textureUrls.nextAskGeneration() : 0;
+  leftStreetGpuStart = gpuClock(app?.renderer) ?? NaN;
+  // G663 (lite mode): this street's view asks for its art from here on (freeLeftStreet below);
+  // #1045: a computer's too (freeOldStreets).
+  const streetAskedIn = textureUrls.nextAskGeneration();
   bgLayer = buildStreetView(data, PIXI, {
     renderer: app.renderer,
     available,
@@ -29890,6 +29946,9 @@ async function enterStreet(tsid, opts = {}) {
     ...(LITE_MEMORY ? { liteScale: () => app?.renderer?.resolution || 1 } : {}),
   });
   if (LITE_MEMORY) freeLeftStreet(streetAskedIn);
+  else freeOldStreets(streetAskedIn);
+  // #1045: decos this street shares with the one left behind go back to the GPU under the card.
+  if (IMAGE_PIPE) textureUrls.uploadAskedArt({ match: STREET_ART_URL, generation: streetAskedIn });
   // #749: the clock's sky from the first frame, not the street's daytime one for a second.
   applySkyClock();
   streetPlatforms = bgLayer.platformsScreen;
@@ -40422,7 +40481,16 @@ async function main() {
       }
       for (const row of Object.values(kinds)) row.mb = +row.mb.toFixed(1);
       const onGpu = new Set(app?.renderer?.texture?.managedTextures || []);
-      return { imagesReleased: released, lite: LITE_MEMORY ? { ...liteFreed, ...textureUrls.lazyLoadStats() } : null, resources: textureUrls.resourceKinds(onGpu), audioBuffers: buffers.length, audioMB: +(audioBytes / 1048576).toFixed(1), gpuKinds: kinds, folders: textureUrls.textureFolders(8, onGpu) };
+      return { imagesReleased: released, lite: LITE_MEMORY ? { ...liteFreed, ...textureUrls.lazyLoadStats() } : null, streetKeep: { ...streetKeep, gpuSheetsUnloaded }, arriveArt: { ...arriveArt }, svgRasters: textureUrls.svgRasterStats(), releaseWatch: textureUrls.releaseWatchStats(), decodeWorkers: textureUrls.decodeWorkerStats(), imagePipe: IMAGE_PIPE, decodeVia: DECODE_VIA, resources: textureUrls.resourceKinds(onGpu), audioBuffers: buffers.length, audioMB: +(audioBytes / 1048576).toFixed(1), gpuKinds: kinds, folders: textureUrls.textureFolders(8, onGpu) };
+    },
+    /** #1045 MEMQA: the `n` largest GPU textures (kind, label, MB, idle frames by Pixi's GC count). */
+    gpuTop(n = 15) {
+      const rows = [];
+      for (const s of app?.renderer?.texture?.managedTextures || []) {
+        if (!s) continue;
+        rows.push({ kind: textureUrls.sourceUrl(s) ? 'url' : s.constructor?.name || 'other', label: String(s.hiresSrc || s.label || textureUrls.sourceUrl(s) || '').slice(0, 90), mb: +(textureBytes(s) / 1048576).toFixed(1), res: s._resolution ?? s.resolution, used: s._gcLastUsed });
+      }
+      return rows.sort((a, b) => b.mb - a.mb).slice(0, n);
     },
     /**
      * R56 (#752) pick QA: the masks the pointer's pick has built (count, bytes) and its picks, and the

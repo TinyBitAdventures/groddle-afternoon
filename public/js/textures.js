@@ -36,6 +36,9 @@
 
 import { isLoadTimeout, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from './load-retry.js?v=477aa7a7';
 import { createErrorOnce, reportPageError } from './feature-host.js?v=ba6b69dc';
+import { onGpu as hasGpuCopy, queueUpload, uploadSource, whenUploadsDrained } from './upload-pump.js?v=93c3c2ff';
+import { DECODE_WORKER_URL } from './image-decode-worker.js?v=df699637';
+import { createByteLru } from './byte-lru.js?v=3c09d03e';
 
 /** @type {Map<string, any>} url -> TextureSource */
 const sources = new Map();
@@ -122,15 +125,261 @@ function decodeImage(url, signal) {
   });
 }
 
-async function rasteriseSvg(url, { width, height, scale } = {}, signal) {
-  const img = await decodeImage(url, signal);
-  const w = Math.max(1, Math.round(width || (img.naturalWidth || img.width) * (scale || 1)));
-  const h = Math.max(1, Math.round(height || (img.naturalHeight || img.height) * (scale || 1)));
+/**
+ * #1045 (R59e): how pictures are decoded and handed to the GPU (setImagePipeline; game.js turns it on
+ * for computers, not lite mode). Firefox on an older AMD PC spent 1 to 2 s of 80 to 450 ms frames on
+ * each street change: an <img>'s pixels were decoded again, on the main thread, inside each texture
+ * upload (Firefox lets an unseen <img> drop its decoded copy), the uploads all ran in the frame the
+ * pictures landed in, and every SVG deco was drawn into its canvas there too.
+ * - offThread: a raster file is fetched and decoded to an ImageBitmap off the main thread
+ *   (createImageBitmap of the file's Blob), so an upload only copies pixels. Phones keep <img>
+ *   (lite mode): WebKit counts an ImageBitmap's pixels in full and may purge an <img>'s (G663).
+ * - pump: a picture is filled into its texture through js/upload-pump.js, a few MB a frame, and an
+ *   SVG is drawn into its canvas there too; `preUpload(url)` names the pictures whose GPU copy is
+ *   made then as well (a street's decos), so the street's first frame uploads nothing.
+ */
+const pipeline = { offThread: false, pump: false, preUpload: null, via: 'worker' };
+
+/**
+ * #1045: how a raster file is decoded off the main thread (`via`, measured 2026-12-06 on 2000x6000
+ * sheets, the longest main-thread stall each):
+ * - 'worker': fetched and decoded to an ImageBitmap in a decode worker. Chrome: 17 to 33 ms (on the
+ *   page itself 117 to 133). Firefox decodes createImageBitmap on the page's thread even when a worker
+ *   asks (150 to 167 ms), and an <img> again inside each texture upload (100 to 230 ms).
+ * - 'canvas' (Firefox): an <img> decoded by img.decode() (Firefox's decoder threads, 17 to 33 ms on
+ *   the page), copied into a canvas in bands of a few MB a frame through the pump, then into an
+ *   ImageBitmap (uploads copy it, no decode).
+ */
+export const DECODE_VIAS = Object.freeze(['worker', 'canvas']);
+
+/** #1045: set the picture pipeline (see `pipeline`); returns the settings now in force. */
+export function setImagePipeline({ offThread, pump, preUpload, via } = {}) {
+  if (offThread !== undefined) pipeline.offThread = Boolean(offThread) && typeof globalThis.createImageBitmap === 'function' && typeof globalThis.fetch === 'function';
+  if (pump !== undefined) pipeline.pump = Boolean(pump);
+  if (preUpload !== undefined) pipeline.preUpload = typeof preUpload === 'function' ? preUpload : null;
+  if (via !== undefined) pipeline.via = DECODE_VIAS.includes(via) ? via : 'worker';
+  return { offThread: pipeline.offThread, pump: pipeline.pump, preUpload: Boolean(pipeline.preUpload), via: pipeline.via };
+}
+
+/** #1045: rows copied a frame by copyToCanvas (about half the pump's share, the upload takes the rest). */
+export const COPY_BAND_BYTES = 3 * 1024 * 1024;
+
+/**
+ * #1045 ('canvas'): a decoded <img> copied into a canvas of its size, in bands of rows
+ * (COPY_BAND_BYTES a pump job; software backed, willReadFrequently), then into an ImageBitmap.
+ */
+async function copyToCanvas(img) {
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-  return canvas;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const rows = Math.max(1, Math.floor(COPY_BAND_BYTES / (w * 4)));
+  const bands = [];
+  for (let y = 0; y < h; y += rows) {
+    const bh = Math.min(rows, h - y);
+    bands.push(queueUpload(() => ctx.drawImage(img, 0, y, w, bh, 0, y, w, bh), w * bh * 4));
+  }
+  await Promise.all(bands);
+  // The <img>'s own decoded copy goes now (the canvas holds the pixels), not when it is collected.
+  try {
+    img.onload = null;
+    img.onerror = null;
+    img.removeAttribute?.('src');
+  } catch { /* a test double without attributes */ }
+  // One copy kept: the canvas becomes an ImageBitmap (a plain copy, about 15 ms for 46 MB in Firefox)
+  // and lets its pixels go at once. A canvas kept as the picture held them twice in Firefox (its
+  // snapshot for each upload beside it): the six-street walk's page reached 6 GB.
+  if (typeof globalThis.createImageBitmap !== 'function') return canvas;
+  const bitmap = await queueUpload(() => createImageBitmap(canvas).catch(() => null), w * h * 4);
+  if (!bitmap) return canvas;
+  canvas.width = 0;
+  canvas.height = 0;
+  return bitmap;
+}
+
+/** #1045: the file at `url` as a Blob (rejects on an HTTP error; `signal` stops it, #768). */
+async function fetchImageBlob(url, signal) {
+  const res = await fetch(url, { signal, credentials: 'same-origin' });
+  if (!res.ok) throw new Error(`could not load ${url} (${res.status})`);
+  return res.blob();
+}
+
+/** #1045: createImageBitmap that gives up when `signal` aborts (the decode itself runs on). */
+function bitmapOf(blob, opts, signal) {
+  const made = createImageBitmap(blob, { premultiplyAlpha: 'premultiply', ...opts });
+  if (!signal) return made;
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) return reject(signal.reason || new Error('stopped'));
+    signal.addEventListener?.('abort', () => reject(signal.reason || new Error('stopped')), { once: true });
+    made.then(resolve, reject);
+  });
+}
+
+/**
+ * #1045: a raster file decoded off the main thread (an ImageBitmap). A file the browser's
+ * createImageBitmap refuses (no such format there) falls back to an <img>; a missing file fails.
+ */
+async function decodeBitmap(url, signal) {
+  const blob = await fetchImageBlob(url, signal);
+  try {
+    return await bitmapOf(blob, {}, signal);
+  } catch (err) {
+    if (signal?.aborted) throw err;
+    return decodeImage(url, signal);
+  }
+}
+
+/**
+ * #1045: the decode workers (js/image-decode-worker.js), made on first use; two, so one big sheet
+ * does not hold up a street's decos. A worker that fails to start or errors is given up for good and
+ * the page decodes on its own thread (decodeBitmap).
+ */
+const DECODE_WORKERS = 2;
+const workers = { list: [], next: 0, broken: false, seq: 0, pending: new Map(), stats: { asked: 0, done: 0, failed: 0, fellBack: 0 } };
+
+function decodeWorker() {
+  if (workers.broken || typeof globalThis.Worker !== 'function') return null;
+  if (workers.list.length < DECODE_WORKERS) {
+    try {
+      const w = new globalThis.Worker(DECODE_WORKER_URL, { type: 'module' });
+      w.onmessage = (event) => {
+        const answer = event.data || {};
+        const job = workers.pending.get(answer.id);
+        if (!job) {
+          answer.bitmap?.close?.();
+          return;
+        }
+        workers.pending.delete(answer.id);
+        job.settle(answer);
+      };
+      w.onerror = () => {
+        workers.broken = true;
+        for (const [id, job] of workers.pending) {
+          workers.pending.delete(id);
+          job.settle({ id, error: 'decode worker failed', status: 0, decode: true });
+        }
+      };
+      workers.list.push(w);
+    } catch {
+      workers.broken = true;
+      return null;
+    }
+  }
+  const w = workers.list[workers.next % workers.list.length];
+  workers.next += 1;
+  return w;
+}
+
+/** #1045 QA: the decode workers' requests (asked, done, failed, fell back to the page). */
+export function decodeWorkerStats() {
+  return { workers: workers.list.length, broken: workers.broken, waiting: workers.pending.size, ...workers.stats };
+}
+
+/**
+ * #1045: `url` fetched and decoded to an ImageBitmap in a decode worker (`opts`: createImageBitmap's).
+ * Resolves the bitmap; rejects with `.http` set for a missing file, `.fallback` set when the worker
+ * could not decode it (the caller decodes on the page instead), or `signal`'s reason when stopped.
+ */
+function decodeInWorker(url, opts, signal) {
+  const w = decodeWorker();
+  if (!w) return Promise.reject(Object.assign(new Error('no decode worker'), { fallback: true }));
+  const id = ++workers.seq;
+  const abs = new URL(url, globalThis.document?.baseURI || globalThis.location?.href).href;
+  workers.stats.asked += 1;
+  return new Promise((resolve, reject) => {
+    let stopped = false;
+    workers.pending.set(id, {
+      settle(answer) {
+        if (stopped) {
+          answer.bitmap?.close?.();
+          return;
+        }
+        if (answer.bitmap) {
+          workers.stats.done += 1;
+          resolve(answer.bitmap);
+          return;
+        }
+        workers.stats.failed += 1;
+        reject(Object.assign(new Error(answer.error || `could not load ${url}`), answer.status ? { http: answer.status } : { fallback: true }));
+      },
+    });
+    signal?.addEventListener?.('abort', () => {
+      stopped = true;
+      // The answer still comes; its bitmap is closed then (pending kept until it does).
+      reject(signal.reason || new Error(`stopped loading ${url}`));
+    }, { once: true });
+    w.postMessage({ id, url: abs, opts: opts || {} });
+  });
+}
+
+/**
+ * #1045: a file decoded to an ImageBitmap in a decode worker, for modules that make their own
+ * textures (js/sprite-hires-runtime.js's sharp sheets). Only with the pipeline's offThread on;
+ * rejects with `.fallback` when the caller should decode it itself, `.http` for a missing file.
+ */
+export function decodeOffThread(url, opts = {}, signal = null) {
+  if (!pipeline.offThread) return Promise.reject(Object.assign(new Error('off-thread decoding is off'), { fallback: true }));
+  // A sized copy keeps createImageBitmap's resampling (the look it had); a whole copy goes by canvas.
+  if (pipeline.via === 'canvas' && !opts.resizeWidth && !opts.resizeHeight) return decodeImage(url, signal).then((img) => copyToCanvas(img));
+  return decodeInWorker(url, opts, signal);
+}
+
+/**
+ * A raster file decoded: off the main thread when the pipeline says so (#1045: in a decode worker,
+ * else createImageBitmap on the page), or an <img>.
+ */
+async function decodeRaster(url, signal) {
+  if (!pipeline.offThread) return decodeImage(url, signal);
+  if (pipeline.via === 'canvas') return copyToCanvas(await decodeImage(url, signal));
+  try {
+    return await decodeInWorker(url, {}, signal);
+  } catch (err) {
+    if (signal?.aborted || err?.http) throw err;
+    workers.stats.fellBack += 1;
+    return decodeBitmap(url, signal);
+  }
+}
+
+/**
+ * #1045 (R59e): rasterised SVG decos, per file and size, kept across streets within a budget
+ * (js/byte-lru.js): a street walked into again, or another drawing the same deco at the same size,
+ * takes the picture already drawn instead of drawing the SVG again on the main thread.
+ */
+export const SVG_RASTER_BUDGET_BYTES = 96 * 1024 * 1024;
+const svgRasters = createByteLru({ budget: SVG_RASTER_BUDGET_BYTES });
+
+/** #1045: the raster cache's key: the file (no retry mark) and the size asked for. */
+export function svgRasterKey(url, { width, height, scale } = {}) {
+  const file = String(url).replace(/([?&])retry=\d+(&|$)/, (m, a, b) => (b ? a : '')).replace(/[?&]$/, '');
+  return `${file}|${Math.round(width) || ''}x${Math.round(height) || ''}|${scale || ''}`;
+}
+
+/** #1045 QA: the SVG raster cache (entries, MB, hits, misses, evictions). */
+export function svgRasterStats() {
+  return svgRasters.stats();
+}
+
+/** An SVG decoded and drawn at its size: the canvas, or (pump) a raster to run in the fill job. */
+async function rasteriseSvg(url, { width, height, scale } = {}, signal, key = null) {
+  const kept = key ? svgRasters.get(key) : undefined;
+  if (kept) return kept;
+  const img = await decodeImage(url, signal);
+  const w = Math.max(1, Math.round(width || (img.naturalWidth || img.width) * (scale || 1)));
+  const h = Math.max(1, Math.round(height || (img.naturalHeight || img.height) * (scale || 1)));
+  const draw = () => {
+    // Another load of the same deco and size may have drawn it meanwhile.
+    const again = key ? svgRasters.get(key) : undefined;
+    if (again) return again;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+    if (key) svgRasters.set(key, canvas, w * h * 4);
+    return canvas;
+  };
+  return pipeline.pump ? { deferredRaster: draw, width: w, height: h } : draw();
 }
 
 /**
@@ -139,9 +388,23 @@ async function rasteriseSvg(url, { width, height, scale } = {}, signal) {
  * the smaller copy.
  */
 async function resizeImage(url, { width, height }, signal) {
-  const img = await decodeImage(url, signal);
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
+  if (pipeline.offThread) {
+    // #1045: decoded and sized off the main thread; a browser that ignores the size falls through.
+    const sized = { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' };
+    try {
+      const bitmap = await decodeInWorker(url, sized, signal).catch(async (err) => {
+        if (signal?.aborted || err?.http) throw err;
+        return bitmapOf(await fetchImageBlob(url, signal), sized, signal);
+      });
+      if (bitmap.width === w && bitmap.height === h) return bitmap;
+      bitmap.close?.();
+    } catch (err) {
+      if (signal?.aborted || err?.http) throw err;
+    }
+  }
+  const img = await decodeImage(url, signal);
   if (typeof createImageBitmap === 'function') {
     try {
       return await createImageBitmap(img, { resizeWidth: w, resizeHeight: h, resizeQuality: 'high' });
@@ -354,26 +617,49 @@ function startLoad(source, state) {
   const ms = loadTimeoutFor(state.attempts);
   // #768 review: a later try is a distinct request (retryUrl), or WebKit joins it to the stuck one.
   const ask = retryUrl(url, state.attempts);
-  const run = timeLimit((signal) => (isSvg(url) ? rasteriseSvg(ask, opts, signal) : opts.width > 0 && opts.height > 0 ? resizeImage(ask, opts, signal) : decodeImage(ask, signal)), { ms });
+  const run = timeLimit((signal) => (isSvg(url) ? rasteriseSvg(ask, opts, signal, svgRasterKey(url, opts)) : opts.width > 0 && opts.height > 0 ? resizeImage(ask, opts, signal) : decodeRaster(ask, signal)), { ms });
   state.run = run;
   state.startedAt = Date.now();
   state.timeoutMs = ms;
+  // #1045: a load in flight, for whenLoadsSettled (the loading card waits on a street's).
+  state.seq = ++loadSeq;
+  inflight.add(state);
   // A try given up on (#768 stalled, a newer one started) changes nothing when it settles late.
   const current = () => state.run === run;
+  const fill = (decoded, image) => {
+    if (source.destroyed || !current()) return source;
+    source.resource = image;
+    // The logical size is the file's; an image kept smaller (#583) is a lower resolution of it.
+    const w = (decoded.naturalWidth || decoded.width) / resolution;
+    const h = (decoded.naturalHeight || decoded.height) / resolution;
+    const res = image === decoded ? resolution : resolution * ((image.width || 1) / (decoded.naturalWidth || decoded.width || 1));
+    if (!source.resize(w, h, res)) source.update();
+    state.loaded = true;
+    if (state.attempts > 1) noteImageRecovered(state);
+    // #1045: a street's art goes to the GPU now, a few MB a frame, not all in its first frame.
+    if (pipeline.preUpload?.(url)) uploadSource(source);
+    source.emit('loaded', source);
+    return source;
+  };
   state.promise = run.then(
-    (decoded) => withinSideLimit(decoded).catch(() => decoded).then((image) => {
-      if (source.destroyed || !current()) return source;
-      source.resource = image;
-      // The logical size is the file's; an image kept smaller (#583) is a lower resolution of it.
-      const w = (decoded.naturalWidth || decoded.width) / resolution;
-      const h = (decoded.naturalHeight || decoded.height) / resolution;
-      const res = image === decoded ? resolution : resolution * ((image.width || 1) / (decoded.naturalWidth || decoded.width || 1));
-      if (!source.resize(w, h, res)) source.update();
-      state.loaded = true;
-      if (state.attempts > 1) noteImageRecovered(state);
-      source.emit('loaded', source);
-      return source;
-    }),
+    (decoded) => {
+      // #1045: an SVG drawn in its fill job (pump), so the drawing is spread over frames as well.
+      if (decoded?.deferredRaster) {
+        const bytes = decoded.width * decoded.height * 4;
+        return queueUpload(() => {
+          if (source.destroyed || !current()) return source;
+          const canvas = decoded.deferredRaster();
+          return fill(canvas, canvas);
+        }, bytes).then(() => source);
+      }
+      return withinSideLimit(decoded).catch(() => decoded).then((image) => {
+        if (!pipeline.pump) return fill(decoded, image);
+        // #1045: filled in (and uploaded when on the GPU or preUpload) a few MB a frame; a fill that
+        // uploads nothing costs nothing (it waits one frame at most).
+        const uploads = hasGpuCopy(source) || Boolean(pipeline.preUpload?.(url));
+        return queueUpload(() => fill(decoded, image), uploads ? (image.width || 1) * (image.height || 1) * 4 : 0).then(() => source);
+      });
+    },
     (err) => {
       if (!current()) throw err;
       state.run = null;
@@ -391,6 +677,60 @@ function startLoad(source, state) {
   );
   // Callers that never ask stay quiet about a missing file (Pixi 7 did too).
   state.promise.catch(() => {});
+  // A late settle of a try given up on leaves the newer try counted.
+  const settled = () => {
+    if (state.run === run || !state.run) inflight.delete(state);
+  };
+  state.promise.then(settled, settled);
+}
+
+/** #1045: loads started so far (whenLoadsSettled counts from a mark), and those still running. */
+let loadSeq = 0;
+const inflight = new Set();
+
+/** #1045: a mark for whenLoadsSettled: loads started after it are waited on. */
+export function loadMark() {
+  return loadSeq;
+}
+
+/** #1045 QA: picture loads still in flight. */
+export function loadsInFlight() {
+  return inflight.size;
+}
+
+/**
+ * #1045 (R59e): resolves once every picture load started after `mark` has landed or failed and the
+ * upload pump is empty (loads they start in turn included), or after `maxMs`, whichever is first.
+ * The street trip's loading card waits on it, so the street is shown whole and its art is already
+ * decoded and on the GPU. Resolves true when settled, false when the time ran out.
+ */
+export function whenLoadsSettled(mark = 0, { maxMs = 4000 } = {}) {
+  const until = Date.now() + Math.max(0, Number(maxMs) || 0);
+  const pending = () => [...inflight].filter((st) => st.seq > mark && !st.lazy).map((st) => st.promise.catch(() => {}));
+  const settle = async () => {
+    for (let round = 0; round < 50; round += 1) {
+      const waits = pending();
+      if (!waits.length) {
+        await whenUploadsDrained();
+        // A filled picture may start another load (a sharp copy) or queue another upload.
+        if (!pending().length) return true;
+        continue;
+      }
+      await Promise.all(waits);
+    }
+    return true;
+  };
+  return new Promise((resolve) => {
+    const left = until - Date.now();
+    const t = setTimeout(() => resolve(false), Math.max(0, left));
+    settle().then((ok) => {
+      clearTimeout(t);
+      resolve(ok);
+    }, () => {
+      clearTimeout(t);
+      resolve(false);
+    });
+  });
 }
 
 /**
@@ -728,6 +1068,10 @@ export function onFailed(textureOrSource, fn) {
 export function releaseIdleImages({ match, onGpu, now = Date.now(), idleMs = 30000, askedBefore = null } = {}) {
   if (!(match instanceof RegExp) || !onGpu) return 0;
   let released = 0;
+  const forget = (source) => {
+    releaseWatch.released += 1;
+    try { releaseWatch.registry?.register(source, 1); } catch { /* a plain object (tests) */ }
+  };
   for (const [url, source] of [...sources]) {
     const state = source[LOAD];
     if (!state?.loaded || source.destroyed || !match.test(url)) continue;
@@ -741,6 +1085,7 @@ export function releaseIdleImages({ match, onGpu, now = Date.now(), idleMs = 300
       sources.delete(url);
       if (textures.get(url)?.source === source) textures.delete(url);
       released += 1;
+      forget(source);
       continue;
     }
     if (!state.offGpuSince) {
@@ -751,8 +1096,23 @@ export function releaseIdleImages({ match, onGpu, now = Date.now(), idleMs = 300
     sources.delete(url);
     if (textures.get(url)?.source === source) textures.delete(url);
     released += 1;
+    forget(source);
   }
   return released;
+}
+
+/**
+ * #1045 QA: pictures released from the image cache, and how many of them the engine has since
+ * collected (a FinalizationRegistry): a released picture that is never collected is still held
+ * somewhere, and its pixels with it.
+ */
+const releaseWatch = {
+  released: 0,
+  collected: 0,
+  registry: typeof FinalizationRegistry === 'function' ? new FinalizationRegistry(() => { releaseWatch.collected += 1; }) : null,
+};
+export function releaseWatchStats() {
+  return { released: releaseWatch.released, collected: releaseWatch.collected };
 }
 
 /**
@@ -772,6 +1132,25 @@ export function unloadGpuCopies({ match, managed } = {}) {
     unloaded += 1;
   }
   return unloaded;
+}
+
+/**
+ * #1045 (R59e): queue the GPU copies of the loaded pictures whose URL passes `match` that the street
+ * built in generation `generation` asked for (nextAskGeneration) and that have none (a trip unloads
+ * the street left behind's, #284, and a deco both streets draw comes back): uploaded through the
+ * pump a few MB a frame while the loading card is up, not all in the new street's first frame.
+ * Returns how many were queued.
+ */
+export function uploadAskedArt({ match, generation } = {}) {
+  if (!(match instanceof RegExp)) return 0;
+  let queued = 0;
+  for (const [url, source] of sources) {
+    const state = source[LOAD];
+    if (!state?.loaded || source.destroyed || state.askedIn !== generation || !match.test(url) || hasGpuCopy(source)) continue;
+    queueUpload(() => (source.destroyed ? false : uploadSource(source)), (source.pixelWidth || 1) * (source.pixelHeight || 1) * 4);
+    queued += 1;
+  }
+  return queued;
 }
 
 /**
