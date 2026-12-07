@@ -647,13 +647,121 @@ export function drawLinesPicture(canvas, street, platforms = []) {
  *   showing: the cultivations, fixtures and furniture, never a player (hidePCsTemporarily).
  * - A real street (R51, #656): `entities` keeps the street's own things on the entity layer
  *   (js/street-render.js STREET_ENTITY_KINDS: its doors), drawn over the view and under its front.
+ * - SHARP MAP: `supersample` (snapshotScale) above 1 draws it that many times larger and shrinks it
+ *   to width x height by halves (downsampleCanvas); 1 draws it at its size in one pass.
  */
+/**
+ * SHARP MAP (Austin 2026-12-06, Magha Pleat on a 2x Mac: "The mini map also looks a bit pixelated").
+ * The picture has no file behind it: it is the street's own layers drawn small (snapshotStreetView).
+ * Two things made it rough:
+ * - One pass shrank the whole street onto the map (Magha Pleat 1125 px wide onto 384, Hechey Track
+ *   6000 onto 384; the decos are mostly 2x art, so their textures shrank 6x to 30x) with no
+ *   mipmaps: each map pixel sampled one spot of the art, so edges stair-stepped and sparkled. Now
+ *   it is drawn larger (snapshotScale) and shrunk by halves (downsampleCanvas), each step averaging
+ *   what it drops, as the apartment mark does (js/apartment-tower-look.js towerMark).
+ * - The picture canvas was the card's size x 2 on every screen: short of a 3x screen (the phone
+ *   sheet) and of a zoomed page. Now it is the card's size x the screen's density, 2 at least
+ *   (pictureDensity), within PICTURE_MAX_SIDE.
+ */
+export const PICTURE_DENSITY_MIN = 2;
+/** js/render-density.js MAX_RENDER_RESOLUTION: the game draws no finer than this either. */
+export const PICTURE_DENSITY_MAX = 4;
+/** The picture canvas's longest side: a canvas this big works in every browser the game runs in. */
+export const PICTURE_MAX_SIDE = 8192;
+/** The larger drawing for the shrink: at most this many times the picture, this many pixels, this long a side. */
+export const SNAP_SUPERSAMPLE_MAX = 4;
+export const SNAP_PIXEL_BUDGET = 2048 * 2048;
+export const SNAP_MAX_SIDE = 4096;
+
+/** PURE (SHARP MAP): the picture's device px per CSS px for a screen's devicePixelRatio. */
+export function pictureDensity(dpr) {
+  const d = Number(dpr);
+  return Math.min(PICTURE_DENSITY_MAX, Math.max(PICTURE_DENSITY_MIN, Number.isFinite(d) && d > 0 ? d : PICTURE_DENSITY_MIN));
+}
+
+/**
+ * PURE (SHARP MAP): the picture canvas's size in device px for the map's geometry (mapGeometry) on a
+ * screen of `dpr`: the whole street (the expanded map) at pictureDensity, its longest side within
+ * PICTURE_MAX_SIDE (`capped` true when that bound).
+ */
+export function picturePixels(geom, dpr) {
+  const density = pictureDensity(dpr);
+  const w = Math.max(1, Number(geom?.w) || MAP_WIDTH);
+  const h = Math.max(1, Number(geom?.mapH) || 1);
+  const k = Math.min(density, PICTURE_MAX_SIDE / Math.max(w, h));
+  return { width: Math.max(1, Math.ceil(w * k)), height: Math.max(1, Math.ceil(h * k)), density: k, capped: k < density };
+}
+
+/**
+ * PURE (SHARP MAP): how many times the picture's size the street is drawn before it is shrunk onto
+ * it: up to SNAP_SUPERSAMPLE_MAX, never finer than the street's own px (`W` x `H` world px), within
+ * SNAP_PIXEL_BUDGET and SNAP_MAX_SIDE. 1 (one pass, as before) when there is nothing to gain.
+ */
+export function snapshotScale({ width, height } = {}, { W = 0, H = 0 } = {}) {
+  if (!(width > 0) || !(height > 0)) return 1;
+  const own = W > 0 && H > 0 ? Math.min(W / width, H / height) : SNAP_SUPERSAMPLE_MAX;
+  const k = Math.min(SNAP_SUPERSAMPLE_MAX, own, Math.sqrt(SNAP_PIXEL_BUDGET / (width * height)), SNAP_MAX_SIDE / Math.max(width, height));
+  return k >= 1.25 ? k : 1;
+}
+
+/**
+ * SHARP MAP: `src` (a canvas) shrunk to `width` x `height` on a new canvas, by halves (each 2D
+ * draw at half size averages the 2 x 2 it drops) and a last smooth step, so nothing is skipped.
+ * Frees `src` and every step but the last. Returns `src` itself when it is already that size, or
+ * null when no canvas could be made.
+ */
+export function downsampleCanvas(src, width, height, doc = globalThis.document) {
+  if (!src || !(width > 0) || !(height > 0)) return null;
+  if (src.width === width && src.height === height) return src;
+  const make = (w, h) => {
+    const c = doc?.createElement?.('canvas');
+    if (!c) return null;
+    c.width = w;
+    c.height = h;
+    return c;
+  };
+  const free = (c) => {
+    if (c && c !== src && 'width' in c) {
+      c.width = 0;
+      c.height = 0;
+    }
+  };
+  let cur = src;
+  try {
+    while (cur.width >= width * 2 || cur.height >= height * 2) {
+      const next = make(Math.max(width, Math.ceil(cur.width / 2)), Math.max(height, Math.ceil(cur.height / 2)));
+      const ctx = next?.getContext?.('2d');
+      if (!ctx) break;
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(cur, 0, 0, next.width, next.height);
+      if (cur !== src) free(cur);
+      cur = next;
+    }
+    if (cur.width === width && cur.height === height) return cur;
+    const out = make(width, height);
+    const ctx = out?.getContext?.('2d');
+    if (!ctx) return cur === src ? null : cur;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(cur, 0, 0, width, height);
+    if (cur !== src) free(cur);
+    return out;
+  } finally {
+    // The large drawing is ours (readbackCanvas made it): freed now, not at the next GC.
+    if (src && 'width' in src) {
+      src.width = 0;
+      src.height = 0;
+    }
+  }
+}
+
 /** G844 (#393): whether a street map snapshot came back with nothing drawn (js/render-probe.js canvasTransparent). */
 export function snapshotEmpty(canvas, doc = globalThis.document) {
   return canvasTransparent(canvas, doc, 160);
 }
 
-export function snapshotStreetView(PIXI, renderer, view, { width, height } = {}, { W: streetW = 0, H: streetH = 0, viewW = 0, entities = null } = {}) {
+export function snapshotStreetView(PIXI, renderer, view, { width, height } = {}, { W: streetW = 0, H: streetH = 0, viewW = 0, entities = null, supersample = 1 } = {}) {
   if (!PIXI || !renderer || !view || view.destroyed || !(width > 0) || !(height > 0)) return null;
   const W = view.worldW || streetW || 0;
   const H = view.sourceWorldH || view.worldH || streetH || 0;
@@ -700,18 +808,23 @@ export function snapshotStreetView(PIXI, renderer, view, { width, height } = {},
       }
     }
     const front = view.frontView && !view.frontView.destroyed ? view.frontView : null;
-    const m = new PIXI.Matrix().scale(width / W, height / H);
+    // SHARP MAP: drawn `supersample` times larger (snapshotScale), then shrunk by halves.
+    const ss = Number(supersample) > 1 ? Number(supersample) : 1;
+    const drawW = Math.max(1, Math.round(width * ss));
+    const drawH = Math.max(1, Math.round(height * ss));
+    const m = new PIXI.Matrix().scale(drawW / W, drawH / H);
     // R29 (#517): through the one readback (js/render-probe.js readbackCanvas): a render texture
     // with its depth and stencil (#380b, the street's edge clips are masks), else, where reading
     // one back fails, the same drawn to the screen and copied. Neither (G844): the lines picture stays.
-    const canvas = readbackCanvas(PIXI, renderer, {
-      width,
-      height,
+    const drawn = readbackCanvas(PIXI, renderer, {
+      width: drawW,
+      height: drawH,
       resolution: 1,
       passes: [view, layer, front].filter(Boolean).map((container) => ({ container, transform: m })),
       label: 'map',
       sample: 160,
     });
+    const canvas = drawn && ss > 1 ? downsampleCanvas(drawn, width, height) : drawn;
     if (!canvas) {
       console.warn('street map snapshot came back empty');
       return null;
@@ -774,6 +887,7 @@ const MAP_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stro
  *                      id, x, y } in world px; how.keyboard true from a key
  *   onReady(on)        READY: the card has its picture and shows (true), or waits for it (false)
  *   now()              ms clock (tests)
+ *   dpr()              SHARP MAP: the screen's devicePixelRatio (tests; else window.devicePixelRatio)
  */
 export function createStreetMinimap(doc, host, opts = {}) {
   const artUrl = opts.artUrl || (() => '');
@@ -905,6 +1019,10 @@ export function createStreetMinimap(doc, host, opts = {}) {
     opts.onReady?.(next);
   }
 
+  // SHARP MAP: the screen's devicePixelRatio (opts.dpr() in tests), and the density the picture was made for.
+  const dprNow = () => Number(opts.dpr ? opts.dpr() : globalThis.devicePixelRatio) || 1;
+  let picDensity = 0;
+  const densityMoved = () => Math.abs(pictureDensity(dprNow()) - picDensity) > 0.01;
   const widthPx = () => {
     const w = win.getBoundingClientRect?.().width || win.clientWidth || 0;
     return w > 0 ? w : MAP_WIDTH;
@@ -1218,8 +1336,11 @@ export function createStreetMinimap(doc, host, opts = {}) {
       root.dataset.expanded = 'false';
       tab.setAttribute('aria-expanded', 'false');
       containerH = geom.contractedH;
-      pic.width = Math.max(1, Math.round(geom.w * 2));
-      pic.height = Math.max(1, Math.round(geom.mapH * 2));
+      // SHARP MAP: the whole street at the screen's density (picturePixels), 2 at least.
+      const px = picturePixels(geom, dprNow());
+      picDensity = pictureDensity(dprNow());
+      pic.width = px.width;
+      pic.height = px.height;
       drawLinesPicture(pic, street, platforms);
       if (kept) pic.getContext?.('2d')?.drawImage(kept, 0, 0, pic.width, pic.height);
       else snapPic = null;
@@ -1363,7 +1484,7 @@ export function createStreetMinimap(doc, host, opts = {}) {
       if (shown && geom) {
         // The card's width can change with the skin or the window: measure again.
         const w = widthPx();
-        if (Math.abs(w - geom.w) > 0.5) {
+        if (Math.abs(w - geom.w) > 0.5 || densityMoved()) {
           const plats = api._platforms || [];
           const pics = root.dataset.picture;
           api.setStreet(street, { platforms: plats, keepPicture: true });
@@ -1395,7 +1516,8 @@ export function createStreetMinimap(doc, host, opts = {}) {
     relayout() {
       if (!shown || !street) return;
       const w = widthPx();
-      if (geom && Math.abs(w - geom.w) > 0.5) {
+      // SHARP MAP: a new width, or the window moved to a screen of another density (or a page zoom).
+      if (geom && (Math.abs(w - geom.w) > 0.5 || densityMoved())) {
         api.setStreet(street, { platforms: api._platforms || [], keepPicture: true });
         opts.onResnap?.();
       }
