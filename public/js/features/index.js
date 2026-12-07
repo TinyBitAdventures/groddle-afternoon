@@ -10,7 +10,7 @@ import { resourceNodesFeature } from './resource-nodes-feature.js?v=92274b36';
 import { questOffersFeature } from './quest-offers-feature.js?v=74178b4f';
 import { meditationFeature } from './meditation-feature.js?v=5fe06005';
 import { teleportationFeature } from './teleportation-feature.js?v=468ecb7c';
-import { racesFeature } from './races-feature.js?v=ef65f4fd';
+import { racesFeature } from './races-feature.js?v=40376acc';
 import { mayhemFeature } from './mayhem-feature.js?v=0dc7115c';
 import { crownsFeature } from './crowns-feature.js?v=4ee4ce31';
 import { patchesFeature } from './patches-feature.js?v=8e003cde';
@@ -141,7 +141,7 @@ import { soloFeatsFeature } from './solo-feats-feature.js?v=b1cb1cb6'; FEATURES.
 import { slashCommandsFeature } from './slash-commands-feature.js?v=15d3b552'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=35b777a0'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
-import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=7d3ab335'; FEATURES.push(narakaDrinksFeature);
+import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=8da2e6d3'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=92ebded5'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=3fbcd785'; FEATURES.push(packToolVerbsFeature);
 import { streetSpiritsFeature } from './street-spirits-feature.js?v=63502da8'; FEATURES.push(streetSpiritsFeature);
@@ -260,7 +260,7 @@ import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES
 import { potLuckFeature } from './pot-luck-feature.js?v=b47888f8'; FEATURES.push(potLuckFeature);
 import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=2d84fd22'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
-import { feastDayFeature } from './feast-day-feature.js?v=86b97ee6'; FEATURES.push(feastDayFeature);
+import { feastDayFeature } from './feast-day-feature.js?v=ef9ce9a2'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
 import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=b67eb79b'; FEATURES.push(glitchmasTreeFeature);
 // G1375 slice 2: the Glitchmas Tree keepsake in a home (Light up / Lights out, its lights over the night).

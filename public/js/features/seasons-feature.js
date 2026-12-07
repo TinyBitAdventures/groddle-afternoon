@@ -145,6 +145,7 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
+import { dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine, isPhilosopherDoll } from '../dolls.js?v=49efcc0f';
 
 export const SEASONS_FEATURE_ID = 'seasons';
 const LANTERN_GROUP = 'seasons:lantern';
@@ -1559,6 +1560,9 @@ export const seasonsFeature = {
       rows.push({ id: 'unwrap', label: 'Unwrap', enabled: true, tooltip: 'I wonder what it is! I wonder what it is!', primary: true });
     } else if (YETI_DOLLS.includes(classTsid)) {
       rows.push({ id: 'pull_string', label: 'Pull string', enabled: true, tooltip: 'You suspect the doll might say something', primary: true });
+    } else if (isPhilosopherDoll(classTsid)) {
+      // Report #669: the philosopher dolls' Pull string (and the Ayn Rand Doll's Share), js/dolls.js.
+      rows.push(...dollPackVerbs(classTsid));
     } else if (classTsid === 'egg_plain' && isOn('glitchmas')) {
       const check = nogCheck(state, dayKey());
       rows.push({ id: 'nog', label: 'Nog', enabled: check.ok, reason: check.msg || '', tooltip: 'Nog the Egg' });
@@ -1612,6 +1616,13 @@ export const seasonsFeature = {
       say(engine, `The doll starts to speak: "${quote}"`);
       return true;
     }
+    if (isPhilosopherDoll(classTsid) && verbId === 'pull_string') {
+      const quote = dollQuote(classTsid, sleepyRng);
+      if (engine.player) engine.floatText?.(engine.player.x, (engine.player.y || 0) - 120, `"${quote}"`, 0xffffff);
+      say(engine, dollSpeakLine(quote));
+      return true;
+    }
+    if (isPhilosopherDoll(classTsid) && verbId === 'share' && dollShareLine(classTsid)) return say(engine, dollShareLine(classTsid), false), true;
     if (classTsid === 'egg_plain' && verbId === 'nog') {
       const check = nogCheck(state, dayKey());
       if (!isOn('glitchmas') || !check.ok) return say(engine, check.msg || 'Not now.', false), true;

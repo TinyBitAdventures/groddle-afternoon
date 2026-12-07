@@ -307,7 +307,7 @@ describe('a trophy that has left the pack is not given again', () => {
 
 describe('#652: Pot\'s Cornucopia is the size of Glitch\'s Cornucopia of Crops', () => {
   it('drawn at cornucopia_crops\' own size (position w 95, h 82; adjusted_scale 1), not 1.7x', async () => {
-    const { WORLD_ART } = await import('../public/js/world-art-list.js?v=e3cada8f');
+    const { WORLD_ART } = await import('../public/js/world-art-list.js?v=538276fc');
     const art = TROPHY_DECOR.pots_cornucopia.art;
     assert.deepEqual([art.w, art.h], WORLD_ART.cornucopia_crops['1']);
     assert.deepEqual(WORLD_ART.pots_cornucopia['1'], WORLD_ART.cornucopia_crops['1']);

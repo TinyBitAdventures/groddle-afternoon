@@ -10,6 +10,7 @@
  *    sales), cultivation prototypes (CULTIVATION_CLASSES, js/home-cultivation.js),
  *    the Tower (js/home-tower.js), bags (js/pack-slots.js BAG_DEFS,
  *    js/bag-names.js, js/elemental-pouch.js), party packs (js/party-spaces.js)
+ *    the philosopher dolls (js/dolls.js, #669),
  *    door keys (js/door-key-opens.js: the locked doors in assets/streets/G*.json, hidden ones
  *    unnamed, tools/build-door-key-opens.mjs) and
  *    street projects (assets/content/street-jobs.json: the item and work
@@ -210,6 +211,15 @@ export async function loadUses(root) {
     if (a.restore.size) out.push('Restore projects for worn-out things in your yard ask for it too.');
     return out;
   };
+
+  // Report #669: the philosopher dolls (js/dolls.js, words from tools/dolls/build.mjs).
+  const dolls = await J('dolls.js');
+  const dollWords = await J('doll-quotes-data.js');
+  for (const id of dolls.PHILOSOPHER_DOLLS) {
+    const lines = [`Pull its string and the doll says one of ${dollWords.DOLL_WORDS[id].quotes.length} lines.`];
+    if (dolls.dollShareLine(id)) lines.push('Try to share it and it refuses.');
+    gen.set(id, lines);
+  }
 
   /** Whether the remake's data writes this item's lines (furniture, prototypes, bags, party packs, keys). */
   linesFor.generated = (id) => gen.has(id);

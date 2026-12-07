@@ -286,7 +286,7 @@ import {
   yardStyleFor,
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
-import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
+import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=5a471b79';
 import { ROCK_CATALOG } from '../mining.js?v=412a569e';
 import {
@@ -5671,7 +5671,11 @@ function bonusFurnitureUpgrade(engine, recipeKey) {
  * currants: the button stays off with "You need more currants").
  */
 function runFurnUpAutoplay(engine, how) {
-  const chair = () => decor.placed.find((row) => row.classTsid === 'furniture_chair');
+  // Report #669 QA: &furnupclass=<class> runs pick / locked on that class's piece instead of the
+  // Chair (one is set down from storage when the room has none), &furnupstyle=<id> chooses that style.
+  const qaClass = String(engine.param?.('furnupclass') || '').replace(/[^a-z0-9_]/g, '');
+  const target = qaClass && hasUpgrades(qaClass) ? qaClass : 'furniture_chair';
+  const chair = () => decor.placed.find((row) => row.classTsid === target);
   const say = (label) => engine.setData('homeAutoplay', label);
   setTimeout(() => {
     if (how === 'craft') {
@@ -5734,6 +5738,11 @@ function runFurnUpAutoplay(engine, how) {
       }
       return;
     }
+    if (target !== 'furniture_chair' && !chair()) {
+      decor.storage[target] = (Number(decor.storage[target]) || 0) + 1;
+      placeFurniture(decor, engine.inv, target, { x: 640 }, { from: 'storage' });
+      renderFurniture(engine);
+    }
     const item = chair();
     if (!item) return say('furnup:no-chair');
     const purseParam = engine.param?.('furnupcurrants');
@@ -5748,7 +5757,9 @@ function runFurnUpAutoplay(engine, how) {
     const option = upgradePickerOpen() && (paidPick
       ? document.querySelector('.furn-upgrade .fu-tile.paid')
       : [...document.querySelectorAll('.furn-upgrade .fu-tile')].find((b) => !b.classList.contains('paid') && !b.classList.contains('on')));
-    if (option) chooseUpgrade(option.getAttribute('data-upgrade'));
+    const qaStyle = String(engine.param?.('furnupstyle') || '').replace(/[^0-9]/g, '');
+    if (qaStyle && document.querySelector(`.furn-upgrade .fu-tile[data-upgrade="${qaStyle}"]`)) chooseUpgrade(qaStyle);
+    else if (option) chooseUpgrade(option.getAttribute('data-upgrade'));
     publish(engine);
     // G971: "chosen" only when a tile was there to choose.
     say(option ? `furnup:${how}:chosen` : `no-option:furnup:${how}`);

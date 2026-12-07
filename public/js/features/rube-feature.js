@@ -46,7 +46,7 @@ import {
   rubeSpawnChance,
   rubeTalk,
   streetCanHostRube,
-} from '../rube.js?v=0b98cc11';
+} from '../rube.js?v=35648de6';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=ea404052';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
