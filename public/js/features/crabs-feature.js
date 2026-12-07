@@ -316,6 +316,8 @@ const CSS = `
 #crab-talk { position: absolute; left: var(--ct-x, 0); top: var(--ct-y, 0); z-index: calc(var(--z-overlay) + 1); width: min(${CRAB_BUBBLE_W}px, calc(100% - 16px)); box-sizing: border-box; background: var(--surface-card); color: var(--c-sand-33); border: 2px solid var(--c-orange-81); border-radius: var(--radius-2xl); box-shadow: 0 6px 22px color-mix(in srgb, var(--c-brown-27) 25%, transparent); font: inherit; font-size: var(--fs-sm); }
 #crab-talk[hidden] { display: none; }
 #crab-talk[data-place="off"] { visibility: hidden; }
+/* #1041 review: a menu or the chooser of several things is the player's own act; the bubble steps aside while one is open and comes back when it closes. */
+#game-root:has(:is(#enter-chooser, #verb-menu):not([hidden])) #crab-talk { visibility: hidden; }
 /* The pointer at the crab (ChatBubble talk_bubble_point): under the bubble above it, over it below, at the side beside it. */
 #crab-talk::after { content: ""; position: absolute; width: 14px; height: 14px; background: inherit; border: inherit; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 #crab-talk[data-place="above"]::after { left: calc(var(--ct-tail, 50%) - 8px); bottom: -9px; }
