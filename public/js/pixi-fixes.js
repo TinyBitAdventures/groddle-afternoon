@@ -5,6 +5,32 @@
 export function installPixiFixes(PIXI) {
   installSizedSprites(PIXI);
   installArcLastPoint(PIXI);
+  installCanvasBlendSync(PIXI);
+}
+
+/**
+ * #1065 (R68): on the Canvas 2D renderer (WebGL off, e.g. after a GPU crash) a blend mode is set
+ * only when it differs from the last one set (CanvasContextSystem.setBlendMode caches
+ * _activeBlendMode). Its Graphics, TilingSprite, NineSlice and particle pipes wrap each draw in
+ * ctx.save() / setBlendMode(...) / ctx.restore(): the restore puts the context's
+ * globalCompositeOperation back while the cache keeps the pipe's mode. After an additive glow
+ * ('add', "lighter") and then a Graphics, every normal sprite drew additively (a home's furniture
+ * and walls turned white). The cache now counts only when the context really holds that mode, so it
+ * holds for every scene and every pipe that saves and restores.
+ */
+function installCanvasBlendSync(PIXI) {
+  const proto = PIXI?.CanvasContextSystem?.prototype;
+  if (!proto || proto.groddleBlendSync || typeof proto.setBlendMode !== 'function') return;
+  const setBlendMode = proto.setBlendMode;
+  proto.setBlendMode = function setBlendModeSynced(mode) {
+    const ctx = this.activeContext;
+    if (ctx && this._activeBlendMode === mode) {
+      const want = this.blendModes?.[mode] || 'source-over';
+      if (ctx.globalCompositeOperation !== want) this._activeBlendMode = null;
+    }
+    return setBlendMode.call(this, mode);
+  };
+  proto.groddleBlendSync = true;
 }
 
 /**
