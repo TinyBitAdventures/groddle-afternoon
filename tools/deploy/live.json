@@ -2,6 +2,6 @@
   "note": "What groddleafternoon.com runs. Edit before a deploy (tools/deploy/kinsta.sh reads it), commit after. The server's version is on the VPS's /healthz. Minn Engine and Minn Admin are not pinned: the site updates them itself.",
   "deployed": "2026-12-07",
   "game": "v0.97.1",
-  "site": "v0.74.1",
+  "site": "v0.74.2",
   "server": "v0.66.0"
 }
