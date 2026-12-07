@@ -11201,26 +11201,30 @@
   },
   {
    "id": "treehouse-room",
-   "title": "The treehouse room laid out again: a walk line on its deck, walls at its two doors, the door out on the right, furniture through the house's machinery",
+   "title": "The treehouse room laid out again: a walk line on its deck, walls at its two doors, the door out on the right, furniture through the house's machinery, and its round wall closed over the top",
    "kind": "placement",
    "status": "proposed",
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE, treehouseFloorLines, treehouseDecorSeed, TREEHOUSE_FURNISHED_AT, TREEHOUSE_TEXT"
+     "symbol": "TREEHOUSE (roof), treehouseRoof, treehouseFloorLines, treehouseDecorSeed, TREEHOUSE_FURNISHED_AT, TREEHOUSE_TEXT"
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "treehouseScene, treehouseBackground, treehouseDoorSprite, enterTreehouse, treehouseFurnish, treehouseGiveBack (its edge strips)"
+     "symbol": "treehouseScene, treehouseBackground, treehouseRoofView, treehouseDoorSprite, enterTreehouse, treehouseFurnish, treehouseGiveBack (its edge strips)"
     },
     {
      "file": "public/js/homes.js",
      "symbol": "HOME_TREEHOUSE_TSID, HOME_PLACE_TEXT.treehouse"
+    },
+    {
+     "file": "tools/treehouse-roof/build.py",
+     "symbol": "log ends cut from treehouse_interior_01.swf"
     }
    ],
-   "why": "Glitch's treehouses (inc_data_pols_prod.js, the gf01-gf09 styles on their trunks; Realty listed 65 of Groddle Forest's 613 for sale on 2011-10-01 from the Doon quarter) were one-room homes bought for 4,000 currants; the room's layout file (its template's walk lines and walls) is lost. Kept Glitch's: Tiny Speck's own treehouse_interior_01 (the round log room, its deck and the shelf under it) at its stage size, door_asset_treehouse_interior as the way out, the cabinet and trophy case it came with (bag_cabinet_treehouse_3_3, bag_trophycase_treehouse). Ours (guessed from the art and the 2011 render): the walk line on the deck at the house floor's 620, the walls (150 left by the baked-in door, 1245 right by the door out), the door out on the right where the render has it, eight 150 px furniture segments between them, no swatches, no Expand, no back yard; the sky, pines and trunk_base behind the room; past the art's straight right end (round 2, Austin: \"can we expand out the right side edge?\"), its own last columns drawn on 900 px (the wall and deck from the cut, the room under the deck behind its curved underside), as the apartment's edge is; furniture and storage shared with the house (as a Tower floor and the apartment); the words.",
+   "why": "Glitch's treehouses (inc_data_pols_prod.js, the gf01-gf09 styles on their trunks; Realty listed 65 of Groddle Forest's 613 for sale on 2011-10-01 from the Doon quarter) were one-room homes bought for 4,000 currants; the room's layout file (its template's walk lines and walls) is lost. Kept Glitch's: Tiny Speck's own treehouse_interior_01 (the round log room, its deck and the shelf under it) at its stage size, door_asset_treehouse_interior as the way out, the cabinet and trophy case it came with (bag_cabinet_treehouse_3_3, bag_trophycase_treehouse). Ours (guessed from the art and the 2011 render): the walk line on the deck at the house floor's 620, the walls (150 left by the baked-in door, 1245 right by the door out), the door out on the right where the render has it, eight 150 px furniture segments between them, no swatches, no Expand, no back yard; the sky, pines and trunk_base behind the room; past the art's straight right end (round 2, Austin: \"can we expand out the right side edge?\"), its own last columns drawn on 900 px (the wall and deck from the cut, the room under the deck behind its curved underside), as the apartment's edge is; the roof (lane treetop1206, Austin 2026-12-06: \\\"Can we finish the artwork on the top of the treehouse?\\\"): the art is cut flat at its top (the SWF's one shape is the stage's size, the FLA has no hidden layer, the 2011 render ends at the same line), so a tall window showed sky over the wall; the round wall now closes over it, fourteen of the art's own log ends (five cut from the SWF's vectors by tools/treehouse-roof) going on along the curve its top log ends lie on, the art's plain wall mirrored up from the cut under them; furniture and storage shared with the house (as a Tower floor and the apartment); the words.",
    "ruling": "",
-   "noCompare": "Tiny Speck's own treehouse room and door art; the layout is the lost part, nothing new was drawn.",
+   "noCompare": "Tiny Speck's own treehouse room, door and log-end art; the layout and the roof's placement are ours, nothing new was drawn.",
    "rows": [
     "G1376"
    ]

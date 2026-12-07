@@ -247,15 +247,103 @@ export const TREEHOUSE = Object.freeze({
    * Past the art's straight cut at its right end (the camera looks there beside the Social drawer, and on
    * a wide window): its own columns drawn on `w` px, the wall and deck's from the cut down to `splitY`
    * (art y, the deck's underside), the room under the deck and its shelf's from art x `lowX` below,
-   * behind the art from `lowStart` (its underside curves in there).
+   * behind the art from `lowStart` (its underside curves in there). Lane treetop1206: the wall's strip starts
+   * at `topY` (the roof's eave line, roof.eave.y), so the cut log end is not drawn out flat above it.
    */
-  edge: Object.freeze({ w: 900, splitY: 532, lowX: 1145, lowStart: 1240 }),
+  edge: Object.freeze({ w: 900, splitY: 532, lowX: 1145, lowStart: 1240, topY: 149 }),
+  /**
+   * The roof (lane treetop1206, G1376; Austin 2026-12-06: "Can we finish the artwork on the top of the
+   * treehouse?"; ours, inventions treehouse-room). The art is cut flat at its top (the SWF's one shape is the
+   * stage's size and the FLA has no hidden layer; the 2011 render ends at the same line), so a tall window
+   * showed the sky over the wall. The round wall closes over the top instead: its log ends go on along the
+   * curve they lie on (`cx`, `cy`, `rx`, `ry`: an ellipse fitted to the art's top log ends, art px), from
+   * the half-cut one at the art's top left (`from`, degrees) to the one at its top right (`to`), `count` of
+   * them; the wall under them is the art's own plain wall (`wall`: art x, w, h from its top), mirrored up
+   * from the cut. `ends`: five of the art's log ends cut from the SWF's shape by tools/treehouse-roof/build.py
+   * (`box` art px; the file is box + 1 px each side), drawn in turn. `eave`: past the art's straight right
+   * end the wall goes on (`edge`), and its top was the cut log end's column drawn out flat under the sky; a
+   * row of log ends now tops it at art y `y`, `step` apart, from the cut one at `x` to the edge's end.
+   */
+  roof: Object.freeze({
+    cx: 752,
+    cy: 299,
+    rx: 647,
+    ry: 376,
+    from: 127,
+    to: 48.4,
+    count: 14,
+    wall: Object.freeze({ x: 445, w: 275, h: 100 }),
+    eave: Object.freeze({ x: 1323, y: 149, step: 66 }),
+    dir: 'assets/homes/treehouse/',
+    ends: Object.freeze([
+      Object.freeze({ name: 'treehouse_log_end_1', box: Object.freeze([254, 5, 341, 64]) }),
+      Object.freeze({ name: 'treehouse_log_end_2', box: Object.freeze([1254, 70, 1337, 126]) }),
+      Object.freeze({ name: 'treehouse_log_end_3', box: Object.freeze([222, 530, 315, 595]) }),
+      Object.freeze({ name: 'treehouse_log_end_4', box: Object.freeze([284, 579, 384, 640]) }),
+      Object.freeze({ name: 'treehouse_log_end_5', box: Object.freeze([341, 623, 429, 684]) }),
+    ]),
+  }),
   /** Behind the room (guessed pieces, as the render): the sky and the trunk under the room (the pines: back.air). */
   sky: Object.freeze({ top: 0xb9dbe8, x0: -900, x1: 2400, y0: -400, y1: 1300 }),
   trunk: Object.freeze({ sprite: 'treehouse_trunk_base', x: 800, y: 1300, w: 814, h: 658 }),
   /** The scene's height: the room and the top of its trunk under it. */
   height: 158 + 737 + 120,
 });
+
+/**
+ * The roof laid out (world px): `logs`, each log end's middle (x, y), its file and size (w x h, the
+ * file's px) in drawing order (the two ends first, the top last, so each overlaps the one before it as
+ * the art's do going up); `curve`, the log ends' ellipse; `top`, the highest world y the roof's art
+ * covers (the top log end's top edge); `wall`, the plain wall band mirrored up from the art's top. PURE.
+ */
+export function treehouseRoof() {
+  const T = TREEHOUSE;
+  const R = T.roof;
+  const rad = (d) => (d * Math.PI) / 180;
+  // Even steps along the curve's length, not its angle (the ellipse is flatter at the top).
+  const N = 400;
+  const pts = [];
+  for (let i = 0; i <= N; i += 1) {
+    const t = rad(R.from + ((R.to - R.from) * i) / N);
+    pts.push({ x: R.cx + R.rx * Math.cos(t), y: R.cy - R.ry * Math.sin(t) });
+  }
+  const run = [0];
+  for (let i = 1; i < pts.length; i += 1) run.push(run[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const total = run[run.length - 1];
+  const at = (len) => {
+    let i = 1;
+    while (i < run.length - 1 && run[i] < len) i += 1;
+    const f = (len - run[i - 1]) / (run[i] - run[i - 1] || 1);
+    return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * f, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * f };
+  };
+  const placed = [];
+  for (let k = 0; k < R.count; k += 1) {
+    const p = at((total * k) / (R.count - 1));
+    const end = R.ends[k % R.ends.length];
+    const [x0, y0, x1, y1] = end.box;
+    placed.push({ k, name: end.name, url: `${R.dir}${end.name}.svg`, x: Math.round(p.x), y: Math.round(p.y + T.artTop), w: x1 - x0 + 2, h: y1 - y0 + 2 });
+  }
+  // From both ends in to the top: the art's log ends overlap going up the wall.
+  const mid = (R.count - 1) / 2;
+  const logs = [...placed].sort((a, b) => Math.abs(b.k - mid) - Math.abs(a.k - mid) || a.k - b.k);
+  // The eave over the wall past the art's right end (TREEHOUSE.edge), right to left so each overlaps the next out.
+  const eave = [];
+  const far = T.artW + T.edge.w;
+  for (let x = R.eave.x, k = 0; x - R.eave.step / 2 < far; x += R.eave.step, k += 1) {
+    const end = R.ends[(k + 1) % R.ends.length];
+    const [x0, y0, x1, y1] = end.box;
+    eave.push({ k: R.count + k, name: end.name, url: `${R.dir}${end.name}.svg`, x: Math.round(x), y: R.eave.y + T.artTop, w: x1 - x0 + 2, h: y1 - y0 + 2 });
+  }
+  logs.unshift(...eave.reverse());
+  const top = Math.min(...placed.map((l) => l.y - l.h / 2));
+  return {
+    logs,
+    curve: { cx: R.cx, cy: R.cy + T.artTop, rx: R.rx, ry: R.ry },
+    top: Math.floor(top),
+    wall: { ...R.wall, y: T.artTop },
+    length: Math.round(total),
+  };
+}
 
 /** The walk lines (screen = world): the deck at the room's floor y, end to end. PURE. */
 export function treehouseFloorLines(floorY = 620) {

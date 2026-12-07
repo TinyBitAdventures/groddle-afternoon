@@ -21,7 +21,7 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=e42bee71';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=f7974313';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
 
