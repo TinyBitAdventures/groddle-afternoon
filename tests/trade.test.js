@@ -29,8 +29,8 @@ import {
   tradeCommand,
   untradeableReason,
 } from '../public/js/trade.js?v=d868902a';
-import { tradeFeature } from '../public/js/features/trade-feature.js?v=16f08ff7';
-import { FEATURES } from '../public/js/features/index.js?v=d921f173';
+import { tradeFeature } from '../public/js/features/trade-feature.js?v=6b63dbb1';
+import { FEATURES } from '../public/js/features/index.js?v=517b5ce8';
 import { dropPage, fakeSlot, mouseDrop, touchDrop } from './drop-fake.js';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { GSJS } from '../tools/build-realtime-trade.mjs';

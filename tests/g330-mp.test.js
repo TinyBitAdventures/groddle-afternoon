@@ -34,7 +34,7 @@ import {
   trCostTankMultiplier,
   trSkillMultiplier,
 } from '../public/js/radiance-mp.js?v=f476bc8e';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=b88e2b42';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=5fe06005';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { HAS_SERVER, HAS_SITE, serverPath, sitePath } from '../tools/repos.mjs';
@@ -396,7 +396,9 @@ describe('the server and the site', () => {
   it('radiance.go keeps the source rules and the messages the game reads', { skip: HAS_SERVER ? false : 'needs the realtime server repo' }, () => {
     const go = readFileSync(serverPath('radiance.go'), 'utf8');
     for (const kind of ['radiance_watch', 'radiate_start', 'radiate_mood', 'radiate_stop', 'meditate_start', 'meditate_stop']) assert.ok(go.includes(`r.Handle("${kind}"`), kind);
-    for (const kind of ['radiance_status', 'radiate_started', 'radiate_felt', 'radiate_pulse', 'radiate_burst', 'radiate_ended', 'radiate_done', 'meditating', 'meditators', 'meditate_together']) assert.ok(go.includes(`"t": "${kind}"`), kind);
+    for (const kind of ['radiance_status', 'radiate_started', 'radiate_felt', 'radiate_pulse', 'radiate_burst', 'radiate_ended', 'meditating', 'meditators', 'meditate_together']) assert.ok(go.includes(`"t": "${kind}"`), kind);
+    // deliver1206 (R3): Radiate's end bonus is owed to the radiator until its owed_ack (owe.go).
+    assert.ok(go.includes('m.h.OweLocked(r.by, "radiate_done", r.id,'), 'radiate_done');
     assert.match(go, /radPackages = map\[int\]\[2\]int\{1: \{6000, 18000\}, 2: \{9000, 21000\}, 3: \{12000, 30000\}\}/);
     assert.match(go, /map\[int\]float64\{1: 400, 2: 800, 3: 1500\}/);
     assert.match(go, /radCooldown\s+= 120 \* time\.Second/);

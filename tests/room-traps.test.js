@@ -30,18 +30,18 @@ import { readFileSync, readdirSync } from 'node:fs';
 
 import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=14ba732d';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=f7bad831';
-import * as kit from '../public/js/quest-rooms/kit.js?v=4b90e414';
+import * as kit from '../public/js/quest-rooms/kit.js?v=fb930d56';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
-import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=b45d83af';
-import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=00452a51';
-import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=d02ffcee';
-import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=a948049e';
+import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=dc84253c';
+import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=eb09f142';
+import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=ddaa1191';
+import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=4e6bdde4';
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=57ba6aa7';
 import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=0fb0847b';
-import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=25a266e8';
+import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=b53e77ac';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=b97cc667';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=1ac3a4ad';
 import { FakeEl, fakePixi } from './fake-scene.js';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

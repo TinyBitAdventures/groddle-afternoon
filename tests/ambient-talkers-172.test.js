@@ -19,12 +19,12 @@ import { CHICKEN_SCARE } from '../public/js/chicken-scare.js?v=c627105a';
 import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=72775728';
 import { KITTY_MOTION } from '../public/js/heli-kitties.js?v=e4af4096';
 import { JUJU_BANDIT } from '../public/js/juju-bandits.js?v=c350ebba';
-import { LOW_FUEL_BUBBLE_MS, LOW_FUEL_REPEAT_MS } from '../public/js/machine-art.js?v=3edd0ae5';
+import { LOW_FUEL_BUBBLE_MS, LOW_FUEL_REPEAT_MS } from '../public/js/machine-art.js?v=576c5206';
 import { MEGA_ROCK_LINE } from '../public/js/mining.js?v=412a569e';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
 import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=5eb5c53f';
 import { POISON_BUBBLE_EVERY_MS, POISON_BUBBLE_SHOW_MS, POISON_FIRST_BUBBLE_MS } from '../public/js/tree-poison.js?v=faddda3f';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=b8c8a29c';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=75036a96';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = [join(ROOT, '..', 'glitch-GameServerJS', 'items'), join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS/items')].find((p) => existsSync(p));

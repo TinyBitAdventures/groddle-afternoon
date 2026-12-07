@@ -25,7 +25,7 @@ import {
 import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=60575d2a';
 import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=f0863f8c';
 import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=5f817fa7';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=8046bc6e';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = (p) => join(root, 'public', p);

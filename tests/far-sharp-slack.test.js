@@ -15,7 +15,7 @@ const manifest = new Set(JSON.parse(readFileSync(join(pub, 'assets/decos/manifes
 
 async function farPicks(tsid, R) {
   const hires = await import('../public/js/deco-hires.js?v=480fcd43');
-  const sr = await import('../public/js/street-render.js?v=17f7fe35');
+  const sr = await import('../public/js/street-render.js?v=5a471b79');
   const street = JSON.parse(readFileSync(join(pub, `assets/streets/${tsid}.json`), 'utf8'));
   const mz = street.layers.findIndex((l) => l.id === 'middleground');
   const mlz = street.layers[mz].z ?? mz;
@@ -71,7 +71,7 @@ test('a far WebP sized for a nearer placement loads downscaled to the far need',
   assert.ok(far.bytes < (near?.bytes ?? Infinity));
   const src = readFileSync(join(pub, 'js/textures.js'), 'utf8');
   // #768 review: each try asks `ask` (the URL, or a later try's retryUrl copy).
-  assert.match(src, /opts\.width > 0 && opts\.height > 0 \? resizeImage\(ask, opts, signal\) : decodeImage\(ask, signal\)/);
+  assert.match(src, /opts\.width > 0 && opts\.height > 0 \? resizeImage\(ask, opts, signal\) : decodeRaster\(ask, signal\)/);
   assert.match(src, /const ask = retryUrl\(url, state\.attempts\);/);
   const sr = readFileSync(join(pub, 'js/street-render.js'), 'utf8');
   assert.match(sr, /const sharpTexture = \(pick\) => textureFromUrl\(pick\.url, pick\.width/);
