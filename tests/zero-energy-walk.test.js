@@ -30,7 +30,7 @@ describe('walking at 0 energy (ticket 45)', () => {
     assert.equal(checkLowEnergyWarning(s, pc, t0 + 30_000).warn, false, 'not twice in a minute');
     assert.equal(checkLowEnergyWarning(s, pc, t0 + 61_000).warn, true, 'again a minute on');
     const src = read('js/features/hell-feature.js');
-    assert.match(src, /lastEnergy = energy;\n\s*\/\/ player\.js onTimePlaying 837-843[\s\S]{0,200}const warning = checkLowEnergyWarning\(state, engine\.pc, now\);/);
+    assert.match(src, /lastEnergy = energy;\n\s*\/\/ player\.js onTimePlaying 837-843[\s\S]{0,300}const warning = (?:lowEnergyNow\(engine\.pc\) \? checkLowEnergyWarning\(state, engine\.pc, now\) : null|checkLowEnergyWarning\(state, engine\.pc, now\));/);
   });
 });
 

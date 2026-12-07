@@ -29,7 +29,8 @@ describe('#215 the walk\'s streets open with the avatar already on its spawn', (
     // R46: the load is enterStreet under the trip's failure contract (enterStreetOrStay, a retry).
     assert.match(trip, /const load = \(extra = \{\}\) => enterStreetOrStay\(tsid, \{ \.\.\.opts, \.\.\.extra \}/);
     assert.match(game, /load: \(\) => enterStreet\(tsid, opts\),/);
-    assert.match(trip, /onMid: async \(\) => \{\n\s+data = await load\(\{ quiet: true \}\);\n(?:\s+\/\/[^\n]*\n)*\s+opts\.arrive\?\.\(data\);\n\s+\},/);
+    // #1045 (arrive1206): the street's art may settle between the load and the arrive, still before the card lifts.
+    assert.match(trip, /onMid: async \(\) => \{\n\s+data = await load\(\{ quiet: true \}\);\n(?:\s+\/\/[^\n]*\n)*(?:\s+if \(IMAGE_PIPE && data\) \{\n[\s\S]{0,500}?\n\s+\}\n(?:\s+\/\/[^\n]*\n)*)?\s+opts\.arrive\?\.\(data\);\n\s+\},/);
     assert.match(trip, /if \(!useFx \|\| !el\) \{\n\s+const arrived = await load\(\);\n\s+opts\.arrive\?\.\(arrived\);\n\s+return arrived;/);
   });
 
