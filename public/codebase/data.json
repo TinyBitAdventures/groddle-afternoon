@@ -1,54 +1,54 @@
 {
  "measured": "the tags tools/deploy/live.json names",
- "deployed": "2026-12-06",
+ "deployed": "2026-12-07",
  "repos": [
   {
    "id": "game",
    "name": "groddle-afternoon",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon",
-   "ref": "v0.96.0",
-   "commit": "5772c71b",
+   "ref": "v0.97.0",
+   "commit": "1711f24c",
    "licence": "MIT",
    "history": {
-    "commits": 5422,
+    "commits": 5586,
     "first": "2026-10-19",
-    "latest": "2026-12-06"
+    "latest": "2026-12-07"
    },
    "code": {
-    "files": 6276,
-    "lines": 1313134,
-    "bytes": 83804014
+    "files": 6373,
+    "lines": 1336546,
+    "bytes": 85086718
    },
    "languages": [
     {
      "id": "javascript",
      "label": "JavaScript",
-     "files": 3375,
-     "lines": 937856
+     "files": 3462,
+     "lines": 959207
     },
     {
      "id": "html",
      "label": "HTML",
-     "files": 2751,
-     "lines": 317225
+     "files": 2753,
+     "lines": 317550
     },
     {
      "id": "css",
      "label": "CSS",
      "files": 11,
-     "lines": 25242
+     "lines": 25425
     },
     {
      "id": "python",
      "label": "Python",
-     "files": 55,
-     "lines": 18132
+     "files": 57,
+     "lines": 18728
     },
     {
      "id": "php",
      "label": "PHP",
-     "files": 81,
-     "lines": 14414
+     "files": 87,
+     "lines": 15371
     },
     {
      "id": "shell",
@@ -62,86 +62,86 @@
      "id": "tests",
      "label": "Tests",
      "path": "tests/",
-     "files": 2088,
-     "lines": 394651
+     "files": 2151,
+     "lines": 406794
     },
     {
      "id": "pages",
      "label": "Pages and styles",
      "path": "public/ (pages, stylesheets, page scripts)",
-     "files": 2772,
-     "lines": 345249
+     "files": 2774,
+     "lines": 345761
     },
     {
      "id": "core",
      "label": "Game core",
      "path": "public/game.js, public/content.js, public/js/",
-     "files": 730,
-     "lines": 288627
+     "files": 750,
+     "lines": 293340
     },
     {
      "id": "features",
      "label": "Feature modules",
      "path": "public/js/features/",
-     "files": 201,
-     "lines": 158364
+     "files": 205,
+     "lines": 162303
     },
     {
      "id": "tools",
      "label": "Build tools",
      "path": "tools/, build-*.mjs",
-     "files": 450,
-     "lines": 105076
+     "files": 458,
+     "lines": 107172
     },
     {
      "id": "rooms",
      "label": "Quest rooms",
      "path": "public/js/quest-rooms/",
      "files": 35,
-     "lines": 21167
+     "lines": 21176
     }
    ],
    "largest": [
     {
      "path": "public/game.js",
-     "lines": 41253
+     "lines": 41468
     },
     {
      "path": "public/style.css",
-     "lines": 17438
+     "lines": 17469
     },
     {
      "path": "public/js/features/homes-feature.js",
-     "lines": 12092
+     "lines": 12898
     },
     {
      "path": "public/js/street-render.js",
-     "lines": 5040
+     "lines": 5081
     },
     {
      "path": "public/css/classic.css",
-     "lines": 4864
+     "lines": 4946
     }
    ],
    "notCode": [
     {
      "id": "art",
      "label": "Art and sound",
-     "files": 27445,
-     "bytes": 1808216549
+     "files": 27529,
+     "bytes": 1827504820
     },
     {
      "id": "data",
      "label": "Data (JSON)",
-     "files": 4583,
-     "bytes": 226234758
+     "files": 4622,
+     "bytes": 226951093
     },
     {
      "id": "generated",
      "label": "Generated modules and built pages",
-     "files": 2320,
-     "bytes": 29135243,
-     "lines": 304420
+     "files": 2321,
+     "bytes": 29129841,
+     "lines": 304517
     },
     {
      "id": "vendored",
@@ -154,7 +154,7 @@
      "id": "docs",
      "label": "Docs and notes",
      "files": 29,
-     "bytes": 407111
+     "bytes": 408068
     },
     {
      "id": "other",
@@ -163,10 +163,10 @@
      "bytes": 8288803
     }
    ],
-   "totalFiles": 40679,
+   "totalFiles": 40900,
    "tests": {
-    "files": 1989,
-    "cases": 19858,
+    "files": 2046,
+    "cases": 20331,
     "runner": "node --test"
    }
   },
@@ -174,25 +174,25 @@
    "id": "server",
    "name": "groddle-afternoon-server",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-server",
-   "ref": "v0.65.0",
-   "commit": "f65b5a5c",
+   "ref": "v0.66.0",
+   "commit": "fe81ffb0",
    "licence": "MIT",
    "history": {
-    "commits": 422,
+    "commits": 453,
     "first": "2026-10-25",
-    "latest": "2026-12-06"
+    "latest": "2026-12-07"
    },
    "code": {
-    "files": 309,
-    "lines": 111085,
-    "bytes": 3983992
+    "files": 324,
+    "lines": 115996,
+    "bytes": 4223504
    },
    "languages": [
     {
      "id": "go",
      "label": "Go",
-     "files": 306,
-     "lines": 111015
+     "files": 321,
+     "lines": 115926
     },
     {
      "id": "shell",
@@ -206,22 +206,22 @@
      "id": "tests",
      "label": "Tests",
      "path": "*_test.go",
-     "files": 172,
-     "lines": 49067
+     "files": 180,
+     "lines": 51573
     },
     {
      "id": "modules",
      "label": "Shared-world modules",
      "path": "*.go that register a module",
-     "files": 67,
-     "lines": 43756
+     "files": 70,
+     "lines": 45095
     },
     {
      "id": "core",
      "label": "Core",
      "path": "hub, sockets, tickets, saving",
-     "files": 67,
-     "lines": 18192
+     "files": 71,
+     "lines": 19258
     },
     {
      "id": "deploy",
@@ -234,19 +234,19 @@
    "largest": [
     {
      "path": "objects.go",
-     "lines": 2250
+     "lines": 2279
     },
     {
      "path": "patches.go",
-     "lines": 1842
+     "lines": 1887
     },
     {
      "path": "rook.go",
-     "lines": 1812
+     "lines": 1825
     },
     {
      "path": "projects.go",
-     "lines": 1781
+     "lines": 1789
     },
     {
      "path": "crowns.go",
@@ -258,25 +258,25 @@
      "id": "data",
      "label": "Data (JSON)",
      "files": 31,
-     "bytes": 1670698
+     "bytes": 1671060
     },
     {
      "id": "docs",
      "label": "Docs and notes",
      "files": 3,
-     "bytes": 29729
+     "bytes": 32365
     },
     {
      "id": "other",
      "label": "Other files",
      "files": 5,
-     "bytes": 4773
+     "bytes": 4955
     }
    ],
-   "totalFiles": 348,
+   "totalFiles": 363,
    "tests": {
-    "files": 172,
-    "cases": 1113,
+    "files": 180,
+    "cases": 1169,
     "runner": "go test"
    }
   },
@@ -284,37 +284,37 @@
    "id": "site",
    "name": "groddle-afternoon-site",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-site",
-   "ref": "v0.73.0",
-   "commit": "ca8435e5",
+   "ref": "v0.74.0",
+   "commit": "a1e12230",
    "licence": "MIT",
    "history": {
-    "commits": 532,
+    "commits": 555,
     "first": "2026-10-24",
     "latest": "2026-12-06"
    },
    "code": {
-    "files": 231,
-    "lines": 76306,
-    "bytes": 4091020
+    "files": 234,
+    "lines": 77268,
+    "bytes": 4145362
    },
    "languages": [
     {
      "id": "php",
      "label": "PHP",
-     "files": 183,
-     "lines": 62736
+     "files": 186,
+     "lines": 63647
     },
     {
      "id": "javascript",
      "label": "JavaScript",
      "files": 29,
-     "lines": 10301
+     "lines": 10346
     },
     {
      "id": "css",
      "label": "CSS",
      "files": 11,
-     "lines": 3092
+     "lines": 3098
     },
     {
      "id": "html",
@@ -328,29 +328,29 @@
      "id": "pages",
      "label": "Pages, blocks and menu",
      "path": "the rest of src/",
-     "files": 123,
-     "lines": 32338
+     "files": 125,
+     "lines": 32521
     },
     {
      "id": "services",
      "label": "Player services",
      "path": "src/ classes behind the groddle/v1 REST routes",
-     "files": 68,
-     "lines": 28211
+     "files": 69,
+     "lines": 28927
     },
     {
      "id": "ledger",
      "label": "Shared ledger",
      "path": "src/Ledger*.php, src/Economy.php",
      "files": 21,
-     "lines": 12488
+     "lines": 12545
     },
     {
      "id": "styles",
      "label": "Styles",
      "path": "style.css",
      "files": 11,
-     "lines": 3092
+     "lines": 3098
     },
     {
      "id": "templates",
@@ -363,23 +363,23 @@
    "largest": [
     {
      "path": "src/LedgerMath.php",
-     "lines": 2646
+     "lines": 2676
     },
     {
      "path": "console/console.js",
-     "lines": 2607
+     "lines": 2652
     },
     {
      "path": "src/HomeYard.php",
-     "lines": 1652
+     "lines": 1723
+    },
+    {
+     "path": "src/HomeMachines.php",
+     "lines": 1593
     },
     {
      "path": "src/PlayerPages.php",
      "lines": 1509
-    },
-    {
-     "path": "style.css",
-     "lines": 1499
     }
    ],
    "notCode": [
@@ -393,7 +393,7 @@
      "id": "data",
      "label": "Data (JSON)",
      "files": 51,
-     "bytes": 373047
+     "bytes": 375035
     },
     {
      "id": "docs",
@@ -402,10 +402,10 @@
      "bytes": 15196
     }
    ],
-   "totalFiles": 344,
+   "totalFiles": 347,
    "tests": {
-    "files": 267,
-    "cases": 3837,
+    "files": 278,
+    "cases": 3965,
     "runner": "node --test",
     "where": "groddle-afternoon"
    }
