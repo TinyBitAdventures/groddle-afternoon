@@ -117,7 +117,7 @@ describe('#940: art a street end hides never shows past it', () => {
     assert.match(src, /const x1 = sides\.has\('right'\) \|\| lc\.extEndClip \? lw : lw \+ EDGE_CLIP_FAR;/);
     assert.match(src, /const want = shown && lc\.visible \? clip : end;/);
     assert.match(src, /const decos = all\.filter\(\(child\) => !child\.edgeClip\);/, 'the blur bake');
-    assert.match(src, /const decos = sprites\.filter\(\(child\) => !child\.edgeClip\);/, 'the colour bake');
+    assert.match(src, /const decos = sprites\.filter\(\(child\) => !child\.edgeClip && !child\.decoVector\?\.ready\);/, 'the colour bake (a vector-drawn deco takes the colour as drawn, hellface1206)');
   });
 });
 

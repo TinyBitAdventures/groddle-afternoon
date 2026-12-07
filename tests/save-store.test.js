@@ -41,7 +41,7 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=8bbb09aa';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=0dc7115c';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=4ee4ce31';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=1c7d5b11';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=8044873b';
 import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=1b5487f5';
 import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=94de1d25';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=4c8ebb7f';
@@ -1100,7 +1100,8 @@ describe('every save read and write goes through the store', () => {
   // loading card before any save is loaded (a multiplayer save is not there yet), a device record, never a save.
   // js/renderer-fallback.js marks in sessionStorage that the backup renderer notice has shown in this tab (#1000), never a save.
   // js/shared-patches.js reads one QA flag (groddle.qa.sharedPatches, G564) that turns the dark shared Patches on in this browser, never a save.
-  const ALLOWED = new Set(['js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js']);
+  // js/lite-memory.js keeps Settings' Lite graphics choice (groddle.liteGraphics: auto, on or off) for this device (gpu1206), never a save.
+  const ALLOWED = new Set(['js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {
     const offenders = [];

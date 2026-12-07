@@ -2808,9 +2808,14 @@
   "deployed": "2026-12-06"
  },
  "git": {
-  "commits": 5567,
+  "commits": 5574,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Firefox loads a release's changed street pictures, not stale ones"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2855,31 +2860,6 @@
     "date": "2026-12-06",
     "kind": "fix",
     "text": "The Ancestral Paperweight stops saying a quest needs it, and Carry That Weight II can't get lost"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "The stunned Rook's badge says what to do"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "The treehouse has a roof: its log wall closes over the top instead of stopping under a band of sky"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Mail refuses retired items too"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Fox bait lands on your own path online"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Auction sales pay once, and rewards reach you after a reconnect"
    }
   ]
  },
