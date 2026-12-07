@@ -2183,7 +2183,7 @@
       "assets/streets/GTJ102S2J102N7O.json": "bc8942f9",
       "assets/streets/GTJJSECBMAO13RH.json": "83047354",
       "assets/streets/GTRDW1100BLOCK1.json": "54c10ecb",
-      "assets/streets/index.json": "cbef1e2a",
+      "assets/streets/index.json": "830a3717",
       "assets/streets/missing-decos.json": "fc69fdf3",
       "assets/ui/levelup/badge.webp": "4493435d",
       "assets/ui/levelup/rays.webp": "93532639",

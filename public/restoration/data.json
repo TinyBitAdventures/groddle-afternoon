@@ -2808,13 +2808,28 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5649,
+  "commits": 5658,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-07",
     "kind": "fix",
+    "text": "On a sideways phone the treehouse name plank stays over the pack row while you stand on its porch (#1060)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Entering a Tower from its roof lands on the top floor, under the hatch"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
     "text": "Rule-placed Mortar Barnacles face their side of the wall and sit whole on it, off the grass"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "Birthday party goes online (capture on start and sign-in, never the tutorial, after a race or a room; no way back after leaving), lasts 10 minutes, gifts glow on the table top in front of the guests, a rug and floor light"
    },
    {
     "date": "2026-12-07",
@@ -2825,6 +2840,11 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "Gut streets hold the head and feet in every step, so nothing slides through a tube wall (#1019)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "A birthday party room an administrator can run for a player's birthday (solo preview)"
    },
    {
     "date": "2026-12-07",
@@ -2910,29 +2930,9 @@
     "date": "2026-12-07",
     "kind": "new",
     "text": "Edge review, a solo link that walks every street's right end with the Social drawer open"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "A click on the home street's Magic Rock opens its menu while Build a Tower runs"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Clearing a dead tree and digging a Patch log what they gave"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "A picture's caption in the home page viewer stays on screen, the upright phone shot included"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The crab's tune bubble steps aside while a menu or the Enter chooser is open"
    }
   ]
  },
- "tests": 2060,
+ "tests": 2063,
  "generatedAt": "2026-12-07"
 }

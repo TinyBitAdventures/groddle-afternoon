@@ -23,7 +23,7 @@ import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { barriersScreen, platformsScreen, worldToScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import { avatarGround, stepAvatar, JUMP_SPEED } from '../public/js/avatar-step.js?v=5fbdc22b';
-import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=534ada94';
+import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=aed0c7e6';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { inTeleporter, teleportersOn, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=df231b13';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=2657fca4';
