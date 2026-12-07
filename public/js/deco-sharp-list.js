@@ -771,6 +771,7 @@ export const SHARP_DECOS = new Map([
 ["groddle_plant_1",["webp",1.2626,198,210,4.0,0.8238,2.5619]],
 ["groddle_plant_2",["svg",0.9615,102,234,0,0.8039,0]],
 ["groddle_plant_3",["svg",0.7643,280,134,0,0.6071,0]],
+["groddle_sign_blank_plank",["webp",0.894,481,178,2.75,0,0]],
 ["ground_01",["svg",0,1112,422,0,1.3128,0]],
 ["ground_1",["svg",0.8929,634,252,0,0.5,0]],
 ["ground_10",["svg",0.9781,366,254,0,0,0]],
