@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { listUpgrades, styleCurrants } from '../public/js/furniture-upgrades.js?v=60575d2a';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
-import { createRubeVisit, makeRubeOffer } from '../public/js/rube.js?v=0b98cc11';
+import { createRubeVisit, makeRubeOffer } from '../public/js/rube.js?v=35648de6';
 import { DOLL_WORDS } from '../public/js/doll-quotes-data.js?v=4a65f767';
 import { PHILOSOPHER_DOLLS, dollPackVerbs, dollQuote, dollShareLine, dollSpeakLine } from '../public/js/dolls.js?v=49efcc0f';
 import { stylePrice, stylesOf } from '../tools/catalog/styles.mjs';
@@ -116,7 +116,7 @@ describe('#669 the Ayn Rand Doll', () => {
     const catalog = JSON.parse(read('public/assets/content/rube-catalog.json')).items;
     const inv = { pick: 1, ...Object.fromEntries(Object.entries(catalog).filter(([, r]) => r.art && !r.doll && r.baseCost >= 1500 && r.baseCost < 2500).slice(0, 1).map(([id]) => [id, 1])) };
     // The candidate pick lands on the Ayn Rand Doll first, and the 10% roll passes.
-    const ids = Object.keys(catalog).filter((id) => catalog[id].art !== false);
+    const ids = Object.keys(catalog).filter((id) => catalog[id].art !== false && catalog[id].usable !== false);
     const at = ids.indexOf('doll_ayn_rand');
     const seq = [(at + 0.5) / ids.length, 0.05];
     const rng = () => (seq.length ? seq.shift() : 0.5);
@@ -131,6 +131,23 @@ describe('#669 the Ayn Rand Doll', () => {
       if (catalog[v.offerGive]?.doll) offered += 1;
     }
     assert.equal(offered, 0);
+  });
+
+  it('the Rube only offers items the game can use: each one is in the remake in the item catalog', () => {
+    const catalog = JSON.parse(read('public/assets/content/rube-catalog.json')).items;
+    const status = new Map(JSON.parse(read('public/encyclopedia/items/data.json')).items.map((it) => [it.id, it.status]));
+    const offered = Object.keys(catalog).filter((id) => catalog[id].art !== false && catalog[id].usable !== false);
+    assert.deepEqual(offered.filter((id) => status.get(id) !== 'source'), []);
+    assert.equal(catalog.note_pole.usable, false, 'the Note Pole (multiplayer only) is never offered');
+    for (const id of ['class_axe', 'crabato_juice', 'cup_of_water', 'grain_bushel', 'grand_ol_grinder', 'high_class_hoe']) assert.ok(offered.includes(id), id);
+    const inv = { apple: 5, ...Object.fromEntries(offered.filter((id) => !catalog[id].doll && catalog[id].baseCost >= 1500 && catalog[id].baseCost < 2500).slice(0, 2).map((id) => [id, 1])) };
+    let seed = 7;
+    const rng = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let n = 0; n < 2000; n++) {
+      const v = createRubeVisit({ summoned: true });
+      makeRubeOffer(v, { inv, catalog, level: 30 }, rng);
+      if (v.offerGive) assert.equal(status.get(v.offerGive), 'source', v.offerGive);
+    }
   });
 
   it('Pull string speaks one of its own quotes; Share refuses with the source line', () => {

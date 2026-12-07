@@ -17,7 +17,7 @@
       "assets/content/making-items.json": "f531bc5b",
       "assets/content/puzzle-triggers.json": "46d4b393",
       "assets/content/recipes.json": "1df3d8e3",
-      "assets/content/rube-catalog.json": "d642152c",
+      "assets/content/rube-catalog.json": "401d9d56",
       "assets/content/signpost-graph.json": "1b50df30",
       "assets/content/sound-keys.json": "c35c84c8",
       "assets/content/street-arrivals.json": "64b4dc57",

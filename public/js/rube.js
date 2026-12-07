@@ -213,7 +213,8 @@ export function makeRubeOffer(visit, ctx = {}, rng = Math.random) {
   const catalog = ctx.catalog || {};
   const minBc = rubeMinBaseCost(ctx.level, ctx.upgrades);
   const inv = ctx.inv || {};
-  const allGive = Object.keys(catalog).filter((id) => catalog[id].art !== false);
+  // build-rube.mjs: art (an icon to draw) and usable (in the remake's item catalog, #669).
+  const allGive = Object.keys(catalog).filter((id) => catalog[id].art !== false && catalog[id].usable !== false);
   let tries = 0;
   let ignoreBaseCosts = false;
   let give = null;
