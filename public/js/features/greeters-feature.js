@@ -59,10 +59,10 @@ import {
   twigVerbs,
 } from '../greeters.js?v=b9cb8379';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { STREET_INDEX } from '../street-loader.js?v=27d96846';
-import { readHomeStreet } from '../neighbours-mp.js?v=19e10ba6';
+import { STREET_INDEX } from '../street-loader.js?v=9319d081';
+import { readHomeStreet } from '../neighbours-mp.js?v=9606c3b1';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
-import { giveCarriedNote } from './street-furniture-feature.js?v=c1afe90a';
+import { giveCarriedNote } from './street-furniture-feature.js?v=d2a4fa69';
 import { peopleWindow, swBtn, swIcon, swRow } from '../ui/social-window.js?v=2e92b059';
 
 export const GREETERS_FEATURE_ID = 'greeters';

@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=c2032552';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import {
   BRANCH_ART,
   branchArtCovers,
@@ -29,7 +29,7 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   WHOLE_TREE_ART,
-} from '../public/js/street-ecology.js?v=4f3f7191';
+} from '../public/js/street-ecology.js?v=c155986f';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

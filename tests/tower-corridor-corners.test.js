@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=f7bad831';
-import { avatarHeadReach, barriersScreen, headCeiling, platformsScreen } from '../public/js/street-model.js?v=c2032552';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { avatarHeadReach, barriersScreen, headCeiling, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const street = (tsid) => JSON.parse(readFileSync(join(here, `../public/assets/streets/${tsid}.json`), 'utf8'));

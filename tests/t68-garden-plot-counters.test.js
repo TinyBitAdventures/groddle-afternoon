@@ -11,11 +11,11 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { createQuestState } from '../public/js/quests.js?v=2f756580';
-import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=f5973d8e';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=500ab3e8';
+import { createQuestState } from '../public/js/quests.js?v=b7892d2d';
+import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=46d544e1';
 import { createGarden, listPlotKeys } from '../public/js/garden.js?v=b43b84de';
-import { runVerb } from '../public/content.js?v=cf13a41d';
+import { runVerb } from '../public/content.js?v=a6d118db';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');

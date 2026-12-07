@@ -30,7 +30,7 @@
 
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { acceptOffer, ensureQuestOfferState } from '../quest-offers.js?v=f5973d8e';
+import { acceptOffer, ensureQuestOfferState } from '../quest-offers.js?v=46d544e1';
 import { VENDOR_PROFILES } from '../vendor.js?v=79b2ed6f';
 import {
   ELEMENT_STACKMAX,

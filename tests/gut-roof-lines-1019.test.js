@@ -16,8 +16,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { flipArc, reachStreet, streetWorld } from '../public/js/builder/reach-graph.js?v=14ba732d';
-import { GUT_ROOF_LINES, ceilingYAt, gutCeilingIds } from '../public/js/gut-gravity.js?v=94caf7b0';
+import { flipArc, reachStreet, streetWorld } from '../public/js/builder/reach-graph.js?v=69522865';
+import { GUT_ROOF_LINES, ceilingYAt, gutCeilingIds } from '../public/js/gut-gravity.js?v=331f2db5';
 import { gravityFlipStreets, shippedStreetFiles } from '../tools/builder/validator-context.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
 
@@ -98,9 +98,15 @@ describe('#1019 the gut tubes\' one-way roof lines hold a head while gravity is 
   });
 
   it('holding them loses no reach (..156 is now reached as a roof a head presses, not a floor on the rock)', () => {
+    // #1019 (second review): unpatched, Greyving Grays' left shaft wall piece (..106) lets the head
+    // through into the rock, and the model's only way onto ..106, ..108 and the left wall's teeth
+    // (..518, ..520) went that way. The game lands on ..106 and ..108 from the grey beam's rise
+    // (gut-sweep-1019.test.js), a rise the model does not flip back from (it drops an arrival to
+    // the floor and flips back within 45 frames); no flip from a floor lands on any of the four.
+    const throughRock = { GA9U27HN7LD3FVE: ['plat_1351638699106', 'plat_1351638699108', 'plat_1351806395518', 'plat_1351806395520'] };
     for (const tsid of STREETS) {
-      const lost = [...before.get(tsid).reached].filter((id) => !after.get(tsid).reached.has(id));
-      assert.deepEqual(lost, [], tsid);
+      const lost = [...before.get(tsid).reached].filter((id) => !after.get(tsid).reached.has(id)).sort();
+      assert.deepEqual(lost, throughRock[tsid] || [], tsid);
     }
   });
 

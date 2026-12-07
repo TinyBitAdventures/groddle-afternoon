@@ -4,9 +4,9 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=c2032552';
+import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=b305b14d';
 import { behindFloor } from './reach.js?v=4a16bf56';
-import { MAILBOX_SHEETS, measuredMailboxes, measuredStones } from './street-furniture.js?v=a1226fa6';
+import { MAILBOX_SHEETS, measuredMailboxes, measuredStones } from './street-furniture.js?v=a234ff76';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';
@@ -28,12 +28,12 @@ import { WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=e36ccbaa';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=8b7b6b5b';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
-import { decoCovers } from './barnacle-walls.js?v=50df3ab2';
+import { decoCovers } from './barnacle-walls.js?v=670bbbf6';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
-import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=cf3be373';
-import { STREET_INDEX } from './street-loader.js?v=27d96846';
+import { GRODDLE_PACE, floorRun, paceRange, spiritVariantForHub } from './street-spirits.js?v=bf97f044';
+import { STREET_INDEX } from './street-loader.js?v=9319d081';
 
 export const STREET_ECOLOGY_URL = 'assets/content/street-ecology.json?v=official-ecology-6';
 

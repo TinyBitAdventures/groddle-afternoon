@@ -30,7 +30,7 @@
 import { formatStack } from './gifts.js?v=3e92976e';
 import { cleanCopyTag } from './tools.js?v=ddaa9618';
 import { noteArrivedWords } from './copy-tags.js?v=93c2fa98';
-import { groundNoteReportable } from './ground-notes.js?v=50a424d6';
+import { groundNoteReportable } from './ground-notes.js?v=06318239';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { AUCTION_REFUSED } from './auction-refused-data.js?v=e1fa3ee9';
 

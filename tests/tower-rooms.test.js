@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=c2032552';
+import { assertStreetGeometry, platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import {
   ROOM_15_TSID,
   STEPS_PROFILE,
@@ -40,8 +40,8 @@ import {
   anyTowerRoomStreet,
   flats,
 } from '../public/js/tower-challenge-rooms.js?v=01f1c620';
-import { ladderTopDeck } from '../public/js/street-model.js?v=c2032552';
-import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=f7bad831';
+import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
+import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=5fbdc22b';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

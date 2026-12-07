@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as kit from '../public/js/quest-rooms/kit.js?v=fb930d56';
-import * as club from '../public/js/quest-rooms/clubhouse.js?v=be709959';
+import * as club from '../public/js/quest-rooms/clubhouse.js?v=f7bc1099';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const JUMP_RISE = 100;

@@ -32,12 +32,12 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { atticDropSpot, floorAbove, housePlatforms, settleStacksOntoFloor, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=0253fb85');
+const { atticDropSpot, floorAbove, housePlatforms, settleStacksOntoFloor, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ed06a915');
 const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=5f817fa7');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=50a76e3f');
 const { floorRestY } = await import('../public/js/home-decor.js?v=5f817fa7');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=efeff56a');
-const { restingStackYAt } = await import('../public/js/walk-surface.js?v=d0535a20');
+const { restingStackYAt } = await import('../public/js/walk-surface.js?v=fae97aef');
 
 const FLOOR = INTERIOR.floorY;
 const isAttic = (row) => /^attic_/.test(row.piece);

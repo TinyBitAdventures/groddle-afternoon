@@ -11,8 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
-import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=c2032552';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
+import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=b305b14d';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=69522865';
 import {
   EZ_BOUGHS,
   EZ_COOKIN_BOUNDS,
@@ -49,7 +49,7 @@ import {
 } from '../public/js/practice-streets.js?v=557238c1';
 import { NEW_DECOS, NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
 import { BUILT_ROOMS, QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
-import { FIRST_SKILLS, PRACTICE_TOOLS, firstSkill, practiceToolToPlace } from '../public/js/newxp.js?v=0fb0847b';
+import { FIRST_SKILLS, PRACTICE_TOOLS, firstSkill, practiceToolToPlace } from '../public/js/newxp.js?v=13cdf928';
 import { HELLO as EZ_HELLO, room as ezRoom } from '../public/js/quest-rooms/ez-cookin.js?v=9585399a';
 import { HELLO as SOIL_HELLO, TEND_FIRST, patchArt, patchVerbs, room as soilRoom } from '../public/js/quest-rooms/soil-appreciation.js?v=d7e11b3a';
 

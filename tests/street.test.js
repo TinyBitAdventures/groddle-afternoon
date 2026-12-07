@@ -16,8 +16,8 @@ import {
   pickConnection,
   streetWidth,
   streetHeight,
-} from '../public/js/street-model.js?v=c2032552';
-import { STREET_INDEX, availableStreetTsids } from '../public/js/street-loader.js?v=27d96846';
+} from '../public/js/street-model.js?v=b305b14d';
+import { STREET_INDEX, availableStreetTsids } from '../public/js/street-loader.js?v=9319d081';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const streetsDir = join(__dirname, '../public/assets/streets');

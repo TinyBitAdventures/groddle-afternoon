@@ -35,7 +35,7 @@ import {
   towerOfFloor,
   towerStreetExit,
 } from '../balcony-jump.js?v=e21c4145';
-import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=27d96846';
+import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { roofJumpStep } from '../rooftop.js?v=b0bc8663';
 import { TREEHOUSE, fallenOffTreehouse, treehouseOutside } from '../treehouse.js?v=aca20b3c';
 

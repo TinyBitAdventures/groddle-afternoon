@@ -31,7 +31,7 @@
  */
 import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=0fb0847b';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=13cdf928';
 import {
   discoveryActivity,
   discoveryOutcome,

@@ -17,11 +17,11 @@ import { join } from 'node:path';
 
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=1994500f';
 import { houseLines } from '../public/js/home-house.js?v=45b5462b';
-import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=d0535a20';
-import { normalizeGroundStack } from '../public/js/drops-mp.js?v=16813e68';
+import { landingY, restingStackYAt, settleStackY, stackRestY } from '../public/js/walk-surface.js?v=fae97aef';
+import { normalizeGroundStack } from '../public/js/drops-mp.js?v=1afcbf0c';
 import { QUARTER_TSID } from '../public/js/quarter.js?v=0a6828f8';
-import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
-import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=9e29ede9';
+import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
+import { lotHouseLines } from '../public/js/features/quarter-feature.js?v=7f938614';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

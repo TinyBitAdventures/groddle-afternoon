@@ -15,9 +15,9 @@ import { join } from 'node:path';
 import { ROUTE_TEXT, createRouteState, isRide, planRoute, routeGraph, routeRides, subwayRides } from '../public/js/map-routes.js?v=d76a3c2c';
 import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=9b10c32d';
 import { DUBIOUS_BUFF, PAPERS_BADGE, TEXT, gateFor, gateRefusal, gateTerms } from '../public/js/subway.js?v=ac1783b0';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=12f02988';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=2f8b0c5f';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 
 const PUB = join(import.meta.dirname, '..', 'public');
 const json = (rel) => JSON.parse(readFileSync(join(PUB, rel), 'utf8'));

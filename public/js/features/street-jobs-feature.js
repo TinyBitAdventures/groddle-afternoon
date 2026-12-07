@@ -54,15 +54,15 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
-import { ecologyForStreet } from '../street-ecology.js?v=4f3f7191';
-import { worldToScreen } from '../street-model.js?v=c2032552';
-import { signArmWidth } from '../street-render.js?v=5a471b79';
+import { ecologyForStreet } from '../street-ecology.js?v=c155986f';
+import { worldToScreen } from '../street-model.js?v=b305b14d';
+import { signArmWidth } from '../street-render.js?v=0fe2c869';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { getSkillCatalog } from '../content-catalogs.js?v=dc0caf9e';
+import { getSkillCatalog } from '../content-catalogs.js?v=500ab3e8';
 import { listRecipesProducing } from '../making.js?v=b8999dcc';
-import { GIANTS } from '../shrines.js?v=537f5a8f';
+import { GIANTS } from '../shrines.js?v=7a699022';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=468ecb7c';
+import { teleportationFeature } from './teleportation-feature.js?v=60ced2e5';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -122,11 +122,11 @@ import {
 } from '../street-jobs.js?v=9b10c32d';
 import { gateTerms } from '../subway.js?v=ac1783b0';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=b8b564f6';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=bf8dfe59';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=cc65fda1';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=942ff929';
-import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=dc0caf9e';
+import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=500ab3e8';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   HALL_TEXT,
@@ -165,7 +165,7 @@ import { enterHall, enterVerb } from './group-hall-street-feature.js?v=58ff941e'
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=d76a3c2c';
-import { TELEPORTERS } from '../hidden-floors.js?v=8ff395fd';
+import { TELEPORTERS } from '../hidden-floors.js?v=df231b13';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=d3f3cb90';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=682dc016';
