@@ -4277,12 +4277,17 @@ function updateDametimeChrome(now = dametimeDisplayNow()) {
 const skyClock = { view: null, minute: NaN, on: null, place: null, share: 1, look: null };
 function applySkyClock(light = daylightState(dametimeDisplayNow())) {
   const view = bgLayer;
-  if (!view?.setSkyLook) return 1;
+  if (!view?.setSkyLook) {
+    // A view with no sky of its own to shift: the last street's look must not linger in the QA data.
+    if (app?.canvas) app.canvas.dataset.sky = 'own';
+    return 1;
+  }
   const minute = Math.floor(light.hour * 60);
   const on = nightTintOn() && skyFollowsClock(currentStreet, { interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false });
   // #749 at home: in the house the yard's sky keeps the clock's look wherever it is seen from (no
   // flash at the door); standing in the room the world tint is the indoor one (eased, setAtmosphere).
-  const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, x: player?.x });
+  // #1044: an apartment's balcony and its room the same ('balcony').
+  const place = homePlaceAt(currentStreet?.homePlace, { houseX: view.houseX, outsideX: view.outsideX, x: player?.x });
   if (skyClock.view === view && skyClock.minute === minute && skyClock.on === on && skyClock.place === place) return skyClock.share;
   const look = on ? skyLook(currentStreet.gradient.top, currentStreet.gradient.bottom, minute / 60) : null;
   view.setSkyLook(look);
@@ -40729,7 +40734,7 @@ async function main() {
   function loadWeatherView(request) {
     if (weatherPreview) return Promise.resolve(weatherPreview);
     if (weatherLoading) return weatherLoading;
-    weatherLoading = import('./js/weather-view.js?v=6c29fa2f').then((m) => {
+    weatherLoading = import('./js/weather-view.js?v=d13c00c7').then((m) => {
       const origin = new PIXI.Point(0, 0);
       weatherPreview = m.startWeather({
         PIXI,
@@ -40751,7 +40756,7 @@ async function main() {
         place: () => ({
           street: currentStreet,
           interior: currentStreet ? streetEcologyEntry(currentStreet)?.interior === true : false,
-          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, x: player?.x }),
+          place: homePlaceAt(currentStreet?.homePlace, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, x: player?.x }),
         }),
         isMuted: () => state.muted || audioHushed(),
         playSoundLoop: (key, opts) => playSoundLoop(key, opts),

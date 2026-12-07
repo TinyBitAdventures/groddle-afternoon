@@ -19,7 +19,10 @@
  * Homes too (Austin 2026-11-27): the home street, yours or a visited one, and the back yard follow
  * the clock from their style's own sky (the home scenes carry `homePlace` and that sky as
  * `gradient`); the house rooms and Tower floors are indoors (HOME_PLACES). A style that paints its
- * own night (`ownStars`, or a dark sky) keeps it.
+ * own night (`ownStars`, or a dark sky) keeps it. Since #1044 (Austin 2026-12-06) the apartment's
+ * balcony too, yours or a visited one (homePlace 'balcony': the room past it stays indoors), and
+ * the Visiting Stone's neighbour streets (homePlace 'street'). Their backgrounds draw it with
+ * js/sky-clock-view.js clockSkyView.
  *
  * Pure: colours and numbers only. street-render.js setSkyLook draws a look; game.js asks for one
  * at most once a game minute (applySkyClock).
@@ -41,8 +44,15 @@ export const NO_SKY_HUBS = Object.freeze({
   143: 'Vortex of Random',
 });
 
-/** The home scenes' places (js/features/homes-feature.js `homePlace`): whether each is out of doors. */
-export const HOME_PLACES = Object.freeze({ street: true, yard: true, room: false });
+/**
+ * The home scenes' places (js/features/homes-feature.js `homePlace`): whether each is out of doors.
+ * 'yard' (the house with its back yard) and 'balcony' (an apartment's room with its balcony) are
+ * split scenes: out of doors left of their edge, the room from there on (homePlaceAt).
+ */
+export const HOME_PLACES = Object.freeze({ street: true, yard: true, balcony: true, room: false });
+
+/** The split scenes (homePlaceAt): open air on the left, a room on the right. */
+const SPLIT_PLACES = new Set(['yard', 'balcony']);
 
 /** A sky whose two colours average under this luma (0..255) is already dark: it keeps its own colours. */
 export const DARK_SKY_LUMA = 80;
@@ -101,12 +111,15 @@ export function skyFollowsClock(street, { interior = false, on = true } = {}) {
 /**
  * PURE: where the avatar stands in a home scene whose place is `scenePlace` (HOME_PLACES): the
  * house scene ('yard') is the back yard left of the house's edge `houseX` and the room from there
- * on; any other place is itself. Null for a scene that is not a home.
+ * on, an apartment ('balcony') the balcony left of its room's `houseX` (#1044); `outsideX`, where a
+ * scene's open air ends short of its room's x (the background's own `outsideX`), takes the place of
+ * `houseX`. Any other place is itself. Null for a scene that is not a home.
  */
-export function homePlaceAt(scenePlace, { houseX, x } = {}) {
+export function homePlaceAt(scenePlace, { houseX, x, outsideX } = {}) {
   if (typeof scenePlace !== 'string') return null;
-  if (scenePlace !== 'yard') return scenePlace;
-  return Number.isFinite(houseX) && Number.isFinite(x) && x < houseX ? 'yard' : 'room';
+  if (!SPLIT_PLACES.has(scenePlace)) return scenePlace;
+  const edge = Number.isFinite(outsideX) ? outsideX : houseX;
+  return Number.isFinite(edge) && Number.isFinite(x) && x < edge ? scenePlace : 'room';
 }
 
 /**

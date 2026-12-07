@@ -650,6 +650,7 @@
     "guess: * sky, a far mountain and the pines (guessed, as the 2011 render shows them), over them Tiny": "apartment-interior",
     "invented: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of": "roof-hatch",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
+    "invented: // #1044 (ours, inventions day-night-skies): the balcony's sky follows the": "day-night-skies",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
@@ -657,6 +658,7 @@
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
+    "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -664,7 +666,6 @@
     "ours: // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05:": "staff-house-plaque",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
-    "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
@@ -730,6 +731,10 @@
   "public/js/features/naraka-drinks-feature.js": {
     "invented: rule are js/naraka-drinks.js (ours from footage, inventions": "naraka-ledge-drinks",
     "ours: * the respawn rule are js/naraka-drinks.js (ours from footage, inventions": "naraka-ledge-drinks"
+  },
+  "public/js/features/neighbour-scene.js": {
+    "invented: * #1044 (ours, inventions day-night-skies): the sky follows Ur's clock as": "day-night-skies",
+    "ours: * #1044 (ours, inventions day-night-skies): the sky follows": "day-night-skies"
   },
   "public/js/features/neighbours-mp-feature.js": {
     "ours: // Ours: a gift from before that the site could not take": "ours-neighbours",
@@ -1874,6 +1879,10 @@
   },
   "public/js/skills-panel.js": {
     "ours: longer than its points say, in one plain line. Ours": "ours-study-time-hint"
+  },
+  "public/js/sky-clock-view.js": {
+    "ours: * DAY/NIGHT SKIES (#749, ours): the clock's sky drawn on a scene's own": "day-night-skies",
+    "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower"
   },
   "public/js/sky-clock.js": {
     "glitch-had-none: * Glitch never changed a street's sky with the time: every": "day-night-skies",

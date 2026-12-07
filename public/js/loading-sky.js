@@ -22,7 +22,7 @@
  *
  * Pure except composeLoadingStrip (it needs a document).
  */
-import { gradientColourAt, mixColour, skyFollowsClock, skyLook, starField } from './sky-clock.js?v=dbd21266';
+import { gradientColourAt, mixColour, skyFollowsClock, skyLook, starField } from './sky-clock.js?v=98daf61b';
 import { worldTintOpacity } from './night-tint.js?v=1dfc9c89';
 
 /** The strip's size on the card, in card px (tools/loading-strips/render.html). */

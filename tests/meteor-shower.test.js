@@ -362,7 +362,16 @@ describe('only in a clock-following sky at night (#749), NIGHT TINT off hides it
   it('the home street and back yard have one too', () => {
     const src = read('public/js/features/homes-feature.js');
     assert.equal((src.match(/root\.meteorLayer = land\.meteorLayer;/g) || []).length, 2);
-    assert.match(src, /if \(skyMeteors\) Object\.assign\(skyMeteors, \{ x: camX, y: camY, viewW: vpW, viewH: skyH \}\);/);
+    // js/sky-clock-view.js clockSkyView keeps it pinned to the view (place, from the landscape's update).
+    assert.match(src, /clockSky\.place\(camX, camY, vpW, skyH\);/);
+    const view = read('public/js/sky-clock-view.js');
+    assert.match(view, /if \(meteors\) Object\.assign\(meteors, \{ x: camX, y: camY, viewW: vpW, viewH: skyH \}\);/);
+  });
+
+  it("#1044: so do the apartment's balcony and the neighbour streets", () => {
+    const src = read('public/js/features/homes-feature.js');
+    assert.match(src, /root\.meteorLayer = clockSky\.meteorLayer;/);
+    assert.match(read('public/js/features/neighbour-scene.js'), /root\.meteorLayer = clockSky\.meteorLayer;/);
   });
 });
 
