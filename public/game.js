@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c3dcd40a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=9a497e61';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ac595701';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=cf10ebe7';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -797,7 +797,7 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=27d96846';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=28ca2f02';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=5e36bc6a';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
 import { bootHouseFile } from './js/house-file-loader.js?v=03e793ff';
@@ -838,7 +838,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=10c41562';
+} from './js/street-render.js?v=5c2c64b0';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1252,7 +1252,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d5a5cb24';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e45262a9';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=22abd0a7';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=d023ab7f';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';

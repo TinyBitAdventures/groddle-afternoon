@@ -252,7 +252,7 @@ import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEX
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=65c1ac12';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e581a80';
 import { fadeInNewNear } from '../poof-fade.js?v=c6f0d8e0';
-import { projectApi } from './street-jobs-feature.js?v=27668f2a';
+import { projectApi } from './street-jobs-feature.js?v=e3356c0d';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=668f4ca9';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=af977391';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=b632fef1';
@@ -285,7 +285,7 @@ import {
 } from '../home-styles.js?v=ec5d2f69';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=819d6eb3';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
-import { oneArmSignpost } from '../street-render.js?v=10c41562';
+import { oneArmSignpost } from '../street-render.js?v=5c2c64b0';
 import { ROCK_CATALOG } from '../mining.js?v=e964048b';
 import {
   HOUSE_SIGN,
@@ -2847,13 +2847,15 @@ export function drawLandscape(engine, root, style, seed, { width, groundY, lift,
     skyStars.fieldW = w;
     skyStars.fieldH = h;
   };
-  // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars are, just in
+  // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are, just in
   // front of the style's furthest layer (zIndex -90) and behind the nearer ones, as on a street.
   let skyMeteors = null;
   const meteorLayer = () => {
     if (!skyMeteors) {
-      skyMeteors = new PIXI.Graphics();
+      // #1045: a Container of each streak's pieces (meteor-shower.js drawMeteorStreaks).
+      skyMeteors = new PIXI.Container();
       skyMeteors.label = 'sky-meteors';
+      skyMeteors.newGraphics = () => new PIXI.Graphics();
       skyMeteors.zIndex = style.layers.length > 1 ? -89.5 : -98.5;
       skyMeteors.viewW = 0;
       skyMeteors.viewH = 0;

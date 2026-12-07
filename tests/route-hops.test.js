@@ -21,7 +21,7 @@ import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=46a22
 import { postReachY } from '../public/js/street-model.js?v=c2032552';
 import { applyWorld } from '../public/js/street-jobs-mp.js?v=a51198f2';
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
-import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=10c41562';
+import { SIGN_MAX_ARMS } from '../public/js/street-render.js?v=5c2c64b0';
 import { obtainableItems } from '../tools/job-obtainable.mjs';
 
 const root = join(import.meta.dirname, '..');

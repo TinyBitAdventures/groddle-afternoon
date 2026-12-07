@@ -8,7 +8,7 @@
  * QA: canvas data stargaze (off | settling | on), stargazeLook (the look's y), stargazeStars (lone stars asked).
  */
 import { STARGAZE, easeLook, roofUnder, stargazeLookFor, stargazeStep } from '../rooftop.js?v=b0bc8663';
-import { meteorStrength } from '../meteor-shower.js?v=93f4f1eb';
+import { meteorStrength } from '../meteor-shower.js?v=b27b5048';
 
 export const ROOFTOP_FEATURE_ID = 'rooftop';
 

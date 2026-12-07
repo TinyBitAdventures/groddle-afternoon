@@ -16,7 +16,7 @@
  * ends it. A hinted shower (the console's "in 2 minutes") puts METEOR_TEXT.hint in the activity
  * feed as the frame comes, once per event; on a page just loaded, 5 s in (after its first notices).
  *
- * The streaks go into the view's meteor Graphics (street-render.js / homes-feature.js meteorLayer,
+ * The streaks go into the view's meteor layer (street-render.js / homes-feature.js meteorLayer,
  * over the stars) at the strength of the clock's sky (engine.meteorSky: #749's look, null where
  * the sky is the street's own, indoors or NIGHT TINT off), slower and dimmer under
  * prefers-reduced-motion. A Snap asks meteorOnScreen (features/snaps-feature.js) to keep the tag.
@@ -32,6 +32,7 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   METEOR,
   METEOR_TEXT,
+  clearMeteorStreaks,
   demoMeteorEvent,
   drawMeteorStreaks,
   meteorEventOf,
@@ -41,7 +42,7 @@ import {
   meteorSchedule,
   meteorStrength,
   meteorStreaksAt,
-} from '../meteor-shower.js?v=93f4f1eb';
+} from '../meteor-shower.js?v=b27b5048';
 
 export const METEOR_FEATURE_ID = 'meteor-shower';
 
@@ -109,7 +110,7 @@ function settleHint(engine) {
 }
 
 function clearLayer() {
-  if (run.layer && !run.layer.destroyed) run.layer.clear?.();
+  if (run.layer && !run.layer.destroyed) clearMeteorStreaks(run.layer);
   run.drawn = 0;
 }
 
@@ -158,7 +159,7 @@ function applyDemo(engine) {
   if (run.demo) startDemo(run.demo, engine);
 }
 
-/** The sky now: its strength and the view's meteor Graphics (engine.meteorSky). */
+/** The sky now: its strength and the view's meteor layer (engine.meteorSky). */
 function skyNow(engine) {
   const sky = engine.meteorSky?.() || {};
   return { strength: meteorStrength(sky.look), layer: sky.layer || null };
@@ -225,7 +226,7 @@ export const meteorShowerFeature = {
   },
 
   onStreetClear() {
-    // The view and its Graphics go with the street; the next street's is asked for afresh.
+    // The view and its meteor layer go with the street; the next street's is asked for afresh.
     run.layer = null;
     run.drawn = 0;
   },

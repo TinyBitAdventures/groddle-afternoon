@@ -26,9 +26,9 @@ import {
   meteorStreaksAt,
   meteorStrength,
   streakShape,
-} from '../public/js/meteor-shower.js?v=93f4f1eb';
-import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=ee89a484';
-import { buildStreetView } from '../public/js/street-render.js?v=10c41562';
+} from '../public/js/meteor-shower.js?v=b27b5048';
+import { meteorRun, meteorShowerFeature, resetMeteorRun, takeMeteorFrame } from '../public/js/features/meteor-shower-feature.js?v=1e2bc452';
+import { buildStreetView } from '../public/js/street-render.js?v=5c2c64b0';
 import { ownSkyReason, skyFollowsClock, skyLook } from '../public/js/sky-clock.js?v=dbd21266';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -158,10 +158,9 @@ describe('the schedule comes from the seed', () => {
     const slowEnd = star.start + st.at + (st.dur + st.train) * METEOR.reducedSlow;
     assert.equal(meteorStreaksAt(star, slowEnd - 100, { reduced: true }).length, 1);
     assert.ok(slowEnd < star.start + star.dur + METEOR.tailMs);
-    const { Graphics } = fakePixi();
-    const g = new Graphics();
-    assert.equal(drawMeteorStreaks(g, after, 1280, 800), true, 'the train is drawn');
-    assert.equal(g.circles, 0, 'with no head');
+    const layer = meteorView();
+    assert.equal(drawMeteorStreaks(layer, after, 1280, 800), true, 'the train is drawn');
+    assert.equal(shownPieces(layer).reduce((n, g) => n + g.circles, 0), 0, 'with no head');
   });
 
   it('two pages on the server\'s clock with different own clocks draw the same streaks at the same moment', () => {
@@ -272,13 +271,16 @@ function fakePixi() {
     destroy() { this.destroyed = true; }
   }
   class Graphics extends Container {
-    constructor() { super(); this.circles = 0; this.strokes = []; this.fills = []; }
+    constructor() { super(); this.circles = 0; this.strokes = []; this.fills = []; this.polys = []; this.rotation = 0; }
     circle() { this.circles += 1; return this; }
+    poly(points) { this.polys.push(points); return this; }
     stroke(o) { this.strokes.push(o); return this; }
     fill(o) { this.fills.push(o); return this; }
-    clear() { this.circles = 0; this.strokes = []; this.fills = []; return this; }
+    clear() { this.circles = 0; this.strokes = []; this.fills = []; this.polys = []; return this; }
+    destroy() { this.destroyed = true; }
+    removeChild(kid) { this.children = this.children.filter((c) => c !== kid); kid.parent = null; }
   }
-  for (const verb of ['rect', 'ellipse', 'roundRect', 'moveTo', 'lineTo', 'poly']) {
+  for (const verb of ['rect', 'ellipse', 'roundRect', 'moveTo', 'lineTo']) {
     Graphics.prototype[verb] = function chain() { return this; };
   }
   class Sprite extends Container {
@@ -309,6 +311,60 @@ function withDocument(fn) {
     if (had) globalThis.document = was;
     else delete globalThis.document;
   }
+}
+
+/** A meteor layer as street-render.js makes one: a Container whose newGraphics() makes a Graphics. */
+function meteorView() {
+  const { Container, Graphics } = fakePixi();
+  return Object.assign(new Container(), { newGraphics: () => new Graphics() });
+}
+
+const shownPieces = (layer) => layer.children.filter((g) => g.visible);
+
+/** A piece's local points as the view sees them (at x, y, turned, scaled), as Pixi lays them. */
+function placed(g, pts) {
+  const c = Math.cos(g.rotation);
+  const s = Math.sin(g.rotation);
+  const out = [];
+  for (let i = 0; i < pts.length; i += 2) {
+    const x = pts[i] * g.scale.x;
+    const y = pts[i + 1] * g.scale.y;
+    out.push(g.x + x * c - y * s, g.y + x * s + y * c);
+  }
+  return out;
+}
+
+/** The quads drawMeteorStreaks drew before #1045 (train, trail, sparkle arms), straight from streakShape. */
+function oldBandQuads({ streak, p }, w, h, strength = 1) {
+  const mixC = (a, b, k) => { let o = 0; for (const sh of [16, 8, 0]) o |= Math.round(((a >> sh) & 255) + (((b >> sh) & 255) - ((a >> sh) & 255)) * k) << sh; return o; };
+  const out = [];
+  const band = (ax, ay, bx, by, half, colour, alpha, steps = 12) => {
+    const len = Math.hypot(bx - ax, by - ay);
+    if (len < 0.5) return;
+    const nx = -(by - ay) / len;
+    const ny = (bx - ax) / len;
+    for (let i = 0; i < steps; i++) {
+      const k0 = i / steps;
+      const k1 = (i + 1) / steps;
+      const x0 = ax + (bx - ax) * k0; const y0 = ay + (by - ay) * k0;
+      const x1 = ax + (bx - ax) * k1; const y1 = ay + (by - ay) * k1;
+      const w0 = Math.max(0, half(k0)); const w1 = Math.max(0, half(k1));
+      out.push({ pts: [x0 + nx * w0, y0 + ny * w0, x1 + nx * w1, y1 + ny * w1, x1 - nx * w1, y1 - ny * w1, x0 - nx * w0, y0 - ny * w0], color: colour(k0), alpha: Math.max(0, alpha(k0)) });
+    }
+  };
+  const s = streakShape(streak, p, w, h);
+  const a = Math.min(1, s.alpha) * strength;
+  const ta = s.train * strength;
+  if (ta >= 0.005) band(s.hx, s.hy, s.sx, s.sy, (k) => s.r * 1.4 * (1 - k * 0.5), () => 0xd6e4ff, (k) => ta * (1 - k * 0.7));
+  if (a < 0.01) return out;
+  band(s.hx, s.hy, s.tx, s.ty, (k) => Math.max(0.3, s.r * (1 - k * 0.85)), (k) => mixC(0xffffff, 0xa9c4ff, k), (k) => a * Math.pow(1 - k, 1.1));
+  if (s.sparkle) {
+    const arm = s.r * (3.5 + 3.5 * s.sparkle);
+    const thin = Math.max(0.5, s.r * 0.22);
+    band(s.hx - arm, s.hy, s.hx + arm, s.hy, (k) => thin * (1 - Math.abs(k - 0.5) * 1.8), () => 0xffffff, (k) => a * 0.7 * s.sparkle * (1 - Math.abs(k - 0.5) * 1.6), 2);
+    band(s.hx, s.hy - arm, s.hx, s.hy + arm, (k) => thin * (1 - Math.abs(k - 0.5) * 1.8), () => 0xffffff, (k) => a * 0.7 * s.sparkle * (1 - Math.abs(k - 0.5) * 1.6), 2);
+  }
+  return out;
 }
 
 function buildView(tsid) {
@@ -374,29 +430,62 @@ describe('drawing: a tapered trail and a glowing head', () => {
   const firstAt = (t, o) => meteorStreaksAt(ev, t, o).filter((x) => x.streak.at === first.at);
 
   it('draws the trail thinner and fainter toward its end, and the head over it', () => {
-    const { Graphics } = fakePixi();
-    const g = new Graphics();
+    const layer = meteorView();
     const list = firstAt(mid);
     assert.equal(list.length, 1);
-    assert.equal(drawMeteorStreaks(g, list, 1280, 800, { strength: 1 }), true);
-    assert.equal(g.fills.length, 12 + 6, 'twelve trail quads, five glow rings and the core');
-    const trail = g.fills.slice(0, 12);
+    assert.equal(drawMeteorStreaks(layer, list, 1280, 800, { strength: 1 }), true);
+    const shown = shownPieces(layer);
+    assert.equal(shown.reduce((n, g) => n + g.fills.length, 0), 12 + 6, 'twelve trail quads, five glow rings and the core');
+    const trail = shown.find((g) => g.polys.length === 12).fills;
     for (let i = 1; i < trail.length; i++) assert.ok(trail[i].alpha < trail[i - 1].alpha, 'fainter toward its end');
     assert.equal(trail[0].color, 0xffffff, 'white at the head');
     assert.notEqual(trail.at(-1).color, 0xffffff, 'bluer at the end');
-    assert.equal(g.circles, 6);
-    assert.equal(g.blendMode, 'add', 'light added to the sky');
+    assert.equal(shown.reduce((n, g) => n + g.circles, 0), 6);
+    assert.ok(shown.every((g) => g.blendMode === 'add'), 'light added to the sky');
   });
 
   it('dusk draws it fainter; day or NIGHT TINT off draws nothing', () => {
-    const { Graphics } = fakePixi();
-    const g = new Graphics();
-    drawMeteorStreaks(g, firstAt(mid), 1280, 800, { strength: 1 });
-    const full = g.fills[0].alpha;
-    drawMeteorStreaks(g, firstAt(mid), 1280, 800, { strength: 0.2 });
-    assert.ok(g.fills[0].alpha < full * 0.25);
-    assert.equal(drawMeteorStreaks(g, firstAt(mid), 1280, 800, { strength: 0 }), false);
-    assert.equal(g.fills.length, 0, 'cleared');
+    const layer = meteorView();
+    const trailOf = () => shownPieces(layer).find((g) => g.polys.length === 12);
+    drawMeteorStreaks(layer, firstAt(mid), 1280, 800, { strength: 1 });
+    const full = trailOf().alpha * trailOf().fills[0].alpha;
+    drawMeteorStreaks(layer, firstAt(mid), 1280, 800, { strength: 0.2 });
+    assert.ok(trailOf().alpha * trailOf().fills[0].alpha < full * 0.25);
+    assert.equal(drawMeteorStreaks(layer, firstAt(mid), 1280, 800, { strength: 0 }), false);
+    assert.equal(layer.children.length, 0, 'cleared');
+  });
+
+  it('#1045: a streak\'s shapes are built once and only moved after; laid out they are the quads band() drew each frame', () => {
+    const layer = meteorView();
+    const ev2 = shower({ seed: 77 });
+    const sched = meteorSchedule(ev2);
+    const star = demoMeteorEvent('star', T0, { n: 1 });
+    const starSched = meteorSchedule(star);
+    for (const [e, sc] of [[ev2, sched], [star, starSched]]) {
+      const st = sc[0];
+      let built = null;
+      for (const k of [0.2, 0.45, 0.7, 0.95, 1.05]) {
+        const list = meteorStreaksAt(e, e.start + st.at + st.dur * k, { schedule: sc }).filter((x) => x.streak === st);
+        if (!list.length) continue;
+        drawMeteorStreaks(layer, list, 1280, 800, { strength: 1 });
+        const pieces = layer.meteorPool.rows[0].pieces;
+        built ||= Object.values(pieces).filter(Boolean);
+        assert.deepEqual(Object.values(pieces).filter(Boolean), built, 'the same Graphics every frame');
+        // The old immediate drawing, quad by quad, against the pieces as placed.
+        const want = oldBandQuads(list[0], 1280, 800);
+        const got = [];
+        for (const g of [pieces.train, pieces.trail, pieces.armH, pieces.armV]) {
+          if (!g?.visible) continue;
+          for (let i = 0; i < g.polys.length; i++) got.push({ pts: placed(g, g.polys[i]), alpha: g.alpha * g.fills[i].alpha, color: g.fills[i].color });
+        }
+        assert.equal(got.length, want.length, `${e.kind} at ${k}: as many quads`);
+        for (let i = 0; i < want.length; i++) {
+          const match = got.find((q) => q.color === want[i].color && Math.abs(q.alpha - want[i].alpha) < 1e-9 && q.pts.every((v, j) => Math.abs(v - want[i].pts[j]) < 1e-6));
+          assert.ok(match, `${e.kind} at ${k}: quad ${i} in place`);
+        }
+      }
+      assert.ok(built, `${e.kind}: drawn`);
+    }
   });
 
   it('prefers-reduced-motion: slower and dimmer, never gone', () => {
@@ -471,8 +560,7 @@ describe('the feature on a page', () => {
 
   it('the solo preview runs a shower and draws its streaks at night', () => {
     const s = street(MEADOW);
-    const { Graphics } = fakePixi();
-    const layer = Object.assign(new Graphics(), { viewW: 1280, viewH: 800 });
+    const layer = Object.assign(meteorView(), { viewW: 1280, viewH: 800 });
     const { engine, data } = page({ look: night(s), layer, params: { meteordemo: 'shower' } });
     meteorShowerFeature.onTick(16, 0, engine);
     const ev = meteorRun().event;
@@ -483,13 +571,12 @@ describe('the feature on a page', () => {
     meteorShowerFeature.onTick(16, 0, engine);
     assert.equal(data.meteor, 'on');
     assert.equal(data.meteorStreaks, '1');
-    assert.ok(layer.fills.length > 0);
+    assert.ok(shownPieces(layer).length > 0);
     assert.equal(meteorShowerFeature.meteorOnScreen(engine), true, 'a Snap now counts it');
   });
 
   it('NIGHT TINT off, a street keeping its own sky, or indoors: nothing drawn and a Snap does not count it', () => {
-    const { Graphics } = fakePixi();
-    const layer = Object.assign(new Graphics(), { viewW: 1280, viewH: 800 });
+    const layer = Object.assign(meteorView(), { viewW: 1280, viewH: 800 });
     const { engine, data } = page({ look: null, layer, params: { meteordemo: 'shower' } });
     meteorShowerFeature.onTick(16, 0, engine);
     const ev = meteorRun().event;
@@ -497,7 +584,7 @@ describe('the feature on a page', () => {
     meteorRun().offset = ev.start + first.at + first.dur * 0.4 - Date.now();
     meteorShowerFeature.onTick(16, 0, engine);
     assert.equal(data.meteorStreaks, '0');
-    assert.equal(layer.fills.length, 0);
+    assert.equal(layer.children.length, 0);
     assert.equal(meteorShowerFeature.meteorOnScreen(engine), false);
   });
 
