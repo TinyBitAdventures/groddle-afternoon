@@ -31,7 +31,7 @@
  * growModifier, pace, wetPace }. Growth uses js/garden.js plotStageMs (sowPlot sets the plot's clock).
  */
 
-import { SEED_CATALOG, applyFertilizer, plotNeedsWater, seedFitsGarden, sowPlot, wetPlot, stageElapsedMs } from './garden.js?v=f2725e45';
+import { SEED_CATALOG, applyFertilizer, plotNeedsWater, seedFitsGarden, sowPlot, wetPlot, stageElapsedMs } from './garden.js?v=b43b84de';
 import { gardenGrowModifier } from './imagination-effects.js?v=0731ad34';
 import { skillPackageDetails } from './skill-packages.js?v=bfb87281';
 import { gainMetabolic, loseEnergy, metabolicGain } from './metabolics.js?v=48f784bf';

@@ -49,25 +49,25 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
-import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
+import { anchorBottomCentre } from '../sprite-feet.js?v=c0143f75';
+import { doorSaleArt } from '../door-sign-art.js?v=3731d873';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=4554588b';
-import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';
+import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=dd00a956';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { createMinnAccount } from '../minn-account.js?v=3a71e4a5';
+import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=45b5462b';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6c71b2ad';
-import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=051a03ad';
-import { homeStreetLayout } from '../home-cultivation.js?v=66398f4c';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=d52bc766';
+import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=17f7fe35';
+import { homeStreetLayout } from '../home-cultivation.js?v=d82d672f';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
-import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=ce3eea6e';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=8010f5ba';
+import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f0863f8c';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=3adcb3dc';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=f220341d';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
-import { refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
+import { refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -115,8 +115,8 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=066b6528';
-import { isTreehouseBlock } from '../treehouse.js?v=f7974313';
+} from '../quarter.js?v=0a6828f8';
+import { isTreehouseBlock } from '../treehouse.js?v=aca20b3c';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

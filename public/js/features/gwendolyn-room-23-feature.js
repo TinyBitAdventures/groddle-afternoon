@@ -29,10 +29,10 @@
  * accepted | declined | quiet), room23Last, room23RepeatPaid, room23ExitIn.
  */
 
-import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=f269176c';
+import { acceptOffer, declineOffer, npcQuestOffers } from '../quest-offers.js?v=f5973d8e';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { textureFromUrl } from '../textures.js?v=f11bfe64';
-import * as kit from '../quest-rooms/kit.js?v=03d2e6fc';
+import { textureFromUrl } from '../textures.js?v=dd00a956';
+import * as kit from '../quest-rooms/kit.js?v=4b90e414';
 import { GREETERBOT } from '../tower-mid-rooms.js?v=a79baf7a';
 import { ROOM_23_FILES } from '../gwendolyn-room-23-art.js?v=1de55db7';
 import {
@@ -64,7 +64,7 @@ import {
   leadPath,
   toScreen,
 } from '../gwendolyn-room-23.js?v=918c0f6b';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c0143f75';
 
 export const GWENDOLYN_ROOM_23_FEATURE_ID = 'gwendolyn-room-23';
 const CHECK_MS = 120;

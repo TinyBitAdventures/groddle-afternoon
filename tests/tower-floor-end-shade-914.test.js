@@ -10,8 +10,8 @@ import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOWERS, towerFloorLayout } from '../public/js/tower-floors.js?v=df91afd0';
-import { apartmentQuarterField } from '../public/js/quarter.js?v=aa40e008';
-import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=051a03ad';
+import { apartmentQuarterField } from '../public/js/quarter.js?v=0a6828f8';
+import { END_SHADE, endShadeAlpha } from '../public/js/street-render.js?v=17f7fe35';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid}.json`), 'utf8'));

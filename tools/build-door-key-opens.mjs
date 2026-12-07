@@ -27,10 +27,10 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { reachableStreets, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
-import { freeWays } from '../public/js/open-roads.js?v=7a600707';
-import { HIDDEN_FLOOR_TSIDS, TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
+import { freeWays } from '../public/js/open-roads.js?v=942ff929';
+import { HIDDEN_FLOOR_TSIDS, TELEPORTERS } from '../public/js/hidden-floors.js?v=8ff395fd';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { PARTY_SPACES } from '../public/js/party-spaces.js?v=a0e9506c';
+import { PARTY_SPACES } from '../public/js/party-spaces.js?v=71f3d8f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');

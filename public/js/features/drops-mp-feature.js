@@ -77,15 +77,15 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, copyTag, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../ground-notes.js?v=50a424d6';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { pileMaxOf } from '../world-items.js?v=bdcea395';
+import { pileMaxOf } from '../world-items.js?v=870db708';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=e4209ebd';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=16813e68';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=ab3bf410';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';

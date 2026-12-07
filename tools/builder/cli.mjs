@@ -35,12 +35,12 @@ import { builderGuide } from './guide.mjs';
 import { applyOps, applyOp, nextDecoId, nextGeometryId, findGeometry, findDeco, GEOMETRY, OpError, OP_NAMES } from '../../public/js/builder/ops.js?v=27c7796f';
 import { forkStreet, forkGapList, forkOps, newTsid, libraryAsset, linkEdit, editsOn } from '../../public/js/builder/zone.js?v=ccb7fa24';
 import { newStreet, newStreetOps, newHub, nextHubId, mapWithStreet, mapWithoutStreet, TEMPLATES, DEFAULT_MAP_COLOURS } from '../../public/js/builder/templates.js?v=3f0695b9';
-import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=3aefb732';
-import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=14a8a912';
+import { arriveFor, newConnect, POST_W, POST_H, LADDER_W } from '../../public/js/builder/geometry-handles.js?v=c9dce2c7';
+import { arrivalOps, settlePostOps, followPostOps } from '../../public/js/builder/posts.js?v=41ff7dbc';
 import { platformsScreen, isStandable } from '../../public/js/street-model.js?v=c2032552';
-import { DECO_TWINS } from '../../public/js/street-render.js?v=051a03ad';
+import { DECO_TWINS } from '../../public/js/street-render.js?v=17f7fe35';
 import { groundOps, floatingLines, FLOAT_REACH } from '../../public/js/builder/ground.js?v=fc2ea872';
-import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=0273fd41';
+import { EFFECT_KINDS, EFFECT_DEFAULTS, EFFECT_LIMITS, RUMBLE_DEFAULTS, effectsCost, normaliseEmitter, rumbleShare } from '../../public/js/street-effects.js?v=5763b7dc';
 import { mapsSettings, createMapsClient } from './maps-client.mjs';
 import { runMaps, mapsTarget, rememberMap, rememberedMap, MAPS_HELP } from './cli-maps.mjs';
 
@@ -1193,7 +1193,7 @@ export async function run(argv, { env = process.env, fetchImpl = globalThis.fetc
       let report;
       let rev;
       if (local()) {
-        const { validateZone } = await import('../../public/js/builder/validate.js?v=04663b46');
+        const { validateZone } = await import('../../public/js/builder/validate.js?v=931b3e98');
         const { loadValidatorContext } = await import('./validator-context.mjs');
         const zone = readJson(resolve(flags.file));
         rev = zone.rev;

@@ -51,10 +51,10 @@ globalThis.Image = FakeImage;
 
 const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=4dcac864');
 installPixiFixes(PIXI);
-const { isLoaded } = await import('../public/js/textures.js?v=f11bfe64');
-const { addItem } = await import('../public/js/inventory.js?v=3be7988a');
+const { isLoaded } = await import('../public/js/textures.js?v=dd00a956');
+const { addItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { TABLE_RULES, TABLE_STREET, HARVEST_DISHES, STUFFING } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=7ae2f8fb');
+const { potLuckFeastFeature } = await import('../public/js/features/pot-luck-feast-feature.js?v=f1a89b78');
 
 // The first four dishes go on first; the last two arrive later, with icons not yet loaded.
 const DISHES = HARVEST_DISHES.slice(0, 4);

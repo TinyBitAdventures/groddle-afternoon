@@ -11,7 +11,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
+import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import {
   MACHINE_ASSEMBLIES,
@@ -23,10 +23,10 @@ import {
   machineWorkSounds,
   startAssembly,
   startDisassembly,
-} from '../public/js/machines.js?v=09820459';
+} from '../public/js/machines.js?v=84a69d0d';
 import { resolveSound } from '../public/js/sound-board.js?v=0cf77e29';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=ea42dcfc';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=3497752f';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS', 'items');

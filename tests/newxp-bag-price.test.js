@@ -15,9 +15,9 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { BAGS_NEEDED, CHEAP_BAG_PRICE, ISLAND_CURRANTS, cheapBagPrice } from '../public/js/newxp.js?v=0fb0847b';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=56e00302';
-import { vendorBuy } from '../public/js/vendor.js?v=0b9b7ef0';
-import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=15ddb3e5';
+import { vendorBuy } from '../public/js/vendor.js?v=79b2ed6f';
+import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 
 describe('1. cheapBagPrice never strands a new player', () => {
   it('the first bag costs the rock\'s 500 when you hold the gift', () => {

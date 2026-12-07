@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LOSS_SOURCES, watchGraphicsLoss } from '../public/js/graphics-loss.js?v=c1d33a70';
-import { RENDERER_BACKENDS, rendererBackend } from '../public/js/renderer-fallback.js?v=513c86be';
+import { RENDERER_BACKENDS, rendererBackend } from '../public/js/renderer-fallback.js?v=73a1f060';
 
 const root = join(import.meta.dirname, '..');
 let pw = null;

@@ -15,8 +15,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=b35938d4';
-import { MADA_TAMAHA_TSID, NARAKA_TELEPORTERS, narakaTeleportersOn } from '../public/js/hell.js?v=e64460bc';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
+import { MADA_TAMAHA_TSID, NARAKA_TELEPORTERS, narakaTeleportersOn } from '../public/js/hell.js?v=542c0e6f';
 import { inTeleporter } from '../public/js/hidden-floors.js?v=8ff395fd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

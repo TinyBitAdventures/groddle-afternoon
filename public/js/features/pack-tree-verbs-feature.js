@@ -21,7 +21,7 @@
  *     the Hatchet shows, `id:state`), packTreeLast.
  */
 
-import { countItem } from '../inventory.js?v=3be7988a';
+import { countItem } from '../inventory.js?v=a765eb41';
 import { getToolCondition } from '../tools.js?v=ddaa9618';
 import {
   PACK_TREE_REACH,

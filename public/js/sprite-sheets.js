@@ -1,6 +1,6 @@
-import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=0cc4be82';
-import { touchSources } from './upload-pump.js?v=d79e2717';
-import { frameTexture, isLoaded, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=f11bfe64';
+import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=8046bc6e';
+import { touchSources } from './upload-pump.js?v=93c3c2ff';
+import { frameTexture, isLoaded, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=dd00a956';
 
 /**
  * Grid sprite-sheet slicing for feature modules (foxes, Heli Kitties).

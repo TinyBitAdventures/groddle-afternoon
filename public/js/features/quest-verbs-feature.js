@@ -27,9 +27,9 @@
  * (street_spirit_groceries and the rest), so they do not take one yet.
  */
 
-import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=729e039a';
-import { displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=22801543';
+import { addItem, removeItem, countItem } from '../inventory.js?v=a765eb41';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ee1e9659';
+import { displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=35b91518';
 
 export const QUEST_VERB_PREFIX = 'questverb_';
 export const SLATHER_QUEST = 'jellisachands_donate_jellisacs';

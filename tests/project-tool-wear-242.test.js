@@ -17,9 +17,9 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f2d79b3b';
-import { soloNeed } from '../public/js/street-jobs.js?v=37bd4a33';
-import { createToolConditionState, toolCopies } from '../public/js/tools.js?v=4fd24b95';
+import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=88d7bfdf';
+import { soloNeed } from '../public/js/street-jobs.js?v=9b10c32d';
+import { createToolConditionState, toolCopies } from '../public/js/tools.js?v=ddaa9618';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=7b93d622';
 import { FakeEl, fakePixi, Display } from './fake-scene.js';
 

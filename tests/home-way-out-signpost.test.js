@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor } from '../public/content.js?v=7ecde7a9';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=051a03ad';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=6c71b2ad';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=7b758001';
+import { getVerbsFor } from '../public/content.js?v=cf13a41d';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=17f7fe35';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=d52bc766';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=4a9ab597';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -28,11 +28,11 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=66398f4c';
+} from '../public/js/home-cultivation.js?v=d82d672f';
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=8d14ba02';
+import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=80a998b6';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=2d5a4315';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=ee00b968';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

@@ -16,7 +16,7 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import {
   RENDERER_FALLBACK_TEXT, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, rendererFellBack,
-} from '../public/js/renderer-fallback.js?v=7f046247';
+} from '../public/js/renderer-fallback.js?v=73a1f060';
 import { probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
 
 const root = join(import.meta.dirname, '..');

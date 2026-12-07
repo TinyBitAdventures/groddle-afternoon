@@ -26,8 +26,8 @@ import {
   tweenInst,
 } from '../tools/overlay-art/xfl-svg.mjs';
 import { OVERLAYS, checkOverlays, framePlan, scrub } from '../tools/overlay-art/build.mjs';
-import { POOF_IN, poofInAlpha, stateFrameAt } from '../public/js/overlay-art.js?v=22801543';
-import { orbLookFor } from '../public/js/rook-attack.js?v=674f2ad0';
+import { POOF_IN, poofInAlpha, stateFrameAt } from '../public/js/overlay-art.js?v=35b91518';
+import { orbLookFor } from '../public/js/rook-attack.js?v=edeac86a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

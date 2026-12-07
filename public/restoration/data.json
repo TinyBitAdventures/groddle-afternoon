@@ -2808,131 +2808,96 @@
   "deployed": "2026-12-06"
  },
  "git": {
-  "commits": 5422,
+  "commits": 5558,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-06",
-    "kind": "fix",
-    "text": "no seam where Marylpole Mount Quarter, 1200 block ends: the bank, grass and stones meet"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "The ghost hunt measures Revdyo Rake's shrine where the street really has it"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Marylpole Mount Quarter, 1200 block's dirt bank and grass run on past its end"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Moved shrines, rocks and nodes keep off the front art, the trees and the Piggies' ground"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Draw a hidden lot's house from its sprite alone on a visit (#1026)"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "The Glitchmas Tree meets the game's guard tests (G1375)"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Enter, E or Act on a garden tends it again"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Rocks and nodes no longer stand on each other or in a Street Spirit's walk"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Shrines stand on flat ground, never tilted on a slope or a trunk top"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "\"A too-guilty mind\" shows the Tree Poison bottle, not a blank chip"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Sniffing or tasting a Piggy Plop shows its line on screen"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "17 more street ends (1,330)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Edge sweep reaches the subway car, hall rooms and shaded ends"
-   },
-   {
-    "date": "2026-12-05",
     "kind": "improve",
-    "text": "COVER ALPHA and BACKSTOP OPEN street-end rules"
+    "text": "Chrome keeps its lighter way of loading street pictures"
    },
    {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "kind": "fix",
-    "text": "Edge sweep reaches party spaces and teleporter ends"
+    "text": "The Emotional Bear's Anthropomorphize and emotes are sharp on Retina screens"
    },
    {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "Glitchmas Tree slice 3: every helper's own ornament and the String of Lights (G1375)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "5 more street ends ship: 3 with the SEAM rules, 2 as eye-reviewed exceptions to the floor reading"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "the Glitchmas Tree's canvas data says the keepsake at once; QA can set one in a room (G1375)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "new",
-    "text": "Glitchmas Tree slice 2: keepsakes, Tree Lighter, top helpers, Admire, Calendar and Map (G1375)"
-   },
-   {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A vendor's Max buys what fits in your pack, at most 999, and Buy says how many slots it fills"
-   },
-   {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "kind": "improve",
-    "text": "Street ends still failing with a seam at the join get the SEAM rules: NEAR STRADDLE and SEAM JOIN"
+    "text": "Less memory when running through many streets"
    },
    {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "Signpost number keys sit beside their arms again when the browser has the GPU off"
+    "date": "2026-12-06",
+    "kind": "improve",
+    "text": "Smoother street changes on slower computers"
    },
    {
-    "date": "2026-12-05",
-    "kind": "fix",
-    "text": "A Quarter block no longer shows every lot For Sale, your own included, when its owners load late"
-   },
-   {
-    "date": "2026-12-05",
+    "date": "2026-12-06",
     "kind": "new",
-    "text": "19 more street ends ship from the ext6 leftovers, cleared by OWN COLOURS, ANY SCREEN"
+    "text": "Spacetime portal doors are shared again"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "improve",
+    "text": "Classic: open bags sit in the pack strip, as in Glitch"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "The Ancestral Paperweight stops saying a quest needs it, and Carry That Weight II can't get lost"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "improve",
+    "text": "The stunned Rook's badge says what to do"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "The treehouse has a roof: its log wall closes over the top instead of stopping under a band of sky"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Mail refuses retired items too"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Fox bait lands on your own path online"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Auction sales pay once, and rewards reach you after a reconnect"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "Mail refuses items the game never hands out"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "improve",
+    "text": "Less stutter in a Rook fight"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "fix",
+    "text": "A Rook fight no longer sticks at STUNNED 0:00 when a message is missed"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "improve",
+    "text": "Less stutter on slower computers: meteor showers"
+   },
+   {
+    "date": "2026-12-06",
+    "kind": "improve",
+    "text": "Less stutter on slower computers: what the street checks every frame"
    }
   ]
  },
- "tests": 1996,
+ "tests": 2045,
  "generatedAt": "2026-12-06"
 }

@@ -36,7 +36,7 @@
  * sent); window.groddlePlayerMail in multiplayer.
  */
 
-import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=ddaa9618';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=64241d67';
@@ -55,7 +55,7 @@ import {
   normalizePlayerMailSlice,
   playerMailCost,
   sentRow,
-} from '../player-mail.js?v=b3acac9b';
+} from '../player-mail.js?v=70a21d7a';
 
 export const PLAYER_MAIL_FEATURE_ID = 'player-mail';
 const SYNC_EVERY_MS = 5 * 60_000;

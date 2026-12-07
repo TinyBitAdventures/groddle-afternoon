@@ -16,11 +16,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=dc0caf9e';
 import { createQuestState } from '../public/js/quests.js?v=2f756580';
-import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f269176c';
-import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=70ed2d4e';
+import { acceptOffer, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f5973d8e';
+import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=b88e2b42';
 import * as station from '../public/js/meditation-station.js?v=0fa61e10';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

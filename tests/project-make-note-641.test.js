@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { itemMakeNote, skillRankLabel } from '../public/js/street-job-asks.js?v=00b5449f';
-import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=4492a262';
-import { TOWER_JOBS } from '../public/js/home-tower.js?v=b62fa624';
+import { listRecipesProducing, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b8999dcc';
+import { TOWER_JOBS } from '../public/js/home-tower.js?v=e33a8a07';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

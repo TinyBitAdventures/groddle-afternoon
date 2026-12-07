@@ -14,8 +14,8 @@ import { fileURLToPath } from 'node:url';
 import { MIN_PACK_HEIGHT, PHONE_CLOSEST_SHARE, VIEW_FLOOR_H, VIEW_HOLD_H, phoneStage, phoneZoomSpan, stageFor } from '../public/js/location-view.js?v=0cd392dd';
 import { PHONE_ZOOM_DEFAULT, PHONE_ZOOM_STORAGE_KEY, ZOOM_DEFAULT, ZOOM_STORAGE_KEY, createWorldZoom, phoneZoomLabel } from '../public/js/world-zoom.js?v=917f486e';
 import { TAP_SLOP_PX, isWorldTap, pinchLevel } from '../public/js/touch-pinch.js?v=5bdb5971';
-import { signpostBoardAt } from '../public/js/street-render.js?v=051a03ad';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=f64f10ac';
+import { signpostBoardAt } from '../public/js/street-render.js?v=17f7fe35';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=feccb9f4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

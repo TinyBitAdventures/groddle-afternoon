@@ -4,8 +4,8 @@
 import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
-import { buildCraftBatchResult, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=4492a262';
-import { countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { buildCraftBatchResult, craftRecipe, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b8999dcc';
+import { countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 before(async () => {
   await loadRecipeCatalogFromFile(fileURLToPath(new URL('../public/assets/content/recipes.json', import.meta.url)));

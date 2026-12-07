@@ -56,11 +56,11 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4fd24b95';
-import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=4c92a4b1';
-import { listDroppedStacks } from '../world-items.js?v=51b1bc94';
-import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=6c71b2ad';
-import { cabinetTake, isCabinetClass } from '../home-storage.js?v=8b3b438a';
+import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=ddaa9618';
+import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=b8999dcc';
+import { listDroppedStacks } from '../world-items.js?v=870db708';
+import { BACK_YARD_GROUND_Y, homesFeature } from './homes-feature.js?v=d52bc766';
+import { cabinetTake, isCabinetClass } from '../home-storage.js?v=21e7b063';
 import {
   CRAFTYBOT,
   CRAFTYBOT_BOX,
@@ -98,13 +98,13 @@ import {
   setLocked,
   setPaused,
 } from '../craftybot.js?v=88b80b60';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=f11bfe64';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=dd00a956';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=22801543';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=35b91518';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { countFromField, typedCount } from '../ui/count-chooser.js?v=de434291';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c0143f75';
 import { ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 
 export const CRAFTYBOT_FEATURE_ID = 'craftybot';

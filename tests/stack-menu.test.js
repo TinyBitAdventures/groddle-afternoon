@@ -17,9 +17,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=9add268f';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=7d84b65d';
+import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
+import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=9dcb853b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=31d417d9';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };

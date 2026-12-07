@@ -40,14 +40,14 @@
  */
 
 import { getAmbientMusicConfig } from '../ambient-music.js?v=51b27b38';
-import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=8fa29ce7';
-import { musicblocksInPack } from '../crabs.js?v=52ed145a';
-import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
-import { textureFromUrl } from '../textures.js?v=612c749b';
+import { MUSICBLOCK_CATALOG } from '../musicblocks.js?v=2c7fdbf1';
+import { musicblocksInPack } from '../crabs.js?v=72775728';
+import { standOnFeet } from '../sprite-feet.js?v=c0143f75';
+import { textureFromUrl } from '../textures.js?v=dd00a956';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { SIDE_SHEET_IDS, bindTabs, selectTab } from '../ui/panel-shell.js?v=f97ccdcb';
-import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=6874d042';
-import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=6c71b2ad';
+import { homeStreetName, possessive, visitSceneTsid, houseName } from '../neighbours-mp.js?v=19e10ba6';
+import { visitorHomeScene, visitorHomeState } from './homes-feature.js?v=d52bc766';
 import {
   PREVIEW_MS,
   RADIO_ART,
@@ -82,7 +82,7 @@ import {
   houseRadioRowState,
   houseRadioWaiting,
   visitHouseRadio,
-} from '../house-radio.js?v=a25343ac';
+} from '../house-radio.js?v=d9cb3c50';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */

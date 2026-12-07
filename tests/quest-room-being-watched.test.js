@@ -11,8 +11,8 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { homedir } from 'node:os';
 
-import * as kit from '../public/js/quest-rooms/kit.js?v=03d2e6fc';
-import { JUMP_RISE, JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=f919a358';
+import * as kit from '../public/js/quest-rooms/kit.js?v=4b90e414';
+import { JUMP_RISE, JUMP_GAP } from '../public/js/quest-rooms/puzzle-kit.js?v=e2dfed0d';
 import {
   DAIS,
   DRINK_TEXT,
@@ -32,8 +32,8 @@ import {
   napPlatforms,
   room,
   watching,
-} from '../public/js/quest-rooms/being-watched.js?v=75061560';
-import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
+} from '../public/js/quest-rooms/being-watched.js?v=0d3ae32d';
+import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

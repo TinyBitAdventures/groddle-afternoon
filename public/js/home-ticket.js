@@ -24,8 +24,8 @@
  * Austin 2026-10-25).
  */
 
-import { addItem, countItem, ensureItem, removeItem } from './inventory.js?v=3be7988a';
-import { HOME_STYLES, imagineHome, normalizeHomeState } from './homes.js?v=65ad5902';
+import { addItem, countItem, ensureItem, removeItem } from './inventory.js?v=a765eb41';
+import { HOME_STYLES, imagineHome, normalizeHomeState } from './homes.js?v=696c5dfa';
 import { LINES, talkPages } from './newxp.js?v=0fb0847b';
 import { SOLO_PC_LABEL, sentenceLabel } from './pc-label.js?v=d54da634';
 

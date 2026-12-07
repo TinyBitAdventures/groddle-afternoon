@@ -41,8 +41,8 @@ import {
   questAwardPayload,
   routeQuestEvent,
   turnInQuest,
-} from '../quest-offers.js?v=f269176c';
-import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
+} from '../quest-offers.js?v=f5973d8e';
+import { addItem, removeItem, countItem } from '../inventory.js?v=a765eb41';
 import { getQuestCatalog } from '../content-catalogs.js?v=dc0caf9e';
 import {
   MP_FACTS,

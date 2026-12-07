@@ -65,10 +65,10 @@ import {
 } from '../hell.js?v=542c0e6f';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=f11bfe64';
-import { standOnFeet } from '../sprite-feet.js?v=09d4708e';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=a5b1cca2';
+import { countItem, removeItem } from '../inventory.js?v=a765eb41';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=dd00a956';
+import { standOnFeet } from '../sprite-feet.js?v=c0143f75';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=7fcf8043';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);

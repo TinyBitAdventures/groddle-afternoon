@@ -14,10 +14,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addItem } from '../public/js/inventory.js?v=3be7988a';
-import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=9add268f';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=7d84b65d';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=fffaacd5';
+import { addItem } from '../public/js/inventory.js?v=a765eb41';
+import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=9dcb853b';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=31d417d9';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=79b2ed6f';
 import { TRADE_TEXT } from '../public/js/trade.js?v=d868902a';
 
 const root = join(import.meta.dirname, '..');

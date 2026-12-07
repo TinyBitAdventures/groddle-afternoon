@@ -52,7 +52,7 @@
  */
 
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { getToolCondition, copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag } from '../tools.js?v=ddaa9618';
 import {
   MACHINE_ASSEMBLIES,
@@ -86,10 +86,10 @@ import {
   stillOnPickup,
   stillStopsAt,
   stillWaitsToStart,
-} from '../machines.js?v=09820459';
+} from '../machines.js?v=84a69d0d';
 import { STILL_ART_BOX, STILL_ART_CELL, stillArtFrame, stillArtState, stillSheetDef } from '../still-art.js?v=2eeb65ff';
-import { createSheetLoader } from '../sprite-sheets.js?v=1e977332';
-import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=412b5504';
+import { createSheetLoader } from '../sprite-sheets.js?v=5982a6ee';
+import { HERB_SEEDS, ITEM_TRANSFORMS, listTransformVerbs, runTransform, transformVerbCount } from '../item-transforms.js?v=84fe9b0d';
 import {
   BUREAUCRACY_ITEMS,
   HALL_STREETS,
@@ -98,12 +98,12 @@ import {
   clerkOffers,
   completePapers,
   completePapersCheck,
-} from '../bureaucracy.js?v=2154f98b';
-import { frameTexture, sourceFromUrl } from '../textures.js?v=f11bfe64';
+} from '../bureaucracy.js?v=97c8d422';
+import { frameTexture, sourceFromUrl } from '../textures.js?v=dd00a956';
 import { setMetalMakingMusic } from '../sound-moments.js?v=3c397ba9';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet } from '../sprite-feet.js?v=09d4708e';
+import { standOnFeet } from '../sprite-feet.js?v=c0143f75';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 
 export const SUPPLY_FEATURE_ID = 'supply';

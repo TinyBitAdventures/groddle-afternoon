@@ -16,7 +16,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=49394d19';
+} from './js/trant-care.js?v=6e6fe169';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -39,7 +39,7 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=f2725e45';
+} from './js/garden.js?v=b43b84de';
 import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=ddaa9618';
 import { miningGemHint } from './js/gem-hints.js?v=8de32660';
 import {
@@ -54,28 +54,28 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=67e4ac1c';
+} from './js/mining.js?v=412a569e';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=7103eabd';
+} from './js/animals.js?v=ad49479b';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=fe34691c';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=8fa29ce7';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=2c7fdbf1';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=e1b71bc0';
+} from './js/woodcutting.js?v=3368dc4e';
 import { findWorkingRookTool } from './js/rook-woods.js?v=629218c4';
 import {
   HERDKEEPING,
@@ -86,7 +86,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=a57f75c4';
+} from './js/animal-husbandry.js?v=02cbb69b';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';

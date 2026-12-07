@@ -25,7 +25,7 @@
  */
 
 import { RUBE_YARD_FILES } from './rube-yard-art.js?v=0a67d3e6';
-import { textureFromUrl } from './textures.js?v=f11bfe64';
+import { textureFromUrl } from './textures.js?v=dd00a956';
 // FLICKER: long thin strips in pieces the GPU always draws (js/wide-quads.js).
 import { wideRect } from './wide-quads.js?v=f34556e6';
 

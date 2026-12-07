@@ -37,12 +37,12 @@
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { ITEM_BASE_COSTS } from '../store-catalog.js?v=77427d57';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1e977332';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=f11bfe64';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=5982a6ee';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=dd00a956';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=0fb0847b';
-import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=b4730bcd';
+import { OVERLAY_BASE, cellRect, loadOverlayManifest, overlayAlpha, overlayFrameAt, standPlacement, trackOverlay } from '../overlay-art.js?v=35b91518';
 import {
   AWARD_ITEM,
   AWARD_LINE,

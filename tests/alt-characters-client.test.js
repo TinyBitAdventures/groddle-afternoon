@@ -17,13 +17,13 @@ import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { CHARACTER_CHANGED, CHARACTER_CHANGED_EVENT, CHARACTER_HEADER, characterHeaders, characterOf, isCharacterChanged } from '../public/js/character-guard.js?v=510034a7';
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=a0910610';
 import { createSaveSync } from '../public/js/save-store.js?v=ca8ff928';
-import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=7818bfef';
-import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=5975547c';
+import { CLOSE_OTHER_CHARACTER, createRealtimeClient } from '../public/js/realtime-client.js?v=36c9cc9e';
+import { OTHER_CHARACTER_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=71f07376';
 import { CHARACTER_COPY, FRESH_HASH, SAVE_ALERT_COPY, characterChoices, continuesAs, createRefusalText, saveAlertFor } from '../public/js/online-boot.js?v=873ce6fe';
 import { SWITCHER_COPY, STYLE as SWITCHER_STYLE, cardUrl, popoverPlace, switcherChoices } from '../public/js/character-switcher.js?v=e05b3370';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=393445d8';
 import { offlineLine, sharedOffline } from '../public/js/online-request.js?v=5fa7a635';
-import { menuRowFor } from '../public/js/ui/topbar.js?v=f64f10ac';
+import { menuRowFor } from '../public/js/ui/topbar.js?v=feccb9f4';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -31,8 +31,8 @@
  *   gameTeleporterLast.
  */
 
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=729e039a';
-import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=b22577df';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=ee1e9659';
+import { crownsMpTeleport, startCrowns } from './crowns-feature.js?v=a34d3e7d';
 
 export const GAME_TELEPORTER_FEATURE_ID = 'game-teleporter';
 export const GAME_TELEPORTER_CLASS = 'game_teleporter';

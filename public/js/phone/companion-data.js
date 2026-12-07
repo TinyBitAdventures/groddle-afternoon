@@ -20,10 +20,10 @@
  *   player's game on another device.
  */
 
-import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=a7ac9b66';
-import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=40209326';
+import { REPORT_PICTURE, base64Size, pictureSize } from '../reports.js?v=f9d5ae14';
+import { listMailboxMessages, mailSender, normalizeMailboxState } from '../mailbox.js?v=d04b8238';
 import { addedYouOnly, normalizeList } from '../buddies.js?v=1f136f8a';
-import { letterRow, normalizePlayerMailSlice } from '../player-mail.js?v=b3acac9b';
+import { letterRow, normalizePlayerMailSlice } from '../player-mail.js?v=70a21d7a';
 
 /** The player mail feature's save slice (js/features/player-mail-feature.js PLAYER_MAIL_FEATURE_ID). */
 const PLAYER_MAIL_SLICE = 'player-mail';

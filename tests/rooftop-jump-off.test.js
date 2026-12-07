@@ -9,9 +9,9 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 import { ROOF_JUMP, roofJumpStep, roofUnder } from '../public/js/rooftop.js?v=b0bc8663';
 import { QUARTER_HOUSES, lotHouseRoofLines } from '../public/js/lot-houses.js?v=4554588b';
-import { towerRoofLines } from '../public/js/home-tower.js?v=b62fa624';
-import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=2f260c87';
-import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=fcbd379a';
+import { towerRoofLines } from '../public/js/home-tower.js?v=e33a8a07';
+import { BALCONY_JUMP_TEXT } from '../public/js/balcony-jump.js?v=e21c4145';
+import { balconyJumpFeature, landedOff, _balconyJumpState, _resetBalconyJump } from '../public/js/features/balcony-jump-feature.js?v=f12422af';
 
 const G = 870;
 const ground = { id: 'ground', x1: -5000, y1: G, x2: 5000, y2: G, pc_perm: -1 };

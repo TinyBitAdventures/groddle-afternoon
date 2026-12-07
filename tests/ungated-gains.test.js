@@ -15,12 +15,12 @@ import { setMetabolicGainGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createInventory, useItem } from '../public/js/inventory.js?v=a765eb41';
 import { ITEM_VERBS, crunchIce, runItemVerb } from '../public/js/item-verbs.js?v=ecade42e';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=fe34691c';
-import { createAnimalState } from '../public/js/animals.js?v=7103eabd';
-import { performTrantCare } from '../public/js/trant-care.js?v=49394d19';
+import { createAnimalState } from '../public/js/animals.js?v=ad49479b';
+import { performTrantCare } from '../public/js/trant-care.js?v=6e6fe169';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
-import { createGarden, plantPlot, plotKey } from '../public/js/garden.js?v=f2725e45';
-import { potionTendGarden } from '../public/js/master-garden.js?v=dc2e8e7c';
+import { createGarden, plantPlot, plotKey } from '../public/js/garden.js?v=b43b84de';
+import { potionTendGarden } from '../public/js/master-garden.js?v=e745d6f7';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

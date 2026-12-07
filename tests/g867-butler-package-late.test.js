@@ -8,8 +8,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=55c39808';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=a1801dc4';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { FakeEl, Display, fakePixi } from './fake-scene.js';
 
 const VIEW = {

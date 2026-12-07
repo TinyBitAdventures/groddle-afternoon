@@ -58,11 +58,11 @@ import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=613b8153';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=99997003';
-import { hellFeature } from './hell-feature.js?v=2ded13cc';
+import { hellFeature } from './hell-feature.js?v=6beae805';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=4356662d';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=640bba85';
-import { skillTitle } from '../skill-tree.js?v=d61bb95e';
+import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=20533476';
+import { skillTitle } from '../skill-tree.js?v=e0ecb8ef';
 import { getSkillCatalog } from '../content-catalogs.js?v=dc0caf9e';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';

@@ -68,10 +68,10 @@
  * waiting, or kept when no teller was in range).
  */
 
-import { addItem, ensureItem } from '../inventory.js?v=3be7988a';
+import { addItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { isPoisoned } from '../tree-poison.js?v=faddda3f';
 import { GREEDY_ACTS, GREEDY_STREET_SPIRIT_QUEST_ID, canOfferGreedyFirst } from '../greedy-street-spirit.js?v=b0ce2437';
-import { questStatus } from '../quest-offers.js?v=f269176c';
+import { questStatus } from '../quest-offers.js?v=f5973d8e';
 import { questDoneAt } from '../quests.js?v=2f756580';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { CONVERSATIONS, TELLERS } from '../conversations-data.js?v=f11b7e02';

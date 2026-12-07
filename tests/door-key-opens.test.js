@@ -16,7 +16,7 @@ import { join } from 'node:path';
 import { DOOR_KEYS } from '../public/js/doors.js?v=b91097e9';
 import { DOOR_KEY_OPENS } from '../public/js/door-key-opens-data.js?v=f6c89a93';
 import { doorKeyIdOf, doorKeyOpensShort, doorKeyOpensText } from '../public/js/door-key-opens.js?v=4b86299e';
-import { itemInfoCard } from '../public/js/item-info.js?v=d42db8f4';
+import { itemInfoCard } from '../public/js/item-info.js?v=a7a5f84f';
 import { keyedDoors, opensWords } from '../tools/build-door-key-opens.mjs';
 
 const root = join(import.meta.dirname, '..');

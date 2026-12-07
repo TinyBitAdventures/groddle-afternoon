@@ -12,9 +12,9 @@ import { afterEach, beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=0fb0847b';
-import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
-import { FEATURES } from '../public/js/features/index.js?v=5bf78b5f';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=98856c53';
+import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
+import { FEATURES } from '../public/js/features/index.js?v=d921f173';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=b652b973';
 import {
   BADGE,
   GREETER_TEXT,

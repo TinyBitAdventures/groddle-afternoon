@@ -22,21 +22,21 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DENY, denied, gameModules, pageText, pagesUnder, pub, rel, scanModule, stripTags } from './player-copy-dev-refs.js';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
-import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=fffaacd5';
-import { ensureMakingItems } from '../public/js/making.js?v=4492a262';
-import { ensureMiningItems } from '../public/js/mining.js?v=67e4ac1c';
-import { ensureGardenItems } from '../public/js/garden.js?v=f2725e45';
-import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=8fa29ce7';
-import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=83d23dcb';
-import { ensureCubimalItems } from '../public/js/cubimals.js?v=e2411bbd';
-import { ensureHellItems } from '../public/js/hell.js?v=e64460bc';
-import { ensureFoxItems } from '../public/js/foxes.js?v=1d2f3de6';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
+import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=79b2ed6f';
+import { ensureMakingItems } from '../public/js/making.js?v=b8999dcc';
+import { ensureMiningItems } from '../public/js/mining.js?v=412a569e';
+import { ensureGardenItems } from '../public/js/garden.js?v=b43b84de';
+import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=2c7fdbf1';
+import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=cb1fcc5d';
+import { ensureCubimalItems } from '../public/js/cubimals.js?v=12e3e0e4';
+import { ensureHellItems } from '../public/js/hell.js?v=542c0e6f';
+import { ensureFoxItems } from '../public/js/foxes.js?v=99743350';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=d61bb95e';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=e0ecb8ef';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

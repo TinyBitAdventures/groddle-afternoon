@@ -26,8 +26,8 @@
 import { ITEM_CATALOG, getItemUseInfo } from '../inventory.js?v=a765eb41';
 import { parseSeasonDate } from '../seasons.js?v=7f2fd51a';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=f11bfe64';
-import { standOnFeet } from '../sprite-feet.js?v=09d4708e';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=dd00a956';
+import { standOnFeet } from '../sprite-feet.js?v=c0143f75';
 import { FALLBACK_MAX, worldArtFor } from '../world-art.js?v=0acb9489';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { energyMax, forceMetabolic } from '../metabolics.js?v=48f784bf';

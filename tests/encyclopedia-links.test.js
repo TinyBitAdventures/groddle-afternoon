@@ -25,11 +25,11 @@ import {
   encyclopediaSearchHref,
   isEncyclopediaKey,
 } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
-import { GIANTS } from '../public/js/shrines.js?v=727ff2ab';
-import { VENDOR_PROFILES } from '../public/js/vendor.js?v=0b9b7ef0';
+import { GIANTS } from '../public/js/shrines.js?v=537f5a8f';
+import { VENDOR_PROFILES } from '../public/js/vendor.js?v=79b2ed6f';
 import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=29bd7c90';
-import { MENU_ROWS } from '../public/js/ui/topbar.js?v=f64f10ac';
-import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=a390fd09';
+import { MENU_ROWS } from '../public/js/ui/topbar.js?v=feccb9f4';
+import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=5670bff7';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=0fb0847b';
 
 const here = dirname(fileURLToPath(import.meta.url));

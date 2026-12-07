@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs?v=00000000';
 import { HAS_PHP, PHP } from './php.js?v=00000000';
-import { METEOR, meteorEventOf } from '../public/js/meteor-shower.js?v=993bb538';
+import { METEOR, meteorEventOf } from '../public/js/meteor-shower.js?v=c430156e';
 import { dametimeParts } from '../public/js/game-day.js?v=1d62b128';
 import { skyPhaseWeights } from '../public/js/sky-clock.js?v=98daf61b';
 

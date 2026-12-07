@@ -37,11 +37,11 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=cf7c7b04';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=cf7c7b04';
-import { setSeasonalRecipeCheck } from '../making.js?v=6173ace5';
-import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=b43b84de';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=b43b84de';
+import { setSeasonalRecipeCheck } from '../making.js?v=b8999dcc';
+import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=c0143f75';
 
 /*
  * Each lit pumpkin's phrases are its own (pumpkin_lit_*.js this.phrases, 380-391, at most 3), kept
@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { isStandable } from '../street-model.js?v=c2032552';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=a57f75c4';
-import { emblemCostFor } from '../shrines.js?v=727ff2ab';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=02cbb69b';
+import { emblemCostFor } from '../shrines.js?v=537f5a8f';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=3aca51c6';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=87451eec';
+import { payDrop } from './drops-feature.js?v=3ed7dd38';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=26f7b21c';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -138,11 +138,11 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=fe887220';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=f11bfe64';
-import { playOverlay } from '../overlays.js?v=729e039a';
+} from '../seasons.js?v=7f2fd51a';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=dd00a956';
+import { playOverlay } from '../overlays.js?v=ee1e9659';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=cdd9bec7';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 

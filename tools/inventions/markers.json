@@ -452,6 +452,9 @@
   "public/js/eat-pick.js": {
     "remake-own: * list none); F was the remake's own and ate an apple. Now F opens the": "hotkeys-of-ours"
   },
+  "public/js/edge-reach-caps.js": {
+    "guess: sky its Glitch position covered. Measured, not guessed:": "not-an-invention"
+  },
   "public/js/enter-chooser.js": {
     "invented: * Act's choices are found (the inventions register: enter-walk-past-chip). A target with": "enter-walk-past-chip",
     "invented: * thing's name; the inventions register: chooser-lock-counts): which of a": "chooser-lock-counts",
@@ -681,7 +684,6 @@
     "ours: // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05:": "staff-house-plaque",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
-    "ours: // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are,": "meteor-shower",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
@@ -1932,7 +1934,7 @@
   },
   "public/js/sky-clock-view.js": {
     "ours: * DAY/NIGHT SKIES (#749, ours): the clock's sky drawn on a scene's own": "day-night-skies",
-    "ours: // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars": "meteor-shower"
+    "ours: // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars": "meteor-shower"
   },
   "public/js/sky-clock.js": {
     "glitch-had-none: * Glitch never changed a street's sky with the time: every": "day-night-skies",
@@ -2287,6 +2289,7 @@
   },
   "public/js/ui/street-minimap.js": {
     "ours: // RIGHTCLICK: the map is ours; only a player's dot and a signpost open a": "right-click-menus",
+    "ours: // The large drawing is ours (readbackCanvas made it): freed now, not at the": "not-an-invention",
     "ours: the door marks' icons, one per DOOR_LOOKS kind. Ours: Glitch's street": "minimap-door-kind-icons",
     "remake-own: * PURE (#463, the remake's own: Glitch's minimap showed only signposts,": "minimap-subway-stations",
     "remake-own: * PURE (G1232, #645, Austin 2026-11-24: the remake's own, as the subway entrances are):": "minimap-exit-doors",

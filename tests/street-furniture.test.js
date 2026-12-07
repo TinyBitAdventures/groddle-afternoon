@@ -49,9 +49,9 @@ import {
   writePaperNote,
 } from '../public/js/street-furniture.js?v=a1226fa6';
 import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=a1226fa6';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=6c9c5cc0';
-import { FEATURES } from '../public/js/features/index.js?v=5bf78b5f';
-import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=f4ecda82';
+import { FEATURES } from '../public/js/features/index.js?v=d921f173';
+import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

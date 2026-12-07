@@ -82,12 +82,12 @@
  * window.groddleBugReport.open('list'|'new'), .openTicket(id), .refresh() in multiplayer.
  */
 
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=a7ac9b66';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=3590cb12';
-import { PICTURE_TEXT } from '../report-pictures.js?v=656776f6';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=f9d5ae14';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=6de1c7e5';
+import { PICTURE_TEXT } from '../report-pictures.js?v=df30f8ab';
 import { canvasTransparent } from '../render-probe.js?v=ac2e88d2';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
-import { imageFailureLine } from '../textures.js?v=f11bfe64';
+import { imageFailureLine } from '../textures.js?v=dd00a956';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 

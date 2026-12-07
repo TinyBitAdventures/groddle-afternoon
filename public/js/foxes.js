@@ -15,7 +15,7 @@
  * - achievements/*foxbrusher*.js, fleet_foxer.js, fox_tourist.js
  */
 
-import { addItem, countItem, ensureItem } from './inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem } from './inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition } from './tools.js?v=ddaa9618';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';

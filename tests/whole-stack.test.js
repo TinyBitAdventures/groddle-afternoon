@@ -36,16 +36,16 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { STACK_FIELDS, isWholeBag, stackUnits, wholeStack, wholeStacks } = await import('../public/js/whole-stack.js?v=e5533b3b');
-const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=8010f5ba');
-const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=6823ce0c');
-const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=6c71b2ad');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=1e8ba38a');
-const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=ce3eea6e');
+const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=3adcb3dc');
+const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=696c5dfa');
+const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=d52bc766');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=11bfefc5');
+const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await import('../public/js/old-house-storage.js?v=f0863f8c');
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
-} = await import('../public/js/world-items.js?v=bdcea395');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=fa41adc3');
-const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=9add268f');
+} = await import('../public/js/world-items.js?v=870db708');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=21e7b063');
+const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=9dcb853b');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

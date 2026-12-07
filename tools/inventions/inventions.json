@@ -518,7 +518,7 @@
    "id": "door-drink-shared-online",
    "title": "Shared Door Drink doors online: the door shows at once, a door on a closed street still joins the chain, and nobody else sees a door open",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/features/door-drink-feature.js",
@@ -530,7 +530,8 @@
     }
    ],
    "why": "#1053 restores Glitch's one world chain (groups/portal.js), with three differences: the pour shows its door and takes its pour at once and the server's word settles or undoes it (Austin's pattern for shared acts; Glitch waited for the server); a door poured on a street closed by a street project still joins the chain (Glitch's initPortal skipped a door on a locked street; here closed roads are each player's own and the trip into one is refused); and when a player enters a door only they see it open (Glitch broadcast the door's opening and closing to the street). The realtime server (groddle-afternoon-server portals.go) also takes one pour a player every 2 s.",
-   "rows": []
+   "rows": [],
+   "ruling": "Austin 2026-12-06/07, approved in lane picks"
   },
   {
    "id": "gem-hints",
@@ -11335,7 +11336,7 @@
    "id": "ours-keepsake-words",
    "title": "The Ancestral Paperweight's Drop and Give refusals say it is Grandma's keepsake (and fits in a display box once Carry That Weight II is done) when no quest in the log needs it, instead of \"needed for a quest\"",
    "kind": "UI",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/keepsakes.js",
@@ -11351,13 +11352,14 @@
     }
    ],
    "why": "#1051: Carry That Weight II gives the Paperweight back as its reward (help_juju_bandits_2.js 48) with its quest-item tag, so a drag to the floor or Give said \"This item is needed for a quest\" with no quest left. Glitch hid Drop (juju_paperweight.js canDrop returns false: takeable_drop_conditions {state: null}, takeable.js 110-116), which the remake now does too for it and the Juju Trowel (keepsakes.js DROP_HIDDEN, as Glitch). Glitch's Give still said needed for a quest (takeable.js 235, isQuestItem before canGive); ours says \"The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.\" and adds \"It fits in a display box.\" once Part II is done (ours-sdb-display-only). While a quest of the chain is under way, put off or offered the words stay Glitch's. No Discard was added.",
-   "rows": []
+   "rows": [],
+   "ruling": "Austin 2026-12-06/07, approved in lane picks"
   },
   {
    "id": "treehouse-room",
    "title": "The treehouse room laid out again: a walk line on its deck, walls at its two doors, the door out on the right, furniture through the house's machinery, and its round wall closed over the top",
    "kind": "placement",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse.js",
@@ -11377,7 +11379,7 @@
     }
    ],
    "why": "Glitch's treehouses (inc_data_pols_prod.js, the gf01-gf09 styles on their trunks; Realty listed 65 of Groddle Forest's 613 for sale on 2011-10-01 from the Doon quarter) were one-room homes bought for 4,000 currants; the room's layout file (its template's walk lines and walls) is lost. Kept Glitch's: Tiny Speck's own treehouse_interior_01 (the round log room, its deck and the shelf under it) at its stage size, door_asset_treehouse_interior as the way out, the cabinet and trophy case it came with (bag_cabinet_treehouse_3_3, bag_trophycase_treehouse). Ours (guessed from the art and the 2011 render): the walk line on the deck at the house floor's 620, the walls (150 left by the baked-in door, 1245 right by the door out), the door out on the right where the render has it, eight 150 px furniture segments between them, no swatches, no Expand, no back yard; the sky, pines and trunk_base behind the room; past the art's straight right end (round 2, Austin: \"can we expand out the right side edge?\"), its own last columns drawn on 900 px (the wall and deck from the cut, the room under the deck behind its curved underside), as the apartment's edge is; the roof (lane treetop1206, Austin 2026-12-06: \\\"Can we finish the artwork on the top of the treehouse?\\\"): the art is cut flat at its top (the SWF's one shape is the stage's size, the FLA has no hidden layer, the 2011 render ends at the same line), so a tall window showed sky over the wall; the round wall now closes over it, fourteen of the art's own log ends (five cut from the SWF's vectors by tools/treehouse-roof) going on along the curve its top log ends lie on, the art's plain wall mirrored up from the cut under them; furniture and storage shared with the house (as a Tower floor and the apartment); the words.",
-   "ruling": "",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "Tiny Speck's own treehouse room, door and log-end art; the layout and the roof's placement are ours, nothing new was drawn.",
    "rows": [
     "G1376"
@@ -11387,7 +11389,7 @@
    "id": "treehouse-solo-test",
    "title": "QA test treehouse in solo: ?qa=treehouse grants lot 1125 of Doon Way Treehouses free in its save slice, -inside/-furnished/-quarter/-clear; the links do nothing online, and a test treehouse never goes online",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse.js",
@@ -11403,7 +11405,7 @@
     }
    ],
    "why": "Austin 2026-12-05: restore the treehouse as a third kind of home, testable in solo, not purchasable until a later release; its discovery path and price undecided. Ours: the QA links stay solo; since 2026-12-06 a treehouse is bought (treehouse-online), so the grant is a test tool only, marked qa and worth nothing when given up.",
-   "ruling": "",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "rows": [
     "G1376"
    ]
@@ -11412,7 +11414,7 @@
    "id": "treehouse-quarter-street",
    "title": "Doon Way Treehouses: a quarter of treehouse lots up in the pines (one block of seven, the 1100), a street of the index signposted from Doon Way",
    "kind": "placement",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse.js",
@@ -11436,7 +11438,7 @@
     }
    ],
    "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. One block now (cols 1, rows 1); another is a constant away. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block.",
-   "ruling": "",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
    "rows": [
     "G1376"
@@ -11446,7 +11448,7 @@
    "id": "treehouse-canopy-platforms",
    "title": "Each treehouse hangs on a porch of branch boards 400 px up a tall pine, a walk line along the boards and a vine from the forest floor to the porch's open end",
    "kind": "placement",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse-quarter.js",
@@ -11454,7 +11456,7 @@
     }
    ],
    "why": "The editor's treehouse_marker_1 (groddle1, an outline only) marks a hanging lot as a house whose branch runs into a trunk; how the hanging houses met their trees on the live streets is lost. Ours: the pine (tree_coniferous_fg_1) whose trunk runs through the house's own trunk piece, the house's door on a porch of platform_branch_boards_01_g1 400 px over the floor (its walk line traced along the boards' top), the porch running out away from the trunk, and ladder_vine_1 stacked from the floor up to the porch's open end as its ladder. Every piece is Tiny Speck's CC0 art; the arrangement is ours.",
-   "ruling": "",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "No hanging treehouse street survives to compare: Glitch's quarter streets were made at run time and their templates are lost; every piece is Tiny Speck's art.",
    "rows": [
     "G1376"
@@ -11464,7 +11466,7 @@
    "id": "treehouse-porch-drop",
    "title": "Out the treehouse door onto its porch; walk off an end and you drop to the forest floor (no fall damage), then climb the vine back up",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/features/treehouse-feature.js",
@@ -11476,7 +11478,7 @@
     }
    ],
    "why": "Austin 2026-12-05 round 2: \"Can we walk out of the treehouse and fall down?\" Ours: entering from the porch keeps it as the home's way back, so Leave puts you out on the porch up the tree; nothing stands past either end of a porch but the forest floor, so walking off drops you there through the street's own physics, with no damage (Glitch had no fall damage); the vine at the open end is the way back up (its top hands you onto the porch, street-model.js ladderTopDeck).",
-   "ruling": "",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "A way of moving, not art: nothing new was drawn and no original street with a treehouse porch survives.",
    "rows": [
     "G1376"
@@ -11486,7 +11488,7 @@
    "id": "treehouse-back-ledge",
    "title": "The treehouse's open back: past the round door a ledge of the porches' rope-tied branch boards; walk or jump off its ragged end and the apartment balcony's fall drops you under your lot on Doon Way Treehouses",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse.js",
@@ -11506,7 +11508,7 @@
     }
    ],
    "why": "Austin 2026-12-05 round 3: \"The backside of the treehouse isn't exitable. I'm thinking this should be like the apartment balcony which allows player to walk/jump out of the tree.\" The room's round door at its left end is art only (the lost yard's), so Enter there said nothing was near. Ours: no wall at the back; past the round door a ledge of the rope-tied branch boards the quarter's porches stand on (round 4, Austin: \"Use the branch boards\"; platform_branch_boards_01_g1 at 1.3x behind the room, its high middle at the deck's end, its walk line the porch line's outer half down to the ragged end about 300 px out); the round door answers Enter (Step out back, onto the ledge); out there the camera may look into the open air left of and below the room (the apartment's #854 model), whose forest falls away in rows of pines fading into a haze, two of Tiny Speck's tall pines standing up through it, rather than a flat green field; walk or jump off the end and, 360 px down, the apartment balcony's own hand-over (balcony-jump-feature handOff, travel blocks first) puts you on Doon Way Treehouses' forest floor under your lot, falling the last 160 px, with its landing thump and happy face (no damage). A refused fall puts you back on the deck. Solo only, as the treehouse is. The door on the right stays the way out to your porch.",
-   "ruling": "",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "No original to show: Glitch's treehouse room had no open back and its yard layout is lost; the ledge is Tiny Speck's own porch boards.",
    "rows": [
     "G1376"
@@ -11516,7 +11518,7 @@
    "id": "treehouse-online",
    "title": "Treehouses online: a third home beside a Quarter lot and an apartment, one each, 2,000 currants, bought at its door's For Sale board when listed today, sold back for 80%",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/features/treehouse-feature.js",
@@ -11544,7 +11546,7 @@
     }
    ],
    "why": "Austin 2026-12-06: \"Can we add the treehouses to this release?\"; one Quarter lot, one apartment and one treehouse at once; \"A price around 2,000 currants\". Glitch: a treehouse was a house bought from the Realty page or its For Sale board for 4,000 currants (inc_data_pols_prod.js gf02 cost), the familiar offering it (inc_houses.js 318-361), sold back for 80% (inc_pols.js pols_sellHouse 126-158), one house per player. Ours: the price halved, one of each kind, the Quarters' claim and release (realtime quarter.go, site Quarter.php kind treehouse), a listed lot only (treehouse-daily-listing), the house's keys open it (TREE_<id> on the realtime server), your name on its door shown or hidden apart from house and apartment.",
-   "ruling": "Austin 2026-12-06 (lane brief): small-home slot, found through a paper, daily listings each sell once, price about 2,000, reuse Quarter rules and the house's keys",
+   "ruling": "Austin 2026-12-06 (lane brief): small-home slot, found through a paper, daily listings each sell once, price about 2,000, reuse Quarter rules and the house's keys; Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "Glitch's numbers and lines are cited; the slot rule and the price are ours.",
    "rows": [
     "G1376"
@@ -11554,7 +11556,7 @@
    "id": "treehouse-daily-listing",
    "title": "Today's treehouse listing: each Groddle day 3 to 8 treehouse lots are for sale, picked the same for everyone by a hash of the day; a sold lot leaves the listing; only a listed lot can be bought",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse-listing.js",
@@ -11566,7 +11568,7 @@
     }
    ],
    "why": "Austin 2026-12-06: \"Daily listings that each sell once\", \"A few lots are listed each day (about 3 to 8, a constant), and a sold lot leaves the listing for everyone. Only a listed lot can be bought.\" Glitch listed every house for sale on its Realty page, no daily pick. Ours: FNV-1a over seed|day|street|lot ranks the lots, the realtime server (seed groddle-online) decides it online, a solo game its own (groddle-solo).",
-   "ruling": "Austin 2026-12-06 (lane brief)",
+   "ruling": "Austin 2026-12-06 (lane brief); Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "No Glitch counterpart.",
    "rows": [
     "G1376"
@@ -11576,7 +11578,7 @@
    "id": "treehouse-gazette",
    "title": "The Groddle Gazette: each Groddle day one copy lies on one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same for everyone; each player picks up one a day; it reads the day's treehouse listing (old copies marked stale); buying a treehouse needs today's copy, and without one the For Sale board and the loading card name the region it blew into",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/gazette.js",
@@ -11600,7 +11602,7 @@
     }
    ],
    "why": "Austin 2026-12-06: \"the random paper to actually acquire a treehouse and also the random place to look for the location of the random paper\". Glitch sold houses through its Realty pages and had no paper. Art: Tiny Speck's note_hint item icon (CC0).",
-   "ruling": "Austin 2026-12-06 (lane brief)",
+   "ruling": "Austin 2026-12-06 (lane brief); Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "No Glitch counterpart.",
    "rows": [
     "G1376"
@@ -11610,7 +11612,7 @@
    "id": "quarter-pets-visitor-limits",
    "title": "Someone else's released animals on a Quarter lot block: feed, incubate, naming and capture are the owner's; a visitor's pet leaves the owner's animal's mood alone, and others' animals never crowd yours",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/quarter-pets-mp.js",
@@ -11626,7 +11628,8 @@
     }
    ],
    "why": "Glitch let a visitor in a home location feed, incubate, capture (npc_piggy.js 384, 459: once in 42 game days, XP to non-owners) and name a never-named animal (include/animal_naming.js:12-18), and every act moved the one shared animal's mood and hunger. In the remake the animal's own state lives in the owner's save, out of a visitor's reach, so for v0.97 (I378, #1043, lane pets1206) visitors get the care verbs that have no owner check and pay the actor (pet, nibble, massage, milk, squeeze, each limited a day per player on the visitor's own copy) and the rest stays the owner's, as the home street's visitors already have it (yard-verbs-mp). Glitch counted every animal on a location toward its crowd (getSadnessMax), so a neighbour's herd could make yours sad and leave; here another owner's animals neither count toward nor feel a crowd on your page, and their hunger walks are their owner's, so nobody loses an animal to a neighbour's.",
-   "rows": []
+   "rows": [],
+   "ruling": "Austin 2026-12-06/07, approved in lane picks"
   },
   {
    "id": "crab-bubble-closes-out-of-reach",

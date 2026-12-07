@@ -18,17 +18,17 @@ import {
   setMetabolicLossGate,
   shiftMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=e94f2c50';
+import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=00853702';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=e64460bc';
+import { HELL_TEXT, metabolicGate, normalizeHellState } from '../public/js/hell.js?v=542c0e6f';
 import { BUTTER_UP, butterUpChicken } from '../public/js/animal-flattery.js?v=3374cf3a';
 import { SET_FREE, applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=42171963';
-import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { startAssembly, startDisassembly } from '../public/js/machines.js?v=09820459';
+import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
+import { startAssembly, startDisassembly } from '../public/js/machines.js?v=84a69d0d';
 import { createToolConditionState, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=ddaa9618';
-import { smeltMetalRocks } from '../public/js/mining.js?v=67e4ac1c';
-import { craftRecipe } from '../public/js/making.js?v=4492a262';
+import { smeltMetalRocks } from '../public/js/mining.js?v=412a569e';
+import { craftRecipe } from '../public/js/making.js?v=b8999dcc';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 
 const here = dirname(fileURLToPath(import.meta.url));

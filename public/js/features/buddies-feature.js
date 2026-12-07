@@ -66,7 +66,7 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { bindContextTrigger } from '../ui/context-menu.js?v=80c8984b';
+import { bindContextTrigger } from '../ui/context-menu.js?v=4fc8bdbd';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { BUDDY_DESTINATION_TEXT, BUDDY_DESTINATION_VERB, buddyDestination, buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import {
@@ -91,7 +91,7 @@ import {
   saveBuddySort,
   sortBuddies,
 } from '../buddies.js?v=1f136f8a';
-import { AUCTION_TEXT } from '../auctions.js?v=8fe1e111';
+import { AUCTION_TEXT } from '../auctions.js?v=acf28df8';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { PLAYER_REPORT_TEXT, playerReportView } from '../player-report.js?v=8d7e5653';
 import { openReportView } from '../note-view.js?v=e6c257ae';

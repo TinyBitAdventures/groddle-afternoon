@@ -73,7 +73,7 @@ import {
   countItem,
   ensureItem,
   ITEM_CATALOG,
-} from './inventory.js?v=3be7988a';
+} from './inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, canUseTool, toolCopyInUse, useToolCondition } from './tools.js?v=ddaa9618';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';

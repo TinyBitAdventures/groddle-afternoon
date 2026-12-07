@@ -22,12 +22,12 @@ import {
   kittyWalkAt,
   pathTime,
   walkerSpan,
-} from '../public/js/street-creatures.js?v=81310e55';
+} from '../public/js/street-creatures.js?v=3e43061b';
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES, KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
-import { CRAB_WALK } from '../public/js/crabs.js?v=52ed145a';
+import { CRAB_WALK } from '../public/js/crabs.js?v=72775728';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=bf06a8f9';
-import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=02dd872a';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=22413f52';
+import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.js?v=16bd030c';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 // A floor from 0 to 1600 at y 800, a gap, then another from 1700 to 3000.

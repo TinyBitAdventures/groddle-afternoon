@@ -12,10 +12,10 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { applyHarvestedToday, gameDayIndex, harvestAnswer, harvestedToday, optimisticHarvest, createStreetCopy, takeObjs } from '../public/js/street-objects.js?v=cd47b09b';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=b0402d9a';
+import { applyHarvestedToday, gameDayIndex, harvestAnswer, harvestedToday, optimisticHarvest, createStreetCopy, takeObjs } from '../public/js/street-objects.js?v=5eb5c53f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=22413f52';
 import { canHarvestTrant, createTrantState, harvestTrant, resolveArborologyPackage } from '../public/js/trants.js?v=cf0fe1a3';
-import { addItem } from '../public/js/inventory.js?v=3be7988a';
+import { addItem } from '../public/js/inventory.js?v=a765eb41';
 
 const ONCE = 'You can only harvest from each tree 1 time per game day.';
 

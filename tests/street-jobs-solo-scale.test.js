@@ -25,11 +25,11 @@ import {
   settlePhase,
   soloNeed,
   workCheck,
-} from '../public/js/street-jobs.js?v=37bd4a33';
+} from '../public/js/street-jobs.js?v=9b10c32d';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=c177df3e';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f2d79b3b';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=d3f3cb90';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=88d7bfdf';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
