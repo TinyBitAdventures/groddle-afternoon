@@ -2804,13 +2804,23 @@
   ]
  },
  "release": {
-  "game": "0.97.1",
+  "game": "0.98.0",
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5694,
+  "commits": 5700,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The birthday party room carries a physics delta and its own place in the street hub check"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The birthday party reads whether a trip in or out worked"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2860,26 +2870,6 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "Rule-placed Mortar Barnacles face their side of the wall and sit whole on it, off the grass"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "improve",
-    "text": "Birthday party goes online (capture on start and sign-in, never the tutorial, after a race or a room; no way back after leaving), lasts 10 minutes, gifts glow on the table top in front of the guests, a rug and floor light"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Greyving Grays sends you back to Buna Belt from the left end, not on a jump; arriving by an end is no trip back (#1019)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Gut streets hold the head and feet in every step, so nothing slides through a tube wall (#1019)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "A birthday party room an administrator can run for a player's birthday (solo preview)"
    }
   ]
  },
