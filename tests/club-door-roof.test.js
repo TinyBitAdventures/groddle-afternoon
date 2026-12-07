@@ -9,7 +9,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { CLUBHOUSE, DECKS, room, shutDoorColumn } from '../public/js/quest-rooms/clubhouse.js?v=6c731ee0';
+import { CLUBHOUSE, DECKS, room, shutDoorColumn } from '../public/js/quest-rooms/clubhouse.js?v=95b8570e';
 import { jumpApex } from '../public/js/avatar-step.js?v=8d5344ca';
 
 const { x1, x2 } = CLUBHOUSE.door;

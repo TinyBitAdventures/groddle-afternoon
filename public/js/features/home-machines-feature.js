@@ -128,14 +128,14 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { createSheetLoader } from '../sprite-sheets.js?v=8f5be1c4';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=ef8f4f7d';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=138045ca';
 import { payAltarBonus } from './machine-rooms-feature.js?v=528f0ce3';
 import { worldToScreen } from '../street-model.js?v=c2032552';
 import { nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { offlineLine } from '../online-request.js?v=5fa7a635';
 import { DRAG_DIST } from '../ui/home-builder.js?v=72ba596c';
-import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=80c8984b';
+import { LONG_PRESS_SLOP } from '../ui/context-menu.js?v=4fc8bdbd';
 import { characterOf } from '../character-guard.js?v=510034a7';
 import { askHome } from '../home-route.js?v=c847a705';
 

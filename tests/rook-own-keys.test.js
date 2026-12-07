@@ -10,7 +10,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=674f2ad0';
-import { syncKeys } from '../public/js/rook-mp.js?v=3a6ed480';
+import { syncKeys } from '../public/js/rook-mp.js?v=2619428f';
 
 /** A copy of the feature of its own (its realtime binding is module state, one per player). */
 const featureCopy = async (name) => (await import(`../public/js/features/rook-attack-feature.js?fresh=rook-own-keys-${name}`)).rookAttackFeature;

@@ -246,3 +246,45 @@ export function primeBonusLevel(bonus) {
   const b = num(bonus);
   return b >= 0.5 ? 2 : b >= 0.25 ? 1 : 0;
 }
+
+/**
+ * R71 (2026-12-06): the page learns the attack only from the server's messages, and each turn of a
+ * server clock (the herald's end, the wing beat, the stun's recovery, the clear, the primed shrine's
+ * end, an orb firing) comes as one message. A page that misses it would keep the old phase at 0:00,
+ * so once the earliest clock it counts down has run out and nothing has come `graceMs` later, it
+ * asks again (rook_sync), and again every `retryMs` while no answer comes (the server's rate limit
+ * drops an ask silently).
+ */
+export const MP_RESYNC = Object.freeze({ graceMs: 3000, retryMs: 5000 });
+
+/** The earliest server clock in an attack (this client's time), or null when it has none. */
+export function attackDeadline(a) {
+  if (!a) return null;
+  const at = [a.attackAt, a.wingBeatAt, a.recoveryAt, a.clearAt, a.primed?.until, ...(a.orbs || []).map((o) => o.fireAt)];
+  const live = at.filter((t) => Number.isFinite(t) && t > 0);
+  return live.length ? Math.min(...live) : null;
+}
+
+/** Whether the page should ask the server for its street's attack again (MP_RESYNC). */
+export function resyncDue(a, { now, askedAt = 0 }) {
+  const deadline = attackDeadline(a);
+  if (deadline == null || now < deadline + MP_RESYNC.graceMs) return false;
+  return !(askedAt > deadline && now < askedAt + MP_RESYNC.retryMs);
+}
+
+/**
+ * What a re-ask's answer shows happened in between, as the events the page missed, so it says
+ * them once (the feed line, the overlay, the Rook flying off). Wing beats are not replayed: their
+ * costs came (or not) as this player's own rook_you.
+ */
+export function missedEvents(before, after) {
+  if (!before) return [];
+  if (!after) return ['clear'];
+  const out = [];
+  const fighting = (p) => p === 'build_up' || p === 'angry';
+  if (before.phase === 'herald' && after.phase !== 'herald') out.push('attack_start');
+  if (before.phase === 'stunned' && fighting(after.phase)) out.push('stun_recovery');
+  if (after.phase === 'angry' && (after.angryState === 'angry2' || after.angryState === 'angry3') && after.angryState !== before.angryState) out.push(after.angryState);
+  if (after.phase === 'departed' && before.phase !== 'departed') out.push('depart');
+  return out;
+}

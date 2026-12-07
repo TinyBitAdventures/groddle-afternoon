@@ -114,6 +114,8 @@ import {
   MP_ROOK,
   MP_ROOK_TEXT,
   attackFromServer,
+  missedEvents,
+  resyncDue,
   attacksFromServer,
   offerAllowed,
   orbOf,
@@ -124,7 +126,7 @@ import {
   strikeDamage as mpStrikeDamage,
   syncKeys,
   syncObjs,
-} from '../rook-mp.js?v=3a6ed480';
+} from '../rook-mp.js?v=2619428f';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { migrateClassValue } from '../tools.js?v=4fd24b95';
@@ -2491,7 +2493,7 @@ function mpBind(engine) {
   if (mp) return mp;
   const client = engine.query?.('realtimeClient');
   if (!client) return null;
-  mp = { client, street: '', synced: '', snapped: '', syncAt: 0, attack: null, slot: { rooked: {}, pendingBeats: 0 }, arts: new Map(), lastYou: '', world: [] };
+  mp = { client, street: '', synced: '', snapped: '', syncAt: 0, askedAt: 0, reasked: false, attack: null, slot: { rooked: {}, pendingBeats: 0 }, arts: new Map(), lastYou: '', world: [] };
   // An MP save never runs a local attack (older saves may hold one from before the server owned them).
   save.active = null;
   client.on('msg:rook', (msg) => mpOnRook(engineRef || engine, msg));
@@ -2515,6 +2517,7 @@ function mpBind(engine) {
     }
     mp.synced = '';
     mp.snapped = '';
+    mp.reasked = false;
   });
   if (client.state === 'online') client.send('rook_attacks', {});
   client.on('roster', ({ street }) => {
@@ -2543,6 +2546,8 @@ function mpLeaveStreet(engine) {
   mp.street = '';
   mp.synced = '';
   mp.snapped = '';
+  mp.askedAt = 0;
+  mp.reasked = false;
   for (const h of primed?.art || []) h.stop();
   primed = null;
 }
@@ -2561,6 +2566,13 @@ function mpTick(engine, t) {
   if (!mp.synced && mp.client.state === 'online' && mp.client.street === street && t >= mp.syncAt) {
     const entries = rookableTargets(engine);
     if (mp.client.send('rook_sync', { keys: syncKeys(entries), objs: syncObjs(entries) })) mp.synced = street;
+  } else if (mp.synced === street && mp.client.state === 'online' && resyncDue(mp.attack, { now: now(), askedAt: mp.askedAt })) {
+    // R71: a server clock this page counts down ran out and its message never came: ask again.
+    const entries = rookableTargets(engine);
+    if (mp.client.send('rook_sync', { keys: syncKeys(entries), objs: syncObjs(entries) })) {
+      mp.askedAt = now();
+      mp.reasked = true;
+    }
   }
   mpSyncPrimed(engine);
 }
@@ -2594,7 +2606,11 @@ function mpOnRook(engine, msg) {
   mp.attack = attackFromServer(msg.attack, msg.street, t);
   mp.slot.rooked = rookedFromServer(msg.rooked);
   const a = mp.attack;
-  if (msg.snap) {
+  if (msg.snap && mp.reasked) {
+    // R71: the answer to a re-ask is not an arrival; say once what the missed messages would have.
+    mp.reasked = false;
+    for (const type of missedEvents(before, a)) mpEvent(engine, a, { type });
+  } else if (msg.snap) {
     mp.snapped = msg.street;
     // onPlayerEnterRooked (inc_rook.js 628-655): the ROOK ATTACK! overlay and the music for an arrival.
     if (a && rookPresent(a) && a.phase !== 'dead' && a.phase !== 'departed') {
@@ -2921,6 +2937,8 @@ function mpOrbPackVerbs(engine) {
     label: 'Stun attack',
     enabled: gate.ok,
     reason: gate.ok ? '' : gate.reason,
+    // R71: a refused stun says why on the card at once, not only under the pointer.
+    showReason: !gate.ok,
     tooltip: ROOK_TEXT.stunTooltip.replace('$energy_cost', String(costOf(ROOK_SOURCE.stunEnergy, { armor: armored() }))),
     primary: true,
   }];
