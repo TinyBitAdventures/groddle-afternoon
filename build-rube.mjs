@@ -16,6 +16,9 @@
  *          remake's Rube only gives items it can draw.
  *
  * Run from spike root:  node build-rube.mjs
+ *                       node build-rube.mjs --check   exit 1 when the file is stale (report #669: new
+ *                                                     icons, the three philosopher dolls' among them,
+ *                                                     sat unoffered behind a stale `art: false`)
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -70,5 +73,14 @@ const counts = {
   withArt: Object.values(items).filter((i) => i.art).length,
   missingFile: skipped,
 };
-writeFileSync(OUT, `${JSON.stringify({ generator: 'build-rube.mjs', source: 'GameServerJS items/catalog.js + items/*.js', counts, items })}\n`);
-console.log(`wrote ${OUT}`, counts);
+const text = `${JSON.stringify({ generator: 'build-rube.mjs', source: 'GameServerJS items/catalog.js + items/*.js', counts, items })}\n`;
+if (process.argv.includes('--check')) {
+  if (!existsSync(OUT) || readFileSync(OUT, 'utf8') !== text) {
+    console.error(`${OUT} is stale: run node build-rube.mjs`);
+    process.exit(1);
+  }
+  console.log('ok: rube-catalog.json is current', counts);
+} else {
+  writeFileSync(OUT, text);
+  console.log(`wrote ${OUT}`, counts);
+}

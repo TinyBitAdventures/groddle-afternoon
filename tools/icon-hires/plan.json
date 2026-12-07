@@ -340,6 +340,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/harvestable_resources/dirt_pile/dirt_pile.swf",
   "seed": true
  },
+ "doll_ayn_rand": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/doll/doll_ayn_rand/doll_ayn_rand.swf",
+  "seed": true
+ },
  "doll_nietzsche": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/doll/doll_nietzsche/doll_nietzsche.swf",
   "oga": "~/Documents/glitch-audit/opengameart/extracted_g174/glitch-assets/doll_nietzsche/doll_nietzsche__x1_1_png_1354832575.png"

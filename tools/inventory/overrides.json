@@ -1176,8 +1176,18 @@
     "mpHow": "In multiplayer, the 13 players who give the most to a shared Feat each get one."
   },
   "item:doll_ayn_rand": {
-    "status": "excluded",
-    "reason": "no source in GSJS or eleven-gsjs; the only copy sits on LDOU1UON87E3K2T 'uutiif', a staff WIP street in Fernando's hub beside other one-off staff items (Dusty Stick, icons, the Stoot doll): a staff or web-side handout",
+    "status": "source",
+    "reason": "how: A summoned Rube may offer one: drink an Essence of Rubeweed to call him, and carry something worth 1,500 currants or more; each offer has a small chance of being a doll (js/rube.js:235 makeRubeOffer) | report #669: items/doll_ayn_rand.js canRubeOffer (defined by doll: rube.was_summoned && is_chance(0.10) and a pack item worth 1,500+ that is not no_rube); npc_rube.js makeOffer walks items/catalog.js (298-300 list the three dolls) and npc_rube.js:648 sets was_summoned under the rube_lure buff. Players had it from two ways: staff handed some out at the end of the beta (Jebus905's 2011-09-14 snap: 'Bees!' (Staff) gives one, research/community-2026-11-22/flickr/jebus905) and the Rube offered it (forum 24199 snap 'I'll give you an Ayn Rand Doll for one of your Juicy Kidneys', research/community-2026-11-22/glitch-forum-linked/general_24199_JdZv1.jpg). The earlier 'no source in GSJS' reading missed canRubeOffer. Pull string speaks its getQuotes (js/dolls.js, tools/dolls/build.mjs).",
+    "register": "G125"
+  },
+  "item:doll_nietzsche": {
+    "status": "source",
+    "reason": "how: A summoned Rube may offer one: drink an Essence of Rubeweed to call him, and carry something worth 1,500 currants or more; each offer has a small chance of being a doll (js/rube.js:235 makeRubeOffer) | report #669: items/doll_nietzsche.js canRubeOffer (defined by doll: rube.was_summoned && is_chance(0.10) and a pack item worth 1,500+ that is not no_rube); npc_rube.js makeOffer walks items/catalog.js (298-300 list the three dolls) and npc_rube.js:648 sets was_summoned under the rube_lure buff. Seen in players' Toys lists in 2012 (research/community-2026-11-22/flickr/reelasitgets/8245589365_toys-1.jpg). Pull string speaks its getQuotes (js/dolls.js, tools/dolls/build.mjs).",
+    "register": "G125"
+  },
+  "item:doll_wittgenstein": {
+    "status": "source",
+    "reason": "how: A summoned Rube may offer one: drink an Essence of Rubeweed to call him, and carry something worth 1,500 currants or more; each offer has a small chance of being a doll (js/rube.js:235 makeRubeOffer) | report #669: items/doll_wittgenstein.js canRubeOffer (defined by doll: rube.was_summoned && is_chance(0.10) and a pack item worth 1,500+ that is not no_rube); npc_rube.js makeOffer walks items/catalog.js (298-300 list the three dolls) and npc_rube.js:648 sets was_summoned under the rube_lure buff. Seen in players' Toys lists in 2012 (research/community-2026-11-22/flickr/reelasitgets/8245589317_toys-2.jpg). Pull string speaks its getQuotes (js/dolls.js, tools/dolls/build.mjs).",
     "register": "G125"
   },
   "item:dusty_stick": {

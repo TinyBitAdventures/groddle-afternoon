@@ -94,14 +94,14 @@ describe('where each give class comes from (tools/build-item-sources.mjs)', () =
       emblem_alph: ['other'], // Alph's shrine as the favor fills (js/features/giant-icons-feature.js)
       rooster_plume: ['other'], // the Toy Vendor on Pot Luck Day (js/pot-luck.js, js/seasons.js)
       million_currant_trophy: ['sold'], // the Toy Vendor (js/store-catalog.js); total_quantity 0 is unlimited stock, not sold out
+      doll_ayn_rand: ['other'], // #669: a summoned Rube's offer (items/doll_ayn_rand.js canRubeOffer, js/rube.js makeRubeOffer)
+      doll_nietzsche: ['other'], // #669: the same Rube offer
     };
     for (const [c, src] of Object.entries(can)) {
       assert.equal(items[c].ok, 1, c);
       for (const k of src) assert.ok(items[c].src.includes(k), `${c}: ${k}`);
     }
     const adminOnly = {
-      doll_nietzsche: WHY.unbuilt_original, // the Rube never offers it (rube-catalog art false, js/rube.js makeRubeOffer)
-      doll_ayn_rand: WHY.excluded, // a staff handout; the Rube never offers it either
       seed_strawberry: WHY.unbuilt_original, // in no seed catalog (js/garden.js SEED_CATALOG)
       fuelmaker_engine: WHY.excluded, // tagged deleted; no recipe, store or drop
       artifact_butterlfy_hair_clip_piece1: WHY.excluded, // Tiny Speck's misspelt duplicate; the real piece drops

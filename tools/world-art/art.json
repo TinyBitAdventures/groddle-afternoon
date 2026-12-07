@@ -3707,6 +3707,18 @@
    }
   }
  },
+ "doll_ayn_rand": {
+  "sha": "b58b85622a722a0d",
+  "swf": "misc/doll/doll_ayn_rand/doll_ayn_rand.swf",
+  "states": {
+   "1": {
+    "w": 51,
+    "h": 54,
+    "dx": 0,
+    "lift": 0
+   }
+  }
+ },
  "doll_nietzsche": {
   "sha": "e186eb4b7b4a6e57",
   "swf": "misc/doll/doll_nietzsche/doll_nietzsche.swf",

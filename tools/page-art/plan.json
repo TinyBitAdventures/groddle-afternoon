@@ -3744,6 +3744,9 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/divine_crepes/divine_crepes.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/doll_ayn_rand.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/doll/doll_ayn_rand/doll_ayn_rand.swf"
+ },
  "assets/sprites/icons/doll_nietzsche.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/doll/doll_nietzsche/doll_nietzsche.swf"
  },

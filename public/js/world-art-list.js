@@ -204,6 +204,7 @@ export const WORLD_ART = Object.freeze({
   "dice": { "1": [26, 20] },
   "dice_12sided": { "1": [70, 71] },
   "divine_crepes": { "1": [58, 20], "2": [58, 25], "3": [58, 29], "4": [58, 33] },
+  "doll_ayn_rand": { "1": [51, 54] },
   "doll_nietzsche": { "1": [57, 53] },
   "doll_wittgenstein": { "1": [51, 53] },
   "door_key_1": { "1": [39, 17] },
