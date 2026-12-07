@@ -26,9 +26,10 @@ describe('Classic pack keys', () => {
     assert.deepEqual(['ArrowLeft', 'a', 'ArrowRight', 'D', 'ArrowUp', 'w', 'ArrowDown', 's', 'Escape', 'b', 'Enter'].map(packKey), ['prev', 'prev', 'next', 'next', 'in', 'in', 'out', 'out', 'leave', null, null]);
   });
 
-  it('the other slots dim round the focused one; no slide-down (the tray sits over the row)', () => {
+  it('the other slots dim round the focused one; the slide-down is the band\'s padding (I380), not a transform', () => {
     const css = readFileSync(join(root, 'public/css/classic.css'), 'utf8');
     assert.match(css, /\.pack-bar\.is-classic-focus \.pack-slot:not\(:focus\):not\(:focus-within\) \{ opacity: 0\.5; \}/);
     assert.doesNotMatch(css, /pack-bag\.is-open\) \.pack-row \{ transform/);
+    assert.match(css, /#pack-bar:not\(\[data-hb-dock\]\):has\(> \.pack-bag-row:not\(\[hidden\]\)\) \{ padding-top: calc\(72 \* var\(--cu\)\); \}/);
   });
 });

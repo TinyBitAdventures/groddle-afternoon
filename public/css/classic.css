@@ -1145,6 +1145,75 @@
   color: var(--c-classic-text);
   font-family: var(--font-classic-body);
 }
+/* I380 (Austin 2026-12-07), restored from the 2012 client: the open bag's row sits inside the pack band, never
+   over the world. The client put the bag's slots in the band's top slot row, at margin_top 10 less its
+   4 px padding, and slid the 16 pack slots down to y 72 (_h) in .3 s easeInCubic; both rows fit in the
+   132 band (PackDisplayManager.as 63, 87, 1131-1145, closeContainer 1178; PackContainerView.as 35, 221).
+   One row of slots, the head (name, fill, Options, close) beside them on the right as a label box of 80
+   (PackDisplayManager.as 55) that gives way to the slots on a narrow view, down to its two buttons. The
+   sort line (the bag's strip shows the sort) and the empty note (the empty slots show) have no room here.
+   Decoration Mode's docked pack (data-hb-dock) keeps its tray over the tabs. */
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) { transition: padding-top 0.3s cubic-bezier(0.55, 0.055, 0.675, 0.19); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]):has(> .pack-bag-row:not([hidden])) { padding-top: calc(72 * var(--cu)); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row:not([hidden]) {
+  top: calc(6 * var(--cu));
+  bottom: auto;
+  display: flex;
+  align-items: stretch;
+  gap: calc(4 * var(--cu));
+  width: max-content;
+  max-width: calc(100% - 16px);
+  padding: calc(4 * var(--cu));
+  animation: none;
+}
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-slots.pack-bag-slots {
+  display: grid;
+  flex: 0 1 auto;
+  min-width: 0;
+  grid-template-columns: none;
+  grid-template-rows: calc(53 * var(--cu));
+  grid-auto-flow: column;
+  grid-auto-columns: calc(51 * var(--cu));
+  gap: calc(4 * var(--cu));
+  /* A view under about 960 wide scrolls the row sideways; the tray's padding moves inside the scroller,
+     so a slot's focus ring and drop glow are not cut off. */
+  margin: calc(-4 * var(--cu)) 0 calc(-4 * var(--cu)) calc(-4 * var(--cu));
+  padding: calc(4 * var(--cu));
+  overflow: auto hidden;
+  scrollbar-width: none;
+}
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head {
+  order: 1;
+  flex: 0 100 calc(80 * var(--cu));
+  min-width: calc(48 * var(--cu));
+  display: grid;
+  grid-template: "name name" auto "fill fill" auto "opt close" 1fr / 1fr 1fr;
+  align-items: end;
+  gap: 0 calc(2 * var(--cu));
+  padding: 0 0 0 calc(2 * var(--cu));
+  color: var(--c-classic-title);
+  font: 800 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-title);
+}
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head > :is(img, .pack-bag-head-pic) { display: none; }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head strong { grid-area: name; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head span { grid-area: fill; color: var(--c-classic-count); font: 700 var(--fs-classic-count)/var(--lh-snug) var(--font-classic-count); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head :is(.pack-bag-options, .pack-bag-close) {
+  width: calc(22 * var(--cu));
+  height: calc(22 * var(--cu));
+  justify-self: start;
+  border-radius: 4px;
+  background: var(--c-classic-page);
+  box-shadow: 0 0 0 1px var(--c-classic-slot-ring);
+  color: var(--c-classic-tab-off);
+}
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head .pack-bag-options { grid-area: opt; }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head .pack-bag-close { grid-area: close; color: var(--c-classic-close); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head :is(.pack-bag-options, .pack-bag-close):hover { background: var(--c-classic-panel); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row .pack-bag-head :is(.pack-bag-options, .pack-bag-close) svg { width: calc(14 * var(--cu)); height: calc(14 * var(--cu)); }
+:root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) > .pack-bag-row :is(.pack-bag-sort-line, .pack-bag-empty) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui="classic"]:not(.stage-pinned) #game-root #pack-bar:not([data-hb-dock]) { transition: none; }
+}
 /* The count, the pager and search as small page-colour controls; the help line has no original. */
 :root[data-ui="classic"] #game-root .pack-count { color: var(--c-classic-tab-off); font: 800 var(--fs-classic-body)/var(--lh-none) var(--font-classic-title); }
 :root[data-ui="classic"] #game-root .pack-pager,
@@ -1707,7 +1776,7 @@
 
 /* == The pack's keyboard (classic-spec spec §8; PackDisplayManager.as 247-577; js/classic/classic-pack.js):
    with a slot focused the others dim to .5 round its #53e5ff ring. The client's slide-down when a bag
-   opens is left out: PACK's open bag is a tray over the row, so sliding the row would part them. */
+   opens is the open bag's row in the band (I380, with .pack-bag-row above). */
 :root[data-ui="classic"] #game-root .pack-bar.is-classic-focus .pack-slot:not(:focus):not(:focus-within) { opacity: 0.5; }
 
 /* == Chat type and colour (phase D). The lost sheet held the sizes; these are measured off

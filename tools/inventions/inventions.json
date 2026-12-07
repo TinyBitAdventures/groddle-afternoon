@@ -8258,7 +8258,7 @@
   },
   {
    "id": "bag-tray-two-rows",
-   "title": "An open bag shows as a tray of up to 8 columns (two rows of 8 for a 16-slot bag) floating above the pack, not Glitch's one row in the pack area",
+   "title": "An open bag shows as a tray of up to 8 columns (two rows of 8 for a 16-slot bag) floating above the pack in Modern; Classic has Glitch's one row inside the pack strip again (I380)",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -8267,8 +8267,8 @@
      "symbol": "trayColumns"
     }
    ],
-   "why": "In Glitch an open bag was one row inside the pack area and never covered the street. The remake opens a bag as a tray of at most 8 columns above the pack row, so a 16-slot bag is two rows of 8 (fewer columns on narrow screens, #635), clear of side sheets and the Social drawer (#804).",
-   "ruling": "Austin 2026-11-29 (report #804): keep two rows of 8, recorded as ours; one row of 16 was built and dropped",
+   "why": "In Glitch an open bag was one row inside the pack area and never covered the street. The remake opens a bag as a tray of at most 8 columns above the pack row, so a 16-slot bag is two rows of 8 (fewer columns on narrow screens, #635), clear of side sheets and the Social drawer (#804). Classic restores Glitch's way (I380): the open bag is one row at the top of the 132 px pack strip, the 16 pack slots slide down a row under it, so it never covers the game or a window (glitch-client PackDisplayManager.as 63, 87, 1131-1145, 1178; css/classic.css #pack-bar :has(> .pack-bag-row)). Modern keeps the tray.",
+   "ruling": "Austin 2026-11-29 (report #804): keep two rows of 8, recorded as ours; one row of 16 was built and dropped; Austin 2026-12-07 (I380): in Classic, restored from Glitch, the open bag's row inside the pack strip; Modern unchanged",
    "rows": []
   },
   {
