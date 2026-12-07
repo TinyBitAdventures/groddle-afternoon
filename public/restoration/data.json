@@ -2808,7 +2808,7 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5667,
+  "commits": 5671,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2920,16 +2920,6 @@
     "date": "2026-12-07",
     "kind": "improve",
     "text": "The Rube only offers items the game can use"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "The Ayn Rand Doll, and the Rube offers the three philosopher dolls again when you call him"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Every furniture item's encyclopedia page lists its styles, with each style's picture, name and price"
    }
   ]
  },
