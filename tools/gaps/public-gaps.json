@@ -9834,6 +9834,113 @@
       "commits": [
         "game:6877a6d66a7"
       ]
+    },
+    {
+      "id": "F488",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A treehouse could show the house's display boxes, Note Poles and piles when you were online.",
+      "report": 1064,
+      "commits": [
+        "game:9cf29e63458"
+      ]
+    },
+    {
+      "id": "F489",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "After a graphics card reset, lamp-lit furniture and walls could turn white until a reload.",
+      "report": 1065,
+      "commits": [
+        "game:c32372f04ad"
+      ]
+    },
+    {
+      "id": "F490",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Treehouse porches were walked below the branch boards, and the owner's name had no plank.",
+      "report": 1060,
+      "commits": [
+        "game:90145ad89ef",
+        "game:c4e2d3df7f3",
+        "game:8c3305f6cf6",
+        "game:7fbac1ecf6c"
+      ]
+    },
+    {
+      "id": "F491",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Entering a Tower from its roof landed on the ground floor instead of under the hatch.",
+      "report": 1063,
+      "commits": [
+        "game:94c7294576b"
+      ]
+    },
+    {
+      "id": "F492",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Cubimals and copies with words could not go in a display box.",
+      "report": 1055,
+      "commits": [
+        "game:12ac30da4de",
+        "game:b8be1c16786",
+        "server:d0da860",
+        "site:32566b6"
+      ]
+    },
+    {
+      "id": "F493",
+      "area": "Trees and gardens",
+      "show": "fixing",
+      "text": "Clearing a dead tree or digging a Patch did not say what it gave.",
+      "report": 1056,
+      "commits": [
+        "game:df0361a8478"
+      ]
+    },
+    {
+      "id": "F494",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "The Magic Rock on a home street could not be clicked while Build a Tower ran.",
+      "report": 1057,
+      "commits": [
+        "game:f60fc08f8c5"
+      ]
+    },
+    {
+      "id": "F495",
+      "area": "Levels and imagination",
+      "show": "fixing",
+      "text": "Stacked upgrade cards showed a sum of purchases instead of the stat you have.",
+      "report": 1058,
+      "commits": [
+        "game:c7f9857a962"
+      ]
+    },
+    {
+      "id": "F496",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Gut tube walls could be slid through with gravity flipped, and Greyving Grays sent you back on a jump.",
+      "report": 1019,
+      "commits": [
+        "game:9c2dbfcba61",
+        "game:9ff3d74a15b"
+      ]
+    },
+    {
+      "id": "F497",
+      "area": "Mining and tools",
+      "show": "fixing",
+      "text": "Placed Mortar Barnacles could face the wrong way or sit in the grass.",
+      "report": 1062,
+      "commits": [
+        "game:da0c6ea4e1a"
+      ]
     }
   ]
 }

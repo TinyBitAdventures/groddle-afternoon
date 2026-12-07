@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.98.0",
+      "date": "2026-12-07",
+      "lines": [
+        "Doon Way Treehouses has two new blocks, 1200 and 1300, and every empty treehouse is for sale at any time.",
+        "A Groddle Gazette never goes stale: any copy buys a treehouse, and buying uses it up.",
+        "Birthday parties: everyone online can be invited into a party room, with a gift for each guest.",
+        "Treehouses show your name on a plank, and you walk on top of the branch boards outside.",
+        "Display boxes take Cubimals and copies with words, and treehouses no longer show the house's boxes."
+      ]
+    },
+    {
       "version": "v0.97.1",
       "date": "2026-12-07",
       "lines": [
@@ -199,17 +210,6 @@
         "Pack and bag slots stay put, as in Glitch: a gap stays where a bag or stack left.",
         "Animal machines and Magic Sticks work in your house and back yard too, and machines can stand in the yard.",
         "Symphonious Maximus plays its music, a note for every star and drums in its glow orbs."
-      ]
-    },
-    {
-      "version": "v0.81.0",
-      "date": "2026-11-28",
-      "lines": [
-        "Stand on the tables, chairs, beds and shelves in your house.",
-        "Other players play their idle animations on your screen.",
-        "Skipped the tutorial? The Magic Rock can send you back to Gentle Island to finish it.",
-        "A house that stops loading fills itself in, no reload needed.",
-        "Friends going on and off quickly no longer flood you with notices."
       ]
     }
   ]

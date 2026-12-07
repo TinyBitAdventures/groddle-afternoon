@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.97.1",
+  "release": "v0.98.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -42,7 +42,7 @@
     "fixing": 3,
     "known": 29,
     "unreleased": 0,
-    "fixed": 974,
+    "fixed": 984,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -1127,6 +1127,13 @@
           "report": 1019,
           "state": "fixed",
           "version": "v0.97.0"
+        },
+        {
+          "id": "F496",
+          "text": "Gut tube walls could be slid through with gravity flipped, and Greyving Grays sent you back on a jump.",
+          "report": 1019,
+          "state": "fixed",
+          "version": "v0.98.0"
         }
       ]
     },
@@ -2559,6 +2566,41 @@
           "version": "v0.97.0"
         },
         {
+          "id": "F488",
+          "text": "A treehouse could show the house's display boxes, Note Poles and piles when you were online.",
+          "report": 1064,
+          "state": "fixed",
+          "version": "v0.98.0"
+        },
+        {
+          "id": "F490",
+          "text": "Treehouse porches were walked below the branch boards, and the owner's name had no plank.",
+          "report": 1060,
+          "state": "fixed",
+          "version": "v0.98.0"
+        },
+        {
+          "id": "F491",
+          "text": "Entering a Tower from its roof landed on the ground floor instead of under the hatch.",
+          "report": 1063,
+          "state": "fixed",
+          "version": "v0.98.0"
+        },
+        {
+          "id": "F492",
+          "text": "Cubimals and copies with words could not go in a display box.",
+          "report": 1055,
+          "state": "fixed",
+          "version": "v0.98.0"
+        },
+        {
+          "id": "F494",
+          "text": "The Magic Rock on a home street could not be clicked while Build a Tower ran.",
+          "report": 1057,
+          "state": "fixed",
+          "version": "v0.98.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2833,6 +2875,13 @@
           "report": 972,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F497",
+          "text": "Placed Mortar Barnacles could face the wrong way or sit in the grass.",
+          "report": 1062,
+          "state": "fixed",
+          "version": "v0.98.0"
         }
       ]
     },
@@ -2873,6 +2922,13 @@
           "text": "Trants showed the wrong growth and fruit, and a street tree flashed full after each harvest.",
           "state": "fixed",
           "version": "v0.78.0"
+        },
+        {
+          "id": "F493",
+          "text": "Clearing a dead tree or digging a Patch did not say what it gave.",
+          "report": 1056,
+          "state": "fixed",
+          "version": "v0.98.0"
         }
       ]
     },
@@ -3250,6 +3306,13 @@
           "report": 978,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F495",
+          "text": "Stacked upgrade cards showed a sum of purchases instead of the stat you have.",
+          "report": 1058,
+          "state": "fixed",
+          "version": "v0.98.0"
         }
       ]
     },
@@ -6411,6 +6474,13 @@
           "report": 1000,
           "state": "fixed",
           "version": "v0.97.0"
+        },
+        {
+          "id": "F489",
+          "text": "After a graphics card reset, lamp-lit furniture and walls could turn white until a reload.",
+          "report": 1065,
+          "state": "fixed",
+          "version": "v0.98.0"
         }
       ]
     },
