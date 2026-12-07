@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent } from '../public/js/features/birthday-party-feature.js?v=0966f0a4';
+import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent } from '../public/js/features/birthday-party-feature.js?v=08a75d79';
 import { BDAY_TSID } from '../public/js/birthday-party.js?v=1724ceee';
 
 const STREET = 'PARTY_00000000000000AB';

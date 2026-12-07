@@ -596,6 +596,10 @@ function ensureMp(engine) {
   const client = engine.query?.('realtimeClient');
   if (!client?.on) return null;
   mp = { client, unsub: [], capture: false };
+  // QA (the two-player check): &bdayautoplay=gift|leave runs once the page is in the room, after
+  // &bdayautowait=<seconds>; every take and the leave still go through the server.
+  const mode = engine.param?.('bdayautoplay');
+  if (mode && !autoplay) autoplay = { mode, at: 0, wait: Number(engine.param('bdayautowait')) || 1.5 };
   const on = (kind, fn) => mp.unsub.push(client.on(kind, fn));
   on('msg:bday_event', (msg) => applyServerEvent(engine, msg));
   on('msg:bday_gift_refused', (msg) => {
@@ -657,7 +661,7 @@ function startQa(engine) {
 function stepAutoplay(engine, now) {
   if (!autoplay || !here(engine) || !ev) return;
   if (!autoplay.at) {
-    autoplay.at = now + 1500;
+    autoplay.at = now + (autoplay.wait || 1.5) * 1000;
     return;
   }
   if (now < autoplay.at) return;
