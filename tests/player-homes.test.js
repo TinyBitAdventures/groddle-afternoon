@@ -73,3 +73,57 @@ describe('the site keeps a layout whatever the house (src/HomeLayout.php)', { sk
     assert.equal(out.notText.error, 'groddle_home_layout:400');
   });
 });
+
+describe('the homes section: a card per home, outsides only, hidden ones left out (src/PlayerHomes.php)', { skip: skipWithoutSite }, () => {
+  const out = noEngine ? null : runFixture('player-homes.php');
+  const kinds = (list) => list.map((h) => `${h.kind}${h.hidden ? ':hidden' : ''}`);
+
+  it('a visitor sees the homes whose name shows; the owner sees every one, the hidden one marked (php)', { skip: noEngine }, () => {
+    if (!out) return;
+    assert.deepEqual(kinds(out.visitor), ['lot', 'treehouse'], 'the hidden apartment and a lot the build no longer has are left out');
+    assert.deepEqual(kinds(out.owner), ['lot', 'apartment:hidden', 'treehouse']);
+    assert.equal(out.owner[0].lotName, 'Pine Rest');
+    assert.doesNotMatch(out.visitorHtml, /data-home="apartment"|Gregarious/);
+    assert.match(out.ownerHtml, /data-home="apartment" data-hidden=""[^>]*><h3 id="ph-apartment">Apartment<\/h3><p class="ph-where">Apartment 110, Gregarious Towers, floor 1<\/p><p class="ph-hidden">Only you see this card\./);
+  });
+
+  it('draws each outside from the game\'s own art: the street, the lot\'s house, the hall door, the treehouse on its lot (php)', { skip: noEngine }, () => {
+    if (!out) return;
+    const html = out.visitorHtml;
+    assert.match(html, /<h2 id="profile-home">Zz &lt;b&gt;Owner&lt;\/b&gt;'s homes<\/h2>/);
+    assert.match(html, /<article class="ph-card ph-card-wide" data-home="house"[^>]*><h3 id="ph-house">House<\/h3><p class="ph-where">Meadow House on Zz &lt;b&gt;Owner&lt;\/b&gt;&#039;s home street<\/p>/);
+    assert.match(html, /data-home="tower"[^>]*><h3 id="ph-tower">Tower<\/h3><p class="ph-where">Spire · Tower · 4 floors<\/p>\n\s*<figure class="profile-home">TOWER<\/figure>/);
+    // The lot's house is the lot's deco when the owner's house style is the lot's own house.
+    assert.match(html, /<p class="ph-where">Lot 1105, Mien Evoke Quarter, 1100 block · Pine Rest<\/p>\n\s*<div class="ph-pic ph-pic-lot"><img class="ph-art ph-house" src="\/assets\/decos\/groddle\/door_asset_house_medium_04\.webp" alt=""/);
+    assert.match(html, /src="\/assets\/decos\/groddle\/door_asset_treehouse_01\.webp" srcset="[^"]+door_asset_treehouse_01@1\.5x\.webp 1\.5x"/, 'a twin only where it ships');
+    assert.match(out.ownerHtml, /<span class="ph-door"><img class="ph-art ph-door-art" src="\/assets\/decos\/groddle\/door_asset_apartment_pol\.webp" alt=""[^>]*\/><span class="ph-door-no" aria-hidden="true">110<\/span><\/span>/);
+    assert.doesNotMatch(out.ownerHtml, /door_asset_apartment_pol@1\.5x/, 'no twin named that is not there');
+    for (const h of [html, out.ownerHtml, out.bareHtml]) {
+      assert.doesNotMatch(h, /—/, 'no em-dashes');
+      assert.doesNotMatch(h, /interior|apartment_room|inside/i, 'never a room inside');
+    }
+    assert.doesNotMatch(out.bareHtml, /data-home="(?!house)/, 'only the house when nothing else is held');
+  });
+
+  it('the Tower card is the home street seen through a narrower view centred on the Tower (php)', { skip: noEngine }, () => {
+    if (!out) return;
+    assert.equal(out.spotOf, 1);
+    assert.equal(out.spotOfNone, null);
+    assert.deepEqual([out.focused.w, out.focused.cx], [760, 1770]);
+    assert.deepEqual([out.focusedEnd.w, out.focusedEnd.cx], [760, 2240], 'kept inside the street');
+    assert.equal(out.focusedEdge.w, 1680, 'never wider than the street was taken');
+    assert.equal(out.focusedV1, null, 'a layout of the view alone has no street to centre on');
+  });
+
+  it('the profile draws it, the Tower view with its own hint, and the page\'s styles cover both themes and phones', () => {
+    const pages = site('src/PlayerPages.php');
+    assert.match(pages, /return \$this->homesSection\(\$who\)\n\s*\. self::snapsSection/);
+    assert.match(pages, /'focus' => \$towerAt, 'hintId' => 'hd-hint-tower'/);
+    assert.match(pages, /PlayerHomes::found\(\(new HomesMap\(\$this->minn, \$this->root\)\)->places\(\), PlayerHomes::claims\(\$db, \$id\), \$who\['own'\]\)/);
+    const css = site('style.css');
+    assert.match(css, /\.profile-homes \{ display: grid; grid-template-columns: repeat\(auto-fill, minmax\(min\(100%, 280px\), 1fr\)\);/);
+    const block = css.slice(css.indexOf('.profile-homes {'), css.indexOf('.ph-card .profile-home'));
+    assert.doesNotMatch(block, /#[0-9a-f]{3,6}\b|rgb\(/i, 'colours from the theme tokens (light and dark)');
+    assert.doesNotMatch(site('src/PlayerHomes.php'), /—/);
+  });
+});
