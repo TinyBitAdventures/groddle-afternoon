@@ -31,7 +31,7 @@ const TEXT = {
   have: "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.",
   which: 'Say which home to give up: your Quarter lot, your apartment or your treehouse.',
   none: "You don't have a treehouse.",
-  unlisted: "That treehouse isn't for sale today.",
+  unlisted: "That treehouse isn't for sale.", // an older realtime server's refusal (every free lot is listed since 2026-12-07)
 };
 
 describe('the treehouse kind and its words (Quarter.php)', { skip: skipSite }, () => {
@@ -539,19 +539,18 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.match(lis[1105], /<span class="homes-lot-who"><a href="\/players\/zz-ada\/">Zz Ada<\/a><\/span>/, 'shown by default, with the Players page link');
     assert.match(lis[1115], /<a href="\/players\/zz-bo\/">Zz Bo<\/a>/);
     assert.match(html, /<p class="homes-figure-n">2 <span>of 7<\/span><\/p><p class="homes-figure-label">Treehouses held/);
-    assert.match(html, /data-state="open" aria-hidden="true"><\/span>Treehouse nobody holds/);
+    assert.doesNotMatch(html, /Treehouse nobody holds|data-state="open"/, 'no third key: a free treehouse is for sale (2026-12-07)');
+    assert.match(html, /Every treehouse nobody holds is for sale: buy one in the game with a Groddle Gazette\./);
   });
 
-  it('a treehouse nobody holds is a plain lot: no "For sale", no price (the Gazette lists the day\'s), while a Quarter lot keeps both', () => {
+  it('a treehouse nobody holds is for sale at its price, as a Quarter lot (Austin 2026-12-07: no daily limit)', () => {
     const { snap, html } = r.pageShown;
     const lis = treeLis(html);
     for (const n of [1125, 1135, 1145, 1155, 1165]) {
-      assert.match(lis[n], /data-state="open"/, `${n}`);
-      assert.doesNotMatch(lis[n], /For sale|currants|homes-lot-price|data-state="free"/, `${n}`);
+      assert.match(lis[n], /data-state="free"><span class="homes-lot-no">\d+<\/span><img [^>]+\/><span class="homes-lot-who">For sale<\/span><span class="homes-lot-price">2,000 currants<\/span>/, `${n}`);
     }
-    assert.ok(snap.areas.find((a) => a.kind === 'treehouse').parts[0].lots.every((l) => l.price === 0), 'no price in the snapshot either');
-    assert.match(html, /data-state="free"><span class="homes-lot-no">1115<\/span>.*?<span class="homes-lot-who">For sale<\/span><span class="homes-lot-price">4,000 currants<\/span>/, 'the Quarter\'s unsold lot still says so');
-    assert.doesNotMatch(html.slice(html.indexOf('id="doon-way-treehouses"'), html.indexOf('id="test-towers"')), /For sale|currants/);
+    assert.ok(snap.areas.find((a) => a.kind === 'treehouse').parts[0].lots.every((l) => l.price === 2000), 'its price in the snapshot');
+    assert.match(html, /data-state="free"><span class="homes-lot-no">1115<\/span>.*?<span class="homes-lot-who">For sale<\/span><span class="homes-lot-price">4,000 currants<\/span>/, 'the Quarter\'s unsold lot says so too');
   });
 
   it('hiding the treehouse\'s name: its own show_name only, no name and no link on the page, the house\'s and the apartment\'s untouched', () => {

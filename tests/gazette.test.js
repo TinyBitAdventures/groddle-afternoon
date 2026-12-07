@@ -25,11 +25,11 @@ globalThis.Image ??= class { set src(_) {} };
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
-const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=94a6b313');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=d28bbc87');
-const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=315480da');
-const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=a46b9cf4');
-const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=f0f05182');
+const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=889a6b53');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=a0d03758');
+const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=b99c9e71');
+const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS } = await import('../public/js/treehouse.js?v=e897486d');
+const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=ce0a95d8');
 const { ITEM_CATALOG, addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=ddaa9618');
 
@@ -83,24 +83,27 @@ describe('the rules (js/gazette.js)', () => {
     assert.equal(s.hubName, GAZETTE_HUBS[s.hub]);
   });
 
-  it('a copy is its day: tags, today\'s, and the page fresh and stale', () => {
+  it('a copy is its day (its tag); every copy reads the listing now, whatever day it was printed', () => {
     assert.equal(gazetteTagDay('120000'), 120000);
     for (const bad of ['', 'x', '1.5', '-3', null, ' 7 ']) assert.equal(gazetteTagDay(bad), null, String(bad));
     assert.equal(hasTodaysGazette(['119999', '120000'], 120000), true);
     assert.equal(hasTodaysGazette(['119999', null], 120000), false);
     const day = 120000;
     const now = listingDayEnds(day) - 30 * 60000;
-    const L = treehouseListing({ day, seed: LISTING_SEEDS.solo, held: new Map([[`${TREEHOUSE_BLOCKS[0].tsid.slice(1)}#1105`, day]]) });
-    const fresh = gazettePage({ day, today: day, listing: L, now });
-    assert.equal(fresh.title, 'Treehouses for sale today');
-    assert.match(fresh.body, /Today's listings end in 30 minutes\./);
-    for (const l of L.listed) assert.match(fresh.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: for sale`));
-    for (const l of L.sold) assert.match(fresh.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: sold`));
-    assert.match(fresh.body, /Bring today's copy/);
-    const stale = gazettePage({ day: day - 2, today: day, listing: treehouseListing({ day: day - 2 }), now });
-    assert.equal(stale.title, 'Treehouses for sale (an old copy)');
-    assert.match(stale.body, /This copy is 2 Groddle days old/);
-    assert.doesNotMatch(stale.body, /Bring today's copy/);
+    const L = treehouseListing({ day, held: new Map([[`${TREEHOUSE_BLOCKS[0].tsid.slice(1)}#1105`, day]]) });
+    const page = gazettePage({ day, today: day, listing: L, now });
+    assert.equal(page.title, 'Treehouses for sale');
+    assert.match(page.body, /^Doon Way Treehouses, past the signpost on Doon Way\. Every treehouse nobody holds is for sale\.$/m);
+    // Austin 2026-12-07: no daily limit; every lot but the one sold today is printed for sale, and that one as sold.
+    assert.equal(L.listed.length, TREEHOUSE_LOTS.length - 1);
+    assert.deepEqual(L.sold.map((l) => l.lot), [1105]);
+    for (const l of L.listed) assert.match(page.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: for sale`));
+    for (const l of L.sold) assert.match(page.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: sold`));
+    assert.match(page.body, /Bring this copy to a lot with a For Sale board to buy it\./);
+    // Austin 2026-12-07: "The paper is still good for treehouse purpose, even on a different day": no stale page.
+    assert.deepEqual(gazettePage({ day: day - 2, today: day, listing: L, now }), page);
+    assert.doesNotMatch(page.body, /\bold\b|stale|minutes/i);
+    assert.match(gazettePage({ day, today: day, listing: { listed: [], sold: [] }, now }).body, /Every treehouse has an owner right now\./);
     assert.match(gazettePage({ day, today: day, listing: null, now }).body, /Checking with the realty office/);
   });
 });
@@ -156,12 +159,13 @@ describe('the feature (features/gazette-feature.js)', () => {
     assert.equal(gazetteFeature.itemDisplayName('note', null, e, '1'), null);
   });
 
-  it('recycle (I383): the chosen copy leaves the pack, any day\'s, nothing back; today\'s asks first; online it saves as any pack change', () => {
+  it('recycle (I383): the chosen copy leaves the pack, any day\'s, nothing back; it asks first while you hold no treehouse; online it saves as any pack change', () => {
     const day = gazetteDay();
     for (const mode of ['solo', 'multiplayer']) {
       resetGazetteForTests();
       const taken = [];
-      const e = engineOn(null, { mode, query: (hook, ...a) => (hook === 'packTakeUnit' ? taken.push(a.slice(0, 3)) : null) });
+      let held = { street: TREEHOUSE_BLOCKS[0].tsid, lot: 1125 };
+      const e = engineOn(null, { mode, query: (hook, ...a) => (hook === 'packTakeUnit' ? taken.push(a.slice(0, 3)) : hook === 'treehouseHeld' ? held : null) });
       gazetteFeature.init(e);
       const before = { ...e.inv };
       // Three copies: two old ones and today's.
@@ -169,7 +173,9 @@ describe('the feature (features/gazette-feature.js)', () => {
         addItem(e.inv, GAZETTE_CLASS, 1);
         setCopyTag(e.toolState, GAZETTE_CLASS, countItem(e.inv, GAZETTE_CLASS) - 1, String(d));
       }
-      // An old copy, the one picked (pack place 2): gone at once, with its own day; the others stay as they were.
+      // You own a treehouse: an old copy, the one picked (pack place 2), goes at once with its own day, even with a
+      // dialogue to ask in; the others stay as they were.
+      e.scriptedDialogue = () => assert.fail('no question once you own a treehouse');
       assert.equal(gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, { copy: 2 }), true);
       assert.equal(countItem(e.inv, GAZETTE_CLASS), 2);
       assert.deepEqual(copyTags(e.toolState, GAZETTE_CLASS), [String(day - 3), String(day)]);
@@ -178,26 +184,34 @@ describe('the feature (features/gazette-feature.js)', () => {
       assert.deepEqual(e.log.activity, ['You recycled an old Groddle Gazette.']);
       assert.equal(e.log.saves, 1, `${mode}: saved as any pack change`);
       assert.deepEqual(Object.keys(e.inv).filter((k) => k !== GAZETTE_CLASS && e.inv[k] !== before[k]), [], 'nothing given back');
-      // Today's copy asks first; "Keep it" keeps it.
+      // No treehouse: any copy asks first (it is your way to buy one); "Keep it" keeps it.
+      held = null;
       const asked = [];
+      e.scriptedDialogue = (o) => asked.push(o);
+      gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, { copy: 0 });
+      assert.equal(asked.length, 1, 'an old copy asks too');
+      assert.equal(countItem(e.inv, GAZETTE_CLASS), 2);
+      asked.length = 0;
       e.scriptedDialogue = (o) => asked.push(o);
       gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, { copy: 1 });
       assert.equal(asked.length, 1);
       assert.equal(asked[0].title, GAZETTE_TEXT.recycleTitle);
-      assert.match(asked[0].beats[0].text, /Buying a treehouse takes today's copy/);
+      assert.equal(asked[0].title, 'Recycle this Groddle Gazette?');
+      assert.equal(asked[0].beats[0].text, 'Buying a treehouse takes a copy of the Groddle Gazette, and you can only pick up one a day. Recycle it anyway?');
       assert.equal(asked[0].cancelLabel, 'Keep it');
       assert.equal(countItem(e.inv, GAZETTE_CLASS), 2, 'nothing goes until the yes');
       assert.equal(gazetteFeature.gazetteToday(e), true);
-      // The yes: today's copy goes; no copy today now, and the day's pick-up stays spent.
+      // The yes: today's copy goes; the old one left still buys a treehouse, and the day's pick-up stays spent.
       asked[0].onComplete();
       assert.deepEqual(copyTags(e.toolState, GAZETTE_CLASS), [String(day - 3)]);
-      assert.equal(gazetteFeature.gazetteToday(e), false);
+      assert.equal(gazetteFeature.gazetteToday(e), true, 'any day\'s copy will do');
       assert.equal(e.log.toasts.at(-1), "You recycled today's Groddle Gazette.");
       assert.equal(e.log.saves, 2);
       // The last one (no copy named: the one in use) and then none: a recycle with none is not handled.
       delete e.scriptedDialogue;
       gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, {});
       assert.equal(countItem(e.inv, GAZETTE_CLASS), 0);
+      assert.equal(gazetteFeature.gazetteToday(e), false);
       assert.equal(e.log.data.gazetteCopies, '');
       assert.equal(gazetteFeature.runPackVerb(GAZETTE_CLASS, 'gazette_recycle', e, {}), true);
       assert.equal(e.log.saves, 3, 'nothing more to recycle, nothing saved');
@@ -205,7 +219,7 @@ describe('the feature (features/gazette-feature.js)', () => {
     }
   });
 
-  it('the loading card tip: Doon Way and the treehouse block, naming the region, gone once you have today\'s', () => {
+  it('the loading card tip: Doon Way and the treehouse blocks, naming the region, gone once you have a copy of any day', () => {
     const e = engineOn(null);
     gazetteFeature.init(e);
     const hub = gazetteSpot(gazetteDay(), LISTING_SEEDS.solo).hubName;
@@ -213,7 +227,10 @@ describe('the feature (features/gazette-feature.js)', () => {
     assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e), GAZETTE_TEXT.cardTip(hub));
     assert.equal(gazetteFeature.loadingCardTip('GA5101HF7F429V5', e), null);
     assert.equal(gazetteFeature.gazetteHint(e), hub);
-    assert.match(GAZETTE_TEXT.needPaper(hub), new RegExp(`Today's copy blew somewhere into ${hub}\\.`));
+    assert.equal(GAZETTE_TEXT.needPaper(hub), `Buying a treehouse takes a Groddle Gazette. Today's copy blew somewhere into ${hub}.`);
+    addItem(e.inv, GAZETTE_CLASS, 1);
+    setCopyTag(e.toolState, GAZETTE_CLASS, 0, String(gazetteDay() - 5));
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e), null, 'an old copy will do');
   });
 
   it('online the spot is the online world\'s', () => {

@@ -12,10 +12,12 @@
  *   "<Name>'s treehouse", for everyone; a hidden name has neither. Online the block's rows carry each owner's
  *   name and showName (src/Quarter.php, kind "treehouse"); a flip is said on the block with the emote word
  *   QUARTER_LOT_WORD, and everyone there reads the block again.
- *   an empty one listed today with its For Sale board (DoorView.as 228-232), the familiar offering it
+ *   an empty one with its For Sale board (DoorView.as 228-232), the familiar offering it
  *   (players/inc_houses.js houses_familiar_no_owner 318-361: "This location is for sale!", "Purchase location
- *   for N currants", "Just walk away"); an empty one not listed today with no board and nothing to buy.
- * - Buying: today's listing only (js/treehouse-listing.js: the realtime server's online, this game's own solo),
+ *   for N currants", "Just walk away"). Every lot nobody holds is for sale (Austin 2026-12-07: no daily limit);
+ *   online a door shows its board once the realtime server's listing has come.
+ * - Buying: a listed lot (js/treehouse-listing.js: the realtime server's online, this game's own solo) with today's
+ *   Groddle Gazette in the pack,
  *   one treehouse each (pols_canBuy has_other per kind, beside a Quarter lot and an apartment), a home street
  *   first, the price in the block's street JSON (2,000). Online the realtime server (quarter.go: the same
  *   quarter_claim / quarter_release as the Quarters) asks the site (src/Quarter.php, kind "treehouse"), whose
@@ -54,10 +56,10 @@ import {
   treehouseLotName,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=a46b9cf4';
-import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=f0f05182';
-import { GAZETTE_TEXT } from '../gazette.js?v=94a6b313';
-import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=315480da';
+} from '../treehouse.js?v=e897486d';
+import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=ce0a95d8';
+import { GAZETTE_TEXT } from '../gazette.js?v=889a6b53';
+import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=b99c9e71';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -132,7 +134,7 @@ function blockStreet(tsid) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Today's listing                                                     */
+/* The listing                                                         */
 /* ------------------------------------------------------------------ */
 
 /** The listing now: solo this world's own; online the realtime server's last word (null until it speaks or after its day). */
@@ -140,7 +142,7 @@ function currentListing(engine, now = Date.now()) {
   if (!multiplayer(engine)) {
     const held = new Map();
     if (slice.held) held.set(heldKey(slice.held.street, slice.held.lot), Number.isInteger(slice.held.day) ? slice.held.day : 0);
-    return treehouseListing({ day: listingDay(now), seed: LISTING_SEEDS.solo, held });
+    return treehouseListing({ day: listingDay(now), held });
   }
   if (!listing || now >= listing.endsAt) return null;
   return listing;
@@ -348,7 +350,7 @@ function myName(engine, lot) {
   return (o && o.id === myId(engine) && o.name) || online?.client?.me?.name || globalThis.GRODDLE_MP_BOOT?.player?.name || '';
 }
 
-/** The block's lots: yours, someone's, for sale today (its board), or empty. */
+/** The block's lots: yours, someone's, for sale (its board), or empty (online before the listing comes). */
 async function drawLots(street, engine) {
   const mine = ++generation;
   clearViews(engine);
@@ -406,7 +408,7 @@ function buyWhy(engine, lot) {
   if (!L) return 'checking';
   if (!isListed(L, street.tsid, lot)) return 'unlisted';
   if (slice.held) return 'have';
-  // The Groddle Gazette (features/gazette-feature.js): today's copy in the pack (null: no such feature, a test).
+  // The Groddle Gazette (features/gazette-feature.js): a copy of any day in the pack (null: no such feature, a test).
   if (engine.query?.('gazetteToday', engine) === false) return 'paper';
   if (purse(engine) < lotPriceHere(engine, lot)) return 'currants';
   if (engine.homeContext?.()?.owned !== true) return 'no_home';
@@ -701,7 +703,7 @@ export const treehouseFeature = {
 
   onStreetEnter(street, engine) {
     if (treehouseBlockOf(street?.tsid) && multiplayer(engine)) {
-      // The owners and today's listing, then the doors again.
+      // The owners and the listing, then the doors again.
       refresh(engine);
       askListing(engine);
     }

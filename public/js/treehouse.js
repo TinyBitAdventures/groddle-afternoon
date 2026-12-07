@@ -78,7 +78,10 @@ const LOT_SLOTS = Object.freeze([
   Object.freeze({ n: 65, x: 2150 }),
 ]);
 
-/** The six hanging treehouses, LHang and RHang alternating; each block starts two further along, so blocks differ. */
+/**
+ * The six hanging treehouses, LHang and RHang alternating; each block starts two further along, so blocks differ:
+ * lot j of block i is STYLE_CYCLE[(j + 2i) % 6] (the 1100 from gf01, the 1200 from gf02, the 1300 from gf03).
+ */
 const STYLE_CYCLE = Object.freeze(['gf01', 'gf04', 'gf02', 'gf05', 'gf03', 'gf06']);
 
 /**
@@ -87,11 +90,13 @@ const STYLE_CYCLE = Object.freeze(['gf01', 'gf04', 'gf02', 'gf05', 'gf03', 'gf06
  * the street whose quarter Realty listed 65 of the forest's 613 treehouses for sale from on 2011-10-01.
  * Blocks as the Quarters have them (groups/quarter.js: a grid of block streets, "<x><y>00 block"): `cols` x
  * `rows` blocks, each seven lots of the six hanging styles, numbered "<x><y>##". Austin 2026-12-06: "Let's add
- * Doon Way Treehouses with 7 lots": one block, the 1100, its lots 1105 .. 1165; with a few listed a day they
- * sell out, and that scarcity is the point. Another block is `rows` one more and
- * node tools/build-treehouse-quarter.mjs (then tools/build-realtime-quarters.mjs). `parentSignX`
+ * Doon Way Treehouses with 7 lots": one block, the 1100, its lots 1105 .. 1165. Austin 2026-12-07: "Let's expand
+ * the treehouses. Maybe 2 more blocks of 7 each?": the 1200 (1205 .. 1265) and the 1300 (1305 .. 1365), in a row
+ * after the 1100 (each block's signposts lead to the one before and the one after). Another block is `rows` one
+ * more and node tools/build-treehouse-quarter.mjs (then tools/build-realtime-quarters.mjs). `parentSignX`
  * where Doon Way's signpost to it stands (the open run right of its clearing); `signX` each block's own
- * signpost back, at its left end. Never on the map (the Groddle Gazette tells the way in words).
+ * signpost back (and to the block before), at its left end; `nextSignX` its signpost on to the next block, at its
+ * right end. Never on the map (the Groddle Gazette tells the way in words).
  */
 const QUARTER_BASE = Object.freeze({
   id: 'DW',
@@ -102,10 +107,11 @@ const QUARTER_BASE = Object.freeze({
   hubName: 'Groddle Forest',
   parentSignX: 760,
   signX: -2620,
+  nextSignX: 2620,
   price: TREEHOUSE_PRICE,
   pol: TREEHOUSE_POL,
   cols: 1,
-  rows: 1,
+  rows: 3,
 });
 
 /** A block's tsid: GTRDW<x><y>00BLOCK1 (15 letters, as the Quarters' GQRMM1100BLOCK1). */
@@ -448,13 +454,13 @@ export const TREEHOUSE_TEXT = Object.freeze({
   emptyLine: 'An empty treehouse. Nobody lives here yet.',
   // Online and for sale (2026-12-06; ours unless cited).
   saleTip: 'This location is for sale!', // inc_houses.js:336
-  notTodayLine: "An empty treehouse. Nobody lives here yet, and it isn't for sale today.",
-  checking: "Checking today's listings.",
+  notTodayLine: "An empty treehouse. Nobody lives here yet, and it isn't for sale right now.",
+  checking: 'Checking which treehouses are for sale.',
   buyVerb: 'Buy this treehouse',
   buyTip: (price) => `Purchase location for ${Math.max(0, Math.floor(Number(price) || 0)).toLocaleString('en-US')} currants`, // inc_houses.js:339
   buyAsk: (price) => `Buy this treehouse for ${Math.max(0, Math.floor(Number(price) || 0)).toLocaleString('en-US')} currants?`,
   bought: (label, paid) => `${label} is yours!${paid > 0 ? ` You paid ${Math.floor(paid).toLocaleString('en-US')} currants.` : ''}`,
-  unlisted: "That treehouse isn't for sale today.",
+  unlisted: "That treehouse isn't for sale.", // since 2026-12-07 every free lot is listed: only an older server or a stale listing says it
   hasOther: "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.", // inc_houses.js:344, the kind named
   none: "You don't have a treehouse.",
   sellVerb: 'Sell this treehouse',

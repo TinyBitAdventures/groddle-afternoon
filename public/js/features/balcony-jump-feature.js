@@ -37,7 +37,7 @@ import {
 } from '../balcony-jump.js?v=e21c4145';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { roofJumpStep } from '../rooftop.js?v=b0bc8663';
-import { TREEHOUSE, fallenOffTreehouse, treehouseOutside } from '../treehouse.js?v=a46b9cf4';
+import { TREEHOUSE, fallenOffTreehouse, treehouseOutside } from '../treehouse.js?v=e897486d';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
 let pending = null;

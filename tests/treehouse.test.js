@@ -68,20 +68,21 @@ const {
   treehouseQaAsk,
   treehouseSliceSave,
   treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=a46b9cf4');
+} = await import('../public/js/treehouse.js?v=e897486d');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=696c5dfa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=3dc546d9');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=e161aa3c');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=2e50f981');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=fdc5c3c5');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=5f817fa7');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=0a6828f8');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=f0f05182');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=ce0a95d8');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, LISTING_SEEDS, LIST_MAX, LIST_MIN, fnv1a, heldKey, isListed, listingCount, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=315480da');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=b99c9e71');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=623262d6');
+const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=97c40469');
 const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=e21c4145');
 const { QUARTERS } = await import('../public/js/quarter.js?v=0a6828f8');
 
@@ -261,16 +262,17 @@ describe('the save slice: versioned, one treehouse, what it cost and the day it 
   });
 });
 
-describe('Doon Way Treehouses: one block of seven lots, a street of the index', () => {
+describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of the index (the 1100 as it was)', () => {
   it('the built blocks are current (tools/build-treehouse-quarter.mjs) and in the street index, never in the Quarters', () => {
     const files = buildTreehouseQuarter();
     for (const [f, text] of Object.entries(files)) assert.equal(text, readFileSync(join(root, 'public/assets/streets', f), 'utf8'), f);
     assert.deepEqual(treehouseQuarterStreet({ ...doonCopy(), signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }, TREEHOUSE_BLOCKS[0]), QUARTER);
-    assert.equal(TREEHOUSE_BLOCKS.length, 1);
-    assert.equal(TREEHOUSE_LOTS.length, 7, 'Austin 2026-12-06: "Doon Way Treehouses with 7 lots"');
+    // Austin 2026-12-06: "Doon Way Treehouses with 7 lots"; 2026-12-07: "Maybe 2 more blocks of 7 each?"
+    assert.deepEqual(TREEHOUSE_BLOCKS.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
+    assert.equal(TREEHOUSE_LOTS.length, 21);
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
-    assert.equal(index.streets[BLOCK].file, `assets/streets/${BLOCK}.json`);
+    for (const b of TREEHOUSE_BLOCKS) assert.equal(index.streets[b.tsid].file, `assets/streets/${b.tsid}.json`);
     assert.ok(!QUARTERS.some((q) => q.label === TREEHOUSE_QUARTER.label), 'not one of the Quarters');
   });
 
@@ -279,9 +281,11 @@ describe('Doon Way Treehouses: one block of seven lots, a street of the index', 
     assert.equal(GLITCH_TREEHOUSE_COST, 4000, "Glitch's price, a fact; ours is half");
     assert.equal(QUARTER.quarter.style, 'treehouse');
     assert.equal(QUARTER.quarter.price, TREEHOUSE_PRICE);
-    assert.deepEqual(QUARTER.quarter.lots.map((l) => l.lot), [1105, 1115, 1125, 1135, 1145, 1155, 1165]);
-    assert.deepEqual(TREEHOUSE_LOTS.map((l) => [l.street, l.lot]), QUARTER.quarter.lots.map((l) => [BLOCK, l.lot]));
-    assert.equal(treehouseWayThere(BLOCK, 1125), 'Doon Way Treehouses, the third tree from the signpost');
+    assert.deepEqual(QUARTER.quarter.lots.map((l) => [l.lot, l.style]), [[1105, 'gf01'], [1115, 'gf04'], [1125, 'gf02'], [1135, 'gf05'], [1145, 'gf03'], [1155, 'gf06'], [1165, 'gf01']], 'the 1100 block unchanged');
+    assert.deepEqual(TREEHOUSE_LOTS.filter((l) => l.street === BLOCK).map((l) => [l.street, l.lot]), QUARTER.quarter.lots.map((l) => [BLOCK, l.lot]));
+    // Three blocks: the way there names the block (its place on the signpost's list).
+    assert.equal(treehouseWayThere(BLOCK, 1125), 'Doon Way Treehouses, 1st block, the third tree from the signpost');
+    assert.equal(treehouseWayThere('GTRDW1300BLOCK1', 1365), 'Doon Way Treehouses, 3rd block, the seventh tree from the signpost');
     assert.equal(treehouseWayThere(BLOCK, 1120), null);
   });
 
@@ -291,8 +295,8 @@ describe('Doon Way Treehouses: one block of seven lots, a street of the index', 
     assert.deepEqual(signs[0], treehouseQuarterSignpost({ ...DOON, signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }), 'as built');
     assert.equal(signs[0].x, TREEHOUSE_QUARTER.parentSignX);
     assert.equal(signs[0].y, floorYAt(DOON.platforms, TREEHOUSE_QUARTER.parentSignX), "on Doon Way's floor");
-    assert.deepEqual(signs[0].quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 1 });
-    assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [[`L${BLOCK.slice(1)}`, 'Doon Way Treehouses, 1100 block']]);
+    assert.deepEqual(signs[0].quarter, { style: 'normal', label: 'Doon Way Treehouses', cols: 1, rows: 3 });
+    assert.deepEqual(signs[0].connects.map((c) => [c.tsid, c.label]), [1100, 1200, 1300].map((n) => [`LTRDW${n}BLOCK1`, `Doon Way Treehouses, ${n} block`]));
     assert.equal(signs[0].connects[0].arrive.x + DOON.bounds.l, QUARTER.signposts[0].x + 110, "by the block's own signpost");
     assert.equal(DOON.stats.signpostCount, DOON.signposts.length);
     const back = QUARTER.signposts[0].connects[0];
@@ -312,7 +316,7 @@ describe('Doon Way Treehouses: one block of seven lots, a street of the index', 
       assert.match(id, /^gf0[1-9]$/);
     }
     const lots = QUARTER.treehouses.lots;
-    assert.deepEqual(lots.map((l) => l.lot), TREEHOUSE_LOTS.map((l) => l.lot));
+    assert.deepEqual(lots.map((l) => l.lot), TREEHOUSE_LOTS.filter((l) => l.street === BLOCK).map((l) => l.lot));
     lots.forEach((l, i) => {
       assert.equal(l.lot % 10, 5, 'numbered x5');
       if (i) assert.ok(l.lot > lots[i - 1].lot && l.x > lots[i - 1].x + 500, 'in order, apart');
@@ -357,41 +361,60 @@ describe('Doon Way Treehouses: one block of seven lots, a street of the index', 
   });
 });
 
-describe("today's listing: a few lots a day, the same for everyone, each sold once", () => {
-  it('FNV-1a 32 as the realtime server has it; 3 to 8 a day; the day is four real hours', () => {
+/**
+ * The listing vector the realtime server's TestTreehouseListingMatchesTheGamesVector (quarter_treehouses_test.go)
+ * holds too, word for word: the three blocks' 21 lots, 1125 bought on day D, 1215 the day before; listed every
+ * other lot by street then lot, sold the one bought on D.
+ */
+const LISTING_VECTOR = Object.freeze({
+  day: 40000,
+  held: { 'TRDW1100BLOCK1#1125': 40000, 'TRDW1200BLOCK1#1215': 39999 },
+  listed: 'GTRDW1100BLOCK1#1105,GTRDW1100BLOCK1#1115,GTRDW1100BLOCK1#1135,GTRDW1100BLOCK1#1145,GTRDW1100BLOCK1#1155,GTRDW1100BLOCK1#1165,'
+    + 'GTRDW1200BLOCK1#1205,GTRDW1200BLOCK1#1225,GTRDW1200BLOCK1#1235,GTRDW1200BLOCK1#1245,GTRDW1200BLOCK1#1255,GTRDW1200BLOCK1#1265,'
+    + 'GTRDW1300BLOCK1#1305,GTRDW1300BLOCK1#1315,GTRDW1300BLOCK1#1325,GTRDW1300BLOCK1#1335,GTRDW1300BLOCK1#1345,GTRDW1300BLOCK1#1355,GTRDW1300BLOCK1#1365',
+  sold: 'GTRDW1100BLOCK1#1125',
+});
+
+describe('the listing: every treehouse nobody holds is for sale (Austin 2026-12-07: no daily limit)', () => {
+  it('FNV-1a 32 as the realtime server has it (the Gazette spot); the day is four real hours', () => {
     assert.equal(fnv1a(''), 2166136261);
     assert.equal(fnv1a('a'), 3826002220);
-    assert.equal(fnv1a('groddle-online|count|12345'), 3094717434);
     assert.equal(fnv1a('groddle-online|12345|GTRDW1100BLOCK1|1105'), 2308024306);
     assert.equal(LISTING_EPOCH_MS, 1238562000000);
     assert.equal(LISTING_DAY_MS, 4 * 3600 * 1000);
-    const counts = new Set();
-    for (let d = 38000; d < 38200; d += 1) {
-      const n = listingCount(d, LISTING_SEEDS.online);
-      assert.ok(n >= LIST_MIN && n <= LIST_MAX);
-      counts.add(n);
-    }
-    assert.deepEqual([...counts].sort(), [3, 4, 5, 6, 7, 8]);
     assert.equal(listingDay(LISTING_EPOCH_MS + 3 * LISTING_DAY_MS - 1), 2);
     assert.equal(listingDayEnds(2), LISTING_EPOCH_MS + 3 * LISTING_DAY_MS);
   });
 
-  it('deterministic per day and seed; a lot held from before is never listed; one bought today shows as sold', () => {
-    const a = treehouseListing({ day: DAY, seed: LISTING_SEEDS.online });
-    assert.deepEqual(treehouseListing({ day: DAY, seed: LISTING_SEEDS.online }), a, 'everyone gets the same');
-    assert.notDeepEqual(treehouseListing({ day: DAY + 1, seed: LISTING_SEEDS.online }).listed, a.listed, 'another day, another pick');
-    assert.equal(a.listed.length, Math.min(listingCount(DAY, LISTING_SEEDS.online), TREEHOUSE_LOTS.length));
+  it('every free lot listed, any day; one held from before is never listed; one bought today shows as sold', () => {
+    const a = treehouseListing({ day: DAY });
+    assert.deepEqual(a.listed, TREEHOUSE_LOTS.map((l) => ({ street: l.street, lot: l.lot })), 'all of them, by street then lot');
+    assert.deepEqual(treehouseListing({ day: DAY + 1 }).listed, a.listed, 'no daily pick');
+    assert.deepEqual(a.sold, []);
     assert.equal(a.endsAt, listingDayEnds(DAY));
     const first = a.listed[0];
-    const sold = treehouseListing({ day: DAY, seed: LISTING_SEEDS.online, held: { [heldKey(first.street, first.lot)]: DAY } });
-    assert.deepEqual(sold.sold, [first], 'bought today: it has left the listing for everyone');
+    const sold = treehouseListing({ day: DAY, held: { [heldKey(first.street, first.lot)]: DAY } });
+    assert.deepEqual(sold.sold, [first], 'bought today: sold, for the Gazette');
     assert.equal(isListed(sold, first.street, first.lot), false);
     assert.equal(sold.listed.length, a.listed.length - 1);
-    const before = treehouseListing({ day: DAY, seed: LISTING_SEEDS.online, held: new Map([[heldKey(first.street, first.lot), DAY - 3]]) });
-    assert.ok(!before.listed.concat(before.sold).some((l) => l.lot === first.lot), 'held from before: not eligible');
+    const before = treehouseListing({ day: DAY, held: new Map([[heldKey(first.street, first.lot), DAY - 3]]) });
+    assert.ok(!before.listed.concat(before.sold).some((l) => l.lot === first.lot), 'held from before: neither');
     // The realtime server's message read back, bad rows dropped.
     const msg = normalizeListing({ day: DAY, listed: [{ street: 'LTRDW1100BLOCK1', lot: 1105 }, { street: 'x', lot: 1 }], sold: [{ street: BLOCK, lot: 1115 }], endsIn: 5000 }, NOW);
     assert.deepEqual(msg, { day: DAY, listed: [{ street: BLOCK, lot: 1105 }], sold: [{ street: BLOCK, lot: 1115 }], endsAt: NOW + 5000 });
+  });
+
+  it("the realtime server's vector, and its treehouse lots are this game's (data/quarters.json)", { skip: !HAS_SERVER && 'no groddle-afternoon-server clone beside the game' }, () => {
+    const L = treehouseListing({ day: LISTING_VECTOR.day, held: LISTING_VECTOR.held });
+    const words = (rows) => rows.map((r) => `${r.street}#${r.lot}`).join(',');
+    assert.equal(words(L.listed), LISTING_VECTOR.listed);
+    assert.equal(words(L.sold), LISTING_VECTOR.sold);
+    const go = readFileSync(serverPath('quarter_treehouses_test.go'), 'utf8');
+    assert.ok(go.includes(`"${LISTING_VECTOR.listed}"`), 'the server test holds the same listed vector');
+    assert.ok(go.includes(`"${LISTING_VECTOR.sold}"`), 'and the same sold');
+    const q = JSON.parse(readFileSync(serverPath('data/quarters.json'), 'utf8')).streets;
+    const theirs = Object.entries(q).filter(([, b]) => b.kind === 'treehouse').flatMap(([street, b]) => b.lots.map((lot) => `${street}#${lot}`)).sort();
+    assert.deepEqual(theirs, TREEHOUSE_LOTS.map((l) => `${l.street}#${l.lot}`).sort(), 'TREEHOUSE_LOTS = the server\'s treehouse lots');
   });
 });
 
@@ -399,7 +422,7 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
   beforeEach(() => { Date.now = () => NOW; });
   after(() => { Date.now = realNow; });
 
-  it('only today\'s listed lots carry the For Sale board; the rest look shut', async () => {
+  it('every lot nobody holds carries the For Sale board', async () => {
     const solo = await soloBlock();
     const L = treehouseFeature.treehouseListing(solo);
     assert.equal(L.day, DAY);
@@ -430,19 +453,14 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
     assert.deepEqual(treehouseFeature.verbsFor(doorOf(solo, lot), solo).map((v) => v.id), ['treehouse_enter', 'treehouse_sell', 'treehouse_name']);
   });
 
-  it('refused: a second treehouse, an unlisted lot, too few currants, no home street', async () => {
-    const L = treehouseListing({ day: DAY, seed: LISTING_SEEDS.solo });
+  it('refused: a second treehouse, too few currants, no home street (every free lot is listed)', async () => {
+    const L = treehouseListing({ day: DAY });
     const [a, b] = L.listed.map((l) => l.lot);
     const unlisted = TREEHOUSE_LOTS.map((l) => l.lot).find((n) => !L.listed.some((l) => l.lot === n));
     const have = await soloBlock({ held: { street: BLOCK, lot: a, paid: 2000, day: DAY } });
     buyTreehouse(have, b);
     assert.equal(have.log.data.treehouseLast, "This location is for sale. You already own a treehouse, which you'll need to sell before you can buy a new one.");
-    if (unlisted) {
-      const s = await soloBlock();
-      buyTreehouse(s, unlisted);
-      assert.equal(s.log.data.treehouseLast, "That treehouse isn't for sale today.");
-      assert.equal(treehouseFeature.treehouseHeld(s), null);
-    }
+    assert.equal(unlisted, undefined, 'solo: every free lot is listed (no daily limit)');
     const poor = await soloBlock({ currants: 1999 });
     buyTreehouse(poor, a);
     assert.match(poor.log.data.treehouseLast, /for sale for 2,000 currants \(more than you have right now!\)/);
@@ -450,7 +468,7 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
     const paperless = await soloBlock();
     paperless.query = (hook) => (hook === 'gazetteToday' ? false : hook === 'gazetteHint' ? 'Groddle Meadow' : null);
     buyTreehouse(paperless, a);
-    assert.equal(paperless.log.data.treehouseLast, "Buying a treehouse takes today's Groddle Gazette. Today's copy blew somewhere into Groddle Meadow.");
+    assert.equal(paperless.log.data.treehouseLast, "Buying a treehouse takes a Groddle Gazette. Today's copy blew somewhere into Groddle Meadow.");
     assert.equal(treehouseFeature.treehouseHeld(paperless), null);
     const homeless = await soloBlock({ owned: false });
     buyTreehouse(homeless, a);
@@ -536,11 +554,11 @@ describe('online: the site keeps who holds it, the realtime server lists and sel
     const { mp, sent, deliver } = await onlineBlock({ answer: answer() });
     await deliver('treehouse_listing', { day: DAY, listed: [{ street: BLOCK, lot: 1105 }], sold: [], endsIn: 60000 });
     buyTreehouse(mp, 1125);
-    assert.equal(mp.log.data.treehouseLast, "That treehouse isn't for sale today.", 'not listed: never even asked');
+    assert.equal(mp.log.data.treehouseLast, "That treehouse isn't for sale.", 'not in the listing heard (an older server): never even asked');
     assert.ok(!sent.some((s) => s[0] === 'quarter_claim'));
     buyTreehouse(mp, 1105);
     await deliver('quarter_claimed', { status: 'refused', why: 'unlisted', text: 'x' });
-    assert.equal(mp.log.data.treehouseLast, "That treehouse isn't for sale today.");
+    assert.equal(mp.log.data.treehouseLast, "That treehouse isn't for sale.", "an older server's refusal still reads");
     buyTreehouse(mp, 1105);
     await deliver('quarter_claimed', { status: 'refused', why: 'have', text: 'x' });
     assert.match(mp.log.data.treehouseLast, /You already own a treehouse/);

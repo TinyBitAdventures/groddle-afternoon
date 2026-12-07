@@ -40,9 +40,9 @@ import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=537f5a8f';
 import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=0a6828f8';
-import { TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=a46b9cf4';
-import { LIST_MAX, LIST_MIN, LISTING_DAY_MS } from '../../public/js/treehouse-listing.js?v=315480da';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=94a6b313';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=e897486d';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=b99c9e71';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=889a6b53';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -409,14 +409,14 @@ export const GUIDES = [
   },
   /*
    * 7. A treehouse (lane treehome1206, ours: Glitch sold houses through its Realty pages and had no paper).
-   * The remake: js/treehouse.js (the lots and the price), js/treehouse-listing.js (the day's listing),
+   * The remake: js/treehouse.js (the lots and the price), js/treehouse-listing.js (the listing: every free lot),
    * js/gazette.js and features/gazette-feature.js (the paper), features/treehouse-feature.js (buying).
    */
   {
     slug: 'get-a-treehouse',
     question: 'How do I get a treehouse?',
     short: 'Getting a treehouse',
-    answer: 'Find today\'s Groddle Gazette on a street of Groddle Forest, Groddle Meadow or Groddle Heights, then take it to Doon Way Treehouses and buy a lot with a For Sale board.',
+    answer: 'Find a Groddle Gazette on a street of Groddle Forest, Groddle Meadow or Groddle Heights, then take it to Doon Way Treehouses and buy a lot with a For Sale board.',
     icon: 'item:note_hint',
     words: 'treehouse treehouses tree house buy treehouse gazette groddle gazette paper newspaper doon way listing for sale',
     queries: ['treehouse', 'buy a treehouse', 'groddle gazette', 'gazette'],
@@ -424,27 +424,31 @@ export const GUIDES = [
       { h: 'Step by step', steps: [
         'You need a house first: a treehouse is a second home.',
         'Find today\'s Groddle Gazette. Each Groddle day (four real hours) one copy lies on one street of [[places:groddle-forest]], [[places:groddle-meadow]] or [[places:groddle-heights]], the same street for everyone. Click it and pick it up. Everyone can take one copy a day.',
-        'Read it from your pack: it lists the treehouses for sale today.',
-        'Go to [[streets:doon-way]] and take the signpost to [[streets:doon-way-treehouses-1100-block|Doon Way Treehouses]]. A lot for sale today has a For Sale board on its door.',
-        'With today\'s copy in your pack, click the board and buy it for 2,000 currants.',
+        'Read it from your pack: it lists the treehouses for sale.',
+        'Go to [[streets:doon-way]] and take the signpost to Doon Way Treehouses: [[streets:doon-way-treehouses-1100-block|the 1100 block]], [[streets:doon-way-treehouses-1200-block|the 1200 block]] or [[streets:doon-way-treehouses-1300-block|the 1300 block]]. A lot for sale has a For Sale board on its door.',
+        'With a copy in your pack, click the board and buy it for 2,000 currants.',
       ] },
       { h: 'Good to know', list: [
-        'The block has 7 lots, and 3 to 8 are listed each day. A lot someone buys leaves the listing for everyone, so they sell out.',
-        'Without today\'s copy, the board tells you which region it blew into.',
-        'An old copy still reads, marked as old, but only today\'s buys a treehouse.',
+        'There are 3 blocks of 7 lots, in a row: a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
+        'Without a copy, the board tells you which region today\'s copy blew into.',
+        'Any copy will do, whatever day it was printed. Buying does not use it up.',
         'You can have one treehouse. Sell it back from its door for 80% of what you paid.',
       ] },
     ],
-    covers: () => ['streets:doon-way-treehouses-1100-block', 'streets:doon-way'],
+    covers: () => ['streets:doon-way-treehouses-1100-block', 'streets:doon-way-treehouses-1200-block', 'streets:doon-way-treehouses-1300-block', 'streets:doon-way'],
     facts: [
       { say: 'the same street for everyone', ok: () => gazetteSpot(5, 'x').tsid === gazetteSpot(5, 'x').tsid && GAZETTE_SPOTS.length > 20 },
       { say: '[[places:groddle-forest]], [[places:groddle-meadow]] or [[places:groddle-heights]]', ok: () => Object.values(GAZETTE_HUBS).join('|') === 'Groddle Forest|Groddle Meadow|Groddle Heights' && GAZETTE_SPOTS.every((x) => GAZETTE_HUBS[x[3]]) },
       { say: 'four real hours', ok: () => LISTING_DAY_MS === 4 * 3600 * 1000 },
       { say: 'Everyone can take one copy a day', ok: () => says('js/features/gazette-feature.js', 'if (slice.day === day) {') },
       { say: 'for 2,000 currants', ok: () => TREEHOUSE_PRICE === 2000 },
-      { say: 'The block has 7 lots, and 3 to 8 are listed each day', ok: () => TREEHOUSE_LOTS.length === 7 && LIST_MIN === 3 && LIST_MAX === 8 },
+      ...[1100, 1200, 1300].map((n, i) => ({ say: `${n} block`, ok: () => TREEHOUSE_BLOCKS[i]?.label === `Doon Way Treehouses, ${n} block` })),
+      { say: 'There are 3 blocks of 7 lots', ok: () => TREEHOUSE_BLOCKS.length === 3 && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
+      { say: 'Every lot nobody holds is for sale', ok: () => treehouseListing({ day: 1 }).listed.length === TREEHOUSE_LOTS.length },
+      { say: 'a signpost at the end of each block leads on to the next', ok: () => says('js/treehouse-quarter.js', "id: 'signpost_treehouses_next'") },
+      { say: 'Any copy will do', ok: () => says('js/features/gazette-feature.js', 'return countItem(engine?.inv, GAZETTE_CLASS) > 0;') },
       { say: 'You need a house first', ok: () => says('js/features/treehouse-feature.js', "if (engine.homeContext?.()?.owned !== true) return 'no_home';") },
-      { say: 'which region it blew into', ok: () => says('js/features/treehouse-feature.js', "paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine)") },
+      { say: 'which region today\'s copy blew into', ok: () => says('js/features/treehouse-feature.js', "paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine)") },
       { say: 'for 80% of what you paid', ok: () => sellBack(2000) === 1600 && says('js/features/treehouse-feature.js', 'Math.floor(((h.paid || 0) * 4) / 5)') },
     ],
   },

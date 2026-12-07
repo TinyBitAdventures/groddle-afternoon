@@ -11431,7 +11431,7 @@
   },
   {
    "id": "treehouse-quarter-street",
-   "title": "Doon Way Treehouses: a quarter of treehouse lots up in the pines (one block of seven, the 1100), a street of the index signposted from Doon Way",
+   "title": "Doon Way Treehouses: a quarter of treehouse lots up in the pines (three blocks of seven in a row, the 1100, 1200 and 1300), streets of the index signposted from Doon Way",
    "kind": "placement",
    "status": "kept",
    "where": [
@@ -11441,7 +11441,7 @@
     },
     {
      "file": "public/js/treehouse-quarter.js",
-     "symbol": "treehouseQuarterStreet, treehouseQuarterSignpost, DROPPED_TREES, lotLabelOf"
+     "symbol": "treehouseQuarterStreet, treehouseQuarterSignpost, treehouseBlockSignposts, DROPPED_TREES, lotLabelOf"
     },
     {
      "file": "tools/build-treehouse-quarter.mjs",
@@ -11452,12 +11452,20 @@
      "symbol": "(built)"
     },
     {
+     "file": "public/assets/streets/GTRDW1200BLOCK1.json",
+     "symbol": "(built)"
+    },
+    {
+     "file": "public/assets/streets/GTRDW1300BLOCK1.json",
+     "symbol": "(built)"
+    },
+    {
      "file": "public/js/features/treehouse-feature.js",
      "symbol": "prepareStreet, enterGate, reloadLocation"
     }
    ],
-   "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. One block now (cols 1, rows 1); another is a constant away. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block.",
-   "ruling": "Austin 2026-12-06/07, approved in lane picks",
+   "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. Austin 2026-12-07: \"Let's expand the treehouses. Maybe 2 more blocks of 7 each?\": three blocks (cols 1, rows 3), the 1200 and 1300 after the 1100, each block's houses starting two styles further along; the blocks in a row (ours): a signpost at each block's right end leads on to the next, and each block's left signpost leads back to Doon Way and to the block before. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block.",
+   "ruling": "Austin 2026-12-06/07, approved in lane picks; the 1200 and 1300 blocks Austin 2026-12-07",
    "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
    "rows": [
     "G1376"
@@ -11573,21 +11581,21 @@
   },
   {
    "id": "treehouse-daily-listing",
-   "title": "Today's treehouse listing: each Groddle day 3 to 8 treehouse lots are for sale, picked the same for everyone by a hash of the day; a sold lot leaves the listing; only a listed lot can be bought",
+   "title": "The treehouse listing: every treehouse lot nobody holds is for sale, in every block, at all times (Austin 2026-12-07: no daily limit; 2026-12-06 to 12-07 a daily pick listed 3 to 8); lots sold today show as sold",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse-listing.js",
-     "symbol": "fnv1a, listingDay, listingCount, treehouseListing, isListed, normalizeListing, LIST_MIN, LIST_MAX, LISTING_SEEDS"
+     "symbol": "fnv1a, listingDay, treehouseListing, isListed, normalizeListing, LISTING_SEEDS"
     },
     {
      "file": "public/js/features/treehouse-feature.js",
      "symbol": "currentListing, askListing, treehouse_listing"
     }
    ],
-   "why": "Austin 2026-12-06: \"Daily listings that each sell once\", \"A few lots are listed each day (about 3 to 8, a constant), and a sold lot leaves the listing for everyone. Only a listed lot can be bought.\" Glitch listed every house for sale on its Realty page, no daily pick. Ours: FNV-1a over seed|day|street|lot ranks the lots, the realtime server (seed groddle-online) decides it online, a solo game its own (groddle-solo).",
-   "ruling": "Austin 2026-12-06 (lane brief); Austin 2026-12-06/07, approved in lane picks",
+   "why": "Austin 2026-12-06: \"Daily listings that each sell once\" (3 to 8 lots a Groddle day, a hash of the day). Austin 2026-12-07: \"Let's just remove a limit to how many treehouses are sold\": every free lot is listed now. Glitch listed every house for sale on its Realty page. Ours: the listing frame {day, listed, sold, endsIn} the realtime server sends (treehouse_listing.go), kept so older clients read it; sold names the lots bought during the Groddle day, for the Gazette.",
+   "ruling": "Austin 2026-12-06 (lane brief); Austin 2026-12-06/07, approved in lane picks; no limit Austin 2026-12-07",
    "noCompare": "No Glitch counterpart.",
    "rows": [
     "G1376"
@@ -11595,7 +11603,7 @@
   },
   {
    "id": "treehouse-gazette",
-   "title": "The Groddle Gazette: each Groddle day one copy lies on one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same for everyone; each player picks up one a day; it reads the day's treehouse listing (old copies marked stale); buying a treehouse needs today's copy, and without one the For Sale board and the loading card name the region it blew into",
+   "title": "The Groddle Gazette: each Groddle day one copy lies on one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same for everyone; each player picks up one a day; it reads the treehouse listing; buying a treehouse needs a copy of any day (Austin 2026-12-07: \"The paper is still good for treehouse purpose, even on a different day\"), and without one the For Sale board and the loading card name the region today's blew into",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -11620,7 +11628,7 @@
      "symbol": "get-a-treehouse"
     }
    ],
-   "why": "Austin 2026-12-06: \"the random paper to actually acquire a treehouse and also the random place to look for the location of the random paper\". Glitch sold houses through its Realty pages and had no paper. Art: Tiny Speck's note_hint item icon (CC0).",
+   "why": "Austin 2026-12-06: \"the random paper to actually acquire a treehouse and also the random place to look for the location of the random paper\". Glitch sold houses through its Realty pages and had no paper. Art: Tiny Speck's note_hint item icon (CC0). Austin 2026-12-07: any day's copy buys a treehouse, and every copy reads the same.",
    "ruling": "Austin 2026-12-06 (lane brief); Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "No Glitch counterpart.",
    "rows": [
@@ -11629,7 +11637,7 @@
   },
   {
    "id": "gazette-recycle",
-   "title": "Recycle on a Groddle Gazette in the pack: the chosen copy (any day's, today's after a yes or no) leaves the pack and nothing comes back",
+   "title": "Recycle on a Groddle Gazette in the pack: the chosen copy (any day's; while you hold no treehouse after a yes or no, Austin 2026-12-07) leaves the pack and nothing comes back",
    "kind": "behaviour",
    "status": "kept",
    "where": [

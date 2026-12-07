@@ -13455,6 +13455,24 @@
       "platforms": 84,
       "decos": 267,
       "reconstructed": true
+    },
+    "GTRDW1200BLOCK1": {
+      "label": "Doon Way Treehouses, 1200 block",
+      "file": "assets/streets/GTRDW1200BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 84,
+      "decos": 267,
+      "reconstructed": true
+    },
+    "GTRDW1300BLOCK1": {
+      "label": "Doon Way Treehouses, 1300 block",
+      "file": "assets/streets/GTRDW1300BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 84,
+      "decos": 267,
+      "reconstructed": true
     }
   }
 }
