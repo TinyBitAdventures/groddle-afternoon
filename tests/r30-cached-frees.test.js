@@ -44,6 +44,7 @@ const ALLOW = {
   'js/overlay-art.js': [2, 'CanvasSources the overlay painted itself (its canvas, and its shared frames: R59b)'],
   'js/render-probe.js': [2, 'RenderTextures made for one readback'],
   'js/features/interrogation-room-feature.js': [1, 'only views marked _ownTexture (painted for the room)'],
+  'js/features/birthday-party-feature.js': [1, "only views marked _ownTexture: the party room's darkness, a canvas the feature painted (cached art is destroyed without its source)"],
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
   'js/features/glitchmas-tree-feature.js': [1, "the Glitchmas Tree's night layer: canvas textures the feature painted (G1375)"],
