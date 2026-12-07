@@ -201,7 +201,7 @@ describe('#960 the made Trophy Case', () => {
   });
 
   it('trophies move between cases through the Private Trophy Storage', async () => {
-    const { caseTake } = await import('../public/js/old-house-storage.js?v=ce3eea6e');
+    const { caseTake } = await import('../public/js/old-house-storage.js?v=f0863f8c');
     const state = normalizeHomeDecorState({ storage: { [MADE_CASE]: 1, bag_trophycase_ok: 1, trophy_gem: 1 } });
     const a = placeFurniture(state, {}, 'bag_trophycase_ok', { x: 400 }).item;
     const b = placeFurniture(state, {}, MADE_CASE, { x: 900 }).item;

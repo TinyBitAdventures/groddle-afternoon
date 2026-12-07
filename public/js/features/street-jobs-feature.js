@@ -52,7 +52,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
 import { ecologyForStreet } from '../street-ecology.js?v=4f3f7191';
 import { worldToScreen } from '../street-model.js?v=c2032552';
@@ -300,7 +300,9 @@ let reachCache = { key: '', reach: null, shut: null, starts: [], holds: new Map(
 let placeIdx = null;
 function roadsKey(engine) {
   let done = 0;
-  for (const row of Object.values(state.jobs)) if (row?.doneAt) done += 1;
+  // #1045: counted in place (asked for every quest an offer check looks at, every frame at home).
+  const jobs = state.jobs;
+  for (const id in jobs) if (Object.hasOwn(jobs, id) && jobs[id]?.doneAt) done += 1;
   return `${state.grandfathered.length}|${done}|${engine?.streetTsid || ''}|${demo?.jobId || ''}|${waitingWorld() ? 0 : 1}`;
 }
 /**
@@ -337,7 +339,9 @@ function walkReach(from, engine) {
     return null;
   }
   let done = 0;
-  for (const row of Object.values(state.jobs)) if (row?.doneAt) done += 1;
+  // #1045: counted in place (asked for every quest an offer check looks at, every frame at home).
+  const jobs = state.jobs;
+  for (const id in jobs) if (Object.hasOwn(jobs, id) && jobs[id]?.doneAt) done += 1;
   // Austin 2026-11-25: a locked door only with its key in your pack, as the route there would go.
   const keys = doorKeysHeld(engine?.inv);
   const key = `${state.grandfathered.length}|${done}|${demo?.jobId || ''}|${from}|${keys.join(',')}`;
@@ -361,7 +365,9 @@ function openForEveryone() {
     return null;
   }
   let done = 0;
-  for (const row of Object.values(state.jobs)) if (row?.doneAt) done += 1;
+  // #1045: counted in place (asked for every quest an offer check looks at, every frame at home).
+  const jobs = state.jobs;
+  for (const id in jobs) if (Object.hasOwn(jobs, id) && jobs[id]?.doneAt) done += 1;
   const key = `${done}|${demo?.jobId || ''}|${openRoads() ? 1 : 0}`;
   if (everyoneCache.key !== key) {
     const closed = closedStreets(state, catalog, { ...opts(), mine: false });

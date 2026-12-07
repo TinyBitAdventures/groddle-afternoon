@@ -29,7 +29,7 @@ import {
   purchaseCard,
   remakeMovementMultipliers,
   upgradeStatus,
-} from '../public/js/imagination.js?v=1bdfd77c';
+} from '../public/js/imagination.js?v=8ffcda56';
 import { isOfferedInRemake, isOfferedOnline } from '../public/js/imagination-remake.js?v=99997003';
 import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=e7b61565';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=f7bad831';

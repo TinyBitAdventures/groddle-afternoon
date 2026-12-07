@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=3be7988a';
+import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import {
   TOOL_CONDITION_CATALOG,
   bindToolInventory,

@@ -21,7 +21,7 @@
  * (none | over:ok | over:no), butlerDropLast (left:<class>:<count> | refused).
  */
 
-import { ITEM_CATALOG } from './inventory.js?v=3be7988a';
+import { ITEM_CATALOG } from './inventory.js?v=a765eb41';
 import { registerDropTarget } from './drop-targets.js?v=1d3855c2';
 import { draggedStack } from './drag-stack.js?v=0f716036';
 import { showWorldDropTip } from './features/world-drop-feature.js?v=8dd9b69a';

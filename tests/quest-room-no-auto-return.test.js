@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { roomLeaveButton } from '../public/js/quest-instance.js?v=c4c04d84';
-import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
+import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjsDir = join(root, '../glitch-GameServerJS');

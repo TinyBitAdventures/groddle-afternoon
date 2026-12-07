@@ -19,7 +19,7 @@
  * (what a stack would do at a client point) and drop(x, y, cls) (the same drop a mouse does).
  */
 
-import { ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { listAnimalFeedOptions } from '../animals.js?v=7103eabd';
 import { isBagClass } from '../pack-slots.js?v=9add268f';

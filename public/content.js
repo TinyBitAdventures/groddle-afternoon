@@ -92,9 +92,9 @@ import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=1d62b128';
-import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=9add268f';
+import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=9dcb853b';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
-import { ITEM_CATALOG, countItem } from './js/inventory.js?v=3be7988a';
+import { ITEM_CATALOG, countItem } from './js/inventory.js?v=a765eb41';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
 import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
 

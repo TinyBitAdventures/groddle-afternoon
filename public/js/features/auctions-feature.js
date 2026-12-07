@@ -49,7 +49,7 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
-import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=a765eb41';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
 import { TOOL_CONDITION_CATALOG, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4fd24b95';
 import { createMinnAccount } from '../minn-account.js?v=3a71e4a5';

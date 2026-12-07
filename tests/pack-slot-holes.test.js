@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { bagLeavesLast, giveBag, layoutPack, moveStack, normalizePrefs, takeBag, magicSort, stackUp } from '../public/js/pack-slots.js?v=9add268f';
+import { bagLeavesLast, giveBag, layoutPack, moveStack, normalizePrefs, takeBag, magicSort, stackUp } from '../public/js/pack-slots.js?v=9dcb853b';
 
 const root = join(import.meta.dirname, '..');
 const GSJS_BAG = join(root, '../glitch-GameServerJS/items/bag.js');

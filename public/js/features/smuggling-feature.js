@@ -36,7 +36,7 @@
  *     smugDeim, smugLast, smugCounts, smugAutoplay.
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool } from '../tools.js?v=4fd24b95';
 import { acceptOffer, ensureQuestOfferState, turnInQuest } from '../quest-offers.js?v=f269176c';
 import { parseQuestConversation } from '../quests.js?v=2f756580';

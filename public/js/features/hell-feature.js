@@ -42,6 +42,7 @@ import {
   hellPhysics,
   isInHell,
   isInHellOne,
+  lowEnergyNow,
   metabolicGate,
   narakaStreet,
   normalizeHellState,
@@ -61,7 +62,7 @@ import {
   HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=e64460bc';
+} from '../hell.js?v=542c0e6f';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -509,8 +510,9 @@ export const hellFeature = {
     lastEnergy = energy;
     // player.js onTimePlaying 837-843: while energy is 10% or less the warning repeats each minute
     // of play, not only when energy drops (ticket 45: a player stuck at 0 heard it once).
-    const warning = checkLowEnergyWarning(state, engine.pc, now);
-    if (warning.warn) {
+    // #1045: above 10% there is no warning to check (lowEnergyNow), so no state copy every frame.
+    const warning = lowEnergyNow(engine.pc) ? checkLowEnergyWarning(state, engine.pc, now) : null;
+    if (warning?.warn) {
       state = warning.state;
       applyEffects(warning.effects, engine);
     }

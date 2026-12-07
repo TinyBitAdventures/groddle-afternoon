@@ -21,7 +21,7 @@ import {
   spendMetabolic,
   topUpMetabolic,
 } from '../public/js/metabolics.js?v=48f784bf';
-import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=e64460bc';
+import { metabolicGate, normalizeHellState } from '../public/js/hell.js?v=542c0e6f';
 import { applyDropResult } from '../public/js/drop-tables.js?v=1ed0b596';
 import { performEmotionalBearAction, normalizeEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import { createInventory, useItem } from '../public/js/inventory.js?v=3be7988a';

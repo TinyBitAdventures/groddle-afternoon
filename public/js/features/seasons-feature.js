@@ -35,11 +35,11 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=5dc9b224';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=5dc9b224';
-import { setSeasonalRecipeCheck } from '../making.js?v=4c92a4b1';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=cf7c7b04';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=cf7c7b04';
+import { setSeasonalRecipeCheck } from '../making.js?v=6173ace5';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
 
@@ -142,9 +142,9 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=f11bfe64';
 import { playOverlay } from '../overlays.js?v=729e039a';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=cdd9bec7';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=28e0e831';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 
 export const SEASONS_FEATURE_ID = 'seasons';
 const LANTERN_GROUP = 'seasons:lantern';

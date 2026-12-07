@@ -55,7 +55,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, getToolCondition, setToolRemaining, toolCopies } from '../tools.js?v=4fd24b95';
 import { MAKING_TOOL_SKILLS, listRecipes, recipeKnown, TOOL_CATALOG } from '../making.js?v=4c92a4b1';
 import { listDroppedStacks } from '../world-items.js?v=51b1bc94';

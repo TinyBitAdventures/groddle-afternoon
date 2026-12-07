@@ -21,7 +21,7 @@
  * (drop:i | taken:i | got:i | gone:i | back:i | refused:i:why), spiceBackIn (ms, first spot).
  */
 
-import { addItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { addItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import {
   SPICE_RESPAWN_MS,
   SPICE_STACKS,

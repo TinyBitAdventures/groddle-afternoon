@@ -74,7 +74,7 @@
  *   cubimalStep, cubimalInPack.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTag, copyTags, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1e977332';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
@@ -99,7 +99,7 @@ import {
   isCubimal,
   nameCubimal,
   rollCubimalRace,
-} from '../cubimals.js?v=e2411bbd';
+} from '../cubimals.js?v=12e3e0e4';
 import { cleanCopyTagOf } from '../copy-tags.js?v=93c2fa98';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { cubimalBattleLabel, cubimalBattleStats, cubimalTagName, cubimalTagWith } from '../cubimal-battle.js?v=27b7d936';

@@ -49,8 +49,8 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../public/js/seasons.js?v=fe887220';
-import * as seasonsModule from '../public/js/seasons.js?v=fe887220';
+} from '../public/js/seasons.js?v=7f2fd51a';
+import * as seasonsModule from '../public/js/seasons.js?v=7f2fd51a';
 import { SEASON_DATA } from '../public/js/seasons-data.js?v=b5174bc9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

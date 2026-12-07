@@ -28,8 +28,8 @@
  * (status:dishes/dressed/laid), feastLast, feastList (the Look list's row count, or closed).
  */
 
-import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
-import { giveTrophy } from '../home-trophies.js?v=28e0e831';
+import { addItem, countItem, ensureItem, itemIcon, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
+import { giveTrophy } from '../home-trophies.js?v=956b9429';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=4492a262';
 import { activeSeasons, parseSeasonDate, potLuckWindow, seasonYearKey } from '../seasons.js?v=fe887220';
@@ -40,7 +40,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { SEED_CATALOG } from '../garden.js?v=f2725e45';
 import { openListDialog } from '../ui/storage-windows.js?v=9bbd61bf';
-import { feastDayKey, servingsText } from '../feast-day.js?v=d2a151c7';
+import { feastDayKey, servingsText } from '../feast-day.js?v=6e89b047';
 import {
   DISHES_NEEDED,
   DISH_BOX,

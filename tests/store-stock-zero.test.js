@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { createInventory, countItem, ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
+import { createInventory, countItem, ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=0b9b7ef0';
 import { rareStoreProfile, ensureRareItems } from '../public/js/quest-rooms/penalty.js?v=67e60717';

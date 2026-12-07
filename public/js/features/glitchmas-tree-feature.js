@@ -35,8 +35,8 @@
  * Canvas data: xmasTree (off|site|pine|trimmed|lit), xmasBulbs, xmasLights (on|off), xmasJob, xmasArt.
  */
 
-import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=fe887220';
-import { addItem, ensureItem } from '../inventory.js?v=3be7988a';
+import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=7f2fd51a';
+import { addItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
@@ -104,7 +104,7 @@ import {
   normalizeLighters,
   treeLookText,
   treeYear,
-} from '../glitchmas-tree.js?v=8b22958c';
+} from '../glitchmas-tree.js?v=d24c67a1';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];

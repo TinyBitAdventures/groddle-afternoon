@@ -21,7 +21,7 @@ import {
   recipeTaskLimit,
   setRecipeCatalog,
   verbBatchWornLine,
-} from '../public/js/making.js?v=4c92a4b1';
+} from '../public/js/making.js?v=6173ace5';
 import { getToolCondition, createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { makingOutputAchievementCounters } from '../public/js/achievements.js?v=08583f37';
 

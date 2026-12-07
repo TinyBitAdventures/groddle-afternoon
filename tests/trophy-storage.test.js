@@ -181,7 +181,7 @@ describe('the guards count a trophy on show in a case (no second one)', () => {
   });
 
   it('one function answers "which trophies do I own, and where" (R5)', async () => {
-    const { trophyHoldings } = await import('../public/js/home-trophies.js?v=28e0e831');
+    const { trophyHoldings } = await import('../public/js/home-trophies.js?v=956b9429');
     const h = trophyHoldings({
       storage: { trophy_gem: 1, furniture_chair: 2 },
       inv: { trophy_gem: 1, apple: 4 },

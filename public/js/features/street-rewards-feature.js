@@ -18,7 +18,7 @@
  * (traded | short:<n> | paid:<class>:<n> | dropped:<class>:<n>), rewardPending.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import {
   checkStreetReward,
   dueGifts,

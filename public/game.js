@@ -566,12 +566,12 @@ import {
   addItem,
   removeItem,
   isToolItem,
-} from './js/inventory.js?v=3be7988a';
+} from './js/inventory.js?v=a765eb41';
 import { createStuckAsker } from './js/stuck-prompt.js?v=fc7ecb74';
 import { stockUseVerb } from './js/stock-use.js?v=a6c0cc7c';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=28e0e831';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=9add268f';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=9dcb853b';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
@@ -649,7 +649,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from './js/mailbox.js?v=40209326';
+} from './js/mailbox.js?v=cdd9bec7';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
@@ -869,7 +869,7 @@ import {
   canEatFood,
   recordFoodEat,
   resetFoodDay,
-} from './js/food.js?v=3482cb5f';
+} from './js/food.js?v=8d3bf448';
 import {
   consumeTakesCount,
   consumeCountCap,
@@ -879,7 +879,7 @@ import {
   limitCountCap,
   useItemMany,
   recordFoodEatMany,
-} from './js/eat-many.js?v=610bab87';
+} from './js/eat-many.js?v=deeb7749';
 import {
   TRIPLE_JUMP_UPGRADES,
   createJumpState,
@@ -978,7 +978,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
-import { hellBuffDesc } from './js/hell.js?v=e64460bc';
+import { hellBuffDesc } from './js/hell.js?v=542c0e6f';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -1014,7 +1014,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=8fa29ce7';
+} from './js/musicblocks.js?v=2c7fdbf1';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -1093,7 +1093,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelSpawnPoint,
-} from './js/spinning-wheel.js?v=83d23dcb';
+} from './js/spinning-wheel.js?v=cb1fcc5d';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,
@@ -1102,7 +1102,7 @@ import {
   ensureCubimalItems,
   openCubimalPackage,
   setCubimalFree,
-} from './js/cubimals.js?v=e2411bbd';
+} from './js/cubimals.js?v=12e3e0e4';
 import {
   STOOT_DOLL_BUBBLE_MS,
   STOOT_DOLL_ID,
@@ -1270,7 +1270,7 @@ import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
 import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=4c48f04a';
-import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
+import * as textureUrls from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=58336df6';
@@ -15842,19 +15842,22 @@ function instanceWayBack() {
   return null;
 }
 
+/** #1045: the instanced places' checks, listed once (anyTransientInstance runs every frame). */
+const TRANSIENT_INSTANCE_CHECKS = [
+  deEmbiggenifyIsInstanced,
+  fourLetterIsInstanced,
+  greedyStreetIsInstanced,
+  hogHaulIsInstanced,
+  legalizeIsInstanced,
+  paradiseIsInstanced,
+  rookMuseumIsInstanced,
+  rookWoodsIsInstanced,
+  summersDayIsInstanced,
+  winterWalkIsInstanced,
+];
 function anyTransientInstance() {
-  return [
-    deEmbiggenifyIsInstanced,
-    fourLetterIsInstanced,
-    greedyStreetIsInstanced,
-    hogHaulIsInstanced,
-    legalizeIsInstanced,
-    paradiseIsInstanced,
-    rookMuseumIsInstanced,
-    rookWoodsIsInstanced,
-    summersDayIsInstanced,
-    winterWalkIsInstanced,
-  ].some((isInstanced) => isInstanced());
+  for (let i = 0; i < TRANSIENT_INSTANCE_CHECKS.length; i += 1) if (TRANSIENT_INSTANCE_CHECKS[i]()) return true;
+  return false;
 }
 
 /** The engine API features use instead of reaching into game.js state. */
@@ -20024,6 +20027,17 @@ function avatarStepOptions(dt = 1) {
   };
 }
 
+/** The entity layer's draw order: zIndex, then lower on screen in front. */
+function entityOrder(a, b) {
+  return (a.zIndex || 0) - (b.zIndex || 0) || a.y - b.y;
+}
+
+/** #1045: the list is already in entityOrder (each neighbour pair in order), so sorting would change nothing. */
+function inEntityOrder(list) {
+  for (let i = 1; i < list.length; i += 1) if (!(entityOrder(list[i - 1], list[i]) <= 0)) return false;
+  return true;
+}
+
 function physics(dt) {
   time += dt;
   if (paradiseIsInstanced()) {
@@ -20288,7 +20302,9 @@ function physics(dt) {
     }
   }
 
-  entityLayer.children.sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0) || a.y - b.y);
+  // #1045: sorted only when out of order (a sort copies the whole list each call; standing still the
+  // street's things are mostly in order already, and a stable sort would leave them as they are).
+  if (!inEntityOrder(entityLayer.children)) entityLayer.children.sort(entityOrder);
   // Camera Mode (features/camera-mode-feature.js) looks away from the avatar;
   // the usual clamps keep the view inside the street.
   const target = cameraTargetForPlayer(player.x + cameraLook.x, cameraLook.x ? 0 : player.vx);
@@ -21487,8 +21503,10 @@ const FOUR_LETTER_FINAL_DIALOGUE = [
  * quest-instances-feature.
  */
 const roomStuck = createStuckAsker();
+/** #1045: one host for every ask (its calls read the live engine), not a new one each frame. */
+let roomStuckHostOnce = null;
 function roomStuckHost() {
-  return {
+  return (roomStuckHostOnce ||= {
     prompt: (opts) => engine.prompt(opts),
     removePrompt: (uid) => engine.removePrompt(uid),
     isDead: () => playerIsDead(),
@@ -21497,7 +21515,7 @@ function roomStuckHost() {
       if (app?.canvas) app.canvas.dataset[k] = v;
     },
     param: (k) => new URLSearchParams(location.search).get(k),
-  };
+  });
 }
 
 function fourLetterIsInstanced() {

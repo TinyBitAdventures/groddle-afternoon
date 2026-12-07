@@ -42,11 +42,13 @@ export function clockSkyView(PIXI, parent, { paint = () => {}, tint = () => {}, 
     stars.fieldW = w;
     stars.fieldH = h;
   };
-  // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars are.
+  // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are.
   const meteorLayer = () => {
     if (!meteors) {
-      meteors = new PIXI.Graphics();
+      // #1045: a Container of each streak's pieces (meteor-shower.js drawMeteorStreaks builds them once and moves them).
+      meteors = new PIXI.Container();
       meteors.label = 'sky-meteors';
+      meteors.newGraphics = () => new PIXI.Graphics();
       meteors.zIndex = meteorZ;
       meteors.viewW = 0;
       meteors.viewH = 0;

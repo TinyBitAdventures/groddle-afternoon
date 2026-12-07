@@ -21,7 +21,7 @@ import { gainMetabolic, loseEnergy, loseMood } from './metabolics.js?v=48f784bf'
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { isCropGardenStreet } from './garden-beds.js?v=8b7b6b5b';
 import { superHarvestWords } from './words.js?v=274023af';
-import { SEASONS } from './seasons.js?v=fe887220';
+import { SEASONS } from './seasons.js?v=7f2fd51a';
 
 /** @typedef {'clean'|'seeds'|'shoots'|'crop'|'dirty'} PlotState */
 
@@ -1250,8 +1250,10 @@ export function getPlot(garden, key) {
 export function tickGarden(garden, now = Date.now()) {
   if (!garden?.plots) return [];
   const changed = [];
-  for (const [key, plot] of Object.entries(garden.plots)) {
-    if (tickPlot(plot, now)) changed.push(key);
+  // #1045: walked in place (every garden on the street, every frame): no entries list.
+  const plots = garden.plots;
+  for (const key in plots) {
+    if (Object.hasOwn(plots, key) && tickPlot(plots[key], now)) changed.push(key);
   }
   return changed;
 }

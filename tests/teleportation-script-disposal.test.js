@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { addItem, createInventory, ensureItem } from '../public/js/inventory.js?v=3be7988a';
+import { addItem, createInventory, ensureItem } from '../public/js/inventory.js?v=a765eb41';
 import { SCRIPT_CLASS, SCRIPT_ITEM } from '../public/js/teleportation.js?v=36252e84';
 import { vendorSellValue } from '../public/js/vendor.js?v=0b9b7ef0';
 import { createShrineState, quoteShrineDonation } from '../public/js/shrines.js?v=727ff2ab';

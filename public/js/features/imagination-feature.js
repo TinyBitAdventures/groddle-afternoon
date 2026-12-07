@@ -26,7 +26,7 @@
  * imgLast, imgShuffled, imgAutoplay, imgBrain, imgEnergyMax.
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { quoinDailyLimitFor } from '../quoins.js?v=d7c4e3ec';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -53,7 +53,7 @@ import {
   remakeMovementMultipliers,
   ignoresUpgradePhysics,
   reshuffleHand,
-} from '../imagination.js?v=1bdfd77c';
+} from '../imagination.js?v=8ffcda56';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=613b8153';

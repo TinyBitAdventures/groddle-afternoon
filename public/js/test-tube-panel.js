@@ -15,7 +15,7 @@
  * The rules are js/test-tube.js. The DOM is the Make window's own (#make-detail, #make-progress,
  * #make-result), so nothing is added to the pages.
  */
-import { countItem, ITEM_CATALOG } from './inventory.js?v=3be7988a';
+import { countItem, ITEM_CATALOG } from './inventory.js?v=a765eb41';
 import {
   EXPERIMENT_ELEMENTS,
   EXPERIMENT_PROGRESS_LINE,

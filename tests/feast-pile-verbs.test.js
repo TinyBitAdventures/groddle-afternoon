@@ -30,7 +30,7 @@ const { createFeatureHost } = await import('../public/js/feature-host.js?v=eefaa
 const { FEATURES } = await import('../public/js/features/index.js?v=5bf78b5f');
 const { snoConesFeature } = await import('../public/js/features/sno-cones-feature.js?v=283cb973');
 const { cropClasses, dishClasses, layableKind, STUFFING, STUFFING_ITEM } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { FEAST_DAY_LINES } = await import('../public/js/feast-day.js?v=d2a151c7');
+const { FEAST_DAY_LINES } = await import('../public/js/feast-day.js?v=6e89b047');
 
 /** The herbs (items/<herb>.js parent herb_base) and the Sno Cones (parent sno_cone_base). */
 const HERBS = ['gandlevery', 'hairball_flower', 'purple_flower', 'rookswort', 'rubeweed', 'silvertongue', 'yellow_crumb_flower'];

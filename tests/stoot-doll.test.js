@@ -20,7 +20,7 @@ import {
   createInventory,
   ensureItem,
   listPackItemSlots,
-} from '../public/js/inventory.js?v=3be7988a';
+} from '../public/js/inventory.js?v=a765eb41';
 import {
   createDroppedItemState,
   dropInventoryStack,

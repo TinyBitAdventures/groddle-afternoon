@@ -62,7 +62,7 @@
  * style), and a letter's sender stands in for getPlayer(sender).label.
  */
 
-import { mailSender } from './mailbox.js?v=40209326';
+import { mailSender } from './mailbox.js?v=cdd9bec7';
 
 export const COURIER = Object.freeze({
   /** inc_mail.js 936-938. */

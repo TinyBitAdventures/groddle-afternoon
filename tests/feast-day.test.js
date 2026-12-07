@@ -51,7 +51,7 @@ const {
   servingsLeft,
   settleFeastDay,
   thanksgivingDay,
-} = await import('../public/js/feast-day.js?v=d2a151c7');
+} = await import('../public/js/feast-day.js?v=6e89b047');
 const { HARVEST_DISHES, createTableState, layOffering, packAway, TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
 const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=e866cf28');
 

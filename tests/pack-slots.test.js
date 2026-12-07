@@ -20,7 +20,7 @@ import {
   roomFor,
   splitStacks,
   stackMaxOf,
-} from '../public/js/pack-slots.js?v=9add268f';
+} from '../public/js/pack-slots.js?v=9dcb853b';
 import { STACKMAX } from '../public/js/pack-slots-data.js?v=800f664c';
 import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=7d84b65d';
 

@@ -58,7 +58,7 @@
  */
 
 import { priceText } from '../price.js?v=35cd2331';
-import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { emblemCostFor } from '../shrines.js?v=727ff2ab';

@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=9add268f';
+import { layoutPack, moveStack, takeBag } from '../public/js/pack-slots.js?v=9dcb853b';
 import * as packing from '../public/js/bag-packing.js?v=96fcfb56';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=7d84b65d';
 

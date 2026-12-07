@@ -535,11 +535,14 @@ function nextBagKey(used) {
 function classOrder(inv, opts) {
   const out = [];
   const seen = new Set();
-  for (const cls of [...(opts.order || []), ...Object.keys(inv || {})]) {
-    if (seen.has(cls)) continue;
+  // #1045: opts.order is the whole catalog; only the classes held are kept (no joined copy of both lists).
+  const add = (cls) => {
+    if (seen.has(cls) || !((Number(inv?.[cls]) || 0) > 0)) return;
     seen.add(cls);
-    if ((Number(inv?.[cls]) || 0) > 0) out.push(cls);
-  }
+    out.push(cls);
+  };
+  for (const cls of opts.order || []) add(cls);
+  for (const cls in inv || {}) if (Object.hasOwn(inv, cls)) add(cls);
   return out;
 }
 

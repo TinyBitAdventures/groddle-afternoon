@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST, runTransform } from '../public/js/item-transforms.js?v=412b5504';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST, runTransform } from '../public/js/item-transforms.js?v=84fe9b0d';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

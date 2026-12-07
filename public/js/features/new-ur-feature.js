@@ -52,7 +52,7 @@ import {
   qaClockOffset,
   recordMidnight,
   takeTrip,
-} from '../new-ur.js?v=de48565c';
+} from '../new-ur.js?v=aee72b91';
 
 export const NEW_UR_FEATURE_ID = 'new-ur';
 

@@ -45,7 +45,7 @@
  * }
  */
 
-import { ensureItem } from './inventory.js?v=3be7988a';
+import { ensureItem } from './inventory.js?v=a765eb41';
 import { GAME_DAY_MS, getGameDayKey, getGameDayStartMs } from './game-day.js?v=1d62b128';
 import { giantDisplayName } from './giant-names.js?v=0e295891';
 import { energyMax as tankEnergyMax, moodMax as tankMoodMax } from './metabolics.js?v=48f784bf';
@@ -692,6 +692,11 @@ export function shouldWarnLowEnergy(pc, state, now = Date.now()) {
   return deathsTodayFor(s, now) ? HELL_TEXT.extremelyLow : HELL_TEXT.aboutToCroak;
 }
 
+/** #1045: energy is at or under the warning's 10% (shouldWarnLowEnergy's first test, read without copying the state). */
+export function lowEnergyNow(pc) {
+  return energyPercent(pc) <= LOW_ENERGY_WARNING_PERCENT;
+}
+
 /** Check + record in one step. */
 export function checkLowEnergyWarning(state, pc, now = Date.now()) {
   const s = normalizeHellState(state);
@@ -1269,9 +1274,11 @@ export function hellNewDay(state, pc = {}, now = Date.now(), opts = {}) {
 /* ------------------------------------------------------------------ */
 
 export function isPooped(state, now = Date.now()) {
-  const s = normalizeHellState(state);
-  if (!s.pooped || now >= s.pooped.expiresAt) return null;
-  return s.pooped.kind;
+  // #1045: normalizeHellState's own rule for the one field, without a normalized copy (movement asks every step).
+  const p = state && typeof state === 'object' ? state.pooped : null;
+  if (!p || (p.kind !== 'pooped' && p.kind !== 'super_pooped')) return null;
+  if (now >= num(p.expiresAt)) return null;
+  return p.kind;
 }
 
 /**

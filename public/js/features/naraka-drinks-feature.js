@@ -17,8 +17,8 @@
  * narakaDrinkLast (got:id | far:id | gone:id).
  */
 
-import { addItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
-import { narakaStreet } from '../hell.js?v=e64460bc';
+import { addItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
+import { narakaStreet } from '../hell.js?v=542c0e6f';
 import {
   narakaDrinkInReach,
   narakaDrinkPoint,

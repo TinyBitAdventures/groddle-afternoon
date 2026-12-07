@@ -31,7 +31,7 @@
  *   itemVerbLast, itemVerbBuzz, itemVerbDash.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
 import { listDroppedStacks } from '../world-items.js?v=bdcea395';
 import {

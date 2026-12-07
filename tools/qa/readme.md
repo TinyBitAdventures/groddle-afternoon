@@ -99,3 +99,16 @@ that every backing store change happened under the copy (`uncovered`, which a sl
 miss). `laggedFrames` counts frames where the canvas changed on-screen size but not its backing store
 (Chrome must stay at 0). Exits 1 on a black shot or an uncovered resize. About 40 s under the browser
 lock; `--query=resizesplit=0` turns the copy off, `--keep=<dir>` saves the black shots.
+
+## idle-alloc.mjs: how much garbage standing still makes (#1045, R59)
+
+    node tools/qa/idle-alloc.mjs                                              # Oktyabrya at night, 20 s
+    node tools/qa/idle-alloc.mjs --query='timedemo=night&meteordemo=shower'   # the starter street in a shower
+    node tools/qa/idle-alloc.mjs --query=homedemo=home --sec=15 --out=home.json
+
+Stands still on a street and samples with CDP's heap profiler (collected objects included, so it counts
+everything made, not what is left), reading the JS heap every 250 ms to count garbage collections.
+Prints MB/s, the heap's low and high, GCs and their spacing, and the allocating sites (a builtin such as
+Object.keys charged to the game function that called it). A slower computer feels a high rate as GC
+stutter. Serves public/ itself unless given `--port` or `--base`; holds the browser lock about 15 s plus
+`--sec`. tests/idle-alloc-budget.test.js keeps Oktyabrya under its budget.

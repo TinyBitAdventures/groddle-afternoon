@@ -12,7 +12,7 @@ import { join } from 'node:path';
 import { MAIL_SUBJECTS, createMailboxState, deliverMail, mailTitle, normalizeMailboxState, seedMailbox, sendMail } from '../public/js/mailbox.js?v=40209326';
 import { deliveryMail, mailSubject } from '../public/js/auctions.js?v=8fe1e111';
 import { NEIGHBOURS, doChore, normalizeNeighbourState, postNoteReply, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
-import { PLAYER_MAIL_TEXT, letterRow } from '../public/js/player-mail.js?v=ebe3ff8f';
+import { PLAYER_MAIL_TEXT, letterRow } from '../public/js/player-mail.js?v=b3acac9b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

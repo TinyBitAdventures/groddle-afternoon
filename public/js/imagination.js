@@ -489,19 +489,40 @@ export function migrateImaginationState(state, owned, now = Date.now()) {
  * one field. Returns source multipliers.
  */
 export function imaginationPhysics(owned) {
-  const set = asSet(owned);
   const out = { ...SOURCE_DEFAULT_PHYSICS, can_3_jump: 0, multiplier_3_jump: 1, can_wall_jump: 0 };
-  // Apply in purchase-independent tier order so the best tier wins.
-  const ids = Object.keys(IMAGINATION_UPGRADES)
-    .filter((id) => set.has(id) && IMAGINATION_UPGRADES[id].rewards.some((r) => r.type === 1))
-    .sort((a, b) => physicsOrder(a) - physicsOrder(b));
-  for (const id of ids) {
-    const data = IMAGINATION_UPGRADES[id].rewards.find((r) => r.type === 1).data;
-    for (const key of ['vx_max', 'vy_jump', 'gravity', 'can_3_jump', 'multiplier_3_jump', 'can_wall_jump']) {
+  // #1045: movement asks every frame, so the cards that carry physics are listed once
+  // (physicsCards) and owned is read as it comes: no new list or Set per frame.
+  const set = owned instanceof Set ? owned : null;
+  const list = set ? null : Array.isArray(owned) ? owned : null;
+  if (!set && !list) return out;
+  const cards = physicsCards();
+  for (let i = 0; i < cards.ids.length; i += 1) {
+    const id = cards.ids[i];
+    if (set ? !set.has(id) : !list.includes(id)) continue;
+    const data = cards.data[i];
+    for (let j = 0; j < PHYSICS_KEYS.length; j += 1) {
+      const key = PHYSICS_KEYS[j];
       if (data[key] !== undefined && data[key] !== null) out[key] = data[key];
     }
   }
   return out;
+}
+
+const PHYSICS_KEYS = ['vx_max', 'vy_jump', 'gravity', 'can_3_jump', 'multiplier_3_jump', 'can_wall_jump'];
+let physicsCardList = null;
+
+/**
+ * The cards with a physics reward (type 1): ids and their reward data, side by side, in
+ * purchase-independent tier order so the best tier wins. Module-private, walked by index.
+ */
+function physicsCards() {
+  if (!physicsCardList) {
+    const ids = Object.keys(IMAGINATION_UPGRADES)
+      .filter((id) => IMAGINATION_UPGRADES[id].rewards.some((r) => r.type === 1))
+      .sort((a, b) => physicsOrder(a) - physicsOrder(b));
+    physicsCardList = { ids, data: ids.map((id) => IMAGINATION_UPGRADES[id].rewards.find((r) => r.type === 1).data) };
+  }
+  return physicsCardList;
 }
 
 function physicsOrder(id) {

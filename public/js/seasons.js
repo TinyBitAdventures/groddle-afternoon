@@ -131,12 +131,24 @@ export const EGG_HUNT = Object.freeze({
 export const SEASON_TIME_ZONE = 'America/Los_Angeles';
 
 let urDateFormat = null;
+/** #1045: the last minute asked ([minute, y, m, d]): features ask every frame and the date only turns on the hour. */
+const urDateLast = [NaN, 0, 0, 0];
 
 /** Calendar parts of a timestamp on Ur's clock (SEASON_TIME_ZONE), the same for every player. */
 export function urDate(now) {
+  const t = typeof now === 'number' ? now : NaN;
+  const minute = Math.floor(t / 60_000);
+  if (minute === urDateLast[0]) return { y: urDateLast[1], m: urDateLast[2], d: urDateLast[3] };
   urDateFormat ||= new Intl.DateTimeFormat('en-US', { timeZone: SEASON_TIME_ZONE, year: 'numeric', month: 'numeric', day: 'numeric' });
   const parts = Object.fromEntries(urDateFormat.formatToParts(new Date(now)).map((p) => [p.type, p.value]));
-  return { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day) };
+  const out = { y: Number(parts.year), m: Number(parts.month), d: Number(parts.day) };
+  if (Number.isFinite(minute)) {
+    urDateLast[0] = minute;
+    urDateLast[1] = out.y;
+    urDateLast[2] = out.m;
+    urDateLast[3] = out.d;
+  }
+  return out;
 }
 
 const dayIndex = (y, m, d) => Math.floor(Date.UTC(y, m - 1, d) / DAY_MS);

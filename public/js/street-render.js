@@ -4714,7 +4714,7 @@ export function buildStreetView(street, PIXI, opts = {}) {
     for (const star of starField(w, h, 7)) skyStars.circle(star.x, star.y, star.r).fill({ color: 0xffffff, alpha: star.alpha });
     skyStars.fieldW = w;
   };
-  // Meteors (js/meteor-shower.js, ours): a Graphics pinned to the view as the stars are, which
+  // Meteors (js/meteor-shower.js, ours): a layer pinned to the view as the stars are, which
   // features/meteor-shower-feature.js draws the streaks into. It goes just in front of the furthest
   // layer (Groddle's `sky` layer: the distant mountains and cloud banks) and behind every nearer
   // one, so a streak shows over the far ranges and slips behind hills and trees; in front of only
@@ -4722,12 +4722,14 @@ export function buildStreetView(street, PIXI, opts = {}) {
   // layer has it over the stars.
   let skyMeteors = null;
   const farZ = Math.min(...layerContainers.filter((lc) => lc.parallaxLayer && lc.zIndex < 0).map((lc) => lc.zIndex));
-  /** The meteors' Graphics (made on first ask), its 0,0 the view's top-left, viewW x viewH; null with no sky. */
+  /** The meteors' layer (made on first ask), its 0,0 the view's top-left, viewW x viewH; null with no sky. */
   root.meteorLayer = () => {
     if (!skyParts) return null;
     if (!skyMeteors) {
-      skyMeteors = new PIXI.Graphics();
+      // #1045: a Container of each streak's pieces (meteor-shower.js drawMeteorStreaks builds them once and moves them).
+      skyMeteors = new PIXI.Container();
       skyMeteors.label = 'sky-meteors';
+      skyMeteors.newGraphics = () => new PIXI.Graphics();
       skyMeteors.viewW = 0;
       skyMeteors.viewH = 0;
       if (Number.isFinite(farZ)) {

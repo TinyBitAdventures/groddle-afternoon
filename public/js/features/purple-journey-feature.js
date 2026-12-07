@@ -38,7 +38,7 @@
  *   sheets' GPU MB). &onscreensharp=off keeps the 1x.
  */
 
-import { addItem, countItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=a765eb41';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES, quoinTouches } from '../quoins.js?v=d7c4e3ec';
 import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../textures.js?v=f11bfe64';

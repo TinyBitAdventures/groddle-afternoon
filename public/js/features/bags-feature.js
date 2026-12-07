@@ -102,7 +102,7 @@
  * grant(class, n) to gain something the way a reward does.
  */
 
-import { ITEM_CATALOG, addItem, isToolItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, isToolItem, itemCatalogClasses, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import {
   BAG_DEFS,
@@ -215,9 +215,9 @@ const STARTER_TRADE = /^starter-bags-[1-9][0-9]{0,18}$/;
 let starterAsked = false;
 
 function opts() {
-  const labels = {};
-  for (const [cls, meta] of Object.entries(ITEM_CATALOG)) labels[cls] = meta.label;
-  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: Object.keys(ITEM_CATALOG), labels, sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get() };
+  // #1045: no labels copy (layoutPack reads a label from the catalog itself, the same words) and the
+  // catalog's order is one kept list: the pack lays itself out on every HUD beat.
+  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get() };
 }
 
 /**

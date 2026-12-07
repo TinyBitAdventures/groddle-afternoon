@@ -246,7 +246,7 @@ describe('the seven smaller rules', () => {
     assert.match(races, /if \(classTsid !== 'pig_bait'\) return null;\n\s+const tsid = engine\?\.streetTsid;\n\s+return isRaceSceneTsid\(tsid\) \|\| tsid === HOG_HAUL_STREET_ID \? GROUND_RULE_TEXT\.pigBait : null;/);
     const seasons = readFileSync(join(GAME_DIR, 'public/js/features/seasons-feature.js'), 'utf8');
     assert.match(seasons, /if \(classTsid === 'glitchmas_cracker' && cracker\) return SOURCE_LINES\.crackerNoDrop;/);
-    const { SOURCE_LINES } = await import('../public/js/seasons.js?v=fe887220');
+    const { SOURCE_LINES } = await import('../public/js/seasons.js?v=7f2fd51a');
     assert.equal(SOURCE_LINES.crackerNoDrop, 'You have to stop pulling the Glitchmas Cracker before you can drop it.');
   });
 

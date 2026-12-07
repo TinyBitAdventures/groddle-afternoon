@@ -31,12 +31,12 @@ import { BAG_DEFS, PACK_CAPACITY, layoutPack, normalizePrefs, ownBagLabel, renam
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import { nameAnimal, namedAnimalLabel } from '../public/js/animal-husbandry.js?v=a57f75c4';
 import { kittyLabel, nameKitty } from '../public/js/heli-kitties.js?v=e4af4096';
-import { nameCubimal } from '../public/js/cubimals.js?v=e2411bbd';
+import { nameCubimal } from '../public/js/cubimals.js?v=12e3e0e4';
 import { createButlerState, renameButler, teachButler } from '../public/js/butler.js?v=d131952b';
 import { cleanTowerName } from '../public/js/home-tower.js?v=b62fa624';
 import { PENMANSHIP_SKILL, editNote, writePaperNote } from '../public/js/street-furniture.js?v=a1226fa6';
-import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=40209326';
-import { teachPhrase } from '../public/js/seasons.js?v=fe887220';
+import { MAIL_COMPANIONS, createMailboxState, sendMail } from '../public/js/mailbox.js?v=cdd9bec7';
+import { teachPhrase } from '../public/js/seasons.js?v=7f2fd51a';
 import { cleanCaption } from '../public/js/snaps.js?v=1b4695d7';
 import { sauceLabel, sauceStreetLine } from '../public/js/potions.js?v=4f4c996d';
 import { groupNameProblem } from '../public/js/groups.js?v=86392bb4';

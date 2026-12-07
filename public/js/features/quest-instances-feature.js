@@ -1808,16 +1808,21 @@ function activeWorldRooms(engine) {
 /* Starting accepted quests, retry prompts                              */
 /* ------------------------------------------------------------------ */
 
+/** #1045: none waiting (the usual answer, every frame): one empty list, never added to. */
+const NONE_WAITING = Object.freeze([]);
+
 function questsWaitingToStart(engine) {
-  const out = [];
+  let out = null;
   const offers = ensureQuestOfferState(engine.questState);
-  for (const id of roomQuests()) {
+  // roomQuests() walked in place (#1045: no key list and filtered copy every frame).
+  for (const id in QUEST_ROOMS) {
+    if (!Object.hasOwn(QUEST_ROOMS, id) || !(isBuiltRoom(QUEST_ROOMS[id]) || demo.quest === id)) continue;
     if (!activeQuest(engine, id) || !offers.managed[id]) continue;
     // G311: failed waits for the log's Try again (restartTimedQuest clears the mark).
     if (save.retry[id] || save.memory[id]?.started || offers.failed?.[id]) continue;
-    out.push(id);
+    (out ||= []).push(id);
   }
-  return out;
+  return out || NONE_WAITING;
 }
 
 function maybeStartAccepted(engine, now) {

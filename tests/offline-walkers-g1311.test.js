@@ -18,8 +18,8 @@ import { heliKittiesFeature } from '../public/js/features/heli-kitties-feature.j
 import { crabsFeature } from '../public/js/features/crabs-feature.js?v=73e0147d';
 import { fireDragonFeature } from '../public/js/features/fire-dragon-feature.js?v=1653a241';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=8fa29ce7';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=2c7fdbf1';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 /** Hechey Track: one of the eight archived crab streets. */
 const STREET = 'GLI2V0UN7RD1T2J';

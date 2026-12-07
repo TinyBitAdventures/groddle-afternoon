@@ -14,7 +14,7 @@
  * assets/content/trade-items.json (js/trade.js untradeableReason).
  */
 
-import { ITEM_CATALOG } from './inventory.js?v=3be7988a';
+import { ITEM_CATALOG } from './inventory.js?v=a765eb41';
 import { UNTRADEABLE } from './untradeable-data.js?v=f250228c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 

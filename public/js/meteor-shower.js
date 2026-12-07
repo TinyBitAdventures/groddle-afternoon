@@ -401,63 +401,167 @@ function mix(a, b, k) {
 }
 
 /**
- * Draws `list` (meteorStreaksAt) into Pixi Graphics `g`, a w x h view at the sky's depth, at
- * `strength` (meteorStrength). Cleared first; nothing drawn (and false) when nothing shows.
+ * Draws `list` (meteorStreaksAt) into `layer`, a Pixi Container a w x h view at the sky's depth (its
+ * `newGraphics()` makes a Graphics), at `strength` (meteorStrength). Nothing shows (and false) when
+ * nothing is drawn.
+ *
+ * #1045: each streak's shapes are built once, the first frame it shows, in the streak's own frame (its
+ * trail and train along +x from 0 to 1 with their widths, colours and fades by k as below; its glow
+ * rings and core round 0,0 at their own radii), and after that a frame only moves, turns, stretches
+ * and fades them (placeBand: the same points band() drew from a to b). Rebuilding every quad and
+ * circle each frame cost about 2 MB/s of garbage during a shower; a streak gone is let go.
  */
-export function drawMeteorStreaks(g, list, w, h, { strength = 1, reduced = false, scale = 1, top = 0 } = {}) {
-  if (!g) return false;
-  g.clear();
-  // Light adds to the night sky under it, as a streak's glow does.
-  if (g.blendMode !== 'add') g.blendMode = 'add';
-  if (strength < METEOR.minStrength || !list?.length) return false;
+export function drawMeteorStreaks(layer, list, w, h, { strength = 1, reduced = false, scale = 1, top = 0 } = {}) {
+  if (!layer) return false;
+  const pool = meteorPool(layer);
+  pool.frame += 1;
   let drew = false;
-  for (const { streak, p } of list) {
-    const s = streakShape(streak, p, w, h, { reduced, scale, top });
-    const a = Math.min(1, s.alpha) * strength;
-    const ta = s.train * strength;
-    // A lone star's train: a faint wide glow along the path it took, fainter toward where it began.
-    if (ta >= 0.005) {
+  if (strength >= METEOR.minStrength && list?.length) {
+    for (const { streak, p } of list) {
+      const s = streakShape(streak, p, w, h, { reduced, scale, top });
+      const a = Math.min(1, s.alpha) * strength;
+      const ta = s.train * strength;
+      const at = streakPieces(layer, pool, streak, s.r);
+      if (!at) break;
+      at.frame = pool.frame;
+      const { pieces } = at;
+      // A lone star's train: a faint wide glow along the path it took, fainter toward where it began.
+      if (ta >= 0.005) drew = true;
+      if (pieces.train) placeBand(pieces.train, s.hx, s.hy, s.sx, s.sy, ta >= 0.005 ? ta : 0);
+      if (a < 0.01) {
+        hide(pieces.trail, pieces.glow, pieces.core, pieces.armH, pieces.armV);
+        continue;
+      }
       drew = true;
-      band(g, s.hx, s.hy, s.sx, s.sy, (k) => s.r * 1.4 * (1 - k * 0.5), () => GLOW_COLOUR, (k) => ta * (1 - k * 0.7));
+      // The trail: a tapered band from the head back, narrower, bluer and fainter toward its end.
+      placeBand(pieces.trail, s.hx, s.hy, s.tx, s.ty, a);
+      // The head: a soft glow (rings fading outward, so it has no edge) and a bright core; a lone
+      // star's flickers, with a little four-point sparkle.
+      const flick = s.sparkle ? 0.8 + 0.2 * s.sparkle : 1;
+      placeAt(pieces.glow, s.hx, s.hy, a * flick);
+      if (pieces.armH) {
+        const arm = s.r * (3.5 + 3.5 * s.sparkle);
+        const armAlpha = s.sparkle ? a * 0.7 * s.sparkle : 0;
+        placeBand(pieces.armH, s.hx - arm, s.hy, s.hx + arm, s.hy, armAlpha);
+        placeBand(pieces.armV, s.hx, s.hy - arm, s.hx, s.hy + arm, armAlpha);
+      }
+      placeAt(pieces.core, s.hx, s.hy, Math.min(1, a * 1.1 * flick));
     }
-    if (a < 0.01) continue;
-    drew = true;
-    // The trail: a tapered band from the head back, narrower, bluer and fainter toward its end.
-    band(g, s.hx, s.hy, s.tx, s.ty, (k) => Math.max(0.3, s.r * (1 - k * 0.85)), (k) => mix(HEAD_COLOUR, TAIL_COLOUR, k), (k) => a * Math.pow(1 - k, 1.1));
-    // The head: a soft glow (rings fading outward, so it has no edge) and a bright core; a lone
-    // star's flickers, with a little four-point sparkle.
-    const flick = s.sparkle ? 0.8 + 0.2 * s.sparkle : 1;
-    for (const [k, ga] of GLOW_RINGS) g.circle(s.hx, s.hy, s.r * k).fill({ color: GLOW_COLOUR, alpha: a * ga * flick });
-    if (s.sparkle) {
-      const arm = s.r * (3.5 + 3.5 * s.sparkle);
-      const thin = Math.max(0.5, s.r * 0.22);
-      band(g, s.hx - arm, s.hy, s.hx + arm, s.hy, (k) => thin * (1 - Math.abs(k - 0.5) * 1.8), () => HEAD_COLOUR, (k) => a * 0.7 * s.sparkle * (1 - Math.abs(k - 0.5) * 1.6), 2);
-      band(g, s.hx, s.hy - arm, s.hx, s.hy + arm, (k) => thin * (1 - Math.abs(k - 0.5) * 1.8), () => HEAD_COLOUR, (k) => a * 0.7 * s.sparkle * (1 - Math.abs(k - 0.5) * 1.6), 2);
-    }
-    g.circle(s.hx, s.hy, s.r).fill({ color: HEAD_COLOUR, alpha: Math.min(1, a * 1.1 * flick) });
   }
+  sweepPool(pool);
   return drew;
 }
 
+/** Takes every streak off `layer` (the view changed, or the sky went out). */
+export function clearMeteorStreaks(layer) {
+  if (!layer?.meteorPool) return;
+  layer.meteorPool.frame += 1;
+  sweepPool(layer.meteorPool);
+}
+
+/** The layer's streaks: [{ streak, r, frame, pieces }], one per streak on screen. */
+function meteorPool(layer) {
+  layer.meteorPool ||= { frame: 0, rows: [] };
+  return layer.meteorPool;
+}
+
+/** Lets go of the streaks not drawn this frame (their Graphics and shapes go with them). */
+function sweepPool(pool) {
+  const rows = pool.rows;
+  let keep = 0;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.frame === pool.frame) rows[keep++] = row;
+    else dropPieces(row);
+  }
+  rows.length = keep;
+}
+
+function dropPieces(row) {
+  for (const k in row.pieces) {
+    const g = row.pieces[k];
+    if (!g) continue;
+    g.parent?.removeChild?.(g);
+    g.destroy?.();
+  }
+}
+
+/** A streak's pieces, built the first frame it shows (again if its head size changed: the view's scale). */
+function streakPieces(layer, pool, streak, r) {
+  const rows = pool.rows;
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.streak !== streak) continue;
+    if (row.r === r) return row;
+    dropPieces(row);
+    rows.splice(i, 1);
+    break;
+  }
+  const make = typeof layer.newGraphics === 'function' ? layer.newGraphics : null;
+  if (!make) return null;
+  const piece = (build) => {
+    const g = make();
+    g.blendMode = 'add';
+    g.visible = false;
+    build(g);
+    layer.addChild(g);
+    return g;
+  };
+  const thin = Math.max(0.5, r * 0.22);
+  const pieces = {
+    train: streak.train ? piece((g) => bandShape(g, (k) => r * 1.4 * (1 - k * 0.5), () => GLOW_COLOUR, (k) => 1 - k * 0.7)) : null,
+    trail: piece((g) => bandShape(g, (k) => Math.max(0.3, r * (1 - k * 0.85)), (k) => mix(HEAD_COLOUR, TAIL_COLOUR, k), (k) => Math.pow(1 - k, 1.1))),
+    glow: piece((g) => { for (const [k, ga] of GLOW_RINGS) g.circle(0, 0, r * k).fill({ color: GLOW_COLOUR, alpha: ga }); }),
+    armH: streak.train ? piece((g) => bandShape(g, (k) => thin * (1 - Math.abs(k - 0.5) * 1.8), () => HEAD_COLOUR, (k) => 1 - Math.abs(k - 0.5) * 1.6, 2)) : null,
+    armV: streak.train ? piece((g) => bandShape(g, (k) => thin * (1 - Math.abs(k - 0.5) * 1.8), () => HEAD_COLOUR, (k) => 1 - Math.abs(k - 0.5) * 1.6, 2)) : null,
+    core: piece((g) => g.circle(0, 0, r).fill({ color: HEAD_COLOUR, alpha: 1 })),
+  };
+  const row = { streak, r, frame: 0, pieces };
+  rows.push(row);
+  return row;
+}
+
+function hide(...pieces) {
+  for (const g of pieces) if (g) g.visible = false;
+}
+
+/** A round piece (glow, core) at x, y, faded to `alpha` (its shapes' own alphas times this). */
+function placeAt(g, x, y, alpha) {
+  g.x = x;
+  g.y = y;
+  g.alpha = alpha;
+  g.visible = alpha > 0;
+}
+
 /**
- * A band from (ax, ay) to (bx, by) in `steps` quads (no overlaps, so the added light has no beads):
- * half-width, colour and alpha each a function of k, 0 at a to 1 at b.
+ * A band piece (bandShape) laid from (ax, ay) to (bx, by): at a, turned toward b and stretched to the
+ * length between, faded to `alpha`. Hidden under half a pixel long, as band() drew nothing there.
  */
-function band(g, ax, ay, bx, by, half, colour, alpha, steps = TRAIL_STEPS) {
+function placeBand(g, ax, ay, bx, by, alpha) {
   const len = Math.hypot(bx - ax, by - ay);
-  if (len < 0.5) return;
-  const nx = -(by - ay) / len;
-  const ny = (bx - ax) / len;
+  if (len < 0.5 || !(alpha > 0)) {
+    g.visible = false;
+    return;
+  }
+  g.x = ax;
+  g.y = ay;
+  g.rotation = Math.atan2(by - ay, bx - ax);
+  g.scale.set(len, 1);
+  g.alpha = alpha;
+  g.visible = true;
+}
+
+/**
+ * A band along +x from 0 to 1 in `steps` quads (no overlaps, so the added light has no beads):
+ * half-width (px, across), colour and alpha each a function of k, 0 at x 0 to 1 at x 1. Laid from a to
+ * b (placeBand: at a, turned, x stretched by the length) it is band()'s quads from a to b exactly.
+ */
+export function bandShape(g, half, colour, alpha, steps = TRAIL_STEPS) {
   for (let i = 0; i < steps; i++) {
     const k0 = i / steps;
     const k1 = (i + 1) / steps;
-    const x0 = ax + (bx - ax) * k0;
-    const y0 = ay + (by - ay) * k0;
-    const x1 = ax + (bx - ax) * k1;
-    const y1 = ay + (by - ay) * k1;
     const w0 = Math.max(0, half(k0));
     const w1 = Math.max(0, half(k1));
-    g.poly([x0 + nx * w0, y0 + ny * w0, x1 + nx * w1, y1 + ny * w1, x1 - nx * w1, y1 - ny * w1, x0 - nx * w0, y0 - ny * w0])
-      .fill({ color: colour(k0), alpha: Math.max(0, alpha(k0)) });
+    g.poly([k0, w0, k1, w1, k1, -w1, k0, -w0]).fill({ color: colour(k0), alpha: Math.max(0, alpha(k0)) });
   }
 }

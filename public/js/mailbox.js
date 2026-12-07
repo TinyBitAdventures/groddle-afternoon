@@ -362,10 +362,23 @@ export function listMailboxMessages(state, { now = Date.now(), archived = false,
     .sort((a, b) => b.deliveryAt - a.deliveryAt);
 }
 
+/**
+ * The letters in the mailbox not read yet: listMailboxMessages(state, { now }) without the read ones,
+ * counted straight off the saved rows with normalizeMessage's own rules (#1045: the HUD and homeContext
+ * ask every frame, and a normalized copy of every letter each time was most of the idle garbage at home).
+ */
 export function unreadMailCount(state, now = Date.now()) {
-  return listMailboxMessages(state, { now })
-    .filter((message) => !message.read)
-    .length;
+  const list = Array.isArray(state?.messages) ? state.messages : [];
+  const n = Math.min(list.length, 250);
+  let count = 0;
+  for (let i = 0; i < n; i += 1) {
+    const seed = list[i];
+    if (seed?.deleted === true || seed?.archived === true || seed?.outgoing === true) continue;
+    if (seed?.read === true || seed?.is_read === true) continue;
+    const sentAt = finiteTimestamp(seed?.sentAt ?? seed?.received);
+    if (finiteTimestamp(seed?.deliveryAt ?? seed?.delivery_time, sentAt) <= now) count += 1;
+  }
+  return count;
 }
 
 export function readMail(state, id, now = Date.now()) {

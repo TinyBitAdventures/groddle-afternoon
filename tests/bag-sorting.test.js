@@ -29,7 +29,7 @@ import {
   specializeBag,
   stackUp,
   unitOrder,
-} from '../public/js/pack-slots.js?v=9add268f';
+} from '../public/js/pack-slots.js?v=9dcb853b';
 import { SORT_TAG_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=7d84b65d';

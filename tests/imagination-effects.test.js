@@ -17,7 +17,7 @@ import {
   skillTimeFactor,
   toolWearMultiplier,
 } from '../public/js/imagination-effects.js?v=0731ad34';
-import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=1bdfd77c';
+import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=8ffcda56';
 import { REMAKE_STATUS_RULES, isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { applyRewards } from '../public/js/quests.js?v=2f756580';
 import { createInventory, countItem, ensureItem } from '../public/js/inventory.js?v=3be7988a';

@@ -100,7 +100,7 @@ import {
   isTrophyCaseClass,
   normalizeCaseTrophies,
   privateTrophies,
-} from '../old-house-storage.js?v=ce3eea6e';
+} from '../old-house-storage.js?v=f0863f8c';
 import {
   closeStorageWindow,
   openCabinetWindow,

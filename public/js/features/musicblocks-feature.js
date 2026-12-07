@@ -30,7 +30,7 @@
  * musicblockGift (given or none).
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import {
   MUSICBLOCK_CATALOG,
@@ -40,7 +40,7 @@ import {
   chooseStartStreetMusicblock,
   endgameGiftDue,
   startStreetMusicblockDue,
-} from '../musicblocks.js?v=8fa29ce7';
+} from '../musicblocks.js?v=2c7fdbf1';
 import { groundStacks } from '../ground-stacks.js?v=22792362';
 
 const SYNC_MS = 1_000;

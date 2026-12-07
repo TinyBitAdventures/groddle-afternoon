@@ -70,7 +70,7 @@ import {
 } from '../garden.js?v=f2725e45';
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=ddaa9618';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=f11bfe64';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';

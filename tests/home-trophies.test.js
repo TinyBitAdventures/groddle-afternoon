@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=28e0e831';
+import { TROPHY_DECOR, TROPHY_FIND_TEXT, TROPHY_WHERE_TEXT, trophyGotText, isTrophyDecor, placedTrophies, trophyOfBadge } from '../public/js/home-trophies.js?v=956b9429';
 import {
   createHomeDecorState,
   displayDeposit,
@@ -32,7 +32,7 @@ import { canSellClass } from '../public/js/home-street-mp.js?v=218dd2b6';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=72ba596c';
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=60575d2a';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
-import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=9add268f';
+import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=9dcb853b';
 import { WORLD_ART } from '../public/js/world-art-list.js?v=e3cada8f';
 import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=01d328a7';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=6c71b2ad';
