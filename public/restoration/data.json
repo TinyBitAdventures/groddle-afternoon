@@ -2808,9 +2808,14 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5691,
+  "commits": 5694,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Homes and streets keep their colours when WebGL is off"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2875,14 +2880,9 @@
     "date": "2026-12-07",
     "kind": "new",
     "text": "A birthday party room an administrator can run for a player's birthday (solo preview)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The name on a treehouse plank leans with the board, by the slant measured from its art (#1060)"
    }
   ]
  },
- "tests": 2065,
+ "tests": 2066,
  "generatedAt": "2026-12-07"
 }
