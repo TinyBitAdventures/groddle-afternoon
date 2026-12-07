@@ -25,7 +25,7 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { createMinnAccount } from '../minn-account.js?v=6531d78b';
+import { createMinnAccount } from '../minn-account.js?v=3a71e4a5';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
 import { isFurniture } from '../home-decor.js?v=c80656a8';
 import { isBagClass } from '../pack-slots.js?v=9add268f';

@@ -316,6 +316,14 @@ function applyName(engine, entity, value) {
 
 /** askPlayer 'Name Me!' / 'Rename Me!': a small input card in the verb-menu style. */
 function openNameModal(engine, entity, title) {
+  openKittyNameCard(title, entity.kitty.name || '', (value) => applyName(engine, entity, value));
+}
+
+/**
+ * The Name Me! / Rename Me! card (askPlayer), for any Heli Kitty: `value` filled in, `onName(value)` on OK.
+ * The staff pet cat (features/pet-cat-feature.js) names its cat with it too.
+ */
+export function openKittyNameCard(title, value, onName) {
   closeNameModal();
   if (typeof document === 'undefined') return;
   const host = document.getElementById('verb-menu')?.parentElement || document.body;
@@ -341,15 +349,15 @@ function openNameModal(engine, entity, title) {
     </div>`;
   wrap.querySelector('.verb-menu-title').textContent = title;
   const input = wrap.querySelector('input');
-  input.value = entity.kitty.name || '';
+  input.value = value || '';
   const cancel = () => closeNameModal();
   wrap.querySelector('.verb-menu-x').addEventListener('click', cancel);
   wrap.querySelector('[data-cancel]').addEventListener('click', cancel);
   wrap.querySelector('form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const value = input.value;
+    const typed = input.value;
     closeNameModal();
-    applyName(engine, entity, value);
+    onName(typed);
   });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {

@@ -200,12 +200,14 @@ import { playerImFeature } from './player-im-feature.js?v=1790483e'; FEATURES.pu
 import { chatReactionsFeature } from './chat-reactions-feature.js?v=e80233f8'; FEATURES.push(chatReactionsFeature);
 import { chatThreadsFeature } from './chat-threads-feature.js?v=3afe4f50'; FEATURES.push(chatThreadsFeature);
 import { presenceMpFeature } from './presence-mp-feature.js?v=21272297'; FEATURES.push(presenceMpFeature);
-import { communityMpFeature } from './community-mp-feature.js?v=4c22d99e'; FEATURES.push(communityMpFeature);
+import { communityMpFeature } from './community-mp-feature.js?v=f92b06dd'; FEATURES.push(communityMpFeature);
 import { questPlateFeature } from './quest-plate-feature.js?v=40759c57'; FEATURES.push(questPlateFeature);
 import { aggressiveHoeingFeature } from './aggressive-hoeing-feature.js?v=09606363'; FEATURES.push(aggressiveHoeingFeature);
 import { partyScrapingFeature } from './party-scraping-feature.js?v=1f277048'; FEATURES.push(partyScrapingFeature);
-import { gardenGnomeFeature } from './garden-gnome-feature.js?v=fc65a24a'; FEATURES.push(gardenGnomeFeature);
-import { collectionTrophiesFeature } from './collection-trophies-feature.js?v=c274ff62'; FEATURES.push(collectionTrophiesFeature);
+import { gardenGnomeFeature } from './garden-gnome-feature.js?v=40280d8b'; FEATURES.push(gardenGnomeFeature);
+// The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli Kitty on their home street, online only.
+import { petCatFeature } from './pet-cat-feature.js?v=2a94ca52'; FEATURES.push(petCatFeature);
+import { collectionTrophiesFeature } from './collection-trophies-feature.js?v=4829d63a'; FEATURES.push(collectionTrophiesFeature);
 import { recipeMemoryFeature } from './recipe-memory-feature.js?v=66ea03ee'; FEATURES.push(recipeMemoryFeature);
 import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=c63f801a'; FEATURES.push(compoundDiscoveryFeature);
 import { sharedGardensFeature } from './shared-gardens-feature.js?v=1c2ea87e'; FEATURES.push(sharedGardensFeature);

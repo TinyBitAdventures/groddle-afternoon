@@ -9565,6 +9565,38 @@
    "rows": []
   },
   {
+   "id": "staff-pet-cat",
+   "title": "Staff pet cat: an administrator's character keeps one Heli Kitty on their home street, which everyone there sees and may pet, and which only its owner names (no Animal Kinship V needed)",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/pet-cat.js",
+     "symbol": "PET_CAT_WORD, PET_CAT_NAME_WORD, PET_CAT_SPOT, PET_CAT_TEXT, normalizePetCat, petCatLabel, petCatVerbs, petCatMayRun, petCatSeed, petCatSpotX, petCatPlace"
+    },
+    {
+     "file": "public/js/features/pet-cat-feature.js",
+     "symbol": "petCatFeature"
+    },
+    {
+     "file": "public/js/features/heli-kitties-feature.js",
+     "symbol": "openKittyNameCard (the Name Me! / Rename Me! card, shared)"
+    },
+    {
+     "file": "public/js/realtime-client.js",
+     "symbol": "OVERLAY_EMOTES pet_cat, pet_cat_name"
+    },
+    {
+     "file": "public/js/minn-account.js",
+     "symbol": "petCat, namePetCat"
+    }
+   ],
+   "why": "Glitch had no owned pets: its Heli Kitties (items/npc_kitty_chicken.js) lived wild on streets, anyone with Animal Kinship V could name one and another player could rename it after an hour (include/animal_naming.js canName). Ours: an administrator's character may keep one Heli Kitty on their home street, online only. It is Tiny Speck's Heli Kitty unchanged (its art, its walk edge to edge with the source's pauses, its Pet: -4 energy, +10 mood, +4 iMG, one sleep cycle), walking from a spot beside the house on the shared street kitties' path seeded from the owner's id (js/street-creatures.js kittyWalkAt), so the owner and visitors see it in about the same place; a pet sends the emote word pet_cat so everyone there sees it curl up. Its owner names and renames it any time through its own name/rename verb (the name cleaned as a Heli Kitty's, sanitizeKittyName, and kept by the site); a visitor never can, Animal Kinship V or not, and reads a rename again on pet_cat_name. The name shows as a named Heli Kitty's (\"A Heli Kitty Named <name>\"). The site alone decides who keeps one (groddle-afternoon-site src/PetCat.php: the team, as the Staff plaque; one per character, user meta groddle_pet_cat; an administrator gives one or takes it away in the console's Players menu, an administrator's row only; a player refused 409, the route manage_options only); nothing in the game offers it and a save cannot make one.",
+   "ruling": "Austin 2026-12-06: \"I want a pet cat on my home street. I assume that wasn't possible in Glitch. Can we do that, but just as a staff feature? I also want to name my cat.\"",
+   "noCompare": "No new picture: the cat is Tiny Speck's Heli Kitty art unchanged.",
+   "rows": []
+  },
+  {
    "id": "apartment-balcony-jump",
    "title": "Off the balcony, a small secret: jump onto the balcony's ledge, walk off its end and fall to the tower's street",
    "kind": "behaviour",
