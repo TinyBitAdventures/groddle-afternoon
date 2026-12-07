@@ -25,14 +25,14 @@ import {
   sprinkleHallowed,
   usePowderCharge,
 } from '../public/js/powders.js?v=adab7c2b';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=684d562e';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=8a1e6d18';
 import {
   applyAchievementProgress,
   createAchievementState,
   getAchievementProgress,
   seedAchievementNearCompletion,
 } from '../public/js/achievements.js?v=eb1f20bc';
-import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=fce7a972';
+import { createShrineState, donateToShrine, quoteShrineDonation } from '../public/js/shrines.js?v=ffbc60fd';
 import { applyBuff, createBuffState, tickBuffs } from '../public/js/buffs.js?v=dda3a86c';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';
 

@@ -9,7 +9,7 @@
  */
 
 import { CHICKEN_IDLE_FPS, CHICKEN_IDLE_FRAMES, chickenIdleFrame, chickenIdleSheet, chickenPoseState } from './chicken-idles.js?v=cdf5ab9c';
-import { createPackedLoader } from './packed-sheets.js?v=27890af0';
+import { createPackedLoader } from './packed-sheets.js?v=1719320b';
 
 const WALK_SPEED = 0.12;
 const IDLE_STATES = Object.keys(CHICKEN_IDLE_FRAMES);

@@ -124,6 +124,10 @@ export function createFrameStages({ report = reportPageError, limit = 40, onFirs
   return stage;
 }
 
+/** #1045: the physics factors a feature may set, listed once (physics() runs every movement step; walked by index, no iterator). */
+const PHYSICS_FACTORS = ['speed', 'jump', 'gravity', 'accel', 'airAccel', 'friction', 'frictionThresh', 'tripleJump'];
+const NO_PHYSICS = Object.freeze({});
+
 /**
  * @param {object[]} features
  * @param {{ onError?: (where: string, err: unknown) => void }} [opts] who hears a feature's
@@ -294,8 +298,9 @@ export function createFeatureHost(features = [], { onError } = {}) {
       // Street-physics extras (location-events) appear only when a feature sets them.
       for (const feature of list) {
         if (typeof feature.physics !== 'function') continue;
-        const p = feature.physics(engine) || {};
-        for (const key of ['speed', 'jump', 'gravity', 'accel', 'airAccel', 'friction', 'frictionThresh', 'tripleJump']) {
+        const p = feature.physics(engine) || NO_PHYSICS;
+        for (let i = 0; i < PHYSICS_FACTORS.length; i += 1) {
+          const key = PHYSICS_FACTORS[i];
           if (Number.isFinite(p[key])) out[key] = (out[key] ?? 1) * p[key];
         }
         if (Number.isFinite(p.vyMax) && p.vyMax > 0) out.vyMax = out.vyMax == null ? p.vyMax : Math.min(out.vyMax, p.vyMax);

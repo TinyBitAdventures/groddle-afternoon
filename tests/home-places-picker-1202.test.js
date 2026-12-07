@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { hubHomeAction } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
-import { classicHomePick } from '../public/js/classic/classic-hub.js?v=ac40a7c3';
+import { classicHomePick } from '../public/js/classic/classic-hub.js?v=2262ab68';
 import { homePlaceKey } from '../public/js/ui/home-places-keys.js?v=2291a1c1';
 
 const root = join(import.meta.dirname, '..');

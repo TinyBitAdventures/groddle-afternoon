@@ -152,7 +152,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=d7c4e3ec';
 import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=cc65fda1';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
-import { IMAGINATION_UPGRADES } from '../imagination.js?v=1bdfd77c';
+import { IMAGINATION_UPGRADES } from '../imagination.js?v=8ffcda56';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
 import { assignQuest, completeQuest } from '../quests.js?v=dff270f6';
 import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=e873ae20';
@@ -169,11 +169,11 @@ import {
 } from '../newxp-replay.js?v=5c7b22a7';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
 import { locationEventsApi } from './location-events-feature.js?v=2333c152';
-import * as kit from '../quest-rooms/kit.js?v=9609f44f';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=612c749b';
+import * as kit from '../quest-rooms/kit.js?v=ff458a06';
+import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=819d6eb3';
 import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b4730bcd';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=65c1ac12';
 import { HOME_MACHINE } from '../home-ticket.js?v=7e3723d7';
 import { createAnimalState } from '../animals.js?v=aeeaf761';
 import {
@@ -195,7 +195,7 @@ import {
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { isPhoneDevice, phoneScreenFrame, safeAreaInsets, touchWords } from '../touch-controls.js?v=4ad9de23';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=78ef43f1';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 
 export const NEWXP_FEATURE_ID = 'newxp';

@@ -88,11 +88,11 @@
  */
 
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=612c749b';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=819d6eb3';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { ESQUIBETH_ART, ESQUIBETH_GLYPHS, ESQUIBETH_STAFFS } from './esquibeth-art.js?v=69de54da';
-import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
+import { standOnFeet } from '../sprite-feet.js?v=78ef43f1';
 import { CONCH, conchPlayReward, conchVerbsOpen } from '../conch.js?v=846ffad2';
 
 export const ROOM_ID = 'esquibeth';

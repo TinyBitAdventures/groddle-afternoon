@@ -40,7 +40,7 @@ import {
   recordPower,
   shouldPlaceFind,
 } from '../public/js/funpickle.js?v=95796317';
-import { funpickleFeature, endComedian } from '../public/js/features/funpickle-feature.js?v=b4f9c617';
+import { funpickleFeature, endComedian } from '../public/js/features/funpickle-feature.js?v=926d7883';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 
 const here = dirname(fileURLToPath(import.meta.url));

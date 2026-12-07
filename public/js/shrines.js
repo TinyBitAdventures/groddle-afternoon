@@ -27,7 +27,7 @@ import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { getSkillCatalog } from './content-catalogs.js?v=d40c9942';
 import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=82eae41f';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=0973f345';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=7f95b853';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };

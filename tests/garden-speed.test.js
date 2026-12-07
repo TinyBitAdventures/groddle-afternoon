@@ -42,8 +42,8 @@ import {
   waterPlot,
   wetPlot,
 } from '../public/js/garden.js?v=5dc9b224';
-import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=3afb19c4';
-import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=eefaa9f0';
+import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=8053d46c';
+import { normalizeFeatureSlices } from '../public/js/feature-host.js?v=9a497e61';
 import { applyPlot, localPlot, GARDEN_LOCK_MS } from '../public/js/shared-gardens.js?v=74c7070a';
 import { applyTendAct } from '../public/js/neighbours-mp.js?v=9ce783b7';
 import { potionTendGarden } from '../public/js/master-garden.js?v=9e665219';

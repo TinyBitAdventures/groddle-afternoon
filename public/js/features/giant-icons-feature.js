@@ -61,7 +61,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { emblemCostFor } from '../shrines.js?v=fce7a972';
+import { emblemCostFor } from '../shrines.js?v=ffbc60fd';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=d0535a20';
 import {
@@ -98,8 +98,8 @@ import {
   useEmblem,
 } from '../giant-icons.js?v=66f6a8e0';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { textureFromUrl } from '../textures.js?v=612c749b';
-import { playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
+import { textureFromUrl } from '../textures.js?v=819d6eb3';
+import { playSheetOverlay } from '../overlay-art.js?v=65c1ac12';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted, toldRecord } from '../conversations.js?v=8b5536cc';
@@ -112,8 +112,8 @@ import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ec793c2c';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=13aab733';
-import { homesFeature } from './homes-feature.js?v=ef8f4f7d';
-import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
+import { homesFeature } from './homes-feature.js?v=a79f4feb';
+import { standOnFeet } from '../sprite-feet.js?v=78ef43f1';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;
