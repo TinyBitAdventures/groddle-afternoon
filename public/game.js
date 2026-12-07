@@ -1258,7 +1258,9 @@ import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
-import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=7f046247';
+import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
+import { watchGraphicsLoss } from './js/graphics-loss.js?v=c1d33a70';
+import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=513c86be';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
@@ -1271,7 +1273,7 @@ import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d5
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
 import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
-import { lazySheet, liteMemory } from './js/lite-memory.js?v=94ba0983';
+import { lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
 import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=4dcac864';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
@@ -2483,8 +2485,17 @@ const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new U
  * of the street left behind before the next one loads (freeLeftStreet). QA: `&lite=1` turns it on
  * off a phone, `&lite=0` off on one.
  */
-const LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: new URLSearchParams(location.search).get('lite') });
+// LITE GRAPHICS (2026-12-06): the same mode as a setting on any device, Off / On / Auto (Auto: the phone gate).
+// It applies at once: sheets loaded from then on, and every street trip after it (the wake goes in on first use).
+const liteParam = new URLSearchParams(location.search).get('lite');
+let LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref: liteGraphicsChoice() });
 setLazySheets(LITE_MEMORY);
+onLiteGraphicsChange((pref) => {
+  LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: liteParam, pref });
+  setLazySheets(LITE_MEMORY);
+  if (LITE_MEMORY && app?.renderer) textureUrls.installLazyWake(app.renderer);
+  if (app?.canvas) app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
+});
 
 /** Device px per CSS px the art may pick its files by: a capped phone keeps the 1x sheets. */
 function artDpr() {
@@ -37583,6 +37594,9 @@ async function main() {
   rendererFallback = rendererFellBack(rendererPreference(), rendererUsed);
   app.canvas.dataset.renderer = rendererUsed;
   app.canvas.dataset.rendererFallback = rendererFallback ? '1' : '0';
+  // #1000: Canvas 2D skips colour filters; the art inside them draws from recoloured copies instead
+  // (js/canvas-colour-matrix.js), so Naraka and every tinted street keep their colours. Canvas data canvasColour.
+  if (rendererUsed === 'canvas') app.canvas.dataset.canvasColour = installCanvasColourTint(PIXI, app.renderer) ? '1' : '0';
   // #577/#578 (R30): a destroyed texture still held by a sprite draws as nothing, reported once per
   // texture, instead of throwing in the render every frame (js/pixi-fixes.js guardDestroyedSources).
   // Canvas data destroyedDraws counts them (QA).
@@ -37605,6 +37619,7 @@ async function main() {
   uploadGuard = uploadGuardParam === '1' || (TOUCH_PHONE && uploadGuardParam !== '0') ? textureUrls.guardImageUploads(app.renderer) : null;
   // G663: a lazy sheet loads the first time the renderer draws it.
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
+  app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
   // A player (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
   // one not back within 3 s gets a plain notice with a Reload button (both skins: the notice card, Classic's growl).
   let contextLostNotice = null;
@@ -37621,25 +37636,33 @@ async function main() {
       if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
     },
   });
-  app.canvas.addEventListener('webglcontextlost', () => {
-    contextLossWatch.lost();
-    app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
-  });
   document.addEventListener('click', (e) => {
     if (e.target?.closest?.('.context-lost-reload')) location.reload();
   });
-  app.canvas.addEventListener('webglcontextrestored', () => {
-    contextLossWatch.restored();
-    contextRestores += 1;
-    app.canvas.dataset.contextRestores = String(contextRestores);
-    destroyedDrawsAtRestore = destroyedDraws;
-    // Pixi has its new context once this event is through (GlContextSystem handleContextRestored).
-    requestAnimationFrame(() => {
-      const dropped = bgLayer?.dropBakes?.() ?? 0;
-      contextBakesDropped = dropped;
-      app.canvas.dataset.contextBakesDropped = String(dropped);
-      runRenderProbe();
-    });
+  // #1000: one loss and restore path for every backend (js/graphics-loss.js): a lost WebGL context, a lost
+  // WebGPU device (Pixi asks for a new one) and a dropped Canvas 2D canvas all count here, and each restore
+  // bakes the street's backdrop again. Canvas data contextLost, contextRestores, contextBakesDropped.
+  watchGraphicsLoss({
+    renderer: app.renderer,
+    canvas: app.canvas,
+    backend: rendererUsed,
+    onLost: () => {
+      contextLossWatch.lost();
+      app.canvas.dataset.contextLost = String(contextLossWatch.counts().lost);
+    },
+    onRestored: () => {
+      contextLossWatch.restored();
+      contextRestores += 1;
+      app.canvas.dataset.contextRestores = String(contextRestores);
+      destroyedDrawsAtRestore = destroyedDraws;
+      // Pixi's systems have the new context or device once its contextChange is through.
+      requestAnimationFrame(() => {
+        const dropped = bgLayer?.dropBakes?.() ?? 0;
+        contextBakesDropped = dropped;
+        app.canvas.dataset.contextBakesDropped = String(dropped);
+        runRenderProbe();
+      });
+    },
   });
   runRenderProbe();
   // QA: &maxfps=N holds the game to N frames a second (jump timing at a low frame rate).

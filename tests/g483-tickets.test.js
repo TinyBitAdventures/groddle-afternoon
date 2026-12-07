@@ -657,7 +657,7 @@ describe('the site (groddle-afternoon-site)', { skip: skipWithoutSite }, () => {
   it('the console has a Reports tab: list, thread, reply, close and reopen, and the old reports\' button', async () => {
     const page = src('src/AdminConsolePage.php');
     for (const hook of ['data-console-tab="reports"', 'data-console-tickets', 'data-console-thread', 'data-console-reply', 'data-console-thread-close', 'data-console-thread-reopen', 'data-console-migrate', 'data-console-ticket-filter']) assert.ok(page.includes(hook), hook);
-    assert.match(page, /ASSET_KEY = 'skin-22'/);
+    assert.match(page, /ASSET_KEY = 'skin-(2[2-9]|[3-9]\d)'/);
     const js = src('console/console.js');
     for (const route of ["admin/tickets?${ticketsParams(", "admin/tickets/${id}", "admin/tickets/${tickets.open}/reply", "admin/tickets/${tickets.open}/${kind}", "admin/tickets/migrate"]) assert.ok(js.includes(route), route);
     assert.match(js, /linkedBody\(m\.body\)/, 'messages set as text, addresses as links (messageLinks: text nodes and textContent only; tests/report-links.test.js)');
@@ -1061,7 +1061,7 @@ describe('Working on it and Edit until read (ticket 49)', () => {
       const write = store.slice(store.indexOf('public function editFirst('), store.indexOf('public function markRead('));
       assert.ok(/INSERT INTO ' \. \$this->db->table\(self::REVISIONS\) \. ' \(message_id, ticket_id, player_user_id, body, written_at, replaced_at\)/.test(write), 'the old text is stored');
       assert.ok(write.indexOf('self::REVISIONS') < write.indexOf('SET body = ?, edited_at = ?'), 'before it is replaced, in the same locked write');
-      assert.match(src('src/AdminTickets.php'), /TicketStore::messagesOut\(\$store->messages\(\$id\), \$store->revisions\(\$id\), \$store->messagePictures\(\$id\), \$store->messageFiles\(\$id\)\)/);
+      assert.match(src('src/AdminTickets.php'), /TicketStore::messagesOut\(\$store->messages\(\$id\), \$store->revisions\(\$id\), \$store->messagePictures\(\$id\), \$store->messageFiles\(\$id\)(, TicketStore::contextOf\(\$row\), \(int\) \(\$store->first\(\$id\)\['id'\] \?\? 0\))?\)/);
       assert.match(src('src/Tickets.php'), /'messages' => \(new TicketReactions\(\$this->minn->db\)\)->attach\(\$id, TicketStore::messagesOut\(\$store->messages\(\$id\), null, \$store->messagePictures\(\$id\), \$store->messageFiles\(\$id\)\), \$player\),/, 'the player gets no history');
       const table = JSON.parse(src('minn.json')).tables.groddle_ticket_message_revisions;
       assert.ok(table && table.includes('player_user_id bigint(20) unsigned NOT NULL'), 'a *user_id column: the throwaway cleanup finds its rows');

@@ -13,12 +13,100 @@
  * draws from memory). The 2012 client ran in Flash on a computer, with no such limit.
  */
 
-/** PURE: lite mode is on for a phone unless `?lite=0`, and anywhere with `?lite=1` (QA). */
-export function liteMemory({ phone = false, param = null } = {}) {
+/**
+ * LITE GRAPHICS (2026-12-06, Austin's call on #1000): the same lite mode as a setting on any device, for a computer
+ * short of memory or with a weak graphics card. One switch, Off / On / Auto (Auto: on for a phone, off for a
+ * computer, as before), in Modern's Settings (Display) and Classic's Preferences. It changes what the game keeps in
+ * memory, never what happens in it. Kept in localStorage['groddle.liteGraphics'] on this device only ('auto', 'on'
+ * or 'off', read and written in try/catch: private windows), never in a save and never sent to the server.
+ * A change applies at once: sheets loaded from then on, and every street trip after it.
+ */
+export const LITE_GRAPHICS_STORAGE_KEY = 'groddle.liteGraphics';
+export const LITE_GRAPHICS_EVENT = 'groddle:lite-graphics';
+export const LITE_GRAPHICS_DEFAULT = 'auto';
+export const LITE_GRAPHICS_LABEL = 'Lite graphics';
+/** The choices, in the order the controls show them. */
+export const LITE_GRAPHICS_CHOICES = Object.freeze([
+  Object.freeze({ value: 'off', label: 'Off' }),
+  Object.freeze({ value: 'on', label: 'On' }),
+  Object.freeze({ value: 'auto', label: 'Auto' }),
+]);
+/** What it does, in plain words (Classic's Preferences, and the start of Modern's one-line hint). */
+export const LITE_GRAPHICS_HINT = 'Uses less memory: rare pictures load when first needed and the street you leave is let go. Play is the same. Auto: on for phones.';
+/** Modern's Settings line (one short hint per control, #822). */
+export const LITE_GRAPHICS_SHORT_HINT = 'Uses less memory; play is the same. Auto: on for phones.';
+
+/** PURE: the stored words as 'auto', 'on' or 'off'; anything else is the default. */
+export function parseLiteGraphics(v) {
+  return v === 'on' || v === 'off' || v === 'auto' ? v : LITE_GRAPHICS_DEFAULT;
+}
+
+/**
+ * PURE: lite mode is on for a phone unless `?lite=0`, and anywhere with `?lite=1` (QA); the setting (`pref`) turns
+ * it on or off on any device, and 'auto' leaves it to the phone gate.
+ */
+export function liteMemory({ phone = false, param = null, pref = LITE_GRAPHICS_DEFAULT } = {}) {
   if (param === '1') return true;
   if (param === '0') return false;
+  const choice = parseLiteGraphics(pref);
+  if (choice === 'on') return true;
+  if (choice === 'off') return false;
   return Boolean(phone);
 }
+
+export function loadLiteGraphics(storage) {
+  try {
+    return parseLiteGraphics(storage?.getItem(LITE_GRAPHICS_STORAGE_KEY) ?? null);
+  } catch {
+    return LITE_GRAPHICS_DEFAULT;
+  }
+}
+
+export function saveLiteGraphics(choice, storage) {
+  try {
+    storage?.setItem(LITE_GRAPHICS_STORAGE_KEY, parseLiteGraphics(choice));
+  } catch {
+    /* the choice just won't be remembered */
+  }
+}
+
+/**
+ * The setting for one window (the module's default binds globalThis; tests pass a fake). set() stores it, tells
+ * onChange listeners and sends `groddle:lite-graphics`.
+ */
+export function createLiteGraphics({ win = globalThis, storage } = {}) {
+  const store = storage !== undefined ? storage : (() => { try { return win?.localStorage; } catch { return null; } })();
+  let choice = loadLiteGraphics(store);
+  const listeners = new Set();
+  return {
+    get: () => choice,
+    set(v) {
+      const next = parseLiteGraphics(v);
+      if (next === choice) return choice;
+      choice = next;
+      saveLiteGraphics(choice, store);
+      for (const fn of [...listeners]) {
+        try { fn(choice); } catch (err) { console.error(err); }
+      }
+      try {
+        if (typeof win?.CustomEvent === 'function') win.dispatchEvent(new win.CustomEvent(LITE_GRAPHICS_EVENT, { detail: { choice } }));
+      } catch { /* no window events (tests) */ }
+      return choice;
+    },
+    onChange(fn) {
+      listeners.add(fn);
+      return () => listeners.delete(fn);
+    },
+  };
+}
+
+const lite = createLiteGraphics();
+/** This device's choice: 'auto', 'on' or 'off'. */
+export const liteGraphicsChoice = () => lite.get();
+export const setLiteGraphics = (choice) => lite.set(choice);
+export const onLiteGraphicsChange = (fn) => lite.onChange(fn);
+/** The shared setting object ({ get, set, onChange }) the Settings window takes. */
+export const liteGraphics = lite;
 
 /**
  * PURE: a game.js sheet few streets draw, loaded on its first draw in lite mode: a quest's cast

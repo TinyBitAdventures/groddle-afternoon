@@ -14,7 +14,8 @@
  * js/ui/street-minimap.js: the map the 2012 client always showed), Need bubbles nearby (#963, js/need-bubbles.js:
  * the 2011 client's rule), and "Keep playing sound in the
  * background" (#693, js/background-sound.js, the same switch as the Sound popover's), and two of ours (Austin
- * 2026-11-29): "Zoom keys" (js/world-zoom.js zoomKeys) and "Bag packing" (js/bag-packing.js). The original's six checkboxes
+ * 2026-11-29): "Zoom keys" (js/world-zoom.js zoomKeys) and "Bag packing" (js/bag-packing.js), and "Lite graphics"
+ * (2026-12-06, js/lite-memory.js: Off, On or Auto). The original's six checkboxes
  * have nothing behind them here and are left out. Changes apply at once, so the
  * window has Done where the original had Save.
  *
@@ -31,6 +32,7 @@ import { BAG_PACKING_CHOICES, BAG_PACKING_LABEL, bagPackingMode, onBagPackingCha
 import { NIGHT_TINT_HINT, NIGHT_TINT_LABEL, nightTintOn, onNightTintChange, setNightTint } from '../night-tint.js?v=1dfc9c89';
 import { NEED_BUBBLES_HINT, NEED_BUBBLES_LABEL, needBubblesOn, onNeedBubblesChange, setNeedBubbles } from '../need-bubbles.js?v=d619367f';
 import { STREET_MAP_HINT, STREET_MAP_LABEL, onStreetMapChange, setStreetMap, streetMapOn } from '../ui/street-minimap.js?v=8d14ba02';
+import { LITE_GRAPHICS_CHOICES, LITE_GRAPHICS_HINT, LITE_GRAPHICS_LABEL, liteGraphicsChoice, onLiteGraphicsChange, setLiteGraphics } from '../lite-memory.js?v=f62c843e';
 import { BACKGROUND_SOUND_HINT, BACKGROUND_SOUND_LABEL, backgroundSoundOn, onBackgroundSoundChange, setBackgroundSound } from '../background-sound.js?v=d40d26b7';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
 
@@ -119,6 +121,7 @@ export function createPreferences(doc) {
     parts.zoomKeysSwitch.checked = zoomKeysOn();
     parts.zoomKeys.textContent = zoomKeysHint(zoomKeysOn());
     for (const r of parts.packing) r.checked = r.value === bagPackingMode();
+    for (const r of parts.lite) r.checked = r.value === liteGraphicsChoice();
   };
 
   const build = () => {
@@ -186,6 +189,19 @@ export function createPreferences(doc) {
       packBox.append(choice);
       parts.packing.push(input);
     }
+    // LITE GRAPHICS (2026-12-06): Off / On / Auto, the same choice as Modern's Settings (js/lite-memory.js).
+    const liteBox = el(doc, 'fieldset', { class: 'prefs-lite-graphics', 'data-lite-graphics-control': 'prefs' });
+    liteBox.append(el(doc, 'legend', {}, LITE_GRAPHICS_LABEL));
+    parts.lite = [];
+    for (const c of LITE_GRAPHICS_CHOICES) {
+      const choice = el(doc, 'label', { class: 'prefs-choice', 'data-prefs-lite-graphics': c.value });
+      const input = el(doc, 'input', { type: 'radio', name: 'prefs-lite-graphics', value: c.value });
+      input.addEventListener('change', () => { if (input.checked) setLiteGraphics(c.value); });
+      choice.append(input, el(doc, 'span', {}, c.label));
+      liteBox.append(choice);
+      parts.lite.push(input);
+    }
+    liteBox.append(el(doc, 'p', { class: 'prefs-note' }, LITE_GRAPHICS_HINT));
     parts.zoom.addEventListener('input', () => {
       setWorldZoom(clampZoom(Number(parts.zoom.value) / 100));
       sync();
@@ -221,7 +237,7 @@ export function createPreferences(doc) {
     const foot = el(doc, 'div', { class: 'prefs-foot' });
     const done = el(doc, 'button', { type: 'button', class: 'prefs-done' }, 'Done');
     foot.append(done);
-    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, foot);
+    win.append(close, title, group, parts.sizeRow, zoomBox, keysRow, tintRow, mapRow, needRow, bgRow, packBox, liteBox, foot);
     shade.append(win);
     doc.body.append(shade);
     close.addEventListener('click', () => api.close());
@@ -243,6 +259,7 @@ export function createPreferences(doc) {
     onBackgroundSoundChange(sync);
     onZoomKeysChange(sync);
     onBagPackingChange(sync);
+    onLiteGraphicsChange(sync);
   };
 
   const api = {

@@ -1199,11 +1199,14 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       const pic = urls.length > 1 ? urls : urls[0] || null;
       let r;
       let without = false;
+      // #1000 follow-up: the device and graphics line as it is now goes with each reply, not only the report.
+      let ctx = null;
+      try { ctx = context(); } catch { ctx = null; }
       try {
-        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), pic);
+        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), pic, ctx);
       } catch (err) {
         if (!pic || !pictureRefused(err)) throw err;
-        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX));
+        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), null, ctx);
         without = true;
       }
       if (pic && !without) hold(null);

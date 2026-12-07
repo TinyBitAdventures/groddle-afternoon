@@ -456,8 +456,11 @@ export function createReportsApi({ baseUri, fetch: fetchFn = globalThis.fetch?.b
     thread: (id) => call(`tickets/${Number(id)}`),
     /** { status: sent, id, ticket }; pictures: a JPEG data URL or a list of up to four, or nothing. */
     create: (message, context = {}, pictures = null) => call('tickets', { method: 'POST', body: { message, context, ...picturesBody(pictures) } }),
-    /** { ticket, messages }; pictures (G791): a JPEG data URL or a list of up to four, or nothing. */
-    reply: (id, message, pictures = null) => call(`tickets/${Number(id)}/messages`, { method: 'POST', body: { message, ...picturesBody(pictures) } }),
+    /**
+     * { ticket, messages }; pictures (G791): a JPEG data URL or a list of up to four, or nothing. context (#1000
+     * follow-up): what the game knows now, a new report's keys, kept with this message for the administrators.
+     */
+    reply: (id, message, pictures = null, context = null) => call(`tickets/${Number(id)}/messages`, { method: 'POST', body: { message, ...(context && typeof context === 'object' ? { context } : {}), ...picturesBody(pictures) } }),
     /** { ticket, messages } */
     close: (id) => call(`tickets/${Number(id)}/close`, { method: 'POST' }),
     /** { ticket, messages, editable }: new words for the report's first message, until an administrator reads it. */

@@ -279,7 +279,7 @@ describe('G791: the site keeps a reply\'s picture (groddle-afternoon-site)', { s
     assert.match(reply, /static fn \(\): array => ReportPicture::fromBody\(\$body\)/, 'every picture checked before any is counted');
     assert.match(pics, /picturesSince\(/);
     assert.match(pics, /throw new RestError\(ReportPicture::CODE \. '_slow',/, 'a groddle_report_picture code: the game sends the words again');
-    assert.match(reply, /\$store->add\(\(int\) \$row\['id'\], \$me->id, TicketStore::PLAYER, \$message, \$now, \$list, \$texts\);/);
+    assert.match(reply, /\$store->add\(\(int\) \$row\['id'\], \$me->id, TicketStore::PLAYER, \$message, \$now, \$list, \$texts(, \$context)?\);/);
     assert.match(php, /PICTURES_PER_WINDOW = 20;/);
     assert.match(php, /PICTURES_PER_DAY = 60;/);
     const store = src('src/TicketStore.php');
@@ -300,13 +300,13 @@ describe('G791: the site keeps a reply\'s picture (groddle-afternoon-site)', { s
     assert.match(store, /WHERE message_id = \? AND position = \? AND ticket_id = \?', \[\$message, \$n - 1, \$ticket\]/);
     // Both threads carry where each is, never the bytes.
     assert.match(src('src/Tickets.php'), /TicketStore::messagesOut\(\$store->messages\(\$id\), null, \$store->messagePictures\(\$id\), \$store->messageFiles\(\$id\)\)/);
-    assert.match(src('src/AdminTickets.php'), /TicketStore::messagesOut\(\$store->messages\(\$id\), \$store->revisions\(\$id\), \$store->messagePictures\(\$id\), \$store->messageFiles\(\$id\)\)/);
+    assert.match(src('src/AdminTickets.php'), /TicketStore::messagesOut\(\$store->messages\(\$id\), \$store->revisions\(\$id\), \$store->messagePictures\(\$id\), \$store->messageFiles\(\$id\)(, TicketStore::contextOf\(\$row\), \(int\) \(\$store->first\(\$id\)\['id'\] \?\? 0\))?\)/);
     assert.match(store, /SELECT message_id, position, width, height FROM ' \. \$this->db->table\(self::MESSAGE_PICTURES\)/);
   });
 
   it('the console shows a message\'s pictures under its words, each opened in the popup', async () => {
     const js = src('console/console.js');
-    assert.match(js, /replyPictures\(m\),\s*replyFiles\(m\),\s*messageHistory\(m, when\)/);
+    assert.match(js, /replyPictures\(m\),\s*replyFiles\(m\),\s*(messageContext\(m\),\s*)?messageHistory\(m, when\)/);
     assert.match(js, /'data-console-msg-picture': ''/);
     const mod = await import(pathToFileURL(sitePath('console/console.js')).href);
     assert.equal(mod.pictureSrc({ url: '/report-pictures/3/9' }), '/report-pictures/3/9');

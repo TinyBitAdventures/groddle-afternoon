@@ -22,12 +22,18 @@ export const RENDERER_FALLBACK_DELAY_MS = 5000;
 export const RENDERER_FALLBACK_MS = 12000;
 
 /**
+ * Every backend rendererBackend can name. Each one needs its loss source in js/graphics-loss.js LOSS_SOURCES
+ * (tests/graphics-loss-1000.test.js holds the two lists together).
+ */
+export const RENDERER_BACKENDS = Object.freeze(['webgl', 'webgpu', 'canvas']);
+
+/**
  * PURE: the backend a Pixi 8 renderer runs on, 'webgl' | 'webgpu' | 'canvas' | '' (renderer.name, else whether
  * it has a GL context). 'canvas': the browser gave neither WebGL nor WebGPU (its GPU turned off after crashes).
  */
 export function rendererBackend(renderer) {
   const name = String(renderer?.name || '').toLowerCase();
-  if (name === 'webgl' || name === 'webgpu' || name === 'canvas') return name;
+  if (RENDERER_BACKENDS.includes(name)) return name;
   if (renderer?.gl) return 'webgl';
   return renderer ? 'webgpu' : '';
 }
