@@ -34,7 +34,7 @@
  * load, applies their side of each (the box loses what was bought, the
  * cabinet the stack: applyOwnerOp), and collects the box's currants later.
  *
- * QA: window.groddleHomeStorage: state(), act(uid, verbId), open(uid),
+ * QA: window.groddleHomeStorage: state(), act(uid, verbId), hover(uid), open(uid),
  * put(cls, n, slot), take(slot, n), buy(n), price(uid, p), standNear(uid);
  * canvas data hstWhere (own | visit:<owner> | ''), hstBoxes
  * (uid:class:count:price:selling, ';'), hstCabinet (uid:used/capacity of the
@@ -1175,11 +1175,11 @@ function openStore(engine, row) {
 function storeCopies(cls, b) {
   const stock = Math.max(0, Number(b?.stock) || 0);
   const keys = Array.isArray(b?.keys) ? b.keys.slice(0, stock).map(String) : null;
-  if (!Array.isArray(b?.points) || !displayKeepsCopies(cls)) return { copies: null, points: null, keys };
-  const points = b.points.slice(0, stock).map((r) => (r == null ? null : Math.max(0, Math.floor(Number(r) || 0))));
   // #1055: a copy with words of its own goes by them (a Cubimal's name and level, a note's title), as a picker shows it.
-  const tags = Array.isArray(b.tags) ? b.tags.slice(0, stock) : null;
-  return { copies: boxCopyWords(cls, points, tags), points, keys };
+  const tags = Array.isArray(b?.tags) && displayKeepsWords(cls) ? b.tags.slice(0, stock) : null;
+  if ((!Array.isArray(b?.points) || !displayKeepsCopies(cls)) && !tags) return { copies: null, points: null, keys };
+  const points = Array.isArray(b?.points) && displayKeepsCopies(cls) ? b.points.slice(0, stock).map((r) => (r == null ? null : Math.max(0, Math.floor(Number(r) || 0)))) : null;
+  return { copies: boxCopyWords(cls, points ?? Array.from({ length: stock }, () => null), tags), points, keys };
 }
 
 /**
@@ -1454,6 +1454,11 @@ function qa(engine) {
       if (verbId.startsWith('furn_')) return globalThis.groddleHomeStreet?.storageSaleRun?.(uid, verbId) ?? false;
       return runVerb(e.target, verbId, engine);
     },
+    /** #1055: a box's hover line as a player reads it (the copies' words after the count). */
+    hover: (uid) => {
+      const h = drawn.get(Number(uid))?.target?.hoverLabel;
+      return typeof h === 'function' ? h() : h || null;
+    },
     open: (uid) => {
       const e = drawn.get(Number(uid));
       return e ? openCabinet(engine, Number(uid), { owner: e.owner ? 0 : visit?.owner || 0 }) : false;
@@ -1467,7 +1472,7 @@ function qa(engine) {
     caseTake: (slot) => (win?.kind === 'trophycase' ? win.handle.take(slot) : null),
     buy: (n, price = null) => {
       if (win?.kind !== 'store') return Promise.resolve('no store open');
-      return Promise.resolve(buy(engine, win.uid, win.cls, n, price ?? win.handle.item().cost, win.handle.item().points));
+      return Promise.resolve(buy(engine, win.uid, win.cls, n, price ?? win.handle.item().cost, win.handle.item().points, win.handle.item().keys));
     },
     /** QA tamper: send a purchase as a modified client would, straight to the server. */
     rawBuy: (frame) => client?.send?.('sdb_buy', { op: newOpId('sdb'), ...frame }),

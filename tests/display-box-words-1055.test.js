@@ -24,11 +24,11 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=458ddd22'; // the item catalog
+import '../public/js/features/index.js?v=f77c3d01'; // the item catalog
 import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=41cfc77d';
 import { STORAGE_TEXT, applyOwnerOp, takeSoldCopies } from '../public/js/home-storage.js?v=4cf753f2';
 import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=f5f371f7';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=11624459';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=f7e4cada';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=05e46728';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
