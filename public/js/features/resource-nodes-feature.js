@@ -768,7 +768,7 @@ function groundSprite(engine, entity, frame, texture) {
     anchorBottomCentre(sprite, 'snap');
     sprite.x = entity.x;
     sprite.y = entity.y;
-    // G936: a barnacle on a round wall's right part faces outward (the art opens to the left).
+    // G936, #1062: a rule barnacle faces its own side of its wall (mirrored where its art opens the other way).
     if (entity.mirror) sprite.scale.x = -1;
   } else {
     sprite.anchor.set(0.5, frame?.sheet ? footAnchor(frame.sheet, frame.frameIndex) : 1);

@@ -42,7 +42,8 @@ describe('G936: barnacles sit on the wall art, never under ground art', () => {
     assert.ok(left[0] > 816 && left[0] <= 850 && left[4] !== 1, `left ${left}: moved in, still facing left (outward)`);
     // The trunk's drawn sides at their height run about 820-995: each sits on it.
     for (const [x] of sprout) assert.ok(x - 8 >= 819 && x + 8 <= 995, `on the trunk: ${x}`);
-    assert.ok(Math.abs(middle[0] - 912) <= 16 && middle[4] !== 1, `middle ${middle}: about where it was, as drawn`);
+    // #1062: the middle one faces its own side of the trunk too (912 is just right of the drawn middle).
+    assert.ok(Math.abs(middle[0] - 912) <= 16, `middle ${middle}: about where it was`);
     assert.ok(right[0] < 1008 && right[0] >= 966 && right[4] === 1, `right ${right}: moved in and mirrored to face right (outward)`);
   });
 
@@ -52,20 +53,23 @@ describe('G936: barnacles sit on the wall art, never under ground art', () => {
     assert.ok(rows.every((r) => r[3] >= 1 && r[3] <= 3), 'every one on a wall, none on the floor');
     // The pipe (ground_rootpipe2 at street 3070, 217 wide): its drawn body runs about 3007-3127.
     for (const [x] of rows.filter(([x]) => x > 2950 && x < 3200)) assert.ok(x >= 3010 && x <= 3124, `on the pipe: ${x}`);
-    // The root pipe is a round barrel (Austin 2026-11-17): its right-hand barnacle faces outward, the others as drawn.
+    // The root pipe is a round barrel (Austin 2026-11-17): each barnacle faces its own side of it
+    // (#1062: left of the drawn middle, about 3067, faces left; right of it faces right).
     const pipe = rows.filter(([x]) => x > 2950 && x < 3200);
+    const facing = ([, , v, , m]) => (m === 1 ? (BARNACLE_VARIANT_FACES[v] === 'left' ? 'right' : 'left') : BARNACLE_VARIANT_FACES[v]);
+    for (const r of pipe) assert.equal(facing(r), r[0] < 3067 ? 'left' : 'right', `on the pipe ${r}`);
     assert.equal(pipe.at(-1)[4], 1, `right on the pipe ${pipe.at(-1)}: mirrored`);
-    assert.ok(pipe.slice(0, -1).every((r) => r[4] !== 1), JSON.stringify(pipe));
   });
 
-  it('the mirror reaches the game: measuredNodeSpots and the spawn plan carry it for that barnacle only', () => {
+  it('the mirror reaches the game: measuredNodeSpots and the spawn plan carry it for each mirrored barnacle', () => {
     const spots = measuredNodeSpots(KONKA).mortar_barnacle;
     const mirrored = BARNACLE_WALL_SPOTS[KONKA].map((r, i) => (r[4] === 1 ? i : -1)).filter((i) => i >= 0);
     assert.deepEqual(spots.map((s, i) => (s.mirror ? i : -1)).filter((i) => i >= 0), mirrored);
     const plan = resourceSpawnPlan(populationForStreet(KONKA, ecologyForStreet(KONKA)), () => []).filter((r) => r.classTsid === 'mortar_barnacle');
     const right = plan.find((r) => r.x > 960 && r.x < 1008);
     assert.equal(right.mirror, true);
-    assert.ok(plan.filter((r) => r !== right && r.x < 960).every((r) => !r.mirror));
+    // Each barnacle's plan row carries its own row's mirror, by key (#1062: rows stay in their keys' order).
+    for (const r of plan) assert.equal(Boolean(r.mirror), BARNACLE_WALL_SPOTS[KONKA][Number(r.key.split(':')[1])][4] === 1, r.key);
     // A snapped street's rows have no fifth field: never mirrored.
     assert.ok(!Object.values(measuredNodeSpots('GIFDIDJT0GU1CR8')?.mortar_barnacle || []).some((s) => s.mirror));
   });

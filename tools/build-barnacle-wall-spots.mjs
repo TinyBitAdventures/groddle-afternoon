@@ -20,16 +20,20 @@
  * public/assets/decos/groddle/<art>.webp with ImageMagick by --measure), so a spot sits on a wall's
  * drawn art under no ground art; a row's fifth field is 1 when the barnacle is drawn mirrored.
  *
+ * #1062: every rule spot sits whole on its wall and faces its side of it (js/barnacle-walls.js); a
+ * street's rows stay in the order G936 placed them (a moved spot where it was), so keys hold.
+ *
  *   node tools/build-barnacle-wall-spots.mjs            write
  *   node tools/build-barnacle-wall-spots.mjs --check    exit 1 if stale, a street is short or a mask is missing
  *   node tools/build-barnacle-wall-spots.mjs --measure  measure the masks again (needs ImageMagick), then write
+ *   node tools/build-barnacle-wall-spots.mjs --measure-new  measure only the decos with no mask yet, then write
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BARNACLE_VARIANT_FACES, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=670bbbf6';
-import { DECO_TWINS } from '../public/js/street-render.js?v=0fe2c869';
+import { BARNACLE_VARIANT_FACES, RULE_VARIANTS, barnacleMaskSprites, barnacleWallSpots } from '../public/js/barnacle-walls.js?v=d1de7479';
+import { DECO_TWINS } from '../public/js/street-render.js?v=5a471b79';
 import { nudgedBarnacleSpots } from '../public/js/barnacle-nudges.js?v=159f11bf';
 import {
   ecologyForStreet,
@@ -70,7 +74,7 @@ function leftoverStreets(ecology, snapped, index) {
  * street-render.js draws for the name: DECO_TWINS when the manifest lacks it; null when there is no art).
  * { [sprite]: { w, h, d } }: w x h cells, d base64 bits row-major, 1 where the cell is mostly drawn.
  */
-export function measureMasks() {
+export function measureMasks({ keep = null } = {}) {
   const ecology = read('public/assets/content/street-ecology.json').streets;
   const snapped = read('public/assets/content/barnacle-spots.json').streets;
   const index = read('public/assets/streets/index.json').streets;
@@ -81,6 +85,11 @@ export function measureMasks() {
   }
   const out = {};
   for (const name of [...names].sort()) {
+    // #1062: --measure-new keeps every mask already measured (ImageMagick builds differ a cell here and there).
+    if (keep && Object.prototype.hasOwnProperty.call(keep, name)) {
+      out[name] = keep[name];
+      continue;
+    }
     const art = available.has(name) ? name : DECO_TWINS[name];
     const file = art && join(root, 'public/assets/decos/groddle', `${art}.webp`);
     if (!file || !existsSync(file)) {
@@ -116,8 +125,8 @@ export function fixedPictureBoxes(population) {
   return out;
 }
 
-/** A rule spot's blister variant, in the measured mix (101 of 201 are blister1, 55 blister2, 22 blister4...). */
-export const RULE_VARIANTS = Object.freeze([1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 6, 1, 4, 2, 5]);
+/** A rule spot's blister variant (js/barnacle-walls.js RULE_VARIANTS: the i-th rule spot of a street, left to right). */
+export { RULE_VARIANTS };
 
 export function buildBarnacleWallSpots({ masks = read(MASKS).masks } = {}) {
   const catalog = read('public/assets/content/street-ecology.json');
@@ -129,7 +138,7 @@ export function buildBarnacleWallSpots({ masks = read(MASKS).masks } = {}) {
   const spots = {};
   const short = [];
   const unmeasured = new Set();
-  const tally = { picture: 0, rule: 0, streets: 0, pictured: 0, tiers: {}, mirrored: 0 };
+  const tally = { picture: 0, rule: 0, streets: 0, pictured: 0, tiers: {}, mirrored: 0, moved: 0, dropped: 0 };
   const measuredSpots = nudgedBarnacleSpots(snapped);
   const leftovers = {};
   /** The rows for `want` barnacles on a street past the `measured` ones its snaps show. */
@@ -144,22 +153,25 @@ export function buildBarnacleWallSpots({ masks = read(MASKS).masks } = {}) {
       ...fixedPictureBoxes(populationForStreet(tsid, ecologyForStreet(tsid))),
     ];
     const keep = [...measured, ...seen].map(([x, y]) => ({ x, y }));
-    const rule = barnacleWallSpots(street, want - measured.length - seen.length, { reserved, keep, masks });
-    // A spot that should face one way is mirrored when its variant's art faces the other (G936).
-    const ruleRows = rule.map((s, i) => {
-      const v = RULE_VARIANTS[i % RULE_VARIANTS.length];
-      const mirror = Boolean(s.face) && s.face !== BARNACLE_VARIANT_FACES[v];
-      return [s.x, s.y, v, s.tier, ...(mirror ? [1] : [])];
+    const rule = barnacleWallSpots(street, want - measured.length - seen.length, { reserved, keep, masks, variants: RULE_VARIANTS });
+    // A spot that should face one way is mirrored when its variant's art faces the other (G936, #1062).
+    // #1062: rows go in the order of where G936 had them (`from` for a moved one), so a moved barnacle keeps its key.
+    const ruleRows = rule.map((s) => {
+      const mirror = Boolean(s.face) && s.face !== BARNACLE_VARIANT_FACES[s.variant];
+      return { at: s.from || s, row: [s.x, s.y, s.variant, s.tier, ...(mirror ? [1] : [])] };
     });
-    const rows = [...seen, ...ruleRows]
-      .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const rows = [...seen.map((row) => ({ at: { x: row[0], y: row[1] }, row })), ...ruleRows]
+      .sort((a, b) => a.at.x - b.at.x || a.at.y - b.at.y)
+      .map((r) => r.row);
+    tally.moved += rule.filter((s) => s.from).length;
+    tally.dropped += want - measured.length - seen.length - rule.length;
     if (measured.length + rows.length < want) short.push(`${index[tsid].label} (${tsid}): ${measured.length + rows.length} of ${want}`);
     tally.streets += 1;
     if (seen.length) tally.pictured += 1;
     tally.picture += seen.length;
     tally.rule += rule.length;
     for (const s of rule) tally.tiers[s.tier] = (tally.tiers[s.tier] || 0) + 1;
-    tally.mirrored += ruleRows.filter((r) => r[4] === 1).length;
+    tally.mirrored += ruleRows.filter((r) => r.row[4] === 1).length;
     return rows;
   };
   for (const [tsid, want] of builderStreets(ecology, snapped, index)) spots[tsid] = place(tsid, want);
@@ -175,7 +187,8 @@ export function buildBarnacleWallSpots({ masks = read(MASKS).masks } = {}) {
  * left; x, y the art's bottom centre, as barnacle-spots.json). tier 0 measured on a picture
  * (assets/content/barnacle-picture-spots.json cites it), 1 a wall of the kinds the measured streets
  * use, 2 another big deco, 3 a ledge's underside, 4 the floor (js/barnacle-walls.js). G936: a fifth
- * field 1 draws the barnacle mirrored (it faces outward on a round wall's right part).
+ * field 1 draws the barnacle mirrored (#1062: it faces its own side of its wall). #1062: rows are in
+ * key order (where G936 placed them, left to right), so a spot moved to sit whole keeps its key.
  * street-ecology.js MEASURED_NODE_SPOTS reads them beside BARNACLE_SPOTS.
  */
 export const BARNACLE_WALL_SPOTS = Object.freeze({
@@ -196,8 +209,8 @@ ${leftoverLines.join('\n')}
 
 function main() {
   const check = process.argv.includes('--check');
-  if (process.argv.includes('--measure')) {
-    const masks = measureMasks();
+  if (process.argv.includes('--measure') || process.argv.includes('--measure-new')) {
+    const masks = measureMasks({ keep: process.argv.includes('--measure-new') ? read(MASKS).masks : null });
     const about = 'G936: alpha masks of the wall and ground decos the barnacle wall rule reads (js/barnacle-walls.js). Generated by node tools/build-barnacle-wall-spots.mjs --measure from public/assets/decos/groddle; do not edit by hand. { [sprite]: { w, h, d } }: w x h cells, d base64 bits row-major (1 = drawn); null = no art.';
     const rows = Object.entries(masks).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`);
     const text = `{"about":${JSON.stringify(about)},\n"masks":{\n${rows.join(',\n')}\n}}\n`;
@@ -210,7 +223,7 @@ function main() {
   try { before = readFileSync(out, 'utf8'); } catch { /* new */ }
   if (short.length) console.error(`streets short of their count: ${short.join('; ')}`);
   if (unmeasured.length) console.error(`decos with no mask (run node tools/build-barnacle-wall-spots.mjs --measure): ${unmeasured.join(', ')}`);
-  const summary = `${tally.streets} streets, ${tally.picture} barnacles measured on pictures (${tally.pictured} streets), ${tally.rule} by the wall rule (tiers ${JSON.stringify(tally.tiers)}, ${tally.mirrored} mirrored)`;
+  const summary = `${tally.streets} streets, ${tally.picture} barnacles measured on pictures (${tally.pictured} streets), ${tally.rule} by the wall rule (tiers ${JSON.stringify(tally.tiers)}, ${tally.mirrored} mirrored, ${tally.moved} moved to sit whole, ${tally.dropped} with no seat)`;
   if (check) {
     if (before !== text || short.length || unmeasured.length) {
       console.error(`${OUT} is stale: run node tools/build-barnacle-wall-spots.mjs`);

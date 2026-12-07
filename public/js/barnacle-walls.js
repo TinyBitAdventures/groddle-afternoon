@@ -28,6 +28,13 @@
  * barnacle faces outward and sits a few px in (ROUND_NUDGE). The barnacle art opens to the left
  * (BARNACLE_VARIANT_FACES: blister1/3/5 open to the left, 2/4/6 to the right), so on the left part it stays as
  * drawn and on the right part it is mirrored (`mirror: true`). Without masks the rule is G916's.
+ *
+ * #1062 (a phone player on Nandu Pitha, Tambra Tiss and Vilong Hari): G936's core test let a
+ * barnacle hang half off a leg or sit over a grass tuft, and only round walls turned theirs. With
+ * masks each pick is checked again over its variant's whole shell (BARNACLE_SHELLS) and faces its
+ * own side of whatever wall it is on (left half left, right half right: barnacleWallFace); one that
+ * does not sit whole, or has grass, plants or a front layer drawn over it, moves to the nearest seat
+ * that does (or is dropped), keeping its place in the order so its key (and mined state) stays.
  */
 import { platformsScreen, isStandable } from './street-model.js?v=b305b14d';
 
@@ -129,9 +136,11 @@ function planeDecos(street) {
   layers.forEach((layer, li) => {
     const isMg = layer === mg;
     if (!isMg && !(Math.abs(layer.w - W) <= 2 && Math.abs(layer.h - H) <= 2 && layer.z >= minZ && layer.z <= 1)) return;
+    // #1062: a layer over the middleground draws in front of every item (street-render.js layerDrawsInFront).
+    const front = !isMg && (layer.z ?? li) > (mg?.z ?? 0);
     // lz, order: the draw order (street-render.js: layers by z, then decos by z, then as listed).
     (layer.decos || []).forEach((d, order) => {
-      out.push({ d, x: isMg ? d.x - b.l : d.x, y: isMg ? d.y - b.t : d.y, lz: layer.z ?? li, order });
+      out.push({ d, x: isMg ? d.x - b.l : d.x, y: isMg ? d.y - b.t : d.y, lz: layer.z ?? li, order, front });
     });
   });
   return out;
@@ -279,7 +288,8 @@ function wallCandidates(street, plats, boxes, reserved, tier, masks = null, plan
  * right part's are mirrored) and sits ROUND_NUDGE px in, where it still sits on the art.
  */
 function faceOutward(spot, masks, plats) {
-  const { wall, covers, ...out } = spot;
+  const { wall, covers } = spot;
+  const out = spot;
   if (!masks || !wall || !ROUND_WALL_DECO.test(String(wall.sprite || ''))) return out;
   const run = artRun(wall, masks, spot.x, spot.y - ART_H / 2);
   if (!run || run.r - run.l < 2) return out;
@@ -325,15 +335,229 @@ function floorCandidates(plats, reserved) {
   return out;
 }
 
-/** PURE (G936): the deco sprites whose masks the rule reads on a street: its walls (big decos) and its ground art. */
+/**
+ * PURE (G936, #1062): the deco sprites whose masks the rule reads on a street: its walls (big decos),
+ * its ground art and plants, and everything in a layer in front of the middleground.
+ */
 export function barnacleMaskSprites(street) {
   const out = new Set();
-  for (const { d } of planeDecos(street)) {
+  for (const { d, front } of planeDecos(street)) {
     const name = String(d.sprite || '');
-    if ((d.w >= 60 && d.h >= 80) || GROUND_COVER_DECO.test(name)) out.add(name);
+    if ((d.w >= 60 && d.h >= 80) || GROUND_COVER_DECO.test(name) || FRONT_COVER_DECO.test(name) || front) out.add(name);
   }
   return [...out].sort();
 }
+
+/**
+ * #1062 (phone 384x644, Nandu Pitha, Tambra Tiss, Vilong Hari): G936 tested a 16 x 30 px core of
+ * the barnacle and turned only a round wall's outer ones, so a rule barnacle could hang half off a
+ * leg, sit over a grass tuft, or face into its wall. Each rule spot is checked again over its whole
+ * shell (BARNACLE_SHELLS, through its mirror) and turned to the side of the wall it is on.
+ */
+
+/**
+ * The opaque box of each blister variant's ready frame (the biggest state), from the frame cell's
+ * bottom centre, as drawn unmirrored: l, r across, t, b up from the cell's bottom (negative).
+ * Measured from public/assets/sprites/resources/mortar-barnacle-blister<n>.webp (alpha over half).
+ */
+export const BARNACLE_SHELLS = Object.freeze({
+  1: Object.freeze({ l: -19.5, r: 15.5, t: -42, b: -2 }),
+  2: Object.freeze({ l: -14.5, r: 16.5, t: -38, b: -2 }),
+  3: Object.freeze({ l: -17.5, r: 15.5, t: -38, b: -2 }),
+  4: Object.freeze({ l: -15, r: 17, t: -39, b: -2 }),
+  5: Object.freeze({ l: -16, r: 14, t: -38, b: -2 }),
+  6: Object.freeze({ l: -17.5, r: 18.5, t: -45, b: -2 }),
+});
+/** The shell's rim drawn soft: the wall test reads the ellipse this many px in. */
+export const SHELL_INSET = 2;
+/** Thin grass blades fall under a mask cell's half: the cover test reads the ellipse this many px out. */
+export const COVER_OUTSET = 3;
+/** The step (px) of the shell's inside points. */
+const SHELL_GRID = 3;
+/** A rule spot's blister variant, in the measured mix (101 of 201 are blister1, 55 blister2, 22 blister4...). */
+export const RULE_VARIANTS = Object.freeze([1, 2, 1, 4, 1, 2, 1, 3, 1, 2, 6, 1, 4, 2, 5]);
+/**
+ * #1062: art that, drawn after a wall, stands in front of a barnacle on it: G936's ground art plus the
+ * plants and grass a street grows over its walls (underground_plant_green_2 by Vilong Hari's legs).
+ */
+export const FRONT_COVER_DECO = /grass|plant|fern|bush|flower|weed|reed|tuft|shrub|mushroom|cattail|lily|leaves|vine/;
+/** #1062: a spot nearer its wall's middle than this share of the art's half width takes its side from the deco's anchor. */
+export const FACE_MIDDLE = 0.15;
+/** #1062: the step (px) a moved spot is searched on along its walls. */
+const RESEAT_STEP = 4;
+
+/** PURE (#1062): points of a variant's shell (ellipse in its box, `inset` px in; negative: out) from its bottom centre, mirrored when drawn so. */
+export function shellPoints(variant, mirror = false, inset = SHELL_INSET) {
+  const box = BARNACLE_SHELLS[variant] || BARNACLE_SHELLS[1];
+  const cx = (box.l + box.r) / 2;
+  const cy = (box.t + box.b) / 2;
+  const rx = (box.r - box.l) / 2 - inset;
+  const ry = (box.b - box.t) / 2 - inset;
+  // The rim every 15 degrees and the inside on a SHELL_GRID px grid (a grass blade is a few px wide).
+  const pts = [];
+  for (let i = 0; i < 24; i += 1) {
+    const a = (2 * Math.PI * i) / 24;
+    pts.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]);
+  }
+  for (let gy = -ry; gy <= ry; gy += SHELL_GRID) {
+    for (let gx = -rx; gx <= rx; gx += SHELL_GRID) if ((gx / rx) ** 2 + (gy / ry) ** 2 <= 1) pts.push([cx + gx, cy + gy]);
+  }
+  return pts.map(([px, py]) => [mirror ? -px : px, py]);
+}
+
+/** #1062: the decos drawn in front of a barnacle on `wall`: G936's covers, plants after the wall, and every deco of a front layer. */
+function frontCoversOf(wall, plane) {
+  const after = (c) => c.lz > wall.lz || (c.lz === wall.lz && ((c.d.z || 0) > (wall.d.z || 0) || ((c.d.z || 0) === (wall.d.z || 0) && c.order > wall.order)));
+  return plane.filter((c) => c.d !== wall.d && !c.d.hidden && (c.front || (after(c) && (GROUND_COVER_DECO.test(String(c.d.sprite || ''))
+    || (FRONT_COVER_DECO.test(String(c.d.sprite || '')) && !BARNACLE_WALL_DECO.test(String(c.d.sprite || '')))))));
+}
+
+/**
+ * PURE (#1062): whether the whole shell of `variant` at (x, y) sits on the wall's art (above its foot),
+ * SHELL_INSET in, with nothing in `covers` drawn within COVER_OUTSET px of it.
+ */
+function shellSeats(wall, covers, masks, x, y, variant, mirror) {
+  const mask = maskOf(masks, wall.sprite);
+  const maxV = WALL_FOOT_DECO.test(String(wall.sprite || '')) ? 1 - WALL_FOOT_SHARE : 1;
+  for (const [ox, oy] of shellPoints(variant, mirror)) {
+    if (!decoCovers(wall.d, wall.x, wall.y, mask, x + ox, y + oy, maxV)) return false;
+  }
+  for (const [ox, oy] of shellPoints(variant, mirror, -COVER_OUTSET)) {
+    for (const c of covers) if (decoCovers(c.d, c.x, c.y, maskOf(masks, c.d.sprite), x + ox, y + oy)) return false;
+  }
+  return true;
+}
+
+/** PURE (#1062): the drawn span of the wall's art across height py (street px), or null where none is drawn. */
+function artSpan(wall, masks, py) {
+  const mask = maskOf(masks, wall.sprite);
+  const reach = Math.ceil(Math.max(Number(wall.d.w) || 0, Number(wall.d.h) || 0) / 2) + 1;
+  let l = null;
+  let r = null;
+  for (let px = Math.floor(wall.x - reach); px <= wall.x + reach; px += 1) {
+    if (!decoCovers(wall.d, wall.x, wall.y, mask, px, py)) continue;
+    if (l === null) l = px;
+    r = px;
+  }
+  return l === null || r - l < 2 ? null : { l, r };
+}
+
+/**
+ * PURE (#1062, the player: "the light side with the circle faces out"): the way a barnacle at (x, y)
+ * faces on `wall`: left on the left half of the wall's drawn art at its height, right on the right;
+ * near the middle, the side of the deco's anchor; dead on it, null (the art's own way).
+ */
+export function barnacleWallFace(wall, masks, x, y) {
+  const span = artSpan(wall, masks, y - ART_H / 2);
+  if (span) {
+    const t = (x - (span.l + span.r) / 2) / ((span.r - span.l) / 2);
+    if (Math.abs(t) >= FACE_MIDDLE) return t > 0 ? 'right' : 'left';
+  }
+  const dx = x - wall.x;
+  if (Math.abs(dx) >= 1) return dx > 0 ? 'right' : 'left';
+  return null;
+}
+
+/** #1062: whether a variant drawn facing `face` is mirrored. */
+const mirrored = (variant, face) => Boolean(face) && face !== BARNACLE_VARIANT_FACES[variant];
+
+/**
+ * #1062: the nearest seat to `from` on the street's walls (tier 1) and big decos (tier 2) where
+ * `variant` sits whole, facing its side, over a floor, clear of `reserved` and `gap` px from every
+ * point of `fixed`: { x, y, tier, lift, face } on a RESEAT_STEP grid, at the spot's own height or a
+ * BARNACLE_LIFTS height (ties: left first, then higher), or null.
+ */
+function nearestWholeSeat(street, plats, plane, masks, reserved, variant, from, fixed, gap) {
+  const W = (street?.bounds?.r ?? 0) - (street?.bounds?.l ?? 0);
+  const cands = [];
+  const tiers = [
+    [1, decoBoxes(street, (s) => BARNACLE_WALL_DECO.test(s))],
+    [2, decoBoxes(street, (s) => !BARNACLE_WALL_DECO.test(s) && !OTHER_SKIP.test(s))],
+  ];
+  for (const [tier, boxes] of tiers) {
+    for (const d of boxes) {
+      if (d.d.hidden) continue;
+      const lo = Math.max(d.l - SEAT_MAX, EDGE_PX);
+      const hi = Math.min(d.r + SEAT_MAX, W - EDGE_PX);
+      for (let x = Math.ceil(lo / RESEAT_STEP) * RESEAT_STEP; x <= hi; x += RESEAT_STEP) {
+        const floors = floorsAt(linesAt(plats, x));
+        const ys = [from.y, ...floors.flatMap((f) => BARNACLE_LIFTS.map((lift) => Math.round(f.y - lift)))];
+        for (const y of [...new Set(ys)]) {
+          if (y > d.b || y - ART_H < d.t) continue;
+          if (!fixed.every((t) => Math.hypot(x - t.x, y - t.y) >= gap)) continue;
+          cands.push({ x, y, tier, d, dist: Math.hypot(x - from.x, y - from.y) });
+        }
+      }
+    }
+  }
+  // Nearest first; the costly checks run only until one passes.
+  cands.sort((a, b) => a.dist - b.dist || a.x - b.x || a.y - b.y || a.tier - b.tier);
+  const covers = new Map();
+  for (const c of cands) {
+    if (!overFloor(plats, c.x, c.y) || blocked(reserved, c.x, c.y)) continue;
+    if (!covers.has(c.d)) covers.set(c.d, frontCoversOf(c.d, plane));
+    const face = barnacleWallFace(c.d, masks, c.x, c.y);
+    if (!shellSeats(c.d, covers.get(c.d), masks, c.x, c.y, variant, mirrored(variant, face))) continue;
+    const f = floorsAt(linesAt(plats, c.x)).filter((g) => g.y > c.y).sort((a, b) => a.y - b.y)[0];
+    return { x: c.x, y: c.y, tier: c.tier, lift: Math.round(f.y - c.y), face };
+  }
+  return null;
+}
+
+/**
+ * PURE (#1062): the walls (tier 1) and big decos (tier 2) a drawn barnacle sits on whole at (x, y):
+ * [{ sprite, x, y, face }] for each deco whose art holds its whole shell (variant, mirrored or not)
+ * with nothing drawn in front of it there; `face` is the way the rule turns a barnacle on that deco.
+ * Empty when none does (it hangs off an edge or sits under grass). For tests and the census.
+ */
+export function barnacleSeats(street, masks, x, y, variant, mirror = false) {
+  const plane = planeDecos(street);
+  const out = [];
+  for (const d of [...decoBoxes(street, (s) => BARNACLE_WALL_DECO.test(s)), ...decoBoxes(street, (s) => !BARNACLE_WALL_DECO.test(s) && !OTHER_SKIP.test(s))]) {
+    if (d.d.hidden || !shellSeats(d, frontCoversOf(d, plane), masks, x, y, variant, mirror)) continue;
+    out.push({ sprite: d.sprite, x: d.x, y: d.y, face: barnacleWallFace(d, masks, x, y) });
+  }
+  return out;
+}
+
+/**
+ * PURE (#1062): G936's picks (`placed`, left to right, each with its wall) checked over the whole
+ * shell of its variant (variants[i] for the i-th), turned to its side of the wall. One that sits
+ * whole stays where it is; one that does not moves to the nearest seat that does (BARNACLE_GAP_CLOSE
+ * from every other barnacle), carrying `from` (where it was, so the builder keeps its key); one
+ * with no seat anywhere on the street is dropped. Returned in the picks' order, with `variant`.
+ */
+function reseatWholeShells(street, plats, placed, { masks, plane, reserved, keep, variants }) {
+  const variantOf = (i) => variants[i % variants.length];
+  const state = placed.map((p, i) => {
+    const variant = variantOf(i);
+    if (!p.wall) return { p, variant, ok: true, face: p.face };
+    const face = barnacleWallFace(p.wall, masks, p.x, p.y) ?? p.face ?? null;
+    const ok = shellSeats(p.wall, frontCoversOf(p.wall, plane), masks, p.x, p.y, variant, mirrored(variant, face));
+    return { p, variant, ok, face };
+  });
+  const fixed = [...keep, ...state.filter((s) => s.ok).map((s) => ({ x: s.p.x, y: s.p.y }))];
+  for (const s of state) {
+    if (s.ok) continue;
+    const near = nearestWholeSeat(street, plats, plane, masks, reserved, s.variant, s.p, fixed, BARNACLE_GAP_CLOSE);
+    if (!near) {
+      s.drop = true;
+      continue;
+    }
+    s.moved = near;
+    fixed.push({ x: near.x, y: near.y });
+  }
+  return state.filter((s) => !s.drop).map((s) => {
+    const { x, y, tier, lift } = s.p;
+    const base = { x, y, tier, lift, variant: s.variant, ...(s.face ? { face: s.face } : {}) };
+    if (!s.moved) return base;
+    const m = s.moved;
+    return { x: m.x, y: m.y, tier: m.tier, lift: m.lift, variant: s.variant, ...(m.face ? { face: m.face } : {}), from: { x, y } };
+  });
+}
+
+/** Big decos that are no wall for tier 2 (floors, shadows, ladders, plants hanging over). */
+const OTHER_SKIP = /^(ground|front_ground|grass|shadow|foreground|walkway|bridge|ladder|stone_moss|treetop|hanging|firebog_puddle)/;
 
 /** Farthest-point picks within one tier, away from `taken`; ties go to the leftmost. */
 function spread(cands, n, taken, gap = BARNACLE_GAP) {
@@ -370,9 +594,12 @@ function spread(cands, n, taken, gap = BARNACLE_GAP) {
  * G936: with `masks` ({ [sprite]: { w, h, d } | null }, tools/barnacle-wall-masks.json) a wall spot must
  * sit on the wall's drawn art under no ground art, and one on a round wall's outer part faces outward
  * (`mirror: true` on the right part) and sits ROUND_NUDGE px in.
- * @param {{ reserved?: object[], keep?: {x:number,y:number}[], masks?: object }} [opts]  reserved: street-ecology.js streetReservedSpots
+ * #1062: with masks each spot also carries its `variant` (variants[i] for the i-th of G936's picks,
+ * left to right) and `face` (its side of its wall), sits whole on its wall (moved ones carry `from`,
+ * where G936 had them) and the list stays in G936's order, so the i-th keeps mortar_barnacle:<i>.
+ * @param {{ reserved?: object[], keep?: {x:number,y:number}[], masks?: object, variants?: number[] }} [opts]  reserved: street-ecology.js streetReservedSpots
  */
-export function barnacleWallSpots(street, count, { reserved = [], keep = [], masks = null } = {}) {
+export function barnacleWallSpots(street, count, { reserved = [], keep = [], masks = null, variants = RULE_VARIANTS } = {}) {
   const want = Math.max(0, Math.floor(Number(count) || 0));
   if (!want || !street?.platforms?.length) return [];
   const plats = platformsScreen(street);
@@ -381,7 +608,7 @@ export function barnacleWallSpots(street, count, { reserved = [], keep = [], mas
   const picks = [];
   const plane = masks ? planeDecos(street) : [];
   const walls = () => wallCandidates(street, plats, decoBoxes(street, (s) => BARNACLE_WALL_DECO.test(s)), res, 1, masks, plane);
-  const others = () => wallCandidates(street, plats, decoBoxes(street, (s) => !BARNACLE_WALL_DECO.test(s) && !/^(ground|front_ground|grass|shadow|foreground|walkway|bridge|ladder|stone_moss|treetop|hanging|firebog_puddle)/.test(s)), res, 2, masks, plane);
+  const others = () => wallCandidates(street, plats, decoBoxes(street, (s) => !BARNACLE_WALL_DECO.test(s) && !OTHER_SKIP.test(s)), res, 2, masks, plane);
   const tiers = [
     [walls],
     [others],
@@ -394,5 +621,7 @@ export function barnacleWallSpots(street, count, { reserved = [], keep = [], mas
     if (picks.length >= want) break;
     picks.push(...spread(tier(), want - picks.length, [...taken, ...picks], gap));
   }
-  return picks.map((p) => faceOutward(p, masks, plats)).sort((a, b) => a.x - b.x || a.y - b.y);
+  const placed = picks.map((p) => faceOutward(p, masks, plats)).sort((a, b) => a.x - b.x || a.y - b.y);
+  if (!masks) return placed.map(({ wall, covers, ...out }) => out);
+  return reseatWholeShells(street, plats, placed, { masks, plane, reserved: res, keep: taken, variants });
 }
