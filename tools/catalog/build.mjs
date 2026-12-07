@@ -54,6 +54,7 @@ import { convWords } from '../encyclopedia/made-from.mjs';
 import { streetsWithIt } from '../encyclopedia/streets.mjs';
 import { entrySearch, inRemake, makeParts, sep, statusLabel } from '../encyclopedia/parts.mjs';
 import { neverReleased, neverReleasedNote, neverReleasedTag } from '../encyclopedia/never-released.mjs';
+import { WHY_NOT, hasPage, loadWhyNot, shownStatus } from './why-not.mjs';
 import { UNSHIPPED_QUESTS, questStatusOf } from '../encyclopedia/unshipped-quests.mjs';
 import { loadCosts } from './costs.mjs';
 import { loadHero } from './hero.mjs';
@@ -242,6 +243,10 @@ export const STATUSES = [
   { key: 'multiplayer', label: 'In multiplayer', short: 'In multiplayer' },
   { key: 'lost', label: 'Lost', short: 'Lost' },
   { key: 'unbuilt_original', label: 'Never finished', short: 'Never finished' },
+  // Austin 2026-12-07: the items the inventory left out, by why they are not in Groddle (why-not.mjs).
+  { key: 'retired_original', label: 'Retired', short: 'Retired' },
+  { key: 'staff_gift', label: 'Staff gift', short: 'Staff gift' },
+  { key: 'staff_only', label: 'Staff only', short: 'Staff only' },
 ];
 const STATUS = Object.fromEntries(STATUSES.map((s) => [s.key, s]));
 
@@ -250,8 +255,12 @@ const STATUS_TEXT = {
   source: 'This item is in the remake.',
   missing: 'Not in the remake yet. Tiny Speck’s game had it, and it is on the list to bring back.',
   multiplayer: 'In the remake between real players: it only does anything with someone else to give it to, so it works in multiplayer and not in solo play.',
-  lost: 'Lost for now. It needed other players or Tiny Speck’s own servers in a way neither solo play nor multiplayer brings back yet.',
-  unbuilt_original: 'Never finished in the original. Tiny Speck’s code defines it, but the game never handed it out, so there is nothing to restore.',
+  // Not in Groddle: the reason's own line (tools/catalog/why-not.mjs), the same on the page's head and here.
+  lost: WHY_NOT.lost.line,
+  unbuilt_original: WHY_NOT.unfinished.line,
+  retired_original: WHY_NOT.retired.line,
+  staff_gift: WHY_NOT.gift.line,
+  staff_only: WHY_NOT.staff_tool.line,
 };
 
 /**
@@ -731,7 +740,7 @@ export function mpHowOf(mpHow, evidence) {
 
 /* -- Build --------------------------------------------- */
 
-export async function buildCatalog({ inventory = readInventory(), evidence = readEvidence(), questStatus = readQuestStatus(), encyclopedia = null, mpHows = readMpHows() } = {}) {
+export async function buildCatalog({ inventory = readInventory(), evidence = readEvidence(), questStatus = readQuestStatus(), encyclopedia = null, mpHows = readMpHows(), whyNot = loadWhyNot() } = {}) {
   // The encyclopedia's cross references (tools/encyclopedia/data.mjs): quests, creatures, people and places of each item.
   const ency = encyclopedia || await loadEncyclopedia();
   const ids = [...inventory.keys()].filter((id) => existsSync(join(GSJS, 'items', `${id}.js`)));
@@ -744,12 +753,15 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
     if (own && own !== it.name) it.name = own;
     return [id, it];
   }));
-  const excluded = ids.filter((id) => inventory.get(id).status === 'excluded');
-  // Blank stubs (tools/encyclopedia/data.mjs isBlankStub: never finished, no picture, no description, nothing that uses them) get no page.
-  const stubs = [...ency.stubs.values()].filter((s) => s.section === 'items').map((s) => s.id);
+  // Austin 2026-12-07: every item has a page but what is not an item at all (why-not.mjs not_item: catalogs,
+  // base classes, test items, spawners, overlays, quest icons, typo duplicates). An item with nothing to
+  // show keeps its page too: it says its picture is lost.
+  const problems0 = ids.filter((id) => inventory.get(id).status !== 'source' && !whyNot[id]).map((id) => `${id}: no reason in tools/catalog/why-not.json (run node tools/catalog/why-not.mjs)`);
+  const excluded = ids.filter((id) => !hasPage(id, inventory.get(id).status, whyNot));
+  const stubs = [];
   // A variant shares its thing's page (tools/encyclopedia/data.mjs foldsOf, #505): its old address forwards there.
   const folds = ency.folds || new Map();
-  const listed = ids.filter((id) => inventory.get(id).status !== 'excluded' && !stubs.includes(id) && !folds.has(id))
+  const listed = ids.filter((id) => !excluded.includes(id) && !folds.has(id))
     .map((id) => all.get(id))
     .sort((a, b) => a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.id.localeCompare(b.id));
   const inCatalog = new Set(listed.map((i) => i.id));
@@ -768,6 +780,7 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   const quests = content('quests.json');
   const gsjsName = (id) => names.get(id)?.name || (existsSync(join(GSJS, 'items', `${id}.js`)) ? readGsjsItem(id).name : '');
   const { byItem: handouts, problems } = await loadHandouts({ nameOf: gsjsName, quests, offered: questOffered, skillName: remake.skillName });
+  problems.push(...problems0);
   const iconFiles = new Set(readdirSync(ICONS));
   const musicblocks = JSON.parse(readFileSync(join(pub, 'musicblocks', 'data.json'), 'utf8'));
   const musicCards = new Set(musicblocks.sets.flatMap((s) => s.blocks.map((b) => b.id)));
@@ -777,7 +790,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   for (const [v, to] of folds) (variantsOf.get(to) || variantsOf.set(to, []).get(to)).push(v);
   const entries = listed.map((it) => {
     const inv = inventory.get(it.id);
-    const status = inv.status;
+    // What the encyclopedia shows: an excluded item's status comes from its reason (why-not.mjs).
+    const status = shownStatus(it.id, inv.status, whyNot);
     const own = status === 'source' ? waysFor(it.id, remake, evidence.get(it.id), quests, it.takeable, handouts, questOffered) : [];
     const more = status === 'source' ? (variantsOf.get(it.id) || []).filter((v) => inventory.get(v)?.status === 'source')
       .flatMap((v) => waysFor(v, remake, evidence.get(v), quests, all.get(v)?.takeable, handouts, questOffered)) : [];
@@ -792,6 +806,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
       ways,
       get: [...new Set(ways.map((w) => w.kind))],
       mpHow: status === 'multiplayer' ? mpHowOf(mpHows.get(it.id), evidence.get(it.id)) : null,
+      // A staff gift's occasion, when its evidence names one ("the Great Item Loss of early 2012").
+      event: whyNot[it.id]?.event || null,
     };
   });
 
@@ -802,7 +818,6 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
       // In the remake by the encyclopedia's own measure (parts.mjs STATUS), as its home counts them.
       inRemake: entries.filter((e) => inRemake(e.status)).length,
       excluded: excluded.length,
-      stubs: stubs.length,
       byStatus: Object.fromEntries(STATUSES.map((s) => [s.key, entries.filter((e) => e.status === s.key).length])),
     },
     statuses: STATUSES.map(({ key, label }) => ({ key, label })),
@@ -858,7 +873,7 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   // Each page's icons and art carry their content keys (tools/data-versions/build.mjs keyAssetUrls).
   const keys = committedMap();
   for (const path of Object.keys(files)) if (path.endsWith('.html')) files[path] = keyAssetUrls(files[path], path, keys);
-  return { files, data, excludedIds: excluded, stubIds: stubs, problems };
+  return { files, data, excludedIds: excluded, problems };
 }
 
 /**
@@ -993,9 +1008,16 @@ function indexPage(data, vendorIcons = {}, newCount = 0) {
       <p class="kicker"><a href="../">Groddle Encyclopedia</a> · Items</p>
       <h1>Item catalog</h1>
       <p class="lead">Every item in Tiny Speck’s Glitch, from the game’s own code, and whether you can get it in the remake yet.</p>
-      <p class="cat-score"><strong>${fmt(c.inRemake)}</strong> of ${fmt(c.listed)} items are in the remake${s.multiplayer ? `, ${fmt(s.multiplayer)} of them in multiplayer` : ''}. ${fmt(s.missing)} ${s.missing === 1 ? 'is' : 'are'} not in yet, ${fmt(s.lost)} ${s.lost === 1 ? 'is' : 'are'} lost for now because ${s.lost === 1 ? 'it' : 'they'} needed other players or Tiny Speck’s own servers, and ${fmt(s.unbuilt_original)} ${s.unbuilt_original === 1 ? 'was' : 'were'} never finished in the original.</p>
+      <p class="cat-score"><strong>${fmt(c.inRemake)}</strong> of ${fmt(c.listed)} items are in the remake${s.multiplayer ? `, ${fmt(s.multiplayer)} of them in multiplayer` : ''}. The other ${fmt(c.listed - c.inRemake)} are not in Groddle, and each page says why: ${andList([
+        s.missing ? `${fmt(s.missing)} ${s.missing === 1 ? 'is' : 'are'} not in yet` : '',
+        s.unbuilt_original ? `${fmt(s.unbuilt_original)} ${s.unbuilt_original === 1 ? 'was' : 'were'} never finished by Tiny Speck` : '',
+        s.retired_original ? `${fmt(s.retired_original)} ${s.retired_original === 1 ? 'was' : 'were'} retired before Glitch closed` : '',
+        s.staff_only ? `${fmt(s.staff_only)} ${s.staff_only === 1 ? 'was a tool' : 'were tools'} for Tiny Speck’s staff` : '',
+        s.staff_gift ? `${fmt(s.staff_gift)} ${s.staff_gift === 1 ? 'was a gift' : 'were gifts'} the staff handed out` : '',
+        s.lost ? `${fmt(s.lost)} ${s.lost === 1 ? 'is' : 'are'} lost` : '',
+      ].filter(Boolean))}.</p>
 ${newCount ? `      <p class="cat-score ency-more">New in the remake: <a href="${NEW_LIST_DIR}/">${fmt(newCount)} items made for Groddle</a> that Tiny Speck’s game never had.</p>\n` : ''}      <p class="cat-score ency-more">Stuck on a quest? The rest of the <a href="../">Groddle Encyclopedia</a> has every quest step by step, the animals and people, skills, places and achievements, linked to these items.</p>
-      <p class="cat-note">${fmt(c.excluded)} more classes in the item folder are server plumbing (admin tools, tests, quest markers, containers the server made for itself) and are left out.${c.stubs ? ` So ${c.stubs === 1 ? 'is one item' : `are ${fmt(c.stubs)} items`} that ${c.stubs === 1 ? 'was' : 'were'} never finished and ${c.stubs === 1 ? 'has' : 'have'} nothing to show: no picture, no description and nothing in the game that uses ${c.stubs === 1 ? 'it' : 'them'}.` : ''}</p>
+      <p class="cat-note">${fmt(c.excluded)} more files in the item folder are not items at all (the game’s own lists, shared code, test items, spawners and markers) and are left out.</p>
     </div>
   </header>
 
@@ -1019,6 +1041,11 @@ ${data.categories.map((name) => { const pic = data.items.find((i) => i.category 
 ${data.vendors.map((v) => `              <option value="${esc(v.key)}"${vendorIcons?.[v.key] ? ` data-icon="../../${esc(vendorIcons[v.key])}"` : ''}>${esc(v.label)} (${fmt(data.items.filter((i) => i.sold.includes(v.key)).length)})</option>`).join('\n')}
             </select>
           </label>
+        </div>
+        <div class="chips" role="group" aria-label="In Groddle">
+          ${chip('here', '', 'All', c.listed, true)}
+          ${chip('here', 'yes', 'In Groddle', c.inRemake)}
+          ${chip('here', 'no', 'Not in Groddle', c.listed - c.inRemake)}
         </div>
         <div class="chips" role="group" aria-label="Status">
           ${chip('status', '', 'All', c.listed, true)}
@@ -1181,9 +1208,14 @@ function itemPage(e, ctx) {
   const isMusic = it.id.startsWith('musicblock_') || it.tags.includes('musicblock');
   const musicHref = `${p}musicblocks/${ctx.musicCards.has(it.id) ? `#${esc(it.id)}` : ''}`;
   // The largest CC0 art the build has for it (tools/catalog/hero.mjs); the heading beside it names it.
+  // Austin 2026-12-07: an item not in Groddle keeps its page with or without art; without, it says so.
+  const here = inRemake(e.status);
   const icon = e.hero
     ? `<img class="cat-hero-icon cat-from-${e.hero.from}" src="${p}${esc(e.hero.src)}"${srcsetAttrs(e.hero.pic, e.hero.w, p, esc)} alt="" width="${e.hero.w}" height="${e.hero.h}" fetchpriority="high" />`
-    : '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>';
+    : here ? '<span class="cat-hero-icon cat-ph" aria-hidden="true"></span>'
+      : '<span class="cat-hero-icon cat-ph cat-lost-pic"><span>Picture lost</span></span>';
+  // Not in Groddle: one plain line on why (tools/catalog/why-not.mjs), and a staff gift's occasion.
+  const whyLine = here || nr ? '' : `${STATUS_TEXT[e.status] || ''}${e.event ? ` ${e.event.startsWith('the ') ? `It marked ${e.event}.` : `It was ${e.event}.`}` : ''}${e.hero ? '' : ' No picture of it survives.'}`;
   const desc = gsjsHtml(it.desc, linkItem);
   const extras = it.extras.map((x) => gsjsHtml(x, linkItem).join(' ')).filter(Boolean);
   const verbs = it.verbs.filter((v, i, a) => a.findIndex((o) => o.name === v.name) === i);
@@ -1203,8 +1235,8 @@ ${usesHtml.length ? `          <ul class="cat-list">
       ? `
           <h3>How to get it</h3>
           <p class="cat-mp-how">${esc(e.mpHow)}</p>`
-    : `${isMusic ? `\n          <p class="cat-music"><a href="${musicHref}">Hear the Musicblocks on their own page</a></p>` : ''}${nr ? '' : `
-          <p class="cat-muted">${e.status === 'missing' ? 'You can’t get it in the remake yet, so there is nothing to make with it or use it for here.' : 'There is no way to get it in the remake.'}</p>`}`;
+    : `${isMusic ? `\n          <p class="cat-music"><a href="${musicHref}">Hear the Musicblocks on their own page</a></p>` : ''}${nr || e.status !== 'missing' ? '' : `
+          <p class="cat-muted">You can’t get it in the remake yet, so there is nothing to make with it or use it for here.</p>`}`;
 
   function statChips() {
     const list = [];
@@ -1265,8 +1297,8 @@ ${usesHtml.length ? `          <ul class="cat-list">
         <div>
           <h1>${esc(it.name)}</h1>
           ${it.plural && it.plural !== it.name ? `<p class="cat-plural">Plural: ${esc(it.plural)}</p>` : '<p class="cat-plural">&nbsp;</p>'}
-          <p class="cat-status"><span class="pill st-${esc(e.status)}">${esc(status.label)}</span>${nr ? ` ${neverReleasedTag()}` : ''}</p>
-          ${statChips()}${nr ? `\n          ${neverReleasedNote(nr)}` : ''}
+          <p class="cat-status"><span class="pill st-${esc(e.status)}">${esc(status.label)}</span>${nr ? ` ${neverReleasedTag()}` : ''}${here ? '' : ' <span class="cat-out">Not in Groddle</span>'}</p>
+          ${statChips()}${nr ? `\n          ${neverReleasedNote(nr)}` : ''}${whyLine ? `\n          <p class="cat-why">${esc(whyLine)}</p>` : ''}
         </div>
       </div>
     </div>
@@ -1292,9 +1324,9 @@ ${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) 
 
     <section class="band band-alt cat-remake" aria-labelledby="remake-h">
       <div class="wrap">
-        <h2 id="remake-h">In the remake</h2>
+        <h2 id="remake-h">${here ? 'In the remake' : 'In Groddle'}</h2>
         <div class="cat-remake-body">
-          <p class="cat-status-text">${esc(nr ? nr.remake : STATUS_TEXT[e.status])}</p>${remakeBody}
+          <p class="cat-status-text">${esc(nr ? nr.remake : here || e.status === 'missing' ? STATUS_TEXT[e.status] : 'Not in Groddle: there is no way to get it here.')}</p>${remakeBody}
         </div>
       </div>
     </section>
@@ -1331,7 +1363,7 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
   return shell({
     p,
     title: `${it.name} · Groddle Encyclopedia`,
-    description: `${plainDesc ? `${plainDesc.slice(0, 150)} ` : ''}${status.label}${e.status === 'source' ? '' : ' in the remake'}.`.trim(),
+    description: `${plainDesc ? `${plainDesc.slice(0, 150)} ` : ''}${here ? `${status.label}${e.status === 'source' ? '' : ' in the remake'}.` : `${status.label}: not in Groddle.`}`.trim(),
     body,
   });
 }
@@ -1569,6 +1601,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       wrote += 1;
     }
     const s = data.counts.byStatus;
-    console.log(`${data.counts.listed} items (${s.source} in the remake, ${s.missing} not yet, ${s.lost} lost, ${s.unbuilt_original} never finished; ${data.counts.excluded} excluded and ${data.counts.stubs} blank stubs left out), ${wrote} files written -> ${relative(root, join(pub, OUT))}/ (${Math.round(performance.now() - t0)} ms)`);
+    console.log(`${data.counts.listed} items (${s.source} in the remake, ${s.multiplayer} in multiplayer, ${s.missing} not yet, ${s.lost} lost, ${s.unbuilt_original} never finished, ${s.retired_original} retired, ${s.staff_only} staff only, ${s.staff_gift} staff gifts; ${data.counts.excluded} not items left out), ${wrote} files written -> ${relative(root, join(pub, OUT))}/ (${Math.round(performance.now() - t0)} ms)`);
   }
 }

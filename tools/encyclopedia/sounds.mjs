@@ -305,7 +305,11 @@ export function addSounds(d, { picture }) {
       for (const p of [...r.places, ...r.others]) refs.push({ to: p, rel: 'region-music' });
     }
     // The picture: the thing or place it belongs to, else a Musicblock for music.
-    const firstThing = e.sound.where.things.find((t) => t.key && (t.key.startsWith('item:') ? d.items.get(t.key.slice(5))?.icon : d.entries.get(t.key)?.icon));
+    // 2026-12-07: retired items, staff tools and gifts have pages and icons now (tools/catalog/why-not.mjs);
+    // they stand in for a sound only when nothing else does.
+    const hasIcon = (t) => t.key && (t.key.startsWith('item:') ? d.items.get(t.key.slice(5))?.icon : d.entries.get(t.key)?.icon);
+    const outOfUse = (t) => ['retired_original', 'staff_only', 'staff_gift'].includes(t.key.startsWith('item:') ? d.items.get(t.key.slice(5))?.status : '');
+    const firstThing = e.sound.where.things.find((t) => hasIcon(t) && !outOfUse(t)) || e.sound.where.things.find(hasIcon);
     const thingIcon = firstThing ? (firstThing.key.startsWith('item:') ? d.items.get(firstThing.key.slice(5)).icon : d.entries.get(firstThing.key).icon) : null;
     const placeKey = refs.find((r) => r.rel === 'region-music' || r.rel === 'street-music')?.to;
     const placeIcon = placeKey ? d.entries.get(placeKey)?.icon : null;

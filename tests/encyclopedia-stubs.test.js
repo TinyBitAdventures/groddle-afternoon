@@ -127,7 +127,9 @@ describe('blank stubs', () => {
     assert.equal(catalog.counts.inRemake, itemsIn);
     assert.match(home, new RegExp(`Every item, how to get it and what it is for\\. ${itemsIn.toLocaleString('en-US')} are in the remake\\.`));
     assert.match(read('encyclopedia/items/index.html'), new RegExp(`<strong>${itemsIn.toLocaleString('en-US')}</strong> of ${itemPages.toLocaleString('en-US')} items are in the remake`));
-    assert.match(read('encyclopedia/items/index.html'), new RegExp(`So are ${catalog.counts.stubs} items that were never finished`));
+    // Items are never left out as blank stubs (Austin 2026-12-07): only what is not an item at all.
+    assert.match(read('encyclopedia/items/index.html'), new RegExp(`${catalog.counts.excluded} more files in the item folder are not items at all`));
+    assert.ok(![...d.stubs.values()].some((x) => x.section === 'items'), 'no item is a blank stub');
     // The list's own "N of them in the remake" counts the same statuses (public/encyclopedia/items/catalog.js).
     const set = /const IN_REMAKE = new Set\((\[[^\]]*\])\)/.exec(read('encyclopedia/items/catalog.js'))?.[1];
     assert.ok(set, 'catalog.js IN_REMAKE');

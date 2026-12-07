@@ -66,6 +66,10 @@ export const WHY = Object.freeze({
   missing: 'Not in the remake yet',
   lost: 'Lost for now',
   excluded: 'Left out of the remake',
+  // The catalog's statuses for items it left out until 2026-12-07 (tools/catalog/why-not.mjs).
+  retired_original: 'Retired in Glitch',
+  staff_only: 'A staff tool in Glitch',
+  staff_gift: 'A staff gift in Glitch',
   credit: 'Nothing in the remake gives it',
   unknown: 'No source found',
 });

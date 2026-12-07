@@ -25,9 +25,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { GSJS, INVENTORY_DB, readGsjsItem } from '../catalog/build.mjs';
+import { hasPage, loadWhyNot, shownStatus } from '../catalog/why-not.mjs';
 import { readSkills } from '../inventory/gsjs-data.mjs';
 import { supplyConversions } from '../job-obtainable.mjs';
-import { inRemake, plainText } from './parts.mjs';
+import { inRemake, plainText, statusLabel } from './parts.mjs';
 import { addSounds } from './sounds.mjs';
 import { MORE_SECTIONS, addMoreSections } from './sections.mjs';
 import { addStreets, streetsSection } from './streets.mjs';
@@ -220,10 +221,15 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   const entries = new Map(); // `${section}:${id}` -> entry
   const add = (section, id, e) => { if (!BUILT_SECTIONS.includes(section)) return null; const key = `${section}:${id}`; entries.set(key, { key, section, id, refs: [], ...e }); return entries.get(key); };
 
-  /* Items: every catalog item, for names, icons and links. */
+  /* Items: every catalog item, for names, icons and links. Austin 2026-12-07: every item but what is
+     not an item has a page, the inventory's excluded rows included, each with the status of its reason
+     for not being in Groddle (tools/catalog/why-not.mjs: retired, a staff tool, a staff gift). */
   const items = new Map();
   const gsjsPage = new Map(); // id -> { infopage, proxy }: Glitch's has_infopage and proxy_item
-  for (const [id, r] of live('item')) {
+  const whyNot = loadWhyNot();
+  for (const [id, r0] of inventory.item || new Map()) {
+    if (!hasPage(id, r0.status, whyNot)) continue;
+    const r = { ...r0, status: shownStatus(id, r0.status, whyNot) };
     if (!existsSync(join(GSJS, 'items', `${id}.js`))) continue;
     const text = readFileSync(join(GSJS, 'items', `${id}.js`), 'utf8');
     const name = /^var name_single\s*=\s*"((?:[^"\\]|\\.)*)"/m.exec(text)?.[1] || id;
@@ -471,7 +477,7 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   };
 
   /* Blank stubs (isBlankStub): left out of every section, and every link to one becomes its name in plain text. */
-  const stubs = await findStubs({ entries, items, back: backOf(), recipes, vendor, foxes, bureaucracy, ecology });
+  const stubs = await findStubs({ entries, back: backOf(), recipes, vendor, foxes, bureaucracy, ecology });
   for (const s of stubs.values()) {
     if (s.section === 'items') items.delete(s.id);
     else entries.delete(s.key);
@@ -626,6 +632,9 @@ export function idWords(id, others) {
   return id.split('_').filter((w) => !theirs.has(w)).map((w) => ID_WORDS[w] || w).join(' ');
 }
 
+/** The statuses of items left out until 2026-12-07 (tools/catalog/why-not.mjs): retired, staff tools and staff gifts. */
+const OUT_OF_USE = new Set(['retired_original', 'staff_only', 'staff_gift']);
+
 /** PURE: the number a class id ends with (artifact_wooden_apple_piece2, swf_2), or null. */
 const endNumber = (id) => { const m = /(\d+)$/.exec(id); return m ? Number(m[1]) : null; };
 
@@ -636,6 +645,14 @@ const endNumber = (id) => { const m = /(\d+)$/.exec(id); return m ? Number(m[1])
  * others take the words their class id adds (newxp_door: the new player tour's Door).
  */
 export function itemQualifier(m, group, page) {
+  // Austin 2026-12-07: an item Tiny Speck retired, kept for staff or handed out as a gift has a page of its
+  // own now (tools/catalog/why-not.mjs). Where one shares a name with the item the remake has, the remake's
+  // keeps its name and the other says what it is ("Wall Decoration (retired)").
+  const here = group.filter((x) => inRemake(x.status));
+  if (here.length === 1 && group.some((x) => OUT_OF_USE.has(x.status))) {
+    if (here[0].id === m.id) return null;
+    if (OUT_OF_USE.has(m.status) && group.filter((x) => x.status === m.status).length === 1) return statusLabel(m.status).toLowerCase();
+  }
   const nums = group.map((x) => endNumber(x.id));
   if (nums.every((n) => n !== null) && new Set(nums).size === nums.length) return `${endNumber(m.id)} of ${Math.max(group.length, ...nums)}`;
   const withPage = group.filter((x) => page.get(x.id)?.infopage);
@@ -679,7 +696,7 @@ export function entryQualifier(m, group, entries) {
  * A blank stub is an entry with nothing to show (Austin 2026-11-03: "leave the
  * blank pages out of the encyclopedia"; the example was Kitty, npc_kitty). It
  * gets no page, no search row and no place in any count, in every section
- * (items too: tools/catalog/build.mjs reads the same list). An entry is one
+ * (not items: since 2026-12-07 every item has a page, tools/catalog/why-not.mjs). An entry is one
  * when ALL of these hold (each a field of `f`, filled in by findStubs):
  *
  *  1. status: not in the remake (never finished, not yet or lost: parts.mjs STATUS inRemake false);
@@ -744,10 +761,9 @@ async function remakeClassIds({ recipes, vendor, foxes, bureaucracy }) {
 }
 
 /** The blank stubs among the entries and items: key -> { key, section, id, name, status }. */
-async function findStubs({ entries, items, back, recipes, vendor, foxes, bureaucracy, ecology }) {
+async function findStubs({ entries, back, recipes, vendor, foxes, bureaucracy, ecology }) {
   const used = await remakeClassIds({ recipes, vendor, foxes, bureaucracy });
   const placed = new Set(Object.values(ecology).flatMap((st) => Object.keys(st.counts || {})));
-  const buffed = new Set(Object.values(content('buffs.json')).map((b) => b.itemClass).filter(Boolean));
   const ownContent = (e) => {
     if (e.section === 'quests') return e.quest.requirements.length > 0 || filled(e.quest.rewards) || (e.quest.giveItems || []).length > 0;
     if (e.section === 'skills') {
@@ -764,11 +780,8 @@ async function findStubs({ entries, items, back, recipes, vendor, foxes, bureauc
     const desc = e.quest?.desc || e.creature?.desc || e.skill?.description || e.ach?.desc || e.desc || '';
     candidates.push({ key: e.key, section: e.section, id: e.id, name: e.name, status: e.status, art: Boolean(e.icon && e.icon.src !== QUEST_BOOK), desc, content: ownContent(e) });
   }
-  for (const it of items.values()) {
-    if (inRemake(it.status) || it.icon) continue;
-    const g = readGsjsItem(it.id);
-    candidates.push({ key: `item:${it.id}`, section: 'items', id: it.id, name: it.name, status: it.status, art: false, desc: g.desc, content: g.extras.length > 0 || buffed.has(it.id) });
-  }
+  // Items are never left out (Austin 2026-12-07): every item but what is not an item has a page, and one
+  // with no art says its picture is lost (tools/catalog/build.mjs, tools/catalog/why-not.mjs).
   // Links from a stub do not keep another stub: repeat until nothing more drops out.
   const stubs = new Map();
   for (let grew = true; grew;) {
