@@ -40,7 +40,7 @@ import {
   TROPHY_PIECES,
   planStreetTrophies,
 } from '../public/js/street-jobs.js?v=9b10c32d';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=e091fc5b';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=bec668dc';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=08583f37';
 import { applyRewards } from '../public/js/quests.js?v=2f756580';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=dc0caf9e';

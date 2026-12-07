@@ -2179,6 +2179,9 @@
     "ours: players read, from the source (file:line) or ours where it had none.": "ours-trade",
     "ours: settling: 'Finishing the trade...', // ours (G335: the site's ledger is moving both": "remake-copy"
   },
+  "public/js/tradeable.js": {
+    "remake-own: * Classes of the remake's own whose copies keep words that never travel": "sdb-copy-words"
+  },
   "public/js/treehouse-listing.js": {
     "invented: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing",
     "ours: * Today's treehouse listing (ours; Austin 2026-12-06: \"Daily listings that each": "treehouse-daily-listing",

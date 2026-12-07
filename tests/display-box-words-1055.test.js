@@ -24,11 +24,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=f77c3d01'; // the item catalog
-import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=41cfc77d';
-import { STORAGE_TEXT, applyOwnerOp, takeSoldCopies } from '../public/js/home-storage.js?v=4cf753f2';
-import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=f5f371f7';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=f7e4cada';
+import '../public/js/features/index.js?v=ecc0b520'; // the item catalog
+import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=4c49fc88';
+import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=f1f01e3d';
+import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
+import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=4f5a8662';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=19e25bd0';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=05e46728';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
@@ -175,6 +176,50 @@ describe('#1055: the box names each copy (hover, its list, the buy window)', () 
     assert.equal(sdbHoverLabel({ name: 'Storage Display Box', count: 1, label: 'Apple' }), '1 Apple (in a Storage Display Box)');
     assert.equal(STORAGE_TEXT.bought(1, 'Chick Cubimals', 'Chick Cubimal', 25, 'Ada', ['“Rufus”']), 'You bought 1 Chick Cubimal (“Rufus”) from Ada for 25 currants.');
     assert.equal(STORAGE_TEXT.bought(2, 'Apples', 'Apple', 6, 'Ada'), 'You bought 2 Apples from Ada for 6 currants.');
+  });
+});
+
+describe('#1055: a Book and the Groddle Gazette go in to be shown, never sold (no price nobody can pay)', () => {
+  // Neither is in the trade table (the server's trade.go and the site's Economy carry no Book or Gazette):
+  // a Book's pages keep their writers, and one Gazette a player a day gates a treehouse purchase.
+  for (const [cls, plural] of [['book', 'Books'], ['groddle_gazette', 'Groddle Gazettes']]) {
+    it(`${cls}: goes in, keeps its words, and a price is refused in plain words`, () => {
+      assert.equal(canBeTraded(cls), false);
+      assert.equal(displayRefusal(box, cls), null, 'the box still shows it');
+      const b = { classTsid: 'bag_furniture_sdb', display: { classTsid: cls, count: 1, plural, tags: [cls === 'book' ? { title: 'Herbs', pages: [] } : 12] } };
+      assert.equal(sdbUntradeable(b), true);
+      const r = setSdbPrice({ ...b }, 25);
+      assert.deepEqual([r.ok, r.reason, r.msg], [false, 'untradeable', `Not for sale: ${plural} can't be traded.`]);
+      assert.equal(sdbSelling({ ...b, selling: true, price: 25 }), false, 'a price set before is not a sale');
+      const visitor = sdbVerbs({ ...b, selling: true, price: 25 }, { owner: false })[0];
+      assert.equal(visitor.enabled, false, 'a visitor cannot buy it');
+      assert.doesNotMatch(r.msg, /_|\u2014/);
+    });
+  }
+});
+
+describe('#1055: a box that already holds a class now kept out (the Crafty Bot, a trophy, an element) keeps it', () => {
+  const OLD = ['npc_crafty_bot', 'trophy_cubimal_series_1', 'element_red'];
+  it('a live save with one boxed loads unchanged, shows it, and gives it back; only a new put-in is refused', () => {
+    for (const cls of OLD) {
+      const decor = normalizeHomeDecorState({ placed: [{ id: 8, classTsid: 'bag_furniture_sdb', x: 700, y: 500, display: { classTsid: cls, count: 2 } }] });
+      const row = decor.placed.find((p) => p.id === 8);
+      assert.deepEqual(row.display, { classTsid: cls, count: 2 }, `${cls} stays as it was saved`);
+      const verbs = sdbVerbs(row, { owner: true }).map((v) => `${v.id}${v.enabled === false ? '!' : ''}`);
+      assert.ok(verbs.includes('sdb_remove'), `${cls}: Remove offered (${verbs})`);
+      assert.equal(displayRefusal(row, cls, cls.startsWith('element_') ? { blocked: true } : {}).reason, 'bad_item', `${cls}: no more go in`);
+      const inv = {};
+      const out = displayWithdraw(decor, inv, 8, 2);
+      assert.equal(out.ok, true, cls);
+      assert.equal(inv[cls], 2, `${cls} comes back out whole`);
+      assert.equal(row.display, undefined, 'the box is empty after');
+    }
+  });
+
+  it('one sold before the rule changed is still the owner\'s side of the sale (applyOwnerOp)', () => {
+    const decor = { placed: [{ id: 4, classTsid: 'bag_furniture_sdb', display: { classTsid: 'npc_crafty_bot', count: 1 }, selling: true, price: 900 }] };
+    assert.deepEqual(applyOwnerOp(decor, { kind: 'buy', uid: 4, classTsid: 'npc_crafty_bot', n: 1 }), { take: 0, give: 0 });
+    assert.equal(decor.placed[0].display, undefined);
   });
 });
 

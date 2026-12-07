@@ -18,11 +18,21 @@ import { ITEM_CATALOG } from './inventory.js?v=a765eb41';
 import { UNTRADEABLE } from './untradeable-data.js?v=f250228c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 
+/**
+ * Classes of the remake's own whose copies keep words that never travel between players, so the trade
+ * table carries none of them (the server's trade.go and the site's Economy refuse them): a Book (its pages'
+ * writers, js/copy-tags.js `book`: it moves only whole and through a Group Hall's Bookcase) and the Groddle
+ * Gazette (one copy a player a day gates a treehouse purchase, js/gazette.js). #1055: a Storage Display Box
+ * shows them, never sells them (sdbUntradeable), rather than take a price nobody can pay.
+ */
+export const OWN_WORDS_NOT_TRADED = Object.freeze(new Set(['book', 'groddle_gazette']));
+
 /** Why `cls` may not go to another player ('soulbound' | 'no_trade'), or '' when it may. */
 export function tradeRefusal(cls) {
   const c = String(cls || '');
   if (!c) return 'no_trade';
   if (Object.hasOwn(UNTRADEABLE, c)) return UNTRADEABLE[c];
+  if (OWN_WORDS_NOT_TRADED.has(c)) return 'no_trade';
   if (houseRadioRefusal(c)) return 'no_trade';
   const tags = ITEM_CATALOG[c]?.tags || [];
   return tags.includes('no_trade') ? 'no_trade' : '';

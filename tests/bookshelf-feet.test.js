@@ -20,7 +20,7 @@ import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
 import { OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=f0863f8c';
 import { OLD_CABINETS, OLD_TROPHY_CASES } from '../public/js/old-house-storage-data.js?v=93264939';
-import { furnitureDef, pieceArt, platLineY, restY } from '../public/js/home-decor.js?v=41cfc77d';
+import { furnitureDef, pieceArt, platLineY, restY } from '../public/js/home-decor.js?v=4c49fc88';
 
 const root = join(import.meta.dirname, '..');
 const bookshelfClasses = () => [...new Set([...Object.keys(FURNITURE_CATALOG), ...Object.keys(OLD_STORAGE_DECOR)])]
