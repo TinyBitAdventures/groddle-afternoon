@@ -24,7 +24,7 @@ import {
 } from '../public/js/ur-birthday.js?v=842509c8';
 import { BUTLER_HINTS, butlerBirthday, createButlerState, normalizeButlerState, pickHint } from '../public/js/butler.js?v=d131952b';
 import { normalizeList } from '../public/js/buddies.js?v=1f136f8a';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=4df3bb35';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=0cbf5648';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

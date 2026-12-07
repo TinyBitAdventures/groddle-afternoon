@@ -18,7 +18,7 @@ import { join } from 'node:path';
 import { getVerbsFor } from '../public/content.js?v=d470f1b3';
 import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=c5da2923';
 import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=92bd243b';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=fa8c6caa';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,

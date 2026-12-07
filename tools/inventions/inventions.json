@@ -11078,9 +11078,9 @@
   },
   {
    "id": "mail-refuses-unobtainable",
-   "title": "A letter refuses the no_trade items nothing in the remake hands out (admin and test items, retired recipes, never-finished items), as \"That can't be sent by mail.\"",
+   "title": "A letter refuses the no_trade items the remake never hands out or has retired (admin and test items, retired recipes, never-finished items, retired drops and quest notes), as \"That can't be sent by mail.\"",
    "kind": "behaviour",
-   "status": "proposed",
+   "status": "kept",
    "where": [
     {
      "file": "public/js/mailbox.js",
@@ -11091,8 +11091,9 @@
      "symbol": "mailTable (refused: unobtainable)"
     }
    ],
-   "why": "Glitch mailed any pack item but a full bag, no_mail, soulbound and the hogtied piggy (#217), but its server held every pack. Here the ledger carries no count of a no_trade item, so only a save says one is held (R70); an item the remake never gives can only be in a pack that was written by hand. Every no_trade item the remake does give (trophies, keepsakes, quest notes, drops) still goes.",
-   "rows": []
+   "why": "Glitch mailed any pack item but a full bag, no_mail, soulbound and the hogtied piggy (#217), but its server held every pack. Here the ledger carries no count of a no_trade item, so only a save says one is held (R70); an item the remake never gives can only be in a pack that was written by hand. The no_trade items the remake does give (trophies, keepsakes, the Crabpod Headphones) still go.",
+   "rows": [],
+   "ruling": "Austin 2026-12-07: \"retired = refuse\" (the 25 retired classes the code still names are refused too)"
   }
  ]
 }

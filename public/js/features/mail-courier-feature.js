@@ -97,7 +97,7 @@ import { questRoomConverse } from './quest-instances-feature.js?v=d72574bc';
 import { hellFeature } from './hell-feature.js?v=00c80cb5';
 import { DISPATCHER_ART, FROG_ART, MAIL_NPC_ART_DIR } from '../mail-npc-art.js?v=74ca5bd3';
 import { DISPATCHER_GAP, DISPATCHER_HALF, DISPATCHER_TEXT, SIGNPOST } from '../home-street-fixtures.js?v=de830437';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=6ed90358';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=dde4221a';
 import {
   AUCTION_PAGE,
   COURIER,
@@ -121,7 +121,7 @@ import {
   sendAuctionsToMailbox,
   sendCarriedToMailbox,
   sendDueToMailbox,
-} from '../mail-courier.js?v=fab7e825';
+} from '../mail-courier.js?v=47d58206';
 import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=8067c85f';
 import { formatStack } from '../gifts.js?v=5e86404e';
 import { itemZ } from '../item-bands.js?v=66a98f62';

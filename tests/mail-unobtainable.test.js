@@ -15,7 +15,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { MAIL_UNOBTAINABLE, mailTable } from '../tools/build-mail.mjs';
+import { MAIL_RETIRED, MAIL_UNOBTAINABLE, mailTable } from '../tools/build-mail.mjs';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -27,28 +27,28 @@ const skipInventory = !existsSync(INVENTORY) ? 'no research/coverage/inventory.s
 
 const GIVEN = ['crabphones', 'trophy_egghunt', 'trophy_street_creator_earth', 'contraband', 'pots_cornucopia', 'midnight_sparkly', 'npc_crafty_bot'];
 const NEVER = ['admin_widget', 'gameserver', 'artifact_bee_key', 'mental_hope', 'million_craant_trophy', 'invoking_mine', 'token_of_appreciation'];
-// Retired in Glitch's last inventory, yet the remake drops, quests or makes them: still mailed.
-const KEPT = ['bag_moving_box', 'mental_feeling', 'note_manor_mystery', 'potion_xp', 'tree_poison'];
+// Retired in Glitch's last inventory and named in the remake's code, refused too (Austin 2026-12-07).
+const RETIRED = ['bag_moving_box', 'mental_feeling', 'note_manor_mystery', 'potion_xp', 'tree_poison'];
 
 describe('R70: a letter takes only the no_trade classes the remake hands out', () => {
   const t = mailTable();
 
   it('refuses the classes nothing in the remake gives, and lets the given ones through', () => {
-    for (const c of NEVER) {
+    for (const c of [...NEVER, ...RETIRED]) {
       assert.equal(t.refused[c], 'unobtainable', c);
       assert.ok(!t.unpriced.includes(c), c);
       assert.equal(t.base[c], undefined, `${c} has no postage: it never goes`);
     }
-    for (const c of [...GIVEN, ...KEPT]) {
+    for (const c of GIVEN) {
       assert.ok(t.unpriced.includes(c), c);
       assert.equal(t.refused[c], undefined, c);
     }
-    assert.equal(t.unpriced.length, 68);
+    assert.equal(t.unpriced.length, 43);
   });
 
   it('names only no_trade pack classes the ledger does not carry', () => {
     const trade = JSON.parse(readFileSync(join(root, 'public/assets/content/trade-items.json'), 'utf8'));
-    for (const c of MAIL_UNOBTAINABLE) {
+    for (const c of [...MAIL_UNOBTAINABLE, ...MAIL_RETIRED]) {
       assert.equal(trade.untradeable[c], 'no_trade', c);
       assert.equal(trade.items[c], undefined, c);
     }
@@ -60,8 +60,8 @@ describe('R70: a letter takes only the no_trade classes the remake hands out', (
       $out = [];
       foreach (json_decode($argv[1], true) as $c) { $r = LedgerMail::sendRefusal('', ['c' => $c, 'n' => 1], 0); $out[$c] = $r === null ? null : $r[0]; }
       echo json_encode($out);`;
-    const out = JSON.parse(execFileSync(PHP, ['-r', code, JSON.stringify([...NEVER, ...GIVEN])]).toString());
-    for (const c of NEVER) assert.equal(out[c], 'type', c);
+    const out = JSON.parse(execFileSync(PHP, ['-r', code, JSON.stringify([...NEVER, ...RETIRED, ...GIVEN])]).toString());
+    for (const c of [...NEVER, ...RETIRED]) assert.equal(out[c], 'type', c);
     for (const c of GIVEN) assert.equal(out[c], null, c);
   });
 
@@ -69,8 +69,8 @@ describe('R70: a letter takes only the no_trade classes the remake hands out', (
     const py = `import json, sqlite3, sys
 db = sqlite3.connect(sys.argv[1])
 print(json.dumps({c: (db.execute("select status from entities where id = ? and kind in ('item', 'npc')", (c,)).fetchone() or [None])[0] for c in json.loads(sys.argv[2])}))`;
-    const status = JSON.parse(execFileSync('python3', ['-I', '-c', py, INVENTORY, JSON.stringify(MAIL_UNOBTAINABLE)], { encoding: 'utf8' }));
-    for (const c of MAIL_UNOBTAINABLE) assert.ok(['excluded', 'unbuilt_original', 'lost'].includes(status[c]), `${c}: ${status[c]}`);
+    const status = JSON.parse(execFileSync('python3', ['-I', '-c', py, INVENTORY, JSON.stringify([...MAIL_UNOBTAINABLE, ...MAIL_RETIRED])], { encoding: 'utf8' }));
+    for (const c of [...MAIL_UNOBTAINABLE, ...MAIL_RETIRED]) assert.ok(['excluded', 'unbuilt_original', 'lost'].includes(status[c]), `${c}: ${status[c]}`);
   });
 
   it('nothing in the game names a refused class outside the item tables', () => {

@@ -47,7 +47,7 @@ import { masterGardenFeature } from '../public/js/features/master-garden-feature
 import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=8f2aca89';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=b7040d3c';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=daefe3f7';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=7653af75';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=032d6159';
 
 const root = join(import.meta.dirname, '..');
 

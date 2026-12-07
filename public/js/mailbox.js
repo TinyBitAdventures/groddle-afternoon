@@ -241,8 +241,8 @@ export function seedMailbox(state, now = Date.now()) {
  * excluded (admin and test classes, retired recipes), unbuilt_original (Tiny Speck never handed
  * them out) and lost ones (research/coverage/inventory.sqlite, 2026-12-06) that nothing in the
  * game or the site names outside the item tables (tests/mail-unobtainable.test.js keeps both in
- * step). The no_trade classes the remake does hand out (trophies, Crabpod Headphones, quest
- * notes, drops, its own keepsakes) still go.
+ * step). The no_trade classes the remake does hand out (trophies, Crabpod Headphones, its own
+ * keepsakes) still go.
  */
 export const MAIL_UNOBTAINABLE = Object.freeze([
   'admin_widget', 'artifact_bag_of_tent_pegs', 'artifact_ball_of_string', 'artifact_bee_key',
@@ -271,11 +271,24 @@ export const MAIL_UNOBTAINABLE = Object.freeze([
 ]);
 
 /**
+ * R70 (Austin 2026-12-07, "retired = refuse"): no_trade classes Glitch's last inventory retired that
+ * the remake's code still names (a verb, a quest note, a drop table) but no longer hands out, refused
+ * in a letter as the others are.
+ */
+export const MAIL_RETIRED = Object.freeze([
+  'bag_moving_box', 'butterfly_net', 'cornucopia_crops', 'dusty_stick', 'fireworks', 'juju_shoo_shoo_powder',
+  'mental_feeling', 'mental_figment', 'mental_inkling', 'mental_musing', 'mental_notion', 'musicblock_trumpets',
+  'note_manor_mystery', 'npc_combat_cubimal', 'paradise_ticket_aerial_boost', 'paradise_ticket_drafty_uplift',
+  'paradise_ticket_updraft', 'pareidolic_cosma_toast', 'potion_alphabet_sauce', 'potion_rocky_regeneration_solution',
+  'potion_xp', 'spigot', 'treasure_map_1', 'tree_poison', 'tree_poison_antidote'
+]);
+
+/**
  * What a letter may not hold, the same table the site refuses by (tools/build-mail.mjs refused,
  * written into the site's data/mail.json): items tagged no_mail (items/catalog_tags.js 2198-2201),
  * stacks soulbound to the sender and the hogtied piggy (AbstractMailUI.as isDroppable 60-74,
  * RESTRICTED_ITEMS 22), the wrapped Gift Box, a bag that always holds something
- * (inc_mail.js mail_can_send 26-29), and (R70) the classes the remake never hands out.
+ * (inc_mail.js mail_can_send 26-29), and (R70) the classes the remake never hands out or has retired.
  * tests/mail-attach-1197.test.js keeps the two equal.
  */
 export const MAIL_REFUSED = Object.freeze({
@@ -285,7 +298,7 @@ export const MAIL_REFUSED = Object.freeze({
   greeter_twig: 'soulbound',
   hogtied_piggy: 'restricted',
   play_cube: 'soulbound',
-  ...Object.fromEntries(MAIL_UNOBTAINABLE.map((c) => [c, 'unobtainable'])),
+  ...Object.fromEntries([...MAIL_UNOBTAINABLE, ...MAIL_RETIRED].map((c) => [c, 'unobtainable'])),
 });
 
 /**

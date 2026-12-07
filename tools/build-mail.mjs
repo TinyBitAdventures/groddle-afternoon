@@ -27,7 +27,7 @@
  *    untradeable, no_trade) that may still go, moved through the saves by the
  *    letter's receipts (the site's LedgerMail unpricedShort);
  *  - R70 (ours): refused as unobtainable, the no_trade classes nothing in the
- *    remake hands out (MAIL_UNOBTAINABLE, js/mailbox.js). Glitch mailed them, but its server
+ *    remake hands out or has retired (MAIL_UNOBTAINABLE, MAIL_RETIRED: js/mailbox.js). Glitch mailed them, but its server
  *    held every pack; here only a save says it holds one, so a letter could
  *    pass on a copy nobody ever had;
  *  - base: the base cost of everything that may go.
@@ -42,9 +42,9 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireSite, sitePath } from './repos.mjs';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
-import { MAIL_UNOBTAINABLE } from '../public/js/mailbox.js?v=6ed90358';
+import { MAIL_RETIRED, MAIL_UNOBTAINABLE } from '../public/js/mailbox.js?v=dde4221a';
 
-export { MAIL_UNOBTAINABLE };
+export { MAIL_RETIRED, MAIL_UNOBTAINABLE };
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const TRADE = join(root, 'public/assets/content/trade-items.json');
@@ -67,7 +67,7 @@ export function mailTable() {
   for (const [c, why] of Object.entries(trade.untradeable || {})) if (why === 'soulbound') refused[c] = 'soulbound';
   for (const c of MAIL_RESTRICTED) refused[c] = 'restricted';
   for (const c of MAIL_FULL_BAGS) refused[c] = 'bag';
-  for (const c of MAIL_UNOBTAINABLE) if (trade.untradeable?.[c] && !trade.items[c]) refused[c] ??= 'unobtainable';
+  for (const c of [...MAIL_UNOBTAINABLE, ...MAIL_RETIRED]) if (trade.untradeable?.[c] && !trade.items[c]) refused[c] ??= 'unobtainable';
   const unpriced = Object.keys(trade.untradeable || {}).filter((c) => !refused[c] && !trade.items[c]).sort();
   const base = {};
   for (const c of [...Object.keys(trade.items), ...unpriced].sort()) {
