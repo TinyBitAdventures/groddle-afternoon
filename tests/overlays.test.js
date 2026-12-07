@@ -78,7 +78,7 @@ const G448_ART = ['overlay_sneezing_powder', 'focusing_orb_laser_beam', 'shrine_
 const SHARP1_MORE = ['trading', 'fox_bait_ignite', 'dice_overlay', 'twelve_sided_die', 'petrified_rock_open_overlay', 'right_arrow', 'crown_game_indicator_you', 'crown_game_indicator_someone_else', 'game_of_crowns_throbber'];
 const SHARP1_ART = ['poisoned', 'rooked', 'amorous_philtre_heart', 'play_glitch'];
 
-const overlays = () => import('../public/js/overlays.js?v=26140fed');
+const overlays = () => import('../public/js/overlays.js?v=bf105547');
 const flush = async (n = 3) => {
   for (let i = 0; i < n; i += 1) {
     await new Promise((r) => setTimeout(r, 0));
@@ -265,7 +265,7 @@ describe('js/overlays.js players', () => {
   });
 
   it('G765: the Glitchmas Cracker draws each cell from its page (every page fits a 4096 px texture)', async () => {
-    const { cellRect, sheetTexture } = await import('../public/js/overlay-art.js?v=b4730bcd');
+    const { cellRect, sheetTexture } = await import('../public/js/overlay-art.js?v=0ae2f08a');
     const c = manifest.glitchmas_cracker;
     const perPage = c.cols * c.pageRows;
     const last = Math.max(...c.order);
@@ -419,7 +419,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
     // Nothing shows the race winner's rainbow (desk decisions), so it has no SVG frames.
     assert.ok(!art.rainbow_winner.vector);
     for (const f of ['player-verbs-mp-feature', 'rook-attack-feature', 'secret-spots-feature']) assert.match(read(`js/features/${f}.js`), /resolution: engine\.resolution \|\| 1/, f);
-    const oa = await import('../public/js/overlay-art.js?v=b4730bcd');
+    const oa = await import('../public/js/overlay-art.js?v=0ae2f08a');
     const ov = await overlays();
     assert.equal(ov.vectorDensity, oa.vectorDensity, 'one vector path');
     const y = art.rainbow_youdidit;
@@ -497,7 +497,9 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       const b = holdVectorArt('rainbow_superharvest', r, 2.75);
       assert.equal(a.ready, b.ready, 'one decode for both');
       const art = await a.ready;
-      assert.equal(fetches, 1);
+      // R59d: fetched at most once in this file (an earlier test may have left the text kept).
+      const fetched = fetches;
+      assert.ok(fetched <= 1);
       assert.equal(art.imgs.length, r.vector.frames);
       a.release();
       a.release();
@@ -513,11 +515,16 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       assert.equal(vectorArtStats().find((e) => e.id === id(2.75)), undefined, 'let go');
       assert.equal(art.imgs.length, 0);
       assert.ok(imgs.every((img) => img.src === undefined), 'every image\'s src dropped');
-      // Twice in a row after that: decoded again, from a fresh fetch.
+      // Twice in a row after that: decoded again, from the SVG text kept since the first (R59d: no
+      // second fetch, parse or build), and at another density too.
       const d = holdVectorArt('rainbow_superharvest', r, 2.75);
       assert.notEqual(d.ready, a.ready);
       assert.equal((await d.ready).imgs.length, r.vector.frames);
-      assert.equal(fetches, 2);
+      const e = holdVectorArt('rainbow_superharvest', r, 3.25);
+      assert.equal((await e.ready).imgs.length, r.vector.frames);
+      e.release();
+      assert.equal(fetches, fetched);
+      assert.ok(ov.vectorTextStats().some((x) => x.url.includes(r.vector.file) && x.chars > 0), 'the text is kept');
       d.release();
       t.mock.timers.tick(VECTOR_LINGER_MS);
       await new Promise((res) => setImmediate(res));
@@ -584,7 +591,7 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
 
   it('G448: playOverlay uses the default resolution when given none; the countdown window overlay draws SVG frames on a dense screen', async () => {
     const ov = await overlays();
-    const oa = await import('../public/js/overlay-art.js?v=b4730bcd');
+    const oa = await import('../public/js/overlay-art.js?v=0ae2f08a');
     const m = manifest['321_countdown'];
     const vtext = readFileSync(join(pub, 'assets/sprites/overlays', m.vector.file), 'utf8');
     const savedFetch = globalThis.fetch;

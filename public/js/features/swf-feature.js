@@ -47,8 +47,8 @@ import {
   standPlacement,
   trackOverlay,
   vectorDensity,
-} from '../overlay-art.js?v=b4730bcd';
-import { vpOverlay } from '../quest-rooms/vp-overlay.js?v=663c0442';
+} from '../overlay-art.js?v=0ae2f08a';
+import { vpOverlay } from '../quest-rooms/vp-overlay.js?v=d1ad8c41';
 import {
   GAME_BOX,
   GAME_STAGES,

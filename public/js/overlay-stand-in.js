@@ -13,8 +13,8 @@
  * Call tick() every frame (a feature's onTick) to move or end the stand-in.
  */
 
-import { playSheetOverlay } from './overlay-art.js?v=b4730bcd';
-import { playOverlay } from './overlays.js?v=26140fed';
+import { playSheetOverlay } from './overlay-art.js?v=0ae2f08a';
+import { playOverlay } from './overlays.js?v=bf105547';
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
 
 const STYLE = Object.freeze({ fill: 0xfffaf0, line: 0x6b5a48, text: 0x3b3128 });

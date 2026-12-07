@@ -49,11 +49,12 @@ import {
   vectorCellsOf,
   vectorDensity,
   vectorFrameSvgs,
-} from './overlay-art.js?v=b4730bcd';
+  vectorTextStats,
+} from './overlay-art.js?v=0ae2f08a';
 
 // G446: the SVG-frame helpers live in overlay-art.js (playSheetOverlay draws its rainbows the same way).
 // G448: an overlay holds its decoded frames only while it plays (holdVectorTexture).
-export { VECTOR_LINGER_MS, VECTOR_MAX_SIDE, VECTOR_OVER_SHEET, holdVectorArt, overlayDensity, vectorArtStats, vectorDensity, vectorFrameSvgs };
+export { VECTOR_LINGER_MS, VECTOR_MAX_SIDE, VECTOR_OVER_SHEET, holdVectorArt, overlayDensity, vectorArtStats, vectorDensity, vectorFrameSvgs, vectorTextStats };
 
 export const MORE_MANIFEST_URL = `${OVERLAY_BASE}overlays-more.json?v=g432-1`;
 

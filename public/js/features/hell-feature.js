@@ -67,7 +67,7 @@ import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf'
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=612c749b';
 import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=663c0442';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=d1ad8c41';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);

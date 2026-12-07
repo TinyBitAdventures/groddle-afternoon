@@ -69,8 +69,8 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=83ab42ed';
-import { hallRoomScene } from './homes-feature.js?v=138045ca';
-import { drawTowerExit } from './home-tower-feature.js?v=bc6df7e8';
+import { hallRoomScene } from './homes-feature.js?v=8cf59c5d';
+import { drawTowerExit } from './home-tower-feature.js?v=03c9f422';
 import { enterHall } from './group-hall-street-feature.js?v=58ff941e';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

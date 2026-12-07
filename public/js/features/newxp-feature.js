@@ -173,7 +173,7 @@ import * as kit from '../quest-rooms/kit.js?v=9609f44f';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=612c749b';
 import { upgradeSource } from '../sprite-hires.js?v=0cc4be82';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=b4730bcd';
+import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=0ae2f08a';
 import { HOME_MACHINE } from '../home-ticket.js?v=7e3723d7';
 import { createAnimalState } from '../animals.js?v=aeeaf761';
 import {

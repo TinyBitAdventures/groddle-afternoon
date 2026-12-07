@@ -107,7 +107,7 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
 import { nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=0ae2f08a';
 import { isInHell } from '../hell.js?v=e64460bc';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
@@ -117,7 +117,7 @@ import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=a507dfe1';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
 import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=7f062061';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=a891c3a5';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=d1d02ada';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=2fd532d4';
 import {
   CHECK_ON_REMOVE,
