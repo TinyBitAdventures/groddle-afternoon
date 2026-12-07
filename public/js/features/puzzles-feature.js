@@ -95,8 +95,8 @@ import {
   exitDestinations,
   showExitDoor,
   stepTriggers,
-  triggerHit,
-} from '../puzzle-triggers.js?v=03a37b81';
+  triggerDistance,
+} from '../puzzle-triggers.js?v=cbd88d94';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { partySpaceForStreet } from '../party-spaces.js?v=71f3d8f0';
@@ -110,6 +110,10 @@ export const BEAM_UP_VERB = 'beam_up';
 /** items/light_beam.js: label, verb name, get_tooltip. */
 export const LIGHT_BEAM = Object.freeze({ label: 'Light Beam', verb: 'Beam Up', tooltip: (dest) => `Travel to ${dest || 'a new location'}` });
 const DATA_MS = 250;
+/** #1019: an armOnLeave box this near the arrival (feet, px) is held shut too... */
+const ARRIVAL_NEAR = 24;
+/** ...until the feet are this far from it (px): past the rise of a jump or a turn over on arrival. */
+const ARM_CLEAR = 200;
 const BODY_H = 34; // avatar height at the colour levels' 0.41 scale
 
 let data = null; // { [tsid]: def }
@@ -451,6 +455,8 @@ function startRun(engine, street, def) {
     tsid: key(street.tsid),
     def,
     inside: new Set(),
+    // #997/#1019: armOnLeave boxes the avatar was set down in or by, held shut until it is clear.
+    held: new Set(),
     spent: new Set(),
     taken: new Set(),
     sprites: [],
@@ -665,9 +671,13 @@ function stepRun(engine) {
     run.arrivalChecked = true;
     // #997: a gut's end box the avatar arrives in (a reload on it, or data that came after the
     // avatar landed) waits until the avatar has left it: Glitch's ends stood past where a
-    // traveller is set down, so arriving never sent anyone straight back.
+    // traveller is set down, so arriving never sent anyone straight back. #1019: left it well
+    // (ARM_CLEAR), and one the avatar is set down just by (ARRIVAL_NEAR) waits too: on a gut
+    // street Space both jumps and turns gravity over, so a jump on entry left the end and fell
+    // back in (Greyving Grays from the Shim Shiri post), and Space at the brown beam's landing
+    // dropped the traveller 6 px onto the heart's floor and out to Shim Shiri (Duodenal Browns).
     for (const t of run.def.triggers) {
-      if (t.armOnLeave && !t.verb && triggerHit(t, p.x, p.y, height)) run.inside.add(t.id);
+      if (t.armOnLeave && !t.verb && triggerDistance(t, p.x, p.y) <= ARRIVAL_NEAR) run.held.add(t.id);
     }
     // Where the avatar arrived decides which way the street runs (the gut
     // tubes' player_enter checked pc.y, Duodenal Browns' start boxes): fire that region's events once.
@@ -686,7 +696,11 @@ function stepRun(engine) {
   keepFlags(engine);
   const now = locationEventsApi.clock();
   const prev = run.prevX == null || run.prevY == null ? null : { x: run.prevX, y: run.prevY };
-  for (const edge of stepTriggers(run.def.triggers.filter((t) => !t.verb), run.inside, run.spent, p.x, p.y, height, prev)) {
+  for (const id of run.held) {
+    const t = run.def.triggers.find((x) => x.id === id);
+    if (!t || triggerDistance(t, p.x, p.y) > ARM_CLEAR) run.held.delete(id);
+  }
+  for (const edge of stepTriggers(run.def.triggers.filter((t) => !t.verb && !run.held.has(t.id)), run.inside, run.spent, p.x, p.y, height, prev)) {
     fireAll(engine, edge.events, edge.trigger.id);
     if (!run) return;
     if (edge.edge === 'enter') run.repeatAt.set(edge.trigger.id, now + (edge.trigger.repeatMs || 0));

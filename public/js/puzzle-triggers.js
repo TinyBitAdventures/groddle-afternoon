@@ -18,8 +18,9 @@
  *                                         // back an exit door the source data has switched off
  *   reward: { xp, energy, mood, currants, favor: [{ giant, points }], source },
  *   triggers: [{ id, x, y, w, h, onEnter: [], onExit: [], body, once, from, armOnLeave, art, why }],
- *                                         // armOnLeave: a box the avatar stands in when the run
- *                                         // starts fires only once it has left and come back in
+ *                                         // armOnLeave: a box the avatar is set down in (or by)
+ *                                         // when the run starts fires only once it has gone
+ *                                         // well clear of it and come back in
  *   keepFlags: ['from_bottom'],           // flags the player keeps over a reload (pc.startedAT)
  *   quoins: [{ x, y, type, amount }],
  *   physics: { gravity, ... }             // whole-street multipliers (gut tubes)
@@ -108,6 +109,13 @@ export function triggerHit(trigger, x, y, bodyH = 0) {
   const bottom = trigger.y + 4;
   if (trigger.body && bodyH > 0) return y >= top && y - bodyH <= bottom;
   return y <= bottom && y >= top;
+}
+
+/** How far the feet (x, y) are from a trigger's box (as triggerHit reads it, no body): 0 inside. */
+export function triggerDistance(trigger, x, y) {
+  const dx = Math.max(0, Math.abs(x - trigger.x) - trigger.w / 2);
+  const dy = Math.max(0, trigger.y - trigger.h - y, y - (trigger.y + 4));
+  return Math.hypot(dx, dy);
 }
 
 /**

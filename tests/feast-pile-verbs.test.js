@@ -27,7 +27,7 @@ const inventory = await import('../public/js/inventory.js?v=a765eb41');
 const buffs = await import('../public/js/buffs.js?v=76d91ddd');
 const { stockUseVerb } = await import('../public/js/stock-use.js?v=379dc2e4');
 const { createFeatureHost } = await import('../public/js/feature-host.js?v=2d7ccc8d');
-const { FEATURES } = await import('../public/js/features/index.js?v=699f4fbe');
+const { FEATURES } = await import('../public/js/features/index.js?v=5de9cf48');
 const { snoConesFeature } = await import('../public/js/features/sno-cones-feature.js?v=00a6ece5');
 const { cropClasses, dishClasses, layableKind, STUFFING, STUFFING_ITEM } = await import('../public/js/pot-luck-feast.js?v=971888be');
 const { FEAST_DAY_LINES } = await import('../public/js/feast-day.js?v=6e89b047');

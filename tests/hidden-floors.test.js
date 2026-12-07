@@ -14,7 +14,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertStreetGeometry } from '../public/js/street-model.js?v=b305b14d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=03a37b81';
+import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=cbd88d94';
 import {
   AVATAR_BODY_H,
   CANOPY_PHYSICS,
@@ -51,7 +51,7 @@ import {
   teleportersOn,
 } from '../public/js/hidden-floors.js?v=df231b13';
 import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=2657fca4';
-import { FEATURES } from '../public/js/features/index.js?v=699f4fbe';
+import { FEATURES } from '../public/js/features/index.js?v=5de9cf48';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=534ada94';
 import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=5fbdc22b';
 import { buffPhysics } from '../public/js/buffs.js?v=76d91ddd';

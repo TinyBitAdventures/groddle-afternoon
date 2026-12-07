@@ -152,7 +152,7 @@ import { placeDialogueBySpeaker } from '../speaker-card.js?v=1a7abb4a';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { sourceFromUrl } from '../textures.js?v=ea404052';
 import { FIRST_SKILLS } from '../newxp.js?v=13cdf928';
-import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=03a37b81';
+import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=cbd88d94';
 import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=5fbdc22b';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 
