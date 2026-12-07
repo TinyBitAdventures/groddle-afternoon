@@ -2,9 +2,11 @@
  * The item catalog grid: draws every item in ./data.json (written by
  * tools/catalog/build.mjs) once, then filters by toggling `hidden`, so typing
  * and clicking never rebuild the list. Icons load lazily with fixed sizes, and
- * the filters live in the address (?q=&status=&cat=&get=&sold=) so a link can
+ * the filters live in the address (?q=&here=&status=&cat=&get=&sold=) so a link can
  * open the catalog already filtered (?sold=<key> opens one vendor's stock). The
  * Category and Sold by selects are drawn as themed comboboxes (./combobox.js).
+ * In Groddle (?here=yes|no) splits what the remake has from what it doesn't, and a card
+ * of an item not in Groddle says so beside its status.
  */
 import { combobox } from './combobox.js?v=f2510e19';
 
@@ -18,11 +20,12 @@ const IN_REMAKE = new Set(['source', 'rebuilt', 'reimagined', 'solo', 'partial',
 /** Lower case, accents and punctuation folded, for search. */
 const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ');
 
-const state = { q: '', status: '', cat: '', get: new Set(), sold: '' };
+const state = { q: '', here: '', status: '', cat: '', get: new Set(), sold: '' };
 
 function readUrl() {
   const p = new URLSearchParams(location.search);
   state.q = p.get('q') || '';
+  state.here = ['yes', 'no'].includes(p.get('here')) ? p.get('here') : '';
   state.status = p.get('status') || '';
   state.cat = p.get('cat') || '';
   state.sold = p.get('sold') || '';
@@ -32,6 +35,7 @@ function readUrl() {
 function writeUrl() {
   const p = new URLSearchParams();
   if (state.q) p.set('q', state.q);
+  if (state.here) p.set('here', state.here);
   if (state.status) p.set('status', state.status);
   if (state.cat) p.set('cat', state.cat);
   if (state.get.size) p.set('get', [...state.get].join(','));
@@ -59,7 +63,9 @@ function card(item, statusLabel) {
     : '<span class="cat-ic cat-ph" aria-hidden="true"></span>';
   // Never released in Glitch (tools/encyclopedia/never-released.mjs): a small tag over the picture.
   const tag = item.nr ? '<span class="ency-unreleased cat-card-tag">Never released<span class="ency-sep">,</span></span> ' : '';
-  return `<li><a class="cat-card${item.nr ? ' cat-card-nr' : ''}" href="${item.id}/" title="${esc(item.name)}">${tag}${icon}<span class="cat-name">${esc(item.name)}<span class="ency-sep">,</span></span> <span class="cat-st st-${item.status}">${statusLabel[item.status]}</span></a></li>`;
+  // Not in Groddle (tools/catalog/why-not.mjs): the same kind of tag, unless Never released already says it.
+  const out = !item.nr && !IN_REMAKE.has(item.status) ? '<span class="cat-out cat-card-tag">Not in Groddle<span class="ency-sep">,</span></span> ' : '';
+  return `<li><a class="cat-card${item.nr || out ? ' cat-card-nr' : ''}${out ? ' cat-card-out' : ''}" href="${item.id}/" title="${esc(item.name)}">${tag}${out}${icon}<span class="cat-name">${esc(item.name)}<span class="ency-sep">,</span></span> <span class="cat-st st-${item.status}">${statusLabel[item.status]}</span></a></li>`;
 }
 
 async function main() {
@@ -75,6 +81,7 @@ async function main() {
   const cat = $('cat');
   const sold = $('sold');
   const statusChips = [...document.querySelectorAll('[data-status]')];
+  const hereChips = [...document.querySelectorAll('[data-here]')];
   const getChips = [...document.querySelectorAll('[data-get]')];
 
   readUrl();
@@ -95,6 +102,7 @@ async function main() {
     let inRemake = 0;
     data.items.forEach((item, i) => {
       const ok = (!state.status || item.status === state.status)
+        && (!state.here || IN_REMAKE.has(item.status) === (state.here === 'yes'))
         && (!state.cat || item.category === state.cat)
         && (!state.sold || item.sold.includes(state.sold))
         && (!state.get.size || item.get.some((g) => state.get.has(g)))
@@ -103,6 +111,7 @@ async function main() {
       if (ok) { shown += 1; if (IN_REMAKE.has(item.status)) inRemake += 1; }
     });
     for (const c of statusChips) c.setAttribute('aria-pressed', String(c.dataset.status === state.status));
+    for (const c of hereChips) c.setAttribute('aria-pressed', String(c.dataset.here === state.here));
     for (const c of getChips) c.setAttribute('aria-pressed', String(state.get.has(c.dataset.get)));
     const total = data.items.length;
     $('count').textContent = shown === total
@@ -117,6 +126,7 @@ async function main() {
   cat.addEventListener('change', () => { state.cat = cat.value; schedule(); });
   sold.addEventListener('change', () => { state.sold = sold.value; schedule(); });
   for (const c of statusChips) c.addEventListener('click', () => { state.status = c.dataset.status; schedule(); });
+  for (const c of hereChips) c.addEventListener('click', () => { state.here = c.dataset.here; schedule(); });
   for (const c of getChips) {
     c.addEventListener('click', () => {
       if (state.get.has(c.dataset.get)) state.get.delete(c.dataset.get);

@@ -85,7 +85,8 @@ describe('never released in Glitch', () => {
     for (const i of data.items) if (!THREE.includes(i.id)) assert.equal(i.nr, undefined, i.id);
     const grid = readFileSync(join(ency, 'items', 'catalog.js'), 'utf8');
     assert.match(grid, /item\.nr \? '<span class="ency-unreleased cat-card-tag">Never released/);
-    assert.match(grid, /cat-card\$\{item\.nr \? ' cat-card-nr' : ''\}/);
+    // A card's own tag row (Never released, or Not in Groddle for the rest not in the remake).
+    assert.match(grid, /cat-card\$\{item\.nr \|\| out \? ' cat-card-nr' : ''\}/);
     const css = readFileSync(join(ency, 'items', 'catalog.css'), 'utf8');
     for (const cls of ['.ency-unreleased {', '.ency-unreleased-note {', '.cat-card.cat-card-nr {']) assert.ok(css.includes(cls), cls);
   });

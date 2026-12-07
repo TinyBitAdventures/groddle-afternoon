@@ -10,7 +10,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=7f6645d8';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=022dcf03';
 import {
   CANDY_DAILY_MAX,
   CARVED_CLASSES,

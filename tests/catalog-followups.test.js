@@ -52,7 +52,14 @@ describe('G174 catalog follow-ups', () => {
   });
 
   it('leaves an icon blank only where no art survives (missing.swf, two unarchived artifacts, bag_sdb)', () => {
-    const blank = data.items.filter((i) => !i.icon).map((i) => i.id);
+    // Austin 2026-12-07: the items not in Groddle have pages too (tools/catalog/why-not.mjs); theirs are
+    // blank only where tinyspeck/glitch-items has no SWF of that name (each rendered one is in the icon plan).
+    const plan = JSON.parse(readFileSync(join(spike, 'tools/icon-hires/plan.json'), 'utf8'));
+    const inGroddle = (i) => ['source', 'multiplayer'].includes(i.status);
+    const out = data.items.filter((i) => !i.icon && !inGroddle(i)).map((i) => i.id);
+    for (const id of out) assert.ok(!plan[id], `${id}: in the icon plan but blank`);
+    assert.ok(out.length <= 22, `${out.length} blank icons of items not in Groddle`);
+    const blank = data.items.filter((i) => !i.icon && inGroddle(i)).map((i) => i.id);
     assert.ok(blank.length <= 14, `${blank.length} blank icons`);
     for (const id of blank) {
       const src = readFileSync(join(GSJS, 'items', `${id}.js`), 'utf8');

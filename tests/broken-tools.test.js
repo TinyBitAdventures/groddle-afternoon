@@ -16,7 +16,7 @@ import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=412a569e';
 import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=b43b84de';
 import { BROKEN_TOOL_ICONS, TOOL_CONDITION_CATALOG, brokenToolIcon, createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=ddaa9618';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=7f6645d8';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=022dcf03';
 
 const root = join(import.meta.dirname, '..');
 const icons = join(root, 'public/assets/sprites/icons');

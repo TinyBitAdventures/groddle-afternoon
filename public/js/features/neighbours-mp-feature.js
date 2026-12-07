@@ -111,7 +111,7 @@
  */
 
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { runStreetTransition } from '../screen-fx.js?v=1b69260b';
+import { runStreetTransition } from '../screen-fx.js?v=25d6c68a';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=64241d67';

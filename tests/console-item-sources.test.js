@@ -103,7 +103,7 @@ describe('where each give class comes from (tools/build-item-sources.mjs)', () =
     }
     const adminOnly = {
       seed_strawberry: WHY.unbuilt_original, // in no seed catalog (js/garden.js SEED_CATALOG)
-      fuelmaker_engine: WHY.excluded, // tagged deleted; no recipe, store or drop
+      fuelmaker_engine: WHY.retired_original, // tagged deleted; no recipe, store or drop (the catalog: Retired, tools/catalog/why-not.mjs)
       artifact_butterlfy_hair_clip_piece1: WHY.excluded, // Tiny Speck's misspelt duplicate; the real piece drops
     };
     for (const [c, why] of Object.entries(adminOnly)) assert.deepEqual([items[c].ok, items[c].src, items[c].why], [0, [], why], c);

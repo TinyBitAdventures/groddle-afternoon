@@ -51,7 +51,9 @@ describe('the Test Tube is an item, not a test class', () => {
     assert.equal(tube.status, 'source');
     assert.deepEqual(tube.get, ['sold']);
     assert.ok(tube.sold.includes('alchemical'));
-    for (const id of ['test_item', 'admin_widget', 'bag_test_item']) assert.ok(!data.items.some((i) => i.id === id), id);
+    for (const id of ['test_item', 'bag_test_item']) assert.ok(!data.items.some((i) => i.id === id), id);
+    // The Admin Widget is a staff tool ("For admins only!"), not a test class: it has a page (tools/catalog/why-not.mjs).
+    assert.equal(data.items.find((i) => i.id === 'admin_widget')?.status, 'staff_only');
     const page = readFileSync(join(root, 'public/encyclopedia/items/test_tube/index.html'), 'utf8');
     assert.match(page, /This can be purchased from an Alchemical Goods Vendor or a Tool Vendor\./);
     assert.match(page, /Alchemical Goods Vendor/);

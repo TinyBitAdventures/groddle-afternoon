@@ -1,6 +1,7 @@
 /**
  * The Item Catalog (tools/catalog/build.mjs -> public/encyclopedia/items/): one page per
- * non-excluded GSJS item, statuses straight from the coverage inventory, every
+ * GSJS item but what is not an item at all (tools/catalog/why-not.mjs, Austin 2026-12-07),
+ * statuses from the coverage inventory and each left-out item's reason, every
  * link resolving, the shared site header, and the built files current.
  */
 import assert from 'node:assert/strict';
@@ -12,6 +13,10 @@ import { GSJS, INVENTORY_DB, readInventory } from '../tools/catalog/build.mjs';
 import { siteNav } from '../tools/changelog/build.mjs';
 import { committedMap, keyAssetUrls } from '../tools/data-versions/build.mjs';
 import { loadEncyclopedia } from '../tools/encyclopedia/data.mjs';
+import { hasPage, loadWhyNot, shownStatus } from '../tools/catalog/why-not.mjs';
+import { STATUS, inRemake } from '../tools/encyclopedia/parts.mjs';
+
+const IN_REMAKE = new Set(Object.keys(STATUS).filter(inRemake));
 import { servedByMinn } from './minn-served.js';
 
 const spike = join(import.meta.dirname, '..');
@@ -22,13 +27,13 @@ const data = JSON.parse(readFileSync(join(items, 'data.json'), 'utf8'));
 const skipWithoutInventory = existsSync(INVENTORY_DB) ? false : `needs the coverage inventory at ${INVENTORY_DB}`;
 const inventory = skipWithoutInventory ? new Map() : readInventory();
 const gsjsIds = readdirSync(join(GSJS, 'items')).filter((f) => f.endsWith('.js')).map((f) => f.slice(0, -3));
-// Blank stubs get no page (tools/encyclopedia/data.mjs isBlankStub, tests/encyclopedia-stubs.test.js).
+// Every item has a page, blank or not, but what is not an item (tools/catalog/why-not.mjs not_item).
 const ency = skipWithoutInventory ? null : await loadEncyclopedia();
-const stubIds = skipWithoutInventory ? new Set() : new Set([...ency.stubs.values()].filter((s) => s.section === 'items').map((s) => s.id));
+const whyNot = loadWhyNot();
 // A variant folded into its thing's page (#505) has a folder that only forwards there.
 const folds = ency?.folds || new Map();
-const listed = gsjsIds.filter((id) => inventory.has(id) && inventory.get(id).status !== 'excluded' && !stubIds.has(id) && !folds.has(id));
-const excluded = gsjsIds.filter((id) => inventory.get(id)?.status === 'excluded');
+const listed = gsjsIds.filter((id) => inventory.has(id) && hasPage(id, inventory.get(id).status, whyNot) && !folds.has(id));
+const excluded = gsjsIds.filter((id) => inventory.has(id) && !hasPage(id, inventory.get(id).status, whyNot));
 const pages = data.items.map((i) => ({ id: i.id, file: `encyclopedia/items/${i.id}/index.html`, html: readFileSync(join(items, i.id, 'index.html'), 'utf8') }));
 const index = { id: '', file: 'encyclopedia/items/index.html', html: readFileSync(join(items, 'index.html'), 'utf8') };
 const musicCards = new Set(JSON.parse(readFileSync(join(pub, 'musicblocks', 'data.json'), 'utf8')).sets.flatMap((s) => s.blocks.map((b) => b.id)));
@@ -36,14 +41,12 @@ const musicCards = new Set(JSON.parse(readFileSync(join(pub, 'musicblocks', 'dat
 const minnServed = (ref) => servedByMinn(ref) || /(^|\/)musicblocks\/$/.test(ref.replace(/#.*$/, ''));
 
 describe('item catalog', () => {
-  it('has a page for every GSJS item the inventory does not exclude, and none for excluded ones', { skip: skipWithoutInventory }, () => {
+  it('has a page for every GSJS item but what is not an item, and none for those', { skip: skipWithoutInventory }, () => {
     assert.ok(listed.length > 900, `only ${listed.length} items listed`);
     assert.deepEqual(data.items.map((i) => i.id).sort(), [...listed].sort());
     for (const id of listed) assert.ok(existsSync(join(items, id, 'index.html')), id);
-    for (const id of excluded) assert.ok(!existsSync(join(items, id)), `excluded ${id} has a page`);
-    for (const id of stubIds) assert.ok(!existsSync(join(items, id)), `blank stub ${id} has a page`);
+    for (const id of excluded) assert.ok(!existsSync(join(items, id)), `not an item, ${id} has a page`);
     assert.equal(data.counts.excluded, excluded.length);
-    assert.equal(data.counts.stubs, stubIds.size);
     assert.equal(data.counts.listed, listed.length);
     // GSJS non-items (NPCs, include/, catalogs) are not in the inventory's item list at all.
     assert.ok(!data.items.some((i) => /^npc_/.test(i.id) && !inventory.has(i.id)));
@@ -55,11 +58,11 @@ describe('item catalog', () => {
     for (const item of data.items) assert.ok(keys.has(item.status), `${item.id}: ${item.status}`);
   });
 
-  it('shows the inventory status of each item, on the list and on its page', { skip: skipWithoutInventory }, () => {
+  it('shows the status of each item (the inventory\'s, or its reason\'s), on the list and on its page', { skip: skipWithoutInventory }, () => {
     const labels = Object.fromEntries(data.statuses.map((s) => [s.key, s.label]));
     for (const item of data.items) {
       const inv = inventory.get(item.id);
-      assert.equal(item.status, inv.status, item.id);
+      assert.equal(item.status, shownStatus(item.id, inv.status, whyNot), item.id);
       const html = pages.find((p) => p.id === item.id).html;
       assert.match(html, new RegExp(`<span class="pill st-${item.status}">${labels[item.status]}</span>`), item.id);
       // The register row is a developer reference: players never read it (2026-11-03).
@@ -125,8 +128,12 @@ describe('item catalog', () => {
         assert.ok(existsSync(join(pub, 'assets/sprites/icons', `${item.id}.webp`)), item.id);
         // The picture at the top is the icon, or the larger art the item stands as (tools/catalog/hero.mjs, tests/catalog-item-pages.test.js).
         assert.match(html, new RegExp(`<div class="cat-hero-frame"><img class="cat-hero-icon cat-from-(?:icon[^"]*" src="\\.\\./\\.\\./\\.\\./assets/sprites/icons/${item.id}${item.icon === 3 ? '@3x' : ''}\\.webp|standing" src="\\.\\./\\.\\./\\.\\./assets/sprites/[a-z/-]+/${item.id}@3x\\.webp)\\?v=[0-9a-f]{8}"`), item.id);
-      } else {
+      } else if (IN_REMAKE.has(item.status)) {
         assert.match(html, /<span class="cat-hero-icon cat-ph" aria-hidden="true"><\/span>/, item.id);
+      } else {
+        // Not in Groddle and no art survives: the page says so (Austin 2026-12-07).
+        assert.match(html, /<span class="cat-hero-icon cat-ph cat-lost-pic"><span>Picture lost<\/span><\/span>/, item.id);
+        assert.match(html, /No picture of it survives\./, item.id);
       }
     }
   });

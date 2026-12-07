@@ -2821,6 +2821,9 @@
   "swf": "~/Documents/glitch-audit/glitch-items/tools/shovel/ace_of_spades/ace_of_spades.swf",
   "frame": "broken_iconic"
  },
+ "assets/sprites/icons/admin_widget.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/admin_widget/admin_widget.swf"
+ },
  "assets/sprites/icons/alchemical_tongs.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/alchemical_tongs/alchemical_tongs.swf",
   "frame": "iconic"
@@ -3193,6 +3196,9 @@
  "assets/sprites/icons/bag_butler.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/npc_mailbox/bag_butler/bag_butler.swf"
  },
+ "assets/sprites/icons/bag_cabinet_barrel.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/bag_cabinet_barrel/bag_cabinet_barrel.swf"
+ },
  "assets/sprites/icons/bag_cubimal_case.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/bag_generic/bag_cubimal_case/bag_cubimal_case.swf",
   "frame": "iconic"
@@ -3316,6 +3322,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_fruit/bean_fruit.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/bean_garden.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/bean_garden/bean_garden.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/bean_gas.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/beans/bean_gas/bean_gas.swf",
   "frame": "iconic"
@@ -3402,9 +3412,16 @@
  "assets/sprites/icons/boot.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/boot/boot.swf"
  },
+ "assets/sprites/icons/brick.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/brick/brick.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/broccoli.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/broccoli/broccoli.swf",
   "frame": "iconic"
+ },
+ "assets/sprites/icons/broken_sign.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/broken_sign/broken_sign.swf"
  },
  "assets/sprites/icons/bubble_and_squeak.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/bubble_and_squeak/bubble_and_squeak.swf",
@@ -3801,6 +3818,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/misc/dust_trap/dust_trap.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/dusty_stick.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/dusty_stick/dusty_stick.swf",
+  "frame": "iconic_full"
+ },
  "assets/sprites/icons/earth.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/earth/earth.swf",
   "frame": "iconic"
@@ -4106,6 +4127,10 @@
  "assets/sprites/icons/fuelmaker_core.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/fuelmaker_core/fuelmaker_core.swf"
  },
+ "assets/sprites/icons/fuelmaker_engine.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/fuelmaker_engine/fuelmaker_engine.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/furniture_armchair.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/furniture_armchair/furniture_armchair.swf"
  },
@@ -4238,6 +4263,12 @@
   "sprite": 9,
   "frame": "locked"
  },
+ "assets/sprites/icons/game_teleporter.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/npc/game_teleporter/game_teleporter.swf"
+ },
+ "assets/sprites/icons/gameserver.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/gameserver/gameserver.swf"
+ },
  "assets/sprites/icons/gameshow_ticket.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/gameshow_ticket/gameshow_ticket.swf",
   "frame": "iconic"
@@ -4326,8 +4357,16 @@
  "assets/sprites/icons/golgi_apparatus.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/golgi_apparatus/golgi_apparatus.swf"
  },
+ "assets/sprites/icons/grade_a_earth_block.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/grade_a_earth_block/grade_a_earth_block.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/grade_aa_earth_block.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/grade_aa_earth_block/grade_aa_earth_block.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/grade_aaa_earth_block.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/grade_aaa_earth_block/grade_aaa_earth_block.swf",
   "frame": "iconic"
  },
  "assets/sprites/icons/grain.webp": {
@@ -4472,6 +4511,9 @@
  "assets/sprites/icons/hogtied_piggy_explorer.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/ilmenskie_jones/hogtied_piggy_explorer.swf"
  },
+ "assets/sprites/icons/home_sign.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/sign_stake/home_sign/home_sign.swf"
+ },
  "assets/sprites/icons/homestreet_ticket.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/homestreet_ticket/homestreet_ticket.swf",
   "frame": "iconic"
@@ -4565,6 +4607,57 @@
   "swf": "~/Documents/glitch-audit/glitch-items/giants/icon_zille/icon_zille.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/invoking_beryl_rock.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_beryl_rock/invoking_beryl_rock.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_dirt_pile.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_dirt_pile/invoking_dirt_pile.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_dullite_rock.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_dullite_rock/invoking_dullite_rock.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_garden.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_garden/invoking_garden.swf"
+ },
+ "assets/sprites/icons/invoking_herb_garden.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_herb_garden/invoking_herb_garden.swf",
+  "refused": "the page render and the icon differ past the check (its sparkles)",
+  "pin": true
+ },
+ "assets/sprites/icons/invoking_mailbox.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_mailbox/invoking_mailbox.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_metal_rock.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_metal_rock/invoking_metal_rock.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_mine.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_mine/invoking_mine.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_patch.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_patch/invoking_patch.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_post.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_post/invoking_post.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_rock.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_rock/invoking_rock.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/invoking_shrine.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_shrine/invoking_shrine.swf"
+ },
+ "assets/sprites/icons/invoking_sparkly_rock.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/invoking/invoking_sparkly_rock/invoking_sparkly_rock.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/irrigator_9000.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/tools/watering_can/irrigator_9000/irrigator_9000.swf",
   "frame": "iconic"
@@ -4596,6 +4689,9 @@
  "assets/sprites/icons/juju_paperweight.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/juju_paperweight/juju_paperweight.swf",
   "frame": "iconic"
+ },
+ "assets/sprites/icons/juju_shoo_shoo_powder.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/juju_shoo_shoo_powder/juju_shoo_shoo_powder.swf"
  },
  "assets/sprites/icons/juju_trowel.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/juju_trowel/juju_trowel.swf",
@@ -4682,6 +4778,9 @@
   "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/loomer/loomer.swf",
   "frame": "broken_iconic"
  },
+ "assets/sprites/icons/lot_marker.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/npc/lot_marker/lot_marker.swf"
+ },
  "assets/sprites/icons/lotsa_lox.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/lotsa_lox/lotsa_lox.swf",
   "frame": "iconic"
@@ -4721,6 +4820,9 @@
   "swf": "~/Documents/glitch-audit/glitch-items/inhabitants/magic_rock/magic_rock.swf",
   "sprite": 52,
   "frame": "idle0"
+ },
+ "assets/sprites/icons/mailbox_kit.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/mailbox_kit/mailbox_kit.swf"
  },
  "assets/sprites/icons/mangosteen.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/mangosteen/mangosteen.swf",
@@ -5490,6 +5592,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/potians_feast/potians_feast.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/potion_alphabet_sauce.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_alphabet_sauce/potion_alphabet_sauce.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/potion_amorous_philtre.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_amorous_philtre/potion_amorous_philtre.swf",
   "frame": "iconic"
@@ -5504,6 +5610,10 @@
  },
  "assets/sprites/icons/potion_avatar_large.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_avatar_large/potion_avatar_large.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/potion_avatar_mixup.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_avatar_mixup/potion_avatar_mixup.swf",
   "frame": "iconic"
  },
  "assets/sprites/icons/potion_avatar_small.webp": {
@@ -5558,6 +5668,10 @@
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_rainbow_juice/potion_rainbow_juice.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/potion_rocky_regeneration_solution.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_rocky_regeneration_solution/potion_rocky_regeneration_solution.swf",
+  "frame": "iconic"
+ },
  "assets/sprites/icons/potion_rook_balm.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_rook_balm/potion_rook_balm.swf",
   "frame": "iconic"
@@ -5572,6 +5686,10 @@
  },
  "assets/sprites/icons/potion_tree_poison_antidote.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_tree_poison_antidote/potion_tree_poison_antidote.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/potion_xp.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/alchemy/potion_xp/potion_xp.swf",
   "frame": "iconic"
  },
  "assets/sprites/icons/potoxin.webp": {
@@ -5598,8 +5716,56 @@
  "assets/sprites/icons/proto_dullite_rock.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_dullite_rock/proto_dullite_rock.swf"
  },
+ "assets/sprites/icons/proto_garden.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_garden/proto_garden.swf"
+ },
+ "assets/sprites/icons/proto_mailbox.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_mailbox/proto_mailbox.swf"
+ },
+ "assets/sprites/icons/proto_mine.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_mine/proto_mine.swf"
+ },
  "assets/sprites/icons/proto_patch.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_patch/proto_patch.swf"
+ },
+ "assets/sprites/icons/proto_post.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_post/proto_post.swf"
+ },
+ "assets/sprites/icons/proto_rock.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_rock/proto_rock.swf"
+ },
+ "assets/sprites/icons/proto_shrine_alph.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_alph/proto_shrine_alph.swf"
+ },
+ "assets/sprites/icons/proto_shrine_cosma.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_cosma/proto_shrine_cosma.swf"
+ },
+ "assets/sprites/icons/proto_shrine_friendly.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_friendly/proto_shrine_friendly.swf"
+ },
+ "assets/sprites/icons/proto_shrine_grendaline.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_grendaline/proto_shrine_grendaline.swf"
+ },
+ "assets/sprites/icons/proto_shrine_humbaba.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_humbaba/proto_shrine_humbaba.swf"
+ },
+ "assets/sprites/icons/proto_shrine_lem.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_lem/proto_shrine_lem.swf"
+ },
+ "assets/sprites/icons/proto_shrine_mab.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_mab/proto_shrine_mab.swf"
+ },
+ "assets/sprites/icons/proto_shrine_pot.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_pot/proto_shrine_pot.swf"
+ },
+ "assets/sprites/icons/proto_shrine_spriggan.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_spriggan/proto_shrine_spriggan.swf"
+ },
+ "assets/sprites/icons/proto_shrine_tii.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_tii/proto_shrine_tii.swf"
+ },
+ "assets/sprites/icons/proto_shrine_zille.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_shrine_zille/proto_shrine_zille.swf"
  },
  "assets/sprites/icons/proto_sparkly_rock.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/misc/proto/proto_sparkly_rock/proto_sparkly_rock.swf"
@@ -5907,6 +6073,9 @@
   "swf": "~/Documents/glitch-audit/glitch-items/food/simple_slaw/simple_slaw.swf",
   "frame": "iconic"
  },
+ "assets/sprites/icons/sloth_knocker.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/misc/sloth_knocker/sloth_knocker.swf"
+ },
  "assets/sprites/icons/slow_gin_fizz.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/drink/slow_gin_fizz/slow_gin_fizz.swf",
   "frame": "iconic"
@@ -5979,6 +6148,10 @@
  },
  "assets/sprites/icons/spicy_quesadilla.webp": {
   "swf": "~/Documents/glitch-audit/glitch-items/food/spicy_quesadilla/spicy_quesadilla.swf",
+  "frame": "iconic"
+ },
+ "assets/sprites/icons/spigot.webp": {
+  "swf": "~/Documents/glitch-audit/glitch-items/tools/tool_base/spigot/spigot.swf",
   "frame": "iconic"
  },
  "assets/sprites/icons/spinach.webp": {
