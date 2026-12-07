@@ -284,25 +284,25 @@
    "id": "site",
    "name": "groddle-afternoon-site",
    "url": "https://github.com/TinyBitAdventures/groddle-afternoon-site",
-   "ref": "v0.74.1",
-   "commit": "e9b6be30",
+   "ref": "v0.74.2",
+   "commit": "55252b4e",
    "licence": "MIT",
    "history": {
-    "commits": 567,
+    "commits": 568,
     "first": "2026-10-24",
     "latest": "2026-12-07"
    },
    "code": {
-    "files": 245,
-    "lines": 80409,
-    "bytes": 4315223
+    "files": 246,
+    "lines": 80496,
+    "bytes": 4318939
    },
    "languages": [
     {
      "id": "php",
      "label": "PHP",
-     "files": 193,
-     "lines": 66300
+     "files": 194,
+     "lines": 66387
     },
     {
      "id": "javascript",
@@ -328,8 +328,8 @@
      "id": "pages",
      "label": "Pages, blocks and menu",
      "path": "the rest of src/",
-     "files": 132,
-     "lines": 35183
+     "files": 133,
+     "lines": 35270
     },
     {
      "id": "services",
@@ -402,7 +402,7 @@
      "bytes": 17677
     }
    ],
-   "totalFiles": 358,
+   "totalFiles": 359,
    "tests": {
     "files": 279,
     "cases": 4051,
