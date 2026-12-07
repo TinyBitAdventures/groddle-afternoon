@@ -289,7 +289,7 @@ function homePlace(engine) {
   if (engine.mode === 'multiplayer' && readVisitScene(tsid)) return null;
   if (tsid !== HOME_STREET_TSID && tsid !== HOME_INTERIOR_TSID) return null;
   // The homes feature's scene names the floor; before it has one, the home's own room.
-  // #1064: the stand-in says which place it is (homeContext place; the house's own tsid is the house).
+  // #1064: the fallback scene says which place it is (homeContext place; the house's own tsid is the house).
   const scene = homesFeature._state?.()?.scene || (home.room ? { room: home.room, place: home.place || (tsid === HOME_INTERIOR_TSID ? 'house' : home.room) } : null);
   if (scene?.room === 'street' && tsid !== HOME_STREET_TSID) return null;
   if (scene?.room === 'interior' && tsid !== HOME_INTERIOR_TSID) return null;
