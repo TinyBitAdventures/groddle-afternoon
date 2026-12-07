@@ -12,7 +12,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { landingStats, landingBars, stampStats } from '../../public/landing/stats.js?v=78817d10';
+import { landingStats, landingBars, stampStats } from '../../public/landing/stats.js?v=3327db9c';
 
 export function writeLandingStats(dir) {
   const data = JSON.parse(readFileSync(join(dir, 'restoration', 'data.json'), 'utf8'));

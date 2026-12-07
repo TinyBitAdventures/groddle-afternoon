@@ -1,6 +1,6 @@
 /**
- * The home page's screenshots (public/landing/hero.webp and the eight
- * card-*.webp), each with a full-size copy for the home page's photo viewer
+ * The home page's screenshots (public/landing/hero.webp, the eight
+ * card-*.webp, the phone-*, home-* and look-* shots), each with a full-size copy for the home page's photo viewer
  * (public/landing/full/<name>.webp, 1920 wide, loaded only when a photo is
  * opened), captured from the game one at a time under the one-browser lock
  * (tools/qa/browser.mjs openBrowser, $GRODDLE_BROWSER_LOCK).
@@ -48,6 +48,14 @@ const FULL_Q = 84;
 // Cards hide the HUD floating over the street, as the 2026-10-22 originals did.
 const CARD_HIDE = '#street-nameplate, .top-bar, #street-minimap, #street-minimap-show';
 const CARD = { frame: 'world', viewport: [1280, 860], scale: 2, size: [1200, 511], full: [FULL_W, 818], viewh: 408, hide: CARD_HIDE };
+// The phone shots: a phone's own screen (frame 'page': the whole viewport), at 3x, as lossy WebP
+// at quality 90 (website pictures, Austin 2026-11-24). The game's QA storage key keeps the phone
+// on the game (the gate still names the device a phone, so the touch controls show).
+const PHONE = { frame: 'page', phone: true, scale: 3, q: 90, fullQ: 90, storage: { 'groddle-play-device': 'qa-game' } };
+// The homes: the whole game at 16:10 (1280 x 800 at 1.5x), the street's name and the top bar showing.
+const HOME = { frame: 'root', viewport: [1280, 800], scale: 1.5, size: [1200, 750], full: [FULL_W, 1200], q: 90, hide: '#street-minimap, #street-minimap-show' };
+/** A phone's browser (Android: the gate's phone test), for the phone shots. */
+const PHONE_UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 
 export const SHOTS = Object.freeze({
   // Hechey Track in the whole 16:9 game, the Zoom slider halfway (groddle.zoom 0.5, so the Grand
@@ -72,12 +80,10 @@ export const SHOTS = Object.freeze({
   // Grab 'Em Good, mid-race: the scores, the lead timer and Leave race. 26 s: past READY? 3 2 1 GO!, and
   // the last quoin's "+10 mood" clear of the Glitch's face.
   races: { ...CARD, route: `${Q}&racedemo=grab_em_good&raceassist=1&raceautoplay=1`, bytes: 48500, wait: 26000 },
-  // Decoration Mode in the house the decorate demo papered and furnished: the whole game in a
-  // window of the card's own shape, the room full-screen under the "You are in Decoration Mode"
-  // banner, the tray of furniture tiles with its tabs and filters where the pack was.
-  home: {
-    ...CARD, frame: 'root', viewport: [1280, 545], viewh: 0, hide: '#street-nameplate, .top-bar',
-    route: `${Q}&homedemo=decorate`, bytes: 40000, wait: 12000,
+  // A House Radio standing in the house, playing (the house furnished as the decorate demo leaves it).
+  music: {
+    ...CARD, frame: 'root', viewport: [1280, 545], viewh: 0, hide: CARD_HIDE,
+    route: `${Q}&prompt=off&timedemo=day&homedemo=interior&houseradiodemo=placed@640`, bytes: 42000, wait: 13000,
   },
   // The Groddle Forest region map (G opens it on Hechey Track): every street, the red star where
   // you are, the GO buttons to the next regions, and the vendor, shrine and subway icons. The card
@@ -90,6 +96,42 @@ export const SHOTS = Object.freeze({
   // The imagination shop: three upgrade cards to choose from. Its footer is hidden: the panel is
   // taller than the street view, and a cut-off button would show.
   skills: { ...CARD, route: `${Q}&imgdemo=1&imglevel=12`, bytes: 47500, wait: 10000, hide: `${CARD_HIDE}, .img-foot` },
+
+  // Play on your phone: the game itself at a phone's size, as a phone that took the full game
+  // plays it (the phone gate's device 'phone': the stick, Act, Jump and the phone's layout),
+  // drawn inside the page's own phone frame. Taken at 3x; the page's copy is 2x of the screen.
+  // Upright on Hechey Track by the fruit tree, a few things loose in the pack.
+  'phone-street': {
+    ...PHONE, viewport: [390, 844], size: [780, 1688], full: [1170, 2532],
+    route: `${Q}&bagdemo=hero&prompt=off&timedemo=day&streetdemo=${HECHEY}&streetx=2575`, wait: 10000,
+  },
+  // Act beside the fruit tree and the crab: the chooser, then the Fruit Tree's own verb menu.
+  'phone-menu': {
+    ...PHONE, viewport: [390, 844], size: [780, 1688], full: [1170, 2532],
+    route: `${Q}&bagdemo=hero&prompt=off&timedemo=day&streetdemo=${HECHEY}&streetx=2575`, wait: 10000,
+    steps: [{ tap: '[data-touch-act]' }, { wait: 1200 }, { tapText: 'Fruit Tree' }, { wait: 1500 }],
+  },
+  // Sideways on the herb garden: the stick, Act and Jump either side, the pack along the bottom.
+  'phone-side': {
+    ...PHONE, viewport: [844, 390], size: [1688, 780], full: [2532, 1170],
+    route: `${Q}&bagdemo=hero&prompt=off&timedemo=day&streetdemo=${HECHEY}&streetx=3490`, wait: 10000,
+  },
+
+  // Two looks, one game: the same spot on Hechey Track in Modern and in Classic (Tiny Speck's 2011-2012
+  // client, Settings: Interface), the whole window at 16:10.
+  'look-modern': { ...HOME, frame: 'page', hide: '', route: `${Q}&bagdemo=hero&prompt=off&timedemo=day&streetdemo=${HECHEY}&streetx=2575`, wait: 11000 },
+  'look-classic': { ...HOME, frame: 'page', hide: '', route: `${Q}&bagdemo=hero&prompt=off&timedemo=day&ui=classic&streetdemo=${HECHEY}&streetx=2575`, wait: 14000 },
+
+  // A place of your own: the four homes, each in the whole game at 16:10.
+  // Your home street, its house and yard (the Magic Rock's free Home Street Ticket).
+  'home-street': { ...HOME, route: `${Q}&prompt=off&timedemo=day&homedemo=home`, wait: 11000 },
+  // Isalan Interval Quarter, 1100 block (Alakol): Tiny Speck's Alakol houses for sale.
+  // Lot 1108 and the next house along.
+  'home-lot': { ...HOME, route: `${Q}&prompt=off&timedemo=day&streetdemo=GQRII1100BLOCK1&streetx=-1320`, wait: 11000 },
+  // 240 Gregarious Towers: out on its balcony over the pines, the room behind.
+  'home-apartment': { ...HOME, route: `${Q}&prompt=off&timedemo=day&homedemo=interior&homeapt=1&homex=-300`, wait: 12000 },
+  // A treehouse on Doon Way Treehouses, up in the pines (the solo QA treehouse, its porch).
+  'home-treehouse': { ...HOME, route: `${Q}&prompt=off&timedemo=day&qa=treehouse`, wait: 12000 },
 });
 
 /** Every shot starts with the Social drawer folded to its rail (it opens by default at 1440 px wide and up). */
@@ -101,7 +143,7 @@ const HIDE = '#play-context, #local-chat-dock, #notify-notices, #activity-log, .
 /** Where a shot's two files go, relative to the output folder, and their sizes. */
 export function shotFiles(key) {
   const spec = SHOTS[key];
-  const name = key === 'hero' ? 'hero' : `card-${key}`;
+  const name = key === 'hero' ? 'hero' : /^(phone|home|look)-/.test(key) ? key : `card-${key}`;
   return {
     page: { path: `${name}.webp`, size: spec.size },
     full: { path: `full/${name}.webp`, size: spec.full },
@@ -142,7 +184,10 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       const spec = SHOTS[key];
       if (!spec) { console.log(`${key}: no such shot`); continue; }
       const [w, h] = spec.viewport;
-      const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: spec.scale, ignoreHTTPSErrors: true });
+      const context = await browser.newContext({
+        viewport: { width: w, height: h }, deviceScaleFactor: spec.scale, ignoreHTTPSErrors: true,
+        ...(spec.phone ? { isMobile: true, hasTouch: true, userAgent: PHONE_UA } : {}),
+      });
       await context.addInitScript((pairs) => {
         try { for (const [k, v] of Object.entries(pairs)) localStorage.setItem(k, v); } catch { /* a private window */ }
       }, { ...STORAGE, ...(spec.storage || {}) });
@@ -156,11 +201,14 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         await page.waitForTimeout(spec.wait || 9000);
         for (const step of spec.steps || []) {
           if (step.click) await page.click(step.click, { timeout: 10000 }).catch((e) => errors.push(`click ${step.click}: ${e.message.split('\n')[0]}`));
+          if (step.tap) await page.tap(step.tap, { timeout: 10000 }).catch((e) => errors.push(`tap ${step.tap}: ${e.message.split('\n')[0]}`));
+          if (step.tapText) await page.getByRole('button', { name: step.tapText }).first().tap({ timeout: 10000 }).catch((e) => errors.push(`tap ${step.tapText}: ${e.message.split('\n')[0]}`));
           if (step.key) await page.keyboard.press(step.key);
           if (step.eval) await page.evaluate(step.eval).catch(() => {});
           if (step.wait) await page.waitForTimeout(step.wait);
         }
         const full = await page.evaluate((frame) => {
+          if (frame === 'page') return { x: 0, y: 0, width: innerWidth, height: innerHeight };
           const el = frame === 'root' ? document.getElementById('game-root') : frame === 'world' ? document.querySelector('canvas') : document.querySelector(frame);
           if (!el) throw new Error(`no ${frame} on the page`);
           const r = el.getBoundingClientRect();
@@ -180,8 +228,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
           return `${rel} ${Math.round(statSync(target).size / 1024)} KB`;
         };
         const made = [
-          encode(files.page.size, ['-size', String(spec.bytes)], files.page.path),
-          encode(files.full.size, ['-q', String(FULL_Q)], files.full.path),
+          encode(files.page.size, spec.q ? ['-q', String(spec.q)] : ['-size', String(spec.bytes)], files.page.path),
+          encode(files.full.size, ['-q', String(spec.fullQ || FULL_Q)], files.full.path),
         ];
         rmSync(png, { force: true });
         done += 1;

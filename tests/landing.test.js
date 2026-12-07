@@ -3,7 +3,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { servedByMinn } from './minn-served.js';
-import { landingStats, landingBars, stampStats } from '../public/landing/stats.js?v=78817d10';
+import { landingStats, landingBars, stampStats } from '../public/landing/stats.js?v=3327db9c';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');
@@ -79,6 +79,58 @@ describe('home page and /play/', () => {
     assert.match(home, new RegExp(`${word[0].toUpperCase()}${word.slice(1)} pieces in Tiny Speck's wardrobe files`));
     assert.match(home, new RegExp(`All ${word} are in the character builder`));
     for (const w of Object.values(words).filter((x) => x !== word)) assert.ok(!home.toLowerCase().includes(`all ${w} are`), w);
+  });
+
+  it('the numbers in the copy come from the data too (data-count, stamped like the stat boxes)', () => {
+    const stats = landingStats(JSON.parse(read('restoration/data.json')));
+    const counts = [...home.matchAll(/<span data-count="([a-z]+)">([^<]*)<\/span>/g)];
+    assert.ok(counts.length >= 4, 'the street projects, rooms, skills and cards in the cards');
+    for (const [, key, text] of counts) {
+      assert.ok(key in stats, `${key} is a number the data has`);
+      assert.equal(text, stats[key], `${key} as stamped (node tools/deploy/landing-stats.mjs public)`);
+    }
+    assert.match(read('landing/landing.js'), /\[data-count="\$\{key\}"\]/);
+    for (const stale of ['22 private quest rooms', '99 skills', '247 of the original', 'Plays on a computer with a keyboard', 'Pixi 8.22']) assert.ok(!home.includes(stale), stale);
+  });
+
+  it('A place of your own: each price is the one in its street file, and selling back pays what quarter.js pays', async () => {
+    const street = (tsid) => JSON.parse(read(`assets/streets/${tsid}.json`));
+    const price = (key) => Number((new RegExp(`<span data-price="${key}">([0-9,]+)</span>`).exec(home) || [])[1]?.replace(/,/g, ''));
+    assert.equal(price('lot'), street('GQRII1100BLOCK1').quarter.price, 'Isalan Interval Quarter (Alakol)');
+    for (const b of ['GQRMM1100BLOCK1', 'GQRMM1200BLOCK1', 'GQRME1100BLOCK1']) assert.equal(street(b).quarter.price, price('lot'), `${b}: every Quarter lot costs the same`);
+    assert.equal(price('apartment'), street('GDOBRLULU2V24DS').quarter.price, 'Gregarious Towers, floor 1');
+    const tree = join(pub, 'assets/streets/GTRDW1100BLOCK1.json');
+    if (existsSync(tree)) assert.equal(price('treehouse'), street('GTRDW1100BLOCK1').quarter.price, 'Doon Way Treehouses');
+    else assert.equal(price('treehouse'), 2000, 'the treehouse price of lane treehome1206 (js/treehouse.js TREEHOUSE_PRICE), until its street file lands');
+    const { SELL_BACK } = await import('../public/js/quarter.js?v=08dad202');
+    assert.match(home, new RegExp(`sells back for ${Math.round(SELL_BACK * 100)}% of what you paid`));
+    assert.match(home, /home-price">Free</, 'the home street and house stay free (js/homes.js G208)');
+  });
+
+  it('Play on your phone: what it says the phone has is in the game', () => {
+    assert.match(read('js/touch-controls.js'), /data-touch-stick[\s\S]*data-touch-act[\s\S]*data-touch-jump/, 'the stick, Act and Jump');
+    assert.match(read('js/touch-pinch.js'), /pinch/i, 'pinch to zoom');
+    const manifest = JSON.parse(read('manifest.webmanifest'));
+    assert.ok(['standalone', 'fullscreen'].includes(manifest.display), 'Add to Home Screen opens it as an app');
+    assert.match(read('js/phone/companion-data.js'), /full: 'Play the game'/, 'the phone page\'s button is named as the page says');
+    for (const name of ['phone-street', 'phone-menu', 'phone-side']) assert.ok(home.includes(`landing/${name}.webp`), name);
+  });
+
+  it('every shot the shots tool makes is on the page, and every picture is drawn from a file at least as wide', async () => {
+    const { SHOTS, shotFiles } = await import('../tools/landing/shots.mjs');
+    const { imageSize } = await import('../tools/image-size.mjs');
+    for (const key of Object.keys(SHOTS)) {
+      const { page, full } = shotFiles(key);
+      assert.ok(home.includes(`landing/${page.path}?`), `${page.path} on the page`);
+      assert.ok(home.includes(`data-full="landing/${full.path}"`), `${full.path} in the viewer`);
+      assert.deepEqual(Object.values(imageSize(join(pub, 'landing', page.path))).slice(0, 2), page.size, page.path);
+      assert.deepEqual(Object.values(imageSize(join(pub, 'landing', full.path))).slice(0, 2), full.size, full.path);
+    }
+    for (const [tag] of home.matchAll(/<img\b[^>]*src="landing\/[^"]+"[^>]*>/g)) {
+      const src = /src="([^"?]+)/.exec(tag)[1];
+      const w = Number(/\swidth="(\d+)"/.exec(tag)[1]);
+      assert.equal(imageSize(join(pub, src)).w, w, `${src}: its width attribute is its file's`);
+    }
   });
 
   it('the reports link Home and Play', () => {

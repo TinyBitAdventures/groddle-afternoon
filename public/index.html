@@ -10,10 +10,10 @@
     if (location.search) location.replace('play/' + location.search + location.hash);
   </script>
   <link rel="stylesheet" href="restoration/restoration.css?v=1e05c3d0" />
-  <link rel="stylesheet" href="landing/landing.css?v=e568dd3a" />
+  <link rel="stylesheet" href="landing/landing.css?v=f42f4f51" />
   <link rel="stylesheet" href="site/site-nav.css?v=7f244915" />
   <!-- Content keys for data and art URLs (js/data-urls.js): before every other script but the redirect. -->
-  <script src="js/data-versions.js?v=cf4f6348"></script>
+  <script src="js/data-versions.js?v=afd05f82"></script>
   <script src="js/data-urls.js?v=679ebe7e"></script>
   <script src="site/theme.js?v=5b9a3977"></script>
   <link rel="icon" href="favicon.svg?v=5630c2d6" type="image/svg+xml" />
@@ -55,7 +55,7 @@
           <a class="btn btn-play" href="play/online/">Play in your browser</a>
           <a class="btn btn-quiet" href="restoration/">See what's been restored</a>
         </div>
-        <p class="hero-note">Free. Play solo with no account, or sign in to play with other players. Plays on a computer with a keyboard.</p>
+        <p class="hero-note">Free. Play solo with no account, or sign in to play with other players. On a computer, or on your phone.</p>
       </div>
       <p class="sh-hint" aria-hidden="true">Grab a quoin, or say hi to the piggy.</p>
     </div>
@@ -125,13 +125,13 @@
             <li class="stat"><span class="stat-num" data-stat="quests">193</span><span class="stat-label">quests you can play</span></li>
             <li class="stat"><span class="stat-num" data-stat="jobs">689</span><span class="stat-label">street projects to build</span></li>
             <li class="stat"><span class="stat-num" data-stat="streets">1,368</span><span class="stat-label">streets of the world map</span></li>
-            <li class="stat"><span class="stat-num" data-stat="sounds">564</span><span class="stat-label">sounds from the original game</span></li>
+            <li class="stat"><span class="stat-num" data-stat="sounds">600</span><span class="stat-label">sounds from the original game</span></li>
           </ul>
         </div>
         <figure class="game-shot">
           <div class="game-shot-frame">
             <button class="hero-shot shot" type="button" data-full="landing/full/hero.webp" data-title="Hechey Track, Groddle Forest" aria-haspopup="dialog" aria-describedby="shot-hint">
-              <img src="landing/hero.webp?v=5630c2d6" width="1600" height="900" alt="The game on Hechey Track in Groddle Forest: a player with silver hair under a blossoming fruit tree, the Grand Mile signpost, the Sparkly Rock and a floating quoin to the left, the herb garden and a chicken to the right, the top bar and the street map above, and the pack below." />
+              <img src="landing/hero.webp?v=80491910" width="1600" height="900" alt="The game on Hechey Track in Groddle Forest: a player with silver hair beside a blossoming fruit tree, the Grand Mile signpost, piggies, a crab and a stone basin to the left, the Groceries Vendor and another piggy to the right, quoins up in the trees, the top bar and the street map above, and the pack below." />
             </button>
           </div>
           <figcaption>The game itself, on the same street.</figcaption>
@@ -139,7 +139,48 @@
       </div>
     </section>
 
-    <section class="band band-alt todo-band" aria-labelledby="todo-h">
+    <section class="band band-alt phone-band" id="phone" aria-labelledby="phone-h">
+      <div class="wrap phone-grid">
+        <div class="phone-copy">
+          <h2 id="phone-h">Play on your phone</h2>
+          <p class="section-lead">
+            The whole game runs in your phone's browser, upright or sideways: the same streets as on a computer, and
+            signed in, the same character. Phone play is new and still being tuned, so a report from the game helps.
+          </p>
+          <ul class="phone-list">
+            <li><b>Walk, jump and act.</b> Hold the stick in the corner to walk or climb, tap Jump, and tap Act for whatever is in reach.</li>
+            <li><b>Tap the world.</b> Tap a tree, an animal or a signpost for its menu, tap empty ground to walk there, and pinch to zoom.</li>
+            <li><b>Everything else.</b> The pack runs along the bottom; your stats, Social for chat, and the Menu sit along the top. Upright, windows fill the screen.</li>
+            <li><b>Like an app.</b> Where your phone's browser offers Add to Home Screen, the game opens from there full screen.</li>
+            <li><b>Between games.</b> Signed in, the phone page keeps your reports, your mail and which friends are playing. Choose Play the game there to play.</li>
+          </ul>
+          <div class="hero-actions">
+            <a class="btn btn-play" href="play/online/">Play in your browser</a>
+          </div>
+        </div>
+        <div class="phone-stage">
+          <div class="phone-pair">
+            <figure class="device device-tall">
+              <button class="shot" type="button" data-full="landing/full/phone-street.webp" data-title="On a phone, upright" aria-haspopup="dialog" aria-describedby="shot-hint">
+                <img src="landing/phone-street.webp?v=6291b652" width="780" height="1688" loading="lazy" alt="The game on an upright phone: Hechey Track with the player by a fruit tree, the stats and four buttons along the top, the stick, Act and Jump near the bottom, and the pack row under them." />
+              </button>
+            </figure>
+            <figure class="device device-tall device-lower">
+              <button class="shot" type="button" data-full="landing/full/phone-menu.webp" data-title="A tap on Act" aria-haspopup="dialog" aria-describedby="shot-hint">
+                <img src="landing/phone-menu.webp?v=acea3b23" width="780" height="1688" loading="lazy" alt="The Fruit Tree's menu on a phone, opened with Act: Pet, Water, Harvest and Talk to, with the energy each one costs." />
+              </button>
+            </figure>
+          </div>
+          <figure class="device device-wide">
+            <button class="shot" type="button" data-full="landing/full/phone-side.webp" data-title="On a phone, sideways" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/phone-side.webp?v=156a32b2" width="1688" height="780" loading="lazy" alt="The game on a phone held sideways: the street wide across the screen, the stick at the left, Act and Jump at the right, and the full pack row along the bottom." />
+            </button>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="band todo-band" aria-labelledby="todo-h">
       <img class="band-tuft" src="assets/decos/groddle/groddle_grass_2.webp?v=5630c2d6" alt="" style="left: 7%" />
       <img class="band-tuft" src="assets/decos/groddle/groddle_grass_2.webp?v=5630c2d6" alt="" style="left: 71%; animation-delay: -2s" />
       <div class="wrap">
@@ -161,7 +202,7 @@
             </button>
             <span class="todo-badge" aria-hidden="true"><span class="sheet sheet-rock"></span></span>
             <h3>Mine, make and build</h3>
-            <p>Swing a pick, run Woodworkers and Blockmakers, and help build 689 new streets through the original street projects.</p>
+            <p>Swing a pick, run Woodworkers and Blockmakers, and help with <span data-count="jobs">689</span> of the original street projects, from new streets to rebuilt ones.</p>
           </li>
           <li class="todo">
             <button class="shot" type="button" data-full="landing/full/card-quests.webp" data-title="Quests and secret rooms" aria-haspopup="dialog" aria-describedby="shot-hint">
@@ -169,7 +210,7 @@
             </button>
             <span class="todo-badge" aria-hidden="true"><img src="assets/sprites/icons/magic_rock@3x.webp?v=5630c2d6" alt="" width="34" height="40" /></span>
             <h3>Quests and secret rooms</h3>
-            <p>Story quests from the Magic Rock, all 22 private quest rooms, pilgrimages and the secret rooms of Jethimadh Tower.</p>
+            <p>Story quests from the Magic Rock, all <span data-count="rooms">24</span> private quest rooms, pilgrimages and the secret rooms of Jethimadh Tower.</p>
           </li>
           <li class="todo">
             <button class="shot" type="button" data-full="landing/full/card-rook.webp" data-title="Fight off the Rook" aria-haspopup="dialog" aria-describedby="shot-hint">
@@ -188,12 +229,12 @@
             <p>Race rivals or other players in Grab 'Em Good, wrangle piggies in the Great Hog Haul, and fly through Cloud Rings and Radial Heights.</p>
           </li>
           <li class="todo">
-            <button class="shot" type="button" data-full="landing/full/card-home.webp" data-title="A home of your own" aria-haspopup="dialog" aria-describedby="shot-hint">
-              <img src="landing/card-home.webp?v=5630c2d6" width="1200" height="511" loading="lazy" alt="Decoration Mode: a furnished room full screen, with the tray of furniture tiles, tabs and filters below it." />
+            <button class="shot" type="button" data-full="landing/full/card-music.webp" data-title="Music at home and on the street" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/card-music.webp?v=1cd145d8" width="1200" height="511" loading="lazy" alt="A furnished room in a player's house: shelves, a lamp, a table and a chair, and a House Radio on its vine stand in the middle of the floor." />
             </button>
-            <span class="todo-badge" aria-hidden="true"><img src="assets/sprites/street-furniture/mailbox-left-idle.webp?v=5630c2d6" srcset="assets/sprites/street-furniture/mailbox-left-idle@3x.webp?v=5630c2d6 3x" alt="" width="32" height="48" /></span>
-            <h3>A home of your own</h3>
-            <p>Drag furniture around a full-screen room, paper it wall by wall with Tiny Speck's own 109 wallpapers, floors and ceilings, cultivate your yard and raise a tower. Keep a house and an apartment at the same time, which Glitch never allowed.</p>
+            <span class="todo-badge" aria-hidden="true"><img src="assets/sprites/icons/musicblock_d_blue_01.webp?v=5630c2d6" srcset="assets/sprites/icons/musicblock_d_blue_01@3x.webp?v=5630c2d6 3x" alt="" width="37" height="37" /></span>
+            <h3>Music at home and on the street</h3>
+            <p>Streets play the music Tiny Speck published, where it fits. Play the crabs their tunes for a Vine Radio, collect Musicblocks, and stand a House Radio in each of your homes for visitors to hear.</p>
           </li>
           <li class="todo">
             <button class="shot" type="button" data-full="landing/full/card-explore.webp" data-title="Explore Ur" aria-haspopup="dialog" aria-describedby="shot-hint">
@@ -209,9 +250,56 @@
             </button>
             <span class="todo-badge" aria-hidden="true"><img src="assets/imagination/ui/moment_icon_imagination.svg?v=5630c2d6" alt="" width="35" height="32" /></span>
             <h3>Skills and imagination</h3>
-            <p>Learn 99 skills and spend imagination on 247 of the original upgrade cards, from bigger batches to longer levitation.</p>
+            <p>Learn <span data-count="skills">104</span> skills and spend imagination on <span data-count="cards">260</span> of the original upgrade cards, from bigger batches to longer levitation.</p>
           </li>
         </ul>
+      </div>
+    </section>
+
+    <section class="band band-alt homes" id="homes" aria-labelledby="homes-h">
+      <div class="wrap">
+        <div class="section-head">
+          <h2 id="homes-h">A place of your own</h2>
+        </div>
+        <p class="section-lead">
+          Glitch let each player own one home. Here you can keep one of each kind at the same time: your home street and
+          house, a Quarter lot, an apartment and a treehouse. Anything bought sells back for 80% of what you paid.
+        </p>
+        <ul class="home-grid">
+          <li class="home-card">
+            <button class="shot" type="button" data-full="landing/full/home-street.webp" data-title="Your home street and house" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/home-street.webp?v=15ce27db" width="1200" height="750" loading="lazy" alt="Your Home Street: a stone cottage with a thatched roof, the Back to Ur signpost, a mail machine, and the Decorate and Change Style buttons over the street." />
+            </button>
+            <p class="home-price">Free</p>
+            <h3>Your home street and house</h3>
+            <p>The Magic Rock gives every new player a Home Street Ticket, and the Selection Machine picks the street's look. Furnish and paper the rooms, cultivate the yard, add floors and raise a tower.</p>
+          </li>
+          <li class="home-card">
+            <button class="shot" type="button" data-full="landing/full/home-lot.webp" data-title="A Quarter lot" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/home-lot.webp?v=b87ab1b9" width="1200" height="750" loading="lazy" alt="Isalan Interval Quarter, 1100 block, in Alakol: two of Tiny Speck's white Alakol houses, the first numbered 1108 with a For Sale sign by its door." />
+            </button>
+            <p class="home-price"><span data-price="lot">4,000</span> currants</p>
+            <h3>A Quarter lot</h3>
+            <p>Follow a QUARTER signpost on Marylpole Mount, Mien Evoke or Isalan Interval (Tiny Speck's Alakol houses) and buy a lot that is For Sale. Your house stands there in a row of neighbours' houses, and its door takes you home.</p>
+          </li>
+          <li class="home-card">
+            <button class="shot" type="button" data-full="landing/full/home-apartment.webp" data-title="An apartment in Gregarious Towers" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/home-apartment.webp?v=09b03ad6" width="1200" height="750" loading="lazy" alt="Apartment 240 in Gregarious Towers: a player on the curved stone balcony over the pines and a mountain, the apartment's door and its empty plastered room to the right." />
+            </button>
+            <p class="home-price"><span data-price="apartment">1,500</span> currants</p>
+            <h3>An apartment</h3>
+            <p>Two of Ur's abandoned towers have opened again as apartments. Pick a door marked For Sale on a floor of Gregarious Towers and the room behind it is yours, with a balcony over the forest and a garden bed of its own.</p>
+          </li>
+          <li class="home-card">
+            <button class="shot" type="button" data-full="landing/full/home-treehouse.webp" data-title="A treehouse up the pines" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/home-treehouse.webp?v=d984c415" width="1200" height="750" loading="lazy" alt="Doon Way Treehouses, 1100 block, in Groddle Forest: a player at the door of a round log treehouse hanging from a pine, on a porch of branch boards high above the forest floor." />
+            </button>
+            <p class="home-price"><span data-price="treehouse">2,000</span> currants</p>
+            <h3>A treehouse</h3>
+            <p>Tiny Speck's treehouses hang in the pines of Doon Way Treehouses, off Doon Way and not on any map. A few lots go on sale each Groddle day, and buying one takes that day's Groddle Gazette: a copy blows onto a street of Groddle Forest, Meadow or Heights.</p>
+          </li>
+        </ul>
+        <p class="home-more">In multiplayer, friends come in with a house key or knock at the door, and the Quarter's neighbours are other players. Solo, every home is yours to try.</p>
       </div>
     </section>
 
@@ -232,7 +320,34 @@
       </div>
     </section>
 
-    <section class="band band-alt reimagined" aria-labelledby="reimagined-h">
+    <section class="band band-alt looks" aria-labelledby="looks-h">
+      <div class="wrap looks-grid">
+        <div>
+          <h2 id="looks-h">Modern or Classic</h2>
+          <p class="section-lead">
+            One game, two interfaces. Modern is the default: rounded pills over a wide street. Classic is a faithful copy of
+            the 2011 to 2012 Glitch client, rebuilt from Tiny Speck's own interface files. Switch at any time in Settings.
+            Lite graphics, on by default on phones, lets a computer short of memory load less at once; play is the same.
+          </p>
+        </div>
+        <figure class="looks-pair">
+          <div>
+            <button class="shot" type="button" data-full="landing/full/look-modern.webp" data-title="Modern" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/look-modern.webp?v=e3e9828e" width="1200" height="750" loading="lazy" alt="Hechey Track in the Modern interface: the stats, currants and street name in rounded pills along the top, and the pack floating at the bottom." />
+            </button>
+            <figcaption>Modern</figcaption>
+          </div>
+          <div>
+            <button class="shot" type="button" data-full="landing/full/look-classic.webp" data-title="Classic" aria-haspopup="dialog" aria-describedby="shot-hint">
+              <img src="landing/look-classic.webp?v=0b300847" width="1200" height="750" loading="lazy" alt="The same spot in the Classic interface: the player's portrait and energy at the top left, the location and clock at the top right, the street in a framed stage and the pack in a row of square slots beneath it." />
+            </button>
+            <figcaption>Classic</figcaption>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="band reimagined" aria-labelledby="reimagined-h">
       <div class="wrap">
         <h2 id="reimagined-h">Restored, and reimagined</h2>
         <p class="section-lead">
@@ -294,7 +409,7 @@
       </div>
     </section>
 
-    <section class="band" id="development" aria-labelledby="dev-h">
+    <section class="band band-alt" id="development" aria-labelledby="dev-h">
       <div class="wrap">
         <div class="section-head">
           <h2 id="dev-h">Follow the development</h2>
@@ -318,7 +433,7 @@
           <div class="dev-card dev-log">
             <span class="dev-kicker">Recently restored</span>
             <ul class="log-list" id="log-list">
-              <li>The game runs on Pixi 8.22.0</li>
+              <li>The latest changes load here from the restoration report.</li>
             </ul>
             <span class="dev-text" id="log-meta"></span>
           </div>
@@ -326,7 +441,7 @@
       </div>
     </section>
 
-    <section class="band band-alt solo-note" aria-labelledby="honest-h">
+    <section class="band solo-note" aria-labelledby="honest-h">
       <div class="wrap solo-grid">
         <div>
           <h2 id="honest-h">Solo, or together</h2>
@@ -335,8 +450,9 @@
             parties and street projects come with rival and helper Glitches, and your game saves in this browser. Make a
             free character with just an email and a password, and in multiplayer you share the street with other players: chat on
             the street, in groups and in Global, send IMs (even to a buddy who is offline), form a party, race, trade, sell
-            at the auction house and fight off the Rook together, and keep a buddy list. The restoration report lists what
-            is still missing.
+            at the auction house, fight off the Rook and build street projects together, visit each other's homes and keep a
+            buddy list. The same character plays on a computer and on a phone. The restoration report lists what is still
+            missing.
           </p>
         </div>
         <div class="solo-actions">
@@ -378,6 +494,6 @@
     </div>
   </footer>
 
-  <script src="landing/landing.js?v=ae7504e5" type="module"></script>
+  <script src="landing/landing.js?v=b86399e4" type="module"></script>
 </body>
 </html>
