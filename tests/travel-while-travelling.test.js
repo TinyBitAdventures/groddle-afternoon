@@ -196,7 +196,7 @@ describe('G1129: game.js puts every street change through the one state', () => 
   it('every carded trip runs in the state; Back to world is refused mid-move and runs its street inside', () => {
     assert.match(game, /async function enterStreetWithTransition\(tsid, opts = \{\}\) \{[^}]*return streetMove\.queue\(\(\) => streetTripTo\(tsid, opts\)\);/);
     const back = fnBody('async function returnFromHome() {');
-    assert.match(back, /if \(streetMoving\(\)\) return false;\s*\/\/[^\n]*\n\s*return streetMove\.run\(\(\) => returnFromHomeTrip\(\)\);/);
+    assert.match(back, /if \(streetMoving\(\)\) return false;[\s\S]*?\/\/ Ticket 41[^\n]*\n\s*return streetMove\.run\(\(\) => returnFromHomeTrip\(\)\);/);
     const trip = fnBody('async function returnFromHomeTrip() {');
     assert.match(trip, /await streetTripTo\(destination\.tsid, \{/);
     assert.doesNotMatch(trip, /enterStreetWithTransition\(/, 'a queued trip inside its own trip would wait on itself');
