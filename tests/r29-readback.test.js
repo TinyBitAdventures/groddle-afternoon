@@ -171,7 +171,7 @@ describe('R29 no module reads pixels back outside the helper', () => {
   });
 
   it('the three readers and the report picture use it', () => {
-    assert.match(read('js/ui/street-minimap.js'), /const canvas = readbackCanvas\(PIXI, renderer, \{/);
+    assert.match(read('js/ui/street-minimap.js'), /const drawn = readbackCanvas\(PIXI, renderer, \{/);
     assert.match(read('js/street-render.js'), /const read = readbackPixels\(PIXI, renderer, \{/);
     const game = read('game.js');
     assert.match(game, /return readbackCanvas\(PIXI, app\.renderer, \{ width: w, height: h, resolution, passes: \[\{ container: app\.stage \}\], label: 'report' \}\);/);

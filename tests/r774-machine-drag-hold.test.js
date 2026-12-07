@@ -20,6 +20,8 @@ describe('#774 a machine slide says hold, then drag', () => {
   for (const file of ['public/play/whats-new-all.json', 'public/play/whats-new.json']) {
     it(`${file}: the v0.79.0 machine line names the house or Tower and a phone's hold`, () => {
       const rel = JSON.parse(read(file)).releases.find((r) => r.version === 'v0.79.0');
+      // whats-new.json keeps the newest 20 releases: v0.79.0 left it at v0.97.0, and the full list keeps it.
+      if (!rel && file.endsWith('/whats-new.json')) return;
       const line = rel.lines.find((l) => /machine/i.test(l));
       assert.ok(line, 'the machine line is still there');
       assert.match(line, /house or Tower/);

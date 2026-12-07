@@ -47,6 +47,7 @@ const ALLOW = {
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
   'js/features/glitchmas-tree-feature.js': [1, "the Glitchmas Tree's night layer: canvas textures the feature painted (G1375)"],
+  'js/deco-vector.js': [1, "a vector deco's baked RenderTexture, made by the module (makeTexture) and freed before a new size (hellface1206)"],
   'js/weather-view.js': [3, 'the weather atlas, puff and glow ramp: canvases it painted itself (drawAtlas, drawPuff, drawRamp)'],
   'game.js': [2, "the scene edge mirror's RenderTexture (#875 buildSceneEdgeMirror, dropSceneMirror), made for the strip"],
   'js/street-render.js': [16, 'tiles, recolour copies, the edge column ground band ramp, the edge reach column top pass, the tower floor end shade ramp (#914), the street extension fade and backstop edge ramps, and bakes: canvases and render textures it made'],

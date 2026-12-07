@@ -333,6 +333,13 @@ const LEFT = {
   'js/builder/maker-demo.js': 'the map maker demo page (the level builder in player mode), a tool',
 };
 
+/** Single lines left bare, by file and exact source, with why (the rest of the file still goes through fetchRetry). */
+const LEFT_LINES = {
+  'js/textures.js': {
+    "  const res = await fetch(url, { signal, credentials: 'same-origin' });": "#1045 (arrive1206) fetchImageBlob: its signal is the load's timeLimit (loadTimeoutFor), and the load's own tries (retryUrl) ask again",
+  },
+};
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = join(dir, name);
@@ -352,6 +359,7 @@ describe('#768: no picture or data load waits for ever', () => {
       const lines = readFileSync(file, 'utf8').split('\n');
       lines.forEach((line, i) => {
         if (/^\s*(\*|\/\/)/.test(line)) return;
+        if (LEFT_LINES[rel]?.[line]) return;
         if (/(^|[^\w.$])fetch\(/.test(line) || /globalThis\.fetch\(/.test(line)) bare.push(`${rel}:${i + 1}`);
       });
     }

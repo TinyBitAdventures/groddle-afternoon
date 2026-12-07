@@ -147,7 +147,9 @@ describe('On the site and the pages', () => {
   it('the Our additions lead says how a feature card reads; the home page card says it in one sentence', () => {
     assert.match(oursBand(), /Where Groddle plays differently, a few words say how Glitch did it\./);
     const home = readFileSync(join(GAME_DIR, 'public/index.html'), 'utf8');
-    const card = home.slice(home.indexOf('<h3>A home of your own</h3>'));
-    assert.match(card.slice(0, card.indexOf('</p>')), /Keep a house and an apartment at the same time, which Glitch never allowed\.$/);
+    // landing1207: the four homes have a section of their own; its lead says it, in place of the one card.
+    const homes = home.slice(home.indexOf('<h2 id="homes-h">'));
+    const lead = homes.slice(homes.indexOf('<p class="section-lead">'), homes.indexOf('</p>')).replace(/\s+/g, ' ');
+    assert.match(lead, /Glitch let each player own one home\. Here you can keep one of each kind at the same time:/);
   });
 });
