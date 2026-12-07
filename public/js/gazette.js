@@ -15,8 +15,8 @@
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay, listingDayEnds } from './treehouse-listing.js?v=15080195';
-import { treehouseLotName } from './treehouse.js?v=5b43f64a';
+import { LISTING_SEEDS, fnv1a, listingDay, listingDayEnds } from './treehouse-listing.js?v=315480da';
+import { treehouseLotName } from './treehouse.js?v=a46b9cf4';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
