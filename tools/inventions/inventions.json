@@ -11204,6 +11204,27 @@
    ]
   },
   {
+   "id": "ours-gut-roof-lines",
+   "title": "Eleven one-way roof lines in the gut tubes hold your head while gravity is turned over, so you can't rise through a tube's roof into the rock",
+   "kind": "data",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/gut-gravity.js",
+     "symbol": "GUT_ROOF_LINES"
+    },
+    {
+     "file": "public/js/gut-gravity.js",
+     "symbol": "gutCeilingIds"
+    }
+   ],
+   "why": "Departs from Tiny Speck's data: these lines are platform_pc_perm -1 in glitch-locations location_data (solid from above only), so a head rising with gravity reversed went through them (Duodenal Browns' inner roof plat_1352511238156, which Tiny Speck added on 2012-11-10, let it 368-400 px into the next tube; Glitch's own solver leaked the same way, root issue R67). Ours: while gravity is reversed they hold the head as the pc_perm 1 ceilings do; the street files are unchanged, so with gravity the right way up they stay one-way. tests/gut-roof-lines-1019.test.js flips from every reached floor under every pc_perm -1 line of the five gut streets and patches exactly the 11 that leaked: Glutton Greens ..809458, ..809460, ..809465, ..809466; Duodenal Browns ..177560, ..238155, ..238156; Greyving Grays ..699106; Organish Chute ..177008, ..177034, ..177035. Bilicious Blues had none. Holding them loses no reach.",
+   "ruling": "Austin 2026-12-06 (#1019, calls page): patch the one-way roof lines in the gut, solid from both sides while gravity is flipped.",
+   "rows": [
+    "G840"
+   ]
+  },
+  {
    "id": "ours-room-chain-offers",
    "title": "A chain's next part offered in a room's dialog is kept in the quest log from the moment it is offered (Try it for Carry That Weight II, Offered for the rest), and a save already stuck between parts gets that offer back on load",
    "kind": "behaviour",

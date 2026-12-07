@@ -102,7 +102,7 @@ import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.j
 import { partySpaceForStreet } from '../party-spaces.js?v=71f3d8f0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=6f5a3b6a';
+import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=94caf7b0';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';
 export const LIGHT_BEAM_CLASS = 'light_beam';

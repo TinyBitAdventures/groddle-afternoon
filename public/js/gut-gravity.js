@@ -5,8 +5,9 @@
  *
  * While a street's scripts turn gravity over (gut_invert / invert_phys: gravity x-1) the avatar
  * stays upright in its airborne pose and its head stops on the source ceilings (platform pc_perm
- * 1 or null, "hard from below"); while it presses one, the head follows that ceiling up and down
- * its slope as the avatar moves, so it slides along the roof of a tube.
+ * 1 or null, "hard from below", and the one-way roof lines in GUT_ROOF_LINES); while it presses
+ * one, the head follows that ceiling up and down its slope as the avatar moves, so it slides
+ * along the roof of a tube.
  *
  * Pure: no DOM, no Pixi.
  */
@@ -23,9 +24,35 @@ export function gutBodyHeight(height, fallback) {
   return h >= 16 && h <= 160 ? h * 0.85 : fallback;
 }
 
-/** The ids of a street's source ceilings: its platform lines with pc_perm 1 or null. */
+/**
+ * #1019 (Austin 2026-12-06, "patch the one-way roof lines in the gut"): source lines with pc_perm -1
+ * (solid from above only) that close a tube over the player's head, so a head rising with gravity
+ * turned over went through them into the rock and on into the next tube. They hold the head while
+ * gravity is reversed, as the ceilings do; the street data is unchanged, so with gravity the right
+ * way up they are the one-way lines Tiny Speck drew (glitch-locations location_data/<tsid>.xml,
+ * platform_pc_perm -1). Ours: it departs from Tiny Speck's data (inventions ours-gut-roof-lines).
+ * Found by tests/gut-roof-lines-1019.test.js: a flip from every reached floor under every pc_perm -1
+ * line of the five gut streets; these are the ones the head rose past (by the px given), and
+ * holding them loses no reach.
+ */
+export const GUT_ROOF_LINES = Object.freeze({
+  // Glutton Greens: the right shaft's wall pieces (28-112, 30-120 and 987-1194 px through).
+  GA931BPTNLD3E35: Object.freeze(['plat_1351289809458', 'plat_1351289809460', 'plat_1351289809465', 'plat_1351289809466']),
+  // Duodenal Browns: the inner tube's roof (..156, added by Tiny Speck 2012-11-10; 368-400 px, into
+  // the tube over it), the top right corner (..155, same day; 24-49 px) and the inner tube's right
+  // corner (..560; 100-112 px).
+  GA9TKSRJ7LD3SGK: Object.freeze(['plat_1351817177560', 'plat_1352511238155', 'plat_1352511238156']),
+  // Greyving Grays: the left shaft's wall piece (1578-1783 px).
+  GA9U27HN7LD3FVE: Object.freeze(['plat_1351638699106']),
+  // Organish Chute: the foot of the right middle wall (..034, ..035; 299-455 and 41-122 px) and the
+  // foot of the left wall (..008; 955-1038 px).
+  GA9UCEFP7LD3523: Object.freeze(['plat_1352148177008', 'plat_1352148177034', 'plat_1352148177035']),
+});
+
+/** The ids of a street's source ceilings: its platform lines with pc_perm 1 or null, and its GUT_ROOF_LINES. */
 export function gutCeilingIds(street) {
-  return new Set((street?.platforms || []).filter((pl) => pl.pc_perm == null || Number(pl.pc_perm) === 1).map((pl) => pl.id));
+  const roofs = GUT_ROOF_LINES[street?.tsid] || [];
+  return new Set((street?.platforms || []).filter((pl) => pl.pc_perm == null || Number(pl.pc_perm) === 1 || roofs.includes(pl.id)).map((pl) => pl.id));
 }
 
 /** A line's y at x (screen space), or null past its ends. */
