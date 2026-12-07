@@ -38,7 +38,7 @@ import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=332e035b';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=2b7f16e8';
+import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=dff9b5e9';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
 import {
   LEGACY_TREEHOUSE_TSID,

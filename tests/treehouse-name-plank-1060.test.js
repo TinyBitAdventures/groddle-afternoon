@@ -60,10 +60,10 @@ after(() => {
 });
 
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=a46b9cf4');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=c82a08c6');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=3dc546d9');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=315480da');
 // The plank's own module (absent before the fix: the first two describes are the red check, run without it).
-const { TREEHOUSE_PLANK, plankAt, plankFit, plankName, plankTwoLines, plankWords, treehousePlankView } = await import('../public/js/treehouse-name-plank.js?v=2b7f16e8');
+const { TREEHOUSE_PLANK, plankAt, plankFit, plankName, plankTextPose, plankTwoLines, plankWords, treehousePlankView } = await import('../public/js/treehouse-name-plank.js?v=dff9b5e9');
 
 const BLOCK = TREEHOUSE_BLOCKS[0].tsid;
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${BLOCK}.json`), 'utf8'));
@@ -259,5 +259,48 @@ describe('the plank (js/treehouse-name-plank.js): long names fit, on the porch e
   it("the art is Tiny Speck's plank, in the deco manifest's folder", () => {
     assert.ok(readFileSync(join(root, 'public', P.art)).length > 1000);
     assert.equal(P.artW / P.artH, 722 / 267);
+  });
+});
+
+const { PLANK_ART, measurePlank, webpPixels } = await import('../tools/measure-plank-angle.mjs');
+const PLANK_PX = webpPixels(PLANK_ART);
+
+describe("the words follow the plank's slant (Austin 2026-12-07: \"not quite rotated enough\")", () => {
+  const P = TREEHOUSE_PLANK;
+  const lot = QUARTER.treehouses.lots.find((l) => l.lot === 1145);
+  const textOf = (v) => v.children.find((c) => typeof c.text === 'string');
+  const deg = (r) => (r * 180) / Math.PI;
+
+  it('the text angle is the slant measured from the art (mean of its top and bottom edges), within 0.5 degrees', { skip: PLANK_PX ? false : 'needs dwebp' }, () => {
+    const m = measurePlank(PLANK_PX);
+    assert.ok(Math.abs(m.topDeg - m.bottomDeg) < 1.5, `the edges agree: ${m.topDeg} and ${m.bottomDeg}`);
+    assert.ok(Math.abs(deg(m.angle) - deg(P.angle)) < 0.05, 'TREEHOUSE_PLANK.angle is the measure (tools/measure-plank-angle.mjs --check)');
+    assert.ok(Math.abs(m.faceX - P.faceX) < 0.002 && Math.abs(m.faceY - P.faceY) < 0.002, 'and the face between the nails');
+    for (const name of ['Wren', 'Wandering Brambleby', 'WWWWWWWWW WWWWWWWWW']) {
+      const v = treehousePlankView(testPixi, name, lot, QUARTER.bounds);
+      const t = textOf(v);
+      assert.ok(Math.abs(deg(t.rotation) - deg(m.angle)) <= 0.5, `${name}: words at ${deg(t.rotation)} deg, plank ${deg(m.angle)} deg`);
+      // Centred on the face between the nails, at the board's drawn size.
+      assert.ok(Math.abs(t.x - (m.faceX - 0.5) * v.boardW) <= 0.5 && Math.abs(t.y - (m.faceY - 0.5) * v.boardH) <= 0.5, `${name}: on the face`);
+      const nails = { l: (m.nails.left / PLANK_PX.w - 0.5) * v.boardW, r: (m.nails.right / PLANK_PX.w - 0.5) * v.boardW };
+      assert.ok(Math.abs(t.x - (nails.l + nails.r) / 2) <= 0.5, `${name}: halfway between the nails`);
+    }
+  });
+
+  it('mirrored, the words lean the other way on the other side; stretched, they lean as the drawn board does', { skip: PLANK_PX ? false : 'needs dwebp' }, () => {
+    const m = measurePlank(PLANK_PX);
+    const v = treehousePlankView(testPixi, 'Wren', lot, QUARTER.bounds, { mirror: true });
+    const t = textOf(v);
+    assert.equal(v.mirrored, true);
+    assert.ok(Math.abs(deg(t.rotation) + deg(m.angle)) <= 0.5, `mirrored: ${deg(t.rotation)} deg`);
+    assert.ok(Math.abs(t.x + (m.faceX - 0.5) * v.boardW) <= 0.5);
+    const plank = v.children.find((c) => c !== t);
+    assert.ok(plank.scale.x < 0, 'the board itself flipped');
+    // A board drawn twice as wide for its height slants half as steeply (in drawn px): the words with it.
+    const wide = plankTextPose(2 * P.artW, P.artH);
+    const drawn = Math.atan((Math.tan(m.angle) * 1) / 2);
+    assert.ok(Math.abs(deg(wide.rotation) - deg(drawn)) <= 0.5, `stretched: ${deg(wide.rotation)} vs ${deg(drawn)}`);
+    const same = plankTextPose(P.w * 1.3);
+    assert.ok(Math.abs(deg(same.rotation) - deg(m.angle)) <= 0.5, 'scaled evenly: the same slant');
   });
 });

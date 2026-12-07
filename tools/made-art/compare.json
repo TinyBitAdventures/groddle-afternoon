@@ -342,7 +342,7 @@
    "what": "A treehouse on Doon Way Treehouses with its owner's name (an invented name, Wren Bramblefoot) on the plank under its porch",
    "w": 1200,
    "h": 940,
-   "sha256": "46fd40e48723a4fe629b10cb4f92fc9fe207053694b0a94e583a84486b03ac3b",
+   "sha256": "c4e66fc9d99f4a8f6dd107abb1870c7dbf962c218826317dab867885da504405",
    "made": "the game in Chrome at 1280x800, device scale 2, cut round the house and the plank (/play/?autostart=1&fresh=1&qa=treehouse&timedemo=day&hstip=0&awardautoclose=1, groddleTreehouse.soloName), cwebp -q 90"
   },
   "public/assets/made-art/compare/wardrobe-alph_lem_mab-original.webp": {

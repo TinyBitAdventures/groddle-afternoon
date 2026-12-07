@@ -33,8 +33,15 @@ export const TREEHOUSE_PLANK = Object.freeze({
   minScale: 0.82,
   fill: 0xfff6dc,
   stroke: 0x3a2a18,
-  /** The board in the art leans a little; the words lean with it (radians). */
-  tilt: -0.07,
+  /**
+   * The board in the art leans; the words lean with it, centred on its face between the nails (Austin 2026-12-07:
+   * "the text on the sign isn't quite rotated enough to look straight on the sign itself"). Measured from the art
+   * by tools/measure-plank-angle.mjs (--check keeps these current): the mean slant of its top and bottom edges
+   * (radians, in the art's own px; y down) and the face's middle as parts of the art's width and height.
+   */
+  angle: -0.1384,
+  faceX: 0.506,
+  faceY: 0.475,
   /** The longest character name (change-name.js maxlength 19; the site's Characters). */
   nameMax: 19,
   z: 4,
@@ -102,6 +109,23 @@ export function plankTwoLines(words) {
   return `${s.slice(0, at)}\n${s.slice(at + 1)}`;
 }
 
+/**
+ * PURE: where the words sit on a plank drawn `w` x `h` (its middle at 0, 0), mirrored or not: the face's middle and
+ * the board's slant as drawn (a plank stretched unevenly slants by its own scale; a mirrored one the other way).
+ * { x, y, rotation }.
+ */
+export function plankTextPose(w = TREEHOUSE_PLANK.w, h = (w * TREEHOUSE_PLANK.artH) / TREEHOUSE_PLANK.artW, { mirror = false } = {}) {
+  const P = TREEHOUSE_PLANK;
+  const sx = w / P.artW;
+  const sy = h / P.artH;
+  const side = mirror ? -1 : 1;
+  return {
+    x: side * (P.faceX - 0.5) * w,
+    y: (P.faceY - 0.5) * h,
+    rotation: Math.atan2(sy * Math.sin(P.angle), sx * Math.cos(P.angle)) * side,
+  };
+}
+
 function plankText(PIXI, text) {
   const P = TREEHOUSE_PLANK;
   const t = new PIXI.Text({ text, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: P.fontSize, fontWeight: '700', fill: P.fill, stroke: { color: P.stroke, width: 3 }, align: 'center', lineHeight: Math.round(P.fontSize * 1.05) } });
@@ -113,9 +137,10 @@ function plankText(PIXI, text) {
 
 /**
  * The plank for a lot whose owner shows their name (`words` from plankWords), or null: a container in the
- * street's screen space ({ plank, text, words, lines, boardW } on it for QA and tests).
+ * street's screen space ({ words, lines, boardW, boardH, textScale, textAngle, mirrored } on it for QA and tests).
+ * `mirror`: the board drawn flipped (its slant the other way; the words follow it).
  */
-export function treehousePlankView(PIXI, words, lot, bounds) {
+export function treehousePlankView(PIXI, words, lot, bounds, { mirror = false } = {}) {
   if (!words || !lot?.vine) return null;
   const P = TREEHOUSE_PLANK;
   const one = plankText(PIXI, words);
@@ -126,8 +151,9 @@ export function treehousePlankView(PIXI, words, lot, bounds) {
   const text = fit.lines === 2 ? twoText : one;
   (fit.lines === 2 ? one : twoText)?.destroy?.();
   if (fit.scale < 1) text.scale.set(fit.scale);
-  text.rotation = P.tilt;
   const at = plankAt(lot, bounds, fit.w);
+  const pose = plankTextPose(at.w, at.h, { mirror });
+  text.rotation = pose.rotation;
   const box = new PIXI.Container();
   box.eventMode = 'none';
   box.treehousePlank = true;
@@ -137,15 +163,17 @@ export function treehousePlankView(PIXI, words, lot, bounds) {
     if (plank.destroyed) return;
     plank.width = at.w;
     plank.height = at.h;
+    if (mirror) plank.scale.x = -Math.abs(plank.scale.x);
   };
   size2();
   if (plank.texture?.source && !isLoaded(plank.texture.source)) onLoaded(plank.texture.source, size2);
   plank.roundPixels = true;
-  text.y = -1;
+  text.x = pose.x;
+  text.y = pose.y;
   box.addChild(plank, text);
   box.x = at.x;
   box.y = at.y;
   box.zIndex = P.z;
-  Object.assign(box, { words, lines: fit.lines, boardW: at.w, boardH: at.h, textScale: fit.scale });
+  Object.assign(box, { words, lines: fit.lines, boardW: at.w, boardH: at.h, textScale: fit.scale, textAngle: pose.rotation, mirrored: Boolean(mirror) });
   return box;
 }
