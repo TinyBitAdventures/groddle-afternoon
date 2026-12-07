@@ -1282,7 +1282,7 @@ import { setLazySheets } from './js/sprite-sheets.js?v=68263bd4';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=418fd540';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
-import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=4dcac864';
+import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=ef99a4c6';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';

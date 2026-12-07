@@ -64,7 +64,7 @@ import { decoBox, contains, handlePoints, resizeBy, rotationTo, meetsRect, corne
 import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=e13c0169';
 import * as textureUrls from '../textures.js?v=ea404052';
-import { installPixiFixes } from '../pixi-fixes.js?v=4dcac864';
+import { installPixiFixes } from '../pixi-fixes.js?v=ef99a4c6';
 import { installHiresDecos } from '../deco-hires.js?v=24101436';
 import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawEffectMarkers, strokeSegs } from './overlays.js?v=889d8228';
 import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=0cb8e582';

@@ -49,7 +49,7 @@ const PIXI = loadPixi();
 globalThis.PIXI = PIXI;
 globalThis.Image = FakeImage;
 
-const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=4dcac864');
+const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=ef99a4c6');
 installPixiFixes(PIXI);
 const { isLoaded } = await import('../public/js/textures.js?v=ea404052');
 const { addItem } = await import('../public/js/inventory.js?v=a765eb41');

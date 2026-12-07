@@ -22,7 +22,7 @@
 import { buildStreetView, loadDecoManifest, loadSignpostTextures } from '../js/street-render.js?v=45d06615';
 import { navigableSignposts, streetWidth, streetHeight, worldToScreen } from '../js/street-model.js?v=b305b14d';
 import * as textureUrls from '../js/textures.js?v=ea404052';
-import { installPixiFixes } from '../js/pixi-fixes.js?v=4dcac864';
+import { installPixiFixes } from '../js/pixi-fixes.js?v=ef99a4c6';
 import { installHiresDecos } from '../js/deco-hires.js?v=24101436';
 import { installNewArt, withNewArt } from '../js/builder/new-art.js?v=e13c0169';
 import { spotGroup } from '../js/builder/editor-zone.js?v=bf00ef05';
