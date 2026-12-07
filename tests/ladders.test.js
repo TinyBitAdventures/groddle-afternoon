@@ -9,7 +9,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ladderTopDeck, platformsScreen, wallsScreen, platformYAt, LADDER_GRAB_BELOW, findClimbWallNear, isStandable, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
 import { ladderArrivalPress, ladderMount, LADDER_UP_PRESS_MS, spendLadderUp, stickLadderSide } from '../public/js/movement.js?v=aed0c7e6';
-import { lightLayout, LOW } from '../public/js/quest-rooms/light-perspective.js?v=15e3b20f';
+import { lightLayout, LOW } from '../public/js/quest-rooms/light-perspective.js?v=25f087b1';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const streets = join(here, '../public/assets/streets');

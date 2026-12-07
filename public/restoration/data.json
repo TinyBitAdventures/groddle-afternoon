@@ -2808,7 +2808,7 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5671,
+  "commits": 5676,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2910,16 +2910,6 @@
     "date": "2026-12-07",
     "kind": "new",
     "text": "Every item uncovered has an encyclopedia page that says why it is not in Groddle"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The tutorial keeps you on its own streets until it ends"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "improve",
-    "text": "The Rube only offers items the game can use"
    }
   ]
  },

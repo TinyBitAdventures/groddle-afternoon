@@ -11,7 +11,7 @@
  */
 
 import { textureFromUrl } from '../textures.js?v=ea404052';
-import { touchesQuoin } from './kit.js?v=fb930d56';
+import { touchesQuoin } from './kit.js?v=2baee8ac';
 import { anchorBottomCentre } from '../sprite-feet.js?v=d452280c';
 
 export const JUMP_RISE = 100;

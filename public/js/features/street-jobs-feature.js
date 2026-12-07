@@ -56,7 +56,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, remo
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
 import { ecologyForStreet } from '../street-ecology.js?v=c4c9b770';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { signArmWidth } from '../street-render.js?v=0fe2c869';
+import { signArmWidth } from '../street-render.js?v=3f17da43';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=46fbe1c0';
 import { listRecipesProducing } from '../making.js?v=b8999dcc';
