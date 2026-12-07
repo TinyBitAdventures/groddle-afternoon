@@ -19,8 +19,8 @@ import {
   useItemMany,
   recordFoodEatMany,
 } from '../public/js/eat-many.js?v=610bab87';
-import { CANDY_CLASSES, CANDY_DAILY_MAX, PIE_DAILY_MAX, SOURCE_LINES, dailyEatLimit, pieEatGate } from '../public/js/seasons.js?v=fe887220';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=3b3fad7c';
+import { CANDY_CLASSES, CANDY_DAILY_MAX, PIE_DAILY_MAX, SOURCE_LINES, dailyEatLimit, pieEatGate } from '../public/js/seasons.js?v=7f2fd51a';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=aa6e0c60';
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
 import { createInventory, getItemUseInfo, registerItemUse, useItem, countItem } from '../public/js/inventory.js?v=3be7988a';
 import { FOOD_VARIETY_UPGRADE, createFoodState, recordFoodEat } from '../public/js/food.js?v=3482cb5f';

@@ -23,7 +23,7 @@ import {
   hungSeed,
   normalizeHung,
   treeArt,
-} from '../public/js/glitchmas-tree.js?v=8b22958c';
+} from '../public/js/glitchmas-tree.js?v=d24c67a1';
 import { KEEPSAKE_ART, KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_BULB_ART, STRING_CLASS, STRING_COLOURS, STRING_ITEM, STRING_SPOTS, keepsakeStrung } from '../public/js/glitchmas-keepsake.js?v=a141706a';
 import { normalizeHomeDecorState } from '../public/js/home-decor.js?v=e631d695';
 import { ITEM_CATALOG, ensureItem } from '../public/js/inventory.js?v=3be7988a';

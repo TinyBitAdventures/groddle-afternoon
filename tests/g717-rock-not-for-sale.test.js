@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { layoutPack, stackMaxOf } from '../public/js/pack-slots.js?v=9add268f';
-import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=0b9b7ef0';
+import { createVendorSellQuote, listSellOffers, vendorSell } from '../public/js/vendor.js?v=3293a0e3';
 import { bagsFeature, rockChanges } from '../public/js/features/bags-feature.js?v=9163b8aa';
 
 const root = join(import.meta.dirname, '..');

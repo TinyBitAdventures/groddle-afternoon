@@ -34,9 +34,9 @@ import {
   SEASONAL_STOCK,
   SEASONS,
   SEASON_IDS,
-} from '../../public/js/seasons.js?v=fe887220';
+} from '../../public/js/seasons.js?v=7f2fd51a';
 import { SEASON_DATA } from '../../public/js/seasons-data.js?v=b5174bc9';
-import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=5dc9b224';
+import { SEASONAL_SEEDS, seedSeasonLine, seedSeasons } from '../../public/js/garden.js?v=e9cd47ac';
 import { SEASONAL_RECIPES } from '../../public/js/making.js?v=4c92a4b1';
 import { SKILL_PACKAGES } from '../../public/js/skill-packages-data.js?v=cb4e9ab3';
 import { TRANT_META } from '../../public/js/trants.js?v=cf0fe1a3';

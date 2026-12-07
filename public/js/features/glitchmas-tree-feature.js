@@ -35,7 +35,7 @@
  * Canvas data: xmasTree (off|site|pine|trimmed|lit), xmasBulbs, xmasLights (on|off), xmasJob, xmasArt.
  */
 
-import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=fe887220';
+import { activeSeasons, parseSeasonDate, seasonYearKey } from '../seasons.js?v=7f2fd51a';
 import { addItem, ensureItem } from '../inventory.js?v=3be7988a';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
@@ -47,7 +47,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=78ef43f1';
 import { textureFromUrl } from '../textures.js?v=819d6eb3';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=4c13250a';
+import { projectApi } from './street-jobs-feature.js?v=24ac0fda';
 import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=bb02c3e6';
 import {
   ART_FIT_W,
@@ -104,7 +104,7 @@ import {
   normalizeLighters,
   treeLookText,
   treeYear,
-} from '../glitchmas-tree.js?v=8b22958c';
+} from '../glitchmas-tree.js?v=d24c67a1';
 
 export const GLITCHMAS_TREE_ID = 'glitchmas-tree';
 const STAGE_NAMES = ['site', 'pine', 'trimmed', 'lit'];

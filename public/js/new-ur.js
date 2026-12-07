@@ -28,7 +28,7 @@
  */
 
 import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_HOUR_MS, dametimeParts } from './game-day.js?v=1d62b128';
-import { SEASON_TIME_ZONE, urDate } from './seasons.js?v=fe887220';
+import { SEASON_TIME_ZONE, urDate } from './seasons.js?v=7f2fd51a';
 
 export const NEW_UR_SEASON = 'new_ur';
 /** Unnu Slight (Bortola), the street with the stone dragon's head: Glitch's 2011 party street. */
@@ -126,8 +126,21 @@ function urHour(t) {
   return (Number(p.hour) % 24) + Number(p.minute) / 60;
 }
 
+/** #1045: midnights already worked out (`y-m-d` → ms): the New Ur features ask for the same few every frame. */
+const midnightMemo = new Map();
+
 /** 00:00 on Ur's clock (Pacific) starting a calendar date, in ms. */
 export function urMidnightOf(y, m, d) {
+  const key = `${y}-${m}-${d}`;
+  const known = midnightMemo.get(key);
+  if (known !== undefined) return known;
+  const at = urMidnightWorkedOut(y, m, d);
+  if (midnightMemo.size > 64) midnightMemo.clear();
+  midnightMemo.set(key, at);
+  return at;
+}
+
+function urMidnightWorkedOut(y, m, d) {
   const date = new Date(Date.UTC(y, m - 1, d));
   const [yy, mm, dd] = [date.getUTCFullYear(), date.getUTCMonth() + 1, date.getUTCDate()];
   for (const h of [8, 7, 9, 6]) {
@@ -144,11 +157,28 @@ export function nextGroddleMidnight(t) {
   return GAME_EPOCH_MS + n * GAME_DAY_MS;
 }
 
+/** #1045: each year's eve worked out once (frozen; newUrMidnights hands out a copy of the list). */
+const eveMemo = new Map();
+
 /**
  * The Groddle midnights on December 31 of year y on Ur's clock (six: one every four real hours),
  * soonest first: { year, index (1-6), at, big }. The big one is the one nearest BIG_HOUR.
  */
 export function newUrMidnights(y) {
+  return [...eveOf(y)];
+}
+
+function eveOf(y) {
+  let eve = eveMemo.get(y);
+  if (!eve) {
+    eve = Object.freeze(eveWorkedOut(y));
+    if (eveMemo.size > 16) eveMemo.clear();
+    eveMemo.set(y, eve);
+  }
+  return eve;
+}
+
+function eveWorkedOut(y) {
   const start = urMidnightOf(y, EVE.m, EVE.d);
   const end = urMidnightOf(y + 1, 1, 1);
   const ats = [];
@@ -162,10 +192,17 @@ export function newUrMidnights(y) {
 /** The big midnight of year y's New Year's Eve. */
 export const bigMidnight = (y) => newUrMidnights(y).find((m) => m.big);
 
+/** #1045: the last year evesNear was asked for (its list is only read here; every frame asks for the same one). */
+const evesNearLast = { y: NaN, list: [] };
+
 /** The eve whose midnights may be near `now`: this December's, or last December's in January. */
 const evesNear = (now) => {
   const y = urDate(now).y;
-  return [...newUrMidnights(y - 1), ...newUrMidnights(y)];
+  if (evesNearLast.y !== y) {
+    evesNearLast.y = y;
+    evesNearLast.list = [...eveOf(y - 1), ...eveOf(y)];
+  }
+  return evesNearLast.list;
 };
 
 /** How long after a midnight its moment lasts: the party after the big one, the show after the rest. */

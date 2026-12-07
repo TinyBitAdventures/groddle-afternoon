@@ -31,10 +31,10 @@ import {
   qaClockOffset,
   recordMidnight,
   takeTrip,
-} from '../public/js/new-ur.js?v=de48565c';
+} from '../public/js/new-ur.js?v=aee72b91';
 import { GAME_DAY_MS, dametimeParts, getGameDayStartMs } from '../public/js/game-day.js?v=1d62b128';
-import { SEASONS, SEASONAL_STOCK, activeSeasons, daysLeft, seasonYearKey } from '../public/js/seasons.js?v=fe887220';
-import { calendarEvents, midnightsLine, newUrEve } from '../public/js/calendar.js?v=7457dd06';
+import { SEASONS, SEASONAL_STOCK, activeSeasons, daysLeft, seasonYearKey } from '../public/js/seasons.js?v=7f2fd51a';
+import { calendarEvents, midnightsLine, newUrEve } from '../public/js/calendar.js?v=b7f5a240';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
@@ -181,7 +181,7 @@ describe('hooks for the later pieces', () => {
 
 describe('the dragon\'s glow', () => {
   it('sits in the stone dragon\'s mouth, where Tiny Speck\'s lit Unnu Slight template lights it', async () => {
-    const { DRAGON_AT } = await import('../public/js/new-ur.js?v=de48565c');
+    const { DRAGON_AT } = await import('../public/js/new-ur.js?v=aee72b91');
     // The lit patch of "Unnu Slight (dragon)" (3000 x 1600, the street's own size) has its middle at (642, 1059).
     assert.ok(Math.abs(DRAGON_AT.x - 642) <= 20 && Math.abs(DRAGON_AT.y - 1059) <= 20, JSON.stringify(DRAGON_AT));
     const street = JSON.parse(read('public/assets/streets/GIFUNGIBHQ1243A.json'));
