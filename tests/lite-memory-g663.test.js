@@ -16,7 +16,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { lazySheet, liteMemory } from '../public/js/lite-memory.js?v=94ba0983';
+import { lazySheet, liteMemory } from '../public/js/lite-memory.js?v=f735fd66';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -70,8 +70,8 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture, Rectangle };
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=e8942471');
-  SS = await import('../public/js/sprite-sheets.js?v=e3040ec6');
+  T = await import('../public/js/textures.js?v=7c4d642b');
+  SS = await import('../public/js/sprite-sheets.js?v=bfa61959');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -181,11 +181,11 @@ describe('G663: game.js and street-render.js wiring', () => {
     assert.match(game, /LITE_MEMORY && lazySheet\(def\.url\) \? Promise\.resolve\(textureFromUrl\(def\.url, \{ lazy: true \}\)\) : loadTexture\(def\.url\)/);
   });
   it('the new street asks for its art in a new generation, and the old street\'s goes right after it is built', () => {
-    // #1045: every street asks in a new generation (a computer's decos go back to the GPU by it).
+    // #1045: every street asks in a new generation (a computer keeps the last two streets' art).
     const at = game.indexOf('const streetAskedIn = textureUrls.nextAskGeneration();');
     assert.ok(at > 0);
     assert.ok(at < game.indexOf('bgLayer = buildStreetView(data, PIXI, {'), 'before the view asks for its art');
-    assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, {'));
+    assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);\n  else freeOldStreets(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, {'));
     assert.match(game, /textureUrls\.releaseIdleImages\(\{ match: STREET_ART_URL, onGpu, askedBefore: askedIn \}\)/);
   });
   it('a phone never takes a big sharp copy for a deco drawn within its usual file', () => {

@@ -24,9 +24,9 @@ import {
   swfVerbs,
   wrangleMessage,
 } from '../public/js/swf.js?v=6dd72036';
-import { swfFeature } from '../public/js/features/swf-feature.js?v=7892b1d7';
+import { swfFeature } from '../public/js/features/swf-feature.js?v=6b69abd8';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=09683427';
-import { FEATURES } from '../public/js/features/index.js?v=57520be2';
+import { FEATURES } from '../public/js/features/index.js?v=69e2bbc4';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { DROP_ITEMS, DROP_TABLES } from '../public/js/drop-tables-data.js?v=c51a6400';
 
@@ -294,7 +294,7 @@ describe('Game (items/game_box.js)', () => {
 
 describe('G311: a move takes play_glitch down (cancelAllOverlaysWeCan 193-215)', () => {
   it('the pc_overlay goes with the street and is not sent again; the play still pays', async () => {
-    const { cancelAllOverlays, liveOverlayCount } = await import('../public/js/overlay-art.js?v=d7922c1c');
+    const { cancelAllOverlays, liveOverlayCount } = await import('../public/js/overlay-art.js?v=1d170abf');
     cancelAllOverlays();
     swfFeature._reset();
     const engine = fakeEngine(); // no Pixi layer: the announcement is tracked all the same

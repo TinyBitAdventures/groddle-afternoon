@@ -72,7 +72,7 @@ import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=e8942471';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=7c4d642b';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';

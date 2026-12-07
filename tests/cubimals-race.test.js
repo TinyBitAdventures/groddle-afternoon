@@ -38,10 +38,10 @@ import { addItem, countItem, createInventory } from '../public/js/inventory.js?v
 import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=eb1f20bc';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';
-import { FEATURES } from '../public/js/features/index.js?v=57520be2';
-import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=418cc635';
+import { FEATURES } from '../public/js/features/index.js?v=69e2bbc4';
+import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=8ca13399';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=ff3a63a3';
-import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=b8790d01';
+import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=a2b2698d';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicRoot = join(here, '../public');

@@ -48,14 +48,14 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=01f03d5a';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
-import { onLoaded, textureFromUrl } from '../textures.js?v=e8942471';
+import { onLoaded, textureFromUrl } from '../textures.js?v=7c4d642b';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=9dcb853b';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=fc06c153';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=b8179d35';
-import { homesFeature } from './homes-feature.js?v=6c55b9b8';
+import { homesFeature } from './homes-feature.js?v=ae8ea829';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -114,7 +114,7 @@ import {
 } from '../ui/storage-windows.js?v=9bbd61bf';
 import { sdbHoverLabel } from '../enter-chooser.js?v=b366c26e';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=cc7251c7';
+import { anchorBottomCentre } from '../sprite-feet.js?v=86bed044';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
 

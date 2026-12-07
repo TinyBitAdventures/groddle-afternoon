@@ -32,9 +32,9 @@
  * the cheese icon; the lab itself never survived, so it is drawn as vectors.
  */
 
-import { BODY_H, JUMP_GAP, JUMP_RISE, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=0c03156f';
+import { BODY_H, JUMP_GAP, JUMP_RISE, spawnQuoins, takeQuoins } from './puzzle-kit.js?v=d061ecfc';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
-import { textureFromUrl } from '../textures.js?v=e8942471';
+import { textureFromUrl } from '../textures.js?v=7c4d642b';
 
 const ART = 'assets/sprites/quest-rooms/tile_puzzle/';
 

@@ -72,9 +72,9 @@ import {
 import { energyMax, forceMetabolic, gainMetabolic, loseEnergy, loseMood, metabolicGain, moodMax } from '../metabolics.js?v=48f784bf';
 import { levitationCards } from '../imagination-effects.js?v=0731ad34';
 import { applyPhysicsAdjustments, physicsMultipliers } from '../location-events.js?v=961d1578';
-import { sourceFromUrl } from '../textures.js?v=e8942471';
+import { sourceFromUrl } from '../textures.js?v=7c4d642b';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { rainbowSound, showRainbow } from '../overlays.js?v=e68feac9';
+import { rainbowSound, showRainbow } from '../overlays.js?v=64d80267';
 import { moodScaledXp } from '../mood-xp.js?v=e311b45c';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
@@ -97,7 +97,7 @@ import {
   radiatorEnd,
   radiatorLine,
 } from '../radiance-mp.js?v=f476bc8e';
-import { anchorBottomCentre } from '../sprite-feet.js?v=cc7251c7';
+import { anchorBottomCentre } from '../sprite-feet.js?v=86bed044';
 import { readVisitScene } from '../neighbours-mp.js?v=b8179d35';
 
 /** The orb verbs that never interrupt a meditation (players/player.js meditation_ok_verbs), plus our Stop. */

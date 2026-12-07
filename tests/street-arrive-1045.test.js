@@ -6,12 +6,15 @@
  * - pictures that land together fill in (and upload) a few MB a frame through js/upload-pump.js,
  *   the street's decos reaching the GPU before it is shown (preUpload, uploadAskedArt);
  * - a rasterised SVG deco is kept per file and size (js/byte-lru.js) and reused by the next street;
- * - whenLoadsSettled (the loading card's wait) resolves once the loads after a mark and the pump are done.
+ * - whenLoadsSettled (the loading card's wait) resolves once the loads after a mark and the pump are done;
+ * - the street keep (js/lite-memory.js keptFromGeneration): a computer keeps the art of the street in
+ *   front and the one before it, and lets older streets' go on the trip.
  * Run: node --test tests/street-arrive-1045.test.js
  */
 import { describe, it, before, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { UPLOAD_FRAME_BYTES, setUploadFrameScheduler, setUploadRenderer, uploadStats, resetUploadStats } from '../public/js/upload-pump.js?v=851f49e9';
+import { keptFromGeneration, STREETS_KEPT } from '../public/js/lite-memory.js?v=f735fd66';
+import { UPLOAD_FRAME_BYTES, gpuClock, setUploadFrameScheduler, setUploadRenderer, unloadUndrawnSince, uploadStats, resetUploadStats } from '../public/js/upload-pump.js?v=93c3c2ff';
 
 class Emitter {
   constructor() { this.handlers = new Map(); }
@@ -230,6 +233,64 @@ describe('#1045: rasterised SVG decos are kept per file and size', () => {
     assert.equal(draws, 2);
     assert.equal(T.svgRasterStats().entries >= 2, true);
     assert.equal(T.svgRasterKey('a.svg?r=2&retry=2', { width: 10, height: 5 }), T.svgRasterKey('a.svg?r=2', { width: 10, height: 5 }), 'a retry is the same file');
+  });
+});
+
+describe('#1045: a computer keeps the street in front and the one before it (street keep)', () => {
+  it('keptFromGeneration: the oldest generation kept', () => {
+    assert.equal(STREETS_KEPT.computer, 2);
+    assert.equal(STREETS_KEPT.lite, 1);
+    assert.equal(keptFromGeneration(10, 3), 8);
+    assert.equal(keptFromGeneration(10, 1), 10, 'lite: only the street in front');
+    assert.equal(keptFromGeneration(1, 3), 0);
+    assert.equal(keptFromGeneration(5), 4, 'computer by default');
+  });
+
+  it('a walk through five streets keeps the last two streets\' decos and lets the older go', async () => {
+    const match = /assets\/decos\/walk1045\//;
+    const byStreet = [];
+    let gen = 0;
+    for (let i = 0; i < 5; i += 1) {
+      gen = T.nextAskGeneration();
+      const own = T.textureFromUrl(`assets/decos/walk1045/own${i}_16x16.webp`);
+      // Every street draws the shared rock too.
+      const rock = T.textureFromUrl('assets/decos/walk1045/rock_16x16.webp');
+      await framesUntil(Promise.all([T.whenLoaded(own), T.whenLoaded(rock)]));
+      own.source.unload();
+      rock.source.unload();
+      byStreet.push(own);
+      T.releaseIdleImages({ match, onGpu: new Set(), askedBefore: keptFromGeneration(gen) });
+    }
+    const kept = byStreet.map((t, i) => T.cachedTexture(`assets/decos/walk1045/own${i}_16x16.webp`) === t);
+    assert.deepEqual(kept, [false, false, false, true, true], 'streets 4 and 5 kept');
+    assert.ok(T.cachedTexture('assets/decos/walk1045/rock_16x16.webp'), 'art every street asks for stays');
+  });
+
+  it('art still on the GPU stays whatever its street', async () => {
+    const gen = T.nextAskGeneration();
+    const t = T.textureFromUrl('assets/decos/walk1045/drawn_16x16.webp');
+    await framesUntil(T.whenLoaded(t));
+    for (let i = 0; i < 4; i += 1) T.nextAskGeneration();
+    assert.equal(T.releaseIdleImages({ match: /drawn_16x16/, onGpu: new Set([t.source]), askedBefore: gen + 3 }), 0);
+    assert.equal(T.cachedTexture('assets/decos/walk1045/drawn_16x16.webp'), t);
+  });
+});
+
+describe('#1045: on a trip the GPU lets go of sheets nothing drew since the street left behind began', () => {
+  it('unloads only GPU copies Pixi may free itself that went undrawn since `since`', () => {
+    const mk = (label, used, auto = true) => ({ label, _gcLastUsed: used, autoGarbageCollect: auto, unloads: 0, unload() { this.unloads += 1; } });
+    const old = mk('pig sheet from two streets ago', 1000);
+    const recent = mk('tree drawn on the street just left', 5200);
+    const never = mk('never drawn', -1);
+    const bake = mk('a bake (render texture)', 1000, false);
+    const gone = { ...mk('destroyed', 1000), destroyed: true };
+    const r = { gc: { now: 9000 }, texture: { managedTextures: [old, null, recent, never, bake, gone] } };
+    assert.equal(gpuClock(r), 9000);
+    assert.equal(gpuClock({}), null);
+    assert.equal(unloadUndrawnSince(r, 5000), 1);
+    assert.deepEqual([old, recent, never, bake, gone].map((s) => s.unloads), [1, 0, 0, 0, 0]);
+    assert.equal(unloadUndrawnSince(r, NaN), 0, 'no street began yet: nothing');
+    assert.equal(unloadUndrawnSince(null, 5000), 0);
   });
 });
 

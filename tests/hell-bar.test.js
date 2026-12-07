@@ -39,9 +39,9 @@ import {
   pickBartenderLine,
   talkStateFor,
 } from '../public/js/hell-bar.js?v=f9e9a024';
-import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=702af12f';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=b4d09ea5';
-import { FEATURES } from '../public/js/features/index.js?v=57520be2';
+import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=ac987733';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=1bda39c3';
+import { FEATURES } from '../public/js/features/index.js?v=69e2bbc4';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');

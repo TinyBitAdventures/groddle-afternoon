@@ -23,7 +23,7 @@
  * screen y 939 (geo y -61, the arrival point).
  */
 
-import { deco, gradient, sceneRoot } from './quest-rooms/kit.js?v=0edde718';
+import { deco, gradient, sceneRoot } from './quest-rooms/kit.js?v=bb7ef425';
 
 export const VOYAGE_W = 3200;
 export const VOYAGE_H = 1000;

@@ -32,10 +32,10 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { applyRewards } from '../quests.js?v=dff270f6';
 import { ITEM_CATALOG, isToolItem } from '../inventory.js?v=a765eb41';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=e8942471';
-import { playPoofIn } from '../overlay-art.js?v=d7922c1c';
-import { KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W, buildKidsRoomScene } from '../kids-room-scene.js?v=e49862bb';
-import { standOnFeet } from '../sprite-feet.js?v=cc7251c7';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl } from '../textures.js?v=7c4d642b';
+import { playPoofIn } from '../overlay-art.js?v=1d170abf';
+import { KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W, buildKidsRoomScene } from '../kids-room-scene.js?v=f8d5079e';
+import { standOnFeet } from '../sprite-feet.js?v=86bed044';
 
 const W = KIDS_ROOM_W;
 const H = KIDS_ROOM_H;

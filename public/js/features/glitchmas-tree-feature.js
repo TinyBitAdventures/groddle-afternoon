@@ -43,12 +43,12 @@ import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { yCamOffsetAnchor } from '../movement.js?v=534ada94';
-import { anchorBottomCentre } from '../sprite-feet.js?v=cc7251c7';
-import { textureFromUrl } from '../textures.js?v=e8942471';
+import { anchorBottomCentre } from '../sprite-feet.js?v=86bed044';
+import { textureFromUrl } from '../textures.js?v=7c4d642b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { projectApi } from './street-jobs-feature.js?v=da6f1d22';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=379d965d';
+import { projectApi } from './street-jobs-feature.js?v=a009a83a';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=1681c46b';
 import {
   ART_FIT_W,
   BULBS,

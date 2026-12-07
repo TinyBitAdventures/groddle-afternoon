@@ -98,8 +98,8 @@ import {
   useEmblem,
 } from '../giant-icons.js?v=eabde2ff';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { textureFromUrl } from '../textures.js?v=e8942471';
-import { playSheetOverlay } from '../overlay-art.js?v=d7922c1c';
+import { textureFromUrl } from '../textures.js?v=7c4d642b';
+import { playSheetOverlay } from '../overlay-art.js?v=1d170abf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted, toldRecord } from '../conversations.js?v=8b5536cc';
@@ -112,8 +112,8 @@ import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=ec793c2c';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=1f330a1a';
-import { homesFeature } from './homes-feature.js?v=6c55b9b8';
-import { standOnFeet } from '../sprite-feet.js?v=cc7251c7';
+import { homesFeature } from './homes-feature.js?v=ae8ea829';
+import { standOnFeet } from '../sprite-feet.js?v=86bed044';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;

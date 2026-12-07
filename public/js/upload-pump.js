@@ -172,3 +172,33 @@ export function uploadStats() {
 export function resetUploadStats() {
   for (const k of Object.keys(stats)) stats[k] = 0;
 }
+
+/**
+ * #1045 (R59e): the GPU's side of the street keep. Pixi's texture GC frees a picture's GPU copy once
+ * it has gone undrawn for 20 s (game.js gcMaxUnusedTime), so a run through a street every 5 s held
+ * the creature, tree and spirit sheets of four streets at once (GPU textures over 1 GB in Chrome).
+ * On a trip, the GPU copies Pixi itself may free (autoGarbageCollect: an image or canvas it can upload
+ * again) that nothing has drawn since `since` (renderer.gc.now when the street left behind began) are
+ * unloaded now: what the street in front and the one just left drew stays. Bakes and render textures
+ * (no other copy) are never touched. Returns how many were unloaded.
+ */
+export function unloadUndrawnSince(r, since) {
+  const managed = r?.texture?.managedTextures;
+  if (!managed || !Number.isFinite(since)) return 0;
+  let n = 0;
+  for (const s of [...managed]) {
+    if (!s || s.destroyed || !s.autoGarbageCollect || typeof s.unload !== 'function') continue;
+    const used = s._gcLastUsed;
+    if (!(typeof used === 'number' && used >= 0 && used < since)) continue;
+    s.unload();
+    n += 1;
+  }
+  stats.idleUnloads = (stats.idleUnloads || 0) + n;
+  return n;
+}
+
+/** #1045: the clock Pixi stamps a drawn texture with (renderer.gc.now), or null without one. */
+export function gpuClock(r) {
+  const now = r?.gc?.now;
+  return Number.isFinite(now) ? now : null;
+}

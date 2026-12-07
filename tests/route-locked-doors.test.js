@@ -19,7 +19,7 @@ import { _useStreetGraph, findRoute, keysNow, lockedOnTheWay, reachableStreets, 
 import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=b91097e9';
 import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=b9ad61d5';
 import { PAPERS_BADGE } from '../public/js/subway.js?v=ac1783b0';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=fc0950ab';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=1ffa4636';
 import { createFeatureHost } from '../public/js/feature-host.js?v=9a497e61';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 

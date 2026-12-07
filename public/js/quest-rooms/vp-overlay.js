@@ -24,7 +24,7 @@
  * overlay-art's trackOverlay; the promise resolves false when cancelled.
  */
 
-import { trackOverlay } from '../overlay-art.js?v=d7922c1c';
+import { trackOverlay } from '../overlay-art.js?v=1d170abf';
 
 let el = null;
 let current = null;

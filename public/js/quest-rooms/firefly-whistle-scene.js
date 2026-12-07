@@ -44,7 +44,7 @@
  * of the G2 walls' own cyan seams land on seams the video shows (-2203, 484).
  */
 
-import { textureFromUrl } from '../textures.js?v=e8942471';
+import { textureFromUrl } from '../textures.js?v=7c4d642b';
 import { FIREFLY_LAB_FILES } from './firefly-lab-art.js?v=481a55f9';
 
 /**
