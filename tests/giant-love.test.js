@@ -19,8 +19,8 @@ import {
   loveYouGiant,
   loveYouLine,
 } from '../public/js/giant-love.js?v=abed6d7d';
-import { GIANTS } from '../public/js/shrines.js?v=537f5a8f';
-import { sayLoveLine } from '../public/js/features/shrine-hint-feature.js?v=3b09a737';
+import { GIANTS } from '../public/js/shrines.js?v=3a8c6292';
+import { sayLoveLine } from '../public/js/features/shrine-hint-feature.js?v=54345b5f';
 
 const ROOT = join(import.meta.dirname, '..');
 const AUDIT = join(ROOT, '..');
