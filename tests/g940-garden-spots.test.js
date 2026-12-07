@@ -20,7 +20,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=4f3f7191';
+} from '../public/js/street-ecology.js?v=ab99fecc';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=c2032552';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { CROP_GARDEN_STREETS_2012, gardenBedWidth, isCropGardenStreet, measuredGardenBeds, measuredGardenVendor, pictureGardenBeds } from '../public/js/garden-beds.js?v=8b7b6b5b';

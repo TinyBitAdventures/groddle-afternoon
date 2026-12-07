@@ -11,7 +11,7 @@ import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';
 import { BARNACLE_SPOTS } from './barnacle-spots-data.js?v=cea3daec';
-import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from './barnacle-wall-spots-data.js?v=8ba1ff7d';
+import { BARNACLE_LEFTOVER_SPOTS, BARNACLE_WALL_SPOTS } from './barnacle-wall-spots-data.js?v=757cdaef';
 import {
   JELLISAC_SPOTS,
   PAPER_TREE_SPOTS,
@@ -28,7 +28,7 @@ import { WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=e36ccbaa';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=8b7b6b5b';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
-import { decoCovers } from './barnacle-walls.js?v=50df3ab2';
+import { decoCovers } from './barnacle-walls.js?v=d1de7479';
 import { SLOTH_SPOTS } from './sloth-spots-data.js?v=0fb481e0';
 import { ICE_NUBBIN_SPOTS } from './ice-nubbin-spots-data.js?v=0a86af3c';
 import { slothSpotFromRow } from './sloth-trees.js?v=775bef07';
@@ -203,7 +203,7 @@ function withLeftovers(measured, leftovers) {
 export const MEASURED_NODE_SPOTS = Object.freeze({
   // G916 (#446): a street no full-street snap covers takes the spots measured on its other pictures
   // and the rest on its walls by rule (tools/build-barnacle-wall-spots.mjs, js/barnacle-walls.js).
-  // G936: a rule row's fifth field 1 draws the barnacle mirrored (it faces outward on a round wall's right part).
+  // G936: a rule row's fifth field 1 draws the barnacle mirrored (#1062: it faces its own side of its wall).
   // G998: a snapped street's leftovers follow its measured spots, which keep mortar_barnacle:0..n-1.
   mortar_barnacle: Object.freeze({ variantPrefix: 'blister', mirrorField: 4, streets: Object.freeze({ ...BARNACLE_WALL_SPOTS, ...withLeftovers(nudgedBarnacleSpots(BARNACLE_SPOTS), BARNACLE_LEFTOVER_SPOTS) }) }),
   // G933 (#453): a Jellisac the snaps never measured sits in its street's empty hole first

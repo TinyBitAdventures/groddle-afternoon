@@ -119,7 +119,7 @@ import { playItemOverlay } from '../item-overlay.js?v=e80dc41c';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=cc7b3743';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { salmonSwimAt } from '../street-creatures.js?v=3e43061b';
+import { salmonSwimAt } from '../street-creatures.js?v=9e090265';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=d452280c';
@@ -768,7 +768,7 @@ function groundSprite(engine, entity, frame, texture) {
     anchorBottomCentre(sprite, 'snap');
     sprite.x = entity.x;
     sprite.y = entity.y;
-    // G936: a barnacle on a round wall's right part faces outward (the art opens to the left).
+    // G936, #1062: a rule barnacle faces its own side of its wall (mirrored where its art opens the other way).
     if (entity.mirror) sprite.scale.x = -1;
   } else {
     sprite.anchor.set(0.5, frame?.sheet ? footAnchor(frame.sheet, frame.frameIndex) : 1);

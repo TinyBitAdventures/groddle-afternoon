@@ -36,7 +36,7 @@
 import { OVERLAY_USES, playCountdownArt, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=0bde37a6';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { parseSeasonDate } from '../seasons.js?v=7f2fd51a';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=fab9e73e';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=c49f68ce';
 import {
   DRAGON_AT,
   NEW_UR_TEXT,
