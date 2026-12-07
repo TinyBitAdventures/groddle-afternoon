@@ -64,7 +64,7 @@ describe('onLoaded after the sprite is gone (#913-#922, R30)', () => {
     globalThis.requestAnimationFrame ??= (fn) => setTimeout(() => fn(performance.now()), 4);
     globalThis.reportError = (err) => reported.push(err);
     process.on('unhandledRejection', onRejection);
-    textures = await import('../public/js/textures.js?v=819d6eb3');
+    textures = await import('../public/js/textures.js?v=e8942471');
   });
   after(() => {
     process.off('unhandledRejection', onRejection);

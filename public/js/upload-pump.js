@@ -55,16 +55,55 @@ export function queueUpload(run, bytes = 0) {
   });
 }
 
+/**
+ * #1045: frames stop in a tab out of sight (no requestAnimationFrame), and an image load now waits on
+ * the pump (js/textures.js fills its pictures in through it): a timer runs the share then, so a load
+ * started in a hidden tab still lands. Whichever comes first runs it; the other finds it done.
+ */
+export const PUMP_FALLBACK_MS = 120;
+
 function schedule() {
-  if (scheduled || !queue.length) return;
+  if (scheduled || !queue.length) {
+    if (!queue.length) settleDrained();
+    return;
+  }
   const next = scheduler();
   if (!next) {
     // No frames (Node): everything now, in order.
     while (queue.length) runJob(queue.shift());
+    settleDrained();
     return;
   }
   scheduled = true;
-  next(pumpFrame);
+  const turn = ++pumpTurn;
+  const run = () => {
+    if (turn !== pumpTurn || !scheduled) return;
+    pumpFrame();
+  };
+  next(run);
+  if (!frameScheduler && typeof setTimeout === 'function') {
+    const t = setTimeout(run, PUMP_FALLBACK_MS);
+    t?.unref?.();
+  }
+}
+let pumpTurn = 0;
+
+/** #1045: waiters for an empty queue (whenUploadsDrained). */
+let drainWaiters = [];
+function settleDrained() {
+  if (queue.length || !drainWaiters.length) return;
+  const waiting = drainWaiters;
+  drainWaiters = [];
+  for (const done of waiting) done(true);
+}
+
+/**
+ * #1045: resolves once every queued upload has run (at once when none waits). The street trip's
+ * loading card waits on it (with its other waits, under a time cap) so a street is shown whole.
+ */
+export function whenUploadsDrained() {
+  if (!queue.length) return Promise.resolve(true);
+  return new Promise((resolve) => drainWaiters.push(resolve));
 }
 
 function runJob(job) {

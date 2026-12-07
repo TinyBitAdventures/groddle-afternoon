@@ -9,7 +9,7 @@
  * here as clean vectors.
  */
 
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=819d6eb3';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=e8942471';
 import { quoinTouches } from '../quoins.js?v=d7c4e3ec';
 import { sharpRoomDeco } from '../deco-hires.js?v=b9523765';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

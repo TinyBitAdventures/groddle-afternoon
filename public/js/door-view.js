@@ -11,10 +11,10 @@
  * - A house shows its For Sale sign only while it is for sale (the deco's `sign`, DoorView.as 228-232).
  */
 import { drawnDoorStyle } from './doors.js?v=b91097e9';
-import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=819d6eb3';
+import { isLoaded, onLoaded, textureFromUrl } from './textures.js?v=e8942471';
 import { doorLockArt } from './door-lock-art.js?v=b16c096a';
 import { doorSaleArt } from './door-sign-art.js?v=deae4984';
-import { anchorBottomCentre } from './sprite-feet.js?v=78ef43f1';
+import { anchorBottomCentre } from './sprite-feet.js?v=cc7251c7';
 
 export const DOOR_DECO_BASE = 'assets/decos/groddle/';
 /** Doors stand at this zIndex among the street's things (the entity layer). */

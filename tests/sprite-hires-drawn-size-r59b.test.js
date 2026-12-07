@@ -80,7 +80,7 @@ describe('js/sprite-hires.js: the copy by drawn size', () => {
   let hires;
   let renderer;
   before(async () => {
-    hires = await import('../public/js/sprite-hires.js?v=0cc4be82');
+    hires = await import('../public/js/sprite-hires.js?v=b8790d01');
     hires.installHiresSprites({ addUrlRoute() {} }, { dpr: 2, viewWidth: 1352 });
     // A 1352 px window at DPR 2: 2.7 device px per stage px (render-density.js).
     renderer = { uid: 7, resolution: 2.7, texture: { _initSource: (s) => { s._gpuData[7] = {}; return {}; }, initSource(s) { if (!s._gpuData[7]) this._initSource(s); } }, renderPipes: { sprite: { _updateBatchableSprite() {}, _initGPUSprite: () => ({}) } } };
@@ -143,7 +143,7 @@ describe('js/sprite-hires.js: the copy by drawn size', () => {
 
 describe('seven orb glows share one set of frames', () => {
   it('after the first loop no glow redraws or uploads its picture', async () => {
-    const { playOverlay } = await import('../public/js/overlays.js?v=c0645224');
+    const { playOverlay } = await import('../public/js/overlays.js?v=e68feac9');
     const counts = { canvases: 0, draws: 0, updates: 0 };
     globalThis.Image = class { constructor() { this.complete = true; } set src(v) { this._src = v; } async decode() {} removeAttribute() {} };
     globalThis.document = { createElement: () => { counts.canvases += 1; return { width: 0, height: 0, getContext: () => ({ clearRect() {}, drawImage() { counts.draws += 1; } }) }; } };

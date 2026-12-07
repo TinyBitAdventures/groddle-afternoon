@@ -70,8 +70,8 @@ before(async () => {
   globalThis.PIXI = { ImageSource, Texture, Rectangle };
   globalThis.Image = FakeImage;
   globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-  T = await import('../public/js/textures.js?v=819d6eb3');
-  SS = await import('../public/js/sprite-sheets.js?v=8e581a80');
+  T = await import('../public/js/textures.js?v=e8942471');
+  SS = await import('../public/js/sprite-sheets.js?v=e3040ec6');
 });
 after(() => {
   for (const [k, v] of Object.entries(saved)) globalThis[k] = v;
@@ -181,7 +181,8 @@ describe('G663: game.js and street-render.js wiring', () => {
     assert.match(game, /LITE_MEMORY && lazySheet\(def\.url\) \? Promise\.resolve\(textureFromUrl\(def\.url, \{ lazy: true \}\)\) : loadTexture\(def\.url\)/);
   });
   it('the new street asks for its art in a new generation, and the old street\'s goes right after it is built', () => {
-    const at = game.indexOf('const streetAskedIn = LITE_MEMORY ? textureUrls.nextAskGeneration() : 0;');
+    // #1045: every street asks in a new generation (a computer's decos go back to the GPU by it).
+    const at = game.indexOf('const streetAskedIn = textureUrls.nextAskGeneration();');
     assert.ok(at > 0);
     assert.ok(at < game.indexOf('bgLayer = buildStreetView(data, PIXI, {'), 'before the view asks for its art');
     assert.ok(game.indexOf('if (LITE_MEMORY) freeLeftStreet(streetAskedIn);') > game.indexOf('bgLayer = buildStreetView(data, PIXI, {'));

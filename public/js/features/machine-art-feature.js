@@ -21,7 +21,7 @@
 import { addItem, countItem } from '../inventory.js?v=a765eb41';
 import { ensureToolCondition } from '../tools.js?v=4fd24b95';
 import { MACHINE_SKILLS } from '../machine-rooms.js?v=afdb9f0b';
-import { freezeMachineState, isMachineArt } from '../machine-art.js?v=02863960';
+import { freezeMachineState, isMachineArt } from '../machine-art.js?v=198ee63f';
 import { packSlotFor } from '../pack-slot-qa.js?v=1d74bf2d';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 

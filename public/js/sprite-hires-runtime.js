@@ -21,7 +21,8 @@
  */
 
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { UPLOAD_FRAME_BYTES, onGpu, queueUpload, setUploadRenderer, uploadRenderer, uploadSource } from './upload-pump.js?v=d79e2717';
+import { decodeOffThread } from './textures.js?v=e8942471';
+import { UPLOAD_FRAME_BYTES, onGpu, queueUpload, setUploadRenderer, uploadRenderer, uploadSource } from './upload-pump.js?v=851f49e9';
 
 let HIRES_SPRITES = new Map();
 let SPLIT_SPRITES = new Map();
@@ -212,6 +213,26 @@ async function decodeAt(blob, w, h, density) {
   return { bitmap, density: bitmap.width / w };
 }
 
+/**
+ * #1045 (R59e): decodeAt for a file, decoded in js/textures.js's decode worker when there is one
+ * (Firefox decodes createImageBitmap on the page's own thread: a 2000x6000 street-spirit sheet held
+ * a 130 to 180 ms frame), else fetched and decoded here as before.
+ */
+async function decodeUrlAt(url, w, h, density) {
+  const sized = !(density >= 3 || !(w > 0) || !(h > 0));
+  const W = Math.round(w * density);
+  const H = Math.round(h * density);
+  try {
+    const bitmap = await decodeOffThread(url, sized ? { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' } : {});
+    if (!sized) return { bitmap, density: 3 };
+    if (bitmap.width === W && bitmap.height === H) return { bitmap, density };
+    return { bitmap, density: bitmap.width / w };
+  } catch (err) {
+    if (err?.http) throw new Error(`${url}: ${err.http}`);
+  }
+  return decodeAt(await fetchBlob(url), w, h, density);
+}
+
 /** The bands (in cell rows) a w x h px picture of a cols-wide grid of fhPx-high rows is cut into. */
 export function bandRows(widthPx, rowPx, rows, budget = UPLOAD_FRAME_BYTES) {
   const per = Math.max(1, Math.floor(budget / Math.max(1, widthPx * rowPx * 4)));
@@ -273,7 +294,7 @@ async function upgradeWhole(source, hi, density, upload) {
   if (grid && typeof createImageBitmap === 'function' && uploadRenderer() && Number.isInteger(density)) {
     return upgradeGrid(source, hi, density, grid);
   }
-  const { bitmap, density: got } = await decodeAt(await fetchBlob(hi), source.width, source.height, density);
+  const { bitmap, density: got } = await decodeUrlAt(hi, source.width, source.height, density);
   return queueUpload(() => {
     if (source.destroyed) {
       bitmap.close?.();
@@ -340,7 +361,7 @@ function uploadParts(source, split, parts) {
 
 /** A loader sheet with a known grid: its copy cut in bands of whole rows. */
 async function upgradeGrid(source, hi, density, grid) {
-  const { bitmap, density: got } = await decodeAt(await fetchBlob(hi), source.width, source.height, density);
+  const { bitmap, density: got } = await decodeUrlAt(hi, source.width, source.height, density);
   if (source.destroyed) {
     bitmap.close?.();
     return false;
@@ -359,7 +380,7 @@ async function upgradeSplit(source, split, density) {
   for (const [url, from, count, cols] of split.parts) {
     const w = cols * split.fw;
     const h = Math.ceil(count / cols) * split.fh;
-    const { bitmap, density: got } = await decodeAt(await fetchBlob(url), w, h, density);
+    const { bitmap, density: got } = await decodeUrlAt(url, w, h, density);
     if (source.destroyed) {
       bitmap.close?.();
       for (const p of parts) p.source.destroy?.();
