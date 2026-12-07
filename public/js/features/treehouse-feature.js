@@ -38,7 +38,7 @@ import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=332e035b';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=dff9b5e9';
+import { plankBanner, plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=8d1b32ef';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
 import {
   LEGACY_TREEHOUSE_TSID,
@@ -278,7 +278,7 @@ function takeAnswer(engine, answer, tsid) {
       const lot = Number(row?.lot);
       const id = Number(row?.owner?.id);
       if (!Number.isInteger(lot) || !(id > 0)) continue;
-      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false });
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, banner: plankBanner(row.banner) });
     }
     ownersFor = body(tsid);
   }
@@ -332,7 +332,8 @@ function clearViews(engine) {
 function ownerOf(engine, street, lot) {
   const h = slice.held;
   if (h && h.lot === lot && sameStreet(h.street, street.tsid)) return 'mine';
-  if (!multiplayer(engine) || ownersFor !== body(street.tsid)) return null;
+  // Solo has no block answer, unless QA hands one in (groddleTreehouse.block).
+  if (ownersFor !== body(street.tsid)) return null;
   const o = owners.get(lot);
   if (!o) return null;
   return o.id === myId(engine) ? 'mine' : o;
@@ -373,14 +374,16 @@ async function drawLots(street, engine) {
     engine.entityLayer.addChild(sprite);
     const name = other ? (who.hidden || !who.name ? '' : who.name) : '';
     // #1060: the owner's name on a plank under the porch's end while they show it, and in the door's hint.
-    const words = owned ? plankWords({ name: myName(engine, l.lot), showName: slice.held?.showName }) : other ? plankWords({ name, showName: who.showName }) : '';
+    // 2026-12-07: an occasion banner the site sends for a held lot (LotBanners) takes the plank in place of any name.
+    const banner = (who && ownersFor === body(street.tsid) && owners.get(l.lot)?.banner) || '';
+    const words = banner || (owned ? plankWords({ name: myName(engine, l.lot), showName: slice.held?.showName }) : other ? plankWords({ name, showName: who.showName }) : '');
     const plank = treehousePlankView(engine.PIXI, words, l, B);
     if (plank) engine.entityLayer.addChild(plank);
     const yours = owned && !multiplayer(engine) && !qaName && !engine.pc?.name;
     const target = engine.register({
       classId: DOOR_CLASS,
       featureId: TREEHOUSE_FEATURE_ID,
-      label: (words && (yours ? TREEHOUSE_TEXT.yourTreehouse : plankDoorLabel(words))) || (owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot)),
+      label: banner || (words && (yours ? TREEHOUSE_TEXT.yourTreehouse : plankDoorLabel(words))) || (owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot)),
       // Glitch's tooltip left out "Owned by" when the label already named the owner (LocationRenderer.as 2071-2079).
       subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name && !words ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.forSaleTip,
       sprite,
@@ -672,6 +675,8 @@ export const treehouseFeature = {
       name: (show) => setNameShown(engine, show !== false),
       // #1060 QA: the solo plank's name (solo has no character name; "" puts "You" back).
       soloName: (n) => { qaName = String(n || '').slice(0, 40); if (engine.street) drawLots(engine.street, engine); return qaName; },
+      // QA (a local host): a block answer as the site sends it ({ lots: [{ lot, owner, showName, banner }] }) for the block shown, solo too.
+      block: (answer) => { const tsid = engine.street?.tsid; if (!treehouseBlockOf(tsid)) return false; takeAnswer(engine, { lots: answer?.lots }, tsid); drawLots(engine.street, engine); return true; },
       get held() { return slice.held ? { ...slice.held } : null; },
     });
   },

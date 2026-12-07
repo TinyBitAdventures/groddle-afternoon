@@ -70,7 +70,7 @@ const {
   treehouseWayThere,
 } = await import('../public/js/treehouse.js?v=a46b9cf4');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=696c5dfa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=3dc546d9');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=9a2de0da');
 const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=e161aa3c');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=5f817fa7');

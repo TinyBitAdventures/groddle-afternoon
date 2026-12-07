@@ -110,7 +110,7 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=e789fe39'; FEATU
 import { streetRewardsFeature } from './street-rewards-feature.js?v=dbe0cc25'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=850ce5c3'; FEATURES.push(rebuiltRoomsFeature);
 import { quarterFeature } from './quarter-feature.js?v=f143c6a9'; FEATURES.push(quarterFeature);
-import { treehouseFeature } from './treehouse-feature.js?v=3dc546d9'; FEATURES.push(treehouseFeature);
+import { treehouseFeature } from './treehouse-feature.js?v=9a2de0da'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
 import { gazetteFeature } from './gazette-feature.js?v=d28bbc87'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=dfccac77'; FEATURES.push(deadEndsFeature);
