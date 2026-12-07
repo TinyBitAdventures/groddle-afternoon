@@ -2072,9 +2072,9 @@
       "landing/phone-menu.webp": "acea3b23",
       "landing/phone-side.webp": "156a32b2",
       "landing/phone-street.webp": "6291b652",
-      "play/whats-new-all.json": "77586452",
-      "play/whats-new.json": "60321b51",
-      "restoration/gaps.json": "dbef2852",
+      "play/whats-new-all.json": "3f5e77d1",
+      "play/whats-new.json": "103ae56e",
+      "restoration/gaps.json": "ab3751d5",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

@@ -3,6 +3,14 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.97.1",
+      "date": "2026-12-07",
+      "lines": [
+        "You can support Groddle Afternoon on the site with Stripe: once or monthly, and it gives nothing in the game.",
+        "The home page picture viewer keeps a picture's caption on screen, upright shots included."
+      ]
+    },
+    {
       "version": "v0.97.0",
       "date": "2026-12-07",
       "lines": [
