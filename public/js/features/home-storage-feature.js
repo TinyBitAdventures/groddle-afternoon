@@ -46,7 +46,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { displayKeepsCopies, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c80656a8';
+import { displayKeepsCopies, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=c80656a8';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=f11bfe64';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=9add268f';
@@ -164,6 +164,8 @@ function metaOf(cls) {
   return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop'), noBag: NO_BAG_CLASSES.has(cls) };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
+/** For a display box: may not leave the pack, unless it is a quest's reward and that quest is done (#996, the Ancestral Paperweight). */
+const displayBlocked = (engine, cls) => metaOf(cls).blocked && !displayQuestReward(cls, engine?.questState?.completed);
 
 /** #922: the wear of the `n` copies of a class about to leave the pack (the last ones), for a box; [] for a class a box keeps no copies of. */
 function leavingCopies(engine, cls, n) {
@@ -951,7 +953,7 @@ function forSale(engine, row) {
  */
 export function depositChoices(engine, row) {
   return Object.entries(engine.inv)
-    .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !displayRefusal(row, cls, { tool: isTool(cls), bag: isBagClass(cls), blocked: metaOf(cls).blocked }))
+    .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !displayRefusal(row, cls, { tool: isTool(cls), bag: isBagClass(cls), blocked: displayBlocked(engine, cls) }))
     .map(([cls, n]) => ({ cls, label: labelOf(cls), icon: iconOf(cls), count: n }))
     .sort((a, b) => a.label.localeCompare(b.label));
 }
@@ -1062,7 +1064,7 @@ function openDeposit(engine, row) {
 /** deposit 611-802: n of a class from the pack; the box takes that class from now on. */
 function sdbDeposit(engine, row, cls, n) {
   if (forSale(engine, row)) return notice(engine, T.forSale, 2600);
-  const refused = displayRefusal(row, cls, { tool: isTool(cls), bag: isBagClass(cls), blocked: metaOf(cls).blocked });
+  const refused = displayRefusal(row, cls, { tool: isTool(cls), bag: isBagClass(cls), blocked: displayBlocked(engine, cls) });
   if (refused) return notice(engine, refused.msg, 2600);
   const k = Math.min(n, countItem(engine.inv, cls));
   if (!k) return undefined;

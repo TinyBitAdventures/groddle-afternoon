@@ -129,6 +129,7 @@ import {
   createHomeDecorState,
   displayDeposit,
   displayKeepsCopies,
+  displayQuestReward,
   displayRefusal,
   displayWithdraw,
   DISPLAY_TEXT,
@@ -364,6 +365,9 @@ import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPla
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
 import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
 import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=abedd57e';
+import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
+import { pcLabel } from '../pc-label.js?v=d54da634';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=70142731';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside, treehouseRoof } from '../treehouse.js?v=f7974313';
 
@@ -5755,7 +5759,7 @@ function runFurnUpAutoplay(engine, how) {
 function displayableItems(engine) {
   const box = selected ? placedItem(decor, selected.id) : null;
   return Object.entries(engine.inv)
-    .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !displayRefusal(box, cls, displayMeta(cls)))
+    .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !displayRefusal(box, cls, displayMeta(cls, engine)))
     .map(([cls, n]) => ({ classTsid: cls, label: ITEM_CATALOG[cls].label, count: n, icon: ITEM_CATALOG[cls].icon || '' }))
     .sort((a, b) => a.label.localeCompare(b.label))
     .slice(0, 80);
@@ -7214,10 +7218,14 @@ function boxCopiesArrived(engine, cls, points) {
   receiveToolCopies(engine.toolState, cls, points.map((r) => ({ r })));
 }
 
-/** What the Display rule needs to know of a class (displayRefusal). */
-function displayMeta(cls) {
+/**
+ * What the Display rule needs to know of a class (displayRefusal). #996: a quest item that is its
+ * finished quest's reward (the Ancestral Paperweight after Carry That Weight II) is not blocked.
+ */
+function displayMeta(cls, engine) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  return { tool: Boolean(ITEM_CATALOG[cls]?.isTool), bag: isBagClass(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop') };
+  const blocked = (tags.includes('quest-item') || tags.includes('no_drop')) && !displayQuestReward(cls, engine?.questState?.completed);
+  return { tool: Boolean(ITEM_CATALOG[cls]?.isTool), bag: isBagClass(cls), blocked };
 }
 
 /** The Storage Display Box under a room point (the front-most), or null. */
@@ -7232,9 +7240,9 @@ function displayBoxAt(point) {
 }
 
 /** A drag over a box: { box, refusal } (refusal null when it takes `cls`), or null off every box. */
-function displayDropAt(point, cls) {
+function displayDropAt(engine, point, cls) {
   const box = displayBoxAt(point);
-  return box ? { box, refusal: displayRefusal(box, cls, displayMeta(cls)) } : null;
+  return box ? { box, refusal: displayRefusal(box, cls, displayMeta(cls, engine)) } : null;
 }
 
 /** Light the box a drag is over: green with the drop tip when it takes it, else red with why not. */
@@ -7377,7 +7385,7 @@ function clearCaseTarget(engine = null) {
  * #515: `ds` (js/drag-stack.js) is the stack dragged: it gives the units, not the first of its class.
  */
 function depositInBox(engine, box, cls, count, ds = null) {
-  const refusal = displayRefusal(box, cls, displayMeta(cls));
+  const refusal = displayRefusal(box, cls, displayMeta(cls, engine));
   if (refusal) return { ok: false, ...refusal };
   const n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), Number(engine.inv[cls]) || 0);
   if (!n) return { ok: false, reason: 'missing', msg: 'That stack is no longer in your pack.' };
@@ -7568,7 +7576,7 @@ const decorateTarget = (engine) => ({
       engine.setData('homeDrag', `pack:${packDrag.classTsid}:machine`);
       return { ok: true };
     }
-    const hit = displayDropAt(toRoom(worldPoint(engine, e)), packDrag.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, e)), packDrag.classTsid);
     drawDisplayTarget(engine, hit);
     drawPackMarker(engine, hit ? null : packDropTarget(engine, e));
     engine.setData('homeDrag', `pack:${packDrag.classTsid}:${hit ? 'sdb' : 'room'}`);
@@ -7596,7 +7604,7 @@ const decorateTarget = (engine) => ({
       dropMachineAtPointer(engine, was, e);
       return;
     }
-    const hit = displayDropAt(toRoom(worldPoint(engine, e)), was.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, e)), was.classTsid);
     const count = was.ds ? draggedCount(engine, was.ds) : was.count;
     if (hit) {
       endPackDrag(engine);
@@ -7663,7 +7671,7 @@ const boxTarget = (engine) => ({
   },
   over(d, at) {
     if (!boxDrag || !boxDropHere(engine)) return null;
-    const hit = displayDropAt(toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), boxDrag.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), boxDrag.classTsid);
     drawDisplayTarget(engine, hit);
     return hit ? { ok: !hit.refusal } : null;
   },
@@ -7673,7 +7681,7 @@ const boxTarget = (engine) => ({
   drop(d, at) {
     if (!boxDrag || !boxDropHere(engine)) return;
     const was = boxDrag;
-    const hit = displayDropAt(toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), was.classTsid);
+    const hit = displayDropAt(engine, toRoom(worldPoint(engine, { clientX: at.x, clientY: at.y })), was.classTsid);
     endBoxDrag(engine);
     if (!hit) return;
     // #515: the dragged stack goes in (bag_furniture_sdb.js deposit took the itemstack dropped).
@@ -8178,7 +8186,7 @@ function moveStackDrag(engine, e) {
     }
   }
   document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
-  const hit = drag.over === 'room' && row ? displayDropAt(toRoom(worldPoint(engine, e)), row.classTsid) : null;
+  const hit = drag.over === 'room' && row ? displayDropAt(engine, toRoom(worldPoint(engine, e)), row.classTsid) : null;
   drawDisplayTarget(engine, hit);
   const target = drag.over === 'room' && row && !hit ? stackSpotAt(toRoom(worldPoint(engine, e))) : null;
   // Over a like stack it joins (#593): the marker sits on that stack.
@@ -8203,7 +8211,7 @@ function endStackDrag(engine, e, cancelled) {
   if (!overCanvas(e)) return null;
   const p = toRoom(worldPoint(engine, e));
   const row = stackRow(engine, was.id);
-  const hit = row ? displayDropAt(p, row.classTsid) : null;
+  const hit = row ? displayDropAt(engine, p, row.classTsid) : null;
   if (hit) return stackIntoBox(engine, was.id, hit);
   return moveStack(engine, was.id, p);
 }

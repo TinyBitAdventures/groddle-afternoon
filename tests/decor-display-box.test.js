@@ -74,7 +74,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     // R9 (G967): Decoration Mode's drop is a target of the drop registry (js/drop-targets.js).
     const wire = homes.slice(homes.indexOf('const decorateTarget = (engine) => ({'), homes.indexOf('// --- #470:'));
     const over = wire.slice(wire.indexOf('  over(d, at) {'), wire.indexOf('  leave() {'));
-    assert.match(over, /const hit = displayDropAt\(toRoom\(worldPoint\(engine, e\)\), packDrag\.classTsid\);\s+drawDisplayTarget\(engine, hit\);\s+drawPackMarker\(engine, hit \? null : packDropTarget\(engine, e\)\);/);
+    assert.match(over, /const hit = displayDropAt\(engine, toRoom\(worldPoint\(engine, e\)\), packDrag\.classTsid\);\s+drawDisplayTarget\(engine, hit\);\s+drawPackMarker\(engine, hit \? null : packDropTarget\(engine, e\)\);/);
     const drop = wire.slice(wire.indexOf('  drop(d, at) {'), wire.indexOf('  end() {'));
     // #515: the dragged stack's own count, and that stack gives it (js/drag-stack.js).
     assert.match(drop, /if \(hit\) \{[\s\S]{0,80}const res = depositInBox\(engine, hit\.box, was\.classTsid, count, was\.ds\);/);
@@ -142,7 +142,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
 
   it('the Display list follows the same rule as the drop', () => {
     const fn = homes.slice(homes.indexOf('function displayableItems('));
-    assert.match(fn.slice(0, 400), /!displayRefusal\(box, cls, displayMeta\(cls\)\)/);
+    assert.match(fn.slice(0, 400), /!displayRefusal\(box, cls, displayMeta\(cls, engine\)\)/);
   });
 });
 
