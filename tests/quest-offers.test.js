@@ -24,7 +24,7 @@ import {
   questRewardSummary,
   listQuestLog,
 } from '../public/js/quests.js?v=dff270f6';
-import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
+import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 import {
   OFFER_INTERVAL_MS,
   COUNTER_ROUTES,

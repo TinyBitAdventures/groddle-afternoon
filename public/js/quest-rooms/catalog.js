@@ -138,10 +138,19 @@ export function roomHub(roomId) {
 export function roomForStreet(tsid) {
   const key = String(tsid || '').slice(1);
   if (!key) return null;
-  for (const [roomId, streets] of Object.entries(ROOM_STREETS)) {
-    if (streets.some((t) => t.slice(1) === key)) return roomId;
+  return roomByStreetKey().get(key) ?? null;
+}
+
+let roomStreetIndex = null;
+/** #1045: ROOM_STREETS turned round once (street tsid without its prefix → the first room that lists it): asked every frame. */
+function roomByStreetKey() {
+  if (!roomStreetIndex) {
+    roomStreetIndex = new Map();
+    for (const [roomId, streets] of Object.entries(ROOM_STREETS)) {
+      for (const t of streets) if (!roomStreetIndex.has(t.slice(1))) roomStreetIndex.set(t.slice(1), roomId);
+    }
   }
-  return null;
+  return roomStreetIndex;
 }
 
 /**

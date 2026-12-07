@@ -62,7 +62,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=d40c9942';
 import { listRecipesProducing } from '../making.js?v=6173ace5';
 import { GIANTS } from '../shrines.js?v=f67a818e';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=04c5f708';
+import { teleportationFeature } from './teleportation-feature.js?v=6a27d9c5';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -119,7 +119,7 @@ import {
   phaseBaseCost,
   percentCompleteText,
   jobRewardsText,
-} from '../street-jobs.js?v=0d267c70';
+} from '../street-jobs.js?v=b9ad61d5';
 import { gateTerms } from '../subway.js?v=ac1783b0';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=4a4d2a4e';
@@ -152,7 +152,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=1651fbc5';
+} from '../street-jobs-mp.js?v=a51198f2';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { normalizeGroups } from '../groups.js?v=86392bb4';
@@ -167,8 +167,8 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=d76a3c2c';
 import { TELEPORTERS } from '../hidden-floors.js?v=89ed7790';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=aa8ecf51';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=aa92470f';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=0c82e9ba';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=a902b001';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=6a2819e9';
@@ -300,7 +300,9 @@ let reachCache = { key: '', reach: null, shut: null, starts: [], holds: new Map(
 let placeIdx = null;
 function roadsKey(engine) {
   let done = 0;
-  for (const row of Object.values(state.jobs)) if (row?.doneAt) done += 1;
+  // #1045: counted in place (asked for every quest an offer check looks at, every frame at home).
+  const jobs = state.jobs;
+  for (const id in jobs) if (Object.hasOwn(jobs, id) && jobs[id]?.doneAt) done += 1;
   return `${state.grandfathered.length}|${done}|${engine?.streetTsid || ''}|${demo?.jobId || ''}|${waitingWorld() ? 0 : 1}`;
 }
 /**
@@ -337,7 +339,9 @@ function walkReach(from, engine) {
     return null;
   }
   let done = 0;
-  for (const row of Object.values(state.jobs)) if (row?.doneAt) done += 1;
+  // #1045: counted in place (asked for every quest an offer check looks at, every frame at home).
+  const jobs = state.jobs;
+  for (const id in jobs) if (Object.hasOwn(jobs, id) && jobs[id]?.doneAt) done += 1;
   // Austin 2026-11-25: a locked door only with its key in your pack, as the route there would go.
   const keys = doorKeysHeld(engine?.inv);
   const key = `${state.grandfathered.length}|${done}|${demo?.jobId || ''}|${from}|${keys.join(',')}`;
@@ -361,7 +365,9 @@ function openForEveryone() {
     return null;
   }
   let done = 0;
-  for (const row of Object.values(state.jobs)) if (row?.doneAt) done += 1;
+  // #1045: counted in place (asked for every quest an offer check looks at, every frame at home).
+  const jobs = state.jobs;
+  for (const id in jobs) if (Object.hasOwn(jobs, id) && jobs[id]?.doneAt) done += 1;
   const key = `${done}|${demo?.jobId || ''}|${openRoads() ? 1 : 0}`;
   if (everyoneCache.key !== key) {
     const closed = closedStreets(state, catalog, { ...opts(), mine: false });

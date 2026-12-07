@@ -326,8 +326,19 @@ function tickSession(session, now, engine) {
   endSession(session, engine);
 }
 
+/** #1045: a companion that would look for a rock now (new here, or its next look is due); allocates nothing. */
+function companionDue(now, engine) {
+  for (const a of engine.localCompanions || []) {
+    if (!a?.sprite || a.sprite.destroyed) continue;
+    const row = interest.get(a.name);
+    if (!row || now >= row.nextLookAt) return true;
+  }
+  return false;
+}
+
 function lookForRocks(now, engine) {
-  if (engine.acting?.() || engine.busy?.() || !playerCanMine(engine)) return;
+  // #1045: the skill and pick check (a skill package lookup) runs only when a companion is due to look.
+  if (engine.acting?.() || engine.busy?.() || !companionDue(now, engine) || !playerCanMine(engine)) return;
   const player = engine.player;
   if (!player) return;
   let rocks = null;

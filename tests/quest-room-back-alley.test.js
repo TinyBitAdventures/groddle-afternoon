@@ -47,7 +47,7 @@ import {
 import * as alleySet from '../public/js/quest-rooms/back-alley-set.js?v=8141d7e3';
 import { STATION_FLOOR, STATIONS, stationArrival, stationByTsid, surfaceStation } from '../public/js/subway.js?v=ac1783b0';
 import { BACK_ALLEY_FILES } from '../public/js/quest-rooms/back-alley-art.js?v=08af5d4f';
-import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
+import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
 import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=9dcb853b';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=09683427';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=29151551';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=d5e8c6ef';
 import { TRADE_TEXT } from '../public/js/trade.js?v=79c6ea5b';
 
 const root = join(import.meta.dirname, '..');

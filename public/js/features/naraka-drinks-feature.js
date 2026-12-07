@@ -18,7 +18,7 @@
  */
 
 import { addItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
-import { narakaStreet } from '../hell.js?v=05fdccdb';
+import { narakaStreet } from '../hell.js?v=542c0e6f';
 import {
   narakaDrinkInReach,
   narakaDrinkPoint,

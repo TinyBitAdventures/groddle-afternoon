@@ -38,7 +38,7 @@ import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=819d6eb3';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { SEED_CATALOG } from '../garden.js?v=3de45800';
+import { SEED_CATALOG } from '../garden.js?v=cf7c7b04';
 import { openListDialog } from '../ui/storage-windows.js?v=9bbd61bf';
 import { feastDayKey, servingsText } from '../feast-day.js?v=6e89b047';
 import {

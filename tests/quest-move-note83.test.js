@@ -18,7 +18,7 @@ import vm from 'node:vm';
 
 import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=d40c9942';
 import { QUEST_MOVES_NOTE, questMoveNote, questOfferCard } from '../public/js/quest-offers.js?v=e873ae20';
-import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
+import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

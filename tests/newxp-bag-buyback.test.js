@@ -13,7 +13,7 @@ import { join } from 'node:path';
 
 import { CHEAP_BAG_PRICE, cheapBagPrice } from '../public/js/newxp.js?v=17bb6927';
 import { __newxpTest } from '../public/js/features/newxp-feature.js?v=a364c079';
-import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=29151551';
+import { vendorBuy, vendorSell, vendorSellValue } from '../public/js/vendor.js?v=d5e8c6ef';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 
 const GSJS = join(import.meta.dirname, '..', '..', 'glitch-GameServerJS');

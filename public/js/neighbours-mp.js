@@ -24,7 +24,7 @@
  * Solo never loads any of this: solo's neighbours are js/neighbours.js.
  */
 
-import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=3de45800';
+import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=cf7c7b04';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=1f330a1a';
 import { normalizeVisitIcons } from './giant-icons.js?v=eabde2ff';

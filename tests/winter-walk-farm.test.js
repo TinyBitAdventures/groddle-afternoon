@@ -28,7 +28,7 @@ import {
   failInterruptedWinterWalk,
   noteWinterWalkEnd,
 } from '../public/js/winter-walk.js?v=faad1d46';
-import { OFFER_OVERRIDES, QUEST_ROOMS, isBuiltRoom } from '../public/js/quest-rooms/catalog.js?v=f37a25ba';
+import { OFFER_OVERRIDES, QUEST_ROOMS, isBuiltRoom } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 
 const root = join(import.meta.dirname, '..');
 const gsjsQuests = join(root, '..', 'glitch-GameServerJS', 'quests');

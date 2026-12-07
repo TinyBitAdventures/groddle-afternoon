@@ -94,11 +94,11 @@ import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=528f6fef';
 import { animalStatusLabel } from '../animals.js?v=7b945ef8';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=819d6eb3';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=1c9647f6';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=5d6a6a22';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=8abb719e';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=b8179d35';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=944dbcc0';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=c56fd33d';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=d3a9ea27';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=4fc737e2';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=454f0714';
 import {
   BACK_YARD_PREFIX,
@@ -121,7 +121,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=9e1a4bf0';
+} from '../yard-verbs-mp.js?v=a8a70208';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=46174b89';
@@ -144,7 +144,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=ec239a30';
+} from '../yard-stock-mp.js?v=85729130';
 import { standOnFeet } from '../sprite-feet.js?v=78ef43f1';
 import { nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { offlineLine } from '../online-request.js?v=5fa7a635';

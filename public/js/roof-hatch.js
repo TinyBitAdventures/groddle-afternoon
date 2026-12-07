@@ -12,7 +12,7 @@
  * there before the street is drawn: no frame at the door). The pictures and the trips are
  * features/home-tower-feature.js (drawRoofHatch), features/homes-feature.js and neighbours-mp-feature.js.
  */
-import { TOWER_FLAT_TOPS, extraFloors, towerRoofLines } from './home-tower.js?v=52d1bd3f';
+import { TOWER_FLAT_TOPS, extraFloors, towerRoofLines } from './home-tower.js?v=668f4ca9';
 import { LOT_HOUSE_CHASSIS, lotHouseHasRoof } from './lot-houses.js?v=db1ede49';
 
 /** The best triple jump's rise from a standstill (px; reach-graph runArc at UNREACHED_JUMP 1.8). */

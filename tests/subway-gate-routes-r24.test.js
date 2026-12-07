@@ -13,9 +13,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROUTE_TEXT, createRouteState, isRide, planRoute, routeGraph, routeRides, subwayRides } from '../public/js/map-routes.js?v=d76a3c2c';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=0d267c70';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=b9ad61d5';
 import { DUBIOUS_BUFF, PAPERS_BADGE, TEXT, gateFor, gateRefusal, gateTerms } from '../public/js/subway.js?v=ac1783b0';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=6c085d14';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=46a226d3';
 import { createFeatureHost } from '../public/js/feature-host.js?v=9a497e61';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
 

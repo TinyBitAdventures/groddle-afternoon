@@ -1250,8 +1250,10 @@ export function getPlot(garden, key) {
 export function tickGarden(garden, now = Date.now()) {
   if (!garden?.plots) return [];
   const changed = [];
-  for (const [key, plot] of Object.entries(garden.plots)) {
-    if (tickPlot(plot, now)) changed.push(key);
+  // #1045: walked in place (every garden on the street, every frame): no entries list.
+  const plots = garden.plots;
+  for (const key in plots) {
+    if (Object.hasOwn(plots, key) && tickPlot(plots[key], now)) changed.push(key);
   }
   return changed;
 }

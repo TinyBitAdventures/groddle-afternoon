@@ -7,9 +7,9 @@ import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=9bdbd18f';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c3dcd40a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=9a497e61';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=efd2fda4';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ac595701';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -726,7 +726,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=6173ace5';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=75b60c2b';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=e77406cb';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -766,8 +766,8 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
-} from './js/garden.js?v=3de45800';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=75bfc88b';
+} from './js/garden.js?v=cf7c7b04';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=018c9263';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=6b3f7a0d';
@@ -800,7 +800,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=28ca2f02';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=1db74493';
+import { bootHouseFile } from './js/house-file-loader.js?v=03e793ff';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -973,7 +973,7 @@ import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=4ad9de23';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
-import { hellBuffDesc } from './js/hell.js?v=05fdccdb';
+import { hellBuffDesc } from './js/hell.js?v=542c0e6f';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
@@ -1025,7 +1025,7 @@ import {
   itemBaseCost,
   VENDOR_MAX_BUY,
   vendorBuyMax,
-} from './js/vendor.js?v=29151551';
+} from './js/vendor.js?v=d5e8c6ef';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1252,7 +1252,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=d5a5cb24';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=e45262a9';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=0fe4199b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=22abd0a7';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -1261,7 +1261,7 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=a28eb293';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=edb2b0de';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=9d4648e2';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=819d6eb3';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
@@ -15800,19 +15800,22 @@ function instanceWayBack() {
   return null;
 }
 
+/** #1045: the instanced places' checks, listed once (anyTransientInstance runs every frame). */
+const TRANSIENT_INSTANCE_CHECKS = [
+  deEmbiggenifyIsInstanced,
+  fourLetterIsInstanced,
+  greedyStreetIsInstanced,
+  hogHaulIsInstanced,
+  legalizeIsInstanced,
+  paradiseIsInstanced,
+  rookMuseumIsInstanced,
+  rookWoodsIsInstanced,
+  summersDayIsInstanced,
+  winterWalkIsInstanced,
+];
 function anyTransientInstance() {
-  return [
-    deEmbiggenifyIsInstanced,
-    fourLetterIsInstanced,
-    greedyStreetIsInstanced,
-    hogHaulIsInstanced,
-    legalizeIsInstanced,
-    paradiseIsInstanced,
-    rookMuseumIsInstanced,
-    rookWoodsIsInstanced,
-    summersDayIsInstanced,
-    winterWalkIsInstanced,
-  ].some((isInstanced) => isInstanced());
+  for (let i = 0; i < TRANSIENT_INSTANCE_CHECKS.length; i += 1) if (TRANSIENT_INSTANCE_CHECKS[i]()) return true;
+  return false;
 }
 
 /** The engine API features use instead of reaching into game.js state. */
@@ -19978,6 +19981,17 @@ function avatarStepOptions(dt = 1) {
   };
 }
 
+/** The entity layer's draw order: zIndex, then lower on screen in front. */
+function entityOrder(a, b) {
+  return (a.zIndex || 0) - (b.zIndex || 0) || a.y - b.y;
+}
+
+/** #1045: the list is already in entityOrder (each neighbour pair in order), so sorting would change nothing. */
+function inEntityOrder(list) {
+  for (let i = 1; i < list.length; i += 1) if (!(entityOrder(list[i - 1], list[i]) <= 0)) return false;
+  return true;
+}
+
 function physics(dt) {
   time += dt;
   if (paradiseIsInstanced()) {
@@ -20242,7 +20256,9 @@ function physics(dt) {
     }
   }
 
-  entityLayer.children.sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0) || a.y - b.y);
+  // #1045: sorted only when out of order (a sort copies the whole list each call; standing still the
+  // street's things are mostly in order already, and a stable sort would leave them as they are).
+  if (!inEntityOrder(entityLayer.children)) entityLayer.children.sort(entityOrder);
   // Camera Mode (features/camera-mode-feature.js) looks away from the avatar;
   // the usual clamps keep the view inside the street.
   const target = cameraTargetForPlayer(player.x + cameraLook.x, cameraLook.x ? 0 : player.vx);
@@ -21441,8 +21457,10 @@ const FOUR_LETTER_FINAL_DIALOGUE = [
  * quest-instances-feature.
  */
 const roomStuck = createStuckAsker();
+/** #1045: one host for every ask (its calls read the live engine), not a new one each frame. */
+let roomStuckHostOnce = null;
 function roomStuckHost() {
-  return {
+  return (roomStuckHostOnce ||= {
     prompt: (opts) => engine.prompt(opts),
     removePrompt: (uid) => engine.removePrompt(uid),
     isDead: () => playerIsDead(),
@@ -21451,7 +21469,7 @@ function roomStuckHost() {
       if (app?.canvas) app.canvas.dataset[k] = v;
     },
     param: (k) => new URLSearchParams(location.search).get(k),
-  };
+  });
 }
 
 function fourLetterIsInstanced() {
@@ -40772,7 +40790,7 @@ async function main() {
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (new URLSearchParams(location.search).has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=212924bc').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
+    import('./js/garden-talk-qa.js?v=fa17bc29').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.

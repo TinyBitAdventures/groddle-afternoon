@@ -93,7 +93,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { isPooped } from '../hell.js?v=05fdccdb';
+import { isPooped } from '../hell.js?v=542c0e6f';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
   POWDERS,
@@ -118,7 +118,7 @@ import { migrateClassValue } from '../tools.js?v=4fd24b95';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { DEAD_TRANT_CLASSES } from '../patches.js?v=8a1c46fc';
 import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=b6d3d845';
-import { hellFeature } from './hell-feature.js?v=2dd1164a';
+import { hellFeature } from './hell-feature.js?v=231596ed';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=65c1ac12';
 import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=1aa4e585';

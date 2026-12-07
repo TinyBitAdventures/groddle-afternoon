@@ -13,11 +13,11 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, featuredPillText, featuredStatus, featuredToast, featuredWaitMins, featuredWhere } from '../public/js/featured-project.js?v=6a2819e9';
 import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=f7ba80d0';
-import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=aa92470f';
+import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=a902b001';
 import { jobIndicatorView } from '../public/js/job-indicator.js?v=68e2a41d';
-import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=0d267c70';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=1651fbc5';
-import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=aa8ecf51';
+import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=b9ad61d5';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=a51198f2';
+import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=0c82e9ba';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

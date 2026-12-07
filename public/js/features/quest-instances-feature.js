@@ -126,7 +126,7 @@ import {
   wayBackFrom,
 } from '../quest-instance.js?v=c4c04d84';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=cc65fda1';
-import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=f37a25ba';
+import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=656c5dae';
 import * as kit from '../quest-rooms/kit.js?v=ff458a06';
 import { locationEventsApi } from './location-events-feature.js?v=2333c152';
 import {
@@ -224,7 +224,7 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=8f977823'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=a576ebfc'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=af03254a'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=81635914'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=bd30dc50'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=96965f91'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=98aa37ef'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=eada0a12'),
@@ -1781,16 +1781,21 @@ function activeWorldRooms(engine) {
 /* Starting accepted quests, retry prompts                              */
 /* ------------------------------------------------------------------ */
 
+/** #1045: none waiting (the usual answer, every frame): one empty list, never added to. */
+const NONE_WAITING = Object.freeze([]);
+
 function questsWaitingToStart(engine) {
-  const out = [];
+  let out = null;
   const offers = ensureQuestOfferState(engine.questState);
-  for (const id of roomQuests()) {
+  // roomQuests() walked in place (#1045: no key list and filtered copy every frame).
+  for (const id in QUEST_ROOMS) {
+    if (!Object.hasOwn(QUEST_ROOMS, id) || !(isBuiltRoom(QUEST_ROOMS[id]) || demo.quest === id)) continue;
     if (!activeQuest(engine, id) || !offers.managed[id]) continue;
     // G311: failed waits for the log's Try again (restartTimedQuest clears the mark).
     if (save.retry[id] || save.memory[id]?.started || offers.failed?.[id]) continue;
-    out.push(id);
+    (out ||= []).push(id);
   }
-  return out;
+  return out || NONE_WAITING;
 }
 
 function maybeStartAccepted(engine, now) {

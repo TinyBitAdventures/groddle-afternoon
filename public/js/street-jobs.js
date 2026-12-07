@@ -1001,7 +1001,11 @@ export function upgradeOption(catalog, street, optionId) {
 /** The applied upgrade for a street, or null. */
 export function appliedUpgrade(state, catalog, street) {
   const tsid = gTsid(street);
-  for (const [jobId, job] of Object.entries(catalog?.jobs || {})) {
+  const jobs = catalog?.jobs || {};
+  // #1045: walked in place (no entries list): the HUD beat asks for the street you stand on.
+  for (const jobId in jobs) {
+    if (!Object.hasOwn(jobs, jobId)) continue;
+    const job = jobs[jobId];
     if (job.kind !== 'upgrade' || job.street !== tsid) continue;
     const row = state.jobs[jobId];
     if (row?.doneAt) return upgradeOption(catalog, tsid, row.option);
