@@ -72,8 +72,8 @@
  * refused). QA: &streetmapexpand=1 expands it on each street.
  */
 
-import { STREET_ENTITY_KINDS } from '../street-render.js?v=c5da2923';
-import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=fd8e2594';
+import { STREET_ENTITY_KINDS } from '../street-render.js?v=051a03ad';
+import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=8d14ba02';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
 import { onUiModeChange } from '../classic/ui-mode.js?v=23bd0530';
 import { focusBack } from '../ui/focus-return.js?v=da190597';

@@ -28,10 +28,10 @@
  *   wrong-shrine:<giant>), giantLoveScreen (open | ready | closed),
  *   giantLoveLine, giantLoveSound, giantLoveArt, giantLoveLayout.
  */
-import { questStatus } from '../quest-offers.js?v=a67a5a98';
+import { questStatus } from '../quest-offers.js?v=e406c1e3';
 import { GIANT_LAYOUT, GIANT_SCREEN_FADE_MS, GIANT_SCREEN_TIMES, giantCutArt, giantLoveResponse, giantScreenLayout, giantScreenScale } from '../giant-love.js?v=abed6d7d';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { GIANTS, inEmblemHitbox } from '../shrines.js?v=3116f3e1';
+import { GIANTS, inEmblemHitbox } from '../shrines.js?v=7ecf79d4';
 import { vogPages } from '../newxp.js?v=17bb6927';
 import { screenInput } from '../screen-fx.js?v=60c71dd8';
 

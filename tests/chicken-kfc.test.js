@@ -10,7 +10,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { KFC_SCARE, isKfcLine, kfcDelayMs, kfcFlies, kfcHears } from '../public/js/chicken-scare.js?v=c627105a';
-import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=f7f38037';
+import { chickenScareFeature } from '../public/js/features/chicken-scare-feature.js?v=f3321e13';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');

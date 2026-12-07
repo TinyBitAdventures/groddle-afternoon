@@ -32,6 +32,8 @@
  *   so each player's Music slider and Mute apply; it has no volume of its own.
  */
 
+import { WHERE_PICK } from './play-where.js?v=c711f8d4';
+
 export const RADIO_CLASS = 'vine_radio';
 export const RADIO_FEATURE_ID = 'vine-radio';
 export const RADIO_PANEL_ID = 'vine-radio-panel';
@@ -194,7 +196,8 @@ export function heardTrackId(config, url) {
 
 /**
  * The saved choice (cult.radio): `on` (playing, or stopped by its owner), `pick` (what it plays:
- * '' street style music, 'region:<hubId>', 'track:<id>', 'blocks'), and `blocks` (the medley's tunes,
+ * '' street style music, 'region:<hubId>', 'track:<id>', 'blocks', or 'where': Play where I am, I375,
+ * js/play-where.js), and `blocks` (the medley's tunes,
  * the owner's musicblocks when last looked, so a visitor hears the same; it only grows, #998). Anything
  * unknown is ''.
  */
@@ -209,7 +212,7 @@ export function normalizeRadioState(seed = {}) {
 
 export function cleanPick(raw) {
   const s = String(raw || '').trim();
-  if (s === 'blocks') return s;
+  if (s === 'blocks' || s === WHERE_PICK) return s;
   if (/^region:\d+$/.test(s) && radioRegion(s.slice(7))) return s;
   if (/^track:[A-Za-z0-9_.-]+$/.test(s)) return s;
   return '';
@@ -248,7 +251,7 @@ export function radioBlocks({ order = [], heardAt = {}, carried = [], kept = [] 
 /** Can the owner pick this? */
 export function pickOpen(pick, unlocks) {
   const p = cleanPick(pick);
-  if (!p) return true;
+  if (!p || p === WHERE_PICK) return true;
   if (p === 'blocks') return (unlocks?.blocks || []).length > 0;
   if (p.startsWith('region:')) return Boolean(unlocks?.regions?.find((r) => `region:${r.hubId}` === p)?.open);
   return Boolean(unlocks?.tracks?.find((t) => `track:${t.id}` === p)?.open);
@@ -263,7 +266,8 @@ export function pickOpen(pick, unlocks) {
  */
 export function radioPlaylist(pick, { config, blocks = [], blockAudio = () => '' } = {}) {
   const p = cleanPick(pick);
-  if (!p) return null;
+  // I375: Play where I am has no playlist of its own (features/vine-radio-feature.js whereFor).
+  if (!p || p === WHERE_PICK) return null;
   if (p === 'blocks') {
     const tracks = blocks.map((b) => blockAudio(b)).filter(Boolean);
     return tracks.length ? { key: `blocks:${blocks.join(',')}`, label: 'My musicblocks', tracks, loop: false, gapSec: MEDLEY_GAP_SEC } : null;
@@ -286,6 +290,8 @@ export function radioLabel(list, index = 0) {
 /** The menu's line under the radio's name. */
 export function radioSubtitle(list, index = 0, { optedOut = false } = {}) {
   if (!list) return RADIO_TEXT.stopped;
+  // I375: "Playing where <owner> is", no track title (titles name regions).
+  if (list.where) return list.label;
   const where = list.tracks.length > 1 ? `, track ${index + 1} of ${list.tracks.length}` : '';
   return `${optedOut ? 'The radio plays' : 'Playing'} ${list.label}${where}`;
 }

@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { streetRows } from '../public/js/builder/api.js?v=c91d917f';
-import { searchStreets, streetsByRegion, streetGroups, cutListWords, NO_REGION } from '../public/js/builder/editor.js?v=b0571fbb';
+import { searchStreets, streetsByRegion, streetGroups, cutListWords, NO_REGION } from '../public/js/builder/editor.js?v=d42f32db';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const rows = streetRows(JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')));

@@ -42,8 +42,8 @@ import {
   streetKeyFor,
   triggerSecretSpot,
 } from '../public/js/secret-spots.js?v=59a37384';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=87939c90';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=22d9d790';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ab8446bc';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=3dd94993';
 import { SOUND_CATEGORIES } from '../public/js/sound-keys.js?v=ba985f6d';
 import { SYNTH_RECIPES, recipeForKey } from '../public/js/synth-sfx.js?v=3ee6f917';
 

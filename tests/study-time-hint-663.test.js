@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { brainLoadNote } from '../public/js/skills-panel.js?v=b09e028a';
+import { brainLoadNote } from '../public/js/skills-panel.js?v=7ae93c01';
 import { learningTimeModifier } from '../public/js/imagination-effects.js?v=0731ad34';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
