@@ -14,7 +14,7 @@
  * holds it.
  */
 import './playwright-env.mjs'; // before playwright: the WebKit build on a non-Ubuntu Linux (R52)
-import { chromium, webkit } from 'playwright';
+import { chromium, firefox, webkit } from 'playwright';
 import { acquireLock } from './browser-lock.mjs';
 
 /**
@@ -44,6 +44,8 @@ export async function launchBrowser({ online = false, headless = true, extra = [
   // R52: engine 'webkit' is Safari's engine (iPhone and iPad reports), set up by tools/qa/setup-webkit.sh.
   // It takes no Chrome flags; pair it with devices['iPhone 15 Pro'] and the like for a phone's context.
   if (engine === 'webkit') return webkit.launch({ headless });
+  // #1045: engine 'firefox' is Playwright's Firefox (Gecko, already in ~/.cache/ms-playwright); no Chrome flags.
+  if (engine === 'firefox') return firefox.launch({ headless });
   return chromium.launch({ ...(channel ? { channel } : {}), headless, args: browserArgs({ online, extra }) });
 }
 
