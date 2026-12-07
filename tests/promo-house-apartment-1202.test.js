@@ -48,7 +48,12 @@ const piece = made.ours.find((p) => p.id === 'house-and-apartment');
 describe('A house and an apartment in Our additions (made.json ours)', () => {
   it('is a new way to play: the places picker beside a few words on how Glitch did it, newest first', () => {
     assert.ok(piece, 'in made.json ours');
-    assert.equal(made.ours[0].id, 'house-and-apartment', 'decided 2026-12-02, the newest');
+    // Newest first: house-and-apartment (decided 2026-12-02) comes right after the additions decided since
+    // (treehouse-name-plank, 2026-12-07), ahead of every older one.
+    const decided = made.ours.map((p) => p.decided);
+    assert.deepEqual(decided, [...decided].sort().reverse(), 'made.json ours is newest first');
+    assert.equal(piece.decided, '2026-12-02');
+    assert.equal(made.ours.indexOf(piece), made.ours.filter((p) => p.decided > piece.decided).length, 'first of those decided on or before 2026-12-02');
     assert.equal(piece.kind, 'feature');
     assert.equal(piece.original, undefined, 'no Tiny Speck picture');
     assert.equal(piece.inGlitch.label, 'In Glitch');
@@ -114,8 +119,9 @@ describe('A house and an apartment in Our additions (made.json ours)', () => {
 describe('On the site and the pages', () => {
   it('RestorationMade draws the In Glitch words first, then the picture, on a feature card', { skip: skipPhp }, () => {
     const html = drawOurs(made);
-    const card = html.slice(html.indexOf('id="ours-a-house-and-an-apartment"') - 60);
-    assert.match(card, /^.*<article class="made-piece made-piece-feature" id="ours-a-house-and-an-apartment"/s);
+    // The card from its own <article> (a newer addition's card may come before it).
+    const card = html.slice(html.indexOf('<article class="made-piece made-piece-feature" id="ours-a-house-and-an-apartment"'));
+    assert.match(card, /^<article class="made-piece made-piece-feature" id="ours-a-house-and-an-apartment"/);
     const one = card.slice(0, card.indexOf('</article>'));
     assert.ok(one.indexOf('made-fig-glitch') < one.indexOf('made-fig-made'), 'Glitch first');
     assert.match(one, /<blockquote class="made-glitch"><p>One home at a time\./);
