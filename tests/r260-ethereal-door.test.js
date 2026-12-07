@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=6601f940';
+import { GENTLE_ISLAND_TSIDS, ISLAND_STEPS, tutorialHold } from '../public/js/newxp.js?v=6601f940';
 import { DOONBOGGLE_KEY, DOONBOGGLE_TSID, ETHEREAL_TSID } from '../public/js/rebuilt-rooms.js?v=5ef5618f';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -31,7 +31,18 @@ describe('report #260: the door to Ethereal Endeavour', () => {
   });
 
   it('the gate refuses only streets off the island', () => {
+    // tutleak: the island's inline check became js/newxp.js tutorialHold, which travelGate answers from.
+    const HECHEY = 'GLI2V0UN7RD1T2J';
+    for (const island of ISLAND_STEPS) {
+      const save = { status: 'active', stage: 'island', island };
+      // The key holder on Doonboggle Trail walks through to Ethereal Endeavour, and to every island street.
+      for (const to of GENTLE_ISLAND_TSIDS) assert.equal(tutorialHold(save, { from: DOONBOGGLE_TSID, to }), null, `${island} ${to}`);
+      // Off the island stays shut until the island is left.
+      const off = tutorialHold(save, { from: DOONBOGGLE_TSID, to: HECHEY });
+      if (island === 'exited') assert.equal(off, null, island);
+      else assert.equal(off?.ok, false, island);
+    }
     const feature = readFileSync(join(here, '../public/js/features/newxp-feature.js'), 'utf8');
-    assert.match(feature, /save\.stage === 'island' && save\.island !== 'exited' && !GENTLE_ISLAND_TSIDS\.includes\(tsid\)/);
+    assert.match(feature, /travelGate\(tsid, engine, meta = \{\}\) \{[\s\S]{0,800}return tutorialHoldRule\(save, \{ from: engine\?\.streetTsid, to: tsid \}\);/);
   });
 });
