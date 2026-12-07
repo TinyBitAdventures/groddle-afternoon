@@ -14,7 +14,7 @@ import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { doorSaleArt } from '../public/js/door-sign-art.js?v=deae4984';
+import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }

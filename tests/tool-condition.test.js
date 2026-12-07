@@ -13,13 +13,13 @@ import {
   quoteToolRepair,
   repairToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=4fd24b95';
+} from '../public/js/tools.js?v=ddaa9618';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import {
   createGarden,
   plantPlot,
   waterPlot,
-} from '../public/js/garden.js?v=5dc9b224';
+} from '../public/js/garden.js?v=f2725e45';
 import {
   createMineRock,
   mineRock,

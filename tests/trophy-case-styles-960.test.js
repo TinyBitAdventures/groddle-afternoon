@@ -224,7 +224,7 @@ describe('#960 the made Trophy Case', () => {
     assert.doesNotMatch(CASE_CAP_TEXT, /—/);
     const homes = readFileSync(pub('js/features/homes-feature.js'), 'utf8');
     assert.match(homes, /const capMsg = caseCapRefusal\(homeRooms\(\), placing\.classTsid, \{ moving: Boolean\(placing\.moveId\) \}\);/);
-    assert.match(homes, /function homeRooms\(\) \{\n {2}return \[houseDecor, \.\.\.\(floors\.upper \|\| \[\]\), \.\.\.towerDecor, \.\.\.\(aptDecor \? \[aptDecor\] : \[\]\)\];/);
+    assert.match(homes, /function homeRooms\(\) \{\n {2}return \[houseDecor, \.\.\.\(floors\.upper \|\| \[\]\), \.\.\.towerDecor, \.\.\.\(aptDecor \? \[aptDecor\] : \[\]\), \.\.\.\(treeDecor \? \[treeDecor\] : \[\]\)\];/);
   });
 
   it('a house file sets down four cases at most, across its floors (debug import)', async () => {

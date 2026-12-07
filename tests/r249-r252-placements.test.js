@@ -35,7 +35,7 @@ import {
 } from '../public/js/street-ecology.js?v=4f3f7191';
 import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=87451eec';
 import { JELLISAC_SPOTS, PEAT_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
-import { bedKind, createGarden, fitGardenToBed, plantPlot } from '../public/js/garden.js?v=5dc9b224';
+import { bedKind, createGarden, fitGardenToBed, plantPlot } from '../public/js/garden.js?v=f2725e45';
 import { bedKey, parsePlotId } from '../public/js/shared-gardens.js?v=74c7070a';
 import { normalizeGardenSnapshot } from '../public/js/player-save.js?v=ddb9c24e';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

@@ -32,8 +32,8 @@ const built = (href) => existsSync(join(pub, href.replace(/\?.*$/, ''), 'index.h
 const info = (key) => (built(hrefOf(key, () => true)) ? {} : null);
 
 describe('#668 How do I… pages', () => {
-  it('has six guides, each a page with its question, its answer and its parts, and an index of them all', () => {
-    assert.equal(GUIDES.length, 6);
+  it('has seven guides, each a page with its question, its answer and its parts, and an index of them all', () => {
+    assert.equal(GUIDES.length, 7); // + get-a-treehouse (lane treehome1206)
     const all = read(`${HOW_PATH}index.html`);
     assert.match(all, /<h1>How do I…<\/h1>/);
     for (const g of GUIDES) {
@@ -172,6 +172,7 @@ describe('#668 How do I… search', () => {
       'house-floors': ['add a floor', 'move door'],
       'learning-time': ['skill slow', 'learning takes long'],
       'find-things': ['find a resource', 'where animals'],
+      'get-a-treehouse': ['treehouse', 'groddle gazette'],
     };
     for (const g of GUIDES) {
       for (const q of new Set([...samples[g.slug], ...g.queries])) {

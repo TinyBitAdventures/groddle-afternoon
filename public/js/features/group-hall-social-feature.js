@@ -38,8 +38,8 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } fr
 import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=c80656a8';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=4fd24b95';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=8b3b438a';
+import { TOOL_CONDITION_CATALOG } from '../tools.js?v=ddaa9618';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=fa41adc3';
 import { stackMaxOf } from '../pack-slots.js?v=9add268f';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=9bbd61bf';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';

@@ -114,7 +114,7 @@ import {
   quarterLotHousesFrom,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=aa40e008';
+} from '../public/js/quarter.js?v=c892c677';
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=56149591';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=f301381e';
 

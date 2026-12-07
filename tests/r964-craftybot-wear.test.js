@@ -10,7 +10,7 @@ import { describe, it, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { getToolCondition } from '../public/js/tools.js?v=4fd24b95';
+import { getToolCondition } from '../public/js/tools.js?v=ddaa9618';
 
 describe('#964 the Crafty Bot wears the tool it holds (npc_crafty_bot.js wearTool 3143-3186)', () => {
   let craftybotFeature;

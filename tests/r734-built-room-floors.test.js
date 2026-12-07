@@ -28,10 +28,10 @@ import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=e012138a
 import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=44b023df';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';
-import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=9623c582';
-import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=99b00297';
+import { neighbourPlatforms } from '../public/js/features/neighbour-scene.js?v=ea6f66ec';
+import { buildVoyageScene, VOYAGE_FLOOR, VOYAGE_H, VOYAGE_W } from '../public/js/purple-journey-scene.js?v=fcb0528d';
 import { buildKidsRoomScene, KIDS_ROOM_FLOOR, KIDS_ROOM_H, KIDS_ROOM_W } from '../public/js/kids-room-scene.js?v=ce7cad7b';
-import * as kit from '../public/js/quest-rooms/kit.js?v=9609f44f';
+import * as kit from '../public/js/quest-rooms/kit.js?v=d19aa114';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { SOLO_PC_LABEL, pcLabel } from '../public/js/pc-label.js?v=d54da634';
 import { offerBubble } from '../public/js/conversations.js?v=8b5536cc';

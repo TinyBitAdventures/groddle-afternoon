@@ -31,7 +31,7 @@ import { homesFeature } from '../public/js/features/homes-feature.js?v=6c71b2ad'
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=ca505644';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

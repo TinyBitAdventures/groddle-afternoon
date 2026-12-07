@@ -13,10 +13,10 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { addItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { arrivedCopyTag, bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, receiveToolCopies, receiveToolCopy, setCopyTag } from '../public/js/tools.js?v=4fd24b95';
+import { arrivedCopyTag, bindToolInventory, cleanCopyTag, copyTags, createToolConditionState, leavingCopyTag, receiveToolCopies, receiveToolCopy, setCopyTag } from '../public/js/tools.js?v=ddaa9618';
 import { COPY_TAG_RULES, noteArrivedWords, setCopyTagSelf } from '../public/js/copy-tags.js?v=93c2fa98';
-import { copyNote, copyPicks, copyWire } from '../public/js/copy-picks.js?v=67edeead';
-import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=79c6ea5b';
+import { copyNote, copyPicks, copyWire } from '../public/js/copy-picks.js?v=64241d67';
+import { goodsWithHeldTags, normalizeGoods } from '../public/js/trade.js?v=d868902a';
 import { NOTE_LIMITS, NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=a1226fa6';
 import { carriedNoteList, streetFurnitureFeature as feature } from '../public/js/features/street-furniture-feature.js?v=6c9c5cc0';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';

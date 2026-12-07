@@ -31,7 +31,7 @@ import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v
 import { FEATURES } from '../public/js/features/index.js?v=5bf78b5f';
 import { ITEM_CATALOG, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
-import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=0b9b7ef0';
+import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=fffaacd5';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=1bdfd77c';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=d61bb95e';

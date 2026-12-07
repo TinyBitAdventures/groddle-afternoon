@@ -6,6 +6,8 @@
 import './js/key-repeat.js?v=bbc5e698';
 // #1008 / #1009 QA: ?qa=roofs fills in its parameters before anything reads them (js/qa-roofs.js).
 import './js/qa-roofs.js?v=aa6d02e6';
+// Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
+import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=7ecde7a9';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
@@ -26,7 +28,7 @@ import {
   createTimedAction,
   advanceTimedAction,
   cancelTimedAction,
-} from './js/action-timing.js?v=d141e9f5';
+} from './js/action-timing.js?v=e90f4eb3';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=98366023';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
 import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=729e039a';
@@ -257,7 +259,7 @@ import {
   recordCrusherHit,
   rookEggStateForProgress,
   rookWoodsObjective,
-} from './js/rook-woods.js?v=b49398d0';
+} from './js/rook-woods.js?v=629218c4';
 import {
   ROOK_HALL_QUEST_ID,
   ROOK_HALL_START_QUEST_ID,
@@ -591,8 +593,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=51b1bc94';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=8f5aa8c2';
+} from './js/world-items.js?v=bdcea395';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=28a57c2a';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -603,6 +605,7 @@ import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
   HOME_STREET_TSID,
+  HOME_TREEHOUSE_TSID,
   HOME_PLACE_TEXT,
   HOME_STYLES,
   apartmentReturn,
@@ -676,7 +679,7 @@ import {
   setCopyTag,
   migrateClassValue,
   brokenToolIcon,
-} from './js/tools.js?v=4fd24b95';
+} from './js/tools.js?v=ddaa9618';
 import {
   listRecipes,
   listRecipesForTool,
@@ -731,8 +734,8 @@ import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAct
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
 import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
-import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=c5610a88';
-import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=d9e617ce';
+import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=27a96f00';
+import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=0d874557';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
 import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=02863960';
 import {
@@ -766,8 +769,8 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
-} from './js/garden.js?v=5dc9b224';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=f6cfa6ca';
+} from './js/garden.js?v=f2725e45';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=6c406d66';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=6b3f7a0d';
@@ -787,7 +790,7 @@ import {
   STARTER_MINING_SKILLS,
   findWorkingPick,
   miningToolWear,
-} from './js/mining.js?v=4b23301a';
+} from './js/mining.js?v=67e4ac1c';
 import { PICK_SHEETS, mineStandX, nodeToolOverlay } from './js/node-tools.js?v=47a93d54';
 import {
   loadStreetData,
@@ -1025,7 +1028,7 @@ import {
   itemBaseCost,
   VENDOR_MAX_BUY,
   vendorBuyMax,
-} from './js/vendor.js?v=0b9b7ef0';
+} from './js/vendor.js?v=fffaacd5';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1037,7 +1040,7 @@ import {
   resetWoodTreeDay,
   woodToolLabel,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=528f6fef';
+} from './js/woodcutting.js?v=e1b71bc0';
 import {
   GIANTS,
   createShrineState,
@@ -1075,7 +1078,7 @@ import {
 } from './js/shrines.js?v=727ff2ab';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=3ed0ce90';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
-import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=adab7c2b';
+import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=88c415c3';
 import {
   GAMESHOW_TICKET_ID,
   applySpinningWheelReward,
@@ -1206,9 +1209,9 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=64ae6b48';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=258b000d';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=981a7f87';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=412b5504';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=b9523765';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=480fcd43';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
@@ -5150,6 +5153,7 @@ async function streetTripTo(tsid, opts = {}) {
     fromTopColor: fromColors.top,
     fromBottomColor: fromColors.bottom,
     visitHtml: loadingVisitLine(visit),
+    tipText: features.query('loadingCardTip', tsid, engine) || '',
     early: () => earlyLoadingDetails(tsid),
     details: () => {
       const info = loadingCardDetails({
@@ -18469,7 +18473,7 @@ function dropPackItem(classTsid, requested = 1) {
     { x, y },
     // A script is one to a stack on the ground too (js/tools.js ownStack). In the house (any floor, a Tower
     // floor too) a pile has no stack limit (Austin 2026-11-24; js/world-items.js pileMaxOf).
-    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
+    { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
   );
   closePackPopover();
   if (!result.ok) {
@@ -28265,7 +28269,7 @@ function releasePackedIlmenskieJones() {
 
 function homeIsInstanced() {
   return homeState.inHome === true &&
-    [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID].includes(currentStreetTsid);
+    [HOME_STREET_TSID, HOME_INTERIOR_TSID, HOME_APARTMENT_TSID, HOME_TREEHOUSE_TSID].includes(currentStreetTsid);
 }
 
 /**
@@ -28290,7 +28294,8 @@ function homePlaceCount() {
   if (homeState.owned !== true) return 0;
   // Lane hallsocial1203: your groups' halls are places too (features/group-hall-social-feature.js hallPlaces).
   const halls = features.query('hallPlaces', engine);
-  return (features.query('apartmentShortcut', engine) ? 2 : 1) + (Array.isArray(halls) ? halls.length : 0);
+  // Lane treehome1206: and your treehouse (features/treehouse-feature.js treehouseShortcut).
+  return 1 + (features.query('apartmentShortcut', engine) ? 1 : 0) + (features.query('treehouseShortcut', engine) ? 1 : 0) + (Array.isArray(halls) ? halls.length : 0);
 }
 
 /** #865: in your home proper (its street, the house, a Tower floor), not your apartment. */
@@ -28300,7 +28305,8 @@ function atHomeHere() {
 
 /** #865: a map trip or signpost refused while at home or in your apartment: the way out of where you are. */
 function homeLeaveHint() {
-  return homePlaceHere() === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : HOME_PLACE_TEXT.leaveHome;
+  const place = homePlaceHere();
+  return place === 'apartment' ? HOME_PLACE_TEXT.leaveApartment : place === 'treehouse' ? HOME_PLACE_TEXT.leaveTreehouse : HOME_PLACE_TEXT.leaveHome;
 }
 
 function updateHomeChrome() {
@@ -28376,7 +28382,8 @@ function renderHomePanel() {
   const place = homePlaceHere();
   const atHome = atHomeProper(place);
   const inApartment = place === 'apartment';
-  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : 'One thought away';
+  const inTreehouse = place === 'treehouse';
+  if (homeMeta) homeMeta.textContent = atHome ? 'You are home' : inApartment ? 'Your apartment' : inTreehouse ? HOME_PLACE_TEXT.yourTreehouse : 'One thought away';
   const unread = unreadMailCount(mailboxState, Date.now());
   // Ours (apartment-shortcut, Austin 2026-11-30; home-places-and-apartment-command): your apartment's floor at its door (features/quarter-feature.js),
   // only while you hold one, from anywhere (at home too).
@@ -28394,6 +28401,14 @@ function renderHomePanel() {
     places.push({
       id: 'apartment', pic: 'tower', name: apartment.label, sub: apartment.towerLabel || 'Your apartment',
       here: inApartment, action: 'apartment', go: 'Teleport', tip: apartment.tip,
+    });
+  }
+  // Lane treehome1206 (three homes): your treehouse, a picture of its house, its porch one click away.
+  const treehouse = features.query('treehouseShortcut', engine);
+  if (treehouse) {
+    places.push({
+      id: 'treehouse', pic: 'treehouse', name: treehouse.label, sub: treehouse.sub,
+      here: inTreehouse, action: 'treehouse', go: 'Teleport', tip: treehouse.tip,
     });
   }
   // Lane hallsocial1203 (inventions group-hall-social): Go to my hall, your groups' halls online (Teleport home's rules).
@@ -28416,6 +28431,8 @@ function renderHomePanel() {
   // Out in the world with both, the window speaks of both places, not of one home: off your home it is
   // titled "Your places" (at home, still "<Region> home").
   const awayBoth = picker && !place;
+  // Lane treehome1206: the homes you have, named (a house and an apartment keep their old line).
+  const awayLine = HOME_PLACE_TEXT.awayPlaces({ apartment: Boolean(apartment), treehouse: Boolean(treehouse) });
   if (title && picker && !atHome) title.textContent = HOME_PLACE_TEXT.yourPlaces;
   // The actions where they work (at home; Leave apartment in it); with none, no empty box: its visits and
   // unread line goes to the footer.
@@ -28423,20 +28440,21 @@ function renderHomePanel() {
     ? `<button type="button" class="btn-glitch-primary" data-home-action="mail">${unread ? `Open mailbox (${unread})` : 'Open mailbox'}</button>
            <button type="button" data-home-action="${homeState.room === 'interior' ? 'outside' : 'inside'}">${homeState.room === 'interior' ? 'Go outside' : 'Enter house'}</button>
            <button type="button" data-home-action="return">Return to Ur</button>`
-    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>` : '';
+    : inApartment ? `<button type="button" data-home-action="return" title="Out by its door, to ${escapeHtml(hereApartment?.hall || 'the hall')}">Leave apartment</button>`
+      : inTreehouse ? `<button type="button" data-home-action="return" title="${escapeHtml(HOME_PLACE_TEXT.leaveTreehouseTip)}">${HOME_PLACE_TEXT.leaveTreehouseVerb}</button>` : '';
   // The home's visits and unread mail, by the home's actions (its mailbox); none in your apartment,
   // which has no mailbox (an old leftover of #865: "2 unread" beside Leave apartment).
-  const metaLine = inApartment ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
+  const metaLine = inApartment || inTreehouse ? '' : `${homeState.visits} visit${homeState.visits === 1 ? '' : 's'} · ${unread} unread`;
   if (homeMeta && !actions && metaLine) homeMeta.textContent = `${homeMeta.textContent} · ${metaLine}`;
   body.innerHTML = `
     <div class="home-owned-hero" style="--home-accent:${style.accent}">
       <div class="home-owned-mark" aria-hidden="true">⌂</div>
       <div>
-        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : awayBoth ? HOME_PLACE_TEXT.whereTo : `Your ${escapeHtml(style.label)} home`}</h3>
-        <p>${escapeHtml(awayBoth ? HOME_PLACE_TEXT.awayBoth : locationCopy)}</p>
+        <h3>${inApartment ? escapeHtml(hereApartment?.label || apartment?.label || 'Your apartment') : inTreehouse ? escapeHtml(treehouse?.label || HOME_PLACE_TEXT.yourTreehouse) : awayBoth ? HOME_PLACE_TEXT.whereTo : `Your ${escapeHtml(style.label)} home`}</h3>
+        <p>${escapeHtml(awayBoth ? awayLine : locationCopy)}</p>
       </div>
     </div>
-    <div class="home-places" role="list" aria-label="Your places">${places.map((p, i) => placeRow(p, i)).join('')}</div>
+    <div class="home-places" role="list" aria-label="Your places" data-places="${places.length}" style="--home-place-cols:${Math.min(places.length, 4)}">${places.map((p, i) => placeRow(p, i)).join('')}</div>
     ${actions ? `<div class="home-owned-actions">
       ${actions}
       ${metaLine ? `<span class="home-owned-meta">${metaLine}</span>` : ''}
@@ -28447,6 +28465,17 @@ function renderHomePanel() {
     if (slot.dataset.homePlacePic === 'hall') {
       const img = document.createElement('img');
       img.src = 'assets/decos/groddle/community_machine_room_ext.webp';
+      img.alt = '';
+      img.width = 72;
+      img.height = 60;
+      img.style.objectFit = 'contain';
+      slot.append(img);
+      return;
+    }
+    // Lane treehome1206: the treehouse's card shows its house as it hangs on the block (Tiny Speck's door_asset_treehouse_0N).
+    if (slot.dataset.homePlacePic === 'treehouse') {
+      const img = document.createElement('img');
+      img.src = `assets/decos/groddle/${treehouse?.sprite || 'door_asset_treehouse_02'}.webp`;
       img.alt = '';
       img.width = 72;
       img.height = 60;
@@ -28466,6 +28495,7 @@ function renderHomePanel() {
       else if (action === 'outside') await switchHomeRoom('street');
       else if (action === 'mail') openMailboxPanel();
       else if (action === 'apartment') features.query('apartmentShortcutGo', engine);
+      else if (action === 'treehouse') features.query('treehouseShortcutGo', engine);
       else if (action === 'hall') features.query('hallPlaceGo', button.dataset.homeHall, engine);
     });
   });
@@ -29328,13 +29358,17 @@ async function teleportHome({ room = 'street', door = '' } = {}) {
   }
   // #865: your apartment is not home: the trip home starts there too, the apartment its way back.
   if (homePlaceHere() === 'apartment') return teleportHomeFromApartment({ room });
-  if (homeIsInstanced()) return { ok: false, reason: 'already_home' };
+  // Your treehouse (js/treehouse.js, solo test) is a place of its own too, but never a way back: the trip
+  // home leaves by its door, the street there its way back (homeState.returnLocation, set going in).
+  const fromTreehouse = homePlaceHere() === 'treehouse' && homeState.returnLocation?.tsid;
+  if (!fromTreehouse && homeIsInstanced()) return { ok: false, reason: 'already_home' };
   const blocked = homeTripBlock();
   if (blocked) {
     toast(blocked.msg);
     return { ok: false, reason: blocked.reason === 'tutorial' ? 'tutorial' : 'instance' };
   }
   const source = homeTripSource();
+  if (fromTreehouse) features.query('leaveTreehouseForHome', engine);
   // Ticket 57: a stay at home a scene left behind (it leads back home) is over once you teleport.
   if (homeState.inHome) homeState.inHome = false;
   const result = beginHomeVisit(homeState, source);
@@ -29426,6 +29460,9 @@ async function backToApartmentTrip() {
  */
 function homeTripSource() {
   const back = engine.inScene() ? engine.sceneReturnTo : null;
+  // In your treehouse: the street at its door (homeState.returnLocation, its way back since going in).
+  const tree = homePlaceHere() === 'treehouse' ? homeState.returnLocation : null;
+  if (tree?.tsid) return { ...tree, label: tree.label || tree.tsid, hubName: tree.hubName || '' };
   if (back?.tsid) {
     const meta = STREET_INDEX.streets?.[back.tsid];
     return { tsid: back.tsid, label: meta?.label || back.label || back.tsid, hubName: meta?.hubName || '', x: back.x, y: back.y };
@@ -29444,6 +29481,8 @@ async function switchHomeRoom(room) {
   // #865: from your apartment the house and the home street are a trip home (its Go outside led to
   // the home street and left the apartment's way back behind).
   if (homePlaceHere() === 'apartment') return (await teleportHomeFromApartment({ room }))?.ok === true;
+  // Your treehouse likewise (teleportHome leaves by its door's street).
+  if (homePlaceHere() === 'treehouse') return (await teleportHome({ room }))?.ok === true;
   const result = room === 'interior'
     ? enterHomeInterior(homeState)
     : leaveHomeInterior(homeState);
@@ -29506,8 +29545,8 @@ async function returnFromHome() {
 async function returnFromHomeTrip() {
   // #865: home's way back is your apartment (you teleported home from it): back into it.
   if (homePlaceHere() !== 'apartment' && apartmentReturn(homeState)) return backToApartmentTrip();
-  // Out of your apartment by its door (homes-feature): back into its hall, no "Back in Ur".
-  const apartment = currentStreetTsid === HOME_APARTMENT_TSID ? currentStreet?.label || '' : '';
+  // Out of your apartment (or treehouse) by its door (homes-feature): back into its hall or street, no "Back in Ur".
+  const apartment = currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? currentStreet?.label || '' : '';
   const result = endHomeVisit(homeState);
   if (!result.ok) return false;
   const destination = homeReturnDestination(result.returnLocation);
@@ -30890,12 +30929,16 @@ function renderHomeMapCallout(panel) {
   const place = homePlaceHere();
   const atHome = homeState.owned && atHomeProper(place);
   const inApartment = homeState.owned && place === 'apartment';
+  const inTreehouse = homeState.owned && place === 'treehouse';
   if (atHome) {
     box.classList.add('map-home-return');
     title.textContent = 'You are at home';
     detail.textContent = `Return to Ur takes you back to ${homeReturnDestination().label}.`;
   } else if (inApartment) {
     title.textContent = 'You are in your apartment';
+    detail.textContent = 'Teleport home, or leave by its door.';
+  } else if (inTreehouse) {
+    title.textContent = 'You are in your treehouse';
     detail.textContent = 'Teleport home, or leave by its door.';
   } else if (homeState.owned) {
     const style = HOME_STYLES[homeState.style] || HOME_STYLES.meadow;
@@ -30943,6 +30986,9 @@ function renderHomeMapCallout(panel) {
   // Not in the apartment itself: the place you are in is no trip (#865).
   const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
   if (apartment && !inApartment) actions.append(mapApartmentButton(apartment));
+  // Lane treehome1206: and your treehouse's porch, under the same rules (not from inside it).
+  const treehouse = homeState.owned ? features.query('treehouseShortcut', engine) : null;
+  if (treehouse && !inTreehouse) actions.append(mapTreehouseButton(treehouse));
   box.append(copy, actions);
   const card = panel.querySelector('.map-card');
   const mapCanvas = panel.querySelector('.map-canvas');
@@ -30965,6 +31011,21 @@ function mapApartmentButton(apartment) {
   return button;
 }
 
+/** Lane treehome1206: the Map home card's treehouse button (homeShortcutsChanged redraws it in place). */
+function mapTreehouseButton(treehouse) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'content-action-btn';
+  button.textContent = treehouse.label;
+  button.title = treehouse.tip;
+  button.dataset.mapHomeTreehouse = '1';
+  button.addEventListener('click', () => {
+    closeMap();
+    features.query('treehouseShortcutGo', engine);
+  });
+  return button;
+}
+
 /**
  * Online the site says which apartment you hold after the Home window or the Map has opened
  * (features/quarter-feature.js askHeld): the window draws again, the Map card's button in place.
@@ -30975,8 +31036,11 @@ function homeShortcutsChangedNow() {
   const actions = panel && !panel.hidden ? panel.querySelector('.map-home-card .map-home-actions') : null;
   if (!actions) return;
   actions.querySelector('[data-map-home-apartment]')?.remove();
+  actions.querySelector('[data-map-home-treehouse]')?.remove();
   const apartment = homeState.owned ? features.query('apartmentShortcut', engine) : null;
   if (apartment && homePlaceHere() !== 'apartment') actions.append(mapApartmentButton(apartment));
+  const treehouse = homeState.owned ? features.query('treehouseShortcut', engine) : null;
+  if (treehouse && homePlaceHere() !== 'treehouse') actions.append(mapTreehouseButton(treehouse));
 }
 
 /**
@@ -40810,7 +40874,7 @@ async function main() {
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (new URLSearchParams(location.search).has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=2db942ab').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
+    import('./js/garden-talk-qa.js?v=7586b362').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.

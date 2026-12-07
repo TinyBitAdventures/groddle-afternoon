@@ -43,7 +43,7 @@ import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
 import { loadRecipeCatalogFromFile } from '../public/js/making.js?v=4c92a4b1';
 import { SHRINE_ITEM_BASE_COSTS, donationValueFor, giantForStreet } from '../public/js/shrines.js?v=727ff2ab';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4fd24b95';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=ddaa9618';
 import { placementRequests } from './build-realtime-objects.mjs';
 import { streetIsRookable } from '../public/js/rook-attack.js?v=674f2ad0';
 import { rebuiltRoomEcology } from '../public/js/rebuilt-rooms.js?v=5ef5618f';

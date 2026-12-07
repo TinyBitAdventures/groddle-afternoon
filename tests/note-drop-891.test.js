@@ -18,9 +18,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=4fd24b95';
-import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=51b1bc94';
-import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=8b3b438a';
+import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=ddaa9618';
+import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=bdcea395';
+import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=fa41adc3';
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=ce3eea6e';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
 import { NOTE_TEXT, noteView } from '../public/js/street-furniture.js?v=a1226fa6';

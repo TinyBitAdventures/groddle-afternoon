@@ -11,8 +11,8 @@
 import { describe, it, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=a0f4449d';
-import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=4fd24b95';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=484ee828';
+import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=ddaa9618';
 import { WORLD_DROP_RULES, dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
 import { CHOICE_MS, chooseTool, clearToolChoice, peekToolChoice, takeToolChoice } from '../public/js/tool-choice.js?v=e0dcb60e';
 import { PACK_TOOL_TEXT, nodesFor, packToolButtons, packToolCondition, planPackToolVerb } from '../public/js/pack-tool-verbs.js?v=479afbd9';

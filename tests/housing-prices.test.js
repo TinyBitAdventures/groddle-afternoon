@@ -547,18 +547,18 @@ describe('the site keeps one of each, and moves live\'s table to it (Quarter::mi
     assert.equal(r.purse955, 16000);
   });
 
-  it('the block route: `mine` the block\'s kind, `held` both; the home street\'s arm the Quarter lot only, never an apartment (#854)', () => {
+  it('the block route: `mine` the block\'s kind, `held` every kind (a treehouse too, 2026-12-06); the home street\'s arm the Quarter lot only, never an apartment (#854)', () => {
     // A Quarter lot's `mine` names whether the owner's house style is the lot's house (Austin 2026-12-05); an apartment's not.
     assert.deepEqual(r.blockMine.lotBlock, { street: 'GQRMM1100BLOCK1', lot: 1105, paid: 0, homeHouse: false });
     assert.deepEqual(r.blockMine.aptFloor, { street: 'GDOBRNDMU2V2Q34', lot: 210, paid: 1500 });
-    assert.deepEqual(Object.keys(r.blockMine.held), ['lot', 'apartment']);
+    assert.deepEqual(Object.keys(r.blockMine.held), ['lot', 'apartment', 'treehouse']);
     assert.deepEqual(r.homeStreetArm, { street: 'GQRMM1100BLOCK1', lot: 1105 });
     assert.deepEqual(r.armOnlyLot, { street: 'GQRMM1100BLOCK1', lot: 1135 });
     // Austin 2026-12-01 (#854): "the apartment should never be listed on a quarter lot sign".
     assert.equal(r.armOnlyApartment, null, 'an apartment alone: no arm');
     // The one-of-each checks still see the apartment (block's `held`, not Quarter::held).
     assert.equal(r.blockOnlyApartment.mine, null, 'no lot on a lot block');
-    assert.deepEqual(r.blockOnlyApartment.held, { lot: null, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: 0 } });
+    assert.deepEqual(r.blockOnlyApartment.held, { lot: null, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: 0 }, treehouse: null });
   });
 
   it('giving up one keeps the other: by the street the server names, by kind; two held and neither named is refused', () => {

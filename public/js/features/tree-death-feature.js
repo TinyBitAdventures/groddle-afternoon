@@ -66,8 +66,8 @@
  * treeGuilt, treeDeaths, treePoisonAutoplay.
  */
 
-import { copyFromLedger, keepsCopies } from '../copy-charges.js?v=dc3ee738';
-import { migrateClassValue } from '../tools.js?v=4fd24b95';
+import { copyFromLedger, keepsCopies } from '../copy-charges.js?v=b98b9fb9';
+import { migrateClassValue } from '../tools.js?v=ddaa9618';
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=3be7988a';
 import { moodMax, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { plantChoices } from '../patches.js?v=0b365984';

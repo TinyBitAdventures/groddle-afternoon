@@ -99,8 +99,8 @@ describe('apartment keys: the rules (js/neighbours-mp.js)', () => {
   it('keys an apartment cabinet past every Tower floor, as the site and the server do', () => {
     assert.equal(APARTMENT_BOX_UID_BASE, 100000000);
     assert.equal(boxSiteUid(5, null, { apartment: true }), 100000005);
-    assert.deepEqual(boxPlaceOf(100000005), { tower: null, apartment: true, id: 5 });
-    assert.deepEqual(boxPlaceOf(5), { tower: null, apartment: false, id: 5 });
+    assert.deepEqual(boxPlaceOf(100000005), { tower: null, apartment: true, treehouse: false, id: 5 });
+    assert.deepEqual(boxPlaceOf(5), { tower: null, apartment: false, treehouse: false, id: 5 });
     assert.equal(boxSiteUid(5), 5);
   });
 });

@@ -32,7 +32,7 @@ import * as summers from '../public/js/summers-day.js?v=43a24cfc';
 import * as greedy from '../public/js/greedy-street-spirit.js?v=b0ce2437';
 import * as winter from '../public/js/winter-walk.js?v=2d2b2bac';
 import * as eesti from '../public/js/de-embiggenify.js?v=e4e87b16';
-import * as rook from '../public/js/rook-woods.js?v=b49398d0';
+import * as rook from '../public/js/rook-woods.js?v=629218c4';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GAME = readFileSync(join(ROOT, 'public/game.js'), 'utf8');

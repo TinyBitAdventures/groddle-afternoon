@@ -15,7 +15,7 @@ import { join } from 'node:path';
 
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=70ed2d4e';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 
 const root = join(import.meta.dirname, '..');
 const ORB = join(root, '../glitch-GameServerJS/items/focusing_orb.js');

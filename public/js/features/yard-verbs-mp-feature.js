@@ -88,7 +88,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=0b365984';
+import { performPlotVerb, plotArtPath, plotLabel, plotStatusLabel, plotVerbs } from '../patches.js?v=de6e5902';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=528f6fef';
@@ -128,8 +128,8 @@ import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=3be7988a';
-import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=4b23301a';
-import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=a0f4449d';
+import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=67e4ac1c';
+import { getResourceNodeDef, regrowDelayMs } from '../resource-nodes.js?v=484ee828';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { rockReady, treeReady } from '../street-objects.js?v=6e0f5f6e';
 import { quoteTrantCare } from '../trant-care.js?v=3990004c';

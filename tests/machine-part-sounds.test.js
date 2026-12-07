@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import {
   MACHINE_ASSEMBLIES,
   MACHINE_IDS,
@@ -23,7 +23,7 @@ import {
   machineWorkSounds,
   startAssembly,
   startDisassembly,
-} from '../public/js/machines.js?v=17f9b9ce';
+} from '../public/js/machines.js?v=09820459';
 import { resolveSound } from '../public/js/sound-board.js?v=0cf77e29';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=ea42dcfc';

@@ -96,11 +96,11 @@ import {
 import { ROCK_CATALOG } from '../public/js/mining.js?v=4b23301a';
 import { MEGA_ROCK_CHANCE, MEGA_ROCK_CHUNKS } from '../public/js/imagination-effects.js?v=0731ad34';
 import { ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
-import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=a0f4449d';
+import { RESOURCE_NODE_CATALOG, RESOURCE_SKILL_PACKAGES } from '../public/js/resource-nodes.js?v=484ee828';
 import { ARBOROLOGY_HARVEST, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
-import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=3990004c';
-import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=528f6fef';
-import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=a507dfe1';
+import { TRANT_CARE_PACKAGES } from '../public/js/trant-care.js?v=49394d19';
+import { WOOD_TREE_MATURITY_MAP } from '../public/js/woodcutting.js?v=e1b71bc0';
+import { ANIMAL_KINSHIP_PACKAGES } from '../public/js/animal-kinship.js?v=fe34691c';
 import { locationIsDepressing } from '../public/js/animal-mood.js?v=c8cc8797';
 import { resourcePlacementGroups, resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=87451eec';
 import { soilCountsForStreet, soilPlacementGroups } from '../public/js/features/patches-feature.js?v=b8f8a195';

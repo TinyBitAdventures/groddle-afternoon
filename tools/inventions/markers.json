@@ -502,8 +502,10 @@
   "public/js/features/balcony-jump-feature.js": {
     "invented: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off a flat house": "rooftop-jump-off",
     "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "invented: player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge",
     "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
-    "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off"
+    "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off",
+    "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -561,6 +563,10 @@
   },
   "public/js/features/find-sellers-feature.js": {
     "ours: * - Any other item: the window's search (ours; Glitch's card opened on any item, from a store,": "find-sellers-window"
+  },
+  "public/js/features/gazette-feature.js": {
+    "invented: (ours; rules, spots and words in js/gazette.js; inventions:": "treehouse-gazette",
+    "ours: * The Groddle Gazette in the world (ours; rules, spots and words in js/gazette.js;": "treehouse-gazette"
   },
   "public/js/features/giant-icons-feature.js": {
     "ours: // ours: a placed Icon is kept in your own save, so": "ours-giant-icons",
@@ -659,6 +665,7 @@
     "ours: * #730 (G1333, Austin 2026-11-26): ours. While a machine is dragged, a faint mark at": "machine-stand-spot",
     "ours: * Ours: a cultivation dragged over ground it can't go": "cultivate-drag-pin-and-reason",
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
+    "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
     "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
@@ -1016,6 +1023,11 @@
     "ours: gives back when the apartment is given up (ours;": "apartment-balcony",
     "remake-own: * Day too (G982, the remake's own rule: inventions register": "pot-luck-pumpkin-seeds",
     "remake-own: every dry plot in the bed with the can: the remake's own Water all (Glitch's beds had": "ours-garden-water-all"
+  },
+  "public/js/gazette.js": {
+    "invented: to look for the location of the random paper\"; inventions: treehouse-gazette). Glitch": "treehouse-gazette",
+    "ours: * The Groddle Gazette (ours; Austin 2026-12-06: \"the random paper to": "treehouse-gazette",
+    "remake-own: its Realty pages and had no paper; this is the remake's own. PURE (no DOM, no": "treehouse-gazette"
   },
   "public/js/gem-hints.js": {
     "remake-own: * These words are the remake's own (the original had no such hint). They hold for": "gem-hints"
@@ -1408,6 +1420,7 @@
     "ours: \"apartment\". The place choice and its labels are ours (one keyring, two": "apartment-keys",
     "ours: * both are shown, locked to the owner. Ours: the second were not locked in the original": "ours-neighbours",
     "ours: * on their home street to do that.\" Ours (Glitch had no pass: pols_canEnter read the": "visit-pass-renewal",
+    "ours: /** Ours: let in at a treehouse door (the realtime": "treehouse-online",
     "ours: // Ours, plain words: the door, the way back, being": "ours-neighbours",
     "ours: // Ours: no friends to give a key to, nothing": "ours-neighbours",
     "ours: // Ours: the owner gave the apartment up (inc_pols.js": "apartment-keys",
@@ -2115,7 +2128,8 @@
   },
   "public/js/tools.js": {
     "ours: * Ours: a whole Tinkertool dropped onto a broken one": "ours-tools",
-    "ours: // Lane hallbooks1203 (ours, js/books.js): a Book keeps its title and pages,": "hall-books"
+    "ours: // Lane hallbooks1203 (ours, js/books.js): a Book keeps its title and pages,": "hall-books",
+    "ours: // Lane treehome1206 (ours, js/gazette.js): a Groddle Gazette keeps the": "treehouse-gazette"
   },
   "public/js/tower-challenge-rooms.js": {
     "no-source: size: 'Remake: 2600 wide, 2100 above y 0 (no source bounds survive); the archived arrival y -1701": "ours-tower-challenge-rooms"
@@ -2131,6 +2145,27 @@
     "ours: // Ours.": "ours-trade",
     "ours: players read, from the source (file:line) or ours where it had none.": "ours-trade",
     "ours: settling: 'Finishing the trade...', // ours (G335: the site's ledger is moving both": "remake-copy"
+  },
+  "public/js/treehouse-listing.js": {
+    "invented: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing",
+    "ours: * Today's treehouse listing (ours; Austin 2026-12-06: \"Daily listings that each": "treehouse-daily-listing",
+    "remake-own: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing"
+  },
+  "public/js/treehouse-quarter.js": {
+    "glitch-had-none: * to the forest floor (Glitch had no fall damage). Its one signpost leads back to": "treehouse-porch-drop",
+    "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",
+    "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
+  },
+  "public/js/treehouse.js": {
+    "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",
+    "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
+    "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
+    "ours: * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way": "treehouse-quarter-street",
+    "ours: // Online and for sale (2026-12-06; ours unless": "treehouse-online",
+    "ours: 2026-12-06: \"A price around 2,000 currants\"; ours, Glitch's was 4,000), written into": "treehouse-online",
+    "ours: The words (ours).": "treehouse-room",
+    "ours: allows player to walk/jump out of the tree.\"; ours,": "treehouse-back-ledge",
+    "remake-own: * The remake's own (inventions: treehouse-room,": "treehouse-room"
   },
   "public/js/trophy-case-styles.js": {
     "glitch-had-none: The made trophy case's class (ours: Glitch had no made case).": "trophy-case-recipe",

@@ -35,7 +35,7 @@ import { supplyFeature } from '../public/js/features/supply-feature.js?v=b7040d3
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=ea6901c3';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=6c71b2ad';
 import { addItem, countItem } from '../public/js/inventory.js?v=3be7988a';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const PIT = 'engineering_assemble_machine';

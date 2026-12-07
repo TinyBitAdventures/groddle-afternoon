@@ -48,7 +48,7 @@ import {
 } from '../public/js/potions.js?v=4f4c996d';
 import { potionsFeature, usePotionNow, munchRug, shakeFavor } from '../public/js/features/potions-feature.js?v=0261e2e1';
 import { BUFF_ICONS } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=0b365984';
+import { createPlot, growTree, tickPlot, trantsformPlotTree, normalizePlot } from '../public/js/patches.js?v=de6e5902';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=dc0caf9e';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=08583f37';

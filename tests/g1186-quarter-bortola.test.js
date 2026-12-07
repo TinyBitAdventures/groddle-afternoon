@@ -328,7 +328,8 @@ describe('the second quarter is data: the server and site name no block', () => 
   it('the server\'s data lists Mien Evoke Quarter\'s block from the street JSON', () => {
     const data = quartersData();
     assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Mien Evoke Quarter, 1100 block', kind: 'lot', lots: blockLots(BLOCK) });
-    assert.deepEqual(Object.keys(data.streets), QUARTER_BLOCKS.map((b) => b.tsid).sort());
+    // + Doon Way Treehouses' block (js/treehouse.js, 2026-12-06: kind treehouse, not one of QUARTERS).
+    assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1'].sort());
     if (HAS_SERVER) {
       assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');
       assert.doesNotMatch(readFileSync(serverPath('quarter.go'), 'utf8'), /GQRM[EM]\d/);

@@ -28,7 +28,7 @@ import { execFileSync } from 'node:child_process';
 
 import { applyYardAct, gameDayStart, normalizeYardView, turnVisitorTreeDay, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=51831cde';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
-import { quoteTrantCare } from '../public/js/trant-care.js?v=3990004c';
+import { quoteTrantCare } from '../public/js/trant-care.js?v=49394d19';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

@@ -114,7 +114,8 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=aa40e008';
+} from '../quarter.js?v=066b6528';
+import { isTreehouseBlock } from '../treehouse.js?v=e42bee71';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -691,6 +692,9 @@ function ensureOnline(engine) {
     if (lotsKey(next) !== lotsKey(lots)) refresh(engine, { force: true });
   });
   const answered = (msg) => {
+    // On a treehouse block a claim or sale is the treehouse's (features/treehouse-feature.js), answered on the
+    // same kinds: not this feature's unless it asked.
+    if (!pending && isTreehouseBlock(engine.street?.tsid)) return;
     const street = pendingStreet || engine.street?.tsid;
     pending = '';
     pendingStreet = '';

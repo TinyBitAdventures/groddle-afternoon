@@ -51,8 +51,8 @@ import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=f11bfe64';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=9add268f';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=0f716036';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, lastCopyPoints, pickToolCopies, receiveToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=1392d0df';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=6874d042';
 import { homesFeature } from './homes-feature.js?v=6c71b2ad';
@@ -88,7 +88,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayCopies,
-} from '../home-storage.js?v=8b3b438a';
+} from '../home-storage.js?v=fa41adc3';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -208,6 +208,8 @@ function where(engine) {
   const vs = visit ? readVisitScene(engine.streetTsid) : null;
   // Apartment keys (2026-11-30): and the owner's apartment, whose cabinets its key-holders open.
   if (visit?.apartment) return vs?.owner === visit.owner && vs.room === 'apartment' ? 'visit' : '';
+  // Treehouses online (2026-12-06): and the owner's treehouse, whose cabinets the house's key-holders open.
+  if (visit?.treehouse) return vs?.owner === visit.owner && vs.room === 'treehouse' ? 'visit' : '';
   if (visit && vs?.owner === visit.owner && ((visit.tower == null && vs.room === 'interior' && !vs.floor) || (visit.tower != null && vs.room === 'tower' && vs.floor === visit.tower))) return 'visit';
   if (!engine.homeContext?.()?.inHome) return '';
   const st = homesFeature._state?.();
@@ -217,7 +219,7 @@ function where(engine) {
 
 /** A visited room whose storage the visitor reaches: the house's ground floor, or a built Tower floor (not the one going up). */
 function visitPlace(info) {
-  if (info?.room === 'apartment') return true;
+  if (info?.room === 'apartment' || info?.room === 'treehouse') return true;
   if (info?.room === 'interior') return !(Number(info.floor) > 0);
   return info?.room === 'tower' && info.construction !== true && Number.isInteger(Number(info.floor)) && Number(info.floor) >= 0;
 }
@@ -234,10 +236,10 @@ function ownState() {
 /** My box's uid at the site and the server (home-storage.js boxSiteUid). */
 const ownUid = (id) => boxSiteUid(id, ownState().tower);
 /** A visited box's uid at the site and the server, and back from theirs to the piece here (-1: not this room's). */
-const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true });
+const visitUid = (id) => boxSiteUid(id, visit?.tower ?? null, { apartment: visit?.apartment === true, treehouse: visit?.treehouse === true });
 function visitLocal(uid) {
   const p = boxPlaceOf(uid);
-  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) ? p.id : -1;
+  return p.tower === (visit?.tower ?? null) && p.apartment === (visit?.apartment === true) && p.treehouse === (visit?.treehouse === true) ? p.id : -1;
 }
 
 function ownRow(uid) {
@@ -341,7 +343,7 @@ function draw(engine) {
     if (isTrophyCaseClass(row.classTsid)) e.trophies = drawCaseTrophies(engine, row, x, y, bw, h);
     // A visitor who holds no key sees a cabinet but can't select it (isSelectable: isOwner).
     // In the apartment its key opens the cabinets (visit.key is the apartment's there); its boxes sell to nobody.
-    const selectable = !editing && (owner || (isSdbClass(row.classTsid) && !visit?.apartment) || (visit?.key && visit.tower == null));
+    const selectable = !editing && (owner || (isSdbClass(row.classTsid) && !visit?.apartment && !visit?.treehouse) || (visit?.key && visit.tower == null));
     // G683: a trophy case only its owner arranges (bag_trophycase_base isOwner, no key).
     if (selectable && (owner || !isTrophyCaseClass(row.classTsid))) {
       const box = new PIXI.Container();
@@ -564,7 +566,8 @@ function applyOwnerOps(engine, ops) {
     // A Tower floor's box (boxPlaceOf): that floor's own room; with none kept, the pack (applyOwnerOp).
     const place = boxPlaceOf(raw.uid);
     // Apartment keys: a key-holder's move on a cabinet in my apartment (homes-feature aptDecor).
-    const room = place.apartment ? st?.aptDecor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
+    // And in my treehouse (homes-feature treeDecor), a key-holder of the house's.
+    const room = place.treehouse ? st?.treeDecor || null : place.apartment ? st?.aptDecor || null : place.tower == null ? ground : st?.towerDecor?.[place.tower] || null;
     const left = applyOwnerOp(room, { kind: raw.kind, uid: place.id, classTsid: cls, n: raw.n, slot: Number.isInteger(raw.slot) ? raw.slot : null }, { max: stackmax });
     if (left.take) removeItem(engine.inv, cls, Math.min(left.take, countItem(engine.inv, cls)));
     if (left.give) {
@@ -612,7 +615,7 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
   win = { kind: 'cabinet', uid: row.id, owner, slots, cls: row.classTsid, handle: null };
   const handle = openCabinetWindow({
     title: cabinetTitle(row),
-    sub: owner ? `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : 'house'}` : T.slots(d.capacity),
+    sub: owner ? `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : visit?.treehouse ? 'treehouse' : 'house'}` : T.slots(d.capacity),
     // The styled frame, as the title names it (CabinetDialog.as 276 draws the cabinet's own swf_url).
     art: pieceArt(row.classTsid, row.upgradeId)?.path || '',
     cols: d.cols,
@@ -1504,7 +1507,7 @@ export const homeStorageFeature = {
     }
     const tower = info.room === 'tower';
     // Apartment keys: in the apartment `key` is its key (neighbours-mp-feature passes visit.aptKey).
-    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [], data: null };
+    visit = { owner: Number(info.owner), name: String(info.name || ''), key: info.key === true, tower: tower ? Number(info.floor) : null, apartment: info.room === 'apartment', treehouse: info.room === 'treehouse', roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [], data: null };
     drawnKey = '';
     refreshVisit(engine);
     return null;

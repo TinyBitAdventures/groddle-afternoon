@@ -15,7 +15,7 @@ import '../public/js/features/index.js?v=5bf78b5f'; // the item catalog (the Gre
 import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=c80656a8';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=8b3b438a';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4fd24b95';
+import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=ddaa9618';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

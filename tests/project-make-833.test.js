@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f2d79b3b';
 import { backToLabel } from '../public/js/make-ingredients.js?v=e7dd5d0d';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

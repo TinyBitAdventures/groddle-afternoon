@@ -33,10 +33,10 @@ import { requireServer, serverPath } from './repos.mjs';
 
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=27d96846';
 import { streetWidth } from '../public/js/street-model.js?v=c2032552';
-import { entranceScreenX } from '../public/js/features/foxes-feature.js?v=fb37c2f7';
-import { preserveLayout } from '../public/js/foxes.js?v=e29fd5b2';
-import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=e29fd5b2';
-import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=445b6cfa';
+import { entranceScreenX } from '../public/js/features/foxes-feature.js?v=bccae29a';
+import { preserveLayout } from '../public/js/foxes.js?v=1d2f3de6';
+import { FOX_TEXT, FOX_TIMING } from '../public/js/foxes.js?v=1d2f3de6';
+import { FOX_LEAVE_MS, FOX_PLAYERS_PER_FOX } from '../public/js/foxes-mp.js?v=68f18e5a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outPath = serverPath('data', 'foxes.json');

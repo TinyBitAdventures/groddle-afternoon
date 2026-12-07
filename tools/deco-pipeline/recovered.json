@@ -1616,6 +1616,206 @@
    ],
    "png_sha": "49231a347ba97c2d"
   },
+  "door_asset_treehouse_01": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_01",
+   "swf_sha": "915c94cb65e13b45",
+   "stage": [
+    314.15,
+    289.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf01 on its trunk (js/treehouse.js)",
+   "png": [
+    629,
+    579
+   ],
+   "png_sha": "a4c4f227b45a187e"
+  },
+  "door_asset_treehouse_02": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_02",
+   "swf_sha": "1ef5bce100950058",
+   "stage": [
+    321.3,
+    380.45
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf02 on its trunk (js/treehouse.js)",
+   "png": [
+    643,
+    761
+   ],
+   "png_sha": "c309431387b0d26a"
+  },
+  "door_asset_treehouse_03": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_03",
+   "swf_sha": "f06112a2bcc9e3a2",
+   "stage": [
+    314.15,
+    323.9
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf03 on its trunk (js/treehouse.js)",
+   "png": [
+    629,
+    648
+   ],
+   "png_sha": "590caeddf9f71ed2"
+  },
+  "door_asset_treehouse_04": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_04",
+   "swf_sha": "33a280ad05b17af5",
+   "stage": [
+    314.15,
+    290.5
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf04 on its trunk (js/treehouse.js)",
+   "png": [
+    629,
+    581
+   ],
+   "png_sha": "d938d8773d72c24b"
+  },
+  "door_asset_treehouse_05": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_05",
+   "swf_sha": "93e38714b3a14080",
+   "stage": [
+    314.15,
+    382.05
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf05 on its trunk (js/treehouse.js)",
+   "png": [
+    629,
+    765
+   ],
+   "png_sha": "fb60273cb0e9dddc"
+  },
+  "door_asset_treehouse_06": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_06",
+   "swf_sha": "b2231061645f2b70",
+   "stage": [
+    314.15,
+    339.55
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf06 on its trunk (js/treehouse.js)",
+   "png": [
+    629,
+    680
+   ],
+   "png_sha": "452777d0e92706ed"
+  },
+  "door_asset_treehouse_07": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_07",
+   "swf_sha": "f8dfca533c55d518",
+   "stage": [
+    429.0,
+    347.6
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf07 on its trunk (js/treehouse.js)",
+   "png": [
+    858,
+    696
+   ],
+   "png_sha": "63b3be7d6897a6f6"
+  },
+  "door_asset_treehouse_08": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_08",
+   "swf_sha": "e8355c4d3bb9f1fc",
+   "stage": [
+    428.25,
+    342.15
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf08 on its trunk (js/treehouse.js)",
+   "png": [
+    857,
+    685
+   ],
+   "png_sha": "08178e3254bb379b"
+  },
+  "door_asset_treehouse_09": {
+   "swf": "bundle:pol_ext_forest.swf#door_asset_treehouse_09",
+   "swf_sha": "97708392425ab151",
+   "stage": [
+    428.25,
+    373.25
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "treehouse gf09 on its trunk (js/treehouse.js)",
+   "png": [
+    857,
+    747
+   ],
+   "png_sha": "a1a797b93c55d357"
+  },
+  "door_asset_treehouse_interior": {
+   "swf": "bundle:groddle1.swf#door_asset_treehouse_interior",
+   "swf_sha": "69224f0c63708f84",
+   "stage": [
+    150.7,
+    220.35
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the treehouse room's door out (js/treehouse.js)",
+   "png": [
+    302,
+    441
+   ],
+   "png_sha": "ad55b4aab1f22be8"
+  },
   "door_asset_woodtreedoor_01a_et1": {
    "swf": "bundle:enchant_tree.swf#door_asset_woodtreedoor_01a_et1",
    "swf_sha": "58a4d560e0534d89",
@@ -5335,6 +5535,26 @@
     202
    ],
    "png_sha": "132693aeddd9822b"
+  },
+  "treehouse_interior_01": {
+   "swf": "bundle:pol_int_forest.swf#treehouse_interior_01",
+   "swf_sha": "dc4163fa056ac368",
+   "stage": [
+    1352.6,
+    736.95
+   ],
+   "root_frames": 1,
+   "sprite_frames": 1,
+   "frame": 1,
+   "variants_differ": [],
+   "placed": 0,
+   "streets": 0,
+   "scene": "the treehouse room: the round log room, its deck and the shelf under it (js/treehouse.js)",
+   "png": [
+    2706,
+    1474
+   ],
+   "png_sha": "7d2c7d5de290fb7d"
   },
   "ug_boulders1": {
    "swf": "bundle:corey3.swf#ug_boulders1",

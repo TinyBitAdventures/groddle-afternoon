@@ -16,7 +16,7 @@
  */
 
 import { addItem, countItem, ensureItem } from './inventory.js?v=3be7988a';
-import { canUseTool, useToolCondition } from './tools.js?v=4fd24b95';
+import { canUseTool, useToolCondition } from './tools.js?v=ddaa9618';
 import { foxBrushingCard, scaledToolWear } from './imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
 import { loseEnergy } from './metabolics.js?v=48f784bf';

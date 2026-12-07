@@ -21,7 +21,7 @@ import { CULTIVATION_REWARDS_CAP, imgRewards, imgRewardLine } from '../public/js
 import { DROP_TEXT, eatenStack, normalizeGroundStack, pigAnimalKey } from '../public/js/drops-mp.js?v=c7521e7f';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=f5acf2aa';
 import { GAME_DAY_MS, GAME_EPOCH_MS, getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
-import { normalizeToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { normalizeToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

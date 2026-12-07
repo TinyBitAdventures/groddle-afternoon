@@ -1,0 +1,290 @@
+/**
+ * Doon Way Treehouses: the treehouse quarter, up in the trees (Austin 2026-12-05, round 2: "Looks like the
+ * tree house is on the ground. Shouldn't it be up in the trees? Or maybe a quarter entrance from the public
+ * street to a level with a bunch of houses in trees." and "Can we walk out of the treehouse and fall down?").
+ * A solo test only, like the treehouse itself (features/treehouse-feature.js: the street is registered and
+ * its signpost drawn on a solo page with a treehouse link or a test treehouse, never online). PURE.
+ *
+ * What Glitch had: treehouses stood on Groddle Forest's quarter streets, made at run time from templates
+ * (groups/quarter.js; inc_data_pols_prod.js gf01-gf09 "GF Quarter LHang/RHang/Ground"), and Realty listed
+ * them by quarter (Doon Way's among them, 2011-10-01); no quarter street or template survives. The
+ * editor's two treehouse markers (groddle1 treehouse_marker_1.swf and _2.swf, outlines only) mark a lot
+ * as a hanging house with its branch going into a trunk on one side, or a house on its own roots.
+ *
+ * Ours (inventions: treehouse-quarter-street, treehouse-canopy-platforms): the street and its layout. Doon
+ * Way's own sky, hills and forest floor (CC0, locations-xml.zip) with its tall trees left out of the
+ * middleground and foreground, and at each lot one of Tiny Speck's tall pines (tree_coniferous_fg_1) whose
+ * trunk runs through the hanging house's own trunk piece, the house on a porch of branch boards
+ * (platform_branch_boards_01_g1) high in it, the walk line along the boards' top, and a vine
+ * (ladder_vine_1) from the forest floor up to the porch's open end. Walk off a porch's end and you drop
+ * to the forest floor (Glitch had no fall damage). Its one signpost leads back to Doon Way, and Doon
+ * Way's own, beside where the test door stood, leads here.
+ */
+
+import { TREEHOUSE_BLOCKS, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=e42bee71';
+
+export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
+
+/**
+ * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
+ * measured on the 2x renders): `doorX` the door's middle, `sill` the door's foot (the porch is laid
+ * there), `trunkX` the middle of the trunk piece drawn into the art (LHang: on its right; RHang: left).
+ */
+export const HANG_ART = Object.freeze({
+  gf01: Object.freeze({ doorX: 0.32, sill: 0.88, trunkX: 0.93 }),
+  gf02: Object.freeze({ doorX: 0.35, sill: 0.66, trunkX: 0.93 }),
+  gf03: Object.freeze({ doorX: 0.33, sill: 0.92, trunkX: 0.93 }),
+  gf04: Object.freeze({ doorX: 0.57, sill: 0.90, trunkX: 0.06 }),
+  gf05: Object.freeze({ doorX: 0.60, sill: 0.96, trunkX: 0.06 }),
+  gf06: Object.freeze({ doorX: 0.52, sill: 0.90, trunkX: 0.06 }),
+});
+
+/** The pieces (Tiny Speck's, CC0) and their drawn sizes (world px). */
+export const QUARTER_ART = Object.freeze({
+  pine: Object.freeze({ sprite: 'tree_coniferous_fg_1', w: 633, h: 1406, trunkX: 0.47 }),
+  porch: Object.freeze({ sprite: 'platform_branch_boards_01_g1', w: 596, h: 184 }),
+  vine: Object.freeze({ sprite: 'ladder_vine_1', w: 72, h: 477 }),
+});
+
+/**
+ * The porch's walk line over its boards (js/treehouse.js TREEHOUSE_PORCH_LINE, shared with the treehouse's
+ * back ledge): [fx, px above the deco's foot]. Its middle is the highest, where the door stands; both ends
+ * fall away, the open one to a drop.
+ */
+export const PORCH_LINE = TREEHOUSE_PORCH_LINE;
+
+/**
+ * How far the porch's walk line dips in front of the door (Austin 2026-12-06: "he walks too high" at the door;
+ * the boards' top under the house stands about 12 px over the drawn door's foot): [fx, px lower]. The boards'
+ * deco and the house stay put; only where you stand moves, and the door's own spot with it.
+ */
+export const PORCH_DOOR_DIP = Object.freeze([[0.35, 6], [0.45, 14], [0.55, 6]]);
+
+/** How high the porches stand over the forest floor (the door's sill, world px). */
+export const PORCH_RISE = 400;
+
+/** The tall trees the street's middleground and foreground leave out (the lots' pines stand there instead). */
+export const DROPPED_TREES = Object.freeze(['tree_coniferous_fg_1', 'tree_coniferous_fg_2', 'tree_bare_tall_1', 'tree_bare_thin_1', 'tree_coniferous_bare_1', 'pinecluster_mask_1']);
+
+const r = Math.round;
+
+/** The floor's y under street x (the lowest walk line there: the ground), or null. PURE. */
+export function floorYAt(platforms, x) {
+  let best = null;
+  for (const p of platforms || []) {
+    const a = Math.min(p.x1, p.x2);
+    const b = Math.max(p.x1, p.x2);
+    if (x < a || x > b) continue;
+    const y = b === a ? (p.y1 + p.y2) / 2 : p.y1 + ((x - p.x1) / (p.x2 - p.x1)) * (p.y2 - p.y1);
+    if (best == null || y > best) best = y;
+  }
+  return best == null ? null : r(best);
+}
+
+/**
+ * One lot laid out (street px): the house (bottom-centre x, y), its door, its porch deco and walk line,
+ * the pine through its trunk piece and the vine up to the porch's open end (away from the trunk).
+ * `floorY` the forest floor under the lot. PURE.
+ */
+export function lotLayout({ lot, x, style }, floorY) {
+  const st = TREEHOUSE_STYLES[style];
+  const art = HANG_ART[style];
+  if (!st || !art || !Number.isFinite(floorY)) return null;
+  const sill = floorY - PORCH_RISE;
+  // The house: its door's middle at the lot's x, its sill on the porch's highest point.
+  const houseX = r(x + (0.5 - art.doorX) * st.w);
+  const houseY = r(sill + (1 - art.sill) * st.h);
+  const trunkX = r(houseX + (art.trunkX - 0.5) * st.w);
+  const trunkRight = trunkX > x;
+  // The porch: its highest point (fx 0.45) under the door, running out away from the trunk.
+  const P = QUARTER_ART.porch;
+  const top = Math.max(...PORCH_LINE.map(([, up]) => up));
+  const porchX = r(x - (0.45 - 0.5) * P.w);
+  const porchY = sill + top;
+  const dip = (fx) => PORCH_DOOR_DIP.find(([f]) => f === fx)?.[1] || 0;
+  const line = PORCH_LINE.map(([fx, up]) => ({ x: r(porchX + (fx - 0.5) * P.w), y: porchY - up + dip(fx) }));
+  // The open end: the end away from the trunk; the vine hangs just inside it.
+  const open = trunkRight ? line[1] : line[line.length - 2];
+  const pine = QUARTER_ART.pine;
+  return {
+    lot,
+    style,
+    sprite: st.sprite,
+    w: st.w,
+    h: st.h,
+    x: houseX,
+    y: houseY,
+    door: { x: r(x), y: sill + dip(0.45) },
+    trunkX,
+    trunkSide: trunkRight ? 'right' : 'left',
+    floorY,
+    porch: { sprite: P.sprite, x: porchX, y: porchY, w: P.w, h: P.h, line },
+    pine: { sprite: pine.sprite, x: r(trunkX + (0.5 - pine.trunkX) * pine.w), y: floorY + 8, w: pine.w, h: pine.h },
+    vine: { x: open.x, top: open.y - 6, bottom: floorY, side: trunkRight ? 'left' : 'right' },
+  };
+}
+
+/** Every lot of a block laid out on the street's floor (`platforms`: the floor's walk lines). PURE. */
+export function quarterLotLayouts(platforms, block = TREEHOUSE_BLOCKS[0]) {
+  return block.lots.map((l) => {
+    const lay = lotLayout(l, floorYAt(platforms, l.x));
+    // The vine stands on the floor where it hangs, a few hundred px from the lot's middle.
+    if (lay) lay.vine.bottom = floorYAt(platforms, lay.vine.x) ?? lay.floorY;
+    return lay;
+  });
+}
+
+/** The vine's decos, from its top down to the floor (a vine's art repeated, each its own height). PURE. */
+export function vineDecos(vine, id, z) {
+  const V = QUARTER_ART.vine;
+  const out = [];
+  let y = vine.bottom + 6;
+  let i = 0;
+  while (y > vine.top && i < 8) {
+    const h = Math.min(V.h, y - vine.top + 24);
+    out.push({ sprite: V.sprite, id: `${id}_${i}`, x: vine.x, y, w: V.w, h: r(h), z: z + i, r: 0 });
+    y -= h - 20;
+    i += 1;
+  }
+  return out;
+}
+
+const clone = (o) => JSON.parse(JSON.stringify(o));
+const dropped = new Set(DROPPED_TREES);
+const layerId = (l) => l.id || l.name;
+
+/**
+ * One block's street (street JSON, as the loader takes it) from Doon Way's (`doon`, its archived JSON): its
+ * sky, layers and forest floor with its tall trees left out, the lots' pines, porches, vines and walk lines
+ * added, its signposts swapped for the one back to Doon Way, `treehouses` (the lots: lot, style, the house's
+ * place and size, its door, its porch) for features/treehouse-feature.js, and `quarter` (style "treehouse",
+ * the price, the lot numbers), the block as the realtime server (tools/build-realtime-quarters.mjs) and the
+ * site (src/Quarter.php lotsOf, kindOf, priceOf) read every quarter block. PURE.
+ */
+export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarter = TREEHOUSE_QUARTER) {
+  const floorLines = clone(doon.platforms);
+  const lots = quarterLotLayouts(floorLines, block);
+  if (lots.some((l) => !l)) throw new Error('a treehouse lot has no forest floor under it');
+  const layers = clone(doon.layers).map((l) => {
+    const keep = layerId(l) === 'middleground' || layerId(l) === 'foreground'
+      ? l.decos.filter((d) => !dropped.has(d.sprite))
+      : l.decos;
+    return { ...l, decos: keep };
+  });
+  const mg = layers.find((l) => layerId(l) === 'middleground');
+  let z = Math.max(0, ...mg.decos.map((d) => Number(d.z) || 0)) + 1;
+  const platforms = [...floorLines];
+  const ladders = [];
+  for (const l of lots) {
+    // Behind the house: its pine; in front of the house's lower bulb: the porch boards; the vine over them.
+    mg.decos.push({ sprite: l.pine.sprite, id: `treehouse_pine_${l.lot}`, x: l.pine.x, y: l.pine.y, w: l.pine.w, h: l.pine.h, z: z++, r: 0 });
+    mg.decos.push({ sprite: l.porch.sprite, id: `treehouse_porch_${l.lot}`, x: l.porch.x, y: l.porch.y, w: l.porch.w, h: l.porch.h, z: z + 40, r: 0 });
+    const vine = vineDecos(l.vine, `treehouse_vine_${l.lot}`, z + 41);
+    mg.decos.push(...vine);
+    z += 1;
+    for (let i = 1; i < l.porch.line.length; i += 1) {
+      const a = l.porch.line[i - 1];
+      const b = l.porch.line[i];
+      platforms.push({ id: `plat_treehouse_${l.lot}_${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: -1 });
+    }
+    ladders.push({ id: `ladder_treehouse_${l.lot}`, x: l.vine.x, y: l.vine.bottom, w: 50, h: l.vine.bottom - l.vine.top });
+  }
+  const signY = floorYAt(floorLines, quarter.signX);
+  const parentY = floorYAt(floorLines, quarter.parentSignX);
+  const B = doon.bounds;
+  return {
+    source: `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: Groddle Forest's treehouse quarters were made at run time and their templates are lost); Doon Way's sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), its tall trees left out, with Tiny Speck's pines, branch boards, vines and hanging treehouse decos (pol_ext_forest, CC0) as the lots`,
+    reconstructed: true,
+    tsid: block.tsid,
+    label: block.label,
+    hubId: quarter.hubId,
+    hubName: quarter.hubName,
+    swf_file: doon.swf_file,
+    bounds: { ...B },
+    gradient: { ...doon.gradient },
+    platforms,
+    ladders,
+    barriers: clone(doon.barriers || []),
+    layers,
+    signposts: [{
+      id: 'signpost_treehouses_exit',
+      x: quarter.signX,
+      y: signY,
+      w: 150,
+      h: 200,
+      connects: [{ tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: { x: quarter.parentSignX + 90 - B.l, y: parentY - B.t } }],
+    }],
+    quarter: {
+      style: 'treehouse',
+      label: quarter.label,
+      block: { x: block.x, y: block.y },
+      parent: quarter.parent,
+      price: quarter.price,
+      pol: quarter.pol.uid,
+      lots: lots.map((l) => ({ lot: l.lot, style: l.style, sprite: l.sprite, x: l.door.x, y: l.door.y })),
+    },
+    treehouses: {
+      label: quarter.label,
+      parent: quarter.parent,
+      lots: lots.map((l) => ({ lot: l.lot, style: l.style, sprite: l.sprite, x: l.x, y: l.y, w: l.w, h: l.h, door: l.door, trunkSide: l.trunkSide, floorY: l.floorY, vine: { x: l.vine.x, top: l.vine.top } })),
+    },
+    stats: {
+      platformCount: platforms.length,
+      layerCount: layers.length,
+      decoCount: layers.reduce((k, l) => k + (l.decos?.length || 0), 0),
+      signpostCount: 1,
+      doorCount: 0,
+      ladderCount: ladders.length,
+      barrierCount: (doon.barriers || []).length,
+    },
+    why: {
+      street: 'groups/quarter.js and locations/quarter.js: quarter streets were cloned from templates at run time; no Groddle Forest treehouse quarter or template survives.',
+      geometry: `Doon Way (hub 56, Groddle Forest), the street the 2011 treehouse listings named: its sky, hills and forest floor as they are, its tall trees (${DROPPED_TREES.join(', ')}) left out of the middleground and foreground (ours).`,
+      lots: `${lots.length} of Tiny Speck's six hanging treehouses (GF Quarter LHang and RHang, door_asset_treehouse_01..06), each on a porch of branch boards ${PORCH_RISE} px up a tall pine whose trunk runs through the house's own trunk piece, a vine from the floor to the porch's open end; numbered x5 as the quarters are (ours).`,
+      wayOut: 'Its one signpost leads back to Doon Way, beside the signpost there that leads here.',
+    },
+  };
+}
+
+/**
+ * Doon Way's signpost to the quarter (features/treehouse-feature.js adds it to Doon Way as it loads): a QUARTER
+ * board (SignpostView.as 211-238, as the Quarters' signposts: street-render addQuarterBoard) whose blocks open
+ * as a menu (LocationSelectorDialog showQuarters). Every block is laid out alike, so each arrives where its
+ * own signpost back stands (each block is Doon Way's floor). PURE.
+ */
+export function treehouseQuarterSignpost(doon, quarter = TREEHOUSE_QUARTER) {
+  const y = floorYAt(doon.platforms, quarter.parentSignX);
+  // Every block is Doon Way's floor and bounds (treehouseQuarterStreet), so its signpost back stands at
+  // signX on that floor, and you arrive just right of it.
+  const B = doon.bounds;
+  const signY = floorYAt(doon.platforms, quarter.signX);
+  return {
+    id: 'signpost_treehouses',
+    x: quarter.parentSignX,
+    y,
+    w: 150,
+    h: 200,
+    quarter: { style: 'normal', label: quarter.label, cols: quarter.cols, rows: quarter.rows },
+    connects: quarter.blocks.map((b) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive: { x: quarter.signX + 110 - B.l, y: signY - B.t } })),
+  };
+}
+
+/** A lot of the street (`street.treehouses.lots`), or null. PURE. */
+export function quarterLot(street, lot) {
+  return (street?.treehouses?.lots || []).find((l) => l.lot === Number(lot)) || null;
+}
+
+/** Where you stand at a lot's door (screen px): beside its middle, on the porch. PURE. */
+export function lotDoorSpot(street, lot) {
+  const l = quarterLot(street, lot);
+  if (!l || !street.bounds) return null;
+  return { spawnX: r(l.door.x + 30 - street.bounds.l), spawnY: r(l.door.y - street.bounds.t) };
+}
+
+/** The lot's label: "1135 Doon Way Treehouses". PURE. */
+export function lotLabelOf(lot, quarter = TREEHOUSE_QUARTER) {
+  return `${lot} ${quarter.label}`;
+}
+
+/** The block a street is (js/treehouse.js treehouseBlockOf), re-exported for the feature. */
+export { treehouseBlockOf };

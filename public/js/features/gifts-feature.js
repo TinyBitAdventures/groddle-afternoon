@@ -35,9 +35,9 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=3be7988a';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=4fd24b95';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=67edeead';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=64241d67';
 import { unitRankAt } from '../pack-slots.js?v=9add268f';
 import { createMinnAccount } from '../minn-account.js?v=3a71e4a5';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
@@ -66,10 +66,10 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=5e86404e';
+} from '../gifts.js?v=97c4b246';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=0f716036';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=1392d0df';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';

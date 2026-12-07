@@ -1,0 +1,796 @@
+/**
+ * The treehouse, the small home (js/treehouse.js; Austin 2026-12-05 solo test, 2026-12-06 online: "Can we add
+ * the treehouses to this release?").
+ *
+ * - The quarter: Doon Way Treehouses (js/treehouse-quarter.js), the 1100 block's seven lots on branch-board
+ *   porches up in the pines, a street of the index, with Doon Way's QUARTER signpost to it in Doon Way's own
+ *   file (tools/build-treehouse-quarter.mjs). Never on the map.
+ * - Its lots, drawn as street doors are (js/door-view.js buildDoorSprite): yours plain ("Enter your treehouse",
+ *   "Sell this treehouse", your name shown or hidden on its door); another's plain with "Owned by <name>" (a
+ *   visit: Knock on the door, or Go inside with a key to their house: neighbours-mp-feature visitTreehouse);
+ *   an empty one listed today with its For Sale board (DoorView.as 228-232), the familiar offering it
+ *   (players/inc_houses.js houses_familiar_no_owner 318-361: "This location is for sale!", "Purchase location
+ *   for N currants", "Just walk away"); an empty one not listed today with no board and nothing to buy.
+ * - Buying: today's listing only (js/treehouse-listing.js: the realtime server's online, this game's own solo),
+ *   one treehouse each (pols_canBuy has_other per kind, beside a Quarter lot and an apartment), a home street
+ *   first, the price in the block's street JSON (2,000). Online the realtime server (quarter.go: the same
+ *   quarter_claim / quarter_release as the Quarters) asks the site (src/Quarter.php, kind "treehouse"), whose
+ *   ledger moves the currants; the answer's op is applied to the purse once (ledgerReceipt). Selling back pays
+ *   80% (pols_sellHouse 126-158), after everything in the room can be packed (homes-feature treehouseGiveBack).
+ * - The slice ({ v, held: { street, lot, style, paid?, day?, showName? } }): solo the truth; online a cache of
+ *   the site's word (its block answer's `held.treehouse`), read again when you reach the quarter or every few
+ *   minutes.
+ *
+ * QA (solo; js/treehouse.js treehouseQaAsk): ?qa=treehouse grants a test treehouse (lot 1125, free) and stands
+ * you on its porch; -inside (and -furnished) takes you in; -quarter by Doon Way's signpost; -clear takes it away.
+ * Canvas data: treehouseHeld, treehouseDoor ('owned' | 'sale' | ''), treehouseQa, treehouseLots ("1105$,1125*,
+ * 1135@": $ listed, * yours, @ someone's), treehouseListing ("<day>:<lot>,<lot>|<sold>"), treehouseLast.
+ * window.groddleTreehouse { buy(lot), sell(), listing(), refresh() } on a local host.
+ */
+
+import { loadDecoManifest } from '../street-render.js?v=88834362';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=87a5f325';
+import { loadStreetData } from '../street-loader.js?v=27d96846';
+import { createMinnAccount } from '../minn-account.js?v=6bd61e81';
+import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import {
+  LEGACY_TREEHOUSE_TSID,
+  TREEHOUSE_BLOCKS,
+  TREEHOUSE_PRICE,
+  TREEHOUSE_QUARTER,
+  TREEHOUSE_STYLES,
+  TREEHOUSE_TEXT,
+  grantTestTreehouse,
+  normalizeTreehouseHeld,
+  normalizeTreehouseSlice,
+  treehouseBlockOf,
+  treehouseLotName,
+  treehouseQaAsk,
+  treehouseSliceSave,
+} from '../treehouse.js?v=e42bee71';
+import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=0d9f9c3b';
+import { GAZETTE_TEXT } from '../gazette.js?v=73d1b325';
+import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=0ea97b8f';
+
+export const TREEHOUSE_FEATURE_ID = 'treehouse';
+const DOOR_CLASS = 'treehouse_door';
+/** How often an online page asks the site what it holds when nothing else asked (ms). */
+const HELD_GAP_MS = 120000;
+const QUARTER_TEXT_OFF = 'The Quarter can not be reached right now.'; // quarter.go quarterTextOff
+const QUARTER_TEXT_BUSY = 'Wait a moment, the Quarter is still answering.'; // quarter.go quarterTextBusy
+
+let slice = normalizeTreehouseSlice(null);
+let ask = null;
+let qa = { stage: 'idle', at: 0 };
+let views = []; // { sprite, target, lot, owned, door }
+let generation = 0;
+/** Block street JSON by tsid (for porches, landings and the signpost's arrival). */
+const streets = new Map();
+/** Online: the current block's owners (lot -> { id, name, hidden }), the block they are for, and the listing. */
+let owners = new Map();
+let ownersFor = '';
+let listing = null;
+let online = null;
+let pending = '';
+let heldAt = 0;
+let heldAsking = null;
+let last = '';
+
+const multiplayer = (engine) => engine?.mode === 'multiplayer';
+const body = (tsid) => String(tsid || '').slice(1);
+const sameStreet = (a, b) => Boolean(a && b) && body(a) === body(b);
+const isParent = (tsid) => sameStreet(tsid, TREEHOUSE_QUARTER.parent);
+const purse = (engine) => Math.max(0, Math.floor(Number(engine?.pc?.currants) || 0));
+
+function myId(engine) {
+  if (!multiplayer(engine)) return -1;
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  return Number(online?.client?.me?.id) || Math.floor(Number(boot.player?.id) || 0);
+}
+
+function publish(engine) {
+  const h = slice.held;
+  engine?.setData?.('treehouseHeld', h ? `${h.street}:${h.lot}:${h.style}` : '');
+  const mine = views.find((v) => v.owned);
+  engine?.setData?.('treehouseDoor', mine ? 'owned' : views.some((v) => v.sale) ? 'sale' : '');
+  engine?.setData?.('treehouseLots', views.map((v) => `${v.lot}${v.owned ? '*' : v.other ? '@' : v.sale ? '$' : ''}`).join(','));
+  engine?.setData?.('treehouseQa', ask ? `${ask}:${qa.stage}` : '');
+  const L = currentListing(engine);
+  engine?.setData?.('treehouseListing', L ? `${L.day}:${L.listed.map((l) => l.lot).join(',')}|${L.sold.map((l) => l.lot).join(',')}` : '');
+  engine?.setData?.('treehouseLast', last);
+}
+
+function tell(engine, line, ms = 3600) {
+  if (!line) return;
+  last = line;
+  engine?.toast?.(line, ms);
+  engine?.pushActivity?.(line);
+  publish(engine);
+}
+
+/** A block's street JSON, loaded once (null until it is). */
+function blockStreet(tsid) {
+  const b = treehouseBlockOf(tsid);
+  if (!b) return null;
+  if (streets.has(b.tsid)) return streets.get(b.tsid);
+  streets.set(b.tsid, null);
+  Promise.resolve()
+    .then(() => loadStreetData(b.tsid))
+    .then((street) => { if (street?.treehouses) streets.set(b.tsid, street); else streets.delete(b.tsid); })
+    .catch(() => streets.delete(b.tsid));
+  return null;
+}
+
+/* ------------------------------------------------------------------ */
+/* Today's listing                                                     */
+/* ------------------------------------------------------------------ */
+
+/** The listing now: solo this world's own; online the realtime server's last word (null until it speaks or after its day). */
+function currentListing(engine, now = Date.now()) {
+  if (!multiplayer(engine)) {
+    const held = new Map();
+    if (slice.held) held.set(heldKey(slice.held.street, slice.held.lot), Number.isInteger(slice.held.day) ? slice.held.day : 0);
+    return treehouseListing({ day: listingDay(now), seed: LISTING_SEEDS.solo, held });
+  }
+  if (!listing || now >= listing.endsAt) return null;
+  return listing;
+}
+
+function askListing(engine) {
+  const o = ensureOnline(engine);
+  if (!o) return false;
+  return o.client.send?.('treehouse_listing', {}) !== false;
+}
+
+/* ------------------------------------------------------------------ */
+/* Online                                                              */
+/* ------------------------------------------------------------------ */
+
+function ensureOnline(engine) {
+  if (online || !multiplayer(engine) || typeof document === 'undefined') return online;
+  const client = engine.query?.('realtimeClient');
+  if (!client) return null;
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  const account = createMinnAccount({ baseUri: document.baseURI, nonce: boot.nonce || '' });
+  const off = [];
+  const listen = (kind, fn) => {
+    const stop = client.on?.(`msg:${kind}`, fn);
+    if (typeof stop === 'function') off.push(stop);
+  };
+  online = { client, account, off };
+  listen('treehouse_listing', (msg) => {
+    listing = normalizeListing(msg);
+    if (treehouseBlockOf(engine.street?.tsid)) drawLots(engine.street, engine);
+    else publish(engine);
+  });
+  listen('quarter_lots', (msg) => {
+    if (treehouseBlockOf(msg?.street) && sameStreet(msg.street, engine.street?.tsid)) refresh(engine);
+  });
+  const answered = (msg) => {
+    if (!pending) return;
+    const was = pending;
+    pending = '';
+    if ((msg?.t === 'quarter_claimed') !== (was === 'claim')) return;
+    if (msg?.status === 'settled') {
+      const street = engine.street?.tsid;
+      if (was === 'claim') {
+        const currants = applyReceipt(engine, msg, -1);
+        const b = treehouseBlockOf(street);
+        holdNow(engine, normalizeTreehouseHeld({ street: b?.tsid, lot: Number(msg.lot), paid: currants, day: listingDay() }));
+        engine.query?.('treehouseFurnish', { place: false }, engine);
+        tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(msg.lot), currants));
+      } else {
+        const name = slice.held ? treehouseLotName(slice.held.lot) : treehouseLotName(msg.lot);
+        const back = applyReceipt(engine, msg, 1);
+        engine.query?.('treehouseGiveBack', engine);
+        holdNow(engine, null);
+        tell(engine, TREEHOUSE_TEXT.sold(name, back));
+      }
+      refresh(engine);
+      askListing(engine);
+    } else {
+      tell(engine, refusal(msg?.why, msg?.text));
+      if (['taken', 'have', 'unlisted', 'currants'].includes(msg?.why)) {
+        refresh(engine);
+        askListing(engine);
+      }
+    }
+  };
+  listen('quarter_claimed', answered);
+  listen('quarter_released', answered);
+  return online;
+}
+
+/** quarter.go / Quarter.php refusals in the treehouse's words where they differ. */
+function refusal(why, text = '') {
+  if (why === 'have') return TREEHOUSE_TEXT.hasOther;
+  if (why === 'unlisted') return TREEHOUSE_TEXT.unlisted;
+  if (why === 'none') return TREEHOUSE_TEXT.none;
+  if (why === 'busy') return QUARTER_TEXT_BUSY;
+  return text || QUARTER_TEXT_OFF;
+}
+
+/** Online: a settled op's currants into the purse once (trade slice ledgerReceipt), `sign` -1 out, +1 in. */
+function applyReceipt(engine, msg, sign) {
+  const currants = Math.max(0, Math.floor(Number(msg?.currants) || 0));
+  if (!currants || !engine.pc) return currants;
+  if (engine.query?.('ledgerReceipt', String(msg?.op || ''), engine) !== true) return currants;
+  engine.pc.currants = Math.max(0, purse(engine) + sign * currants);
+  engine.updateHud?.();
+  engine.refreshPack?.();
+  engine.save?.();
+  return currants;
+}
+
+/** What you hold now (null: none), into the slice; the Home shortcuts and the Map hear it. */
+function holdNow(engine, held) {
+  const before = JSON.stringify(slice.held);
+  slice = { ...slice, held: held ? normalizeTreehouseHeld(held) : null };
+  if (JSON.stringify(slice.held) === before) return false;
+  if (slice.held) blockStreet(slice.held.street);
+  engine.save?.();
+  engine.homeShortcutsChanged?.();
+  publish(engine);
+  return true;
+}
+
+/** The site's answer for a block: its owners, and what you hold (`held.treehouse`). */
+function takeAnswer(engine, answer, tsid) {
+  if (!answer || typeof answer !== 'object') return;
+  if (answer.held && Object.hasOwn(answer.held, 'treehouse')) {
+    const h = answer.held.treehouse;
+    const was = slice.held;
+    holdNow(engine, h ? { ...h, day: was && was.lot === h.lot && sameStreet(was.street, h.street) ? was.day : undefined, showName: h.showName } : null);
+  }
+  if (tsid) {
+    owners = new Map();
+    for (const row of Array.isArray(answer.lots) ? answer.lots : []) {
+      const lot = Number(row?.lot);
+      const id = Number(row?.owner?.id);
+      if (!Number.isInteger(lot) || !(id > 0)) continue;
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true });
+    }
+    ownersFor = body(tsid);
+  }
+}
+
+/** Online: the block's owners from the site, then the doors drawn again. */
+async function refresh(engine) {
+  const o = ensureOnline(engine);
+  const tsid = engine.street?.tsid;
+  if (!o || !treehouseBlockOf(tsid)) return;
+  try {
+    takeAnswer(engine, await o.account.quarter(`G${body(tsid)}`), tsid);
+    heldAt = Date.now();
+  } catch (err) {
+    console.warn('[treehouse]', err?.message || err);
+  }
+  if (sameStreet(engine.street?.tsid, tsid)) drawLots(engine.street, engine);
+}
+
+/** Online, away from the quarter: what you hold, from the site (any block answers it), at most every two minutes. */
+function askHeld(engine) {
+  if (!multiplayer(engine) || heldAsking || (heldAt && Date.now() - heldAt < HELD_GAP_MS)) return;
+  const o = ensureOnline(engine);
+  if (!o) return;
+  heldAt = Date.now();
+  heldAsking = Promise.resolve()
+    .then(() => o.account.quarter(TREEHOUSE_BLOCKS[0].tsid))
+    .then((answer) => takeAnswer(engine, answer, null))
+    .catch((err) => console.warn('[treehouse]', err?.message || err))
+    .finally(() => { heldAsking = null; });
+}
+
+/* ------------------------------------------------------------------ */
+/* The doors                                                           */
+/* ------------------------------------------------------------------ */
+
+function clearViews(engine) {
+  for (const v of views) {
+    if (v.target) engine.unregister?.(v.target);
+    if (v.sprite?.parent) v.sprite.parent.removeChild(v.sprite);
+    if (v.sprite && !v.sprite.destroyed) v.sprite.destroy();
+  }
+  views = [];
+}
+
+/** Who holds a lot on the street shown: 'mine', { id, name, hidden } (someone), or null (nobody). */
+function ownerOf(engine, street, lot) {
+  const h = slice.held;
+  if (h && h.lot === lot && sameStreet(h.street, street.tsid)) return 'mine';
+  if (!multiplayer(engine) || ownersFor !== body(street.tsid)) return null;
+  const o = owners.get(lot);
+  if (!o) return null;
+  return o.id === myId(engine) ? 'mine' : o;
+}
+
+/** The block's lots: yours, someone's, for sale today (its board), or empty. */
+async function drawLots(street, engine) {
+  const mine = ++generation;
+  clearViews(engine);
+  if (!street?.treehouses || !treehouseBlockOf(street.tsid) || !street.bounds) return publish(engine);
+  streets.set(treehouseBlockOf(street.tsid).tsid, street);
+  const available = await loadDecoManifest();
+  if (mine !== generation || engine.street !== street) return;
+  const B = street.bounds;
+  const L = currentListing(engine);
+  for (const l of street.treehouses.lots) {
+    const who = ownerOf(engine, street, l.lot);
+    const owned = who === 'mine';
+    const other = Boolean(who && who !== 'mine');
+    const sale = !who && isListed(L, street.tsid, l.lot);
+    const door = { sprite: l.sprite, x: Math.round(l.x - B.l), y: Math.round(l.y - B.t), w: l.w, h: l.h, for_sale: sale };
+    const { sprite } = buildDoorSprite(engine.PIXI, door, available);
+    // The house up its tree, its door near the porch: most of the art is the house you click.
+    sprite._worldHitW = Math.round(l.w * 0.8);
+    sprite._worldHitH = Math.round(l.h * 0.8);
+    sprite.zIndex = DOOR_Z;
+    sprite.label = owned ? 'treehouse-door' : sale ? 'treehouse-door-sale' : 'treehouse-door-shut';
+    engine.entityLayer.addChild(sprite);
+    const name = other ? (who.hidden || !who.name ? '' : who.name) : '';
+    const target = engine.register({
+      classId: DOOR_CLASS,
+      featureId: TREEHOUSE_FEATURE_ID,
+      label: owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot),
+      subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.forSaleTip,
+      sprite,
+      state: { owned, other, sale, lot: l.lot, owner: other ? { id: who.id, name, hidden: who.hidden } : null },
+    });
+    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door });
+  }
+  publish(engine);
+}
+
+/* ------------------------------------------------------------------ */
+/* Buying and selling                                                  */
+/* ------------------------------------------------------------------ */
+
+/** pols_canBuy for a treehouse lot here: null, or why ('unlisted', 'have', 'paper', 'currants', 'no_home', 'taken', 'checking'). */
+function buyWhy(engine, lot) {
+  const street = engine.street;
+  if (!street || !quarterLot(street, lot)) return 'lot';
+  const who = ownerOf(engine, street, lot);
+  if (who === 'mine') return 'mine';
+  if (who) return 'taken';
+  const L = currentListing(engine);
+  if (!L) return 'checking';
+  if (!isListed(L, street.tsid, lot)) return 'unlisted';
+  if (slice.held) return 'have';
+  // The Groddle Gazette (features/gazette-feature.js): today's copy in the pack (null: no such feature, a test).
+  if (engine.query?.('gazetteToday', engine) === false) return 'paper';
+  if (purse(engine) < lotPriceHere(engine, lot)) return 'currants';
+  if (engine.homeContext?.()?.owned !== true) return 'no_home';
+  return null;
+}
+
+/** The price in the block's street JSON (`quarter.price`), the constant without it. */
+function lotPriceHere(engine, lot) {
+  const q = engine.street?.quarter;
+  const row = (q?.lots || []).find((l) => l.lot === lot);
+  const p = row && Number.isInteger(row.price) ? row.price : q?.price;
+  return Number.isInteger(p) && p >= 0 ? p : TREEHOUSE_PRICE;
+}
+
+function whyText(why, price, engine = null) {
+  return {
+    unlisted: TREEHOUSE_TEXT.unlisted,
+    paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine) || ''),
+    have: TREEHOUSE_TEXT.hasOther,
+    currants: `This location is for sale for ${price.toLocaleString('en-US')} currants (more than you have right now!)`, // inc_houses.js:348
+    no_home: 'You need a home street first.', // Neighbours TEXT_NO_HOME
+    taken: 'Someone else has just claimed that lot.', // quarter.go quarterTextTaken
+    checking: TREEHOUSE_TEXT.checking,
+  }[why] || '';
+}
+
+/** A yes or no before currants move (the Quarters' scriptedDialogue); without one (a test) the yes is taken. */
+function confirm(engine, { title, kicker, text, yes, no, onYes }) {
+  if (typeof engine.scriptedDialogue !== 'function') return onYes();
+  engine.scriptedDialogue({ title, kicker, beats: [{ text, response: yes }], cancelable: true, primaryLabel: yes, cancelLabel: no, onComplete: onYes });
+  return true;
+}
+
+/** The For Sale board: the familiar's offer (inc_houses.js 333-356), then the purchase. */
+function offer(engine, lot) {
+  const price = lotPriceHere(engine, lot);
+  const why = buyWhy(engine, lot);
+  if (why === 'checking' && multiplayer(engine)) askListing(engine);
+  if (why) return tell(engine, whyText(why, price, engine) || TREEHOUSE_TEXT.notTodayLine);
+  return confirm(engine, { title: TREEHOUSE_TEXT.saleTip, kicker: treehouseLotName(lot), text: TREEHOUSE_TEXT.buyAsk(price), yes: TREEHOUSE_TEXT.buyTip(price), no: 'Just walk away', onYes: () => buy(engine, lot) });
+}
+
+function buy(engine, lot) {
+  const price = lotPriceHere(engine, lot);
+  const why = buyWhy(engine, lot);
+  if (why) return tell(engine, whyText(why, price, engine));
+  const b = treehouseBlockOf(engine.street?.tsid);
+  if (!multiplayer(engine)) {
+    // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
+    engine.pc.currants = purse(engine) - price;
+    engine.updateHud?.();
+    holdNow(engine, { street: b.tsid, lot, paid: price, day: listingDay() });
+    engine.query?.('treehouseFurnish', { place: false }, engine);
+    tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(lot), price));
+    drawLots(engine.street, engine);
+    return true;
+  }
+  const o = ensureOnline(engine);
+  if (!o) return tell(engine, QUARTER_TEXT_OFF);
+  if (pending) return tell(engine, QUARTER_TEXT_BUSY);
+  if (o.client.send?.('quarter_claim', { lot }) === false) return tell(engine, QUARTER_TEXT_OFF);
+  pending = 'claim';
+  return true;
+}
+
+function askSell(engine) {
+  const h = slice.held;
+  if (!h) return tell(engine, TREEHOUSE_TEXT.none);
+  const paid = h.paid || 0;
+  const label = treehouseLotName(h.lot);
+  return confirm(engine, { title: TREEHOUSE_TEXT.sellVerb, kicker: label, text: TREEHOUSE_TEXT.sellAsk(label, paid), yes: paid > 0 ? 'Sell it' : 'Give it up', no: 'Keep it', onYes: () => sell(engine) });
+}
+
+function sell(engine) {
+  const h = slice.held;
+  if (!h) return tell(engine, TREEHOUSE_TEXT.none);
+  // Everything in the room must pack whole first (as an apartment's, #873); otherwise no sale.
+  const check = engine.query?.('treehouseGiveBack', engine, { dryRun: true });
+  if (check && check.ok === false) return tell(engine, TREEHOUSE_TEXT.clearRefused);
+  if (!multiplayer(engine)) {
+    const back = Math.floor(((h.paid || 0) * 4) / 5); // pols_sellHouse: floor(cost * 0.8)
+    if (back > 0 && engine.pc) {
+      engine.pc.currants = purse(engine) + back;
+      engine.updateHud?.();
+    }
+    engine.query?.('treehouseGiveBack', engine);
+    holdNow(engine, null);
+    tell(engine, TREEHOUSE_TEXT.sold(treehouseLotName(h.lot), back));
+    if (engine.street) drawLots(engine.street, engine);
+    return true;
+  }
+  const o = ensureOnline(engine);
+  if (!o) return tell(engine, QUARTER_TEXT_OFF);
+  if (pending) return tell(engine, QUARTER_TEXT_BUSY);
+  if (o.client.send?.('quarter_release', { kind: 'treehouse' }) === false) return tell(engine, QUARTER_TEXT_OFF);
+  pending = 'release';
+  return true;
+}
+
+/** Your name on your treehouse's door, shown or hidden (solo the slice; online the site, kind "treehouse"). */
+async function setNameShown(engine, show) {
+  if (!slice.held) return false;
+  if (multiplayer(engine)) {
+    const o = ensureOnline(engine);
+    if (!o?.account?.quarterLook) return tell(engine, QUARTER_TEXT_OFF);
+    try {
+      await o.account.quarterLook({ kind: 'treehouse', showName: show });
+    } catch (err) {
+      return tell(engine, err?.message || QUARTER_TEXT_OFF);
+    }
+  }
+  slice = { ...slice, held: normalizeTreehouseHeld({ ...slice.held, showName: show }) };
+  engine.save?.();
+  tell(engine, show ? TREEHOUSE_TEXT.nameShown : TREEHOUSE_TEXT.nameHidden);
+  return true;
+}
+
+/** Through your treehouse's door (homes-feature enterTreehouse); false when it could not start. */
+function enterTreehouse(engine) {
+  const v = views.find((x) => x.owned);
+  if (!v) return false;
+  engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
+  return engine.query?.('enterTreehouse', { street: slice.held?.street || engine.street?.tsid, x: v.door.x, label: TREEHOUSE_QUARTER.label }, engine);
+}
+
+/** The forest floor of a block under a lot, screen px ({ tsid, label, x, y }), or null (its street not loaded yet). */
+function landingUnder(tsid, lotNo) {
+  const b = treehouseBlockOf(tsid);
+  const street = b ? streets.get(b.tsid) || blockStreet(b.tsid) : null;
+  const lot = street ? quarterLot(street, Number(lotNo)) : null;
+  if (!lot || !street.bounds) return null;
+  const floors = (street.platforms || []).filter((p) => !String(p.id).startsWith('plat_treehouse_'));
+  const y = floorYAt(floors, lot.x);
+  if (y == null) return null;
+  return { tsid: street.tsid, label: street.label, x: Math.round(lot.x - street.bounds.l), y: Math.round(y - street.bounds.t) };
+}
+
+/* ------------------------------------------------------------------ */
+/* QA                                                                  */
+/* ------------------------------------------------------------------ */
+
+/** Where a trip to Doon Way by the quarter's signpost lands (screen px): the block's way back, as built. */
+function parentArrive() {
+  const a = streets.get(TREEHOUSE_BLOCKS[0].tsid)?.signposts?.[0]?.connects?.[0]?.arrive;
+  return a ? { spawnX: a.x, spawnY: a.y } : { spawnX: TREEHOUSE_QUARTER.parentSignX + 90 + 3000, spawnY: 963 };
+}
+
+/** A QA trip (R46: engine.enter's answer read; a refused trip is noted and the step tries again). */
+async function tripTo(engine, tsid, spot) {
+  const ok = await engine.enter?.(tsid, spot);
+  if (ok === false) {
+    last = `trip refused: ${tsid}`;
+    publish(engine);
+  }
+  return ok;
+}
+
+function goToPorch(engine) {
+  const h = slice.held;
+  if (!h) return false;
+  if (sameStreet(engine.street?.tsid, h.street)) return views.some((v) => v.owned);
+  const street = streets.get(h.street) || blockStreet(h.street);
+  const spot = street && lotDoorSpot(street, h.lot);
+  if (!spot) return false;
+  tripTo(engine, h.street, spot);
+  return false;
+}
+
+function goToSignpost(engine) {
+  if (isParent(engine.street?.tsid)) return true;
+  blockStreet(TREEHOUSE_BLOCKS[0].tsid);
+  tripTo(engine, TREEHOUSE_QUARTER.parent, parentArrive());
+  return false;
+}
+
+function clearTreehouse(engine) {
+  if (!slice.held) return { ok: true, nothing: true };
+  const res = engine.query?.('treehouseGiveBack', engine) || { ok: true };
+  if (!res.ok) {
+    engine.toast?.(TREEHOUSE_TEXT.clearRefused, 4000);
+    return res;
+  }
+  slice = { ...slice, held: null };
+  engine.save?.();
+  engine.toast?.(TREEHOUSE_TEXT.cleared, 3500);
+  if (engine.street) drawLots(engine.street, engine);
+  return res;
+}
+
+function qaStep(engine, now) {
+  if (!ask || qa.stage === 'done' || !engine.started || now < qa.at) return;
+  if (engine.busy?.({ ignoreHome: true }) || engine.acting?.()) return;
+  if (ask === 'clear') {
+    if (engine.query?.('treehouseHere', engine)) {
+      engine.homeTravel?.('return');
+      qa = { stage: 'idle', at: now + 2500 };
+      return;
+    }
+    clearTreehouse(engine);
+    qa = { stage: 'done', at: 0 };
+    return publish(engine);
+  }
+  if (qa.stage === 'idle') {
+    if (ask !== 'quarter') {
+      const res = grantTestTreehouse(slice);
+      if (res.ok) {
+        slice = res.slice;
+        engine.save?.();
+        engine.toast?.(TREEHOUSE_TEXT.granted, 3000);
+      }
+      engine.query?.('treehouseFurnish', { place: ask === 'furnished' }, engine);
+    }
+    blockStreet(TREEHOUSE_BLOCKS[0].tsid);
+    qa = { stage: 'travel', at: now + 300 };
+    return publish(engine);
+  }
+  if (qa.stage === 'travel') {
+    if (engine.homeContext?.().inHome) {
+      engine.homeTravel?.('return');
+      qa = { stage: 'travel', at: now + 2500 };
+      return;
+    }
+    const there = ask === 'quarter' ? goToSignpost(engine) : goToPorch(engine);
+    if (!there) {
+      qa = { stage: 'travel', at: now + 1500 };
+      return;
+    }
+    qa = { stage: ask === 'inside' || ask === 'furnished' ? 'enter' : 'done', at: now + 600 };
+    return publish(engine);
+  }
+  if (qa.stage === 'enter') {
+    enterTreehouse(engine);
+    qa = { stage: 'done', at: 0 };
+    publish(engine);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The feature                                                         */
+/* ------------------------------------------------------------------ */
+
+export const treehouseFeature = {
+  id: TREEHOUSE_FEATURE_ID,
+
+  init(engine) {
+    ask = treehouseQaAsk(engine?.param?.('qa'), engine?.mode);
+    qa = { stage: 'idle', at: 0 };
+    publish(engine);
+    exposeQA('groddleTreehouse', {
+      buy: (lot) => buy(engine, Number(lot)),
+      offer: (lot) => offer(engine, Number(lot)),
+      sell: () => sell(engine),
+      listing: () => currentListing(engine),
+      ask: () => askListing(engine),
+      refresh: () => refresh(engine),
+      name: (show) => setNameShown(engine, show !== false),
+      get held() { return slice.held ? { ...slice.held } : null; },
+    });
+  },
+
+  save() {
+    return treehouseSliceSave(slice);
+  },
+
+  restore(saved, engine) {
+    slice = normalizeTreehouseSlice(saved);
+    // A test treehouse never goes online: the site's word is the only one there.
+    if (multiplayer(engine) && slice.held?.qa) slice = { ...slice, held: null };
+    if (slice.held) blockStreet(slice.held.street);
+    publish(engine);
+  },
+
+  /** A reload saved on round 2's one street: its lots are the 1100 block's. */
+  reloadLocation(loc) {
+    if (!loc || !sameStreet(loc.tsid, LEGACY_TREEHOUSE_TSID)) return null;
+    return { tsid: TREEHOUSE_BLOCKS[0].tsid, x: loc.x, y: loc.y };
+  },
+
+  enterGate(tsid) {
+    if (!sameStreet(tsid, LEGACY_TREEHOUSE_TSID)) return null;
+    return { tsid: TREEHOUSE_BLOCKS[0].tsid };
+  },
+
+  onStreetEnter(street, engine) {
+    if (treehouseBlockOf(street?.tsid) && multiplayer(engine)) {
+      // The owners and today's listing, then the doors again.
+      refresh(engine);
+      askListing(engine);
+    }
+    drawLots(street, engine);
+  },
+
+  onStreetClear(engine) {
+    generation += 1;
+    clearViews(engine);
+  },
+
+  onTick(_dtMs, now, engine) {
+    qaStep(engine, now);
+    if (multiplayer(engine) && engine.started) askHeld(engine);
+  },
+
+  verbsFor(target, engine) {
+    if (target?.classId !== DOOR_CLASS) return null;
+    const v = (id, label, tooltip, primary = false) => ({ id, label, tooltip, enabled: true, reason: '', primary, durationMs: 0, energy: 0 });
+    const s = target.state || {};
+    if (s.owned) {
+      const shown = slice.held?.showName !== false;
+      return [
+        v('treehouse_enter', TREEHOUSE_TEXT.enterVerb, TREEHOUSE_TEXT.enterTip, true),
+        v('treehouse_sell', TREEHOUSE_TEXT.sellVerb, TREEHOUSE_TEXT.sellTip(slice.held?.paid || 0)),
+        v('treehouse_name', shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName, shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName),
+      ];
+    }
+    if (s.other && multiplayer(engine)) {
+      // A visit (neighbours-mp-feature visitTreehouse): Go inside with a key to their house, else knock.
+      const verbs = engine.query?.('treehouseDoorVerbs', s.owner, engine);
+      if (Array.isArray(verbs) && verbs.length) return verbs;
+      return [v('treehouse_knock', TREEHOUSE_TEXT.knockVerb, TREEHOUSE_TEXT.visitTip(s.owner?.name || 'Someone'), true)];
+    }
+    if (s.sale) {
+      const price = lotPriceHere(engine, s.lot);
+      return [v('treehouse_buy', TREEHOUSE_TEXT.buyVerb, TREEHOUSE_TEXT.buyTip(price), true), v('treehouse_look', 'look', TREEHOUSE_TEXT.saleTip)];
+    }
+    return [v('treehouse_look', 'look', TREEHOUSE_TEXT.forSaleTip, true)];
+  },
+
+  runVerb(target, verbId, engine) {
+    if (target?.classId !== DOOR_CLASS) return false;
+    const s = target.state || {};
+    switch (verbId) {
+      case 'treehouse_enter': enterTreehouse(engine); return true;
+      case 'treehouse_sell': askSell(engine); return true;
+      case 'treehouse_name': setNameShown(engine, slice.held?.showName === false); return true;
+      case 'treehouse_buy': offer(engine, s.lot); return true;
+      case 'treehouse_knock':
+      case 'treehouse_inside':
+        engine.query?.('visitTreehouse', { owner: s.owner, lot: s.lot, street: engine.street?.tsid, inside: verbId === 'treehouse_inside' }, engine);
+        return true;
+      case 'treehouse_look': tell(engine, s.sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.notTodayLine, 3000); return true;
+      default: return false;
+    }
+  },
+
+  /**
+   * Round 3: where a fall off your treehouse's back ledge lands (features/balcony-jump-feature.js): the forest
+   * floor of its block under your lot, screen px ({ tsid, label, x, y }), or null (nothing held, its street not loaded).
+   */
+  treehouseJumpLanding() {
+    return slice.held ? landingUnder(slice.held.street, slice.held.lot) : null;
+  },
+
+  /** A visit inside someone's treehouse (neighbours-mp-feature treehouseVisitHere { street, lot }): the floor under that lot. */
+  treehouseLotLanding(at) {
+    return at ? landingUnder(at.street, at.lot) : null;
+  },
+
+  /**
+   * Lane treehome1206 (three homes): the Home window's and the Map's treehouse card, once you have a home
+   * street and hold a treehouse: { label, sub, style, sprite, tip }, or null.
+   */
+  treehouseShortcut(engine) {
+    const h = slice.held;
+    if (!h || engine?.homeContext?.()?.owned !== true) return null;
+    const st = TREEHOUSE_STYLES[h.style] || TREEHOUSE_STYLES.gf02;
+    return { label: treehouseLotName(h.lot), sub: TREEHOUSE_TEXT.yourTreehouse, style: st.id, sprite: st.sprite, tip: TREEHOUSE_TEXT.shortcutTip(treehouseLotName(h.lot)) };
+  },
+
+  /**
+   * The trip there: Teleport home's checks first (its refusals, in its words), then to your treehouse's
+   * porch on its block. True once under way, false when refused, null with no treehouse.
+   */
+  treehouseShortcutGo(engine) {
+    const h = slice.held;
+    if (!h) return null;
+    if (engine?.homeContext?.()?.owned !== true) return false;
+    const blocked = engine.homeTripBlock?.();
+    if (blocked) {
+      engine.toast?.(blocked.msg);
+      return false;
+    }
+    const street = streets.get(h.street) || blockStreet(h.street);
+    const go = (st) => {
+      const spot = st && lotDoorSpot(st, h.lot);
+      if (spot) tripTo(engine, h.street, spot);
+    };
+    if (street) go(street);
+    else loadStreetData(h.street).then(go, () => {});
+    return true;
+  },
+
+  /** homes-feature, game.js and the Home window: the treehouse you hold ({ street, lot, style, ... }), or null. */
+  treehouseHeld() {
+    return slice.held ? { ...slice.held } : null;
+  },
+
+  /** The day's listing as words for the Groddle Gazette (phase 2) and tests: { day, listed, sold, endsAt } or null. */
+  treehouseListing(engine) {
+    return currentListing(engine);
+  },
+
+  /** features/gazette-feature.js: ask the realtime server for today's listing (online; it answers treehouse_listing). */
+  treehouseAskListing(engine) {
+    return multiplayer(engine) ? askListing(engine) : null;
+  },
+};
+
+/** Buy a lot on the block you stand on (no dialogue) and sell yours back: the QA handle and tests. */
+export { buy as buyTreehouse, sell as sellTreehouse };
+
+/** Tests: the feature's state put back to a fresh load. */
+export function resetTreehouseForTests() {
+  slice = normalizeTreehouseSlice(null);
+  ask = null;
+  qa = { stage: 'idle', at: 0 };
+  views = [];
+  generation = 0;
+  streets.clear();
+  owners = new Map();
+  ownersFor = '';
+  listing = null;
+  if (online) for (const f of online.off) f();
+  online = null;
+  pending = '';
+  heldAt = 0;
+  heldAsking = null;
+  last = '';
+}
+
+/** Tests: a block street JSON known to the feature (the loader's fetch skipped). */
+export function _treehouseStreetForTests(street) {
+  if (street?.tsid) streets.set(street.tsid, street);
+}
+
+/** Tests: the online state. */
+export const _treehouseState = () => ({ slice, owners, ownersFor, listing, pending, online });
+export { ensureOnline as _treehouseOnline };

@@ -1,0 +1,178 @@
+/**
+ * The Groddle Gazette (lane treehome1206, ours; Austin 2026-12-06: "the random paper to actually acquire a
+ * treehouse and also the random place to look for the location of the random paper"): js/gazette.js (the
+ * spots, the day's pick, the page), features/gazette-feature.js (the copy on its street, the pack, the
+ * loading card's tip), features/treehouse-feature.js buyWhy 'paper'.
+ *
+ * Run: node --test tests/gazette.test.js
+ */
+import assert from 'node:assert/strict';
+import { beforeEach, describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { Display, fakePixi } from './fake-scene.js';
+
+class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
+class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
+FakeTexture.EMPTY = new FakeTexture();
+FakeTexture.from = () => new FakeTexture();
+class FakeTexSprite extends Display { constructor(texture) { super(); this.texture = texture; } }
+const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTexture, Sprite: FakeTexSprite }, { get: (t, k) => (k in t ? t[k] : fakePixi[k]) });
+globalThis.PIXI = testPixi;
+globalThis.Image ??= class { set src(_) {} };
+
+const root = join(import.meta.dirname, '..');
+const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
+
+const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=73d1b325');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=0f60c98f');
+const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=0ea97b8f');
+const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=e42bee71');
+const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=0d9f9c3b');
+const { ITEM_CATALOG, countItem } = await import('../public/js/inventory.js?v=3be7988a');
+const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=ddaa9618');
+
+const INDEX = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
+
+/** A page's engine on a street (`mode` 'solo' or 'multiplayer'). */
+function engineOn(tsid, { mode = 'solo', query = null } = {}) {
+  const targets = new Set();
+  const log = { toasts: [], activity: [], data: {}, saves: 0 };
+  const inv = {};
+  const toolState = bindToolInventory(createToolConditionState(), inv);
+  const e = {
+    log, targets, mode, started: true, PIXI: testPixi, entityLayer: new Display(), inv, toolState,
+    street: tsid ? street(tsid) : null,
+    setData: (k, v) => { log.data[k] = v; },
+    save() { log.saves += 1; },
+    toast: (t) => log.toasts.push(t),
+    pushActivity: (t) => log.activity.push(t),
+    refreshPack() {},
+    register(t) { targets.add(t); return t; },
+    unregister(t) { targets.delete(t); },
+    query: (hook, ...args) => (query ? query(hook, ...args) : null),
+  };
+  return e;
+}
+const spotTarget = (e) => [...e.targets].find((t) => t.classId === GAZETTE_SPOT_CLASS) || null;
+
+describe('the rules (js/gazette.js)', () => {
+  it('every spot stands on its street\'s floor, on a street of the three hubs the signpost graph reaches', () => {
+    const graph = JSON.parse(readFileSync(join(root, 'public/assets/content/signpost-graph.json'), 'utf8')).streets;
+    assert.ok(GAZETTE_SPOTS.length >= 90, `${GAZETTE_SPOTS.length} spots`);
+    assert.equal(new Set(GAZETTE_SPOTS.map((s) => s[0])).size, GAZETTE_SPOTS.length, 'one spot a street');
+    for (const [tsid, x, y, hub] of GAZETTE_SPOTS) {
+      const s = street(tsid);
+      assert.equal(String(hub), INDEX[tsid].hubId, `${tsid} hub`);
+      assert.ok(GAZETTE_HUBS[hub], `${tsid} hub name`);
+      assert.ok(graph[tsid], `${tsid} on the signpost graph`);
+      assert.ok(x > s.bounds.l && x < s.bounds.r, `${tsid} x inside the street`);
+      assert.equal(floorYAt(s.platforms, x), y, `${tsid} floor under the spot`);
+      assert.doesNotMatch(INDEX[tsid].label, /Subway|Machine Room|Tower|Quarter|Group Hall|Treehouses/);
+    }
+  });
+
+  it('one spot a day, the same for everyone in a world, and the worlds differ', () => {
+    const days = Array.from({ length: 60 }, (_, i) => 120000 + i);
+    for (const d of days) assert.deepEqual(gazetteSpot(d, LISTING_SEEDS.online), gazetteSpot(d, LISTING_SEEDS.online));
+    const streets = new Set(days.map((d) => gazetteSpot(d, LISTING_SEEDS.online).tsid));
+    assert.ok(streets.size > 30, `${streets.size} streets in 60 days`);
+    assert.ok(days.some((d) => gazetteSpot(d, LISTING_SEEDS.online).tsid !== gazetteSpot(d, LISTING_SEEDS.solo).tsid));
+    const s = gazetteSpot(days[0], LISTING_SEEDS.online);
+    assert.equal(s.hubName, GAZETTE_HUBS[s.hub]);
+  });
+
+  it('a copy is its day: tags, today\'s, and the page fresh and stale', () => {
+    assert.equal(gazetteTagDay('120000'), 120000);
+    for (const bad of ['', 'x', '1.5', '-3', null, ' 7 ']) assert.equal(gazetteTagDay(bad), null, String(bad));
+    assert.equal(hasTodaysGazette(['119999', '120000'], 120000), true);
+    assert.equal(hasTodaysGazette(['119999', null], 120000), false);
+    const day = 120000;
+    const now = listingDayEnds(day) - 30 * 60000;
+    const L = treehouseListing({ day, seed: LISTING_SEEDS.solo, held: new Map([[`${TREEHOUSE_BLOCKS[0].tsid.slice(1)}#1105`, day]]) });
+    const fresh = gazettePage({ day, today: day, listing: L, now });
+    assert.equal(fresh.title, 'Treehouses for sale today');
+    assert.match(fresh.body, /Today's listings end in 30 minutes\./);
+    for (const l of L.listed) assert.match(fresh.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: for sale`));
+    for (const l of L.sold) assert.match(fresh.body, new RegExp(`${l.lot} ${TREEHOUSE_QUARTER.label}: sold`));
+    assert.match(fresh.body, /Bring today's copy/);
+    const stale = gazettePage({ day: day - 2, today: day, listing: treehouseListing({ day: day - 2 }), now });
+    assert.equal(stale.title, 'Treehouses for sale (an old copy)');
+    assert.match(stale.body, /This copy is 2 Groddle days old/);
+    assert.doesNotMatch(stale.body, /Bring today's copy/);
+    assert.match(gazettePage({ day, today: day, listing: null, now }).body, /Checking with the realty office/);
+  });
+});
+
+describe('the feature (features/gazette-feature.js)', () => {
+  beforeEach(() => resetGazetteForTests());
+
+  it('today\'s copy lies on its street until you pick yours up; one a day; tomorrow\'s is elsewhere', () => {
+    const day = gazetteDay();
+    const s = gazetteSpot(day, LISTING_SEEDS.solo);
+    const e = engineOn(s.tsid);
+    gazetteFeature.init(e);
+    gazetteFeature.restore(undefined, e);
+    gazetteFeature.onStreetEnter(e.street, e);
+    const t = spotTarget(e);
+    assert.ok(t, 'the copy is drawn');
+    assert.equal(t.sprite.x, Math.round(s.x - e.street.bounds.l));
+    assert.equal(t.sprite.y, Math.round(s.y - e.street.bounds.t));
+    assert.equal(e.log.data.gazetteHere, '1');
+    assert.deepEqual(gazetteFeature.verbsFor(t, e).map((v) => v.id), ['gazette_pick']);
+    assert.equal(gazetteFeature.gazetteToday(e), false);
+    assert.equal(gazetteFeature.runVerb(t, 'gazette_pick', e), true);
+    assert.equal(countItem(e.inv, GAZETTE_CLASS), 1);
+    assert.deepEqual(copyTags(e.toolState, GAZETTE_CLASS), [String(day)]);
+    assert.equal(gazetteFeature.gazetteToday(e), true);
+    assert.equal(spotTarget(e), null, 'gone for you');
+    assert.equal(e.log.saves, 1);
+    assert.match(e.log.toasts[0], /You picked up today's Groddle Gazette on /);
+    assert.deepEqual(gazetteFeature.save(), { v: 1, day });
+    // Back on the street the same day: nothing to pick up. Someone else's page still has it.
+    gazetteFeature.onStreetEnter(e.street, e);
+    assert.equal(spotTarget(e), null);
+    resetGazetteForTests();
+    const other = engineOn(s.tsid);
+    gazetteFeature.init(other);
+    gazetteFeature.onStreetEnter(other.street, other);
+    assert.ok(spotTarget(other), 'still there for the next player');
+    // Another street: no copy.
+    const elsewhere = GAZETTE_SPOTS.find((x) => x[0] !== s.tsid)[0];
+    const e2 = engineOn(elsewhere);
+    gazetteFeature.onStreetEnter(e2.street, e2);
+    assert.equal(spotTarget(e2), null);
+  });
+
+  it('the pack: its name and its read verb, today\'s and an old one', () => {
+    const e = engineOn(null);
+    gazetteFeature.init(e);
+    assert.equal(ITEM_CATALOG[GAZETTE_CLASS].label, 'Groddle Gazette');
+    assert.equal(ITEM_CATALOG[GAZETTE_CLASS].icon, 'assets/sprites/icons/note_hint.webp');
+    assert.deepEqual(gazetteFeature.packVerbs(GAZETTE_CLASS, e).map((v) => v.id), ['gazette_read']);
+    assert.equal(gazetteFeature.itemDisplayName(GAZETTE_CLASS, null, e, String(gazetteDay())).label, 'Groddle Gazette');
+    assert.equal(gazetteFeature.itemDisplayName(GAZETTE_CLASS, null, e, String(gazetteDay() - 1)).label, 'Old Groddle Gazette');
+    assert.equal(gazetteFeature.itemDisplayName('note', null, e, '1'), null);
+  });
+
+  it('the loading card tip: Doon Way and the treehouse block, naming the region, gone once you have today\'s', () => {
+    const e = engineOn(null);
+    gazetteFeature.init(e);
+    const hub = gazetteSpot(gazetteDay(), LISTING_SEEDS.solo).hubName;
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_QUARTER.parent, e), GAZETTE_TEXT.cardTip(hub));
+    assert.equal(gazetteFeature.loadingCardTip(TREEHOUSE_BLOCKS[0].tsid, e), GAZETTE_TEXT.cardTip(hub));
+    assert.equal(gazetteFeature.loadingCardTip('GA5101HF7F429V5', e), null);
+    assert.equal(gazetteFeature.gazetteHint(e), hub);
+    assert.match(GAZETTE_TEXT.needPaper(hub), new RegExp(`Today's copy blew somewhere into ${hub}\\.`));
+  });
+
+  it('online the spot is the online world\'s', () => {
+    const day = gazetteDay();
+    const e = engineOn(gazetteSpot(day, LISTING_SEEDS.online).tsid, { mode: 'multiplayer' });
+    gazetteFeature.init(e);
+    gazetteFeature.onStreetEnter(e.street, e);
+    assert.ok(spotTarget(e));
+    assert.equal(e.log.data.gazetteSpot.split('@')[0], gazetteSpot(day, LISTING_SEEDS.online).tsid);
+  });
+});

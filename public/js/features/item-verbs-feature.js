@@ -33,7 +33,7 @@
 
 import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { energyMax, moodMax } from '../metabolics.js?v=48f784bf';
-import { listDroppedStacks } from '../world-items.js?v=51b1bc94';
+import { listDroppedStacks } from '../world-items.js?v=bdcea395';
 import {
   GARLIC_EAT_COUNTER,
   ITEM_VERBS,

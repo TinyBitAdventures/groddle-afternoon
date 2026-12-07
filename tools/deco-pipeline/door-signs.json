@@ -545,6 +545,240 @@
    ],
    "src_sha": "dcc6931df27e3a39",
    "swf_sha": "47cc2c28a13d115d"
+  },
+  "door_asset_treehouse_01": {
+   "forsale": "door_asset_treehouse_01__forsale@1.5x.webp",
+   "forsale_bytes": 98504,
+   "forsale_lossless": false,
+   "forsale_sha": "682420498c101a78",
+   "nosign_sha": "2ac90df6bf0c048b",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "a6afd485a6a05357",
+   "rest_diff": 1.414,
+   "sign_box": [
+    410,
+    173,
+    548,
+    269
+   ],
+   "sign_diff": 44.59,
+   "size2": [
+    629,
+    579
+   ],
+   "src_sha": "a4c4f227b45a187e",
+   "swf_sha": "915c94cb65e13b45"
+  },
+  "door_asset_treehouse_02": {
+   "forsale": "door_asset_treehouse_02__forsale@1.5x.webp",
+   "forsale_bytes": 101910,
+   "forsale_lossless": false,
+   "forsale_sha": "c4117598ea78f002",
+   "nosign_sha": "caaeff9842572ad0",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "348ca09014eca924",
+   "rest_diff": 1.04,
+   "sign_box": [
+    418,
+    159,
+    558,
+    415
+   ],
+   "sign_diff": 15.87,
+   "size2": [
+    643,
+    761
+   ],
+   "src_sha": "c309431387b0d26a",
+   "swf_sha": "1ef5bce100950058"
+  },
+  "door_asset_treehouse_03": {
+   "forsale": "door_asset_treehouse_03__forsale@1.5x.webp",
+   "forsale_bytes": 87132,
+   "forsale_lossless": false,
+   "forsale_sha": "70dacfcfeb5d32c9",
+   "nosign_sha": "1384b372592dafe6",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "727eb688527b1c64",
+   "rest_diff": 1.083,
+   "sign_box": [
+    159,
+    382,
+    293,
+    481
+   ],
+   "sign_diff": 38.5,
+   "size2": [
+    629,
+    648
+   ],
+   "src_sha": "590caeddf9f71ed2",
+   "swf_sha": "f06112a2bcc9e3a2"
+  },
+  "door_asset_treehouse_04": {
+   "forsale": "door_asset_treehouse_04__forsale@1.5x.webp",
+   "forsale_bytes": 96914,
+   "forsale_lossless": false,
+   "forsale_sha": "70db9120efad1146",
+   "nosign_sha": "6e606b8dd54d3a90",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "5d64dcf722364915",
+   "rest_diff": 1.269,
+   "sign_box": [
+    87,
+    155,
+    226,
+    408
+   ],
+   "sign_diff": 19.18,
+   "size2": [
+    629,
+    581
+   ],
+   "src_sha": "d938d8773d72c24b",
+   "swf_sha": "33a280ad05b17af5"
+  },
+  "door_asset_treehouse_05": {
+   "forsale": "door_asset_treehouse_05__forsale@1.5x.webp",
+   "forsale_bytes": 100018,
+   "forsale_lossless": false,
+   "forsale_sha": "4aed43e17ac94279",
+   "nosign_sha": "27f40ee2f535c846",
+   "offset": [
+    0,
+    -1
+   ],
+   "plain_sha": "4e761a206e93bf7d",
+   "rest_diff": 1.097,
+   "sign_box": [
+    82,
+    362,
+    220,
+    459
+   ],
+   "sign_diff": 45.86,
+   "size2": [
+    629,
+    765
+   ],
+   "src_sha": "fb60273cb0e9dddc",
+   "swf_sha": "93e38714b3a14080"
+  },
+  "door_asset_treehouse_06": {
+   "forsale": "door_asset_treehouse_06__forsale@1.5x.webp",
+   "forsale_bytes": 96856,
+   "forsale_lossless": false,
+   "forsale_sha": "f63d06004db3f0da",
+   "nosign_sha": "f7984cbb923802c4",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "68bfdb179e91fce4",
+   "rest_diff": 1.317,
+   "sign_box": [
+    349,
+    415,
+    484,
+    514
+   ],
+   "sign_diff": 38.43,
+   "size2": [
+    629,
+    680
+   ],
+   "src_sha": "452777d0e92706ed",
+   "swf_sha": "b2231061645f2b70"
+  },
+  "door_asset_treehouse_07": {
+   "forsale": "door_asset_treehouse_07__forsale@1.5x.webp",
+   "forsale_bytes": 126262,
+   "forsale_lossless": false,
+   "forsale_sha": "1d66ba0fa25c54bd",
+   "nosign_sha": "1e6c1bb4fa72d1d9",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "493e3c805525ea84",
+   "rest_diff": 1.153,
+   "sign_box": [
+    300,
+    304,
+    434,
+    404
+   ],
+   "sign_diff": 38.43,
+   "size2": [
+    858,
+    696
+   ],
+   "src_sha": "63b3be7d6897a6f6",
+   "swf_sha": "f8dfca533c55d518"
+  },
+  "door_asset_treehouse_08": {
+   "forsale": "door_asset_treehouse_08__forsale@1.5x.webp",
+   "forsale_bytes": 140918,
+   "forsale_lossless": false,
+   "forsale_sha": "0ca2c53c44eabb58",
+   "nosign_sha": "f33f783bfe6232b5",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "37ebd1dd645a15c9",
+   "rest_diff": 1.225,
+   "sign_box": [
+    0,
+    359,
+    234,
+    550
+   ],
+   "sign_diff": 52.22,
+   "size2": [
+    857,
+    685
+   ],
+   "src_sha": "08178e3254bb379b",
+   "swf_sha": "e8355c4d3bb9f1fc"
+  },
+  "door_asset_treehouse_09": {
+   "forsale": "door_asset_treehouse_09__forsale@1.5x.webp",
+   "forsale_bytes": 127216,
+   "forsale_lossless": false,
+   "forsale_sha": "a93fc1f18e2ded27",
+   "nosign_sha": "6969e5266901f423",
+   "offset": [
+    0,
+    0
+   ],
+   "plain_sha": "f8ab288940e206dd",
+   "rest_diff": 1.058,
+   "sign_box": [
+    22,
+    391,
+    258,
+    582
+   ],
+   "sign_diff": 48.16,
+   "size2": [
+    857,
+    747
+   ],
+   "src_sha": "a1a797b93c55d357",
+   "swf_sha": "97708392425ab151"
   }
  },
  "version": 1

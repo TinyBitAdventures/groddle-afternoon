@@ -40,8 +40,8 @@ import { avatarHitBox, behindFloor, boxesTouch } from '../public/js/reach.js?v=4
 import { verbRange } from '../public/js/walk-over.js?v=2e13eecb';
 import { jumpArc, reachStreet, streetBuff, streetWorld } from '../public/js/builder/reach-graph.js?v=b35938d4';
 import { QUOIN_REACH_MOVES, measuredStreetQuoins, quoinTouches } from '../public/js/quoins.js?v=d7c4e3ec';
-import { rockShapeSheet } from '../public/js/mining.js?v=4b23301a';
-import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=a0f4449d';
+import { rockShapeSheet } from '../public/js/mining.js?v=67e4ac1c';
+import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=484ee828';
 import {
   NEW_PLAYER_REACH_GROUPS,
   ecologyForStreet,

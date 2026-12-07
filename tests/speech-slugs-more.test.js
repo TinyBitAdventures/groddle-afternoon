@@ -25,7 +25,7 @@ import { createResourceNode, harvestResourceNode } from '../public/js/resource-n
 import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=87451eec';
 import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=b8f8a195';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=e4af4096';
-import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
+import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');

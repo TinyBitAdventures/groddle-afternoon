@@ -230,6 +230,16 @@ SCENE_DECOS.update({
 # white modern houses the Glitchen wiki's picture of Isalan Interval Quarter shows), their For Sale
 # `sign` on each. No archived street places them. js/quarter.js lays them on the block.
 SCENE_DECOS.update({f'door_asset_alakol_{i}': 'an Alakol house on Isalan Interval Quarter (js/quarter.js)' for i in range(1, 6)})
+# The treehouse (Austin 2026-12-05, I370): Glitch's Groddle Forest treehouses gf01..gf09 (inc_data_pols_prod.js
+# 178-274, 4,000 currants, all one inside, template GF_POL LLI1811ADFH1232, lost). Their nine door decos of
+# pol_ext_forest.swf carry the For Sale `sign` on the root timeline as the meadow houses do; the round log room
+# is treehouse_interior_01 (pol_int_forest.swf) and its way out door_asset_treehouse_interior (groddle1.swf).
+# No archived street places them (the forest quarters are lost). js/treehouse.js lays them.
+SCENE_DECOS.update({f'door_asset_treehouse_{i:02d}': f'treehouse gf{i:02d} on its trunk (js/treehouse.js)' for i in range(1, 10)})
+SCENE_DECOS.update({
+    'treehouse_interior_01': 'the treehouse room: the round log room, its deck and the shelf under it (js/treehouse.js)',
+    'door_asset_treehouse_interior': 'the treehouse room\'s door out (js/treehouse.js)',
+})
 
 
 def sha(path):

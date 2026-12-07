@@ -103,12 +103,12 @@
  */
 
 import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
-import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=51b1bc94';
+import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=bdcea395';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=d0535a20';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
-import { keepsOwnStack, lastCopyPoints, receiveToolCopies } from '../tools.js?v=4fd24b95';
+import { keepsOwnStack, lastCopyPoints, receiveToolCopies } from '../tools.js?v=ddaa9618';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -193,8 +193,8 @@ import {
   swatchFilters,
   trayFilters,
 } from '../ui/home-builder.js?v=72ba596c';
-import { RECIPE_CATALOG } from '../making.js?v=4c92a4b1';
-import { plotGivenBack } from '../garden.js?v=5dc9b224';
+import { RECIPE_CATALOG } from '../making.js?v=4492a262';
+import { plotGivenBack } from '../garden.js?v=f2725e45';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
@@ -264,7 +264,7 @@ import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=87451eec';
 import { patchesFeature, plotStill } from './patches-feature.js?v=b8f8a195';
 import { depthZ } from '../item-bands.js?v=66a98f62';
-import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=0b365984';
+import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=de6e5902';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -312,7 +312,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=3aca51c6';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=8b3b438a';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=fa41adc3';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -359,7 +359,13 @@ import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=24c39091';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=8010f5ba';
+import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=236e0f1e';
+import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=7ff36ea3';
+import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=831e7f92';
+import { YARD_WALL_DX } from '../yard-wander.js?v=119f4fbb';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=abedd57e';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=e42bee71';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -725,9 +731,17 @@ let floors = createFloorsState();
  */
 let aptDecor = null;
 
-/** Every room of the home: the house's floors, the Tower's and the apartment's (#960 counts cases across them). */
+/**
+ * Your treehouse's furniture (js/treehouse.js; storage is the house's, as the apartment's is), made the
+ * first time you go in, and where you are in it ({ street, x, label }: the door's street), else null.
+ */
+let treeDecor = null;
+let treeAt = null;
+let treeLive = false;
+
+/** Every room of the home: the house's floors, the Tower's, the apartment's and the treehouse's (#960 counts cases across them). */
 function homeRooms() {
-  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : [])];
+  return [houseDecor, ...(floors.upper || []), ...towerDecor, ...(aptDecor ? [aptDecor] : []), ...(treeDecor ? [treeDecor] : [])];
 }
 /**
  * Your apartment's balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what grows
@@ -823,9 +837,14 @@ let rockSubtitleAt = 0;
 // G226: the home street's house x the street's stacks and piles were saved against.
 let savedStreetHouseX = null;
 
-/** The house itself (not a Tower floor, not your apartment): its back yard is left of it. */
+/** The house itself (not a Tower floor, not your apartment or treehouse): its back yard is left of it. */
 function inHouse() {
-  return scene?.room === 'interior' && scene.tower == null && !scene.houseFloor && !scene.apartment;
+  return scene?.room === 'interior' && scene.tower == null && !scene.houseFloor && !scene.apartment && !scene.treehouse;
+}
+
+/** Your treehouse (js/treehouse.js), shown now. */
+function inTreehouse() {
+  return scene?.room === 'interior' && scene.treehouse === true;
 }
 
 /** Your apartment (js/apartment.js), shown now. */
@@ -833,9 +852,9 @@ function inApartment() {
   return scene?.room === 'interior' && scene.apartment === true;
 }
 
-/** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment or outside. */
+/** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment or treehouse, or outside. */
 function houseFloorHere() {
-  if (scene?.room !== 'interior' || scene.tower != null || scene.apartment) return null;
+  if (scene?.room !== 'interior' || scene.tower != null || scene.apartment || scene.treehouse) return null;
   return scene.houseFloor || 0;
 }
 
@@ -1022,6 +1041,16 @@ export const BALCONY_CULT_TEXT = Object.freeze({
 function balconyCult() {
   if (!aptCult) aptCult = createBalconyState();
   return aptCult;
+}
+
+/** Your treehouse's decor (js/treehouse.js), made the first time: the house's furniture storage, its fixed width. */
+function treehouseDecor() {
+  if (!treeDecor) treeDecor = createHomeDecorState(treehouseDecorSeed());
+  treeDecor.storage = houseDecor.storage;
+  treeDecor.styles = houseDecor.styles ||= {};
+  treeDecor.wallSegments = TREEHOUSE.wallSegments;
+  treeDecor.layout = 'house';
+  return treeDecor;
 }
 
 /** Your apartment's decor (js/apartment.js), made the first time: the house's furniture storage, its fixed width. */
@@ -5160,13 +5189,14 @@ export function decorTabsFor() {
 }
 
 function decorTabs() {
-  return decorTabsFor();
+  // Your treehouse: its walls, floor and ceiling are its art's (no swatches; Glitch's old houses had no Decorate at all).
+  return inTreehouse() ? decorTabsFor().filter(([id]) => id === 'pack' || id === 'furniture') : decorTabsFor();
 }
 
 /** The banner's buttons while decorating: DecorateToolbarUI Expand / Un-expand, the Tower's floors, the store. */
 function decorateBannerActions(engine) {
-  // Your apartment: no Expand (its size is its art's), no floors.
-  if (inApartment()) return [];
+  // Your apartment and treehouse: no Expand (their size is their art's), no floors.
+  if (inApartment() || inTreehouse()) return [];
   if (inTower()) {
     const state = towerApi.state();
     const costs = towerApi.expandCosts();
@@ -5240,7 +5270,7 @@ function decorateModel(engine) {
     mode: 'decorate',
     title: BUILDER_TEXT.decorateTitle,
     // The Pack tab's hint line says how things go down and come back up (Austin 2026-11-01).
-    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
+    hint: tab === 'pack' ? BUILDER_TEXT.packHint : inTower() ? `${towerApi.floorTitle()} · ${BUILDER_TEXT.decorateHint}` : inApartment() ? APARTMENT_ROOM_TEXT.decorateNote : inTreehouse() ? TREEHOUSE_TEXT.decorateNote : BUILDER_TEXT.decorateHint,
     closeLabel: 'Leave Decoration Mode',
     onClose: () => setMode(engine, null),
     bannerActions: decorateBannerActions(engine),
@@ -5284,9 +5314,10 @@ function decorateModel(engine) {
 
 /** The furniture bag: every piece you can place (storage, then the pack), its filter row and counts. */
 function furnitureTray(engine) {
-  // #782: a Tower floor's tray leaves the House Radio out (it plays in the house, and #995 your apartment),
-  // and so does a place where one stands already (#995: one each). Your apartment: no Door (it builds a house floor).
-  const list = listPlaceable(decor, engine.inv).filter((row) => !(row.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere()) && !(inApartment() && row.classTsid === DOOR_CLASS));
+  // #782: a Tower floor's tray leaves the House Radio out (it plays in the house, and #995 your apartment and
+  // your treehouse), and so does a place where one stands already (#995: one each). Your apartment and your
+  // treehouse: no Door (it builds a house floor).
+  const list = listPlaceable(decor, engine.inv).filter((row) => !(row.classTsid === HOUSE_RADIO_CLASS && houseRadioRefusalHere()) && !((inApartment() || inTreehouse()) && row.classTsid === DOOR_CLASS));
   const filters = trayFilters(list);
   if (!filters.some((f) => f.id === trayFilter)) trayFilter = 'all';
   const rows = filterTiles(list, trayFilter);
@@ -6185,8 +6216,9 @@ function boxToFloor(engine, id) {
 }
 
 function expandHouse(engine) {
-  // Your apartment (js/apartment.js) is the size its art is: Glitch's apartments had no expansions.
+  // Your apartment (js/apartment.js) is the size its art is: Glitch's apartments had no expansions. The treehouse neither.
   if (inApartment()) return { ok: false, reason: 'apartment' };
+  if (inTreehouse()) return { ok: false, reason: 'treehouse' };
   const result = inTower() ? expandInterior(decor, engine.inv) : expandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || 'You cannot expand right now.');
@@ -6214,7 +6246,7 @@ function expandHouse(engine) {
  */
 function openHouseExpandDialog(engine, kind = 'house') {
   // #789: in a Tower, Classic's Add floor opens the dialog's TYPE_FLOOR (towerFloorView); Expand is the house's.
-  if (!ensureUi(engine) || (kind === 'tower') !== inTower() || inApartment()) return false;
+  if (!ensureUi(engine) || (kind === 'tower') !== inTower() || inApartment() || inTreehouse()) return false;
   expandKind = kind;
   if (!ui.expand) {
     ui.expand = el('section', { class: 'hb-pop hb-expand', id: 'homes-expand', hidden: true, role: 'dialog', 'aria-labelledby': 'homes-expand-title' });
@@ -6398,6 +6430,7 @@ function shiftUnexpandedStacks(engine, edge) {
 /** DecorateToolbarUI Un-expand -> HouseExpandDialog -> its confirm dialog -> houses_unexpand. */
 function confirmUnexpand(engine) {
   if (inApartment()) return { ok: false, reason: 'apartment' };
+  if (inTreehouse()) return { ok: false, reason: 'treehouse' };
   const quote = inTower() ? quoteInteriorUnexpand(decor) : quoteHouseUnexpand(floors, houseDecor);
   if (!quote.ok) {
     engine.toast(quote.msg, 2400);
@@ -6419,6 +6452,7 @@ function confirmUnexpand(engine) {
 
 function unexpandHouse(engine) {
   if (inApartment()) return { ok: false, reason: 'apartment' };
+  if (inTreehouse()) return { ok: false, reason: 'treehouse' };
   const result = inTower() ? unexpandInterior(decor, engine.inv) : unexpandHouseFloors(floors, houseDecor, engine.inv);
   if (!result.ok) {
     engine.toast(result.msg || UNEXPAND_TEXT.min);
@@ -8971,7 +9005,7 @@ function keepInsideWalls(engine) {
   const lo = Number.isFinite(room.walkLeft) ? x0 + room.walkLeft : room.leftOpen ? 12 : x0 + room.innerLeft + 12;
   const hi = Number.isFinite(room.walkRight) ? x0 + room.walkRight : x0 + room.innerRight - 12;
   // #854: out on the balcony's ledge or past it (the open air) no wall holds you.
-  const out = room.apartment === true && apartmentOutside(p);
+  const out = (room.apartment === true && apartmentOutside(p)) || room.backOpen === true;
   if (p.x < lo && !out) {
     p.x = lo;
     if (p.vx < 0) p.vx = 0;
@@ -9148,7 +9182,8 @@ function holeDemo(engine) {
  * QA (#782): &houseradiodemo=owned puts a bought House Radio in furniture storage; =placed[@x][:pick]
  * also stands it on the ground floor at room x (520 unless given; `,<plat>` picks its plat: bookshelf, chair or front), playing `pick` (region:<hub>,
  * track:<id>, blocks; the same as the street radio unless given). Once, on the ground floor.
- * #995: =apartment[@x][:pick] stands it in your apartment instead, once you are in it.
+ * #995: =apartment[@x][:pick] stands it in your apartment instead, once you are in it; =treehouse[@x][:pick]
+ * in your treehouse (lane treehome1206).
  */
 let houseRadioDemoDone = false;
 function houseRadioDemo(engine) {
@@ -9157,7 +9192,7 @@ function houseRadioDemo(engine) {
   const cut = raw.indexOf(':');
   const pick = cut < 0 ? '' : raw.slice(cut + 1);
   const [want, spot = ''] = (cut < 0 ? raw : raw.slice(0, cut)).split('@');
-  if (want === 'apartment' ? !inApartment() : houseFloorHere() !== 0) return;
+  if (want === 'apartment' ? !inApartment() : want === 'treehouse' ? !inTreehouse() : houseFloorHere() !== 0) return;
   houseRadioDemoDone = true;
   const [at, plat] = spot.split(',');
   const st = houseRadioState();
@@ -9165,6 +9200,7 @@ function houseRadioDemo(engine) {
   if (!houseRadioStands() && !houseDecor.storage[HOUSE_RADIO_CLASS]) houseDecor.storage[HOUSE_RADIO_CLASS] = 1;
   if (want === 'placed' && !houseRadioStands()) placeFurniture(houseDecor, {}, HOUSE_RADIO_CLASS, { x: Number(at) || 520, ...(plat ? { plat } : {}) });
   if (want === 'apartment' && !houseRadioStands()) placeFurniture(apartmentDecor(), {}, HOUSE_RADIO_CLASS, { x: Number(at) || 400, ...(plat ? { plat } : {}) });
+  if (want === 'treehouse' && !houseRadioStands()) placeFurniture(treehouseDecor(), {}, HOUSE_RADIO_CLASS, { x: Number(at) || 300, ...(plat ? { plat } : {}) });
   engine.save();
   renderFurniture(engine);
   publish(engine);
@@ -9560,6 +9596,8 @@ export function visitorHomeState(view = {}) {
     floors: visitorFloors(slice.floors, slice.decor),
     // The owner's apartment (js/apartment.js; Neighbours::homesSlice `apartment`), for one let in.
     apartment: normalizeHomeDecorState({ ...(slice.apartment && typeof slice.apartment === 'object' ? slice.apartment : {}), ...apartmentDecorSeed() }),
+    // The owner's treehouse room (js/treehouse.js; Neighbours::homesSlice `treehouse`), for a key-holder of the house or one let in.
+    treehouse: normalizeHomeDecorState({ ...(slice.treehouse && typeof slice.treehouse === 'object' ? slice.treehouse : {}), ...treehouseDecorSeed() }),
     // Its balcony's bed (BALCONY_BED), or the template's 2 x 2 garden when the save holds none yet.
     aptBalcony: createBalconyState(slice.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? slice.apartment.balcony : {}),
     cult: normalizeCultivationState(slice.cult || {}),
@@ -9568,7 +9606,7 @@ export function visitorHomeState(view = {}) {
     yardStyle: YARD_STYLE_BY_KEY[slice.yardStyle]?.built ? slice.yardStyle : null,
   };
   // #897: a Snap Frame here shows its owner's Snap (the site checks it is theirs and still public).
-  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, ...v.towerDecor], view?.owner?.id);
+  stampFrameOwner([v.decor, ...(v.floors?.upper || []), v.apartment, v.treehouse, ...v.towerDecor], view?.owner?.id);
   return v;
 }
 
@@ -9859,6 +9897,38 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           // The balcony as the owner keeps it: its gardens tended by the owner or the apartment's key (neighbours-mp mayTendBalcony).
           const gardens = drawVisitorYard(eng, v.aptBalcony, BALCONY_BED.groundY, 0, { drawn: opts.drawn });
           return { exit, gardens, pieces, roomX: A.x0 };
+        },
+      };
+    });
+  }
+  if (room === 'treehouse') {
+    // The owner's treehouse (js/treehouse.js, 2026-12-06), as they keep it: display only, its door back to the
+    // block's porch, its back ledge open (a fall lands under the lot: features/balcony-jump-feature.js).
+    return withOwnersHome({ ...v, decor: v.treehouse }, () => {
+      const T = TREEHOUSE;
+      const background = treehouseBackground(shim, v.treehouse);
+      const furniture = renderOrder(v.treehouse).map((item) => ({ ...item }));
+      return {
+        width: T.width,
+        height: background.worldH,
+        groundY: GROUND_Y,
+        background,
+        platforms: background.platformsScreen,
+        spawnX: T.arriveX,
+        floor: 0,
+        populate(eng) {
+          const { PIXI } = eng;
+          const layers = addFurnitureLayers(eng, T.x0);
+          const pieces = [];
+          furniture.forEach((item, i) => {
+            const box = furnitureView(PIXI, item);
+            box.zIndex = i;
+            furnitureHolder(layers, item).addChild(box);
+            pieces.push({ item, box });
+          });
+          const exit = treehouseDoorSprite(eng);
+          eng.entityLayer.addChild(exit);
+          return { exit, gardens: [], pieces, roomX: T.x0 };
         },
       };
     });
@@ -10158,6 +10228,16 @@ function houseFloorScene(engine, index) {
 const APT_SKY_Z = Object.freeze({ sky: -100, stars: -99.5, mountains: -99, meteors: -98.5, forest: -98, wall: -97 });
 const APT_FOREST_DEPTH = 0.6;
 const APT_PINE_DEPTH = 0.35;
+
+/**
+ * #1044 (lane treehome1206): the treehouse's back pieces, back to front (zIndex in treehouseBackground's
+ * `back`): the sky, the clock's stars, the deep forest and its rows of pines (each row and the haze veil
+ * before it a step nearer), the meteors, the tall pines, the trunk. Depths for the clock's tint
+ * (farLayerTint: 1 the furthest): the rows from 1 to the tall pines', the trunk nearest.
+ */
+const TREE_SKY_Z = Object.freeze({ sky: -100, stars: -99.5, forest: -99, meteors: -98.6, trees: -98, trunk: -97 });
+const TREE_PINE_DEPTH = 0.35;
+const TREE_TRUNK_DEPTH = 0.2;
 
 /**
  * The apartment's backdrop, for you or a visitor (js/apartment.js APARTMENT): behind the balcony the
@@ -10650,6 +10730,402 @@ export async function enterApartment(engine, at) {
   return ok;
 }
 
+/* ------------------------------------------------------------------ */
+/* Your treehouse (js/treehouse.js; solo test only, features/treehouse-feature.js) */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky going down into the
+ * forest's green, Tiny Speck's pines behind the room and the trunk it stands on under it; then the room,
+ * treehouse_interior_01 at its stage size (CC0). No swatches: its walls, deck and roof are the art's.
+ */
+function treehouseBackground(engine, state) {
+  const { PIXI } = engine;
+  const T = TREEHOUSE;
+  const root = new PIXI.Container();
+  root.sortableChildren = true;
+  const back = new PIXI.Container();
+  back.zIndex = -10;
+  // #1044 (lane treehome1206): the clock sky's stars and meteors stand among these pieces, by zIndex (TREE_SKY_Z).
+  back.sortableChildren = true;
+  const sky = new PIXI.Graphics();
+  sky.zIndex = TREE_SKY_Z.sky;
+  sky.label = 'treehouse-sky';
+  // Round 3/4: out past the open back, over the air and down past the room (as the apartment's, #854):
+  // the sky fades into a haze far below, the forest falling away in rows of pines, faint where they are
+  // far, darker as they near the floor, tall pines standing up through it (not a flat green field).
+  const AIR = T.back.air;
+  const skyX0 = Math.min(T.sky.x0, AIR.left - 120);
+  const skyY1 = Math.max(T.sky.y1, T.height + AIR.depth + 200);
+  // #1044: the clock's look (three stops) over the same span, or the room's own sky into the haze by day.
+  const veils = [];
+  const paintSky = (look) => {
+    sky.clear();
+    const bands = look
+      ? skyBands(0, 0, T.sky.y0, 1300).map((band, i, all) => ({ ...band, color: gradientColourAt(look.stops, look.at, all.length > 1 ? i / (all.length - 1) : 0) }))
+      : skyBands(T.sky.top, AIR.haze, T.sky.y0, 1300);
+    for (const band of bands) sky.rect(skyX0, band.y, T.sky.x1 - skyX0, band.h).fill(band.color);
+    sky.rect(skyX0, 1300, T.sky.x1 - skyX0, skyY1 - 1300).fill(look ? look.stops[2] : AIR.haze);
+    // The haze between the rows takes the horizon's colour, so at night the far rows fade into the dark.
+    for (const veil of veils) {
+      veil.clear();
+      veil.rect(skyX0, T.sky.y0, T.sky.x1 - skyX0, skyY1 - T.sky.y0).fill({ color: look ? look.stops[2] : AIR.haze, alpha: AIR.veil });
+    }
+  };
+  back.addChild(sky);
+  // #1044: the far pieces the clock's look tints by depth (farLayerTint: 1 the furthest).
+  const far = [];
+  const tinted = (piece, base, depth) => {
+    far.push({ depth, apply: (t) => { piece.tint = multiplyColour(base, t); } });
+    back.addChild(piece);
+    return piece;
+  };
+  const forest = new PIXI.Graphics();
+  forest.rect(skyX0, 1500, T.sky.x1 - skyX0, skyY1 - 1500).fill(AIR.forestDeep);
+  forest.label = 'treehouse-air-forest';
+  forest.zIndex = TREE_SKY_Z.forest;
+  tinted(forest, 0xffffff, 1);
+  // Far rows first; a thin veil of the haze over what is drawn before each nearer row, so the far ones fade.
+  const rows = AIR.pineRows.length;
+  AIR.pineRows.forEach((row, i) => {
+    const z = TREE_SKY_Z.forest + 0.01 * (2 * i + 1);
+    if (i) {
+      const veil = new PIXI.Graphics();
+      veil.zIndex = z - 0.01;
+      veils.push(veil);
+      back.addChild(veil);
+    }
+    const depth = rows > 1 ? 1 - ((1 - TREE_PINE_DEPTH) * i) / (rows - 1) : 1;
+    for (let x = skyX0 + (i % 2 ? 190 : 0); x < T.sky.x1 + 230; x += 380) {
+      const pine = decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 260, scale: 1, tint: row.tint }, x, row.y);
+      pine.zIndex = z;
+      tinted(pine, row.tint, depth);
+    }
+  });
+  for (const tree of AIR.trees) {
+    const t = decoSprite(PIXI, { s: tree.sprite, w: Math.round(tree.w * tree.scale), h: Math.round(tree.h * tree.scale), scale: 1, tint: tree.tint }, tree.x, tree.y);
+    t.alpha = tree.alpha;
+    t.label = 'treehouse-air-tree';
+    t.zIndex = TREE_SKY_Z.trees;
+    tinted(t, tree.tint ?? 0xffffff, TREE_PINE_DEPTH);
+  }
+  // The trunk under the room (its dark top hidden behind the room's underside, as in the render).
+  const K = T.trunk;
+  const trunk = decoSprite(PIXI, { s: K.sprite, w: K.w, h: K.h, scale: 1 }, K.x, K.y);
+  trunk.zIndex = TREE_SKY_Z.trunk;
+  tinted(trunk, 0xffffff, TREE_TRUNK_DEPTH);
+  paintSky(null);
+  // #1044 (lane treehome1206): the back ledge's sky follows the clock as the apartment's balcony does: the
+  // stars over the sky, meteors in front of the far forest and behind the tall pines, the pieces tinted by
+  // depth. The room stays indoors (homePlace 'balcony': js/sky-clock.js homePlaceAt, the room from outsideX on).
+  const clockSky = clockSkyView(PIXI, back, {
+    starZ: TREE_SKY_Z.stars,
+    meteorZ: TREE_SKY_Z.meteors,
+    paint: paintSky,
+    tint: (look) => {
+      for (const piece of far) piece.apply(look ? farLayerTint(look.art, piece.depth) : 0xffffff);
+    },
+  });
+  root.addChild(back);
+  const art = new PIXI.Sprite(textureFromUrl(decoUrl(T.art)));
+  const fit = () => {
+    if (art.destroyed) return;
+    art.width = T.artW;
+    art.height = T.artH;
+  };
+  fit();
+  if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, fit);
+  art.x = 0;
+  art.y = T.artTop;
+  art.zIndex = 0;
+  art.label = 'treehouse-room';
+  root.addChild(art);
+  // Past its right edge (round 2, Austin 2026-12-05: "can we expand out the right side edge?"): the art
+  // stops in a straight cut there, so its own last columns are drawn on (as the apartment's are): the
+  // wall and the deck from the cut, the room under the deck and its shelf from a column further in.
+  const E = T.edge;
+  const edges = [
+    { label: 'treehouse-room-edge', fromX: T.artW - 1.5, y0: 0, y1: E.splitY, x: T.artW - 1, z: 0 },
+    // Behind the art from where its underside curves in: the log ends there stay in front.
+    { label: 'treehouse-room-edge-low', fromX: E.lowX, y0: E.splitY, y1: T.artH, x: E.lowStart, z: -1 },
+  ].map((e) => {
+    const sprite = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    sprite.label = e.label;
+    sprite.x = e.x;
+    sprite.y = T.artTop + e.y0;
+    sprite.zIndex = e.z;
+    root.addChild(sprite);
+    return { ...e, sprite };
+  });
+  const stretch = () => {
+    const src = art.texture?.source;
+    if (!src?.width || !src?.height || !PIXI.Rectangle) return;
+    const sx = src.width / T.artW;
+    const sy = src.height / T.artH;
+    for (const e of edges) {
+      if (e.sprite.destroyed) continue;
+      e.sprite.texture = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(Math.floor(e.fromX * sx), Math.floor(e.y0 * sy), Math.max(1, Math.floor(sx)), Math.floor((e.y1 - e.y0) * sy)) });
+      e.sprite.width = E.w + T.artW - 1 - e.x;
+      e.sprite.height = e.y1 - e.y0;
+    }
+  };
+  if (art.texture?.source && isLoaded(art.texture.source)) stretch();
+  else if (art.texture?.source) onLoaded(art.texture.source, stretch);
+  root.edges = edges.map((e) => e.sprite);
+  // Round 4 (Austin: "Use the branch boards"): the back ledge, the porch boards the quarter's houses
+  // stand on, behind the room so the deck's end and the round door stand in front of their high middle.
+  const L = treehouseLedge(INTERIOR.floorY);
+  const ledge = decoSprite(PIXI, { s: L.sprite, w: L.w, h: L.h, scale: 1 }, L.x, L.y);
+  ledge.zIndex = -1;
+  ledge.label = 'treehouse-back-ledge';
+  root.addChild(ledge);
+  root.ledge = ledge;
+  // Decorate's marks and the room's furniture are in room x from x0 (home-decor.js placementRoom).
+  const house = new PIXI.Container();
+  house.x = T.x0;
+  house.zIndex = 1;
+  const shell = new PIXI.Container();
+  const marks = new PIXI.Graphics();
+  house.addChild(shell, marks);
+  root.addChild(house);
+  root.art = art;
+  root.shell = shell;
+  root.marks = marks;
+  root.house = house;
+  root.houseX = T.x0;
+  // #1044 (lane treehome1206): the back ledge is out of doors, the room from its back wall on indoors.
+  root.homePlace = 'balcony';
+  root.outsideX = T.back.wallX;
+  root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.back.air.haze), ownStars: false };
+  root.setSkyLook = clockSky.setSkyLook;
+  root.skyLookNow = clockSky.skyLookNow;
+  root.meteorLayer = clockSky.meteorLayer;
+  // The scene is drawn in world px (no parallax): only the stars and meteors follow the view.
+  root.updateParallax = (camX, camY, vpW, vpH, skyH = vpH) => clockSky.place(camX, camY, vpW, skyH);
+  root.skyTop = HOME_OUTSIDE_SKY;
+  root.room = {
+    ...roomPieces(state, { floorY: INTERIOR.floorY }),
+    pieces: [],
+    walls: [],
+    floor: [],
+    ceiling: [],
+    walkLeft: T.walkLeft - T.x0,
+    walkRight: T.walkRight - T.x0,
+    treehouse: true,
+    // Round 3: no wall at the back (keepInsideWalls): past the round door the ledge, then the open air.
+    backOpen: true,
+  };
+  // Round 3: the open air past the back (TREEHOUSE.back.air), framed only once you are out there (as the
+  // apartment's #854: cameraLeftFor every frame, the room's own bottom until then).
+  root.worldH = T.height + T.back.air.depth;
+  root.worldLeft = T.back.air.left;
+  let out = false;
+  root.cameraLeftFor = (p) => {
+    out = treehouseOutside(p);
+    return treehouseCameraLeft(p);
+  };
+  Object.defineProperty(root, 'sourceWorldH', { get: () => (out ? undefined : T.height), configurable: true });
+  root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
+  root.platformsScreen = [
+    ...treehouseFloorLines(GROUND_Y),
+    ...shellLines({ ceilingY: INTERIOR.ceilingY }, 0, T.width),
+    ...furniturePlatforms(state, T.x0),
+  ];
+  root.barriers = [];
+  // No swatches here: nothing to redraw.
+  root.redraw = () => false;
+  root.treehouse = true;
+  return root;
+}
+
+/** The treehouse's way out (TREEHOUSE.door: door_asset_treehouse_interior at the deck's right end). */
+function treehouseDoorSprite(engine) {
+  const { PIXI } = engine;
+  const D = TREEHOUSE.door;
+  const door = new PIXI.Sprite(textureFromUrl(decoUrl(D.sprite)));
+  anchorBottomCentre(door, 'deco');
+  const fit = () => {
+    if (door.destroyed) return;
+    door.width = D.w;
+    door.height = D.h;
+  };
+  fit();
+  if (door.texture?.source && !isLoaded(door.texture.source)) onLoaded(door.texture.source, fit);
+  door.x = D.x;
+  door.y = D.y;
+  door.zIndex = 8;
+  door.label = 'treehouse-door-out';
+  return door;
+}
+
+/**
+ * Your treehouse (js/treehouse.js): the round log room behind your treehouse's door, its furniture yours
+ * (the house's storage), Decorate's Pack and Furniture tabs; no swatches, no Expand, no Cultivate, no
+ * mailbox; its door back to the street you came from (the home's way back, homeState.returnLocation).
+ */
+function treehouseScene(engine) {
+  decor = treehouseDecor();
+  const background = treehouseBackground(engine, decor);
+  const T = TREEHOUSE;
+  return {
+    tsid: TREEHOUSE_TSID,
+    label: TREEHOUSE_TEXT.label,
+    hubName: treeAt?.label || '',
+    width: T.width,
+    groundY: GROUND_Y,
+    background,
+    treehouse: true,
+    spawnFor(opts = {}) {
+      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return Math.max(T.walkLeft, Math.min(T.walkRight, opts.spawnX));
+      // QA: ?homex= past the round back wall (T.x0 + homex < back.wallX) stands you out on the ledge (back.stepX), as Enter at its door does.
+      if (homeX(engine) != null) return T.x0 + homeX(engine) < T.back.wallX ? T.back.stepX : Math.max(T.walkLeft, Math.min(T.walkRight, T.x0 + homeX(engine)));
+      return T.arriveX;
+    },
+    spawnTargets() {
+      scene = { room: 'interior', treehouse: true, background, furnitureLayer: null, furnitureFrontLayer: null, ghost: null, markers: null };
+      lastWallX = null;
+      treeLive = true;
+      const door = treehouseDoorSprite(engine);
+      engine.entityLayer.addChild(door);
+      const target = engine.register({
+        classId: 'treehouse_room_door',
+        featureId: HOMES_FEATURE_ID,
+        label: TREEHOUSE_TEXT.doorLabel,
+        subtitle: TREEHOUSE_TEXT.leaveTip(treeAt?.label || 'the forest'),
+        sprite: door,
+        state: { room: 'treehouse' },
+      });
+      // Round 3: the round door at the back (art) answers Enter: out onto the ledge (walking does it too).
+      const BD = TREEHOUSE.back.door;
+      // A bare hit area over the art's door (as home-street-mp.js saleHitBox): nothing drawn.
+      const backBox = new engine.PIXI.Container();
+      const hit = new engine.PIXI.Graphics();
+      hit.rect(-BD.w / 2, -BD.h, BD.w, BD.h).fill({ color: 0xffffff, alpha: 0.001 });
+      backBox.addChild(hit);
+      Object.assign(backBox, { x: BD.x, y: BD.y, zIndex: 8, label: 'treehouse-back-door', _worldHitW: BD.w, _worldHitH: BD.h });
+      engine.entityLayer.addChild(backBox);
+      const backDoor = engine.register({
+        classId: 'treehouse_back_door',
+        featureId: HOMES_FEATURE_ID,
+        label: TREEHOUSE_TEXT.backDoorLabel,
+        subtitle: TREEHOUSE_TEXT.backTip,
+        sprite: backBox,
+        state: { room: 'treehouse' },
+      });
+      rockTarget = null;
+      return { door: target, backDoor };
+    },
+    enter() {
+      const layers = addFurnitureLayers(engine, T.x0);
+      scene.furnitureLayer = layers.back;
+      scene.furnitureFrontLayer = layers.front;
+      renderFurniture(engine);
+      afterEnter(engine);
+      engine.setData?.('homeTreehouse', treeAt ? `${treeAt.street}:${treeAt.x}` : 'in');
+    },
+  };
+}
+
+/** Where you are in your treehouse as the save keeps it: { street, x, label } (its door's street), or null. PURE. */
+export function normalizeTreehouseAt(row) {
+  if (!row || typeof row !== 'object') return null;
+  const street = typeof row.street === 'string' && /^G[A-Z0-9]{1,23}$/.test(row.street) ? row.street : '';
+  const x = Math.round(Number(row.x));
+  if (!street || !Number.isFinite(x)) return null;
+  const label = typeof row.label === 'string' ? row.label.replace(/[\u0000-\u001f]/g, '').slice(0, 80) : '';
+  return { street, x, label };
+}
+
+/**
+ * Into your treehouse through its door (features/treehouse-feature.js): where it is noted, then the trip
+ * home lands in the room, the street at its door being the home's way back (teleportHome's source).
+ * False when it can't start (no home, a trip home refused, an online page); the note goes again then.
+ */
+export async function enterTreehouse(engine, at) {
+  const spot = normalizeTreehouseAt(at);
+  if (!spot || typeof engine?.homeTravel !== 'function') return false;
+  const was = treeAt;
+  treeAt = spot;
+  let res = null;
+  try {
+    res = await engine.homeTravel('teleport-inside', { door: TREEHOUSE_TEXT.label });
+  } catch (err) {
+    console.warn('[homes] treehouse', err?.message || err);
+  }
+  const ok = res === true || res?.ok === true;
+  if (!ok) treeAt = was;
+  engine.setData?.('homeTreehouseLast', ok ? 'in' : `refused:${res?.reason || 'no'}`);
+  return ok;
+}
+
+/**
+ * The QA grant's furniture (js/treehouse.js TREEHOUSE_FURNISHINGS, the cabinet and trophy case Glitch's
+ * treehouse came with): one of each into furniture storage when none is anywhere in your home yet;
+ * `place` also sets them out in the room (the furnished view). Returns the classes given.
+ */
+function treehouseFurnish(engine, { place = false } = {}) {
+  const room = treehouseDecor();
+  const held = (cls) => (Number(houseDecor.storage?.[cls]) || 0) + homeRooms().reduce((n, r) => n + (r?.placed || []).filter((row) => row.classTsid === cls).length, 0);
+  const given = [];
+  for (const cls of TREEHOUSE_FURNISHINGS) {
+    if (held(cls) > 0) continue;
+    houseDecor.storage[cls] = (Number(houseDecor.storage[cls]) || 0) + 1;
+    given.push(cls);
+  }
+  if (place) {
+    for (const cls of TREEHOUSE_FURNISHINGS) {
+      if (room.placed.some((row) => row.classTsid === cls) || !(Number(houseDecor.storage[cls]) > 0)) continue;
+      placeFurniture(room, engine.inv, cls, { x: TREEHOUSE_FURNISHED_AT[cls] }, { from: 'storage' });
+    }
+  }
+  if (given.length || place) engine.save?.();
+  engine.setData?.('homeTreehouseFurnish', `${given.join(',')}${place ? ':placed' : ''}`);
+  return given;
+}
+
+/**
+ * Your treehouse is no longer yours (the QA clear): as apartmentGiveBack, its pieces back into furniture
+ * storage (trophies with their case), what its cabinets held and the stacks on its deck (RH_HOME_TREE) into
+ * a Moving Box that waits in your house; tried first on a copy and refused, nothing moved, on any
+ * difference (#873). Returns { ok, pieces, items } or { ok: false, refused, short, msg }.
+ */
+export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks } = {}) {
+  const out = { pieces: 0, items: 0 };
+  const rows = ownGroundRows(engine, TREEHOUSE_TSID).filter((r) => r && Number(r.count) > 0);
+  const trial = treeDecor ? JSON.parse(JSON.stringify({ placed: treehouseDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
+  const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
+  const stacks = [...lifted.stacks, ...copy(rows)];
+  const storageGot = {};
+  for (const [cls, n] of Object.entries(trial?.storage || {})) {
+    const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
+    if (d) storageGot[cls] = d;
+  }
+  const kept = stacks.length ? engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks, dryRun: true }, engine) : [];
+  const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
+  const want = stackCensus(rows, { ...lifted.leaving });
+  for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
+  const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
+  if (short.length) {
+    engine.setData?.('homeTreehouseGiveBack', `refused:${short.map((r) => `${r.classTsid}${r.extra ? '+' : '-'}${r.missing}`).join(',')}`);
+    return { ...out, ok: false, refused: true, short, msg: TREEHOUSE_TEXT.clearRefused };
+  }
+  if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
+  if (treeDecor) out.pieces = liftApartmentDecor(treehouseDecor(), copy).pieces;
+  if (rows.length) {
+    for (const r of rows) r.count = 0;
+    pruneOwnGround(engine, TREEHOUSE_TSID);
+    engine.droppedItemsChanged?.();
+  }
+  out.items = stacks.length;
+  if (stacks.length) engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks }, engine);
+  treeDecor = null;
+  treeAt = null;
+  treeLive = false;
+  engine.setData?.('homeTreehouseGiveBack', `${out.pieces}:${out.items}`);
+  engine.save?.();
+  return { ...out, ok: true };
+}
+
 /** The style a Door draws in: the one the picker previews on it, else its own (G1137). */
 function doorUpgradeId(item) {
   return upgradePreview?.id === item.id ? upgradePreview.upgradeId : item.upgradeId;
@@ -10958,6 +11434,9 @@ function homeScene(room, engine) {
   if (room !== 'interior') {
     aptAt = null;
     aptLive = false;
+    // Your treehouse (js/treehouse.js) likewise: its door brought you in (enterTreehouse).
+    treeAt = null;
+    treeLive = false;
   }
   // QA &homeapt=1 (with &homedemo=interior): inside an apartment (240 Gregarious Towers) once, its
   // balcony's bed included; &homeapt=balcony (or =herb) also seeds a Patch (an herb garden) in its free
@@ -10985,6 +11464,12 @@ function homeScene(room, engine) {
     floors.at = 0;
     floorArrivalX = null;
     return apartmentScene(engine);
+  }
+  if (room === 'interior' && treeAt) {
+    towerApi.clearFloor();
+    floors.at = 0;
+    floorArrivalX = null;
+    return treehouseScene(engine);
   }
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
   countHouseVisit(engine, floor != null ? 'tower' : room === 'interior' ? 'house' : 'street');
@@ -11346,6 +11831,12 @@ function aptRadioState() {
   return own;
 }
 
+/** Lane treehome1206: your treehouse's House Radio choice (kept with the treehouse), owned as the house's says. */
+function treeRadioState() {
+  const { count, ...own } = normalizeHouseRadio({ ...(treeDecor?.houseRadio || {}), owned: houseRadioState().owned });
+  return own;
+}
+
 /**
  * #995: the places a House Radio may stand, one in each (no cap on how many are owned): each place's
  * name, whether the room shown now is in it, and whether one stands there. A new home adds its row.
@@ -11353,7 +11844,8 @@ function aptRadioState() {
 function houseRadioPlaces() {
   return [
     { place: 'apartment', here: inApartment(), standing: houseRadioInApartment() },
-    { place: 'house', here: !inApartment(), standing: houseRadioInHouse() },
+    { place: 'treehouse', here: inTreehouse(), standing: houseRadioInTreehouse() },
+    { place: 'house', here: !inApartment() && !inTreehouse(), standing: houseRadioInHouse() },
   ];
 }
 
@@ -11379,9 +11871,14 @@ function houseRadioInApartment() {
   return Boolean(aptDecor) && houseRadioPlaced([aptDecor]);
 }
 
-/** Does it stand anywhere it plays (the house or your apartment), not in storage? */
+/** Lane treehome1206: does it stand in your treehouse? */
+function houseRadioInTreehouse() {
+  return Boolean(treeDecor) && houseRadioPlaced([treeDecor]);
+}
+
+/** Does it stand anywhere it plays (the house, your apartment or your treehouse), not in storage? */
 function houseRadioStands() {
-  return houseRadioInHouse() || houseRadioInApartment();
+  return houseRadioInHouse() || houseRadioInApartment() || houseRadioInTreehouse();
 }
 
 /** The House Radio standing on the floor shown now: { item, view, x (world), y }, or null. */
@@ -11522,6 +12019,10 @@ export const homesFeature = {
       // #995: and the apartment's House Radio choice (its own), which a visitor let into the apartment reads.
       ...(aptDecor || aptCult ? { apartment: { ...(aptDecor ? (({ storage, styles, houseRadio, ...rest }) => rest)(aptDecor) : {}), ...(aptDecor && houseRadioState().owned ? { houseRadio: aptRadioState() } : {}), ...(aptCult ? { balcony: aptCult } : {}) } } : {}),
       ...(aptAt ? { apartmentAt: aptAt } : {}),
+      // Your treehouse's furniture (js/treehouse.js; storage is the house's) and where you are in it (solo only).
+      // Lane treehome1206: and its House Radio choice (its own), as the apartment's.
+      ...(treeDecor ? { treehouse: { ...(({ storage, styles, houseRadio, ...rest }) => rest)(treeDecor), ...(houseRadioState().owned ? { houseRadio: treeRadioState() } : {}) } } : {}),
+      ...(treeAt ? { treehouseAt: treeAt } : {}),
       streetGround: savedStreetGround,
       houseVisits,
       streetStyle,
@@ -11569,6 +12070,11 @@ export const homesFeature = {
     aptCult = slice?.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? createBalconyState(slice.apartment.balcony) : null;
     aptAt = normalizeApartmentAt(slice?.apartmentAt);
     aptLive = false;
+    // Your treehouse (js/treehouse.js; online since 2026-12-06, the site keeps who holds it): its room, kept
+    // with the house's furniture storage, and where you are in it.
+    treeDecor = slice?.treehouse && typeof slice.treehouse === 'object' ? normalizeHomeDecorState({ ...slice.treehouse, ...treehouseDecorSeed() }) : null;
+    treeAt = normalizeTreehouseAt(slice?.treehouseAt);
+    treeLive = false;
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
       .slice(0, TOWER_CONFIG.MAX_FLOORS)
       .map((row) => normalizeHomeDecorState({ ...row, wallSegments: TOWER_GEO.wallSegments, layout: 'tower', starterKit: true }));
@@ -11583,9 +12089,37 @@ export const homesFeature = {
     return homeScene(room, engine);
   },
 
-  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers"), else null. */
+  /** game.js homeRoomLabel: the loading card's name for your apartment ("240 Gregarious Towers") or treehouse, else null. */
   homeRoomLabel(room) {
-    return room === 'interior' && aptAt ? aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel : null;
+    if (room === 'interior' && aptAt) return aptAt.label || APARTMENT_ROOM_TEXT.fallbackLabel;
+    return room === 'interior' && treeAt ? TREEHOUSE_TEXT.label : null;
+  },
+
+  /** features/treehouse-feature.js: through your treehouse's door ({ street, x, label }); resolves true once in. */
+  enterTreehouse(at, engine) {
+    return enterTreehouse(engine, at);
+  },
+
+  /** game.js teleportHome: the treehouse you stand in ({ street, x, label }: its door's street), else null. */
+  treehouseHere() {
+    return inTreehouse() && treeAt ? { ...treeAt } : null;
+  },
+
+  /** game.js teleportHome from your treehouse: the house's 'interior' is the house again. */
+  leaveTreehouseForHome() {
+    treeAt = null;
+    treeLive = false;
+    return true;
+  },
+
+  /** features/treehouse-feature.js (QA): its cabinet and trophy case into storage (and set out: `place`). */
+  treehouseFurnish(opts, engine) {
+    return treehouseFurnish(engine, opts || {});
+  },
+
+  /** features/treehouse-feature.js (QA clear): the treehouse's furniture home, as apartmentGiveBack. */
+  treehouseGiveBack(engine, opts = {}) {
+    return treehouseGiveBack(engine, opts);
   },
 
   /** #854 (features/balcony-jump-feature.js): the hall floor of the apartment you stand in (its tsid), else null. */
@@ -11669,6 +12203,12 @@ export const homesFeature = {
       if (aptLive) {
         aptAt = null;
         aptLive = false;
+      }
+      // Out by your treehouse's door: no longer in it.
+      if (treeLive) {
+        treeAt = null;
+        treeLive = false;
+        engine.setData?.('homeTreehouse', '');
       }
       stylePreview = null;
       stylePick = null;
@@ -11782,6 +12322,12 @@ export const homesFeature = {
     if (target?.classId === 'apartment_door') {
       return [{ id: 'apartment_leave', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
+    if (target?.classId === 'treehouse_back_door') {
+      return [{ id: 'treehouse_back', label: TREEHOUSE_TEXT.backVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
+    }
+    if (target?.classId === 'treehouse_room_door') {
+      return [{ id: 'treehouse_leave', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
+    }
     if (target?.classId === 'magic_rock') return magicRockVerbs(target, engine);
     if (target?.classId === DOOR_CLASS) return doorVerbs(target, engine);
     if (target?.classId === HOUSE_HATCH_CLASS) return [{ id: 'roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true, durationMs: 0 }];
@@ -11792,6 +12338,20 @@ export const homesFeature = {
   },
 
   runVerb(target, verbId, engine) {
+    if (target?.classId === 'treehouse_back_door' && verbId === 'treehouse_back') {
+      // Out onto the back ledge, just past the round wall (a step off its end is the way down).
+      const p = engine.player;
+      if (p) Object.assign(p, { x: TREEHOUSE.back.stepX, y: treehouseLedgeY(TREEHOUSE.back.stepX, GROUND_Y) ?? GROUND_Y, vx: 0, vy: 0, onGround: true });
+      engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
+      engine.setData?.('homeTreehouseBack', 'out');
+      return true;
+    }
+    if (target?.classId === 'treehouse_room_door' && verbId === 'treehouse_leave') {
+      // The home's way back is the street at your treehouse's door (teleportHome's source).
+      engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
+      engine.homeTravel?.('return');
+      return true;
+    }
     if (target?.classId === 'apartment_door' && verbId === 'apartment_leave') {
       // The home's way back is the hall at your door (teleportHome's source).
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
@@ -11966,11 +12526,12 @@ export const homesFeature = {
     // where you are is read from the room being entered, not the scene drawn last.
     const tower = towerApi.currentFloor() != null;
     const apartment = engine.streetTsid === APARTMENT_TSID;
-    const here = (engine.streetTsid === HOME_INTERIOR_TSID && !tower) || apartment;
-    const placed = apartment ? houseRadioInApartment() : houseRadioInHouse();
-    // #995: each place's own choice (the apartment's kept with the apartment).
-    const state = apartment ? aptRadioState() : houseRadioState();
-    return { state, owned: state.owned, placed, here, tower, apartment, street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
+    const treehouse = engine.streetTsid === TREEHOUSE_TSID;
+    const here = (engine.streetTsid === HOME_INTERIOR_TSID && !tower) || apartment || treehouse;
+    const placed = apartment ? houseRadioInApartment() : treehouse ? houseRadioInTreehouse() : houseRadioInHouse();
+    // #995: each place's own choice (the apartment's kept with the apartment, the treehouse's with the treehouse).
+    const state = apartment ? aptRadioState() : treehouse ? treeRadioState() : houseRadioState();
+    return { state, owned: state.owned, placed, here, tower, apartment, treehouse, street: radioState(cult), streetOut: radioOut(cult), piece: here ? houseRadioPieceHere() : null };
   },
 
   /**
@@ -11984,12 +12545,13 @@ export const homesFeature = {
     const follows = (st) => st.owned && st.on && (st.pick === WHERE_PICK || (st.pick === HOUSE_RADIO_SAME && vine));
     const house = houseRadioInHouse() && follows(houseRadioState());
     const apartment = houseRadioInApartment() && follows(aptRadioState());
-    return vine || house || apartment ? true : null;
+    const treehouse = houseRadioInTreehouse() && follows(treeRadioState());
+    return vine || house || apartment || treehouse ? true : null;
   },
 
   /** #782: the House Radio's state anywhere (the Vine Radio's sheet asks while you are on the street); #995 `where` it stands. */
   homeHouseRadioState() {
-    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInApartment() ? 'apartment' : '', ...houseRadioCounts() };
+    return { state: houseRadioState(), placed: houseRadioStands(), where: houseRadioInHouse() ? 'house' : houseRadioInApartment() ? 'apartment' : houseRadioInTreehouse() ? 'treehouse' : '', ...houseRadioCounts() };
   },
 
   /**
@@ -12006,6 +12568,14 @@ export const homesFeature = {
       engine?.save?.();
       publish(engine);
       return aptRadioState();
+    }
+    if (engine?.streetTsid === TREEHOUSE_TSID) {
+      const tree = treehouseDecor();
+      const { count, ...own } = normalizeHouseRadio({ ...treeRadioState(), ...next, owned: true });
+      tree.houseRadio = own;
+      engine?.save?.();
+      publish(engine);
+      return treeRadioState();
     }
     houseDecor.houseRadio = normalizeHouseRadio({ ...st, ...next, owned: true });
     engine?.save?.();
@@ -12089,7 +12659,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, treeDecor, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
 
   /**

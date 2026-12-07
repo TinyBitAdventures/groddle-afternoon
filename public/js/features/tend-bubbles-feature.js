@@ -41,7 +41,7 @@ import { displayTopOf } from '../overlay-art.js?v=22801543';
 import { TEND_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { CROWD_SAD_REASONS } from '../animal-crowding.js?v=194c54a6';
 import { PIGGY_LINES } from '../animal-mood.js?v=c8cc8797';
-import { highestAnimalKinshipRank } from '../animal-kinship.js?v=a507dfe1';
+import { highestAnimalKinshipRank } from '../animal-kinship.js?v=fe34691c';
 import { needBubblesOn } from '../need-bubbles.js?v=d619367f';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import {
