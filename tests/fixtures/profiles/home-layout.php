@@ -141,7 +141,8 @@ $cases = [
     'scriptInItem' => $with(fn (&$l) => $l['spots'][0]['i'] = '<script>'),
     'nameOnDoor' => $with(fn (&$l) => $l['spots'][6]['name'] = 'Hello'),
     'longName' => $with(fn (&$l) => $l['spots'][1]['name'] = str_repeat('x', 41)),
-    'badStyle' => $with(fn (&$l) => $l['spots'][7]['s'] = 'evil'),
+    // A style it does not know yet keeps the layout (lane homecard, tests/player-homes.test.js); one that is not a style's name does not.
+    'badStyle' => $with(fn (&$l) => $l['spots'][7]['s'] = 'evil"><script>'),
     'twoAvatars' => $with(fn (&$l) => $l['draw'][] = $l['draw'][6]),
     'spotIndexOut' => $with(fn (&$l) => $l['draw'][3]['s'] = 50),
     'boxShort' => $with(fn (&$l) => $l['spots'][0]['b'] = [1, 2, 3]),

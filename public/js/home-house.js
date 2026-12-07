@@ -331,6 +331,20 @@ export function houseLabel(house) {
   return HOUSE_STYLES[house?.chassis]?.name || HOUSE_STYLES.cottage.name;
 }
 
+/**
+ * The house styles a home street's layout names a Quarter lot's house by (js/home-layout.js, the
+ * profile's diorama; the site's src/HomeLayout.php LOT_HOUSE_STYLES holds the same names): the kind
+ * of house its deco is (lotHouseName). Lane homecard (Austin 2026-12-07): the layout said only 'lot',
+ * which the site refused, so a profile kept the house picked before.
+ */
+export const HOUSE_LAYOUT_LOT_STYLES = Object.freeze({ lot_meadow: 'Meadow House', lot_alakol: 'Alakol House' });
+
+/** The style a home street's layout names the house by: its chassis, or a lot's house by its kind. */
+export function houseLayoutStyle(house) {
+  if (!isLotHouse(house)) return house?.chassis || 'cottage';
+  return lotHouseName(house.config.sprite) === HOUSE_LAYOUT_LOT_STYLES.lot_alakol ? 'lot_alakol' : 'lot_meadow';
+}
+
 /** Ids of the house's lines on the home street (houseLines). */
 export const HOUSE_LINE_PREFIX = 'home-house-';
 

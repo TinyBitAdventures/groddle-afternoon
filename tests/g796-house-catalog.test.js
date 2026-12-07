@@ -25,7 +25,7 @@ import {
   randomHouseConfig,
   setHouseStyle,
   stepHouseConfig,
-} from '../public/js/home-house.js?v=45b5462b';
+} from '../public/js/home-house.js?v=6f711252';
 import { HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=d82d672f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

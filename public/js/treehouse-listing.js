@@ -13,7 +13,7 @@
  * The frame keeps the daily pick's shape ({ day, listed, sold, endsIn }) so older clients read it unchanged.
  */
 
-import { TREEHOUSE_LOTS } from './treehouse.js?v=e897486d';
+import { TREEHOUSE_LOTS } from './treehouse.js?v=77b2885f';
 
 /** js/game-day.js GAME_EPOCH_MS and GAME_DAY_MS (the realtime server's objects.go gameEpochMs, gameDayMs). */
 export const LISTING_EPOCH_MS = 1_238_562_000_000;

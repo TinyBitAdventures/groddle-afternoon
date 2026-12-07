@@ -8,8 +8,8 @@
 import assert from 'node:assert/strict';
 import { it } from 'node:test';
 const { Display, fakePixi } = await import('./fake-scene.js');
-const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=45b5462b');
-const { houseContainer } = await import('../public/js/features/homes-feature.js?v=7b10449a');
+const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=6f711252');
+const { houseContainer } = await import('../public/js/features/homes-feature.js?v=cd1bc002');
 
 class FakeSource { emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
 class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); } }
