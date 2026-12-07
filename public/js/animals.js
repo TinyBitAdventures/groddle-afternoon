@@ -19,7 +19,7 @@ import {
   INCUBATION,
   isFoodItem,
   itemLabel,
-} from './animal-husbandry.js?v=e5ccac3c';
+} from './animal-husbandry.js?v=955e87c6';
 import { ensurePiggyMood, piggyMoodLabel } from './animal-mood.js?v=c8cc8797';
 
 export const ANIMAL_CLASS_IDS = Object.freeze([

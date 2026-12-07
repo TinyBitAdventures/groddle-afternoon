@@ -21,7 +21,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { platformsScreen } from '../../public/js/street-model.js?v=b305b14d';
-import { PLACEMENT_FOOTPRINTS } from '../../public/js/street-ecology.js?v=c155986f';
+import { PLACEMENT_FOOTPRINTS } from '../../public/js/street-ecology.js?v=c4c9b770';
 import { seatOnFloor } from './shrine-pictures.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');

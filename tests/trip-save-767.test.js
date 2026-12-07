@@ -12,7 +12,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { tripStartSpot } from '../public/js/trip-save.js?v=bfa1462f';
+import { tripStartSpot } from '../public/js/trip-save.js?v=38d688e2';
 import { tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 
 const root = join(import.meta.dirname, '..');

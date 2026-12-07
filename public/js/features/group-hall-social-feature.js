@@ -69,7 +69,7 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=83ab42ed';
-import { hallRoomScene } from './homes-feature.js?v=f7c8c560';
+import { hallRoomScene } from './homes-feature.js?v=f397fdb3';
 import { drawTowerExit } from './home-tower-feature.js?v=bfdc5266';
 import { enterHall } from './group-hall-street-feature.js?v=58ff941e';
 

@@ -28,8 +28,8 @@ import {
   nearestTendPerClass,
   touchTendMode,
 } from '../public/js/tend-status.js?v=38a12db3';
-import { getVerbsFor } from '../public/content.js?v=a6d118db';
-import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=11ba2838';
+import { getVerbsFor } from '../public/content.js?v=3916c1be';
+import { applyPigState, applyTreeState } from '../public/js/street-objects.js?v=1ed86053';
 import { PIGGY_LINES } from '../public/js/animal-mood.js?v=c8cc8797';
 
 const here = dirname(fileURLToPath(import.meta.url));
