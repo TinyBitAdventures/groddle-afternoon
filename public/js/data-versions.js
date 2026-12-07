@@ -2052,7 +2052,7 @@
       "assets/ui/levelup/words/youre_tops.webp": "38784841",
       "compare/compare.json": "a1142374",
       "encyclopedia/facts/feats.json": "b924c00d",
-      "encyclopedia/facts/how.json": "123aa2bb",
+      "encyclopedia/facts/how.json": "3ca7286b",
       "encyclopedia/facts/sounds.json": "05102f99",
       "encyclopedia/items/data.json": "3b3e7bce",
       "encyclopedia/items/facts.json": "7567d225",

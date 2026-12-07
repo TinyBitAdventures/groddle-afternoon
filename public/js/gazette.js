@@ -13,8 +13,8 @@
  *   day"); the pack still names an earlier day's an old one.
  * - Recycle (Austin 2026-12-07, idea I383; ours: Glitch's papers had only pick up, give, drop, read and write
  *   on, its one recycle on Gift Boxes) takes a copy out of the pack for nothing; today's asks first.
- * - Buying a treehouse needs a copy in the pack, any day's (features/treehouse-feature.js buyWhy 'paper'); buying
- *   does not use it up. Without one the lot says which region today's copy blew into (the place to look), never
+ * - Buying a treehouse needs a copy in the pack, any day's (features/treehouse-feature.js buyWhy 'paper'); a
+ *   settled purchase uses up one copy, the oldest (Austin 2026-12-07; gazette-feature gazetteUseForPurchase). Without one the lot says which region today's copy blew into (the place to look), never
  *   the street. Recycle asks first while you hold no treehouse (the copy is your way to buy one).
  *
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
@@ -32,7 +32,7 @@ export const GAZETTE_ITEM = Object.freeze({
   classTsid: GAZETTE_CLASS,
   label: 'Groddle Gazette',
   namePlural: 'Groddle Gazettes',
-  desc: 'The Groddle Gazette: the treehouses for sale on Doon Way. Any copy lets you buy one. A copy blows onto a different street every Groddle day.',
+  desc: 'The Groddle Gazette: the treehouses for sale on Doon Way. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
   baseCost: 0,
   stackMax: 1,
   sellable: false,
@@ -111,6 +111,7 @@ export const GAZETTE_TEXT = Object.freeze({
   readTip: 'Read the treehouse listings',
   recycleVerb: 'recycle',
   recycleTip: 'Recycle this copy (nothing comes back for it)',
+  usedUp: 'Your Groddle Gazette went with the paperwork.',
   recycled: 'You recycled an old Groddle Gazette.',
   recycledToday: 'You recycled today\'s Groddle Gazette.',
   recycleTitle: 'Recycle this Groddle Gazette?',
@@ -127,7 +128,7 @@ export const GAZETTE_TEXT = Object.freeze({
   lotLine: (lot, sold) => `${treehouseLotName(lot)}: ${sold ? 'sold' : 'for sale'}`,
   noLots: 'Every treehouse has an owner right now.',
   checking: 'Checking with the realty office...',
-  howLine: 'Bring this copy to a lot with a For Sale board to buy it.',
+  howLine: 'Bring this copy to a lot with a For Sale board to buy it. The copy goes with the paperwork.',
   needPaper: (hubName) => `Buying a treehouse takes a Groddle Gazette. Today's copy blew somewhere into ${hubName || 'the Groddle region'}.`,
   cardTip: (hubName) => `Tip: treehouses here are bought with a Groddle Gazette. Today's copy lies somewhere in ${hubName || 'the Groddle region'}.`,
 });

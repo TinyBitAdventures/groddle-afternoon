@@ -41,12 +41,13 @@ globalThis.fetch = async (url) => {
 
 const { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_QUARTER } = await import('../public/js/treehouse.js?v=e897486d');
 const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=ce0a95d8');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=2e50f981');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=b5281a3c');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=b99c9e71');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=27d96846');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=a0d03758');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=889a6b53');
-const { addItem } = await import('../public/js/inventory.js?v=a765eb41');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=df611022');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=3d3fa09d');
+const { addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
+const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=ddaa9618');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
 
 after(() => {
@@ -188,6 +189,27 @@ async function blockPage(tsid, { mode = 'solo', answer = null, query = null, cur
 
 const doors = (e) => [...e.targets].filter((t) => t.classId === 'treehouse_door');
 
+/** A pack with Gazette copies of `days` (pack order), and a query that answers the Gazette's hooks and counts
+ * packTakeUnit (the pack sync Drop and Recycle use). */
+function gazettePack(days) {
+  const inv = {};
+  const toolState = bindToolInventory(createToolConditionState(), inv);
+  for (const d of days) {
+    addItem(inv, GAZETTE_CLASS, 1);
+    setCopyTag(toolState, GAZETTE_CLASS, countItem(inv, GAZETTE_CLASS) - 1, String(d));
+  }
+  const taken = [];
+  const query = (hook, ...args) => {
+    const eng = args.at(-1);
+    if (hook === 'gazetteToday') return gazetteFeature.gazetteToday(eng);
+    if (hook === 'gazetteHint') return 'Groddle Meadow';
+    if (hook === 'gazetteUseForPurchase') return gazetteFeature.gazetteUseForPurchase(eng);
+    if (hook === 'packTakeUnit') { taken.push(args.slice(0, 3)); return true; }
+    return undefined;
+  };
+  return { inv, toolState, taken, query, attach(e) { e.inv = inv; e.toolState = toolState; const acts = []; e.pushActivity = (l) => acts.push(l); e.acts = acts; return e; } };
+}
+
 describe('buying in the new blocks', () => {
   beforeEach(() => { Date.now = () => NOW; });
   after(() => { Date.now = realNow; });
@@ -231,6 +253,51 @@ describe('buying in the new blocks', () => {
     await e.deliver('quarter_claimed', { status: 'settled', lot: 1235, currants: 2000, op: 'op-1200' });
     assert.equal(e.pc.currants, 3000);
     assert.deepEqual(treehouseFeature.treehouseHeld(e), { street: B1200, lot: 1235, style: 'gf06', paid: 2000, day: DAY });
+  });
+
+  it('a settled purchase uses up one Gazette, the oldest, through the pack sync; solo the same', async () => {
+    const used = 'Your Groddle Gazette went with the paperwork.';
+    // Solo: two copies (D-2, D); the oldest goes.
+    const solo = gazettePack([DAY, DAY - 2]);
+    const s = solo.attach(await blockPage(B1200, { query: solo.query }));
+    buyTreehouse(s, 1215);
+    await settle();
+    assert.equal(treehouseFeature.treehouseHeld(s)?.lot, 1215);
+    assert.equal(countItem(s.inv, GAZETTE_CLASS), 1);
+    assert.deepEqual(copyTags(s.toolState, GAZETTE_CLASS), [String(DAY)], 'the older copy went');
+    assert.deepEqual(solo.taken, [[GAZETTE_CLASS, 1, 1]]);
+    assert.ok(s.acts.includes(used) && s.log.toasts.includes(used));
+
+    // Online: nothing goes when the claim is sent, one copy once it settles.
+    resetTreehouseForTests();
+    const site = { lots: [], held: { lot: null, apartment: null, treehouse: null } };
+    const on = gazettePack([DAY - 1]);
+    const e = on.attach(await blockPage(B1300, { mode: 'multiplayer', answer: () => site, query: on.query }));
+    const L = treehouseListing({ day: DAY, held: {} });
+    await e.deliver('treehouse_listing', { day: DAY, listed: L.listed, sold: [], endsIn: 60000 });
+    buyTreehouse(e, 1325);
+    assert.deepEqual(e.sent.at(-1), ['quarter_claim', { lot: 1325 }]);
+    assert.equal(countItem(e.inv, GAZETTE_CLASS), 1, 'kept while the claim is out');
+    site.held = { ...site.held, treehouse: { street: B1300, lot: 1325, style: 'gf01', paid: 2000 } };
+    await e.deliver('quarter_claimed', { status: 'settled', lot: 1325, currants: 2000, op: 'op-1325' });
+    assert.equal(countItem(e.inv, GAZETTE_CLASS), 0);
+    assert.deepEqual(on.taken, [[GAZETTE_CLASS, 0, 1]]);
+    assert.ok(e.acts.includes(used));
+  });
+
+  it('a refused claim keeps the Gazette', async () => {
+    const site = { lots: [], held: { lot: null, apartment: null, treehouse: null } };
+    const on = gazettePack([DAY]);
+    const e = on.attach(await blockPage(B1200, { mode: 'multiplayer', answer: () => site, query: on.query }));
+    const L = treehouseListing({ day: DAY, held: {} });
+    await e.deliver('treehouse_listing', { day: DAY, listed: L.listed, sold: [], endsIn: 60000 });
+    buyTreehouse(e, 1245);
+    assert.deepEqual(e.sent.at(-1), ['quarter_claim', { lot: 1245 }]);
+    await e.deliver('quarter_claimed', { status: 'refused', why: 'taken', lot: 1245, text: 'Someone else bought that lot first.' });
+    assert.equal(treehouseFeature.treehouseHeld(e), null);
+    assert.equal(countItem(e.inv, GAZETTE_CLASS), 1, 'the copy stays');
+    assert.deepEqual(on.taken, []);
+    assert.equal(e.pc.currants, 5000);
   });
 
   it("a Gazette picked up while every lot was held still buys one when the new blocks open, the next day too", async () => {

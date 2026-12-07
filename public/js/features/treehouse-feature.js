@@ -16,9 +16,9 @@
  *   (players/inc_houses.js houses_familiar_no_owner 318-361: "This location is for sale!", "Purchase location
  *   for N currants", "Just walk away"). Every lot nobody holds is for sale (Austin 2026-12-07: no daily limit);
  *   online a door shows its board once the realtime server's listing has come.
- * - Buying: a listed lot (js/treehouse-listing.js: the realtime server's online, this game's own solo) with today's
- *   Groddle Gazette in the pack,
- *   one treehouse each (pols_canBuy has_other per kind, beside a Quarter lot and an apartment), a home street
+ * - Buying: a listed lot (js/treehouse-listing.js: the realtime server's online, this game's own solo) with a
+ *   Groddle Gazette of any day in the pack, which the settled purchase uses up (the oldest copy; gazette-feature
+ *   gazetteUseForPurchase, through the same pack sync as Drop; a refused claim keeps it), one treehouse each (pols_canBuy has_other per kind, beside a Quarter lot and an apartment), a home street
  *   first, the price in the block's street JSON (2,000). Online the realtime server (quarter.go: the same
  *   quarter_claim / quarter_release as the Quarters) asks the site (src/Quarter.php, kind "treehouse"), whose
  *   ledger moves the currants; the answer's op is applied to the purse once (ledgerReceipt). Selling back pays
@@ -58,7 +58,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=e897486d';
 import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=ce0a95d8';
-import { GAZETTE_TEXT } from '../gazette.js?v=889a6b53';
+import { GAZETTE_TEXT } from '../gazette.js?v=3d3fa09d';
 import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=b99c9e71';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
@@ -196,6 +196,8 @@ function ensureOnline(engine) {
         holdNow(engine, normalizeTreehouseHeld({ street: b?.tsid, lot: Number(msg.lot), paid: currants, day: listingDay() }));
         engine.query?.('treehouseFurnish', { place: false }, engine);
         tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(msg.lot), currants));
+        // Austin 2026-12-07: the settled purchase uses up one Gazette, the oldest (a refusal keeps it).
+        engine.query?.('gazetteUseForPurchase', engine);
       } else {
         const name = slice.held ? treehouseLotName(slice.held.lot) : treehouseLotName(msg.lot);
         const back = applyReceipt(engine, msg, 1);
@@ -223,7 +225,10 @@ function ensureOnline(engine) {
     const released = msg?.t === 'quarter_released';
     if (pending === (released ? 'release' : 'claim')) return answered(msg);
     if (msg?.status !== 'settled' || !treehouseBlockOf(engine.street?.tsid)) return;
-    applyReceipt(engine, msg, released ? 1 : -1);
+    const seen = {};
+    applyReceipt(engine, msg, released ? 1 : -1, seen);
+    // A missed settled buy uses up its Gazette once: only when this op's receipt is new (not already applied).
+    if (!released && seen.fresh) engine.query?.('gazetteUseForPurchase', engine);
     refresh(engine);
     askListing(engine);
   };
@@ -243,10 +248,11 @@ function refusal(why, text = '') {
 }
 
 /** Online: a settled op's currants into the purse once (trade slice ledgerReceipt), `sign` -1 out, +1 in. */
-function applyReceipt(engine, msg, sign) {
+function applyReceipt(engine, msg, sign, seen = {}) {
   const currants = Math.max(0, Math.floor(Number(msg?.currants) || 0));
   if (!currants || !engine.pc) return currants;
   if (engine.query?.('ledgerReceipt', String(msg?.op || ''), engine) !== true) return currants;
+  seen.fresh = true;
   engine.pc.currants = Math.max(0, purse(engine) + sign * currants);
   engine.updateHud?.();
   engine.refreshPack?.();
@@ -463,6 +469,7 @@ function buy(engine, lot) {
     holdNow(engine, { street: b.tsid, lot, paid: price, day: listingDay() });
     engine.query?.('treehouseFurnish', { place: false }, engine);
     tell(engine, TREEHOUSE_TEXT.bought(treehouseLotName(lot), price));
+    engine.query?.('gazetteUseForPurchase', engine);
     drawLots(engine.street, engine);
     return true;
   }

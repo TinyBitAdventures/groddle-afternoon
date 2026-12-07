@@ -110,9 +110,9 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=e789fe39'; FEATU
 import { streetRewardsFeature } from './street-rewards-feature.js?v=dbe0cc25'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=850ce5c3'; FEATURES.push(rebuiltRoomsFeature);
 import { quarterFeature } from './quarter-feature.js?v=0dee45cc'; FEATURES.push(quarterFeature);
-import { treehouseFeature } from './treehouse-feature.js?v=2e50f981'; FEATURES.push(treehouseFeature);
+import { treehouseFeature } from './treehouse-feature.js?v=b5281a3c'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
-import { gazetteFeature } from './gazette-feature.js?v=a0d03758'; FEATURES.push(gazetteFeature);
+import { gazetteFeature } from './gazette-feature.js?v=df611022'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=dfccac77'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=a1d11912'; FEATURES.push(interrogationRoomFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=40a20062'; FEATURES.push(towerFloorsFeature);

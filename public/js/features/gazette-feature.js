@@ -30,7 +30,7 @@ import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=b99c9e71';
 import { TREEHOUSE_QUARTER, treehouseBlockOf } from '../treehouse.js?v=e897486d';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=889a6b53';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=3d3fa09d';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -173,6 +173,25 @@ function readCopy(engine, copy = null, now = Date.now()) {
   return publish(engine);
 }
 
+/** The copy at pack index `k` out of the pack: the slot (bags-feature packTakeUnit, online the same pack sync as
+ * Drop), its day tag and the count. */
+function takeCopy(engine, k) {
+  engine.query?.('packTakeUnit', GAZETTE_CLASS, k, 1, engine);
+  takeToolCopy(engine.toolState, GAZETTE_CLASS, { copy: k });
+  removeItem(engine.inv, GAZETTE_CLASS, 1);
+}
+
+/** The pack index of the oldest copy (a copy with no day counts as oldest; ties: the first), -1 with none. */
+function oldestCopy(engine) {
+  const days = packDays(engine);
+  let at = -1;
+  days.forEach((d, i) => {
+    const v = d == null ? -Infinity : d;
+    if (at < 0 || v < (days[at] == null ? -Infinity : days[at])) at = i;
+  });
+  return at;
+}
+
 /** Recycle the chosen copy: out of the pack, nothing back. Today's asks first. */
 function recycleCopy(engine, copy = null, now = Date.now()) {
   const days = packDays(engine);
@@ -185,9 +204,7 @@ function recycleCopy(engine, copy = null, now = Date.now()) {
     const now2 = packDays(engine);
     const k = now2[at] === day ? at : now2.indexOf(day);
     if (k < 0 || countItem(engine.inv, GAZETTE_CLASS) <= 0) return publish(engine);
-    engine.query?.('packTakeUnit', GAZETTE_CLASS, k, 1, engine);
-    takeToolCopy(engine.toolState, GAZETTE_CLASS, { copy: k });
-    removeItem(engine.inv, GAZETTE_CLASS, 1);
+    takeCopy(engine, k);
     last = `recycled:${day ?? '-'}`;
     const line = day === today ? GAZETTE_TEXT.recycledToday : GAZETTE_TEXT.recycled;
     engine.toast?.(line, 3000);
@@ -319,6 +336,26 @@ export const gazetteFeature = {
   },
 
   /** The region today's copy lies in (the place to look): 'Groddle Meadow'. */
+  /**
+   * A settled treehouse purchase uses up one copy, the oldest (Austin 2026-12-07: "a Gazette stays good until it's
+   * used to buy a treehouse, and the purchase uses it up"). features/treehouse-feature.js asks this once a buy
+   * settles (solo at once; online on the server's settled quarter_claimed, never on a refusal). Returns whether a
+   * copy went.
+   */
+  gazetteUseForPurchase(engine) {
+    const k = oldestCopy(engine);
+    if (k < 0 || countItem(engine?.inv, GAZETTE_CLASS) <= 0) return false;
+    const day = packDays(engine)[k] ?? null;
+    takeCopy(engine, k);
+    last = `used:${day ?? '-'}`;
+    engine.pushActivity?.(GAZETTE_TEXT.usedUp);
+    engine.toast?.(GAZETTE_TEXT.usedUp, 3000);
+    engine.refreshPack?.();
+    engine.save?.();
+    publish(engine);
+    return true;
+  },
+
   gazetteHint(engine) {
     return todaysSpot(engine).hubName;
   },

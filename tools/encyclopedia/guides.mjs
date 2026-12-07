@@ -42,7 +42,7 @@ import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=0a6828f8';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=e897486d';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=b99c9e71';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=889a6b53';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=3d3fa09d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -431,7 +431,7 @@ export const GUIDES = [
       { h: 'Good to know', list: [
         'There are 3 blocks of 7 lots, in a row: a signpost at the end of each block leads on to the next. Every lot nobody holds is for sale.',
         'Without a copy, the board tells you which region today\'s copy blew into.',
-        'Any copy will do, whatever day it was printed. Buying does not use it up.',
+        'Any copy will do, whatever day it was printed. Buying uses up one copy, your oldest.',
         'You can have one treehouse. Sell it back from its door for 80% of what you paid.',
       ] },
     ],
@@ -446,6 +446,7 @@ export const GUIDES = [
       { say: 'There are 3 blocks of 7 lots', ok: () => TREEHOUSE_BLOCKS.length === 3 && TREEHOUSE_BLOCKS.every((b) => b.lots.length === 7) },
       { say: 'Every lot nobody holds is for sale', ok: () => treehouseListing({ day: 1 }).listed.length === TREEHOUSE_LOTS.length },
       { say: 'a signpost at the end of each block leads on to the next', ok: () => says('js/treehouse-quarter.js', "id: 'signpost_treehouses_next'") },
+      { say: 'Buying uses up one copy, your oldest', ok: () => says('js/features/gazette-feature.js', 'gazetteUseForPurchase(engine) {') && says('js/features/treehouse-feature.js', "engine.query?.('gazetteUseForPurchase', engine)") },
       { say: 'Any copy will do', ok: () => says('js/features/gazette-feature.js', 'return countItem(engine?.inv, GAZETTE_CLASS) > 0;') },
       { say: 'You need a house first', ok: () => says('js/features/treehouse-feature.js', "if (engine.homeContext?.()?.owned !== true) return 'no_home';") },
       { say: 'which region today\'s copy blew into', ok: () => says('js/features/treehouse-feature.js', "paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine)") },
