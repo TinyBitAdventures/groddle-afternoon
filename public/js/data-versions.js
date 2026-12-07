@@ -1949,6 +1949,7 @@
       "assets/street-ext/GLI599R12JI1216.json": "9e6771d1",
       "assets/street-ext/GLICFILAMTI11QV.json": "1083d6fd",
       "assets/street-ext/GLIE7307LTG11T2.json": "dda42ba1",
+      "assets/street-ext/GLIF37ASJFE1AVQ.json": "200bdc63",
       "assets/street-ext/GLIFIG7BP8G1MU9.json": "ccdab8ee",
       "assets/street-ext/GM112V6OCA126K1.json": "70402e25",
       "assets/street-ext/GM113FUK5422FVO.json": "bce82a63",
