@@ -1855,6 +1855,7 @@
   },
   "public/js/roof-hatch.js": {
     "invented: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The escape": "roof-hatch",
+    "ours: * PURE (#1063, ours, Austin 2026-12-07): entering a Tower from its": "roof-hatch",
     "ours: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The": "roof-hatch"
   },
   "public/js/rooftop.js": {
