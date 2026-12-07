@@ -21,6 +21,7 @@
  */
 
 import { addItem, ensureItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
+import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=d452280c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -661,39 +662,63 @@ function startQa(engine) {
   }
   ev = made.event;
   const mode = engine.param('bdayautoplay') || '';
-  autoplay = mode ? { mode, at: 0 } : null;
+  autoplay = mode === 'gift' || mode === 'leave' ? { mode, at: 0, log: autoplayLog(autoplaySteps(mode, ev)) } : null;
+  if (mode && !autoplay) engine.setData?.('bdayAutoplay', `none:${mode}`);
   enterBirthday(engine);
 }
 
+/**
+ * The QA autoplay's steps (js/autoplay-log.js): each gift on the list taken once, then a second
+ * try at the first one refused; leave adds the way out and the door refusing the way back in.
+ */
+export function autoplaySteps(mode, event) {
+  const steps = [...(event?.gifts || []).map((g) => `gift:${g.c}`), 'again'];
+  return mode === 'leave' ? [...steps, 'leave', 'noreentry'] : steps;
+}
+
+function finishAutoplay(engine, word) {
+  if (!autoplay) return;
+  engine.setData?.('bdayAutoplay', autoplay.log.finish(word));
+  autoplay = null;
+}
+
 function stepAutoplay(engine, now) {
-  if (!autoplay || !here(engine) || !ev) return;
+  if (!autoplay || autoplay.busy || !ev) return;
+  if (!here(engine)) return;
   if (!autoplay.at) {
     autoplay.at = now + 1500;
     return;
   }
   if (now < autoplay.at) return;
-  if (autoplay.mode === 'gift' || autoplay.mode === 'leave') {
-    const next = gifts.find((g) => !ev.taken[g.c]);
-    if (next) {
-      engine.player.x = next.sprite.x;
-      takeGift(engine, next.c);
-      autoplay.at = now + 500;
-      return;
-    }
-    // Try one twice: the table says no.
-    if (gifts[0] && !autoplay.retried) {
-      autoplay.retried = true;
-      takeGift(engine, gifts[0].c);
-      autoplay.at = now + 800;
-      return;
-    }
+  const { log } = autoplay;
+  const next = gifts.find((g) => !ev.taken[g.c]);
+  if (next) {
+    engine.player.x = next.sprite.x;
+    takeGift(engine, next.c);
+    // The state check: the table marks it taken (solo: at once).
+    if (!log.step(`gift:${next.c}`, ev.taken[next.c] === true)) return finishAutoplay(engine, `stuck:gift:${next.c}`);
+    autoplay.at = now + 500;
+    return;
   }
-  if (autoplay.mode === 'leave' && !autoplay.left) {
-    autoplay.left = true;
-    leaveBirthday(engine).then(() => { setTimeout(() => enterBirthday(engine).then((ok) => note(engine, ok ? 'reentered' : 'refused')), 1500); });
+  if (!autoplay.retried && gifts[0]) {
+    autoplay.retried = true;
+    const count = engine.inv ? JSON.stringify(engine.inv) : '';
+    takeGift(engine, gifts[0].c);
+    // Refused: the table still says taken and the pack did not change.
+    log.step('again', mayTake(ev, gifts[0].c).why === 'taken' && (engine.inv ? JSON.stringify(engine.inv) : '') === count);
+    autoplay.at = now + 800;
+    return;
   }
-  autoplay.at = 0;
-  autoplay = autoplay.mode === 'leave' && !autoplay.left ? autoplay : null;
+  if (autoplay.mode === 'gift') return finishAutoplay(engine, 'gifts');
+  autoplay.busy = true;
+  leaveBirthday(engine).then(() => {
+    log.step('leave', Boolean(ev?.left) && !here(engine));
+    setTimeout(() => enterBirthday(engine).then((ok) => {
+      note(engine, ok ? 'reentered' : 'refused');
+      log.step('noreentry', !ok && !here(engine));
+      finishAutoplay(engine, 'left');
+    }), 1500);
+  });
 }
 
 /* ------------------------------------------------------------------ */

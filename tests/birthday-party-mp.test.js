@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed } from '../public/js/features/birthday-party-feature.js?v=b62180fc';
+import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed, autoplaySteps } from '../public/js/features/birthday-party-feature.js?v=94460001';
 import { BDAY_TSID } from '../public/js/birthday-party.js?v=1724ceee';
 
 const STREET = 'PARTY_00000000000000AB';
@@ -169,4 +169,10 @@ test('online: the room has no stand-in guests, only real players; they are the s
   F.onTick(16, Date.now(), engine);
   await new Promise((r) => setTimeout(r, 0));
   assert.equal(npcs, 0);
+});
+
+test('QA autoplay declares its steps (js/autoplay-log.js): each gift, the refused second try, then the leave and the closed door', () => {
+  const event = { gifts: [{ c: 'pumpkin_pie', n: 1 }, { c: 'birch_candy', n: 2 }] };
+  assert.deepEqual(autoplaySteps('gift', event), ['gift:pumpkin_pie', 'gift:birch_candy', 'again']);
+  assert.deepEqual(autoplaySteps('leave', event), ['gift:pumpkin_pie', 'gift:birch_candy', 'again', 'leave', 'noreentry']);
 });
