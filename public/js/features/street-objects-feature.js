@@ -13,6 +13,17 @@
  *   shows the source's line ("This is not the rock you are looking for.").
  * - The player's own side stays local, as in solo: tools, skills, energy and
  *   each player's per-day limits refuse before anything is asked.
+ * - A street tree's harvest is the one verb paid at once (Austin 2026-12-07: "make the server
+ *   check happen in the background so the game continues to feel fast"): it lands from the
+ *   page's own rules and count the moment the swing ends, and the server is asked alongside
+ *   (objects_harvests.go: each player's harvests of each tree a game day, as Glitch kept them).
+ *   A refusal (the day's limit reached on another device or after a cleared save, or the tree
+ *   bare) takes back what the harvest put in the pack, as much as is still there (fruit already
+ *   gone is told to the server's log, obj_note, never taken below zero), sets the tree's count
+ *   and fruit to the server's, and says the server's line once. No answer (the socket dropped)
+ *   keeps the harvest. A tree this page shows bare still asks first, as before (the server may
+ *   have fruit this copy has not heard of). The street's snapshot carries this player's
+ *   harvests today ("harvested"), so the menu padlocks a tree harvested on another device.
  * - Others' changes, regrowth, respawns and the new game day come from the
  *   server and redraw the object; local timers only bridge until they land.
  * - Joining a street asks for its state (obj_sync); anything the server does
@@ -125,15 +136,19 @@ import {
   SHARED_NODE_CLASSES,
   actMessage,
   applyNodeState,
+  applyHarvestedToday,
   applyRockState,
   applyTreeState,
   applyWoodState,
   createStreetCopy,
   greyWaitingVerbs,
   guanoPiles,
+  harvestAnswer,
+  harvestedToday,
   nodeId,
   nodePerks,
   digSkill,
+  optimisticHarvest,
   idKind,
   inObjectReach,
   applyPigState,
@@ -154,9 +169,10 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=d015ff7f';
+} from '../street-objects.js?v=cd47b09b';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=4b23301a';
+import { countItem, removeItem } from '../inventory.js?v=3be7988a';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest } from '../woodcutting.js?v=528f6fef';
 import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=3990004c';
@@ -270,7 +286,7 @@ function bind(engine) {
   c.on('state', ({ state }) => {
     if (state === 'online') return;
     reset();
-    if (pending.size && !ENDED_STATES.has(state)) engine.toast?.(waitLine(c, COPY.timeout), 2400);
+    if ([...pending.values()].some((p) => !p.silent) && !ENDED_STATES.has(state)) engine.toast?.(waitLine(c, COPY.timeout), 2400);
     const waited = [...pending.values()];
     pending.clear();
     publish(engine);
@@ -790,6 +806,8 @@ function reconcileAll(engine, force = false) {
     if (!force && !dirtyAll && seen.get(key) === copy.version && !dirty.has(obj.id)) continue;
     const before = obj.kind === 'rock' ? { mega: obj.rock.mega } : null;
     reconcile(obj, copy, now);
+    // The server's count of this player's harvests of the tree today (another device, a reload).
+    if (obj.kind === 'tree') applyHarvestedToday(obj.state, harvestedToday(copy, obj.id, now));
     seen.set(key, copy.version);
     redraw(engine, obj, before);
   }
@@ -1044,6 +1062,11 @@ function landAnswer(engine, msg, ok) {
   // #307/#308: a rock, tree, node or dust target refused as too far, which never moves: an older page
   // may draw it where the server no longer has it, so a waiting Update ready says so again.
   if (!ok && reachRefusal(msg)) engine.query?.('updateReminder', 'far', engine);
+  // A street tree's harvest already paid here (askHarvest): kept, or taken back.
+  if (p?.harvest) {
+    landHarvest(engine, p, msg, ok);
+    return;
+  }
   // The Guano under a Batterfly (sharedGuanoPick): the server gave this player the pile and credited
   // it, so it goes into the pack once, even when the answer comes late or the player has walked on.
   if (msg.verb === 'pickup') {
@@ -1146,6 +1169,63 @@ function landAnswer(engine, msg, ok) {
   redraw(engine, obj);
 }
 
+/**
+ * The server's answer to a street tree's harvest this page paid at once (askHarvest). Refused: the
+ * harvest's fruit leaves the pack again (what is still there; the rest is told to the server's
+ * log), the tree takes the server's fruit and this player's count today, and the server's line is
+ * said once. Granted: the tree takes the server's state, and any fruit the server did not have
+ * leaves the pack the same way.
+ */
+function landHarvest(engine, p, msg, ok) {
+  const rec = p.harvest;
+  const plan = harvestAnswer(rec, msg, ok, countItem(engine.inv || {}, rec.fruit));
+  if (plan.take > 0) {
+    removeItem(engine.inv, rec.fruit, plan.take);
+    engine.refreshPack?.();
+    engine.save?.();
+  }
+  if (plan.kept > 0) client?.send?.('obj_note', { id: String(msg.id || ''), verb: 'harvest', c: rec.fruit, n: plan.kept });
+  const here = !p.gone && copy.street === objectRoom(engine);
+  const obj = here ? localObjects(engine).find((row) => row.id === msg.id && row.target === p.target) : null;
+  if (obj) {
+    const s = stateFor(copy, obj.id, Date.now());
+    if (s) applyKnown(obj, s);
+    obj.state.harvestsToday = ok ? Math.max(Number(obj.state.harvestsToday) || 0, plan.uses) : plan.uses;
+    seen.set(stateKey(obj), copy.version);
+    dirty.delete(obj.id);
+    redraw(engine, obj);
+    menuAgain(engine, obj.target);
+  }
+  engine.setData?.('streetObjectsHarvest', `${msg.id}:${ok ? 'ok' : msg.code || 'no'}:${plan.take}:${plan.kept}:${plan.uses}`);
+  if (!ok) refuseLine(engine, msg);
+}
+
+/**
+ * Austin 2026-12-07: a street tree's harvest lands now, from this page's own rules and count, and
+ * the server is asked alongside (landHarvest takes its answer). Only while the tree shows fruit
+ * here: a bare one asks first, as every other shared verb does. True: handled.
+ */
+function askHarvest(engine, c, target, verbId, verb) {
+  const fruit = TRANT_META[target.classId]?.fruitClass;
+  if (!fruit || verbId !== 'harvest' || !((Number(target.state?.fruitCount) || 0) > 0)) return false;
+  const look = () => ({ inv: countItem(engine.inv || {}, fruit), fruit: target.state.fruitCount, uses: target.state.harvestsToday || 0 });
+  const before = look();
+  grant = { target, verbId, optimistic: true };
+  try {
+    engine.executeVerb?.(target, verbId, { animated: true });
+  } finally {
+    grant = null;
+  }
+  const rec = optimisticHarvest(fruit, before, look());
+  // The page's own rules refused it (and said so): nothing to ask.
+  if (!rec.landed) return true;
+  reqSeq += 1;
+  const req = reqSeq;
+  // No way out now (the socket just went): the harvest stays, as with no answer.
+  sendOut(req, { id: verb.id, target, verbId, harvest: rec, silent: true }, () => c.send('obj_act', actMessage({ req, id: verb.id, verb: verbId, skill: verb.skill })));
+  return true;
+}
+
 /** A far refusal on a thing that stays put (objects.go objTextFar): not a Piggy or a street animal. */
 function reachRefusal(msg) {
   if (msg?.code !== 'far') return false;
@@ -1175,6 +1255,7 @@ function ask(engine, target, verbId) {
   }
   // The player's own side (pick, skill, energy, daily limits) refuses locally, as in solo.
   if (!verb.ready()) return null;
+  if (idKind(verb.id) === 'tree' && askHarvest(engine, c, target, verbId, verb)) return true;
   for (const p of pending.values()) {
     if (p.id === verb.id && !p.silent) {
       engine.toast?.(waitLine(client, COPY.busy), 1600);
