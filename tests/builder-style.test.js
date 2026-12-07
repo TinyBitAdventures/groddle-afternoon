@@ -69,11 +69,13 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // G1312: Archimedes Acres's Group Hall (Fanfoot Flare's decos on a second copy of its street): 27.8 before.
     // The two Group Halls' machine rooms (the Meadow room's three decos on a 1400 px room): 27.7 before.
     // Doon Way Treehouses' block (2026-12-06: Doon Way's forest with its tall trees left out): 27.5 before.
-    assert.deepEqual(world.roles.middleground.density, [0.4, 27.7, 86.5]);
+    // The birthday party room (2026-12-07: the Interrogation shell with its table, cakes and lights): 27.7 before.
+    assert.deepEqual(world.roles.middleground.density, [0.4, 27.5, 86.5]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.
-    assert.deepEqual(world.roles.middleground.decoW, [87, 250, 704]);
+    // The birthday party room's candles, candlesticks and small cake slices (2026-12-07): 87 before.
+    assert.deepEqual(world.roles.middleground.decoW, [86, 250, 704]);
     assert.ok(world.roles.sky.filters.saturation.band[1] < world.roles.middleground.filters.saturation.band[1], 'further back is greyer');
     for (const role of Object.values(world.roles)) {
       assert.equal(role.palette.hue.length, 12);
@@ -194,12 +196,20 @@ describe('the style rules (js/builder/style-rules.js)', () => {
 
   it('calibration: over the 1,476 shipped streets STY-001 is rare and STY-005 never fires', () => {
     const counts = {};
+    const seen = {};
     for (const f of readdirSync(join(root, 'public/assets/streets')).filter((n) => /^[GL][A-Z0-9]+\.json$/.test(n) && !/^[GL]Z[A-Z0-9]{13}\.json$/.test(n))) {
       const street = json(`public/assets/streets/${f}`);
-      for (const x of styleFindings({ key: street.tsid, street }, ctx)) counts[x.rule] = (counts[x.rule] || 0) + 1;
+      for (const x of styleFindings({ key: street.tsid, street }, ctx)) {
+        counts[x.rule] = (counts[x.rule] || 0) + 1;
+        (seen[x.rule] ||= []).push(`${street.tsid}:${x.data?.sprite || ''}`);
+      }
     }
+    const stySample = (rule) => (seen[rule] || []).sort();
     assert.ok((counts['STY-001'] || 0) <= 10, `STY-001 ${counts['STY-001']}`);
-    assert.equal(counts['STY-005'] || 0, 0);
+    // One on purpose: the birthday party room (GIFBDAYPARTY001, 2026-12-07) stands its long table
+    // (k04_table_03, a bg deco in Tiny Speck's streets) on the middleground, so the gifts on its top
+    // line up with the floor the guests walk; the room is dark and spare by design.
+    assert.deepEqual(stySample('STY-005'), ['GIFBDAYPARTY001:k04_table_03']);
     assert.equal(counts['STY-004'], 11, 'the shipped streets with no gradient (spec 14.1; 196 until gradients without leading zeros were read, ticket 39)');
   });
 });

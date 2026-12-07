@@ -319,7 +319,7 @@ export function birthdayStreet() {
   ];
   const decoCount = layers.reduce((n, l) => n + l.decos.length, 0);
   return {
-    source: 'ours: the birthday party room, the Interrogation room\'s shell (js/interrogation-room.js: hub 67\'s staff room) dressed with CC0 Tiny Speck decos (kukubee2.swf, bldg_int_apt.swf, bldg_int_bhall.swf, groddle1.swf, firebog.swf)',
+    source: 'reconstruction (ours): the birthday party room, the Interrogation room\'s shell (js/interrogation-room.js: hub 67\'s staff room) dressed with CC0 Tiny Speck decos (kukubee2.swf, bldg_int_apt.swf, bldg_int_bhall.swf, groddle1.swf, firebog.swf)',
     reconstructed: true,
     tsid: BDAY_TSID,
     label: BDAY_LABEL,
