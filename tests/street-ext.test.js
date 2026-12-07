@@ -81,6 +81,12 @@ describe('street extension data (public/assets/street-ext)', () => {
     }
   });
 
+  /** Hand ends that carry a sprite the name rules call a thing, on purpose: street, sprite, why. */
+  const HAND_THINGS = {
+    // Lane ext9: Penumbra's floor and ledge are the newxp black cover itself, not a shade at the end.
+    GIFM2QAIQ1C31JV: new Set(['newxpblack_blackcover_01a']),
+  };
+
   it('never copies a building, sign or other thing, nor a tree on a walking layer: nothing stands twice', () => {
     for (const tsid of checked) {
       const ext = extOf(tsid);
@@ -90,7 +96,8 @@ describe('street extension data (public/assets/street-ext)', () => {
         const li = street.layers.findIndex((l) => l.id === layerId);
         const far = (street.layers[li].z ?? li) < (street.layers[mz].z ?? mz);
         for (const d of decos) {
-          assert.ok(!OBJECT_NAME.test(d.sprite), `${tsid}: ${d.sprite} is a thing`);
+          const allowed = ext.made === 'hand' && HAND_THINGS[tsid]?.has(d.sprite);
+          assert.ok(allowed || !OBJECT_NAME.test(d.sprite), `${tsid}: ${d.sprite} is a thing`);
           if (!far) assert.ok(!TREE_NAME.test(d.sprite), `${tsid} ${layerId}: ${d.sprite} is a tree on a walking layer`);
         }
       }
@@ -451,6 +458,15 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.match(src, /subwaydemo=1&subwayautoplay=ride&subwayhold=1/);
     assert.match(src, /hallHeld\(st\.tsid\) \? '&halls=1' : ''/);
     assert.match(src, /window\.groddleQA\?\.endShade\?\.\(\)/);
+  });
+
+  it('scores the street without the avatar (lane ext8: its edge on the end column read as a seam)', () => {
+    // Clavatus Stippe and Jeban Journey failed on seam rows that ran beside the avatar alone.
+    const src = readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8');
+    assert.match(src, /'onGround' in k && 'vx' in k && k\.x === me\.x && k\.y === me\.y/);
+    assert.ok(src.indexOf('edgeSweepNoAvatar?.(true)') < src.indexOf("const png = (await tab.screenshot())"), 'hidden before the scored picture');
+    assert.ok(src.indexOf("path: join(out, 'ends'") < src.indexOf('edgeSweepNoAvatar(false)'), "the end's picture is the scored one");
+    assert.match(src, /noAvatar \? \{ noAvatar: true \} : \{\}/);
   });
 
   it('gates the Social rail screen (#993: a dark block past the end showed only with the drawer as its rail)', () => {

@@ -8630,7 +8630,7 @@
     {
       "id": "G1360",
       "area": "Streets",
-      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,330 streets now carry on in their own art; fewer than a hundred more wait to be checked again before they do."
+      "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on."
     },
     {
       "id": "G1361",
@@ -9651,8 +9651,12 @@
       "id": "F471",
       "area": "Streets",
       "show": "fixing",
-      "text": "At the end of the 1200 block of Marylpole Mount Quarter, a small edge still shows in the grass up the hill by day, and the ground past the end looks a little darker at night.",
-      "report": 940
+      "text": "At the end of the 1200 block of Marylpole Mount Quarter, the grass up the hill carries on past the end without an edge by day, and at night the land past the end is no darker than the street.",
+      "report": 940,
+      "commits": [
+        "game:a1f5e8caf0d",
+        "game:b661eeeb230"
+      ]
     }
   ]
 }

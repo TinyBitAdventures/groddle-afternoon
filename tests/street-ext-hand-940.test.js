@@ -10,7 +10,11 @@
  * stones cut in half). Over the copies the hand end now draws the pieces that cross the end whole,
  * where they stand (the same art both sides of the end), and carries the grass lip on piece by piece
  * at the street's own last step (120 px on, 26 up), with the stony chunks Tiny Speck set about each
- * lip piece and plain bank under them. Run: node --test tests/street-ext-hand-940.test.js
+ * lip piece and plain bank under them.
+ * Lane ext8 (Austin after v0.96.0: "a small edge remains in the grass up the hill"): the copy of a light
+ * grass patch crossed the end and was cut square there, and the hill top's copy stood 13 px over the
+ * street's own top at the end. That copy is left out; the hill top's copy and the patch on it sit 14 px
+ * lower. Run: node --test tests/street-ext-hand-940.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,6 +29,8 @@ const street = json(`public/assets/streets/${MARYLPOLE}.json`);
 const hand = json(`tools/street-ext/hand/${MARYLPOLE}.json`);
 const W = street.bounds.r;
 const mg = street.layers.find((l) => l.id === 'middleground').decos;
+/** HILL TOP (lane ext8): how much lower than the window's lift the hill top's copy sits (its top -324 either side of the end). */
+const HILL_TOP_DROP = 14;
 const same = (a, b) => a.sprite === b.sprite && a.w === b.w && a.h === b.h && a.z === b.z && (a.r || 0) === (b.r || 0) && Boolean(a.flip) === Boolean(b.flip);
 
 describe('#940: Marylpole Mount Quarter, 1200 block carries its bank on past its end by hand', () => {
@@ -46,15 +52,17 @@ describe('#940: Marylpole Mount Quarter, 1200 block carries its bank on past its
     const pieces = hand.right.layers.middleground;
     const manifest = new Set(json('public/assets/decos/manifest.json'));
     const at = (p, x, y, z) => mg.find((d) => same(d, { ...p, z }) && Math.abs(d.x + x - p.x) <= 0.5 && Math.abs(d.y + y - p.y) <= 0.5);
-    const moved = [], whole = [], carried = [];
+    const moved = [], whole = [], carried = [], hillTop = [];
     for (const p of pieces) {
       assert.ok(manifest.has(p.sprite), p.sprite);
       assert.ok(!/tree|house|shed|trunk|stump|bush/.test(p.sprite), p.sprite);
       const box = decoBox(p, { x: p.x - street.bounds.l, y: p.y });
       assert.ok(box.x1 > W - street.bounds.l && box.x0 < W - street.bounds.l + hand.right.w, `${p.sprite} reaches past the end, within the extension`);
       if (p.z < 1000) {
-        assert.ok(at(p, shift, dy, p.z), `${p.sprite} at ${p.x},${p.y} is the street's own, moved`);
+        const top = !at(p, shift, dy, p.z) && at(p, shift, dy + HILL_TOP_DROP, p.z);
+        assert.ok(at(p, shift, dy, p.z) || top, `${p.sprite} at ${p.x},${p.y} is the street's own, moved`);
         moved.push(p);
+        if (top) hillTop.push(p);
       } else if (at(p, 0, 0, p.z - 1000)) {
         // Over the copies, where the street has it, crossing the end.
         assert.ok(box.x0 < W - street.bounds.l, `${p.sprite} at ${p.x} crosses the end`);
@@ -68,6 +76,10 @@ describe('#940: Marylpole Mount Quarter, 1200 block carries its bank on past its
       }
     }
     assert.ok(moved.length >= 20, `${moved.length} moved`);
+    // HILL TOP (lane ext8): the hill top's copy and the grass patch on it sit 14 px lower, so the top meets the street's at the end.
+    assert.deepEqual(hillTop.map((p) => `${p.sprite} ${p.x - shift},${p.y - dy - HILL_TOP_DROP}`).sort(), ['patch_hilite1 3914,-274', 'patch_rough4 3877,-167']);
+    // No copy is cut square by the end: the light grass patch at 3625,-242 crossed it once moved on (a lighter step up the hill by day).
+    assert.ok(!pieces.some((p) => p.z < 1000 && p.sprite === 'patch_hilite1' && p.x - shift === 3625), 'the copy that crossed the end is left out');
     // The street's last lip piece and the bank under it are among those drawn whole.
     assert.ok(whole.some((p) => p.sprite === 'groddle_grassSlice_h1' && p.x === 3937 && p.y === -164));
     assert.ok(whole.some((p) => p.sprite === 'ug_exface3' && p.r === -18));

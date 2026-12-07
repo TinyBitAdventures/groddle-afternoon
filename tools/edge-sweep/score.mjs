@@ -394,3 +394,273 @@ export function foreignShare(before, after, endX, { top = 140, gap = 8, more = [
   for (const b of past) if (!present[b]) miss += 1;
   return miss / past.length;
 }
+
+/**
+ * SLAB (lane ext9, 2026-12-06): flat filled blocks past a street's end. Nightshade Woods' olive slab
+ * (box COVER dropped its ground copies, so the extension's BACKSTOP stood bare 124 to 320 px past the
+ * end at 1920 and 2560) passed every class above: its rows were not one colour end to end, only a block
+ * of them. Two measures, both in world px (geo.ppw: device px per world px), on cells of SLAB_CELL world px:
+ *   - `back`: the backstop as it shows: cells past the end that change when the backstop is hidden
+ *     (`back`, the same view with street-ext-backstop off). The backstop is one flat colour by design,
+ *     there to fill small gaps under the carried ground; a large block of it is the slab.
+ *   - `flat`: the largest block past the end of one even colour (any source), and the largest block of
+ *     that colour, as even, in the street just inside (`inside`): a plain cave wall or water carries on
+ *     as itself; a block with no match inside is new.
+ * Each: { area, w, h, x0 } of the largest block (x0: how far past the end it starts), `area` alone summed
+ * for `back.total`. PURE and self-contained (sweep.mjs runs it in the page).
+ */
+export function slabScore(img, back, geo) {
+  const CELL = 4;
+  const { data, width } = img;
+  const ppw = Number(geo.ppw) || 1;
+  const c = Math.max(2, Math.round(CELL * ppw));
+  const endX = Math.round(geo.endX);
+  const x1 = Math.min(width - 1, Math.round(geo.stripX1));
+  const y0 = Math.max(0, Math.round(geo.y0 || 0));
+  const y1 = Math.min(img.height, Math.round(geo.y1 || img.height));
+  const span = x1 - endX;
+  const out = { back: null, flat: null };
+  if (!(span > c * 4)) return out;
+  const inX0 = Math.max(0, endX - Math.max(span, Math.round(400 * ppw)));
+  const rows = Math.floor((y1 - y0) / c);
+  const grid = (xa, xb) => ({ x0: xa, cols: Math.floor((xb - xa) / c) });
+  const past = grid(endX + 2, x1);
+  const inside = grid(inX0, endX - 2);
+  const s = Math.max(1, Math.floor(c / 4));
+  /** Largest 4-neighbour group of cells where ok(i) and join(i, j). */
+  const groups = (g, ok, join) => {
+    const n = g.cols * rows;
+    const seen = new Uint8Array(n);
+    const found = [];
+    for (let i0 = 0; i0 < n; i0++) {
+      if (seen[i0] || !ok(i0)) continue;
+      seen[i0] = 1;
+      const stack = [i0];
+      let cells = 0;
+      let cx0 = Infinity;
+      let cx1 = -1;
+      let cy0 = Infinity;
+      let cy1 = -1;
+      while (stack.length) {
+        const i = stack.pop();
+        cells++;
+        const cx = i % g.cols;
+        const cy = (i - cx) / g.cols;
+        cx0 = Math.min(cx0, cx);
+        cx1 = Math.max(cx1, cx);
+        cy0 = Math.min(cy0, cy);
+        cy1 = Math.max(cy1, cy);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const nx = cx + dx;
+          const ny = cy + dy;
+          if (nx < 0 || ny < 0 || nx >= g.cols || ny >= rows) continue;
+          const j = ny * g.cols + nx;
+          if (seen[j] || !ok(j) || !join(i, j)) continue;
+          seen[j] = 1;
+          stack.push(j);
+        }
+      }
+      found.push({ cells, cx0, cx1, cy0, cy1, i0 });
+    }
+    return found.sort((a, b) => b.cells - a.cells);
+  };
+  const box = (g, b) => (b ? { area: Math.round(b.cells * CELL * CELL), w: (b.cx1 - b.cx0 + 1) * CELL, h: (b.cy1 - b.cy0 + 1) * CELL, x0: Math.round(((g.x0 + b.cx0 * c) - endX) / ppw) } : null);
+  // The backstop as it shows.
+  if (back && back.length === data.length) {
+    const on = new Uint8Array(past.cols * rows);
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < past.cols; cx++) {
+        let n = 0;
+        let d = 0;
+        for (let y = y0 + cy * c; y < y0 + (cy + 1) * c; y += s) {
+          for (let x = past.x0 + cx * c; x < past.x0 + (cx + 1) * c; x += s) {
+            const i = (y * width + x) * 4;
+            n++;
+            if (Math.abs(data[i] - back[i]) + Math.abs(data[i + 1] - back[i + 1]) + Math.abs(data[i + 2] - back[i + 2]) > 24) d++;
+          }
+        }
+        on[cy * past.cols + cx] = d * 2 >= n ? 1 : 0;
+      }
+    }
+    const g = groups(past, (i) => on[i] === 1, () => true);
+    out.back = { ...(box(past, g[0]) || { area: 0, w: 0, h: 0, x0: 0 }), total: Math.round(g.reduce((t, b) => t + b.cells, 0) * CELL * CELL) };
+  }
+  // Even cells (each channel within 4 over the cell) and their colour.
+  const even = (g) => {
+    const col = new Float32Array(g.cols * rows * 3);
+    const ok = new Uint8Array(g.cols * rows);
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < g.cols; cx++) {
+        const lo = [255, 255, 255];
+        const hi = [0, 0, 0];
+        const sum = [0, 0, 0];
+        let n = 0;
+        for (let y = y0 + cy * c; y < y0 + (cy + 1) * c; y += s) {
+          for (let x = g.x0 + cx * c; x < g.x0 + (cx + 1) * c; x += s) {
+            const i = (y * width + x) * 4;
+            n++;
+            for (let k = 0; k < 3; k++) {
+              const v = data[i + k];
+              if (v < lo[k]) lo[k] = v;
+              if (v > hi[k]) hi[k] = v;
+              sum[k] += v;
+            }
+          }
+        }
+        const j = cy * g.cols + cx;
+        ok[j] = hi[0] - lo[0] <= 4 && hi[1] - lo[1] <= 4 && hi[2] - lo[2] <= 4 ? 1 : 0;
+        for (let k = 0; k < 3; k++) col[j * 3 + k] = sum[k] / n;
+      }
+    }
+    const near = (i, j, tol) => Math.abs(col[i * 3] - col[j * 3]) + Math.abs(col[i * 3 + 1] - col[j * 3 + 1]) + Math.abs(col[i * 3 + 2] - col[j * 3 + 2]) <= tol;
+    return { col, ok, near };
+  };
+  const ep = even(past);
+  const pg = groups(past, (i) => ep.ok[i] === 1, (i, j) => ep.near(i, j, 9));
+  if (pg[0]) {
+    const top = pg[0];
+    const rgb = [0, 1, 2].map((k) => Math.round(ep.col[top.i0 * 3 + k]));
+    let match = 0;
+    if (inside.cols > 0) {
+      const ei = even(inside);
+      const like = (i) => ei.ok[i] === 1 && Math.abs(ei.col[i * 3] - rgb[0]) + Math.abs(ei.col[i * 3 + 1] - rgb[1]) + Math.abs(ei.col[i * 3 + 2] - rgb[2]) <= 18;
+      const ig = groups(inside, like, (i, j) => ei.near(i, j, 9));
+      match = ig[0] ? Math.round(ig[0].cells * CELL * CELL) : 0;
+    }
+    out.flat = { ...box(past, top), rgb, inside: match };
+  }
+  return out;
+}
+
+/**
+ * HOLES (#1042, lane ext9): sky the edge reach uncovers inside the street. `a`: the view as drawn (the
+ * far layers on the edge reach), `b`: the same view with every far layer on Glitch's slide (reachCap 0),
+ * `sky`: the street's sky gradient alone (all RGBA, device px). A cell (HOLE_CELL world px) is new sky
+ * where most of it is the sky in `a` and art in `b`; groups of such cells left of the street's end
+ * (geo.endX) are holes. `enclosed`: no cell beside it is sky in `b` (sky showing through the art, as
+ * Switchback's orange block), as against a far hill's edge moving over open sky; `below`: it reaches
+ * under geo.horizonY (device px; the end's walk line less 60 world px). `net`: each hole's part under
+ * that line less `closed`, the sky Glitch's slide shows and the view as drawn covers on its rows within
+ * geo.reach (world px) of it (a moved gap); holes at the view's left edge are not weighed. `area`:
+ * `net` when 1,600 world px or more. Each: { area, w,
+ * h, x, y } in world px (x, y: its top-left from the view's left and top), at least 400 px. PURE and self-contained (in the page).
+ */
+export function holeScore(a, b, sky, geo) {
+  const CELL = 4;
+  // HOLE_MIN: a hole is at least this many world px (Switchback's was 132 x 40); smaller groups are a
+  // far layer's anti-aliased edge or a moving creature.
+  const MIN_AREA = 400;
+  const { width } = a;
+  const ppw = Number(geo.ppw) || 1;
+  const c = Math.max(2, Math.round(CELL * ppw));
+  const x0 = Math.max(0, Math.round(geo.x0 || 0));
+  const x1 = Math.min(width - 1, Math.round(geo.endX) - 2);
+  const y0 = Math.max(0, Math.round(geo.y0 || 0));
+  const y1 = Math.min(a.height, Math.round(geo.y1 || a.height));
+  const cols = Math.floor((x1 - x0) / c);
+  const rows = Math.floor((y1 - y0) / c);
+  const out = { holes: [], enclosed: 0, below: 0, lost: 0, net: 0, area: 0 };
+  if (!(cols > 0 && rows > 0) || !b || !sky) return out;
+  const near = (d, i) => Math.abs(d[i] - sky[i]) <= 6 && Math.abs(d[i + 1] - sky[i + 1]) <= 6 && Math.abs(d[i + 2] - sky[i + 2]) <= 6;
+  const off = (d, i) => Math.abs(d[i] - sky[i]) + Math.abs(d[i + 1] - sky[i + 1]) + Math.abs(d[i + 2] - sky[i + 2]) > 18;
+  const s = Math.max(1, Math.floor(c / 4));
+  const fresh = new Uint8Array(cols * rows);
+  const skyB = new Uint8Array(cols * rows);
+  // Lost: art in the view as drawn where Glitch's slide shows sky under the line (the same layer's
+  // gaps, moved).
+  const lost = new Uint8Array(cols * rows);
+  let lostCells = 0;
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) {
+      let n = 0;
+      let f = 0;
+      let k = 0;
+      let l = 0;
+      for (let y = y0 + cy * c; y < y0 + (cy + 1) * c; y += s) {
+        for (let x = x0 + cx * c; x < x0 + (cx + 1) * c; x += s) {
+          const i = (y * width + x) * 4;
+          n++;
+          if (near(a.data, i) && off(b.data, i)) f++;
+          if (near(b.data, i)) k++;
+          if (near(b.data, i) && off(a.data, i)) l++;
+        }
+      }
+      if (l * 2 >= n && Number.isFinite(geo.horizonY) && y0 + (cy + 1) * c > geo.horizonY) {
+        lost[cy * cols + cx] = 1;
+        lostCells++;
+      }
+      fresh[cy * cols + cx] = f * 2 >= n ? 1 : 0;
+      skyB[cy * cols + cx] = k * 2 >= n ? 1 : 0;
+    }
+  }
+  const seen = new Uint8Array(cols * rows);
+  for (let i0 = 0; i0 < cols * rows; i0++) {
+    if (seen[i0] || !fresh[i0]) continue;
+    seen[i0] = 1;
+    const stack = [i0];
+    let cells = 0;
+    let under = 0;
+    let open = false;
+    let bx0 = Infinity;
+    let bx1 = -1;
+    let by0 = Infinity;
+    let by1 = -1;
+    while (stack.length) {
+      const i = stack.pop();
+      cells++;
+      const cx = i % cols;
+      const cy = (i - cx) / cols;
+      if (Number.isFinite(geo.horizonY) && y0 + (cy + 1) * c > geo.horizonY) under++;
+      bx0 = Math.min(bx0, cx);
+      bx1 = Math.max(bx1, cx);
+      by0 = Math.min(by0, cy);
+      by1 = Math.max(by1, cy);
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const nx = cx + dx;
+        const ny = cy + dy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue;
+        const j = ny * cols + nx;
+        if (fresh[j]) {
+          if (!seen[j]) {
+            seen[j] = 1;
+            stack.push(j);
+          }
+        } else if (skyB[j]) open = true;
+      }
+    }
+    const area = cells * CELL * CELL;
+    if (area < MIN_AREA) continue;
+    const bottom = y0 + (by1 + 1) * c;
+    // The sky this move closes beside the hole: its rows, within one reach either side (a moved gap
+    // closes on one side what it opens on the other; a layer that runs out closes nothing).
+    const r = Math.ceil((Number(geo.reach) || 0) * ppw / c) + 1;
+    let near = 0;
+    for (let cy = by0; cy <= by1; cy++) for (let cx = Math.max(0, bx0 - r); cx <= Math.min(cols - 1, bx1 + r); cx++) near += lost[cy * cols + cx];
+    const hole = { area, under: under * CELL * CELL, closed: near * CELL * CELL, edge: bx0 === 0, w: (bx1 - bx0 + 1) * CELL, h: (by1 - by0 + 1) * CELL, x: Math.round((x0 + bx0 * c) / ppw), y: Math.round((y0 + by0 * c) / ppw), enclosed: !open, below: Number.isFinite(geo.horizonY) && bottom > geo.horizonY };
+    out.holes.push(hole);
+  }
+  out.holes.sort((p, q) => q.area - p.area);
+  for (const h of out.holes) {
+    if (h.enclosed) out.enclosed += h.area;
+    out.below += h.under;
+    // At the view's left edge the gap's other side is out of view: not weighed.
+    if (!h.edge) out.net += Math.max(0, h.under - h.closed);
+  }
+  // Counted: the new sky under the walk line less the sky the same layers now cover there. A far
+  // forest moved over a red sky opens gaps between its trunks and closes as many (no hole); a layer
+  // that runs out (Switchback's cave) opens sky and closes none.
+  // Under 40 x 40 world px net is noise (a moved trunk's soft edge, a creature).
+  out.lost = lostCells * CELL * CELL;
+  out.area = out.net >= 1600 ? out.net : 0;
+  out.holes = out.holes.slice(0, 8);
+  return out;
+}
+
+/**
+ * SLAB (lane ext9): the backstop showing as a block past the end (slabScore `back`): at least SLAB_MIN_W
+ * by SLAB_MIN_H world px in one piece. Nightshade Woods' olive slab was ~200 x 120. The backstop is
+ * there to fill small gaps under the carried ground (a sliver between two hills is right).
+ */
+export const SLAB_MIN_W = 48;
+export const SLAB_MIN_H = 32;
+export const slabDefect = (slab) => Boolean(slab?.back && slab.back.w >= SLAB_MIN_W && slab.back.h >= SLAB_MIN_H && slab.back.area >= SLAB_MIN_W * SLAB_MIN_H);

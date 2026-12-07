@@ -21,8 +21,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, endClipX, foreignShare, knownFor } from '../edge-sweep/score.mjs';
-import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate } from './build.mjs';
+import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, endClipX, foreignShare, knownFor, slabDefect } from '../edge-sweep/score.mjs';
+import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, readGate, readVetoed } from './build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The screens the gate needs (tools/edge-sweep/sweep.mjs SCREENS). */
@@ -33,7 +33,7 @@ export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original',
  */
 export const GATE_SCREENS_BEFORE_RAIL = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone']);
 /** The classes the gate weighs (a step at the join is part of seam). */
-export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare', 'foreign']);
+export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare', 'foreign', 'slab']);
 /** Each gate screen's view width in CSS px (tools/edge-sweep/sweep.mjs SCREENS). */
 export const GATE_SCREEN_W = Object.freeze({ austin: 1000, 'fhd-wide': 1920, 'qhd-original': 2560, phone: 874, rail: 1912 });
 
@@ -56,6 +56,8 @@ export function verdict(perScreen, known = {}, tsid = '', gated = GATE_SCREENS) 
     const after = edgeDefects(s.after.score).filter((c) => GATE_CLASSES.includes(c));
     // Colours past the end that the street never had (score.mjs foreignShare): new by definition.
     if (s.after.foreign >= FOREIGN_MIN) after.push('foreign');
+    // SLAB (lane ext9): the backstop showing as a block past the end (a sweep from ext9 on measures it).
+    if (slabDefect(s.after.slab)) after.push('slab');
     const allowed = new Set([...before, ...(knownFor(known, sc)[tsid] || [])]);
     let added = after.filter((c) => !allowed.has(c));
     // SMALL STEP, OLD COMPANY (lane ext6): score.mjs lets a small step (8 to STEP_OK_MAX px, no hard
@@ -147,4 +149,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   writeFileSync(GATE_PATH, `${JSON.stringify(gate)}\n`);
   const n = Object.values(sorted);
   console.log(`gate: ${n.length} streets, ${n.filter((r) => r.pass).length} pass`);
+  // VETOED (lane ext9): a pass on the veto list still never ships (build.mjs); say so.
+  const vetoed = readVetoed();
+  const held = Object.keys(sorted).filter((t) => sorted[t].pass && vetoed.has(t));
+  if (held.length) console.log(`gate: ${held.length} of them vetoed by eye (tools/street-ext/vetoed.json), not shipped: ${held.join(' ')}`);
 }

@@ -515,6 +515,12 @@ export const OPEN_END_SHARE = 0.5;
 export const OPEN_END_DEPTH = 400;
 export const OPEN_PATH = join(ROOT, 'tools/street-ext/open.json');
 export const OPEN_ABOUT = 'Streets whose extension failed the edge sweep with a flat block of ground colour past an end that is open under its ground line, rebuilt with BACKSTOP OPEN (no backstop there, tools/street-ext/build.mjs). Each: the classes it failed before. Only these use the rule, so every other street keeps the bytes its gate record names; a listed street ships only when its sweep passes.';
+/**
+ * VETOED (lane ext9): streets the gate passed (or could pass) that read wrong by eye. tools/street-ext/vetoed.json,
+ * each with its reason: never shipped, so a later gate run (gate.mjs --merge) cannot bring one back.
+ */
+export const VETO_PATH = join(ROOT, 'tools/street-ext/vetoed.json');
+export const readVetoed = () => new Set(existsSync(VETO_PATH) ? Object.keys(JSON.parse(readFileSync(VETO_PATH, 'utf8')).streets || {}) : []);
 export const readOpen = () => new Set(existsSync(OPEN_PATH) ? Object.keys(JSON.parse(readFileSync(OPEN_PATH, 'utf8')).streets || {}) : []);
 
 /**
@@ -1163,9 +1169,10 @@ export const fileHash = (text) => hex8(text);
 /**
  * PURE (GATE): whether a street's extension ships: its file is the one the sweep passed (same bytes)
  * and the sweep found no new defect past its end at any of the gate's screens; a file with nothing to
- * draw (fade-only) never ships.
+ * draw (fade-only) never ships, nor a street on the veto list (`vetoed`, readVetoed).
  */
-export function shipsExtension(gate, tsid, text) {
+export function shipsExtension(gate, tsid, text, vetoed = new Set()) {
+  if (vetoed.has(tsid)) return false;
   const g = gate?.streets?.[tsid];
   if (!g || g.pass !== true || g.file !== fileHash(text)) return false;
   const ext = JSON.parse(text);
@@ -1243,6 +1250,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const seams = readSeam();
   const covers = readCover();
   const opens = readOpen();
+  const vetoed = readVetoed();
   const hand = existsSync(HAND) ? readdirSync(HAND).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
   const candidates = args.all ? all : [...new Set([...Object.keys(gate.streets || {}), ...hand])].filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const listed = new Set();
@@ -1250,7 +1258,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (!args.check) mkdirSync(OUT, { recursive: true });
   for (const tsid of candidates.sort()) {
     const want = extensionFile(tsid, available, repairs, cuts, mends, seams, covers, opens);
-    if (!args.all && !shipsExtension(gate, tsid, want)) continue;
+    if (!args.all && !shipsExtension(gate, tsid, want, vetoed)) continue;
     listed.add(tsid);
     const path = join(OUT, `${tsid}.json`);
     const have = existsSync(path) ? readFileSync(path, 'utf8') : null;
