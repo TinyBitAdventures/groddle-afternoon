@@ -180,14 +180,18 @@ export function houseThumb(house, { w = 64, h = 52 } = {}) {
   return box;
 }
 
+/** The window's style sheet, once (lane treestyle: the treehouse's Change your treehouse window wears it too). */
+export function ensureHousePickerCss() {
+  if (typeof document === 'undefined' || document.getElementById('hp-css')) return;
+  const style = document.createElement('style');
+  style.id = 'hp-css';
+  style.textContent = CSS;
+  document.head.appendChild(style);
+}
+
 function ensurePanel() {
   if (panel || typeof document === 'undefined') return panel;
-  if (!document.getElementById('hp-css')) {
-    const style = document.createElement('style');
-    style.id = 'hp-css';
-    style.textContent = CSS;
-    document.head.appendChild(style);
-  }
+  ensureHousePickerCss();
   panel = el('div', { class: 'house-picker', id: 'house-picker', hidden: true });
   panel.innerHTML = `<div class="hp-card" role="dialog" aria-labelledby="hp-title">
     <div class="hp-head"><div><p class="hp-kicker" data-hp-kicker></p><h2 id="hp-title"></h2></div>

@@ -21,7 +21,7 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=a46b9cf4';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=f818bf6f';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
 
@@ -107,8 +107,13 @@ export function lotLayout({ lot, x, style }, floorY) {
   const porchX = r(x - (PORCH_DOOR_FX - 0.5) * P.w);
   const porchY = r(sill + PORCH_DOOR_FOOT + atDoor);
   const line = PORCH_LINE.map(([fx, up]) => ({ x: r(porchX + (fx - 0.5) * P.w), y: r(porchY - up * (P.h / BOARDS_NATIVE_H)) }));
-  // The open end: the end away from the trunk; the vine hangs just inside it.
-  const open = trunkRight ? line[1] : line[line.length - 2];
+  // The open end: the end away from the trunk; the vine hangs just inside it. Lane treestyle: both ends' vines
+  // (`vines`, left and right), since a lot whose owner picks a style hanging the other way has its open end there.
+  const vines = {
+    left: { x: line[1].x, top: line[1].y - 6, bottom: floorY },
+    right: { x: line[line.length - 2].x, top: line[line.length - 2].y - 6, bottom: floorY },
+  };
+  const side = trunkRight ? 'left' : 'right';
   const pine = QUARTER_ART.pine;
   return {
     lot,
@@ -124,29 +129,73 @@ export function lotLayout({ lot, x, style }, floorY) {
     floorY,
     porch: { sprite: P.sprite, x: porchX, y: porchY, w: P.w, h: P.h, line },
     pine: { sprite: pine.sprite, x: r(trunkX + (0.5 - pine.trunkX) * pine.w), y: floorY + 8, w: pine.w, h: pine.h },
-    vine: { x: open.x, top: open.y - 6, bottom: floorY, side: trunkRight ? 'left' : 'right' },
+    vine: { ...vines[side], side },
+    vines,
   };
+}
+
+/** Lane treestyle: the side a style's vine hangs on (its porch's open end, away from its trunk), or null. PURE. */
+export function vineSideOf(style) {
+  const art = HANG_ART[style];
+  return art ? (art.trunkX > 0.5 ? 'left' : 'right') : null;
+}
+
+/**
+ * Lane treestyle: a lot of the street (`street.treehouses.lots`, as built for its own style) drawn as `style`
+ * (one of the six hanging ones; anything else, or its own, gives the lot as built): the house's place and size
+ * (its door's middle on the lot's door, its sill on the porch, as lotLayout lays every lot), the trunk's side,
+ * the vine (`vine`: the porch's open end on that side, from the lot's `vines`) and the pine's x (`pineX`, its
+ * trunk through the house's own trunk piece). The porch and its walk line do not change: every hanging style's
+ * door stands on the same boards at the same place. PURE.
+ */
+export function lotStyled(lot, style) {
+  if (!lot) return null;
+  const own = { ...lot, pineX: lot.pine?.x ?? null };
+  if (!style || style === lot.style || !HANG_ART[style] || !lot.door || !Number.isFinite(lot.floorY)) return own;
+  const lay = lotLayout({ lot: lot.lot, x: lot.door.x, style }, lot.floorY);
+  if (!lay) return own;
+  const v = lot.vines?.[lay.trunkSide === 'right' ? 'left' : 'right'] || lay.vine;
+  return {
+    ...lot,
+    style,
+    sprite: lay.sprite,
+    x: lay.x,
+    y: lay.y,
+    w: lay.w,
+    h: lay.h,
+    trunkSide: lay.trunkSide,
+    vine: { x: v.x, top: v.top },
+    pineX: lay.pine.x,
+  };
+}
+
+/** Lane treestyle: the vine decos' ids of a lot on `side` (the side it was built with keeps round 2's ids). PURE. */
+export function vineDecoIds(lot, side) {
+  return lot?.vines?.[side]?.ids || [];
 }
 
 /** Every lot of a block laid out on the street's floor (`platforms`: the floor's walk lines). PURE. */
 export function quarterLotLayouts(platforms, block = TREEHOUSE_BLOCKS[0]) {
   return block.lots.map((l) => {
     const lay = lotLayout(l, floorYAt(platforms, l.x));
-    // The vine stands on the floor where it hangs, a few hundred px from the lot's middle.
-    if (lay) lay.vine.bottom = floorYAt(platforms, lay.vine.x) ?? lay.floorY;
+    // The vine stands on the floor where it hangs, a few hundred px from the lot's middle (both ends' vines).
+    if (lay) {
+      for (const v of Object.values(lay.vines)) v.bottom = floorYAt(platforms, v.x) ?? lay.floorY;
+      lay.vine.bottom = lay.vines[lay.vine.side].bottom;
+    }
     return lay;
   });
 }
 
 /** The vine's decos, from its top down to the floor (a vine's art repeated, each its own height). PURE. */
-export function vineDecos(vine, id, z) {
+export function vineDecos(vine, id, z, hidden = false) {
   const V = QUARTER_ART.vine;
   const out = [];
   let y = vine.bottom + 6;
   let i = 0;
   while (y > vine.top && i < 8) {
     const h = Math.min(V.h, y - vine.top + 24);
-    out.push({ sprite: V.sprite, id: `${id}_${i}`, x: vine.x, y, w: V.w, h: r(h), z: z + i, r: 0 });
+    out.push({ sprite: V.sprite, id: `${id}_${i}`, x: vine.x, y, w: V.w, h: r(h), z: z + i, r: 0, ...(hidden ? { hidden: true } : {}) });
     y -= h - 20;
     i += 1;
   }
@@ -185,6 +234,12 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
     mg.decos.push({ sprite: l.porch.sprite, id: `treehouse_porch_${l.lot}`, x: l.porch.x, y: l.porch.y, w: l.porch.w, h: l.porch.h, z: z + 40, r: 0 });
     const vine = vineDecos(l.vine, `treehouse_vine_${l.lot}`, z + 41);
     mg.decos.push(...vine);
+    // Lane treestyle: the other end's vine too, hidden until its owner picks a style hanging the other way.
+    const other = l.vine.side === 'left' ? 'right' : 'left';
+    const alt = vineDecos(l.vines[other], `treehouse_vine_${l.lot}_alt`, z + 41, true);
+    mg.decos.push(...alt);
+    l.vines[l.vine.side].ids = vine.map((d) => d.id);
+    l.vines[other].ids = alt.map((d) => d.id);
     z += 1;
     for (let i = 1; i < l.porch.line.length; i += 1) {
       const a = l.porch.line[i - 1];
@@ -230,7 +285,7 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
     treehouses: {
       label: quarter.label,
       parent: quarter.parent,
-      lots: lots.map((l) => ({ lot: l.lot, style: l.style, sprite: l.sprite, x: l.x, y: l.y, w: l.w, h: l.h, door: l.door, trunkSide: l.trunkSide, floorY: l.floorY, vine: { x: l.vine.x, top: l.vine.top } })),
+      lots: lots.map((l) => ({ lot: l.lot, style: l.style, sprite: l.sprite, x: l.x, y: l.y, w: l.w, h: l.h, door: l.door, trunkSide: l.trunkSide, floorY: l.floorY, vine: { x: l.vine.x, top: l.vine.top }, pine: { x: l.pine.x }, vines: l.vines })),
     },
     stats: {
       platformCount: platforms.length,

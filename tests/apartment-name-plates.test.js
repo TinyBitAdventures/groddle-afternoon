@@ -21,7 +21,7 @@ import { Display, fakePixi } from './fake-scene.js';
 import { APARTMENT_DOOR, QUARTERS, QUARTER_TEXT, blockLots } from '../public/js/quarter.js?v=0a6828f8';
 import { DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { LOT_MAILBOX, mailboxLine } from '../public/js/quarter-lot-look.js?v=86265397';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=c4914006';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6d05704d';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));
@@ -249,7 +249,8 @@ describe('#854 the site keeps an apartment\'s own show_name (src/Quarter.php)', 
     const src = readFileSync(join(SITE_DIR, 'src/Quarter.php'), 'utf8');
     assert.deepEqual(php('echo json_encode(Quarter::SIGN_KINDS);'), ['lot', 'apartment', 'treehouse']);
     assert.match(src, /'signKinds' => self::SIGN_KINDS/);
-    // The owner's house style (home_house: the lot's own house) rides along; no look column is written.
-    assert.match(src, /WHERE user_id = \? AND kind = \?", \[\$next\['show_name'\], \$next\['lot_name'\], \$next\['home_house'\], \$me, \$kind\]/);
+    // The owner's house style (home_house: the lot's own house) and a treehouse's style (tree_style, lane treestyle)
+    // ride along; no look column is written.
+    assert.match(src, /WHERE user_id = \? AND kind = \?", \[\$next\['show_name'\], \$next\['lot_name'\], \$next\['home_house'\], \$next\['tree_style'\], \$me, \$kind\]/);
   });
 });
