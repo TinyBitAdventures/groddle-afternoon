@@ -13455,6 +13455,15 @@
       "platforms": 84,
       "decos": 267,
       "reconstructed": true
+    },
+    "GIFBDAYPARTY001": {
+      "label": "Birthday Party",
+      "file": "assets/streets/GIFBDAYPARTY001.json",
+      "hubId": "67",
+      "hubName": "",
+      "platforms": 1,
+      "decos": 19,
+      "reconstructed": true
     }
   }
 }

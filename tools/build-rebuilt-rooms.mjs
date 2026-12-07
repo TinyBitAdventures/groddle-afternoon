@@ -13,6 +13,8 @@
  * Also the Interrogation room (public/js/interrogation-room.js, G352): no door
  * leads in or out (the console's teleport brings an administrator in, and the
  * room's own door, run by its feature, takes them back).
+ * Also the birthday party room (public/js/birthday-party.js, ours 2026-12-07): the Interrogation
+ * room's shell dressed for a party; no door leads in (an administrator's event brings guests in).
  * Also the two skill-quest practice streets (public/js/practice-streets.js, G682),
  * Breezy, EZ Cookin' and Talking 'bout Soil Appreciation: no doors lead in (the
  * quests' starts and the tutorial's EZ Cooking pick move you there).
@@ -95,6 +97,7 @@ import {
   interrogationIndexEntry,
   interrogationStreet,
 } from '../public/js/interrogation-room.js?v=f621c3b9';
+import { BDAY_ARRIVE, BDAY_TSID, birthdayIndexEntry, birthdayStreet } from '../public/js/birthday-party.js?v=1724ceee';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,
@@ -276,6 +279,15 @@ function indexRow(tsid, row) {
   if (!at?.snapped) throw new Error('no floor under the Interrogation room arrival');
   put(`${INTERROGATION_TSID}.json`, `${JSON.stringify(room)}\n`);
   indexRow(INTERROGATION_TSID, interrogationIndexEntry(room));
+}
+
+// The birthday party room: the same shell, its arrival on the floor by the door.
+{
+  const room = birthdayStreet();
+  const at = arrivalInTarget(room, BDAY_ARRIVE.x, BDAY_ARRIVE.y - 4);
+  if (!at?.snapped) throw new Error('no floor under the birthday room arrival');
+  put(`${BDAY_TSID}.json`, `${JSON.stringify(room)}\n`);
+  indexRow(BDAY_TSID, birthdayIndexEntry(room));
 }
 
 // The practice streets: closed streets, the start (123, -958) falling onto the lane.

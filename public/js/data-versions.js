@@ -2174,6 +2174,7 @@
       "assets/streets/GHVEBJCBRG52LSB.json": "ca5140e2",
       "assets/streets/GIF63N5UTE92SVD.json": "ff4ae7fd",
       "assets/streets/GIF6CR9OO302G5V.json": "4b4ff905",
+      "assets/streets/GIFBDAYPARTY001.json": "d611c697",
       "assets/streets/GLIF37ASJFE1AVQ.json": "7636bc5c",
       "assets/streets/GLIFIG7BP8G1MU9.json": "90bd225e",
       "assets/streets/GM11D0VDR9229EC.json": "fcb5dce5",
