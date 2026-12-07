@@ -19,7 +19,7 @@ import {
   noteWoodCare,
   resetWoodTreeDay,
   woodCareWait,
-} from '../public/js/woodcutting.js?v=528f6fef';
+} from '../public/js/woodcutting.js?v=22e20918';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { applyWoodState } from '../public/js/street-objects.js?v=6e0f5f6e';
 import { applyYardAct, treeActs, treeSnapshot, visitorTreeState } from '../public/js/yard-verbs-mp.js?v=51831cde';

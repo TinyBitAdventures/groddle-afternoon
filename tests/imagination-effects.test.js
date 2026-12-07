@@ -24,7 +24,7 @@ import { createInventory, countItem, ensureItem } from '../public/js/inventory.j
 import { createMineRock, miningProfile, mineRock, smeltMetalRocks } from '../public/js/mining.js?v=4b23301a';
 import { craftRecipe, makingSkillAdjustments } from '../public/js/making.js?v=4c92a4b1';
 import { createToolConditionState, getToolCondition, repairToolCondition, setToolRemaining } from '../public/js/tools.js?v=4fd24b95';
-import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=528f6fef';
+import { quoteWoodTreeHarvest } from '../public/js/woodcutting.js?v=22e20918';
 import { resolveAnimalKinshipPackage } from '../public/js/animal-kinship.js?v=a507dfe1';
 import { createGarden, getPlot, plantPlot, plotKey } from '../public/js/garden.js?v=5dc9b224';
 import { vendorBuy, vendorSell, vendorBuyUnitPrice } from '../public/js/vendor.js?v=0b9b7ef0';

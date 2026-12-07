@@ -46,7 +46,7 @@
 
 import { DEAD_TRANT_CLASSES, GROWN_TREE_LABELS, SEASONED_BEANS, SOIL_CLASSES, resolveSoilPackage, resolveTendPackage, seedlingTimings } from './patches.js?v=de6e5902';
 import { TRANT_META, fruitCapacityAt } from './trants.js?v=cf0fe1a3';
-import { ensureWoodTreeState, quoteWoodTreeHarvest } from './woodcutting.js?v=e1b71bc0';
+import { ensureWoodTreeState, quoteWoodTreeHarvest, WOOD_TREE_CARE } from './woodcutting.js?v=e1b71bc0';
 import { POISON_DURATION_MS } from './tree-poison.js?v=faddda3f';
 import { treeReady, treeSkill } from './street-objects.js?v=9a238525';
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=49394d19';
@@ -118,21 +118,28 @@ function whole(value, fallback = 0, min = 0, max = Number.MAX_SAFE_INTEGER) {
 
 /**
  * The tree state a target holds, filled from the server's tree in place (target.state keeps its
- * identity, so the game's own verbs and labels read the server's numbers). harvestsToday is this
- * player's own and the server sends it only on a harvest answer, so the page's count is kept.
+ * identity, so the game's own verbs and labels read the server's numbers). The server sends each
+ * player their own side of the tree (#1048, patches.go viewerTree): "harvests" (theirs today) and a
+ * Wood Tree's "petWait" / "waterWait" (ms before their next pet or water). So a copy rebuilt after a
+ * reload or a street change shows Harvest locked as the original did (trant_bubble.js 490-503,
+ * wood_tree.js 486-497). A tree without them (an older server) keeps the page's own.
  */
 function fillTreeState(state, t, classId, now = Date.now()) {
   fillPoison(state, t, now);
+  const own = (k) => t[k] != null && Number.isFinite(Number(t[k]));
   if (classId === 'wood_tree') {
     state.maturity = whole(t.maturity, 1, 0, 6);
     state.harvestCount = whole(t.count, 0, 0, 1);
     // The tree's care is the server's (patches.go care): its marks and counts toward the next
-    // maturity. This player's own 5-minute clocks (petAt, waterAt) stay as the page set them.
+    // maturity, and this player's own 5-minute clocks (petAt, waterAt) as the server keeps them.
     state.petted = t.petted === true;
     state.watered = t.watered === true;
     state.needsResetAt = state.petted && state.watered ? Math.max(1, ms(state.needsResetAt)) : 0;
     state.carePets = whole(t.woodPetted, 0);
     state.careWaters = whole(t.woodWatered, 0);
+    if (own('harvests')) state.harvestedToday = whole(t.harvests, 0) > 0;
+    if (own('petWait')) state.petAt = ownClock(t.petWait, now);
+    if (own('waterWait')) state.waterAt = ownClock(t.waterWait, now);
     return ensureWoodTreeState(state);
   }
   state.classTsid = classId;
@@ -140,10 +147,16 @@ function fillTreeState(state, t, classId, now = Date.now()) {
   state.health = whole(t.health, 7, 1, 10);
   state.fruitCount = whole(t.fruit, 0);
   state.fruitCapacity = Number.isFinite(Number(t.cap)) && Number(t.cap) >= 0 ? whole(t.cap, 0) : fruitCapacityAt(classId, state.maturity, state.health);
-  state.harvestsToday = whole(state.harvestsToday, 0);
+  state.harvestsToday = own('harvests') ? whole(t.harvests, 0) : whole(state.harvestsToday, 0);
   state.petted = t.petted === true;
   state.watered = t.watered === true;
   return state;
+}
+
+/** A Wood Tree's care clock (petAt, waterAt) from the server's ms left on it: 0 when it may now. */
+function ownClock(wait, now) {
+  const left = Math.min(ms(wait), WOOD_TREE_CARE.intervalMs);
+  return left ? now + left - WOOD_TREE_CARE.intervalMs : 0;
 }
 
 /**
@@ -297,20 +310,20 @@ export function sharedTreeKey(target) {
 }
 
 /**
- * The player's own side of a tree verb on a shared Patch tree (tools, skill, energy, size), as in
- * solo: false and the verb runs here alone and refuses as solo does, never asking. What the server
- * decides is left out of the check: a trant's tending flags, the fruit on it (it may hold more than
- * this copy shows) and this player's harvests today (the server keeps them, plan section 7). A Wood
- * Tree's 5-minute clocks are this player's own (petAt, waterAt), so they refuse here.
+ * The player's own side of a tree verb on a shared Patch tree (tools, skill, energy, size, and this
+ * player's harvests today and Wood Tree clocks, which every plot the server sends carries: #1048), as
+ * in solo: false and the verb runs here alone and refuses as solo does (the menu's locked Harvest and
+ * its line), never asking. What the server decides for everyone is left out of the check: a trant's
+ * tending flags and the fruit on it (it may hold more than this copy shows).
  */
 export function sharedTreeReady(state, classId, verb, { inv = {}, pc = {}, learned = [], tools = null } = {}) {
   if (!state || !TREE_VERBS.includes(verb)) return false;
   if (classId === 'wood_tree') {
-    if (verb === 'harvest') return quoteWoodTreeHarvest({ ...state, harvestedToday: false }, inv, pc, tools).ok === true;
+    if (verb === 'harvest') return quoteWoodTreeHarvest(state, inv, pc, tools).ok === true;
     return quoteTrantCare({ ...state, petted: false, watered: false }, 'wood_tree', verb, { pc, inv, tools, learned }).ok === true;
   }
   if (!TRANT_META[classId]) return false;
-  return treeReady({ ...state, harvestsToday: 0 }, classId, verb, { inv, pc, learned, tools });
+  return treeReady(state, classId, verb, { inv, pc, learned, tools });
 }
 
 /** The skill row the server reads a tree verb's rate or limit from (wire "skill"); '' for none. */
