@@ -30,7 +30,7 @@
  * and their sharpened 1520 x 920 twins) are warmed the same way, the pair this screen draws: when the
  * Map opens and when the pointer or keyboard focus comes to its World button (game.js warmWorldCharts).
  */
-import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=d6a23c90';
+import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { WORLD_MAP } from './map-views-data.js?v=07734585';
 import { SUBWAY_PAPER, subwayPaper, worldCharts } from './map-views.js?v=e893f10b';
 

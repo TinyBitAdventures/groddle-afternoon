@@ -17,8 +17,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readThumbs, regionThumbs, repaints } from '../tools/map-backgrounds/build.mjs';
-import { HUB_MAP_BACKGROUNDS } from '../public/js/hub-map-backgrounds.js?v=d6a23c90';
-import { buildHubMapView, hubMapRefusal, isPlaceholderMap, PLACEHOLDER_MAP_COLOURS, PUBLIC_HUBS, renderHubMapSvg } from '../public/js/map-graph.js?v=98780cef';
+import { HUB_MAP_BACKGROUNDS } from '../public/js/hub-map-backgrounds.js?v=43529795';
+import { buildHubMapView, hubMapRefusal, isPlaceholderMap, PLACEHOLDER_MAP_COLOURS, PUBLIC_HUBS, renderHubMapSvg } from '../public/js/map-graph.js?v=168e0447';
 import { hubMapArtNote } from '../public/js/panel-copy.js?v=2c6a8507';
 import { CHECKLIST, mapArtLine } from '../tools/restoration/checklist.mjs';
 import { MAP_ART_NOTE } from '../tools/encyclopedia/streets.mjs';
@@ -248,6 +248,47 @@ describe('region map backgrounds (tools/map-backgrounds/build.mjs)', () => {
     const painted = buildHubMapView({ ...hub(97), bgLocal: 'assets/maps/art/muufo_bg.jpg' }, '', STREETS);
     assert.equal(painted.bgSoft, '');
     assert.match(renderHubMapSvg(painted), /<image class="map-bg" href="assets\/maps\/art\/muufo_bg\.jpg"/);
+  });
+
+  it('MAPTHUMB: the corner thumb draws its region\'s painting, sharp at 1x, 2x and 3x (Austin 2026-12-06)', () => {
+    // Austin on Jethimadh Tower: Base, a 2x Mac: the corner thumb (150 x 91 map units, about 280 x 170
+    // CSS px there) was the 150 x 91 JPEG blown up. It now draws the painting made from that thumb.
+    const DRAWN = [280, 170];
+    const had = Object.getOwnPropertyDescriptor(globalThis, 'devicePixelRatio');
+    const byThumb = new Map(Object.values(HUB_MAP_BACKGROUNDS).filter((b) => b.thumb).map((b) => [b.thumb, b]));
+    try {
+      for (const dpr of [1, 2, 3]) {
+        globalThis.devicePixelRatio = dpr;
+        const corner = [];
+        for (const id of Object.keys(INDEX.hubs)) {
+          const view = buildHubMapView(hub(id), '', STREETS);
+          const href = renderHubMapSvg(view).match(/<image class="map-thumb" href="([^"]+)"/)?.[1];
+          if (!href) continue;
+          corner.push(id);
+          const art = byThumb.get(view.thumbLocal);
+          assert.ok(art, `${id} ${INDEX.hubs[id].hubName}: ${view.thumbLocal} has an upscaled painting`);
+          const want = dpr > 1 ? art.x2 : art.x1;
+          assert.equal(href, want, `${id} at ${dpr}x`);
+          const p = join(root, 'public', href);
+          assert.ok(existsSync(p), href);
+          const [w, h] = webpSize(readFileSync(p));
+          assert.ok(w >= DRAWN[0] * dpr && h >= DRAWN[1] * dpr, `${href} (${w} x ${h}) covers ${DRAWN.join(' x ')} at ${dpr}x`);
+        }
+        assert.ok(corner.includes('77'), 'Jethimadh Tower: Base draws the corner thumb');
+      }
+    } finally {
+      if (had) Object.defineProperty(globalThis, 'devicePixelRatio', had);
+      else delete globalThis.devicePixelRatio;
+    }
+    // Keyed like the rest of the map's art.
+    const hadKey = globalThis.groddleDataUrl;
+    globalThis.groddleDataUrl = (u) => `${u}?v=abcd1234`;
+    try {
+      assert.match(renderHubMapSvg(buildHubMapView(hub(77), '', STREETS)), /<image class="map-thumb" href="assets\/maps\/art\/bg\/jethimadh\.webp\?v=abcd1234"/);
+    } finally {
+      if (hadKey) globalThis.groddleDataUrl = hadKey;
+      else delete globalThis.groddleDataUrl;
+    }
   });
 
   it('G569: hubs whose source map was the lost placeholder draw its grey until we paint them', () => {
