@@ -47,7 +47,8 @@ describe('#217 the mail table lets through what Glitch let through', () => {
   });
 
   it('refuses no_mail, soulbound, the hogtied piggy and the always-full wrapped Gift Box', () => {
-    assert.deepEqual(t.refused, {
+    // R70's unobtainable classes besides: tests/mail-unobtainable.test.js.
+    assert.deepEqual(Object.fromEntries(Object.entries(t.refused).filter(([, why]) => why !== 'unobtainable')), {
       bag_gift_box_wrapped: 'bag',
       conch: 'no_mail',
       faded_heart: 'no_mail',

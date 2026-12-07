@@ -2478,6 +2478,9 @@
    "remake-own: * - A class Glitch never had (the remake's own, in neither) can be got unless the economy": "not-an-invention",
    "remake-own: * - Either way, the remake's own supply tables win when they give it": "not-an-invention"
   },
+  "tools/build-mail.mjs": {
+    "ours: * - R70 (ours): refused as unobtainable, the no_trade classes": "mail-refuses-unobtainable"
+  },
   "tools/build-realtime-boards.mjs": {
    "remake-own: * the remake's own words, marked as such), pinned online": "remake-copy"
   },

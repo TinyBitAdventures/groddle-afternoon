@@ -237,11 +237,59 @@ export function seedMailbox(state, now = Date.now()) {
 }
 
 /**
+ * R70: the no_trade classes the remake never hands out, refused in a letter: the inventory's
+ * excluded (admin and test classes, retired recipes), unbuilt_original (Tiny Speck never handed
+ * them out) and lost ones (research/coverage/inventory.sqlite, 2026-12-06) that nothing in the
+ * game or the site names outside the item tables (tests/mail-unobtainable.test.js keeps both in
+ * step). The no_trade classes the remake does hand out (trophies, Crabpod Headphones, its own
+ * keepsakes) still go.
+ */
+export const MAIL_UNOBTAINABLE = Object.freeze([
+  'admin_widget', 'artifact_bag_of_tent_pegs', 'artifact_ball_of_string', 'artifact_bee_key',
+  'artifact_bronze_ladle', 'artifact_butterfly_windchimes', 'artifact_button_bird', 'artifact_button_cloud',
+  'artifact_button_frog', 'artifact_button_wasp', 'artifact_carved_ear', 'artifact_caterpillar_trousers',
+  'artifact_daybag', 'artifact_disembodied_dentures', 'artifact_ear_trumpet', 'artifact_ebony_teaspoon',
+  'artifact_fan', 'artifact_goggles', 'artifact_gold_butter_knife', 'artifact_handbag_clasp',
+  'artifact_heart_shaped_lump', 'artifact_ivory_coffeestick', 'artifact_metal_tap', 'artifact_nose_of_plaster',
+  'artifact_nose_of_wool', 'artifact_paper_bag', 'artifact_plastic_spoon', 'artifact_roll_of_blueprints',
+  'artifact_scarf', 'artifact_see_through_bottle', 'artifact_seed_pouch', 'artifact_silver_spoon',
+  'artifact_small_water_glass', 'artifact_sock_garters', 'artifact_sock_hook',
+  'artifact_stainless_precious_metal_fork', 'artifact_three_cornered_hat', 'artifact_toenail_clippers',
+  'artifact_top_hat', 'artifact_twenty_nine_cornered_hat', 'beachball', 'bean_garden', 'classic_axe',
+  'cornucopia_herbs', 'fox_permit', 'gameserver', 'invoking_beryl_rock', 'invoking_dirt_pile',
+  'invoking_dullite_rock', 'invoking_garden', 'invoking_herb_garden', 'invoking_mailbox', 'invoking_metal_rock',
+  'invoking_mine', 'invoking_patch', 'invoking_post', 'invoking_rock', 'invoking_shrine', 'invoking_sparkly_rock',
+  'junked_tool_part', 'legitimate_post', 'mailbox_kit', 'mental_abstraction', 'mental_anxiety',
+  'mental_apprehension', 'mental_bummer', 'mental_concept', 'mental_consideration', 'mental_contemplation',
+  'mental_desire', 'mental_ennui', 'mental_hope', 'mental_ideal', 'mental_image', 'mental_meditation',
+  'mental_memory', 'mental_mirage', 'mental_perception', 'mental_reverie', 'mental_rumination', 'mental_theory',
+  'mental_thought', 'mental_worry', 'million_craant_trophy', 'mountain_permit', 'mountaineering_permit',
+  'mountaineering_permit2', 'npc_letterblock_a', 'npc_letterblock_b', 'npc_letterblock_e', 'npc_letterblock_m',
+  'npc_letterblock_s', 'npc_letterblock_t', 'padding', 'paper_plane', 'party_pack_monster_bash',
+  'potion_avatar_mixup', 'race_ticket_cloudhopolis', 'set_square', 'signpost_permit', 'token_of_appreciation',
+  'upgrade_card_craftybot_lesson'
+]);
+
+/**
+ * R70 (Austin 2026-12-07, "retired = refuse"): no_trade classes Glitch's last inventory retired that
+ * the remake's code still names (a verb, a quest note, a drop table) but no longer hands out, refused
+ * in a letter as the others are.
+ */
+export const MAIL_RETIRED = Object.freeze([
+  'bag_moving_box', 'butterfly_net', 'cornucopia_crops', 'dusty_stick', 'fireworks', 'juju_shoo_shoo_powder',
+  'mental_feeling', 'mental_figment', 'mental_inkling', 'mental_musing', 'mental_notion', 'musicblock_trumpets',
+  'note_manor_mystery', 'npc_combat_cubimal', 'paradise_ticket_aerial_boost', 'paradise_ticket_drafty_uplift',
+  'paradise_ticket_updraft', 'pareidolic_cosma_toast', 'potion_alphabet_sauce', 'potion_rocky_regeneration_solution',
+  'potion_xp', 'spigot', 'treasure_map_1', 'tree_poison', 'tree_poison_antidote'
+]);
+
+/**
  * What a letter may not hold, the same table the site refuses by (tools/build-mail.mjs refused,
  * written into the site's data/mail.json): items tagged no_mail (items/catalog_tags.js 2198-2201),
  * stacks soulbound to the sender and the hogtied piggy (AbstractMailUI.as isDroppable 60-74,
- * RESTRICTED_ITEMS 22), and the wrapped Gift Box, a bag that always holds something
- * (inc_mail.js mail_can_send 26-29). tests/mail-attach-1197.test.js keeps the two equal.
+ * RESTRICTED_ITEMS 22), the wrapped Gift Box, a bag that always holds something
+ * (inc_mail.js mail_can_send 26-29), and (R70) the classes the remake never hands out or has retired.
+ * tests/mail-attach-1197.test.js keeps the two equal.
  */
 export const MAIL_REFUSED = Object.freeze({
   bag_gift_box_wrapped: 'bag',
@@ -250,6 +298,7 @@ export const MAIL_REFUSED = Object.freeze({
   greeter_twig: 'soulbound',
   hogtied_piggy: 'restricted',
   play_cube: 'soulbound',
+  ...Object.fromEntries([...MAIL_UNOBTAINABLE, ...MAIL_RETIRED].map((c) => [c, 'unobtainable'])),
 });
 
 /**
