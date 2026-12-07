@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.97.0",
+      "date": "2026-12-07",
+      "lines": [
+        "Own a treehouse: find the day's Groddle Gazette, then buy a lot on Doon Way Treehouses as a third home.",
+        "Animals let out on a Quarter lot are seen by all on the block, and spacetime portal doors are shared again.",
+        "Buy as many House Radios as you like and try Play where I am. Paradise courses can be left at any time.",
+        "Stafli Joli and Sliding Skimmers are slippery with ice. Rewards and sales arrive safely after a reload.",
+        "Smoother on slower computers, a Lite graphics option, and 1,363 streets now carry on past their end."
+      ]
+    },
+    {
       "version": "v0.96.0",
       "date": "2026-12-06",
       "lines": [
@@ -202,17 +213,6 @@
         "The night sky and its stars reach your home street and back yard too.",
         "Say I love you to a Giant at its shrine and it answers with its own painting, and your name.",
         "A Craftybot set down at home fetches from the floor, and says when its queue is done."
-      ]
-    },
-    {
-      "version": "v0.79.0",
-      "date": "2026-11-27",
-      "lines": [
-        "Outdoor skies follow the clock, with stars at night.",
-        "Read, answer and close your bug reports on the website too, under Community's Support.",
-        "Slide a machine along the floor in your house or Tower: drag it, or on a phone, hold, then drag.",
-        "Eight more reactions to pick from: 👏 😊 🤔 😍 🔥 👀 😅 and 💯.",
-        "What's new in the Menu shows every version, with ‹ › or the arrow keys to step through them."
       ]
     }
   ]

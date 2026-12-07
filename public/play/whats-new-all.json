@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.97.0",
+      "date": "2026-12-07",
+      "lines": [
+        "Own a treehouse: find the day's Groddle Gazette, then buy a lot on Doon Way Treehouses as a third home.",
+        "Animals let out on a Quarter lot are seen by all on the block, and spacetime portal doors are shared again.",
+        "Buy as many House Radios as you like and try Play where I am. Paradise courses can be left at any time.",
+        "Stafli Joli and Sliding Skimmers are slippery with ice. Rewards and sales arrive safely after a reload.",
+        "Smoother on slower computers, a Lite graphics option, and 1,363 streets now carry on past their end."
+      ]
+    },
+    {
       "version": "v0.96.0",
       "date": "2026-12-06",
       "lines": [
