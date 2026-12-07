@@ -378,6 +378,9 @@
   "public/js/copy-tags.js": {
     "ours: * - book (lane hallbooks1203, ours): a Book bound from written notes (js/books.js)": "hall-books"
   },
+  "public/js/crabs.js": {
+    "ours: * #1041 (ours, Austin 2026-12-06): the call-out's bubble stays": "crab-bubble-closes-out-of-reach"
+  },
   "public/js/craftybot.js": {
     "glitch-had-none: // #753 (ours, Austin 2026-11-27): Glitch never said when the queue was done; one feed line when": "craftybot-queue-done-line",
     "glitch-had-none: down it reads the house, in the pack the pack); Glitch never said": "craftybot-looks-where-line",

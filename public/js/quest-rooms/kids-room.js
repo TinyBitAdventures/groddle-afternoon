@@ -257,7 +257,7 @@ async function giveItem(ctx, preset) {
 }
 
 async function wantLeave(ctx) {
-  const answer = await talk(ctx, DIALOG.want_leave, [{ label: 'Leave', value: 'leave' }, { label: 'Stay', value: 'stay' }]);
+  const answer = await talk(ctx, DIALOG.want_leave, [{ label: 'Leave', value: 'leave' }, { label: 'Stay', value: 'stay', cancel: true }]);
   if (answer !== 'leave') return;
   await talk(ctx, DIALOG.want_leave_yes);
   ctx.leave();

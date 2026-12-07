@@ -622,7 +622,7 @@ async function offerSts(engine) {
     title: def.title,
     kicker: TEXT.smugglerLabel,
     beats,
-    choices: [{ label: accept, value: 'yes' }, { label: 'Not right now', value: 'no' }],
+    choices: [{ label: accept, value: 'yes' }, { label: 'Not right now', value: 'no', cancel: true }],
   });
   if (answer !== 'yes') return 'declined';
   // smuggle_the_smuggler_part1.js onStarted: no working tool, no start.

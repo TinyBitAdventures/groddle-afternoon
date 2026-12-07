@@ -303,7 +303,17 @@ function ensureModal() {
       <div data-party-modal-buttons class="party-modal-options"></div>
     </div>`);
   host.appendChild(node);
-  modal = { el: node, open: false, kind: '' };
+  modal = { el: node, open: false, kind: '', cancel: null };
+  // #1040: Escape and a click on the shade make the choice marked `cancel` (ChoicesDialog cancel_value).
+  node.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !modal?.cancel) return;
+    event.preventDefault();
+    event.stopPropagation();
+    modal.cancel.run();
+  });
+  node.addEventListener('click', (event) => {
+    if (modal?.cancel && event.target?.classList?.contains('quest-dialogue-shade')) modal.cancel.run();
+  });
   return modal;
 }
 
@@ -316,6 +326,7 @@ function showModal(engine, { kind, art, kicker, body = '', copy = '', buttons = 
   m.el.querySelector('[data-party-modal-copy]').textContent = copy;
   const box = m.el.querySelector('[data-party-modal-buttons]');
   box.innerHTML = '';
+  m.cancel = buttons.find((b) => b.cancel && !b.disabled) || null;
   for (const b of buttons) {
     const btn = el('button', { type: 'button', class: b.cancel ? 'quest-dialogue-cancel' : 'btn-glitch-primary', 'data-party-choice': b.id });
     btn.textContent = b.label;
@@ -333,6 +344,7 @@ function closeModal(engine) {
   modal.el.hidden = true;
   modal.open = false;
   modal.kind = '';
+  modal.cancel = null;
   engine?.setData('partyModal', 'closed');
 }
 

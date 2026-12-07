@@ -663,7 +663,7 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
     setPhase('confirm', 'confirm');
     const pay = await ask(c, text, [
       { label: `Pay ${v.item.cost}`, value: 'purchase' },
-      { label: 'Nevermind', value: 'nevermind' },
+      { label: 'Nevermind', value: 'nevermind', cancel: true },
     ]);
     if (pay === undefined) return;
     if (pay !== 'purchase') return cancel(c);
@@ -701,7 +701,7 @@ export function createHallFlow(host, { script = null, start = null, shared = nul
     const items = hallItems(host.learned(), host.achievements());
     setPhase('talking', `talk:${i}`);
     const choice = items.length
-      ? await ask(c, HALL_TEXT.itemsIntro, [...items.map((it) => ({ label: `${it.label} (${it.cost}c)`, value: it.classTsid })), { label: 'Nevermind', value: 'nevermind' }]) // GSJS quote: items/npc_bureaucrat.js 230
+      ? await ask(c, HALL_TEXT.itemsIntro, [...items.map((it) => ({ label: `${it.label} (${it.cost}c)`, value: it.classTsid })), { label: 'Nevermind', value: 'nevermind', cancel: true }]) // GSJS quote: items/npc_bureaucrat.js 230
       : await ask(c, HALL_TEXT.goAway(pcLabel()), [{ label: 'OK', value: 'nevermind' }]);
     if (choice === undefined) return true;
     const it = items.find((row) => row.classTsid === choice);

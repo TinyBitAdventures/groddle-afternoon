@@ -11157,6 +11157,25 @@
    ]
   },
   {
+   "id": "crab-bubble-closes-out-of-reach",
+   "title": "A crab's call-out bubble closes when you walk out of its reach (the offer then quiets it for the day, as its 30 s timeout does)",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/crabs.js",
+     "symbol": "inCrabTalkReach"
+    },
+    {
+     "file": "public/js/features/crabs-feature.js",
+     "symbol": "tickCrabs"
+    }
+   ],
+   "why": "Glitch kept the bubble over the crab until answered or the 30 s timeoutRequest (dont_take_focus ignores required_distance). #1041: the call-out followed the player; now it stays over the crab and closes when they leave.",
+   "ruling": "Austin 2026-12-06",
+   "rows": []
+  },
+  {
    "id": "ours-vine-radio-nudge",
    "title": "After Tunes for Crabs, the first time you are on your home street with the Vine Radio not out, the Cultivate button pulses once and a note says \"Your Vine Radio is waiting in Cultivate.\"",
    "kind": "UI",

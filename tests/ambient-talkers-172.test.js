@@ -16,7 +16,7 @@ import { CROAK_INTERVAL_MS, PIGGY_LINES, SAD_INTERVAL_MS, nextCroakDelayMs } fro
 import { CROWD_TIMING } from '../public/js/animal-crowding.js?v=194c54a6';
 import { createAnimalState } from '../public/js/animals.js?v=66114a44';
 import { CHICKEN_SCARE } from '../public/js/chicken-scare.js?v=c627105a';
-import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=887b13dc';
+import { CRAB_REPLY_MS } from '../public/js/crabs.js?v=52ed145a';
 import { KITTY_MOTION } from '../public/js/heli-kitties.js?v=e4af4096';
 import { JUJU_BANDIT } from '../public/js/juju-bandits.js?v=c350ebba';
 import { LOW_FUEL_BUBBLE_MS, LOW_FUEL_REPEAT_MS } from '../public/js/machine-art.js?v=02863960';

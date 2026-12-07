@@ -1492,7 +1492,7 @@ function runPotionVerb(classTsid, verbId, engine, copy) {
       title: def.name,
       kicker: 'Quaff',
       text: def.tooltip,
-      choices: [...keys.map((k) => ({ label: labelOf(k), value: k })), { label: 'Cancel', value: 'cancel' }],
+      choices: [...keys.map((k) => ({ label: labelOf(k), value: k })), { label: 'Cancel', value: 'cancel', cancel: true }],
     }).then((key) => {
       if (key && key !== 'cancel' && key !== 'ok') usePotionNow(engine, classTsid, { key, copy });
     });

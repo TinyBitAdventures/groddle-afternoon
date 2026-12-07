@@ -4862,3 +4862,12 @@
   font: 800 calc(var(--fs-classic-row) * 1.07 * var(--cu-n, 1))/1 var(--font-classic-title);
 }
 :root[data-ui="classic"] .play-here-card button:is(:hover, :focus-visible) { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+/* === crabtalk (lane fix1206c) === */
+/* #1041: the crab's call-out is the client's conversation bubble over the crab (ChoicesDialog chat_bubble,
+   ChatBubble MAX_WIDTH 276): the dark conversation box of the quest dialogs, its pointer at the crab, dark buttons. */
+:root[data-ui="classic"] #crab-talk { border: 0; border-radius: 6px; background: color-mix(in srgb, var(--c-classic-dark) 90%, transparent); box-shadow: 0 2px 6px color-mix(in srgb, var(--c-classic-ink) 40%, transparent); color: var(--c-classic-dialog-text); font: calc(var(--fs-classic-row) * 1.07 * var(--cu-n, 1))/var(--lh-normal) var(--font-classic-title); }
+:root[data-ui="classic"] #crab-talk::after { border: 0; }
+:root[data-ui="classic"] #crab-talk .ct-head { color: var(--c-classic-quest-title); font: 800 calc(var(--fs-classic-row-title) * 1.2 * var(--cu-n, 1))/var(--lh-snug) var(--font-classic-title); }
+:root[data-ui="classic"] #crab-talk .ct-btn { min-height: calc(30 * var(--cu)); padding: 0 calc(12 * var(--cu)); border: 1px solid color-mix(in srgb, var(--c-classic-panel) 55%, transparent); border-radius: 4px; background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom)); box-shadow: 0 1px 2px color-mix(in srgb, var(--c-classic-ink) 50%, transparent); color: var(--c-classic-btn-dark-label); font: 800 calc(var(--fs-classic-row) * 1.07 * var(--cu-n, 1))/1 var(--font-classic-title); }
+:root[data-ui="classic"] #crab-talk .ct-btn:focus-visible { outline: 2px solid var(--c-classic-focus); outline-offset: 1px; }
+/* === end crabtalk === */
