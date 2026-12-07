@@ -30,6 +30,11 @@
  * its own prefix (groddle-practice:preview:), emptied on entry, so the preview opens on the player's
  * own street and level and nothing it does (moving, the clock, the screen itself) reaches the save.
  *
+ * The edge review (?edgereview=1, js/edge-review-qa.js, lane edgeview 2026-12-07) is a practice copy
+ * too, under its own prefix (groddle-practice:edge:), fresh every time. Its link is filled out here,
+ * before any module reads the address: solo start, no quest offers or tips, daytime. Its own keys
+ * (groddle.edgereview.*: the marked streets) pass through to the real store, so marks outlive the tab.
+ *
  * Classic script, loaded in play/index.html before the game modules so no
  * module sees the real localStorage first. If a shared multiplayer world is
  * ever added, practice links stay solo and nothing done in them counts there.
@@ -44,13 +49,26 @@
   // A house file (?housefile=, js/house-file-loader.js) is laid into a practice copy's house too.
   const mapPlay = params.has('mapdraft') || params.has('map');
   const preview = params.has('levelpreview') && !mapPlay && !params.has('draft');
-  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview) return;
+  const edge = params.has('edgereview') && !mapPlay && !preview && !params.has('draft');
+  if (params.get('practice') !== '1' && !params.has('draft') && !params.has('housefile') && !mapPlay && !preview && !edge) return;
   // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises.
   if (window.GRODDLE_MODE === 'multiplayer') return;
+  if (edge) {
+    const want = { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', hstip: '0', prompt: 'off', timedemo: 'day' };
+    let changed = false;
+    // A start given as a TSID boots there (edge-review-qa.js then only steps to the end).
+    const at = String(params.get('street') || '').toUpperCase();
+    if (/^[GL][A-Z0-9]{14}$/.test(at)) want.streetdemo = at;
+    for (const [k, v] of Object.entries(want)) if (!params.has(k)) { params.set(k, v); changed = true; }
+    if (changed) {
+      try { history.replaceState(history.state, '', `${location.pathname}?${params}${location.hash}`); } catch { /* the page keeps its own link */ }
+    }
+  }
 
   // A map play keeps its own store (a level builder ?draft= keeps the plain one, as before).
-  const PREFIX = mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
+  const PREFIX = edge ? 'groddle-practice:edge:' : mapPlay && !params.has('draft') ? 'groddle-practice:map:' : preview ? 'groddle-practice:preview:' : 'groddle-practice:';
   const READ_THROUGH = new Set(['groddle.avatar.appearance.v1', 'groddle.audio.muted']);
+  const passThrough = (k) => edge && k.startsWith('groddle.edgereview.');
   let real = null;
   let tab = null;
   try { real = window.localStorage; } catch { real = null; }
@@ -66,7 +84,7 @@
     for (let i = 0; i < tab.length; i += 1) {
       const k = tab.key(i);
       // The plain copy never lists a map play's keys (they share the first part of the prefix).
-      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview):/.test(k))) out.push(k.slice(PREFIX.length));
+      if (k && k.startsWith(PREFIX) && (PREFIX !== 'groddle-practice:' || !/^groddle-practice:(?:map|preview|edge):/.test(k))) out.push(k.slice(PREFIX.length));
     }
     return out;
   };
@@ -95,6 +113,7 @@
   const store = {
     getItem(key) {
       const k = String(key);
+      if (passThrough(k)) { try { return real ? real.getItem(k) : null; } catch { return null; } }
       const v = rawGet(k);
       if (v !== null && v !== undefined) return v;
       if (gone.has(k)) return null;
@@ -103,8 +122,14 @@
       }
       return null;
     },
-    setItem(key, value) { gone.delete(String(key)); rawSet(String(key), String(value)); },
-    removeItem(key) { rawRemove(String(key)); if (preview) gone.add(String(key)); },
+    setItem(key, value) {
+      if (passThrough(String(key))) { try { real?.setItem(String(key), String(value)); } catch { /* full or blocked */ } return; }
+      gone.delete(String(key)); rawSet(String(key), String(value));
+    },
+    removeItem(key) {
+      if (passThrough(String(key))) { try { real?.removeItem(String(key)); } catch { /* blocked */ } return; }
+      rawRemove(String(key)); if (preview) gone.add(String(key));
+    },
     clear() { for (const k of allKeys()) { rawRemove(k); if (preview) gone.add(k); } },
     key(index) { return allKeys()[index] ?? null; },
     get length() { return allKeys().length; },
@@ -124,6 +149,7 @@
     note.id = 'practice-badge';
     note.setAttribute('role', 'status');
     note.textContent = mapPlay && params.get('as') === 'online' ? 'Visit · your character is untouched'
+      : edge ? 'Edge review · your saved game is untouched'
       : preview ? 'Preview · your saved game is untouched' : 'Practice copy · your saved game is untouched';
     note.style.cssText = [
       'position:fixed', 'left:50%', 'bottom:6px', 'transform:translateX(-50%)', 'z-index:9999',

@@ -40998,6 +40998,20 @@ async function main() {
   if (new URLSearchParams(location.search).has('loadcarddemo')) {
     import('./js/loading-card-qa.js?v=d0a932da').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
   }
+  // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
+  // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
+  if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
+    import('./js/edge-review-qa.js?v=c2273339').then((m) => m.runEdgeReview({
+      engine,
+      travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
+      streetData: (tsid) => loadStreetData(tsid),
+      streetIndex: () => STREET_INDEX,
+      drawer: () => socialDrawer,
+      qa: fullQA,
+      refreshTime: () => updateDametimeChrome(),
+      params: new URLSearchParams(location.search),
+    }));
+  }
   installMoreMenu();
   installPlayerMenu();
   installVitalsMenu();

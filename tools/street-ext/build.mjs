@@ -1171,6 +1171,26 @@ export const fileHash = (text) => hex8(text);
  * and the sweep found no new defect past its end at any of the gate's screens; a file with nothing to
  * draw (fade-only) never ships, nor a street on the veto list (`vetoed`, readVetoed).
  */
+/**
+ * EDGE REVIEW (lane edgeview, 2026-12-07): why a street keeps its old edge, for the solo edge review
+ * (/play/?edgereview=1, js/edge-review-qa.js), which reads public/assets/edge-review.json. Players
+ * never fetch it. PURE: '' when the street ships its extension.
+ */
+export const REVIEW_PATH = join(ROOT, 'public/assets/edge-review.json');
+export function heldReason(gate, tsid, text, vetoed = new Set()) {
+  if (vetoed.has(tsid)) return 'vetoed';
+  const g = gate?.streets?.[tsid];
+  if (!g || text == null) return 'not swept';
+  if (g.pass !== true) return Array.isArray(g.fails) && g.fails.length ? `failed the edge sweep: ${g.fails.join(', ')}` : 'failed the edge sweep';
+  if (g.file !== fileHash(text)) return 'changed since its sweep';
+  return shipsExtension(gate, tsid, text, vetoed) ? '' : 'nothing to draw (fade-only)';
+}
+const reviewText = (vetoNotes, held) => `${JSON.stringify({
+  about: 'The edge review\'s street-ext status (tools/street-ext/build.mjs, js/edge-review-qa.js): the vetoed streets with their notes and why every other unextended street keeps its old edge. QA only.',
+  vetoed: vetoNotes,
+  held: Object.fromEntries(Object.entries(held).sort(([a], [b]) => (a < b ? -1 : 1))),
+}, null, 1)}\n`;
+
 export function shipsExtension(gate, tsid, text, vetoed = new Set()) {
   if (vetoed.has(tsid)) return false;
   const g = gate?.streets?.[tsid];
@@ -1254,11 +1274,15 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const hand = existsSync(HAND) ? readdirSync(HAND).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)) : [];
   const candidates = args.all ? all : [...new Set([...Object.keys(gate.streets || {}), ...hand])].filter((t) => existsSync(join(STREETS, `${t}.json`)));
   const listed = new Set();
+  const held = {};
   const stale = [];
   if (!args.check) mkdirSync(OUT, { recursive: true });
   for (const tsid of candidates.sort()) {
     const want = extensionFile(tsid, available, repairs, cuts, mends, seams, covers, opens);
-    if (!args.all && !shipsExtension(gate, tsid, want, vetoed)) continue;
+    if (!args.all && !shipsExtension(gate, tsid, want, vetoed)) {
+      held[tsid] = heldReason(gate, tsid, want, vetoed);
+      continue;
+    }
     listed.add(tsid);
     const path = join(OUT, `${tsid}.json`);
     const have = existsSync(path) ? readFileSync(path, 'utf8') : null;
@@ -1277,6 +1301,16 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if ((existsSync(indexPath) ? readFileSync(indexPath, 'utf8') : '') !== idx) {
     if (args.check) stale.push('index.json');
     else writeFileSync(indexPath, idx);
+  }
+  // EDGE REVIEW: every street not shipped and why (not for an --all sweep build).
+  if (!args.all) {
+    for (const t of all) if (!listed.has(t) && !held[t]) held[t] = heldReason(gate, t, null, vetoed);
+    const notes = existsSync(VETO_PATH) ? JSON.parse(readFileSync(VETO_PATH, 'utf8')).streets || {} : {};
+    const review = reviewText(notes, held);
+    if ((existsSync(REVIEW_PATH) ? readFileSync(REVIEW_PATH, 'utf8') : '') !== review) {
+      if (args.check) stale.push('edge-review.json');
+      else writeFileSync(REVIEW_PATH, review);
+    }
   }
   if (args.check) {
     if (stale.length) {
