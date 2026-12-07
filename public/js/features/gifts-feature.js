@@ -66,7 +66,7 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=5e86404e';
+} from '../gifts.js?v=cae2c58b';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=0f716036';
@@ -265,7 +265,7 @@ function createSession(engine, client) {
         if (blank > 0) out.push({ kind: 'stack', c, n: 1, max: 1, label: 'A blank Note', reason: '' });
         continue;
       }
-      const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags) : '';
+      const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
       // Opened from one stack's menu, the give is that stack's: no more than it holds (main.js doVerb 3243-3246).
       const own = give?.from?.cls === c ? give.from.count : Infinity;
       // R18 (G974, G557 #125): each copy that differs (a Teleportation Script's street, a Cubimal's
@@ -789,7 +789,7 @@ function createSession(engine, client) {
     drag = null;
     // Not while decorating (DragVO.as findDragTargetForStack 147: !decorator_mode).
     if (client.state !== 'online' || !others().length || c === GIFT_WRAPPED || engine.query?.('homeEditMode', engine)) return false;
-    const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags) : '';
+    const reason = table ? giveReason(c, table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
     // Only a giveable stack targets a player; a soulbound one shows the red tip.
     if (reason && reason !== GIFT_TEXT.soulbound) return false;
     drag = { c, soulbound: reason === GIFT_TEXT.soulbound, over: null };
@@ -949,7 +949,7 @@ export const giftsFeature = {
       const ok = session.boxes.length > 0;
       out.push({ id: 'gift_unwrap', label: GIFT_TEXT.unwrap, enabled: ok, reason: ok ? '' : 'There is nothing in it.', tooltip: GIFT_TEXT.unwrapTip, primary: true });
     }
-    const reason = session.table ? giveReason(c, session.table, ITEM_CATALOG[c]?.tags) : '';
+    const reason = session.table ? giveReason(c, session.table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
     if (!reason) {
       const here = hasPlayersHere();
       out.push({ id: 'gift_give_to', label: GIFT_TEXT.packVerb, enabled: here, reason: here ? '' : GIFT_TEXT.nobody, tooltip: GIFT_TEXT.verbTip });

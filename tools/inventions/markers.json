@@ -313,6 +313,10 @@
     "stand-in: why: 'Our own stand-in for the lost teleporter: the left end of the pit": "teleporter-stand-ins",
     "stand-in: why: 'Our own stand-in for the lost teleporter: the right end of the": "teleporter-stand-ins"
   },
+  "public/js/chain-offers.js": {
+    "invented: * (inventions": "ours-room-chain-offers",
+    "ours: * (inventions ours-room-chain-offers).": "ours-room-chain-offers"
+  },
   "public/js/character-builder.js": {
     "reimagined: The builder's wardrobe chips (game.js) get a \"Reimagined\" tag on": "avatar-reimagined-wardrobe",
     "reimagined: greyscale masters the remake coloured (js/avatar-reimagined.js, row": "avatar-reimagined-wardrobe",
@@ -1253,6 +1257,10 @@
     "ours: * (ours, Austin 2026-11-19: the Street Spirit's) \"Opens": "street-spirit-rest-countdown",
     "ours: * `featured` (G656, ours: Glitch had no featured project) puts a small": "featured-project",
     "ours: // G656 (ours): the featured project's star, gold with a dark": "featured-project"
+  },
+  "public/js/keepsakes.js": {
+    "invented: * (inventions": "ours-keepsake-words",
+    "ours: * (inventions ours-keepsake-words).": "ours-keepsake-words"
   },
   "public/js/koulato-jars.js": {
     "ours: * (ours: every 10th,": "koulato-jars-every-tenth-arrival",

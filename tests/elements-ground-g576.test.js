@@ -49,7 +49,8 @@ describe('#139 Drop', () => {
 
   it("an element's pack menu has no Drop row (state null hides it)", () => {
     // (A class with a drop verb of its own, the Crafty Bot, shows that one instead: tests/craftybot.test.js.)
-    assert.match(game, /if \(!isElementClass\(classTsid\) && !features\.query\('packOwnDrop', classTsid, engine\)\) rows\.push\(\{\s*attrs: 'data-pack-drop',/);
+    // #1051: nor a class whose canDrop() is false (js/keepsakes.js DROP_HIDDEN).
+    assert.match(game, /if \(!isElementClass\(classTsid\) && !DROP_HIDDEN\.has\(classTsid\) && !features\.query\('packOwnDrop', classTsid, engine\)\) rows\.push\(\{\s*attrs: 'data-pack-drop',/);
   });
 });
 

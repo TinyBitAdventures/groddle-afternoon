@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=d470f1b3';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=eefaa9f0';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c3a96418';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=02923fb6';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -47,6 +47,8 @@ import {
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
 import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=0b188145';
+import { repairLostChainOffers } from './js/chain-offers.js?v=04576afd';
+import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=854ca8ca';
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e873ae20';
 import {
   PHANTOM_QUEST_ID,
@@ -6594,7 +6596,8 @@ function renderPackPopover(classTsid, anchor = null) {
   const dropBlock = packDropBlockReason(classTsid);
   // takeable_drop_conditions {state: null}: an element's menu has no Drop row at all (element_red.js 143-145).
   // A class whose feature has a drop verb of its own (the Crafty Bot's, npc_crafty_bot.js 323-342) shows that one.
-  if (!isElementClass(classTsid) && !features.query('packOwnDrop', classTsid, engine)) rows.push({
+  // #1051: nor has a class whose canDrop() is false (juju_paperweight.js, juju_trowel.js: js/keepsakes.js).
+  if (!isElementClass(classTsid) && !DROP_HIDDEN.has(classTsid) && !features.query('packOwnDrop', classTsid, engine)) rows.push({
     attrs: 'data-pack-drop',
     label: 'Drop',
     next: stackCount > 1,
@@ -18317,7 +18320,9 @@ function packDropBlockReason(classTsid, { inBag = false } = {}) {
   // its elements (takeable.js 122-130 checks only soulbound contents).
   if (!inBag && isElementClass(classTsid)) return PACK_COPY.elementNoDrop;
   const tags = ITEM_CATALOG[classTsid]?.tags || [];
-  if (tags.includes('quest-item')) return "This item is needed for a quest and can't be dropped.";
+  // #1051: a kept quest item (the Ancestral Paperweight after Carry That Weight II) says what is true
+  // once no quest in the log (questState) needs it (js/keepsakes.js).
+  if (tags.includes('quest-item')) return keepsakeReason(classTsid, questState) || "This item is needed for a quest and can't be dropped.";
   if (tags.includes('no_drop')) return "This item can't be dropped.";
   return '';
 }
@@ -37853,6 +37858,9 @@ async function main() {
     settleLeftGreedyStreetSpirit({ boot: true });
     // G562: a repeat the Magic Rock left waiting in Offered goes; only a Street Spirit offers it now.
     dropSpiritRepeatOffers(questState);
+    // #1051: a chain whose next part was offered only in a dialog that closed unanswered (a reload, a
+    // party trip) gets that offer back in the log (js/chain-offers.js).
+    repairLostChainOffers(questState, (cls) => countItem(inv, cls));
     const mainQuests = ['animalkinship_pet_piggies'];
     state.questDone = mainQuests.every((id) => questState.completed.includes(id));
     handleSkillCompletions(tickSkillStudy(skillState, Date.now()).completed, { offline: true });

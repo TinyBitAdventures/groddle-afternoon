@@ -28,8 +28,8 @@ import {
   unwrapGrowl,
   unwrapPack,
   wrapBox,
-} from '../public/js/gifts.js?v=5e86404e';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=326d84ee';
+} from '../public/js/gifts.js?v=cae2c58b';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=99639a55';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

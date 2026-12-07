@@ -34,6 +34,7 @@
 import { cleanCopyTag } from './tools.js?v=4fd24b95';
 import { noteArrivedWords } from './copy-tags.js?v=93c2fa98';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
+import { keepsakeReason } from './keepsakes.js?v=854ca8ca';
 
 export const GIFT_BOX = 'bag_gift_box';
 export const GIFT_WRAPPED = 'bag_gift_box_wrapped';
@@ -114,14 +115,16 @@ export function formatStack(classTsid, n, table, label = (c) => c) {
 /**
  * takeable_give_conditions for one class of the pack: '' when it can be
  * given, else the reason. table is trade-items.json (the classes the ledger
- * carries); tags the class's catalog tags.
+ * carries); tags the class's catalog tags; questState the player's quests
+ * (a kept quest item's words, js/keepsakes.js).
  */
-export function giveReason(classTsid, table, tags = []) {
+export function giveReason(classTsid, table, tags = [], questState = null) {
   const c = String(classTsid || '');
   // #782: the House Radio is never given (a hard rule, js/house-radio.js).
   if (houseRadioRefusal(c)) return houseRadioRefusal(c);
   if (c === GIFT_WRAPPED) return '';
-  if (Array.isArray(tags) && tags.includes('quest-item')) return GIFT_TEXT.quest;
+  // #1051: a kept quest item no quest in the log needs says so (js/keepsakes.js), not "needed for a quest".
+  if (Array.isArray(tags) && tags.includes('quest-item')) return keepsakeReason(c, questState) || GIFT_TEXT.quest;
   if (table?.items?.[c]) return '';
   return table?.untradeable?.[c] === 'soulbound' ? GIFT_TEXT.soulbound : GIFT_TEXT.cant;
 }

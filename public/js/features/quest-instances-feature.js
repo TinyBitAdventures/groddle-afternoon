@@ -139,6 +139,7 @@ import {
   questMoveNote,
   turnInQuest,
 } from '../quest-offers.js?v=e873ae20';
+import { holdChainOffer } from '../chain-offers.js?v=04576afd';
 import { parseQuestConversation } from '../quests.js?v=dff270f6';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
@@ -2280,10 +2281,14 @@ function openReminisce(engine, itemClass) {
 }
 
 /** Exposed for rooms that hand out a follow-up quest in place (an NPC offer). */
-export async function offerInRoom(engine, questId, { kicker = '' } = {}) {
+export async function offerInRoom(engine, questId, { kicker = '', ask = converse } = {}) {
   const def = questDef(questId);
   if (!def) return false;
-  const answer = await converse(engine, {
+  // #1051: the offer goes in the log now, before the dialog (Glitch's quests_offer startQuest()ed it on
+  // the server): a reload or a party trip that closes the dialog unanswered leaves it there.
+  const held = holdChainOffer(engine.questState, questId);
+  if (held.ok && held.kind !== 'held') engine.save();
+  const answer = await ask(engine, {
     title: def.title,
     kicker,
     text: def.offer || def.desc,
@@ -2297,10 +2302,13 @@ export async function offerInRoom(engine, questId, { kicker = '' } = {}) {
   if (answer !== 'yes') {
     // #607: "Not right now" on a quest you start yourself (Carry That Weight II) puts it in the log
     // with Try it, as a familiar offer does (G229, putOffOffer), so its room can still be reached.
+    // #1051: any other offer made here stays under Offered (held above), its giver being in the room.
     if (answer === 'no' && offerCanWait(def) && putOffOffer(engine.questState, questId).ok) {
       engine.pushActivity(`“${def.title}” is in your quest log, not started yet. Choose Try it there when you are ready.`);
-      engine.save();
+    } else if (answer === 'no' && held.ok) {
+      engine.pushActivity(`“${def.title}” waits in your quest log under Offered. Choose it there when you are ready.`);
     }
+    engine.save();
     return false;
   }
   const result = acceptOffer(engine.questState, questId, questCtx(engine));
