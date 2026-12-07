@@ -2808,9 +2808,14 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5586,
+  "commits": 5601,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "A picture's caption in the home page viewer stays on screen, the upright phone shot included"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2848,6 +2853,6 @@
    }
   ]
  },
- "tests": 2046,
+ "tests": 2047,
  "generatedAt": "2026-12-07"
 }
