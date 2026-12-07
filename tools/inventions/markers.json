@@ -231,6 +231,12 @@
   "public/js/better-learning.js": {
     "reimagined: * Reimagined (nothing survives, or Austin's": "ours-better-learning"
   },
+  "public/js/birthday-party.js": {
+    "glitch-had-none: the game prints sign words (js/deco-sign.js). Glitch had no balloons,": "birthday-party-room",
+    "invented: or birthday cake items, so there are none (no invented": "birthday-party-room",
+    "ours: * The birthday party (ours, Austin 2026-12-07): a one-time event an": "birthday-party-event",
+    "ours: // Ours: a deep plum dark under the darkness, so the": "birthday-party-room"
+  },
   "public/js/boards-mp.js": {
     "ours: 'Wait a moment, that note is on its way.', // ours": "remake-copy",
     "ours: * Ours: the opening notices are the remake's own": "ours-boards",
@@ -514,6 +520,11 @@
     "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
     "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off",
     "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge"
+  },
+  "public/js/features/birthday-party-feature.js": {
+    "ours: * The birthday party (ours, Austin 2026-12-07; rules, words and the room in": "birthday-party-event",
+    "ours: dropped markup characters); the size is ours.": "birthday-party-room",
+    "stand-in: * The stand-in guests (BDAY_PREVIEW_GUESTS and the honoree) are": "birthday-party-preview-guests"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -2535,7 +2546,8 @@
     "ours: // G982: Harvest Stuffing (ours, no GSJS file) is food like any dish; Pot's": "pot-luck-stuffing"
   },
   "tools/build-rebuilt-rooms.mjs": {
-    "ours: Community Machine Room (js/group-hall-room.js, ours): in by the hut's door, out by the": "group-hall-machine-room"
+    "ours: Community Machine Room (js/group-hall-room.js, ours): in by the hut's door, out by the": "group-hall-machine-room",
+    "ours: party room (public/js/birthday-party.js, ours 2026-12-07): the": "birthday-party-room"
   },
   "tools/build-signpost-graph.mjs": {
     "no-source: 12 had no source). tools/job-obtainable.mjs is the remake's own": "ours-tools-build-signpost-graph",
