@@ -57,7 +57,7 @@ import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=6bd61e81';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=236e0f1e';
-import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=c1f22421';
+import { STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=4b81ba0b';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=88834362';
 import { homeStreetLayout } from '../home-cultivation.js?v=46050042';
 import { signpostX } from '../home-street-fixtures.js?v=7c2b5739';
@@ -115,7 +115,7 @@ import {
   lotPrice,
   sellBack,
 } from '../quarter.js?v=066b6528';
-import { isTreehouseBlock } from '../treehouse.js?v=e42bee71';
+import { isTreehouseBlock } from '../treehouse.js?v=f7974313';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

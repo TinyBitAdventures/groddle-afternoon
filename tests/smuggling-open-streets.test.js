@@ -24,7 +24,7 @@ import {
 } from '../public/js/smuggling.js?v=2fde7da3';
 import { applyStreetIndex, resolveIndexTsid } from '../public/js/street-loader.js?v=27d96846';
 import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=85b2a9ea';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=e4f9a3c6';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=63fbee35';
 import { createInventory, addItem } from '../public/js/inventory.js?v=3be7988a';
 
 const PUB = join(import.meta.dirname, '..', 'public');

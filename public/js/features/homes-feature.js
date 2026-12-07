@@ -360,7 +360,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=8b60ffd2';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside } from '../treehouse.js?v=e42bee71';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside, treehouseRoof } from '../treehouse.js?v=f7974313';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -10826,7 +10826,7 @@ function treehouseBackground(engine, state) {
   // wall and the deck from the cut, the room under the deck and its shelf from a column further in.
   const E = T.edge;
   const edges = [
-    { label: 'treehouse-room-edge', fromX: T.artW - 1.5, y0: 0, y1: E.splitY, x: T.artW - 1, z: 0 },
+    { label: 'treehouse-room-edge', fromX: T.artW - 1.5, y0: E.topY, y1: E.splitY, x: T.artW - 1, z: 0 },
     // Behind the art from where its underside curves in: the log ends there stay in front.
     { label: 'treehouse-room-edge-low', fromX: E.lowX, y0: E.splitY, y1: T.artH, x: E.lowStart, z: -1 },
   ].map((e) => {
@@ -10853,6 +10853,10 @@ function treehouseBackground(engine, state) {
   if (art.texture?.source && isLoaded(art.texture.source)) stretch();
   else if (art.texture?.source) onLoaded(art.texture.source, stretch);
   root.edges = edges.map((e) => e.sprite);
+  // The roof (lane treetop1206, G1376): the art stops flat at its top, so the round wall closes over it.
+  const roof = treehouseRoofView(PIXI, art);
+  root.addChild(roof);
+  root.roof = roof;
   // Round 4 (Austin: "Use the branch boards"): the back ledge, the porch boards the quarter's houses
   // stand on, behind the room so the deck's end and the round door stand in front of their high middle.
   const L = treehouseLedge(INTERIOR.floorY);
@@ -10917,6 +10921,89 @@ function treehouseBackground(engine, state) {
   root.redraw = () => false;
   root.treehouse = true;
   return root;
+}
+
+/**
+ * The treehouse's roof (js/treehouse.js treehouseRoof; lane treetop1206, G1376): the art's own plain wall
+ * mirrored up from its flat top, inside the curve its log ends lie on, and its log ends (tools/treehouse-roof,
+ * cut from the room's SWF) going on along that curve over the top. In front of the room's art, so the two
+ * log ends the art's top cuts in half are whole again; behind the furniture.
+ */
+function treehouseRoofView(PIXI, art) {
+  const T = TREEHOUSE;
+  const R = treehouseRoof();
+  const roof = new PIXI.Container();
+  roof.label = 'treehouse-roof';
+  roof.zIndex = 0.5;
+  roof.top = R.top;
+  const wall = new PIXI.Container();
+  wall.label = 'treehouse-roof-wall';
+  roof.addChild(wall);
+  // The curve's inside above the art's top (and a px into it, so no seam shows at the cut).
+  const C = R.curve;
+  const shape = [];
+  for (let d = 0; d <= 180; d += 3) {
+    const t = (d * Math.PI) / 180;
+    shape.push(C.cx + C.rx * Math.cos(t), Math.min(C.cy - C.ry * Math.sin(t), R.wall.y + 1));
+  }
+  const clip = new PIXI.Graphics().poly(shape).fill(0xffffff);
+  clip.label = 'treehouse-roof-wall-clip';
+  wall.addChild(clip);
+  wall.mask = clip;
+  const W = R.wall;
+  const across = Math.ceil((2 * C.rx) / W.w) + 1;
+  const tiles = [];
+  for (let i = 0; i < across; i += 1) {
+    const tile = new PIXI.Sprite(PIXI.Texture.EMPTY);
+    tile.label = 'treehouse-roof-wall-tile';
+    // Mirrored up from the cut (its row 0 meets the art's), every other one mirrored sideways, so each join is seamless.
+    const flip = i % 2 === 1;
+    tile.x = C.cx - C.rx + i * W.w + (flip ? W.w : 0);
+    tile.y = W.y;
+    tile.width = W.w;
+    tile.height = W.h;
+    tile.scale.y = -Math.abs(tile.scale.y || 1);
+    if (flip) tile.scale.x = -Math.abs(tile.scale.x || 1);
+    tiles.push(tile);
+    wall.addChild(tile);
+  }
+  const cut = () => {
+    const src = art.texture?.source;
+    if (!src?.width || !src?.height || !PIXI.Rectangle) return;
+    const sx = src.width / T.artW;
+    const sy = src.height / T.artH;
+    const tex = new PIXI.Texture({ source: src, frame: new PIXI.Rectangle(Math.floor(W.x * sx), 0, Math.floor(W.w * sx), Math.floor(W.h * sy)) });
+    for (const tile of tiles) {
+      if (tile.destroyed) continue;
+      const fx = Math.sign(tile.scale.x) || 1;
+      tile.texture = tex;
+      tile.width = W.w;
+      tile.height = W.h;
+      tile.scale.x = fx * Math.abs(tile.scale.x);
+      tile.scale.y = -Math.abs(tile.scale.y);
+    }
+  };
+  if (art.texture?.source && isLoaded(art.texture.source)) cut();
+  else if (art.texture?.source) onLoaded(art.texture.source, cut);
+  // The log ends, drawn at 3x from their vectors (sharp at every zoom).
+  for (const log of R.logs) {
+    const tex = textureFromUrl(log.url, { raw: true, width: log.w * 3, height: log.h * 3, resolution: 3 });
+    const end = new PIXI.Sprite(tex);
+    end.label = 'treehouse-roof-log';
+    end.anchor?.set?.(0.5);
+    end.x = log.x;
+    end.y = log.y;
+    end.width = log.w;
+    end.height = log.h;
+    const fit = () => {
+      if (end.destroyed) return;
+      end.width = log.w;
+      end.height = log.h;
+    };
+    if (tex?.source && !isLoaded(tex.source)) onLoaded(tex.source, fit);
+    roof.addChild(end);
+  }
+  return roof;
 }
 
 /** The treehouse's way out (TREEHOUSE.door: door_asset_treehouse_interior at the deck's right end). */
