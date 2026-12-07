@@ -517,11 +517,9 @@
     "invented: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off a flat house": "rooftop-jump-off",
     "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
     "invented: player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): since": "treehouse-back-ledge",
-    "invented: player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge",
     "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
     "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off",
-    "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): since": "treehouse-back-ledge",
-    "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge"
+    "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): since": "treehouse-back-ledge"
   },
   "public/js/features/birthday-party-feature.js": {
     "ours: * The birthday party (ours, Austin 2026-12-07; rules, words and the room in": "birthday-party-event",
