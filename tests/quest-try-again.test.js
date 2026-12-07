@@ -20,9 +20,9 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ab8446bc';
-import { createQuestState } from '../public/js/quests.js?v=82aba434';
-import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=e406c1e3';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=fabdb5e0';
+import { createQuestState } from '../public/js/quests.js?v=f92900bf';
+import { acceptOffer, markOffered, questStatus, tickQuestTimers } from '../public/js/quest-offers.js?v=7f84429d';
 import {
   ALREADY_DOING_TIP,
   NO_STARTING_QUESTS_TIP,

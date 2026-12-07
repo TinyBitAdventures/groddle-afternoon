@@ -34,7 +34,8 @@
  * <musicblock,...> marks those musicblocks heard (#998).
  * Canvas: radio ('own'|'visit'|''), radioPlaying (the playlist key or ''), radioLabel, radioNear
  * (0..1), radioX, radioOptOut, radioSheet (the tab, '' when closed), radioPick (the sheet's selection),
- * radioPreview, radioHubs, radioHeard, radioLast; I375 radioWhereSent (the owner's last track sent, ''),
+ * radioPreview, radioHubs, radioHeard, radioLast, radioNudge ('' not yet, 'shown' the Cultivate nudge is up,
+ * 'done'); I375 radioWhereSent (the owner's last track sent, ''),
  * radioWhere ('follow:<track>' a visitor following the owner, 'fallback' on the radio's own music, '').
  */
 
@@ -60,12 +61,14 @@ import {
   pickOpen,
   radioLabel,
   radioNearLevel,
+  RADIO_NUDGE_TEXT,
+  radioNudgeStep,
   radioOwned,
   radioPlaylist,
   radioSubtitle,
   radioBlocks,
   radioUnlocks,
-} from '../vine-radio.js?v=66d9c782';
+} from '../vine-radio.js?v=73986513';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
 import { WHERE_LOOK_MS, WHERE_PICK, WHERE_TEXT, createWhereSender, knownListenTracks, ownerListenTrack, readListenNow, wherePlaylist } from '../play-where.js?v=c711f8d4';
 import {
@@ -79,7 +82,7 @@ import {
   houseRadioRowState,
   houseRadioWaiting,
   visitHouseRadio,
-} from '../house-radio.js?v=71c7a7f9';
+} from '../house-radio.js?v=a25343ac';
 
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** #782: the house (every house floor and the back yard; a Tower floor is this tsid too, homes-feature tells which). */
@@ -96,6 +99,15 @@ const NOTE_COLOURS = [0x6a3d9a, 0x2f6b3a, 0x8a4b14];
 
 /** Saved unlock memory: regions visited (hub ids), theme tracks heard (ids). */
 let memory = { hubs: [], heard: [] };
+/** The Cultivate nudge (radioNudgeStep): saved '' or 'done', and whether its note is up now. */
+let nudge = '';
+let nudgeShowing = false;
+/** When you arrived on your home street (0 away): the nudge waits NUDGE_AFTER_MS, past the arrival toasts over the button. */
+let nudgeSince = 0;
+const NUDGE_AFTER_MS = 3000;
+/** ...and while notices are up (js/notify-view.js #notify-notices sits over the row), up to this long. */
+const NUDGE_WAIT_MAX_MS = 12000;
+const noticesUp = () => (globalThis.document?.getElementById?.('notify-notices')?.childElementCount || 0) > 0;
 /** On the street now: { mode: 'own'|'visit', sprite, target, fx, label, notes, x, y }. */
 let radio = null;
 /** A visited home street's radio, from neighbours-mp-feature: { tsid, owner, name, x, y }. */
@@ -1141,6 +1153,40 @@ function askWhere(engine) {
   whereClient.send('listen_ask', { owner: Number(here.ownerId) });
 }
 
+/* ------------------------------------------------------------------ the Cultivate nudge */
+
+/**
+ * Austin 2026-12-06: after Tunes for Crabs, the first time on your home street with the radio not
+ * out, homes-feature pulses its Cultivate button once and shows RADIO_NUDGE_TEXT by it (Modern and
+ * Classic share the button). Cleared by Cultivate opening, the radio going out or leaving the street.
+ */
+function tickNudge(engine, at = now()) {
+  if (nudge === 'done' && !nudgeShowing) return;
+  const owned = demoOwned || radioOwned(engine?.questState);
+  const here = onOwnStreet(engine);
+  if (!here) nudgeSince = 0;
+  else if (!nudgeSince) nudgeSince = at;
+  // Arrived a moment ago, or notices still up: not yet (they sit over the button); once up, it stays.
+  const waited = at - nudgeSince;
+  const onStreet = here && (nudgeShowing || (waited >= NUDGE_AFTER_MS && (waited >= NUDGE_WAIT_MAX_MS || !noticesUp())));
+  const step = radioNudgeStep(nudge, {
+    owned,
+    onStreet,
+    out: owned && engine.query?.('homeRadioStreetState', engine)?.out === true,
+    cultivating: engine.query?.('homeCultivating', engine) === true,
+    showing: nudgeShowing,
+  });
+  if (step.saved !== nudge) {
+    nudge = step.saved;
+    engine.save?.();
+  }
+  if (step.show !== nudgeShowing) {
+    nudgeShowing = step.show;
+    engine.query?.('homeCultivateNudge', step.show ? RADIO_NUDGE_TEXT : '', engine);
+  }
+  engine.setData?.('radioNudge', nudgeShowing ? 'shown' : nudge);
+}
+
 /* ------------------------------------------------------------------ QA demos */
 
 function demo(engine) {
@@ -1274,6 +1320,7 @@ export const radioFeature = {
     sync(engine);
     tickNotes(engine, Boolean(radio?.shown));
     tickHouse(engine);
+    tickNudge(engine);
   },
 
   /** game.js setAmbientForStreet: the radio's playlist on its home street, else null. */
@@ -1345,11 +1392,14 @@ export const radioFeature = {
   },
 
   save() {
-    return { hubs: [...memory.hubs], heard: [...memory.heard] };
+    return { hubs: [...memory.hubs], heard: [...memory.heard], ...(nudge ? { nudge } : {}) };
   },
 
   restore(slice) {
     const s = slice && typeof slice === 'object' ? slice : {};
+    nudge = s.nudge === 'done' ? 'done' : '';
+    nudgeShowing = false;
+    nudgeSince = 0;
     memory = {
       hubs: [...new Set((Array.isArray(s.hubs) ? s.hubs : []).map(String).filter((h) => /^\d+$/.test(h)))],
       heard: [...new Set((Array.isArray(s.heard) ? s.heard : []).map(String).filter((h) => /^[A-Za-z0-9_.-]+$/.test(h)))],
@@ -1357,11 +1407,12 @@ export const radioFeature = {
   },
 
   /** QA / tests. */
-  _state: () => ({ memory, radio: radio ? { mode: radio.mode, x: radio.x, y: radio.y, label: radio.shown } : null, visit, optedOut, preview, last, sheetTab, sheetPick }),
+  _state: () => ({ memory, nudge, nudgeShowing, radio: radio ? { mode: radio.mode, x: radio.x, y: radio.y, label: radio.shown } : null, visit, optedOut, preview, last, sheetTab, sheetPick }),
   _openSheet: (engine) => openSheet(engine),
   _applyPick: (engine, pick) => applyPick(engine, pick),
   _verb: (engine, id) => runRadioVerb(engine, id),
   _sync: (engine) => sync(engine, true),
+  _tickNudge: (engine, at) => tickNudge(engine, at),
   /** I375 tests: a listen_now as the server sends it, the owner's look, and what is held. */
   _listenNow: (engine, msg, at = now()) => {
     const owner = String(Number(msg?.owner) || '');

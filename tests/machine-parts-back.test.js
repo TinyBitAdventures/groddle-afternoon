@@ -23,9 +23,9 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ab8446bc';
-import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=82aba434';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e406c1e3';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=fabdb5e0';
+import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=f92900bf';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=7f84429d';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { HOME_MACHINE_TEXT, buildAct, buildChoices, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=0201e5af';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

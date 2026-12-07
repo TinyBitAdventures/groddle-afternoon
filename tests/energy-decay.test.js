@@ -22,7 +22,7 @@ import { __newxpTest } from '../public/js/features/newxp-feature.js?v=e0eacfa5';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=00c80cb5';
 import { HELL_TEXT } from '../public/js/hell.js?v=e64460bc';
 import { SCENE_TSIDS } from '../public/js/newxp.js?v=17bb6927';
-import { createQuestState } from '../public/js/quests.js?v=82aba434';
+import { createQuestState } from '../public/js/quests.js?v=f92900bf';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(spike, p), 'utf8');

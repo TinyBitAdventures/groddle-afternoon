@@ -26,7 +26,7 @@ import {
   makingSkillAdjustments,
   setRecipeCatalog,
 } from '../public/js/making.js?v=4c92a4b1';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ab8446bc';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=fabdb5e0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const T0 = 1_800_000_000_000;

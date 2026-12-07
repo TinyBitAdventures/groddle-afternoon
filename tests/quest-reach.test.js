@@ -26,7 +26,7 @@ import { applyWorld } from '../public/js/street-jobs-mp.js?v=c56eea78';
 import { routeGraph } from '../public/js/map-routes.js?v=d76a3c2c';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=89ed7790';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=33ce2c35';
+import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=185a71f3';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=02316454';
 

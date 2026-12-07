@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=71c7a7f9';
+import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=a25343ac';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=92305b42';
 import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=26e3e830';

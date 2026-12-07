@@ -28,7 +28,7 @@ import {
   DISPATCHER_TEXT,
   dispatcherAway,
   dispatcherDefaultRx,
-} from '../public/js/home-street-fixtures.js?v=7c2b5739';
+} from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { createMailboxState, listMailboxMessages, sendMail } from '../public/js/mailbox.js?v=40209326';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=26e3e830';
 import { Display } from './fake-scene.js';

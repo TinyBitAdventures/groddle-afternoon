@@ -33,7 +33,7 @@ import {
   visitRookMuseumExhibit,
 } from '../public/js/rook-museum.js?v=cc091e1c';
 
-import { applyRewards, paidRewardBits } from '../public/js/quests.js?v=82aba434';
+import { applyRewards, paidRewardBits } from '../public/js/quests.js?v=f92900bf';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 

@@ -30,9 +30,9 @@ import {
   ensureLegalizeState,
   leaveBureaucraticHall,
   legalizeObjective,
-} from '../public/js/legalize-it.js?v=3125e4ce';
-import { assignQuest, createQuestState } from '../public/js/quests.js?v=82aba434';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ab8446bc';
+} from '../public/js/legalize-it.js?v=6dedd985';
+import { assignQuest, createQuestState } from '../public/js/quests.js?v=f92900bf';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=fabdb5e0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

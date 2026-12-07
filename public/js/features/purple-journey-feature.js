@@ -45,7 +45,7 @@ import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../text
 import { createOnscreenSharp, ktx2Loader, maxTextureSizeOf, rendererCompressedFormats, sharpAllowed, textureBytes } from '../onscreen-sharp.js?v=75b8a30d';
 import { playPoofIn } from '../overlay-art.js?v=b4730bcd';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
-import { getAchievementCatalog } from '../content-catalogs.js?v=ab8446bc';
+import { getAchievementCatalog } from '../content-catalogs.js?v=fabdb5e0';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 import {

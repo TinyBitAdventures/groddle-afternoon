@@ -35,8 +35,8 @@ import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.j
 import { hellFeature } from '../public/js/features/hell-feature.js?v=00c80cb5';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=ab8446bc';
-import { createQuestState } from '../public/js/quests.js?v=82aba434';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=fabdb5e0';
+import { createQuestState } from '../public/js/quests.js?v=f92900bf';
 import { HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=e64460bc';
 import { SUBWAY_STREETS } from '../public/js/quest-rooms/back-alley.js?v=3e8e9b3e';
 import { doorRooms, doorToward, routeGraph } from '../public/js/map-routes.js?v=d76a3c2c';

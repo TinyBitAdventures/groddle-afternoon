@@ -11104,6 +11104,32 @@
    ]
   },
   {
+   "id": "ours-vine-radio-nudge",
+   "title": "After Tunes for Crabs, the first time you are on your home street with the Vine Radio not out, the Cultivate button pulses once and a note says \"Your Vine Radio is waiting in Cultivate.\"",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/vine-radio.js",
+     "symbol": "radioNudgeStep"
+    },
+    {
+     "file": "public/js/features/vine-radio-feature.js",
+     "symbol": "tickNudge"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "renderModes"
+    }
+   ],
+   "why": "Players finished the crabs' quest and did not find the radio, though its last line says to put it out in Cultivate. Glitch had no Vine Radio, so no nudge either. Once per player (saved in the radio's save slice as nudge: done, at the moment it shows); the note clears when Cultivate opens, the radio goes out or the player leaves the street; a radio already out ends it unshown. Modern and Classic draw the same Cultivate button.",
+   "ruling": "Austin 2026-12-06 (calls page): a one-time nudge after the quest grants the Vine Radio: on the home street the Cultivate button pulses once with a short note, cleared by opening Cultivate or putting the radio out; once per player, saved, Modern and Classic.",
+   "rows": [
+    "G1245"
+   ],
+   "noCompare": "A UI hint of ours with no Tiny Speck picture: the radio and Cultivate are compared elsewhere."
+  },
+  {
    "id": "magic-rock-items-count",
    "title": "Items the Magic Rock holds count for recipes, street projects and shrine donations as if they were in the pack; vendors see only the pack",
    "kind": "behaviour",

@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=47609f26';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=00c80cb5';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ab8446bc';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=fabdb5e0';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 

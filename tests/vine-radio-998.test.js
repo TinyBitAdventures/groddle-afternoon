@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { RADIO_TEXT, normalizeRadioState } from '../public/js/vine-radio.js?v=66d9c782';
+import { RADIO_TEXT, normalizeRadioState } from '../public/js/vine-radio.js?v=73986513';
 import { MUSICBLOCK_CATALOG, createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=8fa29ce7';
 import { hearMusicblock } from '../public/js/player-verbs-mp.js?v=44bd6c24';
 import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=1eb149f6';

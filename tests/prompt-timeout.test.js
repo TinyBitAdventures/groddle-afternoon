@@ -17,7 +17,7 @@ import { STREET_CARD_GONE, STREET_CARD_UP, cardHidesKey, cardPausedTimeout, inst
 import { hellFeature } from '../public/js/features/hell-feature.js?v=00c80cb5';
 import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=4c17f9ea';
 import { HELL_ENTRY_PROMPT_TIMEOUT_MS, HELL_TEXT } from '../public/js/hell.js?v=e64460bc';
-import { createQuestState } from '../public/js/quests.js?v=82aba434';
+import { createQuestState } from '../public/js/quests.js?v=f92900bf';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(spike, 'public');

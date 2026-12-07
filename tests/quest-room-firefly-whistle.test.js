@@ -186,7 +186,7 @@ describe('Fireflex 3000 Lab layout', () => {
 
 describe('Firefly Whistle offer and room wiring', () => {
   before(async () => {
-    const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=ab8446bc');
+    const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=fabdb5e0');
     loadContentCatalogsFromDir(join(root, 'public/assets/content'));
   });
 

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import {
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=ab8446bc';
+} from '../public/js/content-catalogs.js?v=fabdb5e0';
 import {
   BUFF_ITEM_CATALOG,
   createBuffState,
