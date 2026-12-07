@@ -11204,6 +11204,50 @@
    ]
   },
   {
+   "id": "ours-room-chain-offers",
+   "title": "A chain's next part offered in a room's dialog is kept in the quest log from the moment it is offered (Try it for Carry That Weight II, Offered for the rest), and a save already stuck between parts gets that offer back on load",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/chain-offers.js",
+     "symbol": "holdChainOffer"
+    },
+    {
+     "file": "public/js/chain-offers.js",
+     "symbol": "repairLostChainOffers"
+    },
+    {
+     "file": "public/js/features/quest-instances-feature.js",
+     "symbol": "offerInRoom"
+    }
+   ],
+   "why": "#1051: Carry That Weight's Part I turns in on the dig street and Part II is offered in a dialog (juju-camp.js dig); a reload or a party trip that closed it left nothing in the log, and Grandma, Part II's only giver, is reached only by starting Part II. Glitch kept that offer on the server: help_juju_bandits onComplete_custom quests_offer('help_juju_bandits_2', true) startQuest()s it (players/inc_quests.js 578-640), so the record-when-offered half follows Glitch. Le Misérable II, Smuggle the Smuggler II and III and Gwendolyn's Task II and III were offered by an NPC inside the room (npc_quests.js offerQuests); in Glitch the instance lived on the server and a reload rejoined it, while the remake's rooms end on a reload, so those offers wait under Offered instead (and stay there after Not right now, the giver being in the room). The load-time repair is ours: Part I done, the next part nowhere in the log (and for Carry That Weight the Paperweight held) puts the offer back.",
+   "rows": []
+  },
+  {
+   "id": "ours-keepsake-words",
+   "title": "The Ancestral Paperweight's Drop and Give refusals say it is Grandma's keepsake (and fits in a display box once Carry That Weight II is done) when no quest in the log needs it, instead of \"needed for a quest\"",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/keepsakes.js",
+     "symbol": "keepsakeReason"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "packDropBlockReason"
+    },
+    {
+     "file": "public/js/gifts.js",
+     "symbol": "giveReason"
+    }
+   ],
+   "why": "#1051: Carry That Weight II gives the Paperweight back as its reward (help_juju_bandits_2.js 48) with its quest-item tag, so a drag to the floor or Give said \"This item is needed for a quest\" with no quest left. Glitch hid Drop (juju_paperweight.js canDrop returns false: takeable_drop_conditions {state: null}, takeable.js 110-116), which the remake now does too for it and the Juju Trowel (keepsakes.js DROP_HIDDEN, as Glitch). Glitch's Give still said needed for a quest (takeable.js 235, isQuestItem before canGive); ours says \"The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.\" and adds \"It fits in a display box.\" once Part II is done (ours-sdb-display-only). While a quest of the chain is under way, put off or offered the words stay Glitch's. No Discard was added.",
+   "rows": []
+  },
+  {
    "id": "treehouse-room",
    "title": "The treehouse room laid out again: a walk line on its deck, walls at its two doors, the door out on the right, furniture through the house's machinery, and its round wall closed over the top",
    "kind": "placement",

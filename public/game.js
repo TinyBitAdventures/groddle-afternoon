@@ -50,6 +50,8 @@ import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMar
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
 import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=778ee7e8';
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=f269176c';
+import { repairLostChainOffers } from './js/chain-offers.js?v=04576afd';
+import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=854ca8ca';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -6619,7 +6621,8 @@ function renderPackPopover(classTsid, anchor = null) {
   const dropBlock = packDropBlockReason(classTsid);
   // takeable_drop_conditions {state: null}: an element's menu has no Drop row at all (element_red.js 143-145).
   // A class whose feature has a drop verb of its own (the Crafty Bot's, npc_crafty_bot.js 323-342) shows that one.
-  if (!isElementClass(classTsid) && !features.query('packOwnDrop', classTsid, engine)) rows.push({
+  // #1051: nor has a class whose canDrop() is false (juju_paperweight.js, juju_trowel.js: js/keepsakes.js).
+  if (!isElementClass(classTsid) && !DROP_HIDDEN.has(classTsid) && !features.query('packOwnDrop', classTsid, engine)) rows.push({
     attrs: 'data-pack-drop',
     label: 'Drop',
     next: stackCount > 1,
@@ -18358,7 +18361,9 @@ function packDropBlockReason(classTsid, { inBag = false } = {}) {
   // its elements (takeable.js 122-130 checks only soulbound contents).
   if (!inBag && isElementClass(classTsid)) return PACK_COPY.elementNoDrop;
   const tags = ITEM_CATALOG[classTsid]?.tags || [];
-  if (tags.includes('quest-item')) return "This item is needed for a quest and can't be dropped.";
+  // #1051: a kept quest item (the Ancestral Paperweight after Carry That Weight II) says what is true
+  // once no quest in the log (questState) needs it (js/keepsakes.js).
+  if (tags.includes('quest-item')) return keepsakeReason(classTsid, questState) || "This item is needed for a quest and can't be dropped.";
   if (tags.includes('no_drop')) return "This item can't be dropped.";
   return '';
 }
@@ -37955,6 +37960,9 @@ async function main() {
     settleLeftGreedyStreetSpirit({ boot: true });
     // G562: a repeat the Magic Rock left waiting in Offered goes; only a Street Spirit offers it now.
     dropSpiritRepeatOffers(questState);
+    // #1051: a chain whose next part was offered only in a dialog that closed unanswered (a reload, a
+    // party trip) gets that offer back in the log (js/chain-offers.js).
+    repairLostChainOffers(questState, (cls) => countItem(inv, cls));
     const mainQuests = ['animalkinship_pet_piggies'];
     state.questDone = mainQuests.every((id) => questState.completed.includes(id));
     handleSkillCompletions(tickSkillStudy(skillState, Date.now()).completed, { offline: true });
