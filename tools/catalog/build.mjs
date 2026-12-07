@@ -62,6 +62,7 @@ import { loadUses } from './uses.mjs';
 import { fixExtrasSource } from '../item-info/fixes.mjs';
 import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-facts.mjs';
 import { loadHandouts } from './handouts.mjs';
+import { stylesSection } from './styles.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
@@ -1187,6 +1188,8 @@ function itemPage(e, ctx) {
   const extras = it.extras.map((x) => gsjsHtml(x, linkItem).join(' ')).filter(Boolean);
   const verbs = it.verbs.filter((v, i, a) => a.findIndex((o) => o.name === v.name) === i);
 
+  // Report #669: every style the picker offers for it, with its picture and price (tools/catalog/styles.mjs).
+  const styles = stylesSection(it.id, { p, esc });
   const remakeBody = e.status === 'source'
     ? `
           <h3>How to get it</h3>
@@ -1195,7 +1198,7 @@ ${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipeRows
           </ul>\n` : ''}${usesHtml.length || useTiles ? `          <h3 class="cat-for">What it is for</h3>
 ${usesHtml.length ? `          <ul class="cat-list">
             ${usesHtml.join('\n            ')}
-          </ul>\n` : ''}${useTiles ? `          ${useTiles}\n` : ''}` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
+          </ul>\n` : ''}${useTiles ? `          ${useTiles}\n` : ''}` : ''}${styles ? `          ${styles}\n` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
     : e.status === 'multiplayer' && e.mpHow && !nr
       ? `
           <h3>How to get it</h3>
