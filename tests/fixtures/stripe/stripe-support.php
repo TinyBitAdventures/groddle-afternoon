@@ -8,7 +8,10 @@
  * got, the origin and nonce checks, the throttle, amounts refused), the webhook (good, bad, stale and replayed
  * signatures; idempotent by event id), the thanks page settling a monthly support without a webhook, invoices and
  * subscription changes, payments as ledger gifts (never a supporter's name), Manage support, the Contribute page's
- * shrine (no supporter named, even a row from before 2026-12-06 that asked), and the console's list; the console's switch (off by default: the pages are the site's 404 until it is on, while the webhook and
+ * shrine (no supporter named, even a row from before 2026-12-06 that asked), and the console's list; live mode
+ * (Austin 2026-12-07: the mode chosen in the console, a key of the other mode refused, live refused until its three
+ * keys are saved, each webhook event checked against its own mode's secret, and in live mode only live payments on the
+ * ledger and in the emails: $out['modes']; the fake answers in live mode for a live key); the console's switch (off by default: the pages are the site's 404 until it is on, while the webhook and
  * Manage support keep working) and the supporters' two emails, once per support. The emails go out as on the
  * thanks page of a real site: no WordPress layer (no runtime, no wp_mail), so Groddle sends them itself (SiteMail)
  * on the site's own transport, here the engine's log transport (minn_mail {"transport":"log"}, read back with
@@ -88,6 +91,12 @@ function connect(string $host, string $user, string $pass, ?string $db = null): 
 }
 
 /** The form fields Stripe was sent, decoded (nested brackets as arrays). */
+/** Whether a call to the fake Stripe was made with a live key (it answers in live mode then, as Stripe does). */
+function liveCall(Outbound $o): bool
+{
+    return str_contains(implode("\n", $o->headers), 'Bearer ' . 'sk' . '_live_') || str_contains(implode("\n", $o->headers), 'Bearer ' . 'rk' . '_live_');
+}
+
 function formOf(Outbound $o): array
 {
     parse_str((string) $o->body, $f);
@@ -149,7 +158,7 @@ try {
         'api.stripe.com/v1/balance' => static function (Outbound $o) use (&$fail): mixed {
             return $fail['balance']
                 ? Fake::reply(['error' => ['type' => 'invalid_request_error', 'message' => 'Invalid API Key provided: ' . 'sk' . '_test_' . str_repeat('Q', 20) . 'zzzz']], 401)
-                : ['object' => 'balance', 'livemode' => false, 'available' => [['amount' => 0, 'currency' => 'usd']]];
+                : ['object' => 'balance', 'livemode' => liveCall($o), 'available' => [['amount' => 0, 'currency' => 'usd']]];
         },
         'api.stripe.com/v1/checkout/sessions/*' => static function (Outbound $o) use (&$sessions): mixed {
             $id = basename((string) parse_url($o->url, PHP_URL_PATH));
@@ -160,8 +169,8 @@ try {
                 return Fake::reply(['error' => ['message' => 'Something went wrong']], 500);
             }
             $f = formOf($o);
-            $id = 'cs_test_fixture' . str_pad((string) ++$n, 6, '0', STR_PAD_LEFT);
-            $s = ['id' => $id, 'object' => 'checkout.session', 'mode' => $f['mode'], 'status' => 'open', 'payment_status' => 'unpaid', 'livemode' => false,
+            $id = (liveCall($o) ? 'cs_live_fixture' : 'cs_test_fixture') . str_pad((string) ++$n, 6, '0', STR_PAD_LEFT);
+            $s = ['id' => $id, 'object' => 'checkout.session', 'mode' => $f['mode'], 'status' => 'open', 'payment_status' => 'unpaid', 'livemode' => liveCall($o),
                 'url' => 'https://checkout.stripe.com/c/pay/' . $id, 'metadata' => $f['metadata'] ?? [], 'amount_total' => (int) $f['line_items'][0]['price_data']['unit_amount'], 'currency' => 'usd',
                 'customer' => $f['customer'] ?? null, 'client_reference_id' => $f['client_reference_id'] ?? null];
             $sessions[$id] = $s;
@@ -205,6 +214,7 @@ try {
             $path === '/keys' => $method === Method::Delete ? 'removeKeys' : 'saveKeys',
             $path === '/test' => 'test',
             $path === '/settings' => 'settings',
+            $path === '/mode' => 'setMode',
         };
         return $answer(static fn () => $routes->{$fn}($r));
     };
@@ -228,7 +238,7 @@ try {
         $r = $request(Method::Post, '/groddle/v1/stripe/webhook', $body, $signature === null ? [] : ['stripe-signature' => $signature]);
         return $answer(static fn () => (new StripeWebhook($seams(0, $r)))->receive($r));
     };
-    $event = static fn (string $id, string $type, array $object): string => (string) json_encode(['id' => $id, 'object' => 'event', 'type' => $type, 'livemode' => false, 'data' => ['object' => $object]]);
+    $event = static fn (string $id, string $type, array $object, bool $livemode = false): string => (string) json_encode(['id' => $id, 'object' => 'event', 'type' => $type, 'livemode' => $livemode, 'data' => ['object' => $object]]);
     $nonce = static fn (int $as): string => Nonce::create($as, 'token-' . $as);
     $row = static fn (int $id): ?array => $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' WHERE id = ?', [$id]);
     $count = static fn (string $t): int => (int) $db->value('SELECT COUNT(*) FROM ' . $db->table($t));
@@ -552,6 +562,76 @@ try {
     $out['layer'] = ['booted' => Runtime::booted(), 'wpMail' => function_exists('wp_mail'), 'handoffMails' => $handoffMails];
     $logs = json_encode([$db->rows('SELECT * FROM ' . $db->table('groddle_admin_actions')), $db->rows('SELECT * FROM ' . $db->table(Supports::EVENTS)), is_file($scratch . '/php-error.log') ? (string) file_get_contents($scratch . '/php-error.log') : '']);
     $out['mailLeak'] = array_values(array_filter(array_unique(array_column($mails(), 'to')), static fn (string $to): bool => str_contains((string) $logs, $to)));
+
+    // == Live mode (Austin 2026-12-07): two sets of keys, the mode chosen in the console ==
+    $lpk = 'pk' . '_live_' . str_repeat('M', 24);
+    $lsk = 'sk' . '_live_' . str_repeat('N', 20) . 'n7777';
+    $lwh = 'whsec' . '_' . str_repeat('Z', 24) . 'z5555';
+    $admin(Method::Put, '/keys', ['publishable' => $pk, 'secret' => $sk, 'webhook' => $wh]);
+    $admin(Method::Put, '/settings', ['enabled' => true]);
+    $mailsAt = count($mails());
+    $giftsAt = $count(ContributeLedger::GIFTS);
+    // A test support left open at Checkout before the switch to live.
+    $page(ADMIN, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '1000', '_wpnonce' => $nonce(ADMIN)]);
+    $openTest = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
+    $out['modes'] = [
+        'start' => $admin(Method::Get, ''),
+        'liveNoKeys' => $admin(Method::Put, '/mode', ['mode' => 'live']),
+        'badMode' => $admin(Method::Put, '/mode', ['mode' => 'production']),
+        'testKeyInLive' => $admin(Method::Put, '/keys', ['mode' => 'live', 'publishable' => $pk, 'secret' => $lsk]),
+        'liveKeyInTest' => $admin(Method::Put, '/keys', ['mode' => 'test', 'secret' => $lsk]),
+        'livePair' => $admin(Method::Put, '/keys', ['mode' => 'live', 'publishable' => $lpk, 'secret' => $lsk]),
+    ];
+    $out['modes']['liveNoWebhook'] = $admin(Method::Put, '/mode', ['mode' => 'live']);
+    $out['modes']['stillTest'] = StripeKeys::fromSite($site)->mode();
+    $out['modes']['liveWebhook'] = $admin(Method::Put, '/keys', ['mode' => 'live', 'webhook' => $lwh]);
+    $out['modes']['testLiveConnection'] = $admin(Method::Post, '/test', ['mode' => 'live'])['body'] ?? null;
+    $out['modes']['switchOnline'] = $admin(Method::Put, '/mode', ['mode' => 'live']);
+    $out['modes']['state'] = $admin(Method::Get, '')['body'];
+    $out['modes']['removeLive'] = $admin(Method::Delete, '/keys', null, ['mode' => 'live']);
+    $out['modes']['removeLiveWebhook'] = $admin(Method::Delete, '/keys', null, ['mode' => 'live', 'only' => 'webhook']);
+    $out['modes']['log'] = array_map(static fn (array $r): array => json_decode((string) $r['detail'], true), $db->rows('SELECT detail FROM ' . $db->table('groddle_admin_actions') . " WHERE detail LIKE '%stripe_mode%' OR detail LIKE '%\"mode\":\"live\"%' ORDER BY id"));
+    $stored = (string) $site->option(StripeKeys::OPTION);
+    $out['modes']['leak'] = [
+        'liveSecretInAnswers' => str_contains(json_encode($out['modes']), substr($lsk, 8, 20)),
+        'liveWebhookInAnswers' => str_contains(json_encode($out['modes']), substr($lwh, 6, 20)),
+        'liveSecretInOption' => str_contains($stored, substr($lsk, 8, 20)),
+        'liveWebhookInOption' => str_contains($stored, substr($lwh, 6, 20)),
+        'opens' => StripeKeys::fromSite($site)->secret('live') === $lsk && StripeKeys::fromSite($site)->webhookSecret('live') === $lwh && StripeKeys::fromSite($site)->secret('test') === $sk,
+    ];
+    // Checkout in live mode: the live key, a live session, a live row; the chooser drops the test-card line.
+    $out['modes']['chooser'] = $page(0, Method::Get, DonatePages::BASE);
+    $out['modes']['checkout'] = $page(ADMIN, Method::Post, DonatePages::CHECKOUT, ['kind' => 'once', 'amount' => '2500', '_wpnonce' => $nonce(ADMIN)]);
+    $sent = $fake->sent('api.stripe.com/v1/checkout/sessions');
+    $out['modes']['checkoutLiveKey'] = liveCall(end($sent));
+    $liveRow = $db->row('SELECT * FROM ' . $db->table(Supports::TABLE) . ' ORDER BY id DESC LIMIT 1');
+    $out['modes']['liveRow'] = ['livemode' => (int) $liveRow['livemode'], 'session' => (string) $liveRow['session_id']];
+    $livePaid = ['id' => $liveRow['session_id'], 'object' => 'checkout.session', 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 2500, 'currency' => 'usd', 'payment_intent' => 'pi_fixturelive1', 'customer_details' => ['email' => 'zz-live@groddle.test'], 'metadata' => ['support_id' => (string) $liveRow['id']]];
+    $testPaid = ['id' => $openTest['session_id'], 'object' => 'checkout.session', 'status' => 'complete', 'payment_status' => 'paid', 'amount_total' => 1000, 'currency' => 'usd', 'payment_intent' => 'pi_fixturetest9', 'customer_details' => ['email' => 'zz-testlate@groddle.test'], 'metadata' => ['support_id' => (string) $openTest['id']]];
+    // The webhook, per mode: each event checked against its own mode's secret.
+    $out['modes']['webhook'] = [
+        'liveSignedTest' => $hook($b = $event('evt_fixture050', 'checkout.session.completed', $livePaid, true), StripeWebhook::sign($b, $wh, $now)),
+        'testSignedLive' => $hook($b = $event('evt_fixture051', 'checkout.session.completed', $testPaid, false), StripeWebhook::sign($b, $lwh, $now)),
+        'liveClaimFlipped' => $hook(str_replace('"livemode":true', '"livemode":false', $b = $event('evt_fixture052', 'checkout.session.completed', $livePaid, true)), StripeWebhook::sign($b, $lwh, $now)),
+        'testEventForLiveRow' => $hook($b = $event('evt_fixture053', 'checkout.session.completed', $livePaid, false), StripeWebhook::sign($b, $wh, $now)),
+        'live' => $hook($b = $event('evt_fixture054', 'checkout.session.completed', $livePaid, true), StripeWebhook::sign($b, $lwh, $now)),
+        'test' => $hook($b = $event('evt_fixture055', 'checkout.session.completed', $testPaid, false), StripeWebhook::sign($b, $wh, $now)),
+    ];
+    $out['modes']['rows'] = [
+        'live' => array_intersect_key($row((int) $liveRow['id']), array_flip(['status', 'livemode', 'paid_cents'])),
+        'test' => array_intersect_key($row((int) $openTest['id']), array_flip(['status', 'livemode', 'paid_cents', 'thanks_mailed_at'])),
+    ];
+    $out['modes']['payments'] = $db->rows('SELECT ref, cents, livemode, gift_id > 0 AS gifted FROM ' . $db->table(Supports::PAYMENTS) . " WHERE ref IN ('pi_fixturelive1', 'pi_fixturetest9') ORDER BY ref");
+    $out['modes']['newGifts'] = array_slice($db->rows('SELECT source, cents FROM ' . $db->table(ContributeLedger::GIFTS) . ' ORDER BY id'), $giftsAt);
+    $out['modes']['newMails'] = array_map(static fn (array $m): string => $m['to'], array_slice($mails(), $mailsAt));
+    // The import's owed gifts skip a test payment in live mode.
+    $out['modes']['owedInLive'] = (new Supports($db, $site, $http))->giftsOwed($now);
+    $out['modes']['console'] = $admin(Method::Get, '')['body'];
+    // Back to test: allowed at any time; then the live set can be removed.
+    $out['modes']['backToTest'] = $admin(Method::Put, '/mode', ['mode' => 'test']);
+    $out['modes']['chooserTest'] = $page(0, Method::Get, DonatePages::BASE);
+    $out['modes']['removeLiveAfter'] = $admin(Method::Delete, '/keys', null, ['mode' => 'live']);
+    $out['modes']['testKeysKept'] = StripeKeys::fromSite($site)->ready('test');
     $out['network'] = array_values(array_unique(array_map(static fn (Outbound $o): string => (string) parse_url($o->url, PHP_URL_HOST), $fake->sent())));
 } finally {
     $root2 = connect($host, $user, $pass);

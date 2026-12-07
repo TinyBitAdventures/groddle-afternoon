@@ -1,8 +1,10 @@
 /**
  * Supporting Groddle with Stripe (Austin 2026-12-05: "players that want to support Groddle directly ... donate one
- * time and also recurring support ... On Console I should be able to add Stripe test key pairs"), TEST MODE ONLY.
+ * time and also recurring support ... On Console I should be able to add Stripe test key pairs"), and live mode
+ * (Austin 2026-12-07: "I want live keys wired in this release").
  *
- * groddle-afternoon-site: src/StripeKeys.php (the keys, live keys refused, secrets sealed at rest), src/StripeApi.php
+ * groddle-afternoon-site: src/StripeKeys.php (a test set and a live set of keys and the active mode, a key of the
+ * other mode refused, live refused until its three keys are saved, secrets sealed at rest), src/StripeApi.php
  * (the few Stripe calls, through an injected client), src/Supports.php (amounts, Checkout params, the records and the
  * settling), src/StripeWebhook.php (the signed webhook, idempotent by event id), src/DonatePages.php (/contribute/
  * support/: the chooser, Checkout, thanks, cancelled, Manage support), src/AdminStripe.php + console/stripe.js (the
@@ -42,6 +44,10 @@ const SK = `sk${'_test_'}${'S'.repeat(20)}k4242`;
 const RK = `rk${'_test_'}${'R'.repeat(24)}`;
 const WH = `whsec${'_'}${'W'.repeat(24)}w9999`;
 const LIVE = [`sk${'_live_'}${'L'.repeat(24)}`, `pk${'_live_'}${'L'.repeat(24)}`, `rk${'_live_'}${'L'.repeat(24)}`];
+// A live set (Austin 2026-12-07): publishable, secret, webhook signing secret.
+const LPK = `pk${'_live_'}${'M'.repeat(24)}`;
+const LSK = `sk${'_live_'}${'N'.repeat(20)}n7777`;
+const LWH = `whsec${'_'}${'Z'.repeat(24)}z5555`;
 
 /** Runs the site's Stripe classes under plain PHP (no engine, no database) on one op. */
 function php(op, args = []) {
@@ -52,8 +58,31 @@ function php(op, args = []) {
     $in = json_decode(stream_get_contents(STDIN), true);
     $a = $in['args'];
     $out = match ($in['op']) {
-      'key' => array_map(fn ($p) => StripeKeys::checkKey($p[0], $p[1]), $a),
-      'save' => StripeKeys::checkSave($a[0], $a[1]),
+      'key' => array_map(fn ($p) => StripeKeys::checkKey($p[0], $p[1], $p[2] ?? 'test'), $a),
+      'save' => StripeKeys::checkSave($a[0], $a[1], $a[2] ?? 'test'),
+      'modes' => (function () use ($a) {
+        [$material, $tk, $lk] = $a;
+        $k = StripeKeys::fromArray([], $material);
+        $s1 = $k->saved(['publishable' => $tk[0], 'secret' => $tk[1], 'webhook' => $tk[2]], 1765000000, 'test');
+        $k1 = StripeKeys::fromArray($s1, $material);
+        $s2 = $k1->saved(['publishable' => $lk[0], 'secret' => $lk[1]], 1765000100, 'live');
+        $k2 = StripeKeys::fromArray($s2, $material);
+        $refused = $k2->withMode('live');
+        $s3 = $k2->saved(['webhook' => $lk[2]], 1765000200, 'live');
+        $k3 = StripeKeys::fromArray($s3, $material);
+        $s4 = $k3->withMode('live');
+        $k4 = StripeKeys::fromArray($s4, $material);
+        $swapped = $s4;
+        [$swapped['secret'], $swapped['live']['secret']] = [$s4['live']['secret'], $s4['secret']];
+        $k5 = StripeKeys::fromArray($swapped, $material);
+        return ['mode0' => $k1->mode(), 'missing0' => $k1->missing('live'), 'refused' => $refused, 'missing1' => $k2->missing('live'), 'mode1' => $k3->mode(),
+          'mode2' => $k4->mode(), 'ready' => [$k4->ready('test'), $k4->ready('live'), $k4->ready()], 'active' => [$k4->publishable(), $k4->secret() === $lk[1], $k4->webhookSecret() === $lk[2]],
+          'test' => [$k4->publishable('test'), $k4->secret('test') === $tk[1], $k4->webhookSecret('test') === $tk[2]], 'view' => $k4->view(),
+          'stored' => $s4, 'swappedOpens' => [$k5->secret('test'), $k5->secret('live')], 'backToTest' => StripeKeys::fromArray($k4->withMode('test'), $material)->mode(),
+          'testSetCarriesOver' => StripeKeys::fromArray(['publishable' => $tk[0], 'secret' => 'plain:' . $tk[1]], '')->ready('test')];
+      })(),
+      'claimed' => array_map(fn ($b) => StripeWebhook::claimedMode($b), $a),
+      'sameMode' => array_map(fn ($p) => [Supports::sameMode($p[0], $p[1]), Supports::liveOf($p[0], $p[1])], $a),
       'mask' => array_map(fn ($k) => StripeKeys::mask($k), $a),
       'seal' => (function () use ($a) {
         $k = StripeKeys::fromArray([], $a[0]);
@@ -93,7 +122,7 @@ function php(op, args = []) {
       'receiptRef' => array_map(fn ($r) => Supports::receiptRef($r), $a),
       'receiptUrl' => array_map(fn ($d) => Supports::receiptUrl($d), $a),
       'paid' => array_map(fn ($p) => DonatePages::paymentWords($p), $a),
-      'consts' => ['once' => [Supports::ONCE_PRESETS, Supports::ONCE_MIN, Supports::ONCE_MAX], 'month' => [Supports::MONTH_PRESETS, Supports::MONTH_MIN, Supports::MONTH_MAX], 'tolerance' => StripeWebhook::TOLERANCE, 'live' => StripeKeys::LIVE, 'copy' => DonatePages::COPY],
+      'consts' => ['once' => [Supports::ONCE_PRESETS, Supports::ONCE_MIN, Supports::ONCE_MAX], 'month' => [Supports::MONTH_PRESETS, Supports::MONTH_MIN, Supports::MONTH_MAX], 'tolerance' => StripeWebhook::TOLERANCE, 'live' => StripeKeys::LIVE, 'test' => StripeKeys::TEST, 'copy' => DonatePages::COPY],
     };
     echo json_encode($out, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);`;
   return JSON.parse(String(execFileSync(PHP, ['-r', code], { input: JSON.stringify({ op, args }) })));
@@ -103,10 +132,10 @@ function engineDir() {
   return process.env.MINN_ENGINE_DIR || join(homedir(), 'Cove/Sites/minn-engine.localhost/public/minn');
 }
 
-describe('the Stripe keys (StripeKeys): test keys only, a secret never shown again, sealed at rest', { skip: skipPure || (!existsSync(join(engineDir(), 'src/Minn/Autoloader.php')) && 'Minn Engine not found') }, () => {
-  it('refuses live keys in every box with the lane\'s message', () => {
+describe('the Stripe keys (StripeKeys): a test set and a live set, a secret never shown again, sealed at rest', { skip: skipPure || (!existsSync(join(engineDir(), 'src/Minn/Autoloader.php')) && 'Minn Engine not found') }, () => {
+  it('refuses live keys in every test box, saying where they go', () => {
     const live = php('consts').live;
-    assert.match(live, /^Live keys are not accepted yet: this site takes Stripe test keys only/);
+    assert.equal(live, 'That is a live key: paste it in the Live keys boxes.');
     const r = php('key', [['publishable', LIVE[1]], ['secret', LIVE[0]], ['secret', LIVE[2]], ['webhook', LIVE[0]]]);
     for (const x of r) assert.deepEqual(x, { error: live });
   });
@@ -152,12 +181,72 @@ describe('the Stripe keys (StripeKeys): test keys only, a secret never shown aga
     const r = php('view', [material, PK, SK, WH]);
     const text = JSON.stringify(r.view);
     assert.ok(!text.includes(SK) && !text.includes(SK.slice(8, 28)) && !text.includes(WH) && !text.includes(WH.slice(6, 26)));
-    assert.deepEqual(r.view, { ready: true, mode: 'test', publishable: 'pk_test_…PPPP', secret: 'sk_test_…4242', webhook: 'whsec_…9999', setAt: 1765000000, webhookSetAt: 1765000000, sealed: true, sealing: true, opens: true });
+    const { sets, liveMissing, ...top } = r.view;
+    assert.deepEqual(top, { ready: true, mode: 'test', publishable: 'pk_test_…PPPP', secret: 'sk_test_…4242', webhook: 'whsec_…9999', setAt: 1765000000, webhookSetAt: 1765000000, sealed: true, sealing: true, opens: true, missing: [] });
+    assert.deepEqual(sets.test, top, 'the active set is the test set');
+    assert.deepEqual([sets.live.publishable, sets.live.secret, sets.live.webhook, sets.live.ready], [null, null, null, false]);
+    assert.deepEqual(liveMissing, ['publishable', 'secret', 'webhook']);
     assert.ok(!JSON.stringify(r.stored).includes(SK.slice(8, 28)), 'the stored option holds no secret in the clear');
     assert.equal(r.secret, true);
     assert.equal(r.webhook, true);
     assert.equal(r.otherSite.opens, false, 'a changed wp-config key says the keys must be added again');
     assert.equal(r.otherSite.ready, false);
+  });
+});
+
+describe('live mode (Austin 2026-12-07: "I want live keys wired in this release"): the mode, the two sets, per-mode events', { skip: skipPure || (!existsSync(join(engineDir(), 'src/Minn/Autoloader.php')) && 'Minn Engine not found') }, () => {
+  it('a key whose prefix is not its set\'s mode is refused: live keys in the test boxes, test keys in the live boxes', () => {
+    const { live, test } = php('consts');
+    assert.equal(test, 'That is a test key: paste it in the Test keys boxes.');
+    assert.deepEqual(php('key', [['publishable', LPK, 'live'], ['secret', LSK, 'live'], ['secret', LIVE[2], 'live'], ['webhook', LWH, 'live']]), [LPK, LSK, LIVE[2], LWH]);
+    for (const x of php('key', [['publishable', PK, 'live'], ['secret', SK, 'live'], ['secret', RK, 'live']])) assert.deepEqual(x, { error: test });
+    for (const x of php('key', [['publishable', LPK, 'test'], ['secret', LSK, 'test']])) assert.deepEqual(x, { error: live });
+    const [swapped] = php('key', [['publishable', LSK, 'live']]);
+    assert.match(swapped.error, /looks like a secret key, in the wrong box\. The publishable key starts pk_live_/);
+    assert.equal(php('save', [{ publishable: LPK, secret: SK }, {}, 'live']), test, 'a save with one key of the other mode writes nothing');
+    assert.match(php('save', [{ publishable: LPK }, {}, 'live']), /Add a secret key \(sk_live_\.\.\.\) too/);
+    assert.deepEqual(php('save', [{ webhook: LWH }, { publishable: true, secret: true }, 'live']), { webhook: LWH });
+  });
+
+  it('mode selection: test by default; live refused until its publishable key, secret key and webhook secret are saved; the sets stay apart', () => {
+    const r = php('modes', ['a site secret for the test '.repeat(3), [PK, SK, WH], [LPK, LSK, LWH]]);
+    assert.equal(r.mode0, 'test');
+    assert.deepEqual(r.missing0, ['publishable', 'secret', 'webhook']);
+    assert.equal(r.refused, 'Live mode needs the live webhook signing secret saved first.', 'names what is missing');
+    assert.deepEqual(r.missing1, ['webhook']);
+    assert.equal(r.mode1, 'test', 'saving live keys does not switch the mode');
+    assert.equal(r.mode2, 'live');
+    assert.deepEqual(r.ready, [true, true, true]);
+    assert.deepEqual(r.active, [LPK, true, true], 'the active set is the live one');
+    assert.deepEqual(r.test, [PK, true, true], 'the test set is kept beside it');
+    assert.equal(r.view.mode, 'live');
+    assert.equal(r.view.publishable, 'pk_live_…MMMM');
+    assert.equal(r.view.secret, 'sk_live_…7777');
+    assert.equal(r.view.sets.test.secret, 'sk_test_…4242');
+    assert.deepEqual(r.view.liveMissing, []);
+    const text = JSON.stringify([r.view, r.stored]);
+    for (const secret of [LSK.slice(8, 28), LWH.slice(6, 26), SK.slice(8, 28)]) assert.ok(!text.includes(secret), 'no secret in the view or the option');
+    assert.equal(r.stored.mode, 'live');
+    assert.ok(r.stored.live && r.stored.publishable === PK, 'the test set stays at the top level, the live set under "live"');
+    assert.deepEqual(r.swappedOpens, ['', ''], 'a sealed test secret and a sealed live secret can\'t be swapped');
+    assert.equal(r.backToTest, 'test');
+    assert.equal(r.testSetCarriesOver, true, 'a test set saved before live mode existed still reads');
+  });
+
+  it('the webhook picks the signing secret by the mode the event claims; an object of the other mode is not a row\'s', () => {
+    assert.deepEqual(php('claimed', ['{"livemode":true}', '{"livemode":false}', '{}', 'nope', '{"livemode":"true"}']), ['live', 'test', 'test', 'test', 'test']);
+    assert.deepEqual(php('sameMode', [[{ livemode: true }, { livemode: 1 }], [{ livemode: false }, { livemode: 1 }], [{}, { livemode: 1 }], [{ livemode: true }, { livemode: 0 }], [{}, {}]]),
+      [[true, true], [false, false], [true, true], [false, true], [true, false]]);
+    const hook = site('src/StripeWebhook.php');
+    assert.match(hook, /\$secret = \$keys->webhookSecret\(\$mode\);/);
+    assert.ok(!/ignored live/.test(site('src/Supports.php')), 'live events are no longer ignored');
+  });
+
+  it('the copy no longer claims test only, and the chooser\'s test card line shows only in test mode', () => {
+    for (const f of ['src/StripeKeys.php', 'src/AdminStripe.php', 'src/DonatePages.php', 'src/StripeWebhook.php', 'src/Supports.php', 'console/stripe.js', 'readme.md']) {
+      assert.ok(!/TEST MODE|test keys only|Test keys only|not accepted yet/.test(site(f)), f);
+    }
+    assert.match(site('src/DonatePages.php'), /'test' => !\$closed && \$this->keys\(\)->mode\(\) === 'test',/);
   });
 });
 
@@ -544,7 +633,8 @@ describe('declared: tables, routes, console panel (minn.json, Extension.php, Adm
     assert.match(src, /public const RECEIPT = '\/contribute\/support\/receipt\/';/);
     assert.match(src, /#\[Route\(Method::Get, self::RECEIPT \. '\{id:\[1-9\]\[0-9\]\{0,18\}\}\/', policy: new Policy\(Access::Public\)\)\]\n    public function receipt\(Request \$request, string \$id\): Response/);
     const m = JSON.parse(site('minn.json'));
-    assert.deepEqual(m.tables.groddle_support_payments.filter((c) => !/KEY/.test(c)).map((c) => c.split(' ')[0]), ['id', 'support_id', 'ref', 'cents', 'currency', 'paid_at', 'gift_id']);
+    assert.deepEqual(m.tables.groddle_support_payments.filter((c) => !/KEY/.test(c)).map((c) => c.split(' ')[0]), ['id', 'support_id', 'ref', 'cents', 'currency', 'paid_at', 'gift_id', 'livemode'], 'livemode added at the end (2026-12-07): additive, so a rollback still runs');
+    assert.ok(m.tables.groddle_support_payments.includes('livemode tinyint(1) unsigned NOT NULL DEFAULT 0'));
     assert.ok(!/receipt|hosted_invoice/i.test(JSON.stringify(m.tables)));
     const api = site('src/StripeApi.php');
     assert.match(api, /'invoices\/' \. \$id/);
@@ -555,7 +645,7 @@ describe('declared: tables, routes, console panel (minn.json, Extension.php, Adm
   it('the console\'s routes are administrators only; the webhook is open and signed; the pages are registered', () => {
     const src = site('src/AdminStripe.php');
     const routes = [...src.matchAll(/#\[Route\(Method::(\w+), self::BASE( \. '[^']+')?, policy: new Policy\(Access::Cap, self::ADMIN\)\)\]/g)].map((m) => `${m[1]} ${m[2] ? m[2].slice(4, -1) : ''}`);
-    assert.deepEqual(routes, ['Get ', 'Put /keys', 'Delete /keys', 'Post /test', 'Put /settings']);
+    assert.deepEqual(routes, ['Get ', 'Put /keys', 'Delete /keys', 'Post /test', 'Put /mode', 'Put /settings']);
     assert.equal((src.match(/#\[Route\(/g) || []).length, routes.length);
     assert.match(src, /private const ADMIN = 'manage_options';/);
     assert.match(site('src/StripeWebhook.php'), /#\[Route\(Method::Post, self::PATH, policy: new Policy\(Access::Public\)\)\]/);
@@ -616,12 +706,28 @@ describe('the console\'s Stripe panel script (console/stripe.js)', { skip: !HAS_
     assert.match(mod.keyProblem('webhook', 'nope'), /starts whsec_/);
   });
 
+  it('live mode in the panel: per-set key checks, the mode\'s name, what live still needs, the five events', () => {
+    assert.equal(mod.keyProblem('publishable', LPK, 'live'), '');
+    assert.equal(mod.keyProblem('secret', LSK, 'live'), '');
+    assert.equal(mod.keyProblem('secret', SK, 'live'), mod.TEST);
+    assert.equal(mod.keyProblem('publishable', PK, 'live'), mod.TEST);
+    assert.equal(mod.keyProblem('secret', LSK, 'test'), mod.LIVE);
+    assert.match(mod.keyProblem('publishable', 'pk_live_short', 'live'), /starts pk_live_/);
+    assert.deepEqual([mod.modeName('live'), mod.modeName('test'), mod.modeName(undefined)], ['Live mode', 'Test mode', 'Test mode']);
+    assert.equal(mod.missingWords(['publishable', 'webhook']), 'Live mode needs the live publishable key and the live webhook signing secret saved first.');
+    assert.equal(mod.missingWords([]), '');
+    assert.deepEqual(mod.EVENTS, ['checkout.session.completed', 'checkout.session.async_payment_succeeded', 'invoice.paid', 'customer.subscription.updated', 'customer.subscription.deleted']);
+    const js = site('console/stripe.js');
+    assert.match(js, /b\.classList\.toggle\('cst-live', live\)/, 'Live in the warning tone, on the head and the supports list');
+    assert.match(site('console/stripe.css'), /\.cst-mode\.cst-live \{/);
+  });
+
   it('the CLI line, and a support as a row of words with no card detail', () => {
     assert.equal(mod.listenCommand('https://groddle.localhost/wp-json/groddle/v1/stripe/webhook'), 'stripe listen --forward-to https://groddle.localhost/wp-json/groddle/v1/stripe/webhook');
     assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 750, kind: 'month', status: 'active', cancelAtEnd: true, named: true, signedIn: true, name: 'Zz', paidCents: 1500, payments: 2 }),
-      ['2026-12-05', '$7.50', 'monthly', 'active, ends this month', 'Zz', '$15 (2)'], 'no named column (Austin 2026-12-06)');
-    assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 500, kind: 'once', status: 'open', signedIn: false, paidCents: 0, payments: 0 }),
-      ['2026-12-05', '$5', 'one time', 'at Checkout', 'not signed in', '']);
+      ['2026-12-05', 'test', '$7.50', 'monthly', 'active, ends this month', 'Zz', '$15 (2)'], 'no named column (Austin 2026-12-06)');
+    assert.deepEqual(mod.supportCells({ created: '2026-12-05 10:00:00', cents: 500, kind: 'once', status: 'open', signedIn: false, paidCents: 0, payments: 0, live: true }),
+      ['2026-12-05', 'live', '$5', 'one time', 'at Checkout', 'not signed in', '']);
   });
 
   it('the ledger in words: automatic, and waiting for the import before it is in the database', () => {
@@ -690,7 +796,7 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.equal(r.before.state.enabled, false, 'the switch is off by default');
     assert.equal(r.before.onWithoutKeys.enabled, true);
     assert.equal(r.before.onWithoutKeys.offered, false);
-    assert.match(r.before.onWithoutKeys.text, /waits for a publishable and a secret key/);
+    assert.match(r.before.onWithoutKeys.text, /waits for a test publishable and secret key/);
     assert.equal(r.before.chooserOnWithoutKeys, 404, 'the switch alone opens nothing');
   });
 
@@ -706,7 +812,7 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
 
   it('the console refuses live keys and a lone publishable key, saves a test pair, and never sends a secret back', () => {
     for (const x of r.keys.live) assert.deepEqual([x.status, x.code], [400, 'groddle_stripe_invalid']);
-    assert.match(r.keys.live[0].message, /^Live keys are not accepted yet/);
+    assert.equal(r.keys.live[0].message, 'That is a live key: paste it in the Live keys boxes.');
     assert.equal(r.keys.swapped.status, 400);
     assert.equal(r.keys.alone.status, 400);
     assert.equal(r.keys.save.status, 200);
@@ -769,7 +875,7 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
     assert.deepEqual([r.webhook.tampered.status, r.webhook.tampered.body.outcome], [400, 'bad signature']);
     assert.deepEqual([r.webhook.noHeader.status, r.webhook.noHeader.body.outcome], [400, 'no signature']);
     assert.equal(r.webhook.otherType.body.outcome, 'ignored');
-    assert.equal(r.webhook.live.body.outcome, 'ignored live');
+    assert.deepEqual([r.webhook.live.status, r.webhook.live.body.outcome], [503, 'not configured'], 'a live event is checked against the live signing secret, not saved yet');
     assert.equal(r.webhook.notOurs.body.outcome, 'unknown');
     assert.equal(r.webhook.sameIntent.body.outcome, 'unchanged', 'the same payment under another event is not counted again');
     assert.deepEqual([r.webhook.row.status, r.webhook.row.payment_intent, r.webhook.row.paid_cents, r.webhook.row.payments], ['paid', 'pi_fixture0001', 500, 1]);
@@ -956,10 +1062,68 @@ describe('the whole flow in a throwaway database, Stripe faked (tests/fixtures/s
   it('the console lists supports with the dashboard link and never a card detail', () => {
     const s = r.console.supports;
     assert.ok(s.length >= 10);
-    assert.deepEqual(Object.keys(s[0]).sort(), ['cancelAtEnd', 'cents', 'created', 'dashboard', 'id', 'kind', 'name', 'paidCents', 'payments', 'signedIn', 'status']);
+    assert.deepEqual(Object.keys(s[0]).sort(), ['cancelAtEnd', 'cents', 'created', 'dashboard', 'id', 'kind', 'live', 'name', 'paidCents', 'payments', 'signedIn', 'status']);
     const monthly = s.find((x) => x.kind === 'month');
     assert.equal(monthly.dashboard, 'https://dashboard.stripe.com/test/subscriptions/sub_fixture0001');
     assert.equal(s.find((x) => !x.signedIn).name, '', 'a visitor has no name');
+  });
+
+  it('live mode: refused without its three keys (naming them), a key of the other mode refused, never a secret back', () => {
+    const m = r.modes;
+    assert.equal(m.start.body.mode, 'test', 'test by default');
+    assert.deepEqual([m.liveNoKeys.status, m.liveNoKeys.message], [400, 'Live mode needs the live publishable key, the live secret key and the live webhook signing secret saved first.']);
+    assert.equal(m.badMode.status, 400);
+    assert.deepEqual([m.testKeyInLive.status, m.testKeyInLive.message], [400, 'That is a test key: paste it in the Test keys boxes.']);
+    assert.deepEqual([m.liveKeyInTest.status, m.liveKeyInTest.message], [400, 'That is a live key: paste it in the Live keys boxes.']);
+    assert.equal(m.livePair.status, 200);
+    assert.deepEqual([m.liveNoWebhook.status, m.liveNoWebhook.message], [400, 'Live mode needs the live webhook signing secret saved first.']);
+    assert.equal(m.stillTest, 'test');
+    assert.deepEqual([m.testLiveConnection.ok, m.testLiveConnection.text], [true, 'Connected to Stripe in live mode.']);
+    assert.equal(m.switchOnline.status, 200);
+    assert.match(m.switchOnline.body.text, /^Live mode: Checkout now takes real payments/);
+    assert.deepEqual([m.state.mode, m.state.keys.mode, m.state.keys.publishable, m.state.keys.secret, m.state.keys.webhook, m.state.offered], ['live', 'live', 'pk_live_…MMMM', 'sk_live_…7777', 'whsec_…5555', true]);
+    assert.equal(m.state.keys.sets.test.secret, 'sk_test_…4242');
+    assert.deepEqual([m.removeLive.status, m.removeLiveWebhook.status], [400, 400], 'live keys stay while live mode is on');
+    assert.deepEqual(m.leak, { liveSecretInAnswers: false, liveWebhookInAnswers: false, liveSecretInOption: false, liveWebhookInOption: false, opens: true });
+    assert.ok(m.log.some((x) => x.op === 'stripe_mode' && x.mode === 'live'));
+    assert.ok(m.log.some((x) => x.op === 'stripe_keys' && x.mode === 'live' && x.keys.secret === 'sk_live_…7777'), 'the log names the set and masks only');
+  });
+
+  it('live mode: Checkout with the live key makes a live support; the chooser drops the test card line', () => {
+    const m = r.modes;
+    assert.equal(m.chooser.status, 200);
+    assert.ok(!/Test mode: payments go to Stripe/.test(m.chooser.html), 'no test card in live mode');
+    assert.equal(m.checkout.status, 303);
+    assert.match(m.checkout.headers.Location, /^https:\/\/checkout\.stripe\.com\/c\/pay\/cs_live_/);
+    assert.equal(m.checkoutLiveKey, true);
+    assert.equal(m.liveRow.livemode, 1, 'the support row is marked live');
+    assert.match(html(m.chooserTest), /Test mode: payments go to Stripe/, 'back in test mode, the line is back');
+  });
+
+  it('webhook verification per mode: each event against its own mode\'s secret, the claim inside the signature', () => {
+    const w = r.modes.webhook;
+    assert.deepEqual([w.liveSignedTest.status, w.liveSignedTest.body.outcome], [400, 'bad signature'], 'a live event signed with the test secret');
+    assert.deepEqual([w.testSignedLive.status, w.testSignedLive.body.outcome], [400, 'bad signature'], 'a test event signed with the live secret');
+    assert.deepEqual([w.liveClaimFlipped.status, w.liveClaimFlipped.body.outcome], [400, 'bad signature'], 'flipping livemode breaks the signature');
+    assert.deepEqual([w.testEventForLiveRow.status, w.testEventForLiveRow.body.outcome], [200, 'unknown'], 'a test event can\'t settle a live support');
+    assert.deepEqual([w.live.status, w.live.body.outcome], [200, 'paid']);
+    assert.deepEqual([w.test.status, w.test.body.outcome], [200, 'paid'], 'a test support left open still settles after the switch to live');
+  });
+
+  it('live-only ledger gifts: in live mode a live payment is a gift and gets its thanks; a test payment never reaches the ledger and sends nothing', () => {
+    const m = r.modes;
+    assert.deepEqual(m.rows.live, { status: 'paid', livemode: 1, paid_cents: 2500 });
+    assert.deepEqual({ ...m.rows.test, thanks_mailed_at: m.rows.test.thanks_mailed_at === null }, { status: 'paid', livemode: 0, paid_cents: 1000, thanks_mailed_at: true });
+    assert.deepEqual(m.payments, [{ ref: 'pi_fixturelive1', cents: 2500, livemode: 1, gifted: 1 }, { ref: 'pi_fixturetest9', cents: 1000, livemode: 0, gifted: 0 }]);
+    assert.deepEqual(m.newGifts, [{ source: 'Stripe (one time)', cents: 2500 }], 'one gift: the live payment');
+    assert.deepEqual(m.newMails, ['zz-live@groddle.test'], 'thanks for the live support only');
+    assert.equal(m.owedInLive, 0, 'the import\'s owed gifts skip the test payment in live mode');
+    const live = m.console.supports.find((x) => x.live);
+    assert.equal(live.dashboard.startsWith('https://dashboard.stripe.com/payments/'), true, 'a live row links to the live dashboard');
+    assert.equal(m.console.supports.filter((x) => x.live).length, 1);
+    assert.equal(m.backToTest.status, 200);
+    assert.equal(m.removeLiveAfter.status, 200, 'the live set can go once back in test mode');
+    assert.equal(m.testKeysKept, true);
   });
 
   it('removing the webhook secret stops the webhook; removing every key closes the chooser', () => {
