@@ -21,6 +21,21 @@ the render and the file's sha256. --check decodes each shipped file and compares
 during each scene frame with the render (when Java, FFDec and glitch-items are on this machine) or
 with the recorded alpha boxes (otherwise): a file cut from the wrong cells, or drawn over its own
 earlier frames (the trails the first files had, #530), fails either way.
+
+Sharp copies (lane bearanim1206, Austin 2026-12-06 on a 2x Mac: Anthropomorphize "looks like it could
+be upscaled"). The emotes are drawn bigger than FIT: Anthropomorphize scales the box by 1.18
+(style.css .emotional-bear-fx.is-anthropomorphize; GSJS sends it as a window_overlay at 50%, the
+others at 25%) and the online target's overlay is min(46vw, 260px) wide (player-verbs-mp-feature),
+so up to 260 css px, 520 device px on a 2x screen from a 219 px file. Each emote also ships as
+<stem>@3x.webp: the same scene at HIRES times the zoom, cropped to its own alpha union (inside HIRES
+times FIT, a few px of antialiasing aside): about 660 px, more than the 520 a 2x screen needs at 260
+css px, and 1.2 device px for each of its own on a 3x phone (Austin 2026-12-06 chose 3x over 4x for the
+download: the four @4x files were 11.5 MB). js/emotional-bear.js emotionalBearAnimationUrl picks it
+when the 1x file would be stretched (ART_SLACK). The four pack
+icon states (iconic_plain, iconic_kiss, iconic_moon, iconic_moon_kiss, the SWF's first scenes;
+the 1x files are Tiny Speck's OGA PNGs) get iconic_<state>@3x.webp from the same SWF through
+tools/icon-hires/hires.py (render, aspect and diff checks, placed on a canvas exactly 3x the 1x),
+routed by js/icon-hires.js hiresIconUrl.
 """
 import hashlib
 import json
@@ -44,6 +59,13 @@ ALPHA_MIN = 16
 BOX_SLACK = 2
 # Mean absolute difference (0-255, premultiplied RGBA) a shipped frame may have from its render.
 MAD_MAX = 6.0
+# The sharp copy's scale (Austin 2026-12-06: 3x, not 4x): 260 css px (the largest the game draws an
+# emote) x 2 device px / 220 = 2.4, with room to spare; a 3x phone gets 1.2 device px per file px.
+HIRES = 3
+# Pixels the @3x copy may spill past HIRES x FIT (antialiasing at the larger zoom).
+HIRES_SLACK = 4
+# The pack icon states: emotional_bear.swf scenes iconic_<state> (frames 1, 3, 4, 5).
+ICON_STATES = ('plain', 'kiss', 'moon', 'moon_kiss')
 # state -> (file stem, overlay ms): items/emotional_bear.js announce_vp_overlay durations.
 EMOTES = {
     'hug': ('hug', 5000),
@@ -78,6 +100,14 @@ def can_render():
 
 def out_path(stem):
     return os.path.join(SPIKE, 'public', 'assets', 'sprites', 'emotional-bear', f'{stem}.webp')
+
+
+def hires_path(stem):
+    return out_path(f'{stem}@{HIRES}x')
+
+
+def icon_path(state, x3=False):
+    return out_path(f'iconic_{state}' + ('@3x' if x3 else ''))
 
 
 def scenes(swf):
@@ -138,23 +168,23 @@ def padded(work):
     return src, swf
 
 
-def cut(swf, state, first, last, work, zoom=None):
-    """The scene's frames at the zoom that fits FIT (or `zoom`), cropped to their union."""
+def cut(swf, state, first, last, work, zoom=None, fit=FIT):
+    """The scene's frames at the zoom that fits `fit` (or at `zoom`), cropped to their union."""
     fixed = zoom is not None
     if not fixed:
         b = union([box(f, 0) for f in render(swf, first, last, 1.0, work)])
-        zoom = round(min(FIT[0] / (b[2] - b[0]), FIT[1] / (b[3] - b[1])), 6)
+        zoom = round(min(fit[0] / (b[2] - b[0]), fit[1] / (b[3] - b[1])), 6)
     for _ in range(6):
         frames = render(swf, first, last, zoom, work)
         crop = union([box(f, 0) for f in frames])
         w, h = crop[2] - crop[0], crop[3] - crop[1]
-        if w <= FIT[0] and h <= FIT[1]:
+        if w <= fit[0] and h <= fit[1]:
             return zoom, crop, [f.crop(crop) for f in frames]
         if fixed:
             break
         # Antialiasing spills a pixel past the zoomed box: draw a little smaller.
-        zoom = round(zoom * min(FIT[0] / w, FIT[1] / h) * 0.999, 6)
-    raise SystemExit(f'{state}: {w} x {h} at zoom {zoom:.6f} does not fit {FIT[0]} x {FIT[1]}')
+        zoom = round(zoom * min(fit[0] / w, fit[1] / h) * 0.999, 6)
+    raise SystemExit(f'{state}: {w} x {h} at zoom {zoom:.6f} does not fit {fit[0]} x {fit[1]}')
 
 
 def premul(img):
@@ -204,7 +234,8 @@ def sha(path):
     return hashlib.sha256(open(path, 'rb').read()).hexdigest()
 
 
-def build(work):
+def build(work, fresh=False):
+    """Writes the emotes, their @3x copies and the 3x icons; a 1x emote bears.json describes is kept unless `fresh`."""
     src, swf = padded(work)
     table = scenes(src)
     meta = {
@@ -214,11 +245,20 @@ def build(work):
                  'rate) and stopped on the last (empty) frame, which holds until overlayMs; boxes: each rendered frame\'s alpha box.',
         'swf': SWF_REL, 'swfSha256': sha(src), 'fit': list(FIT), 'quality': QUALITY, 'emotes': {},
     }
+    old = json.load(open(META)).get('emotes', {}) if os.path.exists(META) and not fresh else {}
     for state, (stem, overlay) in EMOTES.items():
         first, last = table[state]
+        dst = out_path(stem)
+        was = old.get(state)
+        if was and was.get('frames') == [first, last] and os.path.exists(dst) and sha(dst) == was.get('sha256'):
+            # The shipped 1x file is kept byte for byte (another libwebp encodes the same frames differently).
+            meta['emotes'][state] = {k: v for k, v in was.items() if k != 'hires'}
+            zoom = was['zoom']
+            print(f'{dst}: kept')
+            meta['emotes'][state]['hires'] = build_hires(swf, state, stem, first, last, zoom, overlay, work)
+            continue
         zoom, crop, frames = cut(swf, state, first, last, work)
         durs = durations(overlay, len(frames))
-        dst = out_path(stem)
         encode(frames, durs, dst)
         meta['emotes'][state] = {
             'file': os.path.relpath(dst, os.path.join(SPIKE, 'public')), 'scene': state, 'frames': [first, last], 'count': len(frames),
@@ -226,8 +266,56 @@ def build(work):
             'boxes': [list(b) if b else None for b in (box(f) for f in frames)], 'sha256': sha(dst),
         }
         print(f'{dst}: {len(frames)} frames of {frames[0].size[0]}x{frames[0].size[1]} at zoom {zoom:.4f}, {os.path.getsize(dst)} bytes')
+        meta['emotes'][state]['hires'] = build_hires(swf, state, stem, first, last, zoom, overlay, work)
+    meta['hires'] = HIRES
+    meta['icons'] = build_icons(work)
     write_meta(meta)
     return len(EMOTES)
+
+
+def build_hires(swf, state, stem, first, last, zoom, overlay, work):
+    """<stem>@3x.webp: the scene at HIRES x the 1x zoom, cropped to its own union (inside HIRES x FIT)."""
+    fit = hires_fit()
+    zoom4, crop, frames = cut(swf, state, first, last, work, zoom=round(zoom * HIRES, 6), fit=fit)
+    dst = hires_path(stem)
+    encode(frames, durations(overlay, len(frames)), dst)
+    print(f'{dst}: {len(frames)} frames of {frames[0].size[0]}x{frames[0].size[1]} at zoom {zoom4:.4f}, {os.path.getsize(dst)} bytes')
+    return {'file': os.path.relpath(dst, os.path.join(SPIKE, 'public')), 'zoom': zoom4, 'crop': list(crop), 'size': list(frames[0].size),
+            'boxes': [list(b) if b else None for b in (box(f) for f in frames)], 'sha256': sha(dst)}
+
+
+def hires_fit():
+    return (FIT[0] * HIRES + HIRES_SLACK, FIT[1] * HIRES + HIRES_SLACK)
+
+
+def icon_plan(work):
+    """tools/icon-hires plan for the four pack icon states, checked against the shipped 1x files."""
+    plan = {f'emotional_bear_iconic_{s}': {'swf': os.path.join(items_dir(), SWF_REL), 'frame': f'iconic_{s}', 'oga': icon_path(s)}
+            for s in ICON_STATES}
+    path = os.path.join(work, 'bear-icons-plan.json')
+    json.dump(plan, open(path, 'w'), indent=1)
+    return path
+
+
+def build_icons(work):
+    """iconic_<state>@3x.webp by tools/icon-hires/hires.py (dry run into work/icons/hi, then copied here)."""
+    sys.path.insert(0, os.path.join(TOOLS, 'icon-hires'))
+    import hires  # noqa: E402
+    icons = os.path.join(work, 'icons')
+    hires.run(icon_plan(work), icons, False, None)
+    report = json.load(open(os.path.join(icons, 'report.json')))
+    out = {}
+    for s in ICON_STATES:
+        rep = report.get(f'emotional_bear_iconic_{s}') or {}
+        if not rep.get('ok'):
+            raise SystemExit(f'iconic_{s}: {rep.get("why", "not rendered")}')
+        dst = icon_path(s, True)
+        shutil.copyfile(rep['out'], dst)
+        from PIL import Image
+        out[s] = {'file': os.path.relpath(dst, os.path.join(SPIKE, 'public')), 'scene': f'iconic_{s}', 'size': list(Image.open(dst).size),
+                  'diff': rep.get('diff'), 'sha256': sha(dst)}
+        print(f'{dst}: {out[s]["size"][0]}x{out[s]["size"][1]}, diff {rep.get("diff")}')
+    return out
 
 
 def write_meta(meta):
@@ -239,7 +327,7 @@ def write_meta(meta):
 
 def check(work):
     """Problems with the shipped emotes (empty when current), and whether the render was compared."""
-    from PIL import Image  # noqa: F401
+    from PIL import Image
     stale = []
     if not os.path.exists(META):
         return ['bears.json is missing'], False
@@ -252,44 +340,71 @@ def check(work):
         table = scenes(src)
     if set(meta['emotes']) != set(EMOTES):
         stale.append('bears.json does not list hug, high_5, moon and kiss')
+    if meta.get('hires') != HIRES:
+        stale.append(f'bears.json was built for @{meta.get("hires")}x copies, not @{HIRES}x')
     for state, (stem, overlay) in EMOTES.items():
         e = meta['emotes'].get(state)
         if not e:
             continue
-        path = out_path(stem)
-        if not os.path.exists(path):
-            stale.append(f'{stem}.webp is missing')
-            continue
-        if sha(path) != e['sha256']:
-            stale.append(f'bears.json does not describe {stem}.webp')
         count = e['frames'][1] - e['frames'][0] + 1
         if e['count'] != count or len(e['boxes']) != count or e['overlayMs'] != overlay or e.get('fps') != FPS:
             stale.append(f'{stem}: bears.json frames or overlay time are wrong')
             continue
-        durs = durations(overlay, count)
-        got, total, size, loop = shown(path, durs)
-        if total != overlay or list(size) != e['size'] or loop != 1:
-            stale.append(f'{stem}.webp: {total} ms, {size[0]} x {size[1]}, loop {loop}; want {overlay} ms, {e["size"]}, loop 1')
+        if rendering and tuple(table.get(state, ())) != tuple(e['frames']):
+            stale.append(f'{stem}: the SWF\'s {state} scene is {table.get(state)}, not {e["frames"]}')
             continue
-        if rendering:
-            if tuple(table.get(state, ())) != tuple(e['frames']):
-                stale.append(f'{stem}: the SWF\'s {state} scene is {table.get(state)}, not {e["frames"]}')
-                continue
-            _, crop, frames = cut(swf, state, *e['frames'], work, zoom=e['zoom'])
-            if list(crop) != e['crop']:
-                stale.append(f'{stem}: the render crops to {crop}, bears.json says {e["crop"]}')
-                continue
-            bad = [k for k, (g, s) in enumerate(zip(got, frames)) if mad(g, s) > MAD_MAX]
-            if bad:
-                stale.append(f'{stem}.webp: frames {bad[:8]} are not the SWF\'s {state} scene')
-            want = [box(f) for f in frames]
-        else:
-            want = [tuple(b) if b else None for b in e['boxes']]
-        off = []
-        for k, (g, w) in enumerate(zip(got, want)):
-            b = box(g)
-            if (b is None) != (w is None) or (b and any(abs(x - y) > BOX_SLACK for x, y in zip(b, w))):
-                off.append(k)
-        if off:
-            stale.append(f'{stem}.webp: frames {off[:8]} do not draw where the scene does (mis-cut or drawn over earlier frames)')
+        hi = e.get('hires') or {}
+        if not hi:
+            stale.append(f'{stem}: bears.json has no @{HIRES}x copy')
+        elif round(e['zoom'] * HIRES, 6) != hi.get('zoom'):
+            stale.append(f'{stem}@{HIRES}x: zoom {hi.get("zoom")} is not {HIRES} x {e["zoom"]}')
+        elif hi['size'][0] > hires_fit()[0] or hi['size'][1] > hires_fit()[1] or hi['size'][0] < e['size'][0] * (HIRES - 0.1):
+            stale.append(f'{stem}@{HIRES}x: {hi["size"]} is not about {HIRES} x {e["size"]} inside {HIRES} x {FIT}')
+        for path, entry, fit, label in ((out_path(stem), e, FIT, stem), (hires_path(stem), hi, hires_fit(), f'{stem}@{HIRES}x')):
+            if entry:
+                stale += check_file(path, entry, state, overlay, e['frames'], fit, label, rendering and swf, work)
+    icons = meta.get('icons') or {}
+    for state in ICON_STATES:
+        ic, path, one = icons.get(state), icon_path(state, True), icon_path(state)
+        if not ic or not os.path.exists(path):
+            stale.append(f'iconic_{state}@3x.webp is missing')
+            continue
+        if sha(path) != ic['sha256']:
+            stale.append(f'bears.json does not describe iconic_{state}@3x.webp')
+        w, h = Image.open(one).size
+        if list(Image.open(path).size) != [w * 3, h * 3]:
+            stale.append(f'iconic_{state}@3x.webp is not 3 x the {w} x {h} icon')
     return stale, rendering
+
+
+def check_file(path, e, state, overlay, span, fit, label, swf, work):
+    """Problems with one shipped emote file against its bears.json entry (and a fresh render when swf is given)."""
+    stale, count = [], span[1] - span[0] + 1
+    if not os.path.exists(path):
+        return [f'{label}.webp is missing']
+    if sha(path) != e['sha256']:
+        stale.append(f'bears.json does not describe {label}.webp')
+    if len(e['boxes']) != count:
+        return stale + [f'{label}: bears.json lists {len(e["boxes"])} frames, not {count}']
+    durs = durations(overlay, count)
+    got, total, size, loop = shown(path, durs)
+    if total != overlay or list(size) != e['size'] or loop != 1:
+        return stale + [f'{label}.webp: {total} ms, {size[0]} x {size[1]}, loop {loop}; want {overlay} ms, {e["size"]}, loop 1']
+    if swf:
+        _, crop, frames = cut(swf, state, *span, work, zoom=e['zoom'], fit=fit)
+        if list(crop) != e['crop']:
+            return stale + [f'{label}: the render crops to {crop}, bears.json says {e["crop"]}']
+        bad = [k for k, (g, s) in enumerate(zip(got, frames)) if mad(g, s) > MAD_MAX]
+        if bad:
+            stale.append(f'{label}.webp: frames {bad[:8]} are not the SWF\'s {state} scene')
+        want = [box(f) for f in frames]
+    else:
+        want = [tuple(b) if b else None for b in e['boxes']]
+    off = []
+    for k, (g, w) in enumerate(zip(got, want)):
+        b = box(g)
+        if (b is None) != (w is None) or (b and any(abs(x - y) > BOX_SLACK for x, y in zip(b, w))):
+            off.append(k)
+    if off:
+        stale.append(f'{label}.webp: frames {off[:8]} do not draw where the scene does (mis-cut or drawn over earlier frames)')
+    return stale

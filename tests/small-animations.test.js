@@ -125,7 +125,9 @@ describe('the Plank swings for the player who is splanked', () => {
   it('the overlay shows it, not the still icon; the builder is current', () => {
     const src = read('js/features/player-verbs-mp-feature.js');
     assert.match(src, /export const SPLANK_ART = 'assets\/sprites\/emotes\/plank\.webp';/);
-    assert.match(src, /const src = `\$\{splank \? SPLANK_ART : `assets\/sprites\/emotional-bear\/\$\{overlay\.anim\}\.webp`\}\?play=\$\{Date\.now\(\)\}`;/);
+    // The bear's emotes by drawn size (1x or @4x, tests/bear-anim-sharp.test.js), the Plank's own file.
+    assert.match(src, /const art = \(\) => \(splank \? SPLANK_ART : emotionalBearAnimationUrl\(overlay\.anim, /);
+    assert.match(src, /img\.src = `\$\{art\(\)\}\?play=\$\{Date\.now\(\)\}`;/);
     assert.doesNotMatch(src, /icons\/plank@3x\.webp/);
     assert.doesNotMatch(src, /pverb-splank/);
     let out;
