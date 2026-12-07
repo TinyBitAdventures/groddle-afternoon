@@ -1,32 +1,25 @@
 /**
- * Today's treehouse listing (ours; Austin 2026-12-06: "Daily listings that each sell once", "A few lots are
- * listed each day (about 3 to 8, a constant), and a sold lot leaves the listing for everyone. Only a listed lot
- * can be bought."). Glitch listed every house for sale on its Realty web page (no listing item, no daily pick);
- * the daily pick is the remake's own (inventions: treehouse-daily-listing). PURE.
+ * The treehouse listing (ours). Austin 2026-12-07: "Let's just remove a limit to how many treehouses are sold": every
+ * treehouse lot nobody holds is for sale, in every block, at all times. (2026-12-06 to 12-07 a daily pick listed 3 to 8
+ * lots a Groddle day; that pick and its count are gone.) Glitch listed every house for sale on its Realty web page;
+ * buying here still takes today's Groddle Gazette (js/gazette.js), which prints this listing. PURE.
  *
  * The same rule runs in two places, so it is written out exactly (the realtime server's
- * groddle-afternoon-server treehouse_listing.go decides it online with seed "groddle-online"; a solo game here
- * with "groddle-solo", its own world):
+ * groddle-afternoon-server treehouse_listing.go decides it online; a solo game here, its own world):
  * - the Groddle day D = floor((ms - 1238562000000) / 14400000) (js/game-day.js: four real hours);
- * - fnv(s): FNV-1a 32 over the UTF-8 bytes;
- * - N(D) = LIST_MIN + fnv(seed + "|count|" + D) % (LIST_MAX - LIST_MIN + 1): 3 to 8 lots a day;
- * - every treehouse lot ranked by fnv(seed + "|" + D + "|" + street + "|" + lot), ties by street then lot;
- * - eligible: a lot nobody holds, or one bought during day D (sold today);
- * - the listing: the first N eligible lots in rank order, each "sold" once someone holds it (it has left the
- *   listing) and "listed" (for sale) until then. Only a listed lot may be bought.
+ * - every treehouse lot in order, street then lot;
+ * - "listed" (for sale): every lot nobody holds;
+ * - "sold": every lot claimed during day D (the Gazette prints today's sales), the rest held from before not shown.
+ * The frame keeps the daily pick's shape ({ day, listed, sold, endsIn }) so older clients read it unchanged.
  */
 
-import { TREEHOUSE_LOTS } from './treehouse.js?v=a46b9cf4';
+import { TREEHOUSE_LOTS } from './treehouse.js?v=e897486d';
 
 /** js/game-day.js GAME_EPOCH_MS and GAME_DAY_MS (the realtime server's objects.go gameEpochMs, gameDayMs). */
 export const LISTING_EPOCH_MS = 1_238_562_000_000;
 export const LISTING_DAY_MS = 14_400_000;
 
-/** How many lots a day lists, at least and at most (Austin: "about 3 to 8, a constant"). */
-export const LIST_MIN = 3;
-export const LIST_MAX = 8;
-
-/** Whose world: the realtime server's for everyone online, the solo game's own. */
+/** Whose world: the realtime server's for everyone online, the solo game's own (the Gazette's spot, js/gazette.js). */
 export const LISTING_SEEDS = Object.freeze({ online: 'groddle-online', solo: 'groddle-solo' });
 
 /** FNV-1a 32 over a string's UTF-8 bytes, unsigned. PURE. */
@@ -45,30 +38,23 @@ export const listingDay = (ms = Date.now()) => Math.floor((Number(ms) - LISTING_
 /** When a day ends (ms). PURE. */
 export const listingDayEnds = (day) => LISTING_EPOCH_MS + (Number(day) + 1) * LISTING_DAY_MS;
 
-/** How many lots day `day` lists. PURE. */
-export function listingCount(day, seed = LISTING_SEEDS.solo) {
-  return LIST_MIN + (fnv1a(`${seed}|count|${day}`) % (LIST_MAX - LIST_MIN + 1));
-}
-
 const key = (street, lot) => `${String(street).slice(1)}#${lot}`;
+
+const byStreetLot = (a, b) => (a.street < b.street ? -1 : a.street > b.street ? 1 : 0) || a.lot - b.lot;
 
 /**
  * The day's listing. `held`: Map or object of "street#lot" (street without its first letter) -> the Groddle day it
  * was bought on (any value but a number of today counts as held from before), or use heldKey(). `lots`: every
- * treehouse lot ({ street, lot }). Returns { day, listed: [{ street, lot }], sold: [{ street, lot }], endsAt }.
- * PURE.
+ * treehouse lot ({ street, lot }). Returns { day, listed: [{ street, lot }], sold: [{ street, lot }], endsAt }:
+ * listed every lot nobody holds, sold every lot bought on `day`, both by street then lot. `seed` is accepted and
+ * unused (the daily pick's). PURE.
  */
-export function treehouseListing({ day, seed = LISTING_SEEDS.solo, held = new Map(), lots = TREEHOUSE_LOTS } = {}) {
+export function treehouseListing({ day, held = new Map(), lots = TREEHOUSE_LOTS } = {}) {
   const get = (s, l) => (held instanceof Map ? held.get(key(s, l)) : held?.[key(s, l)]);
   const has = (s, l) => (held instanceof Map ? held.has(key(s, l)) : Object.hasOwn(held || {}, key(s, l)));
-  const ranked = lots
-    .map((l) => ({ street: l.street, lot: l.lot, rank: fnv1a(`${seed}|${day}|${l.street}|${l.lot}`) }))
-    .sort((a, b) => a.rank - b.rank || (a.street < b.street ? -1 : a.street > b.street ? 1 : 0) || a.lot - b.lot);
-  const n = listingCount(day, seed);
   const listed = [];
   const sold = [];
-  for (const l of ranked) {
-    if (listed.length + sold.length >= n) break;
+  for (const l of [...lots].sort(byStreetLot)) {
     if (!has(l.street, l.lot)) listed.push({ street: l.street, lot: l.lot });
     else if (get(l.street, l.lot) === day) sold.push({ street: l.street, lot: l.lot });
   }

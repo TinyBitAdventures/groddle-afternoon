@@ -116,7 +116,7 @@ import {
   lotPrice,
   sellBack,
 } from '../quarter.js?v=0a6828f8';
-import { isTreehouseBlock } from '../treehouse.js?v=a46b9cf4';
+import { isTreehouseBlock } from '../treehouse.js?v=e897486d';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';

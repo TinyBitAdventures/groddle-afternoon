@@ -57,7 +57,9 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
       ['doon-way-treehouses', 'treehouse'],
       ['gregarious-towers', 'tower'], ['sabudana-drama-towers', 'tower'],
     ], 'quarters first, then Doon Way Treehouses (Austin 2026-12-06), then towers, by name');
-    assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.lots.length]), [['GTRDW1100BLOCK1', 7]], 'its seven lots');
+    // Austin 2026-12-07: two more blocks of seven, in a row after the 1100 (unchanged).
+    assert.deepEqual(byId['doon-way-treehouses'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GTRDW1100BLOCK1', '1100 block', 7], ['GTRDW1200BLOCK1', '1200 block', 7], ['GTRDW1300BLOCK1', '1300 block', 7]], 'three blocks of seven');
+    assert.deepEqual(byId['doon-way-treehouses'].parts[0].lots.map((l) => [l.lot, l.sprite]), [[1105, 'door_asset_treehouse_01'], [1115, 'door_asset_treehouse_04'], [1125, 'door_asset_treehouse_02'], [1135, 'door_asset_treehouse_05'], [1145, 'door_asset_treehouse_03'], [1155, 'door_asset_treehouse_06'], [1165, 'door_asset_treehouse_01']], 'the 1100 block as it was');
     assert.deepEqual(byId['marylpole-mount-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRMM1100BLOCK1', '1100 block', 10], ['GQRMM1200BLOCK1', '1200 block', 10]]);
     assert.deepEqual(byId['marylpole-mount-quarter'].parts[0].lots.map((l) => l.lot), [1105, 1115, 1125, 1135, 1145, 1155, 1165, 1175, 1185, 1195], 'left to right along the street');
     assert.equal(byId['marylpole-mount-quarter'].parts[0].lots[0].sprite, 'door_asset_house_medium_03', 'the lot\'s own house art');
@@ -210,7 +212,7 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
     assert.match(html, /For sale<\/li>/, 'the key no longer says free');
     assert.doesNotMatch(html, /For sale \(free\)/);
     const places = php('echo json_encode($places);');
-    for (const a of places.areas) for (const p of a.parts) for (const l of p.lots) assert.equal(l.price, a.kind === 'tower' ? 1500 : a.kind === 'treehouse' ? 0 : 4000, `${p.street} ${l.lot}`); // a treehouse's sale is the Gazette's
+    for (const a of places.areas) for (const p of a.parts) for (const l of p.lots) assert.equal(l.price, a.kind === 'tower' ? 1500 : a.kind === 'treehouse' ? 2000 : 4000, `${p.street} ${l.lot}`); // a treehouse nobody holds is for sale too (2026-12-07)
   });
 
   it('administrators: each area\'s share marked from 80%, claims a day, the note, the closed towers', () => {

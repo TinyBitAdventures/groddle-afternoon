@@ -7,18 +7,21 @@
  *   on one street of Groddle Forest, Groddle Meadow or Groddle Heights, the same spot for everyone in a world
  *   (the seed: "groddle-online" online, "groddle-solo" solo, as the listing): GAZETTE_SPOTS[fnv(seed +
  *   "|gazette|" + day) % length]. Each player may pick up one copy a day; it stays for the others.
- * - A copy is the day it was printed (its pack tag). Read it: that day's treehouse listing, each lot still for
- *   sale or sold. A copy from an earlier day reads too, marked stale, with the listing it printed.
+ * - A copy is the day it was printed (its pack tag). Read it: the treehouse listing, every lot for sale and those
+ *   sold today (Austin 2026-12-07: no daily limit, every free lot is for sale). Any copy reads the same, whatever
+ *   day it was printed (Austin 2026-12-07: "The paper is still good for treehouse purpose, even on a different
+ *   day"); the pack still names an earlier day's an old one.
  * - Recycle (Austin 2026-12-07, idea I383; ours: Glitch's papers had only pick up, give, drop, read and write
  *   on, its one recycle on Gift Boxes) takes a copy out of the pack for nothing; today's asks first.
- * - Buying a listed treehouse needs today's copy in the pack (features/treehouse-feature.js buyWhy 'paper').
- *   Without one the lot says which region today's copy blew into (the place to look), never the street.
+ * - Buying a treehouse needs a copy in the pack, any day's (features/treehouse-feature.js buyWhy 'paper'); a
+ *   settled purchase uses up one copy, the oldest (Austin 2026-12-07; gazette-feature gazetteUseForPurchase). Without one the lot says which region today's copy blew into (the place to look), never
+ *   the street. Recycle asks first while you hold no treehouse (the copy is your way to buy one).
  *
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay, listingDayEnds } from './treehouse-listing.js?v=315480da';
-import { treehouseLotName } from './treehouse.js?v=a46b9cf4';
+import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=b99c9e71';
+import { treehouseLotName } from './treehouse.js?v=e897486d';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -29,7 +32,7 @@ export const GAZETTE_ITEM = Object.freeze({
   classTsid: GAZETTE_CLASS,
   label: 'Groddle Gazette',
   namePlural: 'Groddle Gazettes',
-  desc: 'Today\'s Groddle Gazette: the treehouses for sale on Doon Way. A copy blows onto a different street every Groddle day.',
+  desc: 'The Groddle Gazette: the treehouses for sale on Doon Way. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
   baseCost: 0,
   stackMax: 1,
   sellable: false,
@@ -101,8 +104,6 @@ export function gazetteTagDay(tag) {
 /** The pack has a copy of this day's paper among these tags. PURE. */
 export const hasTodaysGazette = (tags, day) => (tags || []).some((t) => gazetteTagDay(t) === day);
 
-const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-
 export const GAZETTE_TEXT = Object.freeze({
   pickVerb: 'pick up',
   pickTip: 'Pick up today\'s Groddle Gazette',
@@ -110,10 +111,11 @@ export const GAZETTE_TEXT = Object.freeze({
   readTip: 'Read the treehouse listings',
   recycleVerb: 'recycle',
   recycleTip: 'Recycle this copy (nothing comes back for it)',
+  usedUp: 'Your Groddle Gazette went with the paperwork.',
   recycled: 'You recycled an old Groddle Gazette.',
   recycledToday: 'You recycled today\'s Groddle Gazette.',
-  recycleTitle: 'Recycle today\'s Groddle Gazette?',
-  recycleAsk: 'Buying a treehouse takes today\'s copy, and you can only pick up one a day. Recycle it anyway?',
+  recycleTitle: 'Recycle this Groddle Gazette?',
+  recycleAsk: 'Buying a treehouse takes a copy of the Groddle Gazette, and you can only pick up one a day. Recycle it anyway?',
   recycleYes: 'Recycle it',
   recycleNo: 'Keep it',
   spotLabel: 'Groddle Gazette',
@@ -121,29 +123,28 @@ export const GAZETTE_TEXT = Object.freeze({
   picked: (street) => `You picked up today's Groddle Gazette${street ? ` on ${street}` : ''}.`,
   already: 'You already have today\'s Groddle Gazette. One copy a day each.',
   kicker: 'Groddle Gazette',
-  title: (fresh) => (fresh ? 'Treehouses for sale today' : 'Treehouses for sale (an old copy)'),
-  staleLine: (ago) => `This copy is ${plural(ago, 'Groddle day', 'Groddle days')} old: these lots were for sale then, not now. Today's copy is somewhere else.`,
-  freshLine: (mins) => `Doon Way Treehouses, past the signpost on Doon Way. Today's listings end in ${plural(mins, 'minute', 'minutes')}.`,
+  title: 'Treehouses for sale',
+  leadLine: 'Doon Way Treehouses, past the signpost on Doon Way. Every treehouse nobody holds is for sale.',
   lotLine: (lot, sold) => `${treehouseLotName(lot)}: ${sold ? 'sold' : 'for sale'}`,
-  noLots: 'No treehouses for sale today.',
+  noLots: 'Every treehouse has an owner right now.',
   checking: 'Checking with the realty office...',
-  howLine: 'Bring today\'s copy to a lot with a For Sale board to buy it.',
-  needPaper: (hubName) => `Buying a treehouse takes today's Groddle Gazette. Today's copy blew somewhere into ${hubName || 'the Groddle region'}.`,
-  cardTip: (hubName) => `Tip: treehouses here are bought with today's Groddle Gazette. Today's copy lies somewhere in ${hubName || 'the Groddle region'}.`,
+  howLine: 'Bring this copy to a lot with a For Sale board to buy it. The copy goes with the paperwork.',
+  needPaper: (hubName) => `Buying a treehouse takes a Groddle Gazette. Today's copy blew somewhere into ${hubName || 'the Groddle region'}.`,
+  cardTip: (hubName) => `Tip: treehouses here are bought with a Groddle Gazette. Today's copy lies somewhere in ${hubName || 'the Groddle region'}.`,
 });
 
 /**
- * A copy's page as text: { title, body } for js/note-view.js. listing: the treehouse listing of the copy's
- * day ({ listed, sold }, js/treehouse-listing.js) or null while it is asked for. PURE.
+ * A copy's page as text: { title, body } for js/note-view.js. listing: the treehouse listing now ({ listed, sold },
+ * js/treehouse-listing.js) or null while it is asked for. Every copy reads alike, whatever day it was printed
+ * (Austin 2026-12-07), so `day`, `today` and `now` are kept for callers and unused. PURE.
  */
-export function gazettePage({ day, today, listing = null, now = Date.now() } = {}) {
-  const fresh = day === today;
-  const lines = [fresh ? GAZETTE_TEXT.freshLine(Math.max(1, Math.ceil((listingDayEnds(today) - now) / 60000))) : GAZETTE_TEXT.staleLine(Math.max(1, today - day))];
+export function gazettePage({ listing = null } = {}) {
+  const lines = [GAZETTE_TEXT.leadLine];
   if (!listing) lines.push('', GAZETTE_TEXT.checking);
   else {
-    const rows = [...(listing.listed || []).map((r) => ({ ...r, sold: false })), ...(fresh ? (listing.sold || []).map((r) => ({ ...r, sold: true })) : [])].sort((a, b) => a.lot - b.lot);
+    const rows = [...(listing.listed || []).map((r) => ({ ...r, sold: false })), ...(listing.sold || []).map((r) => ({ ...r, sold: true }))].sort((a, b) => a.lot - b.lot);
     lines.push('', ...(rows.length ? rows.map((r) => GAZETTE_TEXT.lotLine(r.lot, r.sold)) : [GAZETTE_TEXT.noLots]));
   }
-  if (fresh) lines.push('', GAZETTE_TEXT.howLine);
-  return { title: GAZETTE_TEXT.title(fresh), body: lines.join('\n') };
+  lines.push('', GAZETTE_TEXT.howLine);
+  return { title: GAZETTE_TEXT.title, body: lines.join('\n') };
 }

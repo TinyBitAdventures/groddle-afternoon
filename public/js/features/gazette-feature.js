@@ -5,14 +5,14 @@
  *   you pick yours up: Tiny Speck's note_hint art on the floor, "pick up" its one verb. Then it is gone
  *   for you, not for the others; tomorrow's lies somewhere else. One copy a player a day (the slice keeps
  *   the day you last picked one up, solo and online alike).
- * - In the pack a copy reads (js/note-view.js): its day's treehouse listing, each lot for sale or sold
- *   (online the realtime server's word, asked for as it opens: features/treehouse-feature.js), or, from an
- *   earlier day, marked stale. Its pack name says which (itemDisplayName).
- * - Recycle (idea I383) takes the chosen copy out of the pack, any day's, and gives nothing back; today's asks
- *   first (buying a treehouse takes it, and the day's pick-up is spent). It leaves as any pack change does
+ * - In the pack a copy reads (js/note-view.js): the treehouse listing now, each lot for sale or sold today
+ *   (online the realtime server's word, asked for as it opens: features/treehouse-feature.js), any day's copy
+ *   alike (Austin 2026-12-07). Its pack name says whether it is today's (itemDisplayName).
+ * - Recycle (idea I383) takes the chosen copy out of the pack, any day's, and gives nothing back; while you hold
+ *   no treehouse it asks first (any copy lets you buy one, and the day's pick-up may be spent). It leaves as any pack change does
  *   (the chosen slot: bags-feature packTakeUnit; then the save, online the site's as a Drop off the shared
  *   ground), its day's tag with it.
- * - features/treehouse-feature.js asks gazetteToday before a lot is bought, and gazetteHint for the
+ * - features/treehouse-feature.js asks gazetteToday (a copy of any day) before a lot is bought, and gazetteHint for the
  *   region to name when you have none; game.js asks loadingCardTip for the loading card's tip line.
  *
  * QA (local hosts; js/qa-gate.js): groddleGazette.spot() today's { tsid, x, y, hub, hubName, label },
@@ -28,9 +28,9 @@ import { textureFromUrl } from '../textures.js?v=ea404052';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=315480da';
-import { TREEHOUSE_QUARTER, treehouseBlockOf } from '../treehouse.js?v=a46b9cf4';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } from '../gazette.js?v=94a6b313';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=b99c9e71';
+import { TREEHOUSE_QUARTER, treehouseBlockOf } from '../treehouse.js?v=e897486d';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=3d3fa09d';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -138,17 +138,15 @@ function pickUp(engine, now = Date.now()) {
   return publish(engine);
 }
 
-/** A copy's day's listing: today's from features/treehouse-feature.js (online the server's), an old day's as printed. */
-function listingFor(engine, day, today) {
-  if (day === today) {
-    const L = engine.query?.('treehouseListing', engine);
-    if (L) return L;
-    if (multiplayer(engine)) {
-      engine.query?.('treehouseAskListing', engine);
-      return null;
-    }
+/** The listing a copy prints: now's, from features/treehouse-feature.js (online the server's), whatever day the copy is. */
+function listingFor(engine, today) {
+  const L = engine.query?.('treehouseListing', engine);
+  if (L) return L;
+  if (multiplayer(engine)) {
+    engine.query?.('treehouseAskListing', engine);
+    return null;
   }
-  return treehouseListing({ day, seed: seedOf(engine), held: new Map() });
+  return treehouseListing({ day: today });
 }
 
 function readCopy(engine, copy = null, now = Date.now()) {
@@ -161,9 +159,9 @@ function readCopy(engine, copy = null, now = Date.now()) {
     const page = gazettePage({ day: day ?? -1, today, listing, now });
     openNoteView({ kicker: GAZETTE_TEXT.kicker, title: page.title, body: page.body, editable: false });
   };
-  const listing = day == null ? { listed: [], sold: [] } : listingFor(engine, day, today);
+  const listing = listingFor(engine, today);
   open(listing);
-  if (!listing && day === today) {
+  if (!listing) {
     // Online: the server's listing arrives in a moment; the page opens again with it.
     setTimeout(() => {
       const L = engine.query?.('treehouseListing', engine);
@@ -173,6 +171,25 @@ function readCopy(engine, copy = null, now = Date.now()) {
   last = `read:${day ?? '-'}`;
   engine.pushActivity?.(`You read the Groddle Gazette${day === today ? '' : ' (an old copy)'}.`);
   return publish(engine);
+}
+
+/** The copy at pack index `k` out of the pack: the slot (bags-feature packTakeUnit, online the same pack sync as
+ * Drop), its day tag and the count. */
+function takeCopy(engine, k) {
+  engine.query?.('packTakeUnit', GAZETTE_CLASS, k, 1, engine);
+  takeToolCopy(engine.toolState, GAZETTE_CLASS, { copy: k });
+  removeItem(engine.inv, GAZETTE_CLASS, 1);
+}
+
+/** The pack index of the oldest copy (a copy with no day counts as oldest; ties: the first), -1 with none. */
+function oldestCopy(engine) {
+  const days = packDays(engine);
+  let at = -1;
+  days.forEach((d, i) => {
+    const v = d == null ? -Infinity : d;
+    if (at < 0 || v < (days[at] == null ? -Infinity : days[at])) at = i;
+  });
+  return at;
 }
 
 /** Recycle the chosen copy: out of the pack, nothing back. Today's asks first. */
@@ -187,9 +204,7 @@ function recycleCopy(engine, copy = null, now = Date.now()) {
     const now2 = packDays(engine);
     const k = now2[at] === day ? at : now2.indexOf(day);
     if (k < 0 || countItem(engine.inv, GAZETTE_CLASS) <= 0) return publish(engine);
-    engine.query?.('packTakeUnit', GAZETTE_CLASS, k, 1, engine);
-    takeToolCopy(engine.toolState, GAZETTE_CLASS, { copy: k });
-    removeItem(engine.inv, GAZETTE_CLASS, 1);
+    takeCopy(engine, k);
     last = `recycled:${day ?? '-'}`;
     const line = day === today ? GAZETTE_TEXT.recycledToday : GAZETTE_TEXT.recycled;
     engine.toast?.(line, 3000);
@@ -198,8 +213,9 @@ function recycleCopy(engine, copy = null, now = Date.now()) {
     engine.save?.();
     return publish(engine);
   };
-  // An old copy goes at once; today's asks (without a dialogue, a test, the yes is taken).
-  if (day !== today || typeof engine.scriptedDialogue !== 'function') {
+  // Austin 2026-12-07: any copy buys a treehouse, so while you hold none it asks first (without a dialogue, a test,
+  // the yes is taken); once you own one a copy goes at once.
+  if (engine.query?.('treehouseHeld', engine) || typeof engine.scriptedDialogue !== 'function') {
     go();
     return true;
   }
@@ -314,17 +330,37 @@ export const gazetteFeature = {
     return { label: day === today ? GAZETTE_ITEM.label : `Old ${GAZETTE_ITEM.label}`, kind: day === today ? "Today's paper" : 'An old paper', one: true };
   },
 
-  /** features/treehouse-feature.js buyWhy: whether today's copy is in the pack. */
+  /** features/treehouse-feature.js buyWhy: whether a copy is in the pack (Austin 2026-12-07: any day's; the name is the old one). */
   gazetteToday(engine) {
-    return hasTodaysGazette(engine?.toolState ? copyTags(engine.toolState, GAZETTE_CLASS) : [], gazetteDay()) && countItem(engine.inv, GAZETTE_CLASS) > 0;
+    return countItem(engine?.inv, GAZETTE_CLASS) > 0;
   },
 
   /** The region today's copy lies in (the place to look): 'Groddle Meadow'. */
+  /**
+   * A settled treehouse purchase uses up one copy, the oldest (Austin 2026-12-07: "a Gazette stays good until it's
+   * used to buy a treehouse, and the purchase uses it up"). features/treehouse-feature.js asks this once a buy
+   * settles (solo at once; online on the server's settled quarter_claimed, never on a refusal). Returns whether a
+   * copy went.
+   */
+  gazetteUseForPurchase(engine) {
+    const k = oldestCopy(engine);
+    if (k < 0 || countItem(engine?.inv, GAZETTE_CLASS) <= 0) return false;
+    const day = packDays(engine)[k] ?? null;
+    takeCopy(engine, k);
+    last = `used:${day ?? '-'}`;
+    engine.pushActivity?.(GAZETTE_TEXT.usedUp);
+    engine.toast?.(GAZETTE_TEXT.usedUp, 3000);
+    engine.refreshPack?.();
+    engine.save?.();
+    publish(engine);
+    return true;
+  },
+
   gazetteHint(engine) {
     return todaysSpot(engine).hubName;
   },
 
-  /** game.js: the loading card's tip line for a street (Doon Way and the treehouse blocks, without today's copy). */
+  /** game.js: the loading card's tip line for a street (Doon Way and the treehouse blocks, without a copy). */
   loadingCardTip(tsid, engine) {
     if (!(sameStreet(tsid, TREEHOUSE_QUARTER.parent) || treehouseBlockOf(tsid))) return null;
     if (gazetteFeature.gazetteToday(engine)) return null;

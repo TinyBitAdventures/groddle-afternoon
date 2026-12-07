@@ -21,7 +21,7 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=a46b9cf4';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=e897486d';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
 
@@ -193,9 +193,8 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
     }
     ladders.push({ id: `ladder_treehouse_${l.lot}`, x: l.vine.x, y: l.vine.bottom, w: 50, h: l.vine.bottom - l.vine.top });
   }
-  const signY = floorYAt(floorLines, quarter.signX);
-  const parentY = floorYAt(floorLines, quarter.parentSignX);
   const B = doon.bounds;
+  const signposts = treehouseBlockSignposts(doon, block, quarter);
   return {
     source: `reconstruction: ${block.label} (not in tinyspeck/glitch-locations: Groddle Forest's treehouse quarters were made at run time and their templates are lost); Doon Way's sky, layers and forest floor (${quarter.parent}, tinyspeck/glitch-locations locations-xml.zip, CC0), its tall trees left out, with Tiny Speck's pines, branch boards, vines and hanging treehouse decos (pol_ext_forest, CC0) as the lots`,
     reconstructed: true,
@@ -210,14 +209,7 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
     ladders,
     barriers: clone(doon.barriers || []),
     layers,
-    signposts: [{
-      id: 'signpost_treehouses_exit',
-      x: quarter.signX,
-      y: signY,
-      w: 150,
-      h: 200,
-      connects: [{ tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: { x: quarter.parentSignX + 90 - B.l, y: parentY - B.t } }],
-    }],
+    signposts,
     quarter: {
       style: 'treehouse',
       label: quarter.label,
@@ -236,7 +228,7 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
       platformCount: platforms.length,
       layerCount: layers.length,
       decoCount: layers.reduce((k, l) => k + (l.decos?.length || 0), 0),
-      signpostCount: 1,
+      signpostCount: signposts.length,
       doorCount: 0,
       ladderCount: ladders.length,
       barrierCount: (doon.barriers || []).length,
@@ -245,9 +237,42 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
       street: 'groups/quarter.js and locations/quarter.js: quarter streets were cloned from templates at run time; no Groddle Forest treehouse quarter or template survives.',
       geometry: `Doon Way (hub 56, Groddle Forest), the street the 2011 treehouse listings named: its sky, hills and forest floor as they are, its tall trees (${DROPPED_TREES.join(', ')}) left out of the middleground and foreground (ours).`,
       lots: `${lots.length} of Tiny Speck's six hanging treehouses (GF Quarter LHang and RHang, door_asset_treehouse_01..06), each on a porch of branch boards ${PORCH_RISE} px up a tall pine whose trunk runs through the house's own trunk piece, a vine from the floor to the porch's open end; numbered x5 as the quarters are (ours).`,
-      wayOut: 'Its one signpost leads back to Doon Way, beside the signpost there that leads here.',
+      wayOut: 'Its signpost at the left end leads back to Doon Way, beside the signpost there that leads here, and to the block before; one at the right end leads on to the next block (ours: the blocks in a row, Austin 2026-12-07).',
     },
   };
+}
+
+/**
+ * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100, 1200, 1300): at its left end
+ * (`signX`) the way back to Doon Way, landing beside Doon Way's signpost here, and to the block before, landing
+ * beside that block's signpost on; at its right end (`nextSignX`) the way on to the next block, landing beside
+ * its left signpost. The first block has no block before and the last no signpost on. Every block is Doon Way's
+ * floor and bounds, so each lands on the same spot of every block. PURE.
+ */
+export function treehouseBlockSignposts(doon, block = TREEHOUSE_BLOCKS[0], quarter = TREEHOUSE_QUARTER) {
+  const floor = doon.platforms;
+  const B = doon.bounds;
+  // Beside a signpost: `dx` from it, on the floor's height at the signpost (as Doon Way's own arrivals here).
+  const at = (signX, dx) => ({ x: signX + dx - B.l, y: floorYAt(floor, signX) - B.t });
+  const i = quarter.blocks.findIndex((b) => b.tsid === block.tsid);
+  const before = i > 0 ? quarter.blocks[i - 1] : null;
+  const after = i >= 0 && i < quarter.blocks.length - 1 ? quarter.blocks[i + 1] : null;
+  const arm = (b, arrive) => ({ tsid: `L${b.tsid.slice(1)}`, label: b.label, hub_id: quarter.hubId, arrive });
+  const out = [{
+    id: 'signpost_treehouses_exit',
+    x: quarter.signX,
+    y: floorYAt(floor, quarter.signX),
+    w: 150,
+    h: 200,
+    connects: [
+      { tsid: `L${quarter.parent.slice(1)}`, label: quarter.parentLabel, hub_id: quarter.hubId, arrive: at(quarter.parentSignX, 90) },
+      ...(before ? [arm(before, at(quarter.nextSignX, -110))] : []),
+    ],
+  }];
+  if (after) {
+    out.push({ id: 'signpost_treehouses_next', x: quarter.nextSignX, y: floorYAt(floor, quarter.nextSignX), w: 150, h: 200, connects: [arm(after, at(quarter.signX, 110))] });
+  }
+  return out;
 }
 
 /**

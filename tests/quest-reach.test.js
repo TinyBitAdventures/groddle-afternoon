@@ -76,10 +76,11 @@ before(async () => {
 });
 
 describe('which quests wait for a road on a fresh world', () => {
-  it('a fresh world reaches 245 streets: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its treehouses', () => {
+  it('a fresh world reaches 245 streets: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks', () => {
     const w = world(freshJobs());
-    assert.equal(w.reach.size, 245);
+    assert.equal(w.reach.size, 247);
     assert.equal(w.reach.has('GTRDW1100BLOCK1'), true, 'Doon Way Treehouses, by Doon Way\'s signpost (treetop1206)');
+    assert.equal(w.reach.has('GTRDW1200BLOCK1') && w.reach.has('GTRDW1300BLOCK1'), true, 'its 1200 and 1300 blocks (treemore)');
     assert.equal(w.reach.has('GQRMM1100BLOCK1'), true, 'the Quarter\'s 1100 block, by the QUARTER signpost');
     assert.equal(w.reach.has('GQRMM1200BLOCK1'), true, 'and its 1200 block');
     assert.equal(w.reach.has('GCRDGMREPJ02ORK'), true, 'Louise Pasture Villa, by its door on Louise Pasture');

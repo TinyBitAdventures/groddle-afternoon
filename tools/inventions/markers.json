@@ -2184,9 +2184,7 @@
     "remake-own: * Classes of the remake's own whose copies keep words that never travel": "sdb-copy-words"
   },
   "public/js/treehouse-listing.js": {
-    "invented: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing",
-    "ours: * Today's treehouse listing (ours; Austin 2026-12-06: \"Daily listings that each": "treehouse-daily-listing",
-    "remake-own: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing"
+    "ours: * The treehouse listing (ours). Austin 2026-12-07: \"Let's just remove a limit": "treehouse-daily-listing"
   },
   "public/js/treehouse-name-plank.js": {
     "invented: 2026-12-07 picked it from four mockups; ours, inventions treehouse-name-plank): an": "treehouse-name-plank",
@@ -2196,6 +2194,7 @@
   "public/js/treehouse-quarter.js": {
     "glitch-had-none: * to the forest floor (Glitch had no fall damage). Its one signpost leads back to": "treehouse-porch-drop",
     "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",
+    "ours: * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100,": "treehouse-quarter-street",
     "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
   },
   "public/js/treehouse.js": {

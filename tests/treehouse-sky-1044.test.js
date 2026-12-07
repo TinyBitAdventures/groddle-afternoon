@@ -67,7 +67,7 @@ after(() => {
 const AT = { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' };
 const BALCONY_SKY = { top: 'a9d8f0', bottom: 'd8eef6' };
 
-const { TREEHOUSE, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=a46b9cf4');
+const { TREEHOUSE, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=e897486d');
 const BLOCK = 'GTRDW1100BLOCK1';
 const TREE_SKY = { top: TREEHOUSE.sky.top.toString(16).padStart(6, '0'), bottom: TREEHOUSE.back.air.haze.toString(16).padStart(6, '0') };
 function homeEngine() {
