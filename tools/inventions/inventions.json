@@ -11628,6 +11628,25 @@
    ]
   },
   {
+   "id": "gazette-recycle",
+   "title": "Recycle on a Groddle Gazette in the pack: the chosen copy (any day's, today's after a yes or no) leaves the pack and nothing comes back",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/gazette-feature.js",
+     "symbol": "recycleCopy, packVerbs (gazette_recycle)"
+    },
+    {
+     "file": "public/js/gazette.js",
+     "symbol": "GAZETTE_TEXT (recycle*)"
+    }
+   ],
+   "why": "Austin 2026-12-07, idea I383: a way to be rid of old copies. Glitch's papers had only pick up, give, drop, read and write on; its one recycle verb was on Gift Boxes (items/bag_gift_box.js, bag_gift_box_wrapped.js). Today's copy asks first, since buying a treehouse takes it and the day's pick-up is spent.",
+   "ruling": "Austin 2026-12-07 (idea I383, lane brief)",
+   "noCompare": "No Glitch counterpart: Glitch had no Gazette, and no recycle on paper."
+  },
+  {
    "id": "quarter-pets-visitor-limits",
    "title": "Someone else's released animals on a Quarter lot block: feed, incubate, naming and capture are the owner's; a visitor's pet leaves the owner's animal's mood alone, and others' animals never crowd yours",
    "kind": "behaviour",

@@ -56,7 +56,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=a46b9cf4';
 import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=f0f05182';
-import { GAZETTE_TEXT } from '../gazette.js?v=ce9e00d2';
+import { GAZETTE_TEXT } from '../gazette.js?v=94a6b313';
 import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=315480da';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';

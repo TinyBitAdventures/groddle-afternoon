@@ -42,7 +42,7 @@ import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=0a6828f8';
 import { TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=a46b9cf4';
 import { LIST_MAX, LIST_MIN, LISTING_DAY_MS } from '../../public/js/treehouse-listing.js?v=315480da';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=ce9e00d2';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=94a6b313';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
