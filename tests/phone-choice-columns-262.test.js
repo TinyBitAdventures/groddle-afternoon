@@ -39,7 +39,11 @@ function assertPhoneColumn(css, list, what) {
 
 describe('#262 choice lists on a phone are one choice a row', () => {
   it('the Crab\'s tunes (three or more)', () => {
-    assertPhoneColumn(read('js/features/crabs-feature.js'), '#crab-talk .ct-choices:has(> :nth-child(3))', 'Crab');
+    // #1041 (G1347): the Crab asks in a talk bubble 276 px wide (ChatBubble MAX_WIDTH), so three tunes or
+    // more are a column at every width, a phone's included.
+    const css = read('js/features/crabs-feature.js');
+    const any = blocks(css, '#crab-talk .ct-choices:has(> :nth-child(3))');
+    assert.ok(any.some((b) => COLUMN.test(b) && /flex-wrap:\s*nowrap/.test(b) && /align-items:\s*stretch/.test(b)), 'Crab: a column at any width');
   });
 
   it('the Butler\'s choices (three or more)', () => {

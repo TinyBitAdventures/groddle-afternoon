@@ -194,6 +194,8 @@ const NOT_YET_MOVED = Object.freeze([
 const NOT_A_REQUEST = Object.freeze([
   'public/js/load-retry.js LOAD_TIMEOUT_MS', // #768: an HTTP picture or data load's stall limit, not a realtime request
   'public/game.js VECTOR_BAKE_ASKED_MS',
+  // #1045 (arrive1206): how long a street's arrival waits for its own art to settle before it shows; a local load bound, no request.
+  'public/game.js ARRIVE_ART_WAIT_MS',
   'public/js/avatar-anims.js AFK_TIMEOUT_MS',
   'public/js/avatar-anims.js RANDOM_IDLE_WAIT_MS',
   'public/js/avatar-placeholder.js OWN_LOOK_WAIT_MS',
@@ -213,6 +215,8 @@ const NOT_A_REQUEST = Object.freeze([
   'public/js/features/group-hall-street-feature.js LOT_WAIT_MS',
   'public/js/features/home-live-feature.js FIRST_WAIT_MS',
   'public/js/features/musicblocks-feature.js LAND_WAIT_MS',
+  // radionudge1206: the longest the Vine Radio nudge holds back for notices on screen; a timer, no request.
+  'public/js/features/vine-radio-feature.js NUDGE_WAIT_MAX_MS',
   'public/js/hell.js HELL_ENTRY_PROMPT_TIMEOUT_MS',
   // G1284: the whole-house picture waits for its textures to load, not for a server.
   'public/js/home-shot-render.js HOME_SHOT_WAIT_MS',

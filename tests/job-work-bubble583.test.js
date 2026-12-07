@@ -101,7 +101,7 @@ describe('#583 every tool a project\'s work asks for draws in the bubble', () =>
 
   it('textures.js shrinks such an image on load, and game.js gives it the renderer\'s limit', () => {
     const tex = read('js/textures.js');
-    assert.match(tex, /\(decoded\) => withinSideLimit\(decoded\)\.catch\(\(\) => decoded\)\.then\(\(image\) => \{/);
+    assert.match(tex, /return withinSideLimit\(decoded\)\.catch\(\(\) => decoded\)\.then\(\(image\) => \{/);
     assert.match(tex, /const res = image === decoded \? resolution : resolution \* /, 'the logical size is the file\'s');
     const game = read('game.js');
     const init = game.indexOf('await app.init({');

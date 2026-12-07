@@ -279,10 +279,13 @@ describe('play/phone/ (the companion page)', () => {
   // every trade path shares (about 1.1 KB; the page stood 108 bytes under 280).
   // 283 KB from 282 (2026-12-04, the Staff plaque): js/minn-account-core.js keeps /me's staffPlaque in the session
   // (64 bytes; the page stood 20 bytes under 282).
-  it('stays small: everything it loads before a panel opens is under 283 KB', () => {
+  // 287 KB from 283 (2026-12-07, R70, econ1206): js/mailbox.js refuses in a letter the classes the remake never
+  // hands out or has retired (two class lists, about 4.6 KB), and js/reports.js keeps a message's device line (about
+  // 0.2 KB); the page stood 3.8 KB over 283.
+  it('stays small: everything it loads before a panel opens is under 287 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 283 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 287 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {
