@@ -2808,9 +2808,19 @@
   "deployed": "2026-12-06"
  },
  "git": {
-  "commits": 5558,
+  "commits": 5567,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The game starts again: game.js imports textures.js's named helpers"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "The home page shows phone play, the four homes and the Classic look"
+   },
    {
     "date": "2026-12-06",
     "kind": "improve",
@@ -2870,34 +2880,9 @@
     "date": "2026-12-06",
     "kind": "fix",
     "text": "Auction sales pay once, and rewards reach you after a reconnect"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "Mail refuses items the game never hands out"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Less stutter in a Rook fight"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "A Rook fight no longer sticks at STUNNED 0:00 when a message is missed"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Less stutter on slower computers: meteor showers"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Less stutter on slower computers: what the street checks every frame"
    }
   ]
  },
  "tests": 2045,
- "generatedAt": "2026-12-06"
+ "generatedAt": "2026-12-07"
 }
