@@ -10,6 +10,9 @@
  *   (tools/landing/shots.mjs writes one per shot, 1920 wide) when that has loaded, so the
  *   big files are fetched only when someone opens a photo. js/data-urls.js keys the URL.
  * - The caption is the card's title and the photo's alt text; "3 of 9" counts them.
+ * - The photo and its whole caption fit the window (Austin 2026-12-07: the upright phone shot ran its
+ *   caption off the bottom at 2000x1329). fit() measures the caption into --viewer-cap, which the
+ *   photo's height leaves room for; an upright photo (.is-tall) has its caption beside it on a wide window.
  * - Left and right arrows (the buttons, or the arrow keys) step through every photo on the
  *   page, wrapping around; Home and End go to the first and the last.
  * - Esc, the close button, or a click on the dark backdrop closes it. Focus moves to the close
@@ -52,6 +55,7 @@ export function mountViewer(doc = document) {
   const title = dialog.querySelector('.viewer-title');
   const text = dialog.querySelector('.viewer-text');
   const count = dialog.querySelector('.viewer-count');
+  const cap = dialog.querySelector('.viewer-cap');
   const closeBtn = dialog.querySelector('.viewer-close');
   const prevBtn = dialog.querySelector('.viewer-prev');
   const nextBtn = dialog.querySelector('.viewer-next');
@@ -62,6 +66,23 @@ export function mountViewer(doc = document) {
   /** Bumped on every show and on close, so a late full-size load never lands on another photo. */
   let token = 0;
 
+  /**
+   * Gives the photo room for the caption as it is drawn now. The caption's height depends on the photo's
+   * width (its words wrap), which depends on the room left, so it measures again until it settles; the
+   * room only grows, so it ends (in two or three passes) and never swings between two sizes.
+   */
+  function fit() {
+    if (!cap || !dialog.open || !dialog.style) return;
+    dialog.style.removeProperty('--viewer-cap');
+    let room = 0;
+    for (let pass = 0; pass < 6; pass += 1) {
+      const h = Math.ceil(cap.offsetHeight || 0);
+      if (h <= room) break;
+      room = h;
+      dialog.style.setProperty('--viewer-cap', `${room}px`);
+    }
+  }
+
   function show(i) {
     index = stepIndex(i, 0, shots.length);
     const shot = shots[index];
@@ -69,11 +90,14 @@ export function mountViewer(doc = document) {
     const w = Number(thumb?.getAttribute('width')) || 16;
     const h = Number(thumb?.getAttribute('height')) || 9;
     dialog.style.setProperty('--ar', String(w / h));
+    if (w < h) dialog.classList.add('is-tall');
+    else dialog.classList.remove('is-tall');
     // The page's copy first: it is already loaded, so the viewer never opens empty.
     if (thumb) img.src = thumb.currentSrc || thumb.src;
     title.textContent = shot.dataset.title || '';
     text.textContent = thumb?.alt || '';
     count.textContent = countLabel(index, shots.length);
+    fit();
     const mine = ++token;
     dialog.classList.add('is-loading');
     const full = new Image();
@@ -96,6 +120,7 @@ export function mountViewer(doc = document) {
       html.style.setProperty('--viewer-gutter', `${Math.max(0, window.innerWidth - html.clientWidth)}px`);
       html.classList.add('viewer-open');
       dialog.showModal();
+      fit();
     }
     closeBtn?.focus();
   }
@@ -114,6 +139,11 @@ export function mountViewer(doc = document) {
     opener = null;
     back?.focus({ preventScroll: true });
   });
+
+  // A new window size (a phone turned, a window resized) or the page's font arriving rewraps the caption.
+  const view = doc.defaultView || globalThis.window;
+  if (typeof view?.addEventListener === 'function') view.addEventListener('resize', fit);
+  doc.fonts?.ready?.then?.(fit);
 
   shots.forEach((shot, i) => shot.addEventListener('click', () => open(i, shot)));
   closeBtn?.addEventListener('click', close);
