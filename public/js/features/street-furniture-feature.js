@@ -136,7 +136,7 @@ import { butlerApi } from './butler-feature.js?v=9da2b367';
 import { neighboursMpApi } from './neighbours-mp-feature.js?v=a7b1ff0b';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=cdd9bec7';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=78ef43f1';
 
 export const FURNITURE_FEATURE_ID = 'street-furniture';

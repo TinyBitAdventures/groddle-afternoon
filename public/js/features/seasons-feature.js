@@ -142,7 +142,7 @@ import {
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=819d6eb3';
 import { playOverlay } from '../overlays.js?v=c0645224';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
+import { MAIL_POST_SENDER } from '../mailbox.js?v=cdd9bec7';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 

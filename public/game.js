@@ -9,7 +9,7 @@ import './js/qa-roofs.js?v=aa6d02e6';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=9bdbd18f';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=9a497e61';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=7bf0b2cb';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=efd2fda4';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=a946142d';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=b366c26e';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -598,7 +598,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=074fb6fb';
+} from './js/player-save.js?v=b449e6a2';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -644,7 +644,7 @@ import {
   seedMailbox,
   sendMail,
   unreadMailCount,
-} from './js/mailbox.js?v=40209326';
+} from './js/mailbox.js?v=cdd9bec7';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,

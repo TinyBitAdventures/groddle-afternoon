@@ -41,7 +41,7 @@ import {
 } from '../public/js/hell-bar.js?v=7d24ebf6';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=6c677774';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=2dd1164a';
-import { FEATURES } from '../public/js/features/index.js?v=7bf0b2cb';
+import { FEATURES } from '../public/js/features/index.js?v=efd2fda4';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(spike, 'public');
