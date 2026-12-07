@@ -35,7 +35,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=70142731');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=08dad202');
-const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=6d7c3e26');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=78cb2dab');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=ef8f4f7d');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=9ce783b7');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=ec793c2c');

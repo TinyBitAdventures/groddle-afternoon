@@ -91,7 +91,7 @@ import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=bddac5f9';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=9e2729da';
 import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=65505e9c';
-import { startHogHaulMp } from './hog-haul-mp-feature.js?v=adb46496';
+import { startHogHaulMp } from './hog-haul-mp-feature.js?v=4f7e23a1';
 import { textureFromUrl } from '../textures.js?v=612c749b';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
@@ -1516,7 +1516,7 @@ function mpAttach(engine) {
     }
     mpNote(engine, `refused:${msg.i}:${msg.why}`);
   });
-  c.on('msg:race_end', (msg) => {
+  const onRaceEnd = (msg) => {
     // G334: a page that reloaded mid-race hears the game it left is over (races.go pending / onJoin).
     if (!mp && msg?.left && Number(msg.left.id) === mpMyId() && msg.course !== HOG_HAUL_GAME_ID) {
       const title = String(msg.title || 'the race');
@@ -1525,7 +1525,10 @@ function mpAttach(engine) {
       return;
     }
     mpEnd(engine, msg);
-  });
+  };
+  c.on('msg:race_end', onRaceEnd);
+  // R3: owed to every racer until saved (groddle-afternoon-server owe.go): a dropped socket still hears the end.
+  c.owed?.('race_end', onRaceEnd);
   // G349: what became of a spent ticket's challenge, when this page asks (mpAskPending).
   c.on('msg:race_ticket', (msg) => {
     mpAsked = false;

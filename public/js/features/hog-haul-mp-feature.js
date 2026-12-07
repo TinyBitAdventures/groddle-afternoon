@@ -462,6 +462,9 @@ function attach(engine) {
     note(engine, `refused:${msg.what}:${i}:${msg.why}`);
   });
   c.on('msg:race_end', (msg) => onEnd(engine, msg));
+  // R3: owed to every racer until saved (groddle-afternoon-server races.go end, owe.go): a page whose
+  // socket dropped while the haul ended still hears it, so travelGate lets it leave.
+  c.owed?.('race_end', (msg) => onEnd(engine, msg));
   c.on('msg:race_removed', (msg) => {
     if (!mp || msg.match !== mp.match) return;
     engine.pushActivity(String(msg.text || ''));

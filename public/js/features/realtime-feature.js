@@ -60,12 +60,13 @@
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=d906f154';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=d9f95a32';
 import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX } from '../avatar-anims.js?v=fb921bf4';
 import { redrawFrame } from '../avatar-pack.js?v=65324246';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=75d3b611';
-import { saveStore } from '../save-store.js?v=ca8ff928';
+import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
+import { createOwedBook } from '../owed-book.js?v=fbbefb52';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey } from '../chat-reactions.js?v=e2c21ad4';
@@ -301,6 +302,9 @@ function createSession(engine) {
   const boot = globalThis.GRODDLE_MP_BOOT || {};
   const account = createMinnAccount({ baseUri: document.baseURI, nonce: boot.nonce || '' });
   const client = createRealtimeClient({ ticket: () => account.realtimeTicket(), baseUri: document.baseURI });
+  // R3: owed results are applied once by oid (the book is in this feature's save slice) and acked
+  // after the save holding them lands.
+  client.useOwedStore(owedStore(engine));
   const remotes = new Map();
   /** Arrivals so far, for remoteAvatarZ. */
   let arrivals = 0;
@@ -870,10 +874,37 @@ function createSession(engine) {
 
 let session = null;
 
+/** R3: the oids of owed results this character's save has applied (js/owed-book.js). */
+const owedBook = createOwedBook();
+
+/** The realtime client's owed store: the book, and a save that waits for its write to land. */
+export function owedStore(engine, store = saveStore) {
+  return {
+    has: (oid) => owedBook.has(oid),
+    add: (oid) => owedBook.add(oid),
+    async persist() {
+      engine.save?.();
+      return savedThrough(store);
+    },
+  };
+}
+
 let typingDemo = null;
 
 export const realtimeFeature = {
   id: REALTIME_FEATURE_ID,
+
+  /** R3: the owed results this save has applied ([[oid, at]], js/owed-book.js); none in solo. */
+  save() {
+    return owedBook.size ? { owed: owedBook.save() } : undefined;
+  },
+
+  restore(slice) {
+    owedBook.restore(slice?.owed);
+  },
+
+  /** Tests: the book. */
+  _owedBook: owedBook,
 
   init(engine) {
     if (engine.mode !== 'multiplayer' || typeof document === 'undefined' || typeof globalThis.WebSocket !== 'function') return;

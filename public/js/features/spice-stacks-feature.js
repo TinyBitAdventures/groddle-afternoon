@@ -194,6 +194,8 @@ function attach(engine, c) {
   unsub = [
     c.on('msg:spices', (msg) => onSpices(engine, msg)),
     c.on('msg:spice_got', (msg) => onGot(engine, msg)),
+    // R3: owed until saved (groddle-afternoon-server owe.go): the ledger has it, so the pack gets it whatever socket is next.
+    c.owed?.('spice_got', (msg) => onGot(engine, msg)),
     c.on('msg:spice_taken', each((street, i) => mark(engine, street, i, false, `gone:${i}`))),
     c.on('msg:spice_back', each((street, i) => mark(engine, street, i, true, `back:${i}`))),
     c.on('msg:spice_refused', (msg) => onRefused(engine, msg)),
