@@ -1276,7 +1276,6 @@ import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, h
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=58336df6';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=0ae2f08a';
-import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=94ba0983';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
