@@ -32,7 +32,7 @@
  *
  * The edge review (?edgereview=1, js/edge-review-qa.js, lane edgeview 2026-12-07) is a practice copy
  * too, under its own prefix (groddle-practice:edge:), fresh every time. Its link is filled out here,
- * before any module reads the address: solo start, no quest offers or tips, daytime. Its own keys
+ * before any module reads the address: solo start, no quest offers, Qurazy Quoins or tips, daytime. Its own keys
  * (groddle.edgereview.*: the marked streets) pass through to the real store, so marks outlive the tab.
  *
  * Classic script, loaded in play/index.html before the game modules so no
@@ -54,7 +54,8 @@
   // Practice copies are solo only (js/game-mode.js): a multiplayer entry page never practises.
   if (window.GRODDLE_MODE === 'multiplayer') return;
   if (edge) {
-    const want = { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', hstip: '0', prompt: 'off', timedemo: 'day' };
+    // qurazy=off: no Qurazy Quoin (nor its banner) on any street, so each view is clear.
+    const want = { autostart: '1', fresh: '1', resetgame: '1', questoffer: 'off', qurazy: 'off', hstip: '0', prompt: 'off', timedemo: 'day' };
     let changed = false;
     // A start given as a TSID boots there (edge-review-qa.js then only steps to the end).
     const at = String(params.get('street') || '').toUpperCase();

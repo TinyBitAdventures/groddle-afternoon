@@ -3,7 +3,8 @@
  * the player at a street's right end, on the floor, with the Social drawer open (the view #1042 saw),
  * and a panel (js/edge-review-qa.js) that steps street to street and records the ones that look wrong.
  * The pure parts, the status data (tools/street-ext/build.mjs writes public/assets/edge-review.json),
- * then the link in Chrome: the panel, Next twice, the player at the right end with the drawer open.
+ * then the link in Chrome: the panel, Next twice, the player at the right end with the drawer open, and
+ * no boot notice or Qurazy Quoin in the view.
  * Holds the browser lock (about 15 s).
  * Run: node --test tests/edge-review.test.js
  */
@@ -94,6 +95,9 @@ describe('edge review link in the browser', { skip: !pw && 'no Playwright' }, ()
           rest: Boolean(window.groddleQA.cameraFrame()?.rest?.x),
           practice: document.documentElement.dataset.practice,
           url: location.search,
+          qurazy: document.querySelector('canvas')?.dataset.qurazyRoll || '',
+          packLast: document.querySelector('canvas')?.dataset.packLast || '',
+          notices: (document.body.innerText.match(/Qurazy Quoin|slots now|begins on|loaded\. Press/g) || []),
         };
       });
       await ready(null);
@@ -122,6 +126,10 @@ describe('edge review link in the browser', { skip: !pw && 'no Playwright' }, ()
       assert.ok(s.onGround && s.rest, `${s.name}: on the floor, the camera at rest`);
       assert.equal(s.drawer, 'open', `${s.name}: the Social drawer open`);
       assert.equal(s.side, 'right');
+      // A clear view: no boot notices, no Qurazy Quoin (qurazy=off), on the first street and after each Next.
+      assert.deepEqual(s.notices, [], `${s.name}: notices ${s.notices}`);
+      assert.match(s.qurazy, /^skip:off/, `${s.name}: ${s.qurazy}`);
+      assert.equal(s.packLast, '');
     }
   });
 });

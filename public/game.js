@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=cf13a41d';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6975147d';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=80e66790';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=cf3be373';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=71b8f098';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -40138,8 +40138,9 @@ async function main() {
     setTimeout(() => encyclopedia.load(), 3000);
     // Apply saved look after textures are ready
     applyPlayerAppearance();
-    // G339: not when the tutorial is about to take the player into the clouds.
-    if (features.query('arrivalQuiet', engine) !== true) {
+    // G339: not when the tutorial is about to take the player into the clouds. EDGE REVIEW
+    // (js/edge-review-qa.js): nor on the edge review, whose view stays clear from its first frame.
+    if (features.query('arrivalQuiet', engine) !== true && !new URLSearchParams(location.search).has('edgereview')) {
       // A phone has no keyboard: its toast names the street only (PHONEKEYS, style.css).
       toast(`${currentStreet?.label || 'Hechey Track'} loaded.${TOUCH_PHONE ? '' : ' Press L for look · G for map.'}`);
       // #1005: by the clock, "in" a house, Tower floor, apartment or interior and "on" a street (js/arrival-line.js).

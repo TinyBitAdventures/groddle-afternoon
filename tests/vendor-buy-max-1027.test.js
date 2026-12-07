@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { VENDOR_MAX_BUY, vendorBuyMax } from '../public/js/vendor.js?v=79b2ed6f';
 import { roomFor, slotsFilled, stackMaxOf } from '../public/js/pack-slots.js?v=9dcb853b';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=31d417d9';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0e268568';
 import { priceText } from '../public/js/price.js?v=35cd2331';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');
