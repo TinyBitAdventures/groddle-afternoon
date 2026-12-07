@@ -6,7 +6,7 @@
  * "The doll starts to speak: ..." in the activity (verbs.pull_string). The Ayn Rand Doll's Share
  * always refuses (verbs.share). Words: js/doll-quotes-data.js (tools/dolls/build.mjs). Pure.
  */
-import { DOLL_WORDS } from './doll-quotes-data.js?v=4a65f767';
+import { DOLL_WORDS } from './doll-quotes-data.js?v=5cda9fec';
 
 export const PHILOSOPHER_DOLLS = Object.freeze(Object.keys(DOLL_WORDS));
 

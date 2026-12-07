@@ -15,6 +15,7 @@ import vm from 'node:vm';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dataText } from '../data-text.mjs';
 
 const root = join(import.meta.dirname, '../..');
 const GSJS = process.env.GLITCH_GSJS || join(root, '..', 'glitch-GameServerJS');
@@ -44,10 +45,10 @@ export function build() {
   const out = {};
   for (const id of DOLLS) {
     const src = readFileSync(join(GSJS, 'items', `${id}.js`), 'utf8');
-    const quotes = (runFn(src, 'getQuotes') || []).map((q) => String(q).trim());
+    const quotes = (runFn(src, 'getQuotes') || []).map((q) => dataText(String(q).trim()));
     const row = { quotes };
     const share = verbLine(src, 'share');
-    if (share) row.share = share;
+    if (share) row.share = dataText(share);
     out[id] = row;
   }
   return out;

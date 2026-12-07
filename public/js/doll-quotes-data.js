@@ -70,7 +70,7 @@ export const DOLL_WORDS = Object.freeze({
    "I am sitting with a philosopher in the garden; he says again and again 'I know that that's a tree', pointing to a tree that is near us. Someone else arrives and hears this, and I tell them: 'This fellow isn't insane. We are only doing philosophy.",
    "Whereof one cannot speak, thereof one must be silent.",
    "There are, indeed, things that cannot be put into words. They make themselves manifest. They are what is mystical.",
-   "It is not <i>how things are</i> in the world that is mystical, but &nbsp;<i>that it exists</i>."
+   "It is not <i>how things are</i> in the world that is mystical, but  <i>that it exists</i>."
   ]
  }
 });
