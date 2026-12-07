@@ -389,7 +389,7 @@ describe('bubbles keep clear of the activity feed column (G269)', () => {
     assert.match(game, /const clearZone = !outOfView && zone && clearSpeechOfBox\(\{/);
     assert.match(game, /meta\.overNotices = clearZone\?\.how === 'over';/);
     // G976: a quoin's amount over the notices fades them too.
-    assert.match(game, /notifyView\?\.setUnderSpeech\(speechBubbles\.some\(\(b\) => b\._speechFx\?\.overNotices\) \|\| quoinGotOverNotices\(\)\);/);
+    assert.match(game, /notifyView\?\.setUnderSpeech\(speechBubbles\.some\(\(b\) => b\._speechFx\?\.overNotices\) \|\| quoinGotOverNotices\(\)(?: \|\| crabTalkOverNotices\(\))?\);/);
     const css = readFileSync(join(ROOT, 'public/style.css'), 'utf8');
     assert.match(css, /\.buff-strip\[data-under-speech\] \{ opacity: 0\.18; \}/);
     assert.match(css, /\.notify-notices\[data-under-speech\] \{ opacity: 0\.18; \}/);
