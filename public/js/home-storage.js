@@ -38,7 +38,8 @@
  *   own words (a Cubimal's name, a Still's Hooch ...: js/tools.js row.tags). The ledger counts
  *   what a cabinet holds as the save's own (site LedgerMath::holdings).
  * - A box keeps `display` ({ classTsid, count }, as before; #922 a tool's box adds
- *   `points`, each tool's own wear, displayCopies), `selling` and
+ *   `points`, each tool's own wear, displayCopies; #1055 `tags`, each copy's own
+ *   words, displayTags), `selling` and
  *   `price` on its row. Online the site keeps the price and the income
  *   (groddle_home_boxes), never a client's word.
  * - Tools go in with their wear. A bag goes in whole, with what it holds and
@@ -81,6 +82,14 @@ export const SDB_BUY_MAX = 999;
 export const SDB_COUNT_MAX = 1_000_000;
 
 /** The source's words (file:line in each), and ours where marked. */
+/** #1055: what tells the copies bought apart, after their name ("" for none; at most three, then "and N more"). */
+function boughtWords(words) {
+  const list = (Array.isArray(words) ? words : []).filter((w) => typeof w === 'string' && w);
+  if (!list.length) return '';
+  const shown = list.slice(0, 3).join(', ');
+  return ` (${shown}${list.length > 3 ? `, and ${list.length - 3} more` : ''})`;
+}
+
 export const STORAGE_TEXT = Object.freeze({
   open: 'open',
   openTip: 'Inspect your storage', // bag_furniture_cabinet.js:303
@@ -144,7 +153,7 @@ export const STORAGE_TEXT = Object.freeze({
   priceChangedTitle: 'Price changed!', // :249
   priceChanged: (was, now) => `The price for this item has just now changed, from ${priceText(was)} to ${priceText(now)}. I thought you would like to know.`, // :250
   thanks: 'Thanks!', // :252
-  bought: (n, plural, single, total, owner) => `You bought ${n.toLocaleString('en-US')} ${n === 1 ? single : plural} from ${owner} for ${total.toLocaleString('en-US')} ${total === 1 ? 'currant' : 'currants'}.`, // ours
+  bought: (n, plural, single, total, owner, words = []) => `You bought ${n.toLocaleString('en-US')} ${n === 1 ? single : plural}${boughtWords(words)} from ${owner} for ${total.toLocaleString('en-US')} ${total === 1 ? 'currant' : 'currants'}.`, // ours; #1055 the copies' words
   soloNobody: 'Visitors to your house can buy what you sell here when you play online.', // ours
   keyOnly: 'Only the owner and their key-holders can open this.', // ours: the source shows no verb
   ownerTools: 'Only the owner can move tools in and out of a cabinet.', // ours (the ledger moves counts)
@@ -558,9 +567,107 @@ export function takeDisplayCopies(display, n, { front = false } = {}) {
 
 /** Keep a box's copies as many as its count after a count went down elsewhere (the newest go). */
 export function trimDisplayCopies(display) {
-  if (!display || !Array.isArray(display.points)) return;
+  if (!display) return;
   const count = whole(display.count, SDB_COUNT_MAX);
-  if (display.points.length > count) display.points.length = count;
+  if (Array.isArray(display.points) && display.points.length > count) display.points.length = count;
+  if (Array.isArray(display.tags) && display.tags.length > count) display.tags.length = count;
+}
+
+/*
+ * #1055 (Austin 2026-12-07, "Yes, as Glitch" and "Yes, sellable"): a box keeps each copy's own words
+ * too (display.tags beside display.points, lined up the same way: a Cubimal's name and battle level, a
+ * note's or a Book's title and words, a Teleportation Script's destination, the Gazette's day, a lit
+ * pumpkin's phrases, a Still's Hooch, a Draught's Giant, a Plop's seeds; js/tools.js copyTagKind),
+ * as the pack, a cabinet slot and a stack on the ground keep them (js/whole-stack.js STACK_FIELDS).
+ * Glitch's box held the item itself (bag_furniture_sdb.js deposit 718-802 addItemStack), so its
+ * instance props stayed with it. Kept as the pack kept them (the owner's own words); the site cleans
+ * them before anyone else sees them (groddle-afternoon-site src/LedgerBoxes.php shownWords).
+ */
+
+/** A box's copies' words, as many as it holds (null for one with none), or null when it keeps none. */
+export function displayTags(display) {
+  if (!display || !Array.isArray(display.tags)) return null;
+  const count = whole(display.count, SDB_COUNT_MAX);
+  const out = display.tags.slice(0, count).map(slotTag);
+  while (out.length < count) out.push(null);
+  return out;
+}
+
+/**
+ * `n` copies' words into a box after the rest (`tags` theirs, null for one with none). Called once the
+ * count has gone up by `n`. A box whose copies hold no words keeps no list.
+ */
+export function addDisplayTags(display, n, tags = []) {
+  const k = whole(n, SDB_COUNT_MAX);
+  const have = displayTags({ count: Math.max(0, whole(display.count, SDB_COUNT_MAX) - k), tags: Array.isArray(display.tags) ? display.tags : [] });
+  const list = Array.isArray(tags) ? tags : [];
+  const out = [...have, ...Array.from({ length: k }, (_, i) => slotTag(list[i]))];
+  if (out.some((t) => t != null)) display.tags = out;
+  else delete display.tags;
+  return display.tags || null;
+}
+
+/**
+ * `n` copies out of a box, whole: their points and their words in box order, the newest (`front`: the
+ * oldest, a sale's). The count is the caller's. `points` is [] and `tags` null for a box that keeps none.
+ */
+export function takeDisplayStack(display, n, { front = false } = {}) {
+  const points = takeDisplayCopies(display, n, { front });
+  const have = displayTags(display);
+  if (!have) return { points, tags: null };
+  const k = Math.min(have.length, whole(n, SDB_COUNT_MAX));
+  const tags = front ? have.splice(0, k) : have.splice(have.length - k, k);
+  if (have.some((t) => t != null)) display.tags = have;
+  else delete display.tags;
+  return { points, tags: tags.some((t) => t != null) ? tags : null };
+}
+
+const sameWords = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+
+/**
+ * #1055: the copies a sale took, by their words (`sold`: each sold copy's words as the owner's box kept
+ * them, the site's LedgerBoxes op), out of a box: each one is found by its words wherever it stands now,
+ * so a copy the owner took back meanwhile is never taken twice (the box loses another in its place) and
+ * a copy the buyer has is never left in the box. A sold copy with no words goes off the front, as
+ * before. Mutates the box (its count too). Returns { taken, missing }: missing, the sold words the box
+ * no longer holds (those copies are in the owner's pack now: js/features/home-storage-feature.js takes
+ * those very copies from it).
+ */
+export function takeSoldCopies(display, sold = [], n = sold.length) {
+  const count = whole(display?.count, SDB_COUNT_MAX);
+  const want = Math.min(whole(n, SDB_COUNT_MAX), SDB_COUNT_MAX);
+  const words = Array.isArray(sold) ? sold.slice(0, want) : [];
+  const tags = displayTags(display) || [];
+  const points = displayCopies(display);
+  const gone = new Set();
+  const missing = [];
+  for (const t of words) {
+    if (t == null) continue;
+    const at = tags.findIndex((have, i) => !gone.has(i) && have != null && sameWords(have, t));
+    if (at >= 0) gone.add(at);
+    else missing.push(t);
+  }
+  // The rest (no words, or more than the words named) off the front, skipping copies with words a sale named nothing of.
+  let rest = want - words.filter((t) => t != null).length;
+  for (let i = 0; i < count && rest > 0; i += 1) {
+    if (gone.has(i) || tags[i] != null) continue;
+    gone.add(i);
+    rest -= 1;
+  }
+  for (let i = 0; i < count && rest > 0; i += 1) {
+    if (gone.has(i)) continue;
+    gone.add(i);
+    rest -= 1;
+  }
+  const keep = (list) => list.filter((_, i) => !gone.has(i));
+  if (points) display.points = keep(points);
+  if (Array.isArray(display?.tags)) {
+    const left = keep(tags);
+    if (left.some((t) => t != null)) display.tags = left;
+    else delete display.tags;
+  }
+  if (display) display.count = Math.max(0, count - gone.size);
+  return { taken: gone.size, missing };
 }
 
 /** checkEmpty 896-907: an emptied box stops selling (its price stays for next time). */
@@ -757,15 +864,24 @@ export function applyOwnerOp(decor, op, { max = () => Infinity } = {}) {
   if (!cls || !n) return { take: 0, give: 0 };
   if (op.kind === 'buy') {
     let left = n;
+    // #1055: the words of the copies sold, as the box kept them (the site's op): those very copies go.
+    const sold = Array.isArray(op.tags) && op.tags.some((t) => t != null) ? op.tags.slice(0, n) : null;
     if (row && isSdbClass(row.classTsid) && row.display?.classTsid === cls) {
       const k = Math.min(row.display.count, left);
+      if (sold) {
+        const out = takeSoldCopies(row.display, sold, k);
+        left -= out.taken;
+        sdbCheckEmpty(row);
+        // Sold copies the box no longer holds were taken back meanwhile: those leave the pack (takeTags).
+        return { take: left, give: 0, ...(out.missing.length ? { takeTags: out.missing } : {}) };
+      }
       // #922: the tools sold are the oldest in the box, the ones the buyer was shown (the site's LedgerBoxes::copiesFor).
-      takeDisplayCopies(row.display, k, { front: true });
+      takeDisplayStack(row.display, k, { front: true });
       row.display.count -= k;
       left -= k;
       sdbCheckEmpty(row);
     }
-    return { take: left, give: 0 };
+    return { take: left, give: 0, ...(sold && left > 0 ? { takeTags: sold.filter((t) => t != null).slice(-left) } : {}) };
   }
   if (!row || !isCabinetClass(row.classTsid)) return op.kind === 'put' ? { take: 0, give: n } : { take: n, give: 0 };
   row.contents = normalizeContents(row.classTsid, row.contents);

@@ -27,7 +27,7 @@ import { dropFor, dropTip } from '../world-drop.js?v=1e5a6cfc';
 import { canUseTool } from '../tools.js?v=ddaa9618';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedStack, markDragged } from '../drag-stack.js?v=3d5ee842';
+import { draggedStack, markDragged } from '../drag-stack.js?v=edbb49c8';
 
 export const WORLD_DROP_FEATURE_ID = 'world-drop';
 

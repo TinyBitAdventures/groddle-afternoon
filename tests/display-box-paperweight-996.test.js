@@ -12,11 +12,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=6975147d'; // the item catalog
+import '../public/js/features/index.js?v=458ddd22'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
-import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=5f817fa7';
-import { depositChoices } from '../public/js/features/home-storage-feature.js?v=1b5487f5';
-import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=21e7b063';
+import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=41cfc77d';
+import { depositChoices } from '../public/js/features/home-storage-feature.js?v=11624459';
+import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=4cf753f2';
 import { canBeTraded } from '../public/js/tradeable.js?v=699b3a7f';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=144571f9';
 
@@ -88,7 +88,7 @@ describe('#996 the Ancestral Paperweight in a display box', () => {
   });
 
   it('both box paths ask the same rule (the Display button and verbs, and a drag onto the box)', () => {
-    assert.match(read('public/js/features/home-storage-feature.js'), /const displayBlocked = \(engine, cls\) => metaOf\(cls\)\.blocked && !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
+    assert.match(read('public/js/features/home-storage-feature.js'), /const displayBlocked = \(engine, cls\) => \(metaOf\(cls\)\.blocked \|\| metaOf\(cls\)\.element\) && !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /&& !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
     assert.doesNotMatch(homes, /displayMeta\(cls\)\)/);

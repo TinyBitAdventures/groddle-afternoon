@@ -11,11 +11,11 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=6975147d'; // the item catalog (the Greeter Twig's name)
-import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=5f817fa7';
-import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=21e7b063';
+import '../public/js/features/index.js?v=458ddd22'; // the item catalog (the Greeter Twig's name)
+import { createHomeDecorState, displayDeposit, displayRefusal, displayWithdraw, isFurniture } from '../public/js/home-decor.js?v=41cfc77d';
+import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice } from '../public/js/home-storage.js?v=4cf753f2';
 import { UNTRADEABLE } from '../public/js/untradeable-data.js?v=f250228c';
-import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=ddaa9618';
+import { NO_BAG_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -40,10 +40,11 @@ describe('#996 an untradeable item goes in a display box, display only', () => {
     assert.deepEqual([out.ok, out.classTsid, out.qty, inv.greeter_twig], [true, 'greeter_twig', 1, 1]);
   });
 
-  it('every untradeable class a box could hold is taken (not furniture, a bag or a copy with words)', () => {
+  it('every untradeable class a box could hold is taken (not furniture, a bag, a trophy or no_bag)', () => {
     const box = { classTsid: SDB_CLASS };
+    // #1055: a copy with words goes in too (with them); no_bag (the Crafty Bot) stays out, as drop_ok_code.
     const refused = Object.keys(UNTRADEABLE)
-      .filter((cls) => !isFurniture(cls) && !/^bag_/.test(cls) && !TOOL_CONDITION_CATALOG[cls]?.tags)
+      .filter((cls) => !isFurniture(cls) && !/^bag_/.test(cls) && !NO_BAG_CLASSES.has(cls) && !/^trophy_/.test(cls))
       .filter((cls) => displayRefusal(box, cls) !== null);
     assert.deepEqual(refused, []);
     assert.notEqual(displayRefusal(box, 'greeter_twig', { blocked: true }), null, 'what may not leave the pack still stays out');

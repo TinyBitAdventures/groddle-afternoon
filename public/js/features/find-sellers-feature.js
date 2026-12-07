@@ -27,12 +27,11 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
-import { isFurniture } from '../home-decor.js?v=5f817fa7';
+import { displayRefusal, isFurniture } from '../home-decor.js?v=41cfc77d';
 import { isBagClass } from '../pack-slots.js?v=9dcb853b';
-import { TOOL_CONDITION_CATALOG } from '../tools.js?v=ddaa9618';
 import { canBeTraded } from '../tradeable.js?v=699b3a7f';
-import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=1d2f2161';
-import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=128d5c53';
+import { FIND_SELLERS_TEXT as T, canSeekSellers, normalizeSellers } from '../find-sellers.js?v=c958ec46';
+import { createFindSellersWindow } from '../ui/find-sellers-window.js?v=f028c011';
 
 export const FIND_SELLERS_FEATURE_ID = 'find-sellers';
 export const FIND_SELLERS_VERB = 'sellers_find';
@@ -45,8 +44,10 @@ const online = (engine) => engine?.mode === 'multiplayer';
 
 function seekable(cls) {
   const c = String(cls || '');
-  // #922: a tool goes in a box (with its wear), so its sellers are listed; a copy with words of its own does not.
-  return canSeekSellers(c, { furniture: isFurniture(c), tool: Boolean(TOOL_CONDITION_CATALOG[c]?.tags), bag: isBagClass(c), traded: canBeTraded(c) });
+  // #922: a tool goes in a box (with its wear), so its sellers are listed; #1055: a copy with words of its
+  // own too (with them). `tool`: what a box keeps out whatever the copies (the Crafty Bot, a trophy).
+  // A class no vendor buys (sellable false: a Book, the Gazette) is not one the trade table sells.
+  return canSeekSellers(c, { furniture: isFurniture(c), tool: Boolean(displayRefusal({ classTsid: 'bag_furniture_sdb' }, c)), bag: isBagClass(c), traded: canBeTraded(c) && ITEM_CATALOG[c]?.sellable !== false });
 }
 
 function labelFor(cls, n = 1) {

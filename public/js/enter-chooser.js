@@ -205,14 +205,17 @@ export function stackHoverLabel({ count = 1, label, plural = '' } = {}) {
  * @param {{ name: string, count?: number, label?: string, plural?: string, selling?: boolean, price?: string }} box
  *   price: the price already written (js/price.js priceText).
  */
-export function sdbHoverLabel({ name, count = 0, label = '', plural = '', selling = false, price = '', notForSale = false } = {}) {
+export function sdbHoverLabel({ name, count = 0, label = '', plural = '', selling = false, price = '', notForSale = false, words = [] } = {}) {
   const n = Math.floor(Number(count) || 0);
   if (!label || n < 1) return name;
   const many = plural || `${label}s`;
-  if (selling && price) return `${many} selling for ${price} (${n} remaining)`;
+  // #1055 (ours): the copies' own words after it, the first three ("“Rufus” · Level 3, “Bo”, and 2 more").
+  const list = (Array.isArray(words) ? words : []).filter((w) => typeof w === 'string' && w);
+  const tail = list.length ? `: ${list.slice(0, 3).join(', ')}${list.length > 3 ? `, and ${list.length - 3} more` : ''}` : '';
+  if (selling && price) return `${many} selling for ${price} (${n} remaining)${tail}`;
   // calls1203: the owner's box holding what may not trade (G1353) says so.
-  if (notForSale) return `${n} ${n === 1 ? label : many} (in a ${name}, not for sale)`;
-  return `${n} ${n === 1 ? label : many} (in a ${name})`;
+  if (notForSale) return `${n} ${n === 1 ? label : many} (in a ${name}, not for sale)${tail}`;
+  return `${n} ${n === 1 ? label : many} (in a ${name})${tail}`;
 }
 
 /** A raw class id (lowercase words joined by underscores), never shown to a player as it is. */
