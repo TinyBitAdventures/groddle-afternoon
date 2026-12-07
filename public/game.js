@@ -40177,8 +40177,9 @@ async function main() {
     setTimeout(() => encyclopedia.load(), 3000);
     // Apply saved look after textures are ready
     applyPlayerAppearance();
-    // G339: not when the tutorial is about to take the player into the clouds.
-    if (features.query('arrivalQuiet', engine) !== true) {
+    // G339: not when the tutorial is about to take the player into the clouds. EDGE REVIEW
+    // (js/edge-review-qa.js): nor on the edge review, whose view stays clear from its first frame.
+    if (features.query('arrivalQuiet', engine) !== true && !new URLSearchParams(location.search).has('edgereview')) {
       // A phone has no keyboard: its toast names the street only (PHONEKEYS, style.css).
       toast(`${currentStreet?.label || 'Hechey Track'} loaded.${TOUCH_PHONE ? '' : ' Press L for look · G for map.'}`);
       // #1005: by the clock, "in" a house, Tower floor, apartment or interior and "on" a street (js/arrival-line.js).
@@ -41036,6 +41037,20 @@ async function main() {
   // Loading card QA (js/loading-card-qa.js): ?loadcarddemo=<tsid>[,<tsid>].
   if (new URLSearchParams(location.search).has('loadcarddemo')) {
     import('./js/loading-card-qa.js?v=d0a932da').then((m) => m.runLoadingCardDemo({ engine, travel: (tsid) => enterStreetWithTransition(tsid), params: new URLSearchParams(location.search) }));
+  }
+  // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
+  // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
+  if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
+    import('./js/edge-review-qa.js?v=c2273339').then((m) => m.runEdgeReview({
+      engine,
+      travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
+      streetData: (tsid) => loadStreetData(tsid),
+      streetIndex: () => STREET_INDEX,
+      drawer: () => socialDrawer,
+      qa: fullQA,
+      refreshTime: () => updateDametimeChrome(),
+      params: new URLSearchParams(location.search),
+    }));
   }
   installMoreMenu();
   installPlayerMenu();

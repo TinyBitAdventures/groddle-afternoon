@@ -343,7 +343,8 @@ function migrate(engine) {
   const names = plan.mint.reduce((acc, cls) => ((acc[cls] = (acc[cls] || 0) + 1), acc), {});
   const text = `Your pack has ${PACK_CAPACITY} slots now. Everything you carried is packed into ${listText(Object.entries(names).map(([c, n]) => nameOf(c, n)))}.`;
   engine?.setData?.('packMigrated', plan.mint.join(','));
-  say(engine, text);
+  // EDGE REVIEW (js/edge-review-qa.js): the fresh copy's kit is packed without a word, so the view stays clear.
+  if (engine?.param?.('edgereview') == null) say(engine, text);
 }
 
 function runDemo(engine) {

@@ -25,7 +25,7 @@ import {
   shakeElement,
   shakePouch,
 } from '../public/js/elemental-pouch.js?v=ca401704';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=31d417d9';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=0e268568';
 import { runMoreVerb } from '../public/js/features/item-verbs-more-feature.js?v=57252669';
 import { pouchFeature } from '../public/js/features/elemental-pouch-feature.js?v=e934debe';
 import { FEATURES } from '../public/js/features/index.js?v=08c6dc78';
