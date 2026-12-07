@@ -94,7 +94,7 @@
  * owed lists (qurazyOwed, questOwed) of older saves are read into it once.
  */
 
-import { addItem } from '../inventory.js?v=3be7988a';
+import { addItem } from '../inventory.js?v=a765eb41';
 import { GAME_DAY_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
 import {
   CAP_OWNERS,
@@ -145,7 +145,7 @@ import {
 } from '../feat-owed.js?v=3c9140cf';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { GIANTS } from '../shrines.js?v=ffbc60fd';
+import { GIANTS } from '../shrines.js?v=f67a818e';
 import {
   MP_DONATIONS,
   MP_TEXT,

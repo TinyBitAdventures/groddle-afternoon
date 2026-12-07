@@ -10,7 +10,7 @@
  * count, as before.
  */
 
-import { removeItem } from './inventory.js?v=3be7988a';
+import { removeItem } from './inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, chargesLeft, copyForVerb, setToolRemaining, useCharge } from './tools.js?v=4fd24b95';
 
 /** Whether this engine keeps `classTsid` per copy. */

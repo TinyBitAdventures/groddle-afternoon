@@ -39,7 +39,7 @@ import {
   GARDEN_FERTILIZE_MS,
   fertilizeCheck,
   fertilizePlot,
-} from './js/garden.js?v=e9cd47ac';
+} from './js/garden.js?v=3de45800';
 import { firstWorkingTool, HOE_TOOLS, WATERING_CAN_TOOLS } from './js/tools.js?v=4fd24b95';
 import { miningGemHint } from './js/gem-hints.js?v=8de32660';
 import {
@@ -54,21 +54,21 @@ import {
   noPickLine,
   rockStatusLabel,
   ensureMiningItems,
-} from './js/mining.js?v=4b23301a';
+} from './js/mining.js?v=e964048b';
 import { takeToolChoice } from './js/tool-choice.js?v=e0dcb60e';
 import {
   ANIMAL_CLASS_IDS,
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=aeeaf761';
+} from './js/animals.js?v=7b945ef8';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=a507dfe1';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=8fa29ce7';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=2c7fdbf1';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,
@@ -86,15 +86,15 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=7f062061';
+} from './js/animal-husbandry.js?v=c30e451a';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';
 import { levelInfoForXp } from './js/progression.js?v=05ff0260';
 import { getGameDayKey } from './js/game-day.js?v=1d62b128';
-import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=9add268f';
+import { PACK_COPY, isElementClass } from './js/pack-slots.js?v=9dcb853b';
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
-import { ITEM_CATALOG, countItem } from './js/inventory.js?v=3be7988a';
+import { ITEM_CATALOG, countItem } from './js/inventory.js?v=a765eb41';
 import { slugsFromEffects } from './js/speech-slugs.js?v=2fb98575';
 import { animalResponseKey, failureResponseKey, trantCareResponseKey, rockResponseKey, verbResponse } from './js/verb-responses.js?v=97df8351';
 

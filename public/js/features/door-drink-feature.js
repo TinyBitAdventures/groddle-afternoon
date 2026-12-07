@@ -18,7 +18,7 @@
  *     doorDrinkLast, doorDrinkPour, doorDrinkHere, doorDrinkAutoplay.
  */
 
-import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=a765eb41';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=819d6eb3';
 import {
   CLOSE_AFTER_MS,

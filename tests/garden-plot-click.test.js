@@ -20,8 +20,8 @@ import {
   plotClickAction,
   sowPlot,
   wetPlot,
-} from '../public/js/garden.js?v=e9cd47ac';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
+} from '../public/js/garden.js?v=3de45800';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const game = readFileSync(join(root, 'public/game.js'), 'utf8');

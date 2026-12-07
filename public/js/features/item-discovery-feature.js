@@ -29,7 +29,7 @@
  * &discovery=off quiets any route). Canvas: itemDiscoveryStamped, itemDiscoverySeen,
  * itemDiscoveryLast (class:shown:iMG), itemDiscoveryCount, itemDiscoveryQuiet.
  */
-import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=17bb6927';
 import {

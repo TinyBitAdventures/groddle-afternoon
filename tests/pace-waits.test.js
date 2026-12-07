@@ -19,9 +19,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { PACED_WAITS, ROCK_RESPAWN_EXTRA_AFTER, ROCK_RESPAWN_EXTRA_MS, ROCK_RESPAWN_MS, pacedWaitMs, rockRespawnMs } from '../public/js/pace.js?v=c07dfbd8';
-import { createMineRock, crumbleRock, mineRock, rockChunksTaken, tickMineRock } from '../public/js/mining.js?v=4b23301a';
-import { ROCK_RESPAWN_MS as YARD_ROCK_RESPAWN_MS, applyStockAct } from '../public/js/yard-stock-mp.js?v=27828750';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { createMineRock, crumbleRock, mineRock, rockChunksTaken, tickMineRock } from '../public/js/mining.js?v=e964048b';
+import { ROCK_RESPAWN_MS as YARD_ROCK_RESPAWN_MS, applyStockAct } from '../public/js/yard-stock-mp.js?v=ec239a30';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { ruleTables } from '../tools/build-realtime-objects.mjs';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 

@@ -40,7 +40,7 @@
 
 import { displayTopOf } from '../overlay-art.js?v=65c1ac12';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=c0645224';
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
@@ -48,8 +48,8 @@ import { hasPouch, POUCH_CLASS } from '../elemental-pouch.js?v=ca401704';
 import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=17bb6927';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=4fd24b95';
-import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=7f062061';
+import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=b630f376';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=c30e451a';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e581a80';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=819d6eb3';
 import { landingY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';

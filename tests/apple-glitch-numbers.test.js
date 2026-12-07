@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInventory, getItemUseInfo, registerItemUse, useItem } from '../public/js/inventory.js?v=3be7988a';
+import { createInventory, getItemUseInfo, registerItemUse, useItem } from '../public/js/inventory.js?v=a765eb41';
 import { consumeBuffFor } from '../public/js/buff-triggers.js?v=e3eaf5d1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

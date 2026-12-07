@@ -6,7 +6,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { SLOTH_SHEETS } from '../public/js/sloth-art.js?v=01556b75';
 import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_LINES, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt, slothIdleTick, slothLabelMs, slothTimeline } from '../public/js/sloth-encounter.js?v=d5b2b548';
-import { slothFeedPlan } from '../public/js/resource-nodes.js?v=a0f4449d';
+import { slothFeedPlan } from '../public/js/resource-nodes.js?v=12af1989';
 
 const anims = (steps) => steps.filter((s) => s.anim).map((s) => s.anim);
 

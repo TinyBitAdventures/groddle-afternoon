@@ -10,7 +10,7 @@
 
 import { applyQuestProgress } from './quests.js?v=dff270f6';
 import { unlockAchievement } from './achievements.js?v=eb1f20bc';
-import { countItem, removeItem } from './inventory.js?v=3be7988a';
+import { countItem, removeItem } from './inventory.js?v=a765eb41';
 
 export const LEGALIZE_QUEST_ID = 'card_carrying_qualification';
 export const LEGALIZE_BACK_ALLEY_TSID = 'LIF177DTS6T1KFG';

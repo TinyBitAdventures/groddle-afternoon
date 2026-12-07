@@ -46,7 +46,7 @@
  * - Glitch furniture never rotated; it faces left or right (`facing_right`).
  */
 
-import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=28e0e831';
+import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=956b9429';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_DECOR, normalizeHouseRadio } from './house-radio.js?v=7e21b4b7';
 import { KEEPSAKE_CLASS, KEEPSAKE_DECOR } from './glitchmas-keepsake.js?v=a141706a';
 import {
@@ -57,10 +57,10 @@ import {
 } from './homes-catalog.js?v=021ff424';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=60575d2a';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, displayCopies, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayCopies } from './home-storage.js?v=8b3b438a';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, displayCopies, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayCopies } from './home-storage.js?v=6907ba3a';
 import { TOOL_CONDITION_CATALOG } from './tools.js?v=4fd24b95';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=ce3eea6e';
-import { stackMaxOf } from './pack-slots.js?v=9add268f';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f0863f8c';
+import { stackMaxOf } from './pack-slots.js?v=9dcb853b';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=62b36528';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';

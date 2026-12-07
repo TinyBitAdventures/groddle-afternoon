@@ -37,8 +37,8 @@
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e581a80';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
-import { VENDOR_PROFILES } from '../vendor.js?v=3293a0e3';
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { VENDOR_PROFILES } from '../vendor.js?v=29151551';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=dff270f6';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
 import {
@@ -65,7 +65,7 @@ import {
   vendorStrip,
 } from '../vendor-npcs.js?v=90b0c123';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { chickenSeed, walkerSpan } from '../street-creatures.js?v=a8ec0e2d';
+import { chickenSeed, walkerSpan } from '../street-creatures.js?v=c0ba1801';
 import { measuredGardenVendor } from '../garden-beds.js?v=8b7b6b5b';
 import { followFloorY, landingY } from '../walk-surface.js?v=d0535a20';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
@@ -81,7 +81,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../vendor-walk.js?v=c7927e9f';
+} from '../vendor-walk.js?v=a3f0422e';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';
 const ATTRACT_RADIUS = 200; // npc_gardening_vendor.js onPathing: players within 200px

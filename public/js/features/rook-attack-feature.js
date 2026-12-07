@@ -58,11 +58,11 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, openCountField } from '../ui/count-chooser.js?v=de434291';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8e581a80';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
-import { donationValueFor } from '../shrines.js?v=ffbc60fd';
+import { donationValueFor } from '../shrines.js?v=f67a818e';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import {
@@ -126,7 +126,7 @@ import {
   syncObjs,
 } from '../rook-mp.js?v=3a6ed480';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=b630f376';
 import { migrateClassValue } from '../tools.js?v=4fd24b95';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=95fd4ec8';
 import { feedZone, placeRookBadge, unionBox } from '../rook-badge-place.js?v=e2bcbbaa';

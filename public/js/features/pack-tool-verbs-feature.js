@@ -9,9 +9,9 @@
  * QA: canvas data packToolVerbs (the buttons the last tool shows, `id:state`), packToolLast.
  */
 
-import { countItem } from '../inventory.js?v=3be7988a';
+import { countItem } from '../inventory.js?v=a765eb41';
 import { getToolCondition } from '../tools.js?v=4fd24b95';
-import { ROCK_CATALOG, knowsMining } from '../mining.js?v=4b23301a';
+import { ROCK_CATALOG, knowsMining } from '../mining.js?v=e964048b';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import {
   findCloseTarget,

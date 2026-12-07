@@ -1,9 +1,9 @@
 /** Persistent player systems + per-street world snapshot. */
-import { normalizeShrineState } from './shrines.js?v=ffbc60fd';
+import { normalizeShrineState } from './shrines.js?v=f67a818e';
 import { normalizeQuoinState } from './quoins.js?v=d7c4e3ec';
 import { normalizeToolConditionState, syncToolCopies } from './tools.js?v=4fd24b95';
 import { normalizeSkillState } from './skills.js?v=82eae41f';
-import { normalizeFoodState } from './food.js?v=3482cb5f';
+import { normalizeFoodState } from './food.js?v=8d3bf448';
 import { createGhostQuestState } from './ghost-quest.js?v=98babb85';
 import { normalizeParadiseState } from './paradise-flight.js?v=ce04121f';
 import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';

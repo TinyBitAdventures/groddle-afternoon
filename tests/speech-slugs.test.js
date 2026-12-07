@@ -34,12 +34,12 @@ import {
 } from '../public/js/verb-responses.js?v=97df8351';
 import { VERB_RESPONSE_POOLS } from '../public/js/verb-responses-data.js?v=0777b59b';
 import { buildVerbResponses, render } from '../tools/build-verb-responses.mjs';
-import { runVerb } from '../public/content.js?v=f776c925';
-import { createAnimalState } from '../public/js/animals.js?v=aeeaf761';
+import { runVerb } from '../public/content.js?v=9bdbd18f';
+import { createAnimalState } from '../public/js/animals.js?v=7b945ef8';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
-import { createMineRock } from '../public/js/mining.js?v=4b23301a';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { createMineRock } from '../public/js/mining.js?v=e964048b';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = join(ROOT, '..', 'glitch-client');

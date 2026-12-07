@@ -36,7 +36,7 @@
  * sent); window.groddlePlayerMail in multiplayer.
  */
 
-import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { TOOL_CONDITION_CATALOG, leavingCopyTag, leavingToolWear, receiveToolCopy } from '../tools.js?v=4fd24b95';
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=67edeead';

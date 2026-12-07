@@ -16,7 +16,7 @@
  * (CC0), logical size at 1x (textures.js reads @3x from the file name).
  */
 import { COLLECTION_TROPHIES } from './collection-trophies.js?v=e45565a7';
-import { addItem } from './inventory.js?v=3be7988a';
+import { addItem } from './inventory.js?v=a765eb41';
 
 const SIZES = Object.freeze({
   trophy_bubble: [47, 50],

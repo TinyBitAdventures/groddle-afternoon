@@ -6,8 +6,8 @@
  * - items/include/shrines.js
  */
 
-import { addItem, ensureItem, removeItem } from './inventory.js?v=3be7988a';
-import { musicblockItemMeta } from './musicblocks.js?v=8fa29ce7';
+import { addItem, ensureItem, removeItem } from './inventory.js?v=a765eb41';
+import { musicblockItemMeta } from './musicblocks.js?v=2c7fdbf1';
 
 export const GAMESHOW_TICKET_ID = 'gameshow_ticket';
 export const SPINNING_WHEEL_APPEAR_MS = 1_200;

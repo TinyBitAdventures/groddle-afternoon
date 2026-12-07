@@ -91,9 +91,9 @@
  *   powderCharges, powderNoNo, powderTreesGrown.
  */
 
-import { addItem, countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { isPooped } from '../hell.js?v=e64460bc';
+import { isPooped } from '../hell.js?v=05fdccdb';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood } from '../metabolics.js?v=48f784bf';
 import {
   POWDERS,
@@ -113,12 +113,12 @@ import {
   usePowderCharge,
 } from '../powders.js?v=adab7c2b';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=b630f376';
 import { migrateClassValue } from '../tools.js?v=4fd24b95';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
-import { DEAD_TRANT_CLASSES } from '../patches.js?v=0b365984';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=dcc683d2';
-import { hellFeature } from './hell-feature.js?v=66637b45';
+import { DEAD_TRANT_CLASSES } from '../patches.js?v=8a1c46fc';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=b6d3d845';
+import { hellFeature } from './hell-feature.js?v=2dd1164a';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, playSheetOverlay } from '../overlay-art.js?v=65c1ac12';
 import { pcOverlayPoint, playItemOverlay } from '../item-overlay.js?v=1aa4e585';

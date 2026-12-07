@@ -11,12 +11,12 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
+import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=4fd24b95';
 import { resolveSound } from '../public/js/sound-board.js?v=0cf77e29';
 import { SOUND_ALIASES, SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=56f5d1b5';
-import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=17f9b9ce';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=3de74957';
+import { STILL, advanceStill, createStillState, stillStopsAt } from '../public/js/machines.js?v=1bce6b79';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUB = join(ROOT, 'public');

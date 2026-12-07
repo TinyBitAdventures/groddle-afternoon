@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { meditationFeature } from '../public/js/features/meditation-feature.js?v=e92e1d61';
-import { createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { meditationFeature } from '../public/js/features/meditation-feature.js?v=4510ccd0';
+import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 
 const root = join(import.meta.dirname, '..');

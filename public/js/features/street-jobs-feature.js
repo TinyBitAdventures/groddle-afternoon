@@ -52,17 +52,17 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=4fd24b95';
 import { ecologyForStreet } from '../street-ecology.js?v=2fd532d4';
 import { worldToScreen } from '../street-model.js?v=c2032552';
 import { signArmWidth } from '../street-render.js?v=10c41562';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=d40c9942';
-import { listRecipesProducing } from '../making.js?v=4c92a4b1';
-import { GIANTS } from '../shrines.js?v=ffbc60fd';
+import { listRecipesProducing } from '../making.js?v=6173ace5';
+import { GIANTS } from '../shrines.js?v=f67a818e';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=508511fd';
+import { teleportationFeature } from './teleportation-feature.js?v=04c5f708';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -170,7 +170,7 @@ import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
 import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=aa8ecf51';
 import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=aa92470f';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
-import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=28e0e831';
+import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=6a2819e9';
 import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=f7ba80d0';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';

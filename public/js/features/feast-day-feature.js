@@ -23,7 +23,7 @@
  * Canvas data: feastDay (on|off), feastDayPiles, feastDayLeft, feastDayAte, feastDayLast.
  */
 
-import { ITEM_CATALOG, getItemUseInfo } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, getItemUseInfo } from '../inventory.js?v=a765eb41';
 import { parseSeasonDate } from '../seasons.js?v=7f2fd51a';
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=819d6eb3';

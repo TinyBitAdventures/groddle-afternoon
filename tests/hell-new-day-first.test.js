@@ -8,7 +8,7 @@
 import { beforeEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createHellState, croak, hellNewDay, shouldCroak } from '../public/js/hell.js?v=e64460bc';
+import { createHellState, croak, hellNewDay, shouldCroak } from '../public/js/hell.js?v=05fdccdb';
 import { GAME_DAY_MS, getGameDayStartMs, newDayPending, setLastNewDayTs } from '../public/js/game-day.js?v=1d62b128';
 
 const store = new Map();

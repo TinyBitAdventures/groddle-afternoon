@@ -62,7 +62,7 @@
 import { createMinnAccount } from '../minn-account.js?v=6531d78b';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { worldCanvasFont } from '../world-text.js?v=6b49f88c';
-import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG, countItem, ensureItem, itemIcon } from '../inventory.js?v=a765eb41';
 import { STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=27d96846';
 import {
   CAMERA_CLASS, CAPTION_MAX, FORGET_RECHARGE_SEC, RECHARGE_BUFF, SNAP_COPY as T, SNAP_MAX_BYTES, TRAVEL,
@@ -71,7 +71,7 @@ import {
 } from '../snaps.js?v=1b4695d7';
 import { VINTAGE_TEXT, applyFilter, filterComponents, filtersFor } from '../snap-filters.js?v=32315cf1';
 import { HOME_SHOT_COPY, homeShotState } from '../home-shot.js?v=8198618a';
-import { renderHomeLocation } from '../home-shot-render.js?v=09646624';
+import { renderHomeLocation } from '../home-shot-render.js?v=3575ac36';
 
 export const SNAPS_FEATURE_ID = 'snaps';
 const VERB = 'take_picture';

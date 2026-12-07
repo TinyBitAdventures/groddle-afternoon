@@ -31,11 +31,11 @@
  * groddle1.swf decos; their placement is read off the Snap.
  */
 
-import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=0b365984';
+import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=8a1c46fc';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=819d6eb3';
-import { ensureItem } from '../inventory.js?v=3be7988a';
+import { ensureItem } from '../inventory.js?v=a765eb41';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { standOnFeet } from '../sprite-feet.js?v=78ef43f1';
 

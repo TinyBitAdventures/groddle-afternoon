@@ -35,11 +35,11 @@
  *     pack), seasonTrophy, seasonPlaced.
  */
 
-import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=e9cd47ac';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=e9cd47ac';
-import { setSeasonalRecipeCheck } from '../making.js?v=4c92a4b1';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=3de45800';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=3de45800';
+import { setSeasonalRecipeCheck } from '../making.js?v=6173ace5';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=4fd24b95';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=78ef43f1';
 
@@ -78,12 +78,12 @@ function takePumpkin(engine, cls, copy) {
 }
 import { landingY, nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { isStandable } from '../street-model.js?v=c2032552';
-import { isBatterflyHabitat } from '../animal-husbandry.js?v=7f062061';
-import { emblemCostFor } from '../shrines.js?v=ffbc60fd';
+import { isBatterflyHabitat } from '../animal-husbandry.js?v=c30e451a';
+import { emblemCostFor } from '../shrines.js?v=f67a818e';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { openNoteView, noteViewOpen } from '../note-view.js?v=e6c257ae';
-import { payDrop } from './drops-feature.js?v=3b743c10';
-import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=3f81d2a1';
+import { payDrop } from './drops-feature.js?v=46b9ac98';
+import { fireflyJarCounts, setFireflyJar } from './resource-nodes-feature.js?v=4a224c53';
 import { SEASON_DATA } from '../seasons-data.js?v=b5174bc9';
 import { forceMetabolic, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import {
@@ -144,7 +144,7 @@ import { playOverlay } from '../overlays.js?v=c0645224';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=40209326';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
-import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=28e0e831';
+import { giveTrophy, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 
 export const SEASONS_FEATURE_ID = 'seasons';
 const LANTERN_GROUP = 'seasons:lantern';

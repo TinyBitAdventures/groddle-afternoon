@@ -20,12 +20,12 @@ import { describe, it, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=3be7988a';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=9163b8aa';
+import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=09683427';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=4fd24b95';
-import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=0f716036';
-import { runDrop } from '../public/js/features/world-drop-feature.js?v=5488cca0';
-import { registerButlerDrop } from '../public/js/butler-drop.js?v=82d0d30d';
+import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=fc06c153';
+import { runDrop } from '../public/js/features/world-drop-feature.js?v=dd7e0c4e';
+import { registerButlerDrop } from '../public/js/butler-drop.js?v=0c275fdc';
 import { beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
 
 const root = join(import.meta.dirname, '..', 'public');

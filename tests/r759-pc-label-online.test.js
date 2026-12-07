@@ -19,10 +19,10 @@ import { SOLO_PC_LABEL, currentPcLabel, pcLabel, setPcLabelSource } from '../pub
 import { BUTLER_INTRO } from '../public/js/butler.js?v=d131952b';
 import { butlerHiResponse } from '../public/js/hi-signs.js?v=710ad63f';
 import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
-import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=e29fd5b2';
+import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=dc7f061f';
 import { RUBE_TEXT } from '../public/js/rube.js?v=0b98cc11';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
-import { rockTicketBeats } from '../public/js/home-ticket.js?v=7e3723d7';
+import { rockTicketBeats } from '../public/js/home-ticket.js?v=c89ab686';
 import { cleanQuestMarkup } from '../public/js/quests.js?v=dff270f6';
 import { questTextPlain } from '../public/js/quest-text.js?v=92213536';
 

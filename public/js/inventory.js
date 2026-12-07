@@ -201,6 +201,17 @@ export function getItemUseDef(classTsid) {
   return def ? { ...def } : null;
 }
 
+let catalogClasses = null;
+
+/**
+ * #1045: the catalog's classes in catalog order (Object.keys(ITEM_CATALOG)), one frozen list that is
+ * made again only when ensureItem adds a class: the pack lays itself out on every HUD beat.
+ */
+export function itemCatalogClasses() {
+  catalogClasses ||= Object.freeze(Object.keys(ITEM_CATALOG));
+  return catalogClasses;
+}
+
 /**
  * Register (or refresh icon/label for) a catalog entry.
  * @param {string} classTsid
@@ -209,6 +220,7 @@ export function getItemUseDef(classTsid) {
 export function ensureItem(classTsid, meta = {}) {
   if (!classTsid) return;
   const existing = ITEM_CATALOG[classTsid];
+  if (!existing) catalogClasses = null;
   const label =
     meta.label ||
     existing?.label ||

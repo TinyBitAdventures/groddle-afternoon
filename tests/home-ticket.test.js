@@ -19,8 +19,8 @@ import {
   rockTicketBeats,
   ticketCount,
   useHomeTicket,
-} from '../public/js/home-ticket.js?v=7e3723d7';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
+} from '../public/js/home-ticket.js?v=c89ab686';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { createHomeState } from '../public/js/homes.js?v=ec793c2c';
 
 const spike = join(import.meta.dirname, '..');

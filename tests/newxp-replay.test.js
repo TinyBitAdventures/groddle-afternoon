@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=17bb6927';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ee070ffd';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=a364c079';
 import { createFeatureHost } from '../public/js/feature-host.js?v=9a497e61';
-import { FEATURES } from '../public/js/features/index.js?v=b380a17a';
+import { FEATURES } from '../public/js/features/index.js?v=7bf0b2cb';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=d40c9942';
 import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=e873ae20';
-import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=3be7988a';
+import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { createQuestState } from '../public/js/quests.js?v=dff270f6';
 import {
   REPLAY_DONE_COUNTER,

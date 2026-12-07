@@ -34,13 +34,13 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
-import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=3be7988a';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=e631d695';
+import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=01f03d5a';
 import { textureFromUrl } from '../textures.js?v=819d6eb3';
 import { anchorBottomCentre } from '../sprite-feet.js?v=78ef43f1';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=4fd24b95';
-import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=8b3b438a';
-import { stackMaxOf } from '../pack-slots.js?v=9add268f';
+import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=6907ba3a';
+import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=9bbd61bf';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { floorYAt } from '../group-hall-lot.js?v=6105c82c';
@@ -69,8 +69,8 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=83ab42ed';
-import { hallRoomScene } from './homes-feature.js?v=0caf57b7';
-import { drawTowerExit } from './home-tower-feature.js?v=f613405e';
+import { hallRoomScene } from './homes-feature.js?v=944dbcc0';
+import { drawTowerExit } from './home-tower-feature.js?v=c16448f7';
 import { enterHall } from './group-hall-street-feature.js?v=58ff941e';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

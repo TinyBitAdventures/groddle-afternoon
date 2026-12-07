@@ -42,7 +42,7 @@ import {
   routeQuestEvent,
   turnInQuest,
 } from '../quest-offers.js?v=e873ae20';
-import { addItem, removeItem, countItem } from '../inventory.js?v=3be7988a';
+import { addItem, removeItem, countItem } from '../inventory.js?v=a765eb41';
 import { getQuestCatalog } from '../content-catalogs.js?v=d40c9942';
 import {
   MP_FACTS,

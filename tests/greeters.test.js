@@ -13,8 +13,8 @@ import assert from 'node:assert/strict';
 
 import { LINES } from '../public/js/newxp.js?v=17bb6927';
 import { createFeatureHost } from '../public/js/feature-host.js?v=9a497e61';
-import { FEATURES } from '../public/js/features/index.js?v=b380a17a';
-import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=34f53255';
+import { FEATURES } from '../public/js/features/index.js?v=7bf0b2cb';
+import { greetersFeature, topUp } from '../public/js/features/greeters-feature.js?v=d8a43ef3';
 import {
   BADGE,
   GREETER_TEXT,
@@ -28,10 +28,10 @@ import {
   topUpPlan,
   twigVerbs,
 } from '../public/js/greeters.js?v=b9cb8379';
-import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=9add268f';
+import { BAG_DEFS, bagAccepts } from '../public/js/pack-slots.js?v=9dcb853b';
 import { CHANNELS, mayOpen, normalizeGroups } from '../public/js/groups.js?v=86392bb4';
 import { greeterSummonVerb } from '../public/js/summon-mp.js?v=7f607935';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 
 function fakeClient() {
   const listeners = new Map();

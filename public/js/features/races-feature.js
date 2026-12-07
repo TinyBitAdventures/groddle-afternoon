@@ -84,13 +84,13 @@ import {
   raceLoadingColors,
   renderRaceCourse,
 } from '../race-render.js?v=5e60f2ce';
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { runStreetTransition } from '../screen-fx.js?v=17cc101f';
 import { CROWNS_STREET, CROWNS_TICKET, CROWNS_TITLE } from '../game-of-crowns.js?v=44ed32e6';
 import { HOG_HAUL_STREET_ID } from '../hog-haul.js?v=50d2e072';
 import { GROUND_RULE_TEXT } from '../ground-rules.js?v=bddac5f9';
 import { QUOIN_GRAB_SPLASH, RACE_SPLASH, splashFor } from '../game-splash.js?v=0163d72d';
-import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=49346242';
+import { crownsMpChallenge, startCrowns } from './crowns-feature.js?v=021c5f7d';
 import { startHogHaulMp } from './hog-haul-mp-feature.js?v=a4b2e09c';
 import { textureFromUrl } from '../textures.js?v=819d6eb3';
 import { QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';

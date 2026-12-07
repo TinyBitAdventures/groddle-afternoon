@@ -61,10 +61,10 @@ import {
   HELL_GORE_WARNING,
   POOPED_ENERGY_PERCENT,
   SUPER_POOPED_CONSUMED_MULTIPLIER,
-} from '../hell.js?v=e64460bc';
+} from '../hell.js?v=05fdccdb';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { energyMax, forceMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
-import { countItem, removeItem } from '../inventory.js?v=3be7988a';
+import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=819d6eb3';
 import { standOnFeet } from '../sprite-feet.js?v=78ef43f1';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=3b3326c2';

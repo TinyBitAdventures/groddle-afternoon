@@ -61,7 +61,7 @@
  */
 
 import { cleanCopyTag } from './tools.js?v=4fd24b95';
-import { pileMaxOf } from './world-items.js?v=51b1bc94';
+import { pileMaxOf } from './world-items.js?v=d102557c';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { GIANT_ICON_DATA } from './giant-icons-data.js?v=5026b09c';
 import { NOTE_CLASS, cleanGroundNote, noteCopyWords } from './ground-notes.js?v=50a424d6';

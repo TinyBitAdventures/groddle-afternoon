@@ -19,15 +19,15 @@
  * (what a stack would do at a client point) and drop(x, y, cls) (the same drop a mouse does).
  */
 
-import { ITEM_CATALOG } from '../inventory.js?v=3be7988a';
+import { ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { listAnimalFeedOptions } from '../animals.js?v=aeeaf761';
-import { isBagClass } from '../pack-slots.js?v=9add268f';
+import { listAnimalFeedOptions } from '../animals.js?v=7b945ef8';
+import { isBagClass } from '../pack-slots.js?v=9dcb853b';
 import { dropFor, dropTip } from '../world-drop.js?v=1e5a6cfc';
 import { canUseTool } from '../tools.js?v=4fd24b95';
 import { chooseTool } from '../tool-choice.js?v=e0dcb60e';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedStack, markDragged } from '../drag-stack.js?v=0f716036';
+import { draggedStack, markDragged } from '../drag-stack.js?v=fc06c153';
 
 export const WORLD_DROP_FEATURE_ID = 'world-drop';
 

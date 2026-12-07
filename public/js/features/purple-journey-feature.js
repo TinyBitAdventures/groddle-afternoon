@@ -38,7 +38,7 @@
  *   sheets' GPU MB). &onscreensharp=off keeps the 1x.
  */
 
-import { addItem, countItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ITEM_CATALOG, removeItem } from '../inventory.js?v=a765eb41';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES, quoinTouches } from '../quoins.js?v=d7c4e3ec';
 import { frameTexture, holdSource, releaseTexture, sourceFromUrl } from '../textures.js?v=819d6eb3';
@@ -67,7 +67,7 @@ import {
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=5c116247';
-import { homesFeature } from './homes-feature.js?v=0caf57b7';
+import { homesFeature } from './homes-feature.js?v=944dbcc0';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */

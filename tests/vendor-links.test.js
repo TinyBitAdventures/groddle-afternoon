@@ -24,8 +24,8 @@ globalThis.HTMLElement = El;
 globalThis.document = { createElement: () => new El(), body: new El(), activeElement: null, addEventListener() {}, removeEventListener() {} };
 globalThis.requestAnimationFrame = () => 0;
 
-const { createItemInfoWindow } = await import('../public/js/ui/item-info-window.js?v=12248c09');
-const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=3be7988a');
+const { createItemInfoWindow } = await import('../public/js/ui/item-info-window.js?v=d5a5cb24');
+const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=a765eb41');
 const { VENDOR_LINK_STORES } = await import('../public/js/vendor-links-data.js?v=5f76d182');
 const { vendorLinkKey } = await import('../public/js/vendor-links.js?v=a21aa838');
 const info = JSON.parse(readFileSync(join(root, 'public/assets/content/item-info.json'), 'utf8')).items;

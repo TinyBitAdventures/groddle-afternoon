@@ -67,10 +67,10 @@ import {
   hasWateringCan,
   pickSeedToPlant,
   seedFitsGarden,
-} from '../garden.js?v=e9cd47ac';
+} from '../garden.js?v=3de45800';
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=4fd24b95';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=819d6eb3';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';

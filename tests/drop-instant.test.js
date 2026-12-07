@@ -22,9 +22,9 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=9add268f';
-import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=51b1bc94';
-import { ITEM_CATALOG } from '../public/js/inventory.js?v=3be7988a';
+import { layoutHeld, layoutPack } from '../public/js/pack-slots.js?v=9dcb853b';
+import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=d102557c';
+import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const SLOW_MS = 400;

@@ -32,14 +32,14 @@ import {
 import { COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/copy-tags.js?v=93c2fa98';
 import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDone } from '../public/js/trade.js?v=79c6ea5b';
 import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=5e86404e';
-import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=c7521e7f';
+import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=e473cb44';
 import { normalizeListing } from '../public/js/auctions.js?v=8067c85f';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=8b3b438a';
-import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=e2411bbd';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=6907ba3a';
+import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=12e3e0e4';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
-import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=17f9b9ce';
+import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=1bce6b79';
 import { teachPhrase } from '../public/js/seasons.js?v=7f2fd51a';
-import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=3be7988a';
+import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { HAS_PHP, PHP } from './php.js';
 
 /** A copy of the feature of its own (its realtime binding is module state). */

@@ -19,8 +19,8 @@ import {
   listPackRows,
   isToolItem,
   getItemUseInfo,
-} from '../public/js/inventory.js?v=3be7988a';
-import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=4c92a4b1';
+} from '../public/js/inventory.js?v=a765eb41';
+import { starterToolsInventory, ensureMakingItems } from '../public/js/making.js?v=6173ace5';
 import {
   createQuestState,
   assignQuest,
@@ -42,7 +42,7 @@ import {
   listBuyOffers,
   listSellOffers,
   createVendorSellQuote,
-} from '../public/js/vendor.js?v=3293a0e3';
+} from '../public/js/vendor.js?v=29151551';
 import {
   buildMapGraph,
   buildHubMapView,

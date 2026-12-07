@@ -78,15 +78,15 @@
  *   &potionlevel=<n> sets your level for the Draught of Wisdom.
  */
 
-import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=3be7988a';
+import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { gainMetabolic, moodMax } from '../metabolics.js?v=48f784bf';
 import { quoinDailyLimitFor } from '../quoins.js?v=d7c4e3ec';
-import { emblemCostFor } from '../shrines.js?v=ffbc60fd';
-import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=0b365984';
-import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=dcc683d2';
+import { emblemCostFor } from '../shrines.js?v=f67a818e';
+import { GROWN_TREE_LABELS, trantsformPlotTree } from '../patches.js?v=8a1c46fc';
+import { COPY as SHARED_PATCH_COPY } from '../shared-patches.js?v=b6d3d845';
 import { isPoisoned } from '../tree-poison.js?v=909e3004';
-import { furnitureSize } from '../home-decor.js?v=e631d695';
+import { furnitureSize } from '../home-decor.js?v=01f03d5a';
 import { playPotionBottle } from '../potion-bottle-fx.js?v=95fd4ec8';
 import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=819d6eb3';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
@@ -147,12 +147,12 @@ import {
   usePotion,
 } from '../potions.js?v=4f4c996d';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
-import { patchesFeature } from './patches-feature.js?v=b949567f';
-import { homesFeature } from './homes-feature.js?v=0caf57b7';
-import { streetTreeIndex } from './tree-death-feature.js?v=8557368a';
-import { questRoomConverse } from './quest-instances-feature.js?v=c65c2aaa';
+import { patchesFeature } from './patches-feature.js?v=454f0714';
+import { homesFeature } from './homes-feature.js?v=944dbcc0';
+import { streetTreeIndex } from './tree-death-feature.js?v=fc1c501d';
+import { questRoomConverse } from './quest-instances-feature.js?v=c5762464';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
+import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=b630f376';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4fd24b95';
 import { anchorBottomCentre } from '../sprite-feet.js?v=78ef43f1';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
