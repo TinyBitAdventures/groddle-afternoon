@@ -44,7 +44,7 @@
  * played. &crabautoplay=...,radioquest answers the offer with Deal!
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1e977332';
 import { addItem, countItem, ensureItem, registerItemUse, removeItem } from '../inventory.js?v=3be7988a';
 import { MUSICBLOCK_CATALOG, ensureMusicblockItems } from '../musicblocks.js?v=8fa29ce7';
 import { gainMetabolic, loseMood, shiftMetabolic } from '../metabolics.js?v=48f784bf';

@@ -12,7 +12,7 @@ import {
   pickConnection,
 } from './street-model.js?v=c2032552';
 import { availableStreetTsids } from './street-loader.js?v=27d96846';
-import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=612c749b';
+import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=f11bfe64';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=b9523765';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';
 import { attachAnim, isAnimatedDeco, setAnimSource, setDecoTexture, syncAnim } from './deco-anim.js?v=7a887845';
@@ -20,11 +20,11 @@ import { createVectorClips, vectorRenderer, wantsVector } from './deco-vector.js
 import { drawnLayerOffset, layerScreenDir } from './camera-feel.js?v=e668afc5';
 import { ensureDepthStencil, readbackPixels } from './render-probe.js?v=ac2e88d2';
 import { QUAD_SPAN, quadSpans, wideRect } from './wide-quads.js?v=f34556e6';
-import { anchorBottomCentre } from './sprite-feet.js?v=eb8243c3';
+import { anchorBottomCentre } from './sprite-feet.js?v=09d4708e';
 import { blurFix, blurredDecoCanvas } from './deco-blur.js?v=4f5d88ea';
 import { signWords } from './deco-sign.js?v=e98e50f9';
 import { loadWorldFont, WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
-import { buildDoorSprite } from './door-view.js?v=a9e1b48b';
+import { buildDoorSprite } from './door-view.js?v=943764e3';
 import { visibleDoors } from './doors.js?v=b91097e9';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=98daf61b';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';

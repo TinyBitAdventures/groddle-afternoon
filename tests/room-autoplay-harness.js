@@ -19,7 +19,7 @@ export const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTextur
 globalThis.PIXI ||= testPixi;
 globalThis.document ||= { createElement: (tag) => new FakeEl(tag), querySelector: () => null, querySelectorAll: () => [], body: new FakeEl('body') };
 
-const kit = await import('../public/js/quest-rooms/kit.js?v=9609f44f');
+const kit = await import('../public/js/quest-rooms/kit.js?v=03d2e6fc');
 
 /** A fake clock: Date.now() reads it while installed. */
 export function fakeClock(start = 1_700_000_000_000) {

@@ -39,7 +39,7 @@
 import { isRebuiltRoomTsid, rebuiltRoomEcology } from '../rebuilt-rooms.js?v=5ef5618f';
 import { isLouiseVillaTsid, louiseVillaEcology } from '../louise-pasture-villa.js?v=1d123f74';
 import { isPracticeStreetTsid, practiceExitSign, practiceStreetEcology } from '../practice-streets.js?v=557238c1';
-import { textureFromUrl } from '../textures.js?v=612c749b';
+import { textureFromUrl } from '../textures.js?v=f11bfe64';
 import {
   ICICLE_CHIME,
   ICICLE_CHIME_VERB,

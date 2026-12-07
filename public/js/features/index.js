@@ -138,7 +138,7 @@ import { soloFeatsFeature } from './solo-feats-feature.js?v=13911093'; FEATURES.
 import { slashCommandsFeature } from './slash-commands-feature.js?v=07639c5c'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=77b7edff'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
-import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=d981dcea'; FEATURES.push(narakaDrinksFeature);
+import { narakaDrinksFeature } from './naraka-drinks-feature.js?v=6cf07df4'; FEATURES.push(narakaDrinksFeature);
 import { packTreeVerbsFeature } from './pack-tree-verbs-feature.js?v=3cc9cdee'; FEATURES.push(packTreeVerbsFeature);
 import { packToolVerbsFeature } from './pack-tool-verbs-feature.js?v=d21fdd39'; FEATURES.push(packToolVerbsFeature);
 import { streetSpiritsFeature } from './street-spirits-feature.js?v=c018f1e9'; FEATURES.push(streetSpiritsFeature);
@@ -155,7 +155,7 @@ import { qurazyFeature } from './qurazy-feature.js?v=7913eafe'; FEATURES.push(qu
 import { energyDecayFeature } from './energy-decay-feature.js?v=d23937e8'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=a666469f'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=433be102'; FEATURES.push(sharedQuoinsFeature);
-import { tradeFeature } from './trade-feature.js?v=f1ff1e6a'; FEATURES.push(tradeFeature);
+import { tradeFeature } from './trade-feature.js?v=439cf854'; FEATURES.push(tradeFeature);
 import { ledgerFeature } from './ledger-feature.js?v=2843bce4'; FEATURES.push(ledgerFeature);
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=32698017'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=367a4582'; FEATURES.push(buddiesFeature);
@@ -193,7 +193,7 @@ import { questVerbsFeature } from './quest-verbs-feature.js?v=6caf15b8'; FEATURE
 import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=84fb218a'; FEATURES.push(itemVerbsMoreFeature);
 import { yourLooksFeature } from './your-looks-feature.js?v=69433b99'; FEATURES.push(yourLooksFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
-import { zoneEffectsFeature } from './zone-effects-feature.js?v=f865deb8'; FEATURES.push(zoneEffectsFeature);
+import { zoneEffectsFeature } from './zone-effects-feature.js?v=ef1039a3'; FEATURES.push(zoneEffectsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=c0345ec4'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=34f0bfe9'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=1790483e'; FEATURES.push(playerImFeature);
@@ -215,7 +215,7 @@ import { sharedPatchesFeature } from './shared-patches-feature.js?v=bdba6459'; F
 import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=2668d293'; FEATURES.push(cubimalBattleFeature);
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=06e9f5a2'; FEATURES.push(streetFixesFeature);
-import { skillBubblesFeature } from './skill-bubbles-feature.js?v=42d9bd31'; FEATURES.push(skillBubblesFeature);
+import { skillBubblesFeature } from './skill-bubbles-feature.js?v=ec6b6044'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
 import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=c8fb0be6'; FEATURES.push(homeCrewMpFeature);
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).
@@ -252,10 +252,10 @@ import { chickenScareFeature } from './chicken-scare-feature.js?v=fa03dd49'; FEA
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=37db8cf3'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
-import { potLuckFeature } from './pot-luck-feature.js?v=68e15385'; FEATURES.push(potLuckFeature);
-import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=cbab0122'; FEATURES.push(potLuckFeastFeature);
+import { potLuckFeature } from './pot-luck-feature.js?v=6ff257e7'; FEATURES.push(potLuckFeature);
+import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=7ae2f8fb'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
-import { feastDayFeature } from './feast-day-feature.js?v=b1ae8910'; FEATURES.push(feastDayFeature);
+import { feastDayFeature } from './feast-day-feature.js?v=e866cf28'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
 import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=0612228e'; FEATURES.push(glitchmasTreeFeature);
 // G1375 slice 2: the Glitchmas Tree keepsake in a home (Light up / Lights out, its lights over the night).

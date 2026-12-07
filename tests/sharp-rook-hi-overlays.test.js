@@ -183,8 +183,8 @@ test('the 3x covers the Rook, its halo and the hi signs where they are drawn; th
 });
 
 test('the overlays that were sheets keep SVG frames, drawn at the screen\'s density where they show', async () => {
-  const { VECTOR_MAX_SIDE, VECTOR_OVER_SHEET, overlayDensity, vectorDensity } = await import('../public/js/overlay-art.js?v=b4730bcd');
-  const { OVERLAY_USES } = await import('../public/js/overlays.js?v=26140fed');
+  const { VECTOR_MAX_SIDE, VECTOR_OVER_SHEET, overlayDensity, vectorDensity } = await import('../public/js/overlay-art.js?v=22801543');
+  const { OVERLAY_USES } = await import('../public/js/overlays.js?v=729e039a');
   const stage = await stageScale();
   const dir = join(pub, 'assets/sprites/overlays');
   for (const [file, keys] of Object.entries(VECTOR_OVERLAYS)) {

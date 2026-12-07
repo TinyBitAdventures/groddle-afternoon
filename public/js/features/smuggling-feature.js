@@ -82,10 +82,10 @@ import {
   spawnOffset,
   sparedBySignpost,
 } from '../smuggling.js?v=2fde7da3';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
+import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=f11bfe64';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=cc65fda1';
-import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
+import { standOnFeet } from '../sprite-feet.js?v=09d4708e';
 import { SUMMONED_Z, itemZ } from '../item-bands.js?v=66a98f62';
 
 export const SMUGGLING_FEATURE_ID = 'smuggling';

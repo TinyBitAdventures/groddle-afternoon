@@ -91,8 +91,8 @@ import { playPotionBottle } from '../potion-bottle-fx.js?v=a150c090';
 import { textureFromUrl, sourceFromUrl, frameTexture } from '../textures.js?v=612c749b';
 import { POTION_ART } from '../potion-art.js?v=9d731b38';
 import { levelInfoForXp, XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { overlayOrStandIn } from '../overlay-stand-in.js?v=6965487a';
-import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
+import { overlayOrStandIn } from '../overlay-stand-in.js?v=573a51e5';
+import { playPoofIn, playSheetOverlay } from '../overlay-art.js?v=22801543';
 import {
   ANIMAL_BABIES,
   KEY_NAMES,
@@ -155,7 +155,7 @@ import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4fd24b95';
-import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
+import { anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 
 export const POTIONS_FEATURE_ID = 'potions';

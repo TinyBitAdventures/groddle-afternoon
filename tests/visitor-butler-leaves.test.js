@@ -223,6 +223,7 @@ describe('one throw no longer stops the game loop (report 116)', () => {
     // The features tick inside the frame, each in the host's own guard.
     const frame = game.slice(game.indexOf('const gameFrame = (ticker) => {'), game.indexOf("frameFailed('game loop', err);"));
     assert.ok(frame.includes("run('features', () => features.tick(ms, Date.now(), engine));"));
-    assert.match(read('public/js/feature-host.js'), /tick\(dtMs, now, engine\) \{\n\s*eachGuarded\('onTick', dtMs, now, engine\);/);
+    // #1043: while a street arrives, features that own street content wait (tests/street-arrival-doubles-1043.test.js).
+    assert.match(read('public/js/feature-host.js'), /tick\(dtMs, now, engine\) \{\n\s*eachGuarded\('onTick', \[dtMs, now, engine\], /);
   });
 });

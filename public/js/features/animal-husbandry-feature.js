@@ -59,14 +59,14 @@
  * Canvas data:
  * husbandryDemo, husbandryLast, batterflyCount, batterflyStreetCount,
  * guanoOnStreet, guanoShared, guanoKeeper, plopsOnStreet, pendingPlops, packPlops, incubation,
- * extraAnimals, extraWalks, yardMachines, yardSticks, hogtied, namedAnimal, starvedPiggies,
+ * extraAnimals, extraWalks, husbandryDrawn (#1043: each row drawn, kind:id=copies), yardMachines, yardSticks, hogtied, namedAnimal, starvedPiggies,
  * yardStarved.
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=8f5be1c4';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=1e977332';
 import { nearestSurfaceY, stackRestY } from '../walk-surface.js?v=d0535a20';
-import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
+import { displayTopOf, itemstackOverlayPoint, playSheetOverlay } from '../overlay-art.js?v=22801543';
 import { SET_FREE, applySetFree, canSetFree, setFreeGoneLine, setFreePrompt } from '../animal-set-free.js?v=6fcd8355';
 import { GAME_EPOCH_MS, getGameDayKey } from '../game-day.js?v=1d62b128';
 import { createAnimalState, resetAnimalDay, animalStatusLabel, listAnimalFeedOptions } from '../animals.js?v=66114a44';
@@ -131,7 +131,7 @@ import {
 import { batterflyResponseFor, flierAt, flierSeed, flightFloorFor, followPath, hourlyGuanoDrops, PATH_STEP } from '../street-creatures.js?v=81310e55';
 import { flightGroundFor } from '../street-ecology.js?v=4f3f7191';
 import { loseEnergy, shiftMetabolic, topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { textureFromUrl } from '../textures.js?v=612c749b';
+import { textureFromUrl } from '../textures.js?v=f11bfe64';
 import { PIGGY_DEATH_DROPS, PIGGY_DEATH_PUFF, SAD_BABY, forcedRoll, isSadIn } from '../animal-mood.js?v=c8cc8797';
 import { animalCrowdChanged, animalCrowdSad, animalPlaceIsDepressing, crowdLimit, ownsPlace, smokePuff as sharedSmokePuff } from './animal-mood-feature.js?v=a2fda4de';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
@@ -140,7 +140,7 @@ import { followYardPath, freeYardSpot, holdYardWalk } from '../yard-wander.js?v=
 import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { PACKED_SHEETS } from '../packed-sheets-data.js?v=192c6f15';
-import { createPackedLoader } from '../packed-sheets.js?v=27890af0';
+import { createPackedLoader } from '../packed-sheets.js?v=6a95fbc8';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundPlaces, ownGroundRows, pruneOwnGround, sharedGroundStacks } from '../ground-stacks.js?v=22792362';
 
@@ -368,7 +368,40 @@ function batterflyFlight(engine, key, x, groundY) {
   };
 }
 
+/**
+ * #1043: a row is drawn once. Before a row (or a Batterfly's key) is drawn, any copy already drawn
+ * for it goes (unregistered, its sprite with it): a second spawnStreet on the same street, or any
+ * other second draw, replaces the copy instead of adding one that walks the same path and pays again.
+ * Returns the list without them.
+ */
+export function undrawCopies(engine, list, same) {
+  const gone = list.filter(same);
+  if (!gone.length) return list;
+  for (const e of gone) if (e.target) engine.unregister(e.target);
+  return list.filter((e) => !gone.includes(e));
+}
+
+/**
+ * QA (#1043): every husbandry row drawn on the street as `kind:id=copies`, sorted (canvas data
+ * husbandryDrawn): animal:<row id>, pile:<row id>, batterfly:<key>, stick:<class>, machine:<class>@<x>.
+ * Counted from the registered targets, so a copy drawn twice shows =2.
+ */
+export function husbandryDrawnRows(targets = []) {
+  const counts = new Map();
+  for (const t of targets || []) {
+    const placedRow = t?.husbandryPlaced;
+    const key = t?.husbandryAnimal ? `animal:${t.husbandryAnimal}`
+      : t?.husbandryPile ? `pile:${t.husbandryPile}`
+        : t?.husbandryKey ? `batterfly:${t.husbandryKey}`
+          : placedRow ? (MAGIC_STICKS[placedRow.classTsid] ? `stick:${placedRow.classTsid}` : `machine:${placedRow.classTsid}@${placedRow.x}`)
+            : '';
+    if (key) counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  return [...counts].map(([k, n]) => `${k}=${n}`).sort();
+}
+
 function buildBatterfly(engine, key, x, y, state) {
+  batterflies = undrawCopies(engine, batterflies, (b) => b.key === key);
   const { PIXI } = engine;
   const frames = loader.frames(BATTERFLY_SHEETS.profile);
   const spr = new PIXI.AnimatedSprite(frames.length ? frames : [PIXI.Texture.EMPTY]);
@@ -535,6 +568,7 @@ function dropPlop(engine, x, seedClass, seedCount, { silent = false, refY } = {}
 }
 
 function buildPile(engine, kind, row) {
+  piles = undrawCopies(engine, piles, (p) => p.row === row || (p.kind === kind && p.row?.id === row.id));
   const spr = makeSprite(engine, kind === 'guano' ? ART.guano : ART.plop, { scale: 1, z: itemZ(kind === 'guano' ? 'guano' : 'plop', 1) });
   spr.x = row.x;
   spr.y = row.y + 2;
@@ -718,6 +752,7 @@ function animalFrames(engine, classId) {
 }
 
 function buildExtraAnimal(engine, row) {
+  extras = undrawCopies(engine, extras, (e) => e.row === row || (row.id != null && e.row?.id === row.id));
   const { PIXI } = engine;
   const frames = animalFrames(engine, row.classId);
   const spr = new PIXI.AnimatedSprite(frames.length ? frames : [PIXI.Texture.EMPTY]);
@@ -995,6 +1030,7 @@ export function holdYardAnimal(id, nowMs = Date.now()) {
 export const STICK_SCALE = 0.5;
 
 function buildPlaced(engine, kind, row) {
+  placed = undrawCopies(engine, placed, (p) => p.row === row);
   const scale = kind === 'stick' ? STICK_SCALE : 1;
   const spr = makeSprite(engine, ART[row.classTsid], { scale, z: itemZ(row.classTsid, { background: 7, normal: 3 }) });
   spr.x = row.x;
@@ -2154,6 +2190,7 @@ function publish(engine, force = false) {
   engine.setData('packPlops', String(engine.inv.plop || 0));
   engine.setData('extraAnimals', onFloor(engine, s.animals).map((a) => `${a.classId}${a.state?.userName ? `:${a.state.userName}` : ''}`).join(','));
   // Ticket 99 QA: where each is drawn now (id@x,y), a few times a second.
+  engine.setData('husbandryDrawn', husbandryDrawnRows(engine.interactables).join(' '));
   engine.setData('extraWalks', extras.map((e) => `${e.row.id}:${e.row.classId}@${Math.round(e.sprite?.x ?? e.row.x)},${Math.round(e.sprite?.y ?? 0)}`).join(' '));
   engine.setData('yardMachines', yard.machines.map((m) => `${m.classTsid}=${m.inside || 0}`).join(','));
   engine.setData('yardSticks', yard.sticks.map((k) => `${k.classTsid}@${k.x}`).join(','));

@@ -117,12 +117,12 @@ import { OVERLAY_USES, playOverlay } from '../overlays.js?v=26140fed';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=b4730bcd';
 import { playItemOverlay } from '../item-overlay.js?v=e4004992';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=663c0442';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=a5b1cca2';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { salmonSwimAt } from '../street-creatures.js?v=81310e55';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
+import { anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';

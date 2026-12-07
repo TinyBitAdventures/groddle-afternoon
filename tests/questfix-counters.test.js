@@ -45,8 +45,8 @@ import {
   giveCubimalVerb,
   GIVE_CUBIMAL_VERB,
   CUBIMAL_GIFT_RESPONSES,
-} from '../public/js/features/quest-verbs-feature.js?v=6caf15b8';
-import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
+} from '../public/js/features/quest-verbs-feature.js?v=65e0b628';
+import { createFeatureHost } from '../public/js/feature-host.js?v=ba6b69dc';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');

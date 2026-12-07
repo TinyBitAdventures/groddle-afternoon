@@ -49,7 +49,7 @@
  * Homesteader and the furnishings, as a lot holder sees it on the first visit after the update.
  */
 
-import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';
+import { anchorBottomCentre } from '../sprite-feet.js?v=09d4708e';
 import { doorSaleArt } from '../door-sign-art.js?v=deae4984';
 import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=4554588b';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=612c749b';

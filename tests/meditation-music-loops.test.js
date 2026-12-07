@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
+import { createFeatureHost } from '../public/js/feature-host.js?v=ba6b69dc';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=70ed2d4e';

@@ -98,8 +98,8 @@ import {
   useEmblem,
 } from '../giant-icons.js?v=987ce8ea';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { textureFromUrl } from '../textures.js?v=612c749b';
-import { playSheetOverlay } from '../overlay-art.js?v=b4730bcd';
+import { textureFromUrl } from '../textures.js?v=f11bfe64';
+import { playSheetOverlay } from '../overlay-art.js?v=22801543';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted, toldRecord } from '../conversations.js?v=8b5536cc';

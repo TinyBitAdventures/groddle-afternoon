@@ -195,7 +195,7 @@ describe('R59b: a Rook fight after its herald uploads nothing, a frame at a time
       const s = sizeOf(src.url);
       return { width: s.w, height: s.h, close };
     };
-    const textures = await import('../public/js/textures.js?v=612c749b');
+    const textures = await import('../public/js/textures.js?v=f11bfe64');
     const hires = await import('../public/js/sprite-hires.js?v=0cc4be82');
     hires.installHiresSprites(textures, { dpr: 2, viewWidth: 1352 });
     hires.installHiresFirstDraw(renderer, textures.whenLoaded);

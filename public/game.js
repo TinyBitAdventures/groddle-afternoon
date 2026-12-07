@@ -20,7 +20,7 @@ import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
-import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=9e2729da';
+import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=0a6f75b8';
 import {
   actionDurationFor,
   createTimedAction,
@@ -29,7 +29,7 @@ import {
 } from './js/action-timing.js?v=d141e9f5';
 import { createWordProgressView, wordAnchor, heldActionDelta, MAX_PUSH_DOWN } from './js/word-progress.js?v=98366023';
 // G374/G375/G378: Tiny Speck's quoin-limit and super-harvest rainbows and the musicblock notes.
-import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=26140fed';
+import { OVERLAY_USES, playCountdownArt, playOverlay, rainbowSound, showRainbow } from './js/overlays.js?v=729e039a';
 import {
   createQuestState,
   assignQuest,
@@ -101,7 +101,7 @@ import {
   spinFourLetterBlock,
   startFourLetterPuzzle,
 } from './js/four-letter-quest.js?v=9540cc6f';
-import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=ce7cad7b';
+import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=b49e7914';
 import {
   AXIS_DENYDE_STREET_ID,
   CAVE_IN_BOX_ID,
@@ -926,7 +926,7 @@ import {
   maturityLabel,
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=5acf9782';
+import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=511648cd';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=0b365984';
 import {
   runStreetTransition,
@@ -977,7 +977,7 @@ import { hellBuffDesc } from './js/hell.js?v=e64460bc';
 import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
 import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=f66dc695';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=aac8724e';
 import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=51413a53';
 import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=65324246';
 import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5a28384d';
@@ -1183,7 +1183,7 @@ import {
 import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=81310e55';
 import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=bee8ac3d';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=e4004992';
+import { itemOverlayStats } from './js/item-overlay.js?v=591dde55';
 import { isCrowdSad } from './js/animal-crowding.js?v=194c54a6';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=0cf77e29';
 import {
@@ -1268,7 +1268,7 @@ import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows }
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=612c749b';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=0acb9489';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=7a887845';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=58336df6';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
 import * as textureUrls from './js/textures.js?v=612c749b';
@@ -1301,7 +1301,7 @@ import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=f9b50abd';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
-import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=eb8243c3';
+import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=09d4708e';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=67edeead';
 import { holdKeepsBusy } from './js/instance-holds.js?v=ff3a63a3';
 import { createLoadTurns, createStreetMove, travelTurn } from './js/street-move.js?v=1c4431bf';
@@ -29584,7 +29584,11 @@ function closeStreetBoundWindows() {
   if (isMailboxOpen() && mailboxAt) closeMailboxPanel();
 }
 
-function clearWorldEntities({ keepWindows = false } = {}) {
+/**
+ * `arriving` (enterStreet only, #1043): a street is on its way in, so the features that own street
+ * content wait for its onStreetEnter before their next tick (js/feature-host.js streetClear).
+ */
+function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
   cancelCurrentAction({ quiet: true });
   endStreetOverlays();
   worldClears += 1;
@@ -29608,7 +29612,7 @@ function clearWorldEntities({ keepWindows = false } = {}) {
     if (spr === player) continue;
     entityLayer.removeChild(spr);
   }
-  features.streetClear(engine);
+  features.streetClear(engine, { arriving });
   if (entityLayer) entityLayer.filters = null;
   setAvatarTone(null);
   interactables = [];
@@ -29772,7 +29776,8 @@ async function enterStreet(tsid, opts = {}) {
   // instance whose way back is your home.
   if (homeState.inHome) homeState.inHome = homeStayAfterArrival(homeState, { arrived: data.tsid, wayBack: instanceWayBack()?.tsid });
   WORLD_W = streetWidth(data);
-  clearWorldEntities();
+  // #1043: frames run while the street below loads; its features tick again once it has arrived.
+  clearWorldEntities({ arriving: true });
 
   const available = await loadDecoManifest();
   await loadSignpostTextures(PIXI);
