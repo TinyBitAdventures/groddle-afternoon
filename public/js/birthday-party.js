@@ -340,7 +340,8 @@ export function birthdayStreet() {
     ladders: [],
     // The camera sits lower than the default 150 (feet nearer the bottom), so the banner over the
     // table clears the top bar (movement.js yCamOffsetAnchor).
-    physics: { setting: { y_cam_offset: 220 } },
+    // delta: none (zone schema $defs/street wants both; Tiny Speck's own streets carry an empty one too).
+    physics: { setting: { y_cam_offset: 220 }, delta: {} },
   };
 }
 
