@@ -420,7 +420,15 @@ export async function enterBirthday(engine) {
   note(engine, 'entering');
   // Online, guests arrive spread along the rug, not stacked on one spot.
   const spread = isMp(engine) ? Math.round(Math.random() * 480) : 0;
-  await engine.enter(BDAY_TSID, { spawnX: BDAY_ARRIVE_SCREEN.x + spread, spawnY: BDAY_ARRIVE_SCREEN.y, bypassFeatureGates: true, teleport: true });
+  const entered = await engine.enter(BDAY_TSID, { spawnX: BDAY_ARRIVE_SCREEN.x + spread, spawnY: BDAY_ARRIVE_SCREEN.y, bypassFeatureGates: true, teleport: true });
+  // R46: a trip that failed said so; nobody is held for a room they never reached.
+  if (entered === false) {
+    ev.inside = false;
+    engine.instanceHold = null;
+    engine.save?.();
+    note(engine, 'enter-failed');
+    return false;
+  }
   return true;
 }
 
@@ -432,7 +440,10 @@ async function goBack(engine, why) {
   note(engine, `${why}:${back.tsid}`);
   if (!here(engine)) return;
   const spot = Number.isFinite(back.x) && Number.isFinite(back.y) && back.x !== null ? { spawnX: back.x, spawnY: back.y } : {};
-  await engine.enter(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+  // R46: if the way back fails (it said so), Hechey Track, the room's fallback; the door still works if that fails too.
+  let arrived = await engine.enter(back.tsid, { ...spot, bypassFeatureGates: true, teleport: true });
+  if (arrived === false && back.tsid !== FALLBACK.tsid) arrived = await engine.enter(FALLBACK.tsid, { bypassFeatureGates: true, teleport: true });
+  if (arrived === false) note(engine, `back-failed:${back.tsid}`);
 }
 
 function askLeave(engine) {
