@@ -5,7 +5,7 @@
  * (tools/contribute/build-data.mjs, from ledger.json; since 2026-12-03 the
  * ledger itself is the site's database once imported, data.json its seed and
  * fallback: tests/contribute-ledger-db.test.js): the street
- * with Pot's shrine, whose Donate opens GitHub Sponsors, and the open ledger,
+ * with Pot's shrine, whose Support opens the support page or GitHub Sponsors, and the open ledger,
  * worked out on the day the page is read. The PHP's arithmetic is held to the
  * builder's ledgerTotals here, on fixed dates, price changes included (a cost's
  * `amounts`, Austin 2026-12-03: AI tokens went from $50 to $100 a month in
@@ -218,10 +218,10 @@ describe('the site draws the ledger and the shrine (groddle-afternoon-site src/C
     assert.match(html, /As of 15 March 2027\. Updated automatically each month\. Money in is added by hand when it arrives\./);
     const real = runPhp(data, `echo Contribute::ledger($d, '2026-11-14', '');`);
     assert.match(real, /<td><time datetime="2026-11-14">14 November 2026<\/time><\/td><td>GitHub Sponsors<\/td><td class="ct-num">\$5<\/td>/);
-    assert.match(real, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$5<\/div><p class="tile-note">From 1 gift<\/p>/);
+    assert.match(real, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$5<\/div><p class="tile-note">From 1 payment<\/p>/);
     const gifts = runPhp(EDGES, `echo Contribute::ledger($d, '2026-03-10', '');`);
     assert.match(gifts, /<td><time datetime="2026-03-10">10 March 2026<\/time><\/td><td>GitHub Sponsors<\/td><td class="ct-num">\$25\.50<\/td>/);
-    assert.match(gifts, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$30\.50<\/div><p class="tile-note">From 2 gifts<\/p>/);
+    assert.match(gifts, /<p class="tile-label">Money in, all time<\/p><div class="tile-num">\$30\.50<\/div><p class="tile-note">From 2 payments<\/p>/);
   });
 
   it('draws the shrine as a link to Sponsors that the script turns into the game\'s verb menu', { skip: skipPhp }, () => {
@@ -229,7 +229,7 @@ describe('the site draws the ledger and the shrine (groddle-afternoon-site src/C
     assert.match(html, new RegExp(`<a class="ct-shrine" id="ct-shrine" href="${SPONSORS}" target="_blank" rel="noopener" data-ct-shrine>`));
     assert.match(html, /<span class="ct-nameplate">Shrine to Pot<\/span>/);
     assert.match(html, /<div class="ct-menu" id="ct-shrine-menu" role="menu" aria-labelledby="ct-shrine-menu-title" hidden>/);
-    assert.match(html, new RegExp(`<a class="ct-menu-row" role="menuitem" href="${SPONSORS}" target="_blank" rel="noopener" aria-keyshortcuts="1"><span class="ct-key" aria-hidden="true">1</span><span class="ct-label">Donate</span>`));
+    assert.match(html, new RegExp(`<a class="ct-menu-row" role="menuitem" href="${SPONSORS}" target="_blank" rel="noopener" aria-keyshortcuts="1"><span class="ct-key" aria-hidden="true">1</span><span class="ct-label">Support</span>`));
     assert.ok(html.includes(data.shrine.description));
     const script = readFileSync(join(root, 'public/contribute/contribute.js'), 'utf8');
     for (const hook of ['[data-ct-street]', '[data-ct-shrine]', '.ct-menu', '[role="menuitem"]', '[data-ct-sr]']) assert.ok(script.includes(`'${hook}'`), hook);
@@ -275,7 +275,8 @@ describe('the Contribute page (tools/contribute/to-minn.mjs)', () => {
     assert.ok(content.includes('href="/play/"') && content.includes('href="/play/online/"'));
     assert.match(content, /press R\b/);
     assert.ok(content.includes(`<a href="mailto:${EMAIL}">${EMAIL}</a>`), 'the address as a mail link and as text');
-    assert.ok(content.includes(`href="${SPONSORS}"`));
+    // Sponsors is the shrine block's to draw (a line under the street without Stripe), so the words hold either way.
+    assert.ok(!content.includes('GitHub Sponsors') && content.includes('<!-- wp:groddle/contribute-shrine /-->'));
     assert.match(content, /free to play and open source\. I have no plans to charge for it or to run ads\./);
     assert.match(content, /CC0/);
   });

@@ -4,7 +4,7 @@
  * page"), which is its source from then on: the words are core blocks edited
  * in Minn Admin, and the two data sections are theme blocks drawn from
  * public/contribute/data.json (tools/contribute/build-data.mjs): the street
- * with Pot's shrine, whose Donate opens GitHub Sponsors
+ * with Pot's shrine, whose Support opens the support page or GitHub Sponsors
  * (groddle/contribute-shrine), and the open ledger, worked out on the day the
  * page is read (groddle/contribute-ledger). Austin's brief, 2026-11-03: point
  * people who loved Glitch at the ways to help (play and report, send original
@@ -112,9 +112,8 @@ export function contributeContent() {
       p('', 'Only Tiny Speck’s own art, which they released into the public domain (CC0), and the game’s original recordings go into the game itself. Everything else, such as screenshots, videos and notes, I use as reference when rebuilding things.'),
     ]),
     band('support', true, [
-      p('section-lead', 'The game costs a little to run each month: the domain, the web hosting, the server players share streets on, and AI tokens. If you would like to chip in, you can through GitHub Sponsors. It is entirely optional, and the game stays free either way.'),
+      p('section-lead', 'The game costs a little to run each month: the domain, the web hosting, the server players share streets on, and AI tokens. If you would like to chip in, click Pot’s shrine below. It is entirely optional, and the game stays free either way.'),
       data('contribute-shrine'),
-      p('', `Or go straight to <a href="${SPONSORS}">GitHub Sponsors</a>.`),
     ]),
     band('ledger', false, [
       p('section-lead', 'An open ledger of what Groddle Afternoon costs and what comes in, all time, starting 1 November 2026.'),
