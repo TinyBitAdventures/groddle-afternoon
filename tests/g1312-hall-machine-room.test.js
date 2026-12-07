@@ -27,8 +27,8 @@ import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature
 import { groupHallStreetFeature as F, hallPlaceJob, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
 import { doorDestination } from '../public/js/doors.js?v=b91097e9';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=d0535a20';
+import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fae97aef';
 import { RECIPE_CATALOG, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b8999dcc';
 import { boardsData } from '../tools/build-realtime-boards.mjs';
 

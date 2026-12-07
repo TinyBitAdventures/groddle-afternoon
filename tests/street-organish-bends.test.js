@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody, streetPhysicsExtras } from '../public/js/avatar-step.js?v=f7bad831';
-import { barriersScreen, lineEndWalled, platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=c2032552';
-import { enteredFrom, normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=03a37b81';
+import { NORMAL_BUFF, avatarGround, stepAvatar, steerBody, streetPhysicsExtras } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { barriersScreen, lineEndWalled, platformsScreen, streetHeight, streetWidth } from '../public/js/street-model.js?v=b305b14d';
+import { enteredFrom, normalizePuzzleData, stepTriggers } from '../public/js/puzzle-triggers.js?v=cbd88d94';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TSID = 'GA9UCEFP7LD3523';
@@ -108,8 +108,8 @@ describe('the walk up Organish Chute with the game\'s stepper (#390)', () => {
     globalThis.fetch = async () => ({ json: async () => raw });
     // The flip keys listen on the window (bindGravityFlip).
     if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
-    ({ gravityFlipKey, puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=acb52f0f'));
-    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=fa425b21'));
+    ({ gravityFlipKey, puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=d6f936c1'));
+    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=175a66cf'));
   });
 
   /** The avatar on the street at (x, y), stepped a frame at a time as game.js steps it. */
@@ -151,6 +151,8 @@ describe('the walk up Organish Chute with the game\'s stepper (#390)', () => {
       stepAvatar(p, {
         dt: 1, buff: bf, platforms: engine.platforms, barriers, worldW, worldH,
         ceilings: puzzles.ownsCeilings(engine) !== true,
+        // #1019: the head's hold under the tubes' ceilings, in the step as game.js physics() asks it.
+        hold: puzzles.gutHold(engine),
         ground: (gx, gy, vy) => avatarGround(engine.platforms, gx, gy, vy ?? 0, { street, fallback: worldH }),
       });
       events.onTick(1000 / 60, Date.now(), engine);

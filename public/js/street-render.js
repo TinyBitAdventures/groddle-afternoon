@@ -10,8 +10,8 @@ import {
   platformsScreen,
   signpostNear,
   pickConnection,
-} from './street-model.js?v=c2032552';
-import { availableStreetTsids } from './street-loader.js?v=27d96846';
+} from './street-model.js?v=b305b14d';
+import { availableStreetTsids } from './street-loader.js?v=9319d081';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=ea404052';
 import { admitSharp, decoUrl, FAR_SLACKS, isSharpDeco, maxTextureSizeOf, sharpDeco, NEW_DECOS } from './deco-hires.js?v=480fcd43';
 import { LADDER_TILE_Z, ladderTilePieces } from './ladder-tiling.js?v=4f9e07fa';

@@ -12,8 +12,8 @@
  * The editor gives each a context (ctx) with its helpers and its state; nothing here keeps the
  * draft itself. Every change is an op the editor commits (one undo step).
  */
-import { TEMPLATES, WIDTH, HEIGHT, MAP_W, MAP_H, templateOf, newStreet, newStreetOps, newHub, nextHubId, mapWithStreet } from './templates.js?v=3f0695b9';
-import { streetKeyFrom, POPULATION_CLASSES } from './zone.js?v=ccb7fa24';
+import { TEMPLATES, WIDTH, HEIGHT, MAP_W, MAP_H, templateOf, newStreet, newStreetOps, newHub, nextHubId, mapWithStreet } from './templates.js?v=d2eb62aa';
+import { streetKeyFrom, POPULATION_CLASSES } from './zone.js?v=4746e651';
 import { hubColour } from '../hub-colour.js?v=51e3ad0e';
 
 /** Plain words for the population classes (street-ecology.json counts). */

@@ -17,7 +17,7 @@ import {
   finishParadiseRun,
   paradiseTicketCost,
   passParadiseRing,
-} from '../public/js/paradise-flight.js?v=3c072173';
+} from '../public/js/paradise-flight.js?v=1efb8b2f';
 import { recordedBenefit } from '../public/js/paradise-courses.js?v=dc5d5109';
 import { BEAM_ME_DOWN, beamQuoins } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 import { moodScaledXp } from '../public/js/mood-xp.js?v=e311b45c';

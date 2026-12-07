@@ -98,16 +98,16 @@ import { hiSignsFeature } from './hi-signs-feature.js?v=4ed9ec1a'; FEATURES.push
 import { gwendolynRoom23Feature } from './gwendolyn-room-23-feature.js?v=207898fb'; FEATURES.push(gwendolynRoom23Feature);
 import { cubimalRaceFeature } from './cubimal-race-feature.js?v=979552d7'; FEATURES.push(cubimalRaceFeature);
 import { symphoniousMaximusFeature } from './symphonious-maximus-feature.js?v=2cca7f95'; FEATURES.push(symphoniousMaximusFeature);
-import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=b0123707'; FEATURES.push(hiddenFloorsFeature);
+import { hiddenFloorsFeature } from './hidden-floors-feature.js?v=2657fca4'; FEATURES.push(hiddenFloorsFeature);
 // Glitch's Random Hole (items/random_hole.js): touch one and pop out of another on the same street.
-import { randomHolesFeature } from './random-holes-feature.js?v=c2637e77'; FEATURES.push(randomHolesFeature);
-import { physicsChangersFeature } from './physics-changers-feature.js?v=9878482d'; FEATURES.push(physicsChangersFeature);
+import { randomHolesFeature } from './random-holes-feature.js?v=c830e167'; FEATURES.push(randomHolesFeature);
+import { physicsChangersFeature } from './physics-changers-feature.js?v=ce7ee7fd'; FEATURES.push(physicsChangersFeature);
 import { vicarsPeakFeature } from './vicars-peak-feature.js?v=cb444319'; FEATURES.push(vicarsPeakFeature);
 import { thornfadLettersFeature } from './thornfad-letters-feature.js?v=b59bbe92'; FEATURES.push(thornfadLettersFeature);
-import { streetToysFeature } from './street-toys-feature.js?v=f5ab11d2'; FEATURES.push(streetToysFeature);
-import { koulatoJarsFeature } from './koulato-jars-feature.js?v=e789fe39'; FEATURES.push(koulatoJarsFeature);
+import { streetToysFeature } from './street-toys-feature.js?v=fddadf26'; FEATURES.push(streetToysFeature);
+import { koulatoJarsFeature } from './koulato-jars-feature.js?v=69d5af59'; FEATURES.push(koulatoJarsFeature);
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
-import { streetRewardsFeature } from './street-rewards-feature.js?v=dbe0cc25'; FEATURES.push(streetRewardsFeature);
+import { streetRewardsFeature } from './street-rewards-feature.js?v=221d633a'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=850ce5c3'; FEATURES.push(rebuiltRoomsFeature);
 import { quarterFeature } from './quarter-feature.js?v=84ceed58'; FEATURES.push(quarterFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=3dc546d9'; FEATURES.push(treehouseFeature);
@@ -196,7 +196,7 @@ import { questVerbsFeature } from './quest-verbs-feature.js?v=b881e5cb'; FEATURE
 import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=380df946'; FEATURES.push(itemVerbsMoreFeature);
 import { yourLooksFeature } from './your-looks-feature.js?v=69433b99'; FEATURES.push(yourLooksFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
-import { zoneEffectsFeature } from './zone-effects-feature.js?v=14eeea4f'; FEATURES.push(zoneEffectsFeature);
+import { zoneEffectsFeature } from './zone-effects-feature.js?v=0fcfe117'; FEATURES.push(zoneEffectsFeature);
 import { updateReadyFeature } from './update-ready-feature.js?v=c0345ec4'; FEATURES.push(updateReadyFeature);
 import { butlerImFeature } from './butler-im-feature.js?v=d76ab0c2'; FEATURES.push(butlerImFeature);
 import { playerImFeature } from './player-im-feature.js?v=b69a29ee'; FEATURES.push(playerImFeature);
@@ -258,7 +258,7 @@ import { gameTeleporterFeature } from './game-teleporter-feature.js?v=37561d43';
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=b47888f8'; FEATURES.push(potLuckFeature);
-import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=2d84fd22'; FEATURES.push(potLuckFeastFeature);
+import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=494f3b68'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=ef9ce9a2'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
@@ -267,7 +267,7 @@ import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=9d8f2a4e'; F
 import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=dd6c7ce8'; FEATURES.push(glitchmasKeepsakeFeature);
 import { calendarFeature } from './calendar-feature.js?v=953791fe'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
-import { newUrFeature } from './new-ur-feature.js?v=2dfa7e40'; FEATURES.push(newUrFeature);
+import { newUrFeature } from './new-ur-feature.js?v=ff601d5c'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=a08b05dc'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=b82afd7f'; FEATURES.push(meteorShowerFeature);

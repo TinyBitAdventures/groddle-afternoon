@@ -72,7 +72,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=fa425b21';
+import { locationEventsApi } from './location-events-feature.js?v=175a66cf';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import {
@@ -95,14 +95,14 @@ import {
   exitDestinations,
   showExitDoor,
   stepTriggers,
-  triggerHit,
-} from '../puzzle-triggers.js?v=03a37b81';
+  triggerDistance,
+} from '../puzzle-triggers.js?v=cbd88d94';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { partySpaceForStreet } from '../party-spaces.js?v=71f3d8f0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=d452280c';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=94caf7b0';
+import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=331f2db5';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';
 export const LIGHT_BEAM_CLASS = 'light_beam';
@@ -110,6 +110,10 @@ export const BEAM_UP_VERB = 'beam_up';
 /** items/light_beam.js: label, verb name, get_tooltip. */
 export const LIGHT_BEAM = Object.freeze({ label: 'Light Beam', verb: 'Beam Up', tooltip: (dest) => `Travel to ${dest || 'a new location'}` });
 const DATA_MS = 250;
+/** #1019: an armOnLeave box this near the arrival (feet, px) is held shut too... */
+const ARRIVAL_NEAR = 24;
+/** ...until the feet are this far from it (px): past the rise of a jump or a turn over on arrival. */
+const ARM_CLEAR = 200;
 const BODY_H = 34; // avatar height at the colour levels' 0.41 scale
 
 let data = null; // { [tsid]: def }
@@ -223,6 +227,7 @@ function stepRearm(engine, p) {
 function puzzleStuck(engine) {
   if (!run || !runsHere(engine, run.def)) return false;
   run.pinned = false;
+  run.hold.pinned = false;
   run.pull = null;
   run.prevY = engine.player?.y ?? null;
   run.prevX = engine.player?.x ?? null;
@@ -450,6 +455,8 @@ function startRun(engine, street, def) {
     tsid: key(street.tsid),
     def,
     inside: new Set(),
+    // #997/#1019: armOnLeave boxes the avatar was set down in or by, held shut until it is clear.
+    held: new Set(),
     spent: new Set(),
     taken: new Set(),
     sprites: [],
@@ -469,8 +476,12 @@ function startRun(engine, street, def) {
     prevY: null,
     prevX: null,
     pinned: false,
+    // #1019: the head's hold under the ceilings, stepped in every movement sub-step (gutHold).
+    hold: { pinned: false, prevX: null, prevY: null },
     arrivalChecked: false,
     ceilings: def.ceilings ? gutCeilingIds(street) : null,
+    // Right way up, the same less the one-way roof lines (gut-gravity.js GUT_ROOF_LINES).
+    uprightCeilings: def.ceilings ? gutCeilingIds(street, { reversed: false }) : null,
     signs: [],
     signData: null,
   };
@@ -547,46 +558,25 @@ function avatarHeight(p) {
 }
 
 /**
- * Source ceilings (platform pc_perm 1, "hard from below") stop a rising
- * avatar's head: the remake's platforms are all one-way floors, which is
- * fine until a street's scripts turn gravity upside down.
+ * Source ceilings (platform pc_perm 1/null, "hard from below") stop the avatar's head: the
+ * remake's platforms are all one-way floors, which is fine until a street's scripts turn gravity
+ * upside down. Reversed (the gut tubes' gravity -1, Purplysa's x-0.1 pads), as in the client
+ * (AvatarAnimationState, AvatarPhysicsHandler) the avatar stays upright in its airborne pose and
+ * its head stops on the ceilings and the one-way roof lines (gut-gravity.js GUT_ROOF_LINES); while
+ * it presses one the head follows that ceiling up and down its slope as the avatar moves, so it
+ * slides along the roof of a tube instead of tunnelling through where the line dips.
+ *
+ * #1019: the hold itself (gut-gravity.js pinToCeiling) runs in js/avatar-step.js stepAvatar in
+ * every movement sub-step, in either gravity (game.js physics() asks gutHold), as the reach graph
+ * steps it. It ran here once a game tick, so at 30 fps a head rose two frames before it was looked
+ * at, and its move along a ceiling was checked against nothing.
  */
-function clampCeiling(engine, p, height) {
-  if (!run.ceilings || !(p.vy < 0) || run.prevY == null) return;
-  const head = p.y - height;
-  const prevHead = run.prevY - height;
-  for (const pl of engine.platforms || []) {
-    if (!run.ceilings.has(pl.id)) continue;
-    const x0 = Math.min(pl.x1, pl.x2);
-    const x1 = Math.max(pl.x1, pl.x2);
-    if (p.x < x0 || p.x > x1) continue;
-    const y = x1 > x0 ? pl.y1 + ((pl.y2 - pl.y1) * (p.x - pl.x1)) / (pl.x2 - pl.x1) : pl.y1;
-    if (prevHead >= y - 2 && head < y) {
-      p.y = y + height;
-      p.vy = 0;
-      return;
-    }
-  }
-}
-
-/**
- * Reversed gravity (the gut tubes' gravity -1, Purplysa's x-0.1 pads): as in
- * the client (AvatarAnimationState, AvatarPhysicsHandler) the avatar stays
- * upright in its airborne pose and its head stops on source ceilings
- * (pc_perm 1/null). While it presses a ceiling the head follows that ceiling
- * up and down its slope as the avatar moves, so it slides along the roof of a
- * tube instead of tunnelling through where the line dips.
- * @returns {boolean} true while gravity is reversed here
- */
-function stepInverted(engine, p, height) {
-  const inverted = Boolean(run.ceilings) && locationEventsApi.gravity() < 0;
-  if (!inverted) {
-    run.pinned = false;
-    return false;
-  }
-  // The hold itself is gut-gravity.js pinToCeiling, which the reach graph steps too (#1019).
-  pinToCeiling(run, p, height, engine.platforms, run.ceilings);
-  return true;
+function gutHold(engine) {
+  if (!run?.ceilings || !runsHere(engine, run.def)) return null;
+  const reversed = locationEventsApi.gravity() < 0;
+  if (!reversed) run.hold.pinned = false;
+  run.pinned = run.hold.pinned;
+  return { ceilings: reversed ? run.ceilings : run.uprightCeilings, height: avatarHeight(engine.player || {}), state: run.hold };
 }
 
 /**
@@ -676,15 +666,18 @@ function stepRun(engine) {
   if (!p || !run) return;
   run.bestX = Math.max(run.bestX, p.x);
   const height = avatarHeight(p);
-  if (!stepInverted(engine, p, height)) clampCeiling(engine, p, height);
   stepRearm(engine, p);
   if (!run.arrivalChecked) {
     run.arrivalChecked = true;
     // #997: a gut's end box the avatar arrives in (a reload on it, or data that came after the
     // avatar landed) waits until the avatar has left it: Glitch's ends stood past where a
-    // traveller is set down, so arriving never sent anyone straight back.
+    // traveller is set down, so arriving never sent anyone straight back. #1019: left it well
+    // (ARM_CLEAR), and one the avatar is set down just by (ARRIVAL_NEAR) waits too: on a gut
+    // street Space both jumps and turns gravity over, so a jump on entry left the end and fell
+    // back in (Greyving Grays from the Shim Shiri post), and Space at the brown beam's landing
+    // dropped the traveller 6 px onto the heart's floor and out to Shim Shiri (Duodenal Browns).
     for (const t of run.def.triggers) {
-      if (t.armOnLeave && !t.verb && triggerHit(t, p.x, p.y, height)) run.inside.add(t.id);
+      if (t.armOnLeave && !t.verb && triggerDistance(t, p.x, p.y) <= ARRIVAL_NEAR) run.held.add(t.id);
     }
     // Where the avatar arrived decides which way the street runs (the gut
     // tubes' player_enter checked pc.y, Duodenal Browns' start boxes): fire that region's events once.
@@ -703,7 +696,11 @@ function stepRun(engine) {
   keepFlags(engine);
   const now = locationEventsApi.clock();
   const prev = run.prevX == null || run.prevY == null ? null : { x: run.prevX, y: run.prevY };
-  for (const edge of stepTriggers(run.def.triggers.filter((t) => !t.verb), run.inside, run.spent, p.x, p.y, height, prev)) {
+  for (const id of run.held) {
+    const t = run.def.triggers.find((x) => x.id === id);
+    if (!t || triggerDistance(t, p.x, p.y) > ARM_CLEAR) run.held.delete(id);
+  }
+  for (const edge of stepTriggers(run.def.triggers.filter((t) => !t.verb && !run.held.has(t.id)), run.inside, run.spent, p.x, p.y, height, prev)) {
     fireAll(engine, edge.events, edge.trigger.id);
     if (!run) return;
     if (edge.edge === 'enter') run.repeatAt.set(edge.trigger.id, now + (edge.trigger.repeatMs || 0));
@@ -1252,9 +1249,14 @@ export const puzzlesFeature = {
     publish(engine, now);
   },
 
-  /** game.js leaves head-against-ceiling to clampCeiling/stepInverted on these streets. */
+  /** game.js leaves head-against-ceiling to gutHold on these streets. */
   ownsCeilings(engine) {
     return run?.ceilings && runsHere(engine, run.def) ? true : null;
+  },
+
+  /** #1019: the head's hold game.js physics() hands to stepAvatar (`hold`), or null. */
+  gutHold(engine) {
+    return gutHold(engine);
   },
 
   physics(engine) {

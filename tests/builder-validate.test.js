@@ -8,10 +8,10 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=d6081eb7';
-import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
-import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=f7bad831';
-import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
+import { validateZone, RULES, COMMUNITY_RULES, hash16, healOps, plainApex, badWords, zoneArrivals } from '../public/js/builder/validate.js?v=98309fae';
+import { streetWorld, jumpArc, jumpArcs, reachStreet } from '../public/js/builder/reach-graph.js?v=69522865';
+import { GRAVITY, stepAvatar, avatarGround, steerBody, coastX, NORMAL_BUFF } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { loadValidatorContext } from '../tools/builder/validator-context.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -279,7 +279,7 @@ describe('ART-001: art that floats (js/builder/ground.js, lane GROUNDED)', () =>
   const rock = { id: 'd_5', sprite: 'gz_rock', x: 0, y: -40, w: 300, h: 120, z: 0, r: 0 };
 
   it('a low ledge with open space under it floats; the floor past the bottom edge does not; a high one may float', async () => {
-    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=fc2ea872');
+    const { floatingLines, FLOAT_REACH, FLOAT_OPEN } = await import('../public/js/builder/ground.js?v=337b924d');
     assert.equal(FLOAT_REACH, 450);
     assert.equal(FLOAT_OPEN, 24);
     const f = floatingLines(street());

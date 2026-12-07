@@ -106,7 +106,7 @@ import { addItem, countItem, ensureItem, ITEM_CATALOG, removeItem } from '../inv
 import { likeStackAt, mergeDroppedStacks, pickupCountTitle } from '../world-items.js?v=870db708';
 import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533b3b';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
-import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=d0535a20';
+import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fae97aef';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=ddaa9618';
 import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=4f5a8662';

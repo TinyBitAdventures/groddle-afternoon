@@ -71,7 +71,7 @@ import {
   teachButler,
   visitorsReport,
 } from '../public/js/butler.js?v=d131952b';
-import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=a1226fa6';
+import { canOptIn, stoneVog, STONE_TEXT } from '../public/js/street-furniture.js?v=a234ff76';
 import { NEIGHBOURS, neighbourById, normalizeNeighbourState, visitorLetter } from '../public/js/neighbours.js?v=13f35acd';
 import { butlerApi, butlerFeature } from '../public/js/features/butler-feature.js?v=55489ffb';
 // The URL clubhouse.js imports, so these share its Butler.

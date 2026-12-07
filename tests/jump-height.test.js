@@ -22,10 +22,10 @@ import { physicsMultipliers } from '../public/js/location-events.js?v=38d93b15';
 import { NEWXP_DEFAULT_PHYSICS, NEWXP_UPGRADES, reachFor } from '../public/js/newxp.js?v=865784b9';
 import { NO_UPGRADE_PHYSICS_STREETS, ignoresUpgradePhysics, remakeMovementMultipliers } from '../public/js/imagination.js?v=db4f5b36';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=534ada94';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=d6081eb7';
-import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=03a37b81';
-import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=8ff395fd';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=69522865';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=98309fae';
+import { SOURCE_PHYSICS } from '../public/js/puzzle-triggers.js?v=cbd88d94';
+import { CANOPY_PHYSICS } from '../public/js/hidden-floors.js?v=df231b13';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = join(ROOT, 'public');

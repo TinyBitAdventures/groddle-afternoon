@@ -49,10 +49,10 @@ import { GENTLE_ISLAND_TSIDS, isNewxpSceneTsid } from '../newxp.js?v=865784b9';
 import { SKILLQUEST_AK_TSID } from '../skillquest-ak.js?v=397a9d19';
 import { getToolCondition, migrateClassValue, setToolRemaining, TOOL_CONDITION_CATALOG, toolCopies, useToolCondition } from '../tools.js?v=ddaa9618';
 import { copyChargesLeft, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=742224f4';
-import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=02cbb69b';
+import { HERDKEEPING, hogtieEscapeDelayMs, husbandryPack } from '../animal-husbandry.js?v=e5ccac3c';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=ea404052';
-import { landingY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
+import { landingY, walkSurfaceY } from '../walk-surface.js?v=fae97aef';
 import { overlayOrStandIn } from '../overlay-stand-in.js?v=d888792d';
 import {
   BUNDLE_OF_JOY,

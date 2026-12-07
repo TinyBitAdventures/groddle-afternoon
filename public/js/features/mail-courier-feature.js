@@ -122,7 +122,7 @@ import {
   sendCarriedToMailbox,
   sendDueToMailbox,
 } from '../mail-courier.js?v=2139c60f';
-import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=acf28df8';
+import { AUCTION_SENDER, mailSubject, mailText } from '../auctions.js?v=eae5e04b';
 import { formatStack } from '../gifts.js?v=3e92976e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 

@@ -17,8 +17,8 @@ import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?
 import { FEATURES } from '../public/js/features/index.js?v=42daeec0';
 import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=ac2f127c';
 import { daylightState, timestampForGameHour, GAME_HOUR_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
-import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
-import { landingY } from '../public/js/walk-surface.js?v=d0535a20';
+import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
+import { landingY } from '../public/js/walk-surface.js?v=fae97aef';
 
 const root = join(import.meta.dirname, '..');
 const at = (hour, minute = 0) => timestampForGameHour(Date.UTC(2026, 11, 4, 12), hour, minute);

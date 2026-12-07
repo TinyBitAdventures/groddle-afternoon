@@ -2,17 +2,18 @@
  * #1019: the reach model on the gut tubes turns gravity over as a player does. Since the tube
  * sides stop the avatar (gut-sloped-sides-1019.test.js), a walker who never flips reaches only the
  * bowls; on main it reached the rest only by walking through the walls. With `gravityFlip`
- * (reach-graph.js section 5: every jump key flips, reversed the head holds on the source ceilings
- * as puzzles-feature.js stepInverted does, gut-gravity.js pinToCeiling) the tubes' floors are reached again.
+ * (reach-graph.js section 5: every jump key flips, the head holds on the source ceilings inside
+ * avatar-step.js stepAvatar as the game's step does, gut-gravity.js pinToCeiling) the tubes' floors
+ * are reached again.
  * Run: node --test tests/gut-reach-flip-1019.test.js
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { flipArc, reachStreet, streetWorld } from '../public/js/builder/reach-graph.js?v=14ba732d';
-import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=f7bad831';
-import { gutCeilingIds, pinToCeiling } from '../public/js/gut-gravity.js?v=94caf7b0';
+import { flipArc, reachStreet, streetWorld } from '../public/js/builder/reach-graph.js?v=69522865';
+import { NORMAL_BUFF } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { gutCeilingIds, pinToCeiling } from '../public/js/gut-gravity.js?v=331f2db5';
 import { gravityFlipStreets } from '../tools/builder/validator-context.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
 import { shippedStreetFiles } from '../tools/builder/validator-context.mjs';
@@ -38,7 +39,13 @@ describe('#1019 the reach model flips gravity on the gut tubes', () => {
       assert.ok(!plain.has(id), `${id} reached without a flip`);
       assert.ok(flip.has(id), `${id} not reached with the flip`);
     }
-    for (const id of plain) assert.ok(flip.has(id), `${id}: the flip loses reach`);
+    // #1019 (second review): the tube wall under the report's spot at x 747 (..980) and the step
+    // over plat_..005 (..003) were reached only by the slide through ..005 into the rock; no flip
+    // from a floor lands on them now (gut-sweep-1019.test.js). Without the flip they are a plain
+    // jump's, which a gut street has not (Space and Up turn gravity over there).
+    const leakOnly = ['plat_1352148176980', 'plat_1352148177003'];
+    for (const id of plain) if (!leakOnly.includes(id)) assert.ok(flip.has(id), `${id}: the flip loses reach`);
+    for (const id of leakOnly) assert.ok(!flip.has(id), `${id} reached again: drop it from leakOnly`);
   });
 
   it('a flip from the bowl rises head first and holds the head on a ceiling, as the game does', () => {
@@ -60,10 +67,17 @@ describe('#1019 the reach model flips gravity on the gut tubes', () => {
     assert.equal(NORMAL_BUFF.gravity ?? 1, 1);
   });
 
-  it('the game\'s stepInverted is gut-gravity.js pinToCeiling, the one the reach model steps', () => {
+  it('the game and the reach model step the same hold: stepAvatar\'s `hold` (gut-gravity.js pinToCeiling), in every sub-step', () => {
     const src = readFileSync(join(root, 'public/js/features/puzzles-feature.js'), 'utf8');
-    const body = src.slice(src.indexOf('function stepInverted('), src.indexOf('\n}\n', src.indexOf('function stepInverted(')));
-    assert.match(body, /pinToCeiling\(run, p, height, engine\.platforms, run\.ceilings\)/);
+    const body = src.slice(src.indexOf('function gutHold('), src.indexOf('\n}\n', src.indexOf('function gutHold(')));
+    assert.match(body, /ceilings: reversed \? run\.ceilings : run\.uprightCeilings/);
     assert.match(src, /ceilings: def\.ceilings \? gutCeilingIds\(street\) : null/);
+    assert.doesNotMatch(src, /pinToCeiling\(/, 'the feature no longer holds the head once a tick');
+    const game = readFileSync(join(root, 'public/game.js'), 'utf8');
+    assert.equal(game.match(/hold: features\.query\('gutHold', engine\)/g)?.length, 2, 'physics() and avatarStepOptions');
+    const step = readFileSync(join(root, 'public/js/avatar-step.js'), 'utf8');
+    assert.match(step, /pinToCeiling\(state, body, hold\.height, platforms, hold\.ceilings, \{ reversed \}\)/);
+    const reach = readFileSync(join(root, 'public/js/builder/reach-graph.js'), 'utf8');
+    assert.match(reach, /hold: inverted \? holdUp : holdUpright/);
   });
 });

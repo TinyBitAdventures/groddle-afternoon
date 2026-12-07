@@ -70,7 +70,7 @@
  */
 
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
-import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
+import { nearestSurfaceY, walkSurfaceY } from '../walk-surface.js?v=fae97aef';
 import { STREET_SPIRIT_SPEECH_OFFSET } from '../speech-placement.js?v=0371ea0c';
 import {
   GRODDLE_PACE,
@@ -94,7 +94,7 @@ import {
   zuttoNear,
   zuttoNextClip,
   floorRun,
-} from '../street-spirits.js?v=cf3be373';
+} from '../street-spirits.js?v=bf97f044';
 import {
   TALK_CLASSES,
   TALK_ORDER,

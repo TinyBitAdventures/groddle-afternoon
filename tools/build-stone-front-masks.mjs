@@ -15,14 +15,14 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DECO_TWINS } from '../public/js/street-render.js?v=5a471b79';
-import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=27d96846';
-import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=c2032552';
+import { DECO_TWINS } from '../public/js/street-render.js?v=0fe2c869';
+import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
+import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import {
   ecologyForStreet, frontDecoCovers, hiddenBehindFront, planStreetPlacements, populationForStreet,
   setStreetEcologyCatalog, streetReservedSpots,
-} from '../public/js/street-ecology.js?v=4f3f7191';
-import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=a1226fa6';
+} from '../public/js/street-ecology.js?v=c155986f';
+import { FURNITURE_GROUPS, stoneDeadEndZone } from '../public/js/street-furniture.js?v=a234ff76';
 import { STONE_SPOTS } from '../public/js/stone-spots-data.js?v=3373caf6';
 import { creatureRequests, setCreatureEcology } from './build-realtime-objects.mjs';
 

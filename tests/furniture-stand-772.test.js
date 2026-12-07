@@ -38,8 +38,8 @@ const {
 } = await import('../public/js/home-decor.js?v=4c49fc88');
 const { applyUpgrade } = await import('../public/js/furniture-upgrades.js?v=60575d2a');
 const { FURNITURE_PLATS } = await import('../public/js/furniture-plats-data.js?v=1994500f');
-const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=f7bad831');
-const { avatarHeadReach } = await import('../public/js/street-model.js?v=c2032552');
+const { JUMP_SPEED, NORMAL_BUFF, WALK_MAX, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=5fbdc22b');
+const { avatarHeadReach } = await import('../public/js/street-model.js?v=b305b14d');
 
 const root = join(import.meta.dirname, '..');
 const GSJS = join(process.env.HOME || '', 'Documents/glitch-audit/glitch-GameServerJS');

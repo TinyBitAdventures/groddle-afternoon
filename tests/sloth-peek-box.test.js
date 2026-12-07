@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { SLOTH_COLLISION, slothGeometry, slothPeekBox, touchesSloth } from '../public/js/features/resource-nodes-feature.js?v=92274b36';
 import { SLOTH_SPOTS } from '../public/js/sloth-spots-data.js?v=0fb481e0';
 import { slothSpotFromRow } from '../public/js/sloth-trees.js?v=775bef07';
-import { platformsScreen, platformYAt } from '../public/js/street-model.js?v=c2032552';
+import { platformsScreen, platformYAt } from '../public/js/street-model.js?v=b305b14d';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=4a16bf56';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

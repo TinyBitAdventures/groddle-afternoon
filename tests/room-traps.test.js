@@ -28,8 +28,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=14ba732d';
-import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=f7bad831';
+import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=69522865';
+import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=5fbdc22b';
 import * as kit from '../public/js/quest-rooms/kit.js?v=fb930d56';
 import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=dc84253c';

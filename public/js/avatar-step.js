@@ -8,8 +8,9 @@
  * Units are px per frame at 60 fps (spec 2.3). A body is { x, y, vx, vy, onGround } with the feet
  * at x, y in screen space (the street's top-left origin, y down).
  */
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=c2032552';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=b305b14d';
 import { stickToSlope } from './slope-walk.js?v=9af1e505';
+import { pinToCeiling } from './gut-gravity.js?v=331f2db5';
 
 /*
  * The client's normal PhysicsSetting (GSJS config_base.js physics_configs.normal 58-77: gravity
@@ -401,11 +402,19 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
  *   `platforms` are screen-space lines (platformsScreen); `ground` is the floor resolve
  *   (avatarGround over the same lines); `ceilings` false when a feature owns the street's ceilings;
  *   `worldH` the street's height (bounds b - t): when given, the avatar stays between its top and
- *   bottom (streetTopBottom).
+ *   bottom (streetTopBottom). `hold` (#1019): a gut street's head under its ceilings, which the
+ *   street's feature owns (`ceilings` false): { ceilings, height, state } (puzzles-feature gutHold,
+ *   the reach graph's flipArc), in either gravity.
  */
-export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldH = 0, bodyScale = 1, ceilings = true, ground }) {
+export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldH = 0, bodyScale = 1, ceilings = true, ground, hold = null }) {
   // On the floor before this frame's move (a jump in handleInput already left it).
   const wasGrounded = body.onGround === true;
+  // #1019: gravity turned over on a gut street. The steep sides meet the top the ceilings hold
+  // (the puzzle body's height, gut-gravity.js pinToCeiling) and the short steep floor lines too
+  // (street-model.js isSteepSide `steps`): upside down nothing walks up a step, and Glitch's foot
+  // circle met every one-way line from above at any length, so the feet sliding along a tube's
+  // zigzag wall went through a short one into the rock and the next tube.
+  const flip = hold && (buff.gravity ?? 1) < 0 ? hold : null;
   avatarFall(body, buff, dt);
   const prevX = body.x;
   const prevY = body.y;
@@ -428,15 +437,30 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   }
   // #1019: a steep side (street-model.js isSteepSide) stops the feet or head from its solid side
   // and the move goes on along it, as Glitch's circles against a line at any angle.
-  const steep = blockSteepSides(platforms, prevX, prevY, body.x, body.y, head, { grounded: wasGrounded && (buff.gravity ?? 1) > 0 });
+  // A gut street's head is the one its ceilings hold (hold.height), against the steep sides too:
+  // the head circle's 95 px let the top of the avatar slide down a steep wall 15 px inside it, and
+  // round the corner where the wall bends to a gentler ceiling into the rock.
+  const sideHead = hold ? { centre: hold.height, reach: hold.height } : head;
+  // A head pinned to the roof follows it down a steep ceiling (Organish Chute's first tube, to the
+  // corner of report #390) rather than meeting it as a side.
+  const headSkip = flip?.state.pinned ? (p) => flip.ceilings.has(p.id) && !isStandable(p) : null;
+  const steps = Boolean(flip);
+  const steep = blockSteepSides(platforms, prevX, prevY, body.x, body.y, sideHead, { grounded: wasGrounded && (buff.gravity ?? 1) > 0, steps, headSkip });
   if (steep) {
     body.x = steep.x;
     body.y = steep.y;
     // Met from below while rising: the client's ceiling hit takes the rise away (hasHitCeiling, vy x 0.1).
     if (steep.ceiling && body.vy < 0) body.vy = 0;
   }
+  // #1019: upside down the feet meet every floor line from above, at any slope (street-model.js
+  // blockFloorsReversed).
+  const floorSlide = flip ? blockFloorsReversed(platforms, prevX, prevY, body.x, body.y) : null;
+  if (floorSlide) {
+    body.x = floorSlide.x;
+    body.y = floorSlide.y;
+  }
   // Source <walls>: vertical colliders with directional pc_perm.
-  const walledX = blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH);
+  const walledX = blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH, prevY);
   if (walledX !== body.x) {
     body.x = walledX;
     body.vx = 0;
@@ -459,14 +483,53 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   }
   // #1019: a floor that lifts the feet must not lift the feet or head through a steep side (a tube's
   // notch: the feet walk up its short lower line into the corner); the move stops there instead.
-  if (body.y < preFloorY && steepSideCrossed(platforms, prevX, prevY, body.x, body.y, head)) {
+  if (body.y < preFloorY && steepSideCrossed(platforms, prevX, prevY, body.x, body.y, sideHead, { steps })) {
     body.x = prevX;
     body.y = prevY;
     body.vy = 0;
     body.onGround = wasGrounded;
   }
   if (worldH > 0) streetTopBottom(body, { worldH, floor, gravity: buff.gravity ?? 1, headReach: head.reach });
+  if (hold) holdHead(body, hold, platforms, prevX, prevY, sideHead, Boolean(flip), headSkip);
   return body;
+}
+
+/**
+ * #1019: the head under a gut street's ceilings, in every movement sub-step (puzzles-feature held
+ * it once a game tick, so at 30 fps two frames of rise went by before a head was looked at):
+ * gut-gravity.js pinToCeiling from the frame's start, the pin along a ceiling while gravity is
+ * turned over (`reversed`). Its move (onto a ceiling a head crossed, or along a sloped one) is no
+ * collision move, so one that takes the feet or the head across a steep side is not made: the
+ * frame ends where it began, as a floor that would lift the feet through one does. Without that the
+ * feet rode a ceiling's slope down past the end of a tube's zigzag wall into the rock (Organish
+ * Chute, the review of v0.97.0).
+ */
+function holdHead(body, hold, platforms, prevX, prevY, sideHead, reversed, headSkip) {
+  const { state } = hold;
+  const x0 = body.x;
+  const y0 = body.y;
+  state.prevX = prevX;
+  state.prevY = prevY;
+  pinToCeiling(state, body, hold.height, platforms, hold.ceilings, { reversed });
+  if (body.x === x0 && body.y === y0) return;
+  // Nor one that pushes the feet down through a floor (a tube narrower than the avatar: head on
+  // its roof, feet on its floor).
+  if (steepSideCrossed(platforms, x0, y0, body.x, body.y, sideHead, { steps: reversed, headSkip }) || floorCrossed(platforms, body.x, y0, body.y)) {
+    body.x = prevX;
+    body.y = prevY;
+    body.vy = 0;
+  }
+}
+
+/** Whether feet moved straight down at x from y0 to y1 go through a floor line (pc_perm -1 or null). */
+function floorCrossed(platforms, x, y0, y1) {
+  if (!(y1 > y0)) return false;
+  for (const p of platforms || []) {
+    if (!isStandable(p)) continue;
+    const y = platformYAt(p, x, 0);
+    if (y != null && y >= y0 - 0.5 && y < y1 - 0.5) return true;
+  }
+  return false;
 }
 
 /**

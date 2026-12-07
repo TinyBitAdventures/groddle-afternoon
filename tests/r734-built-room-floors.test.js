@@ -22,8 +22,8 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { after, before, describe, it } from 'node:test';
 
-import { avatarGround } from '../public/js/avatar-step.js?v=f7bad831';
-import { isStandable, platformYAt } from '../public/js/street-model.js?v=c2032552';
+import { avatarGround } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { isStandable, platformYAt } from '../public/js/street-model.js?v=b305b14d';
 import { HALL, fillHallText } from '../public/js/bureaucratic-hall.js?v=e012138a';
 import { ALLEY } from '../public/js/quest-rooms/back-alley-set.js?v=8c7e2ec3';
 import { ROOK_MUSEUM_WORLD } from '../public/js/rook-museum.js?v=cc091e1c';

@@ -79,7 +79,7 @@ import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d
 import { minnUrls } from '../minn-account.js?v=d71db200';
 import { readVisitScene } from '../neighbours-mp.js?v=fbe85435';
 import { saveStore } from '../save-store.js?v=ca8ff928';
-import { STREET_INDEX } from '../street-loader.js?v=27d96846';
+import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';

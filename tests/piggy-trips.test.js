@@ -22,14 +22,14 @@ import {
   piggyWalkAt,
   tripBaseTime,
   tripFrom,
-} from '../public/js/street-creatures.js?v=3e43061b';
+} from '../public/js/street-creatures.js?v=733303e0';
 import { EAT_PAUSE_MS } from '../public/js/animal-mood.js?v=c8cc8797';
-import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4f3f7191';
+import { ANIMAL_BODY, TREE_FOOTPRINT, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c155986f';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
-import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=5eb5c53f';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=22413f52';
+import { createStreetCopy, takeObjs, reconcile } from '../public/js/street-objects.js?v=11ba2838';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=3e4efdae';
 import { setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
-import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=27d96846';
+import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=9319d081';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

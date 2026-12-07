@@ -218,14 +218,18 @@ export function barriersScreen(street) {
  * @param {ReturnType<typeof barriersScreen>} barriers
  * @returns {number} the allowed x
  */
-export function blockBarrierCrossing(barriers, prevX, nextX, feetY, bodyH = 80) {
+export function blockBarrierCrossing(barriers, prevX, nextX, feetY, bodyH = 80, prevFeetY = feetY) {
   if (!barriers?.length || prevX === nextX) return nextX;
-  const headY = feetY - bodyH;
   let allowed = nextX;
   for (const w of barriers) {
+    // The feet where the move passes the wall (`prevFeetY`, #1019: the feet at the end of a move
+    // that rose past a wall's top while crossing it had cleared it, so a body rising up a tube's
+    // wall went round its top corner into the rock under the line that carries on from it).
+    const t = (w.x - prevX) / (nextX - prevX);
+    const y = t > 0 && t < 1 ? prevFeetY + (feetY - prevFeetY) * t : feetY;
     // Overlap of more than a few pixels: a wall ending at the floor line or
     // just above the head (an underside the head is pressed against) does not block.
-    if (Math.min(feetY - 4, w.yBot) - Math.max(headY + 1, w.yTop) <= 0) continue;
+    if (Math.min(y - 4, w.yBot) - Math.max(y - bodyH + 1, w.yTop) <= 0) continue;
     if (nextX > prevX && w.fromLeft && prevX <= w.x && allowed > w.x) allowed = w.x - 1;
     else if (nextX < prevX && w.fromRight && prevX >= w.x && allowed < w.x) allowed = w.x + 1;
   }
@@ -530,12 +534,17 @@ export function headCeiling(platforms, prevX, prevFeetY, x, feetY, head = avatar
 export const STEEP_SIDE_RISE = 2;
 export const STEEP_SIDE_MIN_LEN = 60;
 
-/** Whether a line is a steep side (see STEEP_SIDE_RISE) the avatar collides with from at least one side. */
-export function isSteepSide(p) {
+/**
+ * Whether a line is a steep side (see STEEP_SIDE_RISE) the avatar collides with from at least one side.
+ * `steps`: a short steep floor line is a side too (#1019, gravity turned over on a gut street: nothing
+ * walks up a step upside down, and Glitch's foot circle met every pc_solid_from_top line at any length,
+ * AvatarPhysicsHandler.as 957-959, so it is a side again, as in Glitch).
+ */
+export function isSteepSide(p, { steps = false } = {}) {
   const dx = Math.abs(p.x2 - p.x1);
   const dy = Math.abs(p.y2 - p.y1);
   if (!(dx > 0) || dy < STEEP_SIDE_RISE * dx) return false;
-  return isSolidFromBelow(p) || (isStandable(p) && Math.hypot(dx, dy) >= STEEP_SIDE_MIN_LEN);
+  return isSolidFromBelow(p) || (isStandable(p) && (steps || Math.hypot(dx, dy) >= STEEP_SIDE_MIN_LEN));
 }
 
 /** @type {WeakMap<object[], { n:number, list:object[] }>} */
@@ -576,13 +585,13 @@ const ON_LINE = 1e-6;
  * checked again up to three times for a corner. Returns the point's end, the line it slid on and
  * whether it met that line from below (`under`), or null when nothing stood in the way.
  */
-function slideOnSides(lines, x0, y0, x1, y1) {
+function slideOnSides(lines, x0, y0, x1, y1, steps = false, only = null, corners = null) {
   let hitLine = null;
   let under = false;
   for (let pass = 0; pass < 3; pass++) {
     let best = null;
     for (const p of lines) {
-      if (p === hitLine || !isSteepSide(p)) continue;
+      if (p === hitLine || !(only ? only(p) : isSteepSide(p, { steps }))) continue;
       const a0 = lineSide(p, x0, y0);
       const a1 = lineSide(p, x1, y1);
       // From above (on it, or within SIDE_TOL under it) to under it, or from below to above; a
@@ -611,8 +620,14 @@ function slideOnSides(lines, x0, y0, x1, y1) {
     const u0 = ((ix - p.x1) * lx + (iy - p.y1) * ly) / len2;
     x0 = p.x1 + u0 * lx;
     y0 = p.y1 + u0 * ly;
-    x1 = x0 + along * lx;
-    y1 = y0 + along * ly;
+    // `corners` (every line, gravity turned over): a slide stops at an end another line joins, the
+    // corner of a tube's zigzag wall, where it went on along the line past the corner into the rock
+    // (Duodenal Browns' right bend); the next move meets the other line there.
+    let u1 = u0 + along;
+    if (corners && u1 > 1 && joinedEnd(corners, p, p.x2, p.y2)) u1 = 1;
+    else if (corners && u1 < 0 && joinedEnd(corners, p, p.x1, p.y1)) u1 = 0;
+    x1 = p.x1 + u1 * lx;
+    y1 = p.y1 + u1 * ly;
     hitLine = p;
     under = under || best.under;
   }
@@ -631,39 +646,75 @@ function slideOnSides(lines, x0, y0, x1, y1) {
  * trace); here both points meet every steep side, from the side its pc_perm makes solid.
  * `grounded`: the feet stood on a floor at the frame's start; their gravity is not a push into a
  * steep side they stand on (the client's floor sets vy -0.01, updateAvatarVelocities 415-418).
+ * `steps`: short steep floor lines are sides too (isSteepSide; gravity turned over). `headSkip`:
+ * lines the head does not meet as sides (a pinned head follows a steep ceiling instead).
  * Returns the allowed { x, y } feet and `ceiling` (a point met a side from below, the client's
  * hasHitCeiling, 1067-1071), or null when no steep side is in the way.
  * @param {{ x1:number,y1:number,x2:number,y2:number,pcPerm?:number|null }[]} platforms  screen-space
  * @param {{ centre:number }|number} [head]
  */
-export function blockSteepSides(platforms, prevX, prevFeetY, x, feetY, head = avatarHeadReach(1), { grounded = false } = {}) {
+export function blockSteepSides(platforms, prevX, prevFeetY, x, feetY, head = avatarHeadReach(1), { grounded = false, steps = false, headSkip = null } = {}) {
   if (!platforms?.length || (prevX === x && prevFeetY === feetY)) return null;
   const lines = steepSides(platforms);
   if (!lines.length) return null;
   const centre = typeof head === 'number' ? head : head.centre;
-  let feet = slideOnSides(lines, prevX, prevFeetY, x, feetY);
+  // Gravity turned over (`steps`), a slide stops at a corner (slideOnSides `corners`).
+  const corners = steps ? platforms : null;
+  let feet = slideOnSides(lines, prevX, prevFeetY, x, feetY, steps, null, corners);
   if (feet && !feet.under && grounded && feetY > prevFeetY) {
     // Standing on it: only the walk pushes (gravity's step down would slide the feet down the side).
-    feet = slideOnSides(lines, prevX, prevFeetY, x, prevFeetY) ?? { x, y: prevFeetY, line: null, under: false };
+    feet = slideOnSides(lines, prevX, prevFeetY, x, prevFeetY, steps, null, corners) ?? { x, y: prevFeetY, line: null, under: false };
   }
   const fx = feet ? feet.x : x;
   const fy = feet ? feet.y : feetY;
-  const headHit = slideOnSides(lines, prevX, prevFeetY - centre, fx, fy - centre);
+  const headHit = slideOnSides(lines, prevX, prevFeetY - centre, fx, fy - centre, steps, headOnly(steps, headSkip), corners);
   if (headHit) {
     // The head's slide moves the feet with it; a side the feet now cross stops them where they were.
-    if (slideOnSides(lines, prevX, prevFeetY, headHit.x, headHit.y + centre)) return { x: prevX, y: prevFeetY, ceiling: true };
+    if (slideOnSides(lines, prevX, prevFeetY, headHit.x, headHit.y + centre, steps, null, corners)) return { x: prevX, y: prevFeetY, ceiling: true };
     return { x: headHit.x, y: headHit.y + centre, ceiling: headHit.under || Boolean(feet?.under) };
   }
   return feet ? { x: fx, y: fy, ceiling: feet.under } : null;
 }
 
-/** Whether the move (feet (prevX, prevFeetY) to (x, feetY)) takes the feet or the head across a steep side. */
-export function steepSideCrossed(platforms, prevX, prevFeetY, x, feetY, head = avatarHeadReach(1)) {
+/** Whether another line that is solid some way (pc_perm not 0) has an end at (ex, ey): a corner. */
+function joinedEnd(lines, p, ex, ey) {
+  for (const q of lines) {
+    if (q === p || q.pcPerm === 0) continue;
+    if ((Math.abs(q.x1 - ex) <= 1.5 && Math.abs(q.y1 - ey) <= 1.5) || (Math.abs(q.x2 - ex) <= 1.5 && Math.abs(q.y2 - ey) <= 1.5)) return true;
+  }
+  return false;
+}
+
+/** A floor line the feet meet at any slope while gravity is turned over (blockFloorsReversed). */
+const reversedFloor = (p) => isStandable(p) && p.x2 !== p.x1;
+
+/**
+ * #1019: gravity turned over on a gut street. Nothing stands on a floor upside down, so the floor
+ * reading (resolveGround, for falling feet) never meets the feet, and a move that carried them
+ * sideways into a sloped floor line went through it (Bilicious Blues' narrow bends: the head held
+ * on the roof, the feet slid under the floor). Glitch's foot circle met every line solid from the
+ * top at any angle (AvatarPhysicsHandler.as 957-959, 1013-1031): here the feet meet every floor
+ * line from above and slide along it, as on the steep sides. Returns the allowed feet { x, y }, or
+ * null when no floor is in the way.
+ */
+export function blockFloorsReversed(platforms, prevX, prevFeetY, x, feetY) {
+  if (!platforms?.length || (prevX === x && prevFeetY === feetY)) return null;
+  const hit = slideOnSides(platforms, prevX, prevFeetY, x, feetY, false, reversedFloor, platforms);
+  return hit ? { x: hit.x, y: hit.y } : null;
+}
+
+/** Whether the move (feet (prevX, prevFeetY) to (x, feetY)) takes the feet or the head across a steep side (`steps` as isSteepSide). */
+export function steepSideCrossed(platforms, prevX, prevFeetY, x, feetY, head = avatarHeadReach(1), { steps = false, headSkip = null } = {}) {
   if (!platforms?.length || (prevX === x && prevFeetY === feetY)) return false;
   const lines = steepSides(platforms);
   if (!lines.length) return false;
   const centre = typeof head === 'number' ? head : head.centre;
-  return slideOnSides(lines, prevX, prevFeetY, x, feetY) != null || slideOnSides(lines, prevX, prevFeetY - centre, x, feetY - centre) != null;
+  return slideOnSides(lines, prevX, prevFeetY, x, feetY, steps) != null || slideOnSides(lines, prevX, prevFeetY - centre, x, feetY - centre, steps, headOnly(steps, headSkip)) != null;
+}
+
+/** The steep sides the head meets: all of them, less `headSkip` (a ceiling a pinned head follows down its slope). */
+function headOnly(steps, headSkip) {
+  return headSkip ? (p) => isSteepSide(p, { steps }) && !headSkip(p) : null;
 }
 
 /** game.js caps a frame's delta at 2.5 frames (slow or throttled frames). */

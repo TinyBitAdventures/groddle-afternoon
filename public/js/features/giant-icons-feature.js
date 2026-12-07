@@ -63,7 +63,7 @@ import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
 import { emblemCostFor } from '../shrines.js?v=ad029438';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { landingY } from '../walk-surface.js?v=d0535a20';
+import { landingY } from '../walk-surface.js?v=fae97aef';
 import {
   EMBLEM_VERBS,
   GIANT_ICON_DATA,

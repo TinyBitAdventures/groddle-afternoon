@@ -31,12 +31,12 @@
  *
  * Pure: no DOM, no Pixi.
  */
-import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW } from '../street-model.js?v=c2032552';
-import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=f7bad831';
-import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=6c28eb4a';
+import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW } from '../street-model.js?v=b305b14d';
+import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=5fbdc22b';
+import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=9db58ded';
 import { physicsMultipliers } from '../location-events.js?v=38d93b15';
 import { PLAY_JUMP } from './play-jump.js?v=a55134ee';
-import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds, pinToCeiling } from '../gut-gravity.js?v=94caf7b0';
+import { GUT_AVATAR_HEIGHT, GRAVITY_FLIP_GAP_MS, ceilingYAt, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=331f2db5';
 
 export const STAND_STEP = 8;
 export const JUMP_STEP = 16;
@@ -158,7 +158,7 @@ export function streetWorld(street, { buff = null, scale = null, tripleJump = fa
     maxFrames: Number.isFinite(maxFrames) && maxFrames > MAX_FRAMES ? maxFrames : null,
     ground: (x, y, vy) => avatarGround(col(x), x, y, vy, { street, bottom, fallback: bottom }),
     // #1019: a street whose gravity the player turns over (the gut tubes' gravityToggle).
-    flip: gravityFlip ? { ceilings: gutCeilingIds(street), height: gutBodyHeight(GUT_AVATAR_HEIGHT * (scale || b.scale), 34) } : null,
+    flip: gravityFlip ? { ceilings: gutCeilingIds(street), uprightCeilings: gutCeilingIds(street, { reversed: false }), height: gutBodyHeight(GUT_AVATAR_HEIGHT * (scale || b.scale), 34) } : null,
   };
   return world;
 }
@@ -211,8 +211,8 @@ export const FLIP_GAP_FRAMES = Math.ceil((GRAVITY_FLIP_GAP_MS * 60) / 1000);
  * gravity reversed at the start; `flips`: the frames it turns over (Space, Up or Down, at least
  * FLIP_GAP_FRAMES apart); `pinned`: the head starts pressed on a ceiling. Reversed, the frame is the
  * game's: the shared stepper with the feature's ceilings (ceilings off, the street's top and
- * bottom), then the hold on the source ceilings (gut-gravity.js pinToCeiling, puzzles-feature.js
- * stepInverted). Ends when the feet land on a stand point the right way up (`landed`, `node`) or,
+ * bottom) and the head's hold on the source ceilings inside it (`hold`: gut-gravity.js
+ * pinToCeiling, puzzles-feature.js gutHold), either way up. Ends when the feet land on a stand point the right way up (`landed`, `node`) or,
  * reversed after the last flip, when the avatar has rested two frames against a ceiling or the
  * street's top (`rest`, `pinned`). `walk`: hold `dir` to the end instead, calling `onPin(x, y)` on
  * each frame the head is held on a ceiling (a walk along it), until it stops moving.
@@ -220,7 +220,9 @@ export const FLIP_GAP_FRAMES = Math.ceil((GRAVITY_FLIP_GAP_MS * 60) / 1000);
 export function flipArc(world, body, { dir = 0, inverted = false, flips = [], pinned = false, launch = false, walk = false, onPin = null, maxFrames = world.maxFrames || MAX_FRAMES } = {}) {
   const fl = world.flip;
   const b = { x: body.x, y: body.y, vx: body.vx || 0, vy: body.vy || 0, onGround: Boolean(body.onGround), accelPerc: body.accelPerc || 0 };
-  const state = { pinned: Boolean(pinned), prevY: b.y };
+  const state = { pinned: Boolean(pinned), prevX: b.x, prevY: b.y };
+  const holdUp = { ceilings: fl.ceilings, height: fl.height, state };
+  const holdUpright = { ceilings: fl.uprightCeilings, height: fl.height, state };
   const up = { ...world.buff, gravity: -(world.buff.gravity ?? 1) };
   const last = flips.length ? Math.max(...flips) : -1;
   let minY = b.y;
@@ -234,9 +236,8 @@ export function flipArc(world, body, { dir = 0, inverted = false, flips = [], pi
     steerBody(b, dir, world.buff, 1, { onGround: b.onGround || (launch && f === 0) });
     const x0 = b.x;
     const y0 = b.y;
-    stepAvatar(b, { buff: inverted ? up : world.buff, platforms: world.col(b.x), barriers: world.barriers, worldW: world.W, worldH: inverted ? world.H : 0, bodyScale: world.scale, ceilings: !inverted, ground: world.ground });
-    if (inverted) pinToCeiling(state, b, fl.height, world.col(b.x), fl.ceilings);
-    state.prevY = b.y;
+    // The head's hold on the source ceilings runs inside the step (`hold`), either way up, as in the game.
+    stepAvatar(b, { buff: inverted ? up : world.buff, platforms: world.col(b.x), barriers: world.barriers, worldW: world.W, worldH: inverted ? world.H : 0, bodyScale: world.scale, ceilings: false, ground: world.ground, hold: inverted ? holdUp : holdUpright });
     if (b.y < minY) minY = b.y;
     if (!b.onGround) left = true;
     if (!inverted && b.onGround && left) {

@@ -16,7 +16,7 @@ import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
 import { LADDER_POCKET_DWELL_MS, ladderPocketText, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=d8fbb4cb';
 import { STUCK_TEXT } from '../public/js/slash-commands.js?v=86fa23ab';
 import { ladderMount } from '../public/js/movement.js?v=534ada94';
-import { LADDER_GRAB_BELOW, platformYAt } from '../public/js/street-model.js?v=c2032552';
+import { LADDER_GRAB_BELOW, platformYAt } from '../public/js/street-model.js?v=b305b14d';
 import { TRAP_JUMPS } from '../tools/ecology/build-street-traps.mjs';
 import { highLadders, ladderPocketsOf, renderPockets } from '../tools/ecology/build-ladder-pockets.mjs';
 

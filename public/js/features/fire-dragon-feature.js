@@ -22,8 +22,8 @@
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { shiftMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { followPath } from '../street-creatures.js?v=3e43061b';
-import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=d0535a20';
+import { followPath } from '../street-creatures.js?v=733303e0';
+import { followFloorY, walkSurfaceY } from '../walk-surface.js?v=fae97aef';
 import {
   FIRE_DRAGON_CLASS,
   FIRE_DRAGON_COPY,

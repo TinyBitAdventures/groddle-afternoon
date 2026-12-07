@@ -3494,14 +3494,14 @@
    "triggers": [
     {
      "id": "tube_top",
-     "x": 330,
+     "x": 75,
      "y": 560,
-     "w": 560,
+     "w": 150,
      "h": 520,
      "onEnter": [
       "gut_top"
      ],
-     "why": "The top-left chamber where the winding gut and the shaft-and-pear both end, under the Buna Belt signpost (19, 458) and the hanging drop: should_tp_top -> Buna Belt (-297, -147).",
+     "why": "should_tp_top -> Buna Belt (-297, -147): the top chamber's left end (x 0-150), under the Buna Belt signpost (19, 458), reached on the floor walking left up its slope or upside down along its roof. The winding gut and the shaft-and-pear both end in the chamber. #1019: it filled the chamber (x 50-610) to just over the floor where the door from Buna Belt sets a traveller down (316, 589) under the uvula, so a jump there (Space also turns gravity over) carried them up into it and back to Buna Belt; Glitch's box position was not archived.",
      "armOnLeave": true
     },
     {

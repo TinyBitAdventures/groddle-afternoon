@@ -25,7 +25,7 @@ import { join } from 'node:path';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { ID_COLUMN_REGEXP } from '../tools/qa/smoke-cleanup.mjs';
-import { TEMPLATES } from '../public/js/builder/templates.js?v=3f0695b9';
+import { TEMPLATES } from '../public/js/builder/templates.js?v=d2eb62aa';
 import { OP_NAMES } from '../public/js/builder/ops.js?v=27c7796f';
 import { PLAYER_LIMITS } from '../public/js/builder/limits.js?v=f8eb9de1';
 

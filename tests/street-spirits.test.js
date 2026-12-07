@@ -25,7 +25,7 @@ import {
   spiritVariantForHub,
   zuttoNear,
   zuttoNextClip,
-} from '../public/js/street-spirits.js?v=cf3be373';
+} from '../public/js/street-spirits.js?v=bf97f044';
 import { dialoguePool, nextDialogue } from '../public/js/dialogue.js?v=fcfed1af';
 import {
   CONVO_BUBBLE_CHOICES,
@@ -45,7 +45,7 @@ import {
   offeredFor,
   talkBeats,
 } from '../public/js/street-spirit-talks.js?v=080cb1a2';
-import { runVerb } from '../public/content.js?v=cf13a41d';
+import { runVerb } from '../public/content.js?v=a6d118db';
 import { CONVERSATIONS } from '../public/js/conversations-data.js?v=f11b7e02';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -564,7 +564,7 @@ test.describe('conversations against GameServerJS (G185)', () => {
     // near y 660 with the ground at y 902-920 on both sides; no floor at its
     // height 280-430 px away, so 330 px off on the ground with the camera lifted.
     const street = JSON.parse(readFileSync(join(ROOT, 'public/assets/streets/GLI57DI72HI153U.json'), 'utf8'));
-    const { platformsScreen } = await import('../public/js/street-model.js?v=c2032552');
+    const { platformsScreen } = await import('../public/js/street-model.js?v=b305b14d');
     const sump = platformsScreen(street);
     const spot = spiritFarSpot(sump, 4797, 650, { artHeight: 140, viewH: 408 });
     assert.equal(spot.x, 5127);

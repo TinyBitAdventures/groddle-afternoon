@@ -61,7 +61,7 @@ import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, hous
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=5a471b79';
 import { homeStreetLayout } from '../home-cultivation.js?v=d82d672f';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
-import { loadStreetData } from '../street-loader.js?v=27d96846';
+import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f0863f8c';
 import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=3adcb3dc';

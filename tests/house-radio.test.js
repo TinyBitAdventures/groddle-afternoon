@@ -46,7 +46,7 @@ import { MAIL_REFUSED, mailAttachSlots, sendMail, createMailboxState } from '../
 import { shareReason } from '../public/js/drops-mp.js?v=16813e68';
 import { canSellClass } from '../public/js/home-street-mp.js?v=77fe10d4';
 import { vendorSell, vendorSellValue } from '../public/js/vendor.js?v=79b2ed6f';
-import { auctionable } from '../public/js/auctions.js?v=acf28df8';
+import { auctionable } from '../public/js/auctions.js?v=eae5e04b';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { ensureFurnitureItems, homesFeature } from '../public/js/features/homes-feature.js?v=541292d5';
 import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=723900fa';

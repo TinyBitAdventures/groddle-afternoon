@@ -21,7 +21,7 @@ import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../publi
 import { PAPERS_BADGE } from '../public/js/subway.js?v=ac1783b0';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=34bdb018';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

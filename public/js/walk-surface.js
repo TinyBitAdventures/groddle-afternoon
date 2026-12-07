@@ -7,7 +7,7 @@
  * `isStandable` instead.
  */
 
-import { isItemSolid, platformYAt } from './street-model.js?v=c2032552';
+import { isItemSolid, platformYAt } from './street-model.js?v=b305b14d';
 
 /**
  * The surface at x closest to the creature's current feet y, accepting only a

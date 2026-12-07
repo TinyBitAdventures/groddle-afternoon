@@ -11,8 +11,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
-import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=c2032552';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
+import { assertStreetGeometry, platformYAt } from '../public/js/street-model.js?v=b305b14d';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=69522865';
 import {
   EZ_BOUGHS,
   EZ_COOKIN_BOUNDS,

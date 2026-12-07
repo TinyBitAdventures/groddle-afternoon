@@ -11361,6 +11361,38 @@
    ]
   },
   {
+   "id": "greyving-buna-end-left",
+   "title": "Greyving Grays' way back to Buna Belt is the top chamber's left end, under its signpost",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/assets/content/puzzle-triggers.json",
+     "symbol": "GA9U27HN7LD3FVE tube_top"
+    }
+   ],
+   "why": "Glitch's should_tp_top sent whoever reached it to Buna Belt (LA9U27HN7LD3FVE.xml), but where its box stood was not archived. The remake's box filled the whole top chamber to just over the floor the door from Buna Belt sets a traveller down on (316, 589), so a jump there, which on a gut street also turns gravity over, sent them straight back (#1019). Ours: the chamber's left end (x 0-150), under the Buna Belt signpost (19, 458), reached walking left up the floor or upside down along the roof, as the player who reported it expected. tests/gut-sweep-1019.test.js.",
+   "rows": []
+  },
+  {
+   "id": "gut-end-held-near-arrival",
+   "title": "A gut street's end box stays shut around where you were set down until you are well clear of it",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/puzzles-feature.js",
+     "symbol": "ARM_CLEAR"
+    },
+    {
+     "file": "public/js/puzzle-triggers.js",
+     "symbol": "triggerDistance"
+    }
+   ],
+   "why": "Glitch had no Space flip on the gut streets, and its ends stood past where a traveller is set down. In the remake Space both jumps and turns gravity over, so a jump on arrival left an end box and fell back into it (Greyving Grays from the Shim Shiri post), and Space at the brown beam's landing dropped the traveller 6 px onto Duodenal Browns' heart floor and out to Shim Shiri (#1019). Ours: an end box (armOnLeave) the avatar arrives in or within 24 px of is held shut until the feet are 200 px from it, past a jump's or a turn's rise. tests/gut-sweep-1019.test.js, tests/duodenal-exits-997.test.js.",
+   "rows": []
+  },
+  {
    "id": "ours-room-chain-offers",
    "title": "A chain's next part offered in a room's dialog is kept in the quest log from the moment it is offered (Try it for Carry That Weight II, Offered for the rest), and a save already stuck between parts gets that offer back on load",
    "kind": "behaviour",

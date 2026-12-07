@@ -7,9 +7,9 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nearestSurfaceY } from '../public/js/walk-surface.js?v=d0535a20';
-import { baitLandY, preserveLayout } from '../public/js/foxes.js?v=99743350';
-import { normalizeBaits } from '../public/js/foxes-mp.js?v=8f04ebd0';
+import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fae97aef';
+import { baitLandY, preserveLayout } from '../public/js/foxes.js?v=f6f2d1e1';
+import { normalizeBaits } from '../public/js/foxes-mp.js?v=8d4d5afb';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

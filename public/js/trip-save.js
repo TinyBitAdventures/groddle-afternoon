@@ -16,8 +16,8 @@
  * saved spot is also left in the tab (js/save-claim.js leaveSpot), so a tab iOS reloads finds it
  * even when the write never left.
  */
-import { defaultArrival, groundAt } from './street-arrival.js?v=4736bac7';
-import { platformsScreen, streetWidth } from './street-model.js?v=c2032552';
+import { defaultArrival, groundAt } from './street-arrival.js?v=9096e8d6';
+import { platformsScreen, streetWidth } from './street-model.js?v=b305b14d';
 
 /**
  * PURE: where a trip onto `street` (a loaded street file) will set you down, for the save made when

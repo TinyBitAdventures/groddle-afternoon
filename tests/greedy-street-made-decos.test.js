@@ -12,9 +12,9 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { DECO_TWINS } from '../public/js/street-render.js?v=5a471b79';
+import { DECO_TWINS } from '../public/js/street-render.js?v=0fe2c869';
 import { NEW_DECOS, NEW_DECOS_HIRES } from '../public/js/deco-new-list.js?v=1647d194';
-import { forkGapList, forkStreet } from '../public/js/builder/zone.js?v=ccb7fa24';
+import { forkGapList, forkStreet } from '../public/js/builder/zone.js?v=4746e651';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
@@ -65,7 +65,7 @@ describe("The Greedy Street Spirit's five lost story-screen decos", () => {
         this.naturalHeight = 64;
       }
     };
-    const { buildStreetView } = await import('../public/js/street-render.js?v=5a471b79');
+    const { buildStreetView } = await import('../public/js/street-render.js?v=0fe2c869');
     const s = { ...street, gradient: null, signposts: [], layers: street.layers.map(({ filters, ...layer }) => layer) };
     const available = new Set([...manifest, ...NEW_DECOS]);
     const view = buildStreetView(s, globalThis.PIXI, { available });

@@ -32,7 +32,7 @@
  */
 
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { worldToScreen } from '../street-model.js?v=c2032552';
+import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { frameTexture, textureFromUrl } from '../textures.js?v=ea404052';
 import { ensureWoodTreeState, resetWoodTreeDay, woodTreeStatusLabel } from '../woodcutting.js?v=3368dc4e';
 import {

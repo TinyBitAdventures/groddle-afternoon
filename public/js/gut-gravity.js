@@ -49,9 +49,12 @@ export const GUT_ROOF_LINES = Object.freeze({
   GA9UCEFP7LD3523: Object.freeze(['plat_1352148177008', 'plat_1352148177034', 'plat_1352148177035']),
 });
 
-/** The ids of a street's source ceilings: its platform lines with pc_perm 1 or null, and its GUT_ROOF_LINES. */
-export function gutCeilingIds(street) {
-  const roofs = GUT_ROOF_LINES[street?.tsid] || [];
+/**
+ * The ids of a street's source ceilings: its platform lines with pc_perm 1 or null, and while
+ * gravity is turned over (`reversed`, the default) its GUT_ROOF_LINES.
+ */
+export function gutCeilingIds(street, { reversed = true } = {}) {
+  const roofs = reversed ? GUT_ROOF_LINES[street?.tsid] || [] : [];
   return new Set((street?.platforms || []).filter((pl) => pl.pc_perm == null || Number(pl.pc_perm) === 1 || roofs.includes(pl.id)).map((pl) => pl.id));
 }
 
@@ -63,33 +66,94 @@ export function ceilingYAt(pl, x) {
   return x1 > x0 ? pl.y1 + ((pl.y2 - pl.y1) * (x - pl.x1)) / (pl.x2 - pl.x1) : pl.y1;
 }
 
+/** A head past a ceiling's end comes round its corner into the rock no deeper than this (px) and is put back. */
+const CORNER_PX = 20;
+
 /**
- * One frame's hold under the ceilings while gravity is reversed, after the move: a head that
- * rose through a ceiling this frame stops on it, and a head pressed on one stays on it (12 px over
- * to 28 px under, so it follows the slope). `state` keeps { pinned, prevY } (the feet's y the frame
- * before); `platforms` are screen lines, `ceilings` the ids that hold a head. Mutates `p` and
- * `state.pinned`.
+ * Whether a head now `head` over a ceiling (at y `y` where it is) was under it the frame before:
+ * under the line where it stood then, or (#1019) beside the line's end and now no more than
+ * CORNER_PX over it, the head going round the corner of a notch in a tube's wall into the rock
+ * (Glitch's head circle met the corner).
  */
-export function pinToCeiling(state, p, height, platforms, ceilings) {
+function crossedUnder(pl, prevX, prevHead, y, head) {
+  if (prevX == null) return prevHead >= y - 2;
+  const was = ceilingYAt(pl, prevX);
+  if (was != null) return prevHead >= was - 2;
+  return y - head <= CORNER_PX;
+}
+
+/**
+ * Where a head's move from (x0, head0) to (x1, head1), which ends beyond the line's span, went up
+ * through it from under it: the line's end it went out by, as { x, y } a hair inside it, or null.
+ * An end another ceiling carries on from is no tip: the head goes on under that one.
+ */
+function passedEnd(pl, x0, head0, x1, head1, platforms, ceilings) {
+  if (x0 == null) return null;
+  const was = ceilingYAt(pl, x0);
+  if (was == null || head0 < was - 2) return null;
+  const lo = Math.min(pl.x1, pl.x2);
+  const hi = Math.max(pl.x1, pl.x2);
+  const ex = x1 > hi ? hi : x1 < lo ? lo : null;
+  if (ex == null || ex === x0) return null;
+  const t = (ex - x0) / (x1 - x0);
+  const headAt = head0 + (head1 - head0) * t;
+  const yAt = ceilingYAt(pl, ex);
+  if (!(headAt < yAt)) return null;
+  for (const q of platforms) {
+    if (q === pl || !ceilings.has(q.id)) continue;
+    if ((Math.abs(q.x1 - ex) <= 1.5 && Math.abs(q.y1 - yAt) <= 1.5) || (Math.abs(q.x2 - ex) <= 1.5 && Math.abs(q.y2 - yAt) <= 1.5)) return null;
+  }
+  const x = ex + (x1 > hi ? -0.5 : 0.5);
+  return { x, y: ceilingYAt(pl, x) };
+}
+
+/**
+ * One frame's hold under the ceilings, after the move. A head that crossed a ceiling this frame
+ * stops on it: rising into it, or carried sideways under one that slopes down faster than the head
+ * falls (#1019: only a rising head was looked at, so running off a ledge into a tube's sloped roof
+ * took the head through it and on into the rock). The head was under the line where the feet stood
+ * the frame before (`state` { pinned, prevY, prevX }), so a move across a sloped line is caught,
+ * not only a straight one. `reversed` (gravity turned over): a head pressed on a ceiling stays on
+ * it (12 px over to 28 px under, so it follows the slope) and is `pinned` while it presses.
+ * `platforms` are screen lines, `ceilings` the ids that hold a head. Mutates `p` and `state.pinned`.
+ */
+export function pinToCeiling(state, p, height, platforms, ceilings, { reversed = true } = {}) {
   const head = p.y - height;
   const prevHead = state.prevY == null ? null : state.prevY - height;
-  let best = null;
+  let pin = null;
+  let cross = null;
+  let tip = null;
   for (const pl of platforms || []) {
     if (!ceilings.has(pl.id)) continue;
     const y = ceilingYAt(pl, p.x);
-    if (y == null) continue;
-    if (state.pinned && y >= head - 12 && y <= head + 28) {
-      if (best == null || Math.abs(y - head) < Math.abs(best - head)) best = y;
-    } else if (p.vy < 0 && prevHead != null && prevHead >= y - 2 && head < y) {
-      if (best == null || y > best) best = y;
+    if (y == null) {
+      // #1019: a head that went up through a ceiling and out past its end in one frame, past the
+      // tip of a notch in a tube's wall into the rock (Duodenal Browns' inner right tube), stops
+      // under the line at its end.
+      const end = prevHead != null ? passedEnd(pl, state.prevX, prevHead, p.x, head, platforms, ceilings) : null;
+      if (end && (tip == null || end.y > tip.y)) tip = end;
+      continue;
+    }
+    if (reversed && state.pinned && y >= head - 12 && y <= head + 28) {
+      if (pin == null || Math.abs(y - head) < Math.abs(pin - head)) pin = y;
+    } else if (prevHead != null && head < y && crossedUnder(pl, state.prevX, prevHead, y, head)) {
+      if (cross == null || y > cross) cross = y;
     }
   }
-  if (best != null && p.vy <= 0.5) {
-    p.y = best + height;
-    p.vy = 0;
-    state.pinned = true;
-  } else {
-    state.pinned = false;
+  if (tip && (cross == null || tip.y > cross)) {
+    p.x = tip.x;
+    cross = tip.y;
   }
+  // A ceiling the head crossed is over it whatever else it presses.
+  const pinAt = pin != null && p.vy <= 0.5 ? pin : null;
+  const best = pinAt == null ? cross : cross == null ? pinAt : Math.max(pinAt, cross);
+  if (best == null) {
+    state.pinned = false;
+    return false;
+  }
+  p.y = best + height;
+  if (p.vy < 0) p.vy = 0;
+  // Pressed on it (not carried down under it): reversed, the head keeps to it.
+  state.pinned = reversed && p.vy <= 0.5;
   return state.pinned;
 }

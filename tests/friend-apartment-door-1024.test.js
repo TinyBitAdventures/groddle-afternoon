@@ -38,7 +38,7 @@ import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-fea
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=fbe85435';
 import { APARTMENT_TEXT, friendApartment, homeArm, lotArrival } from '../public/js/quarter.js?v=0a6828f8';
 import { towerMarkSize } from '../public/js/apartment-tower-look.js?v=fa8639ab';
-import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=27d96846';
+import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

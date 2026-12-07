@@ -37,7 +37,7 @@ const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=ec72b6b6');
 const { floorRestY } = await import('../public/js/home-decor.js?v=4c49fc88');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=efeff56a');
-const { restingStackYAt } = await import('../public/js/walk-surface.js?v=d0535a20');
+const { restingStackYAt } = await import('../public/js/walk-surface.js?v=fae97aef');
 
 const FLOOR = INTERIOR.floorY;
 const isAttic = (row) => /^attic_/.test(row.piece);

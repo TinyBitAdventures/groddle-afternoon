@@ -9,10 +9,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertStreetGeometry } from '../public/js/street-model.js?v=c2032552';
+import { assertStreetGeometry } from '../public/js/street-model.js?v=b305b14d';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
-import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=4f3f7191';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=69522865';
+import { planStreetPlacements, populationForStreet } from '../public/js/street-ecology.js?v=c155986f';
 import {
   BOTTOM_DOOR,
   LADDER_SPOTS,

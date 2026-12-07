@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { ROUTE_TEXT } from '../public/js/map-routes.js?v=d76a3c2c';
 import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=34bdb018';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { applyStreetIndex } from '../public/js/street-loader.js?v=27d96846';
+import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { findCurrentStreet, homeDoorMapSpot, pickMapSpot } from '../public/js/map-graph.js?v=168e0447';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

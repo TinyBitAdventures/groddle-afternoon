@@ -19,8 +19,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { HIDDEN_EXITS } from '../public/js/hidden-exits.js?v=f05da19a';
-import { isStandable, platformsScreen, signpostNear } from '../public/js/street-model.js?v=c2032552';
-import { normalizePuzzleData, normalizePuzzleSave, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=03a37b81';
+import { isStandable, platformsScreen, signpostNear } from '../public/js/street-model.js?v=b305b14d';
+import { normalizePuzzleData, normalizePuzzleSave, stepTriggers, triggerHit } from '../public/js/puzzle-triggers.js?v=cbd88d94';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
 import { endBoxes, otherWayOut, reachablePosts } from '../tools/hidden-exits/build.mjs';
 
@@ -266,7 +266,11 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
   it('the heart always lets the traveller out to Shim Shiri, once off the spot they were set down on', async () => {
     const w = await enter(1900, 2171);
     assert.equal(w.engine.left, undefined, 'set down on the heart\'s floor: not sent straight back');
+    // #1019: well clear of it first (puzzles-feature ARM_CLEAR), not a jump or a turn over off it.
     await w.to(1900, 1950);
+    await w.to(1900, 2171);
+    assert.equal(w.engine.left, undefined, 'a hop off the floor and back is no trip');
+    await w.to(1900, 1850);
     await w.to(1900, 2171);
     assert.equal(w.engine.left, SHIM);
     w.clear();
