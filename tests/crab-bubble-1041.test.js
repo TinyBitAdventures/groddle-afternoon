@@ -11,6 +11,8 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { inCrabTalkReach, inCrabHitBox, CRAB_HITBOX } from '../public/js/crabs.js?v=72775728';
+import { isZoneDialog } from '../public/js/notify-view.js?v=8f5ead33';
+import { readFileSync } from 'node:fs';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;
@@ -164,5 +166,15 @@ describe('#1041 the crab call-out is a bubble over the crab', { skip: !chromium 
     } finally {
       await ctx.close().catch(() => {});
     }
+  });
+});
+
+describe('#1041: the bubble is speech in the world, not a window', () => {
+  const el = (id) => ({ id, classList: { contains: () => false }, closest: () => null });
+  it('the notices and the interaction menus keep their places over it (notify-view isZoneDialog), and fade where they meet it', () => {
+    assert.equal(isZoneDialog(el('crab-talk')), false);
+    assert.equal(isZoneDialog(el('some-window')), true, 'a window still moves them');
+    const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');
+    assert.match(game, /notifyView\?\.setUnderSpeech\([^\n]*\|\| crabTalkOverNotices\(\)\);/);
   });
 });

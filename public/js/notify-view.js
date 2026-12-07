@@ -64,6 +64,8 @@ function reducedMotion() {
 
 /** Screens and the start card own the screen: notices wait under them (not zones). */
 const SCREEN_DIALOG_IDS = ['award-screen', 'new-day-screen', 'giant-screen-panel', 'overlay'];
+/** #1041: the one dialog that is a talk bubble in the world, not a window (js/features/crabs-feature.js). */
+const WORLD_BUBBLE_ID = 'crab-talk';
 
 /** The narrowest stack worth showing (px): under it the notices wait instead of standing in a sliver. */
 export const NOTICE_MIN_W = 240;
@@ -89,6 +91,9 @@ export function isZoneDialog(d) {
   if (!d) return false;
   if (d.id === LOG_ID || d.classList?.contains('verb-menu') || d.classList?.contains('glitch-modal') || d.closest?.('#pack-bar')) return false;
   if (SCREEN_DIALOG_IDS.includes(d.id)) return false;
+  // #1041: the Crab's talk bubble is speech over the world (Glitch's ChatBubble), under every panel: the notices
+  // and the interaction menus keep their places over it (the notices fade where they meet it, game.js).
+  if (d.id === WORLD_BUBBLE_ID) return false;
   if (d.closest?.(REPORT_WINDOW_SELECTOR)) return false;
   return true;
 }

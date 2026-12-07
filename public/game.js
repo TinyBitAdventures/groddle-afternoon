@@ -1232,9 +1232,9 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=d843f559';
+import { mountNotifyView } from './js/notify-view.js?v=8f5ead33';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=2f238dc5';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=b4ac1069';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=f245d279';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
@@ -10827,7 +10827,7 @@ function updateSpeechBubbles(dt) {
   // G269: where no spot clears the feed column (phone widths), the column fades under the bubble.
   const over = speechBubbles.some((b) => b._speechFx?.overHud);
   // G976: a quoin's amount rising into the notices (a phone's notices sit over the avatar) fades them too.
-  notifyView?.setUnderSpeech(speechBubbles.some((b) => b._speechFx?.overNotices) || quoinGotOverNotices());
+  notifyView?.setUnderSpeech(speechBubbles.some((b) => b._speechFx?.overNotices) || quoinGotOverNotices() || crabTalkOverNotices());
   for (const id of ['buff-strip']) {
     const el = document.getElementById(id);
     if (el && el.hasAttribute('data-under-speech') !== over) el.toggleAttribute('data-under-speech', over);
@@ -10928,6 +10928,20 @@ function quoinGotText(x, y, text, color = 0xffffff) {
  * them the notices fade under it (updateSpeechBubbles), as they do under speech.
  */
 const quoinGotNodes = [];
+/**
+ * #1041: the Crab's talk bubble (js/features/crabs-feature.js) meets the shown notices: a world bubble, not a
+ * window (notify-view isZoneDialog), so the notices keep their place and fade over it, as over speech (G269).
+ */
+function crabTalkOverNotices() {
+  const talk = document.getElementById('crab-talk');
+  if (!talk || talk.hidden || talk.dataset.place === 'off') return false;
+  const stack = document.querySelector('.notify-notices:not(.is-waiting)');
+  if (!stack?.children.length) return false;
+  const a = talk.getBoundingClientRect();
+  const b = stack.getBoundingClientRect();
+  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+}
+
 function quoinGotOverNotices() {
   for (let i = quoinGotNodes.length - 1; i >= 0; i -= 1) {
     const n = quoinGotNodes[i];
