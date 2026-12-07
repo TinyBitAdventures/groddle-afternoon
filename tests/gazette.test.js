@@ -25,11 +25,11 @@ globalThis.Image ??= class { set src(_) {} };
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${tsid.replace(/^L/, 'G')}.json`), 'utf8'));
 
-const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=352883ad');
-const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=bf2d6422');
-const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=99847e90');
-const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=aca20b3c');
-const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=69b5afca');
+const { GAZETTE_CLASS, GAZETTE_HUBS, GAZETTE_SPOTS, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay, hasTodaysGazette } = await import('../public/js/gazette.js?v=70827579');
+const { gazetteFeature, resetGazetteForTests, GAZETTE_SPOT_CLASS } = await import('../public/js/features/gazette-feature.js?v=a7b205a0');
+const { LISTING_SEEDS, listingDayEnds, treehouseListing } = await import('../public/js/treehouse-listing.js?v=15080195');
+const { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=5b43f64a');
+const { floorYAt } = await import('../public/js/treehouse-quarter.js?v=2a47f7db');
 const { ITEM_CATALOG, countItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { bindToolInventory, copyTags, createToolConditionState } = await import('../public/js/tools.js?v=ddaa9618');
 

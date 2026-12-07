@@ -68,20 +68,20 @@ const {
   treehouseQaAsk,
   treehouseSliceSave,
   treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=aca20b3c');
+} = await import('../public/js/treehouse.js?v=5b43f64a');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=696c5dfa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=21de2750');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=0253fb85');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=7a29ec05');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=54cfc4cc');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=5f817fa7');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=0a6828f8');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=69b5afca');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=2a47f7db');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, LISTING_SEEDS, LIST_MAX, LIST_MIN, fnv1a, heldKey, isListed, listingCount, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=99847e90');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, LISTING_SEEDS, LIST_MAX, LIST_MIN, fnv1a, heldKey, isListed, listingCount, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=15080195');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=f12422af');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=c303dbc6');
 const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=e21c4145');
 const { QUARTERS } = await import('../public/js/quarter.js?v=0a6828f8');
 
@@ -476,11 +476,11 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
   it('your name on its door hides and shows (solo: the save keeps it)', async () => {
     const solo = await soloBlock({ held: { street: BLOCK, lot: 1125, paid: 2000 } });
     const door = doorOf(solo, 1125);
-    assert.equal(treehouseFeature.verbsFor(door, solo)[2].label, 'Hide my name on the door');
+    assert.equal(treehouseFeature.verbsFor(door, solo)[2].label, 'Hide my name on the porch');
     treehouseFeature.runVerb(door, 'treehouse_name', solo);
     await settle();
     assert.equal(treehouseFeature.treehouseHeld(solo).showName, false);
-    assert.equal(treehouseFeature.verbsFor(door, solo)[2].label, 'Show my name on the door');
+    assert.equal(treehouseFeature.verbsFor(door, solo)[2].label, 'Show my name on the porch');
     assert.equal(treehouseFeature.save().held.showName, false);
   });
 });
@@ -504,7 +504,9 @@ describe('online: the site keeps who holds it, the realtime server lists and sel
     assert.ok(doorTargets(mp).every((d) => !d.state.sale), 'no listing heard yet: nothing for sale');
     await deliver('treehouse_listing', { day: DAY, listed: [{ street: BLOCK, lot: 1105 }], sold: [{ street: BLOCK, lot: 1115 }], endsIn: 60000 });
     assert.equal(mp.log.data.treehouseLots, '1105$,1115@,1125,1135@,1145,1155,1165');
-    assert.equal(doorOf(mp, 1115).subtitle, 'Owned by Neighbour');
+    // #1060: a shown name is the door's hint (and a plank under the porch); "Owned by" only when the label does not name them.
+    assert.equal(doorOf(mp, 1115).label, "Neighbour's treehouse");
+    assert.equal(doorOf(mp, 1115).subtitle, '');
     assert.equal(doorOf(mp, 1135).subtitle, '', 'a hidden name shows nothing');
     // Someone's door: a knock (or Go inside, which neighbours-mp-feature offers a house key's holder).
     assert.deepEqual(treehouseFeature.verbsFor(doorOf(mp, 1115), mp).map((v) => v.id), ['treehouse_knock']);

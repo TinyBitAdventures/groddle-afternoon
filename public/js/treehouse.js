@@ -455,10 +455,11 @@ export const TREEHOUSE_TEXT = Object.freeze({
   sellAsk: (label, paid) => (paid > 0 ? `Sell ${label} back for ${Math.floor((paid * 4) / 5).toLocaleString('en-US')} currants?` : `Give up ${label}?`),
   sold: (label, back) => (back > 0 ? `You sold ${label} for ${Math.floor(back).toLocaleString('en-US')} currants.` : `You gave up ${label}.`),
   owned: (name) => `Owned by ${name}`, // doors.js doorTooltip
-  hideName: 'Hide my name on the door',
-  showName: 'Show my name on the door',
-  nameHidden: 'Your name is hidden on your treehouse door now.',
-  nameShown: 'Your name shows on your treehouse door now.',
+  // #1060: the name is on a plank under the porch (js/treehouse-name-plank.js), not the door.
+  hideName: 'Hide my name on the porch',
+  showName: 'Show my name on the porch',
+  nameHidden: 'Your name is off your porch now.',
+  nameShown: 'Your name is on a plank under your porch now.',
   knockVerb: 'Knock on the door',
   insideVerb: 'Go inside',
   visitTip: (name) => `${name}'s treehouse`,

@@ -2181,6 +2181,11 @@
     "ours: * Today's treehouse listing (ours; Austin 2026-12-06: \"Daily listings that each": "treehouse-daily-listing",
     "remake-own: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing"
   },
+  "public/js/treehouse-name-plank.js": {
+    "invented: 2026-12-07 picked it from four mockups; ours, inventions treehouse-name-plank): an": "treehouse-name-plank",
+    "ours: * sign and the house number. So the plank is ours, and the hint names the owner as Glitch's labels": "treehouse-name-plank",
+    "ours: Austin 2026-12-07 picked it from four mockups; ours, inventions treehouse-name-plank): an": "treehouse-name-plank"
+  },
   "public/js/treehouse-quarter.js": {
     "glitch-had-none: * to the forest floor (Glitch had no fall damage). Its one signpost leads back to": "treehouse-porch-drop",
     "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",
@@ -2593,6 +2598,8 @@
     "reimagined: => i.reimagined).map((i) =>": "avatar-reimagined-wardrobe"
   },
   "tools/made-art/compare-art.mjs": {
+    "invented: * invented name on its plank (groddleTreehouse.soloName),": "not-an-invention",
+    "invented: on Doon Way Treehouses with its owner's name (an invented name, ${TREENAME_WORDS}) on the plank under its": "not-an-invention",
     "ours: * addition of ours beside the Tiny Speck original it stands in for.": "not-an-invention",
     "reimagined: * wardrobe the reimagined wardrobe (G52): each article on the default": "avatar-reimagined-wardrobe",
     "reimagined: => i.reimagined).map((i) =>": "avatar-reimagined-wardrobe"

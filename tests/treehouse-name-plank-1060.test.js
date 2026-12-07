@@ -1,0 +1,263 @@
+/**
+ * #1060 (Wren: "So far my name does not appear outside the tree house regardless of choosing show or hide my
+ * name"; Austin 2026-12-07 picked the plank from four mockups): an owner who shows their name has it on Tiny
+ * Speck's blank plank under their porch's open end, and the door's hint says "<Name>'s treehouse"; a hidden
+ * name has neither, for everyone. Online the block's rows carry each owner's showName (site src/Quarter.php,
+ * kind "treehouse"), and a flip is said on the block with the emote word QUARTER_LOT_WORD so every visitor
+ * reads the block again. js/treehouse-name-plank.js, features/treehouse-feature.js.
+ *
+ * The first describe needs only the feature (it failed on main before the fix: no plank, a plain hint).
+ *
+ * Run: node --test tests/treehouse-name-plank-1060.test.js
+ */
+import assert from 'node:assert/strict';
+import { after, beforeEach, describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Display, FakeEl, fakePixi } from './fake-scene.js';
+
+/** A Text that measures itself: Nunito 700 is about 0.62 em a letter (a W about 0.95), lines 1.3 em. */
+class MeasuredText extends Display {
+  constructor(o = {}) {
+    super();
+    this.text = String(o.text ?? '');
+    const size = Number(o.style?.fontSize) || 14;
+    const lines = this.text.split('\n');
+    const em = (s) => [...s].reduce((n, c) => n + (c === 'W' || c === 'M' ? 0.95 : c === ' ' ? 0.28 : 0.62), 0);
+    this.width = Math.max(...lines.map(em)) * size;
+    this.height = lines.length * size * 1.3;
+    const self = this;
+    this.scale = { x: 1, y: 1, set(a, b = a) { this.x = a; this.y = b; self.width *= a; self.height *= b; } };
+  }
+}
+class FakeSource { constructor() { this.destroyed = false; } emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
+class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); this.label = o.label || ''; this.destroyed = false; } }
+FakeTexture.EMPTY = new FakeTexture();
+FakeTexture.from = () => new FakeTexture();
+class FakeTexSprite extends Display { constructor(texture) { super(); this.texture = texture; } }
+const testPixi = new Proxy({ ImageSource: FakeSource, Texture: FakeTexture, Sprite: FakeTexSprite, Text: MeasuredText, Rectangle: class { constructor(x, y, w, h) { Object.assign(this, { x, y, w, h }); } } }, {
+  get: (t, k) => (k in t ? t[k] : fakePixi[k]),
+});
+globalThis.PIXI = testPixi;
+globalThis.Image ??= class { set src(_) {} };
+const docBefore = globalThis.document;
+globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
+const root = join(import.meta.dirname, '..');
+const fetchBefore = globalThis.fetch;
+globalThis.fetch = async (url) => {
+  const path = String(url).split('?')[0].replace(/^.*?assets\//, 'assets/');
+  try {
+    const body = readFileSync(join(root, 'public', path), 'utf8');
+    return { ok: true, status: 200, json: async () => JSON.parse(body), text: async () => body };
+  } catch {
+    return { ok: false, status: 404, json: async () => null, text: async () => '' };
+  }
+};
+after(() => {
+  if (docBefore === undefined) delete globalThis.document;
+  else globalThis.document = docBefore;
+  globalThis.fetch = fetchBefore;
+});
+
+const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=5b43f64a');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=7a29ec05');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=15080195');
+// The plank's own module (absent before the fix: the first two describes are the red check, run without it).
+const { TREEHOUSE_PLANK, plankAt, plankFit, plankName, plankTwoLines, plankWords, treehousePlankView } = await import('../public/js/treehouse-name-plank.js?v=2b7f16e8');
+
+const BLOCK = TREEHOUSE_BLOCKS[0].tsid;
+const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${BLOCK}.json`), 'utf8'));
+const settle = () => new Promise((r) => setTimeout(r, 0));
+const NOW = LISTING_EPOCH_MS + 38750 * LISTING_DAY_MS + 1000;
+const realNow = Date.now;
+
+function streetEngine(mode = 'solo') {
+  const targets = new Set();
+  const log = { toasts: [], data: {}, queries: [] };
+  return {
+    log, targets, mode, started: true, PIXI: testPixi, entityLayer: new Display(), street: QUARTER,
+    player: { x: 0, y: 0 }, pc: { currants: 5000 },
+    param: () => null,
+    setData: (k, v) => { log.data[k] = v; },
+    save() {}, toast: (t) => log.toasts.push(t), pushActivity() {}, playSound() {},
+    busy: () => false, acting: () => false,
+    homeContext: () => ({ inHome: false, owned: true }),
+    register(t) { targets.add(t); return t; },
+    unregister(t) { targets.delete(t); },
+    query: () => null,
+  };
+}
+const doorOf = (engine, lot) => [...engine.targets].find((t) => t.classId === 'treehouse_door' && t.state.lot === lot);
+const planks = (engine) => engine.entityLayer.children.filter((c) => c.treehousePlank === true && !c.destroyed);
+const nameVerb = (engine, lot) => treehouseFeature.verbsFor(doorOf(engine, lot), engine).find((v) => v.id === 'treehouse_name');
+
+async function soloBlock(held, pc = {}) {
+  const solo = streetEngine();
+  Object.assign(solo.pc, pc);
+  treehouseFeature.init(solo);
+  treehouseFeature.restore({ v: 2, held }, solo);
+  treehouseFeature.onStreetEnter(QUARTER, solo);
+  await settle();
+  return solo;
+}
+
+/** An online page: a fake realtime client (its handlers, emotes sent) and the site's block answer (a function: read each time). */
+async function onlineBlock(answer, me) {
+  const mp = streetEngine('multiplayer');
+  const handlers = {};
+  const emotes = [];
+  const client = { me: { id: me }, on: (k, fn) => { handlers[k] = fn; return () => {}; }, owed: () => () => {}, send: () => true, emote: (e) => { emotes.push(e); } };
+  mp.query = (hook) => (hook === 'realtimeClient' ? client : hook === 'ledgerReceipt' ? true : null);
+  treehouseFeature.init(mp);
+  treehouseFeature.restore(undefined, mp);
+  const looks = [];
+  const o = _treehouseOnline(mp);
+  o.account = { quarter: async () => answer(), quarterLook: async (change) => { looks.push(change); return { status: 'saved' }; } };
+  treehouseFeature.onStreetEnter(QUARTER, mp);
+  for (let i = 0; i < 4; i++) await settle();
+  return { mp, handlers, emotes, looks, overlay: async (e) => { handlers.overlay?.({ e, id: 99 }); for (let i = 0; i < 4; i++) await settle(); } };
+}
+
+beforeEach(() => resetTreehouseForTests());
+
+describe('#1060: show my name puts it outside the treehouse; hide takes it away', () => {
+  it('solo: a plank under the porch and "Your treehouse" while shown; nothing while hidden; back again', async () => {
+    const solo = await soloBlock({ street: BLOCK, lot: 1125, paid: 2000 });
+    assert.equal(solo.log.data.treehousePlanks, '1125:You', 'the plank is drawn with your name');
+    assert.equal(planks(solo).length, 1);
+    assert.equal(doorOf(solo, 1125).label, 'Your treehouse');
+    assert.equal(doorOf(solo, 1125).subtitle, 'Into your treehouse', 'the verb stays');
+    treehouseFeature.runVerb(doorOf(solo, 1125), 'treehouse_name', solo);
+    await settle();
+    await settle();
+    assert.equal(solo.log.data.treehousePlanks, '', 'hidden: no plank');
+    assert.equal(planks(solo).length, 0);
+    assert.equal(doorOf(solo, 1125).label, 'Treehouse', 'hidden: the plain treehouse');
+    treehouseFeature.runVerb(doorOf(solo, 1125), 'treehouse_name', solo);
+    await settle();
+    await settle();
+    assert.equal(solo.log.data.treehousePlanks, '1125:You');
+  });
+
+  it('solo with a name of its own: the hint is "<Name>\'s treehouse"', async () => {
+    const solo = await soloBlock({ street: BLOCK, lot: 1125, paid: 2000 }, { name: 'Wren' });
+    assert.equal(solo.log.data.treehousePlanks, '1125:Wren');
+    assert.equal(doorOf(solo, 1125).label, "Wren's treehouse");
+  });
+
+  it('a hidden name stays hidden after a reload (the save keeps it)', async () => {
+    const solo = await soloBlock({ street: BLOCK, lot: 1125, paid: 2000, showName: false });
+    assert.equal(solo.log.data.treehousePlanks, '');
+    assert.equal(doorOf(solo, 1125).label, 'Treehouse');
+  });
+});
+
+describe('#1060 online: every visitor sees each owner\'s plank from the site, and a flip without a reload', () => {
+  beforeEach(() => { Date.now = () => NOW; });
+  after(() => { Date.now = realNow; });
+  const mine = { street: BLOCK, lot: 1145, style: 'gf05', paid: 2000 };
+  const site = (me = 30) => ({
+    lots: [
+      { lot: 1115, owner: { id: 9, name: 'Wandering Brambleby' }, showName: true },
+      { lot: 1135, owner: { id: 11, name: null, hidden: true }, showName: false },
+      // A buddy (or a key holder) is told a hidden name; the plank still stays away, the same for everyone.
+      { lot: 1155, owner: { id: 12, name: 'Buddy' }, showName: false },
+      { lot: 1145, owner: { id: 7, name: 'Wren' }, showName: true },
+    ],
+    held: { lot: null, apartment: null, treehouse: me === 7 ? mine : null },
+  });
+
+  it("a visitor: the shown names on planks and in the hint; hidden ones plain (a buddy's keeps Owned by)", async () => {
+    const { mp } = await onlineBlock(() => site(30), 30);
+    assert.equal(mp.log.data.treehousePlanks, '1115:Wandering Brambleby|1145:Wren');
+    assert.equal(doorOf(mp, 1115).label, "Wandering Brambleby's treehouse");
+    assert.equal(doorOf(mp, 1115).subtitle, '', 'the label names the owner, so no Owned by line (LocationRenderer.as 2074)');
+    assert.equal(doorOf(mp, 1135).label, '1135 Doon Way Treehouses');
+    assert.equal(doorOf(mp, 1135).subtitle, '');
+    assert.equal(doorOf(mp, 1155).label, '1155 Doon Way Treehouses', 'hidden: no name in the label for anyone');
+    assert.equal(doorOf(mp, 1155).subtitle, 'Owned by Buddy', 'the site told this buddy; the hover keeps it');
+  });
+
+  it('the owner: their own plank and "<Name>\'s treehouse"; hiding sends the site the change, takes the plank and tells the block', async () => {
+    const { mp, emotes, looks } = await onlineBlock(() => site(7), 7);
+    assert.equal(doorOf(mp, 1145).state.owned, true);
+    assert.equal(doorOf(mp, 1145).label, "Wren's treehouse");
+    assert.equal(doorOf(mp, 1145).subtitle, 'Into your treehouse');
+    assert.equal(nameVerb(mp, 1145).label, 'Hide my name on the porch');
+    treehouseFeature.runVerb(doorOf(mp, 1145), 'treehouse_name', mp);
+    for (let i = 0; i < 4; i++) await settle();
+    assert.deepEqual(looks.at(-1), { kind: 'treehouse', showName: false });
+    assert.deepEqual(emotes, ['quarter_lot']);
+    assert.equal(mp.log.data.treehousePlanks, '1115:Wandering Brambleby');
+    assert.equal(doorOf(mp, 1145).label, 'Treehouse');
+    assert.equal(nameVerb(mp, 1145).label, 'Show my name on the porch');
+  });
+
+  it('a visitor on the block reads it again when the owner flips (the quarter_lot word), no reload', async () => {
+    const rows = site();
+    const { mp, overlay } = await onlineBlock(() => rows, 30);
+    assert.match(mp.log.data.treehousePlanks, /1145:Wren/);
+    rows.lots.find((l) => l.lot === 1145).showName = false;
+    await overlay('quarter_lot');
+    assert.equal(mp.log.data.treehousePlanks, '1115:Wandering Brambleby');
+    assert.equal(doorOf(mp, 1145).label, '1145 Doon Way Treehouses');
+    rows.lots.find((l) => l.lot === 1145).showName = true;
+    await overlay('quarter_lot');
+    assert.match(mp.log.data.treehousePlanks, /1145:Wren/);
+    await overlay('letter_a');
+    assert.match(mp.log.data.treehousePlanks, /1145:Wren/, 'other words change nothing');
+  });
+});
+
+describe('the plank (js/treehouse-name-plank.js): long names fit, on the porch end', () => {
+  const P = TREEHOUSE_PLANK;
+  const room = (v) => ({ w: v.boardW * P.roomW + 0.5, h: v.boardH * P.roomH + 0.5 });
+  const textOf = (v) => v.children.find((c) => typeof c.text === 'string');
+  const lot = QUARTER.treehouses.lots.find((l) => l.lot === 1145);
+
+  it('words: shown names trimmed and cut to the longest character name; hidden or empty is none', () => {
+    assert.equal(plankWords({ name: '  Wren  ' }), 'Wren');
+    assert.equal(plankWords({ name: 'Wren', showName: false }), '');
+    assert.equal(plankWords({ name: '' }), '');
+    assert.equal(plankName('A'.repeat(30)).length, P.nameMax);
+    assert.equal(plankTwoLines('Wandering Brambleby'), 'Wandering\nBrambleby');
+    assert.equal(plankTwoLines('Wren'), '');
+  });
+
+  for (const name of ['Wren', 'Wandering Brambleby', 'WWWWWWWWW WWWWWWWWW', 'WWWWWWWWWWWWWWWWWWW', 'Mm Mm Mm Mm Mm Mm M']) {
+    it(`"${name}" (${name.length} characters) stays on the board`, () => {
+      const v = treehousePlankView(testPixi, name, lot, QUARTER.bounds);
+      const t = textOf(v);
+      const r = room(v);
+      assert.ok(t.width <= r.w, `${t.width} wide in ${r.w}`);
+      assert.ok(t.height <= r.h, `${t.height} tall in ${r.h}`);
+      assert.ok(v.boardW >= P.w && v.boardW <= P.wMax);
+      if (name.length <= 8) assert.equal(v.textScale, 1, 'a short name at full size');
+    });
+  }
+
+  it('a long name with a space takes two lines bigger than one shrunk line', () => {
+    const v = treehousePlankView(testPixi, 'WWWWWWWWW WWWWWWWWW', lot, QUARTER.bounds);
+    assert.equal(v.lines, 2);
+    const one = plankFit({ w: 19 * 14 * 0.95, h: 18 }, null);
+    assert.ok(v.textScale > one.scale);
+  });
+
+  it('under the porch at its open end, toward the house; a wider plank keeps its outer edge', () => {
+    for (const l of QUARTER.treehouses.lots) {
+      const a = plankAt(l, QUARTER.bounds);
+      const vx = l.vine.x - QUARTER.bounds.l;
+      const openRight = l.trunkSide === 'left';
+      assert.equal(a.x, Math.round(vx + (openRight ? -P.inward : P.inward)), `lot ${l.lot}`);
+      assert.equal(a.y, Math.round(l.vine.top - QUARTER.bounds.t + P.drop));
+      const wide = plankAt(l, QUARTER.bounds, P.wMax);
+      const edge = (p) => (openRight ? p.x + p.w / 2 : p.x - p.w / 2);
+      assert.ok(Math.abs(edge(wide) - edge(a)) <= 1, `lot ${l.lot}: the outer edge stays`);
+    }
+  });
+
+  it("the art is Tiny Speck's plank, in the deco manifest's folder", () => {
+    assert.ok(readFileSync(join(root, 'public', P.art)).length > 1000);
+    assert.equal(P.artW / P.artH, 722 / 267);
+  });
+});

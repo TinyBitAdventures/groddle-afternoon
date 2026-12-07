@@ -1125,6 +1125,41 @@
   ],
   "ours": [
     {
+      "id": "treehouse-name-plank",
+      "invention": "treehouse-name-plank",
+      "anchor": "ours-a-name-on-your-treehouse",
+      "name": "A name on your treehouse",
+      "decided": "2026-12-07",
+      "when": "Kept 7 December 2026",
+      "caption": "Your name on a plank under your treehouse's porch, for everyone who comes by, and in the door's hint: “<Name>'s treehouse”. Hide your name and the plank comes down. Glitch never drew a name on any house.",
+      "display": {
+        "w": 383,
+        "h": 300
+      },
+      "image": {
+        "src": "/assets/made-art/compare/treename-plank-ours.webp",
+        "w": 1200,
+        "h": 940,
+        "label": "A treehouse on Doon Way Treehouses",
+        "alt": "A woven treehouse hanging in a tall pine, its porch of branch boards running out to a vine. Under the porch's end a wooden plank is nailed, with the name Wren Bramblefoot on it in cream letters."
+      },
+      "kind": "feature",
+      "inGlitch": {
+        "label": "In Glitch",
+        "text": "No name on the house itself. Pointing at a door said “Owned by <name>” under the place's name, and the owner's name was in the place names: “<Name>'s House”, “<Name>'s Home Street”."
+      },
+      "facts": [
+        {
+          "label": "In the game",
+          "text": "Show my name on the porch and Hide my name on the porch, on your treehouse's door. Online everyone on the block sees the change at once."
+        },
+        {
+          "label": "Licence",
+          "text": "The window is the game's own, drawn by its code under the project's MIT licence; the house and tower pictures in it are Tiny Speck's, under CC0 1.0."
+        }
+      ]
+    },
+    {
       "id": "house-and-apartment",
       "invention": "home-places-picker",
       "anchor": "ours-a-house-and-an-apartment",

@@ -6,8 +6,12 @@
  *   porches up in the pines, a street of the index, with Doon Way's QUARTER signpost to it in Doon Way's own
  *   file (tools/build-treehouse-quarter.mjs). Never on the map.
  * - Its lots, drawn as street doors are (js/door-view.js buildDoorSprite): yours plain ("Enter your treehouse",
- *   "Sell this treehouse", your name shown or hidden on its door); another's plain with "Owned by <name>" (a
- *   visit: Knock on the door, or Go inside with a key to their house: neighbours-mp-feature visitTreehouse);
+ *   "Sell this treehouse", your name shown or hidden); another's plain (a visit: Knock on the door, or Go
+ *   inside with a key to their house: neighbours-mp-feature visitTreehouse). #1060: an owner who shows their
+ *   name has it on a plank under the porch's end (js/treehouse-name-plank.js) and the door's hint reads
+ *   "<Name>'s treehouse", for everyone; a hidden name has neither. Online the block's rows carry each owner's
+ *   name and showName (src/Quarter.php, kind "treehouse"); a flip is said on the block with the emote word
+ *   QUARTER_LOT_WORD, and everyone there reads the block again.
  *   an empty one listed today with its For Sale board (DoorView.as 228-232), the familiar offering it
  *   (players/inc_houses.js houses_familiar_no_owner 318-361: "This location is for sale!", "Purchase location
  *   for N currants", "Just walk away"); an empty one not listed today with no board and nothing to buy.
@@ -24,8 +28,9 @@
  * QA (solo; js/treehouse.js treehouseQaAsk): ?qa=treehouse grants a test treehouse (lot 1125, free) and stands
  * you on its porch; -inside (and -furnished) takes you in; -quarter by Doon Way's signpost; -clear takes it away.
  * Canvas data: treehouseHeld, treehouseDoor ('owned' | 'sale' | ''), treehouseQa, treehouseLots ("1105$,1125*,
- * 1135@": $ listed, * yours, @ someone's), treehouseListing ("<day>:<lot>,<lot>|<sold>"), treehouseLast.
- * window.groddleTreehouse { buy(lot), sell(), listing(), refresh() } on a local host.
+ * 1135@": $ listed, * yours, @ someone's), treehousePlanks ("1125:Wren|1135:Bramble": the planks drawn),
+ * treehouseListing ("<day>:<lot>,<lot>|<sold>"), treehouseLast.
+ * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
 import { loadDecoManifest } from '../street-render.js?v=5a471b79';
@@ -33,6 +38,8 @@ import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=332e035b';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=2b7f16e8';
+import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -47,10 +54,10 @@ import {
   treehouseLotName,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=aca20b3c';
-import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=69b5afca';
-import { GAZETTE_TEXT } from '../gazette.js?v=352883ad';
-import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=99847e90';
+} from '../treehouse.js?v=5b43f64a';
+import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=2a47f7db';
+import { GAZETTE_TEXT } from '../gazette.js?v=70827579';
+import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=15080195';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -62,8 +69,10 @@ const QUARTER_TEXT_BUSY = 'Wait a moment, the Quarter is still answering.'; // q
 let slice = normalizeTreehouseSlice(null);
 let ask = null;
 let qa = { stage: 'idle', at: 0 };
-let views = []; // { sprite, target, lot, owned, door }
+let views = []; // { sprite, target, lot, owned, door, plank }
 let generation = 0;
+/** QA (solo, a local host): a name for your plank in place of "You" (groddleTreehouse.soloName). */
+let qaName = '';
 /** Block street JSON by tsid (for porches, landings and the signpost's arrival). */
 const streets = new Map();
 /** Online: the current block's owners (lot -> { id, name, hidden }), the block they are for, and the listing. */
@@ -93,6 +102,7 @@ function publish(engine) {
   engine?.setData?.('treehouseHeld', h ? `${h.street}:${h.lot}:${h.style}` : '');
   const mine = views.find((v) => v.owned);
   engine?.setData?.('treehouseDoor', mine ? 'owned' : views.some((v) => v.sale) ? 'sale' : '');
+  engine?.setData?.('treehousePlanks', views.filter((v) => v.plank).map((v) => `${v.lot}:${v.plank.words}`).join('|'));
   engine?.setData?.('treehouseLots', views.map((v) => `${v.lot}${v.owned ? '*' : v.other ? '@' : v.sale ? '$' : ''}`).join(','));
   engine?.setData?.('treehouseQa', ask ? `${ask}:${qa.stage}` : '');
   const L = currentListing(engine);
@@ -166,6 +176,11 @@ function ensureOnline(engine) {
   listen('quarter_lots', (msg) => {
     if (treehouseBlockOf(msg?.street) && sameStreet(msg.street, engine.street?.tsid)) refresh(engine);
   });
+  // #1060: an owner on the block showed or hid their name (the emote word, relayed to the street): read it again.
+  const stopLook = client.on?.('overlay', (msg) => {
+    if (msg?.e === QUARTER_LOT_WORD && treehouseBlockOf(engine.street?.tsid)) refresh(engine);
+  });
+  if (typeof stopLook === 'function') off.push(stopLook);
   const answered = (msg) => {
     if (!pending) return;
     const was = pending;
@@ -263,7 +278,7 @@ function takeAnswer(engine, answer, tsid) {
       const lot = Number(row?.lot);
       const id = Number(row?.owner?.id);
       if (!Number.isInteger(lot) || !(id > 0)) continue;
-      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true });
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false });
     }
     ownersFor = body(tsid);
   }
@@ -302,6 +317,10 @@ function askHeld(engine) {
 
 function clearViews(engine) {
   for (const v of views) {
+    if (v.plank && !v.plank.destroyed) {
+      v.plank.parent?.removeChild(v.plank);
+      v.plank.destroy({ children: true });
+    }
     if (v.target) engine.unregister?.(v.target);
     if (v.sprite?.parent) v.sprite.parent.removeChild(v.sprite);
     if (v.sprite && !v.sprite.destroyed) v.sprite.destroy();
@@ -317,6 +336,16 @@ function ownerOf(engine, street, lot) {
   const o = owners.get(lot);
   if (!o) return null;
   return o.id === myId(engine) ? 'mine' : o;
+}
+
+/**
+ * Your own name for your lot's plank: online the block's row for it (the site's character name), else the
+ * realtime client's; solo there is no character name, so "You" as the Quarter lot's sign says (quarter-feature soloLots).
+ */
+function myName(engine, lot) {
+  if (!multiplayer(engine)) return qaName || engine.pc?.name || 'You';
+  const o = ownersFor && owners.get(lot);
+  return (o && o.id === myId(engine) && o.name) || online?.client?.me?.name || globalThis.GRODDLE_MP_BOOT?.player?.name || '';
 }
 
 /** The block's lots: yours, someone's, for sale today (its board), or empty. */
@@ -343,15 +372,21 @@ async function drawLots(street, engine) {
     sprite.label = owned ? 'treehouse-door' : sale ? 'treehouse-door-sale' : 'treehouse-door-shut';
     engine.entityLayer.addChild(sprite);
     const name = other ? (who.hidden || !who.name ? '' : who.name) : '';
+    // #1060: the owner's name on a plank under the porch's end while they show it, and in the door's hint.
+    const words = owned ? plankWords({ name: myName(engine, l.lot), showName: slice.held?.showName }) : other ? plankWords({ name, showName: who.showName }) : '';
+    const plank = treehousePlankView(engine.PIXI, words, l, B);
+    if (plank) engine.entityLayer.addChild(plank);
+    const yours = owned && !multiplayer(engine) && !qaName && !engine.pc?.name;
     const target = engine.register({
       classId: DOOR_CLASS,
       featureId: TREEHOUSE_FEATURE_ID,
-      label: owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot),
-      subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.forSaleTip,
+      label: (words && (yours ? TREEHOUSE_TEXT.yourTreehouse : plankDoorLabel(words))) || (owned ? TREEHOUSE_TEXT.houseName : treehouseLotName(l.lot)),
+      // Glitch's tooltip left out "Owned by" when the label already named the owner (LocationRenderer.as 2071-2079).
+      subtitle: owned ? TREEHOUSE_TEXT.enterTip : other ? (name && !words ? TREEHOUSE_TEXT.owned(name) : '') : sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.forSaleTip,
       sprite,
       state: { owned, other, sale, lot: l.lot, owner: other ? { id: who.id, name, hidden: who.hidden } : null },
     });
-    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door });
+    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank });
   }
   publish(engine);
 }
@@ -485,6 +520,13 @@ async function setNameShown(engine, show) {
   }
   slice = { ...slice, held: normalizeTreehouseHeld({ ...slice.held, showName: show }) };
   engine.save?.();
+  if (multiplayer(engine)) {
+    const row = owners.get(slice.held.lot);
+    if (row && row.id === myId(engine)) row.showName = show;
+    // #1060: everyone on the block reads it again (quarter-feature's #807 word; the server relays any emote word).
+    online?.client?.emote?.(QUARTER_LOT_WORD);
+  }
+  if (engine.street && treehouseBlockOf(engine.street.tsid)) drawLots(engine.street, engine);
   tell(engine, show ? TREEHOUSE_TEXT.nameShown : TREEHOUSE_TEXT.nameHidden);
   return true;
 }
@@ -628,6 +670,8 @@ export const treehouseFeature = {
       ask: () => askListing(engine),
       refresh: () => refresh(engine),
       name: (show) => setNameShown(engine, show !== false),
+      // #1060 QA: the solo plank's name (solo has no character name; "" puts "You" back).
+      soloName: (n) => { qaName = String(n || '').slice(0, 40); if (engine.street) drawLots(engine.street, engine); return qaName; },
       get held() { return slice.held ? { ...slice.held } : null; },
     });
   },
@@ -789,6 +833,7 @@ export function resetTreehouseForTests() {
   qa = { stage: 'idle', at: 0 };
   views = [];
   generation = 0;
+  qaName = '';
   streets.clear();
   owners = new Map();
   ownersFor = '';

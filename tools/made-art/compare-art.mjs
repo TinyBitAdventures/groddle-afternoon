@@ -19,7 +19,11 @@
  *   places    the places picker (Austin 2026-12-02): the game's Home window with a house and an apartment,
  *             drawn by the game in Chrome at device scale 2 and cut to the window (needs the browser lock).
  *
- *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places] [--wardrobe <showcase out dir>] [--port <n>]
+ *   treename  the treehouse name plank (#1060, Austin 2026-12-07): a solo test treehouse on Doon Way Treehouses
+ *             with a name on the plank under its porch, drawn by the game in Chrome at device scale 2 and cut to
+ *             the house and the plank (needs the browser lock).
+ *
+ *   node tools/made-art/compare-art.mjs [--only stats,wardrobe,places,treename] [--wardrobe <showcase out dir>] [--port <n>]
  *
  * --only recomposes those groups and keeps every other record. Only Tiny Speck's CC0 art and our
  * own: never a player's snap, footage or video frame.
@@ -226,12 +230,59 @@ async function places(files, port) {
   }
 }
 
+/**
+ * The treehouse name plank (#1060, Austin 2026-12-07): a solo test treehouse (?qa=treehouse, lot 1125) with an
+ * invented name on its plank (groddleTreehouse.soloName), the avatar stepped off along the porch, the street's
+ * notices hidden, cut to the house, its porch and the plank. Day light (timedemo=day).
+ */
+export const TREENAME_ROUTE = '/play/?autostart=1&fresh=1&qa=treehouse&timedemo=day&hstip=0&awardautoclose=1';
+export const TREENAME_WORDS = 'Wren Bramblefoot';
+
+async function treename(files, port) {
+  await import('../qa/playwright-env.mjs');
+  const { openBrowser } = await import('../qa/browser.mjs');
+  const { startServer } = await import('../qa/serve.mjs');
+  const server = await startServer({ root: abs('public'), port: Number(port) || 0 });
+  const chrome = await openBrowser({ label: 'compare-art-treename', waitMs: 20 * 60_000 });
+  const tmp = mkdtempSync(join(process.env.TMPDIR || tmpdir(), 'compare-'));
+  try {
+    const ctx = await chrome.browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 2 });
+    await ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
+    const page = await ctx.newPage();
+    await page.goto(`http://127.0.0.1:${server.port}${TREENAME_ROUTE}`);
+    await page.waitForFunction(() => document.querySelector('#game-root canvas')?.dataset?.treehouseQa === 'grant:done', null, { timeout: 90_000 });
+    await page.evaluate((n) => window.groddleTreehouse.soloName(n), TREENAME_WORDS);
+    await page.waitForFunction(() => /^1125:/.test(document.querySelector('#game-root canvas')?.dataset?.treehousePlanks || ''), null, { timeout: 10_000 });
+    await page.addStyleTag({ content: '[aria-label="Notices"] { visibility: hidden !important; }' });
+    // Step off the door, left along the porch.
+    await page.mouse.move(5, 400);
+    await page.keyboard.down('ArrowLeft');
+    await page.waitForTimeout(260);
+    await page.keyboard.up('ArrowLeft');
+    await page.waitForTimeout(1800);
+    const door = await page.evaluate((label) => window.groddleQA.snapshot().interactables.find((t) => t.classId === 'treehouse_door' && t.label === label)?.page || null, `${TREENAME_WORDS}'s treehouse`);
+    if (!door) throw new Error('treename: no door on the page');
+    const clip = { x: Math.max(0, door.x - 330), y: Math.max(0, door.y - 480), width: 600, height: 470 };
+    const png = join(tmp, 'treename.png');
+    await page.screenshot({ path: png, clip, animations: 'disabled' });
+    await ctx.close();
+    const out = join(tmp, 'treename.webp');
+    run('cwebp', ['-quiet', '-q', '90', png, '-o', out]);
+    record(files, 'treename-plank-ours.webp', readFileSync(out), `A treehouse on Doon Way Treehouses with its owner's name (an invented name, ${TREENAME_WORDS}) on the plank under its porch`,
+      `the game in Chrome at 1280x800, device scale 2, cut round the house and the plank (${TREENAME_ROUTE}, groddleTreehouse.soloName), cwebp -q 90`);
+  } finally {
+    await chrome.close();
+    await server.stop();
+    rmSync(tmp, { recursive: true, force: true });
+  }
+}
+
 /** Which recorded files a group writes. */
-const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/ });
+const GROUP_FILES = Object.freeze({ stats: /\/(?:stat|card)-/, wardrobe: /\/wardrobe-/, places: /\/places-/, treename: /\/treename-/ });
 
 async function main(argv) {
   const opt = (name) => (argv.includes(`--${name}`) ? argv[argv.indexOf(`--${name}`) + 1] : null);
-  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places'];
+  const only = opt('only')?.split(',') || ['stats', 'wardrobe', 'places', 'treename'];
   const compare = JSON.parse(readFileSync(COMPARE, 'utf8'));
   mkdirSync(abs(DIR), { recursive: true });
   const keep = Object.fromEntries(Object.entries(compare.files || {}).filter(([file]) => !only.some((g) => GROUP_FILES[g]?.test(file))));
@@ -239,6 +290,7 @@ async function main(argv) {
   if (only.includes('stats')) stats(files);
   if (only.includes('wardrobe')) wardrobe(files, opt('wardrobe'));
   if (only.includes('places')) await places(files, opt('port'));
+  if (only.includes('treename')) await treename(files, opt('port'));
   compare.files = Object.fromEntries(Object.entries(files).sort(([a], [b]) => a.localeCompare(b)));
   writeFileSync(COMPARE, `${JSON.stringify(compare, null, 1)}\n`);
   console.log(`wrote ${Object.keys(files).length - Object.keys(keep).length} picture(s) to ${DIR}, recorded in tools/made-art/compare.json`);

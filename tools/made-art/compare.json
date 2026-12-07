@@ -206,6 +206,33 @@
     }
    ],
    "licence": "game-window"
+  },
+  {
+   "id": "treehouse-name-plank",
+   "invention": "treehouse-name-plank",
+   "kind": "feature",
+   "name": "A name on your treehouse",
+   "decided": "2026-12-07",
+   "caption": "Your name on a plank under your treehouse's porch, for everyone who comes by, and in the door's hint: “<Name>'s treehouse”. Hide your name and the plank comes down. Glitch never drew a name on any house.",
+   "display": {
+    "h": 300
+   },
+   "inGlitch": {
+    "label": "In Glitch",
+    "text": "No name on the house itself. Pointing at a door said “Owned by <name>” under the place's name, and the owner's name was in the place names: “<Name>'s House”, “<Name>'s Home Street”."
+   },
+   "image": {
+    "file": "public/assets/made-art/compare/treename-plank-ours.webp",
+    "label": "A treehouse on Doon Way Treehouses",
+    "alt": "A woven treehouse hanging in a tall pine, its porch of branch boards running out to a vine. Under the porch's end a wooden plank is nailed, with the name Wren Bramblefoot on it in cream letters."
+   },
+   "facts": [
+    {
+     "label": "In the game",
+     "text": "Show my name on the porch and Hide my name on the porch, on your treehouse's door. Online everyone on the block sees the change at once."
+    }
+   ],
+   "licence": "game-window"
   }
  ],
  "files": {
@@ -310,6 +337,13 @@
    "h": 64,
    "sha256": "1c8e4cca03124afd4e5f7a3c0b8d71d7833ceabf181807edd118336105340f9d",
    "made": "written from the code by compare-art.mjs"
+  },
+  "public/assets/made-art/compare/treename-plank-ours.webp": {
+   "what": "A treehouse on Doon Way Treehouses with its owner's name (an invented name, Wren Bramblefoot) on the plank under its porch",
+   "w": 1200,
+   "h": 940,
+   "sha256": "46fd40e48723a4fe629b10cb4f92fc9fe207053694b0a94e583a84486b03ac3b",
+   "made": "the game in Chrome at 1280x800, device scale 2, cut round the house and the plank (/play/?autostart=1&fresh=1&qa=treehouse&timedemo=day&hstip=0&awardautoclose=1, groddleTreehouse.soloName), cwebp -q 90"
   },
   "public/assets/made-art/compare/wardrobe-alph_lem_mab-original.webp": {
    "what": "alph_lem_mab on the default look: Tiny Speck's greyscale file as it is",

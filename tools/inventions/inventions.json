@@ -9591,6 +9591,25 @@
    ]
   },
   {
+   "id": "treehouse-name-plank",
+   "title": "A name plank under each owned treehouse's porch: Tiny Speck's blank plank nailed at the porch's open end with the owner's name, and the door's hint \"<Name>'s treehouse\", unless they hide it",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/treehouse-name-plank.js",
+     "symbol": "TREEHOUSE_PLANK, plankWords, plankDoorLabel, plankAt, plankFit, plankTwoLines, treehousePlankView"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "drawLots (the plank and the door's label), myName, setNameShown (QUARTER_LOT_WORD to the block)"
+    }
+   ],
+   "why": "Glitch drew no name on any house or treehouse: a door's tooltip said \"Owned by <name>\" unless its label already named the owner (LocationRenderer.as 2071-2079), DoorView.as 228-236 draws only the For Sale sign and the house number, and the owner's name was in the place labels (\"<Name>'s House\", inc_houses.js 831-843). Treehouse owners could show or hide their name, but nothing drew it (#1060). Ours: Tiny Speck's blank plank (groddle_sign_blank_plank, CC0) nailed under the porch's open end beside the vine, the owner's name on it in the Quarter sign's lettering (cream, a dark outline), on two lines or shrunk so a 19-character name stays on the board; the door's hint reads \"<Name>'s treehouse\" (the owner keeps Into your treehouse). A hidden name (the site's show_name, kind treehouse; solo the treehouse slice) has no plank and a plain hint for everyone; a flip is said on the block with the quarter_lot emote word so visitors read it again without a reload.",
+   "ruling": "Austin 2026-12-07 (#1060, a player: \"So far my name does not appear outside the tree house regardless of choosing show or hide my name\"): \"can I see a few mockup designs of how we can show people's names on the treehouse. I don't think we should do a mailbox. These are meant to be remote.\"; then picked the plank sign from four mockups",
+   "compare": "treehouse-name-plank"
+  },
+  {
    "id": "staff-house-plaque",
    "title": "An administrator's house says Staff on the plaque by its door, for everyone who sees it online (the Quarter houses' own plaque, a small plaque the remake adds by an administrator's home-street house door, the apartment door's name plaque); the administrator can turn it off",
    "kind": "visual",
