@@ -28,9 +28,9 @@ import {
   planBallHit,
   reconcileFortunes,
 } from '../public/js/small-items.js?v=0b9ea3fa';
-import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=c2aaee74';
-import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=f51356e0';
-import { FEATURES } from '../public/js/features/index.js?v=17fc259f';
+import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=e4c27f5a';
+import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=d105bf8f';
+import { FEATURES } from '../public/js/features/index.js?v=fa9c88b8';
 import { countItem } from '../public/js/inventory.js?v=a765eb41';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=3368dc4e';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=ddaa9618';

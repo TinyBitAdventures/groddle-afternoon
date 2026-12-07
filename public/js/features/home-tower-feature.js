@@ -1457,9 +1457,15 @@ function streetRock() {
   return bridge?.rock?.() || null;
 }
 
-/** The rock has the Tower quest to give, or it is running. */
+/**
+ * The rock has the Tower quest to give (G231/G232, a recorded remake change: the rock offers
+ * build_a_tower through talk to). #1057: a running quest no longer enables talk to. In Glitch
+ * talk to was enabled only on a new player's street or with iMG to hand over (magic_rock.js
+ * conditions 378-385), and a click on a one-click item whose verb is off opened the menu
+ * (TSFrontController.as 3755-3758); a reminder here made every click say "Finish the Tower Project".
+ */
 function rockHasTalk(engine) {
-  return rockOffers(engine).length > 0 || questActive(engine);
+  return rockOffers(engine).length > 0;
 }
 
 function talkToRock(engine) {
@@ -1601,12 +1607,18 @@ export const towerApi = {
   requestRemove,
   /**
    * G231: the talk to row homes-feature adds to the street rock while the
-   * rock has Build a Tower to give or it is running (magic_rock.js talk_to
-   * 360-386, sort_on 61), with the rock's subtitle; null otherwise.
+   * rock has Build a Tower to give (magic_rock.js talk_to 360-386, sort_on 61),
+   * with the rock's subtitle; null otherwise (#1057: not while the quest runs,
+   * so a click on the rock opens its menu).
    */
   rockTalk(engine) {
     if (!rockHasTalk(engine)) return null;
-    return { tooltip: 'Talk to the Magic Rock!', subtitle: questActive(engine) ? 'Build a Tower' : 'Has an idea for you' };
+    return { tooltip: 'Talk to the Magic Rock!', subtitle: 'Has an idea for you' };
+  },
+  /** The street rock's hover line: the running Tower quest's name, the offer's, or null. */
+  rockSubtitle(engine) {
+    if (questActive(engine)) return 'Build a Tower';
+    return rockHasTalk(engine) ? 'Has an idea for you' : null;
   },
   talkToRock: (engine) => talkToRock(engine),
   /** G232: Build a Tower is on offer now (homes-feature puts the offer before the rock's iMG). */

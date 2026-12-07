@@ -257,7 +257,7 @@ import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
 import { projectApi } from './street-jobs-feature.js?v=c32fd2c9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=486b1b2a';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=71027273';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=162677ab';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=7aa02c08';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=480fcd43';
@@ -1780,7 +1780,7 @@ function liveRock() {
 /** The rock's hover line: on the street the Tower quest's, else where it stands. */
 function rockSubtitle(engine, room) {
   if (room === 'yard') return 'Your yard';
-  return towerApi.rockTalk?.(engine)?.subtitle || 'Your home street';
+  return towerApi.rockSubtitle?.(engine) || 'Your home street';
 }
 
 /**
@@ -1875,7 +1875,8 @@ function rockRoom(target) {
  * The rock's verb rows (magic_rock.js conditions). talk to (sort_on 61)
  * follows the home verbs (53-60): on either rock while there is iMG to hand
  * over (conditions 380-385, houses_get_img_rewards), and on the home street
- * while the Tower quest has something to say (G231).
+ * while Build a Tower is on offer (G231). #1057: not while the quest runs:
+ * talk to is the rock's one-click verb, and with it off a click opens this menu.
  */
 function magicRockVerbs(target, engine) {
   const room = rockRoom(target);
