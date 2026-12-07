@@ -99,7 +99,7 @@ export const MENU_ROWS = Object.freeze({
   'account-btn': { group: 'settings', rank: 1 },
   // Alternate characters (2026-11-12): beside Sign out.
   'switch-character-btn': { group: 'settings', rank: 2 },
-  // Friendly on #284 (iPhone): a phone only (installPhonePageRow): back to the phone page (reports,
+  // A player on #284 (iPhone): a phone only (installPhonePageRow): back to the phone page (reports,
   // mail, friends) without forgetting that this device opens the game.
   'phone-page-btn': { group: 'settings', rank: 2.5 },
   'signout-btn': { group: 'settings', rank: 3 },
@@ -1360,7 +1360,7 @@ function installPhoneRows(doc) {
 }
 
 /**
- * Friendly on #284 (iPhone): a phone that chose the full game always opened it from Play, with no
+ * A player on #284 (iPhone): a phone that chose the full game always opened it from Play, with no
  * way back to the phone page's reports, mail and friends. On a phone (html.touch-phone, either skin)
  * the Menu has a row that opens that page. Since 2026-11-13 (Austin) a phone opens that page first on
  * every load, and its "Play the game" opens the game for that load only (js/phone/companion.js mountPlay).

@@ -1,5 +1,5 @@
 /**
- * #1009 (Dr Flavius): the Tower stood no lines outside, so nobody could get on top of it (Glitch's had none:
+ * #1009: the Tower stood no lines outside, so nobody could get on top of it (Glitch's had none:
  * furniture_tower_chassis.js 466-473 getPlatsAndWalls, catalog_furniture plats {}). Austin 2026-12-05: "Similar
  * to the apartments, I like the idea of being able to jump off of houses/towers roofs. Maybe we extend
  * houses/towers to be able to go up on the roof but only if it's a flat design, like the new house styles
@@ -9,8 +9,8 @@
  */
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=52d1bd3f';
-import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=bc6df7e8';
+import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=b62fa624';
+import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=6ac168fe';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8d5344ca';
 import { Display, fakePixi } from './fake-scene.js';
 

@@ -83,7 +83,7 @@
  * every conversation and thread (a moderator's purge: chat_purged, features/chat-purge-feature.js).
  * Nothing in the drawer reports an IM: no IM's words go to moderation (Austin 2026-11-09).
  *
- * FIND (#223, Friendly 2026-11-12): the Activity tab has a magnifying glass in the drawer's head. It opens a
+ * FIND (#223, a player 2026-11-12): the Activity tab has a magnifying glass in the drawer's head. It opens a
  * search box over the log ([data-social-find-bar], #social-find-input) that shows only the entries whose
  * words hold every word typed (any case, accents folded: activityMatches); Esc in the box clears it and
  * closes it, and the keys go back to the game. Leaving Activity clears it too. Only the drawer's own
@@ -109,19 +109,19 @@
  */
 import { colorizeAmounts } from '../notify-view.js?v=d843f559';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=80c8984b';
-import { IM_VERB_ID } from '../player-im.js?v=f2570c54';
+import { IM_VERB_ID } from '../player-im.js?v=1e5eaa31';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
 import { appendLinkedText, linkifyTextNodes } from '../chat-links.js?v=edeb8d65';
 import { playerNameSlot } from '../name-colours.js?v=9819bb8a';
 import { bindChatInput } from './chat-input.js?v=5289fa8a';
 import { createNodeCache, pressLeavesKeys, reconcileChildren, uniqueKeys } from './keyed-nodes.js?v=9ab4de5c';
-import { createReactionUI } from './reaction-strip.js?v=fd1d080e';
-import { sameWords } from '../chat-reactions.js?v=e2c21ad4';
-import { THREAD_TEXT, mergeReplies, normalSummary, summaryText } from '../chat-threads.js?v=bd738410';
+import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
+import { sameWords } from '../chat-reactions.js?v=e2534d9c';
+import { THREAD_TEXT, mergeReplies, normalSummary, summaryText } from '../chat-threads.js?v=aabb3252';
 import { buddyFaceUrl } from '../buddy-list.js?v=b418f3f2';
 import { avatarOf, createBuddyFaces } from './buddy-face.js?v=cb11f179';
 import { WHOS_HERE_TEXT, streetOthers, whosHereView } from '../whos-here.js?v=82e3aca7';
-import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=14ae5bda';
+import { DELETE_CONFIRM_FOCUS, DELETE_TEXT, deleteConfirmRows } from '../chat-delete.js?v=6263fc0c';
 import { htmlToText } from '../html-text.js?v=6bbf4d1f';
 import { BUDDY_SORTS, BUDDY_SORT_TEXT } from '../buddies.js?v=1f136f8a';
 
@@ -1839,7 +1839,7 @@ export function mountSocialDrawer({
     e.stopPropagation();
   });
 
-  // Report #230 (Friendly): a long line growing the box shrank the log above it, and the newest lines
+  // Report #230: a long line growing the box shrank the log above it, and the newest lines
   // slid out of sight under it. A log that was at its end (the last scroll left it there) stays there
   // whenever its height changes: the box growing or shrinking, the window or the drawer resized.
   // #400 (iPhone, upright and sideways): replying, the keyboard came up and the log jumped to its

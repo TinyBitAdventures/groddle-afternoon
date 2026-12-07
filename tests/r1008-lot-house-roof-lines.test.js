@@ -1,5 +1,5 @@
 /**
- * #1008 (compostghost, "Alakol home plats") and #1009 (Dr Flavius, "Can we make houses in quarters something you
+ * #1008 ("Alakol home plats") and #1009 ("Can we make houses in quarters something you
  * can jump on?"): a Quarter lot house was drawn as a picture with no lines, on its block and on a home street,
  * so nobody could stand on its roof; the Tower had none either (Glitch's had none: furniture_tower_chassis.js
  * 466-473, catalog_furniture plats {}). Austin 2026-12-05: "Similar to the apartments, I like the idea of being

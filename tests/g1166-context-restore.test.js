@@ -13,8 +13,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
-import { reportContext } from '../public/js/features/bug-report-feature.js?v=43a03024';
+import { renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
+import { reportContext } from '../public/js/features/bug-report-feature.js?v=a63891bb';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
@@ -55,7 +55,7 @@ describe('G1166 a report says what the last restore dropped and what drew as not
     const game = read('game.js');
     // The guard's count is the game's, not the boot block's own.
     assert.match(game, /\nlet destroyedDraws = 0;\nlet destroyedDrawsAtRestore = 0;\nlet contextBakesDropped = 0;/);
-    // Faereluth (12-05): and the losses (js/renderer-fallback.js createContextLossWatch).
+    // A player (12-05): and the losses (js/renderer-fallback.js createContextLossWatch).
     assert.match(game, /return \{ restores: contextRestores, dropped: contextBakesDropped, dead: destroyedDraws - destroyedDrawsAtRestore, \.\.\.\(contextLossWatch\?\.counts\(\) \|\| \{\}\) \};/);
     assert.match(game, /onDestroyed: \(source\) => \{\s*destroyedDraws \+= 1;/);
     assert.match(game, /contextRestores \+= 1;[\s\S]{0,120}destroyedDrawsAtRestore = destroyedDraws;/);

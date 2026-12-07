@@ -1,4 +1,4 @@
-// #225 (Friendly, 2026-11-12): in your Reports list, a report an administrator replied to keeps a
+// #225 (a player, 2026-11-12): in your Reports list, a report an administrator replied to keeps a
 // Has a reply tag after it closes, so it reads apart from one closed with no reply. The site's
 // player list (groddle-afternoon-site src/TicketStore.php listFor, find) carries adminReplied per row.
 import { describe, it } from 'node:test';
@@ -7,8 +7,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=26e41de0';
-import { REPORT_TEXT, matchesReport, showsReplied } from '../public/js/reports.js?v=563c7e0f';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=3590cb12';
+import { REPORT_TEXT, matchesReport, showsReplied } from '../public/js/reports.js?v=a7ac9b66';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 

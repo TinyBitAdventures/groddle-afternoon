@@ -17,8 +17,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../public/js/party-spaces-mp.js?v=7af2c9c5';
 import { PARTY_PACKS, PARTY_SPACES, PARTY_TEXT, normalizePartyRecord } from '../public/js/party-spaces.js?v=a0e9506c';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=8237a0c4';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=35f27bec';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=d2bda8cc';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=d588aecf';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -298,6 +298,31 @@ describe('party spaces feature in multiplayer (features/party-spaces-feature.js)
     assert.equal(engine.data.partyModal, 'closed', 'no offer');
     assert.ok(events.includes(`activity:${MP_PARTY_TEXT.dead}`));
     assert.equal(MP_PARTY_TEXT.dead, 'Someone invited you to a party, but you have more pressing matters to attend to: you are dead!');
+    client.msg({ t: 'party_space', space: null, why: 'closed' });
+  });
+
+  // #254 (13cd440b808): Go with too little energy gave the refusal and dropped the invite. Glitch said
+  // "You don't have enough energy for that." and showed party_space_prompt again (inc_party.js 483-493),
+  // so a player can eat and then join.
+  it('#254: Go with too little energy brings the invite back, and it joins once fed', () => {
+    engine.streetTsid = 'GA5101HF7F429V5';
+    engine.data.partyModal = 'closed';
+    globalThis.document.getElementById = () => null;
+    const fed = engine.pc.energy;
+    engine.pc.energy = 40; // the teleport's 40 energy: Glitch refused at <= cost
+    events.length = 0;
+    client.msg({ t: 'party_space_prompt', space: { ...VIEW, creator: { id: 7, name: 'Cy' } }, pcs: ['Cy'] });
+    assert.equal(engine.data.partyModal, 'invite');
+    const modalEl = globalThis.document.body.children.at(-1);
+    modalEl.querySelector('[data-party-choice="go"]').click();
+    assert.ok(events.includes(`toast:${PARTY_TEXT.noEnergy}`), 'the refusal');
+    assert.equal(engine.pc.energy, 40, 'nothing paid');
+    assert.equal(engine.data.partyModal, 'invite', 'the invite is back up');
+    assert.equal(modalEl.hidden, false);
+    engine.pc.energy = fed;
+    modalEl.querySelector('[data-party-choice="go"]').click();
+    assert.equal(engine.pc.energy, fed - 40, 'fed, Go pays and opens the teleporter');
+    assert.equal(engine.data.partyModal, 'closed');
     client.msg({ t: 'party_space', space: null, why: 'closed' });
   });
 

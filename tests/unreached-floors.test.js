@@ -1,5 +1,5 @@
 /**
- * Ticket 64 (Friendly, 2026-11-03): Level 3 East (Ilmenskie Caverns) had quoins,
+ * Ticket 64 (a player, 2026-11-03): Level 3 East (Ilmenskie Caverns) had quoins,
  * rocks and a Musicblock on the floor line under the whole cave walk, where no one
  * can get. The original set those by hand where players reach them (the archived
  * locations keep only the item list), so the planner (js/street-ecology.js
@@ -21,7 +21,7 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   unreachedFloorsFor,
-} from '../public/js/street-ecology.js?v=2fd532d4';
+} from '../public/js/street-ecology.js?v=4f3f7191';
 import { placementRequests, streetEcology } from '../tools/build-realtime-quoins.mjs';
 import { UNREACHED_JUMP, UNREACHED_JUMPS, overlapRuns, unreachedFloorsBoth, unreachedFloorsOf, unreachedJump } from '../tools/ecology/build-unreached-floors.mjs';
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=8d5344ca';

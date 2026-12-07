@@ -51,8 +51,8 @@ const { mayTendBalcony } = await import('../public/js/neighbours-mp.js?v=9ce783b
 const mbMod = await import('../public/js/features/moving-box-feature.js?v=02b818db');
 const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=66a98f62');
 const { gardenPartZ } = await import('../public/js/garden-view.js?v=2fbeb9cc');
-const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=1c9647f6');
-const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=755f2623');
+const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=bd3ab25e');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=10f0bef3');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

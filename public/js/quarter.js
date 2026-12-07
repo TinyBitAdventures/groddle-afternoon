@@ -71,7 +71,7 @@
 import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=deae4984';
-import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=db1ede49';
+import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=4554588b';
 import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=243790a7';
 
 /**
@@ -424,7 +424,7 @@ export const APARTMENT_TEXT = Object.freeze({
   buyAsk: (price) => `Buy this apartment for ${currantsText(price)} currants?`, // ours
   giveUpVerb: 'Give up this apartment', // ours
   sellVerb: 'Sell this apartment', // ours
-  // #1024 (Austin 2026-12-05): a friend's house door leads to their apartment too (ours). `whose`: "Ada's", "nubbins'".
+  // #1024 (Austin 2026-12-05): a friend's house door leads to their apartment too (ours). `whose`: "Ada's", "Bess'".
   friendVerb: (whose) => `Go to ${whose} apartment`, // ours
   friendTip: (label) => `Travel to the door of ${label}`, // ours
 });

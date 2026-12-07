@@ -26,7 +26,7 @@ import {
   collectParadisePickup,
   createParadiseRun,
   paradiseSourcePoints,
-} from '../public/js/paradise-flight.js?v=ce04121f';
+} from '../public/js/paradise-flight.js?v=d8cf3c48';
 import { parseEventCode } from '../public/js/location-events.js?v=961d1578';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

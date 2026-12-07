@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { homeMachinesFeature, homeShotMachineSprite } from '../public/js/features/home-machines-feature.js?v=86a5bd2c';
 import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=286b3c7b';
 import { MACHINE_ART_SHEETS } from '../public/js/machine-art-sheets.js?v=3d207dc3';
-import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=e631d695';
+import { INTERIOR, createHomeDecorState } from '../public/js/home-decor.js?v=880b04f2';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../public/js/home-shot-render.js?v=8a8e8a27';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

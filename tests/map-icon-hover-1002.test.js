@@ -1,6 +1,6 @@
 // #1002: sweeping the mouse across a hub map vendor coin (Groddle Meadow, ~1.3x map scale as on a 1687x967
 // window) should show the tip on every step over the icon's box; today it flickers off in the coin's gaps.
-// Ticket #1002 (The Catface, map view 1687x967). The shrine and subway icons share the ring, so one of each
+// Ticket #1002 (a player, map view 1687x967). The shrine and subway icons share the ring, so one of each
 // is swept too. Glitch: MapHub.as 680-698 took the icon's whole Bitmap rectangle for the pointer.
 import { it } from 'node:test';
 import assert from 'node:assert/strict';

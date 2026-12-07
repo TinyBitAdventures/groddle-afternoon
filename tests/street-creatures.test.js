@@ -44,7 +44,7 @@ import { FEATURES } from '../public/js/features/index.js?v=a5b446c8';
 import { GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
 import { creatureRequests, setCreatureEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { STREET_INDEX, applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=27d96846';
-import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';
+import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=4f3f7191';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

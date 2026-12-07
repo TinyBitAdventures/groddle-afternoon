@@ -1,5 +1,5 @@
 /**
- * Player report 95 (Friendly, 2026-11-06, the Contribute page): "the formatting needs
+ * Player report 95 (2026-11-06, the Contribute page): "the formatting needs
  * adjustment, it displays exactly like this: Friendly79 reports that led to a change255 points
  * ... the sprite images under 'help with costs' are way too large". The page's markup was right
  * (site ContributeCredits.php); its .cc-* and .ct-* rules came in the theme's style.css on 11-03,

@@ -39,8 +39,8 @@ const { gardenGnomeFeature } = await import('../public/js/features/garden-gnome-
 const { ITEM_CATALOG } = await import('../public/js/inventory.js?v=3be7988a');
 const { shareReason } = await import('../public/js/drops-mp.js?v=c7521e7f');
 const { GIANT_ICON_DATA } = await import('../public/js/giant-icons-data.js?v=5026b09c');
-const { placeGroundIcons, createIconState, ICON_ACTIONS, GROUND_ICON_GAP } = await import('../public/js/giant-icons.js?v=66f6a8e0');
-const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=ec793c2c');
+const { placeGroundIcons, createIconState, ICON_ACTIONS, GROUND_ICON_GAP } = await import('../public/js/giant-icons.js?v=a5f8e0d4');
+const { HOME_INTERIOR_TSID } = await import('../public/js/homes.js?v=6823ce0c');
 
 const engine = { setData() {}, inv: {}, pc: {} };
 giantIconsFeature._reset();

@@ -25,7 +25,7 @@ import {
   spiritVariantForHub,
   zuttoNear,
   zuttoNextClip,
-} from '../public/js/street-spirits.js?v=a946142d';
+} from '../public/js/street-spirits.js?v=cf3be373';
 import { dialoguePool, nextDialogue } from '../public/js/dialogue.js?v=fcfed1af';
 import {
   CONVO_BUBBLE_CHOICES,
@@ -45,7 +45,7 @@ import {
   offeredFor,
   talkBeats,
 } from '../public/js/street-spirit-talks.js?v=080cb1a2';
-import { runVerb } from '../public/content.js?v=d470f1b3';
+import { runVerb } from '../public/content.js?v=4d730c10';
 import { CONVERSATIONS } from '../public/js/conversations-data.js?v=f11b7e02';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

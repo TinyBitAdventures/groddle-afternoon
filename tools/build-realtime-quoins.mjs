@@ -40,7 +40,7 @@ import {
   gardenPlacementRequest,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=2fd532d4';
+} from '../public/js/street-ecology.js?v=4f3f7191';
 import {
   MYSTERY_QUOIN_KINDS,
   QUOIN_CLASSES,

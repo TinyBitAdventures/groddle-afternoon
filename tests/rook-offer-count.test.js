@@ -1,5 +1,5 @@
 /**
- * Ticket 70 (Friendly, Hell One): "donating toward rook attacks only gives the option of all or
+ * Ticket 70 (a player, Hell One): "donating toward rook attacks only gives the option of all or
  * nothing". The shrine's donate verb has requires_target_item_count (GSJS items/npc_shrine_zille.js
  * 352), so Glitch asked how many of the chosen stack: All, 1 and a quantity picker that opened at half
  * the stack (glitch-client InteractionMenuController.as 1338-1343, getCountChoices 1724-1765), and the

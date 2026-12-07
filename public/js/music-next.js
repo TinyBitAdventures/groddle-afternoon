@@ -1,5 +1,5 @@
 /**
- * THE NEXT STREET TRACK, READY BEFORE IT IS NEEDED (#1011, compostghost on a phone: a silent gap
+ * THE NEXT STREET TRACK, READY BEFORE IT IS NEEDED (#1011, a player on a phone: a silent gap
  * between two street music tracks).
  *
  * A hub's library plays its tracks one after another (game.js setAmbientForStreet, SoundMaster.as

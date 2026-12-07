@@ -1,5 +1,5 @@
 /**
- * Report #206 follow-up (live, Dr Flavius): with the Map open, M blinked it shut and straight open
+ * Report #206 follow-up (live): with the Map open, M blinked it shut and straight open
  * again. The Map's branch closed it on M (TSMainView.as mKeyHandler 733-741, toggleHubMapDialog),
  * then asked panelSwapOpener, which saw the Map shut and opened it. M (and G) now stop at the close;
  * another window's key still opens that window in the Map's place.

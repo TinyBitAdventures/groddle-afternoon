@@ -1,5 +1,5 @@
 /**
- * Player report 111 (Dr Flavius, 2026-11-06): "there were 2 units of work that needed to be done,
+ * Player report 111 (2026-11-06): "there were 2 units of work that needed to be done,
  * but the bubble says I did 2 of 3. If you look at the project again after the speech bubble it
  * shows the task completed."
  *

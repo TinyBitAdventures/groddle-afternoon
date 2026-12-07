@@ -57,11 +57,11 @@ import {
   skillPackageDetails,
 } from '../skill-packages.js?v=bfb87281';
 import { smeltEnergyEach } from '../imagination-effects.js?v=0731ad34';
-import { husbandryPack } from '../animal-husbandry.js?v=7f062061';
+import { husbandryPack } from '../animal-husbandry.js?v=5134a921';
 import { itemVerbAchievementCounters } from '../item-verbs.js?v=ecade42e';
 // The same module instances js/features/index.js registers (tests/buff-triggers.test.js checks the tags).
-import { meditationFeature } from './meditation-feature.js?v=c081e4f9';
-import { teleportationFeature } from './teleportation-feature.js?v=743a1ccd';
+import { meditationFeature } from './meditation-feature.js?v=7578a52d';
+import { teleportationFeature } from './teleportation-feature.js?v=9f42e782';
 import { rookAttackFeature } from './rook-attack-feature.js?v=c8932cee';
 import { rubeFeature } from './rube-feature.js?v=81792517';
 import { smugglingFeature } from './smuggling-feature.js?v=659a6c88';

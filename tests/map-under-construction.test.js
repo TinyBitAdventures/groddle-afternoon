@@ -1,5 +1,5 @@
 /**
- * Ticket 66 (Friendly, 2026-11-03): the Map should show which streets are under construction
+ * Ticket 66 (a player, 2026-11-03): the Map should show which streets are under construction
  * before you try to go. v0.14.0 already greys Set as Destination and Teleport Here on them
  * (tests/closed-roads-map.test.js); now the street itself is drawn set apart and its name dimmed,
  * as the client drew a locked street (MapStreet.as 16-20, 53-55, 125: STREET_LOCKED 'SL';

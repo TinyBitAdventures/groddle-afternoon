@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=52d1bd3f';
+import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=b62fa624';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -81,7 +81,7 @@ describe('the Add floor dialog (js/home-tower.js towerFloorView)', () => {
     assert.match(read('public/style.css'), /:root:not\(\[data-ui="classic"\]\) #game-root \.hb-skin-classic \{ display: none !important; \}/);
   });
 
-  it('kevbob (12-05): Modern\'s Build a New Floor opens the cost dialog, as Classic\'s Add floor does, and starts nothing', () => {
+  it('A player (12-05): Modern\'s Build a New Floor opens the cost dialog, as Classic\'s Add floor does, and starts nothing', () => {
     const feature = read('public/js/features/homes-feature.js');
     const modern = feature.slice(feature.indexOf("label: costs.locked ? 'A floor is under construction'"), feature.indexOf('}, classic];'));
     assert.ok(modern.length > 0, 'the Modern button');
@@ -271,7 +271,7 @@ describe('#789 in the browser', { skip: !playwright && 'no playwright' }, () => 
       await page.locator('[data-tower-expand]:visible').click();
       await page.waitForTimeout(300);
       const d = await dialog(page);
-      assert.ok(d, 'the dialog opens in Modern too (kevbob 12-05)');
+      assert.ok(d, 'the dialog opens in Modern too (a player, 12-05)');
       assert.equal(d.go, 'Click here to get going!');
       assert.equal((await look(page)).expanding, '0', 'opening the dialog starts nothing');
       await page.locator('[data-home-expand-go="tower"]').click();

@@ -1484,7 +1484,7 @@ describe('#104: a long route on the Map stays one short line', () => {
     // Up to two more than shown are listed whole: a count of one stop saves nothing.
     assert.deepEqual(routeStopsLine(['A', 'B', 'C', 'D', 'E']), { text: 'A → B → C → D → E', hidden: 0 });
     assert.deepEqual(routeStopsLine(['A', 'B', 'C', 'D', 'E', 'F']), { text: 'A → B → C → … 2 more stops … → F', hidden: 2 });
-    // Dr Flavius's Karnata route: 43 stops.
+    // A player's Karnata route: 43 stops.
     const stops = Array.from({ length: 43 }, (_, i) => `Street ${i + 1}`);
     stops[1] = 'Willo Let (by subway)';
     const line = routeStopsLine(stops);

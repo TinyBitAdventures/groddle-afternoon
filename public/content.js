@@ -61,7 +61,7 @@ import {
   ensureAnimalState,
   listAnimalFeedOptions,
   feedAnimal,
-} from './js/animals.js?v=aeeaf761';
+} from './js/animals.js?v=6c555e1b';
 import {
   quoteAnimalKinship,
   ANIMAL_KINSHIP_CLICK_REFUSALS,
@@ -86,7 +86,7 @@ import {
   namingVerbs,
   queuePlops,
   startIncubation,
-} from './js/animal-husbandry.js?v=7f062061';
+} from './js/animal-husbandry.js?v=5134a921';
 import { loseEnergy, metabolicGain, moodMax } from './js/metabolics.js?v=48f784bf';
 import { SET_FREE, setFreeVerbState } from './js/animal-set-free.js?v=6fcd8355';
 import { BUTTER_UP, SING_TO, butterUpVerbState, butterUpChicken, singToVerbState, singToButterfly } from './js/animal-flattery.js?v=3374cf3a';
@@ -245,11 +245,10 @@ export function getVerbsFor(target, ctx) {
   }
 
   if (classId === 'paradise_exit') {
-    // #987: a Paradise course's way out, taken by a click (game.js spawnParadiseExit).
+    // #987: a Paradise course's way out, taken by a click (game.js spawnParadiseExit); open from the
+    // start, as Glitch's instance_exit was (#131).
     add('leave', 'leave', {
       sort: 10,
-      enabled: s.open !== false,
-      reason: s.open === false ? (s.closedLine || 'The way home is shut.') : '',
       tooltip: 'Back to where you came from',
     });
   }

@@ -30,7 +30,7 @@ import {
 import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=d1aab6c2';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=00c80cb5';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=5911a34a';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=8c173429';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=87d06367';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
 import { FEATURES } from '../public/js/features/index.js?v=a5b446c8';
 

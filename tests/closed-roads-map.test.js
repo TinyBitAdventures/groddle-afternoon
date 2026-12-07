@@ -1,4 +1,4 @@
-// Ticket 37 follow-up (mr granberry, 2026-11-02): a closed road said "Help build it at the project
+// Ticket 37 follow-up (2026-11-02): a closed road said "Help build it at the project
 // board on Y, or use the Map", and our reply said the Map could teleport you there. Nothing reaches a
 // street still being built: you can only teleport to streets you have visited, and Glitch refused
 // even that (players/inc_teleportation.js 219-223), hid its signpost arms and locked its doors
@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { closedRoadText, closedStreets, initializeStreetJobs, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=0d267c70';
+import { closedRoadText, closedStreets, initializeStreetJobs, normalizeStreetJobState, roadClosure } from '../public/js/street-jobs.js?v=37bd4a33';
 import { findRoute } from '../public/js/map-routes.js?v=d76a3c2c';
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 

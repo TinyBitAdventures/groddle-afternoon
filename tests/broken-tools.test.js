@@ -1,5 +1,5 @@
 /**
- * Ticket 63 (Friendly, 2026-11-03): a broken pick still played the mining swing before
+ * Ticket 63 (a player, 2026-11-03): a broken pick still played the mining swing before
  * "Your pick has become broken", and its pack icon stayed whole. In the original a broken
  * tool is no tool: the rock's mine verb is disabled with "You'll need a pick first."
  * (rock_beryl_1.js verbs.mine conditions 193-214, it.is_pick && it.isWorking()), a garden
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor, runVerb } from '../public/content.js?v=d470f1b3';
+import { getVerbsFor, runVerb } from '../public/content.js?v=4d730c10';
 import { createInventory } from '../public/js/inventory.js?v=3be7988a';
 import { createMineRock, findWorkingPick, miningToolWear } from '../public/js/mining.js?v=4b23301a';
 import { clearPlot, createGarden, gardenActionProfile, getPlot, waterPlot } from '../public/js/garden.js?v=5dc9b224';
@@ -75,7 +75,7 @@ describe('ticket 63: a broken tool is no tool', () => {
 });
 
 /**
- * Report 121 (Friendly, 2026-11-06): a Hoe at 2/50 played the "clear" word, then the plot said
+ * Report 121 (a player, 2026-11-06): a Hoe at 2/50 played the "clear" word, then the plot said
  * "That's one broken down hoe" and stayed dirty. Aggressive Hoeing multiplies the wear
  * (include/garden.js 238-253, wear x 1.5/3/4/5), and inc_skill_packages.js 169 refuses before the
  * overlay and the energy with error_tool_broken; the plot answers broken_hoe (include/garden.js 311).

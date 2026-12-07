@@ -1,5 +1,5 @@
 /**
- * Report #231 (live, Dr Flavius): the "Project available" bubbles over the Street Spirits (the
+ * Report #231 (live): the "Project available" bubbles over the Street Spirits (the
  * vendors) sat off the top of the screen at some window sizes, reachable only by jumping. Glitch hung
  * the bubble over the giver's head (ActionIndicatorView.as 199-202); here it comes down into the view,
  * under the top bar's pills, as the client pushed its chat bubbles down over their speaker

@@ -1,5 +1,5 @@
 /**
- * #247 side note (Dr Flavius): a machine job could start while a hand tool made something, but a
+ * #247 side note: a machine job could start while a hand tool made something, but a
  * hand tool's job blocked a machine without a word. Glitch had the same rule and said why:
  * players/inc_making.js making_is_making (1736-1756) counts a hand tool's job, never a machine's;
  * making_check_allowed (86-87) greys the machine's Use with "You are making something else.";
@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MAKING_BUSY } from '../public/js/make-tools.js?v=86877c3e';
 import { machineTank, roomMachineVerbs } from '../public/js/machine-rooms.js?v=258b000d';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=152306be';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=10c66310';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

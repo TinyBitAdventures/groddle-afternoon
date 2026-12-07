@@ -27,7 +27,7 @@ import * as walk from '../public/js/walk-surface.js?v=d0535a20';
 import * as homes from '../public/js/features/homes-feature.js?v=5c980084';
 import { createHomeDecorState, INTERIOR, interiorWidth, surfaceHeight } from '../public/js/home-decor.js?v=e631d695';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
-import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=9ce783b7';
+import { normalizeHomeView, ownerStacksFor } from '../public/js/neighbours-mp.js?v=f41560cb';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

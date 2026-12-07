@@ -1,5 +1,5 @@
 /**
- * Ticket 21 (Friendly, Safari 26, 2026-11-03): "many streets are hidden still at the bottom, and some
+ * Ticket 21 (a player, Safari 26, 2026-11-03): "many streets are hidden still at the bottom, and some
  * GO buttons are as well, like bottom left inside Ilmenskie Caverns"; the Shortcuts and the destination
  * squeezed the map, the Shortcuts needed a scrollbar, and the region box's search was hard to notice.
  *
@@ -12,7 +12,7 @@
  * - The region box is a search box: a magnifier, and focused it empties to "Search a region or street"
  *   (the client's LocationSearchMap: its magnifier and "Search", HubMapDialog.as 197-202).
  *
- * Ticket 76 (Friendly, Safari 26.5, 1440 x 707): the map "is much better now, but still hard for
+ * Ticket 76 (a player, Safari 26.5, 1440 x 707): the map "is much better now, but still hard for
  * readability as its shrunken down a bit". MAPSIZE (Austin 2026-11-04): the Map grows with the window
  * (map-graph.js mapFitSize, game.js fitMapCanvas), at least the client's 760 x 460 where there is
  * room, up to 1.5 times it. Zoom and pan inside the Map are not part of it.
@@ -121,7 +121,7 @@ describe('ticket 76: the Map grows with the window (MAPSIZE)', () => {
   // (316 px open, 60 px as the rail). Before, the card was 820 px wide (a 786 px canvas) and 88% tall.
   const MODERN = { chromeW: 34, chromeH: 130, compactChromeH: 106, minH: 180 };
   const WINDOWS = [
-    { name: '1440x707 (Friendly)', availW: 1440 - 8 - 316, availH: 707 - 72 - 50, before: [786, 391] },
+    { name: '1440x707 (ticket 76)', availW: 1440 - 8 - 316, availH: 707 - 72 - 50, before: [786, 391] },
     { name: '1280x720', availW: 1280 - 8 - 60, availH: 720 - 72 - 50, before: [786, 403] },
     { name: '1920x1080', availW: 1920 - 8 - 316, availH: 1080 - 72 - 50, before: [786, 465] },
     { name: '1024x600', availW: 1024 - 8 - 60, availH: 600 - 72 - 50, before: [786, 297] },

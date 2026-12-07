@@ -10081,7 +10081,7 @@ button.home-place:focus-visible {
   cursor: pointer;
 }
 
-/* #274 (Friendly, iPhone): a touch screen leaves :hover on the row a finger last touched, so while the list
+/* #274 (a player, iPhone): a touch screen leaves :hover on the row a finger last touched, so while the list
    scrolled the light colour of the open letter jumped from row to row (and flickered on the last one). The
    open letter's colour follows .is-selected only; the hover colour waits for a pointer that can hover. */
 .mail-row.is-selected {
@@ -15256,7 +15256,7 @@ body:has(#quest-dialogue:not([hidden])) .prompt-stack { z-index: calc(var(--z-mo
   [data-ui="modern"] #game-root .hb-tray .hb-filters button { flex: none; }
   [data-ui="modern"] #game-root .hb-tray .hb-tray-note { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
-/* Report #275 (Friendly, iPhone Safari): on a phone the Cultivate bars could not be used. The banner's
+/* Report #275 (a player, iPhone Safari): on a phone the Cultivate bars could not be used. The banner's
    buttons pushed the close button off the screen, and the picker's choices were squeezed to nothing
    beside the note and Expand. On a narrow screen the banner spans the stage (clear of the Social rail),
    its buttons wrap and the close button keeps its place; the title steps aside while there are buttons
@@ -16184,7 +16184,7 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-input :is(input, textarea, select, [contenteditable="true"], [contenteditable=""], .activity-log, .social-log, #local-chat-log) { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
 /* —— end TOUCH PANELS —— */
 
-/* PHONEPANELS (reports #272 and #280, Friendly, iPhone Safari): the Groups and Account windows, and their
+/* PHONEPANELS (reports #272 and #280, iPhone Safari): the Groups and Account windows, and their
    kin from the Menu (House Keys and the Butler, a home street's window, Interface; SOCIALUI 2026-11-30: People
    and Auctions are full-screen sheets on a phone, js/ui/social-window.js), were taller
    than the screen: 100vh is the screen with Safari's bars hidden, so the title, the close button and the
@@ -16411,7 +16411,7 @@ body.is-booting .touch-controls { display: none; }
 @media (max-height: 520px) {
   :root.touch-phone.kbd-up #game-root .local-chat-dock.social-drawer.is-open:focus-within .social-tabs { display: none; }
 }
-/* FLOAT STICK (Friendly's idea; Austin 2026-11-13: an option, off by default, js/touch-controls.js): with
+/* FLOAT STICK (a player's idea; Austin 2026-11-13: an option, off by default, js/touch-controls.js): with
    "Stick follows your thumb" on, the stick's corner is the lower left of the street, either way up: up to
    45% of the width (Jump stays on the right) and up to 300 px over the pack row, never into the top bar
    or the pinned quests under it. A thumb anywhere there places the stick. No ring rests in the corner
@@ -16580,7 +16580,7 @@ body.is-booting .touch-controls { display: none; }
 /* Its quiet line under the map takes the whole width (no key hint beside it) and wraps, so the
    counts and "tap a street" read in full. */
 :root.touch-phone[data-ui="modern"] #map-panel .map-card.map-hub > .map-sub { padding-right: var(--space-4); white-space: normal; text-overflow: clip; }
-/* #270 (Friendly, an upright phone): the Map was a small card between the top bar, the Social rail and the
+/* #270 (a player, an upright phone): the Map was a small card between the top bar, the Social rail and the
    pack. On a phone it takes the whole width and runs to the foot of the screen (the pack row, stick and
    Jump wait under it), so the map draws as large as the screen's width allows (game.js fitMapCanvas). */
 :root.touch-phone[data-ui="modern"] #game-root #map-panel.ui-sheet-center {
@@ -16613,7 +16613,7 @@ body.is-booting .touch-controls { display: none; }
 :root.touch-phone #game-root #pack-bar:not([data-hb-dock]) .pack-scroll.is-over { -webkit-mask-image: linear-gradient(90deg, var(--c-black) 86%, transparent); mask-image: linear-gradient(90deg, var(--c-black) 86%, transparent); }
 :root.touch-phone #game-root #pack-bar:not([data-hb-dock]) .pack-scroll.is-scrolled { -webkit-mask-image: linear-gradient(90deg, transparent, var(--c-black) 10%); mask-image: linear-gradient(90deg, transparent, var(--c-black) 10%); }
 :root.touch-phone #game-root #pack-bar:not([data-hb-dock]) .pack-scroll.is-over.is-scrolled { -webkit-mask-image: linear-gradient(90deg, transparent, var(--c-black) 10%, var(--c-black) 86%, transparent); mask-image: linear-gradient(90deg, transparent, var(--c-black) 10%, var(--c-black) 86%, transparent); }
-/* #273 (Friendly): the row's end ("16/16", search and the save cloud) took room the slots need. On a phone
+/* #273: the row's end ("16/16", search and the save cloud) took room the slots need. On a phone
    the slot count goes (the empty slots show it), and search and the cloud are small icons. */
 :root.touch-phone #game-root #pack-bar:not([data-hb-dock]) #pack-count { display: none; }
 :root.touch-phone #game-root #pack-bar:not([data-hb-dock]) #pack-search-btn { width: 30px; height: 30px; }

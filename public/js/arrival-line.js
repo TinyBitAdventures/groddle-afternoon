@@ -1,13 +1,13 @@
 /**
- * #1005 (compostghost; Austin 2026-12-05, "follow the clock"): the Activity line a load leaves, "A new
+ * #1005 (Austin 2026-12-05, "follow the clock"): the Activity line a load leaves, "A new
  * <morning|afternoon|evening|night> begins <in|on> <place>", by Groddle time. Ours (inventions:
  * arrival-line-follows-clock): Glitch's loading card said "Entering" / "Welcome to" a place
  * (glitch-client LoadingLocationView.as 137, 143); the remake has always written "A new afternoon begins on
  * <street>", whatever the hour or place. PURE.
  */
 import { dametimeParts } from './game-day.js?v=1d62b128';
-import { isApartmentStreet } from './quarter.js?v=08dad202';
-import { HOME_STREET_TSID } from './homes.js?v=ec793c2c';
+import { isApartmentStreet } from './quarter.js?v=aa40e008';
+import { HOME_STREET_TSID } from './homes.js?v=6823ce0c';
 
 /**
  * The parts of a Groddle day, by game hour (0..24), with the world light's phases (game-day.js

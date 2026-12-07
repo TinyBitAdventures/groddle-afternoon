@@ -1,5 +1,5 @@
 /**
- * #313 (The Catface, Mr. Block's Playroom): a conversation card sat in the middle of the screen,
+ * #313 (a player, Mr. Block's Playroom): a conversation card sat in the middle of the screen,
  * over the room's middle while Mr. Block talked. Glitch drew a thing's conversation as a bubble
  * over the thing (ChoicesDialog.as 833-880, getPtForLIV 921-947); js/speaker-card.js puts the card
  * over the speaker's head, else beside it, else under it, and leaves it centred without one.
@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { placeCardBySpeaker, SPEAKER_CARD_GAP, SPEAKER_CARD_MARGIN } from '../public/js/speaker-card.js?v=586e66f6';
+import { placeCardBySpeaker, SPEAKER_CARD_GAP, SPEAKER_CARD_MARGIN } from '../public/js/speaker-card.js?v=1a7abb4a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

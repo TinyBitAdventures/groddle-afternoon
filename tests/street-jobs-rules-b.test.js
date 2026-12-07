@@ -34,9 +34,9 @@ import {
   workCheck,
   contributeItems,
   noWorkingToolMsg,
-} from '../public/js/street-jobs.js?v=0d267c70';
+} from '../public/js/street-jobs.js?v=37bd4a33';
 import { createToolConditionState } from '../public/js/tools.js?v=4fd24b95';
-import { floorJobClass } from '../public/js/home-floors.js?v=98a7792b';
+import { floorJobClass } from '../public/js/home-floors.js?v=6a00b7e5';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=7b93d622';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

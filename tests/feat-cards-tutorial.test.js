@@ -13,8 +13,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HELD_MAX, createSoloFeatState, holdFeatNotice, incrementFeat, normalizeSoloFeatState, vogTextFor } from '../public/js/solo-feats.js?v=60dae717';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=72ab6d5f';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=fbc56661';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=f0e2bc05';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=1fca60b9';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=17bb6927';
 import { createFeatureHost } from '../public/js/feature-host.js?v=eefaa9f0';
 import { FEATURES } from '../public/js/features/index.js?v=a5b446c8';

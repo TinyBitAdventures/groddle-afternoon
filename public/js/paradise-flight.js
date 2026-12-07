@@ -1,6 +1,6 @@
 /** Source-authored Ticket to Paradise economy and reusable flight-course state. */
 
-import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=eb5c7fd9';
+import { EXTRA_PARADISE_COURSES, paradiseReward } from './paradise-courses.js?v=dc5d5109';
 import { qrazyRewardForLevel, quoinPay, quoinTouches } from './quoins.js?v=d7c4e3ec';
 import { getGameDayKey } from './game-day.js?v=1d62b128';
 import { RADIAL_ARRIVAL_EVENTS, applyGeometryEffects, createRadialSession, radialFire } from './radial-heights.js?v=7c58fed3';
@@ -359,8 +359,8 @@ export const PARADISE_COURSES = Object.freeze({
     exit: Object.freeze({ x: 3420, y: 690 }),
     pickupCount: 18,
     ringCount: 5,
-    objective: 'Fly through all 5 cloud rings, then find the exit',
-    completion: 'Every cloud ring is singing. The way home is open!',
+    objective: 'Fly through all 5 cloud rings',
+    completion: 'Every cloud ring is singing!',
     ringRewards: Object.freeze([720, 120, 954, 720, 1200]),
     rewards: Object.freeze([
       reward('xp', 120),
@@ -370,7 +370,6 @@ export const PARADISE_COURSES = Object.freeze({
       reward('mood', 100),
       reward('favor', 100, 'cosma'),
     ]),
-    completionReward: reward('xp', 500),
   }),
   radial_heights: Object.freeze({
     id: 'radial_heights',
@@ -393,7 +392,6 @@ export const PARADISE_COURSES = Object.freeze({
     // (js/radial-heights.js, eventQuoinReward).
     rewards: Object.freeze([]),
     eventQuoins: true,
-    completionReward: reward('xp', 600),
   }),
   starlit_night: Object.freeze({
     id: 'starlit_night',
@@ -417,7 +415,6 @@ export const PARADISE_COURSES = Object.freeze({
       reward('currants', 100),
       reward('mood', 100),
     ]),
-    completionReward: reward('xp', 300),
   }),
   slip_n_slide: Object.freeze({
     id: 'slip_n_slide',
@@ -432,7 +429,7 @@ export const PARADISE_COURSES = Object.freeze({
     pickupCount: 18,
     ringCount: 0,
     objective: 'Jump and slide through all 18 snowy stars',
-    completion: 'You played the whole hill like a tune. The way home is open!',
+    completion: 'You played the whole hill like a tune.',
     rewards: Object.freeze([
       reward('currants', 100),
       reward('xp', 120),
@@ -453,7 +450,6 @@ export const PARADISE_COURSES = Object.freeze({
       reward('xp', 360),
       reward('xp', 3000),
     ]),
-    completionReward: reward('xp', 1098),
   }),
   // The nine reconstructed courses (Aerial Boost, Mountain Scaling, ...).
   ...EXTRA_PARADISE_COURSES,
@@ -540,7 +536,7 @@ export function paradiseQuoinScale(courseId) {
 }
 
 /**
- * Ticket 37 follow-up (mr granberry, 2026-11-02): a quoin at head height was taken walking on a
+ * Ticket 37 follow-up (2026-11-02): a quoin at head height was taken walking on a
  * street but not in Radial Heights or the other Paradise courses, which kept their own 34-47 px
  * circle 30 px over the feet. Glitch had one rule: items/quoin.js onPlayerCollision 156-159 runs
  * for streets, games, races, Rainbow Run and isParadiseLocation() alike (only the daily limit
@@ -662,7 +658,6 @@ export function createParadiseRun(courseId, {
     collected: [],
     rings: [],
     rewardTotals: {},
-    completionRewarded: false,
   };
 }
 
@@ -753,7 +748,7 @@ export function paradiseObjective(run) {
   if (!course) return 'Activate a Ticket to Paradise';
   if (run.status === 'complete') return course.completion;
   const progress = paradiseRunProgress(run);
-  if (progress.complete) return 'The way home is open';
+  if (progress.complete) return course.completion;
   if (course.ringCount) {
     return `${course.objective} · ${progress.rings}/${progress.ringTotal} rings`;
   }
@@ -761,35 +756,19 @@ export function paradiseObjective(run) {
 }
 
 /**
- * Report 131: what the shut way home says when you touch it, naming how many are left; '' when the
- * goal is met (or there is no run). The rule itself stays paradiseObjectiveComplete's.
+ * The way home, taken (#131; Austin 2026-12-06, "do what Glitch did"). Glitch's Paradise way out was
+ * the template's instance_exit signpost or door, open from the start: the server sent you home on it
+ * with no condition and paid nothing (main.js 1069-1081, location.js 1488-1493; paradise_ticket.js
+ * launchInstance 280-299 starts no quest and sets no completion hook). The quoins and rings paid as
+ * you took them. A run whose goal is met is marked complete; any other is left.
  */
-export function paradiseExitClosedLine(run) {
-  const course = PARADISE_COURSES[run?.courseId];
-  if (!course) return '';
-  const progress = paradiseRunProgress(run);
-  if (progress.complete) return '';
-  if (course.ringCount) {
-    return `The way home is shut until you fly through all ${progress.ringTotal} rings: ${progress.ringTotal - progress.rings} more to go.`;
-  }
-  const things = PARADISE_STAR_COURSES.includes(course.id) ? 'stars' : 'quoins';
-  return `The way home is shut until you collect all ${progress.total} ${things}: ${progress.total - progress.collected} more to go.`;
-}
-
-export function finishParadiseRun(run, now = Date.now(), { multiplier = 1 } = {}) {
+export function finishParadiseRun(run) {
   const course = PARADISE_COURSES[run?.courseId];
   if (!run || !course) return { ok: false, reason: 'missing', run };
-  if (run.status === 'complete') return { ok: false, reason: 'complete', run };
-  if (!paradiseObjectiveComplete(run)) {
-    return { ok: false, reason: 'objective_incomplete', run };
-  }
-  run.status = 'complete';
-  const completionReward = run.completionRewarded ? null : { ...resolveParadiseReward(course.completionReward, { multiplier }) };
-  if (completionReward) {
-    noteReward(run, completionReward);
-    run.completionRewarded = true;
-  }
-  return { ok: true, reason: 'complete', completionReward, run };
+  if (run.status !== 'running') return { ok: false, reason: run.status, run };
+  const complete = paradiseObjectiveComplete(run);
+  run.status = complete ? 'complete' : 'left';
+  return { ok: true, reason: run.status, complete, run };
 }
 
 /**

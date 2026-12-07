@@ -32,8 +32,8 @@ import {
   quoteHouseUnexpand,
   unexpandHouseFloors,
   wallExpandItems,
-} from '../public/js/home-floors.js?v=98a7792b';
-import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=e631d695';
+} from '../public/js/home-floors.js?v=6a00b7e5';
+import { createHomeDecorState, placeFurniture } from '../public/js/home-decor.js?v=880b04f2';
 import { FURNITURE_CATALOG, FURNITURE_STORE } from '../public/js/homes-catalog.js?v=021ff424';
 import { furnitureStoreProfile } from '../public/js/features/homes-feature.js?v=5c980084';
 

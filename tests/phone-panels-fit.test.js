@@ -1,5 +1,5 @@
 /**
- * Panels on an upright phone (Friendly's [Mobile] reports, 2026-11-13, iPhone Safari at 402 x 660):
+ * Panels on an upright phone (a player's [Mobile] reports, 2026-11-13, iPhone Safari at 402 x 660):
  * each case reads the CSS that makes a window fit the phone and checks its sums.
  * Run: node --test tests/phone-panels-fit.test.js
  */
@@ -45,7 +45,7 @@ describe('#268 the Make stage on a phone', () => {
   });
 });
 
-// #274 (Friendly, iPhone): a touch screen keeps :hover on the row a finger last touched, so the open
+// #274 (a player, iPhone): a touch screen keeps :hover on the row a finger last touched, so the open
 // letter's light colour jumped from row to row as the list scrolled. The colour follows .is-selected;
 // the hover colour only where a pointer can hover.
 describe('#274 Mail: the open letter keeps its colour while the list scrolls on a touch screen', () => {
@@ -64,7 +64,7 @@ describe('#274 Mail: the open letter keeps its colour while the list scrolls on 
   });
 });
 
-// #270 (Friendly): "if the map panel could be changed to take up most of the screen in mobile". The Map
+// #270 (a player): "if the map panel could be changed to take up most of the screen in mobile". The Map
 // stood between the top bar, the Social rail and the pack row; on a phone it takes the whole width and
 // runs to the screen's foot, and game.js fitMapCanvas draws the map as large as that box allows.
 describe('#270 the Map on a phone', () => {
@@ -85,7 +85,7 @@ describe('#270 the Map on a phone', () => {
   });
 });
 
-// #281 (Friendly): on a phone the loading card's "Upgraded ~5 days 7 hours ago. Led by:" kept its one-line
+// #281: on a phone the loading card's "Upgraded ~5 days 7 hours ago. Led by:" kept its one-line
 // width beside Home to:, which was left a thin column. Under 640 px the upgrade line goes under the list.
 describe('#281 the loading card on a narrow screen', () => {
   const narrow = block('@media (max-width: 640px) {\n  .screen-transition-inner.st-card');
@@ -102,7 +102,7 @@ describe('#281 the loading card on a narrow screen', () => {
   });
 });
 
-// #273 (Friendly): the pack row's end ("16/16", search, the save cloud) took the slots' room on a phone.
+// #273: the pack row's end ("16/16", search, the save cloud) took the slots' room on a phone.
 describe('#273 the pack row on a phone', () => {
   it('the slot count goes, search and the cloud are small icons, search stays', () => {
     assert.match(css, /:root\.touch-phone #game-root #pack-bar:not\(\[data-hb-dock\]\) #pack-count \{ display: none; \}/);

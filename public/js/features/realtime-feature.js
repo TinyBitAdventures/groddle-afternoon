@@ -68,8 +68,8 @@ import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBoo
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
-import { lineKey } from '../chat-reactions.js?v=e2c21ad4';
-import { isPhoneDevice } from '../touch-controls.js?v=4ad9de23';
+import { lineKey } from '../chat-reactions.js?v=e2534d9c';
+import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { playOverlay } from '../overlays.js?v=26140fed';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { anchorBottomCentre } from '../sprite-feet.js?v=eb8243c3';

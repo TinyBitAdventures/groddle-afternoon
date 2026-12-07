@@ -53,8 +53,8 @@ describe('G978: no dot bursts', () => {
 describe('G978: flyers fly on (npc_butterfly.js flyAround)', () => {
   it('a yard Butterfly never stops in the air and flies level at its own height; street flyers too', async () => {
     dropped('flyer-hover-bob');
-    const { YARD_WANDER, yardPlan, yardWanderAt } = await import('../public/js/yard-wander.js?v=119f4fbb');
-    const { CREATURE_PATHS, flierAt, flierPlan } = await import('../public/js/street-creatures.js?v=a8ec0e2d');
+    const { YARD_WANDER, yardPlan, yardWanderAt } = await import('../public/js/yard-wander.js?v=b32d687e');
+    const { CREATURE_PATHS, flierAt, flierPlan } = await import('../public/js/street-creatures.js?v=187d31cd');
     assert.equal('pauses' in YARD_WANDER.npc_butterfly, false);
     assert.equal('bob' in YARD_WANDER.npc_butterfly, false);
     const plan = yardPlan({ id: 'a5', classId: 'npc_butterfly', left: 300, right: 800 });
@@ -137,12 +137,17 @@ describe('G978: no Stoot memorial on unnnn', () => {
   });
 });
 
-describe('G978: no SHUT planks over a closed Paradise exit', () => {
-  it('the closed exit is only dimmed until the goal is met', () => {
+describe('G978: no SHUT planks over a Paradise exit', () => {
+  it('no planks, and (#131, Austin 2026-12-06) no shut exit at all: it is open from the start', () => {
     dropped('paradise-exit-shut-sign');
+    for (const id of ['paradise-exit-waits-for-goal', 'paradise-finish-reward']) {
+      assert.equal(entry(id)?.status, 'dropped', id);
+      assert.match(entry(id).ruling, /Austin 2026-12-06 \(#131\)/, id);
+    }
     assert.doesNotMatch(game, /paradiseExitShutSign|text: 'SHUT'|paradiseExit\.shut/);
-    assert.match(fn(game, 'spawnParadiseExit'), /root\.alpha = 0\.82;/);
-    assert.match(fn(game, 'unlockParadiseExit'), /paradiseExit\.sprite\.alpha = 1;/);
+    assert.doesNotMatch(fn(game, 'spawnParadiseExit'), /root\.alpha = 0\.82;/);
+    assert.match(fn(game, 'spawnParadiseExit'), /showParadiseExitOpen\(\);/);
+    assert.match(fn(game, 'showParadiseExitOpen'), /paradiseExit\.sprite\.alpha = 1;/);
   });
 });
 

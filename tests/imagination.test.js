@@ -304,7 +304,7 @@ describe('imagination starters and physics', () => {
   });
 });
 
-// Ticket 75 (Friendly, Safari): the price on a card you cannot afford was pale pink (--c-red-90) with a
+// Ticket 75 (a player, Safari): the price on a card you cannot afford was pale pink (--c-red-90) with a
 // dark 1.5 px blurred shadow, about 1-2.5:1 on the gold, green, yellow and blue cards, so it read as a
 // smudge. The client darkens it instead (ImgCardUI.as 300-310: colorize(0), alpha .5, no drop shadow);
 // the remake keeps that dark, unshadowed price and sets it on a light chip so it stays readable on

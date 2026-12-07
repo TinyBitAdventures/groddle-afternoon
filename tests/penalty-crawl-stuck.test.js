@@ -1,5 +1,5 @@
 /**
- * Live report 213 (2026-11-12, Dr Flavius, The Cell): "After digging the hole and agreeing to jump
+ * Live report 213 (2026-11-12, The Cell): "After digging the hole and agreeing to jump
  * in, I went in, disappeared and seem to have got stuck somewhere in the background. My dot appears
  * on the mini map, I just seem to be invisible and can not get out." The report put him at x 1376,
  * past the cell's bars (BARS_X 1290), under the Social panel.

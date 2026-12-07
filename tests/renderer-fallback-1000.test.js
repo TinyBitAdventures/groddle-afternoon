@@ -1,5 +1,5 @@
 /**
- * #1000 (Yen, Austin's call 2026-12-04): sprites drawn wrong after Chrome turned WebGL off for the site. The game
+ * #1000 (Austin's call 2026-12-04): sprites drawn wrong after Chrome turned WebGL off for the site. The game
  * asks Pixi for WebGL, and Pixi 8 quietly falls back: to WebGPU when only WebGL is gone, to its Canvas 2D renderer
  * when the browser has turned the whole GPU off (the 12-05 reproduction: a crash-looping GPU process leaves
  * getContext('webgl') and requestAdapter() both null). Now the game plays on and says so once a session ("Your
@@ -16,8 +16,8 @@ import { describe, it } from 'node:test';
 import { join } from 'node:path';
 import {
   RENDERER_FALLBACK_TEXT, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, rendererFellBack,
-} from '../public/js/renderer-fallback.js?v=ffc7dca4';
-import { probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=e70ad15f';
+} from '../public/js/renderer-fallback.js?v=7f046247';
+import { probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
 
 const root = join(import.meta.dirname, '..');
 const { openBrowser } = await import('../tools/qa/browser.mjs');

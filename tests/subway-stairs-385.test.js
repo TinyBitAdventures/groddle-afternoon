@@ -1,6 +1,6 @@
 /**
- * #385 (Jark, follow-up): at every subway station you stood at the bottom of the steps; the walking
- * line was one flat floor. In Glitch the platform line ran up the stairs to the entrance (Jark's own
+ * #385 (a follow-up): at every subway station you stood at the bottom of the steps; the walking
+ * line was one flat floor. In Glitch the platform line ran up the stairs to the entrance (the reporter's own
  * rebuild for Eleven draws it as a slope from the floor up to the entrance), and the surface doors'
  * arrival points into the stations (connect x, y) sit up the stairs. All 12 stations share one layout
  * (js/subway.js stationStreet), so all 12 climb.

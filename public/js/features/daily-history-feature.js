@@ -88,7 +88,7 @@ export function sampleDailyHistory(engine, now = Date.now()) {
   return d;
 }
 
-/** QA: yesterday's record as in reelasitgets' and emdot's snaps (refs.db 36826, 35954). */
+/** QA: yesterday's record as in two players' snaps (refs.db 36826, 35954). */
 function seedDemo(engine) {
   const key = currentDayKey();
   history = createDailyHistory();

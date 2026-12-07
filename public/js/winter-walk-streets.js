@@ -790,7 +790,7 @@ function havenPillarDecos() {
 }
 
 /**
- * #216 (Friendly: "should the map be moved up, or the character down?"): the cave floor behind the
+ * #216 (a player: "should the map be moved up, or the character down?"): the cave floor behind the
  * walk line, as the walk has its ground layer (walkGroundDecos), so the feet stand on floor art and
  * not on the basalt wall. Its top lies 110 px above the feet (the walk's 109), the drums, branches
  * and posts stand on it in front, and it runs on under the front floor; the same CC0 plane and colour

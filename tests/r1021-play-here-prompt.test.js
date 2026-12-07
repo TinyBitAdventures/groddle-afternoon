@@ -1,5 +1,5 @@
 /**
- * #1021 (Femke, iPhone): the phone slept, the window waited on Play here, and the only Play here was
+ * #1021 (a player, iPhone): the phone slept, the window waited on Play here, and the only Play here was
  * in the closed chat drawer (the only other sign a 5.2 s toast). She walked on for 20 minutes and her
  * house drew empty. Glitch asked "Reload the game?" after 3.5 minutes of silence (NetController.as
  * disconnectHandler 596-603, TSFrontController.as maybeReload 4557-4578) and covered the game for a

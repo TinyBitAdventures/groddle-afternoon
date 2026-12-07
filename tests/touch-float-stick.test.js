@@ -1,5 +1,5 @@
 /**
- * FLOAT STICK (Friendly's idea; Austin 2026-11-13: an option, off by default, on a phone either way up):
+ * FLOAT STICK (a player's idea; Austin 2026-11-13: an option, off by default, on a phone either way up):
  * "Stick follows your thumb" in the Menu's Settings group, kept on this device. On, the stick's corner
  * grows to the lower left of the street: a thumb anywhere there places the stick and drags from it, and
  * a quick tap there acts on the street (the thing under it, or a walk), as a tap anywhere else does.
@@ -16,7 +16,7 @@ import {
   FLOAT_STICK_STORAGE_KEY,
   createFloatStick,
   parseFloatStick,
-} from '../public/js/touch-controls.js?v=4ad9de23';
+} from '../public/js/touch-controls.js?v=0bbc6974';
 import { fakeControls, fakeEl } from './touch-fake-dom.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

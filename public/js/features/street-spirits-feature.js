@@ -94,7 +94,7 @@ import {
   zuttoNear,
   zuttoNextClip,
   floorRun,
-} from '../street-spirits.js?v=a946142d';
+} from '../street-spirits.js?v=cf3be373';
 import {
   TALK_CLASSES,
   TALK_ORDER,

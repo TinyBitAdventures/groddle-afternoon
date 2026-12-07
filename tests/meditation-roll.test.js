@@ -1,12 +1,12 @@
 /**
- * Ticket 72 (Friendly, 2026-11-04): meditation always gave +21 mood and +21 energy and a
+ * Ticket 72 (a player, 2026-11-04): meditation always gave +21 mood and +21 energy and a
  * focus always 23. engine.param('meditateroll') is null for players, Number(null) is 0,
  * and the session length rolled its minimum every time. Glitch rolls it at random
  * (players/inc_skill_packages.js 188-194).
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { meditationRng } from '../public/js/features/meditation-feature.js?v=c081e4f9';
+import { meditationRng } from '../public/js/features/meditation-feature.js?v=7578a52d';
 
 describe('the meditation roll (ticket 72)', () => {
   it('is random when the QA parameter is absent or empty', () => {

@@ -1,5 +1,5 @@
 /**
- * #996 (Dr Flavius): a Greeter Twig (soulbound) taken out of a Storage Display Box could not go back
+ * #996: a Greeter Twig (soulbound) taken out of a Storage Display Box could not go back
  * in: displayRefusal refused anything js/tradeable.js marks soulbound or no_trade (#868, as Glitch's
  * drop_ok_code, bag_furniture_sdb.js 624-636). Austin 2026-12-04, "Allow display-only": an
  * untradeable item may go into a display box, shown and kept there as Not for sale (the calls1203

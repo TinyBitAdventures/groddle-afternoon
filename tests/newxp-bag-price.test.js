@@ -1,5 +1,5 @@
 /**
- * Live report 218 (2026-11-12, Dustin, a new player on Progress Way): "I bought a bag at the vendor
+ * Live report 218 (2026-11-12, a new player on Progress Way): "I bought a bag at the vendor
  * and it won't let me go past. Says I really need to buy a bag." His picture: Enlarge Yer Slots at
  * "Purchase a Generic Bag (1/2)", 493 currants. The gate (newbie_island.js street4_check) wants
  * buy_two_bags done, which counts two Generic Bags bought; the rock gives 978 (22 short of two at
@@ -15,7 +15,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { BAGS_NEEDED, CHEAP_BAG_PRICE, ISLAND_CURRANTS, cheapBagPrice } from '../public/js/newxp.js?v=17bb6927';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=fbc56661';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=1fca60b9';
 import { vendorBuy } from '../public/js/vendor.js?v=0b9b7ef0';
 import { createInventory, countItem } from '../public/js/inventory.js?v=3be7988a';
 

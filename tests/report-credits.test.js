@@ -44,7 +44,7 @@ const TOTALS = [
 // More points, then more reports, then the earliest first report, then the lower id; the team (1, 2), 54, the banned 8 and the pointless 9 are left off.
 const ORDER = [6, 3, 7, 5, 100, 103, 106, 101, 104, 107];
 
-const proposal = (over = {}) => ({ ticket: 12, player: { id: 500, name: 'mr granberry' }, status: 'closed', subject: 'Picks', createdAt: '2026-10-31T20:50:08Z', kind: 'bug_fixed', points: 4, items: ['revives', 'picks'], reason: 'Two real bugs, fixed.', refs: ['game 3cfc9a44d', 'game v0.8.0'], ...over });
+const proposal = (over = {}) => ({ ticket: 12, player: { id: 500, name: 'Gus' }, status: 'closed', subject: 'Picks', createdAt: '2026-10-31T20:50:08Z', kind: 'bug_fixed', points: 4, items: ['revives', 'picks'], reason: 'Two real bugs, fixed.', refs: ['game 3cfc9a44d', 'game v0.8.0'], ...over });
 
 describe('the scoring rules (tools/reports/credits.mjs)', () => {
   it('scores a report by its best change, plus 1 for each other, up to 8', () => {
@@ -75,7 +75,7 @@ describe('the scoring rules (tools/reports/credits.mjs)', () => {
     assert.match(one({ reason: 'mail me at a@b.c' }), /email or an IP/);
     assert.match(one({ refs: [] }), /no refs/);
     assert.match(one({ refs: ['x'.repeat(65)] }), /not a short text/);
-    assert.match(one({ player: { id: 1, name: 'Aeghor' } }), /never scored/);
+    assert.match(one({ player: { id: 1, name: 'Iris' } }), /never scored/);
     assert.match(one({ player: { id: 54, name: 'Review' } }), /never scored/);
   });
 
@@ -84,12 +84,12 @@ describe('the scoring rules (tools/reports/credits.mjs)', () => {
     assert.deepEqual(rank(TOTALS).map((t) => t.id), ORDER);
     assert.deepEqual(rank(TOTALS, 3).map((t) => t.id), [6, 3, 7]);
     const totals = totalsFrom([proposal(), proposal({ ticket: 13, points: 7, items: [1, 2, 3, 4, 5], createdAt: '2026-10-31T21:46:45Z' }), proposal({ ticket: 20, kind: 'none', points: 0, items: [], refs: [], createdAt: '2026-10-01T00:00:00Z' })]);
-    assert.deepEqual(totals, [{ id: 500, name: 'mr granberry', points: 11, reports: 2, first: '2026-10-31T20:50:08Z' }], 'a report with no points is not a first credit');
+    assert.deepEqual(totals, [{ id: 500, name: 'Gus', points: 11, reports: 2, first: '2026-10-31T20:50:08Z' }], 'a report with no points is not a first credit');
   });
 
   it('finds the tickets a commit cites', () => {
     assert.deepEqual(citedTickets('🐛 FIX: Picks\n\n- ticket 12, and #21 too'), [12, 21]);
-    assert.deepEqual(citedTickets('- tickets 51-57 (Friendly)'), [51, 52, 53, 54, 55, 56, 57]);
+    assert.deepEqual(citedTickets('- tickets 51-57 (a player)'), [51, 52, 53, 54, 55, 56, 57]);
     assert.deepEqual(citedTickets('- tickets 12 and 13, ticket #37'), [12, 13, 37]);
     assert.deepEqual(citedTickets('colour #ff0000 and v0.12.0'), []);
   });
@@ -110,17 +110,17 @@ describe('the scoring rules (tools/reports/credits.mjs)', () => {
       const c = spawnSync(process.execPath, [join(root, 'tools/reports/credits.mjs'), 'check', `--proposals=${file}`, `--md=${join(dir, 'p.md')}`], { encoding: 'utf8' });
       assert.equal(c.status, 0, c.stdout + c.stderr);
       assert.match(c.stdout, /1 proposals, 0 with problems/);
-      assert.match(readFileSync(join(dir, 'p.md'), 'utf8'), /\| 12 \| mr granberry \| 4 \| bug_fixed \| Two real bugs, fixed\. \| game 3cfc9a44d, game v0\.8\.0 \|/);
+      assert.match(readFileSync(join(dir, 'p.md'), 'utf8'), /\| 12 \| Gus \| 4 \| bug_fixed \| Two real bugs, fixed\. \| game 3cfc9a44d, game v0\.8\.0 \|/);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
   });
 
   it('writes the review table with the board and the judgement calls', () => {
-    const md = proposalsMarkdown({ source: 'https://x', read_at: 'now', proposals: [proposal({ reason: 'a | b' })], skipped: [{ ticket: 1, player: { name: 'Aeghor' }, why: 'own test' }], notes: ['Ticket 12: look at it'] });
+    const md = proposalsMarkdown({ source: 'https://x', read_at: 'now', proposals: [proposal({ reason: 'a | b' })], skipped: [{ ticket: 1, player: { name: 'Iris' }, why: 'own test' }], notes: ['Ticket 12: look at it'] });
     assert.match(md, /a \\\| b/);
-    assert.match(md, /\| 1 \| mr granberry \(500\) \| 4 \| 1 \| 2026-10-31T20:50:08Z \|/);
-    assert.match(md, /## Skipped\n\n- 1 \(Aeghor\): own test/);
+    assert.match(md, /\| 1 \| Gus \(500\) \| 4 \| 1 \| 2026-10-31T20:50:08Z \|/);
+    assert.match(md, /## Skipped\n\n- 1 \(Iris\): own test/);
     assert.match(md, /## Judgement calls\n\n- Ticket 12: look at it/);
   });
 
@@ -262,9 +262,9 @@ describe('the site keeps a score per report (groddle-afternoon-site)', { skip: s
     assert.equal(rows.length, 4);
     assert.deepEqual(rows.map((r) => r[1].trim()), ['cc-top cc-linked', 'cc-top cc-linked', 'cc-top', '']);
     assert.match(rows[0][2], /<img class="cc-art" src="\/players\/502\/avatar\?v=\d+" width="172" height="248" alt=""/);
-    assert.match(rows[0][2], /<a class="cc-name" href="\/players\/friendly\/">Friendly<\/a><span class="cc-reports">53 reports that led to a change<\/span>/);
+    assert.match(rows[0][2], /<a class="cc-name" href="\/players\/wren\/">Wren<\/a><span class="cc-reports">53 reports that led to a change<\/span>/);
     assert.match(rows[0][2], /<b>179<\/b> <span>points<\/span>/);
-    assert.match(rows[1][2], /<a class="cc-name" href="\/players\/mr-granberry\/">mr &lt;b&gt;granberry&lt;\/b&gt;<\/a>/, 'a name is text');
+    assert.match(rows[1][2], /<a class="cc-name" href="\/players\/gus-bell\/">gus &lt;b&gt;bell&lt;\/b&gt;<\/a>/, 'a name is text');
     assert.match(rows[1][2], /<svg class="cc-art player-ghost"/, 'no picture yet: the silhouette');
     assert.doesNotMatch(rows[2][2], /<a |<img /, 'below level 5: no link and no picture');
     assert.match(rows[2][2], /1 report that led to a change/);

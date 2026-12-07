@@ -1,5 +1,5 @@
 /**
- * Lane phonehome (Friendly's iPhone Safari reports, 2026-11-13): the home's Cultivate and Decorate
+ * Lane phonehome (a player's iPhone Safari reports, 2026-11-13): the home's Cultivate and Decorate
  * bars, the Groups, Account and Auctions windows and their kin on a phone in portrait.
  * Run: node --test tests/phone-home-panels.test.js
  */
@@ -16,7 +16,7 @@ const css = read('style.css');
 const builderJs = read('js/ui/home-builder.js');
 
 describe('#275 the Cultivate bars on a phone', () => {
-  const at = css.indexOf('/* Report #275 (Friendly, iPhone Safari)');
+  const at = css.indexOf('/* Report #275 (a player, iPhone Safari)');
   const block = css.slice(at, css.indexOf('/* The Pack tab\'s slots', at) > 0 ? css.indexOf('Decoration Mode\n   holds the avatar', at) + 200 : at + 4000);
   it('has its phone block', () => assert.ok(at > 0));
   it('keeps the close button on the banner: the buttons wrap and the banner spans the stage', () => {

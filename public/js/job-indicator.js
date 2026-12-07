@@ -26,7 +26,7 @@
  * second line smaller and lighter.
  */
 import { WORLD_FONT_FAMILY } from './world-text.js?v=6b49f88c';
-import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=6a2819e9';
+import { FEATURED_TEXT, featuredWaitMins } from './featured-project.js?v=03092cd7';
 
 export const JOB_INDICATOR_TEXT = Object.freeze({
   available: 'Project available',
@@ -197,7 +197,7 @@ export function flipAlpha(ms) {
 }
 
 /**
- * Report #231 (Dr Flavius): where the bubble's pointer tip goes so the bubble shows. Glitch hung it
+ * Report #231: where the bubble's pointer tip goes so the bubble shows. Glitch hung it
  * over the giver's head (ActionIndicatorView.as worldDisposableSpriteChangeHandler 199-202), and its
  * view showed the room over a spirit; here a short window with the top bar over the world can leave
  * it above the view, reachable only by jumping. Like the client's chat bubbles (ChatBubble.as
@@ -219,7 +219,7 @@ export const JOB_BANG_RESOLUTION = 8;
 const bangTextures = new WeakMap();
 
 /**
- * #1013 (Dr Flavius): the "!" as one canvas texture, painted once for every bubble (pure but for
+ * #1013: the "!" as one canvas texture, painted once for every bubble (pure but for
  * the canvas). It was a Graphics baked with cacheAsTexture({ resolution: 8 }) and rebuilt on every
  * percent change, and the frame Pixi baked it in drew the avatar and the texts near it ~183 px too
  * high: once per work unit. A canvas is painted smooth by the browser and kept in memory, so it is

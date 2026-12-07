@@ -1,4 +1,4 @@
-// Live chat 2026-12-02 (flask): "it was a whole thing, getting the fire in the fireplace."
+// Live chat 2026-12-02 (a player): "it was a whole thing, getting the fire in the fireplace."
 // The Fire Tabletop Decoration (furniture_tabledeco 708) landed on a Fireplace's hearth only when the
 // pointer x was inside the source firebox plat's ends (25 px on the plain and Solid Stone styles), though
 // the drawn firebox opening is about 60 px wide (Solid Stone: 413@3x.webp x 225-410 of 648).
@@ -7,7 +7,7 @@
 // register, firebox-opening-drop). Fails 4/4 at the plat centre +/- 20 before (to the floor).
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { FIREBOX_OPENING, INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, snapPlacement } from '../public/js/home-decor.js?v=e631d695';
+import { FIREBOX_OPENING, INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, snapPlacement } from '../public/js/home-decor.js?v=880b04f2';
 
 function fireplace(style, facingRight = true) {
   const st = createHomeDecorState({ storage: { furniture_fireplace: 1 } });

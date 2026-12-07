@@ -1,5 +1,5 @@
 /**
- * Report 236 (mr granberry): with the vendor's Sell shelf open, choosing Sell on an item in the pack
+ * Report 236: with the vendor's Sell shelf open, choosing Sell on an item in the pack
  * scrolled the shelf down to its tile but never up, so a tile above the view looked refused.
  * placeVendorPop (public/game.js) now brings the tile into view first, then as much of the pop as fits.
  * The real function runs here against stand-in DOM boxes.

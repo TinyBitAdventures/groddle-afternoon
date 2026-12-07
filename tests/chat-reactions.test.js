@@ -24,11 +24,11 @@ import {
   reactFrame,
   sameWords,
   whoText,
-} from '../public/js/chat-reactions.js?v=e2c21ad4';
-import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=573ed981';
+} from '../public/js/chat-reactions.js?v=e2534d9c';
+import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
-import { chatReactionsFeature } from '../public/js/features/chat-reactions-feature.js?v=0750c712';
-import { drawerLine, normalLine } from '../public/js/player-im.js?v=f2570c54';
+import { chatReactionsFeature } from '../public/js/features/chat-reactions-feature.js?v=e80233f8';
+import { drawerLine, normalLine } from '../public/js/player-im.js?v=1e5eaa31';
 import { chatLine } from '../public/js/groups.js?v=86392bb4';
 import { FakeEl, FakeText, memoryStore, page } from './social-fake-dom.js';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -99,20 +99,20 @@ describe('reactions: the rules and the words', () => {
     assert.equal(chipTip({ key: 'someday', by: [{ id: 2, name: 'Bo' }] }, 7), '');
   });
 
-  it('labels read as the brief asks: "👍 2, you and mr granberry"', () => {
-    const chip = { key: 'like', by: [{ id: 7, name: 'Ada' }, { id: 54, name: 'mr granberry' }] };
-    assert.equal(chipLabel(chip, 7), '👍 2, you and mr granberry');
-    assert.equal(chipLabel(chip, 99), '👍 2, Ada and mr granberry');
-    assert.equal(chipTip(chip, 7), 'Thumbs up: You and mr granberry');
+  it('labels read as the brief asks: "👍 2, you and Gus"', () => {
+    const chip = { key: 'like', by: [{ id: 7, name: 'Ada' }, { id: 54, name: 'Gus' }] };
+    assert.equal(chipLabel(chip, 7), '👍 2, you and Gus');
+    assert.equal(chipLabel(chip, 99), '👍 2, Ada and Gus');
+    assert.equal(chipTip(chip, 7), 'Thumbs up: You and Gus');
     assert.equal(chipLabel({ key: 'hi', by: [{ id: 3, name: 'Cy' }] }, 7), 'Hi 1, Cy');
-    const thanks = { key: 'thanks', by: [{ id: 54, name: 'mr granberry' }, { id: 7, name: 'Ada' }] };
-    assert.equal(chipLabel(thanks, 7), '🙏 2, you and mr granberry');
-    assert.equal(chipTip(thanks, 7), 'Thank you: You and mr granberry');
-    assert.equal(chipTip(thanks, 99), 'Thank you: mr granberry and Ada');
+    const thanks = { key: 'thanks', by: [{ id: 54, name: 'Gus' }, { id: 7, name: 'Ada' }] };
+    assert.equal(chipLabel(thanks, 7), '🙏 2, you and Gus');
+    assert.equal(chipTip(thanks, 7), 'Thank you: You and Gus');
+    assert.equal(chipTip(thanks, 99), 'Thank you: Gus and Ada');
     assert.equal(whoText([{ id: 1, name: 'A' }, { id: 2, name: 'B' }, { id: 3, name: 'C' }], 0), 'A, B and C');
     const many = Array.from({ length: 12 }, (_, i) => ({ id: i + 1, name: `P${i + 1}` }));
     assert.equal(whoText(many, 0), 'P1, P2, P3, P4, P5, P6, P7 and 5 others');
-    assert.equal(addLabel({ name: 'mr granberry' }), "React to mr granberry's message");
+    assert.equal(addLabel({ name: 'Gus' }), "React to Gus's message");
     assert.equal(addLabel({ mine: true, name: 'Ada' }), 'React to your message');
     assert.equal(addLabel({}), 'React to this message');
   });
@@ -211,14 +211,14 @@ describe('reactions: the Social drawer', () => {
     globalThis.document = r.t.doc;
     r.drawer.select('local');
     const at = Date.now();
-    r.drawer.push('local', { name: 'mr granberry', text: 'can we add emoji responses?', playerId: 54, at, rk: 'l:100' });
+    r.drawer.push('local', { name: 'Gus', text: 'can we add emoji responses?', playerId: 54, at, rk: 'l:100' });
     r.drawer.push('local', { note: true, text: 'Bo is here.', rk: 'l:999' });
     r.drawer.push('local', { name: 'Fi', text: 'no id from an old server', playerId: 9, at: at + 1 });
     assert.equal(r.log().querySelectorAll('[data-react-add]').length, 0, 'no sender yet');
     r.drawer.reactions.connect({ me: () => 7, send: (rk, key, on) => { r.sent.push([rk, key, on]); return true; } });
     const adds = r.log().querySelectorAll('[data-react-add]');
     assert.equal(adds.length, 1, 'the note and the line without an id have none');
-    assert.equal(adds[0].getAttribute('aria-label'), "React to mr granberry's message");
+    assert.equal(adds[0].getAttribute('aria-label'), "React to Gus's message");
     assert.equal(adds[0].getAttribute('aria-haspopup'), 'menu');
     assert.equal(adds[0].tagName, 'BUTTON');
   });
@@ -226,20 +226,20 @@ describe('reactions: the Social drawer', () => {
   it('reactions change in place: the same row and the same words, so a selection stays', () => {
     const row = r.rows()[0];
     const words = row.children.filter((c) => c instanceof FakeText);
-    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 7, name: 'Ada' }, { id: 54, name: 'mr granberry' }] }]);
+    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 7, name: 'Ada' }, { id: 54, name: 'Gus' }] }]);
     assert.equal(r.rows()[0], row, 'the same row node');
     assert.deepEqual(row.children.filter((c) => c instanceof FakeText), words, 'the same text nodes');
     const strip = row.querySelector('[data-react-strip]');
     assert.equal(strip.hidden, false);
     const chip = strip.querySelector('[data-react-chip="like"]');
-    assert.equal(chip.getAttribute('aria-label'), '👍 2, you and mr granberry');
+    assert.equal(chip.getAttribute('aria-label'), '👍 2, you and Gus');
     assert.equal(chip.getAttribute('aria-pressed'), 'true');
     assert.equal(chip.textContent, '👍2');
     assert.ok(chip.classList.contains('is-mine'));
     // A count changes: the chip stays the same node (the keyboard stays on it).
-    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 54, name: 'mr granberry' }] }, { key: 'hi', by: [{ id: 9, name: 'Fi' }] }]);
+    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 54, name: 'Gus' }] }, { key: 'hi', by: [{ id: 9, name: 'Fi' }] }]);
     assert.equal(strip.querySelector('[data-react-chip="like"]'), chip);
-    assert.equal(chip.getAttribute('aria-label'), '👍 1, mr granberry');
+    assert.equal(chip.getAttribute('aria-label'), '👍 1, Gus');
     assert.equal(chip.getAttribute('aria-pressed'), 'false');
     assert.deepEqual(strip.children.map((c) => c.getAttribute('data-react-chip')), ['like', 'hi']);
     assert.ok(strip.querySelector('[data-react-chip="hi"]').querySelector('.react-glyph-hi'), 'the Hi sign is art');
@@ -255,15 +255,15 @@ describe('reactions: the Social drawer', () => {
   });
 
   it('hovering a chip says who; the tip goes when its chip does', () => {
-    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 54, name: 'mr granberry' }, { id: 7, name: 'Ada' }] }]);
+    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 54, name: 'Gus' }, { id: 7, name: 'Ada' }] }]);
     const chip = r.rows()[0].querySelector('[data-react-chip="like"]');
     chip.dispatch('pointerenter');
     const tip = r.t.game.querySelector('[data-react-tip]');
     assert.equal(tip.hidden, false);
-    assert.equal(tip.textContent, 'Thumbs up: You and mr granberry');
+    assert.equal(tip.textContent, 'Thumbs up: You and Gus');
     assert.equal(tip.getAttribute('aria-hidden'), 'true', 'the chip\'s own name says it for the keys');
-    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 54, name: 'mr granberry' }] }]);
-    assert.equal(tip.textContent, 'Thumbs up: mr granberry', 'kept up to date while it shows');
+    r.drawer.reactions.set('l:100', [{ key: 'like', by: [{ id: 54, name: 'Gus' }] }]);
+    assert.equal(tip.textContent, 'Thumbs up: Gus', 'kept up to date while it shows');
     r.drawer.reactions.set('l:100', []);
     assert.equal(tip.hidden, true, 'its chip went');
     chip.dispatch('focus');
@@ -273,7 +273,7 @@ describe('reactions: the Social drawer', () => {
 
   it('a chip toggles yours: off when it is yours, on when it is not', () => {
     r.sent.length = 0;
-    r.drawer.reactions.set('l:100', [{ key: 'heart', by: [{ id: 7, name: 'Ada' }] }, { key: 'wow', by: [{ id: 54, name: 'mr granberry' }] }]);
+    r.drawer.reactions.set('l:100', [{ key: 'heart', by: [{ id: 7, name: 'Ada' }] }, { key: 'wow', by: [{ id: 54, name: 'Gus' }] }]);
     const row = r.rows()[0];
     row.querySelector('[data-react-chip="heart"]').click();
     row.querySelector('[data-react-chip="wow"]').click();
@@ -309,7 +309,7 @@ describe('reactions: the Social drawer', () => {
     r.drawer.reactions.set('l:100', [{ key: 'tada', by: [{ id: 9, name: 'Fi' }] }, { key: 'hi', by: [{ id: 9, name: 'Fi' }] }]);
     assert.equal(strip.querySelector('[data-react-chip="thanks"]'), null);
     // As the line was, for the tests after this one.
-    r.drawer.reactions.set('l:100', [{ key: 'heart', by: [{ id: 7, name: 'Ada' }] }, { key: 'wow', by: [{ id: 54, name: 'mr granberry' }] }]);
+    r.drawer.reactions.set('l:100', [{ key: 'heart', by: [{ id: 7, name: 'Ada' }] }, { key: 'wow', by: [{ id: 54, name: 'Gus' }] }]);
   });
 
   it('the picker: opens from the keys on its first pick, arrows move, Escape closes and gives the keys back', () => {

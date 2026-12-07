@@ -1,5 +1,5 @@
 /**
- * MAPZOOM (ticket 76, Friendly: "maybe a zoomed in version where you can move it around to what you're
+ * MAPZOOM (ticket 76, a player: "maybe a zoomed in version where you can move it around to what you're
  * looking for"; Austin 2026-11-04, register G521): zoom and pan on the Map, in both skins. The client's
  * map was a fixed 760 x 460 with no zoom (HubMapDialog.as MAP_W / MAP_ACTUAL_W): the remake's own.
  *
@@ -35,7 +35,7 @@ import {
   viewWithPointAt,
   wheelZoomFactor,
   zoomMapAt,
-} from '../public/js/map-zoom.js?v=6c01a35b';
+} from '../public/js/map-zoom.js?v=63723e4b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -336,7 +336,7 @@ describe('MAPZOOM: wheel, drag, click and buttons on a real hub (Chrome)', { ski
     assert.deepEqual(bad, []);
   });
 
-  // Ticket 81 (Friendly, Safari): "while zooming/panning the GO text on the buttons moves around". The word
+  // Ticket 81 (a player, Safari): "while zooming/panning the GO text on the buttons moves around". The word
   // is measured here in Chrome (Safari is not run on this machine): its middle on its ring's, and its
   // size with the ring's, at fit and zoomed in, both skins.
   it('GO stays on its ring at every zoom (both skins)', { timeout: 120_000 }, async () => {
@@ -412,7 +412,7 @@ describe('MAPZOOM: the hold-? sheet says so', () => {
 
 describe('MAPZOOM: the buttons take the clearest corner', () => {
   it('a GO button in the bottom right sends them to the bottom left; a tie keeps the bottom right', async () => {
-    const { pickMapZoomCorner, MAP_ZOOM_CORNERS } = await import('../public/js/map-zoom.js?v=6c01a35b');
+    const { pickMapZoomCorner, MAP_ZOOM_CORNERS } = await import('../public/js/map-zoom.js?v=63723e4b');
     assert.deepEqual([...MAP_ZOOM_CORNERS], ['br', 'bl', 'tr', 'tl']);
     const box = [0, 0, 800, 480];
     const size = { w: 28, h: 86, m: 8 };

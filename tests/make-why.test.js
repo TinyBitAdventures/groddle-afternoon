@@ -1,5 +1,5 @@
 /**
- * Report 119 (Friendly, 2026-11-06): a Saucepan recipe he couldn't make (no Saucery I) kept Make
+ * Report 119 (a player, 2026-11-06): a Saucepan recipe he couldn't make (no Saucery I) kept Make
  * lit and gave no reason, and the Make panel's title always showed a Tinkertool. The client said
  * why (MakingDetailsUI.as, MakingComponentUI.as) and titled the panel with the tool in use, its
  * broken_iconic when no copy works (MakingDialog.as setTitle 299, 305).

@@ -21,7 +21,7 @@ import {
   resolveGround,
   streetWidth,
 } from '../public/js/street-model.js?v=c2032552';
-import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=2fd532d4';
+import { buildPlatformCandidates, planStreetPlacements } from '../public/js/street-ecology.js?v=4f3f7191';
 import { landingY } from '../public/js/walk-surface.js?v=d0535a20';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=961d1578';
 

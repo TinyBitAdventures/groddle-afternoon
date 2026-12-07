@@ -111,8 +111,8 @@ import {
 } from '../groups.js?v=86392bb4';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=6105c82c';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
-import { lineKey as reactKey } from '../chat-reactions.js?v=e2c21ad4';
-import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=14ae5bda';
+import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
+import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
 import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection } from '../ui/social-window.js?v=2e92b059';

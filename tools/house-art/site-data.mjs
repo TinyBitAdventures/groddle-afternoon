@@ -22,7 +22,7 @@ import { requireSite, sitePath, GAME_DIR } from '../repos.mjs';
 export const OUT = sitePath('data', 'home-house.json');
 
 export async function homeHouseJson() {
-  const { HOUSE_ART, HOUSE_ART_DIR, HOUSE_FACING_RIGHT, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, HOUSE_STYLES, defaultHouseConfig } = await import('../../public/js/home-house.js?v=236e0f1e');
+  const { HOUSE_ART, HOUSE_ART_DIR, HOUSE_FACING_RIGHT, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, HOUSE_STYLES, defaultHouseConfig } = await import('../../public/js/home-house.js?v=45b5462b');
   const has3x = (file) => (existsSync(join(GAME_DIR, 'public', HOUSE_ART_DIR, file.replace(/\.webp$/, '@3x.webp'))) ? 1 : 0);
   const piece = (p) => (p ? [p[0], p[1], p[2], p[3], p[4], has3x(p[0])] : null);
   const styles = HOUSE_STYLE_IDS.map((id) => {

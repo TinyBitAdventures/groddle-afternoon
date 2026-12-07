@@ -88,7 +88,7 @@ export function lotHouseArt(sprite) {
 }
 
 /**
- * #1008 / #1009 (compostghost, Dr Flavius; ours, inventions: flat-roof-lines): the flat roofs a player can
+ * #1008 / #1009 (ours, inventions: flat-roof-lines): the flat roofs a player can
  * stand on, read off each house's own art. Austin 2026-12-05: "Similar to the apartments, I like the idea of
  * being able to jump off of houses/towers roofs. Maybe we extend houses/towers to be able to go up on the
  * roof but only if it's a flat design, like the new house styles recently added. Most houses do not have a

@@ -1,5 +1,5 @@
 /**
- * Report #227 (live, Friendly): "Leave it" on the Butler's Leave a package box only showed after
+ * Report #227 (live): "Leave it" on the Butler's Leave a package box only showed after
  * scrolling to the bottom of a long pick list. The box (the keyring's .keys-panel) scrolls as a whole;
  * its row of buttons (.butler-actions: How many and Leave it, or the message box's No message and
  * Leave message) now sticks to the box's foot, so it stays in view while the list scrolls under it.

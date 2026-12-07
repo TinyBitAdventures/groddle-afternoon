@@ -891,7 +891,7 @@ describe('G1307 (#653): the pinned quest under the stick on the real game (Chrom
         await tab.keyboard.press('Escape');
         await tab.waitForTimeout(400);
       }
-      // A bag open: the card waits (Friendly: "it temporarily collapses while a bag is opened").
+      // A bag open: the card waits (a player: "it temporarily collapses while a bag is opened").
       await tab.evaluate(() => document.querySelector('#pack-row .pack-bag')?.click());
       await tab.waitForTimeout(600);
       const bag = await measure();

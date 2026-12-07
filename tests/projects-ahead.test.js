@@ -1,5 +1,5 @@
 /**
- * G801 (Dr Flavius, kevbob, Dorktor Who; Austin approved 2026-11-22): which unbuilt roads lead to a
+ * G801 (three players; Austin approved 2026-11-22): which unbuilt roads lead to a
  * region. Players planned it by hand in Global ("what roads we would need to open to get there?").
  * The Projects sheet's "Roads to a region" lists the regions none of whose streets the roads as they
  * stand reach, and for a pick (a region there, or a street from the Map's Roads to build) the street
@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=0d267c70';
+import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=37bd4a33';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, streetProjectId } from '../public/js/projects-tracker.js?v=aa8ecf51';
-import { buildProjectsPanel, renderAhead, renderProjects } from '../public/js/ui/projects-sheet.js?v=aa92470f';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, streetProjectId } from '../public/js/projects-tracker.js?v=c177df3e';
+import { buildProjectsPanel, renderAhead, renderProjects } from '../public/js/ui/projects-sheet.js?v=97140d3e';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

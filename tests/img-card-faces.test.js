@@ -22,7 +22,7 @@ describe('the upgrade cards\' faces', () => {
   });
 });
 
-// #265, #266 (Friendly, an upright iPhone): the third card wrapped under the first two and its Get
+// #265, #266 (a player, an upright iPhone): the third card wrapped under the first two and its Get
 // Upgrade sat below the fold. Under 480 px the hand is one row of three cards, each a third of the row
 // at the card's own shape, and the back keeps Get Upgrade in view.
 describe('the hand on an upright phone', () => {

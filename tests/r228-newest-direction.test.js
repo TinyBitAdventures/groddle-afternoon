@@ -1,5 +1,5 @@
 /**
- * Report #228 (live, Dr Flavius): at the start of Cloud Flight and Slip 'N Slide the arrows (and
+ * Report #228 (live): at the start of Cloud Flight and Slip 'N Slide the arrows (and
  * sometimes A and D) did nothing while Space flew; the avatar sat at the spawn's x (200). With a Left
  * and a Right both in the held set, the flight and slide steering cancelled out and the street walk
  * always went left. The client kept its held keys newest first (KeyBeacon.as _keyDownFire 278-283)
@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { createHeldKeys, heldDirection } from '../public/js/held-keys.js?v=a28eb293';
+import { createHeldKeys, heldDirection } from '../public/js/held-keys.js?v=737aa80a';
 
 const root = join(import.meta.dirname, '..', 'public');
 const game = readFileSync(join(root, 'game.js'), 'utf8');

@@ -1,5 +1,5 @@
 /**
- * Report #288 (Mrs_Ike, the Produce Vendor's Sell tab): "The Sell screen jumps back to the top after
+ * Report #288 (the Produce Vendor's Sell tab): "The Sell screen jumps back to the top after
  * each sell." A redraw that hides or rebuilds a list (game.js renderVendorList: Classic swaps the shelf
  * for the count chooser, then draws it again after the sale) lost where its scrollers sat.
  *

@@ -1,5 +1,5 @@
 /**
- * G656 (mr granberry's Ideas post "full bag indicator"): in the Modern pack row a full bag's bar
+ * G656 (a player's Ideas post "full bag indicator"): in the Modern pack row a full bag's bar
  * takes the accent colour, so 16 of 16 never looks like 15 of 16. Classic already prints the
  * count on the opener strip (PackSlot.as 147-176), so its own strip style is unchanged.
  * Run: node --test tests/full-bag-bar.test.js

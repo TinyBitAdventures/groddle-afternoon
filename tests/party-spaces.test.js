@@ -35,7 +35,7 @@ import {
   teleporterPhase,
 } from '../public/js/party-spaces.js?v=a0e9506c';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=961d1578';
-import { populationForStreet } from '../public/js/street-ecology.js?v=2fd532d4';
+import { populationForStreet } from '../public/js/street-ecology.js?v=4f3f7191';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(here, '../public');

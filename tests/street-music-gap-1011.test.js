@@ -1,5 +1,5 @@
 /**
- * #1011 (compostghost, 384x748 Brave on a phone): a silent gap between two street music tracks. On
+ * #1011 (a player, 384x748 Brave on a phone): a silent gap between two street music tracks. On
  * `ended` game.js startStreetTrack made the next track's <audio> element (streetMusicVoice) and its
  * file was fetched from nothing, so the music stopped until enough of it arrived.
  * Now the next track of the set (a hub's library, a Vine Radio playlist) is made and loads 20 s before
@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { createMusicNext, musicNextDue, nextTrackUrl, MUSIC_NEXT_LEAD_SEC } from '../public/js/music-next.js?v=d4bbb29d';
+import { createMusicNext, musicNextDue, nextTrackUrl, MUSIC_NEXT_LEAD_SEC } from '../public/js/music-next.js?v=5281ff08';
 import { createMusicVoice } from '../public/js/music-voice.js?v=0bee11df';
 
 const root = join(import.meta.dirname, '..');

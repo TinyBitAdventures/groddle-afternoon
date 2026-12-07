@@ -22,7 +22,7 @@ import {
   knobOffset,
   stickKeys,
   touchTapPlan,
-} from '../public/js/touch-controls.js?v=4ad9de23';
+} from '../public/js/touch-controls.js?v=0bbc6974';
 import { chooseVerbRow, stepVerbRow } from '../public/js/ui/verb-menu.js?v=5887d5f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

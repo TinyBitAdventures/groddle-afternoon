@@ -1,4 +1,4 @@
-// Ticket 12 follow-up (mr granberry, 2026-11-04), after each tool started wearing on its own:
+// Ticket 12 follow-up (2026-11-04), after each tool started wearing on its own:
 // 1. "I got the firefly flute, I got a jar (it was empty), I played the flute and caught enough
 //    fireflies and the jar was filled. But now when I buy any empty jars, they are automatically full."
 // 2. "I bought [a Fancy Pick], I used it up, I couldn't repair it, the message was not informative
@@ -44,7 +44,7 @@ import {
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=b7e112f5';
+} from '../public/js/features/resource-nodes-feature.js?v=abccec38';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=e873ae20';
 
 const root = join(import.meta.dirname, '..');

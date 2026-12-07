@@ -1,5 +1,5 @@
 /**
- * #997 (Adamarie The Snarky, Duodenal Browns, 1920x919): "I am unable to access the exit from inside
+ * #997 (a player, Duodenal Browns, 1920x919): "I am unable to access the exit from inside
  * this dino." Three causes, each with its siblings on the other gut streets:
  *  1. gut_bottom (the heart's way out to Shim Shiri) had no box to fire it; only the mouth had one.
  *  2. Both ends let through only the traveller flagged as starting at the other end, and the flag
@@ -187,7 +187,7 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
     const PUB = join(ROOT, 'public');
     globalThis.fetch = async (url) => ({ ok: true, json: async () => (String(url).includes('puzzle-triggers') ? raw : JSON.parse(readFileSync(join(PUB, String(url).split('?')[0]), 'utf8'))) });
     if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
-    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=56460707'));
+    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=bd67ab36'));
     ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=2333c152'));
     const { applyStreetIndex } = await import('../public/js/street-loader.js?v=27d96846');
     ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=904cd9ed'));

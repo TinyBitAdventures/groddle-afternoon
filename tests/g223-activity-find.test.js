@@ -1,5 +1,5 @@
 /**
- * #223 (Friendly, 2026-11-12): a search box in Activity. The Social drawer's Activity tab has a
+ * #223 (a player, 2026-11-12): a search box in Activity. The Social drawer's Activity tab has a
  * magnifying glass in its head that opens a box over the log; typing shows only the entries that
  * hold every word, Esc clears and closes it (and the keys go back to the game), and leaving
  * Activity clears it. js/ui/social-drawer.js FIND, style.css and css/classic.css (activity-find).
@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=573ed981';
+import { FIND_TEXT, activityMatches, foldFind, mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { memoryStore, page } from './social-fake-dom.js';
 

@@ -23,7 +23,7 @@
  * the Social drawer's Chats list, under Private, noted Buddy or Player.
  */
 
-import { imKey } from './chat-reactions.js?v=e2c21ad4';
+import { imKey } from './chat-reactions.js?v=e2534d9c';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5289fa8a';
 
 /** A conversation's id in the Social drawer: im:<player id>. */

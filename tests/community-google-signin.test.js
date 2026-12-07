@@ -1,5 +1,5 @@
 /**
- * Website boards (Friendly, /chat/bugs/9 "Sign in for community doesn't offer google as a choice"),
+ * Website boards (a player, /chat/bugs/9 "Sign in for community doesn't offer google as a choice"),
  * groddle-afternoon-site: the boards' sign-in panel (community/community.js wireSignIn, the boxes
  * src/CommunityPages.php signInLinks marks data-community-signin) carries Continue with Google when the
  * site has a Google client id, as the game's forms do (public/js/account-forms.js): the id from

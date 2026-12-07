@@ -1,5 +1,5 @@
 /**
- * The Projects panel's data (ticket 81, Friendly 2026-11-04; Austin approved it the same day,
+ * The Projects panel's data (ticket 81, a player 2026-11-04; Austin approved it the same day,
  * register G520): every street project you have put something into, solo and online, with its
  * street and region, the phase it is on, your own part, how far along it is and what it still
  * needs, and the finished ones with when they finished.
@@ -16,8 +16,8 @@
  * and only the player's own share is read from it (`mine`). Words come from `labels`.
  */
 
-import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=0d267c70';
-import { keptOpen } from './open-roads.js?v=7a600707';
+import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=37bd4a33';
+import { keptOpen } from './open-roads.js?v=942ff929';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=7b93d622';
 
 /** The projects the panel follows: a street's build or upgrade, and online a group hall. Homes' restorations stay their home's. */
@@ -41,7 +41,7 @@ export const PROJECTS_TEXT = Object.freeze({
   showMap: 'Show on Map',
   newMark: 'New',
   later: 'Opens after the earlier steps',
-  // Ticket 81 (Friendly, 2026-11-06): each need says whether you can do it now.
+  // Ticket 81 (a player, 2026-11-06): each need says whether you can do it now.
   ready: 'You can do this',
   readySome: 'you can do now',
   haveNone: 'You have none',
@@ -136,7 +136,7 @@ const article = (word) => (/^[aeiou]/i.test(word) ? 'an' : 'a');
 const upper = (s) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /**
- * Ticket 81 (Friendly, 2026-11-06: "7 more units of work: clear with a Pick (Mining IV)" was a hard
+ * Ticket 81 (a player, 2026-11-06: "7 more units of work: clear with a Pick (Mining IV)" was a hard
  * read): the task first, what is left at the end. "Clear with a Pick (Mining IV) · 7 units",
  * "Contribute Planks · 12 more", "Contribute currants · 400 more".
  */
@@ -274,7 +274,7 @@ export function projectList(state, catalog, rows = {}, o = {}) {
 }
 
 /**
- * G801 (Dr Flavius, kevbob and Dorktor Who planned it by hand in Global; Austin approved it
+ * G801 (three players planned it by hand in Global; Austin approved it
  * 2026-11-22): which street projects stand between you and a region. Glitch's world was fully
  * open, so the remake's own: the regions none of whose streets the roads as they stand reach
  * (`reach`), each with the projects on the way (`chainTo(streets)`: js/street-graph.js

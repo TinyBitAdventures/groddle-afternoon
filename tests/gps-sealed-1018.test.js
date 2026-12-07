@@ -54,7 +54,7 @@ describe('#1018 GPS to a street no road reaches (Axis Denyde)', () => {
 
 describe('#1018 a saved route from before the fix (Axis Denyde, path null) goes on load or the next street', () => {
   const graph = streetGraph(JSON_GRAPH, { closed: [] });
-  // What bandits' save carries: the destination kept with no path (planRoute on main 233abe6ff46).
+  // What the reporter's save carries: the destination kept with no path (planRoute on main 233abe6ff46).
   const saved = { ...createRouteState(), route: { destination: 'GHFIV4V8J6J2I7U', path: null, source: 'player', quest: '', setAt: 1 } };
 
   it('entering a street on the map clears it, once, with the event for Glitch\'s line', () => {

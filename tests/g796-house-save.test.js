@@ -7,8 +7,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { HOUSE_FROM_HOME_STYLE, defaultHouseConfig } from '../public/js/home-house.js?v=236e0f1e';
-import { createHomeState, imagineHome, normalizeHomeState } from '../public/js/homes.js?v=ec793c2c';
+import { HOUSE_FROM_HOME_STYLE, defaultHouseConfig } from '../public/js/home-house.js?v=45b5462b';
+import { createHomeState, imagineHome, normalizeHomeState } from '../public/js/homes.js?v=6823ce0c';
 
 describe('saves move onto the original houses (migration)', () => {
   it('a home from before G796 takes the original its style\'s door-deco house moves to, facing left', () => {

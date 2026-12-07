@@ -26,7 +26,7 @@ import {
   titheCost,
   titheIcon,
   useEmblem,
-} from '../public/js/giant-icons.js?v=66f6a8e0';
+} from '../public/js/giant-icons.js?v=a5f8e0d4';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 // The key every importer uses (giant-icons-feature.js too): one module, one record.
 import { CONVERSATION_RULES, conversationRecord, hasCompleted, resetConversationRecord, restoreConversationRecord } from '../public/js/conversations.js?v=8b5536cc';

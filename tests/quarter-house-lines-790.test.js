@@ -17,9 +17,9 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=08dad202';
-import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=db1ede49';
-import { houseLines } from '../public/js/home-house.js?v=236e0f1e';
+import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=aa40e008';
+import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=4554588b';
+import { houseLines } from '../public/js/home-house.js?v=45b5462b';
 import { platformsScreen } from '../public/js/street-model.js?v=c2032552';
 import { settleStackY } from '../public/js/walk-surface.js?v=d0535a20';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=8d5344ca';

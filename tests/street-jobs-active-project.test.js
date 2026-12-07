@@ -10,7 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { jobStatus, normalizeStreetJobState, streetActiveProject } from '../public/js/street-jobs.js?v=0d267c70';
+import { jobStatus, normalizeStreetJobState, streetActiveProject } from '../public/js/street-jobs.js?v=37bd4a33';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = JSON.parse(fs.readFileSync(path.join(root, 'public/assets/content/street-jobs.json'), 'utf8'));

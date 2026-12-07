@@ -1,5 +1,5 @@
 /**
- * #998 (flask): the Vine Radio's Musicblocks tab took only the blocks in the pack, so a block kept in
+ * #998: the Vine Radio's Musicblocks tab took only the blocks in the pack, so a block kept in
  * a cabinet left the radio and the saved medley shrank for visitors too. Austin 2026-12-04, "Heard
  * once unlocks": a musicblock you have played, or heard played for you (musicblocks.js heardAt, which
  * player-verbs-mp.js hearMusicblock also writes), stays on the radio for good, like regions (visited)

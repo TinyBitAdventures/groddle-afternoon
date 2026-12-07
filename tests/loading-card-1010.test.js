@@ -1,5 +1,5 @@
 /**
- * #1010 (compostghost, 384x748 Brave on a phone, since v0.91/v0.92): the loading card's street picture
+ * #1010 (a player, 384x748 Brave on a phone, since v0.91/v0.92): the loading card's street picture
  * was very slow. js/screen-fx.js streetTransition gave the box only the sky while #749's paint
  * (game.js paintLoadingStrip: the street's data first, then the strip painted with the hour's sky,
  * then the painted JPEG loaded again) ran, often the whole trip on a throttled phone; and the next

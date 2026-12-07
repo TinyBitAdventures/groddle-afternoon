@@ -1,5 +1,5 @@
 /**
- * Ticket 69 (Friendly): "some pop up messages like the butler message and the
+ * Ticket 69: "some pop up messages like the butler message and the
  * post-meditation messages don't last very long". One reading-time rule
  * (js/read-time.js: the client's bubble rule, 4 s + 300 ms a word, at most
  * 10 s, AvaChatBubbleManager.as 18-20 and 51) for notices and speech bubbles,

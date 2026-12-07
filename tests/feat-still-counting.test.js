@@ -1,5 +1,5 @@
 /**
- * Live chat 2026-12-02 (flask, CoffeeSnob): a Feat kept counting about 40 minutes after two players stopped.
+ * Live chat 2026-12-02 (two players): a Feat kept counting about 40 minutes after two players stopped.
  * Contributions go to the server one report at a time at the Feat's pace (feats-mp.js MP_PACE, about 30 a
  * minute for animal_love; js/feat-owed.js retryDelay), so a big burst drains slowly, and the card said
  * nothing: only "… And Ask Nothing in Return" had a line under it (its kindnesses waiting on the street).
@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MP_PACE, RUN_MS } from '../public/js/feats-mp.js?v=f4399061';
-import * as feature from '../public/js/features/solo-feats-feature.js?v=72ab6d5f';
+import * as feature from '../public/js/features/solo-feats-feature.js?v=f0e2bc05';
 
 const { soloFeatsFeature } = feature;
 const owedNote = (n) => (typeof feature.owedNote === 'function' ? feature.owedNote(n) : '(no line)');

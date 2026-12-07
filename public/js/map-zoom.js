@@ -1,5 +1,5 @@
 /**
- * MAPZOOM (ticket 76, Austin 2026-11-04; register G521): zoom and pan on the Map. Friendly asked for
+ * MAPZOOM (ticket 76, Austin 2026-11-04; register G521): zoom and pan on the Map. A player asked for
  * "a zoomed in version where you can move it around to what you're looking for". The client's map was
  * a fixed 760 x 460 with no zoom (HubMapDialog.as MAP_W / MAP_ACTUAL_W): this is the remake's own.
  *

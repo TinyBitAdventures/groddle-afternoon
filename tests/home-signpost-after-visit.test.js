@@ -1,5 +1,5 @@
 /**
- * Player report 114 (Friendly, 2026-11-06): "After going directly from my home street to your
+ * Player report 114 (2026-11-06): "After going directly from my home street to your
  * home street and then back to mine via your signpost - my signpost shows the destination to
  * your house with a lock beside it and won't allow me to go to your house."
  *

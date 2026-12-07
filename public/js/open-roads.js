@@ -39,7 +39,7 @@ const gTsid = (tsid) => {
 
 /**
  * Streets the subway comes up on (subway-line.js, config_prod.js transit_instances.subway_1). Ticket
- * 50 (calais, 2026-11-03): a fresh world closed 9 of the 12, so the subway set you down on a street
+ * 50 (a player, 2026-11-03): a fresh world closed 9 of the 12, so the subway set you down on a street
  * still "under construction" (Somewhat Sump), you walked out, and no road led back to it. Glitch
  * built the subway to streets that stood: every one of the 684 project streets is jobs_is_locked
  * false in the location dump (e.g. LLI57DI72HI153U.xml 110), and the Red Line was 2012's. So a

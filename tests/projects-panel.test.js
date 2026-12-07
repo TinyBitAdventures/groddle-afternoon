@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=0d267c70';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=1651fbc5';
+import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=37bd4a33';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=c56eea78';
 import {
   PROJECTS_TEXT,
   agoWords,
@@ -486,8 +486,8 @@ describe('Projects panel wiring', () => {
   });
 });
 
-describe('ticket 81 (Friendly, 2026-11-06): each need reads task first, with its picture and whether you can do it', () => {
-  const PALSA = '165'; // Build Palsa Mosch (Shimla Mirch): Friendly's five work rows
+describe('ticket 81 (2026-11-06): each need reads task first, with its picture and whether you can do it', () => {
+  const PALSA = '165'; // Build Palsa Mosch (Shimla Mirch): the reporter's five work rows
   const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
   const NAMES = { mining: 'Mining', light_green_thumb: 'Light Green Thumb', soil_appreciation: 'Soil Appreciation', refining: 'Refining' };
   const ITEMS = { pick: 'Pick', shovel: 'Shovel', hoe: 'Hoe', scraper: 'Scraper', watering_can: 'Watering Can', ore_grinder: 'Grinder', peat: 'Peat', plank: ['Plank', 'Planks'] };
@@ -504,7 +504,7 @@ describe('ticket 81 (Friendly, 2026-11-06): each need reads task first, with its
     return state;
   }
 
-  it('the lines Friendly quoted now start with the task and end with the count', () => {
+  it('the lines the reporter quoted now start with the task and end with the count', () => {
     const state = palsa();
     const e = projectEntry(state, catalog, PALSA, state.jobs[PALSA], { now: NOW, labels });
     const work = e.needs.filter((n) => n.type === 'work').map((n) => n.text);

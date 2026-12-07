@@ -15,7 +15,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, requireSite, serverPath, sitePath } from './repos.mjs';
-import { NAMES_SHOWN, REACTIONS } from '../public/js/chat-reactions.js?v=e2c21ad4';
+import { NAMES_SHOWN, REACTIONS } from '../public/js/chat-reactions.js?v=e2534d9c';
 
 /** The set as the twins read it: key, glyph, label and art (a site path, '' for none) in the chat's order. */
 export function reactionsJson() {
