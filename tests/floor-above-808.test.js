@@ -33,7 +33,7 @@ const { floorAbove, floorAboveIndex, visitorHomeScene } = await import('../publi
 const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=4c49fc88');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=ec72b6b6');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=efeff56a');
-const { GLITCH_VIEW_H, upperFloorLeadY } = await import('../public/js/movement.js?v=534ada94');
+const { GLITCH_VIEW_H, upperFloorLeadY } = await import('../public/js/movement.js?v=aed0c7e6');
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
 const RUG = { classTsid: 'furniture_rug', upgradeId: 310 };

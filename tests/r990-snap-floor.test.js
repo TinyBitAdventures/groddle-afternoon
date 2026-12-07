@@ -15,7 +15,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
-import { cameraLookWorldHeight } from '../public/js/movement.js?v=534ada94';
+import { cameraLookWorldHeight } from '../public/js/movement.js?v=aed0c7e6';
 import { frameBottomInset } from '../public/js/features/camera-mode-feature.js?v=525fb5e8';
 
 const root = join(import.meta.dirname, '..');

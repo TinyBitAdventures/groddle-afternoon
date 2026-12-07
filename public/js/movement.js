@@ -342,6 +342,23 @@ export function cameraHoldFeetY(prev, { playerY, onGround = true, climbing = fal
 }
 
 /**
+ * #1060 (Austin 2026-12-07, a sideways phone): the vertical camera that keeps a world height (`keepY`, a treehouse's
+ * name plank under the porch you stand on) over what covers the screen's bottom, the head kept clear of the top bar.
+ * `target` the camera the street asked for; `viewBottom` the lowest screen y (world px from the view's top) that
+ * shows; `headY` the head's world y, `topCover` world px of the view's top under the top bar; `maxY` the street's
+ * lowest camera. The camera only ever goes down (the view shows lower), never past the head's room or the street,
+ * so a computer (no cover) and a lot without a plank keep theirs. PURE.
+ */
+export function cameraKeepOverY(target, { keepY, viewBottom, headY, topCover = 0, maxY = Infinity } = {}) {
+  const t = finite(target);
+  if (!Number.isFinite(Number(keepY)) || !(finite(viewBottom) > 0)) return t;
+  const need = Number(keepY) - finite(viewBottom);
+  if (need <= t) return t;
+  const cap = Math.min(Number.isFinite(Number(headY)) ? Number(headY) - finite(topCover) : Infinity, Number.isFinite(Number(maxY)) ? Number(maxY) : Infinity);
+  return Math.max(t, Math.min(need, cap));
+}
+
+/**
  * #946 (Austin's pick 2026-12-04, "pin"): the camera's height on a street that holds still
  * (cameraHoldsStillY). Glitch pinned it: CameraMan.as 449-452 bound the camera's centre to the
  * location and LocationRenderer.as 1146-1150 clamped the view to the street when the street was no

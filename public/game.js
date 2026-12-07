@@ -159,7 +159,7 @@ import {
   travelToGregarious,
 } from './js/legalize-it.js?v=8feb6174';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=e012138a';
-import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=ac1783b0';
+import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=6fb5c2aa';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=8c7e2ec3';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=86d97f14';
 import {
@@ -902,13 +902,14 @@ import {
   cameraTargetY,
   cameraHoldsStillY,
   cameraHoldFeetY,
+  cameraKeepOverY,
   cameraPinnedY,
   upperFloorLeadY,
   yCamOffsetAnchor,
   cameraBottomSlack,
   cameraWorldHeightForGround,
   MIN_GROUND_CLEARANCE,
-} from './js/movement.js?v=534ada94';
+} from './js/movement.js?v=aed0c7e6';
 import { easeCameraAxis } from './js/camera-feel.js?v=e668afc5';
 import { renderResolution, resolutionCap, RESOLUTION_STEP, phoneZoomResolution } from './js/render-density.js?v=74c6f5f9';
 import { createCanvasCover, createStageResize, splitStageResize } from './js/stage-resize.js?v=70c3cb79';
@@ -1157,9 +1158,9 @@ import {
 } from './js/map-graph.js?v=168e0447';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
-import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=e893f10b';
+import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=93d76fe3';
 // MAPLOAD: a region's painting fetched ahead of the click, its thumb in its place while it loads.
-import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=bd5f81e6';
+import { createMapBgPreloader, mapBgFiles, prepareMapBg, prepareSubwayPaper, prepareWorldCharts, subwayPaperFile, watchMapBg, worldChartFiles } from './js/map-bg-preload.js?v=7a0f199a';
 import { hubMapArtNote, hubMapSubtitle, questLogSummary } from './js/panel-copy.js?v=2c6a8507';
 import { bindMapIconTips } from './js/ui/map-icon-tips.js?v=6b3eb3f9';
 import { createMapZoom } from './js/map-zoom.js?v=63723e4b';
@@ -3406,6 +3407,19 @@ function upperFloorTopCover() {
     leadTopCoverCss = measureTopHudCss(['homes-modes']);
   }
   return leadTopCoverCss > 0 && STAGE_SCALE > 0 ? leadTopCoverCss / STAGE_SCALE : 0;
+}
+
+/** #1060: world px of the view's top under a phone's top bar and street name, either way up (measured twice a second). */
+let phoneTopCoverCss = 0;
+let phoneTopCoverAt = -Infinity;
+function phoneTopCoverWorld() {
+  if (!TOUCH_PHONE || !app?.canvas?.isConnected || !(STAGE_SCALE > 0)) return 0;
+  const now = performance.now();
+  if (now - phoneTopCoverAt > 500) {
+    phoneTopCoverAt = now;
+    phoneTopCoverCss = measureTopHudCss();
+  }
+  return phoneTopCoverCss / STAGE_SCALE;
 }
 
 /** G928: CSS px of the canvas's top the top bar and the street's name cover (measured at most twice a second). */
@@ -20435,6 +20449,14 @@ function physics(dt) {
   let targetY = pinned
     ? cameraPinnedY({ feetY: cameraHoldY, pinFeetY: deepestReachableFloorY(), worldHeight: streetH, viewHeight: LOCATION_VIEW_H, topSlack: topLimit, feetMax: cameraHoldFeetMaxScreenY(), headroom: CAMERA_PIN_HEADROOM })
     : cameraTargetY((holdStill ? cameraHoldY : player.y) + cameraLook.y, streetH, LOCATION_VIEW_H, anchor, topLimit);
+  // #1060: on a phone, standing on a treehouse's porch, its name plank (under the porch's end) stays over the pack
+  // row: the view shows lower, the head kept under the top bar. A computer's camera is as it was.
+  if (TOUCH_PHONE && !cameraLook.y) {
+    const keepY = features.query('cameraKeepOver', engine);
+    if (Number.isFinite(keepY)) {
+      targetY = cameraKeepOverY(targetY, { keepY, viewBottom: cameraFeetMaxScreenY(8), headY: player.y - CAMERA_PIN_HEADROOM, topCover: phoneTopCoverWorld(), maxY: Math.max(0, streetH - LOCATION_VIEW_H) });
+    }
+  }
   // #808: under a house's upper floor a jump looks up as Glitch's taller view did, the feet kept over the pack.
   const upperFloor = Number(bgLayer?.cameraTopReach) > 0 && !cameraLook.x;
   const feetMax = upperFloor ? upperFloorFeetMax() : 0;
