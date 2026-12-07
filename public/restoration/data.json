@@ -2808,9 +2808,24 @@
   "deployed": "2026-12-06"
  },
  "git": {
-  "commits": 5574,
+  "commits": 5585,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The crab's tune bubble steps aside while a menu or the Enter chooser is open"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "On a sideways phone the crab's tune bubble no longer hides your notices or pushes menus onto the stick"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Buying or selling a treehouse online holds it, furnishes it and gives back its furniture"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2830,39 +2845,9 @@
     "date": "2026-12-06",
     "kind": "improve",
     "text": "Chrome keeps its lighter way of loading street pictures"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "The Emotional Bear's Anthropomorphize and emotes are sharp on Retina screens"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Less memory when running through many streets"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Smoother street changes on slower computers"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "new",
-    "text": "Spacetime portal doors are shared again"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Classic: open bags sit in the pack strip, as in Glitch"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "fix",
-    "text": "The Ancestral Paperweight stops saying a quest needs it, and Carry That Weight II can't get lost"
    }
   ]
  },
- "tests": 2045,
+ "tests": 2046,
  "generatedAt": "2026-12-07"
 }
