@@ -48,7 +48,7 @@ import { tinySpeckText } from '../achievement-overrides.mjs';
 import { whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
-import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=6681c5b7';
+import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=b881e5cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = 'encyclopedia';

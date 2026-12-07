@@ -307,7 +307,9 @@ describe('every page that runs scripts loads the map and the hook first', () => 
     const BYPASS = /\bXMLHttpRequest\b|\bnew\s+(?:Shared)?Worker\s*\(|\bimportScripts\s*\(|navigator\.serviceWorker|\bnew\s+EventSource\s*\(/;
     // The level builder's validator worker (spec 7.1) fetches only URLs the page keyed with
     // groddleDataUrl and sent to it (editor.js posts them; validate-worker.js fetches urls[path]).
-    const KEYED_BY_PAGE = new Set(['public/js/builder/editor.js', 'public/js/builder/validate-worker.js']);
+    // #1045: the picture decode worker fetches only the URL js/textures.js keyed and posted (decodeInWorker).
+    const KEYED_BY_PAGE = new Set(['public/js/builder/editor.js', 'public/js/builder/validate-worker.js', 'public/js/image-decode-worker.js']);
+    assert.match(read('public/js/textures.js'), /const keyed = typeof globalThis\.groddleDataUrl === 'function' \? globalThis\.groddleDataUrl\(url\) : url;\n  const abs = new URL\(keyed,/);
     assert.match(read('public/js/builder/editor.js'), /const keyed = globalThis\.groddleDataUrl/);
     assert.match(read('public/js/builder/validate-worker.js'), /fetch\(urls\[path\] \|\|/);
     const hits = files.filter((f) => !KEYED_BY_PAGE.has(f) && BYPASS.test(read(f))).map((f) => `${f}: ${BYPASS.exec(read(f))[0]}`);

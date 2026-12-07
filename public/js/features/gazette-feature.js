@@ -20,7 +20,7 @@
 import { addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag } from '../tools.js?v=ddaa9618';
 import { openNoteView } from '../note-view.js?v=e6c257ae';
-import { textureFromUrl } from '../textures.js?v=dd00a956';
+import { textureFromUrl } from '../textures.js?v=ea404052';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=27d96846';
 import { itemZ } from '../item-bands.js?v=66a98f62';

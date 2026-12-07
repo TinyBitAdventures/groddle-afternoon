@@ -20,7 +20,7 @@
  * ledge is at most ~100 px above the one beside it; the slide and the stairs are walkable slopes.
  */
 
-import { textureFromUrl } from '../textures.js?v=dd00a956';
+import { textureFromUrl } from '../textures.js?v=ea404052';
 import { RAINBOW_RUN_FILES } from './rainbow-run-art.js?v=bf073094';
 
 export const W = 3950;

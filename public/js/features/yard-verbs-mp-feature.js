@@ -93,13 +93,13 @@ import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=3368dc4e';
 import { animalStatusLabel } from '../animals.js?v=ad49479b';
-import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=dd00a956';
+import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=d82d672f';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=19e10ba6';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=d52bc766';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=2a9060d9';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a6bee55c';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=0253fb85';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=b9356d2f';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=a7574ddb';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -125,7 +125,7 @@ import {
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=3e0c552e';
-import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=ea290cb0';
+import { showsChickenIdle, yardChickenPose } from '../chicken-idle-art.js?v=6a4352e5';
 import { chickenStillPose } from '../chicken-idles.js?v=cdf5ab9c';
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { ROCK_CATALOG, rockStatusLabel, tickMineRock } from '../mining.js?v=412a569e';
@@ -135,7 +135,7 @@ import { rockReady, treeReady } from '../street-objects.js?v=5eb5c53f';
 import { quoteTrantCare } from '../trant-care.js?v=6e6fe169';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=fe34691c';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=26f7b21c';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=98ee7174';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -145,7 +145,7 @@ import {
   visitorNode,
   visitorRock,
 } from '../yard-stock-mp.js?v=47ff9625';
-import { standOnFeet } from '../sprite-feet.js?v=c0143f75';
+import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 import { nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';

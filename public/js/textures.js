@@ -286,7 +286,10 @@ function decodeInWorker(url, opts, signal) {
   const w = decodeWorker();
   if (!w) return Promise.reject(Object.assign(new Error('no decode worker'), { fallback: true }));
   const id = ++workers.seq;
-  const abs = new URL(url, globalThis.document?.baseURI || globalThis.location?.href).href;
+  // The worker's own fetch is outside js/data-urls.js's hook, so the URL goes keyed (the data-versions
+  // key a page fetch would carry), or a release's changed picture loads stale in Firefox.
+  const keyed = typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url;
+  const abs = new URL(keyed, globalThis.document?.baseURI || globalThis.location?.href).href;
   workers.stats.asked += 1;
   return new Promise((resolve, reject) => {
     let stopped = false;

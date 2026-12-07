@@ -36,8 +36,8 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=5f817fa7';
-import { textureFromUrl } from '../textures.js?v=dd00a956';
-import { anchorBottomCentre } from '../sprite-feet.js?v=c0143f75';
+import { textureFromUrl } from '../textures.js?v=ea404052';
+import { anchorBottomCentre } from '../sprite-feet.js?v=d452280c';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=ddaa9618';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=21e7b063';
 import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
@@ -69,8 +69,8 @@ import {
   shopBoxVerbs,
   shopBoxXs,
 } from '../group-hall-social.js?v=83ab42ed';
-import { hallRoomScene } from './homes-feature.js?v=d52bc766';
-import { drawTowerExit } from './home-tower-feature.js?v=b4b11871';
+import { hallRoomScene } from './homes-feature.js?v=0253fb85';
+import { drawTowerExit } from './home-tower-feature.js?v=71027273';
 import { enterHall } from './group-hall-street-feature.js?v=58ff941e';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
