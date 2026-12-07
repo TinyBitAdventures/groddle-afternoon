@@ -73,7 +73,7 @@
  */
 
 import { STREET_ENTITY_KINDS } from '../street-render.js?v=45d06615';
-import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=80a998b6';
+import { DOOR_LOOKS, createPictureCache, createStreetMinimap, doorArtName, doorMarks, markArt, minimapVisibility, onStreetMapChange, sceneDoorMarks, sceneSignMarks, setStreetMap, signpostMarks, snapshotScale, snapshotStreetView, snapsWithScene, stationMarks, streetMapOn, teleporterMarks, withDoorArt } from '../ui/street-minimap.js?v=21753c56';
 import { classicArtHd, classicArtUrl } from '../classic/classic-art.js?v=37201593';
 import { onUiModeChange } from '../classic/ui-mode.js?v=23bd0530';
 import { focusBack } from '../ui/focus-return.js?v=da190597';
@@ -251,6 +251,7 @@ function snap(engine) {
   const canvas = snapshotStreetView(engine.PIXI, engine.renderer, engine.streetView, size, {
     W: geom?.W,
     H: geom?.H,
+    x0: geom?.x0,
     viewW: engine.viewWidth,
     entities: snapshotEntities(engine),
     // SHARP MAP: drawn larger, then shrunk by halves, so the shrink skips nothing.
@@ -616,7 +617,8 @@ export function phoneMapLinkAllowed(doc = globalThis.document) {
  */
 export function phoneMapWidth(street, availW, availH) {
   const b = street?.bounds || {};
-  const W = Number(b.r) - Number(b.l);
+  const left = Number(street?.mapLeft);
+  const W = Number(b.r) - Number(b.l) - (Number.isFinite(left) && left < 0 ? left : 0);
   const H = Number(b.b) - Number(b.t);
   const aw = Math.max(0, Number(availW) || 0);
   const ah = Math.max(0, Number(availH) || 0);

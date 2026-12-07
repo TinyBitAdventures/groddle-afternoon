@@ -141,12 +141,17 @@ export const STREET_MAP_HINT = 'A small map of this street with a dot for everyo
 
 /* ------------------------------------------------------------------ pure */
 
-/** The street's size in world px (its bounds). */
+/**
+ * The street's size in world px (its bounds). Lane treeyard: a scene reaching left of its x 0 (`mapLeft`,
+ * game.js sceneWorldLeft: the treehouse's yard) is mapped from there, `x0` the game x at the map's left edge.
+ */
 function streetSize(street) {
   const b = street?.bounds || {};
-  const W = Number(b.r) - Number(b.l);
+  const left = Number(street?.mapLeft);
+  const x0 = Number.isFinite(left) && left < 0 ? left : 0;
+  const W = Number(b.r) - Number(b.l) - x0;
   const H = Number(b.b) - Number(b.t);
-  return { W: Number.isFinite(W) && W > 0 ? W : 1, H: Number.isFinite(H) && H > 0 ? H : 1 };
+  return { W: Number.isFinite(W) && W > 0 ? W : 1, H: Number.isFinite(H) && H > 0 ? H : 1, x0 };
 }
 
 /**
@@ -156,7 +161,7 @@ function streetSize(street) {
  *   contractedH: number, bleed: number, tab: { w: number, h: number } }}
  */
 export function mapGeometry(street, { width = MAP_WIDTH } = {}) {
-  const { W, H } = streetSize(street);
+  const { W, H, x0 } = streetSize(street);
   const w = Math.max(1, Number(width) || MAP_WIDTH);
   const u = w / MAP_WIDTH;
   const mapH = (H * w) / W;
@@ -167,6 +172,7 @@ export function mapGeometry(street, { width = MAP_WIDTH } = {}) {
     u,
     W,
     H,
+    x0,
     expandable,
     contractedH: expandable ? (MAX_CONTRACTED_H + EXPAND_TAB.h) * u : mapH,
     bleed: MAP_BLEED * u,
@@ -179,15 +185,16 @@ export function mapGeometry(street, { width = MAP_WIDTH } = {}) {
  * the window's top left, `scrollY` the map y at that top edge. Kept inside the street.
  */
 export function mapToWorld(geom, mx, my, scrollY = 0) {
-  const x = (Number(mx) / geom.w) * geom.W;
+  const x0 = Number(geom.x0) || 0;
+  const x = x0 + (Number(mx) / geom.w) * geom.W;
   const y = ((Number(my) + Number(scrollY || 0)) / geom.mapH) * geom.H;
-  return { x: Math.max(0, Math.min(geom.W, x)), y: Math.max(0, Math.min(geom.H, y)) };
+  return { x: Math.max(x0, Math.min(x0 + geom.W, x)), y: Math.max(0, Math.min(geom.H, y)) };
 }
 
 /** PURE: a world point on the map, rounded as translateX/translateY (509-515). */
 export function toMap(geom, x, y) {
   return {
-    x: Math.round((Number(x) / geom.W) * geom.w),
+    x: Math.round(((Number(x) - (Number(geom.x0) || 0)) / geom.W) * geom.w),
     y: Math.round((Number(y) / geom.H) * geom.mapH),
   };
 }
@@ -606,7 +613,7 @@ const hex = (v) => `#${String(v || '').replace(/^#/, '').slice(0, 6).padStart(6,
 export function drawLinesPicture(canvas, street, platforms = []) {
   const ctx = canvas?.getContext?.('2d');
   if (!ctx) return false;
-  const { W, H } = streetSize(street);
+  const { W, H, x0 } = streetSize(street);
   const cw = canvas.width;
   const ch = canvas.height;
   ctx.clearRect(0, 0, cw, ch);
@@ -625,8 +632,8 @@ export function drawLinesPicture(canvas, street, platforms = []) {
   ctx.beginPath();
   for (const p of platforms || []) {
     if (!p || p.pc_perm === 1 || p.pcPerm === 1) continue;
-    ctx.moveTo((p.x1 / W) * cw, (p.y1 / H) * ch);
-    ctx.lineTo((p.x2 / W) * cw, (p.y2 / H) * ch);
+    ctx.moveTo(((p.x1 - x0) / W) * cw, (p.y1 / H) * ch);
+    ctx.lineTo(((p.x2 - x0) / W) * cw, (p.y2 / H) * ch);
   }
   ctx.stroke();
   return true;
@@ -761,9 +768,11 @@ export function snapshotEmpty(canvas, doc = globalThis.document) {
   return canvasTransparent(canvas, doc, 160);
 }
 
-export function snapshotStreetView(PIXI, renderer, view, { width, height } = {}, { W: streetW = 0, H: streetH = 0, viewW = 0, entities = null, supersample = 1 } = {}) {
+export function snapshotStreetView(PIXI, renderer, view, { width, height } = {}, { W: streetW = 0, H: streetH = 0, x0 = 0, viewW = 0, entities = null, supersample = 1 } = {}) {
   if (!PIXI || !renderer || !view || view.destroyed || !(width > 0) || !(height > 0)) return null;
-  const W = view.worldW || streetW || 0;
+  // Lane treeyard: a scene mapped from left of its x 0 (`x0`, streetSize) is the street's width from there.
+  const left = Number(x0) < 0 ? Number(x0) : 0;
+  const W = (left ? streetW : view.worldW || streetW) || 0;
   const H = view.sourceWorldH || view.worldH || streetH || 0;
   if (!(W > 0) || !(H > 0)) return null;
   const restore = [];
@@ -792,7 +801,7 @@ export function snapshotStreetView(PIXI, renderer, view, { width, height } = {},
       if (view.skyView) set(view.skyView, 'visible', false);
     } else if (typeof view.updateParallax === 'function') {
       for (const c of view.children || []) keepTransform(c);
-      view.updateParallax(0, 0, W, H, H);
+      view.updateParallax(left, 0, W, H, H);
       for (const c of view.children || []) {
         if (!Number.isFinite(c.parallaxF)) continue;
         c.position.x = 0;
@@ -812,7 +821,9 @@ export function snapshotStreetView(PIXI, renderer, view, { width, height } = {},
     const ss = Number(supersample) > 1 ? Number(supersample) : 1;
     const drawW = Math.max(1, Math.round(width * ss));
     const drawH = Math.max(1, Math.round(height * ss));
-    const m = new PIXI.Matrix().scale(drawW / W, drawH / H);
+    const m = new PIXI.Matrix();
+    if (left) m.translate(-left, 0);
+    m.scale(drawW / W, drawH / H);
     // R29 (#517): through the one readback (js/render-probe.js readbackCanvas): a render texture
     // with its depth and stencil (#380b, the street's edge clips are masks), else, where reading
     // one back fails, the same drawn to the screen and copied. Neither (G844): the lines picture stays.

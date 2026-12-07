@@ -205,6 +205,9 @@ import {
   freeBalconySpots,
   createBackYardState,
   createBalconyState,
+  createTreeYardState,
+  isTreeYard,
+  treeYardGarden,
   isBalcony,
   fixtureObstacles,
   fixtureRx,
@@ -244,7 +247,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=d82d672f';
+} from '../home-cultivation.js?v=b3c108af';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -255,7 +258,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=29cde186';
+import { projectApi } from './street-jobs-feature.js?v=3285f6dd';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=12ca7aab';
@@ -356,7 +359,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=325d1ff0';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=d94d308e';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6d79bc66';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -745,6 +748,8 @@ function homeRooms() {
  * in its bed, made the first time (the template's 2 x 2 garden), kept with the apartment in the save.
  */
 let aptCult = null;
+/** Lane treeyard: your treehouse's garden yard (home-cultivation.js TREE_YARD_BED), made the first time you are in it. */
+let treeCult = null;
 let aptDemoDone = false;
 /** Where you are in your apartment, or going into it ({ street, lot, label, hall }: js/apartment.js), else null. */
 let aptAt = null;
@@ -872,11 +877,13 @@ function inYard() {
 /** The yard Cultivate works on here: the back yard in the house, the balcony in your apartment, else the home street. */
 function activeCult() {
   if (inApartment()) return balconyCult();
+  if (inTreehouse()) return treeYardCult();
   return inHouse() ? backCult : cult;
 }
 
 function yardTsid(state = activeCult()) {
   if (isBalcony(state)) return APARTMENT_TSID;
+  if (isTreeYard(state)) return TREEHOUSE_TSID;
   return isBackYard(state) ? HOME_INTERIOR_TSID : HOME_STREET_TSID;
 }
 
@@ -896,6 +903,7 @@ function itemDepth(st, item) {
 
 function yardGroundY(state = activeCult()) {
   if (isBalcony(state)) return BALCONY_BED.groundY;
+  if (isTreeYard(state)) return TREEHOUSE.yard.floorY;
   return isBackYard(state) ? BACK_YARD_GROUND_Y : STREET_GROUND_Y;
 }
 
@@ -1040,6 +1048,12 @@ export const BALCONY_CULT_TEXT = Object.freeze({
 function balconyCult() {
   if (!aptCult) aptCult = createBalconyState();
   return aptCult;
+}
+
+/** Lane treeyard: your treehouse's garden yard (TREE_YARD_BED), made the first time: its garden and three Patches. */
+function treeYardCult() {
+  if (!treeCult) treeCult = createTreeYardState();
+  return treeCult;
 }
 
 /** Your treehouse's decor (js/treehouse.js), made the first time: the house's furniture storage, its fixed width. */
@@ -3996,6 +4010,8 @@ function spawnCultivations(engine, st = activeCult()) {
       detached: true,
       // The balcony's gardens sit in Tiny Speck's apartment bed (garden_new.js style apartment_2).
       ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
+      // Lane treeyard: the treehouse yard's garden is the render's, 4 x 3 bare plots (style none).
+      ...(treeYardGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(treeYardGarden(st, item)) : {}),
     });
     if (target?.state?.garden) st.gardens[item.id] = target.state.garden;
     // The profile's diorama names the garden by its kind (js/home-layout.js).
@@ -4217,7 +4233,7 @@ function registerRestore(engine, item, st = cult) {
 /** Register every proto's project, in both yards (the street-jobs catalog loads asynchronously). */
 function registerRestores(engine) {
   return projectApi.ready().then(() => {
-    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : [])]) {
+    for (const st of [cult, backCult, ...(aptCult ? [aptCult] : []), ...(treeCult ? [treeCult] : [])]) {
       for (const item of st.items) if (item.depleted && !projectApi.registered(restoreJobId(item, st))) registerRestore(engine, item, st);
     }
     if (inYard()) {
@@ -9644,6 +9660,8 @@ export function visitorHomeState(view = {}) {
     treehouse: normalizeHomeDecorState({ ...(slice.treehouse && typeof slice.treehouse === 'object' ? slice.treehouse : {}), ...treehouseDecorSeed() }),
     // Its balcony's bed (BALCONY_BED), or the template's 2 x 2 garden when the save holds none yet.
     aptBalcony: createBalconyState(slice.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? slice.apartment.balcony : {}),
+    // Lane treeyard: its treehouse's yard (TREE_YARD_BED), its garden's plots as the owner keeps them.
+    treeYard: createTreeYardState(slice.treehouse?.yard && typeof slice.treehouse.yard === 'object' ? slice.treehouse.yard : {}),
     cult: normalizeCultivationState(slice.cult || {}),
     backCult: createBackYardState(slice.backYard || {}),
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
@@ -9766,6 +9784,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
         garden,
         detached: true,
         ...(isBalcony(st) ? { style: BALCONY_BED.gardenStyle } : {}),
+        ...(treeYardGarden(st, item) ? (({ cols, rows, style }) => ({ cols, rows, style }))(treeYardGarden(st, item)) : {}),
       });
       if (shown) targets.push(shown);
     } else if (p.part === 'art') {
@@ -9974,7 +9993,9 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           });
           const exit = treehouseDoorSprite(eng);
           eng.entityLayer.addChild(exit);
-          return { exit, gardens: [], pieces, roomX: T.x0 };
+          // Lane treeyard: the yard as the owner keeps it: its garden tended with the house's key (neighbours-mp mayTendYard 'tree').
+          const gardens = drawVisitorYard(eng, v.treeYard, T.yard.floorY, 0, { drawn: opts.drawn });
+          return { exit, gardens, pieces, roomX: T.x0 };
         },
       };
     });
@@ -11187,8 +11208,11 @@ function treehouseScene(engine) {
       scene.furnitureLayer = layers.back;
       scene.furnitureFrontLayer = layers.front;
       renderFurniture(engine);
+      // Lane treeyard: the yard's garden and three Patches (TREE_YARD_BED).
+      spawnCultivations(engine, treeYardCult());
       afterEnter(engine);
       engine.setData?.('homeTreehouse', treeAt ? `${treeAt.street}:${treeAt.x}` : 'in');
+      engine.setData?.('homeTreeYard', treeYardCult().items.map((r) => `${r.protoClass.replace('proto_', '')}@${r.rx}`).join(','));
     },
   };
 }
@@ -11258,10 +11282,22 @@ function treehouseFurnish(engine, { place = false } = {}) {
  */
 export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks } = {}) {
   const out = { pieces: 0, items: 0 };
+  // Lane treeyard: what grows in its yard's garden comes back as the balcony's does (garden.js plotGivenBack).
+  const grownStacks = [];
+  if (treeCult) {
+    const grown = {};
+    for (const garden of Object.values(treeCult.gardens || {})) {
+      for (const plot of Object.values(garden?.plots || {})) {
+        const back = plotGivenBack(plot, garden?.gardenType);
+        if (back) grown[back.classTsid] = (grown[back.classTsid] || 0) + back.count;
+      }
+    }
+    for (const [cls, n] of Object.entries(grown)) grownStacks.push({ classTsid: cls, count: n });
+  }
   const rows = ownGroundRows(engine, TREEHOUSE_TSID).filter((r) => r && Number(r.count) > 0);
   const trial = treeDecor ? JSON.parse(JSON.stringify({ placed: treehouseDecor().placed, storage: houseDecor.storage || {}, styles: houseDecor.styles || {} })) : null;
   const lifted = trial ? liftApartmentDecor(trial, copy) : { stacks: [], pieces: 0, leaving: {}, storageIn: {} };
-  const stacks = [...lifted.stacks, ...copy(rows)];
+  const stacks = [...copy(grownStacks), ...lifted.stacks, ...copy(rows)];
   const storageGot = {};
   for (const [cls, n] of Object.entries(trial?.storage || {})) {
     const d = (Number(n) || 0) - (Number(houseDecor.storage?.[cls]) || 0);
@@ -11269,7 +11305,7 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks }
   }
   const kept = stacks.length ? engine.query?.('movingBoxPack', { where: TREEHOUSE_TEXT.label, stacks, dryRun: true }, engine) : [];
   const arriving = stackCensus((Array.isArray(kept) ? kept : []).flatMap((box) => box?.items || []), { ...storageGot });
-  const want = stackCensus(rows, { ...lifted.leaving });
+  const want = stackCensus([...grownStacks, ...rows], { ...lifted.leaving });
   for (const [cls, n] of Object.entries(lifted.storageIn)) want[cls] = (want[cls] || 0) + n;
   const short = [...censusShort(want, arriving), ...censusShort(arriving, want).map((r) => ({ ...r, extra: true }))];
   if (short.length) {
@@ -11278,6 +11314,14 @@ export function treehouseGiveBack(engine, { dryRun = false, copy = wholeStacks }
   }
   if (dryRun) return { ...out, ok: true, pieces: lifted.pieces, items: stacks.length };
   if (treeDecor) out.pieces = liftApartmentDecor(treehouseDecor(), copy).pieces;
+  if (treeCult) {
+    treeCult = null;
+    // Its Patches' plots and trees are the place's: the next treehouse's yard starts bare (as the balcony's).
+    for (const id of ['patches', 'resource-nodes']) {
+      const slot = engine.streetSlot?.(id, TREEHOUSE_TSID);
+      if (slot && typeof slot === 'object') for (const k of Object.keys(slot)) delete slot[k];
+    }
+  }
   if (rows.length) {
     for (const r of rows) r.count = 0;
     pruneOwnGround(engine, TREEHOUSE_TSID);
@@ -12190,7 +12234,8 @@ export const homesFeature = {
       ...(aptAt ? { apartmentAt: aptAt } : {}),
       // Your treehouse's furniture (js/treehouse.js; storage is the house's) and where you are in it (solo only).
       // Lane treehome1206: and its House Radio choice (its own), as the apartment's.
-      ...(treeDecor ? { treehouse: { ...(({ storage, styles, houseRadio, ...rest }) => rest)(treeDecor), ...(houseRadioState().owned ? { houseRadio: treeRadioState() } : {}) } } : {}),
+      // Lane treeyard: and its garden yard (TREE_YARD_BED), so a visitor let in sees its garden (the site sends `treehouse` whole).
+      ...(treeDecor || treeCult ? { treehouse: { ...(treeDecor ? (({ storage, styles, houseRadio, yard, ...rest }) => rest)(treeDecor) : {}), ...(treeDecor && houseRadioState().owned ? { houseRadio: treeRadioState() } : {}), ...(treeCult ? { yard: treeCult } : {}) } } : {}),
       ...(treeAt ? { treehouseAt: treeAt } : {}),
       streetGround: savedStreetGround,
       houseVisits,
@@ -12241,7 +12286,8 @@ export const homesFeature = {
     aptLive = false;
     // Your treehouse (js/treehouse.js; online since 2026-12-06, the site keeps who holds it): its room, kept
     // with the house's furniture storage, and where you are in it.
-    treeDecor = slice?.treehouse && typeof slice.treehouse === 'object' ? normalizeHomeDecorState({ ...slice.treehouse, ...treehouseDecorSeed() }) : null;
+    treeDecor = slice?.treehouse && typeof slice.treehouse === 'object' ? normalizeHomeDecorState({ ...(({ yard, ...rest }) => rest)(slice.treehouse), ...treehouseDecorSeed() }) : null;
+    treeCult = slice?.treehouse?.yard && typeof slice.treehouse.yard === 'object' ? createTreeYardState(slice.treehouse.yard) : null;
     treeAt = normalizeTreehouseAt(slice?.treehouseAt);
     treeLive = false;
     towerDecor = (Array.isArray(slice?.towerDecor) ? slice.towerDecor : [])
@@ -12830,7 +12876,7 @@ export const homesFeature = {
 
   /** QA / tests. */
   _state() {
-    return { decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, treeDecor, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
+    return { decor, houseDecor, towerDecor, aptDecor, aptAt, aptCult, treeDecor, treeCult, treeAt, floors, cult, backCult, yardStyle, savedHouseX, savedStreetHouseX, rockFlags, rockTarget, mode, placing, selected, scene, houseVisits };
   },
 
   /**

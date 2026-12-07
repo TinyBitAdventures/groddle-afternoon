@@ -1176,6 +1176,7 @@
     "ours: * G1245: the Vine Radio (ours, js/vine-radio.js) once its owner has it: out": "ours-vine-radio",
     "ours: * Ours (inventions: apartment-balcony): the bed has two": "apartment-balcony",
     "ours: The balcony's words (ours).": "apartment-balcony",
+    "ours: The treehouse yard's words (ours).": "treehouse-yard",
     "ours: features/home-machines-feature homeYardMachines; ours: Glitch kept": "machine-back-yard-clearances"
   },
   "public/js/home-decor.js": {

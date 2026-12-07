@@ -91,6 +91,7 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=2fbeb9cc';
+import { TREEHOUSE } from './treehouse.js?v=e95b6499';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -181,6 +182,51 @@ export function freeBalconySpots(state, excludeId = null) {
   return BALCONY_BED.spots.filter((s) => !(state?.items || []).some((row) => row.id !== excludeId && row.rx === s.x));
 }
 
+/**
+ * Your treehouse's garden yard (lane treeyard; js/treehouse.js TREEHOUSE.yard). A state with yard:
+ * 'treehouse'. Glitch's (GF_POL, the 2011 render): a garden of 12 bare plots, four across and three deep,
+ * and three Patches, the template's own items, always there. The treehouse was an old POL (no `is_home`):
+ * inc_cultivation.js cultivation_can_cultivate 163-165 refused it, so nothing is cultivated, moved or
+ * removed there, and patch.js 634 / include/cultivation.js wear only `is_home` places, so nothing wears
+ * out. The garden is the crop garden's (garden_new garden_type "default", style "none": no bed), its
+ * size the render's (`cols` x `rows`); the Patches take any bean but an egg (patch.js canPlant 467-480: "ok
+ * in POLs"). rx is the world x (TREEHOUSE.yard's), as on the balcony. Ids are fixed: 1 the garden, 2-4 the
+ * Patches, so a saved garden's plots stay with it.
+ */
+export const TREE_YARD = 'treehouse';
+export const TREE_YARD_BED = Object.freeze({
+  groundY: TREEHOUSE.yard.floorY,
+  garden: Object.freeze({ id: 1, protoClass: 'proto_crop_garden_medium', rx: TREEHOUSE.yard.garden.x, cols: TREEHOUSE.yard.garden.cols, rows: TREEHOUSE.yard.garden.rows, style: TREEHOUSE.yard.garden.style }),
+  patches: Object.freeze(TREEHOUSE.yard.patches.map((rx, i) => Object.freeze({ id: 2 + i, protoClass: 'proto_patch', rx }))),
+});
+
+export function isTreeYard(state) {
+  return state?.yard === TREE_YARD;
+}
+
+/** The treehouse yard's garden size and bed (TREE_YARD_BED.garden) for a garden item there, else null. */
+export function treeYardGarden(state, item) {
+  return isTreeYard(state) && Number(item?.id) === TREE_YARD_BED.garden.id ? TREE_YARD_BED.garden : null;
+}
+
+/**
+ * The treehouse yard's state: its four fixed items, always (whatever a seed says), the garden's saved
+ * plots kept. No expansions, no fixtures, no wear (`wear` always 0). PURE.
+ */
+export function createTreeYardState(seed = {}) {
+  const fixed = [TREE_YARD_BED.garden, ...TREE_YARD_BED.patches];
+  const items = fixed.map((f) => ({ id: f.id, protoClass: f.protoClass, endClass: cultivationDef(f.protoClass).endItems[0], rx: f.rx, placedAt: 0, wear: 0 }));
+  const gardens = {};
+  const g = seed?.gardens?.[TREE_YARD_BED.garden.id];
+  if (g && typeof g === 'object' && !Array.isArray(g)) gardens[TREE_YARD_BED.garden.id] = JSON.parse(JSON.stringify(g));
+  return { yard: TREE_YARD, items, nextId: fixed.length + 1, yardLeft: 0, yardRight: 0, gardens, timesRestored: 0 };
+}
+
+/** The treehouse yard's words (ours). */
+export const TREE_YARD_TEXT = Object.freeze({
+  noCultivate: "Your treehouse's yard came with its garden and Patches. Nothing else can be grown there.",
+});
+
 /** quest.js doJobEffects: setMaxWearMultiplier(multiplier + 0.05) per restore. */
 export const LIFESPAN_STEP = 0.05;
 /** include/cultivation.js setMaxWearMultiplier: capped at 2.0. */
@@ -254,6 +300,7 @@ export function isBackYard(state) {
 
 export function normalizeCultivationState(seed = {}) {
   if (seed?.yard === BALCONY) return normalizeBalconyState(seed);
+  if (seed?.yard === TREE_YARD) return createTreeYardState(seed);
   const back = seed?.yard === BACK_YARD;
   const items = [];
   const seen = new Set();
@@ -375,7 +422,7 @@ export function createBackYardState(seed = {}) {
 /** Yard segments on each side of the house lot (the back yard: all on the left). */
 export function yardSegments(state) {
   if (isBackYard(state)) return { left: HOME_LIMITS.START_BACKYARD_SEGMENTS + (state.yardLeft || 0), right: 0 };
-  if (isBalcony(state)) return { left: 0, right: 0 };
+  if (isBalcony(state) || isTreeYard(state)) return { left: 0, right: 0 };
   return {
     left: HOME_LIMITS.START_FRONTYARD_LEFT_SEGMENTS + (state?.yardLeft || 0),
     right: HOME_LIMITS.START_FRONTYARD_RIGHT_SEGMENTS + (state?.yardRight || 0),
@@ -388,6 +435,11 @@ export function yardSegments(state) {
  * left end (source x 0), so `rx` is the source x and every spot is left of it.
  */
 export function homeStreetLayout(state) {
+  if (isTreeYard(state)) {
+    // The treehouse yard: rx is the world x (TREEHOUSE.yard, left of the room's x 0).
+    const Y = TREEHOUSE.yard;
+    return { width: Y.right - Y.left, houseX: 0, lotLeft: Y.left, lotRight: Y.right, minRx: Y.left + 60, maxRx: Y.right - 60 };
+  }
   if (isBalcony(state)) {
     // The balcony: rx is the world x (the apartment's art from x 0).
     const spots = BALCONY_BED.spots;
@@ -443,6 +495,8 @@ export function cultivationCost(state, protoClass) {
 
 /** cultivation_get_available + level/imagination gates for the Cultivate menu. */
 export function cultivationChoices(state, pc = {}) {
+  // The treehouse yard: cultivation_can_cultivate refused an old POL (no is_home).
+  if (isTreeYard(state)) return [];
   const balcony = isBalcony(state);
   // cultivation_get_available: no Tower choice once one is cultivated or built, and none off the street (38: !is_public).
   // The balcony: only what fits its bed (BALCONY_BED.choices).
@@ -536,6 +590,7 @@ export function placementCheck(state, protoClass, rx, excludeId = null, { dispat
   const def = cultivationDef(protoClass);
   if (!def) return { ok: false, reason: 'unknown' };
   if (isBalcony(state)) return balconyCheck(state, def, rx, excludeId);
+  if (isTreeYard(state)) return { ok: false, reason: 'treehouse', msg: TREE_YARD_TEXT.noCultivate };
   const layout = homeStreetLayout(state);
   const half = footprint(protoClass);
   const x = Math.round(finite(rx, 0));
@@ -847,6 +902,8 @@ export function addWear(state, id, wear = 1, opts = {}) {
   if (!item) return { ok: false, reason: 'missing' };
   // addWear: an item that is already depleted takes no more wear.
   if (item.depleted) return { ok: false, reason: 'depleted', item };
+  // The treehouse yard: an old POL's items never wore (include/cultivation.js wears is_home places only).
+  if (isTreeYard(state)) return { ok: true, item, depleted: false };
   const max = maxWear(item, opts);
   if (!max) return { ok: true, item, depleted: false };
   item.wear += Math.max(0, Math.floor(finite(wear, 1)));
@@ -892,7 +949,7 @@ export function depleteCultivation(state, id, opts = {}) {
 
 /** The proto's project id (items/proto_*.js setJobData 'proto-'+tsid); the back yard's have their own. */
 export function restoreJobId(item, state = null) {
-  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? 'apt-' : ''}${item.id}-${item.cycle || 1}`;
+  return `home-proto-${isBackYard(state) ? 'back-' : isBalcony(state) ? 'apt-' : isTreeYard(state) ? 'tree-' : ''}${item.id}-${item.cycle || 1}`;
 }
 
 /** Reward multiplier the restore pays (quest.js: spirit.getMaxWearMultiplier()). */
@@ -953,6 +1010,7 @@ export function restoreCultivation(state, id, opts = {}) {
 export function quoteYardExpansion(state, pc = {}, side = 'right') {
   // The balcony is the size of its art.
   if (isBalcony(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'balcony', msg: BALCONY_TEXT.expand };
+  if (isTreeYard(state)) return { side, cost: 0, count: 0, countLeft: 0, countRight: 0, ok: false, reason: 'treehouse', msg: TREE_YARD_TEXT.noCultivate };
   const seg = yardSegments(state);
   if (isBackYard(state)) {
     const costs = HOME_LIMITS.BACKYARD_EXPAND_COSTS;

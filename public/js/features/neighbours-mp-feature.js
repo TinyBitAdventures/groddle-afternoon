@@ -115,14 +115,14 @@ import { runStreetTransition } from '../screen-fx.js?v=25d6c68a';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=50d0ddc8';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d672f';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=b3c108af';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=53816f28';
+import { butlerApi } from './butler-feature.js?v=46815899';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=12ca7aab';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=6f0d941b';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=d0271a37';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=696c5dfa';
@@ -130,7 +130,7 @@ import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=3adcb3dc'
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=e95b6499';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
-import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
+import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=4dac2004';
 import {
   BUTLER_MESSAGE_MAX,
   KEY_VERB,
@@ -199,9 +199,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=babb1838';
+} from '../neighbours-mp.js?v=e5efa852';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=60e45d8d';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=51e368cb';
 import { takeDragged } from '../drag-stack.js?v=edbb49c8';
 import { worldPoint } from './world-drop-feature.js?v=059bfbe8';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=e33a8a07';
@@ -742,9 +742,10 @@ function createSession(engine, client) {
     const v = visitorHomeState(visit.view);
     // The apartment balcony's beds (homes.apartment.balcony): yard 'balcony', tended with the apartment's
     // key (mayTendBalcony; the site's HomeTending yard "balcony"). Its rx is the world x (drawn from x 0).
-    const yard = room === 'apartment' ? 'balcony' : room === 'interior' ? 'back' : 'street';
-    const st = yard === 'balcony' ? v.aptBalcony : yard === 'back' ? v.backCult : v.cult;
-    const houseX = yard === 'balcony' ? 0 : homeStreetLayout(st).houseX;
+    // Lane treeyard: the treehouse yard's (homes.treehouse.yard): yard 'tree', the house's key, rx the world x.
+    const yard = room === 'apartment' ? 'balcony' : room === 'treehouse' ? 'tree' : room === 'interior' ? 'back' : 'street';
+    const st = yard === 'balcony' ? v.aptBalcony : yard === 'tree' ? v.treeYard : yard === 'back' ? v.backCult : v.cult;
+    const houseX = yard === 'balcony' || yard === 'tree' ? 0 : homeStreetLayout(st).houseX;
     const beds = new Map();
     for (const e of entities) {
       const item = (st.items || []).find((it) => cultivationDef(it.protoClass)?.kind === 'garden' && !it.depleted && Math.abs(houseX + it.rx - (e.sprite?.x ?? NaN)) < 2);

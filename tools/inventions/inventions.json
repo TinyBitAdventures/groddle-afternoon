@@ -11617,9 +11617,25 @@
     {
      "file": "public/js/features/balcony-jump-feature.js",
      "symbol": "treehouseDropStep, treeDrop"
+    },
+    {
+     "file": "public/js/home-cultivation.js",
+     "symbol": "TREE_YARD, TREE_YARD_BED, createTreeYardState, isTreeYard, treeYardGarden, TREE_YARD_TEXT"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "treeCult, treeYardCult, treehouseGiveBack (the yard's crops), visitorHomeState treeYard"
+    },
+    {
+     "file": "public/js/neighbours-mp.js",
+     "symbol": "mayTendYard 'tree', tendGardensFor 'tree'"
+    },
+    {
+     "file": "public/js/ui/street-minimap.js",
+     "symbol": "streetSize mapLeft (x0)"
     }
    ],
-   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; a jump off the landing lands in the yard (no damage, the balcony jump's thump and happy face), TREEHOUSE.yard.jumpOff false walls the landing's end instead; the front door stays the only way to the street.",
+   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; a jump off the landing lands in the yard (no damage, the balcony jump's thump and happy face), TREEHOUSE.yard.jumpOff false walls the landing's end instead; the front door stays the only way to the street. The garden and Patches: GF_POL's own, always there, nothing cultivated, moved or worn out (an old POL had no is_home: cultivation_can_cultivate refused it, wear was is_home only); the garden the crop garden's 4 x 3 bare plots (style none); tended by the owner and the house's key-holders online (site HomeTending yard \"tree\"), as the treehouse's door and cabinets; saved in the treehouse slice (treehouse.yard), its crops given back with the treehouse as the balcony's. The street map shows the yard (mapLeft).",
    "noCompare": "No original to show in play: GF_POL's layout file is lost; the 2011 render is the reference and is not ours to ship.",
    "rows": []
   },
