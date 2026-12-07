@@ -13,7 +13,7 @@ import { BUTLER, butlerPostRx, createButler, createButlerState, normalizeButlerS
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
 import { createCultivationState, homeStreetLayout } from '../public/js/home-cultivation.js?v=1c9647f6';
 import { BUTLER_BOX, STREET_ROCK } from '../public/js/home-street-fixtures.js?v=de830437';
-import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=ef8f4f7d';
+import { HOUSE_STYLE_KEYS, houseDoorway } from '../public/js/features/homes-feature.js?v=487f29be';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, 'public', 'js', rel), 'utf8');

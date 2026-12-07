@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LADDER_POCKETS } from '../public/js/ladder-pockets-data.js?v=eb8f9176';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
-import { LADDER_POCKET_DWELL_MS, ladderPocketText, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=f5bce76b';
+import { LADDER_POCKET_DWELL_MS, ladderPocketText, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=10599fac';
 import { STUCK_TEXT } from '../public/js/slash-commands.js?v=86fa23ab';
 import { ladderMount } from '../public/js/movement.js?v=534ada94';
 import { LADDER_GRAB_BELOW, platformYAt } from '../public/js/street-model.js?v=c2032552';

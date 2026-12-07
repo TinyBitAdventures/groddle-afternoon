@@ -1,0 +1,4 @@
+{"decos":[
+{"name":"grass_solid_5_1","why":"the swaying grass that hangs over Mahatam Audarika and Dhuma Maya: 250 x 212 drawn up to 633 x 537; 87 frame pictures, so its strip held 0.28 texels per world px (Austin 2026-12-06)","swf":"bundle:firebog.swf#grass_solid_5_1","swf_sha":"e0ea65641bccc613","frames":88,"loop_from":0,"shapes":272,"looks":86,"bytes":223821,"json_sha":"ccc68f2c6a0bb8e1","strip_res":[0.7,0],"size":[250,212]},
+{"name":"hell_yelling_head_v2","why":"Hell One's yelling stone face: 348 x 414 drawn 443 x 524 behind the middleground; 40 frame pictures, so its strip held 0.79 texels per world px (Austin 2026-12-06)","swf":"bundle:leavens1.swf#hell_yelling_head_v2","swf_sha":"390c0a259fdf4ef7","frames":350,"loop_from":294,"shapes":11,"looks":40,"bytes":158232,"json_sha":"262a67270d23dd2d","strip_res":[1.0,0],"size":[348,414]}
+]}
