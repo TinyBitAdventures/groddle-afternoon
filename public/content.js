@@ -16,7 +16,7 @@ import {
 import {
   quoteTrantCare,
   performTrantCare,
-} from './js/trant-care.js?v=3990004c';
+} from './js/trant-care.js?v=71bf3ca5';
 import {
   listPlantableSeeds,
   plantSeedChoices,
@@ -75,7 +75,7 @@ import {
   quoteWoodTreeHarvest,
   harvestWoodTree,
   woodTreeStatusLabel,
-} from './js/woodcutting.js?v=528f6fef';
+} from './js/woodcutting.js?v=22e20918';
 import { findWorkingRookTool } from './js/rook-woods.js?v=b49398d0';
 import {
   HERDKEEPING,

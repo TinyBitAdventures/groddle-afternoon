@@ -41,7 +41,7 @@ import { HIRES_SPRITES, SPLIT_SPRITES } from './sprite-hires.js?v=0cc4be82';
 import { HIRES_ICONS } from './icon-hires.js?v=535d1168';
 import { CULTIVATION_CLASSES } from './homes-catalog.js?v=021ff424';
 import { TOWER_CHASSIS, TOWER_PROTO } from './home-tower.js?v=52d1bd3f';
-import { GROWN_TREE_LABELS } from './patches.js?v=0b365984';
+import { GROWN_TREE_LABELS } from './patches.js?v=dc17f46b';
 import { shortHash } from './profiles.js?v=1daccbb9';
 import { MIN_PACK_HEIGHT, VIEW_CEIL_H, VIEW_MAX_W, stageFor } from './location-view.js?v=0cd392dd';
 

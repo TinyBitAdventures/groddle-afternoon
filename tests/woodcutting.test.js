@@ -13,14 +13,14 @@ import {
   quoteWoodTreeHarvest,
   resetWoodTreeDay,
   woodTreeStatusLabel,
-} from '../public/js/woodcutting.js?v=528f6fef';
+} from '../public/js/woodcutting.js?v=22e20918';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
   getToolCondition,
   setToolRemaining,
 } from '../public/js/tools.js?v=4fd24b95';
-import { getVerbsFor, runVerb } from '../public/content.js?v=d470f1b3';
+import { getVerbsFor, runVerb } from '../public/content.js?v=ed10e5f7';
 import { actionDurationFor } from '../public/js/action-timing.js?v=d141e9f5';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

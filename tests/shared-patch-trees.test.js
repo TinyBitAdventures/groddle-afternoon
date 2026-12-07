@@ -27,16 +27,16 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=dcc683d2';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=0e1e2450';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=755f2623';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=a5209b1f';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=444b554b';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=684d562e';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=20d6dd46';
+} from '../public/js/shared-patches.js?v=793e1401';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=c4e0a687';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=b4270c72';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=9e9ed7c1';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=6232f29a';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=46b416d5';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=2025b02d';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=674f2ad0';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=3a6ed480';
-import { runVerb } from '../public/content.js?v=d470f1b3';
+import { runVerb } from '../public/content.js?v=ed10e5f7';
 import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=909e3004';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';
 
@@ -89,21 +89,24 @@ describe('a tree in a shared Patch: the page\'s rules', () => {
     assert.equal(p4.tree.state.poisonBubble, undefined);
   });
 
-  it('the player\'s own side refuses here, as in solo; the tree\'s flags, fruit and daily count are the server\'s', () => {
+  it('the player\'s own side refuses here, as in solo; the tree\'s flags and fruit are the server\'s, the daily count the server\'s copy here', () => {
     const ctx = { inv: { watering_can: 1 }, pc: { energy: 90 }, learned: [] };
     const state = { classTsid: 'trant_spice', maturity: 5, health: 7, fruitCount: 0, fruitCapacity: 9, petted: true, watered: true, harvestsToday: 5 };
     assert.equal(sharedTreeReady(state, 'trant_spice', 'pet', ctx), true, 'petted here, maybe not on the server');
     assert.equal(sharedTreeReady(state, 'trant_spice', 'water', ctx), true);
-    assert.equal(sharedTreeReady(state, 'trant_spice', 'harvest', ctx), true, 'no fruit and five harvests here: the server decides');
+    assert.equal(sharedTreeReady({ ...state, harvestsToday: 0 }, 'trant_spice', 'harvest', ctx), true, 'no fruit here: the server decides');
+    // #1048: every plot the server sends carries this player's own harvests today, so the count here is the server's.
+    assert.equal(sharedTreeReady(state, 'trant_spice', 'harvest', ctx), false, 'five harvests today: refused here with the menu\'s line');
     assert.equal(sharedTreeReady(state, 'trant_spice', 'water', { ...ctx, inv: {} }), false, 'no watering can');
     assert.equal(sharedTreeReady(state, 'trant_spice', 'pet', { ...ctx, pc: { energy: 1 } }), false, 'too tired');
     // trant_fruit.js 496-503 has no maturity gate: a young tree's fruit (none) is the server's word.
-    assert.equal(sharedTreeReady({ ...state, maturity: 2 }, 'trant_spice', 'harvest', ctx), true, 'no size gate');
-    assert.equal(sharedTreeReady(state, 'trant_spice', 'harvest', { ...ctx, pc: { energy: 5 } }), false, 'exactly the cost: too tired');
+    assert.equal(sharedTreeReady({ ...state, maturity: 2, harvestsToday: 0 }, 'trant_spice', 'harvest', ctx), true, 'no size gate');
+    assert.equal(sharedTreeReady({ ...state, harvestsToday: 0 }, 'trant_spice', 'harvest', { ...ctx, pc: { energy: 5 } }), false, 'exactly the cost: too tired');
     assert.equal(sharedTreeReady(state, 'trant_spice', 'talk_to', ctx), false);
     const wood = { maturity: 4, harvestCount: 0, harvestedToday: true };
-    assert.equal(sharedTreeReady(wood, 'wood_tree', 'harvest', { ...ctx, inv: { hatchet: 1 } }), true, 'harvested today is the server\'s word');
-    assert.equal(sharedTreeReady(wood, 'wood_tree', 'harvest', ctx), false, 'no Hatchet');
+    assert.equal(sharedTreeReady(wood, 'wood_tree', 'harvest', { ...ctx, inv: { hatchet: 1 } }), false, 'harvested today (the server\'s word, #1048)');
+    assert.equal(sharedTreeReady({ ...wood, harvestedToday: false }, 'wood_tree', 'harvest', { ...ctx, inv: { hatchet: 1 } }), true);
+    assert.equal(sharedTreeReady({ ...wood, harvestedToday: false }, 'wood_tree', 'harvest', ctx), false, 'no Hatchet');
     assert.equal(wood.harvestedToday, true, 'the check changes nothing');
   });
 
@@ -401,7 +404,6 @@ describe('a tree in a shared Patch on the page', () => {
   it('harvest: the fruit is the server\'s grant, added once, saved, then acknowledged; the daily count is the server\'s', async () => {
     const r = await shared({ 'patch:0': spiceTree({ fruit: 6 }) });
     const t = target('patch:0');
-    t.state.harvestsToday = 4; // a stale count from another day: the server keeps the real one
     r.engine.executeVerb(t, 'harvest');
     const asked = lastAct(r);
     assert.equal(asked.verb, 'harvest');
@@ -419,12 +421,18 @@ describe('a tree in a shared Patch on the page', () => {
     r.client.emit('msg:patch_grant', { t: 'patch_grant', id: 'pg-abc-1', c: 'all_spice', n: 3 });
     await tick();
     assert.equal(r.engine.inv.all_spice, 3);
-    // Over the limit: the server's line.
+    // Over the limit: refused here with the original's line (#1048), nothing asked.
+    const asks = r.sent.filter((m) => m.t === 'patch_act').length;
+    r.engine.executeVerb(target('patch:0'), 'harvest');
+    assert.equal(r.sent.filter((m) => m.t === 'patch_act').length, asks);
+    assert.deepEqual(r.runs.map((x) => [x.verbId, x.ok]), [['harvest', true], ['harvest', false]]);
+    // A page whose count is behind (no frame since): the server's line.
+    target('patch:0').state.harvestsToday = 0;
     r.engine.executeVerb(target('patch:0'), 'harvest');
     r.client.emit('msg:patch_no', { t: 'patch_no', req: lastAct(r).req, id: 'patch:0', verb: 'harvest', code: 'daily_limit', message: 'You can only harvest from each tree 1 time per game day.', now: now(), plot: spiceTree({ fruit: 3 }) });
     await tick();
     assert.equal(r.log.toasts.at(-1), 'You can only harvest from each tree 1 time per game day.');
-    assert.equal(r.runs.length, 1);
+    assert.equal(r.runs.length, 2);
   });
 
   it('a Wood Tree\'s Planks are the server\'s grant', async () => {
@@ -432,7 +440,6 @@ describe('a tree in a shared Patch on the page', () => {
     r.engine.player.x = 1752;
     const t = target('patch:1');
     assert.equal(t.classId, 'wood_tree');
-    t.state.harvestedToday = true; // yesterday's, here
     r.engine.executeVerb(t, 'harvest');
     const asked = lastAct(r);
     assert.deepEqual({ verb: asked.verb, skill: asked.skill }, { verb: 'harvest', skill: undefined });

@@ -44,9 +44,9 @@ import { crushOre } from '../public/js/mining.js?v=4b23301a';
 import { createDroppedItemState, dropInventoryStack } from '../public/js/world-items.js?v=51b1bc94';
 import { MAKE_TOOL_SHEETS } from '../public/js/make-tool-sheets.js?v=6f758e09';
 import { clearPlot, createGarden, getPlot, hasHoe, hasWateringCan, plantPlot, waterPlot } from '../public/js/garden.js?v=5dc9b224';
-import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=3990004c';
+import { performTrantCare, quoteTrantCare } from '../public/js/trant-care.js?v=71bf3ca5';
 import { createTrantState, setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=0b365984';
+import { createPlot, performPlotVerb, plotVerbs } from '../public/js/patches.js?v=dc17f46b';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');

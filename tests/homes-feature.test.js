@@ -20,11 +20,11 @@ import {
   rockItems,
   soilKeyMap,
   yardSoilInput,
-} from '../public/js/features/homes-feature.js?v=ef8f4f7d';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=755f2623';
+} from '../public/js/features/homes-feature.js?v=1c4e681a';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=b4270c72';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=021ff424';
-import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=0b365984';
+import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=dc17f46b';
 import { TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds } from '../public/js/home-tower.js?v=52d1bd3f';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=534ada94';
 import { INTERIOR } from '../public/js/home-decor.js?v=e631d695';

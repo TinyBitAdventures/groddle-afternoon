@@ -189,10 +189,11 @@ export function quoteWoodTreeHarvest(state, inv = {}, pc = {}, toolState = {}) {
     return { ok: false, reason: 'cleared', msg: 'This Wood Tree has been cleared.' };
   }
   if (s.harvestedToday) {
+    // wood_tree.js harvest conditions 495 (the tree's own line; the Hatchet's pack verb has its own).
     return {
       ok: false,
       reason: 'daily_limit',
-      msg: 'You can only harvest this tree once per game day.',
+      msg: 'You can only harvest from this tree once per game day.',
     };
   }
   // Woodier Harvest (gardening_harvest_wood): 12 energy and 3 Hatchet wear.

@@ -16,7 +16,7 @@ import { fruitCapacityAt, fruitProductionAt } from './trants.js?v=cf0fe1a3';
 import { scaledToolWear, toolWearMultiplier } from './imagination-effects.js?v=0731ad34';
 import { loseEnergy, loseMood, shiftMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { noteWoodCare, stampWoodCare, woodCareWait } from './woodcutting.js?v=528f6fef';
+import { noteWoodCare, stampWoodCare, woodCareWait } from './woodcutting.js?v=22e20918';
 
 const freezeRanks = (ranks) => Object.freeze(
   Object.fromEntries(Object.entries(ranks).map(([id, row]) => [id, Object.freeze(row)]))

@@ -154,12 +154,12 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=d015ff7f';
+} from '../street-objects.js?v=cc01c624';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=4b23301a';
 import { TRANT_META, trantStatusLabel } from '../trants.js?v=cf0fe1a3';
-import { quoteWoodTreeHarvest } from '../woodcutting.js?v=528f6fef';
-import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=3990004c';
+import { quoteWoodTreeHarvest } from '../woodcutting.js?v=22e20918';
+import { highestLightGreenThumbRank, quoteTrantCare } from '../trant-care.js?v=71bf3ca5';
 import { animalStatusLabel, pickerMaxCount } from '../animals.js?v=aeeaf761';
 import { highestAnimalKinshipRank, quoteAnimalKinship } from '../animal-kinship.js?v=a507dfe1';
 import { CREW_NODES } from '../help-dig.js?v=7a854b00';
