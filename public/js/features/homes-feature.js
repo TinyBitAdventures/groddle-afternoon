@@ -174,7 +174,7 @@ import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDrop
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=60575d2a';
-import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=80c8984b';
+import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=4fc8bdbd';
 import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=233e5e53';
 import {
   BUILDER_TEXT,

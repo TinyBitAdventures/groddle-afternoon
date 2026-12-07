@@ -147,6 +147,10 @@ export const ROOK_TEXT = Object.freeze({
   defeated: Object.freeze({ txt: 'THE ROOK IS DEFEATED!', sub: 'You have driven back the horror of the Rook, at least for now.' }),
   departed: Object.freeze({ txt: 'THE ROOK FLIES OFF', sub: 'Sated for now. Revive what it left behind.' }),
   stunnedNote: 'The rook has been stunned. Now is your chance to fight back!',
+  // The badge's hint while STUNNED (Austin 2026-12-07, R71: players read the stun as a cooldown).
+  // Glitch's badge showed only the head and its timer: the hint is ours (inventions rook-stunned-hint).
+  stunnedHint: 'Prime the shrine and strike!',
+  stunnedHintNoMartial: "No Martial Imagination? Join someone's orb, or strike a shrine someone else primed.",
   stunTooltip: 'Begin a stun attack against the Rook. Costs $energy_cost energy',
   stunWait: "You'll have to wait until the right time to unleash the awesome power of Martial Imagination.",
   stunTired: 'You are too tired to keep fighting.',
@@ -505,6 +509,16 @@ export function canStun(a) {
 /** Is the Rook open to shrine strikes (canAttack)? */
 export function canStrike(a) {
   return Boolean(a) && a.phase === 'stunned' && a.health > 0;
+}
+
+/**
+ * The badge's hint line(s) while the Rook is stunned, '' otherwise: what to do now, and for a player
+ * who cannot start an orb (`needsMartial`: online with others there, no Martial Imagination) what
+ * they can still do.
+ */
+export function rookBadgeHint(a, { needsMartial = false } = {}) {
+  if (!canStrike(a)) return '';
+  return needsMartial ? `${ROOK_TEXT.stunnedHint}\n${ROOK_TEXT.stunnedHintNoMartial}` : ROOK_TEXT.stunnedHint;
 }
 
 /** Is the Rook over the street (any phase after the herald, before it leaves)? */

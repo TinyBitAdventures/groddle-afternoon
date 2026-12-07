@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { memoryStore, page } from './social-fake-dom.js';
 import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=11e7f961';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
-import { LONG_PRESS_MS } from '../public/js/ui/context-menu.js?v=80c8984b';
+import { LONG_PRESS_MS } from '../public/js/ui/context-menu.js?v=4fc8bdbd';
 
 const src = (p) => readFileSync(new URL(`../public/${p}`, import.meta.url), 'utf8');
 

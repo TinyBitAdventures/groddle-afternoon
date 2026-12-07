@@ -497,7 +497,9 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       const b = holdVectorArt('rainbow_superharvest', r, 2.75);
       assert.equal(a.ready, b.ready, 'one decode for both');
       const art = await a.ready;
-      assert.equal(fetches, 1);
+      // R59d: fetched at most once in this file (an earlier test may have left the text kept).
+      const fetched = fetches;
+      assert.ok(fetched <= 1);
       assert.equal(art.imgs.length, r.vector.frames);
       a.release();
       a.release();
@@ -513,11 +515,16 @@ describe('G441: the super harvest arc drawn from its SVG frames on dense screens
       assert.equal(vectorArtStats().find((e) => e.id === id(2.75)), undefined, 'let go');
       assert.equal(art.imgs.length, 0);
       assert.ok(imgs.every((img) => img.src === undefined), 'every image\'s src dropped');
-      // Twice in a row after that: decoded again, from a fresh fetch.
+      // Twice in a row after that: decoded again, from the SVG text kept since the first (R59d: no
+      // second fetch, parse or build), and at another density too.
       const d = holdVectorArt('rainbow_superharvest', r, 2.75);
       assert.notEqual(d.ready, a.ready);
       assert.equal((await d.ready).imgs.length, r.vector.frames);
-      assert.equal(fetches, 2);
+      const e = holdVectorArt('rainbow_superharvest', r, 3.25);
+      assert.equal((await e.ready).imgs.length, r.vector.frames);
+      e.release();
+      assert.equal(fetches, fetched);
+      assert.ok(ov.vectorTextStats().some((x) => x.url.includes(r.vector.file) && x.chars > 0), 'the text is kept');
       d.release();
       t.mock.timers.tick(VECTOR_LINGER_MS);
       await new Promise((res) => setImmediate(res));

@@ -775,7 +775,7 @@ import {
 import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=6c406d66';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
-import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=6b3f7a0d';
+import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=ebf798a8';
 import {
   ROCK_CATALOG,
   ROCK_SHAPE_SHEETS,
@@ -1241,13 +1241,13 @@ import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
 import { playerNameColour } from './js/name-colours.js?v=9819bb8a';
 import { SIDE_SHEET_IDS, bindTabs, inSideSheet, mountPanelShell, sheetKeyToWorld } from './js/ui/panel-shell.js?v=f97ccdcb';
 import { mountSheetBuffs } from './js/ui/sheet-buffs.js?v=39d1ffad';
-import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=a390fd09';
+import { createQuestSheet, failedQuestPin, questLogNeedsSwap, questStep, visibleRowCount } from './js/ui/quest-sheet.js?v=5670bff7';
 import { resolveQuestPins } from './js/features/quest-pins-feature.js?v=0e07d9a1';
-import { createQuestTracker } from './js/ui/quest-tracker.js?v=9bb8b856';
-import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=80c8984b';
+import { createQuestTracker } from './js/ui/quest-tracker.js?v=81d17e91';
+import { bindContextTrigger, createContextMenu, isContextMenuKey as isMenuKey, MORE_KEYS_LABEL } from './js/ui/context-menu.js?v=4fc8bdbd';
 import { bindCountField, countKeyValue, countStart, countStepMarkup, createCountChooser, focusedCountField, heldPress, isJustOneKey, justOneMarkup, keepCountCaret, openCountField, restoreCountCaret, saveCountCaret, typedCount } from './js/ui/count-chooser.js?v=de434291';
 import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
-import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=5887d5f0';
+import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=5887d5f0';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
 import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=29bd7c90';
@@ -1275,7 +1275,7 @@ import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=58336df6';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
-import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=b4730bcd';
+import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=0ae2f08a';
 import * as textureUrls from './js/textures.js?v=612c749b';
 import { setLazySheets } from './js/sprite-sheets.js?v=8f5be1c4';
 import { lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange } from './js/lite-memory.js?v=94ba0983';
@@ -6549,6 +6549,7 @@ function renderPackPopover(classTsid, anchor = null) {
     label: verb.label,
     disabled: verb.enabled === false,
     reason: verb.reason || '',
+    ...(verb.showReason ? { showReason: true } : {}),
     tip: verb.tooltip || '',
     ...(typeof verb.current === 'boolean' ? { current: verb.current } : {}),
     // G1246: a choice's picture (a bag's sorts: each sort's icon, '' keeps the room for one).
@@ -6658,7 +6659,11 @@ function renderPackPopover(classTsid, anchor = null) {
   // A pack card that opens takes the place of the world's menu (closeWorldMenusForPack).
   if (pop.hidden) closeWorldMenusForPack();
   pop.hidden = false;
-  pop.dataset.vmDefault = plainWords(slot.desc || 'A thing from Ur.');
+  // R71: a locked verb that must say why (a refused Stun attack online) takes the footer's resting line.
+  const lockedWhy = level ? '' : lockedReasonLine(subRows || rows);
+  pop.dataset.vmDefault = plainWords(lockedWhy || slot.desc || 'A thing from Ur.');
+  if (lockedWhy) pop.dataset.vmDefaultBad = '1';
+  else delete pop.dataset.vmDefaultBad;
   // #1040: a door key's short "Opens:" line under its description (the whole line is in Get Info).
   const keyOpens = doorKeyOpensShort(classTsid);
   pop.dataset.vmLevel = level === 'sub' ? `sub:${subVerb.id}` : level === 'count' ? `count:${countVerb.id}` : level;

@@ -30,7 +30,7 @@ import {
 import { ITEM_CATALOG, isToolItem } from '../public/js/inventory.js?v=3be7988a';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=7d84b65d';
 import { packSlotTip } from '../public/js/ui/pack-row.js?v=7c84d750';
-import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=5887d5f0';
+import { CHECK_ICON, verbRowInner } from '../public/js/ui/verb-menu.js?v=b2c5ce8d';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');

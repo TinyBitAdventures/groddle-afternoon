@@ -24,7 +24,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState, getQuestProgress, listQuestTracker } from '../public/js/quests.js?v=2f756580';
 import { acceptOffer, routeQuestEvent, PURPLE_JOURNEY_STREETS } from '../public/js/quest-offers.js?v=f269176c';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=a390fd09';
+import { questStep, questProgress } from '../public/js/ui/quest-sheet.js?v=5670bff7';
 import { PIT_STOP_HINT } from '../public/js/machine-rooms.js?v=258b000d';
 import { HOME_MACHINE_TEXT, apartAct, apartFrame, normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=ca505644';
 import { MACHINE_APART_SHEETS } from '../public/js/machine-art.js?v=02863960';

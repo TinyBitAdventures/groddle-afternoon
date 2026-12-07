@@ -403,28 +403,112 @@ export function vectorDensity(meta, density) {
 }
 
 /**
+ * R59d: one frame of a <key>.frames.json cut once into the pieces its SVG is made of, so a density only
+ * adds the root's size: `pre` (up to the root's width and height), `mid` (on to where its shared
+ * shapes go), `own` (those shapes, the ones they use, in order; `wrap` when the frame had no <defs>)
+ * and `post`. `sized` is false for a root with no width and height (it keeps its own).
+ */
+function frameParts(frame, defs, refs) {
+  const used = new Set();
+  const todo = refs(frame);
+  while (todo.length) {
+    const id = todo.pop();
+    if (used.has(id) || !defs.has(id)) continue;
+    used.add(id);
+    todo.push(...refs(defs.get(id)));
+  }
+  const own = [...used].map((id) => defs.get(id));
+  const size = /^<svg([^>]*?) width="[^"]*" height="[^"]*"/.exec(frame);
+  const at = frame.indexOf('<defs>');
+  const root = at >= 0 ? null : /^(<svg[^>]*>)/.exec(frame);
+  // Where the shapes go: inside the frame's own <defs>, else in one of their own after the root's tag.
+  const cut = at >= 0 ? at + 6 : root ? root[0].length : frame.length;
+  const from = size ? size[0].length : 0;
+  return {
+    pre: size ? frame.slice(0, 4 + size[1].length) : '',
+    sized: Boolean(size),
+    mid: frame.slice(from, cut),
+    own: at >= 0 || root ? own : [],
+    wrap: at < 0 && Boolean(root),
+    post: frame.slice(cut),
+  };
+}
+
+/** Every frame of a <key>.frames.json as frameParts, its shared shapes found once for all of them. */
+export function vectorFrameParts(data) {
+  const defs = new Map();
+  // G448: shared glow filters too (the cracker's pull hand, the powders), not only outlines and ramps.
+  for (const m of String(data?.defs || '').matchAll(/<(path|linearGradient|radialGradient|filter)\b[^>]*? id="([^"]+)"[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g)) defs.set(m[2], m[0]);
+  const refs = (text) => [...text.matchAll(/#(_[a-z]+\d+)/g)].map((m) => m[1]);
+  return (data?.frames || []).map((frame) => frameParts(String(frame), defs, refs));
+}
+
+/** One frame's SVG as a list of strings, its root sized w x h (a Blob takes them as they are, unjoined). */
+export function framePieces(p, w, h) {
+  const out = [p.pre];
+  if (p.sized) out.push(` width="${w}" height="${h}"`);
+  out.push(p.mid);
+  if (p.wrap) out.push('<defs>');
+  for (const d of p.own) out.push(d);
+  if (p.wrap) out.push('</defs>');
+  out.push(p.post);
+  return out;
+}
+
+/**
  * The frames of a <key>.frames.json as whole SVGs, each carrying only the
  * shared outlines, ramps and filters it uses (and the ones those use), its root
  * sized w x h so the browser draws it at that size.
  */
 export function vectorFrameSvgs(data, w, h) {
-  const defs = new Map();
-  // G448: shared glow filters too (the cracker's pull hand, the powders), not only outlines and ramps.
-  for (const m of String(data?.defs || '').matchAll(/<(path|linearGradient|radialGradient|filter)\b[^>]*? id="([^"]+)"[^>]*?(?:\/>|>[\s\S]*?<\/\1>)/g)) defs.set(m[2], m[0]);
-  const refs = (text) => [...text.matchAll(/#(_[a-z]+\d+)/g)].map((m) => m[1]);
-  return (data?.frames || []).map((frame) => {
-    const used = new Set();
-    const todo = refs(frame);
-    while (todo.length) {
-      const id = todo.pop();
-      if (used.has(id) || !defs.has(id)) continue;
-      used.add(id);
-      todo.push(...refs(defs.get(id)));
+  return vectorFrameParts(data).map((p) => framePieces(p, w, h).join(''));
+}
+
+/**
+ * R59d (a Rook fight, 2026-12-06): every overlay held at a new key or density fetched its
+ * <key>.frames.json again, parsed it and built every frame's SVG text on the main thread (36.8 MB in 20 s
+ * of an autoplayed fight, a collection every 2.1 s, one 250 ms frame). Each file's frames are cut into
+ * frameParts once and kept here, the least recently used let go past VECTOR_TEXT_KEEP characters of
+ * source; a density then only names the root's size, and the pieces go to the Blob unjoined.
+ */
+export const VECTOR_TEXT_KEEP = 12_000_000;
+const vectorText = new Map(); // url -> { ready: Promise<frameParts[]>, chars }
+
+function vectorFrameText(meta) {
+  const url = `${OVERLAY_BASE}${meta.vector.file}?v=${meta.vector.sha256.slice(0, 8)}`;
+  let entry = vectorText.get(url);
+  if (entry) {
+    // Most recently used last.
+    vectorText.delete(url);
+    vectorText.set(url, entry);
+    return entry.ready;
+  }
+  entry = { chars: 0, ready: null };
+  entry.ready = (async () => {
+    const res = await fetchRetry(url);
+    if (!res.ok) throw new Error(`${meta.vector.file} ${res.status}`);
+    const data = await res.json();
+    entry.chars = String(data?.defs || '').length + (data?.frames || []).reduce((n, f) => n + String(f).length, 0);
+    const parts = vectorFrameParts(data);
+    let total = 0;
+    for (const e of vectorText.values()) total += e.chars;
+    for (const [k, e] of vectorText) {
+      if (total <= VECTOR_TEXT_KEEP || e === entry) break;
+      total -= e.chars;
+      vectorText.delete(k);
     }
-    const own = [...used].map((id) => defs.get(id)).join('');
-    const svg = frame.includes('<defs>') ? frame.replace('<defs>', `<defs>${own}`) : frame.replace(/^(<svg[^>]*>)/, `$1<defs>${own}</defs>`);
-    return svg.replace(/^<svg([^>]*?) width="[^"]*" height="[^"]*"/, `<svg$1 width="${w}" height="${h}"`);
+    return parts;
+  })();
+  entry.ready.catch(() => {
+    if (vectorText.get(url) === entry) vectorText.delete(url);
   });
+  vectorText.set(url, entry);
+  return entry.ready;
+}
+
+/** QA: the frames.json files whose SVG text is kept, and how many characters each. */
+export function vectorTextStats() {
+  return [...vectorText.entries()].map(([url, e]) => ({ url, chars: e.chars }));
 }
 
 /**
@@ -470,16 +554,15 @@ export function holdVectorArt(key, meta, density) {
   if (!entry) {
     entry = { ready: null, users: 0, timer: null };
     entry.ready = (async () => {
-      const res = await fetchRetry(`${OVERLAY_BASE}${meta.vector.file}?v=${meta.vector.sha256.slice(0, 8)}`);
-      if (!res.ok) throw new Error(`${meta.vector.file} ${res.status}`);
+      const frames = await vectorFrameText(meta);
       const [, , bw, bh] = meta.box;
       const w = Math.max(1, Math.round(bw * density));
       const h = Math.max(1, Math.round(bh * density));
       const urls = [];
-      const imgs = await Promise.all(vectorFrameSvgs(await res.json(), w, h).map(async (svg) => {
+      const imgs = await Promise.all(frames.map(async (parts) => {
         const img = new Image();
         img.decoding = 'async';
-        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        const url = URL.createObjectURL(new Blob(framePieces(parts, w, h), { type: 'image/svg+xml' }));
         urls.push(url);
         img.src = url;
         try {

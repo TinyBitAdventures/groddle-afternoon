@@ -43,7 +43,7 @@ import {
   stunFeedText,
   stunTableFor,
   useBalmPoint,
-} from '../public/js/rook-attack.js?v=674f2ad0';
+} from '../public/js/rook-attack.js?v=edeac86a';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
 

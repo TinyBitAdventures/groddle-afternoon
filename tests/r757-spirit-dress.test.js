@@ -90,7 +90,7 @@ describe('#757: a Street Spirit glowing before its art loads is dressed as one s
   });
 
   it('the rim made on the stand-in is stale after dressing and is made again on the spirit', async () => {
-    const { rimsTraceParts } = await import('../public/js/enter-chooser.js?v=b366c26e');
+    const { rimsTraceParts } = await import('../public/js/enter-chooser.js?v=71b8f098');
     assert.equal(typeof rimsTraceParts, 'function');
     const { g, body } = standIn();
     const glow = rim(body);

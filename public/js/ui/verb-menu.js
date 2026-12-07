@@ -328,6 +328,15 @@ export function makePickTile(doc, pick) {
   return btn;
 }
 
+/**
+ * R71: the reason of the first locked row that asks to be explained at once (`showReason`, a refused
+ * Stun attack online), or ''. The pack card shows it as its footer line until a row is pointed at.
+ */
+export function lockedReasonLine(rows) {
+  const row = (rows || []).find((r) => r?.disabled && r.showReason && r.reason);
+  return row ? String(row.reason) : '';
+}
+
 /** Every row in a menu, in order. */
 export function menuRows(el) {
   return el ? [...el.querySelectorAll('.vm-row')].filter((r) => !r.hidden && r.getClientRects?.().length !== 0) : [];
@@ -344,7 +353,7 @@ export function rowDetail(row) {
 function setDetail(el, row) {
   const detail = el.querySelector('.vm-detail');
   if (!detail) return;
-  const { text, bad } = row ? rowDetail(row) : { text: el.dataset.vmDefault || '', bad: false };
+  const { text, bad } = row ? rowDetail(row) : { text: el.dataset.vmDefault || '', bad: Boolean(el.dataset.vmDefaultBad) };
   const shown = text || el.dataset.vmDefault || '';
   if (detail.textContent !== shown) {
     detail.textContent = shown;

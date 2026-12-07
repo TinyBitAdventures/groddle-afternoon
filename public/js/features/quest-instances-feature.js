@@ -235,7 +235,7 @@ const ROOM_MODULES = {
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=f8d7ae91'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=e473a9d3'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=ece39561'),
-  firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=c9a7909b'),
+  firefly_whistle: () => import('../quest-rooms/firefly-whistle.js?v=0a631e7d'),
 };
 
 function loadRoom(roomId) {
