@@ -15,7 +15,7 @@ import {
   questRequirementText,
   withQuestMarkup,
 } from '../public/js/quest-text.js?v=92213536';
-import { cleanQuestMarkup, parseQuestConversation } from '../public/js/quests.js?v=40c5e9fd';
+import { cleanQuestMarkup, parseQuestConversation } from '../public/js/quests.js?v=e6eb6898';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

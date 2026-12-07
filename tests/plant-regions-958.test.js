@@ -5,13 +5,13 @@ import { before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=973cb4b1';
-import { createQuestState } from '../public/js/quests.js?v=40c5e9fd';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=fb039185';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=46fbe1c0';
+import { createQuestState } from '../public/js/quests.js?v=e6eb6898';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=fbc0abc7';
 import {
   BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, CAN_PLANT_MAPPINGS, beanRegionsDoneLine, createPlot, performPlotVerb,
 } from '../public/js/patches.js?v=97a3c35d';
-import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=cf3be373';
+import { FIREBOG_HUBS, IX_HUBS, URALIA_HUBS } from '../public/js/street-spirits.js?v=bf97f044';
 
 const pub = (p) => fileURLToPath(new URL(`../public/${p}`, import.meta.url));
 const game = readFileSync(pub('game.js'), 'utf8');

@@ -37,7 +37,7 @@ import {
   mailboxLine,
   normalizeLotLook,
 } from '../public/js/quarter-lot-look.js?v=86265397';
-import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=84ceed58';
+import { QUARTER_HOUSE_LINE_PREFIX, quarterFeature, setLotHouseShown, setLotLook, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=af4d0894';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

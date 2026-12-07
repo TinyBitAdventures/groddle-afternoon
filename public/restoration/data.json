@@ -2360,8 +2360,8 @@
   "skipped": 18
  },
  "icons": {
-  "items": 1097,
-  "sharp": 1094
+  "items": 1147,
+  "sharp": 1144
  },
  "imagination": {
   "total": 275,
@@ -2808,9 +2808,114 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5606,
+  "commits": 5645,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Greyving Grays sends you back to Buna Belt from the left end, not on a jump; arriving by an end is no trip back (#1019)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Gut streets hold the head and feet in every step, so nothing slides through a tube wall (#1019)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The name on a treehouse plank leans with the board, by the slant measured from its art (#1060)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Treehouse porches and the back ledge walk on the branch boards, on Tiny Speck's line (#1060)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "A treehouse owner's name shows on a plank under the porch (#1060)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "A Book and the Gazette are shown in a display box, never priced"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The buy window names a box's copies when they have words but no wear"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "A display box takes Cubimals and every copy with words, as Glitch's did"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The Nietzsche doll's quote keeps Tiny Speck's own dash"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Pictures for 50 items not in Groddle, from Tiny Speck's own SWFs"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Every item uncovered has an encyclopedia page that says why it is not in Groddle"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The tutorial keeps you on its own streets until it ends"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "The Rube only offers items the game can use"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "The Ayn Rand Doll, and the Rube offers the three philosopher dolls again when you call him"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Every furniture item's encyclopedia page lists its styles, with each style's picture, name and price"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "The edge review's view is clear from its first frame: no boot notices, no Qurazy Quoin"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Encyclopedia facts keep their numbers in sentences, so no \"(floors to )\""
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Your upgrades names stacked stat cards by the stat you have now"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Edge review, a solo link that walks every street's right end with the Social drawer open"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "A click on the home street's Magic Rock opens its menu while Build a Tower runs"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Clearing a dead tree and digging a Patch log what they gave"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2825,34 +2930,9 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "On a sideways phone the crab's tune bubble no longer hides your notices or pushes menus onto the stick"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Buying or selling a treehouse online holds it, furnishes it and gives back its furniture"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Firefox loads a release's changed street pictures, not stale ones"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The game starts again: game.js imports textures.js's named helpers"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "improve",
-    "text": "The home page shows phone play, the four homes and the Classic look"
-   },
-   {
-    "date": "2026-12-06",
-    "kind": "improve",
-    "text": "Chrome keeps its lighter way of loading street pictures"
    }
   ]
  },
- "tests": 2048,
+ "tests": 2059,
  "generatedAt": "2026-12-07"
 }

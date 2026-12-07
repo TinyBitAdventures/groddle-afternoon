@@ -116,9 +116,9 @@ import { LOCAL_STATES } from '../shared-quoins.js?v=393445d8';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=fe34691c';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
-import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=02cbb69b';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=c69f9b8e';
-import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=4f3f7191';
+import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=e5ccac3c';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=b106e064';
+import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=c155986f';
 import {
   CHECK_ON_REMOVE,
   CROWD_CLASSES,

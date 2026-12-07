@@ -37,7 +37,7 @@ import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=ddaa1191';
 import * as esquibeth from '../public/js/quest-rooms/esquibeth.js?v=4e6bdde4';
 import { RACE_COURSE_IDS, raceCourse } from '../public/js/race-courses.js?v=57ba6aa7';
-import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=865784b9';
+import { cloudsLayout, training1Layout, training2Layout, tutorialPhysics } from '../public/js/newxp.js?v=6601f940';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../public/js/purple-journey-scene.js?v=b53e77ac';
 import { VOYAGE_ARRIVAL } from '../public/js/purple-journey.js?v=5e078ed8';
 import { NEIGHBOUR_SCENE } from '../public/js/neighbours.js?v=13f35acd';

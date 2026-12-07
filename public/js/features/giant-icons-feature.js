@@ -61,7 +61,7 @@ import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
-import { emblemCostFor } from '../shrines.js?v=ad029438';
+import { emblemCostFor } from '../shrines.js?v=3b755daf';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
 import { landingY } from '../walk-surface.js?v=fae97aef';
 import {
@@ -106,13 +106,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=fbe85435';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=18e14648';
 import { isHousePlace } from '../home-floors.js?v=ec72b6b6';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=696c5dfa';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=56a896b5';
-import { homesFeature } from './homes-feature.js?v=541292d5';
+import { homesFeature } from './homes-feature.js?v=f7c8c560';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

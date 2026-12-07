@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { platformsScreen, streetWidth, wallsScreen } from '../public/js/street-model.js?v=c2032552';
+import { platformsScreen, streetWidth, wallsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { streetCanHostRube } from '../public/js/rube.js?v=35648de6';
 import { isInHell } from '../public/js/hell.js?v=542c0e6f';
 import { navStepPoint } from '../public/js/nav-graph.js?v=1b4ad0b8';

@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=973cb4b1';
-import { createQuestState } from '../public/js/quests.js?v=40c5e9fd';
-import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=fb039185';
+import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=46fbe1c0';
+import { createQuestState } from '../public/js/quests.js?v=e6eb6898';
+import { classifyQuests, eventCounters, isEventEmitted, questRoutingReport, requirementRoute } from '../public/js/quest-offers.js?v=fbc0abc7';
 import { HELL_LOCATION, HELL_QUESTS, createHellState, croak } from '../public/js/hell.js?v=542c0e6f';
 import { PANKA_TSID, HELL_BAR_TSID } from '../public/js/hell-bar.js?v=f9e9a024';
 import {
@@ -27,12 +27,12 @@ import {
   recognitionBranch,
   ticketDue,
 } from '../public/js/hell-tickets.js?v=15fc1017';
-import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=106b99c3';
-import { hellFeature } from '../public/js/features/hell-feature.js?v=ff473007';
+import { hellTicketsFeature } from '../public/js/features/hell-tickets-feature.js?v=0200c79c';
+import { hellFeature } from '../public/js/features/hell-feature.js?v=005e97a5';
 import { hellBarFeature } from '../public/js/features/hell-bar-feature.js?v=17d43ded';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=989ccd7a';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=80b1e026';
 import { questFlagsFeature } from '../public/js/features/quest-flags-feature.js?v=17c6ef48';
-import { FEATURES } from '../public/js/features/index.js?v=42daeec0';
+import { FEATURES } from '../public/js/features/index.js?v=36328667';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(spike, 'public/assets/content');

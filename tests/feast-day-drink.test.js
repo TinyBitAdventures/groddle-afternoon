@@ -40,9 +40,9 @@ installPixiFixes(PIXI);
 
 const { FEAST_PILE_CLASS } = await import('../public/js/feast-day.js?v=6e89b047');
 const { TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=ef9ce9a2');
+const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=2f3fc8ed');
 const inventory = await import('../public/js/inventory.js?v=a765eb41');
-const { stockUseVerb } = await import('../public/js/stock-use.js?v=fa953ff9');
+const { stockUseVerb } = await import('../public/js/stock-use.js?v=38c6eced');
 
 describe('#723 a drink pile at the feast offers Drink, and drinking it works', () => {
   const targets = [];
