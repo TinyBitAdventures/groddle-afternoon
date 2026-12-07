@@ -38,7 +38,7 @@
  * nothing the game sends is shown as words except a Tower's filtered name.
  */
 import { HIRES_SPRITES, SPLIT_SPRITES } from './sprite-hires.js?v=9b63d6bf';
-import { HIRES_ICONS } from './icon-hires.js?v=7f6645d8';
+import { HIRES_ICONS } from './icon-hires.js?v=022dcf03';
 import { CULTIVATION_CLASSES } from './homes-catalog.js?v=021ff424';
 import { TOWER_CHASSIS, TOWER_PROTO } from './home-tower.js?v=e33a8a07';
 import { GROWN_TREE_LABELS } from './patches.js?v=774cac45';

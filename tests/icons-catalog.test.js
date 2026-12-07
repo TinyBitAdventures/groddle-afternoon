@@ -12,7 +12,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIRES_ICONS } from '../public/js/icon-hires.js?v=7f6645d8';
+import { HIRES_ICONS } from '../public/js/icon-hires.js?v=022dcf03';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const icons = join(root, 'public/assets/sprites/icons');

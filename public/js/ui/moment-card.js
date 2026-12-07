@@ -13,7 +13,7 @@
 
 import { MOMENT_SHARP } from '../moment-art-list.js?v=e51336e6';
 import { statIconUrl } from '../stat-icons.js?v=bda12122';
-import { pageArtUrl } from '../sharp-art.js?v=8e1dfdb9';
+import { pageArtUrl } from '../sharp-art.js?v=1199cb4b';
 
 /**
  * The award card's quest book (2026-11-12, Austin: "ship it if it matches"): a faithful 6x redraw
