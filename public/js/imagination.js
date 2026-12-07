@@ -604,8 +604,31 @@ export function ownedKinds(list) {
     .filter((row) => row.count > 0);
 }
 
-/** Owned list with display text, newest purchase first. */
-export function ownedUpgradeList(state, owned) {
+/**
+ * #1058: a stacked stat card in Your upgrades is named by the stat the player has now, not by a
+ * sum of the purchase history (capped at 200 rows, so old cards fell out and the total read low,
+ * and "Add 4.00 To Your Quoin Multiplier" read as one card): "Quoin Multiplier 5.00" (the live
+ * multiplier, `quoinMultiplier`, engine.quoinState), "Brain Capacity 30 of 60", "Energy Tank +120".
+ */
+export function ownedStatCardName(id, state, { quoinMultiplier = null } = {}) {
+  if (id === 'quoin_multiplier') {
+    const live = Number(quoinMultiplier);
+    const value = Number.isFinite(live) && live > 0 ? live : 1 + historySum(state, id);
+    return `Quoin Multiplier ${Math.min(QUOIN_MULTIPLIER_LIMIT, value).toFixed(2)}`;
+  }
+  if (id === 'brain_capacity') {
+    return `Brain Capacity ${Math.round(finite(state.brainCapacity, BRAIN_CAPACITY_DEFAULT))} of ${BRAIN_CAPACITY_LIMIT}`;
+  }
+  if (id === 'energy_tank') return `Energy Tank +${Math.round(finite(state.energyTankBonus))}`;
+  return null;
+}
+
+function historySum(state, id) {
+  return (state.history || []).filter((h) => h.class_tsid === id).reduce((sum, h) => sum + finite(h.amount), 0);
+}
+
+/** Owned list with display text, newest purchase first. `stats`: { quoinMultiplier } (ownedStatCardName). */
+export function ownedUpgradeList(state, owned, stats = {}) {
   return [...asSet(owned)]
     .filter((id) => IMAGINATION_UPGRADES[id])
     .map((id) => {
@@ -613,10 +636,7 @@ export function ownedUpgradeList(state, owned) {
       const count = state.counts[id] || 1;
       let name = u.name;
       if (u.options) {
-        const total = state.history
-          .filter((h) => h.class_tsid === id)
-          .reduce((sum, h) => sum + finite(h.amount), 0);
-        name = u.name.replace(/\{amount\}/g, id === 'quoin_multiplier' ? total.toFixed(2) : String(total));
+        name = ownedStatCardName(id, state, stats) || u.name.replace(/\{amount\}/g, String(historySum(state, id)));
       }
       return { id, name, desc: u.desc, config: u.config, kind: upgradeKind(u), count, when: state.purchasedAt[id] || 0, starter: STARTER_UPGRADES.includes(id) };
     })
