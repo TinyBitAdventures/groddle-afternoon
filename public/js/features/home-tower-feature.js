@@ -120,7 +120,7 @@ import {
   towerSpotsFor,
   workCheck,
 } from '../home-tower.js?v=e33a8a07';
-import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX } from '../roof-hatch.js?v=486b1b2a';
+import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
 import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
@@ -151,7 +151,7 @@ let bridge = null;
 let engineRef = null;
 let work = null;
 let arrivalX = null;
-let floorArrival = null; // 'door' (from the street) | 'elevator'
+let floorArrival = null; // 'door' (from the street) | 'roof' (from the Tower's top, #1063) | 'elevator'
 let streetView = null; // { container, target, sign }
 let floorView = null; // { floor, construction, targets }
 let spots = [];
@@ -419,6 +419,23 @@ export function drawTowerHatch(engine, { tower: state, floor, construction = fal
 export function towerRoofSpot(state, { x, groundY }) {
   if (!state?.built || !Number.isFinite(x) || !Number.isFinite(groundY)) return null;
   return roofHatchExit(towerRoofLines(state.style, extraFloors(state), state.config, state.facingRight !== false, x, groundY), 0.5);
+}
+
+/**
+ * #1063: true while the player stands on (or over) a Tower's flat top: its roof line in engine.platforms (drawExterior,
+ * visitorTowerView), the player within its ends and no lower than it. Entering from there lands on the top floor.
+ */
+export function standsOnTowerRoof(engine) {
+  const p = engine?.player;
+  if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return false;
+  return (engine.platforms || []).some((l) => {
+    if (l?.roof !== true || !String(l.id || '').startsWith(TOWER_ROOF_PREFIX)) return false;
+    const lo = Math.min(l.x1, l.x2);
+    const hi = Math.max(l.x1, l.x2);
+    if (p.x < lo || p.x > hi) return false;
+    const y = hi === lo ? l.y1 : l.y1 + ((l.y2 - l.y1) * (p.x - l.x1)) / (l.x2 - l.x1);
+    return p.y <= y + 8;
+  });
 }
 
 /** Through the hatch: out of your Tower onto its own top on the home street, placed there before the street is drawn. */
@@ -1945,7 +1962,8 @@ export const homeTowerFeature = {
         else if (verbId === 'flip') {
           flipTower(tower);
           applyCustomize(engine);
-        } else goToFloor(engine, 0, 'door');
+        } else if (standsOnTowerRoof(engine)) goToFloor(engine, towerRoofEntryFloor(tower), 'roof');
+        else goToFloor(engine, 0, 'door');
         return true;
       case 'tower_elevator':
         openPanel(engine, 'elevator');

@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d6
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=73d4c449';
-import { towerRoofSpot } from './home-tower-feature.js?v=bfdc5266';
-import { ROOF_HATCH_TEXT, roofHatchExit } from '../roof-hatch.js?v=486b1b2a';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=f397fdb3';
+import { butlerApi } from './butler-feature.js?v=1e95976b';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=40db68db';
+import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=999b3841';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=696c5dfa';
@@ -1829,8 +1829,11 @@ function createSession(engine, client) {
 
   function enterTower() {
     if (!visit || visit.room !== 'street') return;
-    if (!visitorHomeState(visit.view).tower.built) return;
-    show('tower', { floor: 0 });
+    const tw = visitorHomeState(visit.view).tower;
+    if (!tw.built) return;
+    // #1063: from the Tower's top, its top finished floor under the hatch; from the street, the ground floor.
+    if (standsOnTowerRoof(engine)) show('tower', { floor: towerRoofEntryFloor(tw), via: 'roof' });
+    else show('tower', { floor: 0 });
   }
 
   function rideTo(floor) {
