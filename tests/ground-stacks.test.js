@@ -20,7 +20,7 @@ import { join, relative } from 'node:path';
 import { groundKey, groundStacks, ownGroundPlaces, ownGroundRows, ownGroundState, pruneOwnGround, sharedGroundStacks } from '../public/js/ground-stacks.js?v=22792362';
 import { createDroppedItemState, setDownStack } from '../public/js/world-items.js?v=870db708';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=groundstacks';
-import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=c3741080';
+import { homeLivePrints, changedHomeKinds } from '../public/js/home-live.js?v=4dac2004';
 import { GAME_DIR } from '../tools/repos.mjs';
 
 const OP = 'drop-00000000000000d1';
