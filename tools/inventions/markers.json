@@ -541,6 +541,9 @@
   "public/js/features/cubimal-race-feature.js": {
     "no-source: or a reload keeps it. Not here: sloth taunts (no source:": "ours-cubimal-race"
   },
+  "public/js/features/door-drink-feature.js": {
+    "ours: * #1053 (ours, Austin's pattern for shared acts): Glitch": "door-drink-shared-online"
+  },
   "public/js/features/doors-feature.js": {
     "remake-own: key icon floats over a locked door any more (a remake addition;": "key-icon-over-doors",
     "stand-in: * did and lands on our stand-in for its lost Teleport": "basement-puzzle-doors"
