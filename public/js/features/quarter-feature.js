@@ -726,6 +726,8 @@ function ensureOnline(engine) {
   // ask is answered as above; one a reload, a dropped socket or another browser missed moves the purse
   // once (applyReceipt, by op) and the block is read again.
   const owedAnswer = (msg) => {
+    // On a treehouse block a claim or sale not asked here is the treehouse's (its own owed handler), as in answered.
+    if (!pending && isTreehouseBlock(engine.street?.tsid)) return;
     const released = msg?.t === 'quarter_released';
     if (pending === (released ? 'release' : 'claim')) return answered(msg);
     if (msg?.status !== 'settled') return;

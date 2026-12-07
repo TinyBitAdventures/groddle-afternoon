@@ -198,6 +198,21 @@ function ensureOnline(engine) {
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
+  // R3 (deliver1206): a settled claim or sale is owed until saved (groddle-afternoon-server owe.go), and an owed
+  // message reaches only owed handlers. This page's own ask is answered as above; one it missed (a reload, a
+  // dropped socket) on a treehouse block moves the purse once (applyReceipt, by op) and the block and the day's
+  // listing are read again.
+  const owedAnswer = (msg) => {
+    const released = msg?.t === 'quarter_released';
+    if (pending === (released ? 'release' : 'claim')) return answered(msg);
+    if (msg?.status !== 'settled' || !treehouseBlockOf(engine.street?.tsid)) return;
+    applyReceipt(engine, msg, released ? 1 : -1);
+    refresh(engine);
+    askListing(engine);
+  };
+  for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer)]) {
+    if (typeof stop === 'function') off.push(stop);
+  }
   return online;
 }
 

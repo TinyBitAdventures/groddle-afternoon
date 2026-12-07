@@ -70,7 +70,7 @@ const {
   treehouseWayThere,
 } = await import('../public/js/treehouse.js?v=aca20b3c');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=696c5dfa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=5d517d5e');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=21de2750');
 const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=0253fb85');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=5f817fa7');
@@ -194,7 +194,7 @@ async function onlineBlock({ answer, currants = 5000, me = 7, receipts = true } 
   const mp = streetEngine({ mode: 'multiplayer' });
   const handlers = {};
   const sent = [];
-  const client = { me: { id: me }, on: (k, fn) => { handlers[k] = fn; return () => {}; }, send: (t, body) => { sent.push([t, body]); return true; } };
+  const client = { me: { id: me }, on: (k, fn) => { handlers[k] = fn; return () => {}; }, owed: (k, fn) => { handlers[`owed:${k}`] = fn; return () => {}; }, send: (t, body) => { sent.push([t, body]); return true; } };
   mp.pc = { currants };
   mp.updateHud = () => {};
   mp.refreshPack = () => {};
@@ -216,7 +216,12 @@ async function onlineBlock({ answer, currants = 5000, me = 7, receipts = true } 
   treehouseFeature.onStreetEnter(QUARTER, mp);
   await settle();
   await settle();
-  return { mp, handlers, sent, looks, deliver: async (kind, msg) => { handlers[`msg:${kind}`]?.({ t: kind, ...msg }); await settle(); await settle(); } };
+  return {
+    mp, handlers, sent, looks,
+    deliver: async (kind, msg) => { handlers[`msg:${kind}`]?.({ t: kind, ...msg }); await settle(); await settle(); },
+    // R3: a settled claim or sale comes owed (an oid), to the owed handlers only (js/realtime-client.js takeOwed).
+    deliverOwed: async (kind, msg) => { handlers[`owed:${kind}`]?.({ t: kind, oid: `${kind}:${msg.op}`, ...msg }); await settle(); await settle(); },
+  };
 }
 
 describe('the save slice: versioned, one treehouse, what it cost and the day it was bought', () => {
@@ -562,6 +567,33 @@ describe('online: the site keeps who holds it, the realtime server lists and sel
     assert.equal(mp.pc.currants, 6600);
     assert.equal(treehouseFeature.treehouseHeld(mp), null);
     assert.equal(mp.log.data.treehouseLast, 'You sold 1145 Doon Way Treehouses for 1,600 currants.');
+  });
+
+  it('R3: a settled claim or sale comes owed; its own ask is answered so, and a missed sale moves the purse once and reads the block again', async () => {
+    const site = answer();
+    const { mp, sent, looks, deliver, deliverOwed } = await onlineBlock({ answer: () => site });
+    await deliver('treehouse_listing', { day: DAY, listed: [{ street: BLOCK, lot: 1105 }], sold: [], endsIn: 60000 });
+    treehouseFeature.runVerb(doorOf(mp, 1105), 'treehouse_buy', mp);
+    site.held = { lot: null, apartment: null, treehouse: { street: BLOCK, lot: 1105, style: TREEHOUSE_LOTS[0].style, paid: 2000 } };
+    await deliverOwed('quarter_claimed', { status: 'settled', lot: 1105, currants: 2000, op: 'op1' });
+    assert.equal(mp.pc.currants, 3000);
+    assert.equal(treehouseFeature.treehouseHeld(mp).lot, 1105);
+    assert.equal(mp.log.data.treehouseLast, '1105 Doon Way Treehouses is yours! You paid 2,000 currants.');
+    // A sale this page never asked for (another browser, or a reload mid-ask): the purse once, the block read again.
+    const reads = looks.length;
+    const asks = sent.filter((x) => x[0] === 'treehouse_listing').length;
+    site.held = { lot: null, apartment: null, treehouse: null };
+    await deliverOwed('quarter_released', { status: 'settled', lot: 1105, currants: 1600, op: 'op2' });
+    assert.equal(mp.pc.currants, 4600);
+    assert.ok(looks.length > reads, 'the block is read again');
+    assert.ok(sent.filter((x) => x[0] === 'treehouse_listing').length > asks, 'and the listing asked again');
+    // A refusal never comes owed; one owed answer of no settled kind moves nothing.
+    await deliverOwed('quarter_claimed', { status: 'refused', why: 'taken', op: 'op3' });
+    assert.equal(mp.pc.currants, 4600);
+    // quarter-feature leaves a treehouse block's claims to this feature unless it asked itself.
+    const quarterSrc = readFileSync(join(root, 'public/js/features/quarter-feature.js'), 'utf8');
+    const owedFn = quarterSrc.slice(quarterSrc.indexOf('const owedAnswer = (msg) => {'));
+    assert.match(owedFn.slice(0, 300), /if \(!pending && isTreehouseBlock\(engine\.street\?\.tsid\)\) return;/);
   });
 
   it('a receipt already applied moves nothing twice', async () => {
