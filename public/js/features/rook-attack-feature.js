@@ -90,6 +90,7 @@ import {
   resolveStun,
   rollWingBeat,
   rookClockS,
+  rookBadgeHint,
   rookPresent,
   rookResponse,
   rookTrantState,
@@ -103,7 +104,7 @@ import {
   strikeBeamFor,
   strikeDamageFor,
   useBalmPoint,
-} from '../rook-attack.js?v=674f2ad0';
+} from '../rook-attack.js?v=edeac86a';
 import { shrinePrimeBonus } from '../imagination-effects.js?v=0731ad34';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { forceMetabolic, gainMetabolic, loseEnergy, loseMood, topUpMetabolic } from '../metabolics.js?v=48f784bf';
@@ -126,7 +127,7 @@ import {
   strikeDamage as mpStrikeDamage,
   syncKeys,
   syncObjs,
-} from '../rook-mp.js?v=2619428f';
+} from '../rook-mp.js?v=57f58ecc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { migrateClassValue } from '../tools.js?v=4fd24b95';
@@ -956,8 +957,15 @@ function drawHud(engine, a) {
   const stampLeft = b.stampUntil - t;
   b.stamp.alpha = stampLeft > 0 ? Math.min(1, stampLeft / 300) : 0;
   b.stamp.scale.set(1 + Math.max(0, stampLeft - 700) / 900);
-  const showFeed = feedText && (t < feedUntil || holdFx) && !overlays.length;
-  b.feed.text = showFeed ? feedText : '';
+  // Austin 2026-12-07: while STUNNED, the feed's box always carries what to do (rookBadgeHint), under any feed line.
+  const hint = overlays.length ? '' : rookBadgeHint(a, { needsMartial: Boolean(mp) && !mpAlone() && !engine.learnedSkills?.includes(MP_ROOK.stunSkill) });
+  if (b.hint !== hint) {
+    b.hint = hint;
+    engine.setData?.('rookHint', hint);
+  }
+  const feedLine = feedText && (t < feedUntil || holdFx) && !overlays.length;
+  const showFeed = Boolean(feedLine || hint);
+  b.feed.text = feedLine && hint ? `${feedText}\n${hint}` : feedLine ? feedText : hint;
   let feedH = 0;
   if (showFeed) feedH = Math.max(22, b.feed.height + 14);
   const box = showFeed ? `${b.feedX}:${feedH}` : '';

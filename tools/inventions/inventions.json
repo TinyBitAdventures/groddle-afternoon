@@ -11075,6 +11075,26 @@
    "rows": [
     "G1375"
    ]
+  },
+  {
+   "id": "rook-stunned-hint",
+   "title": "The Rook badge says what to do while it is stunned",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rook-attack.js",
+     "symbol": "rookBadgeHint"
+    },
+    {
+     "file": "public/js/features/rook-attack-feature.js",
+     "symbol": "drawHud"
+    }
+   ],
+   "why": "Players read STUNNED and its 2:00 as a cooldown (live chat 2026-12-06, R71). Glitch's rook head showed only the head and its timer; the overlay's 'The rook is now vulnerable to shrine attacks!' passed in seconds. The badge's feed box carries 'Prime the shrine and strike!' while stunned, and for a player online without Martial Imagination a line on joining an orb or striking a shrine someone else primed. Drawn on the canvas, so Modern and Classic alike.",
+   "ruling": "Austin 2026-12-07 (stunned-badge hint, via the rook1206 lane)",
+   "noCompare": "words on the badge, not a picture",
+   "rows": []
   }
  ]
 }

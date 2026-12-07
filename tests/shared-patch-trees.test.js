@@ -34,8 +34,8 @@ import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-
 import { potionsFeature } from '../public/js/features/potions-feature.js?v=51da9f2d';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=0be63bce';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=20d6dd46';
-import { rookKeyFor } from '../public/js/rook-attack.js?v=674f2ad0';
-import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=2619428f';
+import { rookKeyFor } from '../public/js/rook-attack.js?v=edeac86a';
+import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=57f58ecc';
 import { runVerb } from '../public/content.js?v=d470f1b3';
 import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=909e3004';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=2fd532d4';

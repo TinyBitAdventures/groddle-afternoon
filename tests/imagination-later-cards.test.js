@@ -53,7 +53,7 @@ import {
   startMeditation,
 } from '../public/js/meditation.js?v=5e214572';
 import { skillPackageDetails } from '../public/js/skill-packages.js?v=bfb87281';
-import { strikeDamageFor } from '../public/js/rook-attack.js?v=674f2ad0';
+import { strikeDamageFor } from '../public/js/rook-attack.js?v=edeac86a';
 import { createMineRock, mineRock, tickMineRock } from '../public/js/mining.js?v=4b23301a';
 import { ROCK_RESPAWN_MS } from '../public/js/pace.js?v=c07dfbd8';
 import { runTransform, shuckDetails } from '../public/js/item-transforms.js?v=412b5504';

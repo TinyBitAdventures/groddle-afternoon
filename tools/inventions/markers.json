@@ -1780,6 +1780,10 @@
     "ours: * Rooftops (#1008 / #1009; ours, inventions flat-roof-lines,": "rooftop-jump-off",
     "ours: * Stargazing (ours, inventions rooftop-stargazing; Austin": "rooftop-stargazing"
   },
+  "public/js/rook-attack.js": {
+    "invented: only the head and its timer: the hint is ours (inventions": "rook-stunned-hint",
+    "ours: showed only the head and its timer: the hint is ours (inventions": "rook-stunned-hint"
+  },
   "public/js/rook-mp.js": {
     "no-source: arrive, and the Rook grows stronger.', // ours (no source line); never \"Glitch\" in our": "remake-copy",
     "ours: arrive, and the Rook grows stronger.', // ours (no source line); never \"Glitch\" in our": "remake-copy"

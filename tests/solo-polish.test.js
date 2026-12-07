@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { accountBackupFeature } from '../public/js/features/account-backup-feature.js?v=f8f5d18d';
 import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=0b181288';
-import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=c856fef9';
+import { yardVerbsMpFeature } from '../public/js/features/yard-verbs-mp-feature.js?v=078c5e32';
 import { homePoolMpFeature } from '../public/js/features/home-pool-mp-feature.js?v=eda3419c';
 import { qurazyFeature, resetQurazyFeatureForTests } from '../public/js/features/qurazy-feature.js?v=aa23e247';
 import { QURAZY_SPAWN_LINE } from '../public/js/qurazy.js?v=0bcfb08a';
