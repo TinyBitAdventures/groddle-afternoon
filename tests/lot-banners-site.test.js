@@ -3,7 +3,8 @@
  * Flask"). groddle-afternoon-site src/LotBanners.php reads the option groddle_lot_banners ({"<street>:<lot>":"words"}),
  * set by an administrator for a treehouse they hold; src/HomesPages.php draws the words as a ribbon across the lot's
  * card on /homes/ in place of any name (homes/homes.css), and src/Quarter.php's block answer carries them as the lot's
- * `banner` for the game's plank. No option: nothing changes. The words are escaped; a hidden owner stays hidden.
+ * `banner` for the game's plank, only while an administrator (Team) holds the lot: freed or bought, it is gone with no
+ * option edit. No option: nothing changes. The words are escaped; a hidden owner stays hidden.
  *
  * The rules run through php -r; the block answer and the page run on a throwaway MariaDB database (made-up players,
  * dropped at the end).
@@ -49,6 +50,16 @@ describe('LotBanners: the option read', { skip: skipSite }, () => {
     assert.deepEqual(parse(JSON.stringify({ [`${TREE}:1135`]: '  Happy\n\tBirthday,\u0007   flask!  ', 'gtrdw1100block1:1': 'x', [`${TREE}:x`]: 'x', [`${TREE}:1145`]: 7, [`${TREE}:1155`]: '   ', '<b>': 'x' })), { [`${TREE}:1135`]: 'Happy Birthday, flask!' });
     assert.equal([...Object.values(parse(JSON.stringify({ [`${TREE}:1135`]: 'é'.repeat(60) })))[0]].length, 40);
     assert.deepEqual(php(`echo json_encode(LotBanners::parse(serialize(['${TREE}:1135' => 'Hi'])));`), { [`${TREE}:1135`]: 'Hi' }, 'wp option update --format=json');
+  });
+});
+
+describe('LotBanners::heldByTeam: a banner only while an administrator holds the lot', { skip: skipSite }, () => {
+  it('kept for a lot held by one of the team; dropped when free or held by anyone else', () => {
+    const b = { [`${TREE}:1135`]: WORDS, [`${TREE}:1145`]: 'B', [`${TREE}:1155`]: 'C' };
+    const out = php(`echo json_encode((object) LotBanners::heldByTeam(json_decode(${JSON.stringify(JSON.stringify(b))}, true), ['${TREE}:1135' => 1, '${TREE}:1145' => 8], [1]));`);
+    assert.deepEqual(out, { [`${TREE}:1135`]: WORDS });
+    assert.deepEqual(php(`echo json_encode((object) LotBanners::heldByTeam(['${TREE}:1135' => 'x'], [], [1]));`), {}, 'free');
+    assert.deepEqual(php(`echo json_encode((object) LotBanners::heldByTeam(['${TREE}:1135' => 'x'], ['${TREE}:1135' => 9], [1]));`), {}, 'a player bought it');
   });
 });
 
@@ -126,7 +137,7 @@ const STREETS = {
   [TREE]: { label: 'Doon Way Treehouses, 1100 block', quarter: { style: 'treehouse', price: 2000, lots: TREE_LOTS.map((lot, i) => ({ lot, x: 100 + 300 * i, y: 0, sprite: `door_asset_treehouse_0${(i % 5) + 1}` })) } },
 };
 
-/** The administrator (1) holds 1135 with their name hidden, as on live; Bo (8) holds 1115, shown; Cy (9) is a stranger. */
+/** The administrator (1) holds 1135 with their name hidden, as on live; Bo (8) holds 1115, shown; Cy (9) is a stranger who later buys 1135. */
 const FIXTURE = String.raw`<?php
 declare(strict_types=1);
 [, $engine, $extension, $public, $host, $user, $pass, $words] = $argv;
@@ -186,7 +197,7 @@ try {
     foreach (PLAYERS as $id => $char) {
         $state = ['inventory' => (object) [], 'player' => ['currants' => 100, 'level' => 10], 'systems' => ['home' => ['owned' => true, 'style' => 'meadow']]];
         $db->execute('INSERT INTO ' . $db->table('users') . ' (ID, user_login, user_pass, user_email, user_registered, display_name) VALUES (?, ?, ?, ?, ?, ?)', [$id, "player-{$id}", '$P$none', "p{$id}@groddle.test", $at($now - 86400), "player-{$id}"]);
-        $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize(['subscriber' => true])]);
+        $db->execute('INSERT INTO ' . $db->table('usermeta') . ' (user_id, meta_key, meta_value) VALUES (?, ?, ?)', [$id, PREFIX . 'capabilities', serialize([$id === 1 ? 'administrator' : 'subscriber' => true])]);
         $db->execute('INSERT INTO ' . $db->table(Characters::TABLE) . ' (user_id, name, name_key, created_at) VALUES (?, ?, ?, ?)', [$id, $char, strtolower($char), $at($now - 86400)]);
         $db->execute('INSERT INTO ' . $db->table(MultiplayerSave::TABLE) . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?)',
             [$id, json_encode(['kind' => 'groddle-multiplayer', 'format' => 1, 'entries' => ['playerState' => json_encode($state)]]), $at($now)]);
@@ -207,7 +218,7 @@ try {
         }
         return $lots;
     };
-    $page = static function () use ($site, $seams, $get, $public): string {
+    $page = static function () use ($db, $site, $seams, $get, $public): string {
         $files = [];
         $index = [];
         foreach (glob($public . '/assets/streets/*.json') as $f) {
@@ -218,11 +229,16 @@ try {
         $places = HomesMap::placesFrom($index, static fn (string $f): mixed => $files[$f] ?? null);
         $h = $get('/homes/');
         $snap = HomesMap::build($places, (new HomesMap($seams(0, $h), StaticRoot::fromSite($seams(0, $h))))->claims(), time());
-        return HomesPages::body(LotBanners::apply($snap, LotBanners::of($site)), false);
+        return HomesPages::body(LotBanners::apply($snap, LotBanners::shown($db, $site)), false);
     };
     $out['before'] = ['stranger' => $block(9), 'page' => $page()];
     $site->setOption(LotBanners::OPTION, (string) json_encode([TREE . ':1135' => $words]));
     $out['after'] = ['stranger' => $block(9), 'owner' => $block(1), 'signedOut' => $block(0), 'page' => $page()];
+    // Austin lets the hold go and a player buys it: no option edit, the banner is gone by itself.
+    $db->execute("DELETE FROM {$t} WHERE street = ? AND lot = 1135", [TREE]);
+    $out['freed'] = ['stranger' => $block(9), 'page' => $page(), 'shown' => LotBanners::shown($db, $site)];
+    $db->execute("INSERT INTO {$t} (street, lot, user_id, claimed_at, show_name, paid, kind) VALUES (?, 1135, 9, ?, 1, 2000, 'treehouse')", [TREE, $at($now)]);
+    $out['bought'] = ['stranger' => $block(8), 'owner' => $block(9), 'page' => $page(), 'shown' => LotBanners::shown($db, $site)];
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {
@@ -264,9 +280,23 @@ describe('the block answer and the page with the option set (a throwaway databas
     }
   });
 
+  it('only while an administrator holds it: freed, or bought by a player, the banner is gone with no option edit', () => {
+    for (const [what, at] of [['freed', r.freed], ['bought', r.bought]]) {
+      assert.deepEqual(at.shown, [], what);
+      assert.doesNotMatch(at.page, /homes-lot-banner|Happy Birthday/, `${what}: the page`);
+      for (const lot of Object.values(at.stranger)) assert.equal('banner' in lot, false, `${what}: the block answer`);
+    }
+    assert.equal('1135' in r.freed.stranger, false, 'free');
+    assert.match(card(r.freed.page, 1135), /data-state="open"/);
+    assert.equal(r.bought.stranger['1135'].owner.name, 'Zz Cy', 'the buyer\'s own name, shown as they chose');
+    assert.equal('banner' in r.bought.owner['1135'], false, 'not even to the buyer');
+    assert.match(card(r.bought.page, 1135), /Zz Cy/);
+  });
+
   it('a hidden owner stays hidden from a stranger: no name in the row, banner or not', () => {
     for (const s of [r.before.stranger, r.after.stranger]) {
-      assert.deepEqual(s['1135'].owner, { id: 1, name: null, hidden: true });
+      assert.equal(s['1135'].owner.name, null);
+      assert.equal(s['1135'].owner.hidden, true);
       assert.doesNotMatch(JSON.stringify(s['1135']), /Zz Admin/);
     }
   });
