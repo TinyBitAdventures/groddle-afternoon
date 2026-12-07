@@ -1,11 +1,11 @@
 // The home page's photos and their full-size viewer (Austin 2026-10-31): the shot tool's outputs,
 // the page's markup, and the viewer's open, close, keys and focus return on a small fake DOM.
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SHOTS, FULL_W, shotFiles, clipToAspect } from '../tools/landing/shots.mjs';
-import { mountViewer, stepIndex, countLabel, keyAction } from '../public/landing/viewer.js?v=9a919381';
+import { mountViewer, stepIndex, countLabel, keyAction } from '../public/landing/viewer.js?v=9fc5033e';
 
 const pub = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(pub, p), 'utf8');
@@ -122,6 +122,10 @@ describe('the home page photos', () => {
     assert.match(viewer, /html\.viewer-open \{ overflow: hidden; \}/);
     assert.match(viewer, /@media \(prefers-reduced-motion: reduce\) \{\s*\.viewer\[open\], \.viewer\[open\] \.viewer-figure \{ animation: none; \}/);
     assert.match(viewer, /@media \(max-width: 899px\)/);
+    // The photo leaves room for the caption as measured (viewer.js fit()), and an upright one has it beside.
+    assert.match(viewer, /var\(--viewer-cap, 0px\)/);
+    assert.match(viewer, /\.viewer\.is-tall \.viewer-cap \{/);
+    assert.match(read('landing/viewer.js'), /setProperty\('--viewer-cap'/);
     // --scrim is defined for light, system dark and chosen dark.
     assert.equal((css.match(/--scrim:/g) || []).length, 3);
   });
@@ -213,6 +217,7 @@ describe('the viewer', () => {
     assert.equal(p.text.textContent, 'Photo 1');
     assert.equal(p.count.textContent, '2 of 3');
     assert.equal(p.dialog.style.vars['--ar'], String(1200 / 511));
+    assert.ok(!p.dialog.classList.has('is-tall'), 'a landscape photo keeps its caption under it');
     assert.equal(made.length, 1);
     assert.equal(made[0].src, 'landing/full/card-1.webp');
     assert.ok(p.dialog.classList.has('is-loading'));
@@ -285,4 +290,74 @@ describe('the viewer', () => {
     p.doc.getElementById = () => null;
     assert.equal(mountViewer(p.doc), null);
   });
+});
+
+// ---------------------------------------------------------------------------
+// In a browser (Austin 2026-12-07, live at 2000x1329): the upright phone shot (390x844 at 3x) was
+// drawn so tall that its caption ran off the bottom of the window and the description could not be
+// read. Every picture, upright or sideways, and its whole caption must fit in the window.
+// ---------------------------------------------------------------------------
+
+let chromium = null;
+try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
+
+/** The windows the viewer is checked at: wide desktops, a short laptop, a tablet upright, a phone. */
+export const VIEWER_WINDOWS = [[2000, 1329], [1440, 900], [1280, 720], [820, 1180], [390, 844]];
+/** The upright phone shot, the sideways one and a normal card. */
+export const VIEWER_SHOTS = ['phone-street', 'phone-side', 'card-grow'];
+
+describe('the viewer in a browser: the picture and its whole caption fit the window', { skip: !chromium && 'no Playwright' }, () => {
+  const h = {};
+  before(async () => {
+    const { openBrowser } = await import('../tools/qa/browser.mjs');
+    const { startServer } = await import('../tools/qa/serve.mjs');
+    h.server = await startServer({ root: pub });
+    h.chrome = await openBrowser({ label: 'landing-viewer fit', waitMs: 30 * 60_000 });
+    h.ctx = await h.chrome.browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    h.page = await h.ctx.newPage();
+    h.page.setDefaultTimeout(20000);
+    // Reduced motion: the viewer opens without its small rise, so it is measured where it rests.
+    await h.page.goto(`http://127.0.0.1:${h.server.address().port}/`);
+  });
+  after(async () => {
+    await h.ctx?.close().catch(() => {});
+    await h.chrome?.close();
+    await h.server?.stop();
+  });
+
+  /** Opens `name` in the viewer and measures it: the window, the figure, the picture and the caption's parts. */
+  const measure = (name) => h.page.evaluate(async (want) => {
+    const dialog = document.getElementById('viewer');
+    if (dialog.open) dialog.close();
+    document.querySelector(`.shot[data-full="landing/full/${want}.webp"]`).click();
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const box = (sel) => { const r = dialog.querySelector(sel).getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; };
+    return {
+      w: innerWidth, h: innerHeight,
+      ar: Number(getComputedStyle(dialog).getPropertyValue('--ar')),
+      figure: box('.viewer-figure'), img: box('.viewer-img'), title: box('.viewer-title'), text: box('.viewer-text'), count: box('.viewer-count'),
+    };
+  }, name);
+
+  for (const scheme of ['light', 'dark']) {
+    for (const [w, hgt] of VIEWER_WINDOWS) {
+      it(`${scheme}, ${w}x${hgt}: every picture and its caption are inside the window`, async () => {
+        await h.page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
+        await h.page.setViewportSize({ width: w, height: hgt });
+        for (const name of VIEWER_SHOTS) {
+          const m = await measure(name);
+          const at = `${name} at ${w}x${hgt}`;
+          for (const part of ['figure', 'img', 'title', 'text', 'count']) {
+            assert.ok(m[part].top >= -0.5 && m[part].bottom <= m.h + 0.5, `${at}: the ${part} runs off the window (${Math.round(m[part].top)} to ${Math.round(m[part].bottom)} of ${m.h})`);
+            assert.ok(m[part].left >= -0.5 && m[part].right <= m.w + 0.5, `${at}: the ${part} runs off the side (${Math.round(m[part].left)} to ${Math.round(m[part].right)} of ${m.w})`);
+          }
+          assert.ok(m.text.height > 10, `${at}: the description is drawn`);
+          // The picture keeps its shape (no stretching to make room).
+          assert.ok(Math.abs(m.img.width / m.img.height / m.ar - 1) < 0.02, `${at}: picture ${m.img.width}x${m.img.height} for aspect ${m.ar}`);
+          // A landscape card on a desktop is as it was: the stage's width less its side padding.
+          if (name === 'card-grow' && w >= 900) assert.ok(Math.abs(m.figure.width - Math.min(w - 192, 1920, (hgt - 200) * m.ar)) < 1, `${at}: card width ${m.figure.width}`);
+        }
+      });
+    }
+  }
 });

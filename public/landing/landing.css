@@ -390,14 +390,17 @@ html.viewer-open body { padding-right: var(--viewer-gutter, 0px); }
 .viewer[open] .viewer-figure { animation: viewer-rise .2s ease-out; }
 @keyframes viewer-fade { from { opacity: 0; } }
 @keyframes viewer-rise { from { opacity: 0; transform: translateY(10px) scale(0.985); } }
+/* The photo's height is the window's less the stage's padding and the caption under it. --viewer-cap is
+   the caption's measured height (viewer.js fit()), so a long caption or an upright phone shot never
+   pushes the words off the bottom; --viewer-chrome is the least room kept, so landscape photos are as before. */
 .viewer-stage {
   box-sizing: border-box; height: 100%; display: grid; place-items: center;
   padding: 68px 96px 28px;
-  --viewer-chrome: 200px;
+  --viewer-chrome: 200px; --viewer-pad-x: 192px; --viewer-pad-y: 96px; --viewer-side: 300px;
 }
 .viewer-figure {
   margin: 0; box-sizing: border-box;
-  width: min(100%, 1920px, calc((100dvh - var(--viewer-chrome)) * var(--ar, 1.7778)));
+  width: min(100%, 1920px, calc((100dvh - max(var(--viewer-chrome), var(--viewer-pad-y) + var(--viewer-cap, 0px) + 2px)) * var(--ar, 1.7778)));
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden;
   box-shadow: 0 30px 80px -20px var(--shadow);
 }
@@ -430,9 +433,25 @@ html.viewer-open body { padding-right: var(--viewer-gutter, 0px); }
   .viewer-prev { left: 24px; }
   .viewer-next { right: 24px; }
 }
+/* Wide windows, an upright photo (a phone held upright, .is-tall): the caption stands beside it, and the
+   photo takes the window's whole height less the padding (and its width never pushes the caption off). */
+@media (min-width: 900px) {
+  .viewer.is-tall .viewer-figure { display: flex; width: auto; max-width: 100%; }
+  .viewer.is-tall .viewer-media { flex: none; }
+  .viewer.is-tall .viewer-img {
+    width: min(calc((100dvh - var(--viewer-pad-y) - 2px) * var(--ar)), calc(100vw - var(--viewer-pad-x) - var(--viewer-side) - 2px));
+    height: auto;
+  }
+  .viewer.is-tall .viewer-cap {
+    box-sizing: border-box; width: var(--viewer-side); flex: none; flex-direction: column; align-items: stretch; justify-content: space-between;
+    padding: 22px 22px 20px; border-top: 0; border-left: 1px solid var(--border); overflow-y: auto;
+  }
+  .viewer.is-tall .viewer-text { margin-top: 10px; }
+  .viewer.is-tall .viewer-count { text-align: left; }
+}
 /* Phones: the photo the window's width, the arrows beside the count under the caption. */
 @media (max-width: 899px) {
-  .viewer-stage { padding: 64px 12px 16px; --viewer-chrome: 240px; }
+  .viewer-stage { padding: 64px 12px 16px; --viewer-chrome: 240px; --viewer-pad-x: 24px; --viewer-pad-y: 80px; }
   .viewer-cap { flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 14px 14px; }
   .viewer-title { font-size: 18px; }
   .viewer-text { font-size: 14px; }

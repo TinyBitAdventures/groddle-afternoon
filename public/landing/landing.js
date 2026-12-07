@@ -3,7 +3,7 @@
 // carries the same numbers as of the last build (tools/deploy/landing-stats.mjs), so the page reads
 // true if this fetch fails.
 // Every photo opens full size in the viewer (landing/viewer.js); the street at the top is landing/street.js.
-import { mountViewer } from './viewer.js?v=9a919381';
+import { mountViewer } from './viewer.js?v=9fc5033e';
 import { landingStats, landingBars } from './stats.js?v=3327db9c';
 import { mountStreet } from './street.js?v=0a72b718';
 
