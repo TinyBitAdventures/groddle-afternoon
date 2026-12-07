@@ -10,10 +10,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defaultHouseConfig } from '../public/js/home-house.js?v=236e0f1e';
-import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=ec793c2c';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=5c980084';
-import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=831e7f92';
+import { defaultHouseConfig } from '../public/js/home-house.js?v=45b5462b';
+import { createHomeState, setHomeHouse } from '../public/js/homes.js?v=6823ce0c';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=57ff3763';
+import { HOUSE_PICKER_TEXT } from '../public/js/ui/house-picker.js?v=918cfad5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

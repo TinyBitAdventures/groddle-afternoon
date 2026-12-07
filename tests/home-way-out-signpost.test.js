@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { getVerbsFor } from '../public/content.js?v=d470f1b3';
-import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=ca885e41';
-import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=5c980084';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=f6151584';
+import { getVerbsFor } from '../public/content.js?v=4d730c10';
+import { SIGN_FIRST_ARM_Y, SIGN_POST_W, SIGN_SCALE } from '../public/js/street-render.js?v=051a03ad';
+import { WAY_OUT_ARM, WAY_OUT_HIT, wayOutTarget } from '../public/js/features/homes-feature.js?v=57ff3763';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=efcfc948';
 import {
   SIGNPOST_POST_HALF,
   createCultivationState,
@@ -28,11 +28,11 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=bd3ab25e';
-import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=de830437';
-import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=fd8e2594';
+} from '../public/js/home-cultivation.js?v=a949afed';
+import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=79c2922f';
+import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=8d14ba02';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
-import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=ac40a7c3';
+import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=1b060d8e';
 
 const root = join(import.meta.dirname, '..');
 const pub = join(root, 'public');

@@ -38,10 +38,10 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../public/js/home-street-mp.js?v=ad1410ac';
+} from '../public/js/home-street-mp.js?v=3c16bfb4';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
-import { isSharedJob } from '../public/js/street-jobs-mp.js?v=1651fbc5';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=f6151584';
+import { isSharedJob } from '../public/js/street-jobs-mp.js?v=c56eea78';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=efcfc948';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
