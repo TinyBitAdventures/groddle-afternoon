@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent } from '../public/js/features/birthday-party-feature.js?v=08a75d79';
+import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed } from '../public/js/features/birthday-party-feature.js?v=b62180fc';
 import { BDAY_TSID } from '../public/js/birthday-party.js?v=1724ceee';
 
 const STREET = 'PARTY_00000000000000AB';
@@ -149,4 +149,24 @@ test('online: the end sends everyone in the room back', async () => {
   assert.equal(engine.entered.at(-1)[0], 'GLI2V0UN7RD1T2J');
   assert.equal(engine.entered.at(-1)[1].spawnX, 300);
   assert.equal(birthdayEvent(), null);
+});
+
+test('online: the room has no stand-in guests, only real players; they are the solo QA preview\'s alone', async () => {
+  reset();
+  const client = shared;
+  const engine = fakeEngine({ client });
+  engine.param = (k) => (k === 'qa' ? 'birthday' : null);
+  F.onTick(16, Date.now(), engine);
+  client.fire('msg:bday_event', { t: 'bday_event', event: view(), capture: true, left: false, taken: [], why: 'started' });
+  assert.equal(previewGuestsAllowed(engine), false, 'online, even with &qa=birthday');
+  // A server's event, even on a solo page, and a solo event without the QA route: none.
+  assert.equal(previewGuestsAllowed({ mode: 'solo', param: () => 'birthday' }, { name: 'Flask', mp: { id: 'ab', street: STREET } }), false);
+  assert.equal(previewGuestsAllowed({ mode: 'solo', param: () => null }, { name: 'Flask' }), false);
+  assert.equal(previewGuestsAllowed({ mode: 'solo', param: (k) => (k === 'qa' ? 'birthday' : null) }, { name: 'Flask' }), true);
+  // And the feature never asks the engine for an NPC avatar online.
+  let npcs = 0;
+  engine.npcGlitch = () => { npcs += 1; return null; };
+  F.onTick(16, Date.now(), engine);
+  await new Promise((r) => setTimeout(r, 0));
+  assert.equal(npcs, 0);
 });
