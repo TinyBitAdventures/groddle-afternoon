@@ -25,6 +25,11 @@
  * wherever the last Glitch in Ur had poured one. With one player the chain is
  * your own: your first door waits for a destination, and each new door pairs
  * with the one before it, two ways.
+ *
+ * Online (#1053, Austin 2026-12-07: shared again, as Glitch): the chain is the
+ * world's, kept by the realtime server (groddle-afternoon-server portals.go);
+ * sharedDoor reads its doors, applyServerUse its word on the bottle, and
+ * retireSoloDoors clears the doors a save kept from before.
  */
 
 export const DOOR_DRINK = 'potion_chris';
@@ -71,7 +76,10 @@ function normalizeTarget(t) {
   return { tsid: t.tsid, x: Math.round(num(t.x)), y: Math.round(num(t.y)) };
 }
 
-/** Saved state: { active, seq, portals: { id: { tsid, x, y, createdAt, deleteAt, target } }, bottleUses }. */
+/**
+ * Saved state: { active, seq, portals: { id: { tsid, x, y, createdAt, deleteAt, target } }, bottleUses, retired }.
+ * retired (#1053): how many of the save's own doors were cleared when doors became the world's online.
+ */
 export function normalizePortalGroup(seed = {}) {
   const s = seed && typeof seed === 'object' ? seed : {};
   const portals = {};
@@ -94,7 +102,60 @@ export function normalizePortalGroup(seed = {}) {
     seq: Math.max(0, Math.floor(num(s.seq))),
     portals,
     bottleUses: uses >= 1 && uses <= DOOR_DRINK_USES ? uses : DOOR_DRINK_USES,
+    ...(num(s.retired) > 0 ? { retired: Math.floor(num(s.retired)) } : {}),
   };
+}
+
+/**
+ * #1053: a door the realtime server sent (portals.go: {id, x, y, target: {street, x, y}}) as this
+ * module's portal ({ id 's<n>', x, y, target: { tsid, x, y } | null }), or null.
+ */
+export function sharedDoor(d) {
+  if (!d || typeof d !== 'object') return null;
+  const n = Number(d.id);
+  if (!Number.isInteger(n) || n <= 0) return null;
+  const t = d.target && typeof d.target === 'object' ? normalizeTarget({ tsid: d.target.street, x: d.target.x, y: d.target.y }) : null;
+  return { id: `s${n}`, x: Math.round(num(d.x)), y: Math.round(num(d.y)), target: t };
+}
+
+/**
+ * #1053: online, the doors a save kept from before doors were shared lead nowhere anyone else can
+ * see; they are cleared once (the bottle's pours and seq stay). Returns how many went; `retired`
+ * keeps the count.
+ */
+export function retireSoloDoors(group) {
+  const n = Object.keys(group?.portals || {}).length;
+  if (!n && !group?.active) return 0;
+  group.portals = {};
+  group.active = null;
+  if (n) group.retired = (Number(group.retired) || 0) + n;
+  return n;
+}
+
+/**
+ * #1053: the bottle after the server agreed to a pour. `use` is the site's ledger's word
+ * (objects_uses.go useView: { op, c, left, spent }): the pours left in the open bottle, or spent (it
+ * left the ledger, and the next is full). Without it (a server with no ledger) one pour comes off
+ * `before`, the bottle's pours when the pour began. Mutates inv and group.bottleUses; returns
+ * { consumed }.
+ */
+export function applyServerUse(group, inv, use, before = DOOR_DRINK_USES) {
+  let consumed = false;
+  if (use && typeof use === 'object') {
+    if (use.spent) {
+      consumed = true;
+      group.bottleUses = DOOR_DRINK_USES;
+    } else {
+      const left = Math.floor(Number(use.left));
+      group.bottleUses = Number.isFinite(left) && left >= 1 && left <= DOOR_DRINK_USES ? left : DOOR_DRINK_USES;
+    }
+  } else {
+    const left = Math.floor(Number(before) || DOOR_DRINK_USES) - 1;
+    consumed = left <= 0;
+    group.bottleUses = consumed ? DOOR_DRINK_USES : left;
+  }
+  if (consumed && (Number(inv?.[DOOR_DRINK]) || 0) >= 1) inv[DOOR_DRINK] -= 1;
+  return { consumed };
 }
 
 /**

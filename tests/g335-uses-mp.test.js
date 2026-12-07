@@ -155,6 +155,8 @@ describe('jars and bottles on shared trees are the ledger\'s (LedgerUse)', { ski
       potion_avatar_small: [5, 'potions', 'uses'],
       potion_rainbow_juice: [1, 'potions', 'uses'],
       potion_alphabet_sauce: [1, 'potions', 'uses'],
+      // #1053: the Door Drink's pours, one number (door-drink-feature.js bottleUses).
+      potion_chris: [3, 'door-drink', 'bottleUses', true],
     });
     assert.deepEqual(php('step', [1, null, null, 1]), { ok: true, left: 0, spent: true }, 'a one-pour bottle is spent by its pour');
     assert.equal(php('savedLeft', [save({}, { 'master-garden': { uses: { potion_garden_harvest: 3 } } }), 'potion_garden_harvest']), 3, 'an older save keeps a bottle\'s pours in master-garden\'s slice');
