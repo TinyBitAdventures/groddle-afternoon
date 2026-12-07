@@ -11,7 +11,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GENTLE_ISLAND, ISLAND_BOXES, exitBoxAction, inHitBox, normalizeNewxpSave } from '../public/js/newxp.js?v=0fb0847b';
+import { GENTLE_ISLAND, ISLAND_BOXES, exitBoxAction, inHitBox, normalizeNewxpSave } from '../public/js/newxp.js?v=865784b9';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -28,10 +28,16 @@ describe('the exit box goes for everyone (newbie_island.js hitBox 24-29)', () =>
       { status: 'done', stage: 'done', island: 'exited' },
       { status: 'skipped' },
       { status: 'off' },
-      { status: 'active', stage: 'island', island: 'quest_given' },
+      { status: 'paused', stage: 'island', island: 'quest_given' },
       { status: 'active', stage: 'island', island: 'exited' },
     ]) assert.equal(exitBoxAction(normalizeNewxpSave(seed)), 'teleport', JSON.stringify(seed));
     assert.equal(exitBoxAction(null), 'teleport');
+  });
+
+  it('tutleak: an island step before the leave is held at the box, never taken off the island', () => {
+    for (const island of ['arrive', 'quest_given', 'bags_done', 'go_home', 'home_done']) {
+      assert.equal(exitBoxAction(normalizeNewxpSave({ status: 'active', stage: 'island', island })), 'held', island);
+    }
   });
 
   it('the box is the street\'s own, and the reported spot is in it', () => {
@@ -57,7 +63,9 @@ describe('the exit box goes for everyone (newbie_island.js hitBox 24-29)', () =>
 describe('newxp-feature wiring', () => {
   it('the feature tests the box every tick, before the tutorial-only guard', () => {
     assert.match(feature, /exitBoxTick\(engine\);\s*leaveFlagTick\(engine, now\);\s*if \(!active\(\)\) \{\s*publish\(engine, now\);\s*return;/);
-    assert.match(feature, /function exitBoxTick\(engine\) \{[\s\S]{0,200}exitBoxAction\(save\) !== 'teleport'\) return;[\s\S]{0,200}inHitBox\(box, p\.x, p\.y\)/);
+    assert.match(feature, /function exitBoxTick\(engine\) \{[\s\S]{0,200}const action = exitBoxAction\(save\);[\s\S]{0,600}if \(action !== 'teleport'\) return;[\s\S]{0,200}inHitBox\(box, p\.x, p\.y\)/);
+    // tutleak: held, pushed back out of the box with what to finish first.
+    assert.match(feature, /if \(action === 'held'\) \{[\s\S]{0,300}place\(p\.x - 150, p\.y\);[\s\S]{0,200}tutorialHoldLine\(save\)/);
   });
 
   it('it takes the same open-road exit pick as the tutorial, and leaves the save alone', () => {

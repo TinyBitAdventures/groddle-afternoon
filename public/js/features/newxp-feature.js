@@ -141,11 +141,13 @@ import {
   vogPages,
   tutorialNameDefault,
   TUTORIAL_NAME_MAX,
-  homeTripOpen,
   HOME_TRIP_REFUSED,
   islandPauseDue,
   pauseOffIsland,
-} from '../newxp.js?v=0fb0847b';
+  tutorialHold as tutorialHoldRule,
+  tutorialHoldLine,
+  tutorialPlace,
+} from '../newxp.js?v=865784b9';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -154,8 +156,8 @@ import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=cc65fda1';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=8ffcda56';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=2f756580';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=f5973d8e';
+import { assignQuest, completeQuest } from '../quests.js?v=40c5e9fd';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=fb039185';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -166,15 +168,15 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=2ede68c6';
-import { getQuestCatalog } from '../content-catalogs.js?v=dc0caf9e';
+} from '../newxp-replay.js?v=00696a3e';
+import { getQuestCatalog } from '../content-catalogs.js?v=973cb4b1';
 import { locationEventsApi } from './location-events-feature.js?v=fa425b21';
 import * as kit from '../quest-rooms/kit.js?v=fb930d56';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
 import { upgradeSource } from '../sprite-hires.js?v=9b63d6bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c73237b5';
-import { HOME_MACHINE } from '../home-ticket.js?v=e362d162';
+import { HOME_MACHINE } from '../home-ticket.js?v=3b076d8a';
 import { createAnimalState } from '../animals.js?v=ad49479b';
 import {
   AK_ANIMALS,
@@ -3119,12 +3121,27 @@ let exitBoxBusy = false;
  * newbie_island.js hitBox gentle_island_exit (24-29): the box at the end of Gentle Island Exit, under
  * the down arrow, sends anyone in it to a newxp exit (player.js teleportHome 2041-2045), whether or not
  * the tutorial is running. The tutorial's last step goes through leaveIsland (islandTick); everyone
- * else is just taken off the island, the save left as it is (G1319: off the island the travel gate
- * refuses nothing, so a save still on an earlier island step walks on from the exit street).
+ * else is just taken off the island, the save left as it is. tutleak: an island step before the
+ * leave is pushed back out of the box with what to finish first (exitBoxAction 'held').
  */
+let exitHeldAt = 0;
 function exitBoxTick(engine) {
   const box = ISLAND_BOXES.gentle_island_exit;
-  if (exitBoxBusy || engine.streetTsid !== box.tsid || exitBoxAction(save) !== 'teleport') return;
+  if (exitBoxBusy || engine.streetTsid !== box.tsid) return;
+  const action = exitBoxAction(save);
+  if (action === 'held') {
+    // tutleak: back out of the box with what to finish first, once per bump (as street4_check).
+    const p = P();
+    if (!p || !inHitBox(box, p.x, p.y)) return;
+    place(p.x - 150, p.y);
+    const now = Date.now();
+    if (now - exitHeldAt > 4000) {
+      exitHeldAt = now;
+      engine.toast?.(tutorialHoldLine(save), 4000);
+    }
+    return;
+  }
+  if (action !== 'teleport') return;
   const p = P();
   if (!p || !inHitBox(box, p.x, p.y) || islandBusy || engine.busy?.()) return;
   exitBoxBusy = true;
@@ -4548,23 +4565,32 @@ export const newxpFeature = {
     // step: inc_houses.js houses_visit 1027-1032 refused a non-owner visit while !has_done_intro or
     // leave_gentle_island was todo, with error newxp_us (952-953, the site's own TEXT_NEWXP_US).
     if (meta?.visit) return { ok: false, msg: VISIT_REFUSED };
-    return pendingStage || !homeTripOpen(save) ? { ok: false, msg: HOME_TRIP_REFUSED } : null;
+    if (pendingStage) return { ok: false, msg: HOME_TRIP_REFUSED };
+    // tutleak: home is one of the tutorial's places from the house stage and the island's go-home
+    // step on (js/newxp.js tutorialPlace); before then the line says what to finish first.
+    return tutorialPlace(save, HOME_STREET_TSID) ? null : { ok: false, msg: tutorialHoldLine(save, { home: true }) };
   },
 
+  /**
+   * tutleak: the one rule every street change goes through (js/newxp.js tutorialHold): from one of
+   * the tutorial's places only to another. Here for the trips a feature or the game asks about
+   * first (the Map, signposts, doors, follow, a party, teleports); game.js tutorialHoldFor asks the
+   * same rule (tutorialHold below) as the street or home loads, whatever began the trip.
+   */
   travelGate(tsid, engine, meta = {}) {
     if (!active()) return null;
-    // The Home Street Ticket's trip (game.js homeTicketHost gate) follows the same rule.
-    if (meta?.via === 'home') return homeTripOpen(save) ? null : { ok: false, msg: HOME_TRIP_REFUSED };
+    // The Home Street Ticket's trip (game.js homeTicketHost gate) follows the home rule.
+    if (meta?.via === 'home') return newxpFeature.homeTripGate(engine);
     // Multiplayer has no Skip (G334), so only solo is told about it.
     if (inTutorialScene(engine)) return { ok: false, msg: engine?.mode === 'multiplayer' ? 'Follow the tutorial for now.' : 'Follow the tutorial (or skip it from the Tutorial card).' };
-    // G1319: the island stage holds a player on Gentle Island only while they stand on it. Glitch
-    // refused no trip between ordinary streets; the island held you by its own shape (the street4_check
-    // push, newbie_island.js 9-22) and the first ordinary street flagged the leave (location.js
-    // 686-688). A player already off the island (the exit box before the leave, Back to world) was
-    // refused every road here and stranded.
-    const onIsland = GENTLE_ISLAND_TSIDS.includes(engine?.streetTsid);
-    if (save.stage === 'island' && save.island !== 'exited' && !GENTLE_ISLAND_TSIDS.includes(tsid) && onIsland) return { ok: false, msg: 'You can\'t do that yet' };
-    return null;
+    // G1319: a player already off the tutorial's places is refused nothing (the rule's `from`).
+    return tutorialHoldRule(save, { from: engine?.streetTsid, to: tsid });
+  },
+
+  /** tutleak: game.js tutorialHoldFor, as a street or a home starts to load (null: go). */
+  tutorialHold(tsid, engine) {
+    if (!active()) return null;
+    return tutorialHoldRule(save, { from: engine?.streetTsid, to: tsid });
   },
 
   /** G1319: Back to world from home leads back to Gentle Island while the island stage runs (islandHomeReturn). */

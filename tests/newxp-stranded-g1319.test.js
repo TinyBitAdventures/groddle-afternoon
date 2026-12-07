@@ -17,8 +17,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GENTLE_ISLAND, GENTLE_ISLAND_TSIDS, exitBoxAction, islandHomeReturn } from '../public/js/newxp.js?v=0fb0847b';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ac14c2a5';
+import { GENTLE_ISLAND, GENTLE_ISLAND_TSIDS, exitBoxAction, islandHomeReturn, tutorialHoldLine } from '../public/js/newxp.js?v=865784b9';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=03c9bc91';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BASEMENT = 'GDONEDVHC4030KF';
@@ -41,9 +41,9 @@ describe('G1319: no player is stranded off Gentle Island by the tutorial', () =>
     }
   });
 
-  it('the exit box before the leave takes a player off the island, and from there every road is open', () => {
+  it('tutleak: the exit box before the leave holds the player on the island; a player already off it walks on', () => {
     __newxpTest.save = { status: 'active', stage: 'island', island: 'go_home' };
-    assert.equal(exitBoxAction(__newxpTest.save), 'teleport');
+    assert.equal(exitBoxAction(__newxpTest.save), 'held');
     assert.equal(newxpFeature.travelGate(HECHEY, engineOn('GLI32G3NUTD100I'), { via: 'signpost' }), null);
   });
 
@@ -51,7 +51,7 @@ describe('G1319: no player is stranded off Gentle Island by the tutorial', () =>
     for (const island of STEPS) {
       __newxpTest.save = { status: 'active', stage: 'island', island };
       for (const from of GENTLE_ISLAND_TSIDS) {
-        assert.deepEqual(newxpFeature.travelGate(LOBBY, engineOn(from), { via: 'door' }), { ok: false, msg: "You can't do that yet" }, `${island} ${from}`);
+        assert.deepEqual(newxpFeature.travelGate(LOBBY, engineOn(from), { via: 'door' }), { ok: false, msg: tutorialHoldLine(__newxpTest.save) }, `${island} ${from}`);
         assert.equal(newxpFeature.travelGate(GENTLE_ISLAND.progress_way, engineOn(from), { via: 'signpost' }), null);
       }
     }

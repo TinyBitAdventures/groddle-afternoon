@@ -13,15 +13,16 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen } from '../public/js/newxp.js?v=0fb0847b';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=ac14c2a5';
+import { GENTLE_ISLAND, HOME_TRIP_REFUSED, ISLAND_STEPS, homeTripOpen, tutorialHoldLine } from '../public/js/newxp.js?v=865784b9';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=03c9bc91';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { FEATURES } from '../public/js/features/index.js?v=6975147d';
+import { FEATURES } from '../public/js/features/index.js?v=7969bf3a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');
 const engineOn = (streetTsid) => ({ streetTsid, inScene: () => false, mode: 'multiplayer' });
-const REFUSED = { ok: false, msg: HOME_TRIP_REFUSED };
+// tutleak: the refusal says what to finish first (js/newxp.js tutorialHoldLine).
+const REFUSED = { ok: false, msg: tutorialHoldLine({ status: 'active', stage: 'island', island: 'arrive' }, { home: true }) };
 
 describe('#770 no trip home before the tutorial sends you there', () => {
   afterEach(() => { __newxpTest.save = { status: 'off' }; });
@@ -33,6 +34,7 @@ describe('#770 no trip home before the tutorial sends you there', () => {
     for (const status of ['done', 'skipped', 'off']) assert.equal(homeTripOpen({ status, stage: 'island', island: 'arrive' }), true, status);
     assert.ok(ISLAND_STEPS.indexOf('bags_done') < ISLAND_STEPS.indexOf('go_home'));
     assert.doesNotMatch(HOME_TRIP_REFUSED, /—/);
+    assert.equal(REFUSED.msg, "You can't go home yet. Buy your two bags on Progress Way first.");
   });
 
   it('on Gentle Island in its first step the trip home the game asks about is refused, with a plain line', () => {

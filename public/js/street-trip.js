@@ -51,6 +51,20 @@ export class TripFailed extends Error {
 }
 
 /**
+ * tutleak: a trip the tutorial refuses (game.js tutorialHoldFor, js/newxp.js tutorialHold). Thrown
+ * before anything has changed, after the player has been told (`said`): never tried again or put
+ * back (tripWithRetry passes it on), and engine.enter answers false as for any trip that did not go.
+ */
+export class TripHeld extends Error {
+  constructor(msg) {
+    super(`Trip held: ${msg || 'the tutorial'}`);
+    this.name = 'TripHeld';
+    this.held = true;
+    this.said = true;
+  }
+}
+
+/**
  * Runs a trip's load under the contract. `load(attempt)` builds the new street (throws on a failed
  * fetch); `snapshot()` notes where you are before it; `undo()` puts back what the caller changed
  * before the trip; `changed(snap)` says whether a failed load had begun replacing that place;
@@ -66,6 +80,8 @@ export async function tripWithRetry({ load, snapshot, undo, changed, restore, sa
     try {
       return await load(attempt);
     } catch (err) {
+      // tutleak: a held trip changed nothing and was said; it is not a failure to try again.
+      if (err?.held) throw err;
       last = err;
       warn?.(err, attempt);
     }
