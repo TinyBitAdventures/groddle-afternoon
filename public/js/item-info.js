@@ -160,8 +160,9 @@ export function useHtml(use, { bonusImg = 0 } = {}) {
 /**
  * The card for one item class. Everything about the remake comes in through `src`:
  *   desc, baseCost, stackMax (catalog), extras (item-info.json rows), ctx (guards),
- *   wear (a tool's capacity), growSec (a seed's time to grow here), use, bonusImg.
- * Returns { body, warnings, tips, rows: [{ kind, html }] }.
+ *   wear (a tool's capacity), growSec (a seed's time to grow here), use, bonusImg, opens (a door
+ *   key's "Opens:" line, js/door-key-opens.js, shown after the description; ours, #1040).
+ * Returns { body, opens, warnings, tips, rows: [{ kind, html }] }.
  */
 export function itemInfoCard(cls, src = {}) {
   const catalog = src.catalog || null;
@@ -178,7 +179,7 @@ export function itemInfoCard(cls, src = {}) {
   if (grow) rows.push({ kind: 'grow_time', html: grow });
   const use = useHtml(src.use, { bonusImg: src.bonusImg });
   if (use) rows.push({ kind: 'use', html: use });
-  return { body, warnings, tips, rows };
+  return { body, opens: String(src.opens || '').trim(), warnings, tips, rows };
 }
 
 /**

@@ -421,6 +421,9 @@
   "public/js/door-drink.js": {
     "ours: // #845 (ours, Austin 2026-11-30): the line after Glitch's": "door-drink-link-hint"
   },
+  "public/js/door-key-opens.js": {
+    "ours: * \"a hidden door\". Ours: Glitch's key descriptions never said which": "key-opens-hint"
+  },
   "public/js/door-key-spawns.js": {
     "ours: words name. Where the words give no spot (`at: 'ours'`) the key lies near the door or": "door-key-spots"
   },
@@ -1248,7 +1251,8 @@
   "public/js/item-info.js": {
     "ours: * - the use row (ours, report #812 and the Ideas thread \"Energy/mood": "get-info-use-row",
     "ours: // Ours (Austin 2026-11-30): a vector \"i\" for the": "info-icon-svg",
-    "ours: classProps): the tooltip left it out; ours.": "get-info-use-row"
+    "ours: classProps): the tooltip left it out; ours.": "get-info-use-row",
+    "ours: shown after the description; ours,": "key-opens-hint"
   },
   "public/js/item-transforms.js": {
     "ours: pc) (cheese_very_stinky.js 333) said nothing; our own": "ours-item-transforms"

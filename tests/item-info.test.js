@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { formatInfoTime, guardHolds, itemInfoCard, trophyInfoCard, useHtml } from '../public/js/item-info.js?v=cd44ac6e';
+import { formatInfoTime, guardHolds, itemInfoCard, trophyInfoCard, useHtml } from '../public/js/item-info.js?v=d42db8f4';
 import { slotFitHtml } from '../public/js/pack-slots.js?v=9add268f';
 import { ITEM_CATALOG, getItemUseInfo } from '../public/js/inventory.js?v=3be7988a';
 import { TOOL_CONDITION_CATALOG } from '../public/js/tools.js?v=4fd24b95';

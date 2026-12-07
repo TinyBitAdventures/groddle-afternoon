@@ -151,6 +151,7 @@ import { patchesFeature } from './patches-feature.js?v=b8f8a195';
 import { homesFeature } from './homes-feature.js?v=6c71b2ad';
 import { streetTreeIndex } from './tree-death-feature.js?v=df69c0cc';
 import { questRoomConverse } from './quest-instances-feature.js?v=0abc8778';
+import { doorKeyOpensShort } from '../door-key-opens.js?v=4b86299e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy } from '../copy-charges.js?v=dc3ee738';
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=4fd24b95';
@@ -1492,7 +1493,8 @@ function runPotionVerb(classTsid, verbId, engine, copy) {
       title: def.name,
       kicker: 'Quaff',
       text: def.tooltip,
-      choices: [...keys.map((k) => ({ label: labelOf(k), value: k })), { label: 'Cancel', value: 'cancel', cancel: true }],
+      // #1040: under each key, what it opens (js/door-key-opens.js), so a player knows which key to trade.
+      choices: [...keys.map((k) => ({ label: labelOf(k), value: k, hint: doorKeyOpensShort(k) })), { label: 'Cancel', value: 'cancel', cancel: true }],
     }).then((key) => {
       if (key && key !== 'cancel' && key !== 'ok') usePotionNow(engine, classTsid, { key, copy });
     });

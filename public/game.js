@@ -1253,6 +1253,7 @@ import { createItemInfoWindow } from './js/ui/item-info-window.js?v=f6c05883';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=cd44ac6e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
 import { examineTrophy } from './js/features/trophy-info-feature.js?v=068e70c7';
+import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
 import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } from './js/home-screen-tip.js?v=f2287991';
@@ -2077,6 +2078,8 @@ function itemInfoCardFor(cls, extras = itemInfoExtras || {}) {
     growSec: seed ? Math.round((seed.grow1Ms + seed.grow2Ms) / 1000) : 0,
     use,
     bonusImg,
+    // #1040: a door key says which doors it opens, after Glitch's own description.
+    opens: doorKeyOpensText(cls),
   });
 }
 
@@ -6633,6 +6636,8 @@ function renderPackPopover(classTsid, anchor = null) {
   if (pop.hidden) closeWorldMenusForPack();
   pop.hidden = false;
   pop.dataset.vmDefault = plainWords(slot.desc || 'A thing from Ur.');
+  // #1040: a door key's short "Opens:" line under its description (the whole line is in Get Info).
+  const keyOpens = doorKeyOpensShort(classTsid);
   pop.dataset.vmLevel = level === 'sub' ? `sub:${subVerb.id}` : level === 'count' ? `count:${countVerb.id}` : level;
   // ENCYC: the card's "In the Encyclopedia" when the item has a page (GetInfoDialog.as 142-163: "See in Encyclopedia").
   const markup = `
@@ -6650,6 +6655,7 @@ function renderPackPopover(classTsid, anchor = null) {
     ${dropPrompt}
     ${countPrompt}
     <p class="vm-detail pack-pop-desc" aria-live="polite">${escapeHtml(plainWords(slot.desc || 'A thing from Ur.'))}</p>
+    ${keyOpens ? `<p class="pack-pop-opens" data-key-opens>${escapeHtml(keyOpens)}</p>` : ''}
     ${encyclopedia.linkMarkup(encyclopediaItemSubject(classTsid), 'pack-pop-ency')}`;
   // updateHud redraws an open popover on every HUD change (buff timers, energy): rebuilding
   // the same markup swaps the buttons under the pointer and their hover blinks. Same content,
