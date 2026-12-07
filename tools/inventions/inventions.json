@@ -11926,7 +11926,7 @@
   },
   {
    "id": "birthday-party-room",
-   "title": "The birthday party room: the Interrogation room's shell with a long table, cakes, candles, lights, a rug and a plank-sign banner, kept dark",
+   "title": "The birthday party room: the Interrogation room's shell with a long table, a whole cake, candles, lights, a rug and a plank-sign banner, kept dark",
    "kind": "placement",
    "status": "kept",
    "where": [
@@ -11943,8 +11943,77 @@
      "symbol": "prepareStreet"
     }
    ],
-   "why": "Ours, from Tiny Speck art only: hub 67's Interrogation staff room shell (js/interrogation-room.js) with kukubee2.swf k04_table_03, k04_cake_01, k04_candlestick_01, k04_candle_01; bldg_int_apt.swf apartment_hall_lightbulb and apartment_rug_red; groddle1.swf hanging_lightbulb and groddle_sign_blank_plank (the banner, the sign's own text style at size 30); firebog.swf lantern; bldg_int_bhall.swf door and light ray. A deep plum dark with warm pools of light is ours. Glitch had no balloons, streamers, party hats or birthday cake items, so there are none.",
+   "why": "Ours, from Tiny Speck art only: hub 67's Interrogation staff room shell (js/interrogation-room.js) with kukubee2.swf k04_table_03, k04_candlestick_01, k04_candle_01; kukubee.swf k01_chocolatecake_01 (the whole cake, a location deco no archived street places, drawn by the feature; tools/room-art/build.py birthday_party); bldg_int_apt.swf apartment_hall_lightbulb and apartment_rug_red; groddle1.swf hanging_lightbulb and groddle_sign_blank_plank (the banner, the sign's own text style at size 30); firebog.swf lantern; bldg_int_bhall.swf door and light ray. A deep plum dark with warm pools of light is ours. Glitch had no balloons, streamers, party hats or birthday cake items, so there are none; the cake is Tiny Speck's one whole cake deco.",
    "ruling": "Austin 2026-12-07 (bdayparty lane): asked for a birthday party room an administrator runs for a player, then: capture every player online and anyone who signs in (not the tutorial), leave any time with no way back, everyone returned at the end; then 10 minutes by default with 5, 15 or 30 from the console; then 'In the real event I'd like just people'",
+   "rows": []
+  },
+  {
+   "id": "birthday-party-cake",
+   "title": "The birthday cake: one slice per guest, once, a Pumpkin Pie each, the whole cake cut down in six stages as slices go",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/birthday-party.js",
+     "symbol": "BDAY_CAKE"
+    },
+    {
+     "file": "public/js/birthday-party.js",
+     "symbol": "cakeStage"
+    },
+    {
+     "file": "public/js/features/birthday-party-feature.js",
+     "symbol": "spawnCake"
+    }
+   ],
+   "why": "Glitch had no cake to eat and no shared table food (its one whole cake, kukubee.swf k01_chocolatecake_01, is a location deco). Ours: the deco stands whole in the middle of the party table and is masked from the right in six stages as slices go; every guest takes one slice, once (the realtime server's birthday.go asks the site's ledger, AdminBirthday.php event-cake, for one Pumpkin Pie: an existing item with its own Full of Pie buff, +20 mood and +20 energy), cut for everyone who came and never fewer than 12. The flying slice is the street set's plated k04_cake_01. The solo preview's stand-in guests take theirs one by one.",
+   "ruling": "Austin 2026-12-07 (bdayfun lane): 'A cake on the table where each guest takes one slice, once, through the ledger, the cake visibly shrinking in stages'; 'a House Radio any guest can start, stop and pick from the Vine Radio's list, everyone in the room hearing the same, a short per-guest cooldown, the birthday player and admins can lock it'; 'guests can take snaps in the party room, the place named as the party, saved to the album like any snap'",
+   "rows": []
+  },
+  {
+   "id": "birthday-party-radio",
+   "title": "The birthday party's House Radio: any guest starts, stops and picks it for the whole room, a 10 s wait between a guest's changes, the birthday Glitch and administrators lock it",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/vine-radio-feature.js",
+     "symbol": "partyVerbs"
+    },
+    {
+     "file": "public/js/birthday-party.js",
+     "symbol": "mayTune"
+    },
+    {
+     "file": "public/js/features/birthday-party-feature.js",
+     "symbol": "setPartyRadio"
+    }
+   ],
+   "why": "Glitch's radios were their owner's (the remake's Vine Radio and House Radio, themselves additions); nothing played one tune for a room of players. Ours: the House Radio's art stands in the party room; any guest picks a region's library or a theme track from the Vine Radio's own list (no medley, no Play where I am), the realtime server keeps it for the room with the pick's start time so every page plays from the same point at full level; a guest waits 10 s between changes; the birthday Glitch (by name) or an administrator (the realtime ticket's adm claim) locks it.",
+   "ruling": "Austin 2026-12-07 (bdayfun lane): 'A cake on the table where each guest takes one slice, once, through the ledger, the cake visibly shrinking in stages'; 'a House Radio any guest can start, stop and pick from the Vine Radio's list, everyone in the room hearing the same, a short per-guest cooldown, the birthday player and admins can lock it'; 'guests can take snaps in the party room, the place named as the party, saved to the album like any snap'",
+   "rows": []
+  },
+  {
+   "id": "birthday-party-snaps",
+   "title": "Snaps at the birthday party: Camera Mode works in the room and the Snap is named for the party",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/birthday-party-feature.js",
+     "symbol": "cameraHoldAllowed"
+    },
+    {
+     "file": "public/js/features/birthday-party-feature.js",
+     "symbol": "snapPlaceHere"
+    },
+    {
+     "file": "public/js/instance-holds.js",
+     "symbol": "PLACE_HOLDS"
+    }
+   ],
+   "why": "Glitch's Camera Mode worked anywhere a location allowed it; the party room is ours, and its hold kept the camera out. Ours: the birthday hold is a place hold (like a Party Space: not busy) and the camera allows it; the site names the Snap's place from the event it runs (Snaps.php place, groddle_snaps.place: \"Flask's birthday party\"), never the page's word, shown in the album where a street would be.",
+   "ruling": "Austin 2026-12-07 (bdayfun lane): 'A cake on the table where each guest takes one slice, once, through the ledger, the cake visibly shrinking in stages'; 'a House Radio any guest can start, stop and pick from the Vine Radio's list, everyone in the room hearing the same, a short per-guest cooldown, the birthday player and admins can lock it'; 'guests can take snaps in the party room, the place named as the party, saved to the album like any snap'",
    "rows": []
   },
   {

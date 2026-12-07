@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed, autoplaySteps } from '../public/js/features/birthday-party-feature.js?v=09286fbf';
-import { BDAY_TSID } from '../public/js/birthday-party.js?v=cc70ce2d';
+import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed, autoplaySteps } from '../public/js/features/birthday-party-feature.js?v=f2968cf5';
+import { BDAY_TSID } from '../public/js/birthday-party.js?v=4602ce6a';
 
 const STREET = 'PARTY_00000000000000AB';
 
@@ -175,4 +175,104 @@ test('QA autoplay declares its steps (js/autoplay-log.js): each gift, the refuse
   const event = { gifts: [{ c: 'pumpkin_pie', n: 1 }, { c: 'birch_candy', n: 2 }] };
   assert.deepEqual(autoplaySteps('gift', event), ['gift:pumpkin_pie', 'gift:birch_candy', 'again']);
   assert.deepEqual(autoplaySteps('leave', event), ['gift:pumpkin_pie', 'gift:birch_candy', 'again', 'leave', 'noreentry']);
+  assert.deepEqual(autoplaySteps('cake', event), ['slice', 'slice-again', 'radio-on', 'radio-slow', 'radio-off']);
+});
+
+test('online cake: the page only asks; the slice is the server\'s, once, and the room sees the cake go', () => {
+  reset();
+  const client = shared;
+  const engine = fakeEngine({ client });
+  F.onTick(16, Date.now(), engine);
+  client.fire('msg:bday_event', { t: 'bday_event', event: view({ cake: { c: 'pumpkin_pie', slices: 12, left: 12 } }), capture: false, left: false, taken: [], why: 'connect' });
+  assert.deepEqual(birthdayEvent().cake, { slices: 12, left: 12, mine: false });
+  const cake = { classId: 'bday_cake' };
+  const verb = F.verbsFor(cake, engine)[0];
+  assert.equal(verb.id, 'slice');
+  assert.equal(verb.enabled, true);
+  F.runVerb(cake, 'slice', engine);
+  assert.deepEqual(client.sent.at(-1), ['bday_cake', {}]);
+  assert.equal(birthdayEvent().cake.mine, false, 'nothing eaten on the page\'s word');
+  // Another guest's slice: one fewer left for everyone.
+  client.fire('msg:bday_event', { t: 'bday_event', event: view({ cake: { c: 'pumpkin_pie', slices: 12, left: 11 } }), capture: false, left: false, taken: [], why: 'cake' });
+  assert.equal(birthdayEvent().cake.left, 11);
+  assert.equal(engine.data.bdayCake, '11/12:6');
+  // The server's grant for mine.
+  client.fire('msg:bday_event', { t: 'bday_event', event: view({ cake: { c: 'pumpkin_pie', slices: 12, left: 10 } }), capture: false, left: false, taken: [], slice: true, why: 'cake' });
+  assert.equal(birthdayEvent().cake.mine, true);
+  assert.equal(engine.data.bdayCake, '10/12:5+mine');
+  const again = F.verbsFor(cake, engine)[0];
+  assert.equal(again.enabled, false);
+  client.sent.length = 0;
+  F.runVerb(cake, 'slice', engine);
+  assert.equal(client.sent.length, 0, 'a second slice is not even asked for');
+});
+
+test('online radio: any guest asks, the room\'s state is the server\'s; only keepers lock', () => {
+  reset();
+  const client = shared;
+  const engine = fakeEngine({ client });
+  F.onTick(16, Date.now(), engine);
+  client.fire('msg:bday_event', { t: 'bday_event', event: view({ radio: { on: false, pick: '', locked: false } }), capture: false, left: false, taken: [], why: 'connect' });
+  engine.streetTsid = BDAY_TSID;
+  const r = F.partyRadio(engine, { tsid: BDAY_TSID });
+  assert.equal(r.mode, 'party');
+  assert.equal(r.state.on, false);
+  assert.equal(r.keeper, false);
+  assert.equal(r.may, true);
+  assert.equal(F.partyRadio(engine, { tsid: 'GLI2V0UN7RD1T2J' }), null, 'only in the party room');
+  assert.equal(F.partyRadioSet({ on: true, pick: 'region:58' }, engine), true);
+  assert.deepEqual(client.sent.at(-1), ['bday_radio', { on: true, pick: 'region:58' }]);
+  assert.equal(birthdayEvent().radio.on, false, 'nothing plays on the page\'s word');
+  assert.equal(F.partyRadioSet({ on: false }, engine), null, 'a guest waits between changes');
+  // The server answers the room.
+  client.fire('msg:bday_radio', { t: 'bday_radio', radio: { on: true, pick: 'region:58', by: 'Amp', at: 1000, now: 3000, locked: false } });
+  const on = F.partyRadio(engine, { tsid: BDAY_TSID });
+  assert.equal(on.state.on, true);
+  assert.equal(on.state.pick, 'region:58');
+  assert.ok(on.seek >= 2 && on.seek < 3, `seek ${on.seek}`);
+  assert.equal(engine.data.bdayRadio, 'on:region:58');
+  // A guest may not lock it.
+  client.sent.length = 0;
+  assert.equal(F.partyRadioLock(true, engine), null);
+  assert.equal(client.sent.length, 0);
+  // Locked by the birthday Glitch: a guest's menu says so.
+  client.fire('msg:bday_radio', { t: 'bday_radio', radio: { on: true, pick: 'region:58', by: 'Flask', at: 1000, now: 9000, locked: true, locked_by: 'Flask' } });
+  assert.equal(F.partyRadio(engine, { tsid: BDAY_TSID }).may, false);
+  // The birthday Glitch (may_lock from the server) locks and unlocks.
+  client.fire('msg:bday_event', { t: 'bday_event', event: view({ radio: { on: true, pick: 'region:58', at: 1000, now: 9000, locked: true, locked_by: 'Flask' } }), capture: false, left: false, taken: [], may_lock: true, why: 'connect' });
+  const keeper = F.partyRadio(engine, { tsid: BDAY_TSID });
+  assert.equal(keeper.keeper, true);
+  assert.equal(keeper.may, true);
+  assert.equal(F.partyRadioLock(false, engine), true);
+  assert.deepEqual(client.sent.at(-1), ['bday_radio_lock', { locked: false }]);
+  client.fire('msg:bday_radio_refused', { t: 'bday_radio_refused', why: 'locked', text: 'Flask locked the radio.' });
+  assert.equal(engine.toasts.at(-1), 'Flask locked the radio.');
+});
+
+test('the party room: Camera Mode works through its hold, and a Snap is named for the party', () => {
+  reset();
+  const client = shared;
+  const engine = fakeEngine({ client });
+  F.onTick(16, Date.now(), engine);
+  client.fire('msg:bday_event', { t: 'bday_event', event: view(), capture: false, left: false, taken: [], why: 'connect' });
+  assert.equal(F.cameraHoldAllowed(engine), null, 'not outside the room');
+  engine.streetTsid = BDAY_TSID;
+  engine.instanceHold = 'birthday';
+  assert.equal(F.cameraHoldAllowed(engine), true);
+  engine.instanceHold = 'it_game';
+  assert.equal(F.cameraHoldAllowed(engine), null, 'another hold still holds');
+  assert.deepEqual(F.snapPlaceHere(engine), { place: 'birthday', label: "Flask's birthday party" });
+});
+
+test('online radio: a page that kept an old view (its save) plays what the server says on connect', () => {
+  reset();
+  const client = shared;
+  const engine = fakeEngine({ client });
+  F.onTick(16, Date.now(), engine);
+  // The save's copy of the event, from before the radio went on.
+  F.restore({ event: { name: 'Flask', message: 'hi', gifts: [{ c: 'pumpkin_pie', n: 1 }], startedAt: Date.now() - 60_000, expiresAt: Date.now() + 600_000, radio: { on: false }, mp: { id: 'ab', street: STREET } } });
+  client.fire('msg:bday_event', { t: 'bday_event', event: view({ radio: { on: true, pick: 'region:58', by: 'Amp', at: 1000, now: 5000, locked: true, locked_by: 'Flask' } }), capture: true, left: false, taken: [], why: 'connect' });
+  assert.equal(birthdayEvent().radio.on, true);
+  assert.equal(birthdayEvent().radio.locked, true);
+  assert.equal(engine.data.bdayRadio, 'on:region:58+locked');
 });

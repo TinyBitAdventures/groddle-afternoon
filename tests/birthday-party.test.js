@@ -3,25 +3,37 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   BDAY_ARRIVE,
+  BDAY_CAKE,
+  BDAY_CAKE_ART,
+  BDAY_CAKE_SPOT,
   BDAY_GIFTS,
+  BDAY_RADIO_EVERY_MS,
+  BDAY_RADIO_SPOT,
   BDAY_LENGTHS,
   BDAY_SECONDS,
   BDAY_TEXT,
   BDAY_TSID,
   birthdayStreet,
+  cakeStage,
   cleanGifts,
   cleanMessage,
   cleanName,
   eventAlive,
   eventWarningDue,
   giftSpots,
+  isHonoree,
   mayEnter,
   mayTake,
+  mayTakeSlice,
+  mayTune,
   normalizeEvent,
+  normalizeRadio,
+  partyPick,
+  radioSeekSec,
   startEvent,
   warningText,
   warningsFor,
-} from '../public/js/birthday-party.js?v=cc70ce2d';
+} from '../public/js/birthday-party.js?v=4602ce6a';
 import { INTERROGATION_BOUNDS, INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const T0 = 1_800_000_000_000;
@@ -128,10 +140,66 @@ test('birthday: the room is the Interrogation room\'s shell, closed, its own tsi
   assert.equal(s.doors.length, 0);
   assert.equal(BDAY_ARRIVE.y, INTERROGATION_FLOOR_Y);
   const decos = s.layers.flatMap((l) => l.decos.map((d) => d.sprite));
-  for (const name of ['k04_table_03', 'k04_cake_01', 'k04_candlestick_01', 'apartment_hall_lightbulb', 'hanging_lightbulb', 'groddle_sign_blank_plank', 'door_asset_bureaucratic_hall_int']) assert.ok(decos.includes(name), name);
+  for (const name of ['k04_table_03', 'k04_candle_01', 'k04_candlestick_01', 'apartment_hall_lightbulb', 'hanging_lightbulb', 'groddle_sign_blank_plank', 'door_asset_bureaucratic_hall_int']) assert.ok(decos.includes(name), name);
   const banner = s.layers.find((l) => l.name === 'middleground').decos.find((d) => d.id === 'deco_bday_banner');
   assert.equal(banner.signText, '');
   const file = JSON.parse(readFileSync(new URL(`../public/assets/streets/${BDAY_TSID}.json`, import.meta.url), 'utf8'));
   assert.deepEqual(file, JSON.parse(JSON.stringify(s)), 'run node tools/build-rebuilt-rooms.mjs');
   for (const spot of giftSpots(6)) assert.ok(spot.x > s.barriers[0].x && spot.x < s.barriers[1].x);
+  // The whole cake is the feature's (it is cut down as slices go): no plated slices on the table now,
+  // the candles stand clear of it and the gifts clear of both.
+  assert.equal(decos.includes('k04_cake_01'), false);
+  const candles = s.layers.flatMap((l) => l.decos).filter((d) => d.sprite === 'k04_candle_01');
+  assert.equal(candles.length, 2);
+  for (const c of candles) assert.ok(Math.abs(c.x - BDAY_CAKE_SPOT.x) > BDAY_CAKE_ART.w / 2, `candle at ${c.x}`);
+  for (const n of [1, 6, 12]) for (const spot of giftSpots(n)) assert.ok(Math.abs(spot.x - BDAY_CAKE_SPOT.x) > BDAY_CAKE_ART.w / 2 + 30, `gift at ${spot.x}`);
+  // The radio stands on the table's left end, the gifts clear of it.
+  assert.ok(BDAY_RADIO_SPOT.x > -245 && BDAY_RADIO_SPOT.x < BDAY_CAKE_SPOT.x - BDAY_CAKE_ART.w);
+  for (const spot of giftSpots(12)) assert.ok(spot.x - BDAY_RADIO_SPOT.x > 40, `gift at ${spot.x}`);
+});
+
+test('birthday cake: one slice each, cut for everyone, never fewer than 12, shrinking in 6 stages', () => {
+  assert.equal(BDAY_CAKE.c, 'pumpkin_pie', 'a slice is an existing item (the site and server agree)');
+  assert.equal(BDAY_CAKE.min, 12);
+  assert.equal(cakeStage(12, 12), 6);
+  assert.equal(cakeStage(11, 12), 6);
+  assert.equal(cakeStage(10, 12), 5);
+  assert.equal(cakeStage(6, 12), 3);
+  assert.equal(cakeStage(1, 12), 1, 'the last piece still shows');
+  assert.equal(cakeStage(0, 12), 0, 'all eaten');
+  assert.equal(cakeStage(19, 30), 4);
+  const ev = startEvent({ name: 'Flask', now: T0 }).event;
+  assert.deepEqual(ev.cake, { slices: 12, left: 12, mine: false });
+  assert.deepEqual(mayTakeSlice(ev, T0 + 1000), { ok: true });
+  const had = normalizeEvent({ ...ev, cake: { slices: 20, left: 3, mine: true } });
+  assert.deepEqual(had.cake, { slices: 20, left: 3, mine: true });
+  assert.equal(mayTakeSlice(had, T0 + 1000).why, 'taken');
+  assert.equal(mayTakeSlice(had, T0 + 1000).text, BDAY_TEXT.sliceHad);
+  assert.equal(mayTakeSlice(ev, T0 + BDAY_SECONDS * 1000 + 1).why, 'over');
+  assert.deepEqual(normalizeEvent({ ...ev, cake: { slices: 3, left: 99 } }).cake, { slices: 12, left: 12, mine: false }, 'a short cake is cut for 12, never more left than cut');
+});
+
+test('birthday radio: the Vine Radio\'s picks only, a wait between changes, the birthday Glitch\'s lock', () => {
+  assert.equal(partyPick('region:58'), 'region:58');
+  assert.equal(partyPick('track:Groddle_Meadow-Theme'), 'track:Groddle_Meadow-Theme');
+  for (const bad of ['blocks', 'where', '', 'region:x', 'track:../../x', 'javascript:1']) assert.equal(partyPick(bad), '', bad);
+  assert.equal(BDAY_RADIO_EVERY_MS, 10_000);
+  const r = normalizeRadio({ on: true, pick: 'region:58', by: '<b>Amp</b>', at: 1000, now: 4000, locked: false });
+  assert.equal(r.by, 'bAmp/b');
+  assert.equal(normalizeRadio({ on: true, pick: 'blocks' }).on, false, 'nothing to play is off');
+  assert.deepEqual(mayTune(r, { lastAt: 0, now: 5000 }), { ok: true });
+  assert.equal(mayTune(r, { lastAt: 1000, now: 5000 }).why, 'slow');
+  assert.equal(mayTune(r, { lastAt: 1000, now: 5000 }).waitMs, 6000);
+  assert.deepEqual(mayTune(r, { lastAt: 1000, now: 11_000 }), { ok: true });
+  assert.deepEqual(mayTune(r, { keeper: true, lastAt: 4000, now: 5000 }), { ok: true }, 'the birthday Glitch never waits');
+  const locked = normalizeRadio({ ...r, locked: true, locked_by: 'Flask' });
+  assert.equal(mayTune(locked, { now: 50_000 }).why, 'locked');
+  assert.equal(mayTune(locked, { now: 50_000 }).text, 'Flask locked the radio.');
+  assert.deepEqual(mayTune(locked, { keeper: true, now: 50_000 }), { ok: true });
+  // Everyone starts from the same point: the server's (now - at), plus the time since its word came.
+  assert.equal(radioSeekSec(r, 10_000, 12_000), 5);
+  assert.equal(radioSeekSec({ ...r, on: false }, 10_000, 12_000), 0);
+  const ev = startEvent({ name: 'Flask', now: T0 }).event;
+  assert.equal(isHonoree(ev, 'flask'), true);
+  assert.equal(isHonoree(ev, 'Amp'), false);
 });

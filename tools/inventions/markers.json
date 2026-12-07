@@ -232,8 +232,10 @@
     "reimagined: * Reimagined (nothing survives, or Austin's": "ours-better-learning"
   },
   "public/js/birthday-party.js": {
+    "glitch-had-none: 'One slice for every guest (a Pumpkin Pie: Glitch had no cake to": "birthday-party-cake",
+    "glitch-had-none: cake (BDAY_CAKE): everyone gets one slice, once. Glitch had no cake to eat, so a slice": "birthday-party-cake",
     "glitch-had-none: the game prints sign words (js/deco-sign.js). Glitch had no balloons,": "birthday-party-room",
-    "invented: or birthday cake items, so there are none (no invented": "birthday-party-room",
+    "invented: or birthday cake items, so there are none (no invented art). The cake in the middle": "birthday-party-room",
     "ours: * The birthday party (ours, Austin 2026-12-07): a one-time event an": "birthday-party-event",
     "ours: // Ours: a deep plum dark under the darkness, so the": "birthday-party-room"
   },
@@ -524,7 +526,10 @@
   "public/js/features/birthday-party-feature.js": {
     "ours: * The birthday party (ours, Austin 2026-12-07; rules, words and the room in": "birthday-party-event",
     "ours: dropped markup characters); the size is ours.": "birthday-party-room",
-    "stand-in: * The stand-in guests (BDAY_PREVIEW_GUESTS and the honoree) are": "birthday-party-preview-guests"
+    "stand-in: * The stand-in guests (BDAY_PREVIEW_GUESTS and the honoree) are": "birthday-party-preview-guests",
+    "stand-in: Solo preview: a stand-in guest has their slice this often.": "birthday-party-cake",
+    "stand-in: Solo preview: the stand-in guests have their slices one by one, so the cake": "birthday-party-cake",
+    "stand-in: the server's grant. In the solo preview the stand-in guests": "birthday-party-cake"
   },
   "public/js/features/buddies-feature.js": {
     "remake-own: * - Report #178 (the remake's own, Austin 2026-11-10): the Buddies tab shows each": "buddy-list-extras"
@@ -2664,6 +2669,9 @@
     "ours: // The rest of the quests offered by a gate of ours, held to the same": "offer-needs-gate",
     "remake-own: them outside `seenOnlyIn`), so any gate is the remake's own: each row says why, what": "ours-tools-quest-gates",
     "stand-in: no conditions in the quest file: the remake's stand-in gate. `seenOnlyIn` lists": "ours-tools-quest-gates"
+  },
+  "tools/room-art/build.py": {
+    "glitch-had-none: Austin 2026-12-07): the birthday party's cake. Glitch had no": "birthday-party-cake"
   },
   "tools/signpost-art/grain.mjs": {
     "guess: 1x pixel across, so it is measured instead of guessed:": "not-an-invention"

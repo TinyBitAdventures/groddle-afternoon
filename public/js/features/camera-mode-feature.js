@@ -267,7 +267,10 @@ export const CAMERA_SNAP_COPY = Object.freeze({ label: 'Snap', aria: 'Take a sna
  * sets it false. An instance's arrival or exit still holds it, like any input.
  */
 function blocked(engine) {
-  return engine.busy({ ignoreHome: true, ignoreInstance: true }) || engine.acting() || Boolean(engine.instanceHold) || Boolean(engine.street?.noCameraMode);
+  // The birthday party's room holds the player there for the party, yet snaps are welcome
+  // (features/birthday-party-feature.js cameraHoldAllowed; Austin 2026-12-07).
+  const held = Boolean(engine.instanceHold) && !engine.query?.('cameraHoldAllowed', engine);
+  return engine.busy({ ignoreHome: true, ignoreInstance: true }) || engine.acting() || held || Boolean(engine.street?.noCameraMode);
 }
 
 /** G231: a house edit mode is open (homes-feature homeEditMode: cultivate or decorate). */
