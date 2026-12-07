@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.96.0",
+  "release": "v0.97.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -40,9 +40,9 @@
   },
   "counts": {
     "fixing": 3,
-    "known": 30,
-    "unreleased": 6,
-    "fixed": 951,
+    "known": 29,
+    "unreleased": 0,
+    "fixed": 974,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -540,18 +540,6 @@
           "id": "G1360",
           "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on.",
           "state": "known"
-        },
-        {
-          "id": "F468",
-          "text": "Rocks and nodes could stand on top of each other, or in a Street Spirit's walk.",
-          "report": 1034,
-          "state": "unreleased"
-        },
-        {
-          "id": "F471",
-          "text": "At the end of the 1200 block of Marylpole Mount Quarter, the grass up the hill carries on past the end without an edge by day, and at night the land past the end is no darker than the street.",
-          "report": 940,
-          "state": "unreleased"
         },
         {
           "id": "G678",
@@ -1104,6 +1092,41 @@
           "report": 1030,
           "state": "fixed",
           "version": "v0.96.0"
+        },
+        {
+          "id": "F468",
+          "text": "Rocks and nodes could stand on top of each other, or in a Street Spirit's walk.",
+          "report": 1034,
+          "state": "fixed",
+          "version": "v0.96.0"
+        },
+        {
+          "id": "F471",
+          "text": "At the end of the 1200 block of Marylpole Mount Quarter, a small edge showed in the grass up the hill by day, and the ground past the end looked a little darker at night.",
+          "report": 940,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
+          "id": "F478",
+          "text": "Near some streets' ends, holes of sky opened over the floor.",
+          "report": 1042,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
+          "id": "F480",
+          "text": "The frozen lakes of Stafli Joli and Sliding Skimmers were not slippery.",
+          "report": 1038,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
+          "id": "F482",
+          "text": "In the gut tubes, your head went through the roof while gravity was upside down.",
+          "report": 1019,
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -1409,6 +1432,12 @@
           "report": 1018,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F486",
+          "text": "The street map and the region picture in the hub map's corner were blurry on sharp screens.",
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -1687,6 +1716,13 @@
           "version": "v0.95.0"
         },
         {
+          "id": "F477",
+          "text": "The Ancestral Paperweight kept saying a quest needed it, and would not go in a display box after Carry That Weight II.",
+          "report": 1051,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
           "id": "G174",
           "text": "A few dozen items in the encyclopedia have no icon, because their art was never archived.",
           "state": "lost"
@@ -1710,24 +1746,6 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
-        },
-        {
-          "id": "F461",
-          "text": "An apartment whose name was hidden still showed the way there, and a small tower, at its owner's house.",
-          "report": 1026,
-          "state": "unreleased"
-        },
-        {
-          "id": "F462",
-          "text": "A Quarter lot whose sign was hidden still showed its arm on the owner's home street signpost.",
-          "report": 1026,
-          "state": "unreleased"
-        },
-        {
-          "id": "F463",
-          "text": "Visiting a house whose Quarter lot sign was hidden told the visitor that lot's street and number.",
-          "report": 1026,
-          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -2499,11 +2517,46 @@
           "version": "v0.95.0"
         },
         {
+          "id": "F461",
+          "text": "An apartment whose name was hidden still showed the way there, and a small tower, at its owner's house.",
+          "report": 1026,
+          "state": "fixed",
+          "version": "v0.96.0"
+        },
+        {
+          "id": "F462",
+          "text": "A Quarter lot whose sign was hidden still showed its arm on the owner's home street signpost.",
+          "report": 1026,
+          "state": "fixed",
+          "version": "v0.96.0"
+        },
+        {
+          "id": "F463",
+          "text": "Visiting a house whose Quarter lot sign was hidden told the visitor that lot's street and number.",
+          "report": 1026,
+          "state": "fixed",
+          "version": "v0.96.0"
+        },
+        {
           "id": "F464",
           "text": "A Quarter block could show every lot For Sale, your own included, while it was still finding out who owns them.",
           "report": 1031,
           "state": "fixed",
           "version": "v0.96.0"
+        },
+        {
+          "id": "F474",
+          "text": "Your house could not be changed from your own Quarter lot.",
+          "report": 1046,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
+          "id": "F487",
+          "text": "Apartment balconies and neighbours' home streets stayed in daylight at night.",
+          "report": 1044,
+          "state": "fixed",
+          "version": "v0.97.0"
         },
         {
           "id": "G48",
@@ -2515,12 +2568,6 @@
     {
       "name": "Shrines and favor",
       "items": [
-        {
-          "id": "F467",
-          "text": "Some shrines stood on a slope or on a trunk top, half hanging in the air.",
-          "report": 1029,
-          "state": "unreleased"
-        },
         {
           "id": "G634",
           "text": "The donation window opens at a useful amount, as Glitch's did, instead of at 1.",
@@ -2560,6 +2607,13 @@
           "report": 334,
           "state": "fixed",
           "version": "v0.40.0"
+        },
+        {
+          "id": "F467",
+          "text": "Some shrines stood on a slope or on a trunk top, half hanging in the air.",
+          "report": 1029,
+          "state": "fixed",
+          "version": "v0.96.0"
         }
       ]
     },
@@ -2826,11 +2880,6 @@
       "name": "Animals",
       "items": [
         {
-          "id": "G1347",
-          "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels.",
-          "state": "known"
-        },
-        {
           "id": "G642",
           "text": "Chickens squawk and flutter off when you walk into them.",
           "state": "fixed",
@@ -3013,6 +3062,13 @@
           "version": "v0.83.0"
         },
         {
+          "id": "G1347",
+          "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels.",
+          "report": 1041,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
           "id": "F252",
           "text": "Piggies bound to a Pig Stick wandered outside its range to eat.",
           "report": 810,
@@ -3072,6 +3128,20 @@
           "report": 1033,
           "state": "fixed",
           "version": "v0.96.0"
+        },
+        {
+          "id": "F472",
+          "text": "Animals released on a Quarter lot block could show up twice after you walked or teleported back.",
+          "report": 1043,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
+          "id": "F476",
+          "text": "Online, fox bait landed far ahead of the player who lit it, away from where the fox walks.",
+          "report": 1050,
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -3478,6 +3548,12 @@
           "report": 1021,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F485",
+          "text": "A reward earned just before the connection dropped could fail to arrive.",
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -4178,6 +4254,13 @@
           "report": 1014,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F479",
+          "text": "Upgrade cards were hard to read when a phone browser darkened websites.",
+          "report": 1035,
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -5281,6 +5364,12 @@
           "report": 987,
           "state": "fixed",
           "version": "v0.94.0"
+        },
+        {
+          "id": "F484",
+          "text": "A Paradise course kept its way home shut until every quoin, star or ring was taken.",
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -5913,6 +6002,13 @@
           "report": 980,
           "state": "fixed",
           "version": "v0.93.0"
+        },
+        {
+          "id": "F475",
+          "text": "A shared Patch tree you had harvested that day offered Harvest again after a reload.",
+          "report": 1048,
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -6301,6 +6397,20 @@
           "text": "When a device lost its graphics partway through play, the game went blank with no word why.",
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F473",
+          "text": "The game stuttered on slower computers: walking and jumping, the pack, the calendar, mail at home, meteor showers and changing streets.",
+          "report": 1045,
+          "state": "fixed",
+          "version": "v0.97.0"
+        },
+        {
+          "id": "F481",
+          "text": "Street backgrounds could vanish after the graphics card reset, and streets lost their colours, Hell looking too bright, when the game ran without a graphics card.",
+          "report": 1000,
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },
@@ -6756,6 +6866,12 @@
           "report": 926,
           "state": "fixed",
           "version": "v0.92.0"
+        },
+        {
+          "id": "F483",
+          "text": "A Rook fight could stick at STUNNED 0:00.",
+          "state": "fixed",
+          "version": "v0.97.0"
         }
       ]
     },

@@ -928,7 +928,7 @@
       "text": "A conversation card sat over the character talking to you.",
       "report": 313,
       "commits": [
-        "game:be7c971cb7"
+        "game:c84f53b7bc9"
       ]
     },
     {
@@ -938,7 +938,7 @@
       "text": "A Storage Display Box squashed its item's picture into a square.",
       "report": 314,
       "commits": [
-        "game:a6d632c42f"
+        "game:9305e5dbdfd"
       ]
     },
     {
@@ -948,7 +948,7 @@
       "text": "The top line over a picked-up Musicblock vanished too fast to read.",
       "report": 311,
       "commits": [
-        "game:6b16f85417"
+        "game:68cd21ee2c8"
       ]
     },
     {
@@ -958,8 +958,8 @@
       "text": "Scraping a barnacle, digging a dirt pile and cutting peat played their tool sound after the work instead of during it.",
       "report": 310,
       "commits": [
-        "game:db2ae16936",
-        "game:7165e3f520"
+        "game:0c91a318898",
+        "game:d4cc627078d"
       ]
     },
     {
@@ -968,7 +968,7 @@
       "show": "fixing",
       "text": "Milking a butterfly that was not ready ran its answer across the whole screen in one line.",
       "commits": [
-        "game:a6628725b4",
+        "game:93d9e713890",
         "game:94ba6235c3"
       ]
     },
@@ -7201,7 +7201,11 @@
     {
       "id": "G1347",
       "area": "Animals",
-      "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels."
+      "text": "A crab can offer Play a tune on its own on a fresh Hechey Track, and on a phone the offer covers open panels.",
+      "report": 1041,
+      "commits": [
+        "game:0954fca3924"
+      ]
     },
     {
       "id": "G1348",
@@ -9651,11 +9655,184 @@
       "id": "F471",
       "area": "Streets",
       "show": "fixing",
-      "text": "At the end of the 1200 block of Marylpole Mount Quarter, the grass up the hill carries on past the end without an edge by day, and at night the land past the end is no darker than the street.",
+      "text": "At the end of the 1200 block of Marylpole Mount Quarter, a small edge showed in the grass up the hill by day, and the ground past the end looked a little darker at night.",
       "report": 940,
       "commits": [
         "game:a1f5e8caf0d",
         "game:b661eeeb230"
+      ]
+    },
+    {
+      "id": "F472",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Animals released on a Quarter lot block could show up twice after you walked or teleported back.",
+      "report": 1043,
+      "commits": [
+        "game:fc950f55dc7",
+        "server:3f99991"
+      ]
+    },
+    {
+      "id": "F473",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "The game stuttered on slower computers: walking and jumping, the pack, the calendar, mail at home, meteor showers and changing streets.",
+      "report": 1045,
+      "commits": [
+        "game:8c1d508a060",
+        "game:81c6ecd01aa",
+        "game:0dd5662c1a2",
+        "game:ecbed816832",
+        "game:76181659b10",
+        "game:876474221b0",
+        "game:1139beebf26",
+        "game:c0ec368c2cd"
+      ]
+    },
+    {
+      "id": "F474",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Your house could not be changed from your own Quarter lot.",
+      "report": 1046,
+      "commits": [
+        "game:ea75e55e869"
+      ]
+    },
+    {
+      "id": "F475",
+      "area": "Trees",
+      "show": "fixing",
+      "text": "A shared Patch tree you had harvested that day offered Harvest again after a reload.",
+      "report": 1048,
+      "commits": [
+        "game:2ea0f0cf0c4",
+        "server:c10b817"
+      ]
+    },
+    {
+      "id": "F476",
+      "area": "Animals",
+      "show": "fixing",
+      "text": "Online, fox bait landed far ahead of the player who lit it, away from where the fox walks.",
+      "report": 1050,
+      "commits": [
+        "game:836a93d5f21",
+        "server:d9541bc"
+      ]
+    },
+    {
+      "id": "F477",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The Ancestral Paperweight kept saying a quest needed it, and would not go in a display box after Carry That Weight II.",
+      "report": 1051,
+      "commits": [
+        "game:bfcc60d5744",
+        "game:2071b3f7450"
+      ]
+    },
+    {
+      "id": "F478",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Near some streets' ends, holes of sky opened over the floor.",
+      "report": 1042,
+      "commits": [
+        "game:ea50945547e"
+      ]
+    },
+    {
+      "id": "F479",
+      "area": "Phones",
+      "show": "fixing",
+      "text": "Upgrade cards were hard to read when a phone browser darkened websites.",
+      "report": 1035,
+      "commits": [
+        "game:ca21e982dbc"
+      ]
+    },
+    {
+      "id": "F480",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The frozen lakes of Stafli Joli and Sliding Skimmers were not slippery.",
+      "report": 1038,
+      "commits": [
+        "game:606fe15b76b",
+        "game:1c941fe3aee"
+      ]
+    },
+    {
+      "id": "F481",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "Street backgrounds could vanish after the graphics card reset, and streets lost their colours, Hell looking too bright, when the game ran without a graphics card.",
+      "report": 1000,
+      "commits": [
+        "game:652c26c2f4c",
+        "game:333e9ecc8c9"
+      ]
+    },
+    {
+      "id": "F482",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "In the gut tubes, your head went through the roof while gravity was upside down.",
+      "report": 1019,
+      "commits": [
+        "game:c5ad947dc66"
+      ]
+    },
+    {
+      "id": "F483",
+      "area": "Rook",
+      "show": "fixing",
+      "text": "A Rook fight could stick at STUNNED 0:00.",
+      "commits": [
+        "game:16b18002421",
+        "server:1b5a6f7"
+      ]
+    },
+    {
+      "id": "F484",
+      "area": "Paradise",
+      "show": "fixing",
+      "text": "A Paradise course kept its way home shut until every quoin, star or ring was taken.",
+      "commits": [
+        "game:f57701c6ea4",
+        "game:1ce91ba7550"
+      ]
+    },
+    {
+      "id": "F485",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A reward earned just before the connection dropped could fail to arrive.",
+      "commits": [
+        "game:0056cbfe591",
+        "server:85114d6"
+      ]
+    },
+    {
+      "id": "F486",
+      "area": "Map",
+      "show": "fixing",
+      "text": "The street map and the region picture in the hub map's corner were blurry on sharp screens.",
+      "commits": [
+        "game:de20a70262c",
+        "game:27226e5be23"
+      ]
+    },
+    {
+      "id": "F487",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Apartment balconies and neighbours' home streets stayed in daylight at night.",
+      "report": 1044,
+      "commits": [
+        "game:6877a6d66a7"
       ]
     }
   ]
