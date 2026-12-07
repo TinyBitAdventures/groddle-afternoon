@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed, autoplaySteps } from '../public/js/features/birthday-party-feature.js?v=2691f047';
-import { BDAY_TSID } from '../public/js/birthday-party.js?v=9a04a557';
+import { birthdayPartyFeature as F, birthdayEvent, applyBirthdayEvent, previewGuestsAllowed, autoplaySteps } from '../public/js/features/birthday-party-feature.js?v=09286fbf';
+import { BDAY_TSID } from '../public/js/birthday-party.js?v=cc70ce2d';
 
 const STREET = 'PARTY_00000000000000AB';
 

@@ -70,7 +70,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // The two Group Halls' machine rooms (the Meadow room's three decos on a 1400 px room): 27.7 before.
     // Doon Way Treehouses' block (2026-12-06: Doon Way's forest with its tall trees left out): 27.5 before.
     // The birthday party room (2026-12-07: the Interrogation shell with its table, cakes and lights): 27.7 before.
-    assert.deepEqual(world.roles.middleground.density, [0.4, 27.5, 86.5]);
+    // Doon Way Treehouses' 1200 and 1300 blocks and the party room together (integ1207): 27.5 before.
+    assert.deepEqual(world.roles.middleground.density, [0.4, 27.7, 86.5]);
     // R5 rooms (Room 15, the Ventilation Room, Room 23): 86 before, 87 after; the missing floor's bulbs and Symphonious Maximus' eyes and spiral ferns (laid from their full-street templates, 2026-11-23): 86 again.
     // G1186: the Quarter's 1200 block (Herring Bone Hatch's decos on a second copy of its street): 703 before.
     // Apartments (2026-11-29): the seven reopened floors' doors, plaques and digits: 86 and 249 before.
@@ -207,10 +208,11 @@ describe('the style rules (js/builder/style-rules.js)', () => {
     }
     const stySample = (rule) => (seen[rule] || []).sort();
     assert.ok((counts['STY-001'] || 0) <= 10, `STY-001 ${counts['STY-001']}`);
-    // One on purpose: the birthday party room (GIFBDAYPARTY001, 2026-12-07) stands its long table
-    // (k04_table_03, a bg deco in Tiny Speck's streets) on the middleground, so the gifts on its top
-    // line up with the floor the guests walk; the room is dark and spare by design.
-    assert.deepEqual(stySample('STY-005'), ['GIFBDAYPARTY001:k04_table_03']);
+    // The birthday party room (GIFBDAYPARTY001, 2026-12-07) stands its long table (k04_table_03, a bg
+    // deco in Tiny Speck's streets) on the middleground on purpose, so the gifts on its top line up with
+    // the floor the guests walk. The deco catalog scans every shipped street, the room included, so once
+    // it is current (integ1207) that placement is a known one and STY-005 is quiet again.
+    assert.deepEqual(stySample('STY-005'), []);
     assert.equal(counts['STY-004'], 11, 'the shipped streets with no gradient (spec 14.1; 196 until gradients without leading zeros were read, ticket 39)');
   });
 });
