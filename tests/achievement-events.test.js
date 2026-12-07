@@ -24,7 +24,7 @@ import {
   purchaseAchievementUpdates,
 } from '../public/js/achievements.js?v=08583f37';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=550440da';
-import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=774cac45';
+import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=97a3c35d';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=3368dc4e';
 import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=98ee7174';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=7e9d791c';

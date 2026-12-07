@@ -1175,6 +1175,30 @@ export function performPlotVerb(plot, verbId, ctx = {}) {
   return fail(verbId, 'Nothing to do here.');
 }
 
+/**
+ * #1056: what a finished plot verb gave and took, for its Activity line. GSJS item.js
+ * buildVerbMessage (26-75, transformEffects) wrote the verb's effects after it, as
+ * trant_*_dead.js onClearComplete (157-182) logged "-20 Energy +25 Planks": the package's
+ * energy, mood, iMG and currants, and the items the verb put in the pack (classTsid: qty).
+ * @returns {{ energy: number, mood: number, xp: number, currants: number, items: Record<string, number> } | null}
+ */
+export function plotVerbGains(result) {
+  if (!result?.ok) return null;
+  const c = result.costs || {};
+  const items = {};
+  for (const out of result.outputs || []) {
+    const qty = Number(out?.qty) || 0;
+    if (out?.classTsid && qty) items[out.classTsid] = (items[out.classTsid] || 0) + qty;
+  }
+  return {
+    energy: -(Number(c.energy) || 0),
+    mood: Number(c.mood) || 0,
+    xp: Number(c.xp) || 0,
+    currants: Number(c.currants) || 0,
+    items,
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Presentation helpers
 // ---------------------------------------------------------------------------

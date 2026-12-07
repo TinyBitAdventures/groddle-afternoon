@@ -2049,7 +2049,7 @@
       "encyclopedia/facts/sounds.json": "05102f99",
       "encyclopedia/items/data.json": "3b3e7bce",
       "encyclopedia/items/facts.json": "7567d225",
-      "encyclopedia/search.json": "a6b0c9d2",
+      "encyclopedia/search.json": "f4dbd4d4",
       "landing/card-music.webp": "1cd145d8",
       "landing/full/card-music.webp": "b66ee7a0",
       "landing/full/hero.webp": "abaae2d6",
