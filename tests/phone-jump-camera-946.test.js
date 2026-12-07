@@ -16,7 +16,7 @@
 import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { cameraHoldFeetY, cameraHoldsStillY, cameraPinnedY } from '../public/js/movement.js?v=534ada94';
+import { cameraHoldFeetY, cameraHoldsStillY, cameraPinnedY } from '../public/js/movement.js?v=aed0c7e6';
 
 const root = join(import.meta.dirname, '..');
 let playwright = null;

@@ -60,7 +60,7 @@ after(() => {
 });
 
 const { TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=a46b9cf4');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=3dc546d9');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=478675a3');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS } = await import('../public/js/treehouse-listing.js?v=315480da');
 // The plank's own module (absent before the fix: the first two describes are the red check, run without it).
 const { TREEHOUSE_PLANK, plankAt, plankFit, plankName, plankTextPose, plankTwoLines, plankWords, treehousePlankView } = await import('../public/js/treehouse-name-plank.js?v=dff9b5e9');
@@ -302,5 +302,66 @@ describe("the words follow the plank's slant (Austin 2026-12-07: \"not quite rot
     assert.ok(Math.abs(deg(wide.rotation) - deg(drawn)) <= 0.5, `stretched: ${deg(wide.rotation)} vs ${deg(drawn)}`);
     const same = plankTextPose(P.w * 1.3);
     assert.ok(Math.abs(deg(same.rotation) - deg(m.angle)) <= 0.5, 'scaled evenly: the same slant');
+  });
+});
+
+const { cameraKeepOverY } = await import('../public/js/movement.js?v=aed0c7e6');
+
+describe('#1060 on a sideways phone: standing on a porch, its name plank stays over the pack row', () => {
+  beforeEach(() => { Date.now = () => NOW; });
+  after(() => { Date.now = realNow; });
+  // Every lot owned and shown, so every porch has its plank (trunk-left and trunk-right lots alike).
+  const all = () => ({ lots: QUARTER.treehouses.lots.map((l, i) => ({ lot: l.lot, owner: { id: 100 + i, name: 'Wandering Brambleby' }, showName: true })), held: { lot: null, apartment: null, treehouse: null } });
+  /** A landscape phone at 844x390 (and the same at 1688x780): the room between the top bar and the pack row, world px. */
+  const PHONES = [
+    { name: '844x390', scale: 0.715, viewH: 545, topCss: 48, packCss: 326 },
+    { name: '1688x780', scale: 1.43, viewH: 545, topCss: 48, packCss: 716 },
+  ];
+
+  it('on each lot\'s porch the feature names its plank\'s lowest point; off the porch (on the ground, or another lot) none', async () => {
+    const { mp } = await onlineBlock(all, 30);
+    const B = QUARTER.bounds;
+    for (const l of QUARTER.treehouses.lots) {
+      mp.player = { x: l.door.x - B.l, y: l.door.y - B.t };
+      const keep = treehouseFeature.cameraKeepOver(mp);
+      const plank = planks(mp).find((p) => Math.abs(p.x - plankAt(l, B, p.boardW).x) < 1);
+      assert.ok(plank, `lot ${l.lot}: its plank`);
+      assert.ok(keep >= plank.y + plank.boardH / 2 && keep <= plank.y + plank.boardH / 2 + 15, `lot ${l.lot}: ${keep}`);
+      mp.player = { x: l.door.x - B.l, y: l.floorY - B.t };
+      assert.equal(treehouseFeature.cameraKeepOver(mp), null, `lot ${l.lot}: on the ground under it`);
+    }
+    mp.player = { x: 99999, y: 0 };
+    assert.equal(treehouseFeature.cameraKeepOver(mp), null);
+  });
+
+  for (const ph of PHONES) {
+    it(`${ph.name}: at every door the whole plank shows over the pack, the head under the top bar (the trunk-right lots were half under it)`, async () => {
+      const { mp } = await onlineBlock(all, 30);
+      const B = QUARTER.bounds;
+      const viewBottom = ph.packCss / ph.scale - 8;
+      const topCover = ph.topCss / ph.scale;
+      let moved = 0;
+      for (const l of QUARTER.treehouses.lots) {
+        const feet = l.door.y - B.t;
+        mp.player = { x: l.door.x - B.l, y: feet };
+        const keep = treehouseFeature.cameraKeepOver(mp);
+        // The street's own camera: the feet at the phone's anchor (the probe: 339 world px down at 844x390).
+        const target = feet - 339;
+        const cam = cameraKeepOverY(target, { keepY: keep, viewBottom, headY: feet - 110, topCover, maxY: 1000 });
+        assert.ok(keep - cam <= viewBottom + 0.5, `lot ${l.lot}: plank bottom ${keep - cam} over the pack at ${viewBottom}`);
+        assert.ok(feet - 110 - cam >= topCover - 0.5, `lot ${l.lot}: the head under the top bar`);
+        if (cam !== target) moved += 1;
+      }
+      if (ph.name === '844x390') assert.equal(moved, 3, 'only the three lots whose plank hung low moved the camera');
+    });
+  }
+
+  it('the camera only goes down, and never past the head\'s room or the street; nothing to keep, nothing moves', () => {
+    assert.equal(cameraKeepOverY(100, { keepY: 400, viewBottom: 450 }), 100, 'already showing');
+    assert.equal(cameraKeepOverY(100, { keepY: 600, viewBottom: 450 }), 150);
+    assert.equal(cameraKeepOverY(100, { keepY: 600, viewBottom: 450, headY: 220, topCover: 80 }), 140, 'the head first');
+    assert.equal(cameraKeepOverY(100, { keepY: 600, viewBottom: 450, maxY: 120 }), 120, 'the street\'s bottom');
+    assert.equal(cameraKeepOverY(100, { keepY: 600, viewBottom: 450, headY: 150, topCover: 80 }), 100, 'never up');
+    assert.equal(cameraKeepOverY(100, { keepY: null, viewBottom: 450 }), 100);
   });
 });

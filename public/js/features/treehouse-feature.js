@@ -55,7 +55,7 @@ import {
   treehouseQaAsk,
   treehouseSliceSave,
 } from '../treehouse.js?v=a46b9cf4';
-import { floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=f0f05182';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=f0f05182';
 import { GAZETTE_TEXT } from '../gazette.js?v=94a6b313';
 import { LISTING_SEEDS, heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=315480da';
 
@@ -386,7 +386,11 @@ async function drawLots(street, engine) {
       sprite,
       state: { owned, other, sale, lot: l.lot, owner: other ? { id: who.id, name, hidden: who.hidden } : null },
     });
-    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank });
+    // The porch you stand on (street screen px): the boards' width round the door, and over the ground under it.
+    const half = QUARTER_ART.porch.w / 2;
+    const porchX = l.door.x - B.l + (0.5 - PORCH_DOOR_FX) * QUARTER_ART.porch.w;
+    const porch = { l: porchX - half, r: porchX + half, under: l.floorY - B.t - PORCH_RISE / 2 };
+    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank, porch });
   }
   publish(engine);
 }
@@ -813,6 +817,22 @@ export const treehouseFeature = {
   },
 
   /** The day's listing as words for the Groddle Gazette (phase 2) and tests: { day, listed, sold, endsAt } or null. */
+  /**
+   * #1060: game.js's phone camera: the world y to keep over the pack row while you stand on a porch whose lot has
+   * a name plank (the board's lowest point, its slant counted), else null.
+   */
+  cameraKeepOver(engine) {
+    const p = engine?.player;
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return null;
+    for (const v of views) {
+      if (!v.plank || v.plank.destroyed || !v.porch) continue;
+      if (p.x < v.porch.l || p.x > v.porch.r || p.y > v.porch.under) continue;
+      const slant = Math.abs(Math.sin(Number(v.plank.textAngle) || 0)) * (v.plank.boardW / 2);
+      return v.plank.y + v.plank.boardH / 2 + slant;
+    }
+    return null;
+  },
+
   treehouseListing(engine) {
     return currentListing(engine);
   },
