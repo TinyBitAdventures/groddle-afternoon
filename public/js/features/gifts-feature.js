@@ -20,7 +20,9 @@
  * - A Wrappable Gift Box in the pack: Wrap (up to three stacks go inside),
  *   Recycle (four Sheets of Paper). A wrapped Gift Box: Unwrap, or give it.
  *   The wrapped boxes and what is inside live in this feature's slice; the
- *   pack holds one bag_gift_box_wrapped per box (Drop is refused for it).
+ *   pack holds one bag_gift_box_wrapped per box. #1073: Drop sets one down
+ *   whole, what is inside and who gave it with it, the player's own as a bag
+ *   with things in it is (packWholeOut / packWholeIn, game.js dropWholeStack).
  * - Counts: items_given:<class> for the giver ({ to, toLevel, count }: the
  *   QUESTS lane's kindly_randomness and hand-out quests read it), and
  *   items_received:<class> for the receiver (takeable.js 278-281).
@@ -43,7 +45,7 @@ import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=9c540f8c';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=dbb3fcf0';
 import { noteDropWire } from '../ground-notes.js?v=06318239';
 import {
   BOX_KEEP,
@@ -63,10 +65,12 @@ import {
   normalizeGiftsSlice,
   stackMax,
   unwrapGrowl,
+  boxStack,
+  stackBox,
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=3e92976e';
+} from '../gifts.js?v=0a0f1588';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=edbb49c8';
@@ -859,6 +863,11 @@ function createSession(engine, client) {
     unwrapOne,
     recycle,
     sync,
+    /** A box a give in flight names (it leaves when gift_given comes). */
+    boxSending(id) {
+      for (const v of sending.values()) if (v.boxId && v.boxId === id) return true;
+      return false;
+    },
     others,
     givables,
     tick(now) {
@@ -999,9 +1008,54 @@ export const giftsFeature = {
     return true;
   },
 
-  /** A wrapped Gift Box keeps its contents with it: give it or unwrap it, never drop it. */
+  /** #1073: while every box the slice holds is being given (the answer takes it), none can go down. */
   packDropBlockReason(classTsid) {
-    return multiplayer && classTsid === GIFT_WRAPPED ? GIFT_TEXT.noDrop : null;
+    if (!multiplayer || classTsid !== GIFT_WRAPPED || !session || !slice.boxes.length) return null;
+    return slice.boxes.some((b) => !session.boxSending(b.id)) ? null : GIFT_TEXT.giving;
+  },
+
+  /** #1073: game.js: a wrapped Gift Box goes down and comes up whole (packWholeOut, packWholeIn). */
+  packKeepsWhole(classTsid, engine) {
+    return multiplayer && engine?.mode === 'multiplayer' && classTsid === GIFT_WRAPPED ? true : null;
+  },
+
+  /**
+   * #1073: game.js dropWholeStack, any way a wrapped Gift Box leaves the pack for the ground (Drop, a
+   * drag, Decoration Mode): it goes down whole with what is inside and who gave it (gifts.js boxStack),
+   * as takeable_drop moved the box with its hiddenItems (bag_gift_box_wrapped.js verbs.drop 174-193).
+   * The pack's box and the slice's leave together (the newest box not being given), so the tick never
+   * trims one. A wrapped box whose box was lost before goes down as just itself. Null: not a wrapped
+   * box here (solo, another class, none in the pack).
+   */
+  packWholeOut(classTsid, engine) {
+    if (!multiplayer || engine?.mode !== 'multiplayer' || classTsid !== GIFT_WRAPPED || countItem(engine.inv, GIFT_WRAPPED) < 1) return null;
+    let i = slice.boxes.length - 1;
+    while (i >= 0 && session?.boxSending(slice.boxes[i].id)) i -= 1;
+    const stack = i >= 0 ? boxStack(slice.boxes[i]) : null;
+    if (i >= 0 && !stack) return null;
+    if (i >= 0) slice.boxes.splice(i, 1);
+    removeItem(engine.inv, GIFT_WRAPPED, 1);
+    engine.refreshPack?.();
+    return stack || { classTsid: GIFT_WRAPPED, count: 1 };
+  },
+
+  /**
+   * #1073: game.js pickupWholeStack, a wrapped Gift Box picked up off the ground (or set back after a
+   * drop that failed): the same box, what is inside and who gave it, back in the slice with the pack's
+   * box (takeable_pickup, verbs.pickup 78-98). Room is game.js's to ask first. { ok: true }, or null for
+   * another class.
+   */
+  packWholeIn(stack, engine) {
+    if (!multiplayer || engine?.mode !== 'multiplayer' || stack?.classTsid !== GIFT_WRAPPED || Number(stack.count) !== 1) return null;
+    const box = stackBox(stack);
+    if (box) {
+      // Never two boxes with one id (the give and Butler answers find a box by it).
+      if (slice.boxes.some((b) => b.id === box.id)) box.id = `w${slice.next++}`;
+      slice.boxes.push(box);
+    }
+    addItem(engine.inv, GIFT_WRAPPED, 1);
+    engine.refreshPack?.();
+    return { ok: true };
   },
 
   save() {

@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=54a87823';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3a8e2ca9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=9080253c';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -595,8 +595,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=870db708';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=0d292aa6';
+} from './js/world-items.js?v=8be7a632';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=d08c0004';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -1258,7 +1258,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=b6508ffe';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=8def8b94';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1270,7 +1270,7 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=dfad67c8';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=2642026c';
 import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -17179,6 +17179,9 @@ const engine = {
     if (blocked) return { ok: false, reason: 'blocked', msg: blocked };
     const n = normalizeStackQuantity(count, inv[classTsid] || 0);
     if (!n) return { ok: false, reason: 'missing', msg: 'That stack is no longer in your pack.' };
+    // #1073: a wrapped Gift Box goes down whole, the owner's own (the hearth, a shelf: house_lock).
+    const whole = features.query('packKeepsWhole', classTsid, engine) && dropWholeStack(classTsid, { x, y }, { decor: true, on: floor ? null : on, beforeRemove });
+    if (whole) return whole;
     // On the floor at your own home online: the shared floor, through the server (the pack changes on its answer).
     if (packToSharedFloor(features, engine, { classTsid, count: n, x, y, floor, into, merge })) {
       beforeShare?.(n);
@@ -18575,6 +18578,12 @@ function dropPackItem(classTsid, requested = 1) {
   // A tool's own slot names which tool it is: that one goes down, with its own wear (2026-11-04).
   const dropCopy = TOOL_WEAR[classTsid] && count === 1 && packSelected === classTsid && Number.isInteger(packSelectedCopy) ? packSelectedCopy : null;
   const { x, y } = packDropPoint(classTsid);
+  // #1073: a stack a feature keeps whole (a wrapped Gift Box) goes down as itself, the player's own.
+  const whole = dropWholeStack(classTsid, { x, y });
+  if (whole) {
+    closePackPopover();
+    return;
+  }
   // G332: in multiplayer a public street's drop is everyone's, through the server (features/drops-mp-feature.js).
   if (features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy }, engine)) {
     closePackPopover();
@@ -18610,6 +18619,81 @@ function dropPackItem(classTsid, requested = 1) {
   floatText(result.stack.x, result.stack.y - 55, `−${result.count} ${label}`, 0xf2c879);
   playSound('ITEM_DROP', { volume: 0.6 });
   updateHud();
+}
+
+/**
+ * #1073: a pack stack a feature keeps whole goes down as itself at `at` (a wrapped Gift Box: what is
+ * inside, who gave it and its id ride in the stack, features/gifts-feature.js packWholeOut; Glitch's
+ * takeable_drop moved the box with its hiddenItems, bag_gift_box_wrapped.js verbs.drop 174-193). It is
+ * the player's own, as a bag with things in it is: the shared ground carries single stacks (drops.go).
+ * `decor`/`on`: set down in Decoration Mode (on a piece); `beforeRemove` its drag's (#515). Null when no feature keeps the class whole;
+ * else the place's result (a failed one puts it back in the pack as it was).
+ */
+function dropWholeStack(classTsid, at, { decor = false, on = null, beforeRemove = null } = {}) {
+  beforeRemove?.(1);
+  const stack = features.query('packWholeOut', classTsid, engine);
+  if (!stack) return null;
+  const key = droppedStacksTsid();
+  const result = placeWholeStack(droppedItemState, key, stack, at, { now: Date.now() });
+  if (!result.ok) {
+    features.query('packWholeIn', stack, engine);
+    toast('Could not drop that item.');
+    updateHud();
+    return result;
+  }
+  const row = (droppedItemState.streets?.[key] || []).find((r) => r?.id === result.stack?.id);
+  if (row && decor) row.decor = true;
+  if (row && on != null) row.on = on;
+  saveDroppedItems();
+  refreshDroppedWorldItems();
+  closePackPopover();
+  const label = ITEM_CATALOG[classTsid]?.label || classTsid.replace(/_/g, ' ');
+  const line = decor ? `You set down 1× ${label}.` : `You dropped 1× ${label}.`;
+  if (!decor) toast(line);
+  pushActivity(line);
+  if (!decor) floatText(result.stack.x, result.stack.y - 55, `−1 ${label}`, 0xf2c879);
+  playSound('ITEM_DROP', { volume: 0.6 });
+  updateHud();
+  return result;
+}
+
+/**
+ * #1073: pick up a stack a feature keeps whole (a wrapped Gift Box): the same box comes back into the
+ * pack, what is inside and who gave it with it (gifts-feature packWholeIn; takeable_pickup,
+ * bag_gift_box_wrapped.js verbs.pickup 78-98). A full pack leaves it where it is.
+ */
+function pickupWholeStack(target) {
+  const cls = target?.state?.classTsid;
+  if (features.query('packRoom', cls, 1, engine) === 0) {
+    refusePickup(PACK_COPY.pickupFull);
+    return false;
+  }
+  const id = target?.state?.id || target?.worldItemId;
+  const x = target?.sprite?.x ?? player?.x ?? 0;
+  const y = target?.sprite?.y ?? player?.y ?? 0;
+  const key = droppedStacksTsid();
+  const record = takeDroppedRecord(droppedItemState, key, id);
+  if (!record) {
+    toast('That stack has already been picked up.');
+    refreshDroppedWorldItems();
+    return false;
+  }
+  if (!features.query('packWholeIn', record, engine)?.ok) {
+    (droppedItemState.streets[key] ||= []).push(record);
+    toast('Could not pick that up.');
+    refreshDroppedWorldItems();
+    return false;
+  }
+  saveDroppedItems();
+  const label = ITEM_CATALOG[record.classTsid]?.label || record.classTsid.replace(/_/g, ' ');
+  const line = `You picked up 1× ${label}.`;
+  toast(line);
+  pushActivity(line);
+  floatText(x, y - 55, `+1 ${label}`, 0x7dcea0);
+  playSound('ITEM_PICKUP', { volume: 0.65, jitter: 0.04 });
+  refreshDroppedWorldItems();
+  updateHud();
+  return true;
 }
 
 /**
@@ -18812,6 +18896,8 @@ function pickupDroppedWorldItem(target, requested = Infinity) {
     playSound('CLICK_FAILURE', { volume: 0.45 });
     return false;
   }
+  // #1073: a stack a feature keeps whole (a wrapped Gift Box) comes back up as the same one.
+  if (!target?.state?.shared && Number(target?.state?.count) === 1 && features.query('packKeepsWhole', target?.state?.classTsid, engine)) return pickupWholeStack(target);
   if (target?.state?.contents?.length || target?.state?.name || target?.state?.sort) return pickupDroppedBag(target);
   // G152 (takeable.js:76-79, 84-93): a full pack refuses the stack; a part that fits is taken, the rest stays down.
   const wantClass = target?.state?.classTsid;

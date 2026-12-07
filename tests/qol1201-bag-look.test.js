@@ -18,7 +18,7 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { page } from './social-fake-dom.js';
 import { BAG_LOOK_TEXT, bagLookRows, bagLookView, canLookInCabinetSlot } from '../public/js/bag-look.js?v=933fec04';
-import { createDroppedItemState, placeDroppedBag, dropInventoryStack } from '../public/js/world-items.js?v=870db708';
+import { createDroppedItemState, placeDroppedBag, dropInventoryStack } from '../public/js/world-items.js?v=8be7a632';
 import { isBagClass } from '../public/js/pack-slots.js?v=9dcb853b';
 import { BAG_LOOK_VERB, bagsFeature, groundBagLook } from '../public/js/features/bags-feature.js?fresh=qol1201-870';
 import { cabinetBagLook } from '../public/js/features/home-storage-feature.js?fresh=qol1201-870';

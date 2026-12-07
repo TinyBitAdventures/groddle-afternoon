@@ -451,6 +451,9 @@ export function placeDroppedBag(state, streetTsid, classTsid, contents, position
     droppedAt: Math.max(0, Math.floor(finite(opts.now, Date.now()))),
     ...(held ? { contents: held } : {}),
   };
+  // #1073: its own words too (a wrapped Gift Box's id and giver, js/gifts.js boxStack), as cleanRecord keeps them.
+  const tags = cleanTags(opts.tags, 1);
+  if (tags) stack.tags = tags;
   const name = canRenameBag(item) ? cleanBagName(opts.name) : '';
   if (name) stack.name = name;
   Object.assign(stack, bagKeep(item, { name, sort: opts.sort, sortNamed: opts.sortNamed }));
@@ -469,7 +472,7 @@ export function placeWholeStack(state, streetTsid, raw, position = {}, opts = {}
   const stack = wholeStack(raw);
   if (!stack) return { ok: false, reason: 'invalid_target' };
   if (stack.count === 1 && isWholeBag(stack)) {
-    return placeDroppedBag(state, streetTsid, stack.classTsid, stack.contents || [], position, { now: opts.now, name: stack.name, sort: stack.sort, sortNamed: stack.sortNamed });
+    return placeDroppedBag(state, streetTsid, stack.classTsid, stack.contents || [], position, { now: opts.now, name: stack.name, sort: stack.sort, sortNamed: stack.sortNamed, ...(stack.tags ? { tags: stack.tags } : {}) });
   }
   return dropInventoryStack(state, { [stack.classTsid]: stack.count }, streetTsid, stack.classTsid, stack.count, position, {
     now: opts.now,

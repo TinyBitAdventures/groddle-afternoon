@@ -56,8 +56,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=edbb49c8';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=babb1838';
-import { homesFeature } from './homes-feature.js?v=7b10449a';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=f628f522';
+import { homesFeature } from './homes-feature.js?v=66b2e06f';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -121,6 +121,7 @@ import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js
 import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
+import { GIFT_WRAPPED } from '../gifts.js?v=0a0f1588';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -162,10 +163,14 @@ function iconOf(cls) {
 }
 const stackmax = (cls) => stackMaxOf(cls, ITEM_CATALOG);
 
-/** What the remake knows of a class for canContain. */
+/**
+ * What the remake knows of a class for canContain. #1073: a wrapped Gift Box stays out (ours: Glitch's
+ * cabinet took one, canContain 437-444): what is inside lives with the box (features/gifts-feature.js),
+ * and a slot keeps a class and a count, so the box would come back empty.
+ */
 function metaOf(cls) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop'), noBag: NO_BAG_CLASSES.has(cls) };
+  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop') || cls === GIFT_WRAPPED, noBag: NO_BAG_CLASSES.has(cls) };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
 /**

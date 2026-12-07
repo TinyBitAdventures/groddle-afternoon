@@ -37,10 +37,10 @@ import {
 } from '../public/js/tools.js?v=ddaa9618';
 import { addItem, countItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { copyFromLedger, spendCopyCharge } from '../public/js/copy-charges.js?v=742224f4';
-import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=870db708';
+import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=8be7a632';
 import { useBottle, bottleUsesLeft } from '../public/js/tree-poison.js?v=faddda3f';
 import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=e745d6f7';
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=b30d1b67';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=20a2d71e';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=c9813204';
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=d27fcc91';
 import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=c7612785';

@@ -88,7 +88,7 @@ export const GIFT_TEXT = Object.freeze({
   recycleTip: 'Recycle this Gift Box into Paper', // bag_gift_box.js:230
   recycleAsk: 'Are you sure you want to recycle this Wrappable Gift Box?', // :241 (this.label)
   recycled: 'You recycled a Wrappable Gift Box into 4 Sheets of Paper.', // :680
-  noDrop: 'Give it to someone, or unwrap it first.', // ours: the box's contents live with the box
+  giving: 'Wait until your Gift Box has been given.', // ours (#1073): a box being given can't go down too
 });
 
 /** Pack items that a Gift Box cannot hold (bag_generic parent_canContain 719-721; canContain 667). */
@@ -307,6 +307,44 @@ function arrivedNote(gift) {
   const { title, body } = gift.note;
   if (!Object.hasOwn(gift.note, 'author')) return { title, body, lastEditor: `player:${gift.with.id}` };
   return noteArrivedWords({ title, body, author: gift.note.author, ...(gift.note.remake ? { remake: true } : {}) }) || { title, body };
+}
+
+/**
+ * #1073: a wrapped box as the whole stack it lies as on the ground (js/whole-stack.js), the way
+ * takeable_drop moved the bag_gift_box_wrapped itemstack with its hiddenItems (takeable.js 157-213;
+ * bag_gift_box_wrapped.js verbs.drop 174-193): one bag_gift_box_wrapped holding what was wrapped
+ * (contents, each with its own wear in points and words in tags), its own words the box's id, giver and
+ * when (tags[0].gift). Every store's move copies a stack whole, so it comes back up the same box
+ * (stackBox). Null when it is no box.
+ */
+export function boxStack(box) {
+  const clean = normalizeGiftsSlice({ boxes: [box] }).boxes[0];
+  if (!clean) return null;
+  const contents = clean.items.map((it) => ({
+    classTsid: it.c,
+    count: it.n,
+    ...(it.r != null ? { points: [it.r] } : {}),
+    ...(it.t != null ? { tags: [it.t] } : {}),
+  }));
+  const gift = { id: clean.id, at: clean.at, ...(clean.from ? { from: clean.from } : {}) };
+  return { classTsid: GIFT_WRAPPED, count: 1, ...(contents.length ? { contents } : {}), tags: [{ gift }] };
+}
+
+/**
+ * #1073: the box a whole bag_gift_box_wrapped stack is (boxStack's), cleaned as the slice's are, or
+ * null: another class, more than one, or a stack that names no box (one whose box was lost before).
+ */
+export function stackBox(stack) {
+  if (stack?.classTsid !== GIFT_WRAPPED || Number(stack.count) !== 1) return null;
+  const gift = stack.tags?.[0]?.gift;
+  if (!gift || typeof gift !== 'object') return null;
+  const items = (Array.isArray(stack.contents) ? stack.contents : []).map((c) => ({
+    c: c?.classTsid ?? c?.cls,
+    n: c?.count,
+    ...(Array.isArray(c?.points) && c.points[0] != null ? { r: c.points[0] } : {}),
+    ...(Array.isArray(c?.tags) && c.tags[0] != null ? { t: c.tags[0] } : {}),
+  }));
+  return normalizeGiftsSlice({ boxes: [{ id: gift.id, items, from: gift.from, at: gift.at }] }).boxes[0] || null;
 }
 
 /** The box a gift_given names: by its id (ref), else the first with the same contents. */
