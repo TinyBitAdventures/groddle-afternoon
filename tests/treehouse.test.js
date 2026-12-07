@@ -70,21 +70,21 @@ const {
   treehouseQaAsk,
   treehouseSliceSave,
   treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=e95b6499');
+} = await import('../public/js/treehouse.js?v=9ca5f78e');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=696c5dfa');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=318a7ab3');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=d0271a37');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e4087d2f');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=431e1084');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=4c49fc88');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
 const { groundYAt } = await import('../public/js/quarter.js?v=0a6828f8');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=921d9f02');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=65f2c7fa');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=88a2a26f');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=9c633459');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=578cb09d');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=ea2a9722');
 const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=e21c4145');
 const { QUARTERS } = await import('../public/js/quarter.js?v=0a6828f8');
 
@@ -789,8 +789,8 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.ok(left.y + left.h >= Y.floorY && left.y < 0, 'the forest edge: no walking or jumping out of it');
     assert.equal(trunk.x, Y.right);
     assert.ok(trunk.y > 620 + 20 && trunk.y + trunk.h === Y.floorY, "under the deck only: the deck walks over it");
-    assert.equal(Y.jumpOff, true, "Austin's switch: the jump on (false walls the landing's end)");
-    assert.equal(walls.some((w) => w.id === 'treehouse-landing-end'), false);
+    assert.equal(Y.jumpOff, undefined, 'no switch: off the landing is a plain fall (Austin 2026-12-07)');
+    assert.deepEqual(walls.map((w) => w.id), ['treehouse-yard-left', 'treehouse-yard-trunk'], 'nothing walls the landing\'s end');
     assert.equal(treehouseInYard({ x: -900, y: Y.floorY }), true);
     assert.equal(treehouseInYard({ x: -100, y: 620 }), false, 'the landing is not the yard');
     assert.equal(treehouseCameraLeft(), Y.left);
@@ -881,20 +881,23 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     return engine;
   }
 
-  it('the jump lands in the yard: you stay home, a thump and a happy face, no hand-over, no damage', async () => {
+  it('a jump off the landing is a plain fall into the yard: no hand-over, no thump, no fade (one place)', async () => {
     _resetBalconyJump();
     const e = jumpEngine();
     balconyJumpFeature.onTick(16, 0, e);
-    assert.equal(e.log.data.balconyJump, 'falling-yard', 'off the landing, falling');
     Object.assign(e.player, { y: Y.floorY - 120, vy: 9 });
     balconyJumpFeature.onTick(16, 16, e);
     Object.assign(e.player, { y: Y.floorY, vy: 0, onGround: true });
     balconyJumpFeature.onTick(16, 32, e);
-    assert.equal(e.log.data.balconyJump, 'landed-yard');
-    assert.ok(e.log.sounds.includes('FOX_BAIT_LAND'), 'a thump');
-    assert.deepEqual(e.log.enters, [], 'no trip: the yard is home');
     await settle();
-    assert.deepEqual(e.log.enters, []);
+    assert.equal(e.log.data.balconyJump, undefined, 'nothing of the balcony jump');
+    assert.deepEqual(e.log.sounds, []);
+    assert.deepEqual(e.log.activity, []);
+    assert.deepEqual(e.log.enters, [], 'no trip, no scene change: the yard is the same place');
+    // The scene is one walkable place: the yard floor lies under the landing's end (the fall is game.js physics).
+    const L = treehouseLedge(620);
+    const under = treehouseFloorLines(620).filter((l) => Math.min(l.x1, l.x2) <= L.endX - 30 && Math.max(l.x1, l.x2) >= L.endX - 30);
+    assert.deepEqual(under.map((l) => [l.id, l.y1]), [['treehouse-yard-floor', Y.floorY]]);
     _resetBalconyJump();
   });
 

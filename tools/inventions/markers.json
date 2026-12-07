@@ -2212,7 +2212,7 @@
   },
   "public/js/treehouse.js": {
     "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",
-    "invented: * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, its three": "treehouse-yard",
+    "invented: * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, laid out": "treehouse-yard",
     "invented: * Ours (inventions treehouse-yard): its layout measured off the": "treehouse-yard",
     "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
     "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",

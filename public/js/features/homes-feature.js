@@ -247,7 +247,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=b3c108af';
+} from '../home-cultivation.js?v=05934526';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -359,13 +359,13 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=325d1ff0';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6d79bc66';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=82022c2e';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=3adcb3dc';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYardWalls } from '../treehouse.js?v=e95b6499';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYardWalls } from '../treehouse.js?v=9ca5f78e';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -869,9 +869,9 @@ function yardMachinesFor(engine, state = activeCult()) {
   return Array.isArray(rows) ? rows : [];
 }
 
-/** Where Cultivate works: the home street, the house (its back yard) or your apartment (its balcony). */
+/** Where Cultivate works: the home street, the house (its back yard), your apartment (its balcony) or your treehouse (its yard). */
 function inYard() {
-  return scene?.room === 'street' || inHouse() || inApartment();
+  return scene?.room === 'street' || inHouse() || inApartment() || inTreehouse();
 }
 
 /** The yard Cultivate works on here: the back yard in the house, the balcony in your apartment, else the home street. */
@@ -4045,8 +4045,8 @@ function spawnCultivations(engine, st = activeCult()) {
   spawnProtos(engine, st);
   if (pendingPoofs.length) playPendingPoofs(engine, st, poofBefore);
   if (mode === 'cultivate') drawCultivationMarkers(engine);
-  // The back yard and the balcony have no Tower (cultivation_get_available: street only) and no street rock.
-  if (isBackYard(st) || isBalcony(st)) return;
+  // The back yard, the balcony and the treehouse yard have no Tower (cultivation_get_available: street only) and no street rock.
+  if (isBackYard(st) || isBalcony(st) || isTreeYard(st)) return;
   // The street's Magic Rock (G231), then the Tower (proto or built); the
   // Tower's quest talk goes through that rock (towerBridge.rock).
   syncStreetRock(engine);
@@ -4216,13 +4216,14 @@ function registerRestore(engine, item, st = cult) {
   if (!job) return false;
   const back = isBackYard(st);
   const balcony = isBalcony(st);
+  const tree = isTreeYard(st);
   // HOMES3 (multiplayer): the realtime server's id makes the project one everyone at your home shares.
-  // The balcony's is yours alone (the server keeps no apartment projects).
-  const wire = balcony ? null : engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
+  // The balcony's and the treehouse yard's are yours alone (the server keeps no apartment or treehouse projects).
+  const wire = balcony || tree ? null : engine.query?.('homeRestoreWire', item, back ? 'back' : 'street', engine);
   if (typeof wire === 'string' && wire) job.wire = wire;
   return projectApi.register(jobId, job, {
-    kicker: balcony ? 'Your balcony' : back ? 'Your yard' : 'Your home street',
-    place: balcony ? 'on your balcony' : back ? 'in your yard' : 'on your home street',
+    kicker: balcony ? 'Your balcony' : tree ? TREEHOUSE_TEXT.yardKicker : back ? 'Your yard' : 'Your home street',
+    place: balcony ? 'on your balcony' : tree ? TREEHOUSE_TEXT.yardPlace : back ? 'in your yard' : 'on your home street',
     iconUrl: protoIcon(item.protoClass),
     note: item.wotd ? 'Wine of the Dead wore this one out, so restoring it will not lengthen its life.' : `Restoring it brings it back with ${Math.round(Math.min(2, lifespanMultiplier(item) + 0.05) * 100)}% of its lifespan.`,
     target: () => protoTargets.get(jobId) || null,
@@ -4293,7 +4294,7 @@ function depleteItem(engine, id, { wotd = false } = {}, st = activeCult()) {
 function finishRestore(engine, id, jobId, st = cult, { byMe = true, endClass = '' } = {}) {
   // #860: times_restored is one counter across the yards (the best item), and counts only
   // when this player finished this restore and the one before (quest.js 1897-1904).
-  const timesBest = Math.max(0, ...[cult, backCult, aptCult].map((y) => Number(y?.timesRestored) || 0));
+  const timesBest = Math.max(0, ...[cult, backCult, aptCult, treeCult].map((y) => Number(y?.timesRestored) || 0));
   const result = withRekey(engine, () => restoreCultivation(st, id, { now: Date.now(), byMe, timesBest, endClass }), st);
   if (!result?.ok) return '';
   if (result.timesGain) engine.achievement('cultivation:times_restored', result.timesGain);
@@ -5201,6 +5202,8 @@ function renderModes(engine) {
         ...(inHouse() ? yardButtons : []),
         // Your apartment: Cultivate its balcony's bed, and Change Style its room (Austin 2026-12-01, #854):
         // Decorate on the Walls tab, the house's swatches and its own (js/apartment-style.js).
+        // Lane treeyard: your treehouse: Cultivate its yard.
+        ...(inTreehouse() ? [yardButtons[0]] : []),
         ...(inApartment() ? [yardButtons[0], el('button', { type: 'button', id: 'homes-apt-style-btn', text: STYLE_TEXT.button, title: APARTMENT_ROOM_TEXT.styleTip, onclick: () => { tab = 'wall'; setMode(engine, 'decorate'); } })] : []),
       ]
       : [...yardButtons, ...(nudged ? [el('p', { class: 'homes-nudge', id: 'homes-cultivate-nudge', role: 'status', text: cultivateNudge.text })] : [])])
@@ -5827,7 +5830,8 @@ function displayableItems(engine) {
  */
 export function cultivateModel(engine) {
   const st = activeCult();
-  const back = isBackYard(st);
+  // Lane treeyard: the treehouse yard is a private yard as the back yard is (its words), with no Expand.
+  const back = isBackYard(st) || isTreeYard(st);
   const balcony = isBalcony(st);
   const choices = cultivationChoices(st, engine.pc);
   const balconyFull = balcony && !freeBalconySpots(st).length;
@@ -5888,8 +5892,8 @@ export function cultivateModel(engine) {
       };
     }),
   };
-  // The balcony: no Expand (its size is its art's).
-  if (balcony) return model;
+  // The balcony: no Expand (its size is its art's); nor the treehouse yard (the render's clearing).
+  if (balcony || isTreeYard(st)) return model;
   if (back) {
     // HouseExpandYardDialog inside the house: "Expand your yard", one way (left), "Expand for Ni".
     const quote = quoteYardExpansion(st, engine.pc);
@@ -9123,7 +9127,8 @@ function wearItem(engine, id, n = 1, st = activeCult()) {
  */
 /** A use off one of my cultivations (yard 'back': the back yard's, G1018), as my own use wears it. */
 export function wearHomeCultivation(engine, itemId, n = 1, yard = 'street') {
-  const st = yard === 'back' ? backCult : cult;
+  const st = yard === 'back' ? backCult : yard === 'tree' ? treeCult : cult;
+  if (!st) return null;
   if (!st.items.some((row) => row.id === Number(itemId) && !row.depleted)) return null;
   return wearItem(engine, Number(itemId), n, st);
 }
@@ -11020,7 +11025,7 @@ function treehouseBackground(engine, state) {
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, 0, T.width),
     ...furniturePlatforms(state, T.x0),
   ];
-  // The steps down the step tree (game.js climb walls) and the yard's walls (its ends; the landing's end with jumpOff false).
+  // The steps down the step tree (game.js climb walls) and the yard's walls (its ends).
   root.walls = [steps.wall];
   root.stepPlanks = planks;
   root.stepTree = stepTree;

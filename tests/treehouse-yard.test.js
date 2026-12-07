@@ -43,22 +43,26 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=e95b6499');
+const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=9ca5f78e');
 const {
   TREE_YARD,
   TREE_YARD_BED,
   addWear,
+  createBackYardState,
+  cultivate,
   cultivationChoices,
   createTreeYardState,
+  maxWear,
+  removeCultivation,
   homeStreetLayout,
   isTreeYard,
   normalizeCultivationState,
   placementCheck,
   quoteYardExpansion,
   treeYardGarden,
-} = await import('../public/js/home-cultivation.js?v=b3c108af');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d0271a37');
-const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=318a7ab3');
+} = await import('../public/js/home-cultivation.js?v=05934526');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=431e1084');
+const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=e4087d2f');
 const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=e5efa852');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=4dac2004');
 const { createGarden } = await import('../public/js/garden.js?v=b43b84de');
@@ -117,8 +121,8 @@ beforeEach(() => {
   homesFeature.restore({}, homeEngine());
 });
 
-describe("the treehouse yard's things: GF_POL's garden of 12 bare plots and three Patches, always there", () => {
-  it('one garden (4 x 3, no bed) and three Patches at the render\'s places, on the yard floor', () => {
+describe("the treehouse yard: a new one starts as GF_POL's (12 bare plots and three Patches), then it is the owner's", () => {
+  it('a new yard: one garden (4 x 3, no bed) and three Patches at the render\'s places, on the yard floor', () => {
     const st = createTreeYardState();
     assert.equal(isTreeYard(st), true);
     assert.equal(st.yard, TREE_YARD);
@@ -134,27 +138,62 @@ describe("the treehouse yard's things: GF_POL's garden of 12 bare plots and thre
     assert.equal(treeYardGarden(st, st.items[1]), null);
     for (const r of st.items) assert.ok(r.rx > Y.left + 100 && r.rx < Y.right - 100, `${r.protoClass} in the yard`);
     const L = homeStreetLayout(st);
-    assert.deepEqual([L.houseX, L.lotLeft, L.lotRight], [0, Y.left, Y.right], 'rx is the world x');
+    assert.deepEqual([L.houseX, L.lotLeft], [0, Y.left], 'rx is the world x');
+    assert.ok(L.maxRx < 0, 'cultivations stand in the clearing, left of the room');
+    assert.equal(st.nextId, 5);
   });
 
-  it('a save keeps the garden\'s plots, never more or other things (whatever it says)', () => {
+  it('a save keeps what the owner made of it: their own things, the starting garden\'s plots, an emptied yard empty', () => {
     const garden = createGarden({ cols: 4, rows: 3 });
     garden.plots['1-1'].state = 'seeds';
-    const st = normalizeCultivationState({ yard: TREE_YARD, items: [{ id: 9, protoClass: 'proto_tower', rx: 0 }], gardens: { 1: garden, 9: {} } });
+    const st = normalizeCultivationState({ yard: TREE_YARD, items: [{ id: 1, protoClass: 'proto_crop_garden_medium', rx: -800 }, { id: 9, protoClass: 'proto_beryl_rock', rx: -1300 }, { id: 10, protoClass: 'proto_tower', rx: -1600 }], nextId: 11, gardens: { 1: garden, 4: {} } });
     assert.equal(isTreeYard(st), true);
-    assert.equal(st.items.length, 4);
+    assert.deepEqual(st.items.map((r) => r.protoClass), ['proto_crop_garden_medium', 'proto_beryl_rock'], 'no Tower in a treehouse yard');
     assert.deepEqual(Object.keys(st.gardens), ['1']);
     assert.equal(st.gardens[1].plots['1-1'].state, 'seeds');
+    assert.equal(st.nextId, 11);
+    const empty = createTreeYardState({ items: [], nextId: 5 });
+    assert.deepEqual(empty.items, [], 'a yard its owner cleared stays clear');
   });
 
-  it('nothing is cultivated, moved, expanded or worn out there (an old POL: no is_home)', () => {
+  it('Cultivate as the back yard: the same choices but the Tower, the same prices; place, Remove; no Expand', () => {
+    const pc = { level: 60, imagination: 1e6 };
     const st = createTreeYardState();
-    assert.deepEqual(cultivationChoices(st, { level: 60, imagination: 1e6 }), []);
-    assert.equal(placementCheck(st, 'proto_patch', -1000).ok, false);
-    assert.equal(quoteYardExpansion(st, {}, 'left').ok, false);
-    for (let i = 0; i < 500; i += 1) addWear(st, 1, 1);
-    assert.equal(st.items[0].wear, 0);
-    assert.equal(st.items[0].depleted, undefined, 'never worn out');
+    const back = createBackYardState({ items: st.items.map((r) => ({ ...r })) });
+    const names = (rows) => rows.map((r) => [r.protoClass, r.cost]);
+    assert.deepEqual(names(cultivationChoices(st, pc)), names(cultivationChoices(back, pc)), 'the back yard\'s choices and prices, counted in this yard');
+    assert.ok(!cultivationChoices(st, pc).some((r) => r.protoClass === 'proto_tower'));
+    // The render's layout fills the clearing: something new needs something gone first.
+    assert.equal(cultivate(st, { ...pc }, 'proto_beryl_rock', -1360).reason, 'overlap');
+    assert.equal(removeCultivation(st, 3).ok, true, 'a starting Patch can go');
+    const before = pc.imagination;
+    const placed = cultivate(st, pc, 'proto_beryl_rock', -1207, { rng: () => 0 });
+    assert.equal(placed.ok, true, placed.msg);
+    assert.equal(placed.item.id, 5);
+    assert.ok(pc.imagination < before, 'it costs what the back yard\'s does');
+    assert.equal(cultivate(st, pc, 'proto_patch', -1250).reason, 'overlap');
+    assert.equal(placementCheck(st, 'proto_patch', Y.steps.x - 80).msg, 'Keep the foot of the steps clear.');
+    assert.equal(placementCheck(st, 'proto_patch', 200).ok, false, 'not under the room');
+    assert.equal(placementCheck(st, 'proto_patch', Y.left + 20).ok, false, 'not past the forest\'s edge');
+    assert.equal(removeCultivation(st, 1).ok, true, 'the starting garden can go');
+    assert.equal(st.gardens[1], undefined);
+    assert.equal(placementCheck(st, 'proto_crop_garden_large', -800).ok, true, 'and something else in its place');
+    const quote = quoteYardExpansion(st, pc, 'left');
+    assert.deepEqual([quote.ok, quote.count], [false, 0], 'the render\'s clearing: no Expand');
+  });
+
+  it('its things wear out as the back yard\'s do; only the starting garden is 4 x 3 bare plots', () => {
+    const st = createTreeYardState();
+    const max = maxWear(st.items[1]);
+    assert.ok(max > 0);
+    let res = null;
+    for (let i = 0; i < max; i += 1) res = addWear(st, 2, 1);
+    assert.equal(res.depleted, true, 'a Patch wears out');
+    const pc = { level: 60, imagination: 1e6 };
+    removeCultivation(st, 1);
+    const g = cultivate(st, pc, 'proto_crop_garden_medium', -800, { rng: () => 0 });
+    assert.equal(g.ok, true, g.msg);
+    assert.equal(treeYardGarden(st, g.item), null, 'a garden cultivated later is the crop garden\'s own size');
   });
 });
 

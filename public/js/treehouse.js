@@ -28,8 +28,9 @@
  *   art only. The right-hand door is the way out; the left one, round, opens onto the landing over the yard.
  * - Behind the room: the sky and the forest's pines, and the trunk it stands on (Tiny Speck's own
  *   pieces, as the render shows them).
- * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, its three Patches and
- *   its garden, laid out off the render (TREEHOUSE.yard); steps down a tree from the landing.
+ * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, laid out off the render
+ *   (TREEHOUSE.yard), one place with the room: steps down a tree from the landing, a plain fall off its end;
+ *   cultivated as the house's back yard, starting with the render's garden and three Patches.
  * - Its door stands on a lot of Doon Way Treehouses, a quarter street up in the pines entered from
  *   Doon Way (js/treehouse-quarter.js; the street the 2011 Realty listed most treehouses from); the
  *   other lots show their For Sale boards and nothing sells them yet: no price, no familiar, no
@@ -252,17 +253,15 @@ export const TREEHOUSE = Object.freeze({
    * Doon Way (GLIF37ASJFE1AVQ) places them, at its layers' brightness. `floorY` the yard's walk line,
    * from `left` (the forest's edge, a wall) to `right` (the room's trunk, a wall under the deck); `bottom`
    * the scene's foot. `steps`: a ladder (Glitch's trunk_ladder_1 planks, as Baqala's streets stack them on
-   * a trunk) down the step tree at `x` from the landing to the floor. `jumpOff` (Austin may prefer no jump:
-   * the switch): true, the landing's ragged end is open and a jump off it lands in the yard (no fall
-   * damage, as Glitch); false, a wall at its end and the steps are the only way down. The front door
-   * stays the only way back to the street.
+   * a trunk) down the step tree at `x` from the landing to the floor. The room, the landing, the steps and
+   * the yard are one place (GF_POL was one location): off the landing's ragged end you simply fall to the
+   * floor (Austin 2026-12-07: "a plain jump"). The front door stays the only way back to the street.
    */
   yard: Object.freeze({
     floorY: 960,
     left: -1860,
     right: 390,
     bottom: 1260,
-    jumpOff: true,
     /** The forest floor: its colour (sampled off the render) from `groundTop` down (its top edge hidden behind the far bushes). */
     ground: 0x63521a,
     groundTop: 712,
@@ -432,7 +431,7 @@ export function treehouseFloorLines(floorY = 620) {
   const Y = TREEHOUSE.yard;
   const ledge = [];
   // Round 3/4: the back ledge along the branch boards' top, out past the round door; since lane treeyard
-  // the landing at the top of the steps (its ragged end open over the yard while TREEHOUSE.yard.jumpOff).
+  // the landing at the top of the steps (its ragged end open over the yard: off it you fall to the floor).
   for (let i = 1; i < L.line.length; i += 1) {
     const a = L.line[i - 1];
     const b = L.line[i];
@@ -460,21 +459,15 @@ export function treehouseSteps(floorY = 620) {
 }
 
 /**
- * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left,
- * the room's trunk at its right (under the deck: the deck walks over it), and, with jumpOff false, one at
- * the landing's ragged end, tall enough that no jump goes over it. PURE.
+ * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left
+ * and the room's trunk at its right (under the deck: the deck walks over it). PURE.
  */
 export function treehouseYardWalls(floorY = 620) {
   const Y = TREEHOUSE.yard;
-  const walls = [
+  return [
     { id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null },
     { id: 'treehouse-yard-trunk', x: Y.right, y: floorY + 60, h: Y.floorY - floorY - 60, pc_perm: null, item_perm: null },
   ];
-  if (!Y.jumpOff) {
-    const L = treehouseLedge(floorY);
-    walls.push({ id: 'treehouse-landing-end', x: L.endX, y: L.line[0].y - 400, h: 400, pc_perm: null, item_perm: null });
-  }
-  return walls;
 }
 
 /** Lane treeyard: down in the yard (on its floor or below the landing, out past the round wall). PURE: `p` the avatar's { x, y }. */
@@ -561,6 +554,9 @@ export const TREEHOUSE_TEXT = Object.freeze({
   backDoorLabel: 'Back door',
   backVerb: 'Step out back',
   backTip: 'Out onto the landing over your yard',
+  /** Lane treeyard: the yard's restore projects (homes-feature registerRestore). */
+  yardKicker: 'Your treehouse yard',
+  yardPlace: 'in your treehouse yard',
   forSale: 'Treehouse',
   forSaleTip: 'Nobody lives here yet',
   emptyLine: 'An empty treehouse. Nobody lives here yet.',
