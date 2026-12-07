@@ -11,9 +11,9 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { ISLAND_ARRIVAL, normalizeNewxpSave, GENTLE_ISLAND, islandPauseDue } from '../public/js/newxp.js?v=6601f940';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=c370eefb';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=cef912c6';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { FEATURES } from '../public/js/features/index.js?v=80d8e6f8';
+import { FEATURES } from '../public/js/features/index.js?v=4a617e46';
 import { getQuestCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=46fbe1c0';
 import { QUEST_MOVES_NOTE, acceptOffer, ensureQuestOfferState, listDeclinedOffers, pendingQuestOffers, questOfferCard, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=fbc0abc7';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=a765eb41';

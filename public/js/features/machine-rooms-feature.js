@@ -106,7 +106,7 @@ import {
   roomMachineState,
 } from '../machine-art.js?v=576c5206';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { standOnFeet } from '../sprite-feet.js?v=d452280c';
+import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';

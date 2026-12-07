@@ -22,8 +22,8 @@ import { runVerb } from '../public/content.js?v=54a87823';
 import { setTrantTables, createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 import { setMetabolicLossGate } from '../public/js/metabolics.js?v=48f784bf';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=550440da';
-import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=be22b57f';
-import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=1e09dc2e';
+import { talkbackFor } from '../public/js/features/resource-nodes-feature.js?v=c0711e66';
+import { plotVerbSlugs } from '../public/js/features/patches-feature.js?v=664daa2a';
 import { createKitty, petKitty } from '../public/js/heli-kitties.js?v=e4af4096';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 

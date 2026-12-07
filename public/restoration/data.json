@@ -2808,9 +2808,14 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5681,
+  "commits": 5691,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Birthday party room in the street checks: a reconstruction's source, its table's middleground placement an accepted STY-005, style profiles, calibration and the loading-card skip list rebuilt"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2875,46 +2880,6 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "The name on a treehouse plank leans with the board, by the slant measured from its art (#1060)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Treehouse porches and the back ledge walk on the branch boards, on Tiny Speck's line (#1060)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "A treehouse owner's name shows on a plank under the porch (#1060)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "A Book and the Gazette are shown in a display box, never priced"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The buy window names a box's copies when they have words but no wear"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "A display box takes Cubimals and every copy with words, as Glitch's did"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The Nietzsche doll's quote keeps Tiny Speck's own dash"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Pictures for 50 items not in Groddle, from Tiny Speck's own SWFs"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Every item uncovered has an encyclopedia page that says why it is not in Groddle"
    }
   ]
  },

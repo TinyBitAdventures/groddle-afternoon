@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { TOWER_FLAT_TOPS, TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds, towerRoofLines } from '../public/js/home-tower.js?v=e33a8a07';
-import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=41977e6b';
+import { visitorTowerView } from '../public/js/features/home-tower-feature.js?v=12ca7aab';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=5fbdc22b';
 import { Display, fakePixi } from './fake-scene.js';
 
