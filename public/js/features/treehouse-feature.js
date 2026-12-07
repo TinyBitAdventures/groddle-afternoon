@@ -630,16 +630,36 @@ async function setTreeStyle(engine, style) {
 }
 
 /** Lane treestyle: the Change your treehouse window (js/ui/treehouse-picker.js), docked as the house's is on a phone. */
+/** The window's width beside the street on a computer (house-picker's card, 390 px): the view looks past it. */
+const PICKER_W = 390;
+
 function openStylePicker(engine) {
   if (!slice.held) return tell(engine, TREEHOUSE_TEXT.none);
+  // On a computer the window stands over the street's left: the view looks half its width left, so your treehouse
+  // sits beside it (as the house's Customize window frames the house); a phone docks the street beside it instead.
+  let look = null;
+  let docked = false;
   const ok = openTreehousePicker({
     label: treehouseLotName(slice.held.lot),
     own: ownStyle(),
     current: () => slice.held?.style || '',
     pick: (style) => setTreeStyle(engine, style),
-    onDock: (dock) => engine.setStageDock?.(dock),
-    onClose: () => publish(engine),
+    onDock: (dock) => {
+      docked = Boolean(dock);
+      engine.setStageDock?.(dock);
+      if (dock && look) {
+        engine.setCameraLook?.(0, 0);
+        look = null;
+      }
+    },
+    onClose: () => {
+      const now = engine.cameraLook;
+      if (look && now && now.x === look.x && now.y === look.y) engine.setCameraLook?.(0, 0);
+      look = null;
+      publish(engine);
+    },
   });
+  if (ok && !docked && typeof engine.setCameraLook === 'function' && !engine.cameraLook?.x && !engine.cameraLook?.y) look = engine.setCameraLook(-Math.round(PICKER_W / 2), 0);
   publish(engine);
   return ok;
 }
