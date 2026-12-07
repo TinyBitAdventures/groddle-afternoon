@@ -7,7 +7,8 @@
  * a trip sweeps the GPU copies the last street never drew (js/upload-pump.js unloadUndrawnSince).
  *
  * The browser walk is tools/qa/walk-memory.mjs: Oktyabrya, then six trips 4 s apart, at 1579x912 and
- * device scale 1.6. It fails if what the game holds (decoded pictures + GPU textures) after the walk
+ * device scale 1.6, with the Firefox picture pipeline on (&imgpipe=1; Chrome keeps <img> by default,
+ * which holds about +620 MB here). It fails if what the game holds (decoded pictures + GPU textures) after the walk
  * is more than HELD_GROWTH_BUDGET_MB above the first street's (after #1045: about +470 MB; the
  * streets' own art differs, so it never ends at zero). Holds the browser lock (about 45 s).
  * Run: node --test tests/walk-memory-1045.test.js
@@ -58,7 +59,7 @@ describe('#1045: a six-street walk in the browser ends near the first street', {
 
   it(`decoded pictures + GPU textures grow at most ${HELD_GROWTH_BUDGET_MB} MB over the walk`, { timeout: 30 * 60_000 }, async () => {
     const { measureWalkMemory } = await import('../tools/qa/walk-memory.mjs');
-    const { rows, summary } = await measureWalkMemory({ port: h.server.address().port, dwellMs: 4000, label: 'walk-memory-1045' });
+    const { rows, summary } = await measureWalkMemory({ port: h.server.address().port, dwellMs: 4000, query: 'imgpipe=1', label: 'walk-memory-1045' });
     assert.equal(rows.length, WALK_ROUTE.length);
     assert.ok(rows.every((r) => r.street), 'every street arrived');
     assert.ok(summary.heldGrowthMB <= HELD_GROWTH_BUDGET_MB, `held +${summary.heldGrowthMB} MB (first ${summary.heldFirstMB}, last ${summary.heldLastMB}, peak ${summary.heldPeakMB})`);

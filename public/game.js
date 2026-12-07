@@ -2484,13 +2484,17 @@ const RENDER_CAP = resolutionCap({ device: window.GRODDLE_DEVICE, density: new U
 const LITE_MEMORY = liteMemory({ phone: TOUCH_PHONE, param: new URLSearchParams(location.search).get('lite') });
 setLazySheets(LITE_MEMORY);
 /**
- * #1045 (R59e): on a computer, pictures decode off the main thread and fill in a few MB a frame, a
- * street's decos reach the GPU before it is shown, and the loading card waits for them
- * (js/textures.js setImagePipeline, whenLoadsSettled). Lite mode keeps <img> (WebKit counts an
- * ImageBitmap's pixels in full). QA: `&imgpipe=0` turns it off, `&imgpipe=1` on in lite mode.
+ * #1045 (R59e): on a computer in Firefox, pictures decode off the main thread and fill in a few MB a
+ * frame, a street's decos reach the GPU before it is shown, and the loading card waits for them
+ * (js/textures.js setImagePipeline, whenLoadsSettled). Lite mode and other browsers keep <img> (WebKit
+ * counts an ImageBitmap's pixels in full). QA: `&imgpipe=0` turns it off, `&imgpipe=1` on anywhere.
  */
+// Firefox only for now: in Chrome the decoded ImageBitmaps are held in full where an <img>'s decoded
+// copy may be thrown away (a street every 5 s peaked about 200 MB higher, 2.4-2.6 GB against 2.2-2.3),
+// and Chrome already decodes an <img> off the main thread.
 const IMAGE_PIPE_PARAM = new URLSearchParams(location.search).get('imgpipe');
-const IMAGE_PIPE = IMAGE_PIPE_PARAM === '1' || (!LITE_MEMORY && IMAGE_PIPE_PARAM !== '0');
+const IMAGE_PIPE_BROWSER = /\bFirefox\//.test(navigator.userAgent);
+const IMAGE_PIPE = IMAGE_PIPE_PARAM === '1' || (!LITE_MEMORY && IMAGE_PIPE_BROWSER && IMAGE_PIPE_PARAM !== '0');
 // Firefox decodes createImageBitmap on the page's own thread (js/textures.js DECODE_VIAS): it decodes
 // through an <img> and copies into a canvas instead. QA: `&decodevia=worker|canvas`.
 const DECODE_VIA = new URLSearchParams(location.search).get('decodevia') || (/\bFirefox\//.test(navigator.userAgent) ? 'canvas' : 'worker');
