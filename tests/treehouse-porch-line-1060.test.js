@@ -13,8 +13,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = join(import.meta.dirname, '..');
-const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, fallenOffTreehouse, treehouseLedge, treehouseLedgeY } = await import('../public/js/treehouse.js?v=e897486d');
-const { PORCH_DOOR_FOOT, PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, quarterLotLayouts } = await import('../public/js/treehouse-quarter.js?v=ce0a95d8');
+const { TREEHOUSE, TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, treehouseFloorLines, treehouseLedge, treehouseLedgeY } = await import('../public/js/treehouse.js?v=e95b6499');
+const { PORCH_DOOR_FOOT, PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, quarterLotLayouts } = await import('../public/js/treehouse-quarter.js?v=921d9f02');
 const { TREEHOUSE_PLANK, plankAt } = await import('../public/js/treehouse-name-plank.js?v=dff9b5e9');
 const { LOCATION_XML, measureAll, measureLocation } = await import('../tools/build-treehouse-porch-line.mjs');
 
@@ -122,7 +122,8 @@ describe("#1060: the treehouse's back ledge stands on the same line, and its dro
     used.forEach(([, up], i) => assert.ok(Math.abs(L.y - L.line[i].y - up * k) <= 1, `point ${i}`));
     assert.ok(L.line.every((p) => p.y >= 618 && p.y - 620 <= 80), 'never over the deck, the ragged end at most 80 px down');
     assert.equal(treehouseLedgeY(L.endX - 1), null, 'past the ragged end: nothing under you');
-    assert.equal(fallenOffTreehouse({ x: L.endX - 50, y: TREEHOUSE.back.air.handoffY }), true, 'off the end you fall clear');
-    assert.equal(fallenOffTreehouse({ x: L.endX + 10, y: treehouseLedgeY(L.endX + 10) }), false, 'on the ledge you stay');
+    // Lane treeyard: off the end you fall clear, down to the yard's floor (nothing else under the landing's end).
+    const under = treehouseFloorLines(620).filter((l) => Math.min(l.x1, l.x2) <= L.endX - 50 && Math.max(l.x1, l.x2) >= L.endX - 50);
+    assert.deepEqual(under.map((l) => l.id), ['treehouse-yard-floor'], 'off the end you fall clear, to the yard');
   });
 });

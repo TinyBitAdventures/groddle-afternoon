@@ -56,10 +56,10 @@ import {
   treehouseLotName,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=e897486d';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=ce0a95d8';
-import { GAZETTE_TEXT } from '../gazette.js?v=3d3fa09d';
-import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=b99c9e71';
+} from '../treehouse.js?v=e95b6499';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=921d9f02';
+import { GAZETTE_TEXT } from '../gazette.js?v=04082918';
+import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=88a2a26f';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -552,18 +552,6 @@ function enterTreehouse(engine) {
   return engine.query?.('enterTreehouse', { street: slice.held?.street || engine.street?.tsid, x: v.door.x, label: TREEHOUSE_QUARTER.label }, engine);
 }
 
-/** The forest floor of a block under a lot, screen px ({ tsid, label, x, y }), or null (its street not loaded yet). */
-function landingUnder(tsid, lotNo) {
-  const b = treehouseBlockOf(tsid);
-  const street = b ? streets.get(b.tsid) || blockStreet(b.tsid) : null;
-  const lot = street ? quarterLot(street, Number(lotNo)) : null;
-  if (!lot || !street.bounds) return null;
-  const floors = (street.platforms || []).filter((p) => !String(p.id).startsWith('plat_treehouse_'));
-  const y = floorYAt(floors, lot.x);
-  if (y == null) return null;
-  return { tsid: street.tsid, label: street.label, x: Math.round(lot.x - street.bounds.l), y: Math.round(y - street.bounds.t) };
-}
-
 /* ------------------------------------------------------------------ */
 /* QA                                                                  */
 /* ------------------------------------------------------------------ */
@@ -771,19 +759,6 @@ export const treehouseFeature = {
       case 'treehouse_look': tell(engine, s.sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.notTodayLine, 3000); return true;
       default: return false;
     }
-  },
-
-  /**
-   * Round 3: where a fall off your treehouse's back ledge lands (features/balcony-jump-feature.js): the forest
-   * floor of its block under your lot, screen px ({ tsid, label, x, y }), or null (nothing held, its street not loaded).
-   */
-  treehouseJumpLanding() {
-    return slice.held ? landingUnder(slice.held.street, slice.held.lot) : null;
-  },
-
-  /** A visit inside someone's treehouse (neighbours-mp-feature treehouseVisitHere { street, lot }): the floor under that lot. */
-  treehouseLotLanding(at) {
-    return at ? landingUnder(at.street, at.lot) : null;
   },
 
   /**

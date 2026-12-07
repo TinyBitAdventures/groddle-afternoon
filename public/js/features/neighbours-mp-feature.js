@@ -119,15 +119,15 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d6
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=bb9496bc';
+import { butlerApi } from './butler-feature.js?v=53816f28';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=12ca7aab';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=7b10449a';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=6f0d941b';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=696c5dfa';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=3adcb3dc';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=e897486d';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=e95b6499';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
@@ -534,7 +534,8 @@ function createSession(engine, client) {
       height: built.height,
       background: built.background,
       platforms: built.platforms,
-      walls: [],
+      // Lane treeyard: a treehouse's steps down to its yard (the built scene's climb walls), else none.
+      walls: Array.isArray(built.walls) ? built.walls : [],
       spawn: { x, y: onRoof ? onRoof.y : built.groundY },
       returnTo: visit.returnTo,
       // #474: the visited home's own music, as at your own. #661: its street style now (the owner's

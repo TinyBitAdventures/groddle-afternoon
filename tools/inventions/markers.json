@@ -516,9 +516,11 @@
   "public/js/features/balcony-jump-feature.js": {
     "invented: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off a flat house": "rooftop-jump-off",
     "invented: Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
+    "invented: player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): since": "treehouse-back-ledge",
     "invented: player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge",
     "ours: * Off the balcony (#854, Austin 2026-12-01; ours, inventions apartment-balcony-jump; rules": "apartment-balcony-jump",
     "ours: * jump off\"; ours, inventions rooftop-jump-off): walk or jump off": "rooftop-jump-off",
+    "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): since": "treehouse-back-ledge",
     "ours: allows player to walk/jump out of the tree\"; ours, inventions treehouse-back-ledge): the same": "treehouse-back-ledge"
   },
   "public/js/features/birthday-party-feature.js": {
@@ -2211,9 +2213,12 @@
   },
   "public/js/treehouse.js": {
     "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",
+    "invented: * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, its three": "treehouse-yard",
+    "invented: * Ours (inventions treehouse-yard): its layout measured off the": "treehouse-yard",
     "invented: * The remake's own (inventions: treehouse-room,": "treehouse-room",
     "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
     "invented: * treehouse?\"; ours, inventions treehouse-room). The art is cut flat at its top": "treehouse-room",
+    "ours: * Ours (inventions treehouse-yard): its layout measured": "treehouse-yard",
     "ours: * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way": "treehouse-quarter-street",
     "ours: * treehouse?\"; ours, inventions treehouse-room). The art is cut flat": "treehouse-room",
     "ours: // Online and for sale (2026-12-06; ours unless": "treehouse-online",

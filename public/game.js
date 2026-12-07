@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=54a87823';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=3a8e2ca9';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=830d5c66';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1258,7 +1258,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=b6508ffe';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=fdda7447';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -29310,7 +29310,8 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
   bgLayer = homeScene?.background || drawHomeBackground(homeState.style, room);
   world.addChildAt(bgLayer, 0);
   streetPlatforms = bgLayer.platformsScreen;
-  streetWalls = [];
+  // Lane treeyard: a home scene's own climb walls (the treehouse's steps down to its yard), else none.
+  streetWalls = Array.isArray(bgLayer.walls) ? bgLayer.walls : [];
   climb = { active: false, wall: null };
   currentStreetTsid = targetTsid;
   currentStreet = {
@@ -29347,7 +29348,9 @@ async function renderHomeScene(room = homeState.room || 'street', opts = {}) {
     const sceneX = homeScene?.spawnFor?.(opts);
     player.x = Number.isFinite(sceneX) ? sceneX : Number.isFinite(opts.spawnX) ? opts.spawnX : room === 'interior' ? 1030 : 250;
     // #1009: out of a roof hatch, standing on the roof from the first frame (the camera below is set from it).
-    player.y = Number.isFinite(opts.spawnY) ? opts.spawnY : GROUND_Y;
+    // Lane treeyard: a scene may stand you on a lower floor than the room's (the treehouse's yard).
+    const sceneY = homeScene?.spawnYFor?.(player.x, opts);
+    player.y = Number.isFinite(opts.spawnY) ? opts.spawnY : Number.isFinite(sceneY) ? sceneY : GROUND_Y;
     player.vx = 0;
     player.vy = 0;
     player.onGround = true;

@@ -15,12 +15,12 @@
  * (js/rooftop.js, the lines marked `roof`) and come down at least ROOF_JUMP.minDrop below it, and the landing
  * is this one (landedOff): FOX_BAIT_LAND, a happy face and, the first time, the same quiet Activity line.
  * The street is already under the roof, so there is no hand-over. Canvas data roofJump (on | off | landed).
- * Off the back of your treehouse (round 3, Austin 2026-12-05: "this should be like the apartment balcony
- * which allows player to walk/jump out of the tree"; ours, inventions treehouse-back-ledge): the same fall
- * and hand-over, from the ledge past the treehouse's round door (js/treehouse.js TREEHOUSE.back,
- * fallenOffTreehouse) onto Doon Way Treehouses under your lot (features/treehouse-feature.js
- * treehouseJumpLanding); a refused fall puts you back on the deck (TREEHOUSE.back.safe). Solo only, as
- * the treehouse is.
+ * Off the back of a treehouse (round 3, Austin 2026-12-05: "this should be like the apartment balcony
+ * which allows player to walk/jump out of the tree"; ours, inventions treehouse-back-ledge): since lane
+ * treeyard (Austin 2026-12-07) the ledge is the landing over the treehouse's own garden yard
+ * (js/treehouse.js TREEHOUSE.yard), and a jump off it drops you into the yard: no hand-over, the landing
+ * this one's (landedOff: a thump and a happy face, no damage); the front door is the only way back to the
+ * street. TREEHOUSE.yard.jumpOff false walls the landing's end instead (Austin's switch).
  * QA: canvas data balconyJump (falling-air | out | falling | dropping | landed | refused:<why>) and
  * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
  * stands you on the ledge's outer end and steps you off it.
@@ -37,7 +37,7 @@ import {
 } from '../balcony-jump.js?v=e21c4145';
 import { loadStreetData, STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { roofJumpStep } from '../rooftop.js?v=b0bc8663';
-import { TREEHOUSE, fallenOffTreehouse, treehouseOutside } from '../treehouse.js?v=e897486d';
+import { TREEHOUSE, treehouseOutside } from '../treehouse.js?v=e95b6499';
 
 /** The hand-over under way (the lobby read, the gate asked): { at }. */
 let pending = null;
@@ -54,6 +54,29 @@ let roofFound = false;
 /** Off a roof: the roof the feet last stood on ({ fromY }), js/rooftop.js roofJumpStep. */
 let roofWatch = null;
 let demoDone = false;
+/** Lane treeyard: a drop off the treehouse's landing under way ({ fromY }), treehouseDropStep. */
+let treeDrop = null;
+
+/**
+ * Lane treeyard: a drop off the treehouse's landing into its yard. `watch` the drop seen so far ({ fromY }:
+ * the height it left the landing at) or null; `p` the avatar. Off the ground out past the round wall and above
+ * the yard's floor, a drop starts; back on the ground in the yard at least TREE_DROP_MIN below where it
+ * started, it has landed. A climb down the steps (onGround false all the way) lands too low to be a drop:
+ * game.js climbs with `climbing` set, and a climber is never `!onGround` falling here (climb keeps vy at the
+ * ladder speed, under TREE_DROP_VY). PURE. Returns { watch, state, landed }.
+ */
+export const TREE_DROP_MIN = 200;
+const TREE_DROP_VY = 6;
+export function treehouseDropStep(watch, p) {
+  if (!p || !treehouseOutside(p)) return { watch: null, state: null, landed: false };
+  if (!p.onGround) {
+    if (watch) return { watch, state: null, landed: false };
+    const falling = Number(p.vy) >= TREE_DROP_VY || Number(p.vy) < 0;
+    return falling && p.y < TREEHOUSE.yard.floorY - TREE_DROP_MIN ? { watch: { fromY: p.y }, state: 'falling-yard', landed: false } : { watch: null, state: null, landed: false };
+  }
+  if (watch && p.y >= TREEHOUSE.yard.floorY - 4 && p.y - watch.fromY >= TREE_DROP_MIN) return { watch: null, state: 'landed-yard', landed: true };
+  return { watch: null, state: null, landed: false };
+}
 
 const sameTsid = (a, b) => Boolean(a && b) && String(a).slice(1) === String(b).slice(1);
 
@@ -189,17 +212,17 @@ export const balconyJumpFeature = {
       if (!pending && fallenOffBalcony(p)) handOff(engine, hall);
       return;
     }
-    // Round 3: in your treehouse, a fall off its back ledge hands over to Doon Way Treehouses under your lot;
-    // in someone else's (a visit, 2026-12-06) under theirs, the visit ending there.
-    const treeVisit = !falling && p ? engine.query?.('treehouseVisitHere', engine) : null;
-    if (!falling && p && (treeVisit || engine.query?.('treehouseHere', engine))) {
-      if (!pending && treehouseOutside(p) && !p.onGround) engine.setData?.('balconyJump', 'falling-air');
-      if (!pending && fallenOffTreehouse(p)) {
-        const landing = () => jumpLanding(treeVisit ? engine.query?.('treehouseLotLanding', treeVisit, engine) : engine.query?.('treehouseJumpLanding', engine));
-        handOff(engine, null, { landing, safe: TREEHOUSE.back.safe });
-      }
+    // Lane treeyard: in a treehouse (yours, or one you visit), a jump off the landing drops you into its own
+    // yard (TREEHOUSE.yard): you stay home, no hand-over; the landing is this one's (landedOff), no damage.
+    const inTree = !falling && p ? Boolean(engine.query?.('treehouseVisitHere', engine) || engine.query?.('treehouseHere', engine)) : false;
+    if (inTree) {
+      const step = treehouseDropStep(treeDrop, p);
+      treeDrop = step.watch;
+      if (step.state) engine.setData?.('balconyJump', step.state);
+      if (step.landed) landedOff(engine, 'treehouse');
       return;
     }
+    treeDrop = null;
     // On the street behind the loading card: hold at the top of the drop until it has gone.
     if (falling?.at && falling.held && p && sameTsid(engine.streetTsid, falling.tsid)) {
       Object.assign(p, { x: falling.x, y: falling.y, vx: 0, vy: 0, onGround: false });
@@ -240,4 +263,5 @@ export function _resetBalconyJump() {
   exits.clear();
   reading.clear();
   demoDone = false;
+  treeDrop = null;
 }

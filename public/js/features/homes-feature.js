@@ -362,7 +362,7 @@ import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=3adcb3dc';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside, treehouseRoof } from '../treehouse.js?v=e897486d';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYardWalls } from '../treehouse.js?v=e95b6499';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -9958,6 +9958,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
         groundY: GROUND_Y,
         background,
         platforms: background.platformsScreen,
+        // Lane treeyard: the steps down to the yard (a visitor walks the yard too).
+        walls: background.walls,
         spawnX: T.arriveX,
         floor: 0,
         populate(eng) {
@@ -10798,25 +10800,25 @@ function treehouseBackground(engine, state) {
   const sky = new PIXI.Graphics();
   sky.zIndex = TREE_SKY_Z.sky;
   sky.label = 'treehouse-sky';
-  // Round 3/4: out past the open back, over the air and down past the room (as the apartment's, #854):
-  // the sky fades into a haze far below, the forest falling away in rows of pines, faint where they are
-  // far, darker as they near the floor, tall pines standing up through it (not a flat green field).
-  const AIR = T.back.air;
-  const skyX0 = Math.min(T.sky.x0, AIR.left - 120);
-  const skyY1 = Math.max(T.sky.y1, T.height + AIR.depth + 200);
+  // Lane treeyard: out past the open back, the garden yard (TREEHOUSE.yard) under a sky that fades into the
+  // far forest's haze, rows of pines going down behind the yard's own trees.
+  const FOREST = T.forest;
+  const Y = T.yard;
+  const skyX0 = Math.min(T.sky.x0, Y.left - 240);
+  const skyY1 = Math.max(T.sky.y1, Y.bottom + 200);
   // #1044: the clock's look (three stops) over the same span, or the room's own sky into the haze by day.
   const veils = [];
   const paintSky = (look) => {
     sky.clear();
     const bands = look
       ? skyBands(0, 0, T.sky.y0, 1300).map((band, i, all) => ({ ...band, color: gradientColourAt(look.stops, look.at, all.length > 1 ? i / (all.length - 1) : 0) }))
-      : skyBands(T.sky.top, AIR.haze, T.sky.y0, 1300);
+      : skyBands(T.sky.top, FOREST.haze, T.sky.y0, 1300);
     for (const band of bands) sky.rect(skyX0, band.y, T.sky.x1 - skyX0, band.h).fill(band.color);
-    sky.rect(skyX0, 1300, T.sky.x1 - skyX0, skyY1 - 1300).fill(look ? look.stops[2] : AIR.haze);
+    sky.rect(skyX0, 1300, T.sky.x1 - skyX0, skyY1 - 1300).fill(look ? look.stops[2] : FOREST.haze);
     // The haze between the rows takes the horizon's colour, so at night the far rows fade into the dark.
     for (const veil of veils) {
       veil.clear();
-      veil.rect(skyX0, T.sky.y0, T.sky.x1 - skyX0, skyY1 - T.sky.y0).fill({ color: look ? look.stops[2] : AIR.haze, alpha: AIR.veil });
+      veil.rect(skyX0, T.sky.y0, T.sky.x1 - skyX0, skyY1 - T.sky.y0).fill({ color: look ? look.stops[2] : FOREST.haze, alpha: FOREST.veil });
     }
   };
   back.addChild(sky);
@@ -10827,14 +10829,9 @@ function treehouseBackground(engine, state) {
     back.addChild(piece);
     return piece;
   };
-  const forest = new PIXI.Graphics();
-  forest.rect(skyX0, 1500, T.sky.x1 - skyX0, skyY1 - 1500).fill(AIR.forestDeep);
-  forest.label = 'treehouse-air-forest';
-  forest.zIndex = TREE_SKY_Z.forest;
-  tinted(forest, 0xffffff, 1);
   // Far rows first; a thin veil of the haze over what is drawn before each nearer row, so the far ones fade.
-  const rows = AIR.pineRows.length;
-  AIR.pineRows.forEach((row, i) => {
+  const rows = FOREST.pineRows.length;
+  FOREST.pineRows.forEach((row, i) => {
     const z = TREE_SKY_Z.forest + 0.01 * (2 * i + 1);
     if (i) {
       const veil = new PIXI.Graphics();
@@ -10846,16 +10843,41 @@ function treehouseBackground(engine, state) {
     for (let x = skyX0 + (i % 2 ? 190 : 0); x < T.sky.x1 + 230; x += 380) {
       const pine = decoSprite(PIXI, { s: 'forestShape_pine', w: 460, h: 260, scale: 1, tint: row.tint }, x, row.y);
       pine.zIndex = z;
+      pine.label = 'treehouse-far-pine';
       tinted(pine, row.tint, depth);
     }
   });
-  for (const tree of AIR.trees) {
-    const t = decoSprite(PIXI, { s: tree.sprite, w: Math.round(tree.w * tree.scale), h: Math.round(tree.h * tree.scale), scale: 1, tint: tree.tint }, tree.x, tree.y);
-    t.alpha = tree.alpha;
-    t.label = 'treehouse-air-tree';
-    t.zIndex = TREE_SKY_Z.trees;
-    tinted(t, tree.tint ?? 0xffffff, TREE_PINE_DEPTH);
-  }
+  // The yard (lane treeyard): its far trees and bushes, the forest floor in front of them, then what stands
+  // on the floor and the bushes along the bottom, each tinted by the clock at its depth.
+  const yardZ = { far: TREE_SKY_Z.trees, floor: TREE_SKY_Z.trunk + 0.2, front: TREE_SKY_Z.trunk + 0.6 };
+  const yardDepth = { far: TREE_PINE_DEPTH, floor: TREE_TRUNK_DEPTH, front: TREE_TRUNK_DEPTH };
+  const ground = new PIXI.Graphics();
+  ground.rect(skyX0, Y.groundTop, T.sky.x1 - skyX0, skyY1 - Y.groundTop).fill(0xffffff);
+  ground.label = 'treehouse-yard-ground';
+  ground.zIndex = TREE_SKY_Z.trunk - 0.4;
+  ground.tint = Y.ground;
+  tinted(ground, Y.ground, TREE_TRUNK_DEPTH);
+  Y.pieces.forEach((p, i) => {
+    const piece = decoSprite(PIXI, { s: p.s, w: p.w, h: p.h, scale: p.scale, tint: p.tint ?? 0xffffff }, p.x, p.y, p.flip === true);
+    piece.label = `treehouse-yard-${p.layer}`;
+    piece.zIndex = (p.layer === 'far' ? TREE_SKY_Z.trees - 0.3 : yardZ[p.layer]) + i * 0.0001;
+    // The far bush rows lie along the floor's top edge, in front of it (they hide its straight line).
+    if (p.layer === 'far' && p.s.startsWith('bush_patch')) piece.zIndex = TREE_SKY_Z.trunk - 0.35 + i * 0.0001;
+    tinted(piece, p.tint ?? 0xffffff, yardDepth[p.layer]);
+  });
+  // The step tree and its steps (TREEHOUSE.yard.steps): the planks down its trunk from the landing.
+  const S = Y.steps;
+  const stepTree = decoSprite(PIXI, { s: S.tree.sprite, w: S.tree.w, h: S.tree.h, scale: S.tree.scale }, S.x + Math.round((0.5 - S.tree.trunkX) * S.tree.w * S.tree.scale), S.tree.footY);
+  stepTree.label = 'treehouse-step-tree';
+  stepTree.zIndex = TREE_SKY_Z.trunk + 0.3;
+  tinted(stepTree, 0xffffff, TREE_TRUNK_DEPTH);
+  const steps = treehouseSteps(INTERIOR.floorY);
+  const planks = steps.planks.map((pl, i) => {
+    const plank = decoSprite(PIXI, { s: S.plank.sprite, w: S.plank.w, h: S.plank.h, scale: 1 }, pl.x, pl.y, i % 2 === 1);
+    plank.label = 'treehouse-step-plank';
+    plank.zIndex = TREE_SKY_Z.trunk + 0.4 + i * 0.001;
+    return tinted(plank, 0xffffff, TREE_TRUNK_DEPTH);
+  });
   // The trunk under the room (its dark top hidden behind the room's underside, as in the render).
   const K = T.trunk;
   const trunk = decoSprite(PIXI, { s: K.sprite, w: K.w, h: K.h, scale: 1 }, K.x, K.y);
@@ -10947,7 +10969,7 @@ function treehouseBackground(engine, state) {
   // #1044 (lane treehome1206): the back ledge is out of doors, the room from its back wall on indoors.
   root.homePlace = 'balcony';
   root.outsideX = T.back.wallX;
-  root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.back.air.haze), ownStars: false };
+  root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.forest.haze), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
   root.meteorLayer = clockSky.meteorLayer;
@@ -10966,23 +10988,23 @@ function treehouseBackground(engine, state) {
     // Round 3: no wall at the back (keepInsideWalls): past the round door the ledge, then the open air.
     backOpen: true,
   };
-  // Round 3: the open air past the back (TREEHOUSE.back.air), framed only once you are out there (as the
-  // apartment's #854: cameraLeftFor every frame, the room's own bottom until then).
-  root.worldH = T.height + T.back.air.depth;
-  root.worldLeft = T.back.air.left;
-  let out = false;
-  root.cameraLeftFor = (p) => {
-    out = treehouseOutside(p);
-    return treehouseCameraLeft(p);
-  };
-  Object.defineProperty(root, 'sourceWorldH', { get: () => (out ? undefined : T.height), configurable: true });
+  // Lane treeyard: one location, as the 2011 render shows it: the camera looks over the yard from anywhere,
+  // down to the scene's foot (no more open air past the back).
+  root.worldH = T.yard.bottom;
+  root.worldLeft = T.yard.left;
+  root.cameraLeftFor = () => treehouseCameraLeft();
   root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
   root.platformsScreen = [
     ...treehouseFloorLines(GROUND_Y),
     ...shellLines({ ceilingY: INTERIOR.ceilingY }, 0, T.width),
     ...furniturePlatforms(state, T.x0),
   ];
-  root.barriers = [];
+  // The steps down the step tree (game.js climb walls) and the yard's walls (its ends; the landing's end with jumpOff false).
+  root.walls = [steps.wall];
+  root.stepPlanks = planks;
+  root.stepTree = stepTree;
+  root.yardGround = ground;
+  root.barriers = treehouseYardWalls(GROUND_Y);
   // No swatches here: nothing to redraw.
   root.redraw = () => false;
   root.treehouse = true;
@@ -11110,10 +11132,21 @@ function treehouseScene(engine) {
     background,
     treehouse: true,
     spawnFor(opts = {}) {
-      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return Math.max(T.walkLeft, Math.min(T.walkRight, opts.spawnX));
-      // QA: ?homex= past the round back wall (T.x0 + homex < back.wallX) stands you out on the ledge (back.stepX), as Enter at its door does.
-      if (homeX(engine) != null) return T.x0 + homeX(engine) < T.back.wallX ? T.back.stepX : Math.max(T.walkLeft, Math.min(T.walkRight, T.x0 + homeX(engine)));
+      // Lane treeyard: out past the round wall (the landing, the steps, the yard) stays out there.
+      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return opts.spawnX < T.back.wallX ? Math.max(T.yard.left + 40, opts.spawnX) : Math.max(T.walkLeft, Math.min(T.walkRight, opts.spawnX));
+      // QA: ?homex= past the round back wall (T.x0 + homex < back.wallX) stands you out on the ledge (back.stepX), as Enter at its door does;
+      // past the landing's end (lane treeyard), down in the yard at that x.
+      if (homeX(engine) != null) {
+        const wx = T.x0 + homeX(engine);
+        if (wx < treehouseLedge(INTERIOR.floorY).endX) return Math.max(T.yard.left + 40, Math.min(T.yard.right - 40, wx));
+        return wx < T.back.wallX ? T.back.stepX : Math.max(T.walkLeft, Math.min(T.walkRight, wx));
+      }
       return T.arriveX;
+    },
+    /** Lane treeyard: standing past the landing's end is standing in the yard, on its floor. */
+    spawnYFor(x, opts = {}) {
+      if (Number.isFinite(opts.spawnY)) return opts.spawnY;
+      return Number.isFinite(x) && x < treehouseLedge(INTERIOR.floorY).endX ? T.yard.floorY : undefined;
     },
     spawnTargets() {
       scene = { room: 'interior', treehouse: true, background, furnitureLayer: null, furnitureFrontLayer: null, ghost: null, markers: null };

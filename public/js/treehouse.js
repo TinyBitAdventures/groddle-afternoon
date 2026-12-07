@@ -25,9 +25,11 @@
  * The remake's own (inventions: treehouse-room, treehouse-solo-test):
  * - The room's walk line, walls, ceiling, furniture span and door place (the template's layout file
  *   is lost): laid out on the art and the 2011 render. The deck is the floor; the shelf under it is
- *   art only. The right-hand door is the way out; the left one, which led to the lost yard, is art.
+ *   art only. The right-hand door is the way out; the left one, round, opens onto the landing over the yard.
  * - Behind the room: the sky and the forest's pines, and the trunk it stands on (Tiny Speck's own
  *   pieces, as the render shows them).
+ * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, its three Patches and
+ *   its garden, laid out off the render (TREEHOUSE.yard); steps down a tree from the landing.
  * - Its door stands on a lot of Doon Way Treehouses, a quarter street up in the pines entered from
  *   Doon Way (js/treehouse-quarter.js; the street the 2011 Realty listed most treehouses from); the
  *   other lots show their For Sale boards and nothing sells them yet: no price, no familiar, no
@@ -214,35 +216,104 @@ export const TREEHOUSE = Object.freeze({
    * inventions treehouse-back-ledge): no wall at the left. Past the round door (art, at x 20-115) a ledge
    * of the rope-tied branch boards the quarter's porches stand on (round 4, Austin: "Use the branch
    * boards"; `ledge`, drawn `scale` times its size behind the room, its high middle at the deck's end, its
-   * ragged end out in the air; its walk line TREEHOUSE_PORCH_LINE's outer half), the round wall's edge at
-   * `wallX`. Walk or jump off its end into the open air (`air`, as the apartment's: the camera may look
-   * `left` and `depth` below the room once you are out past `wallX`; the forest falls away below in hazy
-   * rows of pines, tall pines standing through it) and, `handoffY` down, Doon Way Treehouses takes over
-   * under your lot (features/balcony-jump-feature.js). `door`: the round door answers Enter (out onto the
-   * ledge, `stepX`); `safe`: where a refused fall puts you back.
+   * ragged end out over the yard; its walk line TREEHOUSE_PORCH_LINE's outer half), the round wall's edge at
+   * `wallX`. Since lane treeyard (Austin 2026-12-07: "give every treehouse home Glitch's garden yard") the
+   * ledge is the landing at the top of the steps down to the yard (TREEHOUSE.yard). `door`: the round door
+   * answers Enter (out onto the ledge, `stepX`).
    */
   back: Object.freeze({
     wallX: 60,
     ledge: Object.freeze({ sprite: 'platform_branch_boards_01_g1', w: 596, h: 184, scale: 1.3, joinX: 0, joinFx: 0.45 }),
     stepX: -40,
     door: Object.freeze({ x: 68, y: 626, w: 110, h: 200 }),
-    safe: Object.freeze({ x: 190, y: 620 }),
-    air: Object.freeze({
-      left: -900,
-      depth: 900,
-      handoffY: 1000,
-      /** The haze the far forest fades into, and the forest's floor far below. */
-      haze: 0xa9c4b4,
-      forestDeep: 0x1f3604,
-      /** Rows of pines going down, far to near (a `veil` of the haze laid over the far ones before each nearer row). */
-      veil: 0.14,
-      pineRows: Object.freeze([520, 600, 700, 820, 960, 1120, 1300, 1500, 1720].map((y, i) => Object.freeze({ y, tint: [0xffffff, 0xf2f2f2, 0xe4e4e4, 0xd6d6d6, 0xc8c8c8, 0xbababa, 0xacacac, 0x9e9e9e, 0x909090][i] }))),
-      /** Tall pines standing up through the air beside you (Tiny Speck's, as the quarter's), the far one hazier. */
-      trees: Object.freeze([
-        Object.freeze({ sprite: 'tree_coniferous_fg_1', x: -780, y: 1950, w: 633, h: 1406, scale: 1.25, alpha: 0.7, tint: 0xb8c8b8 }),
-        Object.freeze({ sprite: 'tree_coniferous_fg_1', x: -420, y: 2050, w: 633, h: 1406, scale: 1.45, alpha: 1, tint: 0xdddddd }),
-      ]),
+  }),
+  /**
+   * The far forest behind the yard (round 3's open air, kept as the backdrop): the sky fades into a haze,
+   * rows of Tiny Speck's pines (forestShape_pine) going down, far to near, a `veil` of the haze laid over
+   * the far ones before each nearer row. The yard's forest floor stands in front of the lower rows.
+   */
+  forest: Object.freeze({
+    haze: 0xa9c4b4,
+    veil: 0.14,
+    pineRows: Object.freeze([420, 500, 580, 660, 740].map((y, i) => Object.freeze({ y, tint: [0xffffff, 0xf2f2f2, 0xe4e4e4, 0xd6d6d6, 0xc8c8c8][i] }))),
+  }),
+  /**
+   * The garden yard (lane treeyard, Austin 2026-12-07: "give every treehouse home Glitch's garden yard").
+   * Glitch's: every treehouse (gf01-gf09) had one inside, the template LLI1811ADFH1232 "GF_POL"
+   * (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053), whose layout file is lost; Tiny Speck's
+   * 2011 render of it (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg,
+   * 720 x 233, reference only) shows one location: a forest yard on the left, about 57% of the width, a tree
+   * with steps up its trunk to a landing by the room's left door, then the room on its trunk. In the yard
+   * three Patches (the soil mounds trees are grown in, items/patch.js) and a garden of 12 bare plots, four
+   * across and three deep (garden_new with no bed: GardenView.as style "none").
+   * Ours (inventions treehouse-yard): its layout measured off the render (k = 0.232 render px per world
+   * px; world x = (render x - 432) / k, the room's left edge at render x 432; world y = 620 + (render y -
+   * 117) / k, the deck's walk line at render y 117), the pieces Tiny Speck's own Groddle Forest decos as
+   * Doon Way (GLIF37ASJFE1AVQ) places them, at its layers' brightness. `floorY` the yard's walk line,
+   * from `left` (the forest's edge, a wall) to `right` (the room's trunk, a wall under the deck); `bottom`
+   * the scene's foot. `steps`: a ladder (Glitch's trunk_ladder_1 planks, as Baqala's streets stack them on
+   * a trunk) down the step tree at `x` from the landing to the floor. `jumpOff` (Austin may prefer no jump:
+   * the switch): true, the landing's ragged end is open and a jump off it lands in the yard (no fall
+   * damage, as Glitch); false, a wall at its end and the steps are the only way down. The front door
+   * stays the only way back to the street.
+   */
+  yard: Object.freeze({
+    floorY: 960,
+    left: -1860,
+    right: 390,
+    bottom: 1260,
+    jumpOff: true,
+    /** The forest floor: its colour (sampled off the render) from `groundTop` down (its top edge hidden behind the far bushes). */
+    ground: 0x63521a,
+    groundTop: 712,
+    steps: Object.freeze({
+      x: -150,
+      tree: Object.freeze({ sprite: 'tree_coniferous_fg_2', w: 679, h: 1457, scale: 1.05, trunkX: 0.47, footY: 985 }),
+      plank: Object.freeze({ sprite: 'trunk_ladder_1', w: 75, h: 86, step: 84 }),
     }),
+    /** The garden (12 bare plots, 4 x 3, no bed) and the three Patches, world x of their middles, on the floor. */
+    garden: Object.freeze({ x: -800, cols: 4, rows: 3, style: 'none', gardenType: 'default' }),
+    patches: Object.freeze([-1517, -1207, -474]),
+    /**
+     * The pieces, back to front: `layer` 'far' (behind the floor's top, tinted with the far forest by the
+     * clock), 'floor' (on the forest floor), 'front' (in front of the walk line, below the feet). Each { s, x,
+     * y (its foot), w, h (Doon Way's placed size), scale, flip?, tint? }.
+     */
+    pieces: Object.freeze([
+      // Far: the forest's back rows (Doon Way bg_2 / bg_1), feet just under the floor's top edge.
+      ...[[-1780, 0.9], [-1360, 1], [-930, 0.85], [-520, 1], [-110, 0.9], [300, 1]].map(([x, sc], i) => ({ layer: 'far', s: 'tree_group_bg2_1', x, y: 736, w: 487, h: 638, scale: sc, flip: i % 2 === 1, tint: 0x8e9c86 })),
+      ...[-1560, -1120, -700, -300, 180].map((x, i) => ({ layer: 'far', s: 'pinecluster_2', x, y: 740, w: 789, h: 461, scale: 0.8, flip: i % 2 === 0, tint: 0x8e9c86 })),
+      { layer: 'far', s: 'tree_coniferous_fg_1', x: -1452, y: 752, w: 559, h: 1231, scale: 1, tint: 0xa3ab9c },
+      { layer: 'far', s: 'tree_bare_tall_1', x: -1172, y: 748, w: 394, h: 1848, scale: 0.7, tint: 0xa3ab9c },
+      { layer: 'far', s: 'tree_coniferous_fg_2', x: -892, y: 752, w: 611, h: 1313, scale: 1, flip: true, tint: 0xa3ab9c },
+      { layer: 'far', s: 'tree_bare_tall_1', x: -547, y: 748, w: 394, h: 1848, scale: 0.72, flip: true, tint: 0xa3ab9c },
+      { layer: 'far', s: 'tree_coniferous_fg_1', x: -330, y: 752, w: 559, h: 1231, scale: 0.95, tint: 0xa3ab9c },
+      ...[-1700, -1080, -460, 160].map((x, i) => ({ layer: 'far', s: i % 2 ? 'bush_patch_2' : 'bush_patch_1', x, y: 760, w: i % 2 ? 757 : 952, h: i % 2 ? 118 : 131, scale: 1, tint: 0xb8c0b0 })),
+      // The floor: the nearer trees (as the render's: tall pines and a bare trunk), bushes, moss and plants.
+      { layer: 'floor', s: 'tree_coniferous_fg_2', x: -1638, y: 836, w: 679, h: 1457, scale: 1, tint: 0xd6d6d6 },
+      { layer: 'floor', s: 'tree_bare_tall_1', x: -1345, y: 800, w: 263, h: 1234, scale: 1.2, flip: true, tint: 0xd6d6d6 },
+      { layer: 'floor', s: 'tree_coniferous_fg_1', x: -1086, y: 780, w: 633, h: 1394, scale: 0.95, tint: 0xd6d6d6 },
+      { layer: 'floor', s: 'tree_coniferous_fg_2', x: -784, y: 806, w: 679, h: 1457, scale: 0.95, flip: true, tint: 0xd6d6d6 },
+      { layer: 'floor', s: 'groddle_bush7', x: -1500, y: 830, w: 583, h: 138, scale: 1, tint: 0xd6d6d6 },
+      { layer: 'floor', s: 'bush_3', x: -1700, y: 852, w: 283, h: 100, scale: 1.1 },
+      { layer: 'floor', s: 'groddle_bush1', x: -1020, y: 838, w: 228, h: 119, scale: 1 },
+      { layer: 'floor', s: 'bush_3', x: -870, y: 820, w: 283, h: 100, scale: 1 },
+      { layer: 'floor', s: 'groddle_bush4', x: -560, y: 830, w: 175, h: 84, scale: 1.1 },
+      { layer: 'floor', s: 'bush_2', x: -330, y: 822, w: 196, h: 76, scale: 1 },
+      { layer: 'floor', s: 'patch_mossy_1', x: -1180, y: 900, w: 680, h: 164, scale: 0.9 },
+      { layer: 'floor', s: 'patch_mossy_3', x: -1620, y: 930, w: 196, h: 37, scale: 1.3 },
+      { layer: 'floor', s: 'patch_mossy_2', x: -640, y: 905, w: 196, h: 37, scale: 1.5 },
+      { layer: 'floor', s: 'patch_mossy_3', x: -300, y: 940, w: 196, h: 37, scale: 1.2 },
+      { layer: 'floor', s: 'groddle_grass_2', x: -1400, y: 870, w: 81, h: 67, scale: 1 },
+      { layer: 'floor', s: 'groddle_plant_1', x: -1290, y: 852, w: 100, h: 105, scale: 0.9 },
+      { layer: 'floor', s: 'groddle_fern_1', x: -680, y: 846, w: 127, h: 74, scale: 1 },
+      { layer: 'floor', s: 'groddle_grass_2', x: -260, y: 868, w: 81, h: 67, scale: 1 },
+      // The near tree at the yard's left edge (the render's big trunk), standing in front of the floor's end.
+      { layer: 'floor', s: 'tree_coniferous_fg_1', x: -1810, y: 1004, w: 633, h: 1394, scale: 1.15, tint: 0xd0d0d0 },
+      // Front: the bushes along the bottom (Doon Way's foreground, darker).
+      ...[[-1760, 1.5], [-1380, 1.3], [-980, 1.5], [-560, 1.3], [-150, 1.5], [260, 1.3], [680, 1.5], [1100, 1.3], [1500, 1.5], [1900, 1.3]].map(([x, sc], i) => ({ layer: 'front', s: 'bush_3', x, y: 1150 + (i % 3) * 22, w: 283, h: 100, scale: sc, flip: i % 2 === 1, tint: 0x8c8c8c })),
+      ...[-1560, -760, 40, 860, 1660].map((x, i) => ({ layer: 'front', s: 'groddle_bush7', x, y: 1262, w: 583, h: 138, scale: 1.6, flip: i % 2 === 0, tint: 0x8c8c8c })),
+    ].map((p) => Object.freeze(p))),
   }),
   walkRight: 1245,
   /** The way out: door_asset_treehouse_interior at the deck's right end, where the 2011 render has it. */
@@ -289,9 +360,9 @@ export const TREEHOUSE = Object.freeze({
       Object.freeze({ name: 'treehouse_log_end_5', box: Object.freeze([341, 623, 429, 684]) }),
     ]),
   }),
-  /** Behind the room (guessed pieces, as the render): the sky and the trunk under the room (the pines: back.air). */
-  sky: Object.freeze({ top: 0xb9dbe8, x0: -900, x1: 2400, y0: -400, y1: 1300 }),
-  trunk: Object.freeze({ sprite: 'treehouse_trunk_base', x: 800, y: 1300, w: 814, h: 658 }),
+  /** Behind the room (guessed pieces, as the render): the sky and the trunk under the room, its foot on the yard's forest floor (lane treeyard). */
+  sky: Object.freeze({ top: 0xb9dbe8, x0: -2100, x1: 2400, y0: -400, y1: 1300 }),
+  trunk: Object.freeze({ sprite: 'treehouse_trunk_base', x: 800, y: 1010, w: 814, h: 658 }),
   /** The scene's height: the room and the top of its trunk under it. */
   height: 158 + 737 + 120,
 });
@@ -351,18 +422,64 @@ export function treehouseRoof() {
   };
 }
 
-/** The walk lines (screen = world): the deck at the room's floor y, end to end. PURE. */
+/**
+ * The walk lines (screen = world): the deck at the room's floor y, end to end; the landing (the back ledge)
+ * out past the round door; the yard's forest floor (lane treeyard) from the forest's edge to the room's trunk.
+ * PURE.
+ */
 export function treehouseFloorLines(floorY = 620) {
   const L = treehouseLedge(floorY);
+  const Y = TREEHOUSE.yard;
   const ledge = [];
-  // Round 3/4: the back ledge along the branch boards' top, out past the round door (nothing under its
-  // ragged end: a walk off it falls clear).
+  // Round 3/4: the back ledge along the branch boards' top, out past the round door; since lane treeyard
+  // the landing at the top of the steps (its ragged end open over the yard while TREEHOUSE.yard.jumpOff).
   for (let i = 1; i < L.line.length; i += 1) {
     const a = L.line[i - 1];
     const b = L.line[i];
     ledge.push({ id: `treehouse-back-ledge-${i}`, x1: a.x, y1: a.y, x2: b.x, y2: b.y, pc_perm: -1, item_perm: -1 });
   }
-  return [...ledge, { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 }];
+  return [
+    ...ledge,
+    { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
+    { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: Y.right, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
+  ];
+}
+
+/**
+ * The steps down the step tree (lane treeyard): one ladder (game.js climb walls: { id, x, yTop, yBot }) from
+ * the landing's walk line where the tree stands to the yard's floor, and the trunk_ladder_1 planks drawn
+ * down it (each { x, y: its foot }, top first), as Baqala's streets stack them. PURE.
+ */
+export function treehouseSteps(floorY = 620) {
+  const S = TREEHOUSE.yard.steps;
+  const top = treehouseLedgeY(S.x, floorY) ?? floorY;
+  const bottom = TREEHOUSE.yard.floorY;
+  const planks = [];
+  for (let y = top + S.plank.h - 6; y - S.plank.h < bottom - 10; y += S.plank.step) planks.push({ x: S.x, y: Math.round(y) });
+  return { wall: { id: 'treehouse-steps', x: S.x, yTop: top, yBot: bottom }, planks, top, bottom };
+}
+
+/**
+ * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left,
+ * the room's trunk at its right (under the deck: the deck walks over it), and, with jumpOff false, one at
+ * the landing's ragged end, tall enough that no jump goes over it. PURE.
+ */
+export function treehouseYardWalls(floorY = 620) {
+  const Y = TREEHOUSE.yard;
+  const walls = [
+    { id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null },
+    { id: 'treehouse-yard-trunk', x: Y.right, y: floorY + 60, h: Y.floorY - floorY - 60, pc_perm: null, item_perm: null },
+  ];
+  if (!Y.jumpOff) {
+    const L = treehouseLedge(floorY);
+    walls.push({ id: 'treehouse-landing-end', x: L.endX, y: L.line[0].y - 400, h: 400, pc_perm: null, item_perm: null });
+  }
+  return walls;
+}
+
+/** Lane treeyard: down in the yard (on its floor or below the landing, out past the round wall). PURE: `p` the avatar's { x, y }. */
+export function treehouseInYard(p) {
+  return treehouseOutside(p) && p.y > TREEHOUSE.yard.floorY - 200;
 }
 
 /**
@@ -408,19 +525,14 @@ export function treehouseLedgeY(x, floorY = 620) {
   return null;
 }
 
-/** Round 3: out the back, past the round wall's edge (on the ledge or in the open air). PURE: `p` the avatar's { x, y }. */
+/** Round 3: out the back, past the round wall's edge (on the landing, the steps or in the yard). PURE: `p` the avatar's { x, y }. */
 export function treehouseOutside(p) {
   return Boolean(p) && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x < TREEHOUSE.back.wallX;
 }
 
-/** Round 3: where the camera may look on its left: the open air once you are out the back, else the art's edge (0). PURE. */
-export function treehouseCameraLeft(p) {
-  return treehouseOutside(p) ? TREEHOUSE.back.air.left : 0;
-}
-
-/** Round 3: fallen far enough off the back ledge to hand over to the street under your lot. PURE. */
-export function fallenOffTreehouse(p) {
-  return treehouseOutside(p) && p.y >= TREEHOUSE.back.air.handoffY;
+/** Where the camera may look on its left (lane treeyard): the yard's edge, from anywhere (one location, as the render). PURE. */
+export function treehouseCameraLeft() {
+  return TREEHOUSE.yard.left;
 }
 
 /** The seed of the room's decor (home-decor.js): a house room eight segments wide, no starter kit of its own. */
@@ -448,7 +560,7 @@ export const TREEHOUSE_TEXT = Object.freeze({
   leaveTip: (street) => `Back to ${street}`,
   backDoorLabel: 'Back door',
   backVerb: 'Step out back',
-  backTip: 'Out onto the ledge behind your treehouse',
+  backTip: 'Out onto the landing over your yard',
   forSale: 'Treehouse',
   forSaleTip: 'Nobody lives here yet',
   emptyLine: 'An empty treehouse. Nobody lives here yet.',

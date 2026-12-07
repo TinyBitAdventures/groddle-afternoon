@@ -11576,33 +11576,52 @@
   },
   {
    "id": "treehouse-back-ledge",
-   "title": "The treehouse's open back: past the round door a ledge of the porches' rope-tied branch boards; walk or jump off its ragged end and the apartment balcony's fall drops you under your lot on Doon Way Treehouses",
+   "title": "The treehouse's open back: past the round door a ledge of the porches' rope-tied branch boards (since lane treeyard the landing at the top of the steps down to the garden yard)",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE.back, TREEHOUSE_PORCH_LINE, treehouseLedge, treehouseLedgeY, treehouseFloorLines, treehouseOutside, treehouseCameraLeft, fallenOffTreehouse, TREEHOUSE_TEXT.backVerb"
+     "symbol": "TREEHOUSE.back, TREEHOUSE_PORCH_LINE, treehouseLedge, treehouseLedgeY, treehouseFloorLines, treehouseOutside, TREEHOUSE_TEXT.backVerb"
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "treehouseBackground (open air, back ledge strip, cameraLeftFor), treehouseScene back door, keepInsideWalls backOpen"
+     "symbol": "treehouseBackground (back ledge strip), treehouseScene back door, keepInsideWalls backOpen"
     },
     {
      "file": "public/js/features/balcony-jump-feature.js",
-     "symbol": "handOff landing/safe options, the treehouse branch in onTick"
-    },
-    {
-     "file": "public/js/features/treehouse-feature.js",
-     "symbol": "treehouseJumpLanding"
+     "symbol": "the treehouse branch in onTick"
     }
    ],
-   "why": "Austin 2026-12-05 round 3: \"The backside of the treehouse isn't exitable. I'm thinking this should be like the apartment balcony which allows player to walk/jump out of the tree.\" The room's round door at its left end is art only (the lost yard's), so Enter there said nothing was near. Ours: no wall at the back; past the round door a ledge of the rope-tied branch boards the quarter's porches stand on (round 4, Austin: \"Use the branch boards\"; platform_branch_boards_01_g1 at 1.3x behind the room, its high middle at the deck's end, its walk line the porch line's outer half down to the ragged end about 300 px out); the round door answers Enter (Step out back, onto the ledge); out there the camera may look into the open air left of and below the room (the apartment's #854 model), whose forest falls away in rows of pines fading into a haze, two of Tiny Speck's tall pines standing up through it, rather than a flat green field; walk or jump off the end and, 360 px down, the apartment balcony's own hand-over (balcony-jump-feature handOff, travel blocks first) puts you on Doon Way Treehouses' forest floor under your lot, falling the last 160 px, with its landing thump and happy face (no damage). A refused fall puts you back on the deck. Solo only, as the treehouse is. The door on the right stays the way out to your porch.",
+   "why": "Austin 2026-12-05 round 3: \"The backside of the treehouse isn't exitable. I'm thinking this should be like the apartment balcony which allows player to walk/jump out of the tree.\" The room's round door at its left end is art only (the lost yard's), so Enter there said nothing was near. Ours: no wall at the back; past the round door a ledge of the rope-tied branch boards the quarter's porches stand on (round 4, Austin: \"Use the branch boards\"; platform_branch_boards_01_g1 at 1.3x behind the room, its high middle at the deck's end, its walk line the porch line's outer half down to the ragged end about 300 px out); the round door answers Enter (Step out back, onto the ledge); out there the camera may look into the open air left of and below the room (the apartment's #854 model), whose forest falls away in rows of pines fading into a haze, two of Tiny Speck's tall pines standing up through it, rather than a flat green field; walk or jump off the end and, 360 px down, the apartment balcony's own hand-over (balcony-jump-feature handOff, travel blocks first) puts you on Doon Way Treehouses' forest floor under your lot, falling the last 160 px, with its landing thump and happy face (no damage). A refused fall puts you back on the deck. Solo only, as the treehouse is. The door on the right stays the way out to your porch. Lane treeyard (Austin 2026-12-07, \"give every treehouse home Glitch's garden yard\"): the open air and the hand-over to the street are gone; the ledge is the landing over the treehouse's own yard (inventions treehouse-yard), and a fall off it lands in the yard.",
    "ruling": "Austin 2026-12-06/07, approved in lane picks",
    "noCompare": "No original to show: Glitch's treehouse room had no open back and its yard layout is lost; the ledge is Tiny Speck's own porch boards.",
    "rows": [
     "G1376"
    ]
+  },
+  {
+   "id": "treehouse-yard",
+   "title": "The treehouse's garden yard laid out off Tiny Speck's 2011 render of GF_POL: a forest yard left of the room, steps down a tree from the landing, three Patches and a 4 x 3 garden, and a jump off the landing that lands in the yard",
+   "kind": "placement",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE.yard, TREEHOUSE.forest, treehouseSteps, treehouseYardWalls, treehouseInYard, treehouseCameraLeft"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "treehouseBackground (the yard, the step tree and its planks, walls, barriers, camera), treehouseScene spawnFor/spawnYFor"
+    },
+    {
+     "file": "public/js/features/balcony-jump-feature.js",
+     "symbol": "treehouseDropStep, treeDrop"
+    }
+   ],
+   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; a jump off the landing lands in the yard (no damage, the balcony jump's thump and happy face), TREEHOUSE.yard.jumpOff false walls the landing's end instead; the front door stays the only way to the street.",
+   "noCompare": "No original to show in play: GF_POL's layout file is lost; the 2011 render is the reference and is not ours to ship.",
+   "rows": []
   },
   {
    "id": "treehouse-online",
