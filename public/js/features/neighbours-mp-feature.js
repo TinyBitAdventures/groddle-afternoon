@@ -129,7 +129,7 @@ import { homeMusicFile } from '../homes.js?v=6823ce0c';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=8010f5ba';
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=e42bee71';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
-import { streetStyleFor } from '../home-styles.js?v=ec5d2f69';
+import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=c3741080';
 import {
   BUTLER_MESSAGE_MAX,

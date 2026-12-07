@@ -159,7 +159,7 @@ describe('house1205: the lot\'s house follows the owner\'s house style (no Lot l
   it('only the owner gets the sign verbs', () => {
     const engine = claimed(1205);
     const ids = quarterFeature.verbsFor(lotTarget(engine, 1205), engine).map((v) => v.id);
-    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(ids, ['quarter_visit', 'quarter_house', 'quarter_release', 'quarter_name', 'quarter_sign']);
     assert.deepEqual(quarterFeature.verbsFor(lotTarget(engine, 1215), engine).map((v) => v.id), ['quarter_claim']);
   });
 });

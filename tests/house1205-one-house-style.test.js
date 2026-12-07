@@ -104,7 +104,7 @@ describe('house1205: one house style, on the home street and the Quarter lot ali
     assert.deepEqual(atHome(engine), { chassis: 'whimsy' });
     assert.deepEqual(onLot(engine, 1125), { chassis: 'whimsy' }, 'the owner\'s House of Whimsy on the lot');
     const ids = quarterFeature.verbsFor(lotTarget(engine, 1125), engine).map((v) => v.id);
-    assert.deepEqual(ids, ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign'], 'no Lot look verb');
+    assert.deepEqual(ids, ['quarter_visit', 'quarter_house', 'quarter_release', 'quarter_name', 'quarter_sign'], 'no Lot look verb');
     assert.equal(quarterFeature.runVerb(lotTarget(engine, 1125), 'quarter_look', engine), false, 'an old verb does nothing');
     // Customize your house: the lot's Meadow House picked.
     const sprite = lotHouseOf(MM, 1125);

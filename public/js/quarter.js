@@ -406,6 +406,9 @@ export const QUARTER_TEXT = Object.freeze({
   sellYes: (paid) => (paid > 0 ? 'Sell it' : 'Give it up'), // ours
   sellNo: 'Keep it', // ours
   homeVerb: 'Go to your home street', // ours
+  // #1046: the owner's way to Customize your house from their lot (ours): one house style, here and at home.
+  houseVerb: 'Change your house', // ours
+  houseTip: 'Pick your house. It shows on this lot and on your home street.', // ours
   // The home street's quarter arm (ours): its verb and tip, the arm's words being the lot's label.
   armVerb: (label) => `Go to ${label}`, // ours
   armTip: (name, label) => `${name}'s lot, ${label}`, // ours

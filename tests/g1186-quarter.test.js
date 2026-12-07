@@ -224,7 +224,7 @@ describe('solo: your own lot and For Sale houses (features/quarter-feature.js)',
     assert.equal(other.reason, QUARTER_TEXT.hasOther);
     const mine = quarterFeature.verbsFor(lotTarget(engine, 1135), engine).map((v) => v.id);
     // #807: then the owner's name sign verbs (the Lot look verb went with house1205).
-    assert.deepEqual(mine, ['quarter_visit', 'quarter_release', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(mine, ['quarter_visit', 'quarter_house', 'quarter_release', 'quarter_name', 'quarter_sign']);
     quarterFeature.runVerb(lotTarget(engine, 1135), 'quarter_visit', engine);
     assert.deepEqual(engine.log.home, ['teleport']);
     quarterFeature.runVerb(lotTarget(engine, 1135), 'quarter_release', engine);
