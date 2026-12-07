@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=4b350386';
+} from '../public/js/phone/companion-data.js?v=363aba08';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { MAIL_FULL_BAGS, MAIL_RESTRICTED, NO_MAIL, mailJson, mailTable } from '../tools/build-mail.mjs';
-import { playerMailCost } from '../public/js/player-mail.js?v=ebe3ff8f';
+import { playerMailCost } from '../public/js/player-mail.js?v=a029704d';
 import { ITEM_BASE_COSTS } from '../public/js/store-catalog.js?v=77427d57';
 import { HAS_SITE, SITE_DIR, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -47,7 +47,8 @@ describe('#217 the mail table lets through what Glitch let through', () => {
   });
 
   it('refuses no_mail, soulbound, the hogtied piggy and the always-full wrapped Gift Box', () => {
-    assert.deepEqual(t.refused, {
+    // R70's unobtainable classes besides: tests/mail-unobtainable.test.js.
+    assert.deepEqual(Object.fromEntries(Object.entries(t.refused).filter(([, why]) => why !== 'unobtainable')), {
       bag_gift_box_wrapped: 'bag',
       conch: 'no_mail',
       faded_heart: 'no_mail',
