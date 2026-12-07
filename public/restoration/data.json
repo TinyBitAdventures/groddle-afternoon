@@ -2808,9 +2808,14 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5676,
+  "commits": 5681,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The treehouse no longer shows the house's sale boxes, Note Poles and piles"
+   },
    {
     "date": "2026-12-07",
     "kind": "improve",
@@ -2913,6 +2918,6 @@
    }
   ]
  },
- "tests": 2064,
+ "tests": 2065,
  "generatedAt": "2026-12-07"
 }
