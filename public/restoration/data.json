@@ -2808,9 +2808,14 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5658,
+  "commits": 5661,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "Birthday party stand-in guests only in the solo QA preview (test: online shows only real players), online guests arrive spread along the rug, no QA autoplay online"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2925,11 +2930,6 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "Your upgrades names stacked stat cards by the stat you have now"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Edge review, a solo link that walks every street's right end with the Social drawer open"
    }
   ]
  },
