@@ -2018,6 +2018,7 @@
       "assets/streets/GHVEBJCBRG52LSB.json": "ca5140e2",
       "assets/streets/GIF63N5UTE92SVD.json": "ff4ae7fd",
       "assets/streets/GIF6CR9OO302G5V.json": "4b4ff905",
+      "assets/streets/GIFBDAYPARTY001.json": "3c9ff1ba",
       "assets/streets/GLIF37ASJFE1AVQ.json": "7636bc5c",
       "assets/streets/GLIFIG7BP8G1MU9.json": "90bd225e",
       "assets/streets/GM11D0VDR9229EC.json": "fcb5dce5",
@@ -2026,7 +2027,7 @@
       "assets/streets/GTJ102S2J102N7O.json": "bc8942f9",
       "assets/streets/GTJJSECBMAO13RH.json": "83047354",
       "assets/streets/GTRDW1100BLOCK1.json": "1db36db7",
-      "assets/streets/index.json": "cbef1e2a",
+      "assets/streets/index.json": "0216dad2",
       "assets/streets/missing-decos.json": "fc69fdf3",
       "assets/ui/levelup/badge.webp": "4493435d",
       "assets/ui/levelup/rays.webp": "93532639",
@@ -2074,7 +2075,7 @@
       "landing/phone-street.webp": "6291b652",
       "play/whats-new-all.json": "77586452",
       "play/whats-new.json": "60321b51",
-      "restoration/gaps.json": "dbef2852",
+      "restoration/gaps.json": "ab3751d5",
     },
   };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

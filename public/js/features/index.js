@@ -115,6 +115,7 @@ import { treehouseFeature } from './treehouse-feature.js?v=21de2750'; FEATURES.p
 import { gazetteFeature } from './gazette-feature.js?v=bf2d6422'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=dfccac77'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=a1d11912'; FEATURES.push(interrogationRoomFeature);
+import { birthdayPartyFeature } from './birthday-party-feature.js?v=129bf4fb'; FEATURES.push(birthdayPartyFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=40a20062'; FEATURES.push(towerFloorsFeature);
 import { subwayFeature } from './subway-feature.js?v=07f5689c'; FEATURES.push(subwayFeature);
 import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=e6a47565'; FEATURES.push(vendorNpcsFeature);
