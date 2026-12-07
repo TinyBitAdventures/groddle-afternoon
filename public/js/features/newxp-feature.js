@@ -4513,6 +4513,14 @@ export const newxpFeature = {
   },
 
   /**
+   * The birthday party (features/birthday-party-feature.js): a player still in the tutorial is never
+   * taken into it. true while the tutorial runs, else null (no opinion).
+   */
+  tutorialActive() {
+    return active() && save.island !== 'exited' ? true : null;
+  },
+
+  /**
    * G339: the street under the tutorial's scenes says nothing on arrival (no
    * "loaded" toast or new-afternoon line, no Qurazy roll) while the tutorial is
    * about to start or running, or a new save's start card is still up.

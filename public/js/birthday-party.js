@@ -20,8 +20,9 @@
  * Rules
  * - One event at a time, dedicated to a player (a name, at most BDAY_NAME_MAX characters) with an
  *   optional short message (BDAY_MESSAGE_MAX). Both are plain text: markup characters are dropped.
- * - It lasts BDAY_SECONDS (30 minutes) on one clock; warnings at 5 minutes and 1 minute; at the end
- *   everyone goes back where they came from.
+ * - It lasts BDAY_SECONDS (10 minutes; the console offers BDAY_LENGTHS) on one clock; a warning at
+ *   1 minute, and at 5 minutes only when the party is longer than that; at the end everyone goes
+ *   back where they came from. Online the clock is the realtime server's (birthday.go).
  * - Leave (the door, or the HUD's Leave party) any time takes you back; once out you stay out
  *   (`left`), and the way in refuses with BDAY_TEXT.noReentry.
  * - The gifts table: each attendee takes each gift once (per player, not first come first served),
@@ -36,8 +37,12 @@ import { INTERROGATION_BOUNDS, INTERROGATION_DOOR, INTERROGATION_FLOOR_Y, INTERR
 
 export const BDAY_TSID = 'GIFBDAYPARTY001';
 export const BDAY_LABEL = 'Birthday Party';
-export const BDAY_SECONDS = 30 * 60;
+export const BDAY_SECONDS = 10 * 60;
+/** The lengths an administrator picks from (minutes; the console, AdminBirthday.php, birthday.go). */
+export const BDAY_LENGTHS = Object.freeze([5, 10, 15, 30]);
 export const BDAY_WARNINGS = Object.freeze([5 * 60, 60]);
+/** The warnings a party of `seconds` gives: 1 minute always, 5 minutes only when it is longer than 5. */
+export const warningsFor = (seconds) => BDAY_WARNINGS.filter((w) => w < (Number(seconds) || BDAY_SECONDS));
 export const BDAY_NAME_MAX = 32;
 export const BDAY_MESSAGE_MAX = 140;
 export const BDAY_GIFTS_MAX = 12;
@@ -78,6 +83,7 @@ export const BDAY_TEXT = Object.freeze({
   take: 'Take',
   takeTip: 'One for you, with love',
   taken: 'You already took one. Leave some joy for the others!',
+  takenVerb: 'Taken',
   gotGift: (label) => `You took a ${label} from the gifts table.`,
   guestSub: 'Party guest',
   honoreeSub: 'The birthday Glitch',
@@ -142,7 +148,8 @@ export const eventAlive = (ev, now = Date.now()) => eventRemainingMs(ev, now) > 
 export function eventWarningDue(ev, now = Date.now()) {
   if (!eventAlive(ev, now)) return 0;
   const left = eventRemainingMs(ev, now) / 1000;
-  const due = BDAY_WARNINGS.filter((s) => left <= s && !(ev.warned || []).includes(s));
+  const length = (Number(ev.expiresAt) - Number(ev.startedAt)) / 1000;
+  const due = warningsFor(length).filter((s) => left <= s && !(ev.warned || []).includes(s));
   return due.length ? Math.min(...due) : 0;
 }
 
@@ -198,31 +205,46 @@ export const BDAY_FLOOR_Y = INTERROGATION_FLOOR_Y;
 export const BDAY_WALLS = INTERROGATION_WALLS;
 export const BDAY_DOOR = INTERROGATION_DOOR;
 
-/** The long table: two k04_table_03 end to end (2828 x 944 each, drawn at 0.125). */
-const TABLE_SCALE = 0.125;
-const TABLE_W = Math.round(2828 * TABLE_SCALE);
-const TABLE_H = Math.round(944 * TABLE_SCALE);
-export const BDAY_TABLE = Object.freeze({ l: -200, r: -200 + TABLE_W * 2 - 16, y: BDAY_FLOOR_Y, top: BDAY_FLOOR_Y - TABLE_H + 10 });
+/**
+ * The long table: two k04_table_03 end to end (2828 x 944 each), drawn 360 x 150 so its top stands
+ * over a guest's head: the gifts on it stay clear of the people and their name tags in front.
+ */
+const TABLE_W = 360;
+const TABLE_H = 150;
+const TABLE_OVERLAP = 20;
+export const BDAY_TABLE = Object.freeze({ l: -245, r: -245 + TABLE_W * 2 - TABLE_OVERLAP, y: BDAY_FLOOR_Y, top: BDAY_FLOOR_Y - TABLE_H + 12 });
 export const BDAY_TABLE_MID = Math.round((BDAY_TABLE.l + BDAY_TABLE.r) / 2);
 /** Where an arrival stands: in front of the door's light, facing the table. */
 export const BDAY_ARRIVE = Object.freeze({ x: -250, y: BDAY_FLOOR_Y });
 export const BDAY_ARRIVE_SCREEN = Object.freeze({ x: BDAY_ARRIVE.x - B.l, y: BDAY_ARRIVE.y - B.t });
 /** The banner (bottom-centre, world) over the table. */
-export const BDAY_BANNER = Object.freeze({ x: BDAY_TABLE_MID, y: BDAY_FLOOR_Y - 205, w: 430, h: 150, id: 'deco_bday_banner' });
+export const BDAY_BANNER = Object.freeze({ x: BDAY_TABLE_MID, y: BDAY_FLOOR_Y - 250, w: 430, h: 150, id: 'deco_bday_banner' });
 /** The pools of light (world centres and radii): the table's two bulbs, the banner, a dim one at the door. */
 export const BDAY_LIGHTS = Object.freeze([
-  Object.freeze({ x: BDAY_TABLE_MID - 170, y: BDAY_FLOOR_Y - 120, rx: 250, ry: 230, a: 0 }),
-  Object.freeze({ x: BDAY_TABLE_MID + 170, y: BDAY_FLOOR_Y - 120, rx: 250, ry: 230, a: 0 }),
+  Object.freeze({ x: BDAY_TABLE_MID - 170, y: BDAY_FLOOR_Y - 140, rx: 260, ry: 240, a: 0 }),
+  Object.freeze({ x: BDAY_TABLE_MID + 170, y: BDAY_FLOOR_Y - 140, rx: 260, ry: 240, a: 0 }),
   Object.freeze({ x: BDAY_TABLE_MID, y: BDAY_BANNER.y - 60, rx: 320, ry: 150, a: 0.1 }),
   Object.freeze({ x: INTERROGATION_DOOR.x + 20, y: BDAY_FLOOR_Y - 110, rx: 150, ry: 170, a: 0.25 }),
+  // A faint pool along the floor, so feet land on the rug, the room still dark.
+  Object.freeze({ x: BDAY_TABLE_MID - 60, y: BDAY_FLOOR_Y + 6, rx: 560, ry: 70, a: 0.45 }),
 ]);
-/** Where the gifts sit on the table (world x, bottom on the table top), in list order. */
+/** The cakes on the table (world x): the big one in the middle, a slice each side. */
+export const BDAY_CAKES = Object.freeze([BDAY_TABLE_MID, BDAY_TABLE_MID - 200, BDAY_TABLE_MID + 200]);
+/**
+ * Where the gifts sit on the table top (world x, bottom on the top), in list order: spread along it
+ * between the candlesticks, each kept clear of the cakes.
+ */
 export function giftSpots(count) {
   const n = Math.max(0, Math.min(BDAY_GIFTS_MAX, count));
-  const l = BDAY_TABLE.l + 60;
-  const r = BDAY_TABLE.r - 60;
+  const l = BDAY_TABLE.l + 70;
+  const r = BDAY_TABLE.r - 70;
+  const free = [];
+  for (let x = l; x <= r; x += 4) if (BDAY_CAKES.every((c, i) => Math.abs(x - c) > (i === 0 ? 70 : 48))) free.push(x);
   const out = [];
-  for (let i = 0; i < n; i += 1) out.push({ x: Math.round(n === 1 ? (l + r) / 2 : l + ((r - l) * i) / (n - 1)), y: BDAY_TABLE.top + 2 });
+  for (let i = 0; i < n; i += 1) {
+    const x = free[Math.round(n === 1 ? (free.length - 1) / 2 : ((free.length - 1) * i) / (n - 1))];
+    out.push({ x: Math.round(x), y: BDAY_TABLE.top + 2 });
+  }
   return out;
 }
 
@@ -235,25 +257,27 @@ function tableDecos() {
   const a = t.l + TABLE_W / 2;
   const b = t.r - TABLE_W / 2;
   const out = [
+    // A runner rug under it all (bldg_int_apt.swf), so feet land on something.
+    deco('apartment_rug_red', BDAY_TABLE_MID - 60, t.y + 26, 880, 63, 0),
     deco('k04_table_03', a, t.y, TABLE_W, TABLE_H, 10),
     deco('k04_table_03', b, t.y, TABLE_W, TABLE_H, 11),
     // The cakes between the gifts, a candlestick at each end, candles round the middle cake.
     deco('k04_candlestick_01', t.l + 22, top + 4, 57, 77, 20),
     deco('k04_candlestick_01', t.r - 22, top + 4, 57, 77, 20),
-    deco('k04_cake_01', BDAY_TABLE_MID, top + 4, 97, 85, 22),
-    deco('k04_cake_01', BDAY_TABLE_MID - 175, top + 4, 61, 53, 21),
-    deco('k04_cake_01', BDAY_TABLE_MID + 175, top + 4, 61, 53, 21, { flip: true }),
-    deco('k04_candle_01', BDAY_TABLE_MID - 62, top + 4, 19, 44, 21),
-    deco('k04_candle_01', BDAY_TABLE_MID + 62, top + 4, 19, 44, 21),
+    deco('k04_cake_01', BDAY_CAKES[0], top + 4, 97, 85, 22),
+    deco('k04_cake_01', BDAY_CAKES[1], top + 4, 61, 53, 21),
+    deco('k04_cake_01', BDAY_CAKES[2], top + 4, 61, 53, 21, { flip: true }),
+    deco('k04_candle_01', BDAY_CAKES[0] - 58, top + 4, 19, 44, 21),
+    deco('k04_candle_01', BDAY_CAKES[0] + 58, top + 4, 19, 44, 21),
   ];
   return out;
 }
 
 function hangingDecos() {
-  const bulbY = BDAY_FLOOR_Y - 250;
+  const bulbY = BDAY_FLOOR_Y - 290;
   return [
     // A string of bulbs across the room over everything.
-    deco('apartment_hall_lightbulb', -10, BDAY_FLOOR_Y - 300, 900, 262, 1),
+    deco('apartment_hall_lightbulb', -10, BDAY_FLOOR_Y - 330, 900, 262, 1),
     // The two bulbs over the table and a lantern each side of the banner.
     deco('hanging_lightbulb', BDAY_TABLE_MID - 170, bulbY, 20, 152, 2),
     deco('hanging_lightbulb', BDAY_TABLE_MID + 170, bulbY, 20, 152, 2),
@@ -314,6 +338,9 @@ export function birthdayStreet() {
     musicFile: 'NO_MUSIC',
     ownLight: true,
     ladders: [],
+    // The camera sits lower than the default 150 (feet nearer the bottom), so the banner over the
+    // table clears the top bar (movement.js yCamOffsetAnchor).
+    physics: { setting: { y_cam_offset: 220 } },
   };
 }
 

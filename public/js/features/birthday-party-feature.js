@@ -46,7 +46,7 @@ import {
   normalizeEvent,
   startEvent,
   warningText,
-} from '../birthday-party.js?v=de111000';
+} from '../birthday-party.js?v=1724ceee';
 
 export const BDAY_FEATURE_ID = 'birthday-party';
 const HOLD = 'birthday';
@@ -266,39 +266,31 @@ function spawnGifts(engine) {
   const { PIXI } = engine;
   const list = ev?.gifts || [];
   const spots = giftSpots(list.length);
-  // Leave the middle clear for the big cake: nudge the gifts away from it.
   list.forEach((g, i) => {
-    const spot = spots[i];
-    let x = spot.x;
-    if (Math.abs(x - BDAY_TABLE_MID) < 70) x += x < BDAY_TABLE_MID ? -70 : 70;
-    const at = screen(x, spot.y);
+    const at = screen(spots[i].x, spots[i].y);
     ensureItem(g.c);
     const sprite = new PIXI.Container();
-    const box = new PIXI.Sprite(textureFromUrl(itemIcon('glitchmas_present')));
-    standOnFeet(box);
-    box.scale.set(0.8);
-    box.x = -14;
+    // A gift you can still take sits in a soft warm glow; a taken one loses it and dims.
+    const glow = new PIXI.Graphics().ellipse(0, -16, 34, 26).fill({ color: 0xffd98a, alpha: 0.28 }).ellipse(0, -16, 22, 17).fill({ color: 0xffe9b8, alpha: 0.22 });
+    glow.eventMode = 'none';
     const icon = new PIXI.Sprite(textureFromUrl(itemIcon(g.c)));
     standOnFeet(icon);
     icon.scale.set(0.72);
-    icon.x = 12;
-    // Item icons differ in size: none taller than the box beside it.
+    // Item icons differ in size: none taller than 40 px.
     icon.onRender = () => {
       const h = icon.texture?.orig?.height || icon.texture?.height || 0;
       if (h > 1 && !icon._fitted) {
         icon._fitted = true;
-        icon.scale.set(Math.min(0.72, 38 / h));
+        icon.scale.set(Math.min(0.8, 40 / h));
       }
     };
-    const tick = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '800', fill: 0xfff1a8, stroke: { color: 0x2a1d14, width: 3 } } });
-    tick.anchor.set(0.5, 1);
-    tick.y = -46;
-    sprite.addChild(box, icon, tick);
+    sprite.addChild(glow, icon);
     sprite.x = at.x;
     sprite.y = at.y;
     sprite.zIndex = 25;
     sprite.eventMode = 'static';
     sprite.cursor = 'pointer';
+    sprite.hitArea = new PIXI.Rectangle(-26, -48, 52, 50);
     engine.entityLayer.addChild(sprite);
     views.push(sprite);
     const target = engine.register({
@@ -309,7 +301,7 @@ function spawnGifts(engine) {
       sprite,
       state: { classTsid: g.c },
     });
-    gifts.push({ c: g.c, n: g.n, target, sprite, icon, box, tick });
+    gifts.push({ c: g.c, n: g.n, target, sprite, icon, glow, t: i * 0.7 });
   });
   refreshGifts();
 }
@@ -317,9 +309,17 @@ function spawnGifts(engine) {
 function refreshGifts() {
   for (const g of gifts) {
     const mine = Boolean(ev?.taken?.[g.c]);
-    g.box.alpha = mine ? 0.35 : 1;
-    g.icon.alpha = mine ? 0.35 : 1;
-    g.tick.text = mine ? 'Yours' : '';
+    g.glow.visible = !mine;
+    g.icon.alpha = mine ? 0.4 : 1;
+    g.target.subtitle = mine ? BDAY_TEXT.takenVerb : BDAY_TEXT.giftSub;
+  }
+}
+
+function tickGifts(dtMs) {
+  for (const g of gifts) {
+    if (!g.glow.visible) continue;
+    g.t += dtMs / 1000;
+    g.glow.alpha = 0.75 + Math.sin(g.t * 2.2) * 0.25;
   }
 }
 
@@ -339,7 +339,7 @@ function spawnGuest(engine, name, x, index, honoree = false) {
   npc.setMode(honoree ? 'idle' : 'dance');
   engine.entityLayer.addChild(sprite);
   views.push(sprite);
-  const label = new PIXI.Text({ text: name, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: honoree ? 0xffe27a : 0xffffff, stroke: { color: 0x2a1d14, width: 3 } } });
+  const label = new PIXI.Text({ text: honoree ? `${name} (birthday!)` : name, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 11, fontWeight: '700', fill: honoree ? 0xffe27a : 0xe8dcc8, stroke: { color: 0x1a0f12, width: 3 } } });
   anchorBottomCentre(label, 'text');
   label.zIndex = 60;
   engine.entityLayer.addChild(label);
@@ -360,14 +360,15 @@ function tickGuests(engine, dtMs) {
       const flip = Math.floor(g.t / 0.9) % 2 === 0 ? 1 : -1;
       g.sprite.scale.set((g.sprite.crowdScale || 0.54) * flip, g.sprite.crowdScale || 0.54);
     }
+    // Names under the feet, on the rug: over the heads they would cover the gifts on the table.
     g.label.x = g.sprite.x;
-    g.label.y = g.sprite.y - g.sprite.height - 4;
+    g.label.y = g.baseY + 20;
   }
 }
 
 function spawnPreviewGuests(engine) {
   if (isMp(engine)) return;
-  const xs = [-120, 40, 300, 430];
+  const xs = [-150, 10, 230, 390];
   BDAY_PREVIEW_GUESTS.forEach((name, i) => spawnGuest(engine, name, xs[i], i));
   spawnGuest(engine, ev.name, BDAY_TABLE_MID + 20, BDAY_PREVIEW_GUESTS.length, true);
 }
@@ -532,6 +533,109 @@ export const birthdayEvent = () => ev;
 export { giftGot as birthdayGiftGot, refreshGifts as refreshBirthdayGifts };
 
 /* ------------------------------------------------------------------ */
+/* Online (groddle-afternoon-server birthday.go)                       */
+/* ------------------------------------------------------------------ */
+
+let mp = null; // { client, unsub, capture }
+
+/** May this page go in now: started, on a street, not in the tutorial, a scene or another instance. */
+function canTravel(engine) {
+  if (!engine.started || !engine.street || leaving) return false;
+  if (engine.query?.('tutorialActive') === true) return false;
+  if (engine.inScene?.()) return false;
+  if (engine.instanceHold && engine.instanceHold !== HOLD) return false;
+  return true;
+}
+
+/** bday_event: the event as the server has it for this player (or none). */
+function applyServerEvent(engine, msg) {
+  const view = msg?.event;
+  if (!view || typeof view !== 'object') {
+    if (mp) mp.capture = false;
+    if (ev) {
+      endEvent(engine);
+    }
+    return;
+  }
+  const same = ev?.mp?.id === view.id;
+  const next = normalizeEvent({
+    name: view.name,
+    message: view.message,
+    gifts: view.gifts,
+    // The server's clock: its length (minutes) and what is left.
+    startedAt: Date.now() + Math.max(0, Number(view.left_ms) || 0) - (Number(view.minutes) || 10) * 60_000,
+    expiresAt: Date.now() + Math.max(0, Number(view.left_ms) || 0),
+    warned: view.warned,
+    taken: Object.fromEntries((Array.isArray(msg.taken) ? msg.taken : []).map((c) => [String(c), true])),
+    left: msg.left === true,
+    inside: same ? ev.inside : false,
+    returnTo: same ? ev.returnTo : null,
+    mp: { id: view.id, street: view.street },
+  });
+  if (!next) return;
+  const before = ev?.taken || {};
+  ev = next;
+  if (msg.why === 'warning' && msg.text && here(engine)) {
+    engine.toast?.(String(msg.text), 4200);
+    engine.pushActivity?.(String(msg.text));
+    note(engine, `warned:${ev.warned.join(',')}`);
+  }
+  if (msg.why === 'gift') {
+    for (const c of Object.keys(ev.taken)) if (!before[c]) giftGot(engine, c, ev.gifts.find((g) => g.c === c)?.n || 1);
+  }
+  refreshGifts();
+  // Out for good: off the street if still on it.
+  if (ev.left && here(engine)) goBack(engine, 'left');
+  if (mp) mp.capture = msg.capture === true && !ev.left;
+  publish(engine, true);
+  engine.save?.();
+}
+
+function ensureMp(engine) {
+  if (mp || !isMp(engine)) return mp;
+  const client = engine.query?.('realtimeClient');
+  if (!client?.on) return null;
+  mp = { client, unsub: [], capture: false };
+  const on = (kind, fn) => mp.unsub.push(client.on(kind, fn));
+  on('msg:bday_event', (msg) => applyServerEvent(engine, msg));
+  on('msg:bday_gift_refused', (msg) => {
+    const g = gifts.find((x) => x.c === msg.c);
+    const text = String(msg.text || '');
+    if (text && g) engine.say?.(g.target, text, 2600);
+    else if (text) engine.toast?.(text, 2600);
+    note(engine, `refused:${msg.why}`);
+  });
+  on('error', ({ code, message }) => {
+    if (code !== 'bday_left') return;
+    if (ev) ev.left = true;
+    engine.toast?.(String(message || BDAY_TEXT.noReentry), 3600);
+    if (here(engine)) goBack(engine, 'refused');
+  });
+  // Each hello (a connect or a reconnect): a page that kept an event asks how it stands, so one
+  // that ended while it was away sends the player back.
+  const sync = () => { if (ev?.mp) client.send?.('bday_sync', {}); };
+  on('hello', sync);
+  if (client.me) sync();
+  setBirthdayOnline({
+    take: (_engine, c) => client.send?.('bday_gift', { c }) !== false,
+    left: () => client.send?.('bday_leave', {}),
+  });
+  return mp;
+}
+
+/** A capture waits until this page can travel (the tutorial never; a race or a room when it ends). */
+function stepCapture(engine) {
+  if (!mp?.capture || !ev || ev.left || !eventAlive(ev)) return;
+  if (here(engine)) {
+    mp.capture = false;
+    return;
+  }
+  if (!canTravel(engine)) return;
+  mp.capture = false;
+  enterBirthday(engine);
+}
+
+/* ------------------------------------------------------------------ */
 /* QA                                                                 */
 /* ------------------------------------------------------------------ */
 
@@ -589,7 +693,7 @@ export const birthdayPartyFeature = {
   id: BDAY_FEATURE_ID,
 
   save() {
-    return ev && !ev.mp ? { event: ev } : {};
+    return ev ? { event: ev } : {};
   },
 
   restore(slice) {
@@ -662,9 +766,16 @@ export const birthdayPartyFeature = {
   },
 
   onTick(dtMs, now, engine) {
+    if (isMp(engine) && engine.started) {
+      ensureMp(engine);
+      stepCapture(engine);
+    }
     startQa(engine);
     tickClock(engine, now);
-    if (here(engine)) tickGuests(engine, dtMs);
+    if (here(engine)) {
+      tickGuests(engine, dtMs);
+      tickGifts(dtMs);
+    }
     stepAutoplay(engine, now);
     renderHud(engine);
     publish(engine);
@@ -675,6 +786,7 @@ export const birthdayPartyFeature = {
       case GIFT_CLASS: {
         const c = target.state?.classTsid;
         const ok = ev ? mayTake(ev, c) : { ok: false };
+        if (ok.why === 'taken') return [{ id: 'take', label: BDAY_TEXT.takenVerb, enabled: false, reason: ok.text, tooltip: ok.text, durationMs: 0 }];
         return [{ id: 'take', label: BDAY_TEXT.take, primary: true, enabled: ok.ok, reason: ok.ok ? '' : ok.text || 'The party is over.', tooltip: BDAY_TEXT.takeTip, durationMs: 0 }];
       }
       case DOOR_CLASS:
@@ -728,6 +840,6 @@ export const birthdayPartyFeature = {
 
   /** QA / tests. */
   _state() {
-    return { ev, gifts: gifts.length, guests: guests.length, last };
+    return { ev, gifts: gifts.length, guests: guests.length, last, capture: Boolean(mp?.capture) };
   },
 };

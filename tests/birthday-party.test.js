@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import {
   BDAY_ARRIVE,
   BDAY_GIFTS,
+  BDAY_LENGTHS,
   BDAY_SECONDS,
   BDAY_TEXT,
   BDAY_TSID,
@@ -19,7 +20,8 @@ import {
   normalizeEvent,
   startEvent,
   warningText,
-} from '../public/js/birthday-party.js?v=de111000';
+  warningsFor,
+} from '../public/js/birthday-party.js?v=1724ceee';
 import { INTERROGATION_BOUNDS, INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const T0 = 1_800_000_000_000;
@@ -36,10 +38,21 @@ test('birthday: the dedication is plain text, markup and controls dropped, lengt
   assert.equal(startEvent({ name: '<>' }).ok, false);
 });
 
-test('birthday: 30 minutes on one clock, warnings at 5 and 1 minute, each once', () => {
-  const { event } = startEvent({ name: 'Flask', now: T0 });
-  assert.equal(event.expiresAt - T0, BDAY_SECONDS * 1000);
-  assert.equal(BDAY_SECONDS, 1800);
+test('birthday: 10 minutes by default; warnings at 1 minute, and at 5 only for a longer party', () => {
+  assert.equal(BDAY_SECONDS, 600);
+  assert.equal(startEvent({ name: 'Flask', now: T0 }).event.expiresAt - T0, 600_000);
+  assert.deepEqual(BDAY_LENGTHS, [5, 10, 15, 30]);
+  assert.deepEqual(warningsFor(300), [60]);
+  assert.deepEqual(warningsFor(600), [300, 60]);
+  assert.deepEqual(warningsFor(120), [60]);
+  // A 5-minute party: no five-minute warning (it starts there), the one-minute one at 4 minutes.
+  const five = startEvent({ name: 'Flask', now: T0, seconds: 300 }).event;
+  assert.equal(eventWarningDue(five, T0 + 1000), 0);
+  assert.equal(eventWarningDue(five, T0 + 4 * 60_000 + 1), 60);
+});
+
+test('birthday: a 30-minute party warns at 5 and 1 minute, each once', () => {
+  const { event } = startEvent({ name: 'Flask', now: T0, seconds: 1800 });
   assert.equal(eventWarningDue(event, T0 + 10 * 60_000), 0);
   assert.equal(eventWarningDue(event, T0 + 25 * 60_000 + 1), 300);
   event.warned = [300];
@@ -49,8 +62,8 @@ test('birthday: 30 minutes on one clock, warnings at 5 and 1 minute, each once',
   assert.equal(eventWarningDue({ ...event, warned: [] }, T0 + 29 * 60_000 + 1), 60);
   assert.equal(warningText(300), BDAY_TEXT.warning5);
   assert.equal(warningText(60), BDAY_TEXT.warning1);
-  assert.equal(eventAlive(event, T0 + BDAY_SECONDS * 1000), false);
-  assert.equal(eventWarningDue(event, T0 + BDAY_SECONDS * 1000 + 5), 0);
+  assert.equal(eventAlive(event, T0 + 1800 * 1000), false);
+  assert.equal(eventWarningDue(event, T0 + 1800 * 1000 + 5), 0);
 });
 
 test('birthday: once out, no way back in', () => {
