@@ -416,6 +416,20 @@ export const smallItemsFeature = {
     return [{ id: 'hit', label: BALL_HIT.label, tooltip: BALL_HIT.tooltip, enabled: !ball?.plan, reason: ball?.plan ? 'The Ball is still rolling.' : '' }];
   },
 
+  /**
+   * #1055: whether the `n` copies about to leave the pack for a Storage Display Box keep words a box
+   * cannot (js/home-decor.js DISPLAY_LOSES): a Fortune Cookie with a note in it (the filled ones outlive
+   * the empty ones, small-items.js reconcileFortunes, so only when more go than are empty), a Fortune
+   * (its text; the last ones go). Null for any other class.
+   */
+  boxLosesOwn(cls, n, engine) {
+    if (cls !== FORTUNE_COOKIE && cls !== FORTUNE) return null;
+    sync(engine);
+    const k = Math.max(1, Math.floor(Number(n) || 1));
+    if (cls === FORTUNE_COOKIE) return fortunes.cookies.filter(Boolean).length > fortunes.cookies.length - k || null;
+    return fortunes.fortunes.slice(-k).some((f) => Boolean(f?.text)) || null;
+  },
+
   runVerb(target, verbId, engine) {
     if (target?.classId !== BALL || target.featureId !== SMALL_ITEMS_FEATURE_ID) return false;
     if (verbId === 'hit') hitBall(engine);

@@ -25,7 +25,7 @@ const costs = await loadCosts(spike);
 const making = await import('../public/js/making.js?v=b8999dcc');
 const vendor = await import('../public/js/vendor.js?v=79b2ed6f');
 const pack = await import('../public/js/pack-slots.js?v=9dcb853b');
-const storage = await import('../public/js/home-storage.js?v=21e7b063');
+const storage = await import('../public/js/home-storage.js?v=f1f01e3d');
 const unescape = (s) => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 /** The "What it is for" list of a page, as plain lines. */
 const forLines = (html) => {

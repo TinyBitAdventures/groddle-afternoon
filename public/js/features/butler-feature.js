@@ -157,13 +157,13 @@ import { STREET_INDEX } from '../street-loader.js?v=27d96846';
 import { holdMs, longReadMs } from '../read-time.js?v=3151fb1a';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
-import { registerOwnButlerDrop } from '../butler-drop.js?v=649616d2';
-import { takeDragged } from '../drag-stack.js?v=3d5ee842';
-import { worldPoint } from './world-drop-feature.js?v=68685942';
+import { registerOwnButlerDrop } from '../butler-drop.js?v=fd44b599';
+import { takeDragged } from '../drag-stack.js?v=edbb49c8';
+import { worldPoint } from './world-drop-feature.js?v=818550de';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=64241d67';
+import { leavingWire, markLeaving, packPicks, pickKey, receiveWire, takeCopies } from '../copy-picks.js?v=50d0ddc8';
 
 export const BUTLER_FEATURE_ID = 'butler';
 const HOME_STREET_TSID = 'RH_HOME_EXT';

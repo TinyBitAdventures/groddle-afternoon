@@ -458,7 +458,8 @@
   "public/js/enter-chooser.js": {
     "invented: * Act's choices are found (the inventions register: enter-walk-past-chip). A target with": "enter-walk-past-chip",
     "invented: * thing's name; the inventions register: chooser-lock-counts): which of a": "chooser-lock-counts",
-    "ours: * CHOOSERLOCK (Austin 2026-12-05, ours: Glitch's disambiguator showed no verbs, only": "chooser-lock-counts"
+    "ours: * CHOOSERLOCK (Austin 2026-12-05, ours: Glitch's disambiguator showed no verbs, only": "chooser-lock-counts",
+    "ours: // #1055 (ours): the copies' own words after it, the first": "sdb-copy-words"
   },
   "public/js/feast-day.js": {
     "glitch-had-none: * Ours (inventions register: feast-day-piles): Glitch never ran a Thanksgiving event. It leans": "feast-day-piles",
@@ -1170,8 +1171,10 @@
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
     "ours: * Ours (live chat 2026-12-02, a player; Austin": "firebox-opening-drop",
+    "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
+    "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
   },
   "public/js/home-floor-holes.js": {
@@ -1222,7 +1225,7 @@
     "remake-own: set as decoration and which are freebies\"). The remake's own UI (inventions": "home-stack-marks"
   },
   "public/js/home-storage.js": {
-    "ours: ${total === 1 ? 'currant' : 'currants'}.`, // ours": "remake-copy",
+    "ours: ${total === 1 ? 'currant' : 'currants'}.`, // ours; #1055 the copies'": "sdb-copy-words",
     "ours: 'That did not work. Try again in a moment.', // ours": "remake-copy",
     "ours: * owner's Remove takes the newest (ours: Glitch's remove also took the oldest, but the": "display-box-tool-wear",
     "ours: // buildVerbMessage 'stopped selling', ours in": "ours-home-storage",
@@ -2175,6 +2178,9 @@
     "ours: // Ours.": "ours-trade",
     "ours: players read, from the source (file:line) or ours where it had none.": "ours-trade",
     "ours: settling: 'Finishing the trade...', // ours (G335: the site's ledger is moving both": "remake-copy"
+  },
+  "public/js/tradeable.js": {
+    "remake-own: * Classes of the remake's own whose copies keep words that never travel": "sdb-copy-words"
   },
   "public/js/treehouse-listing.js": {
     "invented: * the daily pick is the remake's own (inventions: treehouse-daily-listing).": "treehouse-daily-listing",

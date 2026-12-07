@@ -44,7 +44,7 @@ const { normalizeMovingBox, packMovingBox, unpackSpots, UNPACK_MARGIN } = await 
 const {
   createDroppedItemState, likeStackAt, mergeDroppedStacks, normalizeDroppedItemState, placeDroppedBag, placeWholeStack, takeDroppedRecord,
 } = await import('../public/js/world-items.js?v=870db708');
-const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=21e7b063');
+const { cabinetPut, cabinetTake, normalizeContents } = await import('../public/js/home-storage.js?v=f1f01e3d');
 const { giveBag, takeBag } = await import('../public/js/pack-slots.js?v=9dcb853b');
 
 after(() => {

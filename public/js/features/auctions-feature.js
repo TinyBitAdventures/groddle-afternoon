@@ -57,7 +57,7 @@ import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 import { markOff } from '../ui/why-off.js?v=98613a13';
-import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=64241d67';
+import { copyNote, copyPicks, copyWire, markLeaving, packPicks, pickKey, takeCopies } from '../copy-picks.js?v=50d0ddc8';
 import {
   AUCTION_TEXT as T,
   DEFAULT_RULES,

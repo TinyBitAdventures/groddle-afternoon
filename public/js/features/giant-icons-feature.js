@@ -96,7 +96,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=47d98418';
+} from '../giant-icons.js?v=98a4036a';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { playSheetOverlay } from '../overlay-art.js?v=c73237b5';
@@ -106,8 +106,8 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=19e10ba6';
-import { isHousePlace } from '../home-floors.js?v=50a76e3f';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=fbe85435';
+import { isHousePlace } from '../home-floors.js?v=ec72b6b6';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=696c5dfa';

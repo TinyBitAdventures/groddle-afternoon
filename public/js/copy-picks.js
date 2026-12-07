@@ -69,6 +69,18 @@ export function copyNote(classTsid, r, t = null) {
       parts.push(title ? `“${title.length > 24 ? `${title.slice(0, 23).trimEnd()}…` : title}”` : t && (t.body || t.initialText) ? 'Untitled' : 'Blank');
       break;
     }
+    case 'book': {
+      // #1055: a Book goes by its title (js/books.js), as a note does.
+      const title = String(t?.title || '').trim();
+      parts.push(title ? `“${title.length > 24 ? `${title.slice(0, 23).trimEnd()}…` : title}”` : 'Untitled');
+      break;
+    }
+    case 'day': {
+      // #1055: a Groddle Gazette by the Groddle day it was printed (js/gazette.js gazetteTagDay).
+      const d = Number(t);
+      if (t != null && Number.isInteger(d) && d >= 0 && String(t) === String(d)) parts.push(`Groddle day ${d}`);
+      break;
+    }
     default:
       break;
   }

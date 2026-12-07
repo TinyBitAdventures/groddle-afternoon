@@ -22,7 +22,7 @@ import { after, before, describe, it } from 'node:test';
 
 import { HOME_LIMITS } from '../public/js/homes-catalog.js?v=021ff424';
 import { YARD_SEGMENT_W, HOUSE_LOT_W } from '../public/js/home-cultivation.js?v=d82d672f';
-import { interiorWidth } from '../public/js/home-decor.js?v=5f817fa7';
+import { interiorWidth } from '../public/js/home-decor.js?v=4c49fc88';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { cameraLocationViewWidth, cameraTargetX } from '../public/js/movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, cameraEnds, landscapeWindow, rowRange } from '../public/js/landscape-reach.js?v=ed32df19';

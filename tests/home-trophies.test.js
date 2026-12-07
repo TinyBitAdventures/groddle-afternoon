@@ -26,9 +26,9 @@ import {
   renderOrder,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=5f817fa7';
-import { cabinetRefusal } from '../public/js/home-storage.js?v=21e7b063';
-import { canSellClass } from '../public/js/home-street-mp.js?v=519af3a3';
+} from '../public/js/home-decor.js?v=4c49fc88';
+import { cabinetRefusal } from '../public/js/home-storage.js?v=f1f01e3d';
+import { canSellClass } from '../public/js/home-street-mp.js?v=77fe10d4';
 import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-builder.js?v=148e2286';
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=60575d2a';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';

@@ -29,7 +29,7 @@ import { supplyFeature } from '../public/js/features/supply-feature.js?v=7e9d791
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=670c4f25';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=0fa156b2';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=c7634a41';
+import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=d94d308e';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';

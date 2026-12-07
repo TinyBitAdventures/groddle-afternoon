@@ -49,7 +49,7 @@ describe('the storage feature is registered and gated', () => {
 
 describe('every purchase and move is the server\'s and the site\'s, applied once', () => {
   it('sends the price the store showed and its own op, and applies the answer through ledgerReceipt', () => {
-    assert.match(feature, /const frame = \{ owner: visit\.owner, uid: visitUid\(uid\), op: newOpId\('sdb'\), count: n, price, \.\.\.\(Array\.isArray\(points\) \? \{ points: points\.slice\(0, n\) \} : \{\}\) \};/);
+    assert.match(feature, /const frame = \{ owner: visit\.owner, uid: visitUid\(uid\), op: newOpId\('sdb'\), count: n, price, \.\.\.\(Array\.isArray\(points\) \? \{ points: points\.slice\(0, n\) \} : \{\}\), \.\.\.\(key \? \{ key \} : \{\}\) \};/);
     assert.match(feature, /client\.send\('sdb_buy', frame\)/);
     const bought = feature.slice(feature.indexOf('function bought('), feature.indexOf('function setVisitCount('));
     assert.match(bought, /engine\.query\?\.\('ledgerReceipt', op, engine\) !== false && cls && n/);

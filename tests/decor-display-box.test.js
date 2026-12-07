@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=5f817fa7';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=4c49fc88';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -103,7 +103,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
     const fn = homes.slice(homes.indexOf('function stackIntoBox('), homes.indexOf('let stackCount = null;'));
     // The player's own plain stack: taken from the floor and deposited, the pack untouched.
     assert.match(fn, /if \(!row\.shared && !row\.contents\?\.length && !row\.name && engine\.takeDroppedStack\) \{\s+const taken = engine\.takeDroppedStack\(id\);/);
-    assert.match(fn, /displayDeposit\(decor, \{ \[cls\]: taken\.count \}, hit\.box\.id, cls, taken\.count, \{ points: taken\.points \}\)/);
+    assert.match(fn, /displayDeposit\(decor, \{ \[cls\]: taken\.count \}, hit\.box\.id, cls, taken\.count, \{ points: taken\.points, tags: taken\.tags \}\)/);
     assert.ok(fn.indexOf('takeDroppedStack') < fn.indexOf('pickUpDroppedStack'), 'the pack only for a shared, bag or named stack');
     // A shared stack is the street's: its own Pick up first, then the deposit.
     assert.match(fn, /depositInBox\(engine, hit\.box, cls, got\)/);
@@ -218,10 +218,10 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
     assert.match(homes, /label: `Set down \$\{item\.display\.count\}`, title: 'Set them on the floor beside the box', attrs: \{ 'data-home-action': 'floor' \}/);
     assert.match(homes, /\} else if \(action === 'floor'\) \{\s+result = boxToFloor\(engine, id\);/);
     assert.match(fn, /const taken = displayWithdraw\(decor, out, id\);/);
-    assert.match(fn, /engine\.dropWorldStack\(cls, taken\.qty, spot\.x \+ roomX0\(\), spot\.y, taken\.points, undefined, \{ merge: true \}\)/);
+    assert.match(fn, /engine\.dropWorldStack\(cls, taken\.qty, spot\.x \+ roomX0\(\), spot\.y, taken\.points, taken\.tags, \{ merge: true \}\)/);
     assert.doesNotMatch(fn, /engine\.inv/);
     // A refused drop puts them back in the box.
-    assert.match(fn, /if \(!res\?\.ok\) \{\s+displayDeposit\(decor, out, id, cls, taken\.qty, \{ points: taken\.points \}\);/);
+    assert.match(fn, /if \(!res\?\.ok\) \{\s+displayDeposit\(decor, out, id, cls, taken\.qty, \{ points: taken\.points, tags: taken\.tags \}\);/);
     assert.match(fn, /stackSurfaceAt\(decor, b\.x \+ b\.w \+ 24, INTERIOR\.floorY\)/);
   });
 });

@@ -59,8 +59,8 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../making.js?v=b8999dcc';
-import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=5f817fa7';
-import { isStorageClass, storageHasContents } from '../home-storage.js?v=21e7b063';
+import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=4c49fc88';
+import { isStorageClass, storageHasContents } from '../home-storage.js?v=f1f01e3d';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d672f';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
@@ -116,7 +116,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=519af3a3';
+} from '../home-street-mp.js?v=77fe10d4';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

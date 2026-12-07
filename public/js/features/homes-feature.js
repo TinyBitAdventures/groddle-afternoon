@@ -108,14 +108,16 @@ import { censusShort, stackCensus, wholeStacks } from '../whole-stack.js?v=e5533
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=d0535a20';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
-import { keepsOwnStack, lastCopyPoints, receiveToolCopies } from '../tools.js?v=ddaa9618';
+import { keepsOwnStack } from '../tools.js?v=ddaa9618';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=4f5a8662';
+import { ELEMENT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=9dcb853b';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=68685942';
-import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=3d5ee842';
+import { showWorldDropTip } from './world-drop-feature.js?v=818550de';
+import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=edbb49c8';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
   CULTIVATION_CLASSES,
@@ -128,7 +130,6 @@ import {
   arrangeStarterRoom,
   createHomeDecorState,
   displayDeposit,
-  displayKeepsCopies,
   displayQuestReward,
   displayRefusal,
   displayWithdraw,
@@ -168,7 +169,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=5f817fa7';
+} from '../home-decor.js?v=4c49fc88';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f0863f8c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -313,7 +314,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=6daa4adf';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=21e7b063';
+import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=f1f01e3d';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -345,7 +346,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=50a76e3f';
+} from '../home-floors.js?v=ec72b6b6';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=d452280c';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -355,7 +356,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=3e0c552e';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=c7634a41';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=d94d308e';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -6191,7 +6192,9 @@ function runFurnitureAction(engine, action, arg) {
     }
   } else if (action === 'deposit') {
     const n = engine.inv[arg] || 1;
-    result = displayDeposit(decor, engine.inv, id, arg, n, { points: boxCopiesLeaving(engine, arg, n) });
+    // #922: tools go in with their wear; #1055: each copy with its own words too.
+    const leaving = leavingStack(engine, arg, n);
+    result = displayDeposit(decor, engine.inv, id, arg, n, { points: leaving.points, tags: leaving.tags, loses: boxLoses(engine, arg, n) });
     if (result.ok) engine.refreshPack();
   } else if (action === 'withdraw') {
     result = withdrawWhatFits(engine, id);
@@ -6219,7 +6222,7 @@ function withdrawWhatFits(engine, id) {
   if (fits < 1) return { ok: false, reason: 'pack', msg: STORAGE_TEXT.noRoom };
   const result = displayWithdraw(decor, engine.inv, id, fits);
   if (!result.ok) return result;
-  boxCopiesArrived(engine, cls, result.points);
+  ownCopiesBack(engine, cls, result.points, result.tags);
   engine.refreshPack();
   if (box.display?.count > 0) engine.toast(STORAGE_TEXT.noRoom);
   return result;
@@ -6242,10 +6245,10 @@ function boxToFloor(engine, id) {
   const out = {};
   const taken = displayWithdraw(decor, out, id);
   if (!taken.ok) return taken;
-  // #922: tools go down with their own wear, as a Drop's do.
-  const res = engine.dropWorldStack(cls, taken.qty, spot.x + roomX0(), spot.y, taken.points, undefined, { merge: true });
+  // #922: tools go down with their own wear, as a Drop's do; #1055: each copy with its own words.
+  const res = engine.dropWorldStack(cls, taken.qty, spot.x + roomX0(), spot.y, taken.points, taken.tags, { merge: true });
   if (!res?.ok) {
-    displayDeposit(decor, out, id, cls, taken.qty, { points: taken.points });
+    displayDeposit(decor, out, id, cls, taken.qty, { points: taken.points, tags: taken.tags });
     return { ok: false, reason: res?.reason || 'drop', msg: res?.msg || '' };
   }
   settleRoomStacks(engine);
@@ -7244,25 +7247,17 @@ function redrawPreview(engine) {
 // many, drop_many), and a box that will not take it says why instead of letting it fall to the floor
 // behind (the original simply was not a target there).
 
-/** #922: the wear of the `n` tools of a class about to leave the pack for a box (the last ones held). */
-function boxCopiesLeaving(engine, cls, n) {
-  return displayKeepsCopies(cls) && engine.toolState ? lastCopyPoints(engine.toolState, cls, n) : [];
-}
-
-/** #922: tools that came out of a box keep their own wear (the newest copies: the count went up first). */
-function boxCopiesArrived(engine, cls, points) {
-  if (!Array.isArray(points) || !points.length || !engine.toolState) return;
-  receiveToolCopies(engine.toolState, cls, points.map((r) => ({ r })));
-}
 
 /**
  * What the Display rule needs to know of a class (displayRefusal). #996: a quest item that is its
  * finished quest's reward (the Ancestral Paperweight after Carry That Weight II) is not blocked.
  */
-function displayMeta(cls, engine) {
+function displayMeta(cls, engine, n = 1) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  const blocked = (tags.includes('quest-item') || tags.includes('no_drop')) && !displayQuestReward(cls, engine?.questState?.completed);
-  return { tool: Boolean(ITEM_CATALOG[cls]?.isTool), bag: isBagClass(cls), blocked };
+  // drop_ok_code's takeable_drop_conditions: a quest item, no_drop, an element (element_base canDrop).
+  const blocked = (tags.includes('quest-item') || tags.includes('no_drop') || ELEMENT_CLASSES.has(cls)) && !displayQuestReward(cls, engine?.questState?.completed);
+  // #1055: what the copies going in keep of their own that a box cannot (js/box-copies.js boxLoses).
+  return { bag: isBagClass(cls), blocked, loses: boxLoses(engine, cls, n) };
 }
 
 /** The Storage Display Box under a room point (the front-most), or null. */
@@ -7422,13 +7417,15 @@ function clearCaseTarget(engine = null) {
  * #515: `ds` (js/drag-stack.js) is the stack dragged: it gives the units, not the first of its class.
  */
 function depositInBox(engine, box, cls, count, ds = null) {
-  const refusal = displayRefusal(box, cls, displayMeta(cls, engine));
-  if (refusal) return { ok: false, ...refusal };
   const n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), Number(engine.inv[cls]) || 0);
+  const refusal = displayRefusal(box, cls, displayMeta(cls, engine, Math.max(1, n)));
+  if (refusal) return { ok: false, ...refusal };
   if (!n) return { ok: false, reason: 'missing', msg: 'That stack is no longer in your pack.' };
   if (ds) takeDragged(engine, ds, n);
-  // #922: a tool goes in with its own wear (the dragged one is last now, js/drag-stack.js takeDragged).
-  const result = displayDeposit(decor, engine.inv, box.id, cls, n, { points: boxCopiesLeaving(engine, cls, n) });
+  // #922: a tool goes in with its own wear (the dragged one is last now, js/drag-stack.js takeDragged);
+  // #1055: and each copy with its own words.
+  const leaving = leavingStack(engine, cls, n);
+  const result = displayDeposit(decor, engine.inv, box.id, cls, n, { points: leaving.points, tags: leaving.tags });
   if (result.ok) {
     engine.refreshPack();
     engine.playSound?.('ITEM_DROP', { volume: 0.45 });
@@ -8109,7 +8106,7 @@ function stackIntoBox(engine, id, hit) {
       engine.setData('homeStackLast', `refused:${id}:${taken?.reason || 'gone'}`);
       return { ok: false, reason: taken?.reason || 'gone' };
     }
-    res = displayDeposit(decor, { [cls]: taken.count }, hit.box.id, cls, taken.count, { points: taken.points });
+    res = displayDeposit(decor, { [cls]: taken.count }, hit.box.id, cls, taken.count, { points: taken.points, tags: taken.tags });
     if (res.ok) {
       engine.playSound?.('ITEM_DROP', { volume: 0.45 });
       renderFurniture(engine);

@@ -2542,6 +2542,48 @@ export const animalHusbandryFeature = {
     return true;
   },
 
+  /**
+   * #1055: the words the `n` Plops about to leave the pack take with them (the FIFO's first n, which the
+   * count going down takes), for a Storage Display Box: [{ seed, n }]. Null for any other class.
+   */
+  packCopyWordsLeaving(cls, n, engine) {
+    if (cls !== 'plop') return null;
+    const list = reconcilePackPlops(engine.inv);
+    return list.slice(0, Math.max(0, Math.floor(Number(n) || 0))).map((p) => ({ seed: p.seedClass, n: Math.max(1, Math.min(7, p.seedCount || 1)) }));
+  },
+
+  /**
+   * #1055: Plops that just came into the pack (the count went up first) with their seeds, from a Storage
+   * Display Box: the newest take them. Null for any other class.
+   */
+  packCopyWordsArrived(cls, words, engine) {
+    if (cls !== 'plop' || !Array.isArray(words)) return null;
+    const list = reconcilePackPlops(engine.inv);
+    const k = Math.min(words.length, list.length);
+    for (let i = 0; i < k; i += 1) {
+      const t = words[words.length - k + i];
+      const seed = typeof t?.seed === 'string' ? t.seed : '';
+      if (seed) list[list.length - k + i] = { seedClass: seed, seedCount: Math.max(1, Math.floor(Number(t.n) || 1)) };
+    }
+    engine.save?.();
+    return true;
+  },
+
+  /**
+   * #1055: whether the `n` copies of a class about to leave the pack for a Storage Display Box keep
+   * something of their own a box cannot (js/home-decor.js DISPLAY_LOSES): a baby animal that has been
+   * fed (chick.js fed_count; the pack's first n go, as the count going down takes them), a Hog-tied
+   * Piggy (its escape timer). Null for any other class.
+   */
+  boxLosesOwn(cls, n, engine) {
+    if (cls === 'hogtied_piggy') return true;
+    if (!BABY_ANIMALS[cls]) return null;
+    // The side table may run ahead of the count (reconcile drops from the front): the held ones are its last.
+    const all = husbandryPack().babies[cls] || [];
+    const held = all.slice(Math.max(0, all.length - (Number(engine?.inv?.[cls]) || 0)));
+    return held.slice(0, Math.max(1, Math.floor(Number(n) || 1))).some((fed) => Number(fed) > 0) || null;
+  },
+
   /** drops-mp-feature, G605: the words a Plop leaving the pack takes down (the FIFO's first, which the count going down takes). */
   plopSeedsOut(engine) {
     const list = reconcilePackPlops(engine.inv);

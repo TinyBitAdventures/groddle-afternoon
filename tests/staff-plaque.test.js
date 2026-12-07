@@ -31,7 +31,7 @@ import { STAFF_PLAQUE, hasStaffPlaque, homePlaqueAt, ownStaffPlaque, ownerIsStaf
 import { QUARTER_HOUSES, lotHouseArt } from '../public/js/lot-houses.js?v=4554588b';
 import { normalizeLots } from '../public/js/quarter.js?v=0a6828f8';
 import { apartmentPlateWords } from '../public/js/apartment-name-plate.js?v=f220341d';
-import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=19e10ba6';
+import { normalizeHomeView } from '../public/js/neighbours-mp.js?v=fbe85435';
 import { bootDataFrom } from '../public/js/online-boot.js?v=873ce6fe';
 import { HOUSE_STYLE_IDS, composeHouse, houseBounds, lotHouse, randomHouseConfig } from '../public/js/home-house.js?v=45b5462b';
 import { houseContainer, visitorHomeState } from '../public/js/features/homes-feature.js?v=0fa156b2';

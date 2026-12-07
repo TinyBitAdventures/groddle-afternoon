@@ -48,7 +48,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { normalizePlayerSave } = await import('../public/js/player-save.js?v=453a0df1');
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=3adcb3dc');
-const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=5f817fa7');
+const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=4c49fc88');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=d82d672f');
 const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=3157f472');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=0fa156b2');

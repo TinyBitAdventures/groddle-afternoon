@@ -40,7 +40,7 @@ const { visitorHomeScene, visitorHomeState } = await import('../public/js/featur
 const { housePlace, housePlaceFloor, isHousePlace } = await import('../public/js/home-floors.js?v=50a76e3f');
 const { homeStreetFor, houseFloorStreet, normalizeHomeView, ownerStacksFor, readHomeStreet, readVisitScene, sharedHomeStreet, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=19e10ba6');
 const { homePlaceOf, isFloorPlace, isSharedStreet } = await import('../public/js/drops-mp.js?v=16813e68');
-const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=7638d35c');
+const { visitGnomePlace } = await import('../public/js/garden-gnome.js?v=56a896b5');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

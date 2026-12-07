@@ -88,7 +88,7 @@ describe('#996 the Ancestral Paperweight in a display box', () => {
   });
 
   it('both box paths ask the same rule (the Display button and verbs, and a drag onto the box)', () => {
-    assert.match(read('public/js/features/home-storage-feature.js'), /const displayBlocked = \(engine, cls\) => metaOf\(cls\)\.blocked && !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
+    assert.match(read('public/js/features/home-storage-feature.js'), /const displayBlocked = \(engine, cls\) => \(metaOf\(cls\)\.blocked \|\| metaOf\(cls\)\.element\) && !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /&& !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
     assert.doesNotMatch(homes, /displayMeta\(cls\)\)/);

@@ -6202,6 +6202,37 @@
    ]
   },
   {
+   "id": "sdb-copy-words",
+   "title": "A Storage Display Box names each copy it holds (hover, the buy window, the purchase notice), and refuses a copy whose own state it cannot carry (a fed baby animal, a Fortune Cookie with a note, a Fortune, a Hog-tied Piggy); a Book and the Groddle Gazette go in to be shown, never sold",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "DISPLAY_LOSES, displayRefusal"
+    },
+    {
+     "file": "public/js/box-copies.js",
+     "symbol": "boxLoses"
+    },
+    {
+     "file": "public/js/enter-chooser.js",
+     "symbol": "sdbHoverLabel words"
+    },
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "STORAGE_TEXT.bought"
+    },
+    {
+     "file": "public/js/tradeable.js",
+     "symbol": "OWN_WORDS_NOT_TRADED"
+    }
+   ],
+   "why": "Glitch's box held the item itself (bag_furniture_sdb.js deposit 718-802), so every instance prop went with it, and its hover and store named the class only. #1055 (Austin 2026-12-07, \"Yes, as Glitch\" and \"Yes, sellable\"): a box keeps each copy's own words (a Cubimal's name and battle level, a note, a Teleportation Script), and the hover and store name them so a buyer knows which copy they get. A baby animal's feeding, a Fortune Cookie's note, a Fortune's text and a Hog-tied Piggy's escape timer live outside a copy's words in the remake, so a box refuses those copies with the reason rather than lose it. A Book (its pages' writers) and the Groddle Gazette (one a player a day gates a treehouse) are classes of the remake's own with no trade rules, so a box shows them and refuses a price in plain words rather than take one nobody can pay.",
+   "ruling": "",
+   "rows": []
+  },
+  {
    "id": "peat-helpers-see-the-timer",
    "title": "Everyone on the street who hears a Peat Bog's call sees Peter out Peat's 9 second countdown, not only the quest holder",
    "kind": "UI",

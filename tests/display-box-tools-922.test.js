@@ -10,7 +10,8 @@
  * Austin 2026-12-02: let every tool in. Each keeps its own wear, uses or charges in the box
  * (display.points), a sale takes the oldest first (sellItem's remove took the bag's stacks in order)
  * and the buyer gets exactly the tools the store showed (the site refuses a buy whose tools changed).
- * Untradeable things stay out (v0.89.0, #868); a copy with words of its own (a named Cubimal) too.
+ * Untradeable things stay out (v0.89.0, #868); a copy with words of its own (a named Cubimal) too
+ * (until #1055: it goes in with its words, tests/display-box-words-1055.test.js).
  *
  * Run: node --test tests/display-box-tools-922.test.js
  * Site part: GRODDLE_SITE_DIR=<site checkout> on a throwaway MariaDB database (fixtures/home-storage/tool-box.php).
@@ -56,11 +57,12 @@ describe('#922: a Storage Display Box takes tools, as Glitch did', () => {
     assert.equal(displayKeepsCopies('apple'), false, 'a plain thing keeps a count only');
   });
 
-  it('still keeps out bags, furniture, quest things and a copy with words of its own (#996: the untradeable go in, display only)', () => {
+  it('still keeps out bags, furniture and quest things (#996: the untradeable go in, display only)', () => {
     for (const meta of [{ bag: true }, { blocked: true }]) assert.equal(displayRefusal(box, 'grain', meta).reason, 'bad_item');
     assert.equal(displayRefusal(box, 'furniture_chair').reason, 'bad_item');
     assert.equal(displayRefusal(box, 'greeter_twig'), null, '#996: the untradeable go in for display only');
-    assert.equal(displayRefusal(box, 'npc_cubimal_chick', { tool: true }).reason, 'bad_item', 'a named Cubimal: the box carries wear, not words');
+    // #1055 (Austin 2026-12-07): a named Cubimal goes in too, its name with it (display-box-words-1055.test.js).
+    assert.equal(displayRefusal(box, 'npc_cubimal_chick', { tool: true }), null, 'a named Cubimal: the box carries its words too');
   });
 });
 
@@ -162,7 +164,10 @@ describe('#922: the site sells a box of tools, each with its own wear (LedgerBox
   it('a visitor sees each tool, oldest first; a box of plain things shows a count only', () => {
     const pick = r.shown.find((b) => b.class === 'pick');
     const apple = r.shown.find((b) => b.class === 'apple');
-    assert.deepEqual(pick, { uid: 4, class: 'pick', price: 25, stock: 3, points: [40, null, 7] });
+    // #1055: and a key for each first n tools, which a buy names (LedgerBoxes::keys).
+    assert.deepEqual({ ...pick, keys: undefined }, { uid: 4, class: 'pick', price: 25, stock: 3, points: [40, null, 7], keys: undefined });
+    assert.equal(pick.keys.length, 3);
+    assert.ok(pick.keys.every((k) => /^[0-9a-f]{16}$/.test(k)));
     assert.deepEqual(apple, { uid: 6, class: 'apple', price: 3, stock: 2 });
   });
 
