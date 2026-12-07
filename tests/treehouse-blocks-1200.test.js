@@ -41,14 +41,14 @@ globalThis.fetch = async (url) => {
 
 const { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_QUARTER } = await import('../public/js/treehouse.js?v=e897486d');
 const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=ce0a95d8');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=b5281a3c');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=7d0c5a54');
 const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=b99c9e71');
-const { loadStreetData } = await import('../public/js/street-loader.js?v=27d96846');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=df611022');
+const { loadStreetData } = await import('../public/js/street-loader.js?v=9319d081');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=b3ccd4bd');
 const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=3d3fa09d');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=ddaa9618');
-const { ladderTopDeck } = await import('../public/js/street-model.js?v=c2032552');
+const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -2808,9 +2808,24 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5662,
+  "commits": 5667,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "A settled treehouse purchase uses up the oldest Groddle Gazette; a refused claim keeps it"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Doon Way Treehouses' 1200 and 1300 blocks, every free treehouse for sale, any Gazette buys"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The Wittgenstein doll's quote shows a space, not \"&nbsp;\""
+   },
    {
     "date": "2026-12-07",
     "kind": "improve",
@@ -2915,24 +2930,9 @@
     "date": "2026-12-07",
     "kind": "new",
     "text": "Every furniture item's encyclopedia page lists its styles, with each style's picture, name and price"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "improve",
-    "text": "The edge review's view is clear from its first frame: no boot notices, no Qurazy Quoin"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Encyclopedia facts keep their numbers in sentences, so no \"(floors to )\""
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Your upgrades names stacked stat cards by the stat you have now"
    }
   ]
  },
- "tests": 2063,
+ "tests": 2064,
  "generatedAt": "2026-12-07"
 }
