@@ -22,7 +22,7 @@
       "assets/content/sound-keys.json": "c35c84c8",
       "assets/content/street-arrivals.json": "7cfab332",
       "assets/content/street-ecology.json": "f2a44177",
-      "assets/content/style-profiles.json": "ff01ba4a",
+      "assets/content/style-profiles.json": "621ec4c2",
       "assets/content/trade-items.json": "30095d82",
       "assets/content/zone.schema.json": "b55e8f3e",
       "assets/decos/animated/bureaucratic_hall_tv_1_animated.webp": "540a25bf",
