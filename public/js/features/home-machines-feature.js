@@ -120,7 +120,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=64241d67';
 import { RECIPE_CATALOG } from '../making.js?v=b8999dcc';
-import { getSkillCatalog } from '../content-catalogs.js?v=dc0caf9e';
+import { getSkillCatalog } from '../content-catalogs.js?v=973cb4b1';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=d82d672f';
 import { lookOf, poseOf } from './realtime-feature.js?v=afa15926';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=19e10ba6';

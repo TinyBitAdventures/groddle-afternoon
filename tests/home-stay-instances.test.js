@@ -48,8 +48,8 @@ describe('67: the stay at home follows where you are', () => {
   });
 
   it('a street trip or a street load to your home goes into it, at the spot you left', () => {
-    assert.match(body('async function streetTripTo(', '\n}\n'), /^async function streetTripTo\(tsid, opts = \{\}\) \{\s*\/\/[^\n]*\n\s*if \(isHomePlaceTsid\(tsid\) && homeState\.owned\) return arriveInHome\(tsid, opts\);/);
-    assert.match(body('async function enterStreet(', '\n}\n'), /^async function enterStreet\(tsid, opts = \{\}\) \{\s*\/\/[^\n]*\n\s*if \(isHomePlaceTsid\(tsid\) && homeState\.owned\) return arriveInHome\(tsid, \{ \.\.\.opts, useTransition: false \}\);/);
+    assert.match(body('async function streetTripTo(', '\n}\n'), /^async function streetTripTo\(tsid, opts = \{\}\) \{(\s*\/\/[^\n]*\n)*\s*stopHeldTrip\(tsid\);(\s*\/\/[^\n]*\n)*\s*if \(isHomePlaceTsid\(tsid\) && homeState\.owned\) return arriveInHome\(tsid, opts\);/);
+    assert.match(body('async function enterStreet(', '\n}\n'), /^async function enterStreet\(tsid, opts = \{\}\) \{(\s*\/\/[^\n]*\n)*\s*stopHeldTrip\(tsid\);(\s*\/\/[^\n]*\n)*\s*if \(isHomePlaceTsid\(tsid\) && homeState\.owned\) return arriveInHome\(tsid, \{ \.\.\.opts, useTransition: false \}\);/);
     const arrive = body('async function arriveInHome(', '\n}\n');
     // The house or your apartment (js/apartment.js) is the interior; only the home street is the street.
     assert.match(arrive, /homeState\.inHome = true;\s*homeState\.room = tsid === HOME_STREET_TSID \? 'street' : 'interior';/);

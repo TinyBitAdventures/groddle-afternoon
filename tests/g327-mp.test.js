@@ -34,8 +34,8 @@ import { HI_VARIANTS, HI_VARIANT_COLORS, HI_VARIANT_NAMES, hiDay } from '../publ
 import { hiSignsFeature } from '../public/js/features/hi-signs-feature.js?v=aa7a3a59';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=d219c989';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=08583f37';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=dc0caf9e';
+import { applyAchievementProgress, createAchievementState, getAchievementProgress, seedAchievementNearCompletion } from '../public/js/achievements.js?v=ee18944b';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=973cb4b1';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

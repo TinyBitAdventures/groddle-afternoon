@@ -40,8 +40,8 @@ import { FEATURES } from '../public/js/features/index.js?v=08c6dc78';
 import { cubimalBattleFeature, CUBIMAL_BATTLE_FEATURE_ID } from '../public/js/features/cubimal-battle-feature.js?v=35ebfa82';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=979552d7';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=ff3a63a3';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=08583f37';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=973cb4b1';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=ee18944b';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

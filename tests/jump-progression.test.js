@@ -35,7 +35,7 @@ import { imaginationFeature } from '../public/js/features/imagination-feature.js
 import { NORMAL_BUFF, jumpApex } from '../public/js/avatar-step.js?v=f7bad831';
 import { reachStreet } from '../public/js/builder/reach-graph.js?v=14ba732d';
 import { WINTER_WALK_START, WINTER_WALK_TSID } from '../public/js/winter-walk-streets.js?v=86d97f14';
-import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=0fb0847b';
+import { SKIP_TUTORIAL_CARDS } from '../public/js/newxp.js?v=865784b9';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', 'public', rel), 'utf8');
 

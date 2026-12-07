@@ -698,11 +698,17 @@ export function islandExitOpen(island) {
  * gentle_island_exit (24-29) checks nothing: it sends anyone in it through
  * player.js teleportHome (2041-2045), a random config.newxp_exits street.
  * 'tutorial': the tutorial is on the island's last step, so the box also ends
- * On to the Big Time (leaveIsland); 'teleport': anyone else (the tutorial done,
- * skipped or never started, or a step the island's own gates skip) just goes.
+ * On to the Big Time (leaveIsland); 'held': an island step before the leave (tutleak: the
+ * tutorial's one rule, tutorialHold, keeps it on the island; pushed back with what to finish
+ * first); 'teleport': anyone else (the tutorial done, skipped or never started) just goes.
  */
 export function exitBoxAction(save) {
-  if (save?.status === 'active' && save?.stage === 'island' && islandExitOpen(save?.island)) return 'tutorial';
+  if (save?.status === 'active' && save?.stage === 'island') {
+    if (islandExitOpen(save.island)) return 'tutorial';
+    // tutleak: an island step before the leave is held at the box too (tutorialHold), as
+    // street4_check held it short of the street in Glitch (newbie_island.js 9-22).
+    if (save.island !== 'exited') return 'held';
+  }
   return 'teleport';
 }
 
@@ -770,6 +776,72 @@ export function pauseOffIsland(save, now = Date.now()) {
 
 /** #770: the line for a trip home the tutorial refuses (plain, short). */
 export const HOME_TRIP_REFUSED = "You can't go home yet. Follow the tutorial for now.";
+
+/* ------------------------------------------------------------------ */
+/* tutleak: the one rule for where a running tutorial may take you       */
+/* ------------------------------------------------------------------ */
+
+/** Your own home street and house: Glitch's newxp home (magic_rock.js 610-616 homes_set_newxp on both). */
+export const TUTORIAL_HOME_TSIDS = Object.freeze(['RH_HOME_EXT', 'RH_HOME_INT']);
+
+/**
+ * tutleak (Austin 2026-12-07: a fresh character in the tutorial reached Hechey Track, Groddle Meadow,
+ * from the home street and walked about before a reload sent them back). Glitch kept a new player on
+ * the tutorial's places until it ended: its scenes and Gentle Island were instances of their own
+ * (config newxp_locations, newbie_island.js is_newxp), whose only way out was the island's exit box
+ * behind street4_check (newbie_island.js 9-29); the home's way out led back to the island while On to
+ * the Big Time was to do (inc_houses.js houses_get_previous_location 1312-1325, houses_leave 1295);
+ * /home waited for the go-home step (main.js 1873-1903) and a visit, a party and a croak for the
+ * intro's end (inc_houses.js 1019-1032, inc_party.js 8, groups/party.js 66, player.js croak 1250).
+ * True when `tsid` is one of those places for this save: the three scenes, the six island streets and
+ * the door behind Doonboggle Trail, the first skills' practice streets, and your home street and house
+ * once the tutorial has sent you there (the house stage, the island's go-home step on).
+ */
+export function tutorialPlace(save, tsid) {
+  const t = indexTsid(tsid);
+  if (!t) return false;
+  if (isNewxpSceneTsid(t) || GENTLE_ISLAND_TSIDS.includes(t) || FIRST_SKILLS.some((s) => s.street === t)) return true;
+  if (TUTORIAL_HOME_TSIDS.includes(t)) return save?.stage === 'house' || homeTripOpen(save);
+  return false;
+}
+
+/**
+ * tutleak: what to finish before the tutorial lets you go (plain, short; what the step asks next).
+ * `home`: the trip asked for is a trip home; `atHome`: asked from your home (the rock's wrap-up waits there).
+ */
+export function tutorialHoldLine(save, { home = false, atHome = false } = {}) {
+  const what = (() => {
+    if (SCENE_STAGES.includes(save?.stage)) return 'Finish your training first.';
+    if (save?.stage === 'house') return 'Talk to your Magic Rock and choose your first skill first.';
+    if (save?.stage === 'skill') return `Finish practising ${firstSkill(save.skill)?.name || 'your skill'} first, then head right to the EXIT.`;
+    if (save?.stage === 'island') {
+      if (['arrive', 'quest_given'].includes(save.island)) return 'Buy your two bags on Progress Way first.';
+      if (['bags_done', 'go_home'].includes(save.island)) return atHome ? 'Talk to your Magic Rock first.' : 'Head home first so we can wrap this up.';
+      if (save.island === 'home_done') return 'Talk to your Magic Rock first.';
+      if (save.island === 'leaving') return 'Leave by Gentle Island Exit first: Progress Way, then Gentle Island Exit.';
+    }
+    return 'Follow the tutorial for now.';
+  })();
+  return `${home ? "You can't go home yet." : "You can't leave the tutorial yet."} ${what}`;
+}
+
+/**
+ * tutleak, the one rule every street change asks (game.js tutorialHoldFor: enterStreet, the trip
+ * that loads a street or a home, the home's way out; newxp-feature travelGate and homeTripGate, so a
+ * Map, signpost, door, follow, party or teleport is refused before it starts): while the tutorial
+ * runs, from one of its places (tutorialPlace) you may only go to another of them. null to go, or
+ * { ok: false, msg } saying what to finish first.
+ *  - No tutorial running (off, done, skipped, paused): null.
+ *  - The island left through its exit (island 'exited'): null; 15 s on any street ends it (leaveFlagTick).
+ *  - Standing off the tutorial's places already (a save from before this rule, paused on its next
+ *    load by islandPauseDue): null, so nobody is stranded where they stand (G1319).
+ */
+export function tutorialHold(save, { from = '', to = '' } = {}) {
+  if (save?.status !== 'active') return null;
+  if (save.stage === 'island' && save.island === 'exited') return null;
+  if (!tutorialPlace(save, from) || tutorialPlace(save, to)) return null;
+  return { ok: false, msg: tutorialHoldLine(save, { home: TUTORIAL_HOME_TSIDS.includes(indexTsid(to)), atHome: TUTORIAL_HOME_TSIDS.includes(indexTsid(from)) }) };
+}
 
 /** The Welcoming Flamingo's name box holds 19 letters (newxp_training1.js 582, input_max_chars: 19). */
 export const TUTORIAL_NAME_MAX = 19;

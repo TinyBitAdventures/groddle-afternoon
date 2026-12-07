@@ -69,6 +69,7 @@ import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=ea404052';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=cc7b3743';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=865784b9';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);
@@ -222,6 +223,10 @@ function croakContext(engine) {
     home: home.inHome ? home.room : null,
     giant: street?.officialGiantId || 'generic',
     pc: engine.pc,
+    // tutleak: no croak (and no trip to Naraka) before the intro is done or on Gentle Island
+    // (players/player.js croak 1250; js/hell.js canCroak 'intro'). The context never said so.
+    introDone: engine.query?.('tutorialRunning', engine) !== true,
+    newbieIsland: GENTLE_ISLAND_TSIDS.includes(engine.streetTsid),
   };
 }
 

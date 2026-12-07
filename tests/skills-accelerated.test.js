@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import {
   loadContentCatalogsFromDir,
   resetContentCatalogs,
-} from '../public/js/content-catalogs.js?v=dc0caf9e';
+} from '../public/js/content-catalogs.js?v=973cb4b1';
 import {
   accelerateActiveStudy,
   createSkillState,

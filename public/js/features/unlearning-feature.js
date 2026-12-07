@@ -38,7 +38,7 @@ import {
   unlearnCheck,
   unlearnSkillName,
   unlearnStatus,
-} from '../unlearning.js?v=9da3790f';
+} from '../unlearning.js?v=a1c2b7b7';
 
 export const UNLEARNING_FEATURE_ID = 'unlearning';
 

@@ -22,9 +22,9 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { createQuestState } from '../public/js/quests.js?v=2f756580';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f5973d8e';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=973cb4b1';
+import { createQuestState } from '../public/js/quests.js?v=40c5e9fd';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=fb039185';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=7e9d791c';
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=670c4f25';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=0fa156b2';

@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TRIP_RETRY_WAIT_MS, tripWithRetry } from '../public/js/street-trip.js?v=4167dd6b';
+import { TRIP_RETRY_WAIT_MS, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 import { LoadTimeout, RETRY_WAITS_MS } from '../public/js/load-retry.js?v=477aa7a7';
 import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=3c385ba1';
 

@@ -21,8 +21,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { applyQuestProgress, createQuestState } from '../public/js/quests.js?v=2f756580';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=973cb4b1';
+import { applyQuestProgress, createQuestState } from '../public/js/quests.js?v=40c5e9fd';
 import {
   BOOT_STARTER_LEFTOVERS,
   acceptOffer,

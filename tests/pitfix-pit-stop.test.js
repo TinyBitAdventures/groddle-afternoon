@@ -20,9 +20,9 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=2f756580';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=f5973d8e';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=973cb4b1';
+import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=40c5e9fd';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=fb039185';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
 import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=fe1bd286';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=7e9d791c';

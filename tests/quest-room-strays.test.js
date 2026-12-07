@@ -21,7 +21,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, normalizeInstanceSave, strayWayOut } from '../public/js/quest-instance.js?v=c4c04d84';
 import { BUILT_ROOMS, ROOM_STREETS, roomForStreet, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
-import { FIRST_SKILLS } from '../public/js/newxp.js?v=0fb0847b';
+import { FIRST_SKILLS } from '../public/js/newxp.js?v=865784b9';
 import { slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=bd6d0872';
 

@@ -50,9 +50,9 @@ import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=8ff395fd';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { WORLD_MAP } from '../public/js/map-views-data.js?v=07734585';
-import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { createQuestState } from '../public/js/quests.js?v=2f756580';
-import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=f5973d8e';
+import { getQuestCatalog, loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=973cb4b1';
+import { createQuestState } from '../public/js/quests.js?v=40c5e9fd';
+import { acceptOffer, isEventEmitted, npcQuestOffers, requirementRoute, routeQuestEvent, turnInQuest } from '../public/js/quest-offers.js?v=fb039185';
 import {
   createCultivationState,
   fixtureRx,

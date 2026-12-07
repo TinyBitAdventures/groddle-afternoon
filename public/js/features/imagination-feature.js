@@ -56,9 +56,9 @@ import {
 } from '../imagination.js?v=db4f5b36';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
-import { rescaleStudiesForLearningModifier } from '../skills.js?v=613b8153';
+import { rescaleStudiesForLearningModifier } from '../skills.js?v=3c92c0cb';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination-remake.js?v=99997003';
-import { hellFeature } from './hell-feature.js?v=cebe059d';
+import { hellFeature } from './hell-feature.js?v=ff473007';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=4356662d';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=d16a8a40';

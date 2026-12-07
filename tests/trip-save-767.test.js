@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tripStartSpot } from '../public/js/trip-save.js?v=3a24754f';
-import { tripWithRetry } from '../public/js/street-trip.js?v=4167dd6b';
+import { tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

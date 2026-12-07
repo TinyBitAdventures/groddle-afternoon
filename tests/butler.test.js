@@ -79,9 +79,9 @@ import { butlerApi as clubButler, butlerFeature as clubButlerFeature } from '../
 import { PART_1 as JOIN_CLUB, REMINISCE as JOIN_CLUB_REMINISCE, room as clubRoom } from '../public/js/quest-rooms/clubhouse.js?v=30f3bcfd';
 import { BUTLER_FEET, ButlerPainter, clipRange, drawList } from '../public/js/butler-rig.js?v=89e35702';
 import { OFFER_OVERRIDES } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=dc0caf9e';
-import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=f5973d8e';
-import { createQuestState } from '../public/js/quests.js?v=2f756580';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=973cb4b1';
+import { npcQuestOffers, pendingQuestOffers } from '../public/js/quest-offers.js?v=fb039185';
+import { createQuestState } from '../public/js/quests.js?v=40c5e9fd';
 import { LONG_READ_MAX_MS, READ_MAX_MS, bubbleMs, longReadMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

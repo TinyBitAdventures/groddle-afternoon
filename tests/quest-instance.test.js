@@ -33,7 +33,7 @@ import {
   builtInstanceQuests,
   roomModulePath,
 } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=dc0caf9e';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=973cb4b1';
 import * as kit from '../public/js/quest-rooms/kit.js?v=fb930d56';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -256,7 +256,7 @@ describe('Vision Quest (vision_quest)', () => {
 
 describe("Mr. Block's playroom (kids_room)", () => {
   it('has the 24 source words, the doneSpelling tiers and letter gifts', async () => {
-    const mod = await import('../public/js/quest-rooms/kids-room.js?v=89c02b2c');
+    const mod = await import('../public/js/quest-rooms/kids-room.js?v=53834bac');
     assert.equal(mod.WORD_UP_WORDS.length, 24);
     assert.equal(mod.SPELL_MS, 180_000);
     // The 5*60 exit delay is the "Are you stuck?" prompt; Word Up's 3:00 is the room's only clock.

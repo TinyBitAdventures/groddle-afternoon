@@ -32,7 +32,7 @@ import { createGarden, plantPlot, waterPlot } from '../public/js/garden.js?v=b43
 import { createPlayerSave, normalizePlayerSave } from '../public/js/player-save.js?v=453a0df1';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=870db708';
 import { layoutPack, unitPlaces, unitRankAt } from '../public/js/pack-slots.js?v=9dcb853b';
-import { toolBreakEvents } from '../public/js/quest-offers.js?v=f5973d8e';
+import { toolBreakEvents } from '../public/js/quest-offers.js?v=fb039185';
 import { performAnimalKinship } from '../public/js/animal-kinship.js?v=fe34691c';
 import { createAnimalState } from '../public/js/animals.js?v=ad49479b';
 

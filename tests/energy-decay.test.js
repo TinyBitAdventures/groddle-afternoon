@@ -21,8 +21,8 @@ import { energyDecayContext, energyDecayFeature, runEnergyLossTick } from '../pu
 import { __newxpTest } from '../public/js/features/newxp-feature.js?v=370273b5';
 import { hellFeature } from '../public/js/features/hell-feature.js?v=cebe059d';
 import { HELL_TEXT } from '../public/js/hell.js?v=542c0e6f';
-import { SCENE_TSIDS } from '../public/js/newxp.js?v=0fb0847b';
-import { createQuestState } from '../public/js/quests.js?v=2f756580';
+import { SCENE_TSIDS } from '../public/js/newxp.js?v=865784b9';
+import { createQuestState } from '../public/js/quests.js?v=40c5e9fd';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(spike, p), 'utf8');
