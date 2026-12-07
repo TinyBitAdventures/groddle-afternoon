@@ -96,7 +96,7 @@ import { animalStatusLabel } from '../animals.js?v=66114a44';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=612c749b';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=66398f4c';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=6874d042';
-import { saveStore } from '../save-store.js?v=ca8ff928';
+import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
 import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=6c71b2ad';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=67384939';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=b8f8a195';
@@ -147,7 +147,7 @@ import {
 } from '../yard-stock-mp.js?v=2400dde7';
 import { standOnFeet } from '../sprite-feet.js?v=eb8243c3';
 import { nearestSurfaceY } from '../walk-surface.js?v=d0535a20';
-import { offlineLine } from '../online-request.js?v=5fa7a635';
+import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';
 
 export { YARD_VERBS_MP_ID };
@@ -157,6 +157,8 @@ const WOOD_SHEET = Object.freeze({ url: 'assets/sprites/wood_tree_maturity_6_var
 const SCAN_MS = 300;
 const OWN_FETCH_MS = 30000;
 const ASK_MS = 8000;
+/** R3: after the owner applies pushed acts, the site is asked to drop them this long later (one ask a batch). */
+const DROP_AFTER_MS = 3000;
 const STOCK_TEXT_BUSY = 'Someone is already on it. Try again in a moment.';
 
 /** The site's routes for this feature (the cookie with its REST nonce, refreshed once when stale). */
@@ -1235,8 +1237,29 @@ function createSession(engine, client) {
     applied = keepApplied(applied, fresh.map((a) => a.id));
     engine.save?.();
     saveStore?.flush?.().catch?.(() => {});
+    dropLanded();
     publish();
     return fresh.length;
+  }
+
+  /**
+   * R3: the site drops an applied act only when GET homes/yard finds it in the stored save, and that
+   * GET ran only on load and on coming home. Acts pushed while I play (home_yard_acted) stayed in the
+   * table, and past YARD_APPLIED_KEEP of them in one session the oldest fell off the save's list while
+   * still waiting there: the next load applied them again. Once the save holding them has landed, ask
+   * once (the answer's acts are already applied: nothing runs twice).
+   */
+  let dropTimer = null;
+  function dropLanded() {
+    if (dropTimer) return;
+    dropTimer = setTimeout(async () => {
+      try {
+        if (await savedThrough(saveStore)) await loadOwn();
+      } catch { /* the next act or load asks again */ } finally {
+        dropTimer = null;
+      }
+    }, DROP_AFTER_MS);
+    dropTimer?.unref?.();
   }
 
   /** MPVISIT: a visitor's swing or harvest on my street: off my rock or node, and one use off its cultivation. */
@@ -1289,7 +1312,9 @@ function createSession(engine, client) {
   function tickStock() {
     const wall = Date.now();
     for (const [r, a] of sent) {
-      if ((a.stock || a.plant || a.yard || a.plot) && wall - a.at > ASK_MS) {
+      // R26 / R3: never less than the server's own worst case (hello's wait): the site can take ~16 s,
+      // and an act it settles after the page gave up spent the day's use and paid nothing.
+      if ((a.stock || a.plant || a.yard || a.plot) && wall - a.at > Math.max(ASK_MS, answerWaitMs(client))) {
         sent.delete(r);
         notice(T.failed, 2400);
       }

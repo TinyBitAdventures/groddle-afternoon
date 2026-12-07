@@ -2506,6 +2506,11 @@ function mpBind(engine) {
   save.active = null;
   client.on('msg:rook', (msg) => mpOnRook(engineRef || engine, msg));
   client.on('msg:rook_you', (msg) => mpOnYou(engineRef || engine, msg));
+  // R3: a defeat's XP is owed until saved (groddle-afternoon-server owe.go, rook.go defeat).
+  client.owed?.('rook_you', (msg) => {
+    if (!mp) return false;
+    mpOnYou(engineRef || engine, msg);
+  });
   client.on('msg:rook_no', (msg) => {
     const eng = engineRef || engine;
     if (msg?.message) eng.toast?.(String(msg.message), 2400);

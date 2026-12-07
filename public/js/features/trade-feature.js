@@ -99,6 +99,47 @@ export const TRADE_REQUEST_TEXT = Object.freeze({
 let saved = normalizeSlice(null);
 let multiplayer = false;
 
+/**
+ * R3 (pays twice, 2026-12-06): ledger receipts applied whose save write has not landed yet. The site
+ * stamps a receipt applied by its id when a save write lists it (Ledger.php pending), and the applied
+ * list keeps only APPLIED_KEEP: a burst larger than that (30 auction sales applied from one answer)
+ * left ids out of the write, unstamped, and the next sync paid them again. Every id stays listed
+ * (save: applied, and stamp) until a write holding it has landed; then it stays known STAMP_RECENT_MS
+ * more, for an answer the site made before the stamp.
+ */
+export const STAMP_MAX = 1000;
+export const STAMP_RECENT_MS = 10 * 60 * 1000;
+let stamping = [];
+const stampedAt = new Map(); // id -> when the write that stamped it landed
+let stampRun = null;
+let stampEngine = null;
+
+function stampKnown(id) {
+  const at = stampedAt.get(id);
+  if (at != null && Date.now() - at > STAMP_RECENT_MS) stampedAt.delete(id);
+  return stamping.includes(id) || stampedAt.has(id);
+}
+
+/** Writes the save and, once it has landed, the ids it listed are stamped at the site. */
+function confirmStamps(engine) {
+  if (stampRun || !engine) return;
+  stampRun = (async () => {
+    try {
+      while (stamping.length) {
+        const batch = [...stamping];
+        if (!(await persist(engine))) return;
+        const now = Date.now();
+        for (const id of batch) stampedAt.set(id, now);
+        stamping = stamping.filter((id) => !batch.includes(id));
+      }
+    } catch {
+      /* the next receipt or load tries again */
+    } finally {
+      stampRun = null;
+    }
+  })();
+}
+
 const STYLE = `
 /* Above overlay art (z 70, e.g. the Qurazy banner): a window in use is never covered by an effect. */
 .trade-win { position: fixed; z-index: calc(var(--z-dialog) + 5); left: 50%; top: calc(9vh + var(--safe-t, 0px)); transform: translateX(-50%); width: min(660px, calc(100vw - 32px)); max-height: calc(84vh - var(--safe-t, 0px)); overflow-y: auto;
@@ -1220,21 +1261,30 @@ export const tradeFeature = {
    * trades the save has applied so the site counts it once (LedgerSpend.php).
    * True the first time (the caller applies it), false when already applied.
    */
-  ledgerReceipt(id) {
+  ledgerReceipt(id, engine) {
     if (!multiplayer || typeof id !== 'string' || !id || id.length > 40) return null;
-    if (saved.applied.includes(id)) return false;
+    if (saved.applied.includes(id) || stampKnown(id)) return false;
     saved.applied = [...saved.applied, id].slice(-APPLIED_KEEP);
+    // R3: listed in every write until one holding it lands (the site stamps it by id then).
+    stamping = [...stamping, id].slice(-STAMP_MAX);
+    confirmStamps(engine?.save ? engine : stampEngine);
     return true;
   },
 
   save() {
     if (!multiplayer) return undefined;
-    if (!saved.hold && !saved.applied.length) return undefined;
-    return { hold: saved.hold, applied: saved.applied };
+    if (!saved.hold && !saved.applied.length && !stamping.length) return undefined;
+    // The site stamps what `applied` lists (LedgerMath::applied): every receipt not yet stamped goes in.
+    const applied = [...stamping.filter((id) => !saved.applied.includes(id)), ...saved.applied];
+    return stamping.length ? { hold: saved.hold, applied, stamp: [...stamping] } : { hold: saved.hold, applied: saved.applied };
   },
 
   restore(slice, engine) {
     multiplayer = engine?.mode === 'multiplayer';
     saved = multiplayer ? normalizeSlice(slice) : normalizeSlice(null);
+    stamping = multiplayer && Array.isArray(slice?.stamp) ? slice.stamp.filter((t) => typeof t === 'string' && t && t.length <= 40).slice(-STAMP_MAX) : [];
+    stampedAt.clear();
+    stampEngine = multiplayer && engine?.save ? engine : null;
+    if (stamping.length) confirmStamps(stampEngine);
   },
 };

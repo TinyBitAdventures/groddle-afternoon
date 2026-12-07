@@ -236,6 +236,8 @@ function watch(engine) {
   for (const kind of ['graves', 'grave', 'grave_gone']) offs.push(c.on(`msg:${kind}`, (msg) => take(engine, msg)));
   offs.push(c.on('msg:grave_done', (msg) => done(engine, msg)));
   offs.push(c.on('msg:grave_mourned', (msg) => mourned(engine, msg)));
+  // R3: owed until saved (groddle-afternoon-server owe.go): a recognition reaches the next page too.
+  offs.push(c.owed?.('grave_mourned', (msg) => mourned(engine, msg)));
 }
 
 export const gravesMpFeature = {

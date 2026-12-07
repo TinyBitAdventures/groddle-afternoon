@@ -554,6 +554,8 @@ function createSession(engine, client) {
   client.on('msg:charades_on', onOn);
   client.on('msg:charades_over', onOver);
   client.on('msg:charades_won', onWon);
+  // R3: owed until saved (groddle-afternoon-server owe.go): the prize reaches whatever socket is next.
+  client.owed?.('charades_won', onWon);
   // —— Garlic Breath (G429) ——
 
   function breatheGarlic(count) {

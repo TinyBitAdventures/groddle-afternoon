@@ -29,6 +29,7 @@
  */
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { setCopyTagSelf } from './copy-tags.js?v=93c2fa98';
+import { OID_RE } from './owed-book.js?v=fbbefb52';
 
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_TICKET = 4003;
@@ -281,6 +282,10 @@ export function createRealtimeClient({
   let probeTimer = null;
   let probeHeard = false;
   let wasOnline = false;
+  /** R3 owed results (js/owed-book.js, the server's owe.go): handlers by kind, the applied book, oids in hand. */
+  const owedFns = new Map();
+  let owedStore = null;
+  const owedBusy = new Set();
 
   function emit(type, detail) {
     for (const fn of listeners.get(type) || []) {
@@ -580,9 +585,46 @@ export function createRealtimeClient({
         emit('error', { code: String(msg.code || ''), message: String(msg.message || ''), ...(msg.parent ? { parent: Number(msg.parent), channel: String(msg.channel || ''), old: msg.old === true } : {}) });
         return;
       default:
+        // R3: an owed result (it carries an oid) goes to the kind's owed handlers, applied once and acked.
+        if (typeof msg.oid === 'string' && owedFns.get(msg.t)?.size) {
+          takeOwed(msg);
+          return;
+        }
         // pong, and the kinds the server's modules send (groddle-afternoon-server/modules.go):
         // a feature listens with on('msg:<kind>', fn).
         if (typeof msg.t === 'string' && msg.t && msg.t !== 'pong') emit(`msg:${msg.t}`, msg);
+    }
+  }
+
+  /**
+   * R3: one owed result. An oid the save already holds is acked again (its save landed, the ack did
+   * not); a new one runs every handler of its kind, goes into the book, and is acked once the save
+   * holding it has landed (the store's persist). A handler that returns false leaves it for the next
+   * time the server sends it (a connect or a street join).
+   */
+  async function takeOwed(msg) {
+    const oid = msg.oid;
+    if (!OID_RE.test(oid) || owedBusy.has(oid)) return;
+    owedBusy.add(oid);
+    try {
+      if (!owedStore?.has(oid)) {
+        let taken = true;
+        for (const fn of [...(owedFns.get(msg.t) || [])]) {
+          try {
+            if ((await fn(msg)) === false) taken = false;
+          } catch (err) {
+            console.warn('[realtime] owed', msg.t, err);
+            taken = false;
+          }
+        }
+        if (!taken) return;
+        owedStore?.add(oid);
+      }
+      let saved = true;
+      try { saved = owedStore?.persist ? (await owedStore.persist()) !== false : true; } catch { saved = false; }
+      if (saved) send({ t: 'owed_ack', id: oid });
+    } finally {
+      owedBusy.delete(oid);
     }
   }
 
@@ -614,6 +656,24 @@ export function createRealtimeClient({
     get me() { return me; },
     /** R26: how long the server says a shared act's answer can take (js/online-request.js answerWaitMs). */
     get answerWaitMs() { return answerWait; },
+
+    /**
+     * R3: handle an owed result of this kind (groddle-afternoon-server owe.go; js/owed-book.js): fn(msg)
+     * applies it, once per oid across reloads; it is acked after the save holding it lands. Return false
+     * to leave it for later. Returns the unsubscribe. A message of the kind without an oid (an older
+     * server) still goes to on('msg:<kind>').
+     */
+    owed(kind, fn) {
+      if (typeof kind !== 'string' || typeof fn !== 'function') return () => {};
+      if (!owedFns.has(kind)) owedFns.set(kind, new Set());
+      owedFns.get(kind).add(fn);
+      return () => owedFns.get(kind)?.delete(fn);
+    },
+
+    /** R3: the applied book and how to save: { has(oid), add(oid), persist() -> Promise<boolean> } (realtime-feature). */
+    useOwedStore(store) {
+      owedStore = store && typeof store.has === 'function' && typeof store.add === 'function' ? store : null;
+    },
     get street() { return street; },
     get players() { return [...players.values()]; },
     /** How many are on this street counting you (0 when not on one). */

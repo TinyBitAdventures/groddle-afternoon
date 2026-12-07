@@ -227,9 +227,34 @@ function createSession(engine, client, { account = null } = {}) {
     giveTwigBack();
     if (msg?.text) line(String(msg.text), 3200);
   });
-  client.on('msg:greeter_none', (msg) => {
-    familiar(GREETER_TEXT.apologyTitle, String(msg?.text || GREETER_TEXT.apology), GREETER_TEXT.okThanks);
-    note('none');
+  function none(msg) {
+    // why "gone": the summons ended because this character went away (a reload, a dropped socket):
+    // only the twig comes back, no apology (greeters.go oweNone, R3).
+    if (msg?.why !== 'gone') familiar(GREETER_TEXT.apologyTitle, String(msg?.text || GREETER_TEXT.apology), GREETER_TEXT.okThanks);
+    note(msg?.why === 'gone' ? 'none:gone' : 'none');
+    giveTwigBack();
+  }
+  client.on('msg:greeter_none', none);
+  // R3: owed until saved (groddle-afternoon-server owe.go): the twig comes back whatever socket is next.
+  client.owed?.('greeter_none', none);
+  // R3: a page online again while its save owes the twig back asks what became of the summons.
+  function syncTwig() {
+    if (slice.twigOwed && online()) client.send('greeter_sync', {});
+  }
+  client.on('state', (ev) => {
+    if (ev?.state === 'online') syncTwig();
+  });
+  syncTwig();
+  client.on('msg:greeter_summon_status', (msg) => {
+    if (!slice.twigOwed || msg?.open === true) return;
+    if (msg?.greeted === true) {
+      // A greeter took the summons while this page was away: the twig was used.
+      slice.twigOwed = false;
+      save();
+      note('summons:greeted');
+      return;
+    }
+    note('summons:ended');
     giveTwigBack();
   });
   client.on('msg:greeter_coming', (msg) => {

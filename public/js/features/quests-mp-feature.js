@@ -182,12 +182,15 @@ function createSession(engine, client) {
       while (matches.size > 8) matches.delete(matches.keys().next().value);
     }
   });
-  client.on('msg:race_end', (msg) => {
+  const raceEnd = (msg) => {
     const course = matches.get(String(msg?.match || ''));
     if (!course || !qs().active?.[course]) return;
     if (Number(msg.winner?.id) === me() && me()) raceFlag(course, C.raceWin);
     else failRace(course, msg.winner ? 'lost' : String(msg.why || 'over'));
-  });
+  };
+  client.on('msg:race_end', raceEnd);
+  // R3: a race's end is owed until saved (realtime-client owed): the quest hears it as the race does.
+  client.owed?.('race_end', raceEnd);
   client.on('msg:trade_done', (msg) => {
     const id = String(msg?.trade || '');
     if (!id || slice.trades.includes(id)) return;

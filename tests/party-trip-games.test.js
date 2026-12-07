@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { racesFeature } from '../public/js/features/races-feature.js?v=9eab7894';
 import { crownsFeature } from '../public/js/features/crowns-feature.js?v=65505e9c';
 import { mayhemFeature } from '../public/js/features/mayhem-feature.js?v=a3b018cf';
-import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=adb46496';
+import { hogHaulMpFeature } from '../public/js/features/hog-haul-mp-feature.js?v=4f7e23a1';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

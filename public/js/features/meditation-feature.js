@@ -530,6 +530,12 @@ function freshMp() {
 
 let mp = freshMp();
 
+/**
+ * R3: our radiation under way, in the save ({ rad, rank, spent }): a page that reloads, or a second
+ * browser, still works out the end bonus from the owed radiate_done (groddle-afternoon-server owe.go).
+ */
+let radiating = null;
+
 function mpOn(engine) {
   if (engine?.mode !== 'multiplayer') return false;
   if (!mp.client) {
@@ -563,6 +569,8 @@ function attachMp(engine, c) {
   c.on('msg:radiate_started', (m) => onRadiateStarted(engine, m));
   c.on('msg:radiate_burst', (m) => onRadiateBurst(engine, m));
   c.on('msg:radiate_done', (m) => onRadiateDone(engine, m));
+  // R3: owed until saved (owe.go): the end reaches this page after a reload, a reconnect or a second browser.
+  c.owed?.('radiate_done', (m) => onRadiateDone(engine, m, true));
   c.on('msg:radiate_felt', (m) => onRadiateFelt(engine, m));
   c.on('msg:radiate_pulse', (m) => onRadiatePulse(engine, m));
   c.on('msg:radiate_ended', (m) => onRadiateEnded(engine, m));
@@ -689,6 +697,7 @@ function onRadiateStarted(engine, m) {
   mp.rank = Math.max(1, Math.min(3, Number(m.rank) || 1));
   mp.bursts = new Set();
   mp.spentEnergy = 0;
+  radiating = { rad, rank: mp.rank, spent: 0 };
   mp.moodless = (engine.pc?.mood || 0) <= 0;
   mp.peak = 0;
   const durationMs = Math.max(3000, Number(m.duration) || 3000);
@@ -730,6 +739,7 @@ function onRadiateBurst(engine, m) {
   const cost = pulseCost(tank, mp.rank);
   loseMood(pc, cost);
   mp.spentEnergy -= loseEnergy(pc, cost);
+  if (radiating?.rad === rad) radiating.spent = mp.spentEnergy;
   const line = mp.lines.shift();
   if (line) engine.pushActivity(line);
   if (!mp.moodless && (pc.mood || 0) <= 0) {
@@ -758,12 +768,24 @@ function endRadiateLocal(engine, reason) {
   publish(engine, true);
 }
 
-/** endTranscendentalRadiationNew 1152-1311: the radiator's bonus, line and counters. */
-function onRadiateDone(engine, m) {
+/**
+ * endTranscendentalRadiationNew 1152-1311: the radiator's bonus, line and counters. owed: the server's
+ * owed copy (an oid this save has not applied: js/owed-book.js), which also ends a radiation this page
+ * did not start or no longer remembers (a reload, a second browser).
+ */
+function onRadiateDone(engine, m, owed = false) {
   const rad = radId(m.rad);
-  if (!rad || (rad !== mp.rad && rad !== mp.awaitDone)) return;
+  const mine = rad && (rad === mp.rad || rad === mp.awaitDone);
+  if (!rad || (!mine && !owed)) return;
   if (session?.rad === rad) endRadiateLocal(engine, 'server');
   mp.awaitDone = '';
+  const kept = radiating?.rad === rad ? radiating : null;
+  if (!mine) {
+    // What the page that ran it knew, from the save (else a pulse took some energy if one landed).
+    mp.rank = kept?.rank || mp.rank || mp.status?.rank || 1;
+    mp.spentEnergy = kept ? kept.spent : (Number(m.pulses) > 0 ? -1 : 0);
+  }
+  if (radiating?.rad === rad) radiating = null;
   const pc = engine.pc;
   const tank = tankOf(engine);
   const out = radiatorEnd(m, {
@@ -960,11 +982,15 @@ export const meditationFeature = {
     // #856: the old record goes once its run has carried over (or none under the old rule is active).
     const qs = engineRef?.questState;
     if (legacyStation && qs && !legacyStationPending(qs)) legacyStation = null;
-    return legacyStation ? { ...state, station: legacyStation } : { ...state };
+    const out = legacyStation ? { ...state, station: legacyStation } : { ...state };
+    if (radiating) out.radiating = { ...radiating };
+    return out;
   },
 
   restore(slice) {
     state = normalizeMeditationState(slice || {});
+    const r = slice?.radiating;
+    radiating = r && radId(r.rad) ? { rad: radId(r.rad), rank: Math.max(1, Math.min(3, Number(r.rank) || 1)), spent: Math.min(0, Number(r.spent) || 0) } : null;
     const old = slice?.station;
     legacyStation = old && typeof old === 'object' ? { ...old } : null;
   },

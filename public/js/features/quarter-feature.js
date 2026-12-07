@@ -722,6 +722,23 @@ function ensureOnline(engine) {
   };
   listen('quarter_claimed', answered);
   listen('quarter_released', answered);
+  // R3: a settled claim or give-up is owed until saved (groddle-afternoon-server owe.go): this page's own
+  // ask is answered as above; one a reload, a dropped socket or another browser missed moves the purse
+  // once (applyReceipt, by op) and the block is read again.
+  const owedAnswer = (msg) => {
+    const released = msg?.t === 'quarter_released';
+    if (pending === (released ? 'release' : 'claim')) return answered(msg);
+    if (msg?.status !== 'settled') return;
+    const street = engine.street?.tsid;
+    const name = lotName(Number(msg.lot) || 0, street);
+    const T = quarterTextFor(street);
+    const currants = applyReceipt(engine, msg, released ? 1 : -1);
+    tell(engine, released ? T.released(name, currants) : T.claimed(name, currants));
+    refresh(engine, { force: true });
+  };
+  for (const stop of [client.owed?.('quarter_claimed', owedAnswer), client.owed?.('quarter_released', owedAnswer)]) {
+    if (typeof stop === 'function') off.push(stop);
+  }
   // #807: an owner on the block changed their lot's sign (the emote word, relayed to the street).
   const stopLook = client.on?.('overlay', (msg) => {
     if (msg?.e === QUARTER_LOT_WORD && onBlock(engine)) refresh(engine, { force: true });
