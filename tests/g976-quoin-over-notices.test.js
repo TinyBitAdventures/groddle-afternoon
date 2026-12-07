@@ -24,7 +24,7 @@ describe('G976: a quoin amount over the notices fades them', () => {
   it('game.js: each quoin burst is tracked and joins speech in fading the notices', () => {
     const src = readFileSync(join(root, 'public', 'game.js'), 'utf8');
     assert.match(src, /quoinGotNodes\.push\(drawn\.node\)/);
-    assert.match(src, /notifyView\?\.setUnderSpeech\(speechBubbles\.some\(\(b\) => b\._speechFx\?\.overNotices\) \|\| quoinGotOverNotices\(\)\)/);
+    assert.match(src, /notifyView\?\.setUnderSpeech\(speechBubbles\.some\(\(b\) => b\._speechFx\?\.overNotices\) \|\| quoinGotOverNotices\(\)(?: \|\| crabTalkOverNotices\(\))?\)/);
     assert.match(src, /wordsOverNotices\(quoinGotNodes\.map\(\(n\) => n\.getBounds\(\)\), notifyZoneGlobalBoxes\(\)\)/);
   });
 });
