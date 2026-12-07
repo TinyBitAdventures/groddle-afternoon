@@ -66,6 +66,7 @@ import {
   plotArtPath,
   plotLabel,
   plotStatusLabel,
+  plotVerbGains,
   plotVerbs,
   resetPlotDay,
   resolveTendPackage,
@@ -73,11 +74,12 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=774cac45';
+} from '../patches.js?v=97a3c35d';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=ddaa9618';
+import { effectTokens } from '../notify.js?v=c9d79ec5';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=706817be';
+import { plotSignature, replayRng } from '../shared-patches.js?v=93f3c05b';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 
@@ -676,10 +678,37 @@ export function plotVerbSlugs(result) {
   return slugsFromEffects({ energy: -(Number(c.energy) || 0), mood: c.mood, xp: c.xp, currants: c.currants });
 }
 
-function itemLabel(classTsid, qty) {
+function itemName(classTsid, qty) {
   const def = SOIL_ITEM_DEFS[classTsid];
-  if (!def) return `${qty} ${classTsid.replace(/_/g, ' ')}`;
-  return `${qty} ${qty === 1 ? def.label : def.namePlural}`;
+  if (!def) return classTsid.replace(/_/g, ' ');
+  return qty === 1 ? def.label : def.namePlural;
+}
+
+function itemLabel(classTsid, qty) {
+  return `${qty} ${itemName(classTsid, qty)}`;
+}
+
+/**
+ * #1056: a finished plot verb's Activity line with what it gave and took ("You cleared a Dead
+ * Fruit Tree. Only a Patch remains. -20 energy, +25 Planks."), as Glitch's buildVerbMessage
+ * wrote it. Plain text when the verb changed nothing (planting); the floats are performVerb's.
+ */
+export function plotVerbLogEntry(result, labelOf = null) {
+  const gains = plotVerbGains(result);
+  if (!gains) return { text: result?.activity || '', tokens: [] };
+  const tokens = effectTokens({ ...gains, items: {} });
+  for (const [classTsid, n] of Object.entries(gains.items)) {
+    const unit = SOIL_ITEM_DEFS[classTsid] ? itemName(classTsid, n) : labelOf?.(classTsid) || itemName(classTsid, n);
+    tokens.push({ n, unit });
+  }
+  return { text: result.activity || '', tokens };
+}
+
+/** The verb's line in the log: a gain line (log only, performVerb floats the amounts) or a plain notice. */
+export function logPlotVerb(engine, result) {
+  const { text, tokens } = plotVerbLogEntry(result, engine.itemLabelOf);
+  if (tokens.length && typeof engine.notify?.gain === 'function') engine.notify.gain(text, { tokens });
+  else engine.pushActivity(text);
 }
 
 function performVerb(engine, entity, verbId, over = null) {
@@ -703,7 +732,7 @@ function performVerb(engine, entity, verbId, over = null) {
     if (growMs > 0 && entity.plot.seedling) entity.plot.seedling.minAt = ctx.now + growMs;
   }
   if (result.toolUse?.broke) engine.toast(result.toolUse.msg, 3600);
-  engine.pushActivity(result.activity);
+  logPlotVerb(engine, result);
   let lift = 0;
   for (const out of result.outputs || []) {
     engine.floatText(x, y - 60 - lift, `+${itemLabel(out.classTsid, out.qty)}`, 0xfff4d6);

@@ -17,7 +17,7 @@
 import {
   BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_LIMIT, DEALT_SECRET_CARDS, ENERGY_TANK_AMOUNTS, IMAGINATION_UPGRADES,
   JUMP_CARDS, QUOIN_MULTIPLIER_AMOUNTS, QUOIN_MULTIPLIER_LIMIT, SHUFFLE_CARD_COST, STARTER_UPGRADES, upgradeKind,
-} from '../../public/js/imagination.js?v=8ffcda56';
+} from '../../public/js/imagination.js?v=db4f5b36';
 import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../../public/js/imagination-remake.js?v=99997003';
 import { andList, esc, fmt } from './parts.mjs';
 import { tablesForCard, timeLead, timeTableHtml } from './skill-times.mjs';

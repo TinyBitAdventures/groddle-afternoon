@@ -117,7 +117,7 @@ import { publicStreet } from '../shared-street.js?v=dce5694b';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=fe34691c';
 import { VERB_RESPONSE_POOLS } from '../verb-responses-data.js?v=0777b59b';
 import { captureVerbState, insideStickWindow, isFoodItem, itemLabel, herdHomeKey } from '../animal-husbandry.js?v=02cbb69b';
-import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=2698f674';
+import { ROOK_SHEETS, rookAttackFeature } from './rook-attack-feature.js?v=c69f9b8e';
 import { ANIMAL_BODY, ANIMAL_PATROL, TREE_FOOTPRINT } from '../street-ecology.js?v=4f3f7191';
 import {
   CHECK_ON_REMOVE,

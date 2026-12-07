@@ -254,18 +254,18 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=c32fd2c9';
+import { projectApi } from './street-jobs-feature.js?v=a9b4d850';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit } from '../roof-hatch.js?v=486b1b2a';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=71027273';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=162677ab';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=89867202';
+import { renderHomeLocation } from '../home-shot-render.js?v=7aa02c08';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=480fcd43';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=3005a64c';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=98ee7174';
-import { patchesFeature, plotStill } from './patches-feature.js?v=a7574ddb';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=92274b36';
+import { patchesFeature, plotStill } from './patches-feature.js?v=8e003cde';
 import { depthZ } from '../item-bands.js?v=66a98f62';
-import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=774cac45';
+import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=97a3c35d';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -310,7 +310,7 @@ import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=e362d162';
 import { pickFront } from '../pick.js?v=ebf798a8';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=534ada94';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=ed32df19';
-import { payDrop } from './drops-feature.js?v=3ed7dd38';
+import { payDrop } from './drops-feature.js?v=6daa4adf';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
 import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=21e7b063';
@@ -1780,7 +1780,7 @@ function liveRock() {
 /** The rock's hover line: on the street the Tower quest's, else where it stands. */
 function rockSubtitle(engine, room) {
   if (room === 'yard') return 'Your yard';
-  return towerApi.rockTalk?.(engine)?.subtitle || 'Your home street';
+  return towerApi.rockSubtitle?.(engine) || 'Your home street';
 }
 
 /**
@@ -1875,7 +1875,8 @@ function rockRoom(target) {
  * The rock's verb rows (magic_rock.js conditions). talk to (sort_on 61)
  * follows the home verbs (53-60): on either rock while there is iMG to hand
  * over (conditions 380-385, houses_get_img_rewards), and on the home street
- * while the Tower quest has something to say (G231).
+ * while Build a Tower is on offer (G231). #1057: not while the quest runs:
+ * talk to is the rock's one-click verb, and with it off a click opens this menu.
  */
 function magicRockVerbs(target, engine) {
   const room = rockRoom(target);

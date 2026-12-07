@@ -50,6 +50,13 @@ export function clip(text, max) {
 }
 
 /**
+ * What the numbers leave behind when they go: "(1 of 4)" -> "( of )", "(floors 3 to 9)" ->
+ * "(floors to )", "(2/6)" -> "( )", "from 100 to 150" -> "from to". A missing value never
+ * prints blank: the scaffold goes with it (encyclopedia facts, the General Building Permit's).
+ */
+export const NUMBER_GAPS = /\(\s*(?:[a-z]+\s+)?(?:(?:of|to|and|or|in|out of|[-–\/])\s*)*\)|\bfrom\s+to\b|\bbetween\s+and\b/gi;
+
+/**
  * One item of a list without its numbers: "Metal Rock 3" -> "Metal Rock", "Hoe, 63 currants,
  * sell for 40" -> "Hoe", "450 iMG" -> "iMG", "(3) Cherry" -> "Cherry". '' when nothing is left.
  */
@@ -59,6 +66,8 @@ export function listWords(text) {
     .replace(/\(\s*[\d,.]+\s*\)|×[\d,]+|→|\+/g, ' ')
     .replace(/\b\d+(?:[,.]\d+)*\s*(?:currants?|iMG|energy|mood|seconds?|s|min|minutes?|hours?|h|days?|in all|each|at a time|copies|streets?|regions?|times?)?(?![\w-])/gi, ' ')
     .replace(/\b(?:on|up to|quicker after|places)\s*(?=,|$)/gi, ' ')
+    .replace(NUMBER_GAPS, ' ')
+    .replace(/\s+([.!?])\s*$/, '$1')
     .split(',').map((x) => x.replace(/\s+/g, ' ').trim().replace(/:$/, '')).filter((x) => /[a-z]{2}/i.test(x)).join(', ');
 }
 
@@ -109,8 +118,8 @@ export function pageFacts(html) {
       const label = sub || h2;
       // What the remake's status means, and the way there on a new world: the same words on many pages.
       if (!sub && h2 === 'In the remake') continue;
-      // A sentence stays a sentence; a short item loses its numbers.
-      if (/[a-z][.!?…”"]$/i.test(t) && t.split(' ').length > 3) slot(label).prose.push(t);
+      // A sentence stays a sentence, numbers and all ("(floors 3 to 9)."); a short item loses its numbers.
+      if (/[a-z0-9]\)?[.!?…”"]$/i.test(t) && t.split(' ').length > 3) slot(label).prose.push(t);
       else {
         const words = listWords(t);
         if (words) slot(label).parts.add(words);

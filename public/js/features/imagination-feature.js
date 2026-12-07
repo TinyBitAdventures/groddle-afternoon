@@ -53,7 +53,7 @@ import {
   remakeMovementMultipliers,
   ignoresUpgradePhysics,
   reshuffleHand,
-} from '../imagination.js?v=8ffcda56';
+} from '../imagination.js?v=db4f5b36';
 import { brainCapacityRescale, skillTimeFactor } from '../imagination-effects.js?v=0731ad34';
 import { betterLearningDiscount } from '../better-learning.js?v=044ff9ff';
 import { rescaleStudiesForLearningModifier } from '../skills.js?v=613b8153';
@@ -61,8 +61,8 @@ import { isOfferedInRemake, isOfferedOnline, remakeStatus } from '../imagination
 import { hellFeature } from './hell-feature.js?v=cebe059d';
 import { CARD_ZOOM_MS, createImgReveal, createLabelPicker, measureArt, playAreaRect, revealContent } from '../img-reveal.js?v=4356662d';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=20533476';
-import { skillTitle } from '../skill-tree.js?v=e0ecb8ef';
+import { cardBadgeLine, lockedBadgeCards } from '../upgrade-badge-locks.js?v=d16a8a40';
+import { skillTitle } from '../skill-tree.js?v=474d6872';
 import { getSkillCatalog } from '../content-catalogs.js?v=dc0caf9e';
 import { forceMetabolic } from '../metabolics.js?v=48f784bf';
 import { PLAY_JUMP, playJumpFixed } from '../builder/play-jump.js?v=a55134ee';
@@ -667,7 +667,7 @@ function render(dealing = false) {
   const engine = engineRef;
   const ctx = ctxFor(engine);
   panel.querySelector('[data-img-balance]').textContent = statAmount(engine.pc.imagination);
-  const ownedList = ownedUpgradeList(state, owned(engine));
+  const ownedList = ownedUpgradeList(state, owned(engine), { quoinMultiplier: Number(engine?.quoinState?.multiplier) || 1 });
   for (const tab of panel.querySelectorAll('[data-img-tab]')) {
     tab.setAttribute('aria-selected', String(tab.dataset.imgTab === view));
     tab.tabIndex = tab.dataset.imgTab === view ? 0 : -1;
@@ -948,6 +948,14 @@ function setupDemo(engine) {
   const balance = engine.param('imgbalance');
   if (balance !== null && balance !== '' && Number.isFinite(Number(balance))) pc.imagination = Math.max(0, Math.floor(Number(balance)));
   if (engine.param('imgseed')) rng = seededRng(engine.param('imgseed'));
+  // QA (#1058): &imgstacks=1 stacks the three stat cards as a long-time player has them
+  // (Quoin Multiplier ×14, Brain Capacity ×6, Energy Tank ×3), for Your upgrades' names and counts.
+  if (engine.param('imgstacks')) {
+    const stacks = [['quoin_multiplier', [0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.25, 0.5, 0.5]], ['brain_capacity', [1, 1, 3, 1, 3, 1]], ['energy_tank', [10, 20, 50]]];
+    for (const [id, amounts] of stacks) {
+      for (const amount of amounts) applyEffect(grantUpgrade(state, owned(engine), id, { amount }), engine);
+    }
+  }
   state.hand = Array(HAND_SIZE).fill(null);
   state.shuffledDay = null;
   setTimeout(() => {

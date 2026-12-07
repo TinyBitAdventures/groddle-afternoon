@@ -156,11 +156,11 @@ describe('source wording', { skip: !existsSync(ROCK_JS) }, () => {
  * shiftCKeyHandler 816-828; HouseManager.as startCultivation 102-118).
  */
 describe('the home street rock (G231)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=0253fb85');
-  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=71027273');
-  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=2ef9133d');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=0fa156b2');
+  const { towerApi } = await import('../public/js/features/home-tower-feature.js?v=162677ab');
+  const { shiftButlerRuntime } = await import('../public/js/features/butler-feature.js?v=7325aa2b');
   const { homeEditing } = await import('../public/js/features/camera-mode-feature.js?v=525fb5e8');
-  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=ac14c2a5');
+  const { newxpFeature, __newxpTest } = await import('../public/js/features/newxp-feature.js?v=370273b5');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const towerQuest = { active: { build_a_tower: { started: 1 } }, completed: [], offers: {} };
@@ -176,27 +176,28 @@ describe('the home street rock (G231)', async () => {
     assert.doesNotMatch(tower, /function spawnRock\(|rock_read\.webp/);
   });
 
-  it('the street rock adds the Tower quest’s talk to after its home verbs; the yard rock never does', () => {
-    // G232: today's iMG already handed over, so only the Tower can bring talk to.
+  it('the street rock has no talk to while Build a Tower runs (#1057); the yard rock never does', () => {
+    // G232: today's iMG already handed over, so only the Tower offer can bring talk to.
     homesFeature.restore({ decor: {}, cult: {}, magicRock: { cultivate: 'cultivate_complete', changestyle: 'howto_shown', expand: 'howto_shown' }, rockImgDay: today() });
+    // The offer's own talk to (and its click) is tests/rock-click-tower-1057.test.js, with the quest catalog loaded.
+    // #1057: the running quest brings no talk to (magic_rock.js 378-385), so a click opens the menu.
     const engine = { pc: { level: 20 }, questState: towerQuest };
-    assert.deepEqual(towerApi.rockTalk(engine), { tooltip: 'Talk to the Magic Rock!', subtitle: 'Build a Tower' });
-    assert.deepEqual(ids(homesFeature.verbsFor(street, engine)), ['change_style', 'expand', 'cultivate_land', 'talk_to']);
+    assert.equal(towerApi.rockTalk(engine), null);
+    assert.equal(towerApi.rockSubtitle(engine), 'Build a Tower', 'the hover line still names the quest');
+    assert.deepEqual(ids(homesFeature.verbsFor(street, engine)), ['change_style', 'expand', 'cultivate_land']);
     assert.deepEqual(ids(homesFeature.verbsFor(yard, engine)), ['change_style', 'expand', 'cultivate_land']);
     const quiet = { pc: { level: 3 }, questState: { active: {}, completed: [], offers: {} } };
     assert.equal(towerApi.rockTalk(quiet), null, 'nothing to give: no talk to');
     assert.deepEqual(ids(homesFeature.verbsFor(street, quiet)), ['change_style', 'expand', 'cultivate_land']);
   });
 
-  it('talk to on the street rock runs the Tower’s talk; on the yard rock it has nothing to say', () => {
+  it('talk to is not offered while the quest runs, so neither rock says the quest line (#1057)', () => {
     homesFeature.restore({ decor: {}, cult: {}, magicRock: {}, rockImgDay: today() });
     const said = [];
     const engine = { pc: { level: 20 }, questState: towerQuest, say: (who, text) => said.push(text) };
-    assert.equal(homesFeature.runVerb(street, 'talk_to', engine), true);
-    assert.equal(said.length, 1);
-    assert.match(said[0], /Cultivate a Tower/);
-    assert.equal(homesFeature.runVerb(yard, 'talk_to', engine), true, 'the rock’s verb, not offered: nothing happens');
-    assert.equal(said.length, 1);
+    assert.equal(homesFeature.runVerb(street, 'talk_to', engine), true, 'the rock’s verb, not offered: nothing happens');
+    assert.equal(homesFeature.runVerb(yard, 'talk_to', engine), true);
+    assert.deepEqual(said, []);
   });
 
   it('the yard rule can fire on the street rock now (magic_rock.js 350)', () => {
@@ -285,7 +286,7 @@ describe('the home street rock (G231)', async () => {
  * (NCMsgHandler.as 3093-3096). Solo: no visitors, so only the stipend.
  */
 describe('the rock’s daily iMG and the house sign (G232)', async () => {
-  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=0253fb85');
+  const { homesFeature } = await import('../public/js/features/homes-feature.js?v=0fa156b2');
   const street = { classId: 'magic_rock', state: { room: 'street' } };
   const yard = { classId: 'magic_rock', state: { room: 'yard' } };
   const quiet = { active: {}, completed: [], offers: {} };

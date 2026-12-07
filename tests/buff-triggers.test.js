@@ -24,12 +24,12 @@ import {
   smallEnlightenmentSeconds,
   smeltItDealtItFreeSmelts,
 } from '../public/js/buff-triggers.js?v=e3eaf5d1';
-import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=3577c84c';
+import { MIRRORED_BUFFS, buffTriggersFeature } from '../public/js/features/buff-triggers-feature.js?v=f3d59e8b';
 import { meditationFeature } from '../public/js/features/meditation-feature.js?v=5fe06005';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=468ecb7c';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=2698f674';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=c69f9b8e';
 import { rubeFeature } from '../public/js/features/rube-feature.js?v=f0aadcd9';
-import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=63d5d8d9';
+import { smugglingFeature } from '../public/js/features/smuggling-feature.js?v=711feeef';
 import { normalizeHusbandryPack } from '../public/js/animal-husbandry.js?v=02cbb69b';
 import {
   BUFF_ITEM_CATALOG,

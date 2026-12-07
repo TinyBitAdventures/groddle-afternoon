@@ -22,7 +22,7 @@ import {
   emblemUnlockFor,
   spendEmblemForSkill,
   skillTitle,
-} from '../public/js/skill-tree.js?v=e0ecb8ef';
+} from '../public/js/skill-tree.js?v=474d6872';
 
 const root = join(import.meta.dirname, '..', 'public');
 

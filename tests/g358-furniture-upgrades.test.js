@@ -35,9 +35,9 @@ import {
   surfaceHeight,
 } from '../public/js/home-decor.js?v=5f817fa7';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
-import { IMAGINATION_UPGRADES, upgradeStatus, DEALT_SECRET_CARDS } from '../public/js/imagination.js?v=8ffcda56';
+import { IMAGINATION_UPGRADES, upgradeStatus, DEALT_SECRET_CARDS } from '../public/js/imagination.js?v=db4f5b36';
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
-import { visitorHomeState } from '../public/js/features/homes-feature.js?v=0253fb85';
+import { visitorHomeState } from '../public/js/features/homes-feature.js?v=0fa156b2';
 
 const spike = join(import.meta.dirname, '..');
 const pub = join(spike, 'public');
