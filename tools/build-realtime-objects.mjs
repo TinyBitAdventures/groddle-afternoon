@@ -22,8 +22,9 @@
  *     (mortar_barnacle.js 199-207, ice_knob.js 198-205, jellisac.js 126-131,
  *     dirt_pile.js 176 + 467, peat_1.js 224-229, paper_tree.js) and the Dust
  *     Trap's reset row (dust_trap.js doPlayerResponse 121-150, G946);
- *   - js/trants.js ARBOROLOGY_HARVEST bonus amounts (catalog_skill_packages.js
- *     gardening_harvest) and assets/content/trants.json fruitCapMap
+ *   - js/trants.js ARBOROLOGY_HARVEST bonus amounts and interval limits (rules.harvestLimit: each
+ *     player's harvests of one tree a game day, include/trants.js performHarvest 214-226;
+ *     catalog_skill_packages.js gardening_harvest) and assets/content/trants.json fruitCapMap
  *     (include/trants.js 1026-1041 updateFruitCap) and fruitProdMap (rules.prod:
  *     onFruitCycle 1043-1054, the fruit a tended tree's health rise brings back);
  *   - js/trant-care.js TRANT_CARE_PACKAGES living_pet / living_water success
@@ -350,6 +351,8 @@ export function ruleTables(trantTables) {
   }
   const harvest = {};
   for (const [id, row] of Object.entries(ARBOROLOGY_HARVEST)) harvest[id] = row.bonusAmount;
+  const harvestLimit = {};
+  for (const [id, row] of Object.entries(ARBOROLOGY_HARVEST)) harvestLimit[id] = row.intervalLimit;
   const care = { pet: {}, water: {} };
   for (const [id, row] of Object.entries(TRANT_CARE_PACKAGES.living_pet)) care.pet[id] = row.successRate;
   for (const [id, row] of Object.entries(TRANT_CARE_PACKAGES.living_water)) care.water[id] = row.successRate;
@@ -384,7 +387,7 @@ export function ruleTables(trantTables) {
   const pigtrip = { ...PIGGY_TRIP };
   // How long a landed verb holds a Heli Kitty (its sleep) or a Crab (its menu wait) for everyone.
   const holds = { kittyPet: KITTY_PET.totalMs, crabVerb: CRAB_WALK.menuWaitMs, dragonPet: FIRE_DRAGON_WALK.menuWaitMs };
-  return { rocks, mega, rockRespawnMs: ROCK_RESPAWN_MS, rockRespawnExtra: { ms: ROCK_RESPAWN_EXTRA_MS, after: ROCK_RESPAWN_EXTRA_AFTER }, nodes, harvest, care, woodCare, woodMap, trants, prod, dig, pig, ak, incubate, pigtrip, holds };
+  return { rocks, mega, rockRespawnMs: ROCK_RESPAWN_MS, rockRespawnExtra: { ms: ROCK_RESPAWN_EXTRA_MS, after: ROCK_RESPAWN_EXTRA_AFTER }, nodes, harvest, harvestLimit, care, woodCare, woodMap, trants, prod, dig, pig, ak, incubate, pigtrip, holds };
 }
 
 /**

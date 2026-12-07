@@ -40,6 +40,7 @@ import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=49
 import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=484ee828';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=fe34691c';
 import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=81310e55';
+import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */
 /**
@@ -474,7 +475,7 @@ export function createStreetCopy() {
   // server walks it from (js/street-creatures.js piggyAt), so no page's planner can disagree.
   // guano: the server keeps the Batterflies' hourly Guano, where each fell, for everyone, its
   // clocks running since this Unix ms (objects_guano.go); 0: each page's own clock, as before.
-  return { street: '', snap: false, none: false, objs: new Map(), version: 0, creatures: false, pigPaths: false, pigTrips: false, guano: 0, homes: {}, trunks: null, animals: new Set(), spots: {}, offset: 0, clock: [] };
+  return { street: '', snap: false, none: false, objs: new Map(), version: 0, creatures: false, pigPaths: false, pigTrips: false, guano: 0, homes: {}, trunks: null, animals: new Set(), spots: {}, offset: 0, clock: [], harvested: {}, harvestDay: -1 };
 }
 
 /** Take one objs message; returns the ids it changed, or null when it is for another street. */
@@ -500,6 +501,12 @@ export function takeObjs(copy, msg, now = Date.now()) {
     // A Batterfly's, a walker's, and every rock's, tree's and node's place, the same for everyone
     // ({"batterfly:0":[x,y]}, {"rock:2":[x,y]}: snapshotPlace).
     copy.spots = msg.spots && typeof msg.spots === 'object' ? msg.spots : {};
+    // This player's harvests of the street's trees today (objects_harvests.go), for the menu's padlock.
+    copy.harvested = {};
+    copy.harvestDay = Number.isInteger(msg.harvestDay) ? msg.harvestDay : -1;
+    for (const [id, n] of Object.entries(msg.harvested && typeof msg.harvested === 'object' ? msg.harvested : {})) {
+      if (idKind(id) === 'tree' && Number.isInteger(n) && n > 0) copy.harvested[id] = Math.min(n, 100);
+    }
   } else if (street !== copy.street || !copy.snap) {
     return null;
   }
@@ -638,4 +645,64 @@ export function actMessage({ req, id, verb, perks = [], skill = '', on = '', c =
   // A pickup of a Batterfly's Guano names the pile by where it lies (objects_guano.go pickGuano).
   if (verb === 'pickup' && x != null && Number.isFinite(Number(x))) msg.x = Number(x);
   return msg;
+}
+
+/** The game day a time falls in (js/game-day.js; the server's objects.go today). */
+export function gameDayIndex(now = Date.now()) {
+  return Math.floor((Number(now) - GAME_EPOCH_MS) / GAME_DAY_MS);
+}
+
+/**
+ * Austin 2026-12-07 (objects_harvests.go): the server counts each player's harvests of each street
+ * tree a game day. Its count for this player from the street's snapshot, while that day lasts (0
+ * after it, or with a server from before).
+ */
+export function harvestedToday(copy, id, now = Date.now()) {
+  if (!copy || copy.harvestDay !== gameDayIndex(now)) return 0;
+  return Math.max(0, Math.floor(Number(copy.harvested?.[id]) || 0));
+}
+
+/** A tree's harvests today on this page: never fewer than the server counted (another device, a reload). */
+export function applyHarvestedToday(state, n) {
+  if (!state) return state;
+  const server = Math.max(0, Math.floor(Number(n) || 0));
+  if (server > (Number(state.harvestsToday) || 0)) state.harvestsToday = server;
+  return state;
+}
+
+/**
+ * A street tree's harvest paid at once (street-objects-feature): what the page did, measured around
+ * its own run of the verb. fruit: the class; got: what reached the pack (the tree's yield and any
+ * Super Harvest bonus); base: what came off the tree; uses: the tree's harvests today before.
+ */
+export function optimisticHarvest(fruit, before, after) {
+  const got = Math.max(0, (Number(after.inv) || 0) - (Number(before.inv) || 0));
+  const base = Math.max(0, (Number(before.fruit) || 0) - (Number(after.fruit) || 0));
+  const landed = (Number(after.uses) || 0) > (Number(before.uses) || 0);
+  return { fruit, got, base, uses: Math.max(0, Number(before.uses) || 0), landed };
+}
+
+/**
+ * The server's answer to a harvest paid at once. Refused (over the day's limit, or the tree was
+ * already bare): everything the harvest put in the pack goes back, as much of it as is still there
+ * (never below zero; `kept` is what was already gone), and the tree's count today becomes the
+ * server's ("harvests"), else the one before. Granted: the server may have had less on the tree than
+ * this page showed (another player's harvest on the way): the difference goes back the same way, and
+ * the count is at least the server's.
+ */
+export function harvestAnswer(rec, msg, ok, inPack) {
+  const have = Math.max(0, Math.floor(Number(inPack) || 0));
+  const server = Number.isInteger(msg?.harvests) ? Math.max(0, msg.harvests) : null;
+  let back = 0;
+  let uses;
+  if (!ok) {
+    back = rec.got;
+    uses = server ?? rec.uses;
+  } else {
+    const take = Number.isInteger(msg?.take) ? Math.max(0, msg.take) : rec.base;
+    back = Math.max(0, rec.base - take);
+    uses = Math.max(rec.uses + 1, server ?? 0);
+  }
+  const take = Math.min(back, have);
+  return { take, kept: back - take, uses };
 }
