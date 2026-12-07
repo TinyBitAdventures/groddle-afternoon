@@ -34,13 +34,15 @@ describe('the shot tool and its outputs', () => {
         assert.ok(existsSync(file), out.path);
         assert.deepEqual(webpSize(file), out.size, out.path);
       }
-      assert.equal(files.full.size[0], FULL_W, key);
+      // A phone's shot keeps the phone's own 3x screen (1170 or 2532 wide); every other one is 1920 wide.
+      if (SHOTS[key].phone) assert.deepEqual(files.full.size, SHOTS[key].viewport.map((n) => n * SHOTS[key].scale), key);
+      else assert.equal(files.full.size[0], FULL_W, key);
       const ratio = (s) => s[0] / s[1];
       assert.ok(Math.abs(ratio(files.page.size) / ratio(files.full.size) - 1) < 0.005, `${key}: both copies keep one aspect`);
       // A full-size copy is worth opening: at least as wide as the page's copy.
       assert.ok(files.full.size[0] >= files.page.size[0], key);
       // The capture is big enough for the full-size copy, not stretched up to it.
-      assert.ok(SHOTS[key].viewport[0] * SHOTS[key].scale >= FULL_W * 0.99 || SHOTS[key].frame.startsWith('#'), `${key}: captured at ${SHOTS[key].viewport[0] * SHOTS[key].scale} px`);
+      assert.ok(SHOTS[key].viewport[0] * SHOTS[key].scale >= files.full.size[0] * 0.99 || SHOTS[key].frame.startsWith('#'), `${key}: captured at ${SHOTS[key].viewport[0] * SHOTS[key].scale} px`);
     }
   });
 
@@ -48,7 +50,13 @@ describe('the shot tool and its outputs', () => {
     assert.equal(SHOTS.hero.frame, 'root');
     assert.deepEqual(SHOTS.hero.size, [1600, 900]);
     assert.equal(SHOTS.hero.viewport[0] / SHOTS.hero.viewport[1], 16 / 9);
-    for (const [key, spec] of Object.entries(SHOTS)) if (key !== 'hero') assert.deepEqual(spec.size, [1200, 511], key);
+    for (const [key, spec] of Object.entries(SHOTS)) {
+      if (key === 'hero') continue;
+      // The phones: their own screen at 2x; the homes and the two looks: the whole game at 16:10.
+      if (spec.phone) assert.deepEqual(spec.size, spec.viewport.map((n) => n * 2), key);
+      else if (/^(home|look)-/.test(key)) assert.deepEqual(spec.size, [1200, 750], key);
+      else assert.deepEqual(spec.size, [1200, 511], key);
+    }
   });
 
   it('carries the waits the new game needs (the Rook past its flash, the race under way, no cut-off button)', () => {

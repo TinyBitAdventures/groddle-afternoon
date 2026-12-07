@@ -45,11 +45,14 @@ export function landingBars(data) {
   return out;
 }
 
-/** The page's HTML with each <span ... data-stat="key">…</span> set to its number and each
- * <i data-bar="key" style="--w: …"> to its fill (others left as they are). */
+/** The page's HTML with each <span ... data-stat="key">…</span> set to its number, each number in the
+ * copy (<span data-count="key">…</span>, the same keys) too, and each <i data-bar="key" style="--w: …">
+ * to its fill (others left as they are). */
 export function stampStats(html, stats, bars = {}) {
   return html
     .replace(/(<span class="stat-num" data-stat="([a-z]+)">)([^<]*)(<\/span>)/g,
+      (m, open, key, text, close) => (key in stats ? `${open}${stats[key]}${close}` : m))
+    .replace(/(<span data-count="([a-z]+)">)([^<]*)(<\/span>)/g,
       (m, open, key, text, close) => (key in stats ? `${open}${stats[key]}${close}` : m))
     .replace(/(<i data-bar="([a-z]+)" style="--w: )([0-9.]+%)(">)/g,
       (m, open, key, w, close) => (key in bars ? `${open}${bars[key]}${close}` : m));

@@ -4,14 +4,15 @@
 // true if this fetch fails.
 // Every photo opens full size in the viewer (landing/viewer.js); the street at the top is landing/street.js.
 import { mountViewer } from './viewer.js?v=9a919381';
-import { landingStats, landingBars } from './stats.js?v=78817d10';
+import { landingStats, landingBars } from './stats.js?v=3327db9c';
 import { mountStreet } from './street.js?v=0a72b718';
 
 const fmt = (n) => Number(n || 0).toLocaleString('en-US');
 
+/** The number in its stat box and wherever the copy names it (data-count, the same keys). */
 function setStat(key, text) {
-  const el = document.querySelector(`[data-stat="${key}"]`);
-  if (el && text) el.textContent = text;
+  if (!text) return;
+  for (const el of document.querySelectorAll(`[data-stat="${key}"], [data-count="${key}"]`)) el.textContent = text;
 }
 
 function shortDate(iso) {
