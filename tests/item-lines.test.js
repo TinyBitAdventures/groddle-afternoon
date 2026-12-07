@@ -109,7 +109,7 @@ describe('street data (build-street-layers.mjs item_perm)', () => {
 
   it('the rebuilt streets: the ones copied from an archived street carry it, the 50 drawn by hand have none', () => {
     const rebuilt = allStreets().filter((s) => /^reconstruction/.test(s.source || ''));
-    assert.equal(rebuilt.length, 66); // + Doon Way Treehouses' block (2026-12-06), + Isalan Interval Quarter's block (G1186), + the 15 abandoned-tower floors (G144), Louise Pasture Villa (G371), the Interrogation room (G352), the two practice streets (G682), the Quarters' three blocks (G1186), Archimedes Acres's and Doon Way's Group Halls (G1312) and their Community Machine Rooms (hall1203)
+    assert.equal(rebuilt.length, 67); // + the birthday party room (2026-12-07: the Interrogation room's shell, drawn by hand), + Doon Way Treehouses' block (2026-12-06), + Isalan Interval Quarter's block (G1186), + the 15 abandoned-tower floors (G144), Louise Pasture Villa (G371), the Interrogation room (G352), the two practice streets (G682), the Quarters' three blocks (G1186), Archimedes Acres's and Doon Way's Group Halls (G1312) and their Community Machine Rooms (hall1203)
     // tools/build-enchanted-forests.mjs slices the parent street; tools/build-forest-machine-room.mjs
     // copies the Meadow room's template; Louise Pasture Villa (G371) the apartment lobby template's;
     // the Quarter's blocks (G1186) Whipping Cross Crossing's and Herring Bone Hatch's ground, and Mien Evoke Quarter's block Mien

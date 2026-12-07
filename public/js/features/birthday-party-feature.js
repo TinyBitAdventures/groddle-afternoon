@@ -47,7 +47,7 @@ import {
   normalizeEvent,
   startEvent,
   warningText,
-} from '../birthday-party.js?v=1724ceee';
+} from '../birthday-party.js?v=9a04a557';
 
 export const BDAY_FEATURE_ID = 'birthday-party';
 const HOLD = 'birthday';

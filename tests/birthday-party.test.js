@@ -21,7 +21,7 @@ import {
   startEvent,
   warningText,
   warningsFor,
-} from '../public/js/birthday-party.js?v=1724ceee';
+} from '../public/js/birthday-party.js?v=9a04a557';
 import { INTERROGATION_BOUNDS, INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const T0 = 1_800_000_000_000;

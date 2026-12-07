@@ -97,7 +97,7 @@ import {
   interrogationIndexEntry,
   interrogationStreet,
 } from '../public/js/interrogation-room.js?v=f621c3b9';
-import { BDAY_ARRIVE, BDAY_TSID, birthdayIndexEntry, birthdayStreet } from '../public/js/birthday-party.js?v=1724ceee';
+import { BDAY_ARRIVE, BDAY_TSID, birthdayIndexEntry, birthdayStreet } from '../public/js/birthday-party.js?v=9a04a557';
 import {
   EZ_COOKIN_TSID,
   PRACTICE_FLAMINGO,
