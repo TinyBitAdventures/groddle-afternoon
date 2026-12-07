@@ -70,6 +70,7 @@ import {
   FOX_TIMING,
   FOX_TOURIST_ACHIEVEMENT,
   baitDropPlan,
+  baitLandY,
   baitIgniteGate,
   brushFox,
   canSpawnFox,
@@ -234,7 +235,7 @@ function surfaceFn(engine) {
 function worldFor(engine) {
   return {
     geo: { l: 0, r: engine.worldW },
-    baits: baits.map((b) => ({ id: b.id, x: b.x })),
+    baits: baits.map((b) => ({ id: b.id, x: b.x, y: b.y })),
     markers: preserve?.markers || [],
     rangerX: preserve?.rangerX ?? null,
     spawnerX: preserve?.spawnerX ?? null,
@@ -469,7 +470,7 @@ function dropBaits(engine, drop) {
   const now = Date.now();
   for (const row of plan) {
     const x = Math.max(60, Math.min(engine.worldW - 60, row.x));
-    const y = nearestSurfaceY(engine.platforms, x, drop.y) ?? drop.y;
+    const y = baitLandY(engine.platforms, x, drop.y);
     baitSeq += 1;
     const bait = {
       id: `bait:${baitSeq}`,
@@ -493,7 +494,7 @@ function placeDemoBaits(engine) {
   const now = Date.now();
   for (const [dx, variant] of [[260, 1], [560, 2], [-460, 3]]) {
     const x = Math.max(60, Math.min(engine.worldW - 60, p.x + dx));
-    const y = nearestSurfaceY(engine.platforms, x, p.y) ?? p.y;
+    const y = baitLandY(engine.platforms, x, p.y);
     baitSeq += 1;
     const bait = { id: `bait:${baitSeq}`, x, y, startY: y, variant, bornAt: now, landAt: now, expireAt: now + FOX_TIMING.baitExpireMs, sprite: null, landed: false };
     baits.push(bait);
@@ -608,14 +609,14 @@ function mpSession(engine) {
       if (leg && serverId(row.id)) mp.legs.set(serverId(row.id), leg);
     }
     mp.foxes = new Map(normalizeFoxes(msg.foxes).map((f) => [f.id, { leaving: f.leaving }]));
-    mp.baits = new Map(normalizeBaits(msg.baits).map((b) => [b.id, { x: b.x, dropAt: 0 }]));
+    mp.baits = new Map(normalizeBaits(msg.baits).map((b) => [b.id, { x: b.x, y: b.y, dropAt: 0 }]));
     mp.departed.clear();
     dirty();
   });
   client.on('msg:fox_baits', (msg) => {
     // dropFoxBaits 2 s after the ignite, each landing 1 s later (location.js:4347-4362).
     const at = Date.now() + FOX_TIMING.baitDropDelayMs;
-    for (const b of normalizeBaits(msg.baits)) mp.baits.set(b.id, { x: b.x, dropAt: at });
+    for (const b of normalizeBaits(msg.baits)) mp.baits.set(b.id, { x: b.x, y: b.y, dropAt: at });
     if (Number(msg.by) === Number(client.me?.id)) mp.refundAt = 0;
     dirty();
   });
@@ -682,14 +683,16 @@ function mpReconcile(engine, now) {
     }
     const fresh = b.dropAt > 0 && now - b.dropAt < FOX_TIMING.baitLandMs;
     const x = Math.max(60, Math.min(engine.worldW - 60, b.x));
-    const y = nearestSurfaceY(engine.platforms, x, preserve.spawnerY) ?? preserve.spawnerY;
+    // #1050: it falls from over the player who lit it, as in solo (a server that sends no y: the spawner).
+    const lighterY = b.y ?? preserve.spawnerY;
+    const y = baitLandY(engine.platforms, x, lighterY);
     baitSeq += 1;
     const bait = {
       id: `bait:${baitSeq}`,
       serverId: id,
       x,
       y,
-      startY: fresh ? y - FOX_TIMING.baitDropHeight : y,
+      startY: fresh ? lighterY - FOX_TIMING.baitDropHeight : y,
       variant: 1 + (parseInt(id.slice(2), 36) % 3 || 0),
       bornAt: fresh ? b.dropAt : now,
       landAt: fresh ? b.dropAt + FOX_TIMING.baitLandMs : now,
@@ -1074,7 +1077,8 @@ function ignite(engine) {
   const p = engine.player;
   if (mp) {
     // Multiplayer: the server drops the baits for everyone and decides the fox (foxes.go fox_ignite).
-    if (!mp.client.send('fox_ignite', { baits: igniteBaitXs(p.x, engine.worldW, rng) })) {
+    // #1050: with the lighter's height, so every page drops the baits from over them (foxes.go keeps it).
+    if (!mp.client.send('fox_ignite', { baits: igniteBaitXs(p.x, engine.worldW, rng), y: Math.round(p.y) })) {
       addItem(engine.inv, FOX_BAIT_ID, 1);
       engine.toast(offlineLine(mp.client), 2400);
       return false;
@@ -1214,6 +1218,7 @@ function publish(engine, force = false) {
   engine.setData('foxState', first ? `${first.state}${first.leaving ? ':leaving' : ''}` : '');
   engine.setData('foxX', first ? String(Math.round(first.x)) : '');
   engine.setData('foxBaits', String(baits.length));
+  engine.setData('foxBaitSpots', baits.map((b) => `${Math.round(b.x)}:${Math.round(b.y)}`).join(','));
   engine.setData('foxLicense', licensed(engine) ? (demoLicensed ? 'demo' : '1') : '0');
   engine.setData('foxLastBrush', lastBrush);
   engine.setData('foxFibers', String(countItem(engine.inv, FIBER_ID)));

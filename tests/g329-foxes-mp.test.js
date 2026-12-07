@@ -77,7 +77,8 @@ describe('G329 foxes: the source rules', () => {
   it('only takes ids and numbers it can trust from the server', () => {
     assert.equal(serverId('f-1a'), 'f-1a');
     assert.equal(serverId('<b>'), '');
-    assert.deepEqual(normalizeBaits([{ id: 'b-1', x: 10 }, { id: 'x y', x: 1 }, { id: 'b-2', x: 'no' }]), [{ id: 'b-1', x: 10 }]);
+    assert.deepEqual(normalizeBaits([{ id: 'b-1', x: 10 }, { id: 'x y', x: 1 }, { id: 'b-2', x: 'no' }]), [{ id: 'b-1', x: 10, y: null }]);
+    assert.deepEqual(normalizeBaits([{ id: 'b-3', x: 5, y: 812 }, { id: 'b-4', x: 6, y: 'no' }]), [{ id: 'b-3', x: 5, y: 812 }, { id: 'b-4', x: 6, y: null }]);
     assert.deepEqual(normalizeFoxes([{ id: 'f-1' }, { id: 'f-2', leaving: true }, {}]), [{ id: 'f-1', leaving: false }, { id: 'f-2', leaving: true }]);
   });
 });
