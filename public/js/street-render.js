@@ -27,6 +27,7 @@ import { buildDoorSprite } from './door-view.js?v=a9e1b48b';
 import { visibleDoors } from './doors.js?v=b91097e9';
 import { farLayerTint, gradientColourAt, starField } from './sky-clock.js?v=dbd21266';
 import { extCutsLayer, extDecosFor, extFadeSpan, STREET_EXT_W } from './street-ext.js?v=1da62dd4';
+import { edgeReachCap } from './edge-reach-caps.js?v=8088107e';
 
 const DECO_BASE = 'assets/decos/groddle/';
 /** STREET EXTENSIONS: how far (px) the clip at a layer's end runs on, up and down. */
@@ -2256,7 +2257,10 @@ export function parallaxLayerOffset(layer, camX, camY, vpW, vpH, streetW, street
 export function parallaxSlideWidth(layer, camX, vpW, streetW, reach = 0) {
   const maxX = streetW - vpW;
   if (!(maxX > 0) || !parallaxLayerReaches(layer, streetW, vpW)) return maxX;
-  const r = Math.max(0, Number(reach) || 0);
+  // #1042: a layer capped (js/edge-reach-caps.js, `reachCap`) takes only that share of the reach, so it
+  // never uncovers sky its Glitch-slide position covered (Switchback's far cave over its floor).
+  const cap = Number.isFinite(layer.reachCap) ? Math.min(1, Math.max(0, layer.reachCap)) : 1;
+  const r = Math.max(0, Number(reach) || 0) * cap;
   if (!(r > 0)) return maxX;
   const cam = Number(camX) || 0;
   const end = maxX + r;
@@ -3128,7 +3132,7 @@ export const EDGE_MIRROR_BYTES = 32 * 1024 * 1024;
  * street coordinates (the middleground; `layerW` unused).
  * Capped at the layer's own width: a strip can only mirror the art there is.
  */
-export function edgeMirrorWidths({ layerW, parallax = true, far = false, streetW, vpW, maxInset = 0, margin = EDGE_MIRROR_MARGIN }) {
+export function edgeMirrorWidths({ layerW, parallax = true, far = false, reachCap = 1, streetW, vpW, maxInset = 0, margin = EDGE_MIRROR_MARGIN }) {
   const W = Number(streetW) || 0;
   const view = Number(vpW) || 0;
   const lw = parallax ? Number(layerW) || 0 : W;
@@ -3141,7 +3145,7 @@ export function edgeMirrorWidths({ layerW, parallax = true, far = false, streetW
   for (const cam of cams) {
     // The layer's left end on screen: parallaxLayerOffset less the camera.
     // EDGE REACH: a far layer slides over the reachable width (parallaxSlideWidth), so it meets the view's edge.
-    const slide = parallax ? parallaxSlideWidth({ w: lw, far }, cam, view, W, inset) : maxX;
+    const slide = parallax ? parallaxSlideWidth({ w: lw, far, reachCap }, cam, view, W, inset) : maxX;
     const lx = parallax ? (maxX > 0 ? (cam / slide) * (view - lw) : parallaxRestX(lw, W) - cam) : -cam;
     left = Math.max(left, lx);
     right = Math.max(right, view - (lx + lw));
@@ -3750,7 +3754,7 @@ export function attachEdgeMirrors(PIXI, renderer, root, layers, W, sourceH, inse
     .map((lc) => {
       const parallax = Boolean(lc.parallaxLayer);
       const lw = parallax ? lc.parallaxLayer.w : W;
-      const widths = edgeMirrorWidths({ layerW: lw, parallax, far: Boolean(lc.parallaxLayer?.far), streetW: W, vpW, maxInset: vpW * state.share });
+      const widths = edgeMirrorWidths({ layerW: lw, parallax, far: Boolean(lc.parallaxLayer?.far), reachCap: lc.parallaxLayer?.reachCap ?? 1, streetW: W, vpW, maxInset: vpW * state.share });
       // STREET EXTENSIONS: a street with a stored extension draws its own art past its right end on
       // every layer that ends there (a layer with nothing to carry shows the far layers behind it,
       // and the extension's backstop and fade): no column strip, which drew streaks (Torpan Cleft,
@@ -4407,7 +4411,8 @@ export function buildStreetView(street, PIXI, opts = {}) {
     // decos use layer-local coordinates (needs the imported w/h).
     const parallax = layer.id !== 'middleground' && layer.w > 0 && layer.h > 0;
     // EDGE REACH: a far layer (behind the middleground) slides over the reachable width (parallaxSlideWidth).
-    lc.parallaxLayer = parallax ? { w: layer.w, h: layer.h, far: middleLayerZ !== null && (layer.z ?? li) < middleLayerZ } : null;
+    // #1042: `reachCap`, the share of the edge reach this layer may take (js/edge-reach-caps.js).
+    lc.parallaxLayer = parallax ? { w: layer.w, h: layer.h, far: middleLayerZ !== null && (layer.z ?? li) < middleLayerZ, reachCap: edgeReachCap(street.tsid, layer.id) } : null;
     // A parallax layer moves on its own every frame: as a render group its
     // children keep their transforms and only the group offset changes.
     if (parallax) lc.isRenderGroup = true;
