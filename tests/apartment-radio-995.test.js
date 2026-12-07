@@ -144,8 +144,8 @@ describe('#995 visitors let into the apartment hear it', () => {
     // And the house is quiet while it stands in the apartment.
     assert.equal(visitHouseRadio(visitorHomeState({ ...view, homes: { ...view.homes, decor: { placed: [], houseRadio: owned } } }), { owner: 'Pip', ownerId: 42 }), null);
     const nb = read('public/js/features/neighbours-mp-feature.js');
-    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
-    assert.match(nb, /const housePiece = room === 'interior' \|\| room === 'apartment' \?/);
+    assert.match(nb, /houseRadio: room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \? visitHouseRadio\(visitorHomeState\(visit\.view\), \{ owner: visit\.name, ownerId: visit\.owner, room \}\) : null,/);
+    assert.match(nb, /const housePiece = room === 'interior' \|\| room === 'apartment' \|\| room === 'treehouse' \?/);
   });
 
   it('the visitor hears it in the apartment, and "Hear street music instead" covers the visit', () => {

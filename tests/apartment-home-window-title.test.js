@@ -20,7 +20,7 @@ try { await import('../tools/qa/playwright-env.mjs'); chromium = (await import('
 it('renderHomePanel keeps the visits and unread line out of the apartment', () => {
   const src = readFileSync(join(root, 'public/game.js'), 'utf8');
   const panel = src.slice(src.indexOf('function renderHomePanel() {'), src.indexOf('\n}\n', src.indexOf('function renderHomePanel() {')));
-  assert.match(panel, /const metaLine = inApartment \? '' : /);
+  assert.match(panel, /const metaLine = inApartment \|\| inTreehouse \? '' : /);
 });
 
 describe('the Home window inside your apartment (phone 402x812)', { skip: !chromium && 'no Playwright' }, () => {
