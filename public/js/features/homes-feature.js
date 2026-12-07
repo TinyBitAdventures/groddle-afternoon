@@ -255,7 +255,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=f3b45091';
+import { projectApi } from './street-jobs-feature.js?v=8397deb5';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=76cf63ae';
@@ -834,9 +834,9 @@ let rockSubtitleAt = 0;
 // G226: the home street's house x the street's stacks and piles were saved against.
 let savedStreetHouseX = null;
 
-/** The house itself (not a Tower floor, not your apartment or treehouse): its back yard is left of it. */
+/** The house itself, its ground floor (#1064: the scene's own place 'house', never "an interior that is not X"): its back yard is left of it. */
 function inHouse() {
-  return scene?.room === 'interior' && scene.tower == null && !scene.houseFloor && !scene.apartment && !scene.treehouse;
+  return scene?.room === 'interior' && scene.place === 'house';
 }
 
 /** Your treehouse (js/treehouse.js), shown now. */
@@ -851,8 +851,10 @@ function inApartment() {
 
 /** The house floor shown now: 0 the ground floor, null on a Tower floor, in your apartment or treehouse, or outside. */
 function houseFloorHere() {
-  if (scene?.room !== 'interior' || scene.tower != null || scene.apartment || scene.treehouse) return null;
-  return scene.houseFloor || 0;
+  if (inHouse()) return 0;
+  // #1064: an upper floor of the house names its floor (houseFloorScene); any other interior is not the house.
+  if (scene?.room === 'interior' && scene.tower == null && Number(scene.houseFloor) > 0) return Number(scene.houseFloor);
+  return null;
 }
 
 /** #774: the machines in the back yard a cultivation there keeps clear of (features/home-machines-feature homeYardMachines). */
@@ -6504,7 +6506,7 @@ function unexpandHouse(engine) {
   }
   // homes_unexpand moves players standing in the last 300 px over too.
   const p = engine.player;
-  if (p && scene?.room === 'interior' && scene.tower == null && p.x - roomX0() >= result.edge) p.x -= 150;
+  if (p && houseFloorHere() != null && p.x - roomX0() >= result.edge) p.x -= 150;
   shiftUnexpandedStacks(engine, result.edge);
   engine.pushActivity(Object.keys(result.items).length ? `You un-expanded your house. Refunded: ${refundList(result.items)}.` : 'You un-expanded your house.');
   engine.refreshPack();
@@ -11648,7 +11650,9 @@ function homeScene(room, engine) {
         return x0 + interiorDoorX() - 80;
       },
       spawnTargets() {
-        scene = { room, background, furnitureLayer: null, furnitureFrontLayer: null, ghost: null, markers: null };
+        // #1064, R34: the house says it is the house (place 'house'); every other interior (a Tower floor,
+        // an upper floor, the apartment, the treehouse, any home added later) is not, whatever it lacks.
+        scene = { room, place: 'house', background, furnitureLayer: null, furnitureFrontLayer: null, ghost: null, markers: null };
         lastWallX = null;
         const out = spawnInteriorTargets(engine);
         spawnDoorTargets(engine);
@@ -11693,7 +11697,7 @@ function homeScene(room, engine) {
       return layout.lotLeft + 130;
     },
     spawnTargets() {
-      scene = { room, background, ghost: null, markers: null };
+      scene = { room, place: 'street', background, ghost: null, markers: null };
       return spawnStreetTargets(engine);
     },
     enter() {

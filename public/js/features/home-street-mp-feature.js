@@ -68,16 +68,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=0fe2c869';
-import { addQuarterArm } from './quarter-feature.js?v=f39d9c82';
+import { addQuarterArm } from './quarter-feature.js?v=0a5a5282';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=0a6828f8';
 import { towerMark } from '../apartment-tower-look.js?v=fa8639ab';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=18e14648';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=8458200d';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=babb1838';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=dea14f0b';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=76cf63ae';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=e33a8a07';
-import { projectApi } from './street-jobs-feature.js?v=f3b45091';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=c2511352';
+import { projectApi } from './street-jobs-feature.js?v=8397deb5';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2d4491e8';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -116,7 +116,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=88ed5411';
+} from '../home-street-mp.js?v=80d442dc';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -304,7 +304,10 @@ function createSession(engine, client) {
     const scene = st?.scene;
     if (!scene) return '';
     if (scene.room === 'street') return 'street';
-    if (scene.room === 'interior' && scene.tower == null && !scene.houseFloor && !scene.apartment) return 'house';
+    // #1064, R34: the house only when the scene says it is the house (homes-feature's house scene, place
+    // 'house'), never "an interior that is not a Tower floor, an upper floor or the apartment": the
+    // treehouse slipped through that list, and so would any home added after it.
+    if (scene.room === 'interior' && scene.place === 'house') return 'house';
     return '';
   }
 

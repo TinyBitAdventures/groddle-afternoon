@@ -106,13 +106,13 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=18e14648';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=babb1838';
 import { isHousePlace } from '../home-floors.js?v=ec72b6b6';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=696c5dfa';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=56a896b5';
-import { homesFeature } from './homes-feature.js?v=8458200d';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=dcd57b38';
+import { homesFeature } from './homes-feature.js?v=dea14f0b';
 import { standOnFeet } from '../sprite-feet.js?v=d452280c';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
@@ -289,7 +289,8 @@ function homePlace(engine) {
   if (engine.mode === 'multiplayer' && readVisitScene(tsid)) return null;
   if (tsid !== HOME_STREET_TSID && tsid !== HOME_INTERIOR_TSID) return null;
   // The homes feature's scene names the floor; before it has one, the home's own room.
-  const scene = homesFeature._state?.()?.scene || (home.room ? { room: home.room } : null);
+  // #1064: the stand-in says which place it is (homeContext place; the house's own tsid is the house).
+  const scene = homesFeature._state?.()?.scene || (home.room ? { room: home.room, place: home.place || (tsid === HOME_INTERIOR_TSID ? 'house' : home.room) } : null);
   if (scene?.room === 'street' && tsid !== HOME_STREET_TSID) return null;
   if (scene?.room === 'interior' && tsid !== HOME_INTERIOR_TSID) return null;
   return gnomePlaceFor(scene, { inHome: true });
