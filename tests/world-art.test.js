@@ -12,8 +12,8 @@ import { describe, it } from 'node:test';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { WORLD_ART } from '../public/js/world-art-list.js?v=e3cada8f';
-import { FALLBACK_MAX, artIdOf, worldArtFor, worldStateFor } from '../public/js/world-art.js?v=0acb9489';
+import { WORLD_ART } from '../public/js/world-art-list.js?v=538276fc';
+import { FALLBACK_MAX, artIdOf, worldArtFor, worldStateFor } from '../public/js/world-art.js?v=950c8816';
 import { surfaceHeight, stackSurfaceAt, createHomeDecorState } from '../public/js/home-decor.js?v=5f817fa7';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
 

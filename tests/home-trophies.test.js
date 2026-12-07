@@ -33,9 +33,9 @@ import { filterTiles, furniturePane, trayFilters } from '../public/js/ui/home-bu
 import { hasUpgrades, upgradeVerb } from '../public/js/furniture-upgrades.js?v=60575d2a';
 import { NO_SLOT_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
 import { layoutPack, takesNoSlot } from '../public/js/pack-slots.js?v=9dcb853b';
-import { WORLD_ART } from '../public/js/world-art-list.js?v=e3cada8f';
-import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=3e4f51c0';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=0253fb85';
+import { WORLD_ART } from '../public/js/world-art-list.js?v=538276fc';
+import { homeTrophyCount, isTrophyClass } from '../public/js/features/item-verbs-feature.js?v=d8232eb6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=2d79ae8d';
 import { planStreetTrophies } from '../public/js/street-jobs.js?v=9b10c32d';
 import { planEggTrophy } from '../public/js/seasons.js?v=7f2fd51a';
 import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=f48830c3';
@@ -307,7 +307,7 @@ describe('a trophy that has left the pack is not given again', () => {
 
 describe('#652: Pot\'s Cornucopia is the size of Glitch\'s Cornucopia of Crops', () => {
   it('drawn at cornucopia_crops\' own size (position w 95, h 82; adjusted_scale 1), not 1.7x', async () => {
-    const { WORLD_ART } = await import('../public/js/world-art-list.js?v=e3cada8f');
+    const { WORLD_ART } = await import('../public/js/world-art-list.js?v=538276fc');
     const art = TROPHY_DECOR.pots_cornucopia.art;
     assert.deepEqual([art.w, art.h], WORLD_ART.cornucopia_crops['1']);
     assert.deepEqual(WORLD_ART.pots_cornucopia['1'], WORLD_ART.cornucopia_crops['1']);

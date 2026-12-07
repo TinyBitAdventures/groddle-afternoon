@@ -18,7 +18,7 @@ import { PLACEMENT_FOOTPRINTS, ecologyForStreet, planStreetPlacements, populatio
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
 import { FEAST_SPOTS, PILE_HALF, PILE_MARGIN } from '../public/js/feast-day.js?v=6e89b047';
 import { TABLE_AT, TABLE_STREET } from '../public/js/pot-luck-feast.js?v=971888be';
-import { worldArtFor } from '../public/js/world-art.js?v=0acb9489';
+import { worldArtFor } from '../public/js/world-art.js?v=950c8816';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const json = (f) => JSON.parse(readFileSync(join(ROOT, f), 'utf8'));
