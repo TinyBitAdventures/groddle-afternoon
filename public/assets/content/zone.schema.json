@@ -464,7 +464,8 @@
         "h": { "type": "number" },
         "onEnter": { "type": "array", "items": { "type": "string" } },
         "onExit": { "type": "array", "items": { "type": "string" } },
-        "source": { "type": "string" }
+        "source": { "type": "string" },
+        "inferred": { "type": "boolean", "description": "Placed by us where the original box was never archived (ice1206: the frozen lakes, inventions ice-boxes-inferred)." }
       }
     },
     "physicsSetting": {
