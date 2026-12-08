@@ -74,7 +74,7 @@ import { addItem, countItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
-import { patchesFeature } from './patches-feature.js?v=664daa2a';
+import { patchesFeature } from './patches-feature.js?v=ced3fea0';
 import {
   COPY,
   GRANT_CLASSES,
@@ -99,7 +99,7 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../shared-patches.js?v=6866d31e';
+} from '../shared-patches.js?v=304a2778';
 
 export const SHARED_PATCHES_FEATURE_ID = 'shared-patches';
 const SYNC_RETRY_MS = 3000;
@@ -655,6 +655,11 @@ async function applyLateGrant(engine, msg) {
 const handle = Object.freeze({
   plot(key) {
     return isSharedKey(key) ? plotFor(key) : null;
+  },
+  /** #1078 (R57): where the server keeps a layout plot planted before it moved (its view's x, y), or null. */
+  spot(key) {
+    if (!isSharedKey(key) || /^tree:/.test(key)) return null;
+    return treePlotSpot(copy.server.get(key));
   },
   extras() {
     const out = [];

@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=f57e677f';
-import { HERDKEEPING } from '../public/js/animal-husbandry.js?v=eb7dcd0b';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=d5fd24f0';
+import { HERDKEEPING } from '../public/js/animal-husbandry.js?v=69d72c42';
 
 const piggy = (state = {}) => ({ classId: 'npc_piggy', label: 'Piggy', state, sprite: { visible: true, destroyed: false } });
 const engineWith = (interactables, mode = 'solo') => ({

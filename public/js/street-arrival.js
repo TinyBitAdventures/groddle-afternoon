@@ -18,7 +18,7 @@
  * (street-model.js stuckWay); with neither, null (game.js keeps the planner's spot).
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { inUnreachedRun, unreachedFloorsFor } from './street-ecology.js?v=c4c9b770';
+import { inUnreachedRun, unreachedFloorsFor } from './street-ecology.js?v=7acba298';
 import { isStandable, platformYAt, stuckWay } from './street-model.js?v=b305b14d';
 
 export const STREET_ARRIVALS_URL = 'assets/content/street-arrivals.json';
