@@ -14,11 +14,11 @@ import { before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=46fbe1c0';
-import { createQuestState } from '../public/js/quests.js?v=e6eb6898';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=fbc0abc7';
+import { loadContentCatalogsFromDir, getQuestCatalog } from '../public/js/content-catalogs.js?v=02dd130f';
+import { createQuestState } from '../public/js/quests.js?v=38bcc9d1';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=d06c78e8';
 import { MP_RACE_QUESTS, MULTIPLAYER_QUESTS, offerableMultiplayerQuest } from '../public/js/quests-mp.js?v=e697cec3';
-import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=8d88d177';
+import { questOffersFeature } from '../public/js/features/quest-offers-feature.js?v=8d6e611e';
 import { HUB_MAP_STREETS } from '../public/js/hub-maps-data.js?v=ffe222f1';
 import { HELL_LOCATION } from '../public/js/hell.js?v=542c0e6f';
 import { HOG_MP_COURSE } from '../public/js/hog-haul-mp.js?v=67f873fe';
@@ -170,7 +170,7 @@ describe('the dead do not race', () => {
   });
 
   it('a race_match that reaches a dead page is left at once (races-feature)', async () => {
-    const { racesFeature } = await import('../public/js/features/races-feature.js?v=745c9f04');
+    const { racesFeature } = await import('../public/js/features/races-feature.js?v=375bba44');
     const client = fakeClient(7);
     const toasts = [];
     const engine = {

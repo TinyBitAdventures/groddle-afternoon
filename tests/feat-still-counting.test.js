@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { MP_PACE, RUN_MS } from '../public/js/feats-mp.js?v=f4399061';
-import * as feature from '../public/js/features/solo-feats-feature.js?v=d46dc34a';
+import * as feature from '../public/js/features/solo-feats-feature.js?v=01d862e1';
 
 const { soloFeatsFeature } = feature;
 const owedNote = (n) => (typeof feature.owedNote === 'function' ? feature.owedNote(n) : '(no line)');

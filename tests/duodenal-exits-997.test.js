@@ -187,10 +187,10 @@ describe('#997 Duodenal Browns played through the puzzle and location-event feat
     const PUB = join(ROOT, 'public');
     globalThis.fetch = async (url) => ({ ok: true, json: async () => (String(url).includes('puzzle-triggers') ? raw : JSON.parse(readFileSync(join(PUB, String(url).split('?')[0]), 'utf8'))) });
     if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
-    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=ab7ec8ac'));
-    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=175a66cf'));
+    ({ puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=db2ec200'));
+    ({ locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=7ec8c149'));
     const { applyStreetIndex } = await import('../public/js/street-loader.js?v=9319d081');
-    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=29cde186'));
+    ({ streetJobsFeature: jobs } = await import('../public/js/features/street-jobs-feature.js?v=c3a551dd'));
     applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));
   });
 

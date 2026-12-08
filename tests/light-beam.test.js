@@ -72,8 +72,8 @@ describe('Light Beam in Shim Shiri (puzzles-feature)', () => {
     globalThis.PIXI = { Sprite, Container: Display, Graphics: Display, Texture, ImageSource, Rectangle: class {} };
     globalThis.Image = class { set src(v) { this._s = v; } decode() { return Promise.resolve(); } };
     globalThis.fetch = async () => ({ json: async () => raw });
-    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=ab7ec8ac'));
-    ({ locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=175a66cf'));
+    ({ puzzlesFeature: feature } = await import('../public/js/features/puzzles-feature.js?v=db2ec200'));
+    ({ locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=7ec8c149'));
   });
 
   it('registers six Light Beam targets with Beam Up, and Beam Up fires the beam event', async () => {

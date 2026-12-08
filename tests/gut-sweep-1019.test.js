@@ -27,7 +27,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { GUTS, RAW, enterGut, gutArrivals, loadStreet, passesThrough } from './gut-sweep.js';
-import { reachStreet } from '../public/js/builder/reach-graph.js?v=69522865';
+import { reachStreet } from '../public/js/builder/reach-graph.js?v=3f91c894';
 import { GUT_ROOF_LINES } from '../public/js/gut-gravity.js?v=331f2db5';
 import { triggerHit } from '../public/js/puzzle-triggers.js?v=cbd88d94';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';
