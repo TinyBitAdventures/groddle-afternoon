@@ -67,7 +67,8 @@
         "🐛 FIX: A finished Group Hall's building never stands over a tree, the shrine, a Street Spirit's walk or a signpost, and the Forest shack's plank over its door carries the group's name",
         "👌 IMPROVE: A worker's tool bubble names its job, so a group hall's build can show the hall's own thought icon",
         "🐛 FIX: Estevan Hummock's Bubble Tree moves up its floor line and Welldale's mansion stands at 0.95, so every Group Hall lot fits clear",
-        "🐛 FIX: Estevan Hummock's Bubble Tree stands at x 2219, clear of the Group Hall's lot (objects.json and quoins.json rebuilt from the game)"
+        "🐛 FIX: Estevan Hummock's Bubble Tree stands at x 2219, clear of the Group Hall's lot (objects.json and quoins.json rebuilt from the game)",
+        "📦 NEW: Grok Bot's hall art (jobs 15 and 17): the Forest build's third stage as a timber frame, and the Meadow halls' own shack, clubhouse, mansion and build stages"
       ]
     }
   ]
