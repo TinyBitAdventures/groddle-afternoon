@@ -23,18 +23,18 @@ import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=870e604e';
-import { FEATURES } from '../public/js/features/index.js?v=e0f96b71';
+import { FEATURES } from '../public/js/features/index.js?v=3051bd1a';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=267ebe10';
-import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=2a67f3ee';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=3a3c662f';
+import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=b0de8bae';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=54b8cdeb';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=28a822e8';
 import { raceSceneTsid, RACES } from '../public/js/races.js?v=ab22a079';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=84d82eae';
-import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=040146d5';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=342fc327';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=cf1f5cc8';
+import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=7c4f1f53';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=9dcce52b';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF } from '../public/js/purple-journey.js?v=5e078ed8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

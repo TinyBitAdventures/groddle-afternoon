@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=e1a110d6';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=360235eb';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=17dde32c';
 import {
   PROJECTS_TEXT,
   agoWords,
@@ -31,7 +31,7 @@ import {
 import { PROJECTS_FILTER_KEY, PROJECTS_SORT_KEY, buildProjectsPanel, byRegion, keptSort, needRow, needsSummary, projectCard, projectsFilter, renderProjects } from '../public/js/ui/projects-sheet.js?v=873f8807';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=301b2cbf';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
-import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=31b97c71';
+import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=f75345f3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

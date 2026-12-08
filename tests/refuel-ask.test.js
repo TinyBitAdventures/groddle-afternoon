@@ -14,12 +14,12 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=df3d1314';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=0457c33c';
+import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=c111907e';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=37f825d6';
 import { refuelMachine } from '../public/js/machines.js?v=ebca594e';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=8e4a8635';
-import { supplyFeature } from '../public/js/features/supply-feature.js?v=685ed5a0';
+import { supplyFeature } from '../public/js/features/supply-feature.js?v=59e4a5d0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(join(root, 'public', rel), 'utf8');
