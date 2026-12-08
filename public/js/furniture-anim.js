@@ -193,6 +193,8 @@ export function tickFurnitureAnims(now, { screen = null, hidden = Boolean(global
     placeLayer(v);
     showFrame(v, animFrameAt(v.row, now));
     v.spr.renderable = false;
+    // Still the piece's body for the pointer (js/pick.js shown).
+    v.spr.drawnBy = 'furniture-anim';
   }
 }
 

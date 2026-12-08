@@ -1285,7 +1285,13 @@
   "h": 55,
   "sha": "74109d673db17c30",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 107,
+   "h": 172,
+   "x": -13,
+   "y": 3
+  }
  },
  "furniture_ceilinglamp/530": {
   "w": 100,
@@ -1299,63 +1305,117 @@
   "h": 97,
   "sha": "1132c2a700e7430b",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 102,
+   "h": 213,
+   "x": -26,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/543": {
   "w": 44,
   "h": 66,
   "sha": "f0fdf134b459f1b3",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 95,
+   "h": 146,
+   "x": -51,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/576": {
   "w": 33,
   "h": 44,
   "sha": "a3e9f69547b8c983",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 77,
+   "h": 143,
+   "x": -44,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/578": {
   "w": 77,
   "h": 53,
   "sha": "1190fc7c6f555d77",
   "foot": 6,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 107,
+   "h": 172,
+   "x": -12,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/593": {
   "w": 61,
   "h": 18,
   "sha": "7ddf4d0bbb7993a4",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 62,
+   "h": 94,
+   "x": 0,
+   "y": 1
+  }
  },
  "furniture_ceilinglamp/594": {
   "w": 234,
   "h": 20,
   "sha": "1e3f245bd671b51a",
   "foot": 0,
-  "cx": -2
+  "cx": -2,
+  "lit": {
+   "w": 234,
+   "h": 161,
+   "x": 0,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/595": {
   "w": 36,
   "h": 73,
   "sha": "52598c1bd1c5d498",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 66,
+   "h": 168,
+   "x": -17,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/596": {
   "w": 65,
   "h": 101,
   "sha": "ec6d387c05039d11",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 156,
+   "h": 165,
+   "x": -91,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/637": {
   "w": 85,
   "h": 63,
   "sha": "0ba206ba1f29c084",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 97,
+   "h": 176,
+   "x": -8,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/661": {
   "w": 83,
@@ -1376,21 +1436,39 @@
   "h": 62,
   "sha": "46294b4fdeb8ab74",
   "foot": 0,
-  "cx": -4
+  "cx": -4,
+  "lit": {
+   "w": 276,
+   "h": 283,
+   "x": 0,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/85": {
   "w": 305,
   "h": 78,
   "sha": "ae904956fba6bd9f",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 310,
+   "h": 165,
+   "x": -5,
+   "y": -8
+  }
  },
  "furniture_ceilinglamp/86": {
   "w": 95,
   "h": 126,
   "sha": "549b245907a869a8",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 148,
+   "h": 129,
+   "x": -25,
+   "y": 0
+  }
  },
  "furniture_ceilinglamp/92": {
   "w": 81,
@@ -2691,14 +2769,26 @@
   "h": 200,
   "sha": "791fe49154635dbd",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 84,
+   "h": 231,
+   "x": 0,
+   "y": -31
+  }
  },
  "furniture_floorlamp/155": {
   "w": 101,
   "h": 197,
   "sha": "cbc4ac2a1ebdb26d",
   "foot": 0,
-  "cx": 2
+  "cx": 2,
+  "lit": {
+   "w": 149,
+   "h": 198,
+   "x": 0,
+   "y": 0
+  }
  },
  "furniture_floorlamp/278": {
   "w": 82,
@@ -2740,7 +2830,13 @@
   "h": 184,
   "sha": "c6997bf51afe3367",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 103,
+   "h": 285,
+   "x": -18,
+   "y": -101
+  }
  },
  "furniture_floorlamp/527": {
   "w": 104,
@@ -2754,56 +2850,104 @@
   "h": 178,
   "sha": "d4b0708c7f40b48d",
   "foot": 6,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 179,
+   "h": 227,
+   "x": -102,
+   "y": -49
+  }
  },
  "furniture_floorlamp/597": {
   "w": 112,
   "h": 188,
   "sha": "c7f4f7f05fa33dda",
   "foot": 2,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 203,
+   "h": 192,
+   "x": -91,
+   "y": -3
+  }
  },
  "furniture_floorlamp/598": {
   "w": 65,
   "h": 87,
   "sha": "decae9d97e77122a",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 149,
+   "h": 170,
+   "x": -84,
+   "y": -83
+  }
  },
  "furniture_floorlamp/638": {
   "w": 109,
   "h": 129,
   "sha": "c33623ff350266b7",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 114,
+   "h": 130,
+   "x": -5,
+   "y": 0
+  }
  },
  "furniture_floorlamp/639": {
   "w": 146,
   "h": 182,
   "sha": "98317aff539144a9",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 146,
+   "h": 182,
+   "x": 0,
+   "y": 0
+  }
  },
  "furniture_floorlamp/659": {
   "w": 76,
   "h": 180,
   "sha": "36b70cbdab08cf43",
   "foot": 0,
-  "cx": 1
+  "cx": 1,
+  "lit": {
+   "w": 76,
+   "h": 182,
+   "x": 0,
+   "y": 0
+  }
  },
  "furniture_floorlamp/83": {
   "w": 66,
   "h": 182,
   "sha": "f7bae8736f837b43",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 103,
+   "h": 307,
+   "x": -21,
+   "y": -125
+  }
  },
  "furniture_floorlamp/91": {
   "w": 59,
   "h": 171,
   "sha": "d657aba0781ea55e",
   "foot": 1,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 59,
+   "h": 203,
+   "x": 0,
+   "y": -31
+  }
  },
  "furniture_loveseat/149": {
   "w": 223,
@@ -4472,7 +4616,13 @@
   "h": 71,
   "sha": "e7175b852cb3f469",
   "foot": 2,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 68,
+   "h": 134,
+   "x": -8,
+   "y": -64
+  }
  },
  "furniture_tablelamp/528": {
   "w": 50,
@@ -4500,7 +4650,13 @@
   "h": 103,
   "sha": "fbb95683722d83a0",
   "foot": 5,
-  "cx": -1
+  "cx": -1,
+  "lit": {
+   "w": 68,
+   "h": 169,
+   "x": -7,
+   "y": -67
+  }
  },
  "furniture_walldeco/122": {
   "w": 98,
@@ -4815,21 +4971,39 @@
   "h": 68,
   "sha": "cc4aede313dc9ce3",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 62,
+   "h": 152,
+   "x": -9,
+   "y": -84
+  }
  },
  "furniture_walllamp/145": {
   "w": 40,
   "h": 76,
   "sha": "e07bb86da3c7b708",
   "foot": 16,
-  "cx": -1
+  "cx": -1,
+  "lit": {
+   "w": 100,
+   "h": 143,
+   "x": -26,
+   "y": -2
+  }
  },
  "furniture_walllamp/146": {
   "w": 78,
   "h": 57,
   "sha": "89ef0e42518158ee",
   "foot": 15,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 110,
+   "h": 94,
+   "x": -17,
+   "y": -28
+  }
  },
  "furniture_walllamp/147": {
   "w": 30,
@@ -4871,21 +5045,39 @@
   "h": 77,
   "sha": "f353871c803a2e48",
   "foot": 1,
-  "cx": -1
+  "cx": -1,
+  "lit": {
+   "w": 96,
+   "h": 132,
+   "x": -42,
+   "y": 0
+  }
  },
  "furniture_walllamp/600": {
   "w": 153,
   "h": 36,
   "sha": "cca8580241673cc5",
   "foot": 4,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 155,
+   "h": 36,
+   "x": -1,
+   "y": 0
+  }
  },
  "furniture_walllamp/601": {
   "w": 29,
   "h": 169,
   "sha": "bfd58da707aa6604",
   "foot": 2,
-  "cx": 0
+  "cx": 0,
+  "lit": {
+   "w": 29,
+   "h": 168,
+   "x": 0,
+   "y": 1
+  }
  },
  "furniture_walllamp/635": {
   "w": 65,

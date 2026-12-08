@@ -32,17 +32,18 @@ def tags(body, start, end):
         p += ln
 
 
-def rewrite(path, out, pad=1.0, swaps=None):
+def rewrite(path, out, pad=1.0, swaps=None, pad_px=None):
     """Write an uncompressed copy of the SWF for rendering:
     - the stage grows by `pad` stage sizes on every side, so FFDec frame exports keep art drawn
       outside the authored stage (furniture registers at its bottom centre, lamps hang above it);
+      `pad_px` (dx, dy) pads by stage px instead (a lamp's light reaches the same distance whatever its size);
     - `swaps` {old character id: new} changes which symbol a PlaceObject puts down, for items
       whose state is picked by code (firefly_jar shows flies_1 in its icon, the SWF places flies_7)."""
     b, ver = swf_body(path)
     b = bytearray(b)
     info = read(path)
     x0, x1, y0, y1 = info['rect']
-    dx, dy = (x1 - x0) * pad, (y1 - y0) * pad
+    dx, dy = pad_px if pad_px else ((x1 - x0) * pad, (y1 - y0) * pad)
     vals = [round((x0 - dx) * 20), round((x1 + dx) * 20), round((y0 - dy) * 20), round((y1 + dy) * 20)]
     nb = max(v.bit_length() + 1 for v in vals) if any(vals) else 1
     bits = nb
