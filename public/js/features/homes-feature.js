@@ -257,7 +257,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=26815e4c';
+import { projectApi } from './street-jobs-feature.js?v=1cfe62f6';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=43d63355';
@@ -358,7 +358,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=4dc32208';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=a2300141';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=80eee270';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';

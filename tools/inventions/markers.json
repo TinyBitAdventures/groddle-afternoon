@@ -1193,8 +1193,10 @@
   "public/js/group-hall-upgrades.js": {
     "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
     "invented: * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's job 13,": "hall-forest-buildings",
+    "invented: * The Meadow halls' own buildings (ours, inventions hall-meadow-buildings: Grok Bot's job 17,": "hall-meadow-buildings",
     "invented: and the members-only plaque beside it (ours, inventions": "group-hall-interior-art",
     "ours: * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's": "hall-forest-buildings",
+    "ours: * The Meadow halls' own buildings (ours, inventions hall-meadow-buildings: Grok Bot's": "hall-meadow-buildings",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
     "ours: * the project takes nothing. Words ours.": "group-hall-upgrades",
     "ours: door and the members-only plaque beside it (ours,": "group-hall-interior-art",

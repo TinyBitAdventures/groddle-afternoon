@@ -154,17 +154,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=334afa6a';
+} from '../street-jobs-mp.js?v=1b839705';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=c94b23b6';
+import { normalizeGroups } from '../groups.js?v=a5a1398b';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=4abefeba';
-import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=d14cb6d6';
+import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=096de9ef';
+import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=544cbe20';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=3dd06a5e';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=62effa88';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=5ce9116c';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=08504e8f';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=d84a4da9';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -893,14 +893,20 @@ function lotFitFor(engine, at, layout) {
  * (lotLayout), clear of the building, the sign and any spirit's walk (lotFit). No bubble: a
  * finished hall offers no project.
  */
+/** The art a hall lot draws in: its region's (js/group-hall-upgrades.js hallArt), or the solo page's ?hallart=forest|meadow. */
+function lotArt(engine, jobId) {
+  const qa = mpMode ? '' : String(engine.param?.('hallart') || '');
+  return HALL_ART_BUILDINGS[qa] ? qa : hallArt(jobId);
+}
+
 function spawnBuiltLot(engine, at, owner, level) {
   const { PIXI } = engine;
   const z = itemZ(LOT_CLASS);
-  // A Forest hall's own buildings (job 13), else Tiny Speck's placeholders. QA (solo): &hallart=forest
-  // shows them on the hall demo's Meadow lot, so the shack can be seen without a Forest hall built.
-  const forest = isForestHall(owner.jobId) || (!mpMode && engine.param?.('hallart') === 'forest');
+  // The hall's region's own buildings (the Forest's job 13, the Meadow's job 17), else Tiny Speck's
+  // placeholders. QA (solo): &hallart=forest|meadow shows that region's on the hall demo's lot.
+  const own = HALL_ART_BUILDINGS[lotArt(engine, owner.jobId)];
   // hallfit: a lot's own scale (LOT_FIT_SCALES: Welldale's mansion at 0.95).
-  const building = lotBuilding(level, forest ? FOREST_HALL_BUILDINGS[Math.max(0, Math.min(2, Number(level) || 0))] : null, lotFitScale(owner.jobId, level));
+  const building = lotBuilding(level, own ? own[Math.max(0, Math.min(2, Number(level) || 0))] : null, lotFitScale(owner.jobId, level));
   const layout = lotLayout(building);
   // hallfit: no piece of it over a tree, a rock, the shrine, a spirit's walk, a signpost or a door (lotFit's rule).
   const fit = lotFitFor(engine, at, layout);
@@ -925,7 +931,7 @@ function spawnBuiltLot(engine, at, owner, level) {
   art.x = -building.pw / 2;
   art.y = -building.ph + Math.round((building.foot + LOT_BUILDING_SINK) * building.scale);
   house.addChild(art);
-  // hallfit: a building with its own name board (the Forest shack's plank over its door) carries the
+  // hallfit: a building with its own name board (the Forest and Meadow shacks' plank over the door) carries the
   // group's name there, in the world's nameplate lettering.
   const plank = building.plank;
   const plankWords = plank ? signWords({ signText: owner.group, signClass: LOT_NAME_SIGN.signClass, w: (plank.w - 24) * building.scale }) : null;
@@ -1025,7 +1031,10 @@ function spawnLot(engine, at, head, owner = null) {
   // Job 13 D (the hall work's): the build's stage on the plot, in front of it and behind the sign.
   let stage = null;
   if (!owner && hallFeatures()) {
-    stage = new PIXI.Sprite(textureFromUrl(LOT_STAGES.urls[0]));
+    // The hall's region's stages (job 13 and 15 in the Forest, job 17 in the Meadow).
+    const urls = lotStageUrls(lotArt(engine, head.jobId));
+    stage = new PIXI.Sprite(textureFromUrl(urls[0]));
+    stage.urls = urls;
     stage.label = 'group-hall-lot-stage';
     stage.anchor?.set?.(0.5, 1);
     stage.x = point.x + side * LOT_STAGES.dx;
@@ -1124,7 +1133,7 @@ function buildProgress(engine, jobId) {
   return Math.min(1, (phase + jobPerc(phaseRequirements(state, catalog, jobId))) / job.phases.length);
 }
 
-/** Job 13 D: the stage the lot shows (QA &lotstage=1|2|3 in the solo hall demo). */
+/** Job 13 D (job 15's frame, job 17 D in the Meadow): the stage the lot shows (QA &lotstage=1|2|3 in the solo hall demo). */
 function syncLotStage(engine, jobId) {
   const raw = mpMode ? null : engine.param?.('lotstage');
   const qa = raw != null && raw !== '' ? Number(raw) : NaN;
@@ -1132,8 +1141,9 @@ function syncLotStage(engine, jobId) {
   if (lot.stage.stage === want) return;
   lot.stage.stage = want;
   lot.stage.visible = want > 0;
-  if (want) lot.stage.texture = textureFromUrl(LOT_STAGES.urls[want - 1]);
+  if (want) lot.stage.texture = textureFromUrl((lot.stage.urls || LOT_STAGES.urls)[want - 1]);
   engine.setData?.('streetJobLotStage', String(want));
+  engine.setData?.('streetJobLotStageArt', want ? String((lot.stage.urls || LOT_STAGES.urls)[want - 1]).replace(/^.*\/|@3x\.webp$/g, '') : '');
 }
 
 function signpostTsids(street) {

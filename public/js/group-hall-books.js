@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART } from './books.js?v=a21a6266';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=62effa88';
-import { hallStreetOpen } from './group-hall-lot.js?v=4abefeba';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=08504e8f';
+import { hallStreetOpen } from './group-hall-lot.js?v=096de9ef';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';

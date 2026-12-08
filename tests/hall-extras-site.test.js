@@ -17,7 +17,7 @@ import { randomBytes } from 'node:crypto';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, POOL_RULE } from '../public/js/hall-extras.js?v=9b2273c0';
+import { CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, POOL_RULE } from '../public/js/hall-extras.js?v=34fdc715';
 
 function mysql() {
   const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();

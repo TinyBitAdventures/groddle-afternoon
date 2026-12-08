@@ -1,7 +1,8 @@
 /**
  * Grok Bot's jobs 13 and 14 in the group halls (lane hallart, 2026-12-08; cut by tools/hall-art2/build.py):
  * the Forest halls' own buildings (inventions hall-forest-buildings), the build's three stages on the lot
- * and its thought icon (hall-build-stages), the shrine's dais (hall-shrine), the vault, the crest's shields
+ * and its thought icon (hall-build-stages), with job 15's timber frame as the Forest's stage 3 and job 17's
+ * Meadow buildings and stages (hall-meadow-buildings; lane hallart2, 2026-12-08), the shrine's dais (hall-shrine), the vault, the crest's shields
  * and symbols and the ID card (group-hall-bank, group-crest), and the mascot behind ?hallmascot=1
  * (hall-mascot). The cut is checked against its drops, and every size and anchor the game uses against
  * built.json.
@@ -14,11 +15,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall } from '../public/js/group-hall-upgrades.js?v=d14cb6d6';
-import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage } from '../public/js/group-hall-lot.js?v=4abefeba';
+import { FOREST_HALL_BUILDINGS, HALL_ART_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, MEADOW_HALL_BUILDINGS, hallArt, hallBuildingFor, hallDoorSigns, hallOwnBuildings, isForestHall, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=544cbe20';
+import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage, lotStageUrls } from '../public/js/group-hall-lot.js?v=096de9ef';
 import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=b273caf4';
-import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=9b2273c0';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=62effa88';
+import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=34fdc715';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=08504e8f';
 
 const root = join(import.meta.dirname, '..');
 const pub = (url) => join(root, 'public', url);
@@ -76,13 +77,13 @@ describe('hallart: the Forest buildings (job 13 A-C)', () => {
   const forest = Object.keys(HALL_STREET_JOBS).filter((j) => HALL_STREET_JOBS[j].hubId === '56');
   const meadow = Object.keys(HALL_STREET_JOBS).filter((j) => HALL_STREET_JOBS[j].hubId !== '56');
 
-  it('go on the Forest halls only; the Meadow keeps Tiny Speck\'s placeholders', () => {
+  it('go on the Forest halls only; the Meadow has its own (job 17)', () => {
     assert.ok(forest.length && meadow.length);
     assert.ok(forest.every(isForestHall) && !meadow.some(isForestHall));
     assert.equal(hallBuildingFor(0, forest[0]), null, 'the hut until the first upgrade');
     for (const l of [1, 2]) {
       assert.equal(hallBuildingFor(l, forest[0]), FOREST_HALL_BUILDINGS[l]);
-      assert.equal(hallBuildingFor(l, meadow[0]), HALL_BUILDINGS[l]);
+      assert.equal(hallBuildingFor(l, meadow[0]), MEADOW_HALL_BUILDINGS[l]);
     }
   });
 
@@ -111,6 +112,65 @@ describe('hallart: the Forest buildings (job 13 A-C)', () => {
   });
 });
 
+describe('hallart2: the Meadow buildings (job 17 A-C)', () => {
+  const meadow = Object.keys(HALL_STREET_JOBS).filter((j) => HALL_STREET_JOBS[j].hubId === '58');
+
+  it('go on every Groddle Meadow hall (hub 58: Archimedes Acres and the four Meadow template halls); every hall has its region\'s', () => {
+    assert.deepEqual(meadow.sort(), ['689', '690', '691', '692', '693']);
+    assert.ok(meadow.every(isMeadowHall) && !meadow.some(isForestHall));
+    for (const job of Object.keys(HALL_STREET_JOBS)) {
+      assert.ok(['forest', 'meadow'].includes(hallArt(job)), job);
+      assert.equal(hallOwnBuildings(job), HALL_ART_BUILDINGS[hallArt(job)]);
+    }
+    assert.equal(hallArt('9999'), '', 'a hall in neither region keeps Tiny Speck\'s placeholders');
+    assert.equal(hallBuildingFor(1, '9999'), HALL_BUILDINGS[1]);
+    for (const l of [1, 2]) assert.equal(hallDoorSigns(l, meadow[0]), MEADOW_HALL_BUILDINGS[l].signs);
+  });
+
+  it('match built.json: size, floor line, door, the signs on it and the shack\'s plank', () => {
+    for (const [l, name] of [[0, 'hall_meadow_shack'], [1, 'hall_meadow_clubhouse'], [2, 'hall_meadow_mansion']]) {
+      const b = MEADOW_HALL_BUILDINGS[l];
+      const p = piece(name);
+      assert.deepEqual([b.w, b.h], p.size, name);
+      assert.equal(b.foot, p.anchors.foot, name);
+      assert.equal(b.door, p.anchors.door.dx, name);
+      assert.equal(b.signs.dx, b.door, name);
+      assert.equal(b.signs.boardTop, p.anchors.boardTop, name);
+      assert.deepEqual([b.signs.plaque.dx, b.signs.plaque.h], [p.anchors.plaque.dx, p.anchors.plaque.h], name);
+      assert.equal(b.src, `assets/sprites/made/group-hall/${name}@2x.webp`);
+      assert.equal(b.art, 'meadow');
+      assert.ok(existsSync(pub(b.src)), b.src);
+    }
+    const { x, y, w, h } = MEADOW_HALL_BUILDINGS[0].plank;
+    assert.deepEqual([x, y, w, h], piece('hall_meadow_shack').anchors.plank);
+  });
+
+  it('stand as the Forest set does: the same height, floor line, door and signs within a few px', () => {
+    for (const l of [0, 1, 2]) {
+      const f = FOREST_HALL_BUILDINGS[l];
+      const m = MEADOW_HALL_BUILDINGS[l];
+      const fp = piece(`hall_forest_${f.name}`).anchors;
+      const mp = piece(`hall_meadow_${m.name}`).anchors;
+      assert.equal(m.name, f.name);
+      assert.ok(Math.abs(m.h - f.h) <= 15, `${m.name} height ${m.h} / ${f.h}`);
+      assert.ok(Math.abs(m.w - f.w) <= 40, `${m.name} width ${m.w} / ${f.w}`);
+      assert.ok(Math.abs(m.foot - f.foot) <= 4, `${m.name} floor line`);
+      // The door the same size: its top and foot over the floor line within 15 px of the Forest's.
+      assert.ok(Math.abs((mp.door.top - m.foot) - (fp.door.top - f.foot)) <= 15, `${m.name} door top`);
+      assert.ok(Math.abs((mp.door.foot - m.foot) - (fp.door.foot - f.foot)) <= 15, `${m.name} door foot`);
+      assert.ok(Math.abs((m.signs.boardTop - m.foot) - (f.signs.boardTop - f.foot)) <= 15, `${m.name} board`);
+      assert.ok(Math.abs(m.signs.plaque.dx - f.signs.plaque.dx) <= 6, `${m.name} plaque`);
+      assert.deepEqual(m.signs.board, f.signs.board, `${m.name} board between the same posts`);
+    }
+  });
+
+  it('the lot draws a Meadow hall\'s own building', () => {
+    const own = lotBuilding(0, MEADOW_HALL_BUILDINGS[0]);
+    assert.equal(own.src, MEADOW_HALL_BUILDINGS[0].src);
+    assert.ok(own.pw <= 600 && own.ph > 0);
+  });
+});
+
 describe('hallart: the build stages and the icon (job 13 D, E)', () => {
   it('three stages as the build goes past a third and two thirds; none before work begins', () => {
     assert.deepEqual([0, 0.01, 0.33, 1 / 3, 0.5, 2 / 3, 0.9, 1].map(lotStage), [0, 1, 1, 2, 2, 3, 3, 3]);
@@ -119,6 +179,21 @@ describe('hallart: the build stages and the icon (job 13 D, E)', () => {
       assert.ok(existsSync(pub(u)), u);
       assert.deepEqual(piece(`hall_build_stage_${i + 1}`).size, [LOT_STAGES.w, LOT_STAGES.h]);
     }
+  });
+
+  it('each region its own three on one canvas: the Forest\'s stage 3 job 15\'s frame, the Meadow\'s job 17 D', () => {
+    assert.equal(lotStageUrls('forest'), LOT_STAGES.urls);
+    assert.equal(lotStageUrls(''), LOT_STAGES.urls);
+    assert.deepEqual(lotStageUrls('meadow'), [1, 2, 3].map((n) => `assets/sprites/made/group-hall/hall_meadow_stage_${n}@3x.webp`));
+    for (const [i, u] of lotStageUrls('meadow').entries()) {
+      assert.ok(existsSync(pub(u)), u);
+      assert.deepEqual(piece(`hall_meadow_stage_${i + 1}`).size, [LOT_STAGES.w, LOT_STAGES.h]);
+    }
+    // Job 15's frame stands on stage 2's patch (as wide, within 4%), on the canvas's bottom.
+    const [, fy, fw, fh] = piece('hall_build_stage_3').anchors.piece;
+    assert.equal(fy + fh, LOT_STAGES.h);
+    assert.ok(Math.abs(fw - piece('hall_build_stage_2').anchors.piece[2]) / LOT_STAGES.w < 0.04, `frame ${fw} wide`);
+    assert.equal(prov.hall_build_stage_3.source.pack, 'research/art-briefs/hall-forest-frame-stage-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt');
   });
 
   it('the dome by default, the orb on ?hallicon=orb, 40 px', () => {

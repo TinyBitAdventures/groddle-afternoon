@@ -1222,9 +1222,15 @@
     "hall_forest_shack",
     "hall_forest_clubhouse",
     "hall_forest_mansion",
+    "hall_meadow_shack",
+    "hall_meadow_clubhouse",
+    "hall_meadow_mansion",
     "hall_build_stage_1",
     "hall_build_stage_2",
     "hall_build_stage_3",
+    "hall_meadow_stage_1",
+    "hall_meadow_stage_2",
+    "hall_meadow_stage_3",
     "hall_icon_orb",
     "hall_icon_dome",
     "hall_shrine_dais",
@@ -12331,7 +12337,7 @@
      "file": "tools/provenance/made-sprites.json"
     }
    ],
-   "why": "Tiny Speck left the group hall buildings as placeholders (group_hall_{shack,clubhouse,mansion}_placeholder_bea1). Grok Bot drew Forest versions keeping their layouts (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-07/08; research/art-briefs/hall-buildings-2026-12-08, job 13 A-C), CC0 1.0, made for Groddle. Meadow halls keep Tiny Speck's placeholders.",
+   "why": "Tiny Speck left the group hall buildings as placeholders (group_hall_{shack,clubhouse,mansion}_placeholder_bea1). Grok Bot drew Forest versions keeping their layouts (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-07/08; research/art-briefs/hall-buildings-2026-12-08, job 13 A-C), CC0 1.0, made for Groddle. The Meadow halls have their own (hall-meadow-buildings, job 17).",
    "rows": [
     "G1312"
    ],
@@ -12341,8 +12347,42 @@
    ]
   },
   {
+   "id": "hall-meadow-buildings",
+   "title": "A Meadow group hall's own buildings: the shack on its lot, then the clubhouse and the mansion over the hut on the hall street as the group upgrades, the door on the hall's entry spot, the name board and plaque on it, the group's name on the shack's plank",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "MEADOW_HALL_BUILDINGS"
+    },
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "hallOwnBuildings"
+    },
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "lotBuilding"
+    },
+    {
+     "file": "tools/hall-art2/build.py"
+    },
+    {
+     "file": "tools/provenance/made-sprites.json"
+    }
+   ],
+   "why": "Tiny Speck left the group hall buildings as placeholders (group_hall_{shack,clubhouse,mansion}_placeholder_bea1), a different size, footprint and door from the Forest set. Grok Bot drew the Forest set again in the Meadow's cream plaster, honey timber and pale fieldstone (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-08; research/art-briefs/hall-meadow-buildings-2026-12-08, job 17 A-C), CC0 1.0, made for Groddle, measured on the same features so one set of anchors serves both.",
+   "rows": [
+    "G1312"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-08 (lane hallart2): approved going in; wired behind the hall flags, off by default, for review in previews; Meadow halls (hub 58)"
+   ]
+  },
+  {
    "id": "hall-build-stages",
-   "title": "A group hall's build shown while it runs: three stages on the lot (stakes and materials, half walls and a scaffold, the walls up under a tarp) and the hall's own thought icon in each builder's work bubble and on the build window",
+   "title": "A group hall's build shown while it runs: three stages on the lot (stakes and materials, half walls and a scaffold, a timber frame with bare rafters and a pennant), each region's own, and the hall's own thought icon in each builder's work bubble and on the build window",
    "kind": "visual",
    "status": "proposed",
    "where": [
@@ -12364,15 +12404,20 @@
     },
     {
      "file": "tools/hall-art2/build.py"
+    },
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "lotStageUrls"
     }
    ],
-   "why": "Tiny Speck drew the empty lot and the finished hall but nothing between, and a hall's build bubble showed the tool. The stages and the icon are Grok Bot's job 13 D and E (research/art-briefs/hall-buildings-2026-12-08), CC0 1.0, made for Groddle; the orb follows the 2011 beta video (GlitchAddict, \"New Group Halls ~ Beta ~\"), the dome the plan's note, both kept until Austin picks (?hallicon=orb|dome).",
+   "why": "Tiny Speck drew the empty lot and the finished hall but nothing between, and a hall's build bubble showed the tool. The stages and the icon are Grok Bot's job 13 D and E (research/art-briefs/hall-buildings-2026-12-08), the Forest's stage 3 job 15's timber frame (research/art-briefs/hall-forest-frame-stage-2026-12-08: job 13's stone walls under a tarp read as the finished stone hut) and the Meadow's three job 17 D (research/art-briefs/hall-meadow-buildings-2026-12-08), all CC0 1.0, made for Groddle; the orb follows the 2011 beta video (GlitchAddict, \"New Group Halls ~ Beta ~\"), the dome the plan's note, both kept until Austin picks (?hallicon=orb|dome).",
    "rows": [
     "G1312"
    ],
    "compare": "made",
    "rulingHints": [
-    "Austin 2026-12-08 (lane hallart): wired behind the hall flags, off by default; the dome icon by default"
+    "Austin 2026-12-08 (lane hallart): wired behind the hall flags, off by default; the dome icon by default",
+    "Austin 2026-12-08 (lane hallart2): jobs 15 and 17 approved going in; the Forest's stage 3 is job 15's frame, a Meadow lot shows job 17's stages"
    ]
   },
   {

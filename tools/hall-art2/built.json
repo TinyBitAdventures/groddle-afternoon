@@ -12,7 +12,12 @@
   "j14/D-shields.png": "04e08727a2b6386c212583103ab1287bf4117a4980da6121255cb0a5969269de",
   "j14/E-symbols.png": "365acaed174753fc446deddc2450581ea54767dc6f4d366580bb8759611a7a53",
   "j14/F-mascot.png": "ff672e9bb481a3739d3bab9fa10baeffe2db2af8758c9484ac2fec016ed52406",
-  "tool": "55ddd49067fa8521e9f1d2b15d651a3b59d6d1308a95df27859c659c718e39c1"
+  "j15/A-stage3-frame.png": "5a692ab42e2521e5c1f6efc412b6cbb336decca4fbbb14a33c5ba1e96d0b3be7",
+  "j17/A-shack.png": "f459c718d866cc721f680aed334c7f3b1f3bb63bc029c2aae23287873d4a6837",
+  "j17/B-clubhouse.png": "b6e73a2d166a5f2d09f96dcaa5ba1722afc54553e8a8c41985db08862e67c43a",
+  "j17/C-mansion.png": "74d5a6dfd8beffe4ae3b5cc85491af4b39fab01a9f826bb31d7cc644d7dc0120",
+  "j17/D-stages.png": "40f15ff53e7ec61d8a123b68601f7d8b7faf0f9de2e0f0e2975ca928c1928585",
+  "tool": "9f92eb10407d7cca02d33d66fcc537ae23ba4062b20e403b60a263b77dbfd9f7"
  },
  "files": {
   "assets/sprites/made/group-hall/crest_banner_face.webp": {
@@ -300,14 +305,14 @@
     416,
     360
    ],
-   "sha256": "d2ccd7ee46b9992b01bf1552d733b76efdb610757d76b2b684a0dc3a56e30f84"
+   "sha256": "6a6e59f89d3ea6792ae0391009d21ba337997cb680aa016e4e4c68b28251e336"
   },
   "assets/sprites/made/group-hall/hall_build_stage_3@3x.webp": {
    "size": [
     1248,
     1080
    ],
-   "sha256": "eb6c0119172c2ef807a216bcfa92eb686fb99a00a218b5f128e507e5fc84492b"
+   "sha256": "d148889ffb47425725541569adf8396e94bad57d753785fe373b99e4043e8392"
   },
   "assets/sprites/made/group-hall/hall_forest_clubhouse@2x.webp": {
    "size": [
@@ -413,6 +418,69 @@
     198
    ],
    "sha256": "020cc472fe7789fbb0a784f7402acaedfe4ff83895ec03f52310a84fd20618a3"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_clubhouse@2x.webp": {
+   "size": [
+    1310,
+    932
+   ],
+   "sha256": "162e04e40e65200b5fd7892ab471a8ad9b51800be63285c21a6343b444620802"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_mansion@2x.webp": {
+   "size": [
+    1386,
+    1400
+   ],
+   "sha256": "94ed612405ef1ce91877edc20b1f5b0cec6cb13aed9aa37e648c0ccd71334064"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_shack@2x.webp": {
+   "size": [
+    1152,
+    702
+   ],
+   "sha256": "c4c4781b8bb7eae4c0b91c79705ab4b0b17479be1da43fd0aa9d88628b891c0b"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_stage_1.webp": {
+   "size": [
+    416,
+    360
+   ],
+   "sha256": "f180db77cca5a926d578f6c76941dabda6f92c0a4bd6435543c3e610c0e2d4dc"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_stage_1@3x.webp": {
+   "size": [
+    1248,
+    1080
+   ],
+   "sha256": "9019ef0086756048621e00f9b24840f6b1e41264353dc512e1de0b5fd8863658"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_stage_2.webp": {
+   "size": [
+    416,
+    360
+   ],
+   "sha256": "961aa60daa9a146c38da766c10e8e5cec58f31b4ef794f9e6538fb7f626bc570"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_stage_2@3x.webp": {
+   "size": [
+    1248,
+    1080
+   ],
+   "sha256": "2f99d42ee8ad9ddab864d2842a8482aec12febfd9e646389b6416bd3e75b0df5"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_stage_3.webp": {
+   "size": [
+    416,
+    360
+   ],
+   "sha256": "ef9ab108d43fac751fc9c08d711e7e5123d93f582a4da62d505b0fadf3ad0f73"
+  },
+  "assets/sprites/made/group-hall/hall_meadow_stage_3@3x.webp": {
+   "size": [
+    1248,
+    1080
+   ],
+   "sha256": "1782a670f26d027de2fe49ec04e1f67650a1eb2763e7a3a7c0c5e947bcc1d436"
   },
   "assets/sprites/made/group-hall/hall_shrine_dais.webp": {
    "size": [
@@ -745,11 +813,12 @@
    ],
    "anchors": {
     "piece": [
-     14,
-     0,
-     387,
-     360
-    ]
+     7,
+     41,
+     402,
+     319
+    ],
+    "note": "job 15 A (the timber frame), its dug-earth patch as wide as stage 2's"
    }
   },
   "hall_forest_clubhouse": {
@@ -920,6 +989,135 @@
     "assets/sprites/made/group-hall/hall_mascot_wave@3x.webp"
    ],
    "anchors": {}
+  },
+  "hall_meadow_clubhouse": {
+   "size": [
+    655,
+    466
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_meadow_clubhouse@2x.webp"
+   ],
+   "anchors": {
+    "foot": 23,
+    "door": {
+     "dx": -64,
+     "top": 190,
+     "foot": 47
+    },
+    "boardTop": 259,
+    "plaque": {
+     "dx": 81,
+     "h": 127
+    },
+    "note": "foot: how far above the art's bottom its floor line is; door: its middle from the art's middle (dx), the top of its frame and its foot above the art's bottom; boardTop: where the name board's top hangs, above the art's bottom; plaque: the members-only plaque's nail, from the door's middle (dx) and above the bottom (h)"
+   }
+  },
+  "hall_meadow_mansion": {
+   "size": [
+    693,
+    700
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_meadow_mansion@2x.webp"
+   ],
+   "anchors": {
+    "foot": 10,
+    "door": {
+     "dx": -48,
+     "top": 232,
+     "foot": 89
+    },
+    "boardTop": 230,
+    "plaque": {
+     "dx": 86,
+     "h": 182
+    },
+    "note": "foot: how far above the art's bottom its floor line is; door: its middle from the art's middle (dx), the top of its frame and its foot above the art's bottom; boardTop: where the name board's top hangs, above the art's bottom; plaque: the members-only plaque's nail, from the door's middle (dx) and above the bottom (h)"
+   }
+  },
+  "hall_meadow_shack": {
+   "size": [
+    576,
+    351
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_meadow_shack@2x.webp"
+   ],
+   "anchors": {
+    "foot": 5,
+    "door": {
+     "dx": -57,
+     "top": 170,
+     "foot": 5
+    },
+    "boardTop": 199,
+    "plaque": {
+     "dx": 64,
+     "h": 93
+    },
+    "note": "foot: how far above the art's bottom its floor line is; door: its middle from the art's middle (dx), the top of its frame and its foot above the art's bottom; boardTop: where the name board's top hangs, above the art's bottom; plaque: the members-only plaque's nail, from the door's middle (dx) and above the bottom (h); plank: the blank board over the door the lot letters the group's name on, [x, y, w, h] from the art's top-left",
+    "plank": [
+     135,
+     121,
+     185,
+     60
+    ]
+   }
+  },
+  "hall_meadow_stage_1": {
+   "size": [
+    416,
+    360
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_meadow_stage_1.webp",
+    "assets/sprites/made/group-hall/hall_meadow_stage_1@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     26,
+     207,
+     363,
+     153
+    ]
+   }
+  },
+  "hall_meadow_stage_2": {
+   "size": [
+    416,
+    360
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_meadow_stage_2.webp",
+    "assets/sprites/made/group-hall/hall_meadow_stage_2@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     4,
+     96,
+     407,
+     264
+    ]
+   }
+  },
+  "hall_meadow_stage_3": {
+   "size": [
+    416,
+    360
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_meadow_stage_3.webp",
+    "assets/sprites/made/group-hall/hall_meadow_stage_3@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     13,
+     0,
+     390,
+     360
+    ]
+   }
   },
   "hall_shrine_dais": {
    "size": [

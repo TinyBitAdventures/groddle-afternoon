@@ -61,7 +61,7 @@ import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=942ff9
 import { routeGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=df231b13';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=d14cb6d6';
+import { hallUpgradeJobs } from '../public/js/group-hall-upgrades.js?v=544cbe20';
 import { TREE_CLASSES, TREE_STREET, treeJob } from '../public/js/glitchmas-tree.js?v=d24c67a1';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
