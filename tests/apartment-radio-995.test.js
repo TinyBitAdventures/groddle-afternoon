@@ -23,8 +23,8 @@ import { join } from 'node:path';
 import { HOUSE_RADIO_CLASS, SAME_AS_STREET, normalizeHouseRadio, visitHouseRadio } from '../public/js/house-radio.js?v=d9cb3c50';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=3a5f6d3a';
-import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=2847d420';
-import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=37e266c8';
+import { homesFeature, visitorHomeState } from '../public/js/features/homes-feature.js?v=a80230a0';
+import { radioFeature, visitHomeKey } from '../public/js/features/vine-radio-feature.js?v=9cec4e93';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -48,7 +48,7 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose } from '../group-hall-lot.js?v=2b09fa25';
+import { HALL_MASCOT, HALL_STREETS, floorYAt, hallMascotChoice, hallMascotPose } from '../group-hall-lot.js?v=2b09fa25';
 import { daylightState } from '../game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=9957ac72';
 import {
@@ -76,10 +76,10 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=c1661b62';
+} from '../group-hall-social.js?v=1548ea9d';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=aaaa30a1';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=2847d420';
+import { hallRoomScene } from './homes-feature.js?v=a80230a0';
 import { enterHall } from './group-hall-street-feature.js?v=fe27a42b';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -264,6 +264,9 @@ html.touch-phone .hall-bar { top: calc(var(--safe-t, 0px) + 88px); padding: var(
 .hall-card { position: fixed; right: calc(var(--inset-r, 0px) + 16px); top: calc(var(--safe-t, 0px) + 110px); z-index: var(--z-notice); width: min(320px, calc(100vw - 32px));
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
 .hall-card p { margin: 0 0 var(--sp-4); }
+.hall-card .hall-card-kicker { display: block; margin: 0 0 var(--sp-2); font-size: var(--fs-l); }
+.hall-card ul { margin: 0 0 var(--sp-4); padding-left: 1.1rem; }
+.hall-card .hall-card-next { margin-bottom: var(--sp-1); font-weight: 700; }
 .hall-card div { display: flex; gap: var(--sp-3); justify-content: flex-end; }
 .hall-card button, .hall-deco button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-4); font: inherit; cursor: pointer; }
 .hall-card button.is-primary, .hall-deco button.is-primary { background: var(--accent); color: var(--text-inverse); border-color: transparent; }
@@ -394,6 +397,36 @@ function showOpenCard(engine, row) {
   card.append(p, actions);
   document.body.append(card);
   setTimeout(() => { if (card?.dataset.hallCard === row.job) { card.remove(); card = null; } }, 60000);
+}
+
+/**
+ * hallux #7: a hall just finished (street-jobs-feature's project_built): its members get a card with
+ * Go in now, and its administrator and officers a What next list. True when the card was shown.
+ */
+function showBuiltCard(engine, { job, group } = {}) {
+  if (typeof document === 'undefined' || !group?.id) return false;
+  const mine = myGroups(engine).find((g) => Number(g?.id) === Number(group.id));
+  if (!mine) return false;
+  ensureCss();
+  card?.remove();
+  card = el('div', { class: 'hall-card is-built', role: 'status', 'data-hall-card': String(job), 'data-hall-built': String(job) });
+  card.append(el('b', { class: 'hall-card-kicker' }, HALL_TEXT.builtKicker));
+  card.append(el('p', {}, HALL_TEXT.builtLine(group.name || mine.name, HALL_STREETS[String(job)]?.name || '')));
+  if (mayLead(mine.role)) {
+    const ul = el('ul', { 'data-hall-next': '' });
+    for (const line of HALL_TEXT.next) ul.append(el('li', {}, line));
+    card.append(el('p', { class: 'hall-card-next' }, HALL_TEXT.whatNext), ul);
+  }
+  const actions = el('div');
+  actions.append(
+    button(HALL_TEXT.later, { 'data-hall-card-no': '' }, () => { card?.remove(); card = null; }),
+    button(HALL_TEXT.goIn, { 'data-hall-card-go': '' }, () => { card?.remove(); card = null; goHall(engine, String(job)); }, { primary: true }),
+  );
+  card.append(actions);
+  document.body.append(card);
+  last = `built:${job}`;
+  publish(engine);
+  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -1352,6 +1385,11 @@ export const groupHallSocialFeature = {
       say(engine, err?.message || HALL_TEXT.offline);
       return false;
     }
+  },
+
+  /** hallux #7: street-jobs-feature's project_built for a hall: the members' card (true when shown). */
+  hallBuilt(row, engine) {
+    return showBuiltCard(engine, row) || null;
   },
 
   /** The hall demo's group list (js/hall-demo.js): groups-feature answers only online. */

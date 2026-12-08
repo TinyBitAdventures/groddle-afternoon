@@ -27,7 +27,7 @@ describe('#4 the group card\'s hall strip', () => {
 });
 
 describe('#9 and #6 the lot while a group builds its hall', async () => {
-  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=a8fd4cf5');
+  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=f062b869');
   const base = { kind: 'progress', main: ['6.3%', 'of phase 1'], alt: 'Project available', percent: 0.063, clickable: true, featured: false, key: 'x' };
   const hall = (until) => ({ claimed: true, owned: false, until, group: { id: 5, name: 'Walk Club' } });
   it('names the group and the whole build\'s share in the bubble', () => {
@@ -52,8 +52,8 @@ describe('#9 and #6 the lot while a group builds its hall', async () => {
 });
 
 describe('#5 the claim window: what you get, the clock, phase 2 and the skills', async () => {
-  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=a8fd4cf5');
-  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=e1a110d6');
+  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=f062b869');
+  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=6f50b45c');
   const catalog = JSON.parse(src('assets/content/street-jobs.json'));
   mergeHalls(catalog);
   const state = normalizeStreetJobState({ initialized: true });
@@ -77,5 +77,27 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
     const feature = src('js/features/street-jobs-feature.js');
     assert.match(feature, /else if \(unclaimed\) statusLine\.textContent = job\.kind === 'hall' \? '' : MP_TEXT\.note;/);
     assert.match(feature, /HALL_CLAIM_TEXT\.nobody\(chosen\?\.name/);
+  });
+});
+
+describe('#7 finishing, and the build\'s words', async () => {
+  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=1548ea9d');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=f062b869');
+  const { stepCountsText } = await import('../public/js/street-jobs.js?v=6f50b45c');
+  it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
+    assert.equal(SOCIAL.builtKicker, 'Your hall is built!');
+    assert.equal(SOCIAL.goIn, 'Go in now');
+    assert.equal(SOCIAL.builtLine('Walk Club', 'Addingfoot Trip'), "Walk Club's Group Hall on Addingfoot Trip is finished. Every member can go in from its lot.");
+    assert.equal(SOCIAL.next.length, 3);
+    const feature = src('js/features/group-hall-social-feature.js');
+    assert.match(feature, /if \(mayLead\(mine\.role\)\) \{\n\s+const ul = el\('ul', \{ 'data-hall-next': '' \}\);/);
+    assert.match(feature, /hallBuilt\(row, engine\) \{/);
+  });
+  it('counts the steps beside the percent, says when the next phase opens, and heads its awards as a project\'s', () => {
+    assert.equal(stepCountsText([{ type: 'item', done: true }, { type: 'item', done: false }, { type: 'work', done: false }]), 'items 1/2 · work 0/1');
+    assert.equal(stepCountsText([]), '');
+    assert.equal(HALL_TEXT.opensIn(2, 5), 'Phase 2 opens in 5 minutes.');
+    assert.equal(HALL_TEXT.awardPhase, 'Project Phase Complete!');
+    assert.match(src('js/features/street-jobs-feature.js'), /job\.kind === 'hall' \? \(out\.finalPhase \? HALL_TEXT\.awardDone : HALL_TEXT\.awardPhase\)/);
   });
 });

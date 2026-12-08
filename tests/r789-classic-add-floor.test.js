@@ -19,7 +19,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=8c76460f';
+import { TOWER_CONFIG, TOWER_FLOOR_DIALOG, expandCosts, towerFloorCountText, towerFloorView } from '../public/js/home-tower.js?v=bc4f3e0a';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

@@ -117,7 +117,7 @@ import { hasMasterExploder, machinePartInstallMs, hasMasterAssembler } from './i
 import { INTERIOR, interiorBounds } from './home-decor.js?v=3a5f6d3a';
 import { machineRoomLayout } from './machine-rooms.js?v=79ac8f0c';
 import { housePlace, isHousePlace } from './home-floors.js?v=08a0546d';
-import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=7336e815';
+import { BACK_YARD_OPENING, createBackYardState, homeStreetLayout } from './home-cultivation.js?v=3cfaf6b7';
 
 export const HOME_MACHINES_ID = 'home-machines';
 

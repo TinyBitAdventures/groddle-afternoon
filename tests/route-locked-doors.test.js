@@ -17,9 +17,9 @@ import { join } from 'node:path';
 import { ROUTE_TEXT, isRide, regionWayIn, routeNeeds, subwayRides } from '../public/js/map-routes.js?v=f5efd3c4';
 import { _useStreetGraph, findRoute, keysNow, lockedOnTheWay, reachableStreets, roadsFor, streetGraph } from '../public/js/street-graph.js?v=01046a61';
 import { DOOR_KEYS, DOOR_TEXT, doorKeysHeld } from '../public/js/doors.js?v=b91097e9';
-import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
+import { SUBWAY_STREETS, closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6f50b45c';
 import { PAPERS_BADGE } from '../public/js/subway.js?v=6fb5c2aa';
-import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=b12c5d30';
+import { mapRoutesFeature } from '../public/js/features/map-routes-feature.js?v=8550a93b';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 

@@ -307,6 +307,17 @@ export const HALL_TEXT = Object.freeze({
   over: 'The open house is over.',
   goThere: 'Go there',
   notNow: 'Not now',
+  // hallux #7: the card a group's members get when their hall is finished (ours).
+  builtKicker: 'Your hall is built!',
+  builtLine: (group, street) => `${String(group || '').trim() || 'Your group'}'s Group Hall${street ? ` on ${street}` : ''} is finished. Every member can go in from its lot.`,
+  goIn: 'Go in now',
+  later: 'Later',
+  whatNext: 'What next:',
+  next: Object.freeze([
+    "Decorate the Hall Room: press Decorate in the hall's bar.",
+    'Open house: let everyone in for an hour.',
+    "Plant a Community Garden: start it from the hall street's project board.",
+  ]),
   // Go to my hall (ours; inc_transit.js:561's ferry was never written).
   goHall: 'Go to my hall',
   goHallTip: (name) => `Teleport to ${String(name || '').trim() || 'your group'}'s hall`,

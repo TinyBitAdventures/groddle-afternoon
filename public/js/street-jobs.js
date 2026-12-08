@@ -439,6 +439,18 @@ export function percentCompleteText(perc) {
   return `${p !== 0 && p !== 1 ? (p * 100).toFixed(1) : p * 100}% complete`;
 }
 
+/**
+ * hallux: "items 3/12 · work 0/6": the steps done of each kind, beside the cost-weighted percent (a
+ * bucket of cheap items moves the percent little, so a count says what was done). '' with no steps.
+ */
+export function stepCountsText(reqs) {
+  const part = (type, word) => {
+    const rows = (reqs || []).filter((r) => r.type === type);
+    return rows.length ? `${word} ${rows.filter((r) => r.done).length}/${rows.length}` : '';
+  };
+  return [part('item', 'items'), part('work', 'work')].filter(Boolean).join(' · ');
+}
+
 /** quest.js getCurrentReqGroup: the lowest group in the bucket not yet complete. */
 export function currentReqGroup(reqs, bucket) {
   const groups = [...new Set(reqs.filter((r) => r.bucket === bucket).map((r) => r.group))].sort((a, b) => a - b);

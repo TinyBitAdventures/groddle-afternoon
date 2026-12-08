@@ -11,7 +11,7 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=e1a110d6';
+import { phaseBaseCost } from './street-jobs.js?v=6f50b45c';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=2b09fa25';
 import { hallUpgradeJobs } from './group-hall-upgrades.js?v=a02c4274';
@@ -122,6 +122,10 @@ export const HALL_TEXT = Object.freeze({
   // hallux #9: the lot while a group builds it (ours): the bubble and the sign name the group.
   beingBuilt: (group, pct) => `Being built by ${group}: ${pct}%`,
   buildingName: (group) => `${group}'s Group Hall (being built)`,
+  // hallux: the next phase's wait in the hall box, and the hall's awards' headings (ours).
+  opensIn: (phase, m) => `Phase ${phase} opens in ${m} minute${m === 1 ? '' : 's'}.`,
+  awardPhase: 'Project Phase Complete!',
+  awardDone: 'Group Hall Built!',
   // hallux #6: the claim's last half hour, on the lot for everyone (ours).
   minutesLeft: (m) => `${m} minute${m === 1 ? '' : 's'} left!`,
 });

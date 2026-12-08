@@ -120,14 +120,16 @@ import {
   overallShare,
   phaseBaseCost,
   percentCompleteText,
+  stepCountsText,
   jobRewardsText,
-} from '../street-jobs.js?v=e1a110d6';
+} from '../street-jobs.js?v=6f50b45c';
 import { gateTerms } from '../subway.js?v=6fb5c2aa';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=98c3d0a5';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=01046a61';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=d2548a37';
+import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=ae71135a';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
@@ -158,7 +160,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=a8fd4cf5';
+} from '../street-jobs-mp.js?v=f062b869';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=294f679c';
@@ -176,8 +178,8 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=f5efd3c4';
 import { TELEPORTERS } from '../hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=ffd3ec3e';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=873f8807';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=58ff9e37';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=68b9570c';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=91f7d262';
@@ -1123,6 +1125,64 @@ function tickLot(engine, now) {
     engine.setData?.('streetJobLotLabel', label);
   }
   if (lot.stage) syncLotStage(engine, head.jobId);
+}
+
+/**
+ * hallux #7: "Finish Up and Party On": a hall finished while you stand on its street throws a short
+ * party over its lot (three confetti bursts, new-ur-party.js's bits). Ours: Glitch's phase was named
+ * for a party the archive does not hold.
+ */
+let lotParty = [];
+function partyOnLot(engine) {
+  const PIXI = engine?.PIXI;
+  const fx = engine?.fxLayer || engine?.entityLayer;
+  if (!PIXI?.Container || !fx || !lot) return;
+  const now = Date.now();
+  for (let i = 0; i < 3; i++) {
+    const layer = new PIXI.Container();
+    layer.label = 'group-hall-lot-party';
+    layer.eventMode = 'none';
+    layer.x = lot.x + (i - 1) * 90;
+    layer.y = lot.sign.y - LOT_ART.sign.h;
+    const bits = burstBits(['mix', 'shiny', 'mix'][i] || 'mix').map((bit) => {
+      const g = new PIXI.Graphics();
+      g.rect(-bit.w / 2, -bit.h / 2, bit.w, bit.h).fill(bit.colour);
+      layer.addChild(g);
+      return { g, bit };
+    });
+    layer.visible = false;
+    fx.addChild(layer);
+    lotParty.push({ layer, bits, at: now + i * 450 });
+  }
+  engine.setData?.('streetJobLotParty', String(now));
+  engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.5 });
+}
+
+function tickLotParty(now = Date.now()) {
+  if (!lotParty.length) return;
+  lotParty = lotParty.filter((b) => {
+    const t = (now - b.at) / 1000;
+    if (b.layer.destroyed || t * 1000 > NEW_UR_PARTY.burstMs) {
+      if (!b.layer.destroyed) b.layer.destroy({ children: true });
+      return false;
+    }
+    if (t < 0) return true;
+    b.layer.visible = true;
+    const fade = Math.min(1, Math.max(0, (NEW_UR_PARTY.burstMs / 1000 - t) / 0.6));
+    for (const { g, bit } of b.bits) {
+      const p = bitAt(bit, t);
+      g.x = p.x;
+      g.y = p.y;
+      g.rotation = bit.spin * t;
+      g.alpha = fade;
+    }
+    return true;
+  });
+}
+
+function clearLotParty() {
+  for (const b of lotParty) if (!b.layer.destroyed) b.layer.destroy({ children: true });
+  lotParty = [];
 }
 
 /** The build's progress over all its phases (0 to 1): the phases done and the share of this one (jobPerc). */
@@ -2288,7 +2348,9 @@ function renderPanel(engine) {
   phaseEncy.replaceChildren(...(phaseLink ? [phaseLink] : []));
   phaseEncy.hidden = !phaseLink;
   q('[data-sj-bar]').style.width = `${Math.round(perc * 1000) / 10}%`;
-  q('[data-sj-perc]').textContent = percentCompleteText(perc);
+  // hallux: a hall's steps counted beside its percent (cost-weighted, it moves little for cheap items).
+  const counts = job.kind === 'hall' && status.status !== 'done' ? stepCountsText(reqs) : '';
+  q('[data-sj-perc]').textContent = counts ? `${percentCompleteText(perc)} · ${counts}` : percentCompleteText(perc);
 
   const list = q('[data-sj-reqs]');
   list.replaceChildren();
@@ -2515,6 +2577,8 @@ function renderHall(engine, box, jobId, job, hall, status) {
     box.append(el('p', {}, `${HALL_TEXT.claimedBy(hall.group?.name || 'a group')}${hall.by?.name ? ` (${hall.by.name})` : ''}.`));
     const clock = hallClock(hall);
     if (clock) box.append(el('p', { dataset: { sjHallClock: '' } }, clock));
+    // hallux: the next phase's wait, at the top where it is seen (the status line sits under every step).
+    if (status.status === 'delayed' && status.until) box.append(el('p', { dataset: { sjHallOpens: '' } }, HALL_TEXT.opensIn(status.phase + 1, Math.max(1, Math.ceil((status.until - Date.now()) / 60000)))));
     return;
   }
   // #502: your own claim says it is waiting, and a refusal or the street's silence is said here, not only in a toast.
@@ -2857,7 +2921,15 @@ function createMp(engine, client) {
     if (job?.kind === 'hall' && msg.hall?.group?.name) {
       const row = state.jobs[jobId];
       if (row) row.hall = { ...(row.hall || {}), claimed: true, owned: true, group: { id: n0(msg.hall.group.id), name: String(msg.hall.group.name).slice(0, 40) } };
-      if (job.connecting.includes(engine.streetTsid)) engine.toast((hallStreetOpen(jobId) ? HALL_TEXT.builtOpen : HALL_TEXT.built)(String(msg.hall.group.name).slice(0, 40), hallStreetName(jobId)), 5000);
+      // hallux #7: the group's members get their own card (Go in now; the administrator a What next list),
+      // everyone on the street sees the party over the lot, and anyone else hears whose hall it is.
+      const group = { id: n0(msg.hall.group.id), name: String(msg.hall.group.name).slice(0, 40) };
+      const mine = engine.query?.('hallBuilt', { job: jobId, group }, engine) === true;
+      if (job.connecting.includes(engine.streetTsid)) {
+        if (lotStreet) syncLot(engine);
+        partyOnLot(engine);
+        if (!mine) engine.toast((hallStreetOpen(jobId) ? HALL_TEXT.builtOpen : HALL_TEXT.built)(group.name, hallStreetName(jobId)), 5000);
+      }
     }
     drawBarricades(engine);
     refresh();
@@ -3290,7 +3362,9 @@ function mpPhaseAward(engine, jobId, out, paid, paidPerformance, note) {
       response: 'OK',
     });
   }
-  engine.award({ kind: 'quest', title, body: '', subtitle: bits.join(' · '), iconUrl: BOARD_ART, steps, primaryLabel: 'OK' });
+  // hallux: a hall's award is a project's, not a quest's ("Quest Complete!" over a building phase).
+  const kicker = job.kind === 'hall' ? (out.finalPhase ? HALL_TEXT.awardDone : HALL_TEXT.awardPhase) : undefined;
+  engine.award({ kind: 'quest', ...(kicker ? { kicker } : {}), title, body: '', subtitle: bits.join(' · '), iconUrl: BOARD_ART, steps, primaryLabel: 'OK' });
   lastResult = `${jobId}:phase${out.index + 1}${out.finalPhase ? ':done' : ''}`;
   engine.pushActivity({ base: `Project phase complete: ${job.title}`, effects: { xp: paid.xp + paidPerformance.xp } });
   engine.playSound('COMPLETE_QUEST_REQUIREMENT', { volume: 0.6 });
@@ -4185,6 +4259,7 @@ export const streetJobsFeature = {
   },
 
   onStreetClear(engine) {
+    clearLotParty();
     generation += 1;
     if (work) stopWork(engine, LEFT_TEXT, null, { quiet: true });
     if (panel) panel.hidden = true;
@@ -4232,6 +4307,7 @@ export const streetJobsFeature = {
     // Gap 4: the bubbles each frame (the countdown and the flip); the QA data every 5 s.
     tickIndicators(engine, Date.now());
     tickLot(engine, Date.now());
+    tickLotParty();
     const giving = board || giver;
     if (giving && now - (giving.platedAt || 0) > 5000) {
       giving.platedAt = now;
