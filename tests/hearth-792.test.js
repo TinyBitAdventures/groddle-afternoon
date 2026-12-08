@@ -56,7 +56,7 @@ describe('#792 a Fireplace holds things on its hearth as well as its mantel', ()
     for (const id of ['395', '715', '721']) assert.equal(ups[id].itemLines, undefined, id);
   });
 
-  it('a stack let go over the firebox lands on the hearth, over the mantel on the mantel, beside it on the floor', () => {
+  it('a stack let go over the firebox lands on the hearth, over the mantel on the mantel, beside it on the ledge (#1095)', () => {
     const { st, piece } = fireplace();
     const mantel = piece.y - surfaceHeight('furniture_fireplace');
     // Plain hearth: plat 5 over a stage bottom 24 px under the art (foot -24) is 29 up the art.
@@ -64,7 +64,9 @@ describe('#792 a Fireplace holds things on its hearth as well as its mantel', ()
     const hearth = piece.y - 29;
     assert.deepEqual(stackSurfaceAt(st, 600, FLOOR - 60), { x: 600, y: hearth, on: piece.id }, 'in the firebox');
     assert.deepEqual(stackSurfaceAt(st, 600, mantel - 10), { x: 600, y: mantel, on: piece.id }, 'over the mantel');
-    assert.deepEqual(stackSurfaceAt(st, 600 + 50, FLOOR - 60), { x: 650, y: FLOOR, on: null }, 'past the hearth, under the mantel');
+    // #1095: past the firebox, the drawn stone ledge (11 up the art, hearth-ledges-data.js); past the ledge, the floor.
+    assert.deepEqual(stackSurfaceAt(st, 600 + 50, FLOOR - 60), { x: 650, y: piece.y - 11, on: piece.id }, 'past the hearth, on the ledge');
+    assert.deepEqual(stackSurfaceAt(st, 600 + 90, FLOOR - 60), { x: 690, y: FLOOR, on: null }, 'past the ledge');
   });
 
   it('the Solid Stone Fireplace (413) and a piece facing left use their own hearth ends', () => {
@@ -77,7 +79,7 @@ describe('#792 a Fireplace holds things on its hearth as well as its mantel', ()
     assert.equal(stackSurfaceAt(st, 571, FLOOR - 50).y, piece.y - 20);
     piece.facingRight = false;
     assert.deepEqual(restLines(piece)[1], { top: piece.y - 20, left: 574, right: 630 });
-    assert.equal(stackSurfaceAt(st, 571, FLOOR - 50).y, FLOOR, 'mirrored: x 571 is past the hearth');
+    assert.equal(stackSurfaceAt(st, 571, FLOOR - 50).y, piece.y - 15, 'mirrored: x 571 is past the hearth, on the ledge (#1095)');
     assert.equal(stackSurfaceAt(st, 629, FLOOR - 50).y, piece.y - 20);
   });
 

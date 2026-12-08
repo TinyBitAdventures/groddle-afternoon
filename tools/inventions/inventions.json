@@ -10975,6 +10975,29 @@
    "rows": []
   },
   {
+   "id": "hearth-ledge-surface",
+   "title": "A Fireplace's drawn stone hearth ledge holds things, beside and in front of the firebox",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "hearthLedgeLines, restLines"
+    },
+    {
+     "file": "tools/hearth-ledges/build.mjs",
+     "symbol": "measureLedge, LEDGE_STYLES"
+    },
+    {
+     "file": "public/js/hearth-ledges-data.js",
+     "symbol": "HEARTH_LEDGES"
+    }
+   ],
+   "why": "Glitch gave a Fireplace two item plats only, the mantel and the firebox floor (items/furniture_fireplace.js 387; items/catalog_furniture.js add_furniture_16, e.g. Rustic 269: y -5 x -21..14), so a gift box let go over the stone slab beside the firebox fell to the floor (#1095, a repeat of #792). Ours: the plain Fireplace, Rustic, Solid Stone, Cozy Country Oven and Modern draw a ledge wider than the body, and each holds things on a line across it, measured on the @3x art (the middle row of the ledge's top face, where the piece widens; tools/hearth-ledges/build.mjs --check). Players still walk through it.",
+   "ruling": "Austin 2026-12-08 (#1095): \"Yes, on all five\"",
+   "rows": []
+  },
+  {
    "id": "arrival-line-follows-clock",
    "title": "The Activity line a load leaves follows the Groddle clock and the place: \"A new morning|afternoon|evening|night begins in|on <place>\"",
    "kind": "content",
