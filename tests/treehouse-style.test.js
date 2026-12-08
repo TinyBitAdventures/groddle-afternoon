@@ -48,10 +48,10 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=ecb95466');
-const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=e301762e');
-const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=56ada371');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=86fb7592');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=2b19d5a3');
+const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=e0dd1e90');
+const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=69a393de');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=74413f1b');
 
 /** Every block's street JSON as built (two or more once more blocks are built: nothing here is the 1100's alone). */
 const STREETS = TREEHOUSE_BLOCKS.map((b) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${b.tsid}.json`), 'utf8')));

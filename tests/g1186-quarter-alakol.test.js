@@ -39,13 +39,13 @@ import {
   quarterStreet,
 } from '../public/js/quarter.js?v=0a6828f8';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=f0863f8c';
-import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=45b5462b';
+import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=6f711252';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=942ff929';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=df231b13';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=6a92082d';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=14873094';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

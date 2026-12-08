@@ -20,10 +20,10 @@ import {
 } from '../public/js/home-layout.js?v=e6292ed4';
 import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=c10b7722';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=0cd392dd';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=6b30e224';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=952e676a';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=1daccbb9';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=6b30e224';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=952e676a';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
@@ -404,7 +404,7 @@ describe('the game sends it (features/profiles-feature.js and the tags)', () => 
     assert.match(homes, /sky\.homeLayoutSky = style\.sky;/);
     assert.match(homes, /field\.homeLayoutFills = /);
     assert.match(homes, /soilFill\.homeLayoutFills = /);
-    assert.match(homes, /house\.homeLayout = \{ k: 'house', s: h\.chassis \};/);
+    assert.match(homes, /house\.homeLayout = \{ k: 'house', s: houseLayoutStyle\(h\) \};/);
     assert.match(homes, /target\.sprite\.homeLayout = \{ k: 'cultivation', i: item\.protoClass \};/);
     assert.match(homes, /board\.label\.homeLayoutText = 'way_out';/);
     const tower = read('public/js/features/home-tower-feature.js');
