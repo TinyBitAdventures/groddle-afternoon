@@ -2960,7 +2960,7 @@
       "landing/phone-street.webp": "6291b652",
       "play/whats-new-all.json": "1ce7c098",
       "play/whats-new.json": "1d77ad54",
-      "restoration/gaps.json": "b7b07821",
+      "restoration/gaps.json": "201fe0c2",
       "restoration/made.json": "0e6de8df",
     },
   };

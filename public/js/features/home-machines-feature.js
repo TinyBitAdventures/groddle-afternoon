@@ -112,7 +112,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=37f825d6';
+} from '../home-machines.js?v=bb94d0f5';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=c111907e';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=576c5206';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=ebca594e';
@@ -123,12 +123,12 @@ import { RECIPE_CATALOG } from '../making.js?v=23152d32';
 import { getSkillCatalog } from '../content-catalogs.js?v=ae71135a';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=7336e815';
 import { lookOf, poseOf } from './realtime-feature.js?v=077f01e2';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=870e604e';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=ab5c609b';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createSheetLoader } from '../sprite-sheets.js?v=68263bd4';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=e5629cfd';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=fa4d9895';
 import { payAltarBonus } from './machine-rooms-feature.js?v=119a4f60';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
