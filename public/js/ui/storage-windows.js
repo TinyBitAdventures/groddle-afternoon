@@ -271,7 +271,10 @@ export function openCabinetWindow(opts) {
   const body = el('div', { class: 'hst-body' });
   if (art) {
     const a = el('div', { class: 'hst-art' });
-    a.append(el('img', { src: art, alt: '' }));
+    const img = el('img', { src: art, alt: '' });
+    a.append(img);
+    // I394: a styled cabinet whose SWF looped (the Spaceship lockers) plays it here too (js/furniture-anim.js).
+    opts.onArt?.(img);
     body.append(a);
   }
   const wrap = el('div', { class: 'hst-grid-wrap' });

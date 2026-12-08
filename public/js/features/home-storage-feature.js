@@ -50,6 +50,7 @@ import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefus
 import { copyNote } from '../copy-picks.js?v=50d0ddc8';
 import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=4f5a8662';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
+import { animateStyleImg } from '../furniture-anim-img.js?v=b9975d23';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=9dcb853b';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
@@ -57,7 +58,7 @@ import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolC
 import { draggedStack, takeDragged } from '../drag-stack.js?v=edbb49c8';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
 import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=babb1838';
-import { homesFeature } from './homes-feature.js?v=7b10449a';
+import { homesFeature } from './homes-feature.js?v=e737b3d9';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -115,7 +116,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=97065c79';
+} from '../ui/storage-windows.js?v=35a4291d';
 import { sdbHoverLabel } from '../enter-chooser.js?v=05e46728';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
@@ -642,6 +643,7 @@ function openCabinet(engine, uid, { owner = 0 } = {}) {
     sub: owner ? `${possessive(visit?.name || 'Someone')} ${visit?.apartment ? 'apartment' : visit?.treehouse ? 'treehouse' : 'house'}` : T.slots(d.capacity),
     // The styled frame, as the title names it (CabinetDialog.as 276 draws the cabinet's own swf_url).
     art: pieceArt(row.classTsid, row.upgradeId)?.path || '',
+    onArt: (img) => animateStyleImg(img, row.classTsid, row.upgradeId),
     cols: d.cols,
     rowsDisplay: d.rowsDisplay,
     slots,

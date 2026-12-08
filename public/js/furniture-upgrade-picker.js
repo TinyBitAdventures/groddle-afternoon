@@ -26,6 +26,7 @@
  */
 
 import { listHasPaid, listUpgrades, purseText, saveButtonText, UPGRADE_TEXT } from './furniture-upgrades.js?v=60575d2a';
+import { animateStyleImg } from './furniture-anim-img.js?v=b9975d23';
 
 /** The in-place column's width (FurnUpgradeDialog.as 643-646: 572 - 250 - 10 - 20). */
 export const DOCK_W = 292;
@@ -245,8 +246,9 @@ function render() {
     el('h3', { text: UPGRADE_TEXT.title }),
     el('button', { type: 'button', class: 'fu-close', 'aria-label': 'Close', text: '×', onclick: () => closeUpgradePicker(true) }),
   ]);
+  const previewImg = el('img', { ...artImgAttrs(chosen ? artPath(chosen) : current.baseArt || '', 2), alt: '' });
   const preview = el('div', { class: 'fu-prev' }, [
-    el('div', { class: 'fu-box' }, [el('img', { ...artImgAttrs(chosen ? artPath(chosen) : current.baseArt || '', 2), alt: '' })]),
+    el('div', { class: 'fu-box' }, [previewImg]),
     el('strong', { text: chosen?.label || current.baseLabel }),
   ]);
   const grid = el('div', { class: 'fu-grid' }, current.options.map((option) => el('button', {
@@ -274,4 +276,6 @@ function render() {
   root.replaceChildren(header, chosenName, el('div', { class: 'fu-main' }, [preview, grid]), footer);
   if (scrolled) grid.scrollTop = scrolled;
   placeUpgradePicker();
+  // I394: an animated style plays its loop in the preview, as in the room (the still under reduced motion).
+  if (chosen?.id) animateStyleImg(previewImg, current.piece?.classTsid, chosen.id);
 }
