@@ -161,6 +161,8 @@ import { sharedStreet } from '../shared-street.js?v=1d09f273';
 
 export const POTIONS_FEATURE_ID = 'potions';
 const LOVE = 'feeling_called_love';
+/** catalog_buffs.js 712: duration 60. */
+const LOVE_MS = 60_000;
 const CRAZY = 'crazy_coin_collector';
 const TREE_DEATH = 'tree-death';
 const RUG_SYNC_MS = 400;
@@ -220,6 +222,9 @@ let mpc = null; // the realtime client, once multiplayer
 let pourAsk = null; // { classTsid, copy, at, tsid }: a pour the server was asked about
 const remoteScales = new Map(); // player id -> { scale, until }: a cloud another player touched
 const remoteLetters = new Map(); // player id -> { letter, view }
+/** Online Feeling Called Love (realtime love.go): the others' hearts, and the end this page last told the server. */
+const remoteHearts = new Map(); // player id -> { view, retryAt }
+let loveSent = 0; // ms timestamp the server was told our buff ends (0: none)
 
 function ensureMp(engine) {
   if (mpc) return mpc;
@@ -241,10 +246,136 @@ function attachMp(engine, c) {
   c.on?.('msg:potion_gone', (m) => onPotionGone(engine, m));
   c.on?.('msg:potion_touched', (m) => onRemoteTouch(m));
   c.on?.('msg:potion_letter', (m) => onLetter(engine, m));
-  c.on?.('left', (p) => dropRemoteLetter(Number(p?.id)));
+  c.on?.('left', (p) => {
+    const id = Number(p?.id);
+    dropRemoteLetter(id);
+    if (remoteHearts.has(id)) {
+      dropRemoteHeart(id);
+      publish(engine);
+    }
+  });
+  c.on?.('msg:love_got', (m) => onLoveGot(engine, m));
+  c.on?.('msg:love_gave', (m) => onLoveGave(engine, m));
+  c.on?.('msg:love', (m) => onRemoteLove(engine, m));
+  c.on?.('msg:love_state', (m) => onLoveState(engine, m));
   c.on?.('state', ({ state } = {}) => {
     if (state !== 'online') pourAsk = null;
+    // Every connect: our buff as it stands (ms 0 for none), which also says this page shows love frames.
+    else tellLove(engine, false);
   });
+  if (c.state === 'online') tellLove(engine, false);
+}
+
+/* ------------------------------------------------------------------ */
+/* Online: Feeling Called Love passes between players (love.go)         */
+/* ------------------------------------------------------------------ */
+
+/** The ms left on our Feeling Called Love (0 none). */
+function loveLeftMs(engine) {
+  if (!engine?.hasBuff?.(LOVE)) return 0;
+  const end = Number(engine.buffRow?.(LOVE)?.expiresAt);
+  return Number.isFinite(end) ? Math.max(0, end - now()) : 0;
+}
+
+/**
+ * Tells the server our buff (love_set): `fresh` for a new quaff or munch (the 2 s before it can
+ * pass start again, on_apply), else as it stands (a connect). The server decides the touches.
+ */
+function tellLove(engine, fresh) {
+  const c = mpc;
+  if (!c || !engine) return;
+  const ms = loveLeftMs(engine);
+  loveSent = ms > 0 ? now() + ms : 0;
+  if (c.state !== 'online') return;
+  c.send('love_set', fresh && ms > 0 ? { ms, fresh: true } : { ms });
+}
+
+/** buffs_transfer_love on the receiver: the buff with the giver's time left, and its on_apply. */
+function onLoveGot(engine, m) {
+  const ms = Math.min(LOVE_MS, Math.max(0, Math.round(Number(m?.ms) || 0)));
+  if (!engine || !(ms > 0)) return;
+  loveOn(engine, ms);
+  loveSent = now() + ms;
+  last = `love:got:${Number(m.from) || 0}`;
+  engine.save?.();
+  publish(engine);
+}
+
+/** buffs_transfer_love on the giver: the buff went to whoever we touched (to 0: it went while we were away). */
+function onLoveGave(engine, m) {
+  if (!engine) return;
+  loveSent = 0;
+  if (engine.hasBuff(LOVE)) engine.removeBuff(LOVE);
+  last = `love:gave:${Number(m?.to) || 0}`;
+  engine.refreshPack?.();
+  engine.save?.();
+  publish(engine);
+}
+
+/** announce_add_indicator / announce_remove_indicator to the location: another player's heart. */
+function onRemoteLove(engine, m) {
+  const id = Number(m?.id);
+  if (!(id > 0) || id === myId()) return;
+  if (m.on) {
+    if (!remoteHearts.has(id)) remoteHearts.set(id, { view: null, retryAt: 0 });
+  } else dropRemoteHeart(id);
+  publish(engine);
+}
+
+/** Arriving on a street: whose hearts show there (R31: the street the server knows us on). */
+function onLoveState(engine, m) {
+  if (!engine || !m || m.street !== sharedStreet(engine)) return;
+  for (const row of Array.isArray(m.hearts) ? m.hearts : []) onRemoteLove(engine, { id: row?.id, on: true });
+  publish(engine);
+}
+
+function dropRemoteHeart(id) {
+  const row = remoteHearts.get(id);
+  row?.view?.stop?.();
+  remoteHearts.delete(id);
+}
+
+function clearRemoteHearts() {
+  for (const id of [...remoteHearts.keys()]) dropRemoteHeart(id);
+}
+
+/** Each heart over its Glitch while they are drawn here (the remote twin of syncHeart). */
+function tickRemoteHearts(engine) {
+  for (const [id, row] of remoteHearts) {
+    const root = remoteRoot(id);
+    if (!root) {
+      row.view?.stop?.();
+      row.view = null;
+      continue;
+    }
+    if (row.view || now() < row.retryAt) continue;
+    const layer = engine.fxLayer || engine.entityLayer;
+    if (!layer || !engine.PIXI) continue;
+    const view = playSheetOverlay(engine.PIXI, LOVE_HEART.key, {
+      layer,
+      at: () => {
+        const r = remoteRoot(id);
+        return r ? { x: r.x, y: r.y + LOVE_HEART.dy * (remoteScaleOf(id) || 1) } : { x: 0, y: 0 };
+      },
+      durationMs: Infinity,
+      zIndex: 950,
+    });
+    row.view = view;
+    view?.done?.then(() => {
+      if (row.view !== view || view.stopped) return;
+      row.view = null;
+      row.retryAt = now() + 500;
+    });
+  }
+}
+
+/** Our buff ended here before the server's minute (removed, or the page's clock): the server hears it. */
+function tickLove(engine) {
+  if (loveSent && !engine.hasBuff(LOVE)) {
+    loveSent = 0;
+    if (mpc?.state === 'online') mpc.send('love_set', { ms: 0 });
+  }
+  if (remoteHearts.size) tickRemoteHearts(engine);
 }
 
 const myId = () => Number(mpc?.me?.id) || 0;
@@ -469,6 +600,9 @@ function publish(engine) {
   engine.setData('potionLast', last);
   engine.setData('potionUses', Object.entries(usesView(engine)).map(([k, v]) => `${k}:${v}`).join(','));
   engine.setData('potionItems', items.filter((i) => i.tsid === engine.streetTsid).map((i) => i.classTsid).join(','));
+  // QA (two players): whose hearts this page shows, and whether the server was told we have one.
+  engine.setData('potionLoveHearts', [...remoteHearts.keys()].join(','));
+  engine.setData('potionLoveSent', loveSent ? 'on' : '');
   const phys = physicsOf(effects, now());
   engine.setData('potionScale', String(phys.scale));
   engine.setData('potionGravity', String(phys.gravity));
@@ -777,9 +911,20 @@ function complete(engine) {
 }
 
 function applyLove(engine) {
+  loveOn(engine, 0);
+  // Online the server holds it and passes it on a touch (love.go); solo it is the page's alone.
+  if (ensureMp(engine)) tellLove(engine, true);
+}
+
+/** buffs_apply('feeling_called_love'), with `ms` left when it came from another player (buffs_alter_time). */
+function loveOn(engine, ms) {
   // buffs_apply restarts a running buff; on_apply adds 10% of max mood.
   if (engine.hasBuff(LOVE)) engine.removeBuff(LOVE);
   engine.applyBuff(LOVE);
+  if (ms > 0) {
+    const row = engine.buffRow?.(LOVE);
+    if (row) row.expiresAt = now() + ms;
+  }
   const pc = engine.pc;
   // catalog_buffs.js 719: on_apply is metabolics_add_mood, nothing while dead (inc_metabolics.js 79-86).
   const gained = Math.round(gainMetabolic(pc, 'mood', loveMood(moodMax(pc))));
@@ -1540,6 +1685,7 @@ export const potionsFeature = {
     // #758: the street's items are the server's; it sends the next street's (potion_state).
     items = items.filter((i) => !i.sid);
     clearRemote();
+    clearRemoteHearts();
     // alphabet_sauce.js onPlayerExit: a sauce still on the street you leave takes your letter away.
     if (letter && sauces.some((i) => i.tsid === engine.streetTsid)) letter = null;
     stopLetter();
@@ -1568,6 +1714,7 @@ export const potionsFeature = {
     tickSauces(engine, t);
     applyScale(engine, t);
     syncHeart(engine);
+    if (mpc) tickLove(engine);
     if (t - lastRugSync >= RUG_SYNC_MS) {
       lastRugSync = t;
       syncRugs(engine);
@@ -1729,7 +1876,7 @@ export const potionsFeature = {
 
   /** Tests. */
   _state() {
-    return { uses: usesView(lastEngine), favorGiant: giantOf(lastEngine, null) || favorGiant, daily, items: items.map((i) => ({ ...i })), effects: { ...effects }, pending: pending ? pending.classTsid : null, last, rugs: rugTargets.length, sauces: sauces.map((i) => ({ ...i })), letter };
+    return { uses: usesView(lastEngine), favorGiant: giantOf(lastEngine, null) || favorGiant, daily, items: items.map((i) => ({ ...i })), effects: { ...effects }, pending: pending ? pending.classTsid : null, last, rugs: rugTargets.length, sauces: sauces.map((i) => ({ ...i })), letter, hearts: [...remoteHearts.keys()] };
   },
   _complete(engine) {
     if (pending) complete(engine);
@@ -1749,6 +1896,8 @@ export const potionsFeature = {
     pourAsk = null;
     mpc = null;
     clearRemote();
+    clearRemoteHearts();
+    loveSent = 0;
     sauces = [];
     letter = null;
     stopLetter();
