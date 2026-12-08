@@ -276,3 +276,12 @@ describe('the shop window keeps its count after a buy (re-walk)', () => {
     assert.match(f, /if \(storeWin && storeWin\.uid === b\.uid\) storeWin\.handle\?\.update\?\.\(\{ count: b\.stock \}\);/);
   });
 });
+
+describe('the hall windows open over the People window (re-walk)', () => {
+  it('.hx-win stands above .sw-shade', () => {
+    const z = (css, sel) => Number(css.match(new RegExp(`\\${sel} \\{[^}]*z-index: calc\\(var\\(--z-dialog\\) \\+ (\\d+)\\)`))?.[1]);
+    const hx = z(src('js/features/hall-extras-feature.js'), '.hx-win');
+    const sw = z(src('js/ui/social-window.js'), '.sw-shade');
+    assert.ok(hx > sw, `${hx} > ${sw}`);
+  });
+});

@@ -206,7 +206,8 @@ function wantCrests(engine, ids, then = null) {
 /* ------------------------------------------------------------------ */
 
 const CSS = `
-.hx-win { position: fixed; z-index: var(--z-dialog); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
+/* hallux re-walk: over the People window it opens from (js/ui/social-window.js .sw-shade, z-dialog + 4). */
+.hx-win { position: fixed; z-index: calc(var(--z-dialog) + 6); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
   max-height: calc(100vh - max(140px, 17vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
 .hx-win h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); display: flex; align-items: center; gap: var(--sp-3); }
