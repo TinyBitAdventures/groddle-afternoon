@@ -113,7 +113,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     const v = r.viewBefore;
     assert.equal(v.ada.body.job, '692');
     assert.equal(v.ada.body.member, true);
-    assert.deepEqual(v.ada.body.decor, { placed: [], storage: { hall_furniture_banner: 1, hall_furniture_bench: 1, hall_furniture_coat_stand: 1, hall_furniture_lectern: 1, hall_furniture_plinth: 1, hall_furniture_table: 1 } }, 'a new hall room keeps one of each piece of hall furniture');
+    assert.deepEqual(v.ada.body.decor, { placed: [], storage: { hall_furniture_banner: 1, hall_furniture_bench: 1, hall_furniture_coat_stand: 1, hall_furniture_lectern: 1, hall_furniture_plinth: 1, hall_furniture_table: 1 }, fresh: true }, 'a new hall room keeps one of each piece of hall furniture, marked fresh (the game stands them out)');
     assert.equal(v.ada.body.cabinet.length, 32);
     assert.equal(v.ada.body.boxes.length, 4);
     assert.equal(v.bea.body.decorate, false);
@@ -212,6 +212,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.stockMember.body.status, 'settled');
     assert.equal(r.stockTool.body.why, 'tool');
     assert.equal(r.stockFurniture.body.why, 'cant');
+    assert.equal(r.stockEmblem.body.why, 'no_sale', 'GSJS sells no no_vendor class (inc_stores.js:497)');
     assert.equal(r.stockShort.body.why, 'short');
     assert.deepEqual([r.stock.body.n, r.stock.body.stock], [10, 10]);
     assert.equal(r.stockAgain.body.again, true);
@@ -257,8 +258,9 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.upgradeRefused.status, 409);
     assert.equal(r.upgradeRefused.body.text, "Your group has to finish the hall's last project first.");
     assert.equal(r.upgradeOffline.status, 503);
+    assert.match(r.upgradeUnknown.body.text, /^That upgrade isn't on this hall's board yet/);
     assert.deepEqual(r.upgradeCalls[0], { call: 'hall_up_start', body: { job: '692', key: 'garden', group: r.upgradeCalls[0].body.group, by: 'Zz Cy' } });
-    assert.equal(r.upgradeCalls.length, 3, 'the member and the bad key never reach the server');
+    assert.equal(r.upgradeCalls.length, 4, 'the member and the bad key never reach the server');
   });
 
   it('anyone buys through the realtime server: the price shown, what they can afford, cut to the stock', () => {

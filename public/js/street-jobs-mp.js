@@ -11,7 +11,7 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=e1a110d6';
+import { phaseBaseCost } from './street-jobs.js?v=64a90119';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=404a4c1d';
 import { hallUpgradeJobs } from './group-hall-upgrades.js?v=411a2cef';
@@ -111,6 +111,9 @@ export const HALL_TEXT = Object.freeze({
   built: (group, street) => `${group} owns the Group Hall${street ? ` on ${street}` : ''}! Its street will open in a later update.`, // ours
   // G1312: a hall whose street is built (group-hall-lot.js hallStreetOpen). Ours.
   openStreet: 'Its members can go in from the lot.',
+  aboutGroup: (group) => `About ${group} (Groups)`,
+  // hallux idea: the open house's time left, on the lot's sign.
+  openHouseLeft: (min) => `Open house: everyone may go in for ${min} more ${min === 1 ? 'minute' : 'minutes'}`,
   builtOpen: (group, street) => `${group} owns the Group Hall on ${street}! Its members can go in from the lot.`,
   finishedOpen: (group, street) => `The Group Hall belongs to ${group} now. Its members can go in from its lot on ${street}.`,
   // G1301: the finish dialog's page about the hall (ours).
@@ -119,7 +122,81 @@ export const HALL_TEXT = Object.freeze({
   yourClaim: 'Claiming this hall for your group... the street is checking with the ledger.',
   // #502: no answer before the wait ran out (ours).
   noAnswer: "The street didn't answer your claim. Try again in a moment.",
+  // hallux #9: the lot while a group builds it (ours): the bubble and the sign name the group.
+  beingBuilt: (group, pct) => `Being built by ${group}: ${pct}%`,
+  buildingName: (group) => `${group}'s Group Hall (being built)`,
+  // hallux: the next phase's wait in the hall box, and the hall's awards' headings (ours).
+  opensIn: (phase, m) => `Phase ${phase} opens in ${m} minute${m === 1 ? '' : 's'}.`,
+  awardPhase: 'Project Phase Complete!',
+  awardDone: 'Group Hall Built!',
+  // hallux #6: the claim's last half hour, on the lot for everyone (ours).
+  minutesLeft: (m) => `${m} minute${m === 1 ? '' : 's'} left!`,
 });
+
+/**
+ * hallux (the claim window, findings #5 and the phase 2 warning): what a claim gets, its clock, what
+ * phase 2 asks, and the skills the tool work needs, each marked when nobody in the group who is online
+ * knows it. Ours.
+ */
+export const HALL_CLAIM_TEXT = Object.freeze({
+  get: "What you get: your group's own hall street, with a Community Machine Room (its machines sometimes make a bonus Fuel Cell or Urth Block) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
+  clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim, or everything put in is lost.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
+  // hallux: each lot's phase 2 asks its own things (cooked food on most, crops and blocks on some), named as they are.
+  phase2: (items, tools) => `Phase 2 asks for ${items}${tools ? `, and work with ${tools}` : ''}. Line those up before you claim.`,
+  skills: 'The tool work needs these skills:',
+  checking: 'checking who is online...',
+  someone: 'someone online knows it',
+  nobody: (group) => `nobody in ${group} who is online knows it`,
+});
+
+/**
+ * Every skill a hall's tool work needs, once each, in phase order: [{ skill, phase (1-based), tools }].
+ * `reqsOf(i)` is phase i's requirements (street-jobs.js phaseRequirements).
+ */
+export function hallWorkSkills(reqsOf, phases) {
+  const out = [];
+  for (let i = 0; i < phases; i++) {
+    for (const r of reqsOf(i) || []) {
+      if (r.type !== 'work' || !r.skill) continue;
+      const tools = r.classIds?.length ? r.classIds : [r.classId].filter(Boolean);
+      const had = out.find((o) => o.skill === r.skill);
+      if (had) {
+        for (const t of tools) if (!had.tools.includes(t)) had.tools.push(t);
+      } else out.push({ skill: r.skill, phase: i + 1, tools: [...tools] });
+    }
+  }
+  return out;
+}
+
+/** The items and tools a hall's phase asks for ({ items, tools } of class ids, once each). */
+export function hallPhaseAsks(reqs) {
+  const items = [];
+  const tools = [];
+  for (const r of reqs || []) {
+    if (r.type === 'item' && r.classId && !items.includes(r.classId)) items.push(r.classId);
+    if (r.type === 'work') for (const t of r.classIds?.length ? r.classIds.slice(0, 1) : [r.classId].filter(Boolean)) if (!tools.includes(t)) tools.push(t);
+  }
+  return { items, tools };
+}
+
+/** hallux #6: the lot shows the claim's clock in its last 30 minutes (ms). */
+export const HALL_LAST_CALL_MS = 30 * 60 * 1000;
+
+/**
+ * hallux #9 and #6: the lot's bubble while a group builds its hall: "Being built by <group>: N%" (N the
+ * whole build, every phase), and in the claim's last 30 minutes how many are left. `view` is the
+ * project bubble's (job-indicator.js jobIndicatorView); null or a hall nobody claimed keeps it.
+ */
+export function lotClaimView(view, hall, progress, now = Date.now()) {
+  if (!view || !hall?.claimed || hall.owned || !hall.group?.name) return view;
+  const pct = Math.floor(Math.min(1, Math.max(0, Number(progress) || 0)) * 100);
+  const main = [HALL_TEXT.beingBuilt(hall.group.name, pct)];
+  const left = hall.until ? hall.until - now : 0;
+  if (left > 0 && left <= HALL_LAST_CALL_MS) main.push(HALL_TEXT.minutesLeft(Math.max(1, Math.ceil(left / 60000))));
+  const out = { ...view, kind: 'progress', main, alt: '', percent: Math.min(1, Math.max(0, Number(progress) || 0)), clickable: true };
+  out.key = `${out.kind}|${out.main.join('|')}||${out.percent}|${out.featured ? 'f' : ''}`;
+  return out;
+}
 
 /*
  * #502: every refusal a hall claim can meet, in the hall box's words. The
@@ -190,20 +267,31 @@ export function hoursText(minutes) {
  */
 export function mergeHalls(catalog) {
   const halls = catalog?.halls;
-  if (!halls?.jobs || catalog._hallsMerged) return false;
-  for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
-  // Not while the hall work is off (js/group-hall-lot.js HALL_FEATURES: the server's kill switch).
-  const upgrades = !hallFeatures() ? [] : Object.entries(hallUpgradeJobs()).filter(([, job]) => job.phases.every((p) => catalog.classes[p.classTsid]));
-  for (const [id, job] of [...Object.entries(halls.jobs), ...upgrades]) {
-    if (job.blockers?.length) continue;
+  if (!halls?.jobs) return false;
+  const add = (id, job) => {
+    if (job.blockers?.length) return;
     catalog.jobs[id] = job;
     for (const tsid of job.connecting || []) {
       const list = (catalog.byStreet[tsid] ||= []);
       if (!list.includes(id)) list.push(id);
     }
+  };
+  let grew = false;
+  if (!catalog._hallsMerged) {
+    for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
+    for (const [id, job] of Object.entries(halls.jobs)) add(id, job);
+    catalog._hallsMerged = true;
+    grew = true;
   }
-  catalog._hallsMerged = true;
-  return true;
+  // The upgrades only while the hall work is on (js/group-hall-lot.js HALL_FEATURES: the server's kill
+  // switch). Online that is the server's hello, which comes after the catalog: this merges them then
+  // (the project_world answer and every arrival call it again), not only at the catalog's first load.
+  if (hallFeatures() && !catalog._hallUpgradesMerged) {
+    for (const [id, job] of Object.entries(hallUpgradeJobs())) if (job.phases.every((p) => catalog.classes[p.classTsid])) add(id, job);
+    catalog._hallUpgradesMerged = true;
+    grew = true;
+  }
+  return grew;
 }
 
 /** A hall row's claim as the server sent it (group_halls.go hallJSON), checked. */
@@ -257,7 +345,7 @@ export function rowFromServer(row, offset = 0) {
     me: row?.me && typeof row.me === 'object' ? { position: whole(row.me.position), cost: whole(row.me.cost) } : null,
     count: whole(row?.count),
     ...(row?.hall ? { hall: hallFromServer(row.hall, offset) } : {}),
-    // A hall upgrade (projects.go kind hallup): started by the group's founder or an officer (stage 1, Austin 2026-12-07).
+    // A hall upgrade (projects.go kind hallup): started by the group's administrator or an officer (stage 1, Austin 2026-12-07).
     ...(typeof row?.begun === 'boolean' ? { begun: row.begun } : {}),
   };
 }

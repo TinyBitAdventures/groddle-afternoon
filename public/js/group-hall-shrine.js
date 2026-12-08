@@ -101,7 +101,7 @@ export const HALL_SHRINE_TEXT = Object.freeze({
   noVoteShort: 'not yet',
   lastKeptShort: 'Last vote tied',
   nextVoteShort: 'Next vote',
-  noGiant: 'Your group has no Giant yet. The founder or an officer opens a vote, and every member has one vote.',
+  noGiant: 'Your group has no Giant yet. The administrator or an officer opens a vote, and every member has one vote.',
   giant: (name) => `The group's Giant is ${name}.`,
   favor: (n, name) => `Group favor with ${name}: ${n.toLocaleString('en-US')}`,
   next: (perk, n) => `Next: ${perk} at ${n.toLocaleString('en-US')} favor`,

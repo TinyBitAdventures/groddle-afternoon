@@ -111,6 +111,11 @@ export function createMinnAccount(opts = {}) {
       return buddyCall('Loading the group', `groups/${Number(id)}`);
     },
 
+    /** hallux: { live, online, skills } the skills a group's online members know (Groups::skills). */
+    async groupSkills(id) {
+      return buddyCall('Checking skills', `groups/${Number(id)}/skills`);
+    },
+
     async createGroup({ name, description = '', mode = 'public' }) {
       return buddyCall('Making a group', 'groups', { method: 'POST', body: { name: String(name ?? ''), description: String(description ?? ''), mode: String(mode) } });
     },

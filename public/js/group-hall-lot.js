@@ -735,8 +735,12 @@ export function ownedVerb(owner) {
   return { id: 'visit', label: OWNED_TEXT.verb, enabled: Boolean(owner), tooltip: owner ? OWNED_TEXT.name(owner.group) : '', durationMs: 0 };
 }
 
-/** The lot's verb (talk_to): enabled while it has a hall to offer (hasJobs: open or under way). */
+/**
+ * The lot's verb (talk_to): enabled while it has a hall to offer (hasJobs: open or under way).
+ * hallux re-walk: also while the next phase waits its minutes ('delayed'), so the builders can open
+ * the window and read when it opens; before, the verb locked with no word why.
+ */
 export function lotVerb(head) {
-  const on = Boolean(head && (head.status === 'open' || head.status === 'active'));
+  const on = Boolean(head && (head.status === 'open' || head.status === 'active' || head.status === 'delayed'));
   return { id: 'talk_to', label: LOT_TEXT.verb, enabled: on, tooltip: LOT_TEXT.tooltip, durationMs: 0 };
 }

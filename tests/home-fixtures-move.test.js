@@ -22,7 +22,7 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=7336e815';
+} from '../public/js/home-cultivation.js?v=c17e1238';
 import {
   MOVABLE_FIXTURES,
   MOVABLE_FIXTURE_IDS,

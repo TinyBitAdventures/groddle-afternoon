@@ -55,13 +55,14 @@ J13 = os.path.join(BRIEFS, 'hall-buildings-2026-12-08', 'drop')
 J14 = os.path.join(BRIEFS, 'hall-identity-2026-12-08', 'drop')
 J15 = os.path.join(BRIEFS, 'hall-forest-frame-stage-2026-12-08', 'drop')
 J17 = os.path.join(BRIEFS, 'hall-meadow-buildings-2026-12-08', 'drop')
+J18 = os.path.join(BRIEFS, 'hall-id-card-2026-12-08', 'drop')
 OUT = 'assets/sprites/made/group-hall'
 BUILT = os.path.join(HERE, 'built.json')
 DROPS = {
     'j13/A-shack.png': (J13, 'A-shack.png'), 'j13/B-clubhouse.png': (J13, 'B-clubhouse.png'),
     'j13/C-mansion.png': (J13, 'C-mansion.png'), 'j13/D-stages.png': (J13, 'D-stages.png'),
     'j14/A-shrine-dais.png': (J14, 'A-shrine-dais.png'), 'j14/B-vault.png': (J14, 'B-vault.png'),
-    'j14/C-id-card.png': (J14, 'C-id-card.png'), 'j14/D-shields.png': (J14, 'D-shields.png'),
+    'j18/A-id-card.png': (J18, 'A-id-card.png'), 'j14/D-shields.png': (J14, 'D-shields.png'),
     'j14/E-symbols.png': (J14, 'E-symbols.png'), 'j14/F-mascot.png': (J14, 'F-mascot.png'),
     'j15/A-stage3-frame.png': (J15, 'A-stage3-frame.png'),
     'j17/A-shack.png': (J17, 'A-shack.png'), 'j17/B-clubhouse.png': (J17, 'B-clubhouse.png'),
@@ -103,9 +104,14 @@ SHRINE = (151, 188)   # a Tiny Speck shrine frame at 1x (js/shrine-variants.js p
 SRC_DAIS = dict(stand_y=1880, arch_y=605, post_inner=(973, 2318), medallion=(1418, 58, 1884, 518))
 SHRINE_ROOM = 6       # px between the shrine's top and the arch, at 1x
 VAULT_BOX = (150, 150)
-CARD_BOX = (350, 220)
-SRC_CARD = dict(photo=(435, 590, 1377, 1822), crest=(2203, 739, 315), plates=[(1573, 1170, 2888, 1387), (1573, 1495, 2888, 1714)],
-                stamp=(2505, 1770, 2898, 2143))
+# Job 18 (hall-id-card-2026-12-08, replacing job 14 C's 1.4 : 1 card): the card's own bounds are 3103 x 1909
+# (1.625 : 1), so a 220 px tall card is 358 wide. Measured on the drop by luminance scans (the frames' dark
+# rings against the cream): the photo window's face under the clip, the crest circle's inside (centre, r),
+# the two plates' faces between their studded end caps, the blank strip under the plates left of the stamp
+# (member since), and the leaf stamp's ring.
+CARD_BOX = (360, 220)
+SRC_CARD = dict(photo=(680, 518, 1522, 1562), crest=(2392, 648, 278), plates=[(1720, 1008, 3172, 1194), (1720, 1284, 3172, 1470)],
+                since=(1700, 1520, 2780, 1760), stamp=(2832, 1470, 3204, 1878))
 SHIELD_BOX = (64, 72)
 SHIELDS = ('heater', 'round', 'banner')       # D1 shield, D2 scalloped badge, D3 pennant: js/hall-extras.js CREST_SHAPES
 SYMBOL_BOX = (40, 40)
@@ -338,7 +344,7 @@ def vault():
 
 
 def card():
-    im = load('j14/C-id-card.png')
+    im = load('j18/A-id-card.png')
     img, origin = crop(im, 0, 0, im.shape[1] - 1, im.shape[0] - 1)
     k = fit_scale(CARD_BOX, img.width, img.height)
     w1, h1 = int(round(img.width * k)), int(round(img.height * k))
@@ -348,9 +354,10 @@ def card():
         'photo': to1x(c['photo'], origin, k),
         'crest': to1x((cx - r, cy - r, cx + r, cy + r), origin, k),
         'plates': [to1x(p, origin, k) for p in c['plates']],
+        'since': to1x(c['since'], origin, k),
         'stamp': to1x(c['stamp'], origin, k),
-        'note': 'photo: the empty window under the clip; crest: the empty circle\'s inside; plates: the two blank plates\' faces; '
-                'stamp: the leaf stamp (all [x, y, w, h] from the card\'s top-left)',
+        'note': 'job 18: photo: the empty window under the clip; crest: the empty circle\'s inside; plates: the two blank plates\' faces; '
+                'since: the blank strip under the plates, left of the stamp; stamp: the leaf stamp (all [x, y, w, h] from the card\'s top-left)',
     }
     return {'hall_id_card': ({1: resize(img, (w1, h1)), 3: resize(img, (w1 * 3, h1 * 3))}, (w1, h1), anchors)}
 
@@ -469,7 +476,7 @@ def main():
             return 1
         bad = [rel for rel, row in built['files'].items()
                if not os.path.exists(os.path.join(PUB, rel)) or sha(open(os.path.join(PUB, rel), 'rb').read()) != row['sha256']]
-        if all(os.path.isdir(d) for d in (J13, J14, J15, J17)):
+        if all(os.path.isdir(d) for d in (J13, J14, J15, J17, J18)):
             bad += [f'input {k}' for k, v in inputs().items() if built['inputs'].get(k) != v]
         else:
             print('hall-art2: drop folders not here; checked the files only')

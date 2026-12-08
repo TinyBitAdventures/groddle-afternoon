@@ -28,7 +28,7 @@ import {
   homeStreetLayout,
   normalizeCultivationState,
   placementCheck,
-} from '../public/js/home-cultivation.js?v=7336e815';
+} from '../public/js/home-cultivation.js?v=c17e1238';
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=5689b40a';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';

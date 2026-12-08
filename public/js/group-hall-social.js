@@ -34,6 +34,9 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=9dcce52b';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=404a4c1d';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
+import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=3a5f6d3a';
+import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
+import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
@@ -73,8 +76,22 @@ export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10,
  * the hall's own store: what was put away stays the hall's (stage 1).
  */
 export function hallRoomDecor(raw) {
-  const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
-  return { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
+  const { fresh, ...d } = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
+  const out = { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
+  // hallux: a room nobody has decorated yet (no placed list, or the site's fresh: true, HallSocial.php
+  // decorOf) stands its six pieces out, not in storage (the store keeps them all).
+  return Array.isArray(d.placed) && !fresh ? out : hallRoomStarter(out);
+}
+
+/** hallux: the seed with every kit piece in storage placed along the floor, past the door and the cabinet. */
+export function hallRoomStarter(seed) {
+  const s = createHomeDecorState(seed);
+  const kit = Object.keys(HALL_FURNITURE_KIT).filter((c) => (s.storage[c] || 0) > 0);
+  const w = interiorWidth(s);
+  const from = HALL_ROOM.cabinetX + 200;
+  const step = kit.length > 1 ? (w - 200 - from) / (kit.length - 1) : 0;
+  kit.forEach((c, i) => placeFurniture(s, {}, c, { x: Math.round(from + i * step) }));
+  return s;
 }
 
 /** What the room's decor sends the site: the whole room, its store with it (the site checks nothing leaves the hall). */
@@ -231,6 +248,19 @@ export function shopBoxVerbs(box, { decorate = false, online = true } = {}) {
   return verbs;
 }
 
+/**
+ * hallux: what a hall's shop box will not sell, by GSJS's rules: a trophy (bag_furniture_sdb.js:631
+ * canContain refuses is_trophy) and a no_vendor class, the Giants' emblems and icons among them
+ * (inc_stores.js:497 "You can't sell that kind of thing."). '' when it may go in, else the words why.
+ */
+export function shopRefuses(cls) {
+  const c = String(cls || '');
+  if (!c) return '';
+  if (isTrophyDecor(c) || /^trophy_(?!.*_piece\d+$)/.test(c) || /_trophy$/.test(c)) return HALL_TEXT.shopNoTrophy;
+  if (NO_VENDOR_ITEMS.has(c)) return HALL_TEXT.shopNoSale;
+  return '';
+}
+
 /** The box's line under its name: what it sells and whose it is. */
 export function shopBoxLine(box) {
   const b = normalizeBox(box);
@@ -263,15 +293,18 @@ export const HALL_TEXT = Object.freeze({
   mascotWave: 'Wave',
   cabinet: 'Group Cabinet',
   cabinetSub: (group) => `${String(group || '').trim() || 'The group'}'s, for every member`,
+  // hallux: how things go in (storage-windows.js drops a pack stack on a slot; a click takes one out).
+  cabinetHow: 'Drag a stack from your pack onto a slot to put it in. Click a slot to take things out.',
   openCabinet: 'open',
   cabinetVisitor: 'The group cabinet is for the group\'s members.',
   // Decorating (ours).
   decorate: 'Decorate',
   decorateTitle: 'Decorate the hall',
-  decorateNot: 'The group\'s founder and officers choose who decorates the hall.',
+  decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',
-  decorateNone: 'No furniture in your pack. Take some out of your house\'s Furniture tab first.',
+  // hallux: a player with no house has no Furniture tab, so the words name a way that works for everyone.
+  decorateNone: "No furniture in your pack. Furniture comes from vendors and crafting, or out of your house's Furniture tab if you have a house. The hall's own pieces are below.",
   decorateStore: 'The hall\'s own furniture',
   decorateStoreNone: 'Nothing is put away.',
   staysTitle: 'This stays in the hall',
@@ -298,6 +331,14 @@ export const HALL_TEXT = Object.freeze({
   // The open house (ours).
   openHouse: 'Open house',
   openHouseTip: 'Open the hall to everyone for an hour',
+  // hallux: the open house asks first (it tells Global chat).
+  openConfirm: 'Open the hall to everyone for an hour? Global chat will be told, and every player online gets a card to come visit.',
+  openYes: 'Open it',
+  openNo: 'Never mind',
+  // hallux: a member who may not decorate is told why, in the bar, instead of finding no button.
+  decorateNotShort: "Decorating: ask the group's administrator or an officer",
+  // hallux: the machine room's sign, in words, once a visit.
+  machineBonus: 'Machines in this room sometimes make a little extra: a Fuel Cell or an Urth Block made here can come with a bonus.',
   closeHouse: 'Close the hall',
   openNow: (min) => `Open house: ${min} ${min === 1 ? 'minute' : 'minutes'} left`,
   announce: (group) => `The ${String(group || '').trim() || 'group'} hall is open: come visit!`,
@@ -307,6 +348,17 @@ export const HALL_TEXT = Object.freeze({
   over: 'The open house is over.',
   goThere: 'Go there',
   notNow: 'Not now',
+  // hallux #7: the card a group's members get when their hall is finished (ours).
+  builtKicker: 'Your hall is built!',
+  builtLine: (group, street) => `${String(group || '').trim() || 'Your group'}'s Group Hall${street ? ` on ${street}` : ''} is finished. Every member can go in from its lot.`,
+  goIn: 'Go in now',
+  later: 'Later',
+  whatNext: 'What next:',
+  next: Object.freeze([
+    "Decorate the Hall Room: press Decorate in the hall's bar.",
+    'Open house: let everyone in for an hour.',
+    "Plant a Community Garden: start it from the hall street's project board.",
+  ]),
   // Go to my hall (ours; inc_transit.js:561's ferry was never written).
   goHall: 'Go to my hall',
   goHallTip: (name) => `Teleport to ${String(name || '').trim() || 'your group'}'s hall`,
@@ -321,6 +373,14 @@ export const HALL_TEXT = Object.freeze({
   shopBox: 'Hall Shop',
   shopBoxSub: (group) => `${String(group || '').trim() || 'A group'}'s shop`,
   shopEmpty: 'Nothing for sale here yet.',
+  // hallux: an empty box offers no Buy, only this (disabled) line.
+  shopEmptyVerb: 'Nothing for sale yet',
+  shopNoTrophy: "Trophies can't be sold, so they stay out of the shop.",
+  shopNoSale: "That can't be sold, so it stays out of the shop.",
+  shopNothing: 'Nothing in your pack can go in this box. Tools, furniture, trophies and things that can\'t be sold stay out.',
+  // hallux: the sign by the shop boxes, tying them to the hall.
+  shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,
+  shopSignSub: 'Members stock these boxes; anyone may buy.',
   buy: 'Buy',
   buyTip: (price) => `${Number(price).toLocaleString()} currants each`,
   stock: 'Stock',

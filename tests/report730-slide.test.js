@@ -74,9 +74,9 @@ describe('a slide starts wherever a world click would act (#730 review)', () => 
     const feat = readFileSync(join(root, 'public/js/features/home-machines-feature.js'), 'utf8');
     assert.match(feat, /if \(!editing && \(engine\.worldPressBlocked \? engine\.worldPressBlocked\(\) \|\| engine\.acting\?\.\(\) : engine\.busy\?\.\(\{ ignoreHome: true \}\)\)\) return;/);
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /worldPressBlocked: \(\) => !state\.started \|\| Boolean\(menuTarget\) \|\| isMapOpen\(\) \|\| isScreenFxBlocking\(\),/);
+    assert.match(game, /worldPressBlocked: \(\) => !state\.started \|\| Boolean\(menuTarget\) \|\| isMapOpen\(\) \|\| isScreenFxBlocking\(\{ questCard: !rockCardUp\(\) \}\),/);
     // The same gates worldPress itself checks first.
-    assert.match(game, /function worldPress\(e\) \{\n\s+if \(!state\.started \|\| menuTarget \|\| isMapOpen\(\) \|\| isScreenFxBlocking\(\)\) return;/);
+    assert.match(game, /function worldPress\(e\) \{\n\s+if \(!state\.started \|\| menuTarget \|\| isMapOpen\(\) \|\| isScreenFxBlocking\(\{ questCard: !rockCardUp\(\) \}\)\) return;/);
   });
 });
 

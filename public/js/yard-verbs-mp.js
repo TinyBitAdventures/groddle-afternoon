@@ -49,7 +49,7 @@ import { isNodeId, isRockId } from './yard-stock-mp.js?v=3392a839';
 import { STICK_ANIMAL } from './yard-wander.js?v=8ddbad79';
 import { normalizeYardMachines } from './yard-fixtures-mp.js?v=779efe3d';
 import { capYardAnimals, yardClassCap } from './animal-crowding.js?v=194c54a6';
-import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=7336e815';
+import { HOUSE_LOT_W, YARD_SEGMENT_W } from './home-cultivation.js?v=c17e1238';
 import { HOME_LIMITS } from './homes-catalog.js?v=021ff424';
 
 export const YARD_VERBS_MP_ID = 'yard-verbs-mp';

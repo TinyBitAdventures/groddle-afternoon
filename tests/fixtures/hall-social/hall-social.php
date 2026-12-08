@@ -259,6 +259,8 @@ try {
     $out['stockMember'] = $stock(CY, 1, ['op' => $op('hb'), 'class' => 'plum', 'n' => 1]);
     $out['stockTool'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'pick', 'n' => 1]);
     $out['stockFurniture'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'furniture_chair', 'n' => 1]);
+    // hallux: a no_vendor class (the Emblem of Cosma) is never stocked for sale.
+    $out['stockEmblem'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'emblem_cosma', 'n' => 1]);
     $out['stockShort'] = $stock(ADA, 3, ['op' => $op('hb'), 'class' => 'apple', 'n' => 50]);
     $stockOp = $op('hb');
     $out['stock'] = $stock(ADA, 3, ['op' => $stockOp, 'class' => 'apple', 'n' => 10]);
@@ -324,6 +326,9 @@ try {
     $out['upgradeOfficer'] = $upgrade(CY, 'garden');
     $reply = ['status' => 'refused', 'why' => 'after', 'text' => "Your group has to finish the hall's last project first."];
     $out['upgradeRefused'] = $upgrade(ADA, 'mining');
+    // hallux: a wordless 400 (an upgrade the hall's board lacks) says so, not "That did not work".
+    $reply = ['status' => 'error', 'http' => 400];
+    $out['upgradeUnknown'] = $upgrade(ADA, 'garden');
     $reply = 'not json';
     $out['upgradeOffline'] = $upgrade(ADA, 'garden');
     $reply = ['status' => 'ok'];

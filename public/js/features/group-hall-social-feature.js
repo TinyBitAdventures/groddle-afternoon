@@ -48,7 +48,7 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose } from '../group-hall-lot.js?v=404a4c1d';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=404a4c1d';
 import { daylightState } from '../game-day.js?v=1d62b128';
 import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=9dcce52b';
 import {
@@ -76,11 +76,13 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=7c4f1f53';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=6ad1ff10';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=3dd06a5e';
-import { hallRoomScene } from './homes-feature.js?v=fa4d9895';
-import { enterHall } from './group-hall-street-feature.js?v=75f264e2';
+  shopRefuses,
+} from '../group-hall-social.js?v=478c0c25';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=5fba8f38';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
+import { hallRoomScene } from './homes-feature.js?v=70f900b6';
+import { enterHall } from './group-hall-street-feature.js?v=78ff5780';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -264,6 +266,9 @@ html.touch-phone .hall-bar { top: calc(var(--safe-t, 0px) + 88px); padding: var(
 .hall-card { position: fixed; right: calc(var(--inset-r, 0px) + 16px); top: calc(var(--safe-t, 0px) + 110px); z-index: var(--z-notice); width: min(320px, calc(100vw - 32px));
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
 .hall-card p { margin: 0 0 var(--sp-4); }
+.hall-card .hall-card-kicker { display: block; margin: 0 0 var(--sp-2); font-size: var(--fs-l); }
+.hall-card ul { margin: 0 0 var(--sp-4); padding-left: 1.1rem; }
+.hall-card .hall-card-next { margin-bottom: var(--sp-1); font-weight: 700; }
 .hall-card div { display: flex; gap: var(--sp-3); justify-content: flex-end; }
 .hall-card button, .hall-deco button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-4); font: inherit; cursor: pointer; }
 .hall-card button.is-primary, .hall-deco button.is-primary { background: var(--accent); color: var(--text-inverse); border-color: transparent; }
@@ -324,10 +329,11 @@ function renderBar(engine) {
   if (left) nodes.push(el('span', { class: 'hall-open', 'data-hall-open': String(left) }, HALL_TEXT.openNow(left)));
   const inRoom = Boolean(hallRoomJob(engine.streetTsid));
   if (inRoom && a?.decorate) nodes.push(button(HALL_TEXT.decorate, { 'data-hall-decorate': '' }, () => openDecorate(engine)));
+  else if (inRoom && a?.member) nodes.push(el('span', { class: 'hall-open', 'data-hall-decorate-not': '', title: HALL_TEXT.decorateNot }, HALL_TEXT.decorateNotShort));
   if (a?.member && mayLead(a.role)) {
     nodes.push(left
       ? button(HALL_TEXT.closeHouse, { 'data-hall-close': '' }, () => closeHouse(engine))
-      : button(HALL_TEXT.openHouse, { 'data-hall-openhouse': '', title: HALL_TEXT.openHouseTip }, () => openHouse(engine)));
+      : button(HALL_TEXT.openHouse, { 'data-hall-openhouse': '', title: HALL_TEXT.openHouseTip }, () => confirmOpenHouse(engine)));
   }
   bar.replaceChildren(...nodes);
   bar.hidden = false;
@@ -342,6 +348,20 @@ function button(label, attrs, fn, { primary = false } = {}) {
 /* ------------------------------------------------------------------ */
 /* The open house                                                      */
 /* ------------------------------------------------------------------ */
+
+/** hallux: the open house tells Global chat, so it asks first. */
+function confirmOpenHouse(engine) {
+  if (!engine.prompt) return openHouse(engine);
+  engine.prompt({
+    modal: true,
+    text: HALL_TEXT.openConfirm,
+    choices: [{ label: HALL_TEXT.openYes, value: true }, { label: HALL_TEXT.openNo, value: false }],
+    onChoice: (v) => { if (v === true) openHouse(engine); },
+  });
+  last = 'open:asked';
+  publish(engine);
+  return true;
+}
 
 async function openHouse(engine) {
   const job = hallRoomJob(engine.streetTsid) || hallStreetJob(engine.streetTsid);
@@ -394,6 +414,36 @@ function showOpenCard(engine, row) {
   card.append(p, actions);
   document.body.append(card);
   setTimeout(() => { if (card?.dataset.hallCard === row.job) { card.remove(); card = null; } }, 60000);
+}
+
+/**
+ * hallux #7: a hall just finished (street-jobs-feature's project_built): its members get a card with
+ * Go in now, and its administrator and officers a What next list. True when the card was shown.
+ */
+function showBuiltCard(engine, { job, group } = {}) {
+  if (typeof document === 'undefined' || !group?.id) return false;
+  const mine = myGroups(engine).find((g) => Number(g?.id) === Number(group.id));
+  if (!mine) return false;
+  ensureCss();
+  card?.remove();
+  card = el('div', { class: 'hall-card is-built', role: 'status', 'data-hall-card': String(job), 'data-hall-built': String(job) });
+  card.append(el('b', { class: 'hall-card-kicker' }, HALL_TEXT.builtKicker));
+  card.append(el('p', {}, HALL_TEXT.builtLine(group.name || mine.name, HALL_STREETS[String(job)]?.name || '')));
+  if (mayLead(mine.role)) {
+    const ul = el('ul', { 'data-hall-next': '' });
+    for (const line of HALL_TEXT.next) ul.append(el('li', {}, line));
+    card.append(el('p', { class: 'hall-card-next' }, HALL_TEXT.whatNext), ul);
+  }
+  const actions = el('div');
+  actions.append(
+    button(HALL_TEXT.later, { 'data-hall-card-no': '' }, () => { card?.remove(); card = null; }),
+    button(HALL_TEXT.goIn, { 'data-hall-card-go': '' }, () => { card?.remove(); card = null; goHall(engine, String(job)); }, { primary: true }),
+  );
+  card.append(actions);
+  document.body.append(card);
+  last = `built:${job}`;
+  publish(engine);
+  return true;
 }
 
 /* ------------------------------------------------------------------ */
@@ -775,7 +825,7 @@ function openCabinet(engine) {
   const slots = normalizeContents(CABINET_CLASS, room.cabinet || [], stackmax);
   const handle = openCabinetWindow({
     title: HALL_TEXT.cabinet,
-    sub: HALL_TEXT.cabinetSub(room.name),
+    sub: `${HALL_TEXT.cabinetSub(room.name)}. ${HALL_TEXT.cabinetHow}`,
     art: pieceArt(CABINET_CLASS)?.path || '',
     cols: d.cols,
     rowsDisplay: d.rowsDisplay,
@@ -910,6 +960,14 @@ function drawShop(engine) {
       spr.height = art.h;
     } else spr.scale.set(0.5);
     box.addChild(spr);
+    // hallux: the first box carries the shop's sign, so the row reads as the hall's shop from afar.
+    if (uid === 1) {
+      const sign = new engine.PIXI.Text({ text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
+      anchorBottomCentre(sign, 'text');
+      sign.y = -(art.h || 90) - 10;
+      sign.label = 'group-hall-shop-sign';
+      box.addChild(sign);
+    }
     if (b.cls) {
       // Inside the glass, as a house's box shows what it holds (homes-feature SDB_ITEM_DY and SDB_BASE_FOOT, 34 px).
       const icon = new engine.PIXI.Sprite(textureFromUrl(iconOf(b.cls)));
@@ -938,7 +996,10 @@ function buyFrom(engine, uid) {
   const b = shopBox(uid);
   const c = clientOf(engine);
   if (!b?.selling || !c) return false;
-  openStoreDialog({
+  // hallux re-walk: the window keeps its "N for sale" with the box's stock after each buy (sdbBought).
+  const win = { uid: b.uid, handle: null };
+  storeWin = win;
+  win.handle = openStoreDialog({
     title: HALL_TEXT.shopBox,
     sub: HALL_TEXT.shopBoxSub(shop.name),
     item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock },
@@ -951,9 +1012,13 @@ function buyFrom(engine, uid) {
       c.send('hall_sdb_buy', { group: shop.group, uid: b.uid, op, count: n, price: b.price });
       setTimeout(() => { if (waiting.has(op)) { waiting.delete(op); resolve(HALL_TEXT.offline); } }, 15000);
     }),
+    onClose: () => { if (storeWin === win) storeWin = null; },
   });
   return true;
 }
+
+/** hallux: the members' shop window open on a box ({ uid, handle }), or null. */
+let storeWin = null;
 
 function sdbBought(engine, msg) {
   const op = String(msg?.op || '');
@@ -977,6 +1042,7 @@ function sdbBought(engine, msg) {
     b.stock = Math.max(0, Number(msg.stock) || 0);
     b.selling = Boolean(b.stock && b.price);
     drawShop(engine);
+    if (storeWin && storeWin.uid === b.uid) storeWin.handle?.update?.({ count: b.stock });
   }
   last = `buy:${cls}:${n}`;
   publish(engine);
@@ -994,11 +1060,11 @@ async function shopAct(engine, uid, verb) {
   if (verb === 'hall_buy') return buyFrom(engine, uid);
   if (verb === 'hall_stock') {
     const items = Object.entries(engine.inv || {})
-      .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !isTool(cls) && !isFurniture(cls) && (!b.cls || cls === b.cls))
+      .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !isTool(cls) && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls))
       .map(([cls, n]) => ({ cls, label: labelOf(cls), icon: iconOf(cls), count: n }))
       .sort((p, q) => p.label.localeCompare(q.label));
     if (!items.length) {
-      say(engine, STORAGE_TEXT.nothingFits || "You don't have anything that fits in this box.");
+      say(engine, HALL_TEXT.shopNothing);
       return false;
     }
     const stock = (cls) => openCountDialog({
@@ -1211,6 +1277,12 @@ function renderBarDemo(engine, job, owner) {
 /* The feature                                                         */
 /* ------------------------------------------------------------------ */
 
+/**
+ * hallux: the machine rooms whose bonus was said this session. Re-walk: said on each visit, its toast
+ * rode on into the hall room (the way through) over the Decorate window, so it is said once a session.
+ */
+const machineBonusSaid = new Set();
+
 export const groupHallSocialFeature = {
   id: GROUP_HALL_SOCIAL_FEATURE_ID,
 
@@ -1222,6 +1294,12 @@ export const groupHallSocialFeature = {
     if (!hallRoomJob(tsid)) {
       room = null;
       closeDecorate();
+    }
+    // hallux: the machine room's "+5% bonus" sign in words, once a visit.
+    if (machineRoomJob(tsid) && !machineBonusSaid.has(tsid)) {
+      machineBonusSaid.add(tsid);
+      engine.pushActivity?.(HALL_TEXT.machineBonus);
+      say(engine, HALL_TEXT.machineBonus, 3600);
     }
     // The hall demo (js/hall-demo.js): its open house, as the server tells a new socket.
     if (demoPage(engine)) for (const o of hallDemoOpen()) openHalls.set(o.job, o);
@@ -1290,7 +1368,8 @@ export const groupHallSocialFeature = {
     if (target.classId === CLASS_BOX) {
       const b = shopBox(target.state?.uid);
       const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
-      return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.buy, enabled: false, reason: HALL_TEXT.shopEmpty, tooltip: HALL_TEXT.shopEmpty, durationMs: 0 }];
+      // hallux: an empty box offers no Buy, only its (disabled) "Nothing for sale yet".
+      return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.shopEmptyVerb, enabled: false, reason: HALL_TEXT.shopEmpty, tooltip: HALL_TEXT.shopEmpty, durationMs: 0 }];
     }
     return null;
   },
@@ -1354,6 +1433,11 @@ export const groupHallSocialFeature = {
     }
   },
 
+  /** hallux #7: street-jobs-feature's project_built for a hall: the members' card (true when shown). */
+  hallBuilt(row, engine) {
+    return showBuiltCard(engine, row) || null;
+  },
+
   /** The hall demo's group list (js/hall-demo.js): groups-feature answers only online. */
   myGroupList(engine) {
     return demoPage(engine) ? hallDemoGroups() : null;
@@ -1378,6 +1462,21 @@ export const groupHallSocialFeature = {
   },
 
   /** Minutes left of hall `job`'s open house (0 when it is shut): the lot's door says so (street-jobs-feature). */
+  /**
+   * hallux: a quest offer (Play by Mail's "New Quest" card) waits while a hall window or card is open, so it
+   * never lands over the cabinet, the decorate window, a shop dialog, the group window or a hall card.
+   */
+  holdQuestOffers() {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return null;
+    // R58: no opinion is null, never a plain false.
+    return [...document.querySelectorAll('.hx-win, .hx-strip, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0) || null;
+  },
+
+  /** hallux: the name of the group whose hall `job` is open to everyone now ('' when it is not). */
+  hallOpenName(job) {
+    return openHalls.get(String(job || ''))?.name || null;
+  },
+
   hallOpenMinutes(job) {
     const o = openHalls.get(String(job || ''));
     return o ? openMinutesLeft(o.until) : 0;

@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { featuredNeedsLine, featuredSkillsLine } from '../public/js/featured-project.js?v=91f7d262';
-import { needEntry } from '../public/js/projects-tracker.js?v=ffd3ec3e';
+import { needEntry } from '../public/js/projects-tracker.js?v=7b660e21';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

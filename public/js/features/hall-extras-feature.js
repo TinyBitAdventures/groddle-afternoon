@@ -206,7 +206,8 @@ function wantCrests(engine, ids, then = null) {
 /* ------------------------------------------------------------------ */
 
 const CSS = `
-.hx-win { position: fixed; z-index: var(--z-dialog); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
+/* hallux re-walk: over the People window it opens from (js/ui/social-window.js .sw-shade, z-dialog + 4). */
+.hx-win { position: fixed; z-index: calc(var(--z-dialog) + 6); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
   max-height: calc(100vh - max(140px, 17vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
 .hx-win h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); display: flex; align-items: center; gap: var(--sp-3); }
@@ -237,15 +238,22 @@ const CSS = `
 .hx-win .hx-swatch { display: inline-block; width: 22px; height: 22px; border-radius: var(--radius-sm); }
 .hx-win .hx-sym { width: 30px; height: 30px; display: block; object-fit: contain; }
 .hx-win .hx-preview { display: flex; justify-content: center; margin: 0 0 var(--sp-3); }
-.hx-card { position: relative; width: 308px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 308px 220px; color: var(--c-brown-32); }
+.hx-card { position: relative; width: 358px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 358px 220px; color: var(--c-brown-32); }
+@media (max-width: 400px) { .hx-card { zoom: 0.86; } }
 .hx-card > * { position: absolute; box-sizing: border-box; }
 .hx-card-photo { object-fit: contain; object-position: center bottom; padding: var(--sp-1); }
 .hx-card-crest { display: flex; align-items: center; justify-content: center; }
 .hx-card-plate { display: flex; align-items: center; justify-content: center; padding: 0 var(--sp-3); font-weight: 800; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hx-card-plate.is-title { font-weight: 600; font-size: var(--fs-xs); }
 .hx-card-since { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; font-size: var(--fs-xs); line-height: 1.1; opacity: 0.8; }
-.hx-strip { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-2) 0; }
+/* hallux #4: the group's row gains a full-width strip under its name (the window's own buttons, wrapping). */
+.sw-row > .hx-strip { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-2); padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-lg); background: var(--surface-raised); border: 1px solid var(--border); font-size: var(--fs-sm); }
+.hx-strip .hx-strip-balance { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--text); }
+.hx-strip .hx-strip-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.hx-strip .sw-btn { height: 28px; padding: 0 var(--sp-5); font-size: var(--fs-sm); }
 .hx-strip ul { list-style: none; margin: 0; padding: 0; width: 100%; color: var(--text-muted); font-weight: 500; }
+:root.touch-phone .sw-row > .hx-strip { grid-column: 1 / -1; }
+:root[data-ui="classic"] .sw-row > .hx-strip { grid-column: 1 / -1; border-radius: 0; }
 .hx-chat-crest { display: inline-flex; align-items: center; justify-content: center; background: transparent; }
 .sw-tile.hx-tile { background: transparent; display: inline-flex; align-items: center; justify-content: center; }
 `;
@@ -538,7 +546,7 @@ function crestNodes(engine, v) {
   if (!v.lead) {
     out.push(now ? el('div', { class: 'hx-preview' }) : el('p', { class: 'hx-note' }, T.crestNone));
     if (now) out[0].append(crestNode(now, 120, v.group?.name));
-    out.push(el('p', { class: 'hx-note' }, "The group's founder and officers choose its crest."));
+    out.push(el('p', { class: 'hx-note' }, "The group's administrator and officers choose its crest."));
     return out;
   }
   win.draft ||= { ...(now || DEFAULT_CREST) };
@@ -606,18 +614,19 @@ function crestNodes(engine, v) {
 let portrait = '';
 
 /**
- * The card's frame (job 14 C, tools/hall-art2/built.json hall_id_card): 308 x 220 at 1x, drawn at that size;
+ * The card's frame (job 18 A, the 1.6 : 1 redraw of job 14 C; tools/hall-art2/built.json hall_id_card): 358 x 220
+ * at 1x, drawn at that size (a little smaller on a narrow phone);
  * the member's picture in its window under the clip, the crest in its circle, name and title on its two
  * plates, and the day they joined under them. Rects [x, y, w, h] from the card's top-left.
  */
 const CARD_ART = Object.freeze({
   url: 'assets/sprites/made/group-hall/hall_id_card@3x.webp',
-  w: 308,
+  w: 358,
   h: 220,
-  photo: Object.freeze([30, 42, 96, 125]),
-  crest: Object.freeze([178, 25, 64, 64]),
-  plates: Object.freeze([Object.freeze([146, 101, 134, 22]), Object.freeze([146, 134, 134, 22])]),
-  since: Object.freeze([146, 164, 92, 30]),
+  photo: Object.freeze([37, 44, 97, 120]),
+  crest: Object.freeze([202, 27, 64, 64]),
+  plates: Object.freeze([Object.freeze([156, 101, 167, 22]), Object.freeze([156, 132, 167, 22])]),
+  since: Object.freeze([154, 160, 125, 28]),
 });
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl), as element.style takes it. */
@@ -939,13 +948,21 @@ export const hallExtrasFeature = {
     const strip = el('div', { class: 'hx-strip', 'data-hx-strip': String(gid) });
     const cn = crests.get(gid) ? crestNode(crests.get(gid), 30, v.group?.name) : null;
     if (cn) strip.append(cn);
-    if (v.bank) strip.append(el('b', { 'data-hx-strip-balance': String(v.bank.balance) }, `${T.bank}: ${T.balance(v.bank.balance)}`));
-    strip.append(
-      btn(T.bank, { 'data-hx-open-bank': String(gid) }, () => openGroupWindow(engine, gid, 'bank')),
-      btn(T.hopper, { 'data-hx-open-hopper': String(gid) }, () => openGroupWindow(engine, gid, 'hopper')),
-      btn(T.crest, { 'data-hx-open-crest': String(gid) }, () => openGroupWindow(engine, gid, 'crest')),
-      btn(T.card, { 'data-hx-open-card': String(gid) }, () => openGroupWindow(engine, gid, 'card')),
+    if (v.bank) strip.append(el('b', { class: 'hx-strip-balance', 'data-hx-strip-balance': String(v.bank.balance) }, `${T.bank}: ${T.balance(v.bank.balance)}`));
+    // hallux #4: the window's own buttons; the hopper only once the group owns a hall (it stands in the hall).
+    const sw = (label, attrs, run) => {
+      const b = btn(label, attrs, run);
+      b.className = 'sw-btn is-quiet';
+      return b;
+    };
+    const row = el('div', { class: 'hx-strip-btns' });
+    row.append(sw(T.bank, { 'data-hx-open-bank': String(gid) }, () => openGroupWindow(engine, gid, 'bank')));
+    if (group.hall) row.append(sw(T.hopper, { 'data-hx-open-hopper': String(gid) }, () => openGroupWindow(engine, gid, 'hopper')));
+    row.append(
+      sw(T.crest, { 'data-hx-open-crest': String(gid) }, () => openGroupWindow(engine, gid, 'crest')),
+      sw(T.card, { 'data-hx-open-card': String(gid) }, () => openGroupWindow(engine, gid, 'card')),
     );
+    strip.append(row);
     if (v.bank?.log?.length) {
       const ul = el('ul');
       for (const l of v.bank.log.slice(0, 3)) ul.append(el('li', {}, T.line(l)));

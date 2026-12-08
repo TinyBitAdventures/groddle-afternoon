@@ -10491,6 +10491,32 @@
    ]
   },
   {
+   "id": "group-hall-ux-hallux",
+   "title": "Group halls, the hallux UX pass (ours): the lot names its builders and counts down its last half hour, a finished hall's party and members' card, the shut door for outsiders, phase headings and waits",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/street-jobs-mp.js",
+     "symbol": "lotClaimView"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "partyOnLot"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "HALL_TEXT"
+    },
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "HALL_STREET_TEXT"
+    }
+   ],
+   "why": "Glitch had none of these words or the party: the hallux walk (2026-12-08) found players lost at each step. No ruling recorded in the register yet.",
+   "rows": []
+  },
+  {
    "id": "group-hall-solo-demo",
    "title": "The group hall solo demo (?halldemo=): a solo page plays the founder of the Zebra Club with a finished hall, against stand-ins for the site and the realtime server, at each build and upgrade stage, with an open house switch",
    "kind": "behaviour",

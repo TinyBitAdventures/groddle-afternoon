@@ -101,8 +101,8 @@ describe('the stand-ins', () => {
     assert.equal((await site.upgrade(1, 'garden')).status, 'started');
     setHallDemo('?halldemo=built&hallrole=member');
     const member = hallDemoSite();
-    await assert.rejects(member.open(1), /founder and officers/);
-    await assert.rejects(member.upgrade(1, 'garden'), /founder and officers/);
+    await assert.rejects(member.open(1), /administrator and officers/);
+    await assert.rejects(member.upgrade(1, 'garden'), /administrator and officers/);
   });
 
   it('the realtime stand-in moves the cabinet and sells from the shop', async () => {

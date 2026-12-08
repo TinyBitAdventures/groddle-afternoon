@@ -439,6 +439,18 @@ export function percentCompleteText(perc) {
   return `${p !== 0 && p !== 1 ? (p * 100).toFixed(1) : p * 100}% complete`;
 }
 
+/**
+ * hallux: "items 3/12 · work 0/6": the steps done of each kind, beside the cost-weighted percent (a
+ * bucket of cheap items moves the percent little, so a count says what was done). '' with no steps.
+ */
+export function stepCountsText(reqs) {
+  const part = (type, word) => {
+    const rows = (reqs || []).filter((r) => r.type === type);
+    return rows.length ? `${word} ${rows.filter((r) => r.done).length}/${rows.length}` : '';
+  };
+  return [part('item', 'items'), part('work', 'work')].filter(Boolean).join(' · ');
+}
+
 /** quest.js getCurrentReqGroup: the lowest group in the bucket not yet complete. */
 export function currentReqGroup(reqs, bucket) {
   const groups = [...new Set(reqs.filter((r) => r.bucket === bucket).map((r) => r.group))].sort((a, b) => a - b);
@@ -729,7 +741,7 @@ export function workCheck(state, catalog, jobId, rid, ctx = {}, now = Date.now()
   const skillName = (id) => (ctx.skillName ? ctx.skillName(id) : String(id).replace(/_/g, ' '));
   if (ctx.tick && tired) return { ok: false, req, tool, canHire: false, msg: "You don't have enough energy to continue." };
   if (!tool) return { ok: false, req, canHire, msg: ctx.tick ? "You don't have the necessary working tool." : noWorkingToolMsg(tools, ctx.inv, itemName) };
-  if (missingSkill) return { ok: false, req, canHire, tool, msg: `You don't know ${skillName(req.skill)}.` };
+  if (missingSkill) return { ok: false, req, canHire, tool, missingSkill: true, msg: `You don't know ${skillName(req.skill)}.` };
   if (tired) return { ok: false, req, tool, canHire: false, msg: "You don't have enough energy to continue." };
   return { ok: true, req, tool, canHire: false };
 }

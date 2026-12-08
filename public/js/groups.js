@@ -103,14 +103,29 @@ export const GROUP_TEXT = Object.freeze({
   invitedYou: (who, group) => `${who} invited you to ${group}.`,
   // Austin 2026-12-02: the toast and Activity line when an invitation comes (the server's group_invited).
   invitedYouJoin: (who, group) => `${who} invited you to ${group}. Join it from Menu, Groups.`,
+  // hallux: the invitation asks, with a way straight to it.
+  invitedCard: (who, group) => `${who} invited you to join ${group}.`,
+  seeInvite: 'See invitation',
+  inviteLater: 'Later',
   invitesWaiting: (n) => `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting`,
   // Mute (Austin 2026-12-02): a muted chat stays open and keeps its lines, without counting on the Chats button.
   mute: 'Mute',
   unmute: 'Unmute',
   muted: 'Muted',
   declined: (group) => `You declined ${group}.`,
-  leaveConfirm: (name) => `Leave ${name}?`,
-  leaveLastConfirm: (name) => `Leave ${name}? You are its last member, so the group ends.`,
+  // hallux #3: an administrator leaving names who takes over (Groups::heirOf, group.js get_promote_candidate);
+  // a group with a hall says what leaving costs there (HallSocial::memberLeft mails the shop boxes back).
+  leaveConfirm: (name, { heir = '', hall = null } = {}) => [
+    `Leave ${name}?`,
+    heir ? `${heir} becomes its administrator.` : '',
+    hall ? `You won't be able to go into its hall any more, and anything in your hall shop boxes comes back to you by mail.` : '',
+  ].filter(Boolean).join(' '),
+  // hallux #2: the last member's confirm says the hall is left with nobody to go in (what then happens
+  // to the hall itself is Groups::hallAfterGroupEnds, one place).
+  leaveLastConfirm: (name, { hall = null } = {}) => [
+    `Leave ${name}? You are its last member, so the group ends.`,
+    hall ? `Its Group Hall on ${hall.street} is left with no members, so nobody can go in.` : '',
+  ].filter(Boolean).join(' '),
   yes: 'Yes',
   no: 'Never mind.',
   offline: 'You are offline, so nobody heard that.',
@@ -131,6 +146,9 @@ export const GROUP_TEXT = Object.freeze({
   neverMind: 'Never mind',
   emptyMineTitle: 'No groups yet',
   emptyMineLine: 'Find one, or make your own.',
+  // hallux #8: halls start from a group, so an empty list says so, with the guide.
+  emptyHalls: 'A group can build its own Group Hall together.',
+  hallGuide: 'How do I build a Group Hall?',
   emptySearchLine: 'Try fewer letters, or make your own group.',
   inYourChats: 'In your chats',
   youAreIn: 'You are in it',
@@ -163,6 +181,8 @@ export function normalizeGroup(g) {
     // May decorate the group's hall (the site's word: administrators and officers, and the members they let).
     decorate: g?.decorate === true,
     founder: g?.founder === true,
+    // hallux #3: who becomes the administrator if you leave (the site sends it to the administrator only).
+    heir: n0(g?.heir?.id) ? { id: n0(g.heir.id), name: str(g.heir.name, 32) || UNNAMED_PLAYER } : null,
   };
 }
 

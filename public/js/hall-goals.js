@@ -319,7 +319,10 @@ export const HALL_GOALS_TEXT = Object.freeze({
   nobody: 'Nobody has helped yet. Be the first!',
   done: (giant) => `Done! ${giantName(giant)} is pleased with this hall.`,
   doneReward: 'Everyone who helped got some favor, mood and a few things by mail.',
-  ends: (when) => `A new request comes ${when}.`,
+  // hallux: the week's request ends with the week; said so, so "this week" and "in 8 hours" agree.
+  ends: (when) => `This week's request ends ${when}, and a new one comes then.`,
+  // hallux: what fulfilling it brings, said before it is done (the server's hall_goals.go reward).
+  reward: (giant) => `Fulfil it and everyone who helped gets favor with ${giantName(giant)}, some mood and a few things by mail.`,
   fulfilled: (n) => `Requests fulfilled: ${n}`,
   give: (one) => `Bring ${one}`,
   giveHow: 'How many?',

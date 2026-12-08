@@ -38,7 +38,7 @@ import { floorYAt } from '../group-hall-lot.js?v=404a4c1d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=3dd06a5e';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=2cbf8d75';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
 

@@ -16696,7 +16696,7 @@ const engine = {
   /** An award or new-day screen is showing (G213: a quest offer check retries shortly instead of waiting 30 s). */
   screenFxScreenUp: () => isAwardScreenUp(),
   /** What stops a press on the world (worldPress's own gates): a non-modal card such as New Quest does not. */
-  worldPressBlocked: () => !state.started || Boolean(menuTarget) || isMapOpen() || isScreenFxBlocking(),
+  worldPressBlocked: () => !state.started || Boolean(menuTarget) || isMapOpen() || isScreenFxBlocking({ questCard: !rockCardUp() }),
   /** Resolves once no street loading card is up (G192). */
   afterStreetCard: () => afterStreetCard(),
   /** Travel by a signpost board as a click on it would (G192, the GPS arrow): { label, arrive }. */
@@ -19365,6 +19365,12 @@ function isAwardScreenUp() {
 }
 
 /** `questCard: false` leaves the quest card out (the chat's "/" works over it: socialChatReady). */
+/** hallux #10: the quest card is up in the rock's own look (familiar.js applyFamiliarLook). */
+function rockCardUp() {
+  const qd = document.getElementById('quest-dialogue');
+  return Boolean(qd && !qd.hidden && qd.dataset.look === 'familiar');
+}
+
 function isScreenFxBlocking({ questCard = true } = {}) {
   const st = document.getElementById('screen-transition');
   const aw = document.getElementById('award-screen');
@@ -40231,8 +40237,11 @@ async function main() {
     if (worldPinch?.defer(e)) return;
     worldPress(e);
   });
+  // hallux #10: the rock's quest card (the familiar look, no shade) is a window, not a modal
+  // (Glitch's view/ui/Dialog.as has no modal state): a click on the street round it still acts, so a
+  // door, a lot or a box answers while an offer waits. Other quest cards keep the street still.
   function worldPress(e) {
-    if (!state.started || menuTarget || isMapOpen() || isScreenFxBlocking()) return;
+    if (!state.started || menuTarget || isMapOpen() || isScreenFxBlocking({ questCard: !rockCardUp() })) return;
     // Player report 23: only the main button acts on the world. The client's right click was its
     // Flash menu, "A game by Tiny Speck" (BootStrap.as 38-55, TSMainView.as 207), never a verb menu.
     if (e.pointerType === 'mouse' && e.button !== 0) return;

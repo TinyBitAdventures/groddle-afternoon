@@ -10500,6 +10500,10 @@ button.home-place:focus-visible {
 /* POLISH: --fam-drop (game.js keepOfferCardClear) moves a street card under a banner that is up (the Qurazy line). */
 /* Review 2026-11-26 (#742's sibling): 80 px under the header, the header under an upright phone's status bar (--safe-t). */
 .quest-dialogue[data-look="familiar"] { place-items: start center; padding: calc(80px + var(--fam-drop, 0px) + var(--safe-t)) var(--sp-4) var(--sp-4); }
+/* hallux #10: the rock's card has no shade, and Glitch's dialogs were windows, not modal (view/ui/Dialog.as):
+   the street round it takes clicks, so a door, a lot or a box answers while an offer waits. */
+.quest-dialogue[data-look="familiar"] { pointer-events: none; }
+.quest-dialogue[data-look="familiar"] .quest-dialogue-card { pointer-events: auto; }
 .quest-dialogue[data-look="familiar"] .quest-dialogue-shade,
 .quest-dialogue[data-look="familiar"] #quest-dialogue-kicker { display: none; }
 .quest-dialogue[data-look="familiar"] .quest-dialogue-card {

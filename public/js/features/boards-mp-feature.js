@@ -25,7 +25,7 @@
  */
 
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { createMinnAccount } from '../minn-account.js?v=d71db200';
+import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { BOARD_MP_TEXT, BOARD_NOTE_ID, boardFrom, carriedFromBoard, normalizeBoardNote, normalizeMineBoard, pinPayload, sameWords } from '../boards-mp.js?v=ab151449';
 // The same key as features/index.js: one module instance holds the carried notes and draws the boards.

@@ -97,6 +97,23 @@ describe('the upgrades: two projects per built hall, in order', () => {
     assert.equal(jobStatus(state, catalog, 'hall692-mining', Date.now(), { sharedWorld: true }).status, 'open');
   });
 
+  it('online, a catalog loaded before the hello frame still gains the upgrades once the hello turns the halls on (hallux #1)', () => {
+    const catalog = json('assets/content/street-jobs.json');
+    setHallFeatures(false);
+    try {
+      assert.equal(mergeHalls(catalog), true, 'the halls merge at the catalog load');
+      assert.deepEqual(Object.keys(catalog.jobs).filter((id) => /^hall\d+-/.test(id)), [], 'no upgrades before the hello');
+      setHallFeatures(true);
+      assert.equal(mergeHalls(catalog), true, 'the hello turned the halls on: the upgrades merge now');
+      assert.deepEqual(catalog.byStreet[HALL].filter((id) => id.startsWith('hall')), ['hall692-garden', 'hall692-mining']);
+      assert.equal(mergeHalls(catalog), false, 'and only once');
+    } finally {
+      setHallFeatures(true);
+    }
+    const src = readFileSync(join(root, 'public/js/features/street-jobs-feature.js'), 'utf8');
+    assert.match(src, /msg:project_world', \(msg\) => \{\n\s+clock\(msg\);[\s\S]{0,300}mergeHalls\(catalog\)/, 'the server answer after the hello merges them');
+  });
+
   it("the garden's bed is shared online, as a public garden's (data/gardens.json keeps it shut until built)", () => {
     assert.deepEqual([...HALL_GARDEN_STREETS].sort(), Object.values(HALL_STREET_JOBS).map((h) => h.tsid).sort());
     for (const t of HALL_GARDEN_STREETS) assert.equal(isSharedGardenStreet(t), true);

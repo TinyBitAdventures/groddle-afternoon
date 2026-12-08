@@ -25,7 +25,7 @@ import {
   settlePhase,
   soloNeed,
   workCheck,
-} from '../public/js/street-jobs.js?v=e1a110d6';
+} from '../public/js/street-jobs.js?v=64a90119';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=ffd3ec3e';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=499da479';

@@ -244,11 +244,14 @@ describe('hallart: identity (job 14)', () => {
     assert.deepEqual(piece('hall_vault_closed').size, [140, 150]);
     assert.deepEqual(piece('hall_vault_open').size, [140, 150]);
     const card = piece('hall_id_card');
-    assert.deepEqual(card.size, [308, 220]);
+    assert.deepEqual(card.size, [358, 220], 'job 18: the 1.6 : 1 card, 220 tall');
     const src = readFileSync(join(root, 'public/js/features/hall-extras-feature.js'), 'utf8');
-    assert.match(src, /photo: Object\.freeze\(\[30, 42, 96, 125\]\)/);
-    assert.deepEqual(card.anchors.photo, [30, 42, 96, 125]);
-    assert.deepEqual(card.anchors.crest, [178, 25, 64, 64]);
+    assert.match(src, /photo: Object\.freeze\(\[37, 44, 97, 120\]\)/);
+    assert.deepEqual(card.anchors.photo, [37, 44, 97, 120]);
+    assert.deepEqual(card.anchors.crest, [202, 27, 64, 64]);
+    assert.deepEqual(card.anchors.since, [154, 160, 125, 28]);
+    assert.match(src, /since: Object\.freeze\(\[154, 160, 125, 28\]\)/);
+    assert.match(src, /plates: Object\.freeze\(\[Object\.freeze\(\[156, 101, 167, 22\]\), Object\.freeze\(\[156, 132, 167, 22\]\)\]\)/);
     assert.doesNotMatch(src, /hx-placeholder|pile_of_currants/, 'no placeholder left');
   });
 

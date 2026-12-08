@@ -26,7 +26,7 @@ import {
 } from '../public/js/ghost-quest.js?v=98babb85';
 import { createQuestState } from '../public/js/quests.js?v=56ede532';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=ae71135a';
-import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
+import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=64a90119';
 import { routeGraph } from '../public/js/map-routes.js?v=f5efd3c4';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';

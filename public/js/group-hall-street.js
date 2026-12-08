@@ -248,6 +248,8 @@ export const HALL_STREET_TEXT = Object.freeze({
   checking: 'Checking your groups. Try again in a moment.', // ours
   enter: 'enter', // ours (Glitch: the hall's signpost on the lot street)
   enterTip: (group) => `Go into ${OWNED_TEXT.name(group)}`,
+  // hallux #9: the lot's door for someone outside the group (ours).
+  membersOnly: 'Members only (open house lets everyone in)',
   /** A finished hall's door while its group has it open to everyone (ours: inventions group-hall-lot-building). */
   openHouse: (minutes) => `Open house: anyone can go in for ${minutes} more minute${minutes === 1 ? '' : 's'}`,
   /** The street before its group is known (a reload, a slow answer). */

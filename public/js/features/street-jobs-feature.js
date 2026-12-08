@@ -120,17 +120,20 @@ import {
   overallShare,
   phaseBaseCost,
   percentCompleteText,
+  stepCountsText,
   jobRewardsText,
-} from '../street-jobs.js?v=e1a110d6';
+} from '../street-jobs.js?v=64a90119';
 import { gateTerms } from '../subway.js?v=6fb5c2aa';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=051b51db';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=01046a61';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=d2548a37';
+import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=ae71135a';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
+  HALL_CLAIM_TEXT,
   HALL_TEXT,
   MP_TEXT,
   applyWorld,
@@ -140,6 +143,9 @@ import {
   hallClock,
   hallRefusalText,
   isSharedJob,
+  hallPhaseAsks,
+  hallWorkSkills,
+  lotClaimView,
   mergeHalls,
   listsFrom,
   localTime,
@@ -172,8 +178,8 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=f5efd3c4';
 import { TELEPORTERS } from '../hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=ffd3ec3e';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=873f8807';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=7b660e21';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=5a733811';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=91f7d262';
@@ -1114,13 +1120,89 @@ function openLot(engine) {
  */
 function tickLot(engine, now) {
   if (lotGen !== generation || !lotStreet) return;
+  // hallux idea: a built hall's sign says how long its open house has left.
+  if (lot?.owner && lot.target) {
+    const left = Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
+    const base = hallStreetOpen(lot.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
+    const subtitle = left > 0 ? `${base} · ${HALL_TEXT.openHouseLeft(left)}` : base;
+    if (lot.target.subtitle !== subtitle) {
+      lot.target.subtitle = subtitle;
+      if (lot.signTarget) lot.signTarget.subtitle = subtitle;
+      engine.setData?.('streetJobLotOpen', String(left));
+    }
+  }
   const head = syncLot(engine);
   if (!lot || !head) return;
   lot.jobId = head.jobId;
-  const v = indicatorView(head, now);
+  // hallux #9 and #6: a claimed hall's bubble names who builds it, and its clock in the last half hour.
+  const hall = state.jobs?.[head.jobId]?.hall || null;
+  const v = lotClaimView(indicatorView(head, now), hall, hall?.claimed ? buildProgress(engine, head.jobId) : 0, now);
   lot.indicator.update(v, now);
   lot.bubble = v ? v.main.join(' ') : '';
+  const label = hall?.claimed && !hall.owned && hall.group?.name ? HALL_TEXT.buildingName(hall.group.name) : LOT_TEXT.label;
+  if (lot.target && lot.target.label !== label) {
+    lot.target.label = label;
+    engine.setData?.('streetJobLotLabel', label);
+  }
   if (lot.stage) syncLotStage(engine, head.jobId);
+}
+
+/**
+ * hallux #7: "Finish Up and Party On": a hall finished while you stand on its street throws a short
+ * party over its lot (three confetti bursts, new-ur-party.js's bits). Ours: Glitch's phase was named
+ * for a party the archive does not hold.
+ */
+let lotParty = [];
+function partyOnLot(engine) {
+  const PIXI = engine?.PIXI;
+  const fx = engine?.fxLayer || engine?.entityLayer;
+  if (!PIXI?.Container || !fx || !lot) return;
+  const now = Date.now();
+  for (let i = 0; i < 3; i++) {
+    const layer = new PIXI.Container();
+    layer.label = 'group-hall-lot-party';
+    layer.eventMode = 'none';
+    layer.x = lot.x + (i - 1) * 90;
+    layer.y = lot.sign.y - LOT_ART.sign.h;
+    const bits = burstBits(['mix', 'shiny', 'mix'][i] || 'mix').map((bit) => {
+      const g = new PIXI.Graphics();
+      g.rect(-bit.w / 2, -bit.h / 2, bit.w, bit.h).fill(bit.colour);
+      layer.addChild(g);
+      return { g, bit };
+    });
+    layer.visible = false;
+    fx.addChild(layer);
+    lotParty.push({ layer, bits, at: now + i * 450 });
+  }
+  engine.setData?.('streetJobLotParty', String(now));
+  engine.playSound?.('COMPLETE_QUEST_REQUIREMENT', { volume: 0.5 });
+}
+
+function tickLotParty(now = Date.now()) {
+  if (!lotParty.length) return;
+  lotParty = lotParty.filter((b) => {
+    const t = (now - b.at) / 1000;
+    if (b.layer.destroyed || t * 1000 > NEW_UR_PARTY.burstMs) {
+      if (!b.layer.destroyed) b.layer.destroy({ children: true });
+      return false;
+    }
+    if (t < 0) return true;
+    b.layer.visible = true;
+    const fade = Math.min(1, Math.max(0, (NEW_UR_PARTY.burstMs / 1000 - t) / 0.6));
+    for (const { g, bit } of b.bits) {
+      const p = bitAt(bit, t);
+      g.x = p.x;
+      g.y = p.y;
+      g.rotation = bit.spin * t;
+      g.alpha = fade;
+    }
+    return true;
+  });
+}
+
+function clearLotParty() {
+  for (const b of lotParty) if (!b.layer.destroyed) b.layer.destroy({ children: true });
+  lotParty = [];
 }
 
 /** The build's progress over all its phases (0 to 1): the phases done and the share of this one (jobPerc). */
@@ -1582,8 +1664,11 @@ function finishJob(engine, jobId, out, solo) {
 /**
  * A group hall (G331): players/inc_jobs.js:484's "Hooray!", your share of each
  * phase, and whose hall it is (quest.js doJobEffects 1831-1863). The source's
- * completion promises a teleport to the new location; its street is not in
- * the archive, so there is no script and no road.
+ * completion teleported you to the new location; here no Teleportation Script
+ * is given: the hall's door on its lot leads to the group's hall street
+ * (features/group-hall-street-feature.js), and its members get the "Your hall is
+ * built!" card with Go in now (group-hall-social-feature.js showBuiltCard). This
+ * dialog reaches only the final phase's contributors (project_reward).
  */
 function finishHall(engine, jobId, job, contributions, note) {
   const group = state.jobs[jobId]?.hall?.group?.name || 'its group';
@@ -1989,6 +2074,10 @@ const PANEL_CSS = `
 .sj-map-card .sj-map-mine:hover,.sj-map-card .sj-map-mine:focus-visible{background:var(--c-cream-96c)}
 .sj-hall{margin:var(--sp-1) 0 var(--sp-4);padding:.45rem var(--sp-5);border-radius:var(--radius-md);background:color-mix(in srgb, var(--surface-bright) 86%, transparent);border:1px solid var(--border);font-size:var(--fs-md);color:var(--c-sand-39)}
 .sj-hall p{margin:var(--sp-1) 0}
+.sj-hall-skills{margin:0 0 var(--sp-2);padding-left:1.1rem;font-size:var(--fs-sm)}
+.sj-link{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.sj-hall-skills li.is-missing{color:var(--c-umber-45);font-weight:700}
+.sj-hall-skills li.is-missing::before{content:"✕ "}
 .sj-hall .sj-hall-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;margin-top:var(--sp-3)}
 .sj-hall :is(select,.combo-input){font:inherit;font-size:var(--fs-md);padding:.2rem .3rem;border-radius:var(--radius-sm);border:1px solid var(--c-sand-83);max-width:100%}
 .sj-hall .combo{width:calc(var(--combo-longest,12) * .6em + 2.6rem);max-width:100%}
@@ -2284,7 +2373,9 @@ function renderPanel(engine) {
   phaseEncy.replaceChildren(...(phaseLink ? [phaseLink] : []));
   phaseEncy.hidden = !phaseLink;
   q('[data-sj-bar]').style.width = `${Math.round(perc * 1000) / 10}%`;
-  q('[data-sj-perc]').textContent = percentCompleteText(perc);
+  // hallux: a hall's steps counted beside its percent (cost-weighted, it moves little for cheap items).
+  const counts = job.kind === 'hall' && status.status !== 'done' ? stepCountsText(reqs) : '';
+  q('[data-sj-perc]').textContent = counts ? `${percentCompleteText(perc)} · ${counts}` : percentCompleteText(perc);
 
   const list = q('[data-sj-reqs]');
   list.replaceChildren();
@@ -2360,8 +2451,9 @@ function renderPanel(engine) {
           const picker = qtyPicker({ jobId, rid: r.id, act: 'work', max: check.ok ? left : 0, busy: false, go: (n) => startWork(engine, jobId, r.id, n), why });
           if (check.ok) picker.title = `${left} units, ${(WORK_UNIT_MS / 1000).toFixed(1)}s each`;
           acts.append(picker);
-          // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work.
-          if (!check.ok) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
+          // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work. hallux: not for a
+          // missing skill, which the row's skill line already says ("needs Mining IV, you don't know it yet").
+          if (!check.ok && !check.missingSkill) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
           if (check.canHire && !shared(jobId)) {
             const quote = hireQuote(state, catalog, jobId, r.id);
             const h = el('button', { type: 'button', dataset: { sjAct: 'hire' } }, `Hire a hand · ${priceText(quote.cost)}`);
@@ -2415,7 +2507,9 @@ function renderPanel(engine) {
   }
   if (job.kind === 'hall' && status.status === 'done') statusLine.textContent = `${HALL_TEXT.owned(hall?.group?.name || 'A group')} ${hallStreetOpen(jobId) ? HALL_TEXT.openStreet : HALL_TEXT.noStreet}`;
   else if (unbegun) statusLine.textContent = HALL_UPGRADE_TEXT.locked;
-  else if (unclaimed) statusLine.textContent = MP_TEXT.note;
+  else if (unclaimed) statusLine.textContent = job.kind === 'hall' ? '' : MP_TEXT.note;
+  // hallux: a hall's status line is not the street projects' developer note on amounts.
+  if (job.kind === 'hall' && statusLine.textContent.startsWith(MP_TEXT.note)) statusLine.textContent = statusLine.textContent.slice(MP_TEXT.note.length).trim();
   if (job.kind === 'restore' && (status.status === 'active' || status.status === 'open')) {
     const reward = Math.round((def.rewards?.xp || 0) * (Number(job.rewardMultiplier) || 1));
     statusLine.textContent = `${external.get(jobId)?.note || ''} Original amounts${jobDivisor(job) === 1 ? '' : ` / ${jobDivisor(job)}`}.${reward ? ` Finishing it pays up to ${reward.toLocaleString()} iMG.` : ''}${work ? ` Working: ${work.units} units so far.` : ''}`.trim();
@@ -2507,8 +2601,19 @@ function renderHall(engine, box, jobId, job, hall, status) {
   }
   if (hall?.claimed) {
     box.append(el('p', {}, `${HALL_TEXT.claimedBy(hall.group?.name || 'a group')}${hall.by?.name ? ` (${hall.by.name})` : ''}.`));
+    // hallux: someone outside the group can look the group up (Groups, Find).
+    const mine = (engine.query?.('myGroupIds', engine) || []).map(Number);
+    if (hall.group?.name && hall.group?.id && !mine.includes(Number(hall.group.id))) {
+      const about = el('button', { type: 'button', class: 'sj-link', dataset: { sjHallAbout: '' } }, HALL_TEXT.aboutGroup(hall.group.name));
+      about.addEventListener('click', () => engine.query?.('groupsFind', hall.group.name, engine));
+      const line = el('p');
+      line.append(about);
+      box.append(line);
+    }
     const clock = hallClock(hall);
     if (clock) box.append(el('p', { dataset: { sjHallClock: '' } }, clock));
+    // hallux: the next phase's wait, at the top where it is seen (the status line sits under every step).
+    if (status.status === 'delayed' && status.until) box.append(el('p', { dataset: { sjHallOpens: '' } }, HALL_TEXT.opensIn(status.phase + 1, Math.max(1, Math.ceil((status.until - Date.now()) / 60000)))));
     return;
   }
   // #502: your own claim says it is waiting, and a refusal or the street's silence is said here, not only in a toast.
@@ -2522,6 +2627,14 @@ function renderHall(engine, box, jobId, job, hall, status) {
     return;
   }
   if (note) box.append(el('p', { class: 'sj-note', role: 'alert', dataset: { sjHallNote: 'refused' } }, note.text));
+  // hallux: what a claim gets, its clock (phase 1 only), and phase 2's cooking, before anyone pays.
+  const phases = job.phases?.length || 1;
+  box.append(el('p', { dataset: { sjHallGet: '' } }, HALL_CLAIM_TEXT.get));
+  box.append(el('p', { dataset: { sjHallClockRule: '' } }, HALL_CLAIM_TEXT.clock(minutes, phases)));
+  if (phases > 1) {
+    const asks = hallPhaseAsks(phaseRequirements(state, catalog, jobId, 1));
+    if (asks.items.length) box.append(el('p', { dataset: { sjHallPhase2: '' } }, HALL_CLAIM_TEXT.phase2(asks.items.map((c) => itemLabel(c)).join(', '), asks.tools.map((c) => itemLabel(c)).join(', '))));
+  }
   box.append(el('p', {}, `${HALL_TEXT.need} ${claim.toLocaleString()} currants.`));
   const groups = hallGroups.list;
   if (!groups) {
@@ -2532,6 +2645,21 @@ function renderHall(engine, box, jobId, job, hall, status) {
   if (!groups.length) {
     box.append(el('p', {}, HALL_TEXT.noGroup));
     return;
+  }
+  if (!groups.some((g) => g.id === hallGroups.chosen)) hallGroups.chosen = groups[0].id;
+  // hallux #5: the skills the tool work needs, marked where nobody in the chosen group who is online knows it.
+  const needs = hallWorkSkills((i) => phaseRequirements(state, catalog, jobId, i), phases);
+  if (needs.length) {
+    const chosen = groups.find((g) => g.id === hallGroups.chosen);
+    const known = hallSkills.get(hallGroups.chosen);
+    if (!known) loadHallSkills(engine, hallGroups.chosen);
+    const ul = el('ul', { class: 'sj-hall-skills', dataset: { sjHallSkills: String(hallGroups.chosen) } });
+    for (const n of needs) {
+      const has = known ? known.skills.includes(n.skill) || (engine.learnedSkills || []).includes(n.skill) : null;
+      const why = has == null ? HALL_CLAIM_TEXT.checking : has ? HALL_CLAIM_TEXT.someone : HALL_CLAIM_TEXT.nobody(chosen?.name || 'your group');
+      ul.append(el('li', { class: has === false ? 'is-missing' : '', dataset: { sjHallSkill: n.skill, sjHallSkillKnown: has == null ? '' : String(has) } }, `${skillLabel(n.skill)} (${n.tools.map((c) => itemLabel(c)).join(' or ')}, phase ${n.phase}): ${why}`));
+    }
+    box.append(el('p', {}, HALL_CLAIM_TEXT.skills), ul);
   }
   const rowEl = el('div', { class: 'sj-hall-row' });
   if (hallConfirm === jobId) {
@@ -2557,6 +2685,7 @@ function renderHall(engine, box, jobId, job, hall, status) {
     if (!groups.some((g) => g.id === hallGroups.chosen)) hallGroups.chosen = groups[0].id;
     pick.addEventListener('change', () => {
       hallGroups.chosen = Number(pick.value) || 0;
+      renderPanel(engine);
     });
     const b = el('button', { type: 'button', class: 'primary', dataset: { sjAct: 'claim' } }, HALL_TEXT.claim);
     b.disabled = (engine.pc.currants || 0) < claim || Boolean(mp?.claiming);
@@ -2568,6 +2697,23 @@ function renderHall(engine, box, jobId, job, hall, status) {
     rowEl.append(el('span', {}, HALL_TEXT.pickGroup), pick, b);
   }
   box.append(rowEl);
+}
+
+/** hallux #5: the skills each group's online members know (Groups::skills), by group id, kept a minute. */
+const hallSkills = new Map();
+const hallSkillsAsked = new Map();
+function loadHallSkills(engine, gid) {
+  if (!gid || Date.now() - (hallSkillsAsked.get(gid) || 0) < 60000) return;
+  hallSkillsAsked.set(gid, Date.now());
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  const account = createMinnAccount({ baseUri: document.baseURI, nonce: boot.nonce || '' });
+  account.groupSkills(gid)
+    .then((a) => {
+      hallSkills.set(gid, { skills: Array.isArray(a?.skills) ? a.skills.map(String) : [], online: Number(a?.online) || 1 });
+      setTimeout(() => hallSkills.delete(gid), 60000);
+    })
+    .catch(() => {})
+    .finally(() => renderPanel(engine));
 }
 
 /** The groups a claim may name: the caller's own (groddle/v1/groups, Groups::answer). */
@@ -2677,6 +2823,7 @@ function arrive(engine, mine) {
   if (mine !== generation || !catalog) return;
   arrivalOwed = 0;
   seedHallDemo();
+  if (mpMode) mergeHalls(catalog);
   // Ticket 50: a street you stand on opens its roads, so none of them can cut you off from here,
   // and if closed roads further on still stand between here and the rest of the world, the
   // fewest of them open too (keepWayHome).
@@ -2773,6 +2920,9 @@ function createMp(engine, client) {
 
   client.on('msg:project_world', (msg) => {
     clock(msg);
+    // The hall upgrades join the board once the hello has turned the hall work on (it comes after the
+    // catalog); a street that gained one is entered again so its board and giver stand.
+    if (mergeHalls(catalog) && worldKnown && !arrivalOwed) arrivalOwed = generation;
     applyWorld(state, catalog, msg, offset);
     worldKnown = true;
     // #520: the street entered before the server's answer arrives now.
@@ -2806,7 +2956,15 @@ function createMp(engine, client) {
     if (job?.kind === 'hall' && msg.hall?.group?.name) {
       const row = state.jobs[jobId];
       if (row) row.hall = { ...(row.hall || {}), claimed: true, owned: true, group: { id: n0(msg.hall.group.id), name: String(msg.hall.group.name).slice(0, 40) } };
-      if (job.connecting.includes(engine.streetTsid)) engine.toast((hallStreetOpen(jobId) ? HALL_TEXT.builtOpen : HALL_TEXT.built)(String(msg.hall.group.name).slice(0, 40), hallStreetName(jobId)), 5000);
+      // hallux #7: the group's members get their own card (Go in now; the administrator a What next list),
+      // everyone on the street sees the party over the lot, and anyone else hears whose hall it is.
+      const group = { id: n0(msg.hall.group.id), name: String(msg.hall.group.name).slice(0, 40) };
+      const mine = engine.query?.('hallBuilt', { job: jobId, group }, engine) === true;
+      if (job.connecting.includes(engine.streetTsid)) {
+        if (lotStreet) syncLot(engine);
+        partyOnLot(engine);
+        if (!mine) engine.toast((hallStreetOpen(jobId) ? HALL_TEXT.builtOpen : HALL_TEXT.built)(group.name, hallStreetName(jobId)), 5000);
+      }
     }
     drawBarricades(engine);
     refresh();
@@ -3239,7 +3397,9 @@ function mpPhaseAward(engine, jobId, out, paid, paidPerformance, note) {
       response: 'OK',
     });
   }
-  engine.award({ kind: 'quest', title, body: '', subtitle: bits.join(' · '), iconUrl: BOARD_ART, steps, primaryLabel: 'OK' });
+  // hallux: a hall's award is a project's, not a quest's ("Quest Complete!" over a building phase).
+  const kicker = job.kind === 'hall' ? (out.finalPhase ? HALL_TEXT.awardDone : HALL_TEXT.awardPhase) : undefined;
+  engine.award({ kind: 'quest', ...(kicker ? { kicker } : {}), title, body: '', subtitle: bits.join(' · '), iconUrl: BOARD_ART, steps, primaryLabel: 'OK' });
   lastResult = `${jobId}:phase${out.index + 1}${out.finalPhase ? ':done' : ''}`;
   engine.pushActivity({ base: `Project phase complete: ${job.title}`, effects: { xp: paid.xp + paidPerformance.xp } });
   engine.playSound('COMPLETE_QUEST_REQUIREMENT', { volume: 0.6 });
@@ -4134,6 +4294,7 @@ export const streetJobsFeature = {
   },
 
   onStreetClear(engine) {
+    clearLotParty();
     generation += 1;
     if (work) stopWork(engine, LEFT_TEXT, null, { quiet: true });
     if (panel) panel.hidden = true;
@@ -4181,6 +4342,7 @@ export const streetJobsFeature = {
     // Gap 4: the bubbles each frame (the countdown and the flip); the QA data every 5 s.
     tickIndicators(engine, Date.now());
     tickLot(engine, Date.now());
+    tickLotParty();
     const giving = board || giver;
     if (giving && now - (giving.platedAt || 0) > 5000) {
       giving.platedAt = now;
@@ -4328,7 +4490,12 @@ export const streetJobsFeature = {
       // An open house running: the door says so (anyone may go in for its last minutes).
       const verb = enterVerb(lot.owner);
       const minutes = Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
-      return [minutes > 0 ? { ...verb, tooltip: `${verb.tooltip}. ${HALL_STREET_TEXT.openHouse(minutes)}` } : verb];
+      if (minutes > 0) return [{ ...verb, tooltip: `${verb.tooltip}. ${HALL_STREET_TEXT.openHouse(minutes)}` }];
+      // hallux #9: someone outside the group sees the door shut, and why, instead of a refusal after.
+      const gid = Number(state.jobs?.[lot.jobId]?.hall?.group?.id) || 0;
+      const mine = engine.query?.('myGroupIds', engine);
+      if (gid && Array.isArray(mine) && !mine.some((g) => Number(g) === gid)) return [{ ...verb, enabled: false, tooltip: HALL_STREET_TEXT.membersOnly }];
+      return [verb];
     }
     if (target.classId !== BOARD_CLASS || !catalog) return [];
     const head = boardHeadline(engine);

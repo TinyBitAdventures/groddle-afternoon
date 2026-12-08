@@ -238,7 +238,7 @@ describe('hallident: the bank, the hopper and the crest (throwaway database)', {
   });
 
   it('the ID card: the charter wall\'s title, else the role; member since', () => {
-    assert.equal(r.cards.ada.title, 'Founder');
+    assert.equal(r.cards.ada.title, 'Administrator');
     assert.equal(r.cards.bea.title, 'Head Gardener');
     assert.equal(r.cards.cy.title, 'Officer');
     assert.match(r.cards.bea.since, /^\d{4}-\d\d-\d\dT/);

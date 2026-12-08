@@ -70,7 +70,7 @@
  */
 
 import { purgeOf, withoutPurged } from '../chat-purge.js?v=6c41f62d';
-import { createMinnAccount } from '../minn-account.js?v=d71db200';
+import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import {
   CHANNELS,
@@ -108,13 +108,28 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=442c69ac';
-import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=404a4c1d';
+} from '../groups.js?v=6dcb6f66';
+import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=414e284a';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
+
+/** hallux #8: the empty list's way to the Group Halls guide (only while halls are on). */
+function hallGuideLink() {
+  if (!hallFeatures() || typeof document === 'undefined') return null;
+  const p = document.createElement('p');
+  p.append(`${GROUP_TEXT.emptyHalls} `);
+  const a = document.createElement('a');
+  a.href = '/encyclopedia/how/build-a-group-hall/';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.dataset.groupsHallGuide = '';
+  a.textContent = GROUP_TEXT.hallGuide;
+  p.append(a);
+  return p;
+}
 import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection } from '../ui/social-window.js?v=2e92b059';
 
 export const GROUPS_FEATURE_ID = 'groups';
@@ -1290,7 +1305,7 @@ function createSession(engine, client) {
     }
     if (!list.groups.length) {
       nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `0 of ${list.max}`, []));
-      nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, null, { 'data-groups-none': '' }));
+      nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, hallGuideLink(), { 'data-groups-none': '' }));
     } else nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `${list.groups.length} of ${list.max}`, list.groups.map(myGroupRow), { 'data-groups-mine': '' }));
     if (list.invites.length) {
       nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [
@@ -1317,7 +1332,7 @@ function createSession(engine, client) {
   }
 
   function confirmLeave(g) {
-    const text = g.members <= 1 ? GROUP_TEXT.leaveLastConfirm(g.name) : GROUP_TEXT.leaveConfirm(g.name);
+    const text = g.members <= 1 ? GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }) : GROUP_TEXT.leaveConfirm(g.name, { heir: g.heir?.name || '', hall: g.hall });
     if (!engine.prompt) return leave(g);
     engine.prompt({
       modal: true,
@@ -1471,8 +1486,18 @@ function createSession(engine, client) {
     if (!(id > 0) || !name) return;
     const by = String(msg.by ?? '').slice(0, 32).trim() || UNNAMED_PLAYER;
     const text = GROUP_TEXT.invitedYouJoin(by, name);
-    engine.toast?.(text, 5000);
+    if (!engine.prompt) engine.toast?.(text, 5000);
     engine.pushActivity?.(text);
+    // hallux: a card that waits for an answer (a toast was missed), with See invitation opening Groups.
+    if (engine.prompt) {
+      engine.prompt({
+        text: GROUP_TEXT.invitedCard(by, name),
+        choices: [{ label: GROUP_TEXT.inviteLater, value: false }, { label: GROUP_TEXT.seeInvite, value: true }],
+        timeout: 30,
+        timeoutValue: false,
+        onChoice: (v) => { if (v === true) openPanel(); },
+      });
+    }
     engine.setData?.('groupsInvited', `${id}:${name}`);
     // A list on its way may have been read before the invitation was stored: ask once more after it.
     Promise.resolve(loading).then(() => refresh());
@@ -1611,6 +1636,16 @@ export const groupsFeature = {
     const s = ensure(engine);
     if (!s) return null;
     s.openChat(channel, { focus: false, intro: false });
+    return true;
+  },
+
+  /** hallux: the Groups window, its Find box searching for `name` (a hall lot's "About this group"). */
+  groupsFind(name, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    const s = ensure(engine);
+    if (!s) return null;
+    s.openPanel();
+    s.find(String(name || '').slice(0, 40));
     return true;
   },
 

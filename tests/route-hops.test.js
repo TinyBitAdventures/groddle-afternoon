@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SIGN_ARMS, createRouteState, doorToward, findRoute, isRide, planRoute, routeGraph, signpostToward, subwayRides } from '../public/js/map-routes.js?v=f5efd3c4';
-import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
+import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=64a90119';
 import { stationByTsid } from '../public/js/subway.js?v=6fb5c2aa';
 import { reachRoutes, reachStreet, streetTargets } from '../public/js/builder/reach-graph.js?v=77749cb6';
 import { pickSignHop } from '../public/js/features/map-routes-feature.js?v=f69ad626';

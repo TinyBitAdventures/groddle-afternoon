@@ -216,7 +216,7 @@ describe('chats kept per character, mute, and invitations at once', () => {
     assert.ok(!A.g.chats.has('group:12'), 'Zebra Club stays closed, as the phone left it');
   });
 
-  it('an invitation shows at once: the list, a toast, an Activity line and a count on the Menu button', async () => {
+  it('an invitation shows at once: the list, a card, an Activity line and a count on the Menu button', async () => {
     use(A.store);
     assert.equal(A.more.querySelector('[data-groups-invites-count]').hidden, true, 'no invitations: no count');
     site.invites = [{ ...GROUP(15, 'Quiet Ones'), mode: 'private', invitedBy: { id: 2, name: 'Bo' } }];
@@ -224,9 +224,11 @@ describe('chats kept per character, mute, and invitations at once', () => {
     A.events.length = 0;
     A.client.msg({ t: 'group_invited', group: 15, name: 'Quiet Ones', by: 'Bo' });
     await wait();
-    assert.equal(fetches, before + 1, 'the list again, at once (not in 30 minutes)');
+    // hallux: the harness's prompt answers See invitation at once, which opens the window (its own list and Find).
+    assert.ok(fetches >= before + 1, 'the list again, at once (not in 30 minutes)');
     const text = 'Bo invited you to Quiet Ones. Join it from Menu, Groups.';
-    assert.deepEqual(A.events, [`toast:${text}`, `activity:${text}`]);
+    // hallux: the toast became a card that waits (engine.prompt, See invitation); the harness's prompt answers it.
+    assert.deepEqual(A.events, [`activity:${text}`]);
     const count = A.more.querySelector('[data-groups-invites-count]');
     assert.equal(count.hidden, false);
     assert.equal(count.textContent, '1');

@@ -136,4 +136,20 @@ describe('#698: editing a group on a throwaway database (Groups::edit)', { skip:
   it('the administrator worked out after the first leaves (group.js:826-884) may edit, nobody else', () => {
     assert.deepEqual(r.succession, { bea: 200, di: 403, ada: 403, row: 'Bea runs it now' });
   });
+
+  it('the administrator leaving promotes the longest-standing officer, else member, and the groups list names them first (hallux #3)', () => {
+    assert.deepEqual(r.heir.ada, { id: 923, name: 'Zz Di' }, 'Di is an officer: before Bea, who joined first as a member');
+    assert.equal(r.heir.bea, 'none', 'only the administrator is told who takes over');
+    assert.deepEqual(r.heir.leave.promoted, { id: 923, name: 'Zz Di' });
+    assert.deepEqual(r.heir.leave.roles, [[921, 'member'], [923, 'admin']], 'written, not only worked out when read');
+    assert.deepEqual(r.heir.next, { id: 921, name: 'Zz Bea' });
+    assert.deepEqual(r.heir.leave2, { promoted: { id: 921, name: 'Zz Bea' }, roles: [[921, 'admin']] });
+    assert.deepEqual(r.heir.readTime, [[923, 'admin'], [921, 'member']], 'an older group without one shows its officer as administrator');
+  });
+
+  it('the hall claim window learns which skills the group\'s online members know (hallux #5)', () => {
+    assert.deepEqual(r.skills.ada, { live: true, online: 2, skills: ['botany_1', 'mining_1', 'mining_2'] }, 'Ada and Bea are on; Di is not; Cy is not in it');
+    assert.deepEqual(r.skills.offline, { live: false, online: 1, skills: ['botany_1'] }, 'no server: only the caller');
+    assert.equal(r.skills.outsider, 404);
+  });
 });

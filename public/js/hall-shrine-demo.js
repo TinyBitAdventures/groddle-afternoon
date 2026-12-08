@@ -9,8 +9,8 @@
  *   &hallstart=shrine stands you beside the shrine on the hall's street.
  */
 
-import { hallDemo } from './hall-demo.js?v=3dd06a5e';
-import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_BLESSING, perksAt } from './group-hall-shrine.js?v=c438fb2a';
+import { hallDemo } from './hall-demo.js?v=2cbf8d75';
+import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_BLESSING, perksAt } from './group-hall-shrine.js?v=9e52945e';
 
 export const HALL_SHRINE_DEMO_STAGES = Object.freeze(['none', 'vote', 'chosen', ...HALL_SHRINE_PERKS.map((p) => p.id)]);
 
@@ -104,7 +104,7 @@ export const hallShrineDemo = {
   async open() {
     const w = W();
     const role = hallDemo()?.role || 'admin';
-    if (role === 'member') throw refuse("Only the group's founder and officers can open a vote for its Giant.", 'lead');
+    if (role === 'member') throw refuse("Only the group's administrator and officers can open a vote for its Giant.", 'lead');
     if (w.vote) throw refuse("A vote for the group's Giant is already open.", 'open');
     if (w.lastOpen && Date.now() < w.lastOpen + HALL_SHRINE_RULES.everyDays * DAY) throw refuse('Your group can hold one vote for its Giant a week.', 'week');
     w.vote = { opened: Date.now(), ends: Date.now() + HALL_SHRINE_RULES.voteDays * DAY, by: 'You', ballots: {} };

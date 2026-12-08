@@ -91,9 +91,10 @@ export const HALL_BOOKS_TEXT = Object.freeze({
   loading: 'Opening the bookcase...',
   failed: 'The bookcase can\'t be opened right now. Try again in a moment.',
   charterFailed: 'The charter can\'t be read right now. Try again in a moment.',
-  empty: 'No books on the shelves yet. Bind some notes into a book and shelve it here.',
+  // hallux: where binding happens (a written note's menu in the pack: books.js bindVerb).
+  empty: "No books on the shelves yet. To make one, open a written note's menu in your pack and pick Bind into a book, then shelve it here.",
   shelve: 'Shelve a book',
-  shelveNone: 'You have no books to shelve. Bind some notes into one first.',
+  shelveNone: "You have no books to shelve. Open a written note's menu in your pack and pick Bind into a book first.",
   shelved: (title) => `You put ${title} on the shelf.`,
   took: (title) => `You took ${title} out.`,
   takeOut: 'Take out',
