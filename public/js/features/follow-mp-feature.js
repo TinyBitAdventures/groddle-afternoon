@@ -73,7 +73,7 @@ import {
   teleportCounters,
   teleportKindOf,
   trailingX,
-} from '../follow-mp.js?v=db7356b9';
+} from '../follow-mp.js?v=93f5a6cb';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { sharedStreet } from '../shared-street.js?v=1d09f273';
 

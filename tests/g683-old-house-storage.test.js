@@ -37,10 +37,10 @@ import {
   privateTrophies,
   unpackSpots,
 } from '../public/js/old-house-storage.js?v=f0863f8c';
-import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=f1f01e3d';
-import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=efe131a3';
+import { CABINETS, STORAGE_TEXT, cabinetDef, cabinetRefusal, isSdbClass, normalizeContents, sdbSelling, sdbVerbs, storagePickupLock } from '../public/js/home-storage.js?v=b05b3b5e';
+import { createHomeDecorState, displayDeposit, furnitureDef, listPlaceable, normalizeHomeDecorState } from '../public/js/home-decor.js?v=4f1ac29b';
 import { QUARTERS } from '../public/js/quarter.js?v=0a6828f8';
-import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=5dba6a99';
+import { quarterFeature, _quarterAnswered, _resetQuarter } from '../public/js/features/quarter-feature.js?v=49a17c8e';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { enterHintPick, hoverText } from '../public/js/enter-chooser.js?v=05e46728';
-import { streetToysFeature } from '../public/js/features/street-toys-feature.js?v=57b87cb2';
+import { streetToysFeature } from '../public/js/features/street-toys-feature.js?v=b14d15c2';
 
 const root = join(import.meta.dirname, '..');
 const street = (tsid) => JSON.parse(readFileSync(join(root, `public/assets/streets/${tsid}.json`), 'utf8'));

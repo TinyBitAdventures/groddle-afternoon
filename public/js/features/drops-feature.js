@@ -36,7 +36,7 @@
 
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, ensureItem, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
-import { emblemCostFor } from '../shrines.js?v=9cc84850';
+import { emblemCostFor } from '../shrines.js?v=397ff76b';
 import {
   DROP_ITEMS,
   DROP_TABLES,

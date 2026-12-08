@@ -20,10 +20,10 @@ import {
 } from '../public/js/home-layout.js?v=156de7c2';
 import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=ffb611d5';
 import { phoneStage, stageFor } from '../public/js/location-view.js?v=0cd392dd';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=570e5963';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=37a5f649';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=1daccbb9';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=570e5963';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=37a5f649';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 

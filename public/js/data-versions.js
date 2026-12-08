@@ -21,7 +21,7 @@
       "assets/content/signpost-graph.json": "4b0b4e14",
       "assets/content/sound-keys.json": "c35c84c8",
       "assets/content/street-arrivals.json": "7cfab332",
-      "assets/content/street-ecology.json": "f2a44177",
+      "assets/content/street-ecology.json": "3608c59f",
       "assets/content/style-profiles.json": "ff86d2eb",
       "assets/content/trade-items.json": "30095d82",
       "assets/content/zone.schema.json": "b55e8f3e",

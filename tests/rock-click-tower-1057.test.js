@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { getGameDayKey } from '../public/js/game-day.js?v=1d62b128';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=31471ac8';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c27de7d9';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=0230b429';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=570e5963';
-import '../public/js/features/home-tower-feature.js?v=bcb0233b';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=37a5f649';
+import '../public/js/features/home-tower-feature.js?v=e28ade30';
 
 await loadContentCatalogsFromDir(new URL('../public/assets/content', import.meta.url).pathname);
 

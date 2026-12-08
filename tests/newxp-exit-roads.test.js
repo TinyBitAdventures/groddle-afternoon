@@ -18,10 +18,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=f15a962b';
-import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=9b10c32d';
-import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=2f12d8d4';
-import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
+import { NEWXP_EXITS, GENTLE_ISLAND, indexTsid, normalizeNewxpSave } from '../public/js/newxp.js?v=227824da';
+import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
+import { __newxpTest, exitLeadsHome, newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=e7e7ace6';
+import { _useStreetGraph, streetGraph } from '../public/js/street-graph.js?v=01046a61';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

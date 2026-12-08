@@ -10,11 +10,11 @@ import { describe, it, before, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
-import { GENTLE_ISLAND, LEAVE_FLAG_DELAY_MS, leaveFlagStreet, normalizeNewxpSave } from '../public/js/newxp.js?v=f15a962b';
-import { __newxpTest } from '../public/js/features/newxp-feature.js?v=2f12d8d4';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=31471ac8';
-import { acceptOffer } from '../public/js/quest-offers.js?v=6780657e';
-import { createQuestState } from '../public/js/quests.js?v=edba45cb';
+import { GENTLE_ISLAND, LEAVE_FLAG_DELAY_MS, leaveFlagStreet, normalizeNewxpSave } from '../public/js/newxp.js?v=227824da';
+import { __newxpTest } from '../public/js/features/newxp-feature.js?v=e7e7ace6';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=c27de7d9';
+import { acceptOffer } from '../public/js/quest-offers.js?v=4e85385d';
+import { createQuestState } from '../public/js/quests.js?v=2d4250de';
 
 const root = join(import.meta.dirname, '..');
 const GRIDDLE_MEADOW = 'GLI32G3NUTD100I';

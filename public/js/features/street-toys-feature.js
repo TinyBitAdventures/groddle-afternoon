@@ -24,7 +24,7 @@
  */
 
 import { BROADCAST_DISTANCE, createGaareState, createNoteState, gaareLight, inBroadcastReach, lothaNote, prepareToyStreet, streetToysFor, toyDecoId, toyHitBox } from '../street-toys.js?v=16441fad';
-import { locationEventsApi } from './location-events-feature.js?v=a1867d87';
+import { locationEventsApi } from './location-events-feature.js?v=ee8400fd';
 import { offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { TOY_CLICK, catchUpDangles, catchUpLotha, createToyTracker, toyEvents, toyMessageFor } from '../street-toys-mp.js?v=9eca3893';
 
