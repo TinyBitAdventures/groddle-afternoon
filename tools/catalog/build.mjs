@@ -63,7 +63,7 @@ import { loadUses } from './uses.mjs';
 import { fixExtrasSource } from '../item-info/fixes.mjs';
 import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-facts.mjs';
 import { loadHandouts } from './handouts.mjs';
-import { stylesSection } from './styles.mjs';
+import { hasAnimatedStyle, stylesSection } from './styles.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
@@ -973,7 +973,7 @@ const FOOT = (p) => `  <footer class="foot">
     </div>
   </footer>`;
 
-const shell = ({ p, title, description, body, script }) => `<!doctype html>
+const shell = ({ p, title, description, body, script, scriptKey = null }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -988,7 +988,7 @@ ${script ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root
   <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png?v=arch" />
-${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(`${OUT}/${script}`, root)}"></script>\n` : ''}</head>
+${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(scriptKey || `${OUT}/${script}`, root)}"></script>\n` : ''}</head>
 <body class="notes catalog">
 ${siteNav(p, 'items')}
 ${body}
@@ -1365,6 +1365,8 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
     title: `${it.name} · Groddle Encyclopedia`,
     description: `${plainDesc ? `${plainDesc.slice(0, 150)} ` : ''}${here ? `${status.label}${e.status === 'source' ? '' : ' in the remake'}.` : `${status.label}: not in Groddle.`}`.trim(),
     body,
+    // I394: a page with an animated style plays it on its card (encyclopedia/items/style-anim.js).
+    ...(hasAnimatedStyle(it.id) ? { script: '../style-anim.js', scriptKey: `${OUT}/style-anim.js` } : {}),
   });
 }
 
@@ -1559,7 +1561,7 @@ export function foldedPage(it, to) {
 
 /* -- Write / check -------------------------------------- */
 
-const STATIC = new Set(['catalog.js', 'catalog.css', 'combobox.js']);
+const STATIC = new Set(['catalog.js', 'catalog.css', 'combobox.js', 'style-anim.js']);
 
 function strays(files) {
   const dir = join(pub, OUT);
