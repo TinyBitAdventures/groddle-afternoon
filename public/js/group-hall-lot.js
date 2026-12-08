@@ -685,7 +685,16 @@ export const OWNED_TEXT = Object.freeze({
   detailsOpen: (street) => `This group owns the Group Hall on ${street}. Its members go in from the hall's lot there.`,
   closed: "This hall's street isn't open yet. It will open in a later update.",
   verb: 'visit',
+  // hallrules (Austin 2026-12-08): a hall whose group has no members left, until its lot is free.
+  orphan: 'This hall has no members',
+  orphanFrees: (days) => `Its lot is free for a new claim in ${days} ${days === 1 ? 'day' : 'days'}.`,
 });
+
+/** The lot's name for an owner from lotOwner: the group's hall, or that it has no members. */
+export const ownerLabel = (owner) => (owner?.orphan ? OWNED_TEXT.orphan : OWNED_TEXT.name(owner?.group || ''));
+
+/** Whole days (rounded up, at least 1) until a hall with no members frees its lot. */
+export const orphanDays = (frees, now = Date.now()) => Math.max(1, Math.ceil((Number(frees) - now) / 86_400_000));
 
 /** The street's group hall jobs (catalog.byStreet after mergeHalls), in board order. */
 export function lotJobIds(catalog, tsid) {
@@ -714,6 +723,7 @@ export function lotOwner(rows, catalog, jobs) {
     if (catalog?.jobs?.[r.jobId]?.kind !== 'hall' || (r.status !== 'done' && r.status !== 'built')) continue;
     const hall = jobs?.[r.jobId]?.hall;
     const group = String(hall?.group?.name || '').trim();
+    if (hall?.owned && hall.orphan) return { jobId: r.jobId, group, orphan: true, frees: hall.frees };
     if (hall?.owned && group) return { jobId: r.jobId, group };
   }
   return null;

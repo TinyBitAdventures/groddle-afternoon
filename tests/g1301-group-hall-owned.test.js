@@ -23,13 +23,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=43b08116';
-import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb, setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=28f7d632';
+import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb, setHallFeatures } from '../public/js/group-hall-lot.js?v=71d6b44b';
 
 // The hall work is held back (HALL_FEATURES off, Austin 2026-12-08): these tests are of the work itself.
 setHallFeatures(true);
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=8f4e39cf';
-import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=871962c8';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=85230277';
+import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=4f932938';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

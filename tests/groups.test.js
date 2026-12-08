@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=871962c8';
+} from '../public/js/groups.js?v=4f932938';
 import { createMinnAccount } from '../public/js/minn-account.js?v=44668dfa';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=88b7c9b4';
-import { FEATURES } from '../public/js/features/index.js?v=fe7d134c';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=7b59c291';
+import { FEATURES } from '../public/js/features/index.js?v=6cace6cd';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -679,9 +679,9 @@ describe('leaving a group with a hall, or as its administrator (hallux #2, #3)',
     assert.equal(normalizeGroups({ groups: [{ id: 7, name: 'x', heir: { id: 0 } }] }).groups[0].heir, null);
   });
 
-  it('the last member\'s confirm mentions the hall left with nobody to go in', () => {
+  it('the last member\'s confirm says the hall waits 7 days with no members, then its things come by mail', () => {
     const g = normalizeGroups({ groups: [{ id: 7, name: 'Walk Club', members: 1, hall: { job: '694' } }] }).groups[0];
-    assert.match(GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }), /^Leave Walk Club\? You are its last member, so the group ends\. Its Group Hall on \S.* is left with no members, so nobody can go in\.$/);
+    assert.match(GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }), /^Leave Walk Club\? You are its last member, so the group ends\. Its Group Hall on \S.* will say it has no members for 7 days, then its lot is free for a new claim\. Anything left in the hall comes to you by mail then\.$/);
     const src = readFileSync(join(import.meta.dirname, '../public/js/features/groups-feature.js'), 'utf8');
     assert.match(src, /leaveLastConfirm\(g\.name, \{ hall: g\.hall \}\)/);
     assert.match(src, /leaveConfirm\(g\.name, \{ heir: g\.heir\?\.name \|\| '', hall: g\.hall \}\)/);

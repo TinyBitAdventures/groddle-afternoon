@@ -15,9 +15,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STUCK_TEXT, SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=b8f382d1';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=ef27ef55';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=6f200126';
+import { STUCK_TEXT, SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=d4d936d3';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=c10cccc5';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=d93fec5b';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

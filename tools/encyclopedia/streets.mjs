@@ -32,8 +32,8 @@ import { join } from 'node:path';
 import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
-import { HALL_STREETS, hallUnlisted } from '../../public/js/group-hall-lot.js?v=2b09fa25';
-import { hallStreetJob } from '../../public/js/group-hall-street.js?v=9957ac72';
+import { HALL_STREETS, hallUnlisted } from '../../public/js/group-hall-lot.js?v=71d6b44b';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=a15f2599';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');

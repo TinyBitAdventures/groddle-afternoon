@@ -13,8 +13,8 @@
 
 import { phaseBaseCost } from './street-jobs.js?v=6f50b45c';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { hallFeatures } from './group-hall-lot.js?v=2b09fa25';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=a02c4274';
+import { hallFeatures } from './group-hall-lot.js?v=71d6b44b';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=9d599291';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;
@@ -140,7 +140,8 @@ export const HALL_TEXT = Object.freeze({
  */
 export const HALL_CLAIM_TEXT = Object.freeze({
   get: "What you get: your group's own hall street, with a Community Machine Room (machines there make 5% more) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
-  clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim, or everything put in is lost.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
+  // hallrules (Austin 2026-12-08): what was put in comes back by mail when the clock runs out.
+  clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim. If it isn't, the project starts over and everything put in, the claim's currants too, goes back by mail.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
   // hallux: each lot's phase 2 asks its own things (cooked food on most, crops and blocks on some), named as they are.
   phase2: (items, tools) => `Phase 2 asks for ${items}${tools ? `, and work with ${tools}` : ''}. Line those up before you claim.`,
   skills: 'The tool work needs these skills:',
@@ -307,8 +308,11 @@ export function hallFromServer(h, offset = 0) {
     until: localTime(h.until, offset),
     by: h.by ? who(h.by) : null,
     group: h.group ? who(h.group) : null,
+    // hallrules: a hall whose group has no members left (since orphan), its lot free at frees.
+    ...(whole(h.orphan) > 0 ? { orphan: localTime(h.orphan, offset), frees: localTime(h.frees, offset) } : {}),
   };
 }
+
 
 /** "2 hours 5 minutes left to finish this phase" (JobDialog.as showTimerAndTitle). */
 export function hallClock(hall, now = Date.now()) {
