@@ -55,7 +55,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=021ff424';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=60575d2a';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=ab9d45d8';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=f1f01e3d';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=ddaa9618';

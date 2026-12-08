@@ -14,7 +14,9 @@
  *   the rendered frame ({ path, w, h } at 1x, and foot: how far the art's bottom
  *   sits above that point, tools/furniture-upgrades/render.py --feet; top, on a
  *   piece things rest on: its visible top over the middle, px from the art's top
- *   edge, tools/furniture-upgrades/tops.mjs). A Door style's row.doorArt is its
+ *   edge, tools/furniture-upgrades/tops.mjs; lit, on a two-frame lamp: its lit placed
+ *   frame { path, w, h, x, y }, x and y its top-left from the art's top-left, which a room draws in
+ *   place of the art while the pack, the shop and the encyclopedia keep the unlit picture). A Door style's row.doorArt is its
  *   art per role ({ up, up_job, down }, cropped alike; row.art is up_job).
  */
 
@@ -2404,7 +2406,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/84@3x.webp",
      "w": 276,
      "h": 62,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/84-lit@3x.webp",
+      "w": 276,
+      "h": 283,
+      "x": 0,
+      "y": 0
+     }
     }
    },
    "85": {
@@ -2415,7 +2424,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/85@3x.webp",
      "w": 305,
      "h": 78,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/85-lit@3x.webp",
+      "w": 310,
+      "h": 165,
+      "x": -5,
+      "y": -8
+     }
     }
    },
    "86": {
@@ -2426,7 +2442,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/86@3x.webp",
      "w": 95,
      "h": 126,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/86-lit@3x.webp",
+      "w": 148,
+      "h": 129,
+      "x": -25,
+      "y": 0
+     }
     }
    },
    "92": {
@@ -2508,7 +2531,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/491@3x.webp",
      "w": 75,
      "h": 55,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/491-lit@3x.webp",
+      "w": 107,
+      "h": 172,
+      "x": -13,
+      "y": 3
+     }
     }
    },
    "530": {
@@ -2531,7 +2561,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/536@3x.webp",
      "w": 47,
      "h": 97,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/536-lit@3x.webp",
+      "w": 102,
+      "h": 213,
+      "x": -26,
+      "y": 0
+     }
     }
    },
    "543": {
@@ -2542,7 +2579,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/543@3x.webp",
      "w": 44,
      "h": 66,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/543-lit@3x.webp",
+      "w": 95,
+      "h": 146,
+      "x": -51,
+      "y": 0
+     }
     }
    },
    "576": {
@@ -2553,7 +2597,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/576@3x.webp",
      "w": 33,
      "h": 44,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/576-lit@3x.webp",
+      "w": 77,
+      "h": 143,
+      "x": -44,
+      "y": 0
+     }
     }
    },
    "578": {
@@ -2565,7 +2616,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/578@3x.webp",
      "w": 77,
      "h": 53,
-     "foot": 6
+     "foot": 6,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/578-lit@3x.webp",
+      "w": 107,
+      "h": 172,
+      "x": -12,
+      "y": 0
+     }
     }
    },
    "593": {
@@ -2576,7 +2634,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/593@3x.webp",
      "w": 61,
      "h": 18,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/593-lit@3x.webp",
+      "w": 62,
+      "h": 94,
+      "x": 0,
+      "y": 1
+     }
     }
    },
    "594": {
@@ -2587,7 +2652,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/594@3x.webp",
      "w": 234,
      "h": 20,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/594-lit@3x.webp",
+      "w": 234,
+      "h": 161,
+      "x": 0,
+      "y": 0
+     }
     }
    },
    "595": {
@@ -2598,7 +2670,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/595@3x.webp",
      "w": 36,
      "h": 73,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/595-lit@3x.webp",
+      "w": 66,
+      "h": 168,
+      "x": -17,
+      "y": 0
+     }
     }
    },
    "596": {
@@ -2609,7 +2688,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/596@3x.webp",
      "w": 65,
      "h": 101,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/596-lit@3x.webp",
+      "w": 156,
+      "h": 165,
+      "x": -91,
+      "y": 0
+     }
     }
    },
    "637": {
@@ -2620,7 +2706,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/637@3x.webp",
      "w": 85,
      "h": 63,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/637-lit@3x.webp",
+      "w": 97,
+      "h": 176,
+      "x": -8,
+      "y": 0
+     }
     }
    },
    "661": {
@@ -4539,7 +4632,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/83@3x.webp",
      "w": 66,
      "h": 182,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/83-lit@3x.webp",
+      "w": 103,
+      "h": 307,
+      "x": -21,
+      "y": -125
+     }
     }
    },
    "91": {
@@ -4550,7 +4650,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/91@3x.webp",
      "w": 59,
      "h": 171,
-     "foot": 1
+     "foot": 1,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/91-lit@3x.webp",
+      "w": 59,
+      "h": 203,
+      "x": 0,
+      "y": -31
+     }
     }
    },
    "114": {
@@ -4573,7 +4680,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/116@3x.webp",
      "w": 84,
      "h": 200,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/116-lit@3x.webp",
+      "w": 84,
+      "h": 231,
+      "x": 0,
+      "y": -31
+     }
     }
    },
    "155": {
@@ -4584,7 +4698,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/155@3x.webp",
      "w": 101,
      "h": 197,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/155-lit@3x.webp",
+      "w": 149,
+      "h": 198,
+      "x": 0,
+      "y": 0
+     }
     }
    },
    "278": {
@@ -4653,7 +4774,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/487@3x.webp",
      "w": 66,
      "h": 184,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/487-lit@3x.webp",
+      "w": 103,
+      "h": 285,
+      "x": -18,
+      "y": -101
+     }
     }
    },
    "527": {
@@ -4676,7 +4804,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/535@3x.webp",
      "w": 76,
      "h": 178,
-     "foot": 6
+     "foot": 6,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/535-lit@3x.webp",
+      "w": 179,
+      "h": 227,
+      "x": -102,
+      "y": -49
+     }
     }
    },
    "597": {
@@ -4687,7 +4822,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/597@3x.webp",
      "w": 112,
      "h": 188,
-     "foot": 2
+     "foot": 2,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/597-lit@3x.webp",
+      "w": 203,
+      "h": 192,
+      "x": -91,
+      "y": -3
+     }
     }
    },
    "598": {
@@ -4698,7 +4840,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/598@3x.webp",
      "w": 65,
      "h": 87,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/598-lit@3x.webp",
+      "w": 149,
+      "h": 170,
+      "x": -84,
+      "y": -83
+     }
     }
    },
    "638": {
@@ -4709,7 +4858,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/638@3x.webp",
      "w": 109,
      "h": 129,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/638-lit@3x.webp",
+      "w": 114,
+      "h": 130,
+      "x": -5,
+      "y": 0
+     }
     }
    },
    "639": {
@@ -4721,7 +4877,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/639@3x.webp",
      "w": 146,
      "h": 182,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/639-lit@3x.webp",
+      "w": 146,
+      "h": 182,
+      "x": 0,
+      "y": 0
+     }
     }
    },
    "659": {
@@ -4732,7 +4895,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/659@3x.webp",
      "w": 76,
      "h": 180,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_floorlamp/659-lit@3x.webp",
+      "w": 76,
+      "h": 182,
+      "x": 0,
+      "y": 0
+     }
     }
    }
   }
@@ -8053,7 +8223,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_tablelamp/492@3x.webp",
      "w": 49,
      "h": 71,
-     "foot": 2
+     "foot": 2,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_tablelamp/492-lit@3x.webp",
+      "w": 68,
+      "h": 134,
+      "x": -8,
+      "y": -64
+     }
     }
    },
    "528": {
@@ -8099,7 +8276,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_tablelamp/690@3x.webp",
      "w": 50,
      "h": 103,
-     "foot": 5
+     "foot": 5,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_tablelamp/690-lit@3x.webp",
+      "w": 68,
+      "h": 169,
+      "x": -7,
+      "y": -67
+     }
     }
    }
   }
@@ -8632,7 +8816,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/144@3x.webp",
      "w": 41,
      "h": 68,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/144-lit@3x.webp",
+      "w": 62,
+      "h": 152,
+      "x": -9,
+      "y": -84
+     }
     }
    },
    "145": {
@@ -8643,7 +8834,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/145@3x.webp",
      "w": 40,
      "h": 76,
-     "foot": 16
+     "foot": 16,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/145-lit@3x.webp",
+      "w": 100,
+      "h": 143,
+      "x": -26,
+      "y": -2
+     }
     }
    },
    "146": {
@@ -8654,7 +8852,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/146@3x.webp",
      "w": 78,
      "h": 57,
-     "foot": 15
+     "foot": 15,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/146-lit@3x.webp",
+      "w": 110,
+      "h": 94,
+      "x": -17,
+      "y": -28
+     }
     }
    },
    "147": {
@@ -8720,7 +8925,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/542@3x.webp",
      "w": 54,
      "h": 77,
-     "foot": 1
+     "foot": 1,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/542-lit@3x.webp",
+      "w": 96,
+      "h": 132,
+      "x": -42,
+      "y": 0
+     }
     }
    },
    "600": {
@@ -8731,7 +8943,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/600@3x.webp",
      "w": 153,
      "h": 36,
-     "foot": 4
+     "foot": 4,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/600-lit@3x.webp",
+      "w": 155,
+      "h": 36,
+      "x": -1,
+      "y": 0
+     }
     }
    },
    "601": {
@@ -8743,7 +8962,14 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/601@3x.webp",
      "w": 29,
      "h": 169,
-     "foot": 2
+     "foot": 2,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_walllamp/601-lit@3x.webp",
+      "w": 29,
+      "h": 168,
+      "x": 0,
+      "y": 1
+     }
     }
    },
    "635": {

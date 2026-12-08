@@ -38,9 +38,9 @@ import {
   snapPlacement,
   standSetAt,
   standingSets,
-} from '../public/js/home-decor.js?v=4c49fc88';
+} from '../public/js/home-decor.js?v=f5d9986d';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=efe17df7';
 
 const root = join(import.meta.dirname, '..');
 const GSJS = join(root, '../glitch-GameServerJS');

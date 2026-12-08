@@ -148,7 +148,9 @@ export function textureMask(texture, pixelsOf = canvasPixels) {
 /** Whether a node and every parent of it is shown. */
 function shown(node) {
   for (let n = node, i = 0; n && i < 64; n = n.parent, i++) {
-    if (n.destroyed || n.visible === false || n.renderable === false || n.alpha === 0) return false;
+    // `drawnBy`: a piece's art another sprite draws for it (a lamp's lit frame, an animated style's
+    // loop), not drawn itself but still the body the pointer picks (#1060).
+    if (n.destroyed || n.visible === false || (n.renderable === false && !n.drawnBy) || n.alpha === 0) return false;
   }
   return true;
 }

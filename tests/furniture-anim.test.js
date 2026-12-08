@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { FURNITURE_ANIM, FURNITURE_ANIM_STILL } from '../public/js/furniture-anim-data.js?v=b6f53ddd';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=a70454b0';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=efe17df7';
 
 const ROOT = join(import.meta.dirname, '..');
 const PUBLIC = join(ROOT, 'public');
@@ -162,7 +162,7 @@ before(async () => {
     get src() { return this._src; }
   };
   T = await import('../public/js/textures.js?v=ea404052');
-  A = await import('../public/js/furniture-anim.js?v=f3dd8c9d');
+  A = await import('../public/js/furniture-anim.js?v=29e877bb');
 });
 
 const wait = () => new Promise((r) => setTimeout(r, 5));

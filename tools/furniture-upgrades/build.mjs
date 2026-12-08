@@ -226,6 +226,8 @@ export async function build() {
       if (a && swf) {
         // G448: rendered at 3x (tools/furniture-upgrades/render.py ZOOM).
         row.art = { path: `${ART_DIR}/${cls}/${id}@3x.webp`, w: a.w, h: a.h, ...(Number.isFinite(a.foot) ? { foot: a.foot } : {}), ...(Number.isFinite(a.top) ? { top: a.top } : {}) };
+        // #1060 (Austin 2026-12-08): a two-frame lamp's lit placed frame, laid on the unlit art's body.
+        if (a.lit) row.art.lit = { path: `${ART_DIR}/${cls}/${id}-lit@3x.webp`, w: a.lit.w, h: a.lit.h, x: a.lit.x, y: a.lit.y };
         if (door) {
           const roles = Object.keys(DOOR_ROLES).filter(Boolean);
           if (roles.every((role) => art[`${key}_${role}`])) {
@@ -269,7 +271,9 @@ function render({ classes, counts, missingArt, leftOut }) {
  *   the rendered frame ({ path, w, h } at 1x, and foot: how far the art's bottom
  *   sits above that point, tools/furniture-upgrades/render.py --feet; top, on a
  *   piece things rest on: its visible top over the middle, px from the art's top
- *   edge, tools/furniture-upgrades/tops.mjs). A Door style's row.doorArt is its
+ *   edge, tools/furniture-upgrades/tops.mjs; lit, on a two-frame lamp: its lit placed
+ *   frame { path, w, h, x, y }, x and y its top-left from the art's top-left, which a room draws in
+ *   place of the art while the pack, the shop and the encyclopedia keep the unlit picture). A Door style's row.doorArt is its
  *   art per role ({ up, up_job, down }, cropped alike; row.art is up_job).
  */
 
@@ -301,6 +305,7 @@ async function main() {
     for (const [cls, c] of Object.entries(result.classes)) {
       for (const [id, row] of Object.entries(c.upgrades)) {
         if (row.art && !existsSync(join(root, 'public', row.art.path))) problems.push(`missing ${row.art.path}`);
+        if (row.art?.lit && !existsSync(join(root, 'public', row.art.lit.path))) problems.push(`missing ${row.art.lit.path}`);
         for (const path of Object.values(row.doorArt || {})) if (!existsSync(join(root, 'public', path))) problems.push(`missing ${path}`);
         if (!row.art && result.plan[`${cls}/${id}`]) problems.push(`${cls}/${id} has a SWF but no art: run render.py`);
       }

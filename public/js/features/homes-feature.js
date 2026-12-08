@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fae97aef';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=ddaa9618';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=4f5a8662';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=05e40f8c';
 import { ELEMENT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
@@ -169,14 +169,14 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=4c49fc88';
+} from '../home-decor.js?v=f5d9986d';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f0863f8c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=60575d2a';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=ab9d45d8';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=4fc8bdbd';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=b341540d';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=8d56c689';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -255,7 +255,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=29cde186';
+import { projectApi } from './street-jobs-feature.js?v=8de41031';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=12ca7aab';
@@ -287,7 +287,8 @@ import {
   yardStyleFor,
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
-import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=f3dd8c9d';
+import { attachLitFrame } from '../lamp-lit.js?v=a302d658';
+import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=29e877bb';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=b6f53ddd';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=45d06615';
@@ -310,7 +311,7 @@ import {
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=951edfee';
-import { pickFront } from '../pick.js?v=5dfc7d65';
+import { pickFront } from '../pick.js?v=2976c8ab';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=aed0c7e6';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2dcc1c8a';
 import { payDrop } from './drops-feature.js?v=1c2a4251';
@@ -348,7 +349,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=ec72b6b6';
+} from '../home-floors.js?v=f8709327';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -358,7 +359,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=325d1ff0';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=d94d308e';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=35d88248';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -3654,6 +3655,38 @@ export const ANIM_DEMO = Object.freeze([
   ['bag_furniture_cabinet', '307', 980],
 ]);
 
+/**
+ * #1060 QA: `?autostart=1&fresh=1&homedemo=decorate&homelampdemo=1` (with &timedemo=day or night)
+ * styles the demo room's lamps and hangs more, each drawing its lit frame (js/lamp-lit.js).
+ */
+export const LAMP_DEMO = Object.freeze([
+  ['furniture_floorlamp', '83'],
+  ['furniture_tablelamp', '492'],
+  ['furniture_ceilinglamp', '84'],
+  ['furniture_ceilinglamp', '596', 560],
+  ['furniture_ceilinglamp', '86', 860],
+  ['furniture_floorlamp', '597', 470],
+  ['furniture_floorlamp', '535', 760],
+  ['furniture_walllamp', '542', 330, 430],
+  ['furniture_walllamp', '145', 640, 430],
+]);
+
+function furnishLampDemo(engine) {
+  globalThis.groddleLampLit = () => [...(scene?.furnitureViews?.values() || [])].filter((box) => box.lit && !box.lit.destroyed).map((box) => box.lit.texture?.label || box.lit.texture?.source?.label || 'lit');
+  if (!decor.placed.some((row) => pieceArt(row.classTsid, row.upgradeId)?.lit)) {
+    for (const [classTsid, upgradeId, x, y] of LAMP_DEMO) {
+      let row = x == null ? decor.placed.find((r) => r.classTsid === classTsid && !r.upgradeId) : null;
+      if (!row) {
+        decor.storage[classTsid] = (decor.storage[classTsid] || 0) + 1;
+        row = placeFurniture(decor, engine.inv, classTsid, y == null ? { x } : { x, y }, { from: 'storage' }).item;
+      }
+      if (row) row.upgradeId = upgradeId;
+    }
+    engine.save?.();
+  }
+  renderFurniture(engine);
+}
+
 function furnishAnimDemo(engine) {
   const reduced = engine.param?.('furnanimreduced');
   if (reduced != null) setFurnitureAnimReducedMotion(reduced === '1');
@@ -3709,6 +3742,10 @@ function furnitureView(PIXI, item) {
   spr.scale.set((item.facingRight ? 1 : -1) * s, s);
   box.addChild(spr);
   box.art = spr;
+  // #1060 (Austin 2026-12-08): a placed two-frame lamp draws its lit frame, as Glitch drew a placed
+  // lamp's scene "1". The unlit art stays the piece's body (box.art: the pick, the hover outline, the
+  // shadow); the lit frame lies on it, its glow reaching past.
+  attachLitFrame(PIXI, box, spr, art);
   // I394 (#1060): a style Glitch played as a loop (the Fish Tank Coffee Table, the firefly jars...) plays it.
   attachFurnitureAnim(PIXI, box, spr, item.classTsid, upgradeId);
   if (item.slot === 'ceiling') {
@@ -9442,6 +9479,8 @@ function demoSetup(engine) {
     };
     // QA (I394): &homeanimdemo=1 styles the demo room with animated pieces (furnishAnimDemo).
     if (engine.param('homeanimdemo')) furnishAnimDemo(engine);
+    // QA (#1060): &homelampdemo=1 lights the demo room with lit lamps (furnishLampDemo).
+    if (engine.param('homelampdemo')) furnishLampDemo(engine);
     if (engine.param('homeautoplay') === '1') runDecorateAutoplay(engine);
     else if (engine.param('furnupautoplay')) runFurnUpAutoplay(engine, String(engine.param('furnupautoplay')));
   } else if (demo === 'cultivate' && scene.room === 'street') {

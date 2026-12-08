@@ -52,6 +52,16 @@ rendered in one batch and cropped to the union of their art, so a Door keeps
 its place when its role changes. `box` ([w, h, x, y] at ZOOM) crops a key at that box instead of its
 own trim: the Firebog Counter keeps the canvas and foot of its earlier render (its MSAA render trims
 one row taller and would stand 1 px lower, lifting the Gentle Island drinks counter off its drinks).
+
+The 33 two-frame lamps open on an "iconic" frame, the unlit picture the pack, the shop and the
+encyclopedia show, and draw their placed scene "1" on frame 2: lit, with the SWF's own glow (#1060,
+Austin 2026-12-08: placed lamps show lit, as Glitch did). That frame is written beside the art as
+<id>-lit@3x.webp, laid on the unlit art's body (body_shift: the placed frame stands a lamp's body
+lower on the stage than the iconic frame, and the remake draws the unlit art where it stands now) and
+cropped on its 1x grid. art.json's `lit` {w, h, x, y} gives its size and where its top-left sits from
+the unlit art's top-left (1x px), so a room draws it over the same body: the base stays put and the
+glow grows outward. Size, foot, cx, plats and the
+hit box stay the unlit art's.
 """
 import hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -132,6 +142,73 @@ def cx_of(info, x, w, zoom):
     """Art centre minus stage centre at 1x (facing right): the stage is padded by its own size on every side."""
     x0, x1, y0, y1 = info['rect']
     return round(((x + w / 2) - (x1 - x0) * 1.5 * zoom) / zoom)
+
+
+def placed_frame(src):
+    """The SWF frame a placed piece shows: its scene "1" (ItemstackState.getDefaultStrForStack gives a
+    stack of one the state "1"). Most SWFs start there; the 33 two-frame lamps open on an "iconic"
+    frame (the unlit picture the pack, the shop and the encyclopedia show) and draw their lit, placed
+    look on frame 2."""
+    return swfinfo.read(src)['scenes'].get('1', 1)
+
+
+SOLID = 200  # alpha over this is the piece's body (a glow is fainter)
+LIT_PAD = 300  # stage px round a lamp's stage in the lit render (its light reaches about 200)
+LIT_MATCH = 0.9  # the lit body must cover the unlit body this well (shared px over union)
+
+
+def body_mask(png):
+    import numpy as np
+    from PIL import Image
+    return np.asarray(Image.open(png).convert('RGBA'))[:, :, 3] > SOLID
+
+
+def best_shift(a, b, est, reach=6):
+    """(dx, dy) that lays body mask b over body mask a best (most shared body px over their union),
+    searched `reach` px round `est`."""
+    import numpy as np
+    H, W = a.shape
+    best = None
+    for dy in range(est[1] - reach, est[1] + reach + 1):
+        for dx in range(est[0] - reach, est[0] + reach + 1):
+            # b's px (u, v) is a's (u - dx, v - dy).
+            sb = np.zeros_like(a)
+            ys, ye = max(0, -dy), min(H, H - dy)
+            xs, xe = max(0, -dx), min(W, W - dx)
+            if ys >= ye or xs >= xe:
+                continue
+            sb[ys:ye, xs:xe] = b[ys + dy:ye + dy, xs + dx:xe + dx]
+            inter = int((a & sb).sum())
+            score = inter / max(1, int((a | sb).sum()))
+            if best is None or score > best[0]:
+                best = (score, dx, dy)
+    return best
+
+
+def body_shift(png1, png2):
+    """How far the placed frame draws the lamp's body from where the iconic frame draws it (render px).
+    The two frames place the body differently on the stage (a ceiling lamp's placed frame hangs it
+    25-57 px lower, a floor lamp's stands it about 20 lower), and the remake draws the unlit art
+    where it stands now, so the lit frame is laid on that body: the base stays put."""
+    import numpy as np
+    a, b = body_mask(png1), body_mask(png2)
+    ya, xa = np.nonzero(a)
+    yb, xb = np.nonzero(b)
+    # A start: the bodies' bottom centres (a lamp's foot or mount carries no glow at full alpha).
+    est = (int(round((xb.min() + xb.max() - xa.min() - xa.max()) / 2)), int(yb.max() - ya.max()))
+    score, dx, dy = best_shift(a, b, est)
+    return dx, dy, score
+
+
+def lit_box(png, ox, oy):
+    """The lit frame's crop (l, t, r, b at ZOOM) on the unlit art's grid: the unlit art's top-left
+    (ox, oy) plus whole 1x px, so the lit art sits on the same registration point to the pixel."""
+    w, h, x, y = trim_box(png)
+    l = ox + ZOOM * ((x - ox) // ZOOM)
+    t = oy + ZOOM * ((y - oy) // ZOOM)
+    r = ox + ZOOM * -((ox - x - w) // ZOOM)
+    b = oy + ZOOM * -((oy - y - h) // ZOOM)
+    return l, t, r, b
 
 
 def crops(batch, plan, out_dir, names):
@@ -249,6 +326,71 @@ def guard():
     return load
 
 
+def lit_pass(lamps, art, work, b):
+    """The lit placed frames of a batch's two-frame lamps (see the top of this file), written beside
+    their unlit art. A second render, its stage padded LIT_PAD px (a ceiling lamp's light runs down past
+    one stage size), so the unlit art (rendered as ever, at pad 1) keeps every pixel: its place in this
+    render is found by matching it, the lit body by body_shift, and the lit frame cropped on its grid."""
+    if not lamps:
+        return
+    import numpy as np
+    from PIL import Image
+    src_dir = os.path.join(work, f'litsrc{b}')
+    out_dir = os.path.join(work, f'litout{b}')
+    os.makedirs(src_dir, exist_ok=True)
+    for key, src, *_ in lamps:
+        swfinfo.rewrite(src, os.path.join(src_dir, key.replace('/', '__') + '.swf'), pad_px=(LIT_PAD, LIT_PAD))
+    ffdec.run(['-zoom', str(ZOOM), '-ignorebackground', '-select', '1-2', '-format', 'frame:png',
+               '-export', 'frame', out_dir, src_dir], capture_output=True, text=True)
+    tmp = os.path.join(work, 'lit.png')
+    for key, src, dst, png1, ox, oy, W, H in lamps:
+        name = key.replace('/', '__') + '.swf'
+        f1 = os.path.join(out_dir, name, '1.png')
+        f2 = os.path.join(out_dir, name, f'{placed_frame(src)}.png')
+        lit_dst = dst.replace(f'@{ZOOM}x.webp', f'-lit@{ZOOM}x.webp')
+        # The unlit art's top-left in this render: the stage moved from one stage size in to LIT_PAD px.
+        x0, x1, y0, y1 = swfinfo.read(src)['rect']
+        ex, ey = round((LIT_PAD - (x1 - x0)) * ZOOM), round((LIT_PAD - (y1 - y0)) * ZOOM)
+        a = np.asarray(Image.open(png1).convert('RGBA'))[oy:oy + H, ox:ox + W].astype(np.int16)
+        big = np.asarray(Image.open(f1).convert('RGBA')).astype(np.int16)
+        best = None
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                X, Y = ox + ex + dx, oy + ey + dy
+                c = big[Y:Y + a.shape[0], X:X + a.shape[1]]
+                if c.shape != a.shape:
+                    continue
+                d = float(np.abs(c - a).mean())
+                if best is None or d < best[0]:
+                    best = (d, X, Y)
+        _, ux, uy = best
+        sx, sy, score = body_shift(f1, f2)
+        if score < LIT_MATCH:
+            # The Rook Claw Ceiling Lamp (661): its iconic frame is the lamp at about half the size it
+            # is placed at, so no lit frame lies on the unlit body; it keeps the unlit art.
+            print(f'  {key}: the lit body matches the unlit only {score:.2f}: no lit art')
+            art[key].pop('lit', None)
+            if os.path.exists(lit_dst):
+                os.remove(lit_dst)
+            continue
+        lx, ly = ux + sx, uy + sy
+        l, t, r, b2 = lit_box(f2, lx, ly)
+        # A border first, so a crop rounded out to the 1x grid past the render's edge stays whole.
+        subprocess.run(['magick', f2, '-bordercolor', 'none', '-border', str(ZOOM), '-crop',
+                        f'{r - l}x{b2 - t}+{l + ZOOM}+{t + ZOOM}', '+repage', '-strip', tmp], check=True)
+        assert np.asarray(Image.open(tmp)).shape[:2] == (b2 - t, r - l), key
+        # Light reaching the render's own edge would be cut off: LIT_PAD must grow.
+        whole = np.asarray(Image.open(f2).convert('RGBA'))[:, :, 3]
+        edge = max(int(whole[0].max()), int(whole[-1].max()), int(whole[:, 0].max()), int(whole[:, -1].max()))
+        assert edge <= 8, f"{key}: its light reaches the render edge ({edge})"
+        subprocess.run(['cwebp', '-quiet', '-metadata', 'none', '-q', '88', '-m', '4', '-sharp_yuv',
+                        '-alpha_q', '100', '-alpha_filter', 'best', tmp, '-o', lit_dst], check=True)
+        art[key]['lit'] = {'w': (r - l) // ZOOM, 'h': (b2 - t) // ZOOM, 'x': (l - lx) // ZOOM, 'y': (t - ly) // ZOOM}
+        print(f'  {key}: lit body {sx},{sy} render px from the unlit (match {score:.2f})')
+    shutil.rmtree(src_dir, ignore_errors=True)
+    shutil.rmtree(out_dir, ignore_errors=True)
+
+
 def main(args):
     force = '--force' in args
     work = None
@@ -308,6 +450,7 @@ def main(args):
                         '-select', '1', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                        capture_output=True, text=True)
         boxes = crops([key for key, *_ in batch], plan, out_dir, names)
+        lamps = []
         for key, src, digest, dst in batch:
             png = os.path.join(out_dir, names[key], '1.png')
             if key not in boxes:
@@ -327,6 +470,11 @@ def main(args):
             subprocess.run(['cwebp', '-quiet', '-metadata', 'none', '-q', '88', '-m', '4', '-sharp_yuv',
                             '-alpha_q', '100', '-alpha_filter', 'best', tmp, '-o', dst], check=True)
             art[key] = {'w': W // ZOOM, 'h': H // ZOOM, 'sha': digest, 'foot': foot_of(swfinfo.read(src), y, h, ZOOM), 'cx': cx_of(swfinfo.read(src), x, w, ZOOM)}
+            if placed_frame(src) != 1:
+                # The unlit art's top-left in the render: -extent with gravity South pads (W - w) // 2
+                # on the left and H - h on top.
+                lamps.append((key, src, dst, png, x - (W - w) // 2, y - (H - h), W, H))
+        lit_pass(lamps, art, work, b)
         json.dump(dict(sorted(art.items())), open(ART, 'w'), indent=1)
         open(ART, 'a').write('\n')
         shutil.rmtree(src_dir, ignore_errors=True)
