@@ -262,7 +262,7 @@ describe('The next streets\' loading pictures, fetched ahead (no browser)', () =
     const game = read('public/game.js');
     assert.match(game, /async function paintLoadingStrip\(tsid, row, hooks = \{\}\) \{[\s\S]*?preloadStrip\(row\);[\s\S]*?await loadStreetData\(tsid\)[\s\S]*?hooks\.onSky\?\.\(stripSkyCss\(row\.day, sky\)\);/);
     assert.match(game, /paintSnap: strip\?\.far \? \(hooks\) => paintLoadingStrip\(tsid, strip, hooks\) : null/);
-    assert.match(game, /features\.streetEnter\(data, engine, opts\);\n  prefetchNextStrips\(currentStreet\);/);
+    assert.match(game, /features\.streetEnter\(data, engine, opts\);\n(?:  if \(leftTsid === AXIS_DENYDE_STREET_ID[^\n]*\n)?  prefetchNextStrips\(currentStreet\);/);
     assert.match(game, /function prefetchNextStrips\(street\) \{[\s\S]*?stripPrefetchAllowed\(globalThis\.navigator\)[\s\S]*?requestIdleCallback\(run, \{ timeout: 8000 \}\)/);
     assert.match(game, /preloadStrip\(row, \{ low: true \}\)/);
   });

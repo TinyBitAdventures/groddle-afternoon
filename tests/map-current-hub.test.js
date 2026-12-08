@@ -88,7 +88,7 @@ describe('The Map opens on the current hub', () => {
     assert.match(open, /spot = await playerMapSpot\(/);
     const close = game.slice(game.indexOf('function closeMap()'), game.indexOf('function isMapOpen()'));
     assert.match(close, /mapPanelHubId = null;/);
-    assert.match(game, /features\.streetEnter\(data, engine, opts\);\n {2}prefetchNextStrips\(currentStreet\);\n {2}mapTrail = noteMapTrail\(mapTrail, \{ tsid: data\.tsid, hubId: data\.hubId \}\);/);
+    assert.match(game, /features\.streetEnter\(data, engine, opts\);\n(?: {2}if \(leftTsid === AXIS_DENYDE_STREET_ID[^\n]*\n)? {2}prefetchNextStrips\(currentStreet\);\n {2}mapTrail = noteMapTrail\(mapTrail, \{ tsid: data\.tsid, hubId: data\.hubId \}\);/);
     assert.match(game, /features\.query\('mapStreet', engine\)/);
     assert.doesNotMatch(game, /mapPanelHubId \|\| playerHubId\(\)/);
   });

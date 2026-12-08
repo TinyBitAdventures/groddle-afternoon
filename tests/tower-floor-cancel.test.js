@@ -172,7 +172,8 @@ describe('the online wiring', () => {
     assert.match(go, /m\.st\.TowerCancels\[id\] = tell/);
     assert.match(go, /refundPre\s+= "job-r-x"/, 'a job-r- id: the site\'s ledger takes it as a reward that pays');
     const projects = readFileSync(serverPath('projects.go'), 'utf8');
-    assert.match(projects, /r\.noteGave\(g\.Player, g\.goodsKey\(\), g\.N\)/);
+    // hallrules: the count a give really put in (gaveN), so a hall's mail-back returns no more than was given.
+    assert.match(projects, /r\.noteGave\(g\.Player, g\.goodsKey\(\), g\.gaveN\(\)\)/);
   });
 
   it('the register lists it as ours, with Austin\'s word', () => {
