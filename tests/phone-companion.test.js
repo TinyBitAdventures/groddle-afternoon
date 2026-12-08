@@ -282,13 +282,13 @@ describe('play/phone/ (the companion page)', () => {
   // 287 KB from 283 (2026-12-07, R70, econ1206): js/mailbox.js refuses in a letter the classes the remake never
   // hands out or has retired (two class lists, about 4.6 KB), and js/reports.js keeps a message's device line (about
   // 0.2 KB); the page stood 3.8 KB over 283.
-  // 291 KB from 287 (2026-12-07, picsfree): up to 30 pictures a message, a long list sent in several requests
-  // (js/reports.js sendRest and pictureBatches, the companion's progress line) and the scrolling thumbnail grid in
-  // phone.css (about 3.3 KB; the page stood 0.1 KB under 287).
-  it('stays small: everything it loads before a panel opens is under 291 KB', () => {
+  // 2026-12-07 (integ1208): picsfree's 30 pictures a message (about 3.3 KB) stood the page 3 KB over 287, and picsfree
+  // raised this to 291. The photo tools (js/report-pictures.js, about 10 KB) now load with the Reports panel instead
+  // (companion.js loadPictures), so the page stands about 5.8 KB under 287 with them and the budget stays.
+  it('stays small: everything it loads before a panel opens is under 287 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 291 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 287 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {
