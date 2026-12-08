@@ -17,8 +17,8 @@ import { join, relative } from 'node:path';
 import { DROP_THROUGH, dropPoint, dropTargetIds, registerDropTarget, resolveDrop, currentDrag, beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
 import { dropPage, fakeSlot, touchDrop, mouseDrop } from './drop-fake.js';
 import { worldDropFeature } from '../public/js/features/world-drop-feature.js?v=5b7b0184';
-import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=8b21acc1';
-import { createGarden } from '../public/js/garden.js?v=b43b84de';
+import { gardenGuanoFeature } from '../public/js/features/garden-guano-feature.js?v=84fe6a53';
+import { createGarden } from '../public/js/garden.js?v=a7f8d8b8';
 
 const root = join(import.meta.dirname, '..', 'public');
 const read = (f) => readFileSync(join(root, f), 'utf8');

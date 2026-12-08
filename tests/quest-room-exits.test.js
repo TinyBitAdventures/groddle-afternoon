@@ -16,8 +16,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STUCK_TEXT, SLASH_TEXT, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=0df1efd2';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=71f6e207';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=1cfa3ca8';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=4c1650f5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

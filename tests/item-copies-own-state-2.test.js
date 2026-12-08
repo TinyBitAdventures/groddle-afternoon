@@ -39,15 +39,15 @@ import { addItem, countItem, createInventory, removeItem } from '../public/js/in
 import { copyFromLedger, spendCopyCharge } from '../public/js/copy-charges.js?v=742224f4';
 import { createDroppedItemState, dropInventoryStack, pickupDroppedStack } from '../public/js/world-items.js?v=633d489e';
 import { useBottle, bottleUsesLeft } from '../public/js/tree-poison.js?v=faddda3f';
-import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=e745d6f7';
-import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=5978d179';
+import { usePotion as useGardenPotion, potionUsesLeft as gardenUsesLeft } from '../public/js/master-garden.js?v=98f17b13';
+import { potionsFeature, usePotionNow } from '../public/js/features/potions-feature.js?v=287b1718';
 import { powdersFeature } from '../public/js/features/powders-feature.js?v=651376af';
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=ca7362f0';
-import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=85b389a9';
+import { masterGardenFeature } from '../public/js/features/master-garden-feature.js?v=567bf430';
 import { itemVerbsMoreFeature } from '../public/js/features/item-verbs-more-feature.js?v=8d7199f2';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=8fde663b';
 import { cubimalRaceFeature } from '../public/js/features/cubimal-race-feature.js?v=539fd20c';
-import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=2e6a8fcb';
+import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=21074bd2';
 
 const root = join(import.meta.dirname, '..');
 

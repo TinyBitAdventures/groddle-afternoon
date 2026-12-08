@@ -195,7 +195,7 @@ import {
   trayFilters,
 } from '../ui/home-builder.js?v=148e2286';
 import { RECIPE_CATALOG } from '../making.js?v=b8999dcc';
-import { plotGivenBack } from '../garden.js?v=b43b84de';
+import { plotGivenBack } from '../garden.js?v=a7f8d8b8';
 import {
   BALCONY_BED,
   BALCONY_TEXT,
@@ -257,7 +257,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=f56ad7e2';
+import { projectApi } from './street-jobs-feature.js?v=c941a1d1';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=8c76460f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=0cd338e0';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=2626a3d7';
