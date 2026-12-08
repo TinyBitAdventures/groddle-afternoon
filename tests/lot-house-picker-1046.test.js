@@ -69,9 +69,9 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=67b9f1b8');
+const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=6174b9a2');
 const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=918cfad5');
-const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=f3dceb63');
+const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=0be0d99c');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
 after(() => {
   closeHousePicker();

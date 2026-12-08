@@ -42,17 +42,13 @@ export const HALL_TEMPLATES = Object.freeze({
     base: 'GCR144H8APK1OJS',
     baseLabel: 'Buckward Vale',
     sign: 'signpost_2',
-    /**
-     * Each place: x and the walk line's y there, near enough to pick the floor (the composer finds it).
-     * club is the tree the door to the hall's own room stands in (HALL_CLUB_TREE; js/group-hall-social.js).
-     */
+    /** Each place: x and the walk line's y there, near enough to pick the floor (the composer finds it). */
     arrive: Object.freeze({ x: -2640, y: -64 }),
     hut: Object.freeze({ x: -2000, y: -59 }),
     charter: Object.freeze({ x: 350, y: -92 }),
     bookcase: Object.freeze({ x: -1500, y: -62 }),
     garden: Object.freeze({ x: -150, y: -114 }),
     mine: Object.freeze({ x: -790, y: -133 }),
-    club: Object.freeze({ x: 800, y: -66 }),
   }),
   'meadow-2': Object.freeze({
     kind: 'meadow',
@@ -67,7 +63,6 @@ export const HALL_TEMPLATES = Object.freeze({
     bookcase: Object.freeze({ x: 40, y: -50 }),
     garden: Object.freeze({ x: 1500, y: -49 }),
     mine: Object.freeze({ x: 2190, y: -32 }),
-    club: Object.freeze({ x: -2000, y: -90 }),
   }),
   'forest-1': Object.freeze({
     kind: 'forest',
@@ -82,7 +77,6 @@ export const HALL_TEMPLATES = Object.freeze({
     bookcase: Object.freeze({ x: 1060, y: -53 }),
     garden: Object.freeze({ x: -1280, y: -31 }),
     mine: Object.freeze({ x: 250, y: -40 }),
-    club: Object.freeze({ x: -300, y: -28 }),
   }),
   'forest-2': Object.freeze({
     kind: 'forest',
@@ -97,7 +91,6 @@ export const HALL_TEMPLATES = Object.freeze({
     bookcase: Object.freeze({ x: 1210, y: -370 }),
     garden: Object.freeze({ x: -600, y: -109 }),
     mine: Object.freeze({ x: -1650, y: -94 }),
-    club: Object.freeze({ x: -1050, y: -107 }),
   }),
 });
 
@@ -125,17 +118,6 @@ export const HALL_PLACE_ROOM = Object.freeze({
   mine: Object.freeze({ half: 300, up: 260 }),
   charter: Object.freeze({ half: 130, up: 260 }),
   bookcase: Object.freeze({ half: 110, up: 260 }),
-  club: Object.freeze({ half: 220, up: 800 }),
-});
-
-/**
- * The tree the door to the hall's room stands in (js/group-hall-social.js HALL_ROOM_DOORS), Tiny
- * Speck's, as the built halls have it: Fanfoot Flare's tree_deciduous1 (Archimedes Acres's hall) in a
- * meadow, Verdant Green's tree_stack_base_4 (Doon Way's) in a forest; dy is its foot off the walk line there.
- */
-export const HALL_CLUB_TREE = Object.freeze({
-  meadow: Object.freeze({ sprite: 'tree_deciduous1', w: 684, h: 768, dy: -6 }),
-  forest: Object.freeze({ sprite: 'tree_stack_base_4', w: 448, h: 339, dy: -38 }),
 });
 
 /** The Mining Area's rocks, from its middle (js/group-hall-upgrades.js: two Metal, a Dullite, a Beryl; shapes 1 and 2 fit 140 px apart). */
@@ -212,7 +194,7 @@ function standsUp(d, floor, ground) {
 
 /**
  * PURE: a template hall's places on its street (world px), mirrored as the hall is, each on the
- * walk line: { arrive, hut, charter, bookcase, garden, mine, club, rocks }. `platforms` are the
+ * walk line: { arrive, hut, charter, bookcase, garden, mine, rocks }. `platforms` are the
  * composed street's (mirrored already).
  */
 export function templatePlaces(t, platforms, bounds) {
@@ -230,7 +212,6 @@ export function templatePlaces(t, platforms, bounds) {
     bookcase: at(t.bookcase),
     garden: at(t.garden),
     mine,
-    club: at(t.club),
     rocks: HALL_MINE_ROCKS.map((r) => ({ ...on(mine.x + r.dx, mine.y), shape: r.shape })),
   };
 }
@@ -253,7 +234,7 @@ export function composeTemplateStreet(base, backdrop, hall) {
   const ground = HALL_GROUND[t.kind];
   const places = templatePlaces(t, s.platforms, B);
   // Every place's room (world px): [x0, x1, floor, top].
-  const rooms = ['hut', 'garden', 'mine', 'charter', 'bookcase', 'club'].map((k) => {
+  const rooms = ['hut', 'garden', 'mine', 'charter', 'bookcase'].map((k) => {
     const p = places[k];
     const r = HALL_PLACE_ROOM[k];
     return { k, x0: p.x - r.half, x1: p.x + r.half, floor: p.y, top: p.y - r.up };
@@ -281,12 +262,6 @@ export function composeTemplateStreet(base, backdrop, hall) {
     }
     kept.push(layer);
   }
-  // The tree for the door to the hall's room, just in front of the ground (as the hut is).
-  const mg = kept.find((l) => l.name === 'middleground');
-  const tree = HALL_CLUB_TREE[t.kind];
-  const tz = 1 + Math.max(0, ...mg.decos.filter((d) => ground.test(d.sprite)).map((d) => Number(d.z) || 0));
-  for (const d of mg.decos) if ((Number(d.z) || 0) >= tz) d.z = (Number(d.z) || 0) + 1;
-  mg.decos.push({ id: 'deco_group_hall_club_tree', sprite: tree.sprite, x: places.club.x, y: places.club.y + tree.dy, w: tree.w, h: tree.h, z: tz, r: 0, ...(t.mirror ? { flip: true } : {}) });
   s.layers = [...back, ...kept];
   s.gradient = { ...backdrop.gradient };
   const sign = (s.signposts || []).find((p) => p.id === t.sign);

@@ -41,10 +41,10 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=83e80bec';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=1f8d57cb';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=8ba42723';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=9f02f49a';
 import { hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=22569549';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=56750550';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=aee45c60';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 

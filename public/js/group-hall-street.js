@@ -50,8 +50,8 @@
  */
 
 import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=22569549';
-import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=be805239';
-import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=1a37b005';
+import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=5ae2af78';
+import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=2c8492ef';
 
 /** Archimedes Acres's hall's template street (CC0 geometry and decos). */
 export const HALL_TEMPLATE_TSID = 'GCR10M2FUJK177P';
@@ -140,8 +140,6 @@ export function templateLayout(job, places) {
     bookcase: Object.freeze({ x: places.bookcase.x, y: places.bookcase.y }),
     garden: Object.freeze({ ...HALL_GARDEN_BED, x: places.garden.x, y: places.garden.y }),
     mine: Object.freeze({ x: places.mine.x, y: places.mine.y }),
-    // The tree the door to the hall's room stands in (js/group-hall-social.js HALL_ROOM_DOORS).
-    club: Object.freeze({ x: places.club.x, y: places.club.y }),
     rocks: Object.freeze(places.rocks.map((r) => Object.freeze({ x: r.x, y: r.y, shape: r.shape }))),
   });
 }

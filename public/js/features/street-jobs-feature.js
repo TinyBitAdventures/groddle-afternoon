@@ -152,16 +152,16 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=d23bdd2f';
+} from '../street-jobs-mp.js?v=c4b9aa56';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { normalizeGroups } from '../groups.js?v=322c3b69';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=22569549';
-import { hallLevel } from '../group-hall-upgrades.js?v=56750550';
-import { hallStreetOf } from '../group-hall-street.js?v=83e80bec';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=45b7a566';
+import { hallLevel } from '../group-hall-upgrades.js?v=aee45c60';
+import { hallStreetOf } from '../group-hall-street.js?v=8ba42723';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=71b4add0';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=d76a3c2c';

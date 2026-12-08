@@ -38,10 +38,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": -790,
     "y": -134
    },
-   "club": {
-    "x": 800,
-    "y": -66
-   },
    "rocks": [
     {
      "x": -1000,
@@ -99,10 +95,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": 2190,
     "y": -31
-   },
-   "club": {
-    "x": -2000,
-    "y": -90
    },
    "rocks": [
     {
@@ -162,10 +154,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": -2190,
     "y": -31
    },
-   "club": {
-    "x": 2000,
-    "y": -90
-   },
    "rocks": [
     {
      "x": -2400,
@@ -223,10 +211,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": 790,
     "y": -134
-   },
-   "club": {
-    "x": -800,
-    "y": -66
    },
    "rocks": [
     {
@@ -286,10 +270,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": 250,
     "y": -40
    },
-   "club": {
-    "x": -300,
-    "y": -28
-   },
    "rocks": [
     {
      "x": 40,
@@ -347,10 +327,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": -250,
     "y": -40
-   },
-   "club": {
-    "x": 300,
-    "y": -28
    },
    "rocks": [
     {
@@ -410,10 +386,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
     "x": -1650,
     "y": -94
    },
-   "club": {
-    "x": -1050,
-    "y": -107
-   },
    "rocks": [
     {
      "x": -1860,
@@ -471,10 +443,6 @@ export const HALL_TEMPLATE_LAYOUTS = Object.freeze({
    "mine": {
     "x": 1650,
     "y": -94
-   },
-   "club": {
-    "x": 1050,
-    "y": -107
    },
    "rocks": [
     {

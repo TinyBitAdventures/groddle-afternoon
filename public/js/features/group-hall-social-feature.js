@@ -44,10 +44,11 @@ import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { floorYAt } from '../group-hall-lot.js?v=22569549';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=83e80bec';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=8ba42723';
 import {
   HALL_ROOM,
   HALL_ROOM_DOORS,
+  hallRoomOut,
   HALL_ROOM_DOOR_ART,
   HALL_TEXT,
   SHOP_BOXES,
@@ -68,10 +69,10 @@ import {
   roleControls,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=f1d603df';
-import { hallRoomScene } from './homes-feature.js?v=f3dceb63';
+} from '../group-hall-social.js?v=9284f6bd';
+import { hallRoomScene } from './homes-feature.js?v=0be0d99c';
 import { drawTowerExit } from './home-tower-feature.js?v=12ca7aab';
-import { enterHall } from './group-hall-street-feature.js?v=45b7a566';
+import { enterHall } from './group-hall-street-feature.js?v=71b4add0';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -488,7 +489,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   if (!room) return;
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor);
-  const at = HALL_ROOM_DOORS[room.job];
+  const out = hallRoomOut(room.job);
   const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : HALL_ROOM.arriveX;
   engine.enterScene({
     tsid: hallRoomTsid(room.job),
@@ -501,7 +502,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     walls: [],
     spawn: { x: spawnX, y: built.groundY },
     // Out by the room's door: in front of the tree's door on the hall's street (screen space).
-    returnTo: { tsid: hall.tsid, x: at.x + 3000 + 40, y: at.nearY + 1000 },
+    returnTo: { tsid: hall.tsid, x: out.x, y: out.y },
     keepWindows: quiet,
   });
   const spots = built.populate(engine);
@@ -541,11 +542,11 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   closeStorageWindow();
   if (text) say(engine, text, 4200);
   if (!hall) return false;
-  const at = HALL_ROOM_DOORS[job];
+  const out = hallRoomOut(job);
   last = `left:${job}`;
   publish(engine);
   if (toLot) return engine.enter?.(hall.lot, { spawnX: hall.lotOut.x, spawnY: hall.lotOut.y, bypassFeatureGates: true });
-  return engine.enter?.(hall.tsid, { spawnX: at.x + 3000 + 40, spawnY: at.nearY + 1000 });
+  return engine.enter?.(hall.tsid, { spawnX: out.x, spawnY: out.y });
 }
 
 /* ------------------------------------------------------------------ */

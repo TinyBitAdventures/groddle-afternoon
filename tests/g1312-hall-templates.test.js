@@ -3,8 +3,7 @@
  * 690, 691, 693, 694, 695, 696 and 698) get one, laid from a template per kind in the spirit of
  * Glitch's lost Group Meadows 1/2 and Group Forest 1/2 (js/group-hall-template.js): a street of the
  * hall's hub cleared for the Community Machine Room hut and the building it grows into, the
- * Community Garden, the Mining Area, the charter wall and the Bookcase, the tree for the hall
- * room's door, and one signpost back to the lot street. Members only, as Archimedes Acres's.
+ * Community Garden, the Mining Area, the charter wall and the Bookcase, and one signpost back to the lot street. Members only, as Archimedes Acres's.
  *
  * Run: node --test tests/g1312-hall-templates.test.js
  */
@@ -13,12 +12,12 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_CLUB_TREE, HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=be805239';
-import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=83e80bec';
-import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=56750550';
+import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=5ae2af78';
+import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=8ba42723';
+import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=aee45c60';
 import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=22569549';
-import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=45b7a566';
-import { HALL_ROOM_DOORS } from '../public/js/group-hall-social.js?v=f1d603df';
+import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=71b4add0';
+import { HALL_ROOM_DOORS, hallRoomOut } from '../public/js/group-hall-social.js?v=9284f6bd';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=5e45542d';
 
@@ -154,13 +153,10 @@ for (const job of JOBS) {
       assert.deepEqual(pop.starterRockSpots, pins.rockSpots);
     });
 
-    it('a Tiny Speck tree for the door to the hall\'s room, where that door stands', () => {
-      const tree = mg.decos.find((d) => d.id === 'deco_group_hall_club_tree');
-      const kind = HALL_TEMPLATES[HALL_TEMPLATE_HALLS[job].template].kind;
-      assert.equal(tree.sprite, HALL_CLUB_TREE[kind].sprite);
-      assert.deepEqual(HALL_ROOM_DOORS[job], { x: tree.x, nearY: L.club.y });
-      assert.equal(floor(tree.x, L.club.y), L.club.y);
-      assert.ok(Math.abs(tree.x - L.hut.x) > 600 && Math.abs(tree.x - s.signposts[0].x) > 300, 'clear of the building and the signpost');
+    it('no tree door to the hall\'s room (lane hallon goes in through the hut\'s arch door); out of the room lands by the signpost', () => {
+      assert.equal(mg.decos.some((d) => d.id === 'deco_group_hall_club_tree'), false);
+      assert.equal(HALL_ROOM_DOORS[job], undefined);
+      assert.deepEqual(hallRoomOut(job), { x: row.inside.x, y: row.inside.y });
     });
 
     it('only Tiny Speck\'s art: every deco is in the CC0 deco manifest', () => {

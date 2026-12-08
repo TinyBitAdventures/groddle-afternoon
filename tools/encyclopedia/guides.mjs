@@ -24,7 +24,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=aeeb2c6d';
+import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../../public/js/shared-gardens.js?v=8dce02b4';
 import { GARDEN_WATER_MS, HERB_GARDEN_STREETS, SEED_CATALOG, gardenActionProfile } from '../../public/js/garden.js?v=b43b84de';
 import { HERB_SEEDS } from '../../public/js/item-transforms.js?v=84fe9b0d';
 import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';

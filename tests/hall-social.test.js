@@ -38,11 +38,11 @@ import {
   roleControls,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=f1d603df';
+} from '../public/js/group-hall-social.js?v=9284f6bd';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=22569549';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=83e80bec';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f0a587e3';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=45b7a566';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=8ba42723';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=61556339';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=71b4add0';
 import { normalizeGroup } from '../public/js/groups.js?v=322c3b69';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=dc4fff29';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
@@ -109,7 +109,8 @@ describe('the rules (js/group-hall-social.js)', () => {
       assert.equal(hallHere(hallRoomTsid(job)), job);
       assert.equal(hallHere(HALL_STREET_JOBS[job].tsid), job);
       assert.equal(lotStreetJob(HALL_STREET_JOBS[job].lot), job);
-      assert.ok(HALL_ROOM_DOORS[job], `hall ${job} has a door to its room`);
+      // A tree door for the two halls laid by hand; the template halls have none (lane hallstreets; hallon uses the hut's arch).
+      if (['692', '697'].includes(job)) assert.ok(HALL_ROOM_DOORS[job], `hall ${job} has a door to its room`);
     }
     assert.equal(hallRoomJob('HALLCLUB_699'), '', 'a hall with no street has no room');
     assert.equal(hallHere('GA5101HF7F429V5'), '');
