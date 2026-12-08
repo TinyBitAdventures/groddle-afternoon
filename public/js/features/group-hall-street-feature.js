@@ -315,7 +315,10 @@ export const groupHallStreetFeature = {
   prepareStreet(street, engine) {
     const job = hallStreetJob(street?.tsid);
     if (!job) return;
-    street.label = hallLabel(engine.query?.('groupHallOwner', job)?.group?.name);
+    // hallux: "Arrived: <group>'s Group Hall": the server's row may come after the street is drawn, so a
+    // member's own groups list names it first (Groups::answer's hall), then the open house's name.
+    const mine = (engine.query?.('myGroupList', engine) || []).find((g) => String(g?.hall?.job || '') === String(job));
+    street.label = hallLabel(engine.query?.('groupHallOwner', job)?.group?.name || mine?.name || engine.query?.('hallOpenName', job) || '');
     // The hall work held back (HALL_FEATURES off): the hut's door stays shut, as on live v0.90.0.
     if (!hallFeatures()) {
       street.doors = (street.doors || []).filter((d) => d.id !== 'door_group_hall_room');

@@ -81,7 +81,7 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
 });
 
 describe('#7 finishing, and the build\'s words', async () => {
-  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=1548ea9d');
+  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=4024033a');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=f062b869');
   const { stepCountsText } = await import('../public/js/street-jobs.js?v=6f50b45c');
   it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
@@ -99,5 +99,47 @@ describe('#7 finishing, and the build\'s words', async () => {
     assert.equal(HALL_TEXT.opensIn(2, 5), 'Phase 2 opens in 5 minutes.');
     assert.equal(HALL_TEXT.awardPhase, 'Project Phase Complete!');
     assert.match(src('js/features/street-jobs-feature.js'), /job\.kind === 'hall' \? \(out\.finalPhase \? HALL_TEXT\.awardDone : HALL_TEXT\.awardPhase\)/);
+  });
+});
+
+describe('arriving on a hall street names its group', async () => {
+  const { groupHallStreetFeature: F } = await import('../public/js/features/group-hall-street-feature.js?v=3dfabb4d');
+  const { setHallFeatures } = await import('../public/js/group-hall-lot.js?v=2b09fa25');
+  const { HALL_STREET_JOBS } = await import('../public/js/group-hall-street.js?v=9957ac72');
+  it('from the member\'s own groups list while the server\'s row is still on its way', () => {
+    const tsid = HALL_STREET_JOBS['694'].tsid;
+    const engine = { query: (hook) => (hook === 'myGroupList' ? [{ id: 5, name: 'Walk Club', hall: { job: '694' } }] : null) };
+    const street = { tsid, label: 'A Group Hall', doors: [] };
+    setHallFeatures(false);
+    try {
+      F.prepareStreet(street, engine);
+    } finally {
+      setHallFeatures(true);
+    }
+    assert.equal(street.label, "Walk Club's Group Hall");
+  });
+});
+
+describe('the hall\'s hints and confirms', async () => {
+  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=4024033a');
+  const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=5ce47057').catch(() => ({}));
+  const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=ba202abf');
+  const feature = src('js/features/group-hall-social-feature.js');
+  it('the open house asks first, and says Global chat is told', () => {
+    assert.match(HALL_TEXT.openConfirm, /Global chat will be told/);
+    assert.match(feature, /\(\) => confirmOpenHouse\(engine\)\)\);/);
+  });
+  it('the cabinet says how things go in; a member who cannot decorate is told why; the machine room\'s bonus is said', () => {
+    assert.match(feature, /sub: `\$\{HALL_TEXT\.cabinetSub\(room\.name\)\}\. \$\{HALL_TEXT\.cabinetHow\}`/);
+    assert.match(feature, /data-hall-decorate-not/);
+    assert.match(HALL_TEXT.machineBonus, /Fuel Cell or an Urth Block/);
+    assert.doesNotMatch(HALL_TEXT.decorateNone, /^No furniture in your pack\. Take some out of your house's Furniture tab first\.$/);
+  });
+  it('the bookcase says where binding happens; the request says its reward and when it ends', () => {
+    const books = src('js/group-hall-books.js');
+    assert.match(books, /pick Bind into a book/);
+    assert.match(HALL_GOALS_TEXT.reward('pot'), /^Fulfil it and everyone who helped gets favor with Pot/);
+    assert.match(HALL_GOALS_TEXT.ends('in 8 hours'), /^This week's request ends in 8 hours/);
+    void HALL_BOOKS_TEXT;
   });
 });

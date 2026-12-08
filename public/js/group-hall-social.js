@@ -263,6 +263,8 @@ export const HALL_TEXT = Object.freeze({
   mascotWave: 'Wave',
   cabinet: 'Group Cabinet',
   cabinetSub: (group) => `${String(group || '').trim() || 'The group'}'s, for every member`,
+  // hallux: how things go in (storage-windows.js drops a pack stack on a slot; a click takes one out).
+  cabinetHow: 'Drag a stack from your pack onto a slot to put it in. Click a slot to take things out.',
   openCabinet: 'open',
   cabinetVisitor: 'The group cabinet is for the group\'s members.',
   // Decorating (ours).
@@ -271,7 +273,8 @@ export const HALL_TEXT = Object.freeze({
   decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',
-  decorateNone: 'No furniture in your pack. Take some out of your house\'s Furniture tab first.',
+  // hallux: a player with no house has no Furniture tab, so the words name a way that works for everyone.
+  decorateNone: "No furniture in your pack. Furniture comes from vendors and crafting, or out of your house's Furniture tab if you have a house. The hall's own pieces are below.",
   decorateStore: 'The hall\'s own furniture',
   decorateStoreNone: 'Nothing is put away.',
   staysTitle: 'This stays in the hall',
@@ -298,6 +301,14 @@ export const HALL_TEXT = Object.freeze({
   // The open house (ours).
   openHouse: 'Open house',
   openHouseTip: 'Open the hall to everyone for an hour',
+  // hallux: the open house asks first (it tells Global chat).
+  openConfirm: 'Open the hall to everyone for an hour? Global chat will be told, and every player online gets a card to come visit.',
+  openYes: 'Open it',
+  openNo: 'Never mind',
+  // hallux: a member who may not decorate is told why, in the bar, instead of finding no button.
+  decorateNotShort: "Decorating: ask the group's administrator or an officer",
+  // hallux: the machine room's sign, in words, once a visit.
+  machineBonus: 'Machines in this room sometimes make a little extra: a Fuel Cell or an Urth Block made here can come with a bonus.',
   closeHouse: 'Close the hall',
   openNow: (min) => `Open house: ${min} ${min === 1 ? 'minute' : 'minutes'} left`,
   announce: (group) => `The ${String(group || '').trim() || 'group'} hall is open: come visit!`,

@@ -63,7 +63,7 @@ import {
   setHallGoals,
   stageTended,
   tendsLeft,
-} from '../hall-goals.js?v=fbf8a66b';
+} from '../hall-goals.js?v=ba202abf';
 
 export const HALL_GOALS_FEATURE_ID = 'hall-goals';
 const BOARD_CLASS = 'hall_request_board';
@@ -478,8 +478,9 @@ export function openBoard(engine) {
   if (r.done) {
     c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.done(r.giant)));
     c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.doneReward));
-  } else if (r.def.act) {
-    c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.actHow(requestAsk(r.def, r.target).replace(/ \d+ times?/, '').replace(/ \d+ /, ' '))));
+  } else {
+    if (r.def.act) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.actHow(requestAsk(r.def, r.target).replace(/ \d+ times?/, '').replace(/ \d+ /, ' '))));
+    c.appendChild(el('div', { className: 'hall-goal-line', 'data-hall-goal-reward': '' }, HALL_GOALS_TEXT.reward(r.giant)));
   }
   if (g.week.end) c.appendChild(el('div', { className: 'hall-goal-line' }, HALL_GOALS_TEXT.ends(inWords(g.week.end - Date.now()))));
   c.appendChild(el('h3', {}, HALL_GOALS_TEXT.helpers));

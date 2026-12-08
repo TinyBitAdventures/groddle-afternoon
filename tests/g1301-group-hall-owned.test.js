@@ -23,7 +23,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=ccbad1ff';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=6de5ee29';
 import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb, setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
 
 // The hall work is held back (HALL_FEATURES off, Austin 2026-12-08): these tests are of the work itself.

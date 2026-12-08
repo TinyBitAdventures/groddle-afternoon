@@ -170,7 +170,7 @@ import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, 
 import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=a02c4274';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
 import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=9957ac72';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=fe27a42b';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=3dfabb4d';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';

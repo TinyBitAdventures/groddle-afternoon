@@ -76,11 +76,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=1548ea9d';
+} from '../group-hall-social.js?v=4024033a';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=aaaa30a1';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=a80230a0';
-import { enterHall } from './group-hall-street-feature.js?v=fe27a42b';
+import { hallRoomScene } from './homes-feature.js?v=a7016006';
+import { enterHall } from './group-hall-street-feature.js?v=3dfabb4d';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -327,10 +327,11 @@ function renderBar(engine) {
   if (left) nodes.push(el('span', { class: 'hall-open', 'data-hall-open': String(left) }, HALL_TEXT.openNow(left)));
   const inRoom = Boolean(hallRoomJob(engine.streetTsid));
   if (inRoom && a?.decorate) nodes.push(button(HALL_TEXT.decorate, { 'data-hall-decorate': '' }, () => openDecorate(engine)));
+  else if (inRoom && a?.member) nodes.push(el('span', { class: 'hall-open', 'data-hall-decorate-not': '', title: HALL_TEXT.decorateNot }, HALL_TEXT.decorateNotShort));
   if (a?.member && mayLead(a.role)) {
     nodes.push(left
       ? button(HALL_TEXT.closeHouse, { 'data-hall-close': '' }, () => closeHouse(engine))
-      : button(HALL_TEXT.openHouse, { 'data-hall-openhouse': '', title: HALL_TEXT.openHouseTip }, () => openHouse(engine)));
+      : button(HALL_TEXT.openHouse, { 'data-hall-openhouse': '', title: HALL_TEXT.openHouseTip }, () => confirmOpenHouse(engine)));
   }
   bar.replaceChildren(...nodes);
   bar.hidden = false;
@@ -345,6 +346,20 @@ function button(label, attrs, fn, { primary = false } = {}) {
 /* ------------------------------------------------------------------ */
 /* The open house                                                      */
 /* ------------------------------------------------------------------ */
+
+/** hallux: the open house tells Global chat, so it asks first. */
+function confirmOpenHouse(engine) {
+  if (!engine.prompt) return openHouse(engine);
+  engine.prompt({
+    modal: true,
+    text: HALL_TEXT.openConfirm,
+    choices: [{ label: HALL_TEXT.openYes, value: true }, { label: HALL_TEXT.openNo, value: false }],
+    onChoice: (v) => { if (v === true) openHouse(engine); },
+  });
+  last = 'open:asked';
+  publish(engine);
+  return true;
+}
 
 async function openHouse(engine) {
   const job = hallRoomJob(engine.streetTsid) || hallStreetJob(engine.streetTsid);
@@ -808,7 +823,7 @@ function openCabinet(engine) {
   const slots = normalizeContents(CABINET_CLASS, room.cabinet || [], stackmax);
   const handle = openCabinetWindow({
     title: HALL_TEXT.cabinet,
-    sub: HALL_TEXT.cabinetSub(room.name),
+    sub: `${HALL_TEXT.cabinetSub(room.name)}. ${HALL_TEXT.cabinetHow}`,
     art: pieceArt(CABINET_CLASS)?.path || '',
     cols: d.cols,
     rowsDisplay: d.rowsDisplay,
@@ -1244,6 +1259,9 @@ function renderBarDemo(engine, job, owner) {
 /* The feature                                                         */
 /* ------------------------------------------------------------------ */
 
+/** hallux: the machine room whose bonus was last said (cleared once you leave the hall's rooms). */
+let machineBonusSaid = '';
+
 export const groupHallSocialFeature = {
   id: GROUP_HALL_SOCIAL_FEATURE_ID,
 
@@ -1256,6 +1274,12 @@ export const groupHallSocialFeature = {
       room = null;
       closeDecorate();
     }
+    // hallux: the machine room's "+5% bonus" sign in words, once a visit.
+    if (machineRoomJob(tsid) && machineBonusSaid !== tsid) {
+      machineBonusSaid = tsid;
+      engine.pushActivity?.(HALL_TEXT.machineBonus);
+      say(engine, HALL_TEXT.machineBonus, 5200);
+    } else if (!machineRoomJob(tsid) && !hallRoomJob(tsid)) machineBonusSaid = '';
     // The hall demo (js/hall-demo.js): its open house, as the server tells a new socket.
     if (demoPage(engine)) for (const o of hallDemoOpen()) openHalls.set(o.job, o);
     renderBar(engine);
@@ -1416,6 +1440,11 @@ export const groupHallSocialFeature = {
   },
 
   /** Minutes left of hall `job`'s open house (0 when it is shut): the lot's door says so (street-jobs-feature). */
+  /** hallux: the name of the group whose hall `job` is open to everyone now ('' when it is not). */
+  hallOpenName(job) {
+    return openHalls.get(String(job || ''))?.name || null;
+  },
+
   hallOpenMinutes(job) {
     const o = openHalls.get(String(job || ''));
     return o ? openMinutesLeft(o.until) : 0;
