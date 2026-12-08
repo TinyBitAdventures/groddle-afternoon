@@ -275,9 +275,10 @@ function tableDecos() {
 
 function hangingDecos() {
   const bulbY = BDAY_FLOOR_Y - 290;
+  // apartment_hall_lightbulb (bldg_int_apt.swf) is not here: it is one bulb on a long cord to a wall switch,
+  // 900 wide it hung its bulb past the left wall (x -451, the wall -430), and the room's camera never shows
+  // above the banner (1536 x 702 and 1920 x 1080), so no spot reads; the two bulbs below light the table.
   return [
-    // A string of bulbs across the room over everything.
-    deco('apartment_hall_lightbulb', -10, BDAY_FLOOR_Y - 330, 900, 262, 1),
     // The two bulbs over the table and a lantern each side of the banner.
     deco('hanging_lightbulb', BDAY_TABLE_MID - 170, bulbY, 20, 152, 2),
     deco('hanging_lightbulb', BDAY_TABLE_MID + 170, bulbY, 20, 152, 2),

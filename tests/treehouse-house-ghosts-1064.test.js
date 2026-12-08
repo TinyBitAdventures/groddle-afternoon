@@ -44,7 +44,7 @@ const { homeTowerFeature } = await import('../public/js/features/home-tower-feat
 const { homeStreetMpFeature } = await import('../public/js/features/home-street-mp-feature.js?v=2c6e5fcd');
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=1b4276d9');
 const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=be9aa4d1');
-const { BDAY_TSID } = await import('../public/js/birthday-party.js?v=cc70ce2d');
+const { BDAY_TSID } = await import('../public/js/birthday-party.js?v=b5da6451');
 const { gnomePlaceFor } = await import('../public/js/garden-gnome.js?v=dcd57b38');
 
 after(() => {
