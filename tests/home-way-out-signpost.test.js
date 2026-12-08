@@ -30,7 +30,7 @@ import {
   placementCheck,
 } from '../public/js/home-cultivation.js?v=7336e815';
 import { DISPATCHER_TEXT, SIGNPOST, dispatcherDefaultRx, dispatcherFits, signpostX, streetFixtures } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=21753c56';
+import { sceneSignMarks } from '../public/js/ui/street-minimap.js?v=5689b40a';
 import { HUB_TILES, hubTileBackground, hubTileForKey, hubTileState } from '../public/js/ui/imagination-hub.js?v=0be6dc60';
 import { HUB_CLOUDS, placeClouds } from '../public/js/classic/classic-hub.js?v=3aa662c2';
 

@@ -166,7 +166,8 @@ describe('home map: the snapshot of a live scene (resnapMiniMap)', () => {
     };
     const out = snapshotStreetView(fakePixi(), renderer, s.view, { width: 384, height: 140 }, {
       W: 2670,
-      H: 540,
+      // The street's bounds, as the game gives them (game.js: the scene's own height, 972 on the street).
+      H: 972,
       viewW: 1280,
       entities: { layer: s.layer, keep: (c) => c === s.plot },
     });
@@ -177,7 +178,7 @@ describe('home map: the snapshot of a live scene (resnapMiniMap)', () => {
     assert.equal(seen[1].container, s.layer);
     assert.equal(seen[1].clear, false);
     assert.equal(seen[0].sx, 384 / 2670);
-    assert.equal(seen[0].sy, 140 / 972, 'the view\'s own height wins over the bounds');
+    assert.equal(seen[0].sy, 140 / 972, 'the map\'s own height (#1098: the one its dots use)');
     assert.deepEqual(seen[0].skyScale, [26.7, 9.72], 'the sky covers the street');
     assert.equal(seen[0].farX, 0);
     assert.equal(seen[0].farScale, parallaxStretch(0.08, 2670, 1280));

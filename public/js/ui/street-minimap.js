@@ -145,6 +145,19 @@ export const STREET_MAP_HINT = 'A small map of this street with a dot for everyo
  * The street's size in world px (its bounds). Lane treeyard: a scene reaching left of its x 0 (`mapLeft`,
  * game.js sceneWorldLeft: the treehouse's yard) is mapped from there, `x0` the game x at the map's left edge.
  */
+/**
+ * #1098: the one height a map's picture and its dots both read: the street's own (its bounds, as
+ * streetSize gives mapGeometry), else the view's. The picture once took the view's camera height
+ * first (sourceWorldH): in the apartment that is the room's 792 while the map's shape and dots are
+ * the whole place's 1552 (room and the air under it), so the picture was stretched and your dot
+ * floated up the wall. Streets: the same number either way (street-render sourceWorldH = streetHeight).
+ */
+export function mapPictureHeight(view, streetH = 0) {
+  const h = Number(streetH);
+  if (Number.isFinite(h) && h > 0) return h;
+  return Number(view?.sourceWorldH) || Number(view?.worldH) || 0;
+}
+
 function streetSize(street) {
   const b = street?.bounds || {};
   const left = Number(street?.mapLeft);
@@ -773,7 +786,7 @@ export function snapshotStreetView(PIXI, renderer, view, { width, height } = {},
   // Lane treeyard: a scene mapped from left of its x 0 (`x0`, streetSize) is the street's width from there.
   const left = Number(x0) < 0 ? Number(x0) : 0;
   const W = (left ? streetW : view.worldW || streetW) || 0;
-  const H = view.sourceWorldH || view.worldH || streetH || 0;
+  const H = mapPictureHeight(view, streetH);
   if (!(W > 0) || !(H > 0)) return null;
   const restore = [];
   const set = (obj, key, value) => {
