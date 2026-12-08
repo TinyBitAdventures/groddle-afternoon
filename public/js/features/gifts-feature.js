@@ -81,6 +81,7 @@ import {
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 import { draggedHere, draggedStack } from '../drag-stack.js?v=7454fe23';
+import { ownGroundPlaces } from '../ground-stacks.js?v=22792362';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';
@@ -97,7 +98,7 @@ let session = null;
 /**
  * Every box id named by a wrapped box kept outside the pack: the home's cabinets and display boxes (and
  * the bags in them), packed Moving Boxes (features' storedStacksOf), and the player's own floors
- * (engine.droppedItems). A box whose stack names it there is not the pack's to take.
+ * (js/ground-stacks.js ownGroundPlaces). A box whose stack names it there is not the pack's to take.
  */
 function storedBoxIds(engine) {
   const ids = new Set();
@@ -114,7 +115,7 @@ function storedBoxIds(engine) {
     }
   };
   walk(engine?.collect?.('storedStacksOf', GIFT_WRAPPED, engine));
-  for (const rows of Object.values(engine?.droppedItems?.streets || {})) walk(rows);
+  for (const rows of Object.values(ownGroundPlaces(engine))) walk(rows);
   return ids;
 }
 
