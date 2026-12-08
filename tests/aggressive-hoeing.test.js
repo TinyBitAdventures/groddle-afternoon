@@ -12,9 +12,9 @@ import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden,
 import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=853cef1c';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=8e4a8635';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { getVerbsFor, runVerb } from '../public/content.js?v=81c5086a';
-import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=a1c9df9f';
-import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=a11a9d06';
+import { getVerbsFor, runVerb } from '../public/content.js?v=2eaa22bd';
+import { normalizePlayerSnapshot } from '../public/js/player-save.js?v=f8b41f1c';
+import { aggressiveHoeingFeature as feature } from '../public/js/features/aggressive-hoeing-feature.js?v=2588685c';
 
 const GS = join(dirname(fileURLToPath(import.meta.url)), '../../glitch-GameServerJS');
 const CARD = 'hoeing_more_img_more_wear';

@@ -16,9 +16,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
 import { layoutPack, saleBags } from '../public/js/pack-slots.js?v=be7cf866';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5dd090';
-import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=11a5569a';
-import { TRADE_TEXT } from '../public/js/trade.js?v=d868902a';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=05797bc4';
+import { VENDOR_BAG_HOLDS, createVendorSellQuote, vendorSell } from '../public/js/vendor.js?v=ad76225f';
+import { TRADE_TEXT } from '../public/js/trade.js?v=ab8a9236';
 
 const root = join(import.meta.dirname, '..');
 const HELD = ['plank', 'apple', 'cherry'];

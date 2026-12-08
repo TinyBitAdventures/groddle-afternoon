@@ -12,9 +12,9 @@ import { describe, it } from 'node:test';
 import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_FOR_MS, PEAT_FULL, PEAT_QUEST, PEAT_REACH, PEAT_TEXT, fullBogNear, peatHelperRow, peatHelperRun, retireSoloPeatQuest } from '../public/js/peat-quest.js?v=654cdb1b';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
 import { MULTIPLAYER_QUESTS, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
-import { ensureQuestOfferState, tickQuestTimers } from '../public/js/quest-offers.js?v=6befc614';
-import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=971ff495';
-import { FEATURES } from '../public/js/features/index.js?v=dd899f7d';
+import { ensureQuestOfferState, tickQuestTimers } from '../public/js/quest-offers.js?v=cb5608e4';
+import { peatQuestMpFeature } from '../public/js/features/peat-quest-mp-feature.js?v=50e2191a';
+import { FEATURES } from '../public/js/features/index.js?v=e0f96b71';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

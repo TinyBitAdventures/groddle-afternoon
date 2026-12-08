@@ -95,11 +95,11 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=f
 import { animalStatusLabel } from '../animals.js?v=87463280';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7336e815';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=72887498';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=870e604e';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=d49051db';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=3d2e787b';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=aebd2f6b';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=c26c9c91';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=59f010b8';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=1a9bbcc4';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -135,7 +135,7 @@ import { rockReady, treeReady } from '../street-objects.js?v=d7bb759f';
 import { quoteTrantCare } from '../trant-care.js?v=09969c3e';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=113394a0';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=c8340017';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=419b2cc6';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
