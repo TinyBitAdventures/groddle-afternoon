@@ -9,7 +9,8 @@ game then resamples again for the screen (#sharpart 2026-12-08: "the artwork in 
 bit blurry"). The blocks are that needless second resample.
 
 `prepare(src, out, zoom, sprite)` writes a copy of the SWF in which every bitmap the render would
-magnify (drawn larger than its pixels at `zoom`, through every placement down from the root
+magnify (drawn larger than its pixels at `zoom`, or at least SMOOTH_MAG_MIN times for a fill Flash
+smoothed, through every placement down from the root
 timeline or `sprite`) is replaced by the same picture resampled once, carefully (Lanczos, in
 premultiplied alpha, tiled for a repeating fill), to the size it is drawn at, and every fill that
 uses it is scaled to match, so FFDec draws it 1:1. Where the SWF's copy is a JPEG and the SWF's own
@@ -28,6 +29,9 @@ import hashlib, io, json, math, os, re, struct, sys, zlib, lzma
 # sweep.py --check asks every render with a magnified bitmap to carry the current one.
 VERSION = 1
 MAG_MIN = 1.05      # drawn at most this much over its pixels: left to FFDec (no visible gain)
+# A smoothed fill (0x40/0x41) FFDec already magnifies once, bilinear, as Flash did; below this it is
+# left alone (Lanczos and the FLA's grain bought little there and grew lossless sheets by up to 40%).
+SMOOTH_MAG_MIN = 2.0
 SIDE_MAX = 4096     # a prepared bitmap's longest side
 FLA_MATCH = 0.04    # mean absolute difference (0..1, RGB) for the FLA's lossless copy to count as the same picture
 
@@ -629,6 +633,15 @@ def lossless2(bid, im):
 # The render copy
 # ---------------------------------------------------------------------------
 
+def smoothed(swf):
+    """{bitmap id: True when every fill that draws it is smoothed}."""
+    out = {}
+    for code, at, q, ln, fl in swf['fills'].values():
+        for f in fl:
+            out[f['bitmap']] = out.get(f['bitmap'], True) and f['type'] in (0x40, 0x41)
+    return out
+
+
 def uniform(swf, bid):
     """True for a small bitmap of one colour (a 1 x 1 swatch Flash fills with): magnifying it changes nothing."""
     b = swf['bitmaps'][bid]
@@ -643,13 +656,14 @@ def uniform(swf, bid):
 def plan(path, zoom=3, sprite=None, swf=None):
     """{bitmap id: (W, H)} for each bitmap the render at `zoom` would magnify: the size it is drawn at."""
     swf = swf or parse(path)
+    smooth = smoothed(swf)
     out = {}
     for bid, r in drawn(swf, sprite).items():
         b = swf['bitmaps'].get(bid)
         if not b:
             continue
         mx, my = r['x'] * zoom, r['y'] * zoom
-        if max(mx, my) <= MAG_MIN or uniform(swf, bid):
+        if max(mx, my) <= (SMOOTH_MAG_MIN if smooth.get(bid) else MAG_MIN) or uniform(swf, bid):
             continue
         W, H = max(b['w'], round(b['w'] * mx)), max(b['h'], round(b['h'] * my))
         k = min(1.0, SIDE_MAX / max(W, H))

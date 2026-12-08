@@ -5,7 +5,7 @@
 
 The renderers that draw glitch-items SWFs (CC0) at 3x or more:
 - furniture styles, tools/furniture-upgrades/render.py (plan.json, zoom 3; art.json `bitmaps`);
-- pack icons, tools/icon-hires/hires.py (plan.json, its own zoom per icon; bitmaps.json);
+- pack icons, tools/icon-hires/hires.py (plan.json and plan-sharp.json, its own zoom per icon; bitmaps.json);
 - sprite sheets and stills, tools/vector-sprites/build.mjs (every manifest's jobs, zoom 3 x density / 3;
   the results file's `bitmaps`), which draws the plain furniture pieces (stills.json) among others.
 For each output whose SWF has a bitmap drawn larger than its pixels at that zoom (bitmaps.py plan) the
@@ -51,7 +51,8 @@ def outputs():
     sys.path.insert(0, os.path.join(TOOLS, 'icon-hires'))
     import hires, swfinfo  # noqa: E402
     rec = json.load(open(hires.BITMAPS_JSON)) if os.path.exists(hires.BITMAPS_JSON) else {}
-    for i, p in sorted(json.load(open(os.path.join(TOOLS, 'icon-hires/plan.json'))).items()):
+    icons = {**json.load(open(os.path.join(TOOLS, 'icon-hires/plan-sharp.json'))), **json.load(open(os.path.join(TOOLS, 'icon-hires/plan.json')))}
+    for i, p in sorted(icons.items()):
         if not os.path.exists(os.path.join(hires.ICONS, f'{i}@3x.webp')):
             continue
         src = os.path.expanduser(p['swf'])
