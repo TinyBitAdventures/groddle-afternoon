@@ -98,7 +98,8 @@ describe('Fire Dragon art and provenance', () => {
   it('every made sprite is listed with its bytes, maker, prompt and CC0 inputs', () => {
     const ledger = JSON.parse(readFileSync(join(root, 'tools/provenance/made-sprites.json'), 'utf8'));
     const policy = JSON.parse(readFileSync(join(root, 'tools/builder/licence-policy.json'), 'utf8'));
-    const byFile = new Map(Object.values(ledger.sprites).map((r) => [r.file, r]));
+    // A row may name a second file (file1, its 1x beside the @3x) with its own hash (sha256_1).
+    const byFile = new Map(Object.values(ledger.sprites).flatMap((r) => [[r.file, r], ...(r.file1 ? [[r.file1, { ...r, sha256: r.sha256_1 }]] : [])]));
     const walk = (d, out = []) => {
       for (const n of readdirSync(d)) {
         const p = join(d, n);

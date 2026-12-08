@@ -98,16 +98,21 @@ function freshWorld() {
   const now = Date.now();
   return {
     rev: 3,
+    // The hall's own look and furniture (js/group-hall-style.js, js/group-hall-furniture.js), with a
+    // rug and a chair from the members' homes.
     decor: {
       placed: [
-        { id: 1, classTsid: 'furniture_rug', x: 700, y: 620 },
-        { id: 2, classTsid: 'furniture_chair', x: 640, y: 620, facingRight: false },
-        { id: 3, classTsid: 'furniture_bookcase', x: 980, y: 620 },
-        { id: 4, classTsid: 'furniture_table', x: 1250, y: 620 },
+        { id: 1, classTsid: 'hall_furniture_banner', x: 190, y: 620 },
+        { id: 2, classTsid: 'hall_furniture_lectern', x: 360, y: 620 },
+        { id: 3, classTsid: 'furniture_rug', x: 660, y: 620 },
+        { id: 4, classTsid: 'hall_furniture_table', x: 660, y: 620 },
+        { id: 5, classTsid: 'furniture_chair', x: 480, y: 620 },
+        { id: 6, classTsid: 'hall_furniture_bench', x: 930, y: 620 },
+        { id: 7, classTsid: 'hall_furniture_plinth', x: 1120, y: 620 },
+        { id: 8, classTsid: 'hall_furniture_coat_stand', x: 1290, y: 620 },
       ],
-      nextId: 5,
-      wall: 'creamy_stripes',
-      floor: 'woodpanel',
+      nextId: 9,
+      place: 'hall',
       storage: { furniture_chair: 2 },
     },
     cabinet: [{ classTsid: 'cherry', count: 12 }, { classTsid: 'plank', count: 30 }, { classTsid: 'meat', count: 8 }],

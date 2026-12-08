@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fae97aef';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=ddaa9618';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=4f5a8662';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=c057e6d3';
 import { ELEMENT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
@@ -169,7 +169,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=4c49fc88';
+} from '../home-decor.js?v=e8eccc5c';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f0863f8c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -250,16 +250,18 @@ import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
+import { HALL_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=c49444db';
+import { hallSwatchUrl } from '../group-hall-style.js?v=798c4517';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=94e9bace';
+import { projectApi } from './street-jobs-feature.js?v=78889b2b';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=7b1150a8';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=43d63355';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=b48cdeb7';
 import { renderHomeLocation } from '../home-shot-render.js?v=406e7b05';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
@@ -346,7 +348,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=ec72b6b6';
+} from '../home-floors.js?v=6e69a258';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -356,12 +358,12 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=44defe62';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=c9c6b033';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=3ea0a9b5';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=3adcb3dc';
-import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=62b36528';
+import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=deb52aaf';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside, treehouseRoof } from '../treehouse.js?v=e897486d';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -709,6 +711,8 @@ export function ensureFurnitureItems() {
   ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
   // Slice 3: its String of Lights (ours, pack 1's D icon), never traded either.
   ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+  // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never traded.
+  for (const c of HALL_FURNITURE_CLASSES) ensureItem(c, hallFurnitureItem(c));
   // G318: items/wall_segment.js 8.
   ensureItem('wall_segment', { label: 'Wall Segment', desc: 'On its own, it would just fall over. But among a house and other Wall Segments, it becomes the building block of home expansions. Useful for widening and adding floors to houses.' });
 }
@@ -4756,6 +4760,9 @@ function swatchUrl(kind, key) {
   // Your apartment's own Apt Suite swatches (js/apartment-style.js).
   const apt = aptSwatchUrl(kind, key);
   if (apt) return apt;
+  // The hall room's own (js/group-hall-style.js).
+  const hall = hallSwatchUrl(kind, key);
+  if (hall) return hall;
   const piece = swatchPiece(kind, key);
   return piece ? pieceUrl(piece) : '';
 }

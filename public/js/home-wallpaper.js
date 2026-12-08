@@ -17,6 +17,7 @@
  * floor platform at `floorY`.
  */
 
+import { hallPieceIndex, hallPieceUrl, isHallPiece, isHallTexture } from './group-hall-style.js?v=798c4517';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=129c514f';
 
 export const PIECE_DIR = 'assets/homes/wallpaper/';
@@ -74,6 +75,8 @@ export function hasPiece(piece) {
 
 /** File for a piece: the 3x render where one ships and the screen wants it, else 2x. */
 export function pieceUrl(piece, hires = false) {
+  // A Group Hall room's own pieces (js/group-hall-style.js), cut from its backdrop at 2x.
+  if (isHallPiece(piece)) return hallPieceUrl(piece);
   const has3x = WALLPAPER_PIECES[piece]?.[2] === 1;
   return `${PIECE_DIR}${piece}@${hires && has3x ? 3 : 2}x.webp`;
 }
@@ -192,20 +195,41 @@ function housePieces(state, W, leftOpen = false, above = null) {
   const out = [];
   const floorHash = textureHash('floor', state.floor);
   const ceilHash = textureHash('ceiling', state.ceiling);
+  // A Group Hall room's own look (js/group-hall-style.js): each segment its cut of the backdrop, which
+  // has its own light and shade (no shadow pieces over it).
+  const hallFloor = isHallTexture('floor', state.floor);
+  const hallCeil = isHallTexture('ceiling', state.ceiling);
   // base: floor and ceiling pieces, then their shadows
   for (let i = 0; i < n; i += 1) {
-    add(out, 'base', split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
-    add(out, 'base', split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
+    const k = hallPieceIndex(i, n);
+    add(out, 'base', hallFloor ? `hall_room_floor_${k}` : split(floorSprite(i, floorHash)).piece, SEG * i, floorBottom, SEG, 108, { target: 'floor' });
+    add(out, 'base', hallCeil ? `hall_room_ceiling_${k}` : split(ceilingSprite(i, ceilHash)).piece, SEG * i, ceilBottom, SEG, 63, { target: 'ceiling' });
   }
-  add(out, 'base', 'ceiling_shadow_left', 0, ceilBottom, 300, 50);
-  add(out, 'base', 'ceiling_shadow_left', width - 300, ceilBottom, 300, 50, { flip: true });
-  add(out, 'base', 'floor_shadow_left_open', 0, floorBottom, 300, 108);
-  add(out, 'base', 'floor_shadow_right', width - 300, floorBottom, 300, 108);
+  if (!hallCeil) {
+    add(out, 'base', 'ceiling_shadow_left', 0, ceilBottom, 300, 50);
+    add(out, 'base', 'ceiling_shadow_left', width - 300, ceilBottom, 300, 50, { flip: true });
+  }
+  if (!hallFloor) {
+    add(out, 'base', 'floor_shadow_left_open', 0, floorBottom, 300, 108);
+    add(out, 'base', 'floor_shadow_right', width - 300, floorBottom, 300, 108);
+  }
   // wall: wallpaper and end caps; shadow: their shadows; frame_v: the end frames
   const wallTargets = [];
   for (let i = 0; i < n; i += 1) {
     const x = SEG * i;
     const field = houseWallField(walls, i);
+    if (isHallTexture('wall', walls[i])) {
+      const k = hallPieceIndex(i, n);
+      if (field === 'left' || field === 'right') {
+        add(out, 'wall', `hall_room_wall_${k}`, x, floorBottom, SEG, 458, { segment: i });
+        wallTargets.push({ segment: i, x, y: floorBottom - 458, w: SEG, h: 458 });
+        add(out, 'frame_v', F.end, field === 'left' ? x : x + 151 - F.endW, B, F.endW, F.endH, { flip: field === 'left' });
+      } else {
+        add(out, 'wall', `hall_room_wall_${k}`, x, wallBottom, SEG, 300, { segment: i });
+        wallTargets.push({ segment: i, x, y: wallBottom - 300, w: SEG, h: 300 });
+      }
+      continue;
+    }
     const hash = textureHash('wall', walls[i]);
     if (leftOpen && field === 'left' && hash.left_open) {
       // homes_rebuild_floor 'left-open' (1369-1431): the wallpaper's left_open piece and the

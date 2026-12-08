@@ -14,10 +14,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=94e9bace';
-import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=2075375c';
-import { shopBoxXs } from '../public/js/group-hall-social.js?v=67b784d7';
-import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=bc19d22b';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=78889b2b';
+import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=ef530fb6';
+import { shopBoxXs } from '../public/js/group-hall-social.js?v=17328854';
+import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=95e13f0f';
 import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=9e7eed92';
 import { imageSize } from '../tools/image-size.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

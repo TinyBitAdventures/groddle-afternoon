@@ -76,8 +76,13 @@ export const LOT_BUILDINGS = Object.freeze({
 export const LOT_BUILDING_W = 600;
 /** The art sinks this far into the ground, as the hall street's buildings do (group-hall-upgrades SINK). */
 export const LOT_BUILDING_SINK = 6;
-/** The building's sign (groddle1.swf sign_blank_wide_g1, CC0, a board on two posts) with the group's name on it. */
-export const LOT_NAME_SIGN = Object.freeze({ sprite: 'sign_blank_wide_g1', w: 164, h: 109, gap: 24, signClass: 'deco_sign_vag_mud' });
+/**
+ * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's hall pack, D1, CC0 1.0,
+ * tools/hall-art/build.py): a carved board hung from a log beam on two posts, the group's name in `text`
+ * (its panel's flat middle, 1x px from the art's top-left), drawn at `scale` (w, h: as drawn) so it
+ * stands between the building and a spirit's walk. Tiny Speck's wide blank sign stood in before.
+ */
+export const LOT_NAME_SIGN = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_name_sign_post@3x.webp', art: Object.freeze({ w: 294, h: 230 }), scale: 0.8, w: 235, h: 184, gap: 8, signClass: 'deco_sign_vag_mud', text: Object.freeze({ x: 71, y: 96, w: 156, h: 32 }) });
 
 /** The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }. */
 export function lotBuilding(level) {
@@ -176,14 +181,16 @@ function shopClear(x, y, side, walks, planned = null, layout = lotLayout(), whol
  * too, else clear of the walks, else only the sign. `layout` (lotLayout): the project look, or a
  * finished hall's building with its sign and boxes, which takes more floor (and may slide 800 px):
  * its building keeps out of a walk too where it can, its sign and boxes before that.
- * `planned`: { key: [{ x, y }] } from engine.placement; `walks`: vendorPaceBlock boxes. Returns { x, side }.
+ * `planned`: { key: [{ x, y }] } from engine.placement; `walks`: vendorPaceBlock boxes. `shop` false
+ * (the hall work off, HALL_FEATURES): there are no boxes, and only the sign is kept clear, as before
+ * stage 1. Returns { x, side }.
  */
-export function lotFit(point, planned = {}, walks = [], layout = lotLayout()) {
+export function lotFit(point, planned = {}, walks = [], layout = lotLayout(), { shop = true } = {}) {
   const wide = layout.building ? Math.max(LOT_ART.plot.w, layout.shop.r - layout.sign.x + layout.sign.w / 2) : LOT_ART.plot.w;
   const slack = Math.max(0, Math.min(layout.building ? 800 : 400, ((Number(point.room) || 0) - wide) / 2));
   // Everything clear of the walks and the boxes of the planned things; else the building may stand
   // behind a spirit's walk (it is big, and a spirit only passes in front) but not the sign or boxes.
-  const tiers = [
+  const tiers = !shop ? [() => true] : [
     (x, side) => shopClear(x, point.y, side, walks, planned, layout),
     (x, side) => shopClear(x, point.y, side, walks, null, layout),
     (x, side) => shopClear(x, point.y, side, walks, null, layout, false),
@@ -244,35 +251,40 @@ export const HALL_STREETS = Object.freeze({
 export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name || '';
 
 /**
- * HALL_FEATURES: the group hall work (lanes doon1202, hall1203, hallsocial1203, hallbooks1203) was
- * held back for v0.91.0 (Austin 2026-12-02) and turned on as stage 1 (Austin 2026-12-07, lane
- * hallon): Doon Way's hall street, the members' machine room, the upgrades and the growing building,
- * the hall room and its decorating, cabinet and members' shop, Go to my hall and /hall, the open
- * house, the Officer role, Bind into a Book, the Bookcase and the charter wall. It stays one switch
- * so the realtime server can turn it off again (its kill switch GRODDLE_HALL_FEATURES=0,
- * hall_features.go): the server's hello says `halls: false` and the game goes back to the halls as
- * live v0.90.0 had them (realtime-client.js hello, features/group-hall-street-feature.js). The site
- * keeps its own (src/HallFeatures.php, GRODDLE_HALL_FEATURES false). Off, Archimedes Acres's hall
- * street (692) is the only one open and its hut's door stays shut. Solo QA can turn it off with
- * &halls=0. Tests turn it either way with setHallFeatures.
+ * HALL_FEATURES: the group hall work (lanes doon1202, hall1203, hallsocial1203, hallbooks1203 and
+ * stage 1, lane hallon): Doon Way's hall street, the members' machine room, the upgrades and the
+ * growing building, the hall room and its decorating, cabinet and members' shop, Go to my hall and
+ * /hall, the open house, the Officer role, Bind into a Book, the Bookcase and the charter wall, a
+ * finished hall's building on its lot. Held back from v0.91.0 (Austin 2026-12-02), turned on as stage
+ * 1 (2026-12-07) and held back again (Austin 2026-12-08: the halls stay in development and do not
+ * turn on in the next release). Off, the game is as live v0.90.0: Archimedes Acres's hall street
+ * (692) is the only one open and its hut's door stays shut.
+ *
+ * It turns on only where someone asks: solo, a hall demo (?halldemo=, js/hall-demo.js), a hall QA
+ * route (HALL_QA_PARAMS, lane hallstreets' hallwalk too) or &halls=1 (&halls=0 keeps it off); online, only when the realtime
+ * server's hello says `halls: true` (its own switch, GRODDLE_HALL_FEATURES=1 in its environment,
+ * hall_features.go; the site's is src/HallFeatures.php, GRODDLE_HALL_FEATURES defined true), which
+ * is how groddle.localhost tests it online. A streetdemo alone never does. Tests turn it either way
+ * with setHallFeatures.
  */
-
-/** The hall demo and QA routes (lane hallstreets' hallwalk too). */
 export const HALL_QA_PARAMS = Object.freeze(['halldemo', 'hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo', 'hallwalk']);
 
-/** Whether this page starts with the hall work on: always, unless a QA page asks &halls=0. */
+/** Whether this page starts with the hall work on: solo QA only (online waits for the server's hello). */
 export function hallFeaturesFromPage(scope = globalThis) {
   try {
+    if (scope?.GRODDLE_MODE === 'multiplayer') return false;
     const q = new URLSearchParams(scope?.location?.search || '');
-    return q.get('halls') !== '0';
+    if (q.get('halls') === '0') return false;
+    if (q.get('halls') === '1') return true;
+    return HALL_QA_PARAMS.some((k) => q.has(k));
   } catch {
-    return true;
+    return false;
   }
 }
 
 let hallFeaturesOn = hallFeaturesFromPage();
 
-/** Is the group hall work on (HALL_FEATURES above)? On unless the server's kill switch says off. */
+/** Is the group hall work on (HALL_FEATURES above)? Off for players. */
 export const hallFeatures = () => hallFeaturesOn;
 
 /** The halls whose street opened before the hall work (live v0.90.0), and with it. */

@@ -1206,7 +1206,19 @@
     "glitchmas_tree_lights_2",
     "glitchmas_tree_lights_3",
     "glitchmas_tree_star",
-    "glitchmas_tree_icon"
+    "glitchmas_tree_icon",
+    "hall_room_backdrop",
+    "hall_charter",
+    "hall_furniture_table",
+    "hall_furniture_bench",
+    "hall_furniture_lectern",
+    "hall_furniture_banner",
+    "hall_furniture_plinth",
+    "hall_furniture_coat_stand",
+    "hall_name_sign_post",
+    "hall_name_sign_board",
+    "hall_plaque_locked",
+    "hall_plaque_open"
    ]
   },
   {
@@ -12126,6 +12138,48 @@
    "compare": "made",
    "rulingHints": [
     "Austin 2026-12-07: \"shows the group house like a project. Shouldn't it look like a building to enter?\": the finished hall's lot shows its building, with the group's name and a door; the project look stays while it is being built"
+   ]
+  },
+  {
+   "id": "group-hall-interior-art",
+   "title": "The Group Hall's own art: the hall room's look (a beamed, plastered room with a plank floor, three swatches the room starts in), the charter, six pieces of hall furniture a new hall's room keeps one of each of, the group's name sign on the lot and over the hall's door, and the members-only plaque by the door, open during an open house",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-style.js",
+     "symbol": "HALL_TEXTURES"
+    },
+    {
+     "file": "public/js/group-hall-furniture.js",
+     "symbol": "HALL_FURNITURE_DECOR"
+    },
+    {
+     "file": "public/js/group-hall-books.js",
+     "symbol": "CHARTER_ART"
+    },
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "LOT_NAME_SIGN"
+    },
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "HALL_DOOR_SIGNS"
+    },
+    {
+     "file": "tools/hall-art/build.py"
+    },
+    {
+     "file": "tools/provenance/made-sprites.json"
+    }
+   ],
+   "why": "Tiny Speck drew no hall interior beyond one bare test room (group_hall_room_tester) and no hall furniture, charter, name sign or plaque. Grok Bot drew these for the halls (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-07; research/art-briefs/hall-interior-2026-12-08), CC0 1.0, made for Groddle; how each is cut, where it stands and what it does are ours. The furniture is granted, not sold: one of each in a new hall room's storage, as a house's starter kit.",
+   "rows": [
+    "G1312"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-08 (via the coordinator): the backdrop is the hall room's default, one choice among the walls and floors (no ruling yet on replacing them); the post sign on the lot, the board over the hut door, the plaque locked unless an open house"
    ]
   }
  ]
