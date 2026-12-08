@@ -9961,7 +9961,8 @@
       "commits": [
         "game:525bf60ff98",
         "game:373fde7cdda",
-        "game:16120cc439f"
+        "game:16120cc439f",
+        "game:c0c17bf87f1"
       ]
     },
     {
@@ -10037,6 +10038,48 @@
       "report": 1088,
       "commits": [
         "game:38902354acd"
+      ]
+    },
+    {
+      "id": "F507",
+      "area": "Quests",
+      "show": "fixing",
+      "text": "A failed season memory or repeat, such as An Autumn Day, stayed in the log with no way to take it again.",
+      "report": 1097,
+      "commits": [
+        "game:f229abaf9c4"
+      ]
+    },
+    {
+      "id": "F508",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "The pit under Axis Denyde's EXIT sign did not take you out to Intate Treats.",
+      "report": 1099,
+      "commits": [
+        "game:81b7769492c"
+      ]
+    },
+    {
+      "id": "F509",
+      "area": "Map",
+      "show": "fixing",
+      "text": "In an apartment the street map's dot stood up the wall instead of on the floor.",
+      "report": 1098,
+      "commits": [
+        "game:7b10606d7d8"
+      ]
+    },
+    {
+      "id": "F510",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A wrapped Gift Box put in a display box lost what was inside it.",
+      "report": 1094,
+      "commits": [
+        "game:c0f28c7b7a4",
+        "game:572dda0f62d",
+        "site:3070332"
       ]
     }
   ]

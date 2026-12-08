@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 6,
-    "fixed": 987,
+    "unreleased": 11,
+    "fixed": 986,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -218,6 +218,12 @@
           "id": "G1349",
           "text": "The Greedy Street Spirit story's captions overlap each other.",
           "state": "known"
+        },
+        {
+          "id": "F507",
+          "text": "A failed season memory or repeat, such as An Autumn Day, stayed in the log with no way to take it again.",
+          "report": 1097,
+          "state": "unreleased"
         },
         {
           "id": "F11",
@@ -551,6 +557,12 @@
           "id": "F501",
           "text": "Walk Speed III and IV fell under the street at a short steep step, as on Vuoksi Vale.",
           "report": 1083,
+          "state": "unreleased"
+        },
+        {
+          "id": "F508",
+          "text": "The pit under Axis Denyde's EXIT sign did not take you out to Intate Treats.",
+          "report": 1099,
           "state": "unreleased"
         },
         {
@@ -1257,6 +1269,12 @@
           "state": "unreleased"
         },
         {
+          "id": "F509",
+          "text": "In an apartment the street map's dot stood up the wall instead of on the floor.",
+          "report": 1098,
+          "state": "unreleased"
+        },
+        {
           "id": "G471",
           "text": "There is no world map or subway map view yet, and GO buttons do not take the colour of the region they lead to.",
           "state": "fixed",
@@ -1784,6 +1802,12 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
+        },
+        {
+          "id": "F510",
+          "text": "A wrapped Gift Box put in a display box lost what was inside it.",
+          "report": 1094,
+          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -4617,6 +4641,12 @@
           "state": "known"
         },
         {
+          "id": "F499",
+          "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
+          "report": 1086,
+          "state": "unreleased"
+        },
+        {
           "id": "F68",
           "text": "An open bag closed when you clicked away, so you could not watch its counts while collecting.",
           "report": 287,
@@ -4710,13 +4740,6 @@
           "report": 1026,
           "state": "fixed",
           "version": "v0.95.0"
-        },
-        {
-          "id": "F499",
-          "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
-          "report": 1086,
-          "state": "fixed",
-          "version": "v0.99.0"
         }
       ]
     },
