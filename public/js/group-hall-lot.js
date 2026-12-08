@@ -239,24 +239,118 @@ export function lotShopSpan(x, side, layout = lotLayout()) {
 }
 
 /**
- * Are the shop's boxes, the sign and (a finished hall's) the building clear when the lot stands at x
- * facing `side`: of every walk in `walks` (a pacing Street Spirit's whole walk, street-ecology.js
+ * Are the shop's boxes and the sign of the project look clear when the lot stands at x facing `side`: of every walk in `walks` (a pacing Street Spirit's whole walk, street-ecology.js
  * vendorPaceBlock { l, r, t, b }: the Animal Goods Vendor paced over the first box on Archimedes
  * Acres, hall stage 1 review 2026-12-07) and, with `planned`, the boxes of the planned things drawn
  * in front of them (LOT_SIGN_BLOCKERS)?
  */
-function shopClear(x, y, side, walks, planned = null, layout = lotLayout(), whole = true) {
+function shopClear(x, y, side, walks, planned = null, layout = lotLayout()) {
   const g = LOT_WALK_GAP;
   const pieces = [
     { ...span(x, side, layout.sign.x - layout.sign.w / 2, layout.sign.x + layout.sign.w / 2), h: layout.sign.h },
     { ...lotShopSpan(x, side, layout), h: LOT_SHOP_SPAN.h },
-    ...(layout.building && whole ? [{ ...span(x, side, layout.building.l, layout.building.r), h: layout.building.h }] : []),
   ];
   if (pieces.some((p) => walks.some((w) => w.l - g < p.r && w.r + g > p.l && w.t < y && w.b > y - p.h))) return false;
   if (!planned) return true;
   const { l, r } = pieces[1];
   return !Object.entries(LOT_SIGN_BLOCKERS).some(([key, w]) =>
     (planned[key] || []).some((b) => b.x + w > l && b.x - w < r && Math.abs(b.y - y) < 90));
+}
+
+/** Room kept between a piece of a finished hall's lot and a thing it keeps clear of (lotBlocks). */
+export const LOT_BLOCK_GAP = 10;
+/** How far a finished hall's lot looks along its floor for a clear spot, each way. */
+export const LOT_FIT_REACH = 2400;
+
+/**
+ * PURE (hallfit): a lot's pieces as boxes in street px when it stands at x (its floor at y) facing
+ * `side`: the sign, the shop's stretch (its boxes' height) and a finished hall's building (its
+ * height as placed). `shop` false leaves the shop out (the hall work off).
+ */
+export function lotPieces(x, y, side, layout = lotLayout(), { shop = true } = {}) {
+  const box = (piece, l, r, h) => ({ piece, ...span(x, side, l, r), t: y - h, b: y });
+  const out = [box('sign', layout.sign.x - layout.sign.w / 2, layout.sign.x + layout.sign.w / 2, layout.sign.h)];
+  if (shop) out.push(box('shop', layout.shop.l, layout.shop.r, LOT_SHOP_SPAN.h));
+  if (layout.building) out.push(box('building', layout.building.l, layout.building.r, layout.building.h));
+  return out;
+}
+
+/**
+ * PURE (hallfit): where each piece overlaps a block ({ key, l, r, t, b }, js/group-hall-lot-blocks.js
+ * lotBlocks), as [{ piece, key, px }] (px: how wide the overlap is). A walk keeps LOT_WALK_GAP clear,
+ * anything else LOT_BLOCK_GAP.
+ */
+export function lotHits(pieces, blocks) {
+  const out = [];
+  for (const p of pieces) {
+    for (const b of blocks || []) {
+      const g = b.walk ? LOT_WALK_GAP : LOT_BLOCK_GAP;
+      const px = Math.min(p.r, b.r + g) - Math.max(p.l, b.l - g);
+      if (px > 0 && b.t < p.b && b.b > p.t) out.push({ piece: p.piece, key: b.key, px: Math.round(px) });
+    }
+  }
+  return out;
+}
+
+/** The floor's y under x on the line nearest nearY within `tol` px, or null (floorYAt, without its fallback). */
+function floorNear(platforms, x, nearY, tol = 40) {
+  let best = null;
+  for (const pl of platforms || []) {
+    const lo = Math.min(pl.x1, pl.x2);
+    const hi = Math.max(pl.x1, pl.x2);
+    if (x < lo || x > hi || hi === lo) continue;
+    const y = pl.y1 + ((pl.y2 - pl.y1) * (x - pl.x1)) / (pl.x2 - pl.x1);
+    if (Math.abs(y - nearY) > tol) continue;
+    if (best == null || Math.abs(y - nearY) < Math.abs(best - nearY)) best = y;
+  }
+  return best;
+}
+
+/** How far a lot's piece may stand off level: the floor under it within this many px of its foot. */
+export const LOT_LEVEL_PX = 30;
+
+/**
+ * PURE (hallfit): the lot's floor either way from x: walked in 10 px steps along the line within 12 px
+ * of the last step (the ground as it rises and falls, never a jump to another floor), up to `reach`.
+ * { left, right, from, ys }: ys[i] the floor's y at from + 10 i.
+ */
+export function lotRun(platforms, x, y, reach = LOT_FIT_REACH) {
+  const x0 = Math.round(x / 10) * 10;
+  const y0 = floorNear(platforms, x0, y, 40) ?? y;
+  const side = { '-1': [], 1: [] };
+  for (const dir of [-1, 1]) {
+    let fy = y0;
+    for (let d = 10; d <= reach; d += 10) {
+      const ny = floorNear(platforms, x0 + dir * d, fy, 12);
+      if (ny == null) break;
+      fy = ny;
+      side[dir].push(ny);
+    }
+  }
+  const ys = [...side['-1'].reverse(), y0, ...side[1]];
+  const from = x0 - 10 * side['-1'].length;
+  return { left: from, right: from + 10 * (ys.length - 1), from, ys };
+}
+
+/** PURE: the run's floor at x (its nearest sample), or null off the run. */
+export function runFloorAt(run, x) {
+  const i = Math.round((x - run.from) / 10);
+  return i >= 0 && i < run.ys.length ? run.ys[i] : null;
+}
+
+/**
+ * PURE: the foot of a piece standing over l..r on the run (the floor at its middle), or null when it
+ * is off the run or the floor under it is not level (within LOT_LEVEL_PX of its foot).
+ */
+export function runFootAt(run, l, r) {
+  if (l < run.left || r > run.right) return null;
+  const foot = runFloorAt(run, (l + r) / 2);
+  if (foot == null) return null;
+  for (let x = Math.ceil(l / 10) * 10; x <= r; x += 10) {
+    const y = runFloorAt(run, x);
+    if (y == null || Math.abs(y - foot) > LOT_LEVEL_PX) return null;
+  }
+  return foot;
 }
 
 /**
@@ -267,22 +361,32 @@ function shopClear(x, y, side, walks, planned = null, layout = lotLayout(), whol
  * where the sign is clear, as drawn (the sign at the left end) or, failing that, with the rope
  * mirrored and the sign at the right end (the sign's own art is never mirrored). The shop's boxes
  * want the same room: the nearest x where they are clear of `walks` and of the planned things
- * too, else clear of the walks, else only the sign. `layout` (lotLayout): the project look, or a
- * finished hall's building with its sign and boxes, which takes more floor (and may slide 800 px):
- * its building keeps out of a walk too where it can, its sign and boxes before that.
- * `planned`: { key: [{ x, y }] } from engine.placement; `walks`: vendorPaceBlock boxes. `shop` false
- * (the hall work off, HALL_FEATURES): there are no boxes, and only the sign is kept clear, as before
- * stage 1. Returns { x, side }.
+ * too, else clear of the walks, else only the sign. `shop` false (the hall work off, HALL_FEATURES):
+ * there are no boxes, and only the sign is kept clear, as before stage 1.
+ *
+ * A finished hall's lot (`layout` with a building, hallfit, Austin 2026-12-08: the Forest shack stood
+ * over a Bean Tree on Archimedes Acres) is held to one rule: no piece of it (the building at its
+ * placed size, its name sign, its shop boxes) overlaps any of `blocks` (js/group-hall-lot-blocks.js
+ * lotBlocks: the trees, rocks, shrine, Street Spirit and its walk, beds, furniture, signposts, doors,
+ * ladder feet), and the pieces never overlap each other (lotLayout lays them end to end). It tries
+ * every x on the lot's floor run (`point.run`, lotRun, each piece on level floor; else `point.left`..
+ * `point.right` or the `room` both ways, flat), nearest first, both ways round, and takes the first
+ * where all of it is clear. When none is, it
+ * lets the pieces part (splitFit): the building clear on its own, its sign and its boxes in the nearest
+ * clear stretches beside it. When even the building has no clear spot, it takes the spot with the
+ * least overlap and says so: `clear` false and `hits` ([{ piece, key, px }]).
+ * Returns { x, side } for the project look; for a finished hall's lot { x, y, side, clear, hits, pieces },
+ * and for a split lot `split`, `sign`, `signY`, `boxes` and `boxY`.
  */
-export function lotFit(point, planned = {}, walks = [], layout = lotLayout(), { shop = true } = {}) {
-  const wide = layout.building ? Math.max(LOT_ART.plot.w, layout.shop.r - layout.sign.x + layout.sign.w / 2) : LOT_ART.plot.w;
-  const slack = Math.max(0, Math.min(layout.building ? 800 : 400, ((Number(point.room) || 0) - wide) / 2));
-  // Everything clear of the walks and the boxes of the planned things; else the building may stand
-  // behind a spirit's walk (it is big, and a spirit only passes in front) but not the sign or boxes.
+export function lotFit(point, planned = {}, walks = [], layout = lotLayout(), { shop = true, blocks = null } = {}) {
+  // A finished hall's lot: `blocks`, and the walks given as they were before them.
+  if (layout.building) return builtFit(point, layout, [...(blocks || []), ...(walks || []).map((w, i) => ({ key: `walk:${i}`, ...w, walk: true }))], shop);
+  const wide = LOT_ART.plot.w;
+  const slack = Math.max(0, Math.min(400, ((Number(point.room) || 0) - wide) / 2));
+  // Everything clear of the walks and the boxes of the planned things; else clear of the walks; else the sign alone.
   const tiers = !shop ? [() => true] : [
     (x, side) => shopClear(x, point.y, side, walks, planned, layout),
     (x, side) => shopClear(x, point.y, side, walks, null, layout),
-    (x, side) => shopClear(x, point.y, side, walks, null, layout, false),
     () => true,
   ];
   for (const ok of tiers) {
@@ -293,6 +397,136 @@ export function lotFit(point, planned = {}, walks = [], layout = lotLayout(), { 
     }
   }
   return { x: point.x, side: 1 };
+}
+
+/** A flat run where no measured one is given: the point's floor, `room` wide (or the given ends). */
+function flatRun(point) {
+  const room = Number(point.room) || 0;
+  const left = Math.floor((Number.isFinite(point.left) ? point.left : point.x - room / 2) / 10) * 10;
+  const right = Math.ceil((Number.isFinite(point.right) ? point.right : point.x + room / 2) / 10) * 10;
+  return { left, right, from: left, ys: Array.from({ length: Math.max(1, (right - left) / 10 + 1) }, () => point.y) };
+}
+
+/** A piece on its own foot on the run ({ ...piece, t, b }), or null where it has no level floor. */
+function footed(run, p) {
+  const y = runFootAt(run, p.l, p.r);
+  return y == null ? null : { ...p, t: y - (p.b - p.t), b: y };
+}
+
+/** lotFit for a finished hall's lot: the first x (nearest first, both ways round) where nothing overlaps, else a split lot, else the least overlap. */
+function builtFit(point, layout, blocks, shop) {
+  const x0 = Math.round(point.x / 10) * 10;
+  const run = point.run || flatRun(point);
+  let best = null;
+  const score = (hits) => hits.reduce((n, h) => n + h.px * (h.piece === 'building' ? 1 : 3), 0);
+  for (let step = 0; step <= LOT_FIT_REACH; step += 10) {
+    for (const dx of step ? [step, -step] : [0]) {
+      const x = x0 + dx;
+      for (const side of [1, -1]) {
+        // Every piece on level floor of the run (lotRun), each on its own foot.
+        const pieces = lotPieces(x, 0, side, layout, { shop }).map((p) => footed(run, p));
+        if (pieces.some((p) => !p)) continue;
+        const hits = lotHits(pieces, blocks);
+        const at = { x, y: pieces.find((p) => p.piece === 'building').b, side, pieces };
+        if (!hits.length) return { ...at, clear: true, hits: [] };
+        const sc = score(hits);
+        if (!best || sc < best.sc) best = { ...at, sc, hits };
+      }
+    }
+  }
+  // No room for the row: the building clear on its own, its sign and boxes each in the nearest clear stretch beside it.
+  const split = splitFit(point, layout, blocks, shop, run);
+  if (split) return split;
+  if (best) return { x: best.x, y: best.y, side: best.side, clear: false, hits: best.hits, pieces: best.pieces };
+  const pieces = lotPieces(point.x, point.y, 1, layout, { shop });
+  return { x: point.x, y: point.y, side: 1, clear: false, hits: lotHits(pieces, blocks), pieces };
+}
+
+/** How far a split lot's sign or boxes may stand from their place at the building's end. */
+export const LOT_SPLIT_REACH = 900;
+
+/**
+ * The second try for a finished hall's lot (hallfit): on most hall streets no stretch of floor is
+ * clear for the whole row (sign, building and boxes, about 1,200 px: the sweep,
+ * tools/hall-lot-fit/sweep.mjs), while the building alone fits. So the building takes a clear spot
+ * on the run, and its sign and its boxes each take the nearest clear stretch to their place at its
+ * ends (the sign at the near end as drawn, the boxes past the far end), on level floor of the run
+ * and clear of the building and each other. The cheapest layout wins: the sign kept by the building
+ * counts most, then the boxes, then how far the building moved; a sign or boxes with no clear stretch
+ * within reach take the least overlap there (clear false, their `hits`), the building still clear.
+ * null when the building has no clear spot. Returns { x, y, side, clear, hits, pieces, split: true,
+ * sign, signY, boxes, boxY } (sign: its middle; boxes: the four boxes' x, nearest the building first).
+ */
+function splitFit(point, layout, blocks, shop, run) {
+  const x0 = Math.round(point.x / 10) * 10;
+  const b = layout.building;
+  const signW = layout.sign.w;
+  const shopW = layout.shop.r - layout.shop.l;
+  const apart = (p, taken) => !taken.some((q) => Math.min(p.r, q.r + LOT_BLOCK_GAP) - Math.max(p.l, q.l - LOT_BLOCK_GAP) > 0);
+  /**
+   * The nearest clear stretch `w` wide to `pref` (its left edge) on level floor, with how far it moved;
+   * with none clear, the one with the least overlap (its `hits`), so the building still stands clear.
+   */
+  const nearest = (piece, pref, w, h, taken) => {
+    let least = null;
+    for (let d = 0; d <= LOT_SPLIT_REACH; d += 10) {
+      for (const l of d ? [pref + d, pref - d] : [pref]) {
+        const p = footed(run, { piece, l, r: l + w, t: -h, b: 0 });
+        if (!p || !apart(p, taken)) continue;
+        const hits = lotHits([p], blocks);
+        if (!hits.length) return { p, d, hits };
+        const px = hits.reduce((n, hit) => n + hit.px, 0);
+        if (!least || px < least.px) least = { p, d, hits, px };
+      }
+    }
+    return least;
+  };
+  let best = null;
+  for (let step = 0; step <= LOT_FIT_REACH; step += 10) {
+    // Moving the building further than the best layout's whole cost cannot beat it.
+    if (best && step / 4 >= best.cost) break;
+    for (const dx of step ? [step, -step] : [0]) {
+      const x = x0 + dx;
+      const house = footed(run, { piece: 'building', l: x + b.l, r: x + b.r, t: -b.h, b: 0 });
+      if (!house || lotHits([house], blocks).length) continue;
+      for (const side of [1, -1]) {
+        // As drawn (side 1) the sign at the left end and the boxes past the right; mirrored the other way.
+        const signPref = side > 0 ? house.l - LOT_NAME_SIGN.gap - signW : house.r + LOT_NAME_SIGN.gap;
+        const shopPref = side > 0 ? house.r + LOT_BUILT_SHOP_GAP : house.l - LOT_BUILT_SHOP_GAP - shopW;
+        // The sign's spot first, then the boxes'; and the other way round, as the first can take the second's room.
+        for (const signFirst of shop ? [true, false] : [true]) {
+          let sign = null;
+          let boxes = null;
+          if (signFirst) {
+            sign = nearest('sign', signPref, signW, layout.sign.h, [house]);
+            if (sign && shop) boxes = nearest('shop', shopPref, shopW, LOT_SHOP_SPAN.h, [house, sign.p]);
+          } else {
+            boxes = nearest('shop', shopPref, shopW, LOT_SHOP_SPAN.h, [house]);
+            if (boxes) sign = nearest('sign', signPref, signW, layout.sign.h, [house, boxes.p]);
+          }
+          if (!sign || (shop && !boxes)) continue;
+          const hits = [...sign.hits, ...(boxes?.hits || [])];
+          // An overlap costs more than any distance on the run.
+          const cost = 2 * sign.d + (boxes ? boxes.d : 0) + step / 4 + 100000 * hits.reduce((n, hit) => n + hit.px, 0);
+          if (!best || cost < best.cost) best = { cost, x, side, sign: sign.p, boxes: boxes?.p || null, house, hits };
+        }
+      }
+    }
+  }
+  if (!best) return null;
+  // The boxes 80 px apart, 30 px in from the stretch's ends, nearest the building first.
+  let boxes = [];
+  if (best.boxes) {
+    const xs = Array.from({ length: 4 }, (_, i) => Math.round(best.boxes.l + 30 + i * 80));
+    boxes = (best.boxes.l + best.boxes.r) / 2 < (best.house.l + best.house.r) / 2 ? xs.reverse() : xs;
+  }
+  const pieces = [best.sign, ...(best.boxes ? [best.boxes] : []), best.house];
+  return { x: best.x, y: best.house.b, side: best.side, clear: !best.hits.length, hits: best.hits, pieces, split: true, sign: Math.round((best.sign.l + best.sign.r) / 2), signY: best.sign.b, boxes, boxY: best.boxes?.b };
+}
+
+/** PURE (hallfit): the pieces of a lot where lotFit stood them (`fit.pieces`), else lotPieces at the fit's spot. */
+export function lotFitPieces(fit, y, layout = lotLayout(), { shop = true } = {}) {
+  return fit.pieces || lotPieces(fit.x, y, fit.side, layout, { shop });
 }
 
 /** The floor's y under x on the line nearest `nearY` (platforms: { x1, y1, x2, y2 }), else nearY. */

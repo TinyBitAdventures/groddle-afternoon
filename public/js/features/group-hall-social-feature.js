@@ -48,9 +48,9 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose } from '../group-hall-lot.js?v=0903f2fa';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose } from '../group-hall-lot.js?v=ba1ba02b';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=7a277a62';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=07feab9f';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -76,11 +76,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=cb2502fd';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=9ec3f770';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c3a70865';
-import { hallRoomScene } from './homes-feature.js?v=350cd6c5';
-import { enterHall } from './group-hall-street-feature.js?v=bb4ff849';
+} from '../group-hall-social.js?v=039739c8';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=20c397f4';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=3dd06a5e';
+import { hallRoomScene } from './homes-feature.js?v=938c1138';
+import { enterHall } from './group-hall-street-feature.js?v=1d095c0b';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -895,7 +895,8 @@ function drawShop(engine) {
   for (let uid = 1; uid <= SHOP_BOXES; uid++) {
     const b = shop.boxes.get(uid);
     const x = xs[uid - 1];
-    const y = floorYAt(engine.platforms, x, shop.spot.y);
+    // A split lot's boxes stand on their own floor (group-hall-lot.js lotFit: boxY).
+    const y = floorYAt(engine.platforms, x, Number.isFinite(shop.spot.boxY) ? shop.spot.boxY : shop.spot.y);
     const box = new engine.PIXI.Container();
     box.x = x;
     box.y = y;

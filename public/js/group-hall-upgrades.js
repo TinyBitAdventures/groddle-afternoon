@@ -29,7 +29,7 @@
  * hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7a277a62';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=07feab9f';
 
 /** The upgrades in the order they are built (each needs the one before). */
 export const HALL_UPGRADES = Object.freeze([
@@ -164,10 +164,15 @@ const SINK = 6;
  * @2x file (drawn at w x h), foot and door as HALL_BUILDINGS and LOT_BUILDINGS (door: its middle from
  * the art's middle), signs as HALL_DOOR_SIGNS (dx the door's middle from the building's).
  * On the hall street the building stands so its door is the hall's entry spot (HALL_ENTRY_DX).
+ * `plank` (hallfit, Austin 2026-12-08: "the wide plank above the shack's door is blank"): the shack's own
+ * name board, the wide plank over its door (1x px from the art's top-left, measured on the @2x file). The
+ * brief left every board blank for the game to letter ("no words on any board"); the shack stands only
+ * on the lot (the hall street has the hut at level 0, so job 12's D2 board never hangs on it), so the
+ * lot writes the group's name on this plank as the hall street writes it on D2 over the other doors.
  */
 const FOREST_ART = 'assets/sprites/made/group-hall';
 export const FOREST_HALL_BUILDINGS = Object.freeze({
-  0: Object.freeze({ src: `${FOREST_ART}/hall_forest_shack@2x.webp`, w: 562, h: 351, foot: 5, door: -51, name: 'shack', art: 'forest', signs: Object.freeze({ dx: -51, boardTop: 196, plaque: Object.freeze({ dx: 64, h: 92 }) }) }),
+  0: Object.freeze({ src: `${FOREST_ART}/hall_forest_shack@2x.webp`, w: 562, h: 351, foot: 5, door: -51, name: 'shack', art: 'forest', signs: Object.freeze({ dx: -51, boardTop: 196, plaque: Object.freeze({ dx: 64, h: 92 }) }), plank: Object.freeze({ x: 124, y: 125, w: 198, h: 59 }) }),
   1: Object.freeze({ src: `${FOREST_ART}/hall_forest_clubhouse@2x.webp`, w: 655, h: 481, foot: 24, door: -58, name: 'clubhouse', art: 'forest', signs: Object.freeze({ dx: -58, boardTop: 263, board: Object.freeze({ dx: 0, w: 132 }), plaque: Object.freeze({ dx: 81, h: 125 }) }) }),
   2: Object.freeze({ src: `${FOREST_ART}/hall_forest_mansion@2x.webp`, w: 731, h: 700, foot: 7, door: -73, name: 'mansion', art: 'forest', signs: Object.freeze({ dx: -73, boardTop: 218, board: Object.freeze({ dx: 0, w: 140 }), plaque: Object.freeze({ dx: 82, h: 170 }) }) }),
 });

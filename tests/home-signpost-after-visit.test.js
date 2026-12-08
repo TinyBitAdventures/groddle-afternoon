@@ -17,8 +17,8 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=9bb44a87';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=350cd6c5';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=a7807386';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=938c1138';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=fe3798c5';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

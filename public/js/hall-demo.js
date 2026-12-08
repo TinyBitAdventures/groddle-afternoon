@@ -35,7 +35,7 @@ export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room
 export const HALL_DEMO_EXTRAS = Object.freeze({ bank: 'room', pool: 'machine', crest: 'lot' });
 
 /** Where each start puts you (screen px on the street, as streetdemo's streetx/streety). */
-const STARTS = Object.freeze({
+export const HALL_DEMO_SPOTS = Object.freeze({
   lot: { tsid: 'GLI32N0F1UD114O', x: 3250, y: 914 },
   street: { tsid: 'GA51318ODPB2UF7', x: 230, y: 560 },
   machine: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
@@ -63,7 +63,7 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, HALL_DEMO_EXTRAS[extras] || 'lot');
   const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
   const visitor = asked === 'visitor' || asked === 'outsider';
-  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: STARTS[start] });
+  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: HALL_DEMO_SPOTS[start] });
 }
 
 let config = hallDemoFrom();

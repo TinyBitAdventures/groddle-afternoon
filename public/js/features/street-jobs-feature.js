@@ -54,7 +54,8 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
-import { ecologyForStreet, vendorPaceBlock } from '../street-ecology.js?v=03dcfc5a';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=03dcfc5a';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=58bb628a';
 import { floorRun } from '../street-spirits.js?v=bf97f044';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=ca936063';
@@ -153,17 +154,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=f148b628';
+} from '../street-jobs-mp.js?v=c42995f1';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=a88d7a5f';
+import { normalizeGroups } from '../groups.js?v=0aa10011';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=0903f2fa';
-import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=b0976d3f';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=c3a70865';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=7a277a62';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=bb4ff849';
+import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ba1ba02b';
+import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=188f78f4';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=3dd06a5e';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=07feab9f';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=1d095c0b';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -861,8 +862,27 @@ function lotWalks(engine, planned) {
 
 function lotPlanned(engine) {
   const planned = {};
-  for (const key of Object.keys(LOT_SIGN_BLOCKERS)) planned[key] = engine.placement(key);
+  for (const key of new Set([...Object.keys(LOT_SIGN_BLOCKERS), ...LOT_BLOCK_KEYS])) planned[key] = engine.placement(key);
   return planned;
+}
+
+/**
+ * hallfit: where a finished hall's lot may stand and what it keeps clear of: its floor run from the
+ * plan's point (lotRun, level ground both ways) and every thing on the street a player clicks
+ * (js/group-hall-lot-blocks.js lotBlocks: the planned trees, rocks, shrine, beds, furniture and the
+ * Street Spirit's walk, the street's signposts, doors and ladder feet).
+ */
+function lotFitFor(engine, at, layout) {
+  const planned = lotPlanned(engine);
+  let reserved = [];
+  try {
+    reserved = engine.street ? streetReservedSpots(engine.street) : [];
+  } catch {
+    reserved = [];
+  }
+  const run = lotRun(engine.platforms, at.x, at.y);
+  const blocks = lotBlocks(planned, reserved, lotWalks(engine, planned), { treeClasses: engine.population?.treeClasses || [] });
+  return lotFit({ ...at, run }, planned, [], layout, { blocks });
 }
 
 /**
@@ -881,10 +901,10 @@ function spawnBuiltLot(engine, at, owner, level) {
   const forest = isForestHall(owner.jobId) || (!mpMode && engine.param?.('hallart') === 'forest');
   const building = lotBuilding(level, forest ? FOREST_HALL_BUILDINGS[Math.max(0, Math.min(2, Number(level) || 0))] : null);
   const layout = lotLayout(building);
-  const planned = lotPlanned(engine);
-  const fit = lotFit(at, planned, lotWalks(engine, planned), layout);
+  // hallfit: no piece of it over a tree, a rock, the shrine, a spirit's walk, a signpost or a door (lotFit's rule).
+  const fit = lotFitFor(engine, at, layout);
   const side = fit.side;
-  const point = { x: fit.x, y: fit.x === at.x ? at.y : floorYAt(engine.platforms, fit.x, at.y) };
+  const point = { x: fit.x, y: Number.isFinite(fit.y) ? fit.y : at.y };
   const hires = wantsHiresDecos(engine.resolution || 1);
   const deco = (name) => textureFromUrl(decoUrl(`assets/decos/groddle/${name}.png`, { hires }));
   // The building: behind everyone, as the plot was (in_background), its floor line on the lot's.
@@ -904,6 +924,24 @@ function spawnBuiltLot(engine, at, owner, level) {
   art.x = -building.pw / 2;
   art.y = -building.ph + Math.round((building.foot + LOT_BUILDING_SINK) * building.scale);
   house.addChild(art);
+  // hallfit: a building with its own name board (the Forest shack's plank over its door) carries the
+  // group's name there, in the world's nameplate lettering.
+  const plank = building.plank;
+  const plankWords = plank ? signWords({ signText: owner.group, signClass: LOT_NAME_SIGN.signClass, w: (plank.w - 24) * building.scale }) : null;
+  if (plankWords) {
+    const fontSize = owner.group.length > 18 ? 12 : owner.group.length > 12 ? 14 : 17;
+    // Cream letters edged dark, as the world's nameplates (the sign's mud-brown letters were lost on the plank's wood).
+    const plate = new PIXI.Text({ text: plankWords.text, style: { ...plankWords.style, fontSize, fill: 0xfff3d6, stroke: { color: 0x3a2410, width: 3 }, padding: 3 } });
+    plate.resolution = 3;
+    plate.anchor.set(0.5, 0.5);
+    plate.x = art.x + (plank.x + plank.w / 2) * building.scale;
+    plate.y = art.y + (plank.y + plank.h / 2) * building.scale;
+    // A long name on the plank shrinks to it.
+    const room = (plank.w - 24) * building.scale;
+    if (Number(plate.width) > room) plate.scale?.set?.(room / plate.width);
+    plate.label = 'group-hall-lot-plank-name';
+    house.addChild(plate);
+  }
   house._worldHitW = building.pw;
   house._worldHitH = building.ph;
   // The group's name on its sign, at the building's far end from the boxes.
@@ -928,8 +966,9 @@ function spawnBuiltLot(engine, at, owner, level) {
     text.label = 'group-hall-lot-name';
     sign.addChild(text);
   }
-  sign.x = point.x + side * layout.sign.x;
-  sign.y = floorYAt(engine.platforms, sign.x, point.y) + 4;
+  // A split lot's sign stands where lotFit found it room (its own floor), else at the building's end.
+  sign.x = fit.split ? fit.sign : point.x + side * layout.sign.x;
+  sign.y = (fit.split && Number.isFinite(fit.signY) ? fit.signY : floorYAt(engine.platforms, sign.x, point.y)) + 4;
   sign.zIndex = itemZ(LOT_CLASS, 0.01);
   sign._worldHitW = LOT_NAME_SIGN.w;
   sign._worldHitH = LOT_NAME_SIGN.h;
@@ -941,11 +980,16 @@ function spawnBuiltLot(engine, at, owner, level) {
   const target = engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label, subtitle, sprite: house, state: { building: building.name } });
   const signTarget = engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label, subtitle, sprite: sign, state: { building: building.name } });
   const indicator = createJobIndicator(PIXI, { onClick: () => openLot(engine), textureFor: textureFromUrl });
-  lot = { jobId: owner.jobId, owner: owner.group, level, building, layout, at, plot: house, sign, plate: null, target, signTarget, indicator, bubble: '', x: point.x, side, signText: words?.text || '' };
+  lot = { jobId: owner.jobId, owner: owner.group, level, building, layout, fit, at, plot: house, sign, plate: null, target, signTarget, indicator, bubble: '', x: point.x, side, signText: words?.text || '' };
   engine.setData('streetJobLot', owner.jobId);
   engine.setData('streetJobLotX', String(Math.round(point.x)));
   engine.setData('streetJobLotBuilding', building.name);
   engine.setData('streetJobLotArt', building.art || 'placeholder');
+  engine.setData('streetJobLotPlank', plankWords ? plankWords.text : '');
+  // QA (hallfit): 'clear', or what it could not keep clear of (the least overlap the floor allowed).
+  const hits = fit.hits.map((h) => `${h.piece}:${h.key}:${h.px}`).join(',');
+  engine.setData('streetJobLotFit', fit.clear ? 'clear' : hits || 'overlap');
+  if (!fit.clear) console.warn(`[hall lot] ${building.name} on ${engine.streetTsid} has no clear spot: ${hits}`);
 }
 
 function spawnLot(engine, at, head, owner = null) {
@@ -4295,7 +4339,7 @@ export const streetJobsFeature = {
   groupHallLotSpot(jobId) {
     if (!lot || String(lot.jobId) !== String(jobId || '')) return null;
     // A finished hall: in front of its building's door, its shop's boxes past the building (lotShopXs).
-    if (lot.building) return { x: Math.round(lot.x + lot.building.door * lot.building.scale), y: Math.round(lot.plot.y), side: lot.side, boxes: lotShopXs(lot.x, lot.side, lot.layout) };
+    if (lot.building) return { x: Math.round(lot.x + lot.building.door * lot.building.scale), y: Math.round(lot.plot.y), side: lot.side, boxes: lot.fit?.split && lot.fit.boxes?.length ? lot.fit.boxes : lotShopXs(lot.x, lot.side, lot.layout), boxY: lot.fit?.split && Number.isFinite(lot.fit.boxY) ? Math.round(lot.fit.boxY) : undefined };
     return { x: Math.round(lot.sign.x - lot.side * 60), y: Math.round(lot.sign.y), side: lot.side };
   },
 
