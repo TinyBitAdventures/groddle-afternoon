@@ -4301,10 +4301,12 @@ let restoreLast = '';
  * items/wine_of_the_dead.js getValidTargets: every cultivated item on the home
  * street, plus the protos whose project has started, but never the finished
  * Tower. Rows for js/wine-pour.js: { id, kind, name, x, y }.
+ * #1076: wherever Cultivate works (inYard: the home street, the back yard, the apartment's
+ * balcony garden), so a worn-out balcony bed mid-restore can be poured on too.
  */
 function pourTargets(engine) {
   const home = engine.homeContext?.() || {};
-  if (!home.inHome || !home.owned || (scene?.room !== 'street' && !inHouse())) return [];
+  if (!home.inHome || !home.owned || !inYard()) return [];
   const st = activeCult();
   const soil = engine.streetSlot?.('patches', yardTsid(st))?.plots || {};
   const soilKeys = soilKeyMap(st.items);
