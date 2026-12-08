@@ -9726,6 +9726,23 @@ function demoSetup(engine) {
         setTimeout(() => engine.refreshHomeScene?.(), 0);
         return res.item?.id ?? null;
       },
+      // QA (#1095): a placed piece in a style ('' plain), as Change Style leaves it.
+      style: (id, upgradeId = '') => {
+        const row = placedItem(decor, id);
+        if (!row) return false;
+        row.upgradeId = String(upgradeId || '');
+        engine.save?.();
+        setTimeout(() => engine.refreshHomeScene?.(), 0);
+        return true;
+      },
+      // QA (#1095): one of a pack class let go at room point (x, y) where a pack drag lets go (stackSpotAt,
+      // dropPackStackAt): { x, y, on } of where it rests, or null.
+      setDown: (classTsid, x, y) => {
+        if (!countItem(engine.inv, classTsid)) addItem(engine.inv, classTsid, 1);
+        const target = stackSpotAt({ x, y });
+        const res = engine.dropPackStackAt?.(classTsid, 1, target.x + roomX0(), target.y, { floor: target.on == null, merge: false, ...(target.on != null ? { on: target.on } : {}) });
+        return res ? { x: target.x, y: target.y, on: target.on ?? null } : null;
+      },
       mode: () => mode,
       // #1074: a world point in client px; the Icons and Garden Gnomes set down in this room, each with its middle in client px.
       client: (x, y) => clientPoint(engine, x, y),

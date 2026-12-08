@@ -1299,6 +1299,7 @@
     "invented: twig through takeable_drop_conditions (#868, inventions": "ours-sdb-display-only",
     "ours: * (inventions ours-sdb-display-only).": "ours-sdb-display-only",
     "ours: * G1334, ours (Austin 2026-11-27: \"refund only what the player": "unexpand-refund-what-was-spent",
+    "ours: * Ours (#1095, Austin 2026-12-08, \"Yes, on all five\"):": "hearth-ledge-surface",
     "ours: * Ours (live chat 2026-12-02, a player; Austin": "firebox-opening-drop",
     "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
@@ -1926,6 +1927,10 @@
   },
   "public/js/quest-rooms/gwendolyn.js": {
     "ours: // G318: remake objective lines, ours: the chain's quests have no requirements to": "ours-quest-room-gwendolyn"
+  },
+  "public/js/quest-rooms/mental-block.js": {
+    "ours: * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's": "mental-block-climb-out",
+    "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out"
   },
   "public/js/quest-rooms/penalty.js": {
     "ours: cost }): the night vendor on Haqiq Cedony adds ours": "stoot-doll-rare-vendor"
@@ -2748,6 +2753,10 @@
   },
   "tools/garden-art/build.mjs": {
     "stand-in: the drawn plot dishes and wooden bed (G316 stand-ins) and the root-frame": "drawn-garden-plots"
+  },
+  "tools/hearth-ledges/build.mjs": {
+    "invented: the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface",
+    "ours: * beside the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface"
   },
   "tools/home-night/build.mjs": {
     "ours: * Homes at night (ours, behind the homenight flag): the light sources": "homes-at-night",

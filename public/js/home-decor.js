@@ -59,6 +59,7 @@ import {
 } from './homes-catalog.js?v=021ff424';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3eb16e09';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
+import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=b05b3b5e';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=8e4a8635';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
@@ -386,17 +387,36 @@ function fireboxLines(classTsid, upgradeId, lines) {
 }
 
 /**
+ * Ours (#1095, Austin 2026-12-08, "Yes, on all five"): the stone ledge in front of a Fireplace's firebox
+ * holds things too. Glitch's Fireplace had two item plats, the mantel and the firebox floor
+ * (items/furniture_fireplace.js 387, items/catalog_furniture.js add_furniture_16), so a gift box let go
+ * over the slab beside the firebox fell to the floor. The line is measured on each style's drawn art
+ * (HEARTH_LEDGES, tools/hearth-ledges/build.mjs): the plain Fireplace, Rustic (269), Solid Stone (413),
+ * Cozy Country Oven (716) and Modern (717). [{ h, x1, x2 }] like extraSurfaceLines, [] for the others.
+ */
+export function hearthLedgeLines(classTsid, upgradeId = '') {
+  const ledge = classTsid === 'furniture_fireplace' ? HEARTH_LEDGES[upgradeId || ''] : null;
+  if (!ledge) return [];
+  const s = pieceScale(classTsid, upgradeId);
+  const [h, x1, x2] = ledge;
+  return [{ h: Math.round(h * s), x1: Math.round(x1 * s), x2: Math.round(x2 * s) }];
+}
+
+/**
  * Every line a placed piece holds things on: [{ top, left, right }] in room px (top a world y), its
  * top surface first (the piece's width less 6 px a side, as before #792), then extraSurfaceLines (a
- * Fireplace's hearth across its firebox opening, FIREBOX_OPENING), mirrored for a piece facing left
- * (include/furniture.js flipPlats). [] when it holds nothing.
+ * Fireplace's hearth across its firebox opening, FIREBOX_OPENING), then a Fireplace's drawn hearth
+ * ledge (hearthLedgeLines, #1095), mirrored for a piece facing left (include/furniture.js flipPlats).
+ * Where the ledge runs under the firebox line the higher firebox wins (stackSurfaceAt). [] when it
+ * holds nothing.
  */
 export function restLines(row) {
   const first = restLine(row);
   if (!first) return [];
   const dir = row.facingRight === false ? -1 : 1;
   const out = [first];
-  for (const l of fireboxLines(row.classTsid, row.upgradeId, extraSurfaceLines(row.classTsid, row.upgradeId))) {
+  const lines = fireboxLines(row.classTsid, row.upgradeId, extraSurfaceLines(row.classTsid, row.upgradeId));
+  for (const l of [...lines, ...hearthLedgeLines(row.classTsid, row.upgradeId)]) {
     const a = row.x + dir * l.x1;
     const b = row.x + dir * l.x2;
     out.push({ top: Math.round(row.y - l.h), left: Math.min(a, b), right: Math.max(a, b) });

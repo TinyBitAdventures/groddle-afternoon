@@ -41,7 +41,8 @@
  * Reconstructed beyond the footage: the Limit board also draws a small map
  * of the station (the remake's camera cannot show the shelf from the
  * corridor), and any dropped block answers "Reset" so a player boxed into a
- * pit by their own columns is never stuck. Triple jump is off in here, like
+ * pit by their own columns is never stuck, and "Climb out" (#1100) when the
+ * pit is one the blocks leave in a solution, which keeps them. Triple jump is off in here, like
  * the source's other jump boosts. Art: the recovered wall_button (lockOut /
  * lockIn) and Teleporter_Base / Teleporter_Beam, and the newxpblack decos the
  * players' snaps show (G962): the holey tube, block_lightblue, block_red washed
@@ -365,6 +366,36 @@ export function columnsAfter(sec, plan, n = plan.length) {
  * than both ends. Ladders join the shelf to tower tops.
  */
 export function canClimb(sec, cols) {
+  const g = climbGraph(sec, cols);
+  return g.reach(g.start).has(g.goal);
+}
+
+/** Px above a pocket's floor that still counts as in it (a jump's rise and a little). */
+export const POCKET_RISE = 120;
+/** A gap narrower than this (a column against the cliff, 4 px) holds no avatar: no pocket. */
+export const POCKET_MIN_W = 24;
+
+/**
+ * Ours (#1100, Austin 2026-12-08, "Add Climb out"): the surface of a pocket the avatar at (x, y)
+ * cannot leave, or null. A pocket is a piece of the station (a shelf piece between columns, a slab
+ * or a column top) from which neither the station's start (the shelf at its ladder, with the
+ * buttons below) nor its ledge can be reached with the blocks as they stand: a missed step jump
+ * into the gap a solution leaves (Mental Block station 3, x 4136-4360). The avatar is in it when
+ * over the piece and no more than POCKET_RISE above it.
+ */
+export function pocketAt(sec, cols, x, y) {
+  const g = climbGraph(sec, cols);
+  const here = g.surfaces
+    .filter((s) => s.x2 - s.x1 >= POCKET_MIN_W && x >= s.x1 && x <= s.x2 && y <= s.y + 6 && y >= s.y - POCKET_RISE)
+    .sort((a, b) => a.y - b.y)[0];
+  if (!here || here === g.start || here === g.goal) return null;
+  const seen = g.reach(here);
+  if (seen.has(g.start) || seen.has(g.goal)) return null;
+  return { x1: here.x1, x2: here.x2, y: here.y, id: here.id };
+}
+
+/** The walk graph of one station: its surfaces, start and goal, and reach(from) -> the Set reachable. */
+function climbGraph(sec, cols) {
   const walls = [];
   for (const so of sec.solids) walls.push({ x1: so.x1, x2: so.x2, top: so.top });
   cols.forEach((stack, p) => {
@@ -424,23 +455,25 @@ export function canClimb(sec, cols) {
     return g <= REACH.gapDown;
   };
   const start = surfaces[0];
-  const seen = new Set([start]);
-  const todo = [start];
-  while (todo.length) {
-    const a = todo.pop();
-    if (a === goal) return true;
-    for (const b of surfaces) {
-      if (seen.has(b)) continue;
-      let ok = link(a, b);
-      // Ladders: the shelf piece holding a tower ladder's foot reaches its top.
-      if (!ok && b.ladderX != null && a.y === SHELF_Y && b.ladderX >= a.x1 - 2 && b.ladderX <= a.x2 + 30) ok = true;
-      if (ok) {
-        seen.add(b);
-        todo.push(b);
+  const reach = (from) => {
+    const seen = new Set([from]);
+    const todo = [from];
+    while (todo.length) {
+      const a = todo.pop();
+      for (const b of surfaces) {
+        if (seen.has(b)) continue;
+        let ok = link(a, b);
+        // Ladders: the shelf piece holding a tower ladder's foot reaches its top.
+        if (!ok && b.ladderX != null && a.y === SHELF_Y && b.ladderX >= a.x1 - 2 && b.ladderX <= a.x2 + 30) ok = true;
+        if (ok) {
+          seen.add(b);
+          todo.push(b);
+        }
       }
     }
-  }
-  return false;
+    return seen;
+  };
+  return { surfaces, start, goal, reach };
 }
 
 /** Every drop plan (a prefix of the queue, any positions) that reaches the ledge. */
@@ -729,6 +762,23 @@ export const room = {
     for (const sign of geo.signs) makeCaution(ctx, sign.x);
     ctx.data.evalBoards = geo.stage === 'mb2' ? geo.sections.map((s) => makeEvalBoard(ctx, s)) : [];
     makeEnd(ctx);
+    // QA (#1100): &mbsolved=1 (with &mbstation=N) lays station N's blocks as its plan does, not yet
+    // climbed, to try its pocket: groddleQA.placeAvatar(4200, 700) on Mental Block 1 station 3.
+    const solvedAt = ctx.param?.('mbsolved') === '1' ? qaStart(ctx, geo) : -1;
+    if (solvedAt >= 0) {
+      const s = geo.sections[solvedAt];
+      const v = ctx.data.view[solvedAt];
+      ctx.data.state[solvedAt].cols = columnsAfter(s, s.plan);
+      ctx.data.state[solvedAt].next = s.plan.length;
+      ctx.data.state[solvedAt].cols.forEach((stack, p) => stack.forEach((color, k) => {
+        const g = blockArt(ctx.PIXI, color);
+        g.x = s.positions[p];
+        g.y = s.bases[p] - k * CELL;
+        v.blockLayer.addChild(g);
+        v.blocks[p].push(g);
+      }));
+      syncPlatforms(ctx);
+    }
     const quoinDefs = [...geo.sections.flatMap((s) => s.quoins), ...(geo.end.quoins || [])];
     ctx.data.quoins = spawnQuoins(ctx, quoinDefs);
     geo.sections.forEach((s) => redrawStation(ctx, s.i));
@@ -762,6 +812,7 @@ export const room = {
     takeQuoins(ctx, ctx.data.quoins || []);
     checkLedges(ctx);
     checkEnd(ctx);
+    checkPocket(ctx, now);
     maybePromptStuck(ctx, now);
   },
 
@@ -778,7 +829,12 @@ export const room = {
       const labels = { reset: 'Reset', move: 'Move tube', drop: 'Drop block' };
       return [{ id: 'press', label: labels[b.kind], enabled: true, tooltip: tips[b.kind], durationMs: 0 }];
     }
-    if (target.mbColumn) return [{ id: 'reset', label: 'Reset', enabled: true, tooltip: 'Clear the blocks and start this station over', durationMs: 0 }];
+    if (target.mbColumn) {
+      const reset = { id: 'reset', label: 'Reset', enabled: true, tooltip: 'Clear the blocks and start this station over', durationMs: 0 };
+      // #1100: from a pocket with no way out, back to the station's start with the blocks kept.
+      if (playerPocket(ctx)) return [{ id: 'climb_out', label: 'Climb out', enabled: true, tooltip: CLIMB_OUT_TIP, durationMs: 0 }, reset];
+      return [reset];
+    }
     if (target.mbDemo) return [{ id: 'press', label: 'Press', enabled: true, tooltip: 'Show me', durationMs: 0 }];
     if (target === ctx.data.endTarget) {
       return geo(ctx).end.kind === 'door'
@@ -797,6 +853,7 @@ export const room = {
       resetStation(ctx, target.mbColumn.section);
       return true;
     }
+    if (target.mbColumn && verbId === 'climb_out') return climbOut(ctx);
     if (target.mbDemo && verbId === 'press') {
       target.mbDemo.press();
       return true;
@@ -818,6 +875,7 @@ export const room = {
     let text = 'Drop blocks from the tube to build a way up to the ledge.';
     if (ctx.data.phase === 'done') text = 'You done did it!';
     else if (cleared >= st.length) text = geo.end.kind === 'door' ? 'Go through the door.' : 'Drop down and step into the teleporter.';
+    else if (playerPocket(ctx)) text = POCKET_TEXT;
     else if (i >= 0 && st[i].next >= geo.sections[i].queue.length && !st[i].cleared) text = 'Out of blocks? Press Reset to start this station over.';
     const stats = [['ledges', `${cleared}/${st.length}`]];
     if (i >= 0) stats.push(['blocks left', left]);
@@ -840,6 +898,8 @@ export const room = {
     ctx.setData('mbCleared', st.map((s) => (s.cleared ? 1 : 0)).join(','));
     ctx.setData('mbGrades', st.map((s) => s.grade || '-').join('|'));
     ctx.setData('mbResets', st.map((s) => s.resets).join(','));
+    ctx.setData('mbPocket', ctx.data.pocket ? `${ctx.data.pocket.section}:${ctx.data.pocket.id}` : '');
+    ctx.setData('mbClimbOuts', String(ctx.data.climbOuts || 0));
     ctx.setData('mbQuoins', String((ctx.data.quoins || []).filter((q) => q.taken).length));
   },
 
@@ -1452,6 +1512,73 @@ async function finish(ctx) {
   await ctx.wait(700);
   // #674: out by the exit door, a door move (main.js 1172-1182), not a teleport.
   ctx.leave({ transition: ctx.fx(), via: 'door' });
+}
+
+/**
+ * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's only reset is the corridor's
+ * Reset button, out of reach from a pocket, and the source's only other way out is the "Are you
+ * stuck?" exit prompt, which leaves the level; the remake's Reset on a block clears the station's
+ * blocks. A missed step jump into a pocket the blocks leave (pocketAt) gets an offer to climb out: back
+ * to the start of the station, the blocks left where they are. Reset stays the fresh start.
+ */
+export const CLIMB_OUT_TEXT = "You're boxed in. Climb out to the start of this station? Your blocks stay where they are.";
+export const CLIMB_OUT_TIP = 'Back to the start of this station, blocks kept';
+const POCKET_TEXT = 'Boxed in? Click a block and choose Climb out, or Reset to start over.';
+/** Ms in a pocket before the offer appears (a jump that lands back in it keeps the count). */
+export const POCKET_OFFER_MS = 1200;
+
+/** The pocket the avatar is in now ({ section, x1, x2, y, id }), or null. */
+function playerPocket(ctx) {
+  const g = ctx.data.geo;
+  const p = ctx.player;
+  if (!g || !p || ctx.data.phase !== 'play') return null;
+  const i = currentSection(ctx);
+  if (i < 0 || ctx.data.state[i]?.cleared) return null;
+  const got = pocketAt(g.sections[i], ctx.data.state[i].cols, p.x, p.y);
+  return got ? { section: i, ...got } : null;
+}
+
+/** Where Climb out puts the avatar: the ground just before the station's ladder (its QA start). */
+export function stationStart(sec) {
+  return { x: sec.x0 - 110, y: SHELF_Y };
+}
+
+function climbOut(ctx) {
+  const pocket = playerPocket(ctx);
+  if (!pocket) return false;
+  const at = stationStart(ctx.data.geo.sections[pocket.section]);
+  ctx.place(at.x, at.y - 2);
+  ctx.data.pocket = null;
+  ctx.data.climbOuts = (ctx.data.climbOuts || 0) + 1;
+  ctx.sound('CLICK_SUCCESS', { volume: 0.45 });
+  return true;
+}
+
+function checkPocket(ctx, now) {
+  const pocket = playerPocket(ctx);
+  const was = ctx.data.pocket;
+  if (!pocket) {
+    ctx.data.pocket = null;
+    return;
+  }
+  if (!was || was.section !== pocket.section || was.id !== pocket.id) {
+    ctx.data.pocket = { ...pocket, since: now, offered: false };
+    return;
+  }
+  if (was.offered || ctx.data.prompting || now - was.since < POCKET_OFFER_MS) return;
+  was.offered = true;
+  ctx.data.prompting = true;
+  ctx.prompt({
+    text: CLIMB_OUT_TEXT,
+    iconButtons: true,
+    choices: [
+      { label: 'Climb out', value: 'climb' },
+      { label: 'Not now', value: 'no' },
+    ],
+  }).then((choice) => {
+    ctx.data.prompting = false;
+    if (choice === 'climb') climbOut(ctx);
+  });
 }
 
 function maybePromptStuck(ctx, now) {
