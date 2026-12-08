@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=aa7dfd8f';
+} from '../public/js/groups.js?v=294f679c';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d71db200';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=c08413bc';
-import { FEATURES } from '../public/js/features/index.js?v=14dbc8a3';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=fbf80bf1';
+import { FEATURES } from '../public/js/features/index.js?v=3889d769';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -666,5 +666,24 @@ describe('groups across the repos', () => {
     assert.ok(go.includes('c.K != "groups"'));
     const feature = read('public/js/features/groups-feature.js');
     for (const k of ['groups_watch', 'channel_join', 'channel_leave', 'channel_say', 'channel_who', 'groups_status', 'channel_joined', 'channel_left', 'channel_said', 'channel_note']) assert.ok(feature.includes(k), k);
+  });
+});
+
+describe('leaving a group with a hall, or as its administrator (hallux #2, #3)', () => {
+  it('the administrator\'s confirm names who takes over; a hall says what leaving costs there', () => {
+    const g = normalizeGroups({ groups: [{ id: 7, name: 'Walk Club', members: 3, role: 'admin', heir: { id: 9, name: 'Zz Bea' }, hall: { job: '694' } }] }).groups[0];
+    assert.deepEqual(g.heir, { id: 9, name: 'Zz Bea' });
+    const text = GROUP_TEXT.leaveConfirm(g.name, { heir: g.heir.name, hall: g.hall });
+    assert.match(text, /^Leave Walk Club\? Zz Bea becomes its administrator\. You won't be able to go into its hall any more, and anything in your hall shop boxes comes back to you by mail\.$/);
+    assert.equal(GROUP_TEXT.leaveConfirm('Walk Club'), 'Leave Walk Club?');
+    assert.equal(normalizeGroups({ groups: [{ id: 7, name: 'x', heir: { id: 0 } }] }).groups[0].heir, null);
+  });
+
+  it('the last member\'s confirm mentions the hall left with nobody to go in', () => {
+    const g = normalizeGroups({ groups: [{ id: 7, name: 'Walk Club', members: 1, hall: { job: '694' } }] }).groups[0];
+    assert.match(GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }), /^Leave Walk Club\? You are its last member, so the group ends\. Its Group Hall on \S.* is left with no members, so nobody can go in\.$/);
+    const src = readFileSync(join(import.meta.dirname, '../public/js/features/groups-feature.js'), 'utf8');
+    assert.match(src, /leaveLastConfirm\(g\.name, \{ hall: g\.hall \}\)/);
+    assert.match(src, /leaveConfirm\(g\.name, \{ heir: g\.heir\?\.name \|\| '', hall: g\.hall \}\)/);
   });
 });

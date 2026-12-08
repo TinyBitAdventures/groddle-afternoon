@@ -108,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=aa7dfd8f';
+} from '../groups.js?v=294f679c';
 import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -1317,7 +1317,7 @@ function createSession(engine, client) {
   }
 
   function confirmLeave(g) {
-    const text = g.members <= 1 ? GROUP_TEXT.leaveLastConfirm(g.name) : GROUP_TEXT.leaveConfirm(g.name);
+    const text = g.members <= 1 ? GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }) : GROUP_TEXT.leaveConfirm(g.name, { heir: g.heir?.name || '', hall: g.hall });
     if (!engine.prompt) return leave(g);
     engine.prompt({
       modal: true,

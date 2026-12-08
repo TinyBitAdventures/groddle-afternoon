@@ -177,6 +177,37 @@ try {
         'ada' => $edit(ADA, $pub, ['description' => 'Ada tries'])['status'],
         'row' => $row($pub)['description'],
     ];
+
+    // == hallux #3: the administrator leaving promotes the longest-standing officer, else member ==
+    $three = $group('Leavers Club', 'public', ADA, [BEA, DI]);
+    $db->execute("UPDATE {$members} SET role = 'officer' WHERE group_id = ? AND user_id = ?", [$three, DI]);
+    $mine = static function (int $as) use ($db, $site, $caps, $request, $answer): array {
+        $r = $request(Method::Get, '/groddle/v1/groups');
+        $g = new Groups(new Seams($db, $site, $r, Reader::forUser($as, $caps, '', 'token-' . $as)));
+        return $answer(static fn (): Response => $g->mine($r));
+    };
+    $leave = static function (int $as, int $gid) use ($db, $site, $caps, $request, $answer): array {
+        $r = $request(Method::Delete, "/groddle/v1/groups/{$gid}/members");
+        $g = new Groups(new Seams($db, $site, $r, Reader::forUser($as, $caps, '', 'token-' . $as), (new Fake(['*' => ['status' => 'ok']]))->http()));
+        return $answer(static fn (): Response => $g->leave($r, (string) $gid));
+    };
+    $card = static fn (array $a, int $gid): ?array => array_values(array_filter($a['body']['groups'] ?? [], static fn (array $g): bool => $g['id'] === $gid))[0] ?? null;
+    $roles = static fn (int $gid): array => array_map(static fn (array $r): array => [(int) $r['user_id'], $r['role']], $db->rows("SELECT user_id, role FROM {$members} WHERE group_id = ? ORDER BY user_id", [$gid]));
+    $out['heir'] = [
+        'ada' => $card($mine(ADA), $three)['heir'] ?? null,
+        'bea' => $card($mine(BEA), $three)['heir'] ?? 'none',
+    ];
+    $gone = $leave(ADA, $three);
+    $out['heir']['leave'] = ['status' => $gone['status'], 'promoted' => $gone['body']['promoted'] ?? null, 'roles' => $roles($three)];
+    // An officer leaving promotes nobody; the new administrator leaving promotes the member left.
+    $out['heir']['next'] = $card($mine(DI), $three)['heir'] ?? null;
+    $gone = $leave(DI, $three);
+    $out['heir']['leave2'] = ['promoted' => $gone['body']['promoted'] ?? null, 'roles' => $roles($three)];
+    // Read-time: a group left without an administrator (older code) shows its officer as one.
+    $four = $group('Older Club', 'public', CY, [BEA, DI]);
+    $db->execute("UPDATE {$members} SET role = 'officer' WHERE group_id = ? AND user_id = ?", [$four, DI]);
+    $db->execute("DELETE FROM {$members} WHERE group_id = ? AND user_id = ?", [$four, CY]);
+    $out['heir']['readTime'] = array_map(static fn (array $m): array => [$m['id'], $m['role']], Groups::membersOf($db, $four));
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }
