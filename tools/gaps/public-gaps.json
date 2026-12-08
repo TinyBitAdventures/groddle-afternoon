@@ -10081,6 +10081,26 @@
         "game:572dda0f62d",
         "site:3070332"
       ]
+    },
+    {
+      "id": "F511",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Things could only rest inside a Fireplace's firebox, not on its stone hearth ledge.",
+      "report": 1095,
+      "commits": [
+        "game:642040b629b"
+      ]
+    },
+    {
+      "id": "F512",
+      "area": "Quest rooms",
+      "show": "fixing",
+      "text": "In Mental Block a missed jump could leave you boxed in with only Reset to get out.",
+      "report": 1100,
+      "commits": [
+        "game:275acb833ba"
+      ]
     }
   ]
 }

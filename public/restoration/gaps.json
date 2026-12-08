@@ -41,7 +41,7 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 11,
+    "unreleased": 13,
     "fixed": 986,
     "lost": 5,
     "purpose": 18,
@@ -60,6 +60,12 @@
           "id": "F504",
           "text": "In Le Misérable a Glitch who had not shrunk could pass the first crawl doorway.",
           "report": 1090,
+          "state": "unreleased"
+        },
+        {
+          "id": "F512",
+          "text": "In Mental Block a missed jump could leave you boxed in with only Reset to get out.",
+          "report": 1100,
           "state": "unreleased"
         },
         {
@@ -1807,6 +1813,12 @@
           "id": "F510",
           "text": "A wrapped Gift Box put in a display box lost what was inside it.",
           "report": 1094,
+          "state": "unreleased"
+        },
+        {
+          "id": "F511",
+          "text": "Things could only rest inside a Fireplace's firebox, not on its stone hearth ledge.",
+          "report": 1095,
           "state": "unreleased"
         },
         {
