@@ -46,9 +46,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=749681ec';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=efe131a3';
 import { copyNote } from '../copy-picks.js?v=50d0ddc8';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=0920ecc6';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=ff9f947e';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { bagToGo, ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
@@ -56,8 +56,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=3e609609';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=8d6ff169';
-import { homesFeature } from './homes-feature.js?v=2509440a';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=e7910aaa';
+import { homesFeature } from './homes-feature.js?v=570e5963';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -175,9 +175,10 @@ function metaOf(cls) {
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
 /**
  * For a display box: may not leave the pack (drop_ok_code's takeable_drop_conditions: a quest item,
- * no_drop, an element), unless it is a quest's reward and that quest is done (#996, the Ancestral Paperweight).
+ * no_drop), unless it is a quest's reward and that quest is done (#996, the Ancestral Paperweight).
+ * #1091 (Austin 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions sdb-elements).
  */
-const displayBlocked = (engine, cls) => (metaOf(cls).blocked || metaOf(cls).element) && !displayQuestReward(cls, engine?.questState?.completed);
+const displayBlocked = (engine, cls) => metaOf(cls).blocked && !displayQuestReward(cls, engine?.questState?.completed);
 
 /** What displayRefusal needs to know of `n` copies of a class from the pack. */
 const boxMeta = (engine, cls, n = 1) => ({ bag: isBagClass(cls), blocked: displayBlocked(engine, cls), loses: boxLoses(engine, cls, n) });

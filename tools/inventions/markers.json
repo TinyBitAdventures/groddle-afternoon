@@ -651,7 +651,9 @@
     "stand-in: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins"
   },
   "public/js/features/home-storage-feature.js": {
+    "invented: as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements",
     "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside",
+    "ours: 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements",
     "ours: canContain. #1073: a wrapped Gift Box stays out (ours:": "ours-home-storage"
   },
   "public/js/features/home-street-mp-feature.js": {
@@ -686,6 +688,7 @@
     "invented: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of": "roof-hatch",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "invented: // #1044 (ours, inventions day-night-skies): the balcony's sky follows the": "day-night-skies",
+    "invented: Glitch's element_base canDrop refused them; inventions": "sdb-elements",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
@@ -705,6 +708,7 @@
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
+    "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
@@ -1197,6 +1201,7 @@
     "ours: /** #1055, ours: something a box would take apart from what": "sdb-copy-words",
     "ours: /** G1334, ours: a segment the house came with.": "unexpand-refund-what-was-spent",
     "ours: // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js": "ours-sdb-display-only",
+    "ours: elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused": "sdb-elements",
     "ours: fortune_cookie.js, hogtied_piggy.js), so this is ours until they": "sdb-copy-words",
     "ours: takeable_drop_conditions (#868, inventions ours-sdb-display-only).": "ours-sdb-display-only"
   },

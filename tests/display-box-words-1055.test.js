@@ -24,12 +24,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=0ed5bf5b'; // the item catalog
-import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=749681ec';
+import '../public/js/features/index.js?v=f2f7220e'; // the item catalog
+import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=efe131a3';
 import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=f1f01e3d';
 import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
-import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=0920ecc6';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=eba8cf84';
+import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=ff9f947e';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=2d6fdb89';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=05e46728';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
@@ -198,8 +198,9 @@ describe('#1055: a Book and the Groddle Gazette go in to be shown, never sold (n
   }
 });
 
-describe('#1055: a box that already holds a class now kept out (the Crafty Bot, a trophy, an element) keeps it', () => {
-  const OLD = ['npc_crafty_bot', 'trophy_cubimal_series_1', 'element_red'];
+// #1091 (Austin 2026-12-08): elements go in a box again (tests/sdb-elements-1091.test.js), so they left this list.
+describe('#1055: a box that already holds a class now kept out (the Crafty Bot, a trophy) keeps it', () => {
+  const OLD = ['npc_crafty_bot', 'trophy_cubimal_series_1'];
   it('a live save with one boxed loads unchanged, shows it, and gives it back; only a new put-in is refused', () => {
     for (const cls of OLD) {
       const decor = normalizeHomeDecorState({ placed: [{ id: 8, classTsid: 'bag_furniture_sdb', x: 700, y: 500, display: { classTsid: cls, count: 2 } }] });
@@ -207,7 +208,7 @@ describe('#1055: a box that already holds a class now kept out (the Crafty Bot, 
       assert.deepEqual(row.display, { classTsid: cls, count: 2 }, `${cls} stays as it was saved`);
       const verbs = sdbVerbs(row, { owner: true }).map((v) => `${v.id}${v.enabled === false ? '!' : ''}`);
       assert.ok(verbs.includes('sdb_remove'), `${cls}: Remove offered (${verbs})`);
-      assert.equal(displayRefusal(row, cls, cls.startsWith('element_') ? { blocked: true } : {}).reason, 'bad_item', `${cls}: no more go in`);
+      assert.equal(displayRefusal(row, cls, {}).reason, 'bad_item', `${cls}: no more go in`);
       const inv = {};
       const out = displayWithdraw(decor, inv, 8, 2);
       assert.equal(out.ok, true, cls);
