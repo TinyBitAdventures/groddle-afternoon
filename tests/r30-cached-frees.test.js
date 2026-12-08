@@ -46,6 +46,7 @@ const ALLOW = {
   'js/features/interrogation-room-feature.js': [1, 'only views marked _ownTexture (painted for the room)'],
   'js/features/birthday-party-feature.js': [1, "only views marked _ownTexture: the party room's darkness, a canvas the feature painted (cached art is destroyed without its source)"],
   'js/features/neighbours-mp-feature.js': [1, "a box drawn on a canvas of the feature's own"],
+  'js/home-night.js': [1, "homes at night: the room's light map, a canvas the module painted, freed when the room's size changes"],
   'js/features/spirit-loneliness-feature.js': [1, 'a canvas texture the feature painted'],
   'js/features/glitchmas-tree-feature.js': [1, "the Glitchmas Tree's night layer: canvas textures the feature painted (G1375)"],
   'js/deco-vector.js': [1, "a vector deco's baked RenderTexture, made by the module (makeTexture) and freed before a new size (hellface1206)"],

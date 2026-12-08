@@ -40,6 +40,7 @@ const VIEWPORT = { width: Number(flags.width || 1280), height: Number(flags.heig
 const NOISE = /GL Driver Message|AudioContext was not allowed|WebGL: INVALID|GPU stall|swiftshader|Automatic fallback to software WebGL/i;
 
 const COMMON = 'autostart=1&fresh=1&resetgame=1&questoffer=off&timedemo=day';
+const NIGHT = COMMON.replace('timedemo=day', 'timedemo=night');
 
 /** A walk: hold right, hop, hold left, hop (about 9 s). */
 async function walk(page) {
@@ -120,6 +121,32 @@ export const ROUTES = {
   furnstill: {
     label: 'The same room, reduced motion (stills)',
     query: `?${COMMON}&homedemo=decorate&homeanimdemo=1&furnanimreduced=1`,
+    settle: 4500,
+    run: async (page) => {
+      await page.waitForTimeout(6000);
+    },
+  },
+  // Homes at night (ours, behind ?homenight=1): the lamp-lit demo room at night with the dark and its
+  // lights, the same room with the flag off, and the phone's cheap version (&homenightlite=1).
+  homenight: {
+    label: 'Lamp-lit room at night, homes at night on',
+    query: `?${NIGHT}&homedemo=decorate&homeanimdemo=1&homelampdemo=1&homenight=1`,
+    settle: 4500,
+    run: async (page) => {
+      await page.waitForTimeout(6000);
+    },
+  },
+  homenightoff: {
+    label: 'The same room at night, flag off',
+    query: `?${NIGHT}&homedemo=decorate&homeanimdemo=1&homelampdemo=1`,
+    settle: 4500,
+    run: async (page) => {
+      await page.waitForTimeout(6000);
+    },
+  },
+  homenightlite: {
+    label: 'The same room, homes at night cheap version',
+    query: `?${NIGHT}&homedemo=decorate&homeanimdemo=1&homelampdemo=1&homenight=1&homenightlite=1`,
     settle: 4500,
     run: async (page) => {
       await page.waitForTimeout(6000);

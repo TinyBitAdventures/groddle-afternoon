@@ -932,6 +932,8 @@
       "assets/sprites/furniture/bag_trophycase_nice@3x.webp": "58639b44",
       "assets/sprites/furniture/bag_trophycase_ok@3x.webp": "f97f8526",
       "assets/sprites/furniture/bag_trophycase_treehouse@3x.webp": "8a6a1348",
+      "assets/sprites/furniture/night/furniture_largewindow-night@3x.webp": "26bfcc7b",
+      "assets/sprites/furniture/night/furniture_smallwindow-night@3x.webp": "5b5518bd",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/491-lit@3x.webp": "fa5230a6",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/536-lit@3x.webp": "20fa9b49",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/543-lit@3x.webp": "748a5d98",

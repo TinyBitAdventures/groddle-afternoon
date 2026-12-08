@@ -1,0 +1,105 @@
+/**
+ * Homes at night in the game (ours, behind the homenight flag): the lamp-lit demo room (homedemo=decorate
+ * with the animated and lit lamp demos) measured in pixels.
+ *
+ * - Flag off (no ?homenight, no setting): no layer, canvas data homeNight never set.
+ * - Flag on: at night the room is darker than the same room by day (lamps lit, and much darker with them
+ *   left out), and beside a lamp it is brighter than the room's darkest unlit spot; the dark draws once
+ *   (a handful of paints, not one a frame).
+ * Run: node --test tests/home-night-browser.test.js (holds the browser lock under 55 s).
+ */
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { join } from 'node:path';
+
+const root = join(import.meta.dirname, '..');
+let chromium = null;
+try { await import('../tools/qa/playwright-env.mjs?v=00000000'); chromium = (await import('playwright')).chromium; } catch { /* no Playwright */ }
+
+describe('homes at night in the game: the lamp-lit room', { skip: !chromium && 'no Playwright' }, () => {
+  const h = {};
+  before(async () => {
+    const { openBrowser } = await import('../tools/qa/browser.mjs?v=00000000');
+    const { startServer } = await import('../tools/qa/serve.mjs?v=00000000');
+    h.server = await startServer({ root: join(root, 'public') });
+    h.chrome = await openBrowser({ label: 'home-night-browser', waitMs: 30 * 60_000 });
+    h.kill = setTimeout(() => h.chrome.close(), 54_000);
+    h.ctx = await h.chrome.browser.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    await h.ctx.addInitScript(() => { try { localStorage.setItem('groddle-play-device', 'qa-game'); } catch { /* no storage */ } });
+    h.page = await h.ctx.newPage();
+    h.page.setDefaultTimeout(20000);
+    h.url = (q) => `http://127.0.0.1:${h.server.address().port}/play/?resetgame=1&fresh=1&autostart=1&questoffer=off&hstip=0&prompt=off&homedemo=decorate&homeanimdemo=1&homelampdemo=1&${q}`;
+  });
+  after(async () => {
+    clearTimeout(h.kill);
+    await h.ctx?.close().catch(() => {});
+    await h.chrome?.close();
+    await h.server?.stop();
+  });
+
+  /** Mean luma of page boxes, read from a screenshot (the canvas as the screen shows it). */
+  const lumas = async (boxes) => {
+    const png = await h.page.screenshot();
+    return h.page.evaluate(async ({ b64, boxes }) => {
+      const img = await createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+      const c = new OffscreenCanvas(img.width, img.height);
+      const g = c.getContext('2d');
+      g.drawImage(img, 0, 0);
+      return boxes.map((b) => {
+        const x = Math.max(0, Math.min(img.width - b.w, Math.round(b.x)));
+        const y = Math.max(0, Math.min(img.height - b.h, Math.round(b.y)));
+        const px = g.getImageData(x, y, b.w, b.h).data;
+        let sum = 0;
+        for (let i = 0; i < px.length; i += 4) sum += 0.2126 * px[i] + 0.7152 * px[i + 1] + 0.0722 * px[i + 2];
+        return sum / (px.length / 4);
+      });
+    }, { b64: png.toString('base64'), boxes });
+  };
+  const open = async (q, wantOn) => {
+    await h.page.goto(h.url(q));
+    await h.page.waitForFunction(() => document.querySelector('canvas')?.dataset.homePlace, null, { timeout: 25_000 });
+    if (wantOn) await h.page.waitForFunction(() => /^on /.test(document.querySelector('canvas')?.dataset.homeNight || ''), null, { timeout: 10_000 });
+    await h.page.waitForTimeout(2500);
+    return h.page.evaluate(() => ({ hn: globalThis.groddleHomeNight?.(), data: document.querySelector('canvas').dataset.homeNight ?? null, rect: document.querySelector('canvas').getBoundingClientRect().toJSON() }));
+  };
+
+  it('off by default; on, the room is darker at night than by day and a lamp lights its neighbourhood', { timeout: 60_000 }, async () => {
+    const off = await open('timedemo=night', false);
+    assert.equal(off.hn.flag, false);
+    assert.equal(off.data, null, 'no layer and no canvas data with the flag off');
+
+    const day = await open('timedemo=day&homenight=1', false);
+    assert.equal(day.hn.flag, true);
+    assert.equal(day.hn.active, false, 'by day the room keeps its light');
+    const r = day.rect;
+    const whole = { x: r.left + 10, y: r.top + 10, w: Math.round(r.width - 20), h: Math.round(r.height - 20) };
+    const [dayLuma] = await lumas([whole]);
+
+    const night = await open('timedemo=night&homenight=1', true);
+    assert.equal(night.hn.active, true);
+    assert.ok(night.hn.level > 0.95, `night level ${night.hn.level}`);
+    assert.ok(night.hn.lights >= 6, `the demo room's lights ${night.hn.lights}`);
+    const [nightLuma] = await lumas([whole]);
+    // Nineteen lights in one small room still leave it darker than by day (the screen's mean, HUD and all).
+    assert.ok(nightLuma < dayLuma - 8, `night with its lamps ${nightLuma.toFixed(1)} darker than day ${dayLuma.toFixed(1)}`);
+
+    // Beside a lamp (just under its light's source) against the darkest spot of a grid over the room.
+    const lamps = night.hn.points.filter((p) => p.kind === 'lamp' && p.px > r.left + 40 && p.px < r.right - 40 && p.py > r.top + 40 && p.py < r.bottom - 60);
+    assert.ok(lamps.length > 0, 'a lamp on screen');
+    const near = lamps.map((p) => ({ x: p.px - 8, y: p.py + 20, w: 16, h: 16 }));
+    const grid = [];
+    for (let gx = r.left + 30; gx < r.right - 30; gx += 60) for (let gy = r.top + 30; gy < r.bottom - 120; gy += 60) grid.push({ x: gx, y: gy, w: 16, h: 16 });
+    const got = await lumas([...near, ...grid]);
+    const nearBest = Math.max(...got.slice(0, near.length));
+    const darkest = Math.min(...got.slice(near.length));
+    assert.ok(nearBest > darkest + 40, `beside a lamp ${nearBest.toFixed(1)}, the darkest unlit spot ${darkest.toFixed(1)}`);
+    const st = await h.page.evaluate(() => globalThis.groddleHomeNight());
+    assert.ok(st.paints < 40, `painted on change, not per frame (${st.paints})`);
+
+    // The same room with no light but the night's: much darker than by day.
+    const dark = await open('timedemo=night&homenight=1&homenightlights=0', true);
+    assert.equal(dark.hn.lights, 0);
+    const [darkLuma] = await lumas([whole]);
+    assert.ok(darkLuma < dayLuma * 0.7 && darkLuma < nightLuma - 10, `unlit night ${darkLuma.toFixed(1)}, lit night ${nightLuma.toFixed(1)}, day ${dayLuma.toFixed(1)}`);
+  });
+});
