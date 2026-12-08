@@ -61,7 +61,10 @@
         "📦 NEW: A group hall's shrine: the members vote for the group's Giant, donations there add group favor, and four small perks unlock behind the hall work",
         "📦 NEW: The group shrine's routes: members read it and vote, the founder and officers open a vote, behind the hall work",
         "👌 IMPROVE: The group shrine's window fits its rows, says the next perk, and the Giant's emblem stands on top of the hall's sign",
-        "🐛 FIX: Online, the group shrine asks the server once the socket is up, since the hall work turns on with its hello, and local pages get a groddleHallShrine inspector"
+        "🐛 FIX: Online, the group shrine asks the server once the socket is up, since the hall work turns on with its hello, and local pages get a groddleHallShrine inspector",
+        "📦 NEW: Grok Bot's hall art (jobs 13 and 14) in the group halls: the Forest halls' own buildings, the build's stages and thought icon, the shrine's dais, the vault, the crest's shields and symbols, the ID card and the hall keeper behind ?hallmascot=1",
+        "🐛 FIX: Job 12's fit (Austin 2026-12-08): the bench as long as its 260 px space, the door board drawn to fit between each door's posts with its name kept legible, and the plinth's glass dome see-through",
+        "🐛 FIX: A finished Group Hall's building never stands over a tree, the shrine, a Street Spirit's walk or a signpost, and the Forest shack's plank over its door carries the group's name"
       ]
     }
   ]
