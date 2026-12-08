@@ -13,14 +13,14 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_BUILDINGS, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=62f2318d';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
-import { hallRoomTsid } from '../public/js/group-hall-room.js?v=f301381e';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
+import { HALL_BUILDINGS, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=56750550';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=83e80bec';
+import { hallRoomTsid } from '../public/js/group-hall-room.js?v=1f8d57cb';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=45b7a566';
 import { doorDestination } from '../public/js/doors.js?v=b91097e9';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fae97aef';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=22569549';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
 setHallFeatures(true);
@@ -54,7 +54,9 @@ describe("the hall building at each level", () => {
         const mg = s.layers.find((l) => l.name === 'middleground');
         assert.equal(mg.decos.some((d) => d.id === 'deco_group_hall_hut' || String(d.id || '').startsWith('deco_group_hall_ladder_')), false, 'the hut and its ladder go');
         assert.equal(s.platforms.some((p) => p.id === 'plat_group_hall_roof'), false, 'and its roof');
-        assert.equal(s.ladders.length, 0);
+        // A template hall keeps its template's own ladders (js/group-hall-template.js); the hut's goes.
+        assert.equal(s.ladders.some((l) => l.id === 'ladder_group_hall_roof'), false);
+        assert.equal(s.ladders.length, s0.ladders.length - 1);
         assert.equal(s.doors.length, 1);
         const [door] = s.doors;
         assert.deepEqual([door.sprite, door.w, door.h, door.x], [b.sprite, b.w, b.h, hut.x - s0.bounds.l]);

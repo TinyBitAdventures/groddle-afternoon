@@ -958,6 +958,11 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     vendor = true;
     shrine = true;
   }
+  // A Group Hall laid from a template (js/group-hall-template.js, js/group-hall-street.js
+  // hallStreetEcology): its Mining Area's rocks stand on the places the template keeps for them.
+  if (!starter && rockClasses.length && Array.isArray(entry?.rockSpots) && entry.rockSpots.length >= rockClasses.length) {
+    starterRockSpots = entry.rockSpots.slice(0, rockClasses.length);
+  }
   // Report #252: on the Herb Gardens streets every Garden the file names is a bed in a planter box
   // (streetGardenBoxBeds), none is planned.
   const gardenBoxes = !starter && isGardenBoxStreet(tsid) ? whole(entry?.counts?.garden) : 0;
@@ -977,7 +982,8 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     rockClasses,
     gardens,
     ...(gardenBoxes ? { gardenBoxes } : {}),
-    ...(gardens && !starter ? gardenBedsField(tsid) : {}),
+    // A Group Hall laid from a template: its Community Garden's bed where the template keeps room for it.
+    ...(gardens && !starter ? (Array.isArray(entry?.gardenBeds) && entry.gardenBeds.length ? { gardenBeds: entry.gardenBeds } : gardenBedsField(tsid)) : {}),
     vendor,
     shrine,
     // Feature-built rows (private instances such as party spaces) may pin

@@ -11,12 +11,12 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STUCK_TEXT, bareCommand, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
-import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=70ad8e9b';
+import { STUCK_TEXT, bareCommand, slashPlan } from '../public/js/slash-commands.js?v=dc4fff29';
+import { STUCK_HINT_DWELL_MS, onTrapFloor, slashCommandsFeature, trapLinesOn } from '../public/js/features/slash-commands-feature.js?v=5aad6677';
 import { STREET_TRAPS } from '../public/js/street-traps-data.js?v=0478d88d';
 import { TRAP_JUMPS, renderTraps, trapLinesOf } from '../tools/ecology/build-street-traps.mjs';
 import { reachStreet, streetBuff } from '../public/js/builder/reach-graph.js?v=69522865';
-import { validateShippedStreet } from '../public/js/builder/validate.js?v=ddafc9df';
+import { validateShippedStreet } from '../public/js/builder/validate.js?v=c652494d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LEVEL_3_WEST = 'GLI107JLRU11EM2';

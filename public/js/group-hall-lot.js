@@ -142,7 +142,7 @@ export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name
  * as v0.90.0 did; a streetdemo to Doon Way's hall street or a hall's room is refused while it is off
  * (game.js, hallHeldStreet). Tests turn it on with setHallFeatures(true).
  */
-export const HALL_QA_PARAMS = Object.freeze(['hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo']);
+export const HALL_QA_PARAMS = Object.freeze(['hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo', 'hallwalk']);
 
 /** Whether this page starts with the hall work on: solo QA only. */
 export function hallFeaturesFromPage(scope = globalThis) {
@@ -164,12 +164,13 @@ export const hallFeatures = () => hallFeaturesOn;
 
 /** The halls whose street opened before the hall work (live v0.90.0), and with it. */
 const OPEN_BEFORE = Object.freeze(['692']);
-const OPEN_WITH_HALL_FEATURES = Object.freeze(['692', '697']);
+// + the eight laid from a template (lane hallstreets, 2026-12-07: js/group-hall-template.js).
+const OPEN_WITH_HALL_FEATURES = Object.freeze(['689', '690', '691', '692', '693', '694', '695', '696', '697', '698']);
 
 /**
  * G1312: the halls whose own street is built (js/group-hall-street.js HALL_STREET_JOBS, the same
- * ids with the hall work on; tests/g1312-group-hall-street.test.js keeps them equal). The others'
- * lots still say later. Doon Way's (697) opens only with HALL_FEATURES.
+ * ids with the hall work on; tests/g1312-group-hall-street.test.js keeps them equal). Doon Way's (697)
+ * and the eight laid from a template (lane hallstreets) open only with HALL_FEATURES.
  */
 export let OPEN_HALL_STREETS = hallFeaturesOn ? OPEN_WITH_HALL_FEATURES : OPEN_BEFORE;
 
@@ -196,11 +197,17 @@ export function hallGatedFeature(feature) {
   });
 }
 
-/** A street the hall work added that stays out of sight while it is off (Doon Way's hall street, the halls' rooms). */
+/**
+ * The hall streets the hall work added (Doon Way's, lane doon1202; the eight laid from a template,
+ * lane hallstreets: js/group-hall-street.js HALL_STREET_JOBS), without their G or L.
+ */
+const HELD_HALL_STREETS = Object.freeze(['A947SLPDPB22IF', 'IF3E4IKDPB2SCK', 'IF3J2MNDPB26MK', 'IF3LGVODPB29DT', 'A51072NDPB2RPN', 'A9499BQDPB2P0S', 'A94CFMRDPB2VIC', 'A94E8ASDPB203T', 'A94AT3RDPB2U91']);
+
+/** A street the hall work added that stays out of sight while it is off (those hall streets, the halls' rooms). */
 export function hallHeldStreet(tsid) {
   if (hallFeaturesOn) return false;
   const t = String(tsid || '').toUpperCase();
-  return /^[GL]A947SLPDPB22IF$/.test(t) || /^[GL]HALLROOM\d+$/.test(t) || /^HALLCLUB_\d+$/.test(t);
+  return (/^[GL]/.test(t) && HELD_HALL_STREETS.includes(t.slice(1))) || /^[GL]HALLROOM\d+$/.test(t) || /^HALLCLUB_\d+$/.test(t);
 }
 
 /** Has hall job `jobId` its own street yet? */

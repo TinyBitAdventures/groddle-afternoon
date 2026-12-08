@@ -11,9 +11,9 @@ import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { SEED_CATALOG, createGarden, harvestPlot, plantPlot, tickGarden, waterAllPlots, waterPlot } from '../public/js/garden.js?v=b43b84de';
-import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=74c7070a';
-import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=a4590e12';
-import { FEATURES } from '../public/js/features/index.js?v=3a8e2ca9';
+import { GARDEN_LOCK_MS, HALL_GARDEN_STREETS, LOCK_LINE, SHARED_GARDEN_STREETS, applyPlot, isSharedGardenStreet, localPlot, lockedFor, parsePlotId, plotId, rollPasses } from '../public/js/shared-gardens.js?v=aeeb2c6d';
+import { sharedGardensFeature } from '../public/js/features/shared-gardens-feature.js?v=e3e51064';
+import { FEATURES } from '../public/js/features/index.js?v=dbd7bf34';
 import { mgDetails, potionPlotCount, potionTooTired } from '../public/js/master-garden.js?v=e745d6f7';
 // A fresh pick's save waits for the server's receipt (GRANT_SAVE_DELAY_MS): the tests wait it out.
 const settle = () => new Promise((res) => setTimeout(res, 2700));
@@ -233,7 +233,7 @@ describe('the feature', () => {
   });
 
   it('Austin 2026-11-25: the shared bed\'s Water all row costs the plots it will send, not one plot\'s 2', async (t) => {
-    const { getVerbsFor } = await import('../public/content.js?v=54a87823');
+    const { getVerbsFor } = await import('../public/content.js?v=eba54800');
     const { gardenActionProfile } = await import('../public/js/garden.js?v=b43b84de');
     const cost = gardenActionProfile('default', 'water', []).energy;
     t.mock.method(Math, 'random', () => 0);
@@ -526,7 +526,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
     assert.deepEqual(parsePlotId('herb3:1-1'), { bed: 'herb3', key: '1-1' });
     assert.equal(parsePlotId('herb10:1-1'), null);
     assert.equal(parsePlotId('herb1:1-1'), null);
-    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=74c7070a');
+    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=aeeb2c6d');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb', bed: 'herb2' })), 'herb2');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb' })), 'herb');
     assert.equal(gardenBedKey(createGarden({})), 'default');

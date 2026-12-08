@@ -38,13 +38,13 @@ import {
   roleControls,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=83ab42ed';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=90f5dbfc';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
-import { normalizeGroup } from '../public/js/groups.js?v=86392bb4';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
+} from '../public/js/group-hall-social.js?v=f1d603df';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=22569549';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=83e80bec';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=f0a587e3';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=45b7a566';
+import { normalizeGroup } from '../public/js/groups.js?v=322c3b69';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=dc4fff29';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
@@ -111,7 +111,7 @@ describe('the rules (js/group-hall-social.js)', () => {
       assert.equal(lotStreetJob(HALL_STREET_JOBS[job].lot), job);
       assert.ok(HALL_ROOM_DOORS[job], `hall ${job} has a door to its room`);
     }
-    assert.equal(hallRoomJob('HALLCLUB_689'), '', 'a hall with no street has no room');
+    assert.equal(hallRoomJob('HALLCLUB_699'), '', 'a hall with no street has no room');
     assert.equal(hallHere('GA5101HF7F429V5'), '');
   });
 
@@ -153,7 +153,7 @@ describe('the rules (js/group-hall-social.js)', () => {
     const list = hallChoices([
       { id: 3, name: 'Ada Pals', hall: { job: '692' } },
       { id: 4, name: 'No Hall' },
-      { id: 5, name: 'Old Hall', hall: { job: '689' } },
+      { id: 5, name: 'Old Hall', hall: { job: '699' } },
     ], [
       { job: '692', group: 3, name: 'Ada Pals', until: 99 },
       { job: '697', group: 9, name: 'Bo Club', until: 99 },

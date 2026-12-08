@@ -116,7 +116,7 @@ try {
     };
     $sun = $group('Sunday Club', 'public', ADA, [BEA, CY], '692');
     $quiet = $group('Quiet Ones', 'private', ED, [], '697');
-    $far = $group('Far Club', 'public', ED, [], '694');
+    $far = $group('Far Club', 'public', ED, [], '699');
     $none = $group('No Hall', 'public', ED, [], null);
 
     $caps = Capabilities::fromDb($db);

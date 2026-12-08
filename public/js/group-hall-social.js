@@ -24,8 +24,8 @@
  * Global at most every three hours).
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=56149591';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=6105c82c';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=83e80bec';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=22569549';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
@@ -55,11 +55,16 @@ export function lotStreetJob(tsid) {
  * The door to the hall's room on the hall's street (ours: a wooden door in the street's own tree,
  * Tiny Speck's door_asset_woodtreedoor_01a_et1): world x, the walk line under it found at load.
  * Archimedes Acres's hall: the big deciduous tree on the lower path (Fanfoot Flare's tree_deciduous1);
- * Doon Way's: the wide tree base on the lower path (Verdant Green's tree_stack_base_4).
+ * Doon Way's: the wide tree base on the lower path (Verdant Green's tree_stack_base_4); a template
+ * hall's: the same trees, planted by its template (js/group-hall-template.js HALL_CLUB_TREE).
  */
 export const HALL_ROOM_DOORS = Object.freeze({
   692: Object.freeze({ x: 1971, nearY: -55 }),
   697: Object.freeze({ x: 1196, nearY: -47 }),
+  // The halls laid from a template (js/group-hall-template.js): the tree their template plants for it.
+  ...Object.fromEntries(Object.entries(HALL_STREET_JOBS)
+    .filter(([, row]) => row.layout?.club)
+    .map(([job, row]) => [job, Object.freeze({ x: row.layout.club.x, nearY: row.layout.club.y })])),
 });
 export const HALL_ROOM_DOOR_ART = Object.freeze({ sprite: 'door_asset_woodtreedoor_01a_et1', w: 69, h: 167 });
 

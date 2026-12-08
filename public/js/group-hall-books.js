@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART } from './books.js?v=a21a6266';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=56149591';
-import { hallStreetOpen } from './group-hall-lot.js?v=6105c82c';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=83e80bec';
+import { hallStreetOpen } from './group-hall-lot.js?v=22569549';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';
@@ -58,6 +58,10 @@ export const CHARTER_TITLE_MAX = 24;
 export const HALL_BOOK_PLACES = Object.freeze({
   692: Object.freeze({ charter: Object.freeze({ x: -900, y: -258 }), bookcase: Object.freeze({ x: 80, y: -243 }) }),
   697: Object.freeze({ charter: Object.freeze({ x: 120, y: -82 }), bookcase: Object.freeze({ x: 1200, y: -46 }) }),
+  // The halls laid from a template (js/group-hall-template.js): the places their template keeps clear either side of the building.
+  ...Object.fromEntries(Object.entries(HALL_STREET_JOBS)
+    .filter(([, row]) => row.layout?.charter && row.layout?.bookcase)
+    .map(([job, row]) => [job, Object.freeze({ charter: row.layout.charter, bookcase: row.layout.bookcase })])),
 });
 
 export const HALL_BOOKS_TEXT = Object.freeze({
