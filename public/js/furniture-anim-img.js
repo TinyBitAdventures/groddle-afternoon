@@ -6,7 +6,7 @@
  * motion and lite graphics leave the <img> alone. Nothing but the atlas loads, when the img has.
  */
 
-import { animCell, animFrameAt, animSheetUrl, furnitureAnim, furnitureAnimAllowed } from './furniture-anim-core.js?v=9d7f620e';
+import { BASE_ANIM_ID, animCell, animFrameAt, animSheetUrl, furnitureAnim, furnitureAnimAllowed } from './furniture-anim-core.js?v=eba4657f';
 
 
 const imgs = new Set();
@@ -49,7 +49,7 @@ export function animateStyleImg(img, classTsid, upgradeId, { base = '' } = {}) {
     c.style.width = `${w}px`;
     c.style.height = `${h}px`;
     c.className = img.className;
-    c.dataset.furnitureAnim = `${classTsid}/${upgradeId}`;
+    c.dataset.furnitureAnim = `${classTsid}/${upgradeId || BASE_ANIM_ID}`;
     c.setAttribute('aria-hidden', 'true');
     img.style.display = 'none';
     img.after(c);

@@ -176,7 +176,7 @@ import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
 import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=ab9d45d8';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=4fc8bdbd';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=8d56c689';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=2a79624e';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -288,8 +288,8 @@ import {
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
 import { attachLitFrame } from '../lamp-lit.js?v=a302d658';
-import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=29e877bb';
-import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=b6f53ddd';
+import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=55091e95';
+import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=45d06615';
 import { ROCK_CATALOG } from '../mining.js?v=412a569e';
@@ -3640,7 +3640,7 @@ function publishHouse(engine) {
 /**
  * I394 QA: `?autostart=1&fresh=1&homedemo=decorate&homeanimdemo=1` gives the demo room's lamps their
  * animated styles (Lava Lamp, Firefly Jar Floor Lamp, Firefly Jars) and sets down a Fish Tank Coffee
- * Table, a Fish Tank, a Disco Ball, a Cyanosphere LCD and a Spaceship Cabinet. Add
+ * Table, a Fish Tank, a Disco Ball, a Cyanosphere LCD, a Spaceship Cabinet and a plain Fireplace. Add
  * &furnanimreduced=1 for reduced motion. `groddleFurnitureAnim()` (and canvas data furnAnim) says
  * what plays: pieces, playing, sheets held, loads, frees and each piece's frame.
  */
@@ -3653,6 +3653,8 @@ export const ANIM_DEMO = Object.freeze([
   ['furniture_ceilingdeco', '190', 640],
   ['furniture_walldeco', '191', 830, 430],
   ['bag_furniture_cabinet', '307', 980],
+  // animitems: a plain Fireplace, its hearth flickering (the base SWF's 22 frames, key furniture_fireplace/base).
+  ['furniture_fireplace', '', 1180],
 ]);
 
 /**

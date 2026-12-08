@@ -5,12 +5,19 @@
  * motion, lite graphics). Pure but for matchMedia; no Pixi, no textures.
  */
 
-import { FURNITURE_ANIM } from './furniture-anim-data.js?v=b6f53ddd';
+import { FURNITURE_ANIM } from './furniture-anim-data.js?v=bdb23c9e';
 
-/** The animation row for a style, or null when its art is still. */
+/** A plain piece's loop (no upgrade) is keyed "<class>/base" (tools/furniture-anim/render.py BASE_ID). */
+export const BASE_ANIM_ID = 'base';
+
+/**
+ * The animation row for a style, or null when its art is still. No upgrade (null or '') is the plain
+ * piece: the plain Fireplace's hearth flickers (animitems), every other plain piece is still.
+ */
 export function furnitureAnim(classTsid, upgradeId) {
-  if (!classTsid || upgradeId == null || upgradeId === '') return null;
-  return FURNITURE_ANIM[`${classTsid}/${upgradeId}`] || null;
+  if (!classTsid) return null;
+  const id = upgradeId == null || upgradeId === '' ? BASE_ANIM_ID : upgradeId;
+  return FURNITURE_ANIM[`${classTsid}/${id}`] || null;
 }
 
 /** The loop frame (an index into row.seq) the shared clock shows at `now` ms. */
