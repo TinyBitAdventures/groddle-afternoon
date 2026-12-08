@@ -46,6 +46,12 @@ exactly 3x the 1x file so sizes and anchors do not move. Without --write the
 results go to WORKDIR/hi; WORKDIR/report.json lists every id with its diff.
 Look at a contact sheet before shipping: a low diff does not prove the right art.
 
+Embedded bitmaps (a portrait, a texture) that the export zoom would magnify are drawn from a copy of
+the SWF in which they are resampled once, Lanczos, to the size they are drawn at (from the FLA's
+lossless pixels when the SWF holds a JPEG: tools/swf-bitmaps/bitmaps.py prepare), not blown up by
+FFDec nearest-neighbour. Icons written so are listed in bitmaps.json ({id: bitmaps.VERSION});
+tools/swf-bitmaps/sweep.py --check asks for every icon whose SWF has such a bitmap.
+
 Moment card art (lane momentart, 2026-11-15: the Feat Completed card stretched the 60 px rock
 over about 500 device px on an iPhone):
     python3 -I tools/icon-hires/hires.py --moment tools/icon-hires/moment-plan.json WORKDIR [--write] [id ...]
@@ -69,6 +75,8 @@ ICONS = os.path.join(SPIKE, 'public/assets/sprites/icons')
 HIRES_JS = os.path.join(SPIKE, 'public/js/icon-hires.js')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import ffdec as ffdec_tool  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'swf-bitmaps'))
+import bitmaps  # noqa: E402  (embedded bitmaps drawn 1:1 at the render zoom: tools/swf-bitmaps)
 FFDEC = ffdec_tool.FFDEC
 MAX_DIFF = 0.16
 SEED_MAX = 160  # the largest OGA pack icons (still, metalmaker, rock_*_1) are about 160 px
@@ -134,10 +142,45 @@ def ffdec(*args):
     ffdec_tool.run(args, capture_output=True, text=True)
 
 
+BITMAPS_JSON = os.path.join(HERE, 'bitmaps.json')
+PREPARED = {}  # id -> what bitmaps.prepare did for its latest export ([] when nothing)
+
+
+def sharp_swf(i, j):
+    """The SWF to export: a copy whose bitmaps this zoom would magnify are resampled once to their
+    drawn size (tools/swf-bitmaps/bitmaps.py prepare), else the rewritten SWF itself."""
+    out = j['swf'][:-4] + f'.bm-z{j["zoom"]}.swf'
+    rows = bitmaps.prepare(j['swf'], out, j['zoom'], j.get('sprite'), origin=j.get('src'))
+    PREPARED[i] = rows
+    return out if rows else j['swf']
+
+
+def icon_zoom(p, info, one):
+    """The first export's zoom for a plan entry (`one`: the 1x icon or None for a seed)."""
+    sw, sh = info['stage']
+    if one:
+        ow, oh = box(one)[:2]
+        return p.get('zoom') or max(1, min(8, math.ceil(3.3 * max(ow / max(sw, 1), oh / max(sh, 1)))))
+    return p.get('zoom') or max(1, min(8, math.ceil(3.3 * min(1.0, SEED_MAX / max(sw, sh, 1)))))
+
+
+def record_bitmaps(written):
+    """bitmaps.json: {id: bitmaps.VERSION} for every written icon drawn with prepared bitmaps."""
+    rec = json.load(open(BITMAPS_JSON)) if os.path.exists(BITMAPS_JSON) else {}
+    for i in written:
+        if PREPARED.get(i):
+            rec[i] = bitmaps.VERSION
+        else:
+            rec.pop(i, None)
+    json.dump(dict(sorted(rec.items())), open(BITMAPS_JSON, 'w'), indent=1)
+    open(BITMAPS_JSON, 'a').write('\n')
+
+
 def export(jobs, work, tag):
     """jobs: [(id, job)] with job = {swf (rewritten), frame (number), zoom, sprite?} -> {id: png path}.
     Root frames: one JVM per (zoom, frame) group. Sprites: one JVM each (FFDec exports every frame)."""
     found, groups = {}, {}
+    jobs = [(i, {**j, 'swf': sharp_swf(i, j)}) for i, j in jobs]
     for i, j in jobs:
         if j.get('sprite'):
             out = os.path.join(work, f'out-{tag}-sprite', i)
@@ -187,13 +230,8 @@ def run(plan_path, work, write, only, reseed=False):
             continue
         swf = os.path.join(work, 'swf', f'{i}.swf')
         swfinfo.rewrite(src, swf, pad=1.0, swaps=p.get('swap'))
-        sw, sh = info['stage']
-        if one:
-            ow, oh = box(one)[:2]
-            zoom = p.get('zoom') or max(1, min(8, math.ceil(3.3 * max(ow / max(sw, 1), oh / max(sh, 1)))))
-        else:
-            zoom = p.get('zoom') or max(1, min(8, math.ceil(3.3 * min(1.0, SEED_MAX / max(sw, sh, 1)))))
-        jobs.append((i, {'swf': swf, 'frame': frame, 'zoom': zoom, 'sprite': p.get('sprite')}))
+        zoom = icon_zoom(p, info, one)
+        jobs.append((i, {'swf': swf, 'src': src, 'frame': frame, 'zoom': zoom, 'sprite': p.get('sprite')}))
         report[i] = {'swf': src, 'frame': frame, 'sprite': p.get('sprite'), 'zoom': zoom,
                      'one': 'shipped' if one and one.startswith(ICONS) else 'oga' if one else 'seed'}
     renders = export(jobs, work, 'a')
@@ -273,7 +311,9 @@ def run(plan_path, work, write, only, reseed=False):
             shutil.copyfile(one, dst1) if one.endswith('.webp') else webp_lossless.encode(one, dst1)
         if os.path.exists(tmp):
             os.unlink(tmp)
-        rep.update(ok=True, out=dst)
+        rep.update(ok=True, out=dst, bitmaps=PREPARED.get(i) or None)
+    if write:
+        record_bitmaps([i for i, r in report.items() if r.get('ok')])
     json.dump(report, open(os.path.join(work, 'report.json'), 'w'), indent=1)
     ok = [i for i, r in report.items() if r.get('ok')]
     print(f'{len(ok)} placed, {len(report) - len(ok)} rejected')
@@ -320,7 +360,7 @@ def moment(plan_path, work, write, only):
         swfinfo.rewrite(src, swf, pad=1.0, swaps=p.get('swap'))
         ow, oh = box(one)[:2]
         zoom = p.get('zoom') or min(MOMENT_ZOOM_MAX, math.ceil(1.1 * MOMENT_SIDE / max(ow, oh, 1)))
-        jobs.append((i, {'swf': swf, 'frame': frame, 'zoom': zoom}))
+        jobs.append((i, {'swf': swf, 'src': src, 'frame': frame, 'zoom': zoom}))
         report[i] = {'swf': src, 'frame': frame, 'zoom': zoom, 'one': os.path.relpath(one, SPIKE)}
     renders = export(jobs, work, 'm')
     again = []

@@ -14,6 +14,12 @@ size is whole, and written as public/assets/sprites/furniture/upgrades/<class>/<
 (cwebp, quality 88, sharp_yuv, lossless alpha). art.json records each key's
 1x size and the SWF's hash; unchanged keys are skipped unless --force.
 
+An embedded bitmap the zoom-3 render would magnify (a painting's picture, a texture) is drawn from a
+copy of the SWF in which it is resampled once, Lanczos, to the size it is drawn at, from the FLA's
+lossless pixels where the SWF holds a JPEG (tools/swf-bitmaps/bitmaps.py prepare): FFDec draws it
+1:1 instead of magnifying it nearest-neighbour into blocks. Such keys record `bitmaps` (its
+VERSION) in art.json; a key without the current one is rendered again.
+
 `foot` (1x) is how far the art's bottom sits above the SWF stage's bottom
 centre, the point the original placed a piece by (LocationItemstackView.as
 _positionViewDO 853-854) and measured its catalog plats from: the trimmed art
@@ -65,6 +71,8 @@ ART = os.path.join(HERE, 'art.json')
 OUT = os.path.join(SPIKE, 'public/assets/sprites/furniture/upgrades')
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import ffdec  # noqa: E402  (tools/ffdec.py: the tools' one FFDec, Java and render setting)
+sys.path.insert(0, os.path.join(SPIKE, 'tools/swf-bitmaps'))
+import bitmaps  # noqa: E402  (embedded bitmaps drawn 1:1 at ZOOM, resampled once: tools/swf-bitmaps)
 FFDEC = ffdec.FFDEC
 ZOOM = 3
 BATCH = 80
@@ -173,7 +181,9 @@ def feet(art, work):
             src = os.path.expanduser(plan[key]['swf'])
             names[key] = key.replace('/', '__') + '.swf'
             infos[key] = swfinfo.read(src)
-            swfinfo.rewrite(src, os.path.join(src_dir, names[key]), pad=1.0, swaps=swaps_for(src, plan[key].get('parts')))
+            dst = os.path.join(src_dir, names[key])
+            swfinfo.rewrite(src, dst, pad=1.0, swaps=swaps_for(src, plan[key].get('parts')))
+            bitmaps.prepare(dst, dst, ZOOM, origin=src)
         ffdec.run(['-zoom', str(ZOOM), '-ignorebackground',
                         '-select', '1', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                        capture_output=True, text=True)
@@ -241,6 +251,12 @@ def base_feet(classes, work):
     print(f'{len(infos)} base pieces measured into base.json')
 
 
+def bitmaps_done(row, src):
+    """False when the SWF has a bitmap the render magnifies and the art was not drawn with it prepared
+    (tools/swf-bitmaps: resampled once to its drawn size) at the current bitmaps.VERSION."""
+    return row.get('bitmaps') == bitmaps.VERSION or not bitmaps.plan(src, ZOOM)
+
+
 def guard():
     load = os.getloadavg()[0]
     free = shutil.disk_usage(os.path.expanduser('~')).free / 1e9
@@ -277,7 +293,7 @@ def main(args):
         digest = sha(src)
         cls, uid = key.split('/')
         dst = os.path.join(OUT, cls, f'{uid}@{ZOOM}x.webp')
-        if not force and art.get(key, {}).get('sha') == digest and os.path.exists(dst):
+        if not force and art.get(key, {}).get('sha') == digest and os.path.exists(dst) and bitmaps_done(art.get(key, {}), src):
             continue
         todo.append((key, src, digest, dst))
     # A group renders whole when any of it is due (its crop is the union of its art).
@@ -299,11 +315,12 @@ def main(args):
         src_dir = os.path.join(work, f'src{b}')
         out_dir = os.path.join(work, f'out{b}')
         os.makedirs(src_dir, exist_ok=True)
-        names = {}
+        names, prepared = {}, {}
         for key, src, digest, dst in batch:
             name = key.replace('/', '__') + '.swf'
             names[key] = name
             swfinfo.rewrite(src, os.path.join(src_dir, name), pad=1.0, swaps=swaps_for(src, plan[key].get('parts')))
+            prepared[key] = bitmaps.prepare(os.path.join(src_dir, name), os.path.join(src_dir, name), ZOOM, origin=src)
         ffdec.run(['-zoom', str(ZOOM), '-ignorebackground',
                         '-select', '1', '-format', 'frame:png', '-export', 'frame', out_dir, src_dir],
                        capture_output=True, text=True)
@@ -327,6 +344,8 @@ def main(args):
             subprocess.run(['cwebp', '-quiet', '-metadata', 'none', '-q', '88', '-m', '4', '-sharp_yuv',
                             '-alpha_q', '100', '-alpha_filter', 'best', tmp, '-o', dst], check=True)
             art[key] = {'w': W // ZOOM, 'h': H // ZOOM, 'sha': digest, 'foot': foot_of(swfinfo.read(src), y, h, ZOOM), 'cx': cx_of(swfinfo.read(src), x, w, ZOOM)}
+            if prepared[key]:
+                art[key]['bitmaps'] = bitmaps.VERSION
         json.dump(dict(sorted(art.items())), open(ART, 'w'), indent=1)
         open(ART, 'a').write('\n')
         shutil.rmtree(src_dir, ignore_errors=True)
