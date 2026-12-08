@@ -14,7 +14,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=7bb96752';
 import { REPORT_PICTURE, REPORT_SEND, REPORT_TEXT as T, createReportsApi, messagePictures, pictureBatches, pictureSrc, picturesBody } from '../public/js/reports.js?v=b405ffe7';
-import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=73a3084c';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=19e79644';
 import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=a00f2a93';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -384,7 +384,7 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     assert.equal(sheet.pictures.length, 2);
   });
 
-  it('a new report: the game\'s own picture is the first thumbnail and one of the 30; its x unticks it', async () => {
+  it('a new report: the game\'s own picture is the first thumbnail and one of the 30, making way for the player\'s; its x unticks it', async () => {
     const { host, sheet, calls } = mount({ capture: () => ({ url: JPEG('game'), width: 640, height: 360 }) });
     sheet.open('new');
     await waitFor(() => !tray(host, 'new').hidden);
@@ -392,14 +392,20 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     assert.equal(thumbs(t).length, 1);
     assert.ok('lead' in thumbs(t)[0].dataset);
     assert.equal(sheet.room, 29);
-    await sheet.addFiles(Array.from({ length: 30 }, (_, i) => file(`p${i + 1}.png`)));
-    assert.equal(sheet.pictures.length, 29, '29 beside the game\'s own');
+    await sheet.addFiles(Array.from({ length: 3 }, (_, i) => file(`p${i + 1}.png`)));
+    assert.equal(byData(host, 'reportsPicture').checked, true, 'room for both: the game\'s own stays');
+    assert.equal(thumbs(t).length, 4);
+    // 2026-12-07 (picsfree, the 30-map check): the player's own pictures before the game's. 30 maps fill the message,
+    // so the game's own is ticked off rather than the 30th map left out; a 31st is left out and said so.
+    await sheet.addFiles(Array.from({ length: 28 }, (_, i) => file(`p${i + 4}.png`)));
+    assert.equal(sheet.pictures.length, 30);
+    assert.equal(byData(host, 'reportsPicture').checked, false, 'the game\'s own makes way');
     assert.equal(status(host), P.leftOut(1));
     assert.equal(thumbs(t).length, 30);
     byData(host, 'bugReportText').value = 'Thirty pictures';
     byData(host, 'bugReportSend').click();
     await waitFor(() => calls.create.length === 1);
-    assert.deepEqual(calls.create[0].pictures, [JPEG('game'), ...Array.from({ length: 29 }, (_, i) => JPEG(`p${i + 1}.png`))], 'in order, the game\'s own first');
+    assert.deepEqual(calls.create[0].pictures, Array.from({ length: 30 }, (_, i) => JPEG(`p${i + 1}.png`)), 'the 30 maps, in order');
     await waitFor(() => sheet.view === 'list');
     assert.deepEqual(sheet.pictures, []);
     // Again: the x on the game's own picture unticks Attach a picture, freeing its place.
