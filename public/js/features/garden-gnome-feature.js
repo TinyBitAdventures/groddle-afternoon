@@ -23,12 +23,12 @@
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { readVisitScene } from '../neighbours-mp.js?v=0bfc232d';
+import { readVisitScene } from '../neighbours-mp.js?v=9829ae08';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=ea404052';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=bcd727c7';
-import { homesFeature } from './homes-feature.js?v=e1993e56';
+import { homesFeature } from './homes-feature.js?v=54ad95d1';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -51,15 +51,21 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=dcd57b38';
+} from '../garden-gnome.js?v=eac010b1';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
+/** #1074: how far over your feet Place lets a gnome down in a room (the Giant Icons' PLACE_HAND_UP). */
+const GNOME_HAND_UP = 60;
+/** #1074: the gnome's body for a press or a drag (its sheet cell is 83x152, mostly air round it). */
+const GNOME_GRAB = Object.freeze({ w: 60, h: 96 });
 const NAME = 'Garden Gnome';
 
 let slice = normalizeGnomeSlice();
 let engineRef = null;
 const drawn = new Map();
 let drawnPlace = null;
+/** #1074: where a visit's gnomes stood when drawn, '' otherwise. */
+let drawnVisitPrint = '';
 let lastPollAt = 0;
 let lastAction = '';
 let modal = null;
@@ -179,12 +185,15 @@ function placeFromPack(engine) {
   trimPacked(engine);
   if (!removeItem(engine.inv, GNOME_CLASS, 1)) return false;
   const kept = normalizeGnome(slice.packed.pop() || {});
+  // #1074: in a room it rests where a stack let down from your hands would, a table top under it included.
+  const rest = engine.query?.('homeRestSpot', engine.player.x, engine.player.y - GNOME_HAND_UP, engine);
   const g = {
     ...kept,
     id: `g${Date.now().toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`,
     place,
-    x: Math.round(engine.player.x),
-    y: Math.round(engine.player.y),
+    x: Math.round(rest ? rest.x : engine.player.x),
+    y: Math.round(rest ? rest.y : engine.player.y),
+    ...(Number.isInteger(rest?.on) ? { on: rest.on } : {}),
   };
   slice.placed.push(g);
   if (place === drawnPlace) drawOne(engine, g);
@@ -362,7 +371,12 @@ export const gardenGnomeFeature = {
       lastPollAt = t;
       trimPacked(engine);
       const here = shownHere(engine);
-      if ((here?.key || null) !== drawnPlace) redraw(engine, here);
+      // #1074: on a visit, the owner moving a gnome (a home refresh brings the new list) draws it again.
+      const seen = here && !here.own ? here.list.map((g) => `${g.id}@${g.x},${g.y}`).join(';') : '';
+      if ((here?.key || null) !== drawnPlace || seen !== drawnVisitPrint) {
+        drawnVisitPrint = seen;
+        redraw(engine, here);
+      }
     }
     const p = engine.player;
     let changed = false;
@@ -441,6 +455,31 @@ export const gardenGnomeFeature = {
    * as the street's stacks and the Craftybot do. homes-feature saves after asking. Null so every
    * feature hears it.
    */
+  /**
+   * #1074 (homes-feature placedThings): your own gnomes in the room on show, to move in Decoration
+   * Mode or by a press-and-drag (Glitch: a takeable stack in the location, keys_in_location p:
+   * pickup, so HandOfDecorator.as dragged it as any stack). homes-feature changes x, y and `on`.
+   */
+  homePlacedThings(engine) {
+    if (!drawnPlace || drawnPlace.startsWith('visit:') || drawnPlace !== placeHere(engine)) return null;
+    return [...drawn.values()].filter((e) => e.own && !e.holder.destroyed && slice.placed.includes(e.g)).map((e) => ({
+      featureId: GARDEN_GNOME_ID,
+      id: e.g.id,
+      label: NAME,
+      classTsid: GNOME_CLASS,
+      row: e.g,
+      target: e.target,
+      box: () => ({ x: e.g.x - GNOME_GRAB.w / 2, y: e.g.y - GNOME_GRAB.h, w: GNOME_GRAB.w, h: GNOME_GRAB.h }),
+      moved: (eng) => {
+        e.holder.x = e.g.x;
+        e.holder.y = e.g.y;
+        eng?.save?.();
+        if (eng) act(eng, `moved:${e.g.id}`);
+      },
+      pickUp: (eng) => pickUp(eng, e),
+    }));
+  },
+
   homeRoomShifted(room, dx, engine) {
     const moved = shiftGnomes(slice.placed, room, dx);
     if (!moved.length) return null;
@@ -477,6 +516,7 @@ export const gardenGnomeFeature = {
     engineRef = null;
     drawn.clear();
     drawnPlace = null;
+    drawnVisitPrint = '';
     lastPollAt = 0;
     lastAction = '';
     modal = null;

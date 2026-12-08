@@ -32,6 +32,10 @@
  *   droppedItems entry, which the site's Neighbours::stackRows reads; R50,
  *   G1224) count as "home": a stack the owner sets down or claims in
  *   Decoration Mode is seen, locked, by visitors there now.
+ * - Where the owner's Giant Icons and Garden Gnomes stand in the home (#1074:
+ *   moved in Decoration Mode or by a drag; Neighbours::iconRows and gnomeRows
+ *   read them from the save) counts as "home" too. An Icon's count is not in
+ *   it: that goes by home_icon_tell.
  *
  * Pure: no DOM, no engine. features/home-live-feature.js runs it.
  */
@@ -86,6 +90,18 @@ function stackLook(places) {
   return out;
 }
 
+/** #1074: where the owner's Giant Icons (their home places) and Garden Gnomes stand, as visitors read them. */
+function placedThingsLook(features) {
+  const icons = obj(obj(features['giant-icons'])?.placed) || {};
+  const gnomes = Array.isArray(obj(features['garden-gnome'])?.placed) ? features['garden-gnome'].placed : [];
+  const at = (r) => [Math.round(Number(r.x) || 0), Math.round(Number(r.y) || 0)];
+  return {
+    icons: Object.keys(icons).filter((k) => k.startsWith('home:') && Array.isArray(icons[k])).sort()
+      .flatMap((k) => icons[k].filter(obj).map((r) => [k, r.id, ...at(r)])),
+    gnomes: gnomes.filter(obj).map((g) => [g.id, g.place, ...at(g), g.facingLeft !== false]),
+  };
+}
+
 /**
  * The parts of a save visitors read, by kind (null: this save has no home to show). `stacks`: the
  * owner's own stacks by place (HOME_LIVE_STACK_PLACES), from the save's droppedItems entry.
@@ -127,6 +143,7 @@ export function homeLiveParts(save, stacks = null) {
       ...(obj(homes.apartment) ? { apartment: decorLook(homes.apartment) } : {}),
       tower: tower.built === true ? Object.fromEntries(TOWER_LOOK.filter((k) => k in tower).map((k) => [k, tower[k]])) : null,
       ...(stacks ? { stacks: stackLook(stacks) } : {}),
+      placed: placedThingsLook(features),
     },
     boxes: [decorContents(homes.decor), ...towerDecor.map(decorContents)],
   };

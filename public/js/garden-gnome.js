@@ -82,6 +82,8 @@ export function normalizePlaced(seed = {}) {
     place: String(seed?.place || '').slice(0, 40),
     x: Math.round(Number(seed?.x) || 0),
     y: Math.round(Number(seed?.y) || 0),
+    // #1074: the piece of furniture it stands on (a stack's `on`), so it moves with the piece.
+    ...(Number.isInteger(seed?.on) ? { on: seed.on } : {}),
   };
 }
 
