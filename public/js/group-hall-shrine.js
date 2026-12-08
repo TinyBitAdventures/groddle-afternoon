@@ -141,7 +141,7 @@ export const giantName = (id) => (id === 'ti' ? 'Tii' : HALL_SHRINE_GIANTS.inclu
 /** The emblem icon of a Giant (Tiny Speck's emblem_<giant>, CC0). */
 export const emblemIcon = (id) => `assets/sprites/icons/emblem_${id}.webp`;
 
-/** The shrine's own icon (Tiny Speck's invoking_shrine, CC0), for rows with no Giant's emblem. */
+/** The shrine's own icon (Tiny Speck's invoking shrine icon, CC0), for rows with no Giant's emblem. */
 export const SHRINE_ICON = 'assets/sprites/icons/invoking_shrine.webp';
 
 /** The perks group favor `favor` has unlocked, in order (ids). */

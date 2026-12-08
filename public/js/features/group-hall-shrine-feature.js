@@ -22,7 +22,7 @@
  * (js/hall-shrine-demo.js: none | vote | chosen | blessing | emblem | bonus | blessing2) and
  * &hallgiant=<giant>; &hallshrineautoplay=look|vote|open|bless|give opens or runs that. Canvas data:
  * hallShrine (the hall job here, else ''), hallShrineGiant, hallShrineFavor, hallShrinePerks,
- * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant).
+ * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant), hallShrineAutoplay (the step log's word).
  */
 
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=b273caf4';
@@ -35,6 +35,7 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
 
 export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
@@ -215,7 +216,7 @@ export function shrinePlace(engine, job, street) {
 }
 
 /** The Giant changed while you stand on the hall street: plan it again where you stand. */
-function replanIfGiantChanged(engine) {
+async function replanIfGiantChanged(engine) {
   const job = hallHere(engine);
   if (!job || !engine?.player) return;
   const giant = views.get(job)?.giant || '';
@@ -224,7 +225,11 @@ function replanIfGiantChanged(engine) {
   if (engine.busy?.()) return;
   planned = { tsid: engine.streetTsid, giant };
   last = `replanned:${giant}`;
-  engine.enter?.(engine.streetTsid, { spawnX: engine.player.x, spawnY: engine.player.y, useTransition: false, quiet: true });
+  // R46: a re-entry that failed has said so; plan again on the next look rather than keep a plan never drawn.
+  if ((await engine.enter?.(engine.streetTsid, { spawnX: engine.player.x, spawnY: engine.player.y, useTransition: false, quiet: true })) === false) {
+    planned = null;
+    last = 'replan:failed';
+  }
 }
 
 /** Is target the shrine of the hall street here (a member's group shrine)? */
@@ -508,12 +513,23 @@ function autoplay(engine) {
   if (!want || !job || !views.get(job)) return;
   autoplayed = true;
   const gid = (hallDemoGroups() || [])[0]?.id || 1;
-  setTimeout(() => {
+  // G971: the one step is logged only once the shrine's own `last` says it happened.
+  const log = autoplayLog([want]);
+  const done = {
+    look: () => last === 'look',
+    vote: () => last === 'vote:open',
+    open: () => last === 'opened',
+    bless: () => /^blessed:/.test(last),
+    give: () => /^gave:[1-9]/.test(last),
+  };
+  setTimeout(async () => {
     if (want === 'look') openLook(engine, job);
-    else if (want === 'vote') openVote(engine, job, gid);
-    else if (want === 'open') openVoteNow(engine, job, gid);
+    else if (want === 'vote') await openVote(engine, job, gid);
+    else if (want === 'open') await openVoteNow(engine, job, gid);
     else if (want === 'bless') askBlessing(engine, job);
     else if (want === 'give') gave(engine, views.get(job)?.giant, 120);
+    log.step(want, Boolean(done[want]?.()));
+    engine.setData?.('hallShrineAutoplay', log.finish('done'));
   }, 400);
 }
 
