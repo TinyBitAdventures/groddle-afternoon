@@ -15,7 +15,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3e4513b0';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=3fb3e9ca';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=45105181';
 import { quarterFeature } from '../public/js/features/quarter-feature.js?v=307fcb8c';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=357abb36';

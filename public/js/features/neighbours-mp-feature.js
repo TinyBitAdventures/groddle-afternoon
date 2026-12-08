@@ -119,7 +119,7 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d6
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=39230c5d';
+import { butlerApi } from './butler-feature.js?v=62244d7e';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=12ca7aab';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
 import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=45105181';
@@ -1462,13 +1462,16 @@ function createSession(engine, client) {
 
   butlerApi.setParcelHook?.({
     owns: isSiteParcel,
-    /** giveStack: the site moves a package into my ledger first; true when the pack should get it. */
+    /**
+     * giveStack: the site moves a package into my ledger first; its credit (the receipt) when the pack
+     * may get it, else false. #1086: the Butler takes the receipt when it hands the stack over, in the
+     * same turn as the pack changes: a receipt taken here was written before the stack came in.
+     */
     async take(eng, id) {
       try {
         const a = await account.takeParcel(id);
         if (!a?.item || !a.credit) return false;
-        // Once per credit (the trade slice remembers it, so the ledger counts it once).
-        return eng.query?.('ledgerReceipt', String(a.credit), eng) !== false;
+        return String(a.credit);
       } catch (err) {
         notice(err?.message || T.failed, 3600);
         return false;
@@ -1547,9 +1550,9 @@ function createSession(engine, client) {
       }
       if (!a) return { ok: false, text: T.failed };
       if (!a.ok) return { ok: false, text: a.text };
-      const applied = eng.query?.('ledgerReceipt', a.op, eng) !== false;
       publishStock({ gift: a.gift ? { classTsid: a.gift.c, count: a.gift.n } : null, visitors: butlerApi.mpState?.(eng)?.visitors });
-      return { ok: true, applied, got: a.got, gift: a.gift };
+      // #1086: the receipt (a.op) is taken by the Butler as the pack changes (butler-feature giveThroughSite).
+      return { ok: true, op: a.op, got: a.got, gift: a.gift };
     },
   });
 

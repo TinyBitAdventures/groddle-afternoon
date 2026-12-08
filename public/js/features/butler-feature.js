@@ -1538,7 +1538,13 @@ function handOver(engine) {
   };
   const giveStack = (float) => {
     if (!taken) return hand(float);
-    taken.then((ok) => { if (ok) hand(float); else give = null; }, () => { give = null; });
+    // #1086: the credit's receipt is taken here, as the stack comes into the pack: once per credit (the
+    // trade slice remembers it), and never written before the pack holds it (a write that listed it with
+    // the stack still out read as a loss, then the stack as a new gain past the day's cap).
+    taken.then((credit) => {
+      if (credit === true || (typeof credit === 'string' && credit && engine.query?.('ledgerReceipt', credit, engine) !== false)) hand(float);
+      else give = null;
+    }, () => { give = null; });
     return undefined;
   };
   line(engine, out.kind === 'package' ? 'package' : 'message', out.text, 'Thanks!', () => {
@@ -1858,7 +1864,8 @@ function giveThroughSite(engine, cls, n, keep, pick = null, wire = {}, ds = null
       say(engine, a?.text || BUTLER_STRINGS.visitorGiftNo, 3000);
       return;
     }
-    if (a.applied) {
+    // #1086: the receipt goes with the pack's change, in this turn (a write between them read the stack as kept).
+    if (engine.query?.('ledgerReceipt', a.op, engine) !== false) {
       if (engine.toolState && markLeaving(engine, cls, pick, n)) takeCopies(engine.toolState, cls, pick, n);
       else if (ds) takeDragged(engine, ds, n);
       removeItem(engine.inv, cls, Math.min(n, countItem(engine.inv, cls)));
