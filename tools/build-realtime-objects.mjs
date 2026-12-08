@@ -119,7 +119,7 @@ import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups 
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=e1a110d6';
 import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=0db57266';
-import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=19130d8e';
+import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=a46f94e8';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=71f3d8f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

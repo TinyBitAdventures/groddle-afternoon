@@ -80,7 +80,7 @@ export const EXTRAS_TEXT = Object.freeze({
   withdrawTitle: 'Take currants out of the bank',
   why: 'What for?',
   whyHint: 'Members see this in the ledger.',
-  onlyLeads: 'Only the founder and officers can take currants out.',
+  onlyLeads: 'Only the administrator and officers can take currants out.',
   ledger: 'Ledger',
   ledgerEmpty: 'Nothing in or out yet.',
   line: (l) => (l.kind === 'deposit'

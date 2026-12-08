@@ -10,8 +10,8 @@
  * &hallrole=member shows what a member who is not a lead sees (no withdrawing, no crest picker).
  */
 
-import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, setHallDemoTakings } from './hall-demo.js?v=3dd06a5e';
-import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=b5c7b256';
+import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, setHallDemoTakings } from './hall-demo.js?v=2cbf8d75';
+import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=8c14a981';
 
 const ME = Object.freeze({ id: 1, name: 'You' });
 const NAMES = Object.freeze({ 1: 'You', 2: 'Mabbie Grendel', 3: 'Tinker Pot', 4: 'Ollo Fennel' });
@@ -104,7 +104,7 @@ export function hallExtrasDemoSite({ catalog = {}, recipes = {} } = {}) {
         crest: w.crest ? { ...w.crest } : null,
         bank: member ? { balance: w.balance, mayWithdraw: lead(), log: clone(w.log) } : null,
         pool: member ? poolView(cat()) : null,
-        card: member ? { id: ME.id, name: ME.name, title: w.role === 'admin' ? 'Founder' : w.role === 'officer' ? 'Officer' : 'Member', role: w.role, since: w.since } : null,
+        card: member ? { id: ME.id, name: ME.name, title: w.role === 'admin' ? 'Administrator' : w.role === 'officer' ? 'Officer' : 'Member', role: w.role, since: w.since } : null,
         rule: POOL_RULE,
       };
     },
@@ -123,7 +123,7 @@ export function hallExtrasDemoSite({ catalog = {}, recipes = {} } = {}) {
     async withdraw(_gid, { op, n, why }) {
       const w = W();
       const k = Number(n);
-      if (!lead()) return refused('lead', 'Only the founder and officers can take currants out.');
+      if (!lead()) return refused('lead', 'Only the administrator and officers can take currants out.');
       if (!Number.isInteger(k) || k <= 0) return refused('amount', 'Take out a whole number of currants.');
       const reason = cleanWhy(why);
       if (!reason) return refused('why', 'Say what the currants are for: every member sees it.');
@@ -192,12 +192,12 @@ export function hallExtrasDemoSite({ catalog = {}, recipes = {} } = {}) {
       return { status: 'settled', op, machine, recipe, qty: q, made, shares: w.mode === 'split' ? shares : [], mode: w.mode, gave: {}, got: {}, currants: 0 };
     },
     async mode(_gid, mode) {
-      if (!lead()) throw Object.assign(new Error("Only the group's founder and officers choose where batches go."), { status: 403 });
+      if (!lead()) throw Object.assign(new Error("Only the group's administrator and officers choose where batches go."), { status: 403 });
       W().mode = mode === 'cabinet' ? 'cabinet' : 'split';
       return { mode: W().mode };
     },
     async crest(_gid, body) {
-      if (!lead()) throw Object.assign(new Error("Only the group's founder and officers choose its crest."), { status: 403 });
+      if (!lead()) throw Object.assign(new Error("Only the group's administrator and officers choose its crest."), { status: 403 });
       const c = normalizeCrest(body);
       W().crest = c;
       return { crest: c };

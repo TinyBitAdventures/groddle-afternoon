@@ -40,8 +40,8 @@ import {
   signpostCandidates,
 } from '../public/js/home-street-mp.js?v=63a8262b';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../public/js/note-pole-art.js?v=2689e40e';
-import { isSharedJob } from '../public/js/street-jobs-mp.js?v=96177f77';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=8a1efc0a';
+import { isSharedJob } from '../public/js/street-jobs-mp.js?v=fa99a2b9';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=2a0a65d9';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

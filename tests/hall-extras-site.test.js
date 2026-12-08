@@ -17,7 +17,7 @@ import { randomBytes } from 'node:crypto';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, POOL_RULE } from '../public/js/hall-extras.js?v=b5c7b256';
+import { CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, POOL_RULE } from '../public/js/hall-extras.js?v=8c14a981';
 
 function mysql() {
   const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
@@ -238,7 +238,7 @@ describe('hallident: the bank, the hopper and the crest (throwaway database)', {
   });
 
   it('the ID card: the charter wall\'s title, else the role; member since', () => {
-    assert.equal(r.cards.ada.title, 'Founder');
+    assert.equal(r.cards.ada.title, 'Administrator');
     assert.equal(r.cards.bea.title, 'Head Gardener');
     assert.equal(r.cards.cy.title, 'Officer');
     assert.match(r.cards.bea.since, /^\d{4}-\d\d-\d\dT/);

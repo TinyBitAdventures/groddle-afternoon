@@ -25,9 +25,9 @@ import {
   hallDemoSite,
   hallLive,
   setHallDemo,
-} from '../public/js/hall-demo.js?v=3dd06a5e';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=96177f77';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=19130d8e';
+} from '../public/js/hall-demo.js?v=2cbf8d75';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=fa99a2b9';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=a46f94e8';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
 
@@ -101,8 +101,8 @@ describe('the stand-ins', () => {
     assert.equal((await site.upgrade(1, 'garden')).status, 'started');
     setHallDemo('?halldemo=built&hallrole=member');
     const member = hallDemoSite();
-    await assert.rejects(member.open(1), /founder and officers/);
-    await assert.rejects(member.upgrade(1, 'garden'), /founder and officers/);
+    await assert.rejects(member.open(1), /administrator and officers/);
+    await assert.rejects(member.upgrade(1, 'garden'), /administrator and officers/);
   });
 
   it('the realtime stand-in moves the cabinet and sells from the shop', async () => {

@@ -268,7 +268,7 @@ export const HALL_TEXT = Object.freeze({
   // Decorating (ours).
   decorate: 'Decorate',
   decorateTitle: 'Decorate the hall',
-  decorateNot: 'The group\'s founder and officers choose who decorates the hall.',
+  decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',
   decorateNone: 'No furniture in your pack. Take some out of your house\'s Furniture tab first.',

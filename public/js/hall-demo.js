@@ -218,12 +218,12 @@ export function hallDemoSite() {
       return { status: 'saved', rev: w.rev, decor: clone(w.decor), gave: change.gave, got: {} };
     },
     async open() {
-      if (!lead()) throw refuse("Only the group's founder and officers can open the hall.");
+      if (!lead()) throw refuse("Only the group's administrator and officers can open the hall.");
       W().openUntil = Date.now() + 60 * 60000;
       return { open: { until: W().openUntil }, announced: true };
     },
     async close() {
-      if (!lead()) throw refuse("Only the group's founder and officers can open the hall.");
+      if (!lead()) throw refuse("Only the group's administrator and officers can open the hall.");
       W().openUntil = 0;
       return { open: null };
     },
@@ -274,7 +274,7 @@ export function hallDemoSite() {
       return { uid: b.uid, pays: b.pays };
     },
     async upgrade(_gid, key) {
-      if (!lead()) throw refuse("Only the group's founder and officers start the hall's projects.");
+      if (!lead()) throw refuse("Only the group's administrator and officers start the hall's projects.");
       W().started[key] = true;
       return { status: 'started', key };
     },

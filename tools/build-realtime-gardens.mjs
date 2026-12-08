@@ -40,7 +40,7 @@ import { GARDEN_POTIONS, POTION_USES } from '../public/js/master-garden.js?v=98f
 import { placementRequests } from './build-realtime-objects.mjs';
 import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=509fa9c5';
 import { hallStreetEcology } from '../public/js/group-hall-street.js?v=0db57266';
-import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=19130d8e';
+import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=a46f94e8';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

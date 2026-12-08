@@ -14,7 +14,7 @@
 import { phaseBaseCost } from './street-jobs.js?v=e1a110d6';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=2b09fa25';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=19130d8e';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=a46f94e8';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;
@@ -268,7 +268,7 @@ export function rowFromServer(row, offset = 0) {
     me: row?.me && typeof row.me === 'object' ? { position: whole(row.me.position), cost: whole(row.me.cost) } : null,
     count: whole(row?.count),
     ...(row?.hall ? { hall: hallFromServer(row.hall, offset) } : {}),
-    // A hall upgrade (projects.go kind hallup): started by the group's founder or an officer (stage 1, Austin 2026-12-07).
+    // A hall upgrade (projects.go kind hallup): started by the group's administrator or an officer (stage 1, Austin 2026-12-07).
     ...(typeof row?.begun === 'boolean' ? { begun: row.begun } : {}),
   };
 }

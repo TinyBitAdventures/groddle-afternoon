@@ -58,7 +58,7 @@ export const HALL_UPGRADES = Object.freeze([
  * the project takes nothing. Words ours.
  */
 export const HALL_UPGRADE_TEXT = Object.freeze({
-  locked: "Your group's founder or an officer starts the hall's next project.",
+  locked: "Your group's administrator or an officer starts the hall's next project.",
   start: 'Start this project',
   starting: 'Starting...',
   started: 'Started! Every member can put things in now.',
