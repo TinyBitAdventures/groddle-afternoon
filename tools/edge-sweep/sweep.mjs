@@ -30,7 +30,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { edgeDefects, endClipX, knownFor, scoreEdge, slabScore } from './score.mjs';
+import { edgeDefects, endClipX, knownFor, scoreEdge, slabDefect, slabScore } from './score.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const GAME = resolve(String(process.argv.find((a) => a.startsWith('--game='))?.slice(7) || ROOT));
@@ -427,6 +427,14 @@ try {
           const vh = screen.viewport.height;
           const clipX = endClipX(res, vw);
           await tab.screenshot({ path: join(out, 'ends', `${st.tsid}.jpg`), type: 'jpeg', quality: 70, scale: 'css', clip: { x: clipX, y: 0, width: vw - clipX, height: vh } });
+          // SLAB REVIEW (lane ext10): a slab's end also as it shows without the backstop, the same crop, so
+          // the eye can tell a block that reads as the ground's own shade from one that stands out.
+          if (backPng && slabDefect(res.slab)) {
+            const dpr = screen.deviceScaleFactor || 1;
+            try {
+              execFileSync('magick', ['png:-', '-crop', `${Math.round((vw - clipX) * dpr)}x${Math.round(vh * dpr)}+${Math.round(clipX * dpr)}+0`, '+repage', '-resize', `${vw - clipX}x${vh}!`, '-quality', '70', join(out, 'ends', `${st.tsid}.noback.jpg`)], { input: Buffer.from(backPng, 'base64') });
+            } catch { /* the picture is a review aid only */ }
+          }
           // The end's picture as scored (no avatar), then the avatar back.
           if (noAvatar) await tab.evaluate(() => window.edgeSweepNoAvatar(false));
           scores[st.tsid] = { label: st.label, hub: st.hub, ...res, ...(noAvatar ? { noAvatar: true } : {}) };
