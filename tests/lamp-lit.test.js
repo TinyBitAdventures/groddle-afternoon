@@ -156,7 +156,9 @@ describe('#1060: placed lamps show lit', () => {
     assert.deepEqual(users, ['js/home-decor.js', 'js/lamp-lit.js']);
     assert.doesNotMatch(read('js/home-decor.js').replace(/art\??\.lit\??\.scale/g, ''), /\bart\??\.lit\b/, 'home-decor reads only the scale');
     for (const cls of ['furniture_floorlamp', 'furniture_ceilinglamp', 'furniture_walllamp', 'furniture_tablelamp']) {
-      assert.doesNotMatch(read(`encyclopedia/items/${cls}/index.html`), /-lit@3x/);
+      // #1060 (encyclo): the page's picture stays unlit; the lit frame is only its preview's data-lit, shown on hover.
+      const page = read(`encyclopedia/items/${cls}/index.html`);
+      assert.doesNotMatch(page.replace(/ data-lit="[^"]+"/g, ''), /-lit@3x/);
     }
   });
 });
