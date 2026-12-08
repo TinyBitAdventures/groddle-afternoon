@@ -26,8 +26,8 @@
 
 import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=b43b84de';
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
-import { normalizeVisitGnomes } from './garden-gnome.js?v=dcd57b38';
-import { normalizeVisitIcons } from './giant-icons.js?v=98a4036a';
+import { normalizeVisitGnomes } from './garden-gnome.js?v=eac010b1';
+import { normalizeVisitIcons } from './giant-icons.js?v=71207015';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=1afcbf0c';
 import { housePlace, isHousePlace } from './home-floors.js?v=ec72b6b6';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=3adcb3dc';

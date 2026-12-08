@@ -96,7 +96,7 @@ import {
   titheIcon,
   titheMessage,
   useEmblem,
-} from '../giant-icons.js?v=98a4036a';
+} from '../giant-icons.js?v=71207015';
 import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround } from '../ground-stacks.js?v=22792362';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { playSheetOverlay } from '../overlay-art.js?v=c73237b5';
@@ -106,19 +106,21 @@ import { CONVERSATION_RULES, adoptLegacyTalks, conversationRecord, hasCompleted,
 import { TELLERS } from '../conversations-data.js?v=f11b7e02';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { publicStreet } from '../shared-street.js?v=dce5694b';
-import { insideProof, readVisitScene } from '../neighbours-mp.js?v=babb1838';
+import { insideProof, readVisitScene } from '../neighbours-mp.js?v=e068c826';
 import { isHousePlace } from '../home-floors.js?v=ec72b6b6';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=696c5dfa';
-import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=dcd57b38';
-import { homesFeature } from './homes-feature.js?v=7b10449a';
+import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=eac010b1';
+import { homesFeature } from './homes-feature.js?v=6f779dac';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 
 export const ICONS_FEATURE_ID = 'giant-icons';
 const WORLD_ART = (iconClass) => `assets/sprites/giant-icons/${iconClass}.webp`;
 const COLLIDE_W = 150; // apiSetHitBox(300, 250) is centred on the icon
 const COLLIDE_H = 250;
+/** #1074: how far over your feet Place lets an Icon down in a home room, so a low table under it catches it. */
+export const PLACE_HAND_UP = 60;
 
 let state = createIconState();
 let last = '';
@@ -134,6 +136,9 @@ let offerCollisions = 0;
 /** #697: the home place whose Icons are drawn now (home:<place>, or visit:<owner>:<place>), or null. */
 let drawnHome = null;
 let homePollAt = 0;
+/** #1074: where the Icons drawn on a visit stood when drawn (visitRowsPrint), '' otherwise. */
+let drawnVisitPrint = '';
+const visitRowsPrint = (rows) => rows.map((r) => `${r.id}@${r.x},${r.y}`).join(';');
 let groundPollAt = 0;
 /** Shared Icon stacks already asked for (claimSharedStack), by id: each is asked once a load. */
 let groundClaimed = new Set();
@@ -480,10 +485,15 @@ function runIconVerb(giant, verbId, engine, ref = { giant }) {
     const refused = placeRefusal(engine);
     if (refused) return say(engine, refused, false), true;
     const p = engine.player;
-    const x = (p?.x || 0) + 70 * (p?.scale?.x < 0 ? -1 : 1);
-    const y = landingY(engine.platforms, x, (p?.y || engine.groundY) - 40) ?? p?.y ?? engine.groundY;
+    const ahead = (p?.x || 0) + 70 * (p?.scale?.x < 0 ? -1 : 1);
+    const feet = p?.y || engine.groundY;
+    // #1074: in a room of your home it rests where a stack let down from your hands would: on the
+    // table or shelf under that spot (takeable_drop falls to the first item plat), else the floor.
+    const rest = homePlace(engine) ? engine.query?.('homeRestSpot', ahead, feet - PLACE_HAND_UP, engine) : null;
+    const x = rest ? rest.x : ahead;
+    const y = rest ? rest.y : landingY(engine.platforms, x, feet - 40) ?? p?.y ?? engine.groundY;
     const key = placeKey(engine);
-    const res = placeIcon(state, engine.inv, giant, key, x, y, { me: meId(engine) });
+    const res = placeIcon(state, engine.inv, giant, key, x, y, { me: meId(engine), on: rest?.on ?? null });
     if (!res.ok) return say(engine, res.msg, false), true;
     if (!isHomePlaceKey(key) || key === drawnHome) spawnIcon(engine, res.row, { key });
     engine.playSound?.('ITEM_DROP', { volume: 0.5 });
@@ -619,6 +629,15 @@ function redrawHome(engine, here) {
     for (const row of here.rows) spawnIcon(engine, row, { key: here.key, visit: here.own ? null : { owner: here.owner, name: here.name } });
   }
   publish(engine);
+}
+
+/** Pick up (canPickup: its owner, the verb or a drag onto the pack, #1074). */
+function pickUpView(engine, v) {
+  const res = pickUpIcon(state, engine.inv, v.key, v.row.id, { me: meId(engine) });
+  if (res.ok) dropView(engine, v);
+  say(engine, res.msg, res.ok);
+  engine.save?.();
+  return true;
 }
 
 /** A placed Icon's adoration ref: yours by id, or (a visit) the owner's row as it was shown, never changed here. */
@@ -903,7 +922,12 @@ export const giantIconsFeature = {
       homePollAt = now;
       const here = homeShown(engine);
       if (here) demoSetup(engine);
-      if ((here?.key || null) !== drawnHome) redrawHome(engine, here);
+      // #1074: on a visit, the owner moving an Icon (a home refresh brings the new list) draws it again.
+      const seen = here && !here.own ? visitRowsPrint(here.rows) : '';
+      if ((here?.key || null) !== drawnHome || seen !== drawnVisitPrint) {
+        drawnVisitPrint = seen;
+        redrawHome(engine, here);
+      }
     }
     // #867: Icon stacks that reach the ground here later (a shared one claimed into the save) turn too.
     if (engine.started !== false && now - groundPollAt >= 1000) {
@@ -991,11 +1015,7 @@ export const giantIconsFeature = {
     if (!v) return false;
     if (verbId === 'pickup') {
       if (v.visit) return false;
-      const res = pickUpIcon(state, engine.inv, v.key, v.row.id, { me: meId(engine) });
-      if (res.ok) dropView(engine, v);
-      say(engine, res.msg, res.ok);
-      engine.save?.();
-      return true;
+      return pickUpView(engine, v);
     }
     if ((verbId === 'tithe' || (ICON_VERBS[verbId] && v.home)) && sharedAt(engine, v)) {
       sharedVerb(engine, v, verbId);
@@ -1020,6 +1040,40 @@ export const giantIconsFeature = {
    * grew to the left, or the back yard did): your Icons there move with the house, as a Garden
    * Gnome does. homes-feature saves after asking. Null so every feature hears it.
    */
+  /**
+   * #1074 (homes-feature placedThings): your own Icons in the room on show, for Decoration Mode and a
+   * press-and-drag to move (Glitch: a placed Icon was a pickupable stack, HandOfDecorator.as 551, 1259).
+   * homes-feature changes only the row's x, y and `on`; the Icon stays this feature's row (#867).
+   */
+  homePlacedThings(engine) {
+    if (!drawnHome || !isHomePlaceKey(drawnHome) || drawnHome !== homeShown(engine)?.key) return null;
+    return views.filter((v) => !v.visit && v.key === drawnHome && v.sprite && !v.sprite.destroyed).map((v) => {
+      const def = GIANT_ICON_DATA[v.row.giant];
+      return {
+        featureId: ICONS_FEATURE_ID,
+        id: v.row.id,
+        label: def.label,
+        classTsid: def.iconClass,
+        row: v.row,
+        target: v.target,
+        box: () => {
+          const w = v.sprite.width > 20 ? v.sprite.width : v.sprite._worldHitW || 90;
+          const h = v.sprite.height > 20 ? v.sprite.height : v.sprite._worldHitH || 110;
+          return { x: v.row.x - w / 2, y: v.row.y - h, w, h };
+        },
+        moved: (eng) => {
+          v.sprite.x = v.row.x;
+          v.baseY = v.row.y + 2;
+          v.sprite.y = v.baseY;
+          last = `moved ${v.row.id} to ${v.row.x},${v.row.y}${v.row.on != null ? ` on ${v.row.on}` : ''}`;
+          eng?.save?.();
+          if (eng) publish(eng);
+        },
+        pickUp: (eng) => pickUpView(eng, v),
+      };
+    });
+  },
+
   homeRoomShifted(room, dx, engine) {
     const moved = shiftHomeIcons(state, room, dx);
     for (const v of views) if (!v.visit && moved.includes(v.row) && v.sprite && !v.sprite.destroyed) v.sprite.x = v.row.x;
@@ -1061,6 +1115,7 @@ export const giantIconsFeature = {
     autoplayTalkUntil = 0;
     offerCollisions = 0;
     drawnHome = null;
+    drawnVisitPrint = '';
     homePollAt = 0;
     net = null;
   },

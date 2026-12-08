@@ -255,7 +255,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=29cde186';
+import { projectApi } from './street-jobs-feature.js?v=1668eee4';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=12ca7aab';
@@ -6627,6 +6627,12 @@ function placeAtPointer(engine, at) {
         // Saved and redrawn now (SEATSELECT): settleRoomStacks finds them already on the piece and
         // moves nothing, so before this they stayed where they were drawn until the room reloaded.
         if (carried) engine.droppedItemsChanged?.();
+        // #1074: an Icon or a Garden Gnome on it goes too.
+        for (const t of dx ? placedThings(engine) : []) {
+          if (t.row.on !== placing.moveId) continue;
+          t.row.x += dx;
+          t.moved(engine);
+        }
       }
       selected = { kind: 'furniture', id: placing.moveId };
       if (result.ok && isDoor) setTimeout(() => engine.refreshHomeScene?.(), 0);
@@ -6962,6 +6968,8 @@ let heldFast = false;
 
 /** Stop carrying anything (Esc, or a drop that went nowhere). */
 function cancelCarry(engine) {
+  // #1074: a thing carried (an Icon, a Garden Gnome) stays where it was.
+  if (drag?.source === 'thing') endThingDrag(engine, null, true);
   const wasMove = placing?.moveId;
   placing = null;
   drag = null;
@@ -7891,9 +7899,116 @@ function stackAt(engine, p) {
   return null;
 }
 
+// --- #1074: things a feature set down in your own room (a Giant Icon, a Garden Gnome): one hook
+// (features' homePlacedThings) so Decoration Mode and a press-and-drag outside it move them as stacks.
+// Glitch kept both as pickupable stacks in the location (icon_*.js and npc_garden_gnome.js
+// keys_in_location p: pickup, Item.as 417), so HandOfDecorator.as dragged them like any stack, in
+// Decoration Mode (startWithItemFromLocation 1250-1323) and out of it (locDragStartHandler 551-558),
+// onto the plat under the pointer, furniture tops included (956-967). Each stays its feature's row
+// (#867: an Icon never turns back into a stack that could be lost or doubled); only x, y and `on`
+// (the piece it rests on, as a stack's) change here, and the feature saves. The owner's save is what
+// visitors read (Neighbours::iconRows, gnomeRows; js/home-live.js tells them it changed).
+
+/**
+ * The things set down in the room on show, your own only: { featureId, id, label, classTsid, row
+ * (the feature's live record: world x, y, on), target, box() (world px), moved(engine), pickUp?(engine) }.
+ */
+function placedThings(engine) {
+  if (!scene || scene.room !== 'interior' || typeof engine?.collect !== 'function') return [];
+  return engine.collect('homePlacedThings', engine).filter((t) => t?.row && t.id && typeof t.moved === 'function' && typeof t.box === 'function');
+}
+
+const thingKey = (t) => `${t.featureId}:${t.id}`;
+
+function findThing(engine, key) {
+  return placedThings(engine).find((t) => thingKey(t) === key) || null;
+}
+
+/** The thing under a world point (the last listed first), or null. */
+function thingAt(engine, p) {
+  const list = placedThings(engine);
+  for (let i = list.length - 1; i >= 0; i -= 1) {
+    const b = list[i].box();
+    if (b && p.x >= b.x - 4 && p.x <= b.x + b.w + 4 && p.y >= b.y - 4 && p.y <= b.y + b.h + 4) return list[i];
+  }
+  return null;
+}
+
+/** Set a thing down where `p` (room px) lands: the same surfaces a stack takes (stackSpotAt). */
+function moveThing(engine, key, p) {
+  const t = findThing(engine, key);
+  if (!t) return { ok: false, reason: 'gone' };
+  const target = stackSpotAt(p);
+  t.row.x = Math.round(target.x + roomX0());
+  t.row.y = Math.round(target.y);
+  if (target.on != null) t.row.on = target.on;
+  else delete t.row.on;
+  t.moved(engine);
+  engine.playSound?.('ITEM_DROP', { volume: 0.45 });
+  engine.setData('homeThingLast', `moved:${key}:${target.on ?? 'floor'}`);
+  return { ok: true, target };
+}
+
+/**
+ * #1074: where something let down at world (x, y) in this room comes to rest, as a stack would (the
+ * plat under it, a table top or shelf included; else the floor or the yard's ground): { x, y, on } in
+ * world px, or null outside a room (the caller keeps its own rule there).
+ */
+function restSpotAt(x, y) {
+  if (!scene || scene.room !== 'interior' || !Number.isFinite(Number(x)) || !Number.isFinite(Number(y))) return null;
+  const t = stackSpotAt({ x: Number(x) - roomX0(), y: Number(y) });
+  return { x: Math.round(t.x + roomX0()), y: Math.round(t.y), on: t.on ?? null };
+}
+
+/** The things set on a piece rest on it as it stands now; a piece gone, they fall (settleStacks). */
+function settlePlacedThings(engine) {
+  const things = placedThings(engine);
+  if (!things.length) return 0;
+  const was = things.map((t) => `${t.row.x},${t.row.y},${t.row.on ?? ''}`);
+  settleStacks(decor, things.map((t) => t.row), roomX0());
+  let moved = 0;
+  things.forEach((t, i) => {
+    if (`${t.row.x},${t.row.y},${t.row.on ?? ''}` === was[i]) return;
+    if (t.row.on == null) delete t.row.on;
+    moved += 1;
+    t.moved(engine);
+  });
+  return moved;
+}
+
+/** A thing dragged: the marker shows where it will rest, or the pack lights up (its Pick up). */
+function moveThingDrag(engine, e) {
+  lastClient = { x: e.clientX, y: e.clientY };
+  const t = findThing(engine, drag.id);
+  const toPack = Boolean(t?.pickUp) && overPack(e.clientX, e.clientY);
+  drag.over = toPack ? 'tray' : overCanvas(e) ? 'room' : null;
+  document.getElementById('pack-bar')?.classList.toggle('is-drop-target', toPack);
+  const target = drag.over === 'room' && t ? stackSpotAt(toRoom(worldPoint(engine, e))) : null;
+  drawPackMarker(engine, target, t ? { classTsid: t.classTsid, count: 1 } : null);
+  engine.setData('homeDrag', `thing:${drag.id}:${drag.over || ''}`);
+}
+
+function endThingDrag(engine, e, cancelled) {
+  const was = drag;
+  drag = null;
+  lastClient = null;
+  edgeSince = 0;
+  drawPackMarker(engine, null);
+  document.getElementById('pack-bar')?.classList.remove('is-drop-target');
+  engine.setData('homeDrag', '');
+  if (cancelled || !was) return null;
+  const t = findThing(engine, was.id);
+  if (!t) return null;
+  if (t.pickUp && overPack(e.clientX, e.clientY)) return t.pickUp(engine);
+  if (!overCanvas(e)) return null;
+  return moveThing(engine, was.id, toRoom(worldPoint(engine, e)));
+}
+
 /** Every stack in the room rests on what holds it now (js/home-decor.js settleStacks). */
 function settleRoomStacks(engine) {
-  if (!scene?.furnitureLayer || scene.room !== 'interior' || !ownGroundState(engine)) return 0;
+  if (!scene?.furnitureLayer || scene.room !== 'interior') return 0;
+  settlePlacedThings(engine);
+  if (!ownGroundState(engine)) return 0;
   const rows = roomStackRows(engine);
   // R57: what is on a piece rests on it as it stands now; everything else settles onto the floor under it.
   const moved = settleStacks(decor, rows, roomX0()) + settleStacksOntoFloor(rows, scene.background?.platformsScreen, decor, roomX0());
@@ -8378,9 +8493,12 @@ function bindPointer(engine) {
   root.addEventListener('pointermove', (e) => {
     if (!mode && scene && e.pointerType === 'mouse' && isCanvas(e) && !press) {
       // HandOfDecorator updateHighlightedLISView: a piece you could lift glows under the cursor.
-      const item = looseRoom(engine) ? looseItemAt(engine, worldPoint(engine, e)) : null;
+      const loose = looseRoom(engine);
+      const at = loose ? worldPoint(engine, e) : null;
+      const thing = loose ? thingAt(engine, at) : null;
+      const item = loose && !thing ? looseItemAt(engine, at) : null;
       setHover(engine, item?.id ?? null);
-      if (e.target.style) e.target.style.cursor = item ? 'grab' : '';
+      if (e.target.style) e.target.style.cursor = item || thing ? 'grab' : '';
       if (item && !looseHintShown) {
         looseHintShown = true;
         engine.toast(LOOSE_HINT, 4200);
@@ -8445,10 +8563,24 @@ function bindPointer(engine) {
         if (mode || placing || upgradePickerOpen() || engine.questDialogueOpen?.()) return endLoosePress();
         clearTimeout(press.timer);
         clearTimeout(press.menuTimer);
-        if (targetIsPiece(engine.interactionTarget?.(), { id: press.id })) engine.closeVerbMenu?.();
+        if (press.kind === 'thing') {
+          const t = findThing(engine, press.id);
+          if (t?.target && engine.interactionTarget?.() === t.target) engine.closeVerbMenu?.();
+        } else if (targetIsPiece(engine.interactionTarget?.(), { id: press.id })) engine.closeVerbMenu?.();
       }
       // HandOfDecorator locDragStart: a placed piece pressed and moved is carried.
       press.dragging = true;
+      if (press.kind === 'thing') {
+        if (!findThing(engine, press.id)) {
+          press = null;
+          return;
+        }
+        drag = { source: 'thing', id: press.id, over: 'room', ...(press.loose ? { loose: true } : {}) };
+        setHover(engine, null);
+        syncFloating(engine, true);
+        moveThingDrag(engine, e);
+        return;
+      }
       if (press.kind === 'stack') {
         drag = { source: 'stack', id: press.id, over: 'room' };
         setHover(engine, null);
@@ -8467,6 +8599,7 @@ function bindPointer(engine) {
       setHover(engine, null);
     }
     if (drag?.source === 'stack') moveStackDrag(engine, e);
+    else if (drag?.source === 'thing') moveThingDrag(engine, e);
     else moveDrag(engine, e);
   };
   const endLoosePress = () => {
@@ -8495,6 +8628,11 @@ function bindPointer(engine) {
       endStackDrag(engine, e, e.type === 'pointercancel');
       return;
     }
+    if (drag.source === 'thing') {
+      endThingDrag(engine, e, e.type === 'pointercancel');
+      publish(engine);
+      return;
+    }
     endDrag(engine, e, { cancelled: e.type === 'pointercancel', overTray: Boolean(ui?.builder?.trayHit(e.clientX, e.clientY)) });
   };
   // RIGHTCLICK (Austin 2026-11-03, audit item 6): in Decorate and Cultivate a right-click on the room
@@ -8518,6 +8656,20 @@ function bindPointer(engine) {
     if (!mode && scene && isCanvas(e) && e.button === 0 && !(e.pointerType === 'mouse' && e.ctrlKey) && looseRoom(engine)) {
       // G369: nothing stops here, so the click still goes on to game.js as ever.
       const p = worldPoint(engine, e);
+      // #1074: an Icon or a Garden Gnome you set down lifts as a piece does (its menu still opens on the press).
+      const thing = thingAt(engine, p);
+      if (thing) {
+        pointer = { ...p, inside: true };
+        press = { kind: 'thing', id: thingKey(thing), x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false, loose: true, touch: e.pointerType !== 'mouse' };
+        if (press.touch) {
+          const mine = press;
+          mine.timer = setTimeout(() => { mine.held = true; }, LOOSE_HOLD_MS);
+        }
+        window.addEventListener('pointermove', onPressMove, true);
+        window.addEventListener('pointerup', onPressUp, true);
+        window.addEventListener('pointercancel', onPressUp, true);
+        return;
+      }
       const item = looseItemAt(engine, p);
       if (!item) return;
       pointer = { ...p, inside: true };
@@ -8571,6 +8723,23 @@ function bindPointer(engine) {
       stackCarry = null;
       drawPackMarker(engine, null);
       moveStack(engine, id, toRoom(p));
+      publish(engine);
+      return;
+    }
+    // #1074: a thing you set down (an Icon, a Garden Gnome) is in front of the piece it rests on.
+    const thing = mode === 'decorate' ? thingAt(engine, p) : null;
+    if (thing) {
+      setHover(engine, null);
+      selected = null;
+      drawStackSelection(engine);
+      renderFurniture(engine);
+      renderBar(engine);
+      if (e.button === 0) {
+        press = { kind: 'thing', id: thingKey(thing), x: e.clientX, y: e.clientY, pointerId: e.pointerId, dragging: false };
+        window.addEventListener('pointermove', onPressMove, true);
+        window.addEventListener('pointerup', onPressUp, true);
+        window.addEventListener('pointercancel', onPressUp, true);
+      }
       publish(engine);
       return;
     }
@@ -9367,6 +9536,12 @@ function demoSetup(engine) {
         return res.item?.id ?? null;
       },
       mode: () => mode,
+      // #1074: a world point in client px; the Icons and Garden Gnomes set down in this room, each with its middle in client px.
+      client: (x, y) => clientPoint(engine, x, y),
+      things: () => placedThings(engine).map((t) => {
+        const b = t.box();
+        return { key: thingKey(t), x: t.row.x, y: t.row.y, on: t.row.on ?? null, point: clientPoint(engine, b.x + b.w / 2, b.y + b.h / 2) };
+      }),
       selected: () => selected,
       // QA (#1017): `n` of a class into furniture storage or the pack, and a trophy case's slots (classes, or null).
       store: (classTsid, n = 1) => {
@@ -12806,6 +12981,15 @@ export const homesFeature = {
    */
   roomWorldX() {
     return savedHouseX ?? houseX0();
+  },
+
+  /**
+   * #1074: where a thing let down at world (x, y) in the room on show rests, as a stack would (a
+   * table top or shelf under it, else the floor): { x, y, on } in world px, or null outside a room.
+   * Giant Icons' and the Garden Gnome's Place ask it.
+   */
+  homeRestSpot(x, y) {
+    return restSpotAt(x, y);
   },
 
   /**

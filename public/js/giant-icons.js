@@ -121,7 +121,8 @@ export function createIconState(seed = {}) {
     if (!Array.isArray(rows)) continue;
     const list = rows
       .filter((r) => r && GIANT_ICON_DATA[r.giant])
-      .map((r) => ({ id: String(r.id || ''), giant: r.giant, x: Number(r.x) || 0, y: Number(r.y) || 0, actions: whole(r.actions, 10_000), ...(tidyTither(r.tither) != null ? { tither: tidyTither(r.tither) } : {}) }))
+      // #1074: `on`, the piece of furniture it rests on (a stack's), so it moves with the piece.
+      .map((r) => ({ id: String(r.id || ''), giant: r.giant, x: Number(r.x) || 0, y: Number(r.y) || 0, actions: whole(r.actions, 10_000), ...(tidyTither(r.tither) != null ? { tither: tidyTither(r.tither) } : {}), ...(Number.isInteger(r.on) ? { on: r.on } : {}) }))
       .filter((r) => r.id);
     if (list.length) placed[tsid] = list;
   }
@@ -482,8 +483,8 @@ export function normalizeVisitIcons(list) {
 }
 
 /** Move one pack Icon onto a street (keeps its action counter). */
-/** me: who you are (a player's id online, 0 solo): an Icon set down in a home keeps its tither on itself. */
-export function placeIcon(state, inv, giant, tsid, x, y, { me = 0 } = {}) {
+/** me: who you are (a player's id online, 0 solo): an Icon set down in a home keeps its tither on itself. on: the piece of furniture it was set on (#1074). */
+export function placeIcon(state, inv, giant, tsid, x, y, { me = 0, on = null } = {}) {
   const def = GIANT_ICON_DATA[giant];
   if (!def || whole(inv?.[def.iconClass]) < 1) return { ok: false, msg: 'You have no Icon of that Giant.' };
   syncPackIcons(state, inv);
@@ -493,7 +494,7 @@ export function placeIcon(state, inv, giant, tsid, x, y, { me = 0 } = {}) {
   inv[def.iconClass] -= 1;
   if (inv[def.iconClass] <= 0) delete inv[def.iconClass];
   const id = `icon${state.nextId++}`;
-  const row = { id, giant, x: Math.round(x), y: Math.round(y), actions };
+  const row = { id, giant, x: Math.round(x), y: Math.round(y), actions, ...(Number.isInteger(on) ? { on } : {}) };
   (state.placed[tsid] ||= []).push(row);
   if (state.tither === `pack:${giant}:${index}`) {
     if (isHomePlaceKey(tsid)) {
