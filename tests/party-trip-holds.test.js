@@ -25,7 +25,7 @@ import {
   setRunFlag,
   stepQuestInstance,
   stuckPromptDue,
-} from '../public/js/quest-instance.js?v=c4c04d84';
+} from '../public/js/quest-instance.js?v=54b8cdeb';
 import { normalizePartyRecord } from '../public/js/party-spaces.js?v=71f3d8f0';
 import { partySpacesFeature, partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=4b999e81';
 import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=22e7d168';

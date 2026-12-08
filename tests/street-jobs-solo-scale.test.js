@@ -11,7 +11,7 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { SKILLS_WAIVED, SOLO_CURVE, SOLO_PANEL_LINE, applySoloScale, hopsFromStart, soloAmountsLine, soloSkill, soloTerms } from '../public/js/street-jobs-solo.js?v=7b93d622';
+import { SKILLS_WAIVED, SOLO_CURVE, SOLO_PANEL_LINE, applySoloScale, hopsFromStart, soloAmountsLine, soloSkill, soloTerms } from '../public/js/street-jobs-solo.js?v=1bf33845';
 import {
   SOLO_DIVISOR,
   dropChancePercent,
@@ -25,7 +25,7 @@ import {
   settlePhase,
   soloNeed,
   workCheck,
-} from '../public/js/street-jobs.js?v=9b10c32d';
+} from '../public/js/street-jobs.js?v=e1a110d6';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
 import { PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=d3f3cb90';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=7bdb7355';

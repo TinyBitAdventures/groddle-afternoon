@@ -25,7 +25,7 @@ import {
   setTrantTables,
 } from '../public/js/trants.js?v=cf0fe1a3';
 import { fertilizeTree } from '../public/js/powders.js?v=f632dd88';
-import { createPlot, growTree, resetPlotDay, reviveDeadTree } from '../public/js/patches.js?v=97a3c35d';
+import { createPlot, growTree, resetPlotDay, reviveDeadTree } from '../public/js/patches.js?v=e8a3f448';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');

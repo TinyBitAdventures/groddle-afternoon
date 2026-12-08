@@ -42,8 +42,8 @@ import {
   visitRadio,
   withOursQuests,
 } from '../public/js/vine-radio.js?v=73986513';
-import { CRAB_STREETS } from '../public/js/crabs.js?v=72775728';
-import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=2c7fdbf1';
+import { CRAB_STREETS } from '../public/js/crabs.js?v=c455b355';
+import { MUSICBLOCK_CATALOG } from '../public/js/musicblocks.js?v=4f108ab2';
 import { getAmbientMusicConfig, resolveAmbientTheme, setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
 import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=942ff929';

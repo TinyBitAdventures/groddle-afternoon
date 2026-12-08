@@ -74,7 +74,7 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=97a3c35d';
+} from '../patches.js?v=e8a3f448';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=ddaa9618';
 import { effectTokens } from '../notify.js?v=c9d79ec5';

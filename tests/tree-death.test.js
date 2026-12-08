@@ -39,7 +39,7 @@ import {
   treeDeathOutcome,
   useBottle,
 } from '../public/js/tree-poison.js?v=faddda3f';
-import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=97a3c35d';
+import { createPlot, killPlotTree, performPlotVerb, growTree } from '../public/js/patches.js?v=e8a3f448';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { FEATURES } from '../public/js/features/index.js?v=f2f7220e';
 import { adoptedPlan } from '../public/js/features/patches-feature.js?v=211ee4f2';

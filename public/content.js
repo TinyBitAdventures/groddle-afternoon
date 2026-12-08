@@ -68,7 +68,7 @@ import {
   performAnimalKinship,
   highestAnimalKinshipRank,
 } from './js/animal-kinship.js?v=fe34691c';
-import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=2c7fdbf1';
+import { MUSICBLOCK_CATALOG } from './js/musicblocks.js?v=4f108ab2';
 import { nextDialogue, formatSpokenLine } from './js/dialogue.js?v=fcfed1af';
 import {
   ensureWoodTreeState,

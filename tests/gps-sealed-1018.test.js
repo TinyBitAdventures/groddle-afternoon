@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRouteState, enterStreet, gpsText, planRoute, routeStep } from '../public/js/map-routes.js?v=d76a3c2c';
-import { streetGraph, findRoute, closedOnTheWay } from '../public/js/street-graph.js?v=cc65fda1';
+import { createRouteState, enterStreet, gpsText, planRoute, routeStep } from '../public/js/map-routes.js?v=f5efd3c4';
+import { streetGraph, findRoute, closedOnTheWay } from '../public/js/street-graph.js?v=01046a61';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const JSON_GRAPH = JSON.parse(readFileSync(join(PUBLIC, 'assets/content/signpost-graph.json'), 'utf8'));

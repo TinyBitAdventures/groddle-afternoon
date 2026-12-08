@@ -61,7 +61,7 @@ import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJob
 import { routeGraph } from '../../public/js/map-routes.js?v=d76a3c2c';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=c7b38c5a';
 import { WINTRY_PORTAL_TELEPORTERS } from '../../public/js/wintry-portal.js?v=1437deda';
-import { reachableStreets, streetGraph } from '../../public/js/street-graph.js?v=cc65fda1';
+import { reachableStreets, streetGraph } from '../../public/js/street-graph.js?v=01046a61';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(ROOT, 'public');

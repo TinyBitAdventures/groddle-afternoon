@@ -10,8 +10,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=9b10c32d';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=b3f08a14';
+import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=e1a110d6';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=9703f06b';
 import {
   PROJECTS_TEXT,
   agoWords,

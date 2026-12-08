@@ -262,7 +262,7 @@ import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, nor
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=bcb0233b';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
-import { renderHomeLocation } from '../home-shot-render.js?v=406e7b05';
+import { renderHomeLocation } from '../home-shot-render.js?v=c7cd171d';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=24101436';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=1ff15e2a';
@@ -316,7 +316,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=b75ffffe';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=f1f01e3d';
+import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=b05b3b5e';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -12826,6 +12826,14 @@ export const homesFeature = {
       for (const row of Array.isArray(room?.placed) ? room.placed : []) if (row?.classTsid === cls) n += 1;
     }
     return n;
+  },
+
+  /**
+   * #1092: class -> count of everything the home keeps (furniture storage, every cabinet's slots and
+   * the bags in them, display boxes), on every floor, the Tower, the apartment and the treehouse.
+   */
+  homeItemsHeld() {
+    return homeHeldCounts(homeRooms());
   },
 
   /**

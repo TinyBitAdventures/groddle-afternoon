@@ -17,7 +17,7 @@ import { createResourceNode, getResourceNodeDef, resourceNodeFrame, tickResource
 import { setTrantTables, TRANT_META } from '../public/js/trants.js?v=cf0fe1a3';
 import { treeFrameUrl } from '../public/js/features/patches-feature.js?v=211ee4f2';
 import { trantLook, trantLookFiles } from '../public/js/trant-looks.js?v=92f639e7';
-import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=97a3c35d';
+import { soilSpritePaths, DEAD_TRANT_CLASSES } from '../public/js/patches.js?v=e8a3f448';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
 import { ENCHANTED_TREE_SHEETS } from '../public/js/enchanted-forests.js?v=f280df86';
 

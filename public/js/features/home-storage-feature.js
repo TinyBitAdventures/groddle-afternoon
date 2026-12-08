@@ -92,7 +92,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=f1f01e3d';
+} from '../home-storage.js?v=b05b3b5e';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,

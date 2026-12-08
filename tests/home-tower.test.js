@@ -62,7 +62,7 @@ import {
   towerSecretText,
   towerSpotsFor,
   workCheck,
-} from '../public/js/home-tower.js?v=e33a8a07';
+} from '../public/js/home-tower.js?v=8c76460f';
 import {
   countCultivations,
   createCultivationState,

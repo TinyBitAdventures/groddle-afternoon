@@ -279,14 +279,18 @@ export const MUSICBLOCK_ENDGAME_GIFT = 'musicblock_goodnight_groddle';
 export const MUSICBLOCK_ENDGAME_GIFT_LINE = "You've collected every tune in all five Musicblock series. As a thank-you, Tiny Speck have sent you this Musicblock.";
 
 /**
- * Desk FUNPICKLE: before the Funpickle was in the remake, GNG lay on a street once all 25 series
- * tunes were owned. With the street drop gone (G938) it comes once as a gift, through the path
- * Glitch sent GNG by (giveAward: an activity line, then createItemFromGround). Not when GNG is
- * already owned, and never twice (`given`).
+ * Desk FUNPICKLE (ours: Glitch had no such gift): before the Funpickle was in the remake, GNG lay on
+ * a street once all 25 series tunes were owned. With the street drop gone (G938) it comes once as a
+ * gift, through the path Glitch sent GNG by (giveAward: an activity line, then createItemFromGround).
+ * #1092 (Austin 2026-12-08): a tune counts wherever the player keeps it, the pack and its bags or
+ * `held`, what the home keeps (class -> count: cabinets, bags in them, storage; js/home-storage.js
+ * homeHeldCounts). Not when GNG is already kept anywhere, and never twice (`given`).
  */
-export function endgameGiftDue(inv, given = false) {
-  if (given || !inv || countItem(inv, MUSICBLOCK_ENDGAME_GIFT) > 0) return false;
-  return Object.values(MUSICBLOCK_CATALOG).filter((def) => def.collection).every((def) => countItem(inv, def.classTsid) > 0);
+export function endgameGiftDue(inv, given = false, held = null) {
+  if (given || !inv) return false;
+  const has = (cls) => countItem(inv, cls) > 0 || (Number(held?.[cls]) || 0) > 0;
+  if (has(MUSICBLOCK_ENDGAME_GIFT)) return false;
+  return Object.values(MUSICBLOCK_CATALOG).filter((def) => def.collection).every((def) => has(def.classTsid));
 }
 
 /**

@@ -59,7 +59,7 @@
  * restore a stale one after a later croak).
  */
 
-import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=cc65fda1';
+import { closedOnTheWay, doorRooms, findRoute, graphKey, hasRoad, isClosed, lockedOnTheWay, noWayThere, roadsOut, routeGraph, sameStreet, tsidAliases } from './street-graph.js?v=01046a61';
 import { DOOR_KEYS, DOOR_TEXT } from './doors.js?v=b91097e9';
 
 /**
@@ -372,13 +372,23 @@ export function planRoute(state, graph, { from, to, source = 'player', quest = '
   // #1018: from a street on the map, no way at all (a sealed street: Axis Denyde and the other
   // teleport-only streets) is Glitch's refusal (buildPath "Path not found", player.js 2545-2547; the
   // hub map's line, InteractionMenuController.as 440), with no route set.
-  if (!path && from && graphKey(graph, from)) return { ok: false, state: s, error: ROUTE_TEXT.cantGetThere };
+  // #1088 (ours, Austin 2026-12-08; Glitch refused here too): but a START no road leaves at all
+  // (Axis Denyde, Umbra, a puzzle street: left by teleport) is as off the map: the destination is
+  // kept and the next street routes it once you leave.
+  if (!path && from && graphKey(graph, from) && !sealedStart(graph, from, rides)) return { ok: false, state: s, error: ROUTE_TEXT.cantGetThere };
   // A route from somewhere off the graph (an instance, Hell One) still keeps its
   // destination: the GPS says "Return to world for directions" until a street on
   // the graph finds the way (GpsUI moveMoveEnded asks again on every arrival).
   const destination = path ? path[path.length - 1] : graphKey(graph, list[0]) || String(list[0]);
   const route = normalizeRoute({ destination, path: path && path.length > 1 ? path : null, source, quest, setAt: now });
   return { ok: true, state: { ...s, route, lastCleared: '' }, route };
+}
+
+/** #1088: a street with no signpost, door or ride out at all, built or not (you leave it by teleport). */
+export function sealedStart(graph, tsid, rides = null) {
+  const key = graphKey(graph, tsid);
+  if (!key || rides?.[key]?.length) return false;
+  return roadsOut(graph, key) === 0;
 }
 
 /** endLocationPath / clear_location_path. `source` limits it to that owner's route. */
@@ -536,7 +546,7 @@ export function enterStreet(state, graph, currentTsid, { now = Date.now(), offWo
   // On the path, but its next road is out of reach from where you came in (a one-way street, or a
   // route saved before one-way roads were known): a new route from here, as off the path.
   const cutOff = step.status === 'on' && Boolean(startCut?.length) && startCut.includes(graphKey(graph, step.next) || step.next);
-  if ((step.status === 'off' || cutOff) && !offWorld && graphKey(graph, currentTsid)) {
+  if ((step.status === 'off' || cutOff) && !offWorld && graphKey(graph, currentTsid) && !sealedStart(graph, currentTsid, allRides === undefined ? rides : allRides)) {
     const path = findRoute(graph, currentTsid, r.destination, { ...rest, locked, rides, oneWay, startCut });
     if (path && path.length > 1) {
       s = { ...s, route: { ...r, path } };

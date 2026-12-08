@@ -233,6 +233,12 @@ export function hasRoad(graph, a, b) {
   return Boolean(ka && (roadsOf(graph)[ka] || []).includes(kb));
 }
 
+/** #1088: how many signposts and doors lead out of a street, built or not (a lookup, not a walk). */
+export function roadsOut(graph, tsid) {
+  const at = graphKey(graph, tsid);
+  return at ? (roadsOf(graph)[at] || []).length : 0;
+}
+
 /** The roads out of a street that are open now (the streets they lead to), [] when it is unknown. */
 export function openRoads(graph, tsid) {
   const at = graphKey(graph, tsid);

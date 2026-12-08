@@ -933,7 +933,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=92f639e7';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=97a3c35d';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=e8a3f448';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -1015,7 +1015,7 @@ import {
   musicblockPlaySeconds,
   playMusicblock,
   starterMusicblocks,
-} from './js/musicblocks.js?v=2c7fdbf1';
+} from './js/musicblocks.js?v=4f108ab2';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -1094,7 +1094,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelSpawnPoint,
-} from './js/spinning-wheel.js?v=cb1fcc5d';
+} from './js/spinning-wheel.js?v=70626004';
 import {
   CUBIMAL_PACKAGE_IDS,
   cubimalCollectionProgress,

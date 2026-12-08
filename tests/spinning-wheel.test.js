@@ -22,7 +22,7 @@ import {
   spinningWheelPhase,
   startSpinningWheel,
   wheelPrizeTier,
-} from '../public/js/spinning-wheel.js?v=cb1fcc5d';
+} from '../public/js/spinning-wheel.js?v=70626004';
 import {
   ITEM_CATALOG,
   createInventory,

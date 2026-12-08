@@ -84,7 +84,7 @@ import {
 } from '../smuggling.js?v=2fde7da3';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=cc65fda1';
+import { findRoute, loadStreetGraph, openRoads, roadsFor, streetGraphLoaded } from '../street-graph.js?v=01046a61';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { SUMMONED_Z, itemZ } from '../item-bands.js?v=66a98f62';
 

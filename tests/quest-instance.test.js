@@ -25,7 +25,7 @@ import {
   setRunFlag,
   solveQuestInstance,
   stepQuestInstance,
-} from '../public/js/quest-instance.js?v=c4c04d84';
+} from '../public/js/quest-instance.js?v=54b8cdeb';
 import {
   BUILT_ROOMS,
   OFFER_OVERRIDES,
@@ -360,9 +360,11 @@ describe('Le Misérable (le_miserable)', () => {
       const xs = pair.map((id) => walls.find((w) => w.id === id).x);
       const left = Math.min(...xs) - 30;
       const right = Math.max(...xs) + 30;
+      // #1090: at the lab's own pc_scale 0.866 (its normal size), against the head circle as the stepper does.
+      const normal = street.physics.setting.pc_scale;
       for (const [from, to] of [[left, right], [right, left]]) {
-        assert.notEqual(model.blockBarrierCrossing(walls, from, to, feet, 80), to, `${pair[0]}: full size is stopped`);
-        assert.equal(model.blockBarrierCrossing(walls, from, to, feet, 80 * 0.5), to, `${pair[0]}: half size passes`);
+        assert.notEqual(model.blockBarrierCrossing(walls, from, to, feet, model.avatarHeadReach(normal).reach), to, `${pair[0]}: full size is stopped`);
+        assert.equal(model.blockBarrierCrossing(walls, from, to, feet, model.avatarHeadReach(0.5).reach), to, `${pair[0]}: half size passes`);
       }
     }
   });
@@ -666,7 +668,7 @@ describe('G1120: quest room memory survives a reload', () => {
     for (const [room, keys] of Object.entries(ROOM_KEYS)) {
       for (const key of keys) assert.equal(f._roomMemory(room, key).mark, `${room}/${key}`, `${room} ${key}`);
     }
-    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=1930fc94');
+    const { HUNT_KEY } = await import('../public/js/quest-rooms/juju-camp.js?v=eb932bbf');
     assert.equal(HUNT_KEY, 'room:juju_camp:hunt');
     assert.equal(f._state().save.memory[HUNT_KEY].mark, 'juju_camp/hunt', 'the world hooks read the room row');
   });

@@ -18,7 +18,7 @@ import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuest
 import { depositChoices } from '../public/js/features/home-storage-feature.js?v=2d6fdb89';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=f1f01e3d';
 import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
-import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=1930fc94';
+import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=eb932bbf';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

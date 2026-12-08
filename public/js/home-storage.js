@@ -305,6 +305,32 @@ export function cabinetCounts(slots) {
   return out;
 }
 
+/**
+ * #1092: class -> count over everything a home keeps: furniture storage (shared by the floors, so
+ * each storage object counts once), every cabinet's slots and the bags stored whole in them, and each
+ * Storage Display Box's display. `decors` are the home's rooms (homes-feature homeRooms).
+ */
+export function homeHeldCounts(decors) {
+  const out = {};
+  const add = (cls, n) => {
+    const v = Math.floor(Number(n));
+    if (typeof cls === 'string' && cls && v > 0) out[cls] = (out[cls] || 0) + v;
+  };
+  const seen = new Set();
+  for (const decor of Array.isArray(decors) ? decors : []) {
+    if (!decor || typeof decor !== 'object') continue;
+    if (decor.storage && typeof decor.storage === 'object' && !seen.has(decor.storage)) {
+      seen.add(decor.storage);
+      for (const [cls, n] of Object.entries(decor.storage)) add(cls, n);
+    }
+    for (const row of Array.isArray(decor.placed) ? decor.placed : []) {
+      if (row?.display) add(row.display.classTsid, row.display.count);
+      if (Array.isArray(row?.contents)) for (const [cls, n] of Object.entries(cabinetCounts(row.contents))) add(cls, n);
+    }
+  }
+  return out;
+}
+
 export function slotsUsed(slots) {
   return (Array.isArray(slots) ? slots : []).filter(Boolean).length;
 }

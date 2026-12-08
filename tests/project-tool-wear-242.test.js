@@ -20,7 +20,7 @@ import { join } from 'node:path';
 import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=7bdb7355';
 import { soloNeed } from '../public/js/street-jobs.js?v=9b10c32d';
 import { createToolConditionState, toolCopies } from '../public/js/tools.js?v=ddaa9618';
-import { soloTerms } from '../public/js/street-jobs-solo.js?v=7b93d622';
+import { soloTerms } from '../public/js/street-jobs-solo.js?v=1bf33845';
 import { FakeEl, fakePixi, Display } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
