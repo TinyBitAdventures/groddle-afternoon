@@ -203,7 +203,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=b889b9ed');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=444f9652');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=8f4e39cf');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };
@@ -212,7 +212,7 @@ describe('hall windows hold the New Quest card, and the lot\'s sign says the ope
     try {
       assert.equal(F.holdQuestOffers(), true);
       globalThis.document = { querySelectorAll: () => [] };
-      assert.equal(F.holdQuestOffers(), false);
+      assert.equal(F.holdQuestOffers(), null, 'R58: no opinion is null');
     } finally {
       globalThis.document = before;
     }

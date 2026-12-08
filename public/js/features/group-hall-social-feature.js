@@ -1456,8 +1456,9 @@ export const groupHallSocialFeature = {
    * never lands over the cabinet, the decorate window, a shop dialog, the group window or a hall card.
    */
   holdQuestOffers() {
-    if (typeof document === 'undefined') return false;
-    return [...document.querySelectorAll('.hx-win, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0);
+    if (typeof document === 'undefined' || !document.querySelectorAll) return null;
+    // R58: no opinion is null, never a plain false.
+    return [...document.querySelectorAll('.hx-win, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0) || null;
   },
 
   /** hallux: the name of the group whose hall `job` is open to everyone now ('' when it is not). */
