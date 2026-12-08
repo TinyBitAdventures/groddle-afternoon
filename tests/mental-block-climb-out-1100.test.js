@@ -120,4 +120,19 @@ describe('#1100 Mental Block: Climb out of a pocket the blocks leave', () => {
       clock.restore();
     }
   });
+  it('QA &mbsolved=1 lays the start station\'s plan, not yet climbed', async () => {
+    const { fakeClock, fakeRoomCtx } = await import('./room-autoplay-harness.js');
+    const clock = fakeClock().install();
+    try {
+      const ctx = fakeRoomCtx(room, { clock, stage: 'mb1', params: { mbstation: '3', mbsolved: '1' } });
+      room.build(ctx, 'mb1');
+      room.enter(ctx);
+      const s = ctx.data.geo.sections[2];
+      assert.deepEqual(ctx.data.state[2].cols, columnsAfter(s, s.plan));
+      assert.equal(ctx.data.state[2].cleared, false);
+      assert.equal(ctx.data.view[2].blocks.flat().length, 7);
+    } finally {
+      clock.restore();
+    }
+  });
 });

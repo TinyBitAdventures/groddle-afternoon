@@ -762,6 +762,23 @@ export const room = {
     for (const sign of geo.signs) makeCaution(ctx, sign.x);
     ctx.data.evalBoards = geo.stage === 'mb2' ? geo.sections.map((s) => makeEvalBoard(ctx, s)) : [];
     makeEnd(ctx);
+    // QA (#1100): &mbsolved=1 (with &mbstation=N) lays station N's blocks as its plan does, not yet
+    // climbed, to try its pocket: groddleQA.placeAvatar(4200, 700) on Mental Block 1 station 3.
+    const solvedAt = ctx.param?.('mbsolved') === '1' ? qaStart(ctx, geo) : -1;
+    if (solvedAt >= 0) {
+      const s = geo.sections[solvedAt];
+      const v = ctx.data.view[solvedAt];
+      ctx.data.state[solvedAt].cols = columnsAfter(s, s.plan);
+      ctx.data.state[solvedAt].next = s.plan.length;
+      ctx.data.state[solvedAt].cols.forEach((stack, p) => stack.forEach((color, k) => {
+        const g = blockArt(ctx.PIXI, color);
+        g.x = s.positions[p];
+        g.y = s.bases[p] - k * CELL;
+        v.blockLayer.addChild(g);
+        v.blocks[p].push(g);
+      }));
+      syncPlatforms(ctx);
+    }
     const quoinDefs = [...geo.sections.flatMap((s) => s.quoins), ...(geo.end.quoins || [])];
     ctx.data.quoins = spawnQuoins(ctx, quoinDefs);
     geo.sections.forEach((s) => redrawStation(ctx, s.i));
