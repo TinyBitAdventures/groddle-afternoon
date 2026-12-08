@@ -27,7 +27,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inv
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
 import { openNoteView, openNotePicker } from '../note-view.js?v=e6c257ae';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=cc56d061';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=0012e185';
 import {
   BALL,
   BALL_HIT,
@@ -51,7 +51,7 @@ import {
   reconcileFortunes,
 } from '../small-items.js?v=0b9ea3fa';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { standOnFeet } from '../sprite-feet.js?v=073b9618';
+import { standOnFeet } from '../sprite-feet.js?v=80cd8119';
 
 export const SMALL_ITEMS_FEATURE_ID = 'small-items';
 const BALL_GROUP = 'smallItemsBall';

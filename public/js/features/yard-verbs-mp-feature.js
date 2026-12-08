@@ -95,11 +95,11 @@ import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=3
 import { animalStatusLabel } from '../animals.js?v=3f0157b8';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7336e815';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=a39c4b08';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=475b23a5';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=b6ea813a';
-import { holdYardAnimal } from './animal-husbandry-feature.js?v=49e2b06f';
-import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=33b2b1b4';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=163e03e2';
+import { holdYardAnimal } from './animal-husbandry-feature.js?v=3d2e787b';
+import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=aebd2f6b';
 import {
   BACK_YARD_PREFIX,
   BACK_YARD_STREET,
@@ -135,7 +135,7 @@ import { rockReady, treeReady } from '../street-objects.js?v=583d429b';
 import { quoteTrantCare } from '../trant-care.js?v=6e6fe169';
 import { quoteAnimalKinship } from '../animal-kinship.js?v=fe34691c';
 import { piggyNibbleRefusal } from '../animal-mood.js?v=c8cc8797';
-import { resourceNodesFeature } from './resource-nodes-feature.js?v=1bbe570a';
+import { resourceNodesFeature } from './resource-nodes-feature.js?v=d6c4dd5f';
 import {
   ROCK_RESPAWN_MS,
   STOCK_NODE_VERBS,
@@ -145,7 +145,7 @@ import {
   visitorNode,
   visitorRock,
 } from '../yard-stock-mp.js?v=356edc17';
-import { standOnFeet } from '../sprite-feet.js?v=073b9618';
+import { standOnFeet } from '../sprite-feet.js?v=80cd8119';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';
 import { askHome } from '../home-route.js?v=c847a705';

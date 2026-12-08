@@ -46,9 +46,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=3a5f6d3a';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=1b110ef9';
 import { copyNote } from '../copy-picks.js?v=50d0ddc8';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=753e5f6e';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=e6e7c04c';
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
@@ -57,8 +57,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=3e609609';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=a39c4b08';
-import { homesFeature } from './homes-feature.js?v=b6ea813a';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=475b23a5';
+import { homesFeature } from './homes-feature.js?v=163e03e2';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -119,7 +119,7 @@ import {
 } from '../ui/storage-windows.js?v=35a4291d';
 import { sdbHoverLabel } from '../enter-chooser.js?v=05e46728';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
-import { anchorBottomCentre } from '../sprite-feet.js?v=073b9618';
+import { anchorBottomCentre } from '../sprite-feet.js?v=80cd8119';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
 import { GIFT_WRAPPED } from '../gifts.js?v=0a0f1588';

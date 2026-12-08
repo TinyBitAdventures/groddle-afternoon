@@ -123,12 +123,12 @@ import {
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=322de975';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { pieceUrl } from '../home-wallpaper.js?v=ae3472e1';
+import { pieceUrl } from '../home-wallpaper.js?v=32e7b62b';
 import { wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=073b9618';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=80cd8119';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { CHASSIS_ICONS } from '../chassis-icons.js?v=1a19ac08';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';

@@ -10,8 +10,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { MAP_WIDTH, STATION_MARK, besideArt, doorMarks, mapGeometry, placeMark, stationMarks, toMap } from '../public/js/ui/street-minimap.js?v=21753c56';
-import { phoneMapWidth } from '../public/js/features/street-minimap-feature.js?v=65860b62';
-import { subwayFeature } from '../public/js/features/subway-feature.js?v=869f21c4';
+import { phoneMapWidth } from '../public/js/features/street-minimap-feature.js?v=6a6be1a2';
+import { subwayFeature } from '../public/js/features/subway-feature.js?v=e54454c5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

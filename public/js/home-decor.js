@@ -65,7 +65,7 @@ import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f0863f8c';
 import { stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
-import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=b6f6a43d';
+import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=af5d35c2';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
 
 export const SEGMENT_W = 150;

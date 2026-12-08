@@ -42,7 +42,7 @@
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded } from '../textures.js?v=ea404052';
 import { sceneAnim } from '../deco-anim.js?v=67067d7a';
-import { standOnFeet } from '../sprite-feet.js?v=073b9618';
+import { standOnFeet } from '../sprite-feet.js?v=80cd8119';
 
 export const QUEST = 'stale_but_necessary';
 /**

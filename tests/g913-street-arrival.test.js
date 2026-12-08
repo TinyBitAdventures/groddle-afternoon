@@ -16,7 +16,7 @@ import { arrivalsFor, defaultArrival, loadStreetArrivals, STREET_ARRIVALS_URL } 
 import { applyStreetIndex, loadStreetDataFromFs } from '../public/js/street-loader.js?v=9319d081';
 import { platformYAt, platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import { planStreetPlacements, streetReservedSpots } from '../public/js/street-ecology.js?v=a6cd06fe';
-import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=87945f5a';
+import { newxpFeature, pickOpenExit } from '../public/js/features/newxp-feature.js?v=68614abe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
