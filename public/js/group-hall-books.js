@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART } from './books.js?v=a21a6266';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=56149591';
-import { hallStreetOpen } from './group-hall-lot.js?v=6105c82c';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=ef2d73e8';
+import { hallStreetOpen } from './group-hall-lot.js?v=daaddb9c';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';
@@ -45,7 +45,7 @@ export const BOOKCASE_SHELVES = Object.freeze([
 export const SHELF_BOOK_W = 22;
 
 /** Tiny Speck's wide blank sign (the sign_blank_wide_g1 deco, 436 x 290, drawn at half: its 2x art). */
-export const CHARTER_ART = Object.freeze({ url: 'assets/decos/groddle/sign_blank_wide_g1.webp', w: 218, h: 145, scale: 0.5, board: Object.freeze({ x: -100, y: -140, w: 200, h: 78 }) });
+export const CHARTER_ART = Object.freeze({ url: 'assets/decos/groddle/sign_blank_wide_g1@1.5x.webp', w: 218, h: 145, scale: 0.5, board: Object.freeze({ x: -100, y: -140, w: 200, h: 78 }) });
 
 /** A member's title: one short line (groddle-afternoon-site HallLibrary::MEMBER_TITLE). */
 export const CHARTER_TITLE_MAX = 24;

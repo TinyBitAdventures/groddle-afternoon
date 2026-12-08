@@ -118,8 +118,8 @@ import { KITTY_PET } from '../public/js/heli-kitties.js?v=e4af4096';
 import { FIRE_DRAGON_PLACEMENT_KEY, FIRE_DRAGON_WALK, fireDragonPlacementGroups } from '../public/js/fire-dragon.js?v=b7f3d751';
 import { isZoneTsid } from '../public/js/zone-streets.js?v=b40010d5';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=9b10c32d';
-import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=56149591';
-import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=62f2318d';
+import { hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=ef2d73e8';
+import { HALL_UPGRADES, hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=82fe218b';
 import { partyEcologyEntry, partyExitSignpost, partySpaceForStreet } from '../public/js/party-spaces.js?v=71f3d8f0';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

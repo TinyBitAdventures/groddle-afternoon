@@ -28,16 +28,17 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=a234ff76';
-import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=9c540f8c';
+import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=902b3c1e';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload } from '../books.js?v=a21a6266';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=6ecc6c41';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=ea3eb0b9';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=cbf408b8';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=484255ef';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { textureFromUrl } from '../textures.js?v=ea404052';
-import { floorYAt } from '../group-hall-lot.js?v=6105c82c';
+import { floorYAt } from '../group-hall-lot.js?v=daaddb9c';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=38398f2d';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
 
@@ -452,7 +453,7 @@ async function fillShelf(engine, job) {
 // ---------------------------------------------------------------------------
 
 /** An account-shaped stand-in kept in this page (QA only; tests pass their own through _setAccount). */
-export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1, name: 'You' } } = {}) {
+export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1, name: 'You' }, founderId = 2, upgrades = [] } = {}) {
   const people = { 1: me, 2: { id: 2, name: 'Mabbie Grendel' }, 3: { id: 3, name: 'Tinker Pot' } };
   let n = 0;
   const key = () => (n += 1).toString(16).padStart(16, '0');
@@ -464,10 +465,10 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
   const titles = { 2: 'Provost', 3: 'Archivist' };
   const card = (b) => ({ key: b.key, title: b.title, authors: [...new Map(b.pages.map((p) => [p.author.id, p.author])).values()], pages: b.pages.length, shelvedBy: b.shelvedBy });
   const charter = () => ({
-    group: { id: 9, name: groupName, founded: '2026-11-20T10:00:00Z', founder: people[2] },
+    group: { id: 9, name: groupName, founded: '2026-11-20T10:00:00Z', founder: people[founderId] },
     builtAt: '2026-11-26T12:30:00Z',
-    upgrades: [],
-    members: [people[2], people[1], people[3]].map((p) => ({ id: p.id, name: p.name, role: p.id === 2 ? 'admin' : 'member', title: titles[p.id] || '', books: books.filter((b) => b.pages.some((pg) => pg.author.id === p.id)).map((b) => ({ key: b.key, title: b.title })) })),
+    upgrades: upgrades.map((u) => ({ ...u })),
+    members: [people[2], people[1], people[3]].map((p) => ({ id: p.id, name: p.name, role: p.id === founderId ? 'admin' : 'member', title: titles[p.id] || '', books: books.filter((b) => b.pages.some((pg) => pg.author.id === p.id)).map((b) => ({ key: b.key, title: b.title })) })),
     admin: true,
   });
   return {
@@ -512,8 +513,13 @@ export function demoAccount({ groupName = 'Zz Historical Society', me = { id: 1,
 
 function demoStart(engine) {
   const mode = engine.param?.('hallbooksdemo');
-  if (!mode || !pieces || demo) return;
-  demo = demoAccount();
+  if (!pieces || demo) return;
+  // The hall demo (js/hall-demo.js): you founded its group; its finished upgrades on the wall.
+  const hall = engine.mode !== 'multiplayer' ? hallDemo() : null;
+  if (!mode && !hall) return;
+  const level = hall ? hallDemoLevel(hall.stage) : 0;
+  const upgrades = [{ id: 'garden', label: 'Community Garden', at: '2026-12-02T15:00:00Z' }, { id: 'mining', label: 'Mining Area', at: '2026-12-04T18:00:00Z' }].slice(0, level);
+  demo = hall ? demoAccount({ groupName: HALL_DEMO_GROUP.name, founderId: hall.role === 'admin' ? 1 : 2, upgrades }) : demoAccount();
   nameCharter(engine);
   drawShelf(engine, 2);
   const auto = engine.param?.('hallbooksautoplay');

@@ -24,11 +24,12 @@
  *   public garden's are (js/shared-gardens.js).
  * - mining: job_group_ph1_02 "Lay the Turf" (Metal Rock, Urth Blocks, Barnacle Talc: the digging one),
  *   after the garden, then four rocks (two Metal, a Dullite, a Beryl) mined as any street's rocks are.
- * Who may build: whoever stands on the hall street, which is only the group's members (the hall's
- * gate). A hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
+ * Who may build: the founder or an officer starts each one (HALL_UPGRADE_TEXT, stage 1), then whoever
+ * stands on the hall street, which is only the group's members (the hall's gate), puts things in. A
+ * hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=56149591';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=ef2d73e8';
 
 /** The upgrades in the order they are built (each needs the one before). */
 export const HALL_UPGRADES = Object.freeze([
@@ -49,6 +50,22 @@ export const HALL_UPGRADES = Object.freeze([
     counts: Object.freeze({ rock_metal_1: 2, rock_dullite_1: 1, rock_beryl_1: 1 }),
   }),
 ]);
+
+/**
+ * Who decides (Austin 2026-12-07, stage 1): the group's founder (its administrator) or an officer
+ * starts each upgrade (the site's POST groddle/v1/halls/{group}/upgrade, the realtime server's
+ * hall_upgrade_start); then every member puts things in. Until then its row says begun false and
+ * the project takes nothing. Words ours.
+ */
+export const HALL_UPGRADE_TEXT = Object.freeze({
+  locked: "Your group's founder or an officer starts the hall's next project.",
+  start: 'Start this project',
+  starting: 'Starting...',
+  started: 'Started! Every member can put things in now.',
+});
+
+/** Has a hall upgrade's row been started (begun false only before the founder or an officer starts it)? */
+export const hallUpgradeBegun = (row) => row?.begun !== false;
 
 /** The project id of hall `job`'s upgrade `key` ("hall692-garden"). */
 export const hallUpgradeId = (job, key) => `hall${String(job)}-${key}`;
@@ -123,9 +140,9 @@ export const hallUpgradeOption = (level) => HALL_UPGRADES.find((u) => u.level ==
 
 /**
  * The hall building at each level: the Community Machine Room hut while the hall is new (the video's),
- * then Tiny Speck's group hall placeholders (CC0, Children of Ur's coU-decos apartment_exterior
- * group_hall_*_placeholder_bea1: a shack, a clubhouse and a mansion drawn for the halls that never
- * came): the clubhouse once the Community Garden is built, the mansion once the Mining Area is. The
+ * then Tiny Speck's group hall placeholders (CC0, bldg_ext_apt.swf's group_hall_*_placeholder_bea1,
+ * rendered at 2x and 3x by the deco pipeline; Children of Ur's coU-decos copy matched them: a shack, a
+ * clubhouse and a mansion drawn for the halls that never came): the clubhouse once the Community Garden is built, the mansion once the Mining Area is. The
  * building is the door into the group's Community Machine Room (js/group-hall-room.js), as a POL
  * house's art is its door (door_asset_house_*). The shack is left out: the hut stands for the start.
  * The Organization levels' member caps (11, 25, 80) are not used: a hall holds any number of members.

@@ -17,15 +17,22 @@
  *   Display Boxes (bag_furniture_sdb.js sellItem 1139-1278 and collect_currants 804-853), the words
  *   theirs where the source has them (js/home-storage.js STORAGE_TEXT).
  *
- * Ours (inventions group-hall-social): the hall's room (HALLCLUB_<job>), decorated with the homes'
- * own furniture, swatches and rules by the members the founder and officers choose; the shared group
- * cabinet in it; the members' shop, four display boxes in front of the hall's lot that anyone can buy
- * from; Go to my hall (the Home window's places and /hall); the open house (an hour, announced in
- * Global at most every three hours).
+ * Ours (inventions group-hall-social): the hall's room (HALLCLUB_<job>), behind the Community Machine
+ * Room's own arched door (stage 1, Austin 2026-12-07: the hall room is entered from the machine room
+ * through its arch door; the tree door on the hall street is gone), decorated with the homes' own
+ * furniture, swatches and rules by the members the founder and officers choose. What is placed in it
+ * belongs to the hall (Austin 2026-12-07): placing a piece from your pack asks first ("This stays in
+ * the hall"), and a piece put away goes into the hall's own store (the decor's storage, as a house
+ * keeps its own), never back to a pack. The shared group cabinet in it; the members' shop, four
+ * display boxes in front of the hall's lot that anyone can buy from, each box its stocker's (the
+ * currants of a sale go to the member who stocked it, Austin 2026-12-07); Go to my hall (the Home
+ * window's places and /hall); the open house (an hour, announced in Global at most every three hours).
+ * The founder (the group's administrator) and the officers decide: who decorates, the hall's
+ * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=56149591';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=6105c82c';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=ef2d73e8';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=daaddb9c';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
@@ -52,41 +59,43 @@ export function lotStreetJob(tsid) {
 }
 
 /**
- * The door to the hall's room on the hall's street (ours: a wooden door in the street's own tree,
- * Tiny Speck's door_asset_woodtreedoor_01a_et1): world x, the walk line under it found at load.
- * Archimedes Acres's hall: the big deciduous tree on the lower path (Fanfoot Flare's tree_deciduous1);
- * Doon Way's: the wide tree base on the lower path (Verdant Green's tree_stack_base_4).
- */
-export const HALL_ROOM_DOORS = Object.freeze({
-  692: Object.freeze({ x: 1971, nearY: -55 }),
-  697: Object.freeze({ x: 1196, nearY: -47 }),
-});
-export const HALL_ROOM_DOOR_ART = Object.freeze({ sprite: 'door_asset_woodtreedoor_01a_et1', w: 69, h: 167 });
-
-/**
  * The room's decor before anyone decorates it: a house room of ten wall segments with the homes'
  * starting swatches (home-decor.js normalizeHomeDecorState fills them), no free furniture.
  */
 export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10, starterKit: true });
 
-/** The hall's room as the site keeps it, or the seed (storage is never the hall's: pieces go to a pack). */
+/**
+ * The hall's room as the site keeps it, or the seed. Its storage (and an upgraded piece's styles) is
+ * the hall's own store: what was put away stays the hall's (stage 1).
+ */
 export function hallRoomDecor(raw) {
   const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
-  delete d.storage;
-  delete d.styles;
   return { ...HALL_ROOM_SEED, ...d, layout: 'house', starterKit: true };
 }
 
-/** What the room's decor sends the site: the room without its storage (a picked-up piece goes to your pack). */
+/** What the room's decor sends the site: the whole room, its store with it (the site checks nothing leaves the hall). */
 export function decorForSite(state) {
-  const out = JSON.parse(JSON.stringify(state || {}));
-  delete out.storage;
-  delete out.styles;
-  return out;
+  return JSON.parse(JSON.stringify(state || {}));
 }
 
-/** The room: where the cabinet stands and where you come in (room x; its exit door is the Tower's). */
+/** The hall's own pieces not standing in the room: [{ cls, n }], by class. */
+export function hallStore(decor) {
+  return Object.entries(decor?.storage || {})
+    .map(([cls, n]) => ({ cls, n: Math.max(0, Math.floor(Number(n) || 0)) }))
+    .filter((r) => r.n > 0)
+    .sort((a, b) => a.cls.localeCompare(b.cls));
+}
+
+/** The room: where the cabinet stands and where you come in (room x; its exit door is the Tower's, back to the machine room). */
 export const HALL_ROOM = Object.freeze({ exitX: 120, arriveX: 210, cabinetX: 360 });
+
+/**
+ * The machine room's arched door (js/group-hall-room.js HALL_ROOM_EXIT_ID, the Meadow room's one door)
+ * leads both ways: out to the hall's street (the door's own Enter) and into the hall room (ours).
+ * Coming back from the hall room you stand in front of it (the machine room's screen px).
+ */
+export const ARCH_DOOR_ID = 'door_group_hall_room_exit';
+export const ARCH_RETURN = Object.freeze({ x: 1262, y: 560 });
 
 /* ------------------------------------------------------------------ */
 /* Roles                                                               */
@@ -180,27 +189,44 @@ export function shopBoxXs(spot, side = 1) {
   return Array.from({ length: SHOP_BOXES }, (_, i) => Math.round(signX + s * (130 + i * 80)));
 }
 
-/** A box as the site sends it, checked. */
+/** A box as the site sends it, checked: `stocker` the member who stocked it ({ id, name } or null), `mine` theirs is you. */
 export function normalizeBox(b) {
   const uid = Math.floor(Number(b?.uid) || 0);
-  const cls = /^[a-z0-9_]{1,64}$/.test(String(b?.class || '')) ? String(b.class) : '';
+  // The site's row says `class`; a box normalized here already says `cls` (normalizing it again keeps it).
+  const raw = String(b?.class ?? b?.cls ?? '');
+  const cls = /^[a-z0-9_]{1,64}$/.test(raw) ? raw : '';
   const stock = cls ? Math.max(0, Math.floor(Number(b?.stock) || 0)) : 0;
   const price = Math.max(0, Math.floor(Number(b?.price) || 0));
-  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)) };
+  const id = Math.floor(Number(b?.stocker?.id) || 0);
+  const stocker = id > 0 ? { id, name: String(b?.stocker?.name || '').slice(0, 40) } : null;
+  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true };
 }
 
-/** The verbs a shop box offers: Buy to anyone while it sells; the decorators stock, price, take and collect. */
+/**
+ * The verbs a shop box offers: Buy to anyone while it sells. A member who may stock (the decorators
+ * the founder and officers choose) stocks an empty box; a box once stocked is its stocker's, who adds
+ * more, prices, takes back and collects the currants of its sales (stage 1, Austin 2026-12-07).
+ */
 export function shopBoxVerbs(box, { decorate = false, online = true } = {}) {
   const b = normalizeBox(box);
   const verbs = [];
-  if (b.selling) verbs.push({ id: 'hall_buy', label: HALL_TEXT.buy, enabled: online, reason: online ? '' : HALL_TEXT.offline, tooltip: HALL_TEXT.buyTip(b.price) });
-  if (decorate) {
-    verbs.push({ id: 'hall_stock', label: HALL_TEXT.stock, enabled: online, reason: online ? '' : HALL_TEXT.offline, tooltip: b.cls ? HALL_TEXT.stockMoreTip : HALL_TEXT.stockTip });
-    if (b.cls) verbs.push({ id: 'hall_price', label: b.price ? HALL_TEXT.repriceVerb : HALL_TEXT.priceVerb, enabled: online, reason: online ? '' : HALL_TEXT.offline, tooltip: '' });
-    if (b.cls && b.stock) verbs.push({ id: 'hall_take', label: HALL_TEXT.takeOut, enabled: online, reason: online ? '' : HALL_TEXT.offline, tooltip: '' });
-    if (b.income) verbs.push({ id: 'hall_collect', label: HALL_TEXT.collect, enabled: online, reason: online ? '' : HALL_TEXT.offline, tooltip: HALL_TEXT.collectTip(b.income) });
+  const off = (v) => ({ ...v, enabled: online, reason: online ? '' : HALL_TEXT.offline });
+  if (b.selling) verbs.push({ ...off({ id: 'hall_buy', label: HALL_TEXT.buy }), tooltip: HALL_TEXT.buyTip(b.price) });
+  const free = !b.stocker && !b.cls;
+  if (decorate && (free || b.mine)) verbs.push({ ...off({ id: 'hall_stock', label: HALL_TEXT.stock }), tooltip: b.cls ? HALL_TEXT.stockMoreTip : HALL_TEXT.stockTip });
+  if (b.mine) {
+    if (b.cls) verbs.push({ ...off({ id: 'hall_price', label: b.price ? HALL_TEXT.repriceVerb : HALL_TEXT.priceVerb }), tooltip: '' });
+    if (b.cls && b.stock) verbs.push({ ...off({ id: 'hall_take', label: HALL_TEXT.takeOut }), tooltip: '' });
+    if (b.income) verbs.push({ ...off({ id: 'hall_collect', label: HALL_TEXT.collect }), tooltip: HALL_TEXT.collectTip(b.income) });
   }
   return verbs;
+}
+
+/** The box's line under its name: what it sells and whose it is. */
+export function shopBoxLine(box) {
+  const b = normalizeBox(box);
+  if (!b.cls) return HALL_TEXT.shopEmpty;
+  return b.stocker ? HALL_TEXT.stockedBy(b.mine ? HALL_TEXT.you : b.stocker.name) : '';
 }
 
 /** A price typed in the pricer: 0 to 9999999 whole currants (bag_furniture_sdb.js input_max_chars 7), else null. */
@@ -219,9 +245,10 @@ export const HALL_TEXT = Object.freeze({
   roomName: (group) => `${String(group || '').trim() || 'A Group'}'s Hall Room`,
   roomDoor: 'Hall Room',
   roomDoorTip: 'Into the hall\'s room',
+  roomVerb: 'Go to the hall room',
   enter: 'enter',
   leave: 'Leave',
-  leaveTip: 'Back out to the hall',
+  leaveTip: 'Back to the Community Machine Room',
   cabinet: 'Group Cabinet',
   cabinetSub: (group) => `${String(group || '').trim() || 'The group'}'s, for every member`,
   openCabinet: 'open',
@@ -229,19 +256,25 @@ export const HALL_TEXT = Object.freeze({
   // Decorating (ours).
   decorate: 'Decorate',
   decorateTitle: 'Decorate the hall',
-  decorateNot: 'The group\'s administrator and officers choose who decorates the hall.',
+  decorateNot: 'The group\'s founder and officers choose who decorates the hall.',
   decoratePlace: 'Place here',
   decoratePack: 'Furniture in your pack',
   decorateNone: 'No furniture in your pack. Take some out of your house\'s Furniture tab first.',
+  decorateStore: 'The hall\'s own furniture',
+  decorateStoreNone: 'Nothing is put away.',
+  staysTitle: 'This stays in the hall',
+  staysBody: (label) => `The ${label} will belong to the hall, not to you: anyone who decorates can move it or put it away, and it stays here if you leave the group.`,
+  staysOk: 'Place it',
+  staysNo: 'Keep it',
   decorateRoom: 'In the room',
   decorateEmpty: 'Nothing is placed yet.',
   decorateWalls: 'Walls, floor and ceiling',
   moveHere: 'Move here',
   flip: 'Flip',
-  pickUp: 'Pick up',
+  pickUp: 'Put away',
   apply: 'Use',
   placed: (label) => `You placed the ${label} in the hall.`,
-  pickedUp: (label) => `The ${label} is in your pack.`,
+  pickedUp: (label) => `The ${label} is in the hall's store.`,
   busy: 'Hold on, the last change is still going through.',
   stale: 'Someone else changed the hall. Have another look.',
   // Roles (group.js:46-50; Officer ours).
@@ -286,8 +319,10 @@ export const HALL_TEXT = Object.freeze({
   takeOut: 'Remove',
   collect: 'Collect currants',
   collectTip: (n) => `${Number(n).toLocaleString()} currants from sales`,
+  stockedBy: (name) => `stocked by ${name}`,
+  you: 'you',
   pricePer: (label) => `Price per ${label}`,
-  priceHelp: 'Anyone at the hall\'s front can buy from this box. 0 stops selling.',
+  priceHelp: 'Anyone at the hall\'s front can buy from this box, and the currants are yours. 0 stops selling.',
   bought: (n, label, total) => `You bought ${n} ${label} for ${Number(total).toLocaleString()} currants.`,
   collected: (n) => `You collected ${Number(n).toLocaleString()} currants from the hall's shop.`,
 });

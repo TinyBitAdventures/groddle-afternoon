@@ -31,7 +31,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=b3f08a14';
+} from '../public/js/street-jobs-mp.js?v=823387c0';
 import {
   isJobBuilt,
   jobStatus,
@@ -246,8 +246,9 @@ describe('the feature keeps solo as it was', () => {
     assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return false;/);
     assert.match(feature, /if \(check\.canHire && !shared\(jobId\)\)/);
     assert.match(feature, /if \(shared\(jobId\)\) return;\n  if \(!phaseIsComplete/);
-    // Solo saves what it always did.
-    assert.match(feature, /if \(mpMode\) return catalog \? sharedSlice\(state, catalog, mpLists\) : \{ \.\.\.state, \.\.\.mpLists \};\n    return state;/);
+    // Solo saves what it always did (the hall demo, js/hall-demo.js, leaves its own hall rows out).
+    assert.match(feature, /if \(mpMode\) return catalog \? sharedSlice\(state, catalog, mpLists\) : \{ \.\.\.state, \.\.\.mpLists \};\n/);
+    assert.match(feature, /if \(hallDemo\(\) && catalog\) \{\n[\s\S]*?\['hall', 'hallup'\][\s\S]*?return \{ \.\.\.state, jobs \};\n    \}\n    return state;/);
   });
 });
 
@@ -288,7 +289,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=b3f08a14');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=823387c0');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

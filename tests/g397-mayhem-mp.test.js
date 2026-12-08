@@ -34,7 +34,7 @@ import {
 import { mayhemData } from '../tools/build-realtime-mayhem.mjs';
 import { CROWNS_START_POINTS, CROWNS_STREET } from '../public/js/game-of-crowns.js?v=44ed32e6';
 import { OVERLAY_USES } from '../public/js/overlays.js?v=0bde37a6';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=3735e3d9';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=8ad0ebec';
 import { HAS_SERVER, serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

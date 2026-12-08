@@ -146,6 +146,9 @@ export function oneClickChoice(thing, verbs = []) {
   if (!entry) return null;
   if (entry.visitorsOnly && thing?.state?.owner) return { kind: 'menu' };
   const list = typeof verbs === 'function' ? verbs() : verbs;
+  // A door with a second way through (a row marked `through`: the hall machine room's arch, which
+  // leads out and into the hall's room) asks which, with its menu.
+  if (door && (list || []).some((v) => v?.through && v.enabled !== false)) return { kind: 'menu' };
   const verb = (list || []).find((v) => v?.id === entry.verb);
   if (!verb || verb.enabled === false || verb.picker || verb.id === 'feed') return { kind: 'menu' };
   return { kind: 'run', verb };

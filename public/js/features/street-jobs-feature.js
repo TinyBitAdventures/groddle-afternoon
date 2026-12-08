@@ -56,7 +56,7 @@ import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, remo
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
 import { ecologyForStreet } from '../street-ecology.js?v=c4c9b770';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { signArmWidth } from '../street-render.js?v=45d06615';
+import { signArmWidth } from '../street-render.js?v=8901d83b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=46fbe1c0';
 import { listRecipesProducing } from '../making.js?v=b8999dcc';
@@ -152,16 +152,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=b3f08a14';
+} from '../street-jobs-mp.js?v=823387c0';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=86392bb4';
+import { normalizeGroups } from '../groups.js?v=d9da2628';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=6105c82c';
-import { hallLevel } from '../group-hall-upgrades.js?v=62f2318d';
-import { hallStreetOf } from '../group-hall-street.js?v=56149591';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=58ff941e';
+import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=daaddb9c';
+import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=82fe218b';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=38398f2d';
+import { hallStreetOf } from '../group-hall-street.js?v=ef2d73e8';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=1faa5834';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=d76a3c2c';
@@ -500,7 +501,7 @@ function load() {
         catalog = cat;
         streetIndex = idx;
         // Group halls are multiplayer only (G331): solo's board never sees them.
-        if (mpMode) mergeHalls(catalog);
+        if (mpMode || hallDemo()) mergeHalls(catalog);
         // Report #425: solo projects scale by distance from the start (js/street-jobs-solo.js); online never.
         applySoloScale(catalog, hopsFromStart(graph, idx?.default), !mpMode);
         // B9: without the graph the far-out amounts stand for now; the next load asks for it again.
@@ -807,13 +808,13 @@ const lotOffers = (jobId) => jobDef(catalog, jobId)?.kind === 'hall';
 
 /** The hall the street's lot offers, or null when it shows none (no hall here, or all built). */
 function lotHead(engine) {
-  if (!mpMode || demo || !catalog) return null;
+  if ((!mpMode && !hallDemo()) || demo || !catalog) return null;
   return lotHeadline(streetJobs(state, catalog, engine.streetTsid, Date.now(), opts()), catalog);
 }
 
 /** G1301: the finished hall a group owns here ({ jobId, group }), or null. */
 function lotOwnerHere(engine) {
-  if (!mpMode || demo || !catalog) return null;
+  if ((!mpMode && !hallDemo()) || demo || !catalog) return null;
   return lotOwner(streetJobs(state, catalog, engine.streetTsid, Date.now(), opts()), catalog, state.jobs);
 }
 
@@ -2020,9 +2021,13 @@ function renderPanel(engine) {
   // A group hall: who has it, or the claim (G331).
   const hallBox = q('[data-sj-hall]');
   const hall = job.kind === 'hall' ? row.hall || null : null;
-  const unclaimed = job.kind === 'hall' && !hall?.claimed && status.status !== 'done';
-  hallBox.hidden = job.kind !== 'hall';
+  // Stage 1 (Austin 2026-12-07): a hall upgrade takes nothing until the founder or an officer starts it.
+  const unbegun = job.kind === 'hallup' && !hallUpgradeBegun(row) && status.status !== 'done' && status.status !== 'built';
+  const unclaimed = (job.kind === 'hall' && !hall?.claimed && status.status !== 'done') || unbegun;
+  const lockedText = unbegun ? HALL_UPGRADE_TEXT.locked : HALL_TEXT.locked;
+  hallBox.hidden = job.kind !== 'hall' && !unbegun;
   if (job.kind === 'hall') renderHall(engine, hallBox, jobId, job, hall, status);
+  else if (unbegun) renderUpgradeStart(engine, hallBox, jobId, job);
 
   const reqs = status.status === 'done' || status.status === 'built'
     ? phaseRequirements(state, catalog, jobId, job.phases.length - 1)
@@ -2072,7 +2077,7 @@ function renderPanel(engine) {
     const meta = [`${r.got.toLocaleString()} / ${r.need.toLocaleString()}`];
     if (r.type === 'item') meta.push(`you have ${countItem(engine.inv, r.classId)}`);
     if (r.type === 'work') meta.push(workStepCost(r));
-    if (unclaimed) meta.push(HALL_TEXT.locked);
+    if (unclaimed) meta.push(lockedText);
     else if (!r.done && !r.open) meta.push('opens after the earlier steps');
     if (shared(jobId) && row.held?.[r.id]) meta.push(`${row.held[r.id]} being counted`);
     text.append(el('small', {}, meta.join(' · ')));
@@ -2095,7 +2100,7 @@ function renderPanel(engine) {
     // in the row (a live region), where before only a mouse's hover tooltip told it.
     const check = open && r.open && r.type === 'work' && !(work && work.jobId === jobId && work.rid === r.id) ? workCheck(state, catalog, jobId, r.id, ctx) : null;
     const have = r.type === 'item' ? countItem(engine.inv, r.classId) : r.type === 'currants' ? n0(engine.pc.currants) : 0;
-    const why = askOffReason(r, { open, unclaimed, have, left, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText: HALL_TEXT.locked });
+    const why = askOffReason(r, { open, unclaimed, have, left, busy: Boolean(mp?.giving), work: check, plural: itemLabel(r.classId, 2), lockedText });
     if (why) {
       li.setAttribute(WHY_HOST, '');
       markWhyRow(li, why);
@@ -2172,6 +2177,7 @@ function renderPanel(engine) {
     statusLine.textContent = `${MP_TEXT.note}${row.top?.length ? '' : ' Nobody has put anything in yet.'}${work ? ` Working: ${work.units} units so far.` : ''}`;
   }
   if (job.kind === 'hall' && status.status === 'done') statusLine.textContent = `${HALL_TEXT.owned(hall?.group?.name || 'A group')} ${hallStreetOpen(jobId) ? HALL_TEXT.openStreet : HALL_TEXT.noStreet}`;
+  else if (unbegun) statusLine.textContent = HALL_UPGRADE_TEXT.locked;
   else if (unclaimed) statusLine.textContent = MP_TEXT.note;
   if (job.kind === 'restore' && (status.status === 'active' || status.status === 'open')) {
     const reward = Math.round((def.rewards?.xp || 0) * (Number(job.rewardMultiplier) || 1));
@@ -2224,6 +2230,36 @@ function makeForProject(engine, jobId, recipeKey) {
 }
 
 /** The claim (JobIntroUI.as: the cost, a group, "Claim this project!", the confirm) or who has it and the clock. */
+/**
+ * A hall upgrade not started yet (stage 1): who starts it, and the founder's or an officer's button
+ * (features/group-hall-social-feature.js hallUpgradeStart asks the site, which tells the server).
+ */
+let upgradeStarting = '';
+function renderUpgradeStart(engine, box, jobId, job) {
+  box.replaceChildren(el('p', { dataset: { sjHallUp: 'locked' } }, HALL_UPGRADE_TEXT.locked));
+  if (engine.query?.('hallLead', job.hall, engine) !== true) return;
+  const rowEl = el('div', { class: 'sj-hall-row' });
+  const b = el('button', { type: 'button', class: 'primary', dataset: { sjAct: 'hall-upgrade-start' } }, upgradeStarting === jobId ? HALL_UPGRADE_TEXT.starting : HALL_UPGRADE_TEXT.start);
+  b.disabled = upgradeStarting === jobId;
+  b.addEventListener('click', async () => {
+    upgradeStarting = jobId;
+    renderPanel(engine);
+    let ok = false;
+    try {
+      ok = (await engine.query?.('hallUpgradeStart', job.hall, job.upgrade, engine)) === true;
+    } finally {
+      upgradeStarting = '';
+    }
+    if (ok && state.jobs[jobId]) state.jobs[jobId].begun = true;
+    else if (ok) state.jobs[jobId] = { ...rowFromServer({}), begun: true };
+    if (ok) engine.toast?.(HALL_UPGRADE_TEXT.started, 3600);
+    renderPanel(engine);
+    publish(engine);
+  });
+  rowEl.append(b);
+  box.append(rowEl);
+}
+
 function renderHall(engine, box, jobId, job, hall, status) {
   box.replaceChildren();
   const claim = hall?.claim || 0;
@@ -2391,9 +2427,19 @@ async function persist(engine) {
  * A street's projects on arrival: the roads you stand past open, the giver (spirit, board or lot),
  * the barricades and the upgrade's flora. Solo at once; online once the server's state is in (#520).
  */
+/** The hall demo (js/hall-demo.js, solo QA): its hall's rows, as the realtime server would send them, once a page. */
+let hallDemoSeeded = false;
+function seedHallDemo() {
+  if (hallDemoSeeded || !hallDemo() || !catalog) return;
+  hallDemoSeeded = true;
+  mergeHalls(catalog);
+  for (const [jobId, raw] of Object.entries(hallDemoRows(catalog))) state.jobs[jobId] = rowFromServer(raw);
+}
+
 function arrive(engine, mine) {
   if (mine !== generation || !catalog) return;
   arrivalOwed = 0;
+  seedHallDemo();
   // Ticket 50: a street you stand on opens its roads, so none of them can cut you off from here,
   // and if closed roads further on still stand between here and the rest of the world, the
   // fewest of them open too (keepWayHome).
@@ -3750,6 +3796,12 @@ export const streetJobsFeature = {
   save() {
     // Multiplayer: the shared rows are the server's; the save keeps the player's own bits and the applied ids.
     if (mpMode) return catalog ? sharedSlice(state, catalog, mpLists) : { ...state, ...mpLists };
+    // The hall demo's rows (js/hall-demo.js) are this page's only, never the save's.
+    if (hallDemo() && catalog) {
+      const jobs = {};
+      for (const [id, row] of Object.entries(state.jobs || {})) if (!['hall', 'hallup'].includes(catalog.jobs?.[id]?.kind)) jobs[id] = row;
+      return { ...state, jobs };
+    }
     return state;
   },
 

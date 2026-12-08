@@ -24,24 +24,26 @@
  *   features/machine-rooms-feature.js's and the shared boards' (features/boards-mp-feature.js).
  * - Only a hall in OPEN_HALL_STREETS (js/group-hall-lot.js) lets anyone in, its room too (Austin
  *   2026-12-02: a hall not ready stays shut).
- * - While the hall work is held back (js/group-hall-lot.js HALL_FEATURES off, Austin 2026-12-02) the
- *   street is as live v0.90.0 drew it: the hut with its door shut (no door into the room), never built
- *   up, and the room refuses everyone.
+ * - With the hall work off (js/group-hall-lot.js HALL_FEATURES; on since stage 1, Austin 2026-12-07;
+ *   the realtime server's hello turns it off when its kill switch is on) the street is as live
+ *   v0.90.0 drew it: the hut with its door shut (no door into the room), never built up, and the
+ *   room refuses everyone.
  *
  * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745
- * shows it as v0.90.0 did; add &halls=1 for the hall work (&hallleveldemo=1 the Community Garden
- * built, =2 the Mining Area too); the room: &streetdemo=GHALLROOM00692&halls=1
- * (&machineroomdemo=fuelmaker&machineroomautoplay=1 runs a job). Doon Way's street (GA947SLPDPB22IF)
- * and the rooms refuse a streetdemo without &halls=1.
+ * (&hallleveldemo=1 the Community Garden built, =2 the Mining Area too; &halls=0 as v0.90.0 drew it,
+ * the kill switch's look); the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1
+ * runs a job). With &halls=0, Doon Way's street (GA947SLPDPB22IF) and the rooms refuse a streetdemo.
+ * The whole hall as a group's founder sees it, solo: ?halldemo= (js/hall-demo.js).
  * Canvas data: groupHall (the job id on a hall street or in its room, else ''), groupHallRoom (the job
  * id in a hall's room, else ''), groupHallLast (entered:<job> | room:<job> | refused:<why> | out:<job> |
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=56149591';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=f301381e';
-import { hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=6105c82c';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=62f2318d';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=ef2d73e8';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=b6d83848';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=daaddb9c';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=82fe218b';
+import { hallDemo, hallDemoClient, hallDemoLevel, hallLive } from '../hall-demo.js?v=38398f2d';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -54,12 +56,14 @@ let bound = null; // the realtime client the handlers are on
 let retry = false; // one join refused before the groups list came: join again when it does
 let planned = null; // { tsid, level }: the hall street as planned, by how far its group had built it up
 
-const mp = (engine) => engine?.mode === 'multiplayer';
+// Online, or the solo hall demo (js/hall-demo.js), which stands in for the server and the site.
+const mp = (engine) => hallLive(engine);
 
 /** The hall job of a hall's street or of its machine room ('' elsewhere). */
 export const hallPlaceJob = (tsid) => hallStreetJob(tsid) || hallRoomJob(tsid);
 
 function client(engine) {
+  if (hallDemo() && engine?.mode !== 'multiplayer') return hallDemoClient();
   return mp(engine) ? engine.query?.('realtimeClient') || null : null;
 }
 
@@ -71,6 +75,7 @@ export function hallLevelOf(engine, job) {
   if (!hallFeatures()) return 0;
   const demo = engine?.param?.('hallleveldemo');
   if (demo != null && demo !== '') return Math.max(0, Math.min(2, Math.floor(Number(demo)) || 0));
+  if (hallDemo() && engine?.mode !== 'multiplayer') return Math.max(hallDemoLevel(), Number(engine?.query?.('groupHallLevel', job)) || 0);
   return Number(engine?.query?.('groupHallLevel', job)) || 0;
 }
 
@@ -154,6 +159,12 @@ function bind(engine) {
   const c = client(engine);
   if (!c || bound === c) return;
   bound = c;
+  // The server's kill switch (hall_features.go GRODDLE_HALL_FEATURES=0): its hello says halls false.
+  c.on('hello', (me) => {
+    if (hallFeatures() === (me?.halls !== false)) return;
+    setHallFeatures(me?.halls !== false);
+    publish(engine);
+  });
   c.on('error', ({ code, message }) => {
     if (code !== 'hall_members') return;
     const job = hallPlaceJob(engine.streetTsid);

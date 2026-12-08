@@ -607,7 +607,9 @@
     "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
   },
   "public/js/features/group-hall-social-feature.js": {
-    "invented: * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as": "group-hall-social"
+    "invented: * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as": "group-hall-social",
+    "stand-in: ?halldemo=) runs all of this against its stand-ins for": "group-hall-solo-demo",
+    "stand-in: or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the": "group-hall-solo-demo"
   },
   "public/js/features/group-hall-street-feature.js": {
     "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
@@ -1109,13 +1111,13 @@
   "public/js/group-hall-social.js": {
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: (Administrator, Member); Officer is ours.": "group-hall-social",
+    "ours: (the door's own Enter) and into the hall room (ours).": "group-hall-social",
     "ours: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: // Decorating (ours).": "group-hall-social",
     "ours: // Go to my hall (ours; inc_transit.js:561's ferry was never": "group-hall-social",
     "ours: // Roles (group.js:46-50; Officer ours).": "group-hall-social",
     "ours: // The open house (ours).": "group-hall-social",
     "ours: // The room (ours).": "group-hall-social",
-    "ours: door to the hall's room on the hall's street (ours: a wooden door in the street's own": "group-hall-social",
     "ours: ferry that was never written: \"Go to my hall\" is ours in its place,": "group-hall-social",
     "ours: here are those two, and an Officer between (ours,": "group-hall-social"
   },
@@ -1132,6 +1134,7 @@
   "public/js/group-hall-upgrades.js": {
     "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
+    "ours: * the project takes nothing. Words ours.": "group-hall-upgrades",
     "ours: grows with the group (Austin 2026-12-02, ours)": "group-hall-buildings",
     "ours: said (reference for the shape; all of this is ours: inventions": "group-hall-upgrades"
   },
@@ -1143,6 +1146,10 @@
   "public/js/gut-gravity.js": {
     "invented: -1). Ours: it departs from Tiny Speck's data (inventions": "ours-gut-roof-lines",
     "ours: * platform_pc_perm -1). Ours: it departs from Tiny Speck's data (inventions": "ours-gut-roof-lines"
+  },
+  "public/js/hall-demo.js": {
+    "stand-in: * online code against the stand-ins (hallLive, hallClient, hallSite). Nothing here": "group-hall-solo-demo",
+    "stand-in: A realtime client stand-in: always online, answering the hall's own frames.": "group-hall-solo-demo"
   },
   "public/js/halls-mp.js": {
     "ours: * players meet there. Ours: a line when every bureaucrat is busy (the": "ours-halls",

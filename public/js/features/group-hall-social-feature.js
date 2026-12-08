@@ -3,20 +3,22 @@
  * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as the halls
  * are (G331); solo nothing here draws or runs.
  *
- * - The hall's room (HALLCLUB_<job>): a wooden door in the tree on the hall's lower path leads into
- *   it. It is drawn as a house room from the hall's decor (homes-feature hallRoomScene) and the group
+ * - The hall's room (HALLCLUB_<job>): the Community Machine Room's arched door leads into it (stage
+ *   1, Austin 2026-12-07; the door's own Enter still goes out to the hall's street), and its Leave
+ *   back into the machine room. It is drawn as a house room from the hall's decor (homes-feature hallRoomScene) and the group
  *   decorates it together: the Decorate window places furniture from your pack where you stand,
  *   moves, flips and picks up what is there, and papers the walls, floor and ceiling with the homes'
  *   swatches (home-decor.js does each change, so it follows the house's rules). Each change is the
- *   site's to settle (PUT groddle/v1/halls/{group}/decor): what leaves your pack leaves your ledger,
- *   what you pick up comes back to it, once (ledgerReceipt), and everyone in the room sees the new
+ *   site's to settle (PUT groddle/v1/halls/{group}/decor): what leaves your pack leaves your ledger
+ *   once (ledgerReceipt) and belongs to the hall from then on (a confirm says so first; put away, a
+ *   piece goes into the hall's own store, never back to a pack), and everyone in the room sees the new
  *   room (the realtime server's hall_decor). Only members the founder and officers let decorate may.
  * - The group cabinet in the room: any member puts in and takes out (the realtime server checks you
  *   stand in the room, the site moves the things: hall_cabinet_move), and the group's chat reads who
  *   moved what.
  * - The members' shop: four Storage Display Boxes in front of the hall's lot on its public street.
- *   Anyone buys (hall_sdb_buy, the box's price and stock the site's); decorators stock, price, take
- *   back and collect the currants (the site's routes).
+ *   Anyone buys (hall_sdb_buy, the box's price and stock the site's); a decorator stocks an empty box,
+ *   and the box is then theirs: they price it, take back and collect its currants (the site's routes).
  * - The open house: the administrator or an officer opens the hall to everyone for an hour (the bar
  *   on the hall's street and in its room); Global chat is told at most every three hours, every
  *   player online gets a card to go there, and the bar shows the time left. Visitors walk the
@@ -24,6 +26,9 @@
  * - Go to my hall: query hallPlaces (the Home window's places, game.js) and hallGo (/hall): Teleport
  *   home's rules (free, no cooldown, engine.homeTripBlock), a picker when you are in several groups
  *   with halls, the open halls listed too.
+ *
+ * The solo hall demo (js/hall-demo.js, ?halldemo=) runs all of this against its stand-ins for the
+ * site and the realtime server (hallLive, hallSite, hallClient).
  *
  * QA: window.groddleHallSocial: state(), enterRoom(job), place(cls), texture(kind, key), cabinet(),
  * put(cls, n), take(slot, n), open(), close(), go(job). Canvas data hallSocial (room:<job> |
@@ -43,12 +48,12 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { floorYAt } from '../group-hall-lot.js?v=6105c82c';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=56149591';
+import { floorYAt } from '../group-hall-lot.js?v=daaddb9c';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=ef2d73e8';
 import {
   HALL_ROOM,
-  HALL_ROOM_DOORS,
-  HALL_ROOM_DOOR_ART,
+  ARCH_DOOR_ID,
+  ARCH_RETURN,
   HALL_TEXT,
   SHOP_BOXES,
   SHOP_BOX_CLASS,
@@ -58,6 +63,7 @@ import {
   hallRoomJob,
   hallRoomTsid,
   hallSocialJob,
+  hallStore,
   lotStreetJob,
   mayDecorate,
   mayEnterHall,
@@ -66,23 +72,28 @@ import {
   openMinutesLeft,
   parseHallPrice,
   roleControls,
+  shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=83ab42ed';
-import { hallRoomScene } from './homes-feature.js?v=7b10449a';
-import { drawTowerExit } from './home-tower-feature.js?v=12ca7aab';
-import { enterHall } from './group-hall-street-feature.js?v=58ff941e';
+} from '../group-hall-social.js?v=b423ac5c';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=b6d83848';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=38398f2d';
+import { hallRoomScene } from './homes-feature.js?v=5012634a';
+import { drawTowerExit } from './home-tower-feature.js?v=1888d6c8';
+import { enterHall } from './group-hall-street-feature.js?v=1faa5834';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
-const CLASS_DOOR = 'group_hall_room_door';
+const ARCH_VERB = 'hall_room_enter';
 const CLASS_EXIT = 'group_hall_room_exit';
 const CLASS_CABINET = 'group_hall_cabinet';
 const CLASS_BOX = 'group_hall_shop_box';
 const CABINET_CLASS = 'bag_furniture_cabinet';
 
-const mp = (engine) => engine?.mode === 'multiplayer';
-const clientOf = (engine) => (mp(engine) ? engine.query?.('realtimeClient') || null : null);
+// Online, or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the server.
+const mp = (engine) => hallLive(engine);
+const demoPage = (engine) => Boolean(hallDemo()) && engine?.mode !== 'multiplayer';
+const clientOf = (engine) => (demoPage(engine) ? hallDemoClient() : mp(engine) ? engine.query?.('realtimeClient') || null : null);
 const online = (engine) => clientOf(engine)?.state === 'online';
 
 /* ------------------------------------------------------------------ */
@@ -100,11 +111,11 @@ let room = null;
 /** The shop in front of the lot on this street: { job, group, name, boxes: Map(uid -> box), views }. */
 let shop = null;
 let shopTry = 0;
-/** The hall street's door target. */
-let door = null;
 /** Ops waiting on the realtime server's answer: op -> resolve(text). */
 const waiting = new Map();
 let decorBusy = false;
+/** The pack piece whose "This stays in the hall" question the Decorate window shows ('' none). */
+let confirming = '';
 let decorWin = null;
 let bar = null;
 let card = null;
@@ -185,10 +196,11 @@ function createSite() {
     take: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/take`, { method: 'POST', body }),
     collect: (gid, uid, body) => call(`${g(gid)}/boxes/${Number(uid)}/collect`, { method: 'POST', body }),
     role: (gid, uid, body) => call(`groups/${Number(gid)}/members/${Number(uid)}`, { method: 'PUT', body }),
+    upgrade: (gid, key) => call(`${g(gid)}/upgrade`, { method: 'POST', body: { key } }),
   };
 }
 let site = null;
-const siteApi = () => (site ||= createSite());
+const siteApi = () => (site ||= hallDemo() && globalThis.GRODDLE_MODE !== 'multiplayer' ? hallDemoSite() : createSite());
 
 async function loadHall(gid) {
   const a = await siteApi().hall(gid);
@@ -206,7 +218,7 @@ async function loadHall(gid) {
 /* Who and which group                                                 */
 /* ------------------------------------------------------------------ */
 
-const myGroups = (engine) => engine?.query?.('myGroupList', engine) || [];
+const myGroups = (engine) => (demoPage(engine) ? hallDemoGroups() : engine?.query?.('myGroupList', engine)) || [];
 
 /** The group that owns hall `job`: yours from the site's list, the server's hall row, or the open house's. */
 function ownerOf(engine, job) {
@@ -236,36 +248,14 @@ function applyReceipt(engine, op, gave = {}, got = {}, currants = 0) {
 }
 
 /* ------------------------------------------------------------------ */
-/* The hall's street: the door to its room, the bar                    */
+/* The hall's street and its room: the bar                             */
 /* ------------------------------------------------------------------ */
-
-function spawnDoor(engine, job) {
-  const door0 = HALL_ROOM_DOORS[job];
-  if (!door0 || !engine.PIXI) return;
-  // The door's place is the street's world px; the street is drawn from its bounds' top left (screen px).
-  const b = engine.street?.bounds || { l: -3000, t: -1000 };
-  const at = { x: door0.x - b.l, nearY: door0.nearY - b.t };
-  const y = floorYAt(engine.platforms, at.x, at.nearY);
-  const spr = new engine.PIXI.Sprite(textureFromUrl(`assets/decos/groddle/${HALL_ROOM_DOOR_ART.sprite}.png`));
-  anchorBottomCentre(spr, 'deco');
-  spr.width = HALL_ROOM_DOOR_ART.w;
-  spr.height = HALL_ROOM_DOOR_ART.h;
-  spr.x = at.x;
-  // Set a little back from the walk line, into the tree's roots.
-  spr.y = y - 20;
-  // Door dressing stays under the items (item-bands.js: under 10).
-  spr.zIndex = 8;
-  spr.label = 'group-hall-room-door';
-  spr._worldHitW = HALL_ROOM_DOOR_ART.w + 10;
-  spr._worldHitH = HALL_ROOM_DOOR_ART.h;
-  engine.entityLayer.addChild(spr);
-  door = engine.register?.({ classId: CLASS_DOOR, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.roomDoor, subtitle: HALL_TEXT.roomDoorTip, sprite: spr, state: { job } }) || null;
-}
 
 const CSS = `
 .hall-bar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(var(--safe-t, 0px) + 58px); z-index: var(--z-hud);
   display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-radius: var(--radius-pill, 999px);
   background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 700 var(--fs-sm) var(--font-ui); max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
+html.touch-phone .hall-bar { top: calc(var(--safe-t, 0px) + 88px); padding: var(--sp-1) var(--sp-3); gap: var(--sp-2); }
 .hall-bar[hidden] { display: none; }
 .hall-bar b { font-weight: 800; }
 .hall-bar .hall-open { color: var(--status-good); }
@@ -309,10 +299,13 @@ function el(tag, attrs = {}, text = '') {
   return node;
 }
 
-/** The bar over a hall's street and room: whose hall, the open house's time, and what you may do here. */
+/** The hall whose street, machine room or room `tsid` is ('' for none). */
+const hereJob = (tsid) => hallRoomJob(tsid) || hallSocialJob(hallStreetJob(tsid)) || hallSocialJob(machineRoomJob(tsid));
+
+/** The bar over a hall's street, machine room and room: whose hall, the open house's time, and what you may do here. */
 function renderBar(engine) {
   if (typeof document === 'undefined') return;
-  const job = hallRoomJob(engine.streetTsid) || hallSocialJob(hallStreetJob(engine.streetTsid));
+  const job = hereJob(engine.streetTsid);
   if (!mp(engine) || !job) {
     if (bar) bar.hidden = true;
     return;
@@ -488,7 +481,6 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   if (!room) return;
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor);
-  const at = HALL_ROOM_DOORS[room.job];
   const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : HALL_ROOM.arriveX;
   engine.enterScene({
     tsid: hallRoomTsid(room.job),
@@ -500,8 +492,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     platforms: built.platforms,
     walls: [],
     spawn: { x: spawnX, y: built.groundY },
-    // Out by the room's door: in front of the tree's door on the hall's street (screen space).
-    returnTo: { tsid: hall.tsid, x: at.x + 3000 + 40, y: at.nearY + 1000 },
+    // Out by the room's door: back in the machine room, in front of its arched door (screen space).
+    returnTo: { tsid: machineRoomTsid(room.job), x: ARCH_RETURN.x, y: ARCH_RETURN.y },
     keepWindows: quiet,
   });
   const spots = built.populate(engine);
@@ -541,11 +533,10 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
   closeStorageWindow();
   if (text) say(engine, text, 4200);
   if (!hall) return false;
-  const at = HALL_ROOM_DOORS[job];
   last = `left:${job}`;
   publish(engine);
   if (toLot) return engine.enter?.(hall.lot, { spawnX: hall.lotOut.x, spawnY: hall.lotOut.y, bypassFeatureGates: true });
-  return engine.enter?.(hall.tsid, { spawnX: at.x + 3000 + 40, spawnY: at.nearY + 1000 });
+  return engine.enter?.(machineRoomTsid(job), { spawnX: ARCH_RETURN.x, spawnY: ARCH_RETURN.y });
 }
 
 /* ------------------------------------------------------------------ */
@@ -553,6 +544,7 @@ async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
 /* ------------------------------------------------------------------ */
 
 function closeDecorate() {
+  confirming = '';
   decorWin?.remove();
   decorWin = null;
 }
@@ -589,7 +581,30 @@ function renderDecorate(engine) {
     const ul = el('ul');
     for (const { cls, n } of pack) {
       const li = el('li', { 'data-hall-pack': cls });
-      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(cls) }), el('span', {}, `${labelOf(cls)} × ${n}`), button(HALL_TEXT.decoratePlace, { 'data-hall-place': cls }, () => decorPlace(engine, cls), { primary: true }));
+      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(cls) }));
+      if (confirming === cls) {
+        // Austin 2026-12-07: what is placed in the hall belongs to the hall, so placing asks first.
+        li.classList.add('hall-stays');
+        li.append(el('span', {}, ''));
+        li.lastChild.append(el('b', { 'data-hall-stays': cls }, HALL_TEXT.staysTitle), el('br'), el('small', {}, HALL_TEXT.staysBody(labelOf(cls))));
+        li.append(button(HALL_TEXT.staysNo, { 'data-hall-stays-no': cls }, () => { confirming = ''; renderDecorate(engine); }),
+          button(HALL_TEXT.staysOk, { 'data-hall-stays-ok': cls }, () => { confirming = ''; decorPlace(engine, cls); }, { primary: true }));
+      } else {
+        li.append(el('span', {}, `${labelOf(cls)} × ${n}`), button(HALL_TEXT.decoratePlace, { 'data-hall-place': cls }, () => { confirming = cls; renderDecorate(engine); }, { primary: true }));
+      }
+      ul.append(li);
+    }
+    nodes.push(ul);
+  }
+  // The hall's own pieces, put away (its store): placed again where you stand, nothing leaves a pack.
+  nodes.push(el('h3', {}, HALL_TEXT.decorateStore));
+  const store = hallStore(room.decor);
+  if (!store.length) nodes.push(el('p', { class: 'hall-note' }, HALL_TEXT.decorateStoreNone));
+  else {
+    const ul = el('ul');
+    for (const { cls, n } of store) {
+      const li = el('li', { 'data-hall-store': cls });
+      li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(cls) }), el('span', {}, `${labelOf(cls)} × ${n}`), button(HALL_TEXT.decoratePlace, { 'data-hall-place-store': cls }, () => decorPlaceStored(engine, cls), { primary: true }));
       ul.append(li);
     }
     nodes.push(ul);
@@ -606,7 +621,7 @@ function renderDecorate(engine) {
       li.append(Object.assign(el('img', { alt: '' }), { src: iconOf(row.classTsid) }), el('span', {}, labelOf(row.classTsid)),
         button(HALL_TEXT.moveHere, { 'data-hall-move': String(row.id) }, () => decorEdit(engine, (s) => moveFurniture(s, row.id, { x: Number(engine.player?.x) || row.x }))),
         button(HALL_TEXT.flip, { 'data-hall-flip': String(row.id) }, () => decorEdit(engine, (s) => flipFurniture(s, row.id))),
-        button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id))));
+        button(HALL_TEXT.pickUp, { 'data-hall-pickup': String(row.id) }, () => decorEdit(engine, (s) => pickUpFurniture(s, row.id), { lifted: row.classTsid })));
       ul.append(li);
     }
     nodes.push(ul);
@@ -629,17 +644,23 @@ function renderDecorate(engine) {
   decorWin.replaceChildren(...nodes);
 }
 
-/** Place furniture `cls` from your pack where you stand. */
+/** Place furniture `cls` from your pack where you stand (it is the hall's from then on). */
 function decorPlace(engine, cls) {
   if (!countItem(engine.inv, cls)) return false;
   return decorEdit(engine, (s) => placeFurniture(s, { [cls]: 1 }, cls, { x: Number(engine.player?.x) || HALL_ROOM.arriveX }, { from: 'pack' }), { placed: cls });
 }
 
+/** Place one of the hall's own put-away `cls` where you stand. */
+function decorPlaceStored(engine, cls) {
+  return decorEdit(engine, (s) => placeFurniture(s, {}, cls, { x: Number(engine.player?.x) || HALL_ROOM.arriveX }), { placed: cls });
+}
+
 /**
  * One change to the room: made on a copy by the homes' own rule (`fn` answers { ok, msg }), then the
- * site settles it: furniture placed leaves your pack, picked up comes into it, once (ledgerReceipt).
+ * site settles it: furniture placed from your pack leaves it once (ledgerReceipt); put away, it goes
+ * into the hall's store (the decor's storage), never back to a pack.
  */
-async function decorEdit(engine, fn, { placed = '' } = {}) {
+async function decorEdit(engine, fn, { placed = '', lifted = '' } = {}) {
   if (!room?.decorate) {
     say(engine, HALL_TEXT.decorateNot);
     return false;
@@ -665,7 +686,7 @@ async function decorEdit(engine, fn, { placed = '' } = {}) {
     room.rev = Number(a?.rev) || room.rev + 1;
     last = `decor:${room.rev}`;
     if (placed) say(engine, HALL_TEXT.placed(labelOf(placed)), 2400);
-    for (const [cls] of Object.entries(a?.got || {})) say(engine, HALL_TEXT.pickedUp(labelOf(cls)), 2400);
+    if (lifted) say(engine, HALL_TEXT.pickedUp(labelOf(lifted)), 2400);
     showRoom(engine, { x: Number(engine.player?.x), quiet: true });
   } catch (err) {
     last = `decor:refused:${err?.code || err?.status || ''}`;
@@ -860,7 +881,8 @@ function drawShop(engine) {
     box._worldHitW = 60;
     box._worldHitH = 80;
     engine.entityLayer.addChild(box);
-    const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}` : HALL_TEXT.shopEmpty;
+    const whose = shopBoxLine(b);
+    const subtitle = b.selling ? `${labelOf(b.cls)} · ${HALL_TEXT.buyTip(b.price)}${whose ? ` · ${whose}` : ''}` : b.cls ? `${labelOf(b.cls)} × ${b.stock}${whose ? ` · ${whose}` : ''}` : HALL_TEXT.shopEmpty;
     const target = engine.register?.({ classId: CLASS_BOX, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.shopBox, subtitle: `${HALL_TEXT.shopBoxSub(shop.name)} · ${subtitle}`, sprite: box, state: { uid, job: shop.job } });
     shop.views.push({ uid, box, target });
   }
@@ -1020,6 +1042,7 @@ function bind(engine) {
   if (!c || bound === c) return;
   bound = c;
   exposeQA('groddleHallSocial', { state: hallSocialState, ...hallSocialApi(engine) });
+  if (demoPage(engine)) exposeQA('groddleHallDemo', hallDemoQA(engine));
   c.on('msg:hall_open', (msg) => {
     const job = hallSocialJob(msg?.job);
     if (!job) return;
@@ -1086,7 +1109,6 @@ function runDemo(engine) {
   const job = '692';
   const owner = { id: 1, name: 'Zebra Club' };
   if (want === 'street' && hallStreetJob(engine.streetTsid)) {
-    spawnDoor(engine, hallStreetJob(engine.streetTsid));
     openHalls.set(job, { job, group: 1, name: owner.name, until: Date.now() + 42 * 60000 });
     answers.set(1, { member: true, role: 'admin', decorate: true });
     renderBarDemo(engine, job, owner);
@@ -1113,6 +1135,23 @@ function runDemo(engine) {
   publish(engine);
 }
 
+/**
+ * The hall demo (js/hall-demo.js, ?halldemo=&hallstart=room): once the machine room is drawn, through
+ * its arched door into the hall room, as a member would go.
+ */
+let hallDemoDone = false;
+function runHallDemo(engine) {
+  if (hallDemoDone || !engine.player) return;
+  const d = hallDemo();
+  if (d?.start !== 'room') {
+    hallDemoDone = true;
+    return;
+  }
+  if (!machineRoomJob(engine.streetTsid)) return;
+  hallDemoDone = true;
+  enterRoom(engine, hallDemo() ? '692' : '', { x: HALL_ROOM.arriveX });
+}
+
 /** The bar as a member would see it on the street (demo only: solo has no group list). */
 function renderBarDemo(engine, job, owner) {
   if (typeof document === 'undefined') return;
@@ -1134,7 +1173,6 @@ export const groupHallSocialFeature = {
   id: GROUP_HALL_SOCIAL_FEATURE_ID,
 
   onStreetEnter(street, engine) {
-    door = null;
     shop = null;
     shopTry = 0;
     if (!mp(engine)) return;
@@ -1143,14 +1181,24 @@ export const groupHallSocialFeature = {
       room = null;
       closeDecorate();
     }
-    const job = hallSocialJob(hallStreetJob(tsid));
-    if (job) spawnDoor(engine, job);
+    // The hall demo (js/hall-demo.js): its open house, as the server tells a new socket.
+    if (demoPage(engine)) for (const o of hallDemoOpen()) openHalls.set(o.job, o);
     renderBar(engine);
     publish(engine);
+    // Your own hall: the site's answer (your role, who decorates, the open house) for the bar's controls.
+    const job = hereJob(tsid);
+    const owner = job ? ownerOf(engine, job) : null;
+    if (owner?.mine && !(Date.now() - (answers.get(owner.id)?.at || 0) < 60000)) {
+      loadHall(owner.id).then(() => {
+        if (hereJob(engine.streetTsid) === job) {
+          renderBar(engine);
+          publish(engine);
+        }
+      }).catch(() => {});
+    }
   },
 
   onStreetClear() {
-    door = null;
     if (shop) shop.views = [];
     shop = null;
   },
@@ -1160,6 +1208,7 @@ export const groupHallSocialFeature = {
       if (engine.started !== false) runDemo(engine);
       return;
     }
+    if (demoPage(engine) && engine.started !== false) runHallDemo(engine);
     bind(engine);
     // The shop waits for the lot to be placed and its owner known (the street's projects come from the server).
     const lotJob = lotStreetJob(engine.streetTsid);
@@ -1179,7 +1228,6 @@ export const groupHallSocialFeature = {
 
   verbsFor(target, engine) {
     const on = online(engine);
-    if (target.classId === CLASS_DOOR) return [{ id: 'hall_room_enter', label: HALL_TEXT.enter, enabled: on, reason: on ? '' : HALL_TEXT.offline, tooltip: HALL_TEXT.roomDoorTip, durationMs: 0, primary: true }];
     if (target.classId === CLASS_EXIT) return [{ id: 'hall_room_leave', label: HALL_TEXT.leave, enabled: true, tooltip: HALL_TEXT.leaveTip, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CABINET) {
       const ok = Boolean(room?.member);
@@ -1194,10 +1242,6 @@ export const groupHallSocialFeature = {
   },
 
   runVerb(target, verbId, engine) {
-    if (target.classId === CLASS_DOOR) {
-      enterRoom(engine, String(target.state?.job || ''));
-      return true;
-    }
     if (target.classId === CLASS_EXIT) {
       leaveRoom(engine);
       return true;
@@ -1208,6 +1252,57 @@ export const groupHallSocialFeature = {
       return true;
     }
     return false;
+  },
+
+  /**
+   * The machine room's arched door (a street door, doors-feature's): besides its own Enter (out to the
+   * hall's street) it leads into the hall room (stage 1, Austin 2026-12-07).
+   */
+  extraVerbs(target, engine) {
+    if (target?.classId !== 'street_door' || target.door?.id !== ARCH_DOOR_ID) return null;
+    const job = hallSocialJob(machineRoomJob(engine?.streetTsid));
+    if (!job) return null;
+    const on = online(engine);
+    return [{ id: ARCH_VERB, label: HALL_TEXT.roomVerb, enabled: on, reason: on ? '' : HALL_TEXT.offline, tooltip: HALL_TEXT.roomDoorTip, durationMs: 0, through: true }];
+  },
+
+  runVerbOverride(target, verbId, engine) {
+    if (verbId !== ARCH_VERB || target?.classId !== 'street_door') return null;
+    const job = hallSocialJob(machineRoomJob(engine?.streetTsid));
+    if (!job) return null;
+    enterRoom(engine, job, { x: HALL_ROOM.arriveX });
+    return true;
+  },
+
+  /** Stage 1: is `me` the founder or an officer of hall `job`'s group (they start its upgrades)? */
+  hallLead(job, engine) {
+    if (!mp(engine)) return null;
+    const mine = myGroups(engine).find((g) => String(g?.hall?.job || '') === String(job || ''));
+    return mine ? mayLead(mine.role) : null;
+  },
+
+  /** Stage 1: the founder or an officer starts hall `job`'s upgrade `key` (the site tells the server). */
+  async hallUpgradeStart(job, key, engine) {
+    const owner = ownerOf(engine, String(job || ''));
+    if (!owner) return false;
+    try {
+      await siteApi().upgrade(owner.id, String(key || ''));
+      last = `upgrade:${job}:${key}`;
+      publish(engine);
+      return true;
+    } catch (err) {
+      say(engine, err?.message || HALL_TEXT.offline);
+      return false;
+    }
+  },
+
+  /** The hall demo's group list (js/hall-demo.js): groups-feature answers only online. */
+  myGroupList(engine) {
+    return demoPage(engine) ? hallDemoGroups() : null;
+  },
+
+  myGroupIds(engine) {
+    return demoPage(engine) ? hallDemoGroups().map((g) => g.id) : null;
   },
 
   /** A reload in the hall's room starts at the hall's lot, as one on its street does (group-hall-street-feature). */
@@ -1287,6 +1382,55 @@ export function hallSocialApi(engine) {
   };
 }
 
+/**
+ * The hall demo's QA handles (js/hall-demo.js; tools that take its screenshots): where a drawn thing
+ * is on the page, by a door's id, a target's classId or a sprite's label (`where('door_group_hall_room_exit')`,
+ * 'hall_bookcase', 'hall_charter_wall', 'group-hall-lot-sign'), and the trips between the hall's places.
+ */
+function hallDemoQA(engine) {
+  const find = (node, label) => {
+    if (!node || node.destroyed) return null;
+    if (node.label === label) return node;
+    for (const c of node.children || []) {
+      const hit = find(c, label);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  return {
+    where(label) {
+      const target = (engine.interactables || []).find((t) => t?.door?.id === label || t?.classId === label || t?.state?.uid === label);
+      const node = (target?.sprite && !target.sprite.destroyed ? target.sprite : null) || find(engine.entityLayer, label) || find(engine.fxLayer, label);
+      if (!node) return null;
+      const b = node.getBounds();
+      // The renderer can draw smaller than the page shows it (game.js render resolution): scale to CSS px.
+      const canvas = globalThis.document?.querySelector('canvas');
+      const r = canvas?.getBoundingClientRect?.() || { left: 0, top: 0, width: 0 };
+      const k = canvas?.width ? (r.width * (Number(canvas.dataset.renderResolution) || 1)) / canvas.width : 1;
+      return { x: Math.round(r.left + (b.x + b.width / 2) * k), y: Math.round(r.top + (b.y + b.height * 0.6) * k), w: Math.round(b.width * k), h: Math.round(b.height * k) };
+    },
+    /** Stand the avatar `dx` px beside a thing found as where() finds it (its world spot). */
+    near(label, dx = -170) {
+      const t = (engine.interactables || []).find((x) => x?.door?.id === label || x?.classId === label || x?.state?.uid === label);
+      const s = t?.sprite;
+      if (!s || !globalThis.groddleQA?.placeAvatar) return false;
+      return globalThis.groddleQA.placeAvatar(s.x + dx, s.y - 40);
+    },
+    enterHall: () => enterHall(engine, '692'),
+    machineRoom: () => engine.enter?.(machineRoomTsid('692'), { spawnX: ARCH_RETURN.x - 300, spawnY: ARCH_RETURN.y }),
+    hallRoom: () => enterRoom(engine, '692', { x: HALL_ROOM.arriveX }),
+    lot: () => engine.enter?.(HALL_STREET_JOBS[692].lot, { spawnX: HALL_STREET_JOBS[692].lotOut.x, spawnY: HALL_STREET_JOBS[692].lotOut.y, bypassFeatureGates: true }),
+    /** Screenshots: a piece of furniture in the pack, to place in the room (the demo itself gives nothing). */
+    give(cls, n = 1) {
+      ensureItem(cls);
+      addItem(engine.inv, cls, Number(n) || 1);
+      engine.refreshPack?.();
+      return countItem(engine.inv, cls);
+    },
+    state: hallSocialState,
+  };
+}
+
 /** Tests: reset the module's state. */
 export function resetHallSocial() {
   last = '';
@@ -1295,7 +1439,6 @@ export function resetHallSocial() {
   answers.clear();
   room = null;
   shop = null;
-  door = null;
   waiting.clear();
   decorBusy = false;
 }

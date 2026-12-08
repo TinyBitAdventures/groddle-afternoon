@@ -7370,7 +7370,8 @@
    ],
    "rulingHints": [
     "Austin 2026-11-25: one hall first, a layout for his review before the other nine",
-    "Austin 2026-12-02: open Doon Way's hall (job 697) by the Archimedes Acres pattern"
+    "Austin 2026-12-02: open Doon Way's hall (job 697) by the Archimedes Acres pattern",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
    ]
   },
   {
@@ -7404,12 +7405,13 @@
    "compare": "made",
    "rulingHints": [
     "Austin 2026-12-02: build something that feels complete for the opened halls, from Glitch's stated intent (the private machine room)",
-    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
    ]
   },
   {
    "id": "group-hall-upgrades",
-   "title": "Group Hall upgrades: the owning group builds its hall up with projects on the hall street, a Community Garden (a shared crop bed) and then a Mining Area (four shared rocks)",
+   "title": "Group Hall upgrades: the owning group builds its hall up with projects on the hall street, a Community Garden (a shared crop bed) and then a Mining Area (four shared rocks); the founder or an officer starts each one (Start this project), then every member can put things in",
    "kind": "content",
    "status": "proposed",
    "where": [
@@ -7432,9 +7434,13 @@
     {
      "file": "public/js/shared-gardens.js",
      "symbol": "HALL_GARDEN_STREETS"
+    },
+    {
+     "file": "public/js/group-hall-upgrades.js",
+     "symbol": "hallUpgradeBegun"
     }
    ],
-   "why": "quest.js 1866-1870 names job type 4 \"Group Hall expansion!\" and leaves its effect empty; Tiny Speck's 2011-06-01 post says Community Gardens and Machine Rooms are public versions of what Group Halls would hold; Stoot, quoted on the forums: \"mining areas inside group halls are on the drawing board\" (ideas/8178) and \"new kinds of projects for upgrades\" for group-owned locations (general/10599). The projects, their order, their phases (one each of Tiny Speck's group hall job classes: job_group_ph4_01c Plant and Certify, job_group_ph1_02 Lay the Turf, at the halls' divisor 50, no claim currants or clock), the one crop bed, the four rocks (two Metal, a Dullite, a Beryl) and the completion words are ours.",
+   "why": "quest.js 1866-1870 names job type 4 \"Group Hall expansion!\" and leaves its effect empty; Tiny Speck's 2011-06-01 post says Community Gardens and Machine Rooms are public versions of what Group Halls would hold; Stoot, quoted on the forums: \"mining areas inside group halls are on the drawing board\" (ideas/8178) and \"new kinds of projects for upgrades\" for group-owned locations (general/10599). The projects, their order, their phases (one each of Tiny Speck's group hall job classes: job_group_ph4_01c Plant and Certify, job_group_ph1_02 Lay the Turf, at the halls' divisor 50, no claim currants or clock), the one crop bed, the four rocks (two Metal, a Dullite, a Beryl) and the completion words are ours. Who starts them (the founder or an officer, Austin 2026-12-07) and the cost, half a hall build, are ours.",
    "rows": [
     "G1312",
     "G331"
@@ -7442,7 +7448,8 @@
    "compare": "made",
    "rulingHints": [
     "Austin 2026-12-02: \"Let's build it\" (hall upgrades as group projects, a Community Garden first, then a mining area)",
-    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
    ]
   },
   {
@@ -7472,7 +7479,8 @@
    "compare": "made",
    "rulingHints": [
     "Austin 2026-12-02: the shack, clubhouse and mansion decos replace the hut as the hall is upgraded; no member caps",
-    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
    ]
   },
   {
@@ -10242,10 +10250,10 @@
   },
   {
    "id": "group-hall-social",
-   "title": "Group halls together: roles (an Officer between Glitch's Administrator and Member) choosing who decorates; the hall's room (HALLCLUB_<job>) decorated with the homes' furniture and swatches through a door in the hall street's tree; a shared group cabinet with Activity lines in the group chat; a members' shop of four display boxes at the lot; Go to my hall (Home window places, /hall); an hour's open house announced in Global",
+   "title": "Group halls together: roles (an Officer between Glitch's Administrator and Member) choosing who decorates; the hall's room (HALLCLUB_<job>) decorated with the homes' furniture and swatches, entered through the Community Machine Room's arched door (which asks out or in), what is placed there the hall's own, kept in its store when put away; a shared group cabinet with Activity lines in the group chat; a members' shop of four display boxes at the lot, each box its stocker's, who is paid for what sells; Go to my hall (Home window places, /hall); an hour's open house announced in Global, kept through a server restart",
    "kind": "feature",
-   "status": "under-review",
-   "ruling": "Austin 2026-12-02 (group halls decision page): decorate together, a shared cabinet, a members' shop, Go to my hall and the open house approved",
+   "status": "kept",
+   "ruling": "Austin 2026-12-02 (group halls decision page): decorate together, a shared cabinet, a members' shop, Go to my hall and the open house approved; Austin 2026-12-07 (stage 1): the room through the machine room's arch door, not the tree door; the founder and officers decide; a shop item's currants go to its stocker; what is placed in the hall stays the hall's, with a confirm; hall rooms stay out of the public encyclopedia",
    "where": [
     {
      "file": "public/js/group-hall-social.js",
@@ -10254,10 +10262,6 @@
     {
      "file": "public/js/group-hall-social.js",
      "symbol": "roleControls"
-    },
-    {
-     "file": "public/js/group-hall-social.js",
-     "symbol": "HALL_ROOM_DOORS"
     },
     {
      "file": "public/js/group-hall-social.js",
@@ -10274,16 +10278,59 @@
     {
      "file": "public/js/slash-commands.js",
      "symbol": "REMAKE_COMMANDS"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "ARCH_DOOR_ID"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "hallStore"
+    },
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "shopBoxVerbs"
+    },
+    {
+     "file": "public/js/world-context-menu.js",
+     "symbol": "oneClickChoice"
     }
    ],
-   "why": "Glitch never finished group halls: a members-only street with a locked hut (inc_pols.js pols_canEnter 286-349, quest.js:188), and Tiny Speck meant halls to hold private versions of shared places (blog 2011-06-01). Its groups had Administrator and Member levels and let administrators add roles (group.js:46-50, admin_add_role 586-679); the Officer, who decorates, the hall's room and its door, the group cabinet, the shop at the lot, the open house and its Global line, the three-hour announce limit and Go to my hall (Glitch's hall ferry, inc_transit.js:561, was a TODO) are ours. The cabinet and display boxes keep bag_furniture_cabinet.js and bag_furniture_sdb.js rules.",
+   "why": "Glitch never finished group halls: a members-only street with a locked hut (inc_pols.js pols_canEnter 286-349, quest.js:188), and Tiny Speck meant halls to hold private versions of shared places (blog 2011-06-01). Its groups had Administrator and Member levels and let administrators add roles (group.js:46-50, admin_add_role 586-679); the Officer, who decorates, the hall's room and the second way through the machine room's arch (Glitch's door led only out), the hall's own furniture store, boxes owned by their stocker, the group cabinet, the shop at the lot, the open house and its Global line, the three-hour announce limit and Go to my hall (Glitch's hall ferry, inc_transit.js:561, was a TODO) are ours. The cabinet and display boxes keep bag_furniture_cabinet.js and bag_furniture_sdb.js rules.",
    "rows": [
     "G331",
     "G1312"
    ],
    "rulingHints": [
     "Austin 2026-12-02: the five hall ideas approved for lane hallsocial1203",
-    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
+   ]
+  },
+  {
+   "id": "group-hall-solo-demo",
+   "title": "The group hall solo demo (?halldemo=): a solo page plays the founder of the Zebra Club with a finished hall, against stand-ins for the site and the realtime server, at each build and upgrade stage, with an open house switch",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-07: a solo demo so Austin can explore everything without an account",
+   "where": [
+    {
+     "file": "public/js/hall-demo.js",
+     "symbol": "hallDemoFrom"
+    },
+    {
+     "file": "public/js/hall-demo.js",
+     "symbol": "hallDemoSite"
+    },
+    {
+     "file": "public/js/hall-demo.js",
+     "symbol": "hallDemoClient"
+    }
+   ],
+   "why": "Group halls are online only (G331); this lets the hall work be seen without an account. Nothing in it is saved or reaches a server, and the online page never runs it (js/game-mode.js strips the online page's query string).",
+   "rows": [
+    "G331",
+    "G1312"
    ]
   },
   {
@@ -10332,7 +10379,8 @@
    "rows": [],
    "rulingHints": [
     "lane hallbooks1203 (2026-12-03): idea I270 from the clubs' requests; behind OPEN_HALL_STREETS",
-    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
    ],
    "noCompare": "made of Tiny Speck art as it is: the k04_book_01_blue deco scaled to an icon, the furniture_bookcase furniture; nothing drawn"
   },
@@ -10363,7 +10411,8 @@
    "rows": [],
    "rulingHints": [
     "lane hallbooks1203 (2026-12-03): the clubs asked to grant degrees and keep a list of their members' publications",
-    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say"
+    "Austin 2026-12-02: held back from v0.91.0, off for players (public/js/group-hall-lot.js HALL_FEATURES) until the Ideas board has had more say",
+    "Austin 2026-12-07: stage 1, go: turned on for players (lane hallon), the server's GRODDLE_HALL_FEATURES=0 the kill switch"
    ],
    "noCompare": "Tiny Speck's sign_blank_wide_g1 deco as it is, with the group's name lettered on it"
   },

@@ -129,37 +129,32 @@ export const HALL_STREETS = Object.freeze({
 export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name || '';
 
 /**
- * HALL_FEATURES (Austin 2026-12-02): the group hall work landed for v0.91.0 (lanes doon1202,
- * hall1203, hallsocial1203, hallbooks1203) stays in the code but off for players until he has more
- * feedback from the Ideas board. Off, the game is as live v0.90.0: Archimedes Acres's hall street
- * (692) is the only one open and its hut's door stays shut, and none of Doon Way's street, the
- * members' machine room, the upgrades and the growing building, the hall room and its decorating,
- * cabinet and members' shop, Go to my hall and /hall, the open house, the Officer role, Bind into a
- * Book, the Bookcase or the charter wall appear. The realtime server (hall_features.go) and the site
- * (src/HallFeatures.php) keep their own switch, off too. Solo QA only turns it on: &halls=1 or a hall
- * demo route (HALL_QA_PARAMS) (&halls=0 keeps it off); never on the online page. A streetdemo alone
- * never does: Archimedes Acres's hall street was a QA route in v0.90.0 too, and it shows that street
- * as v0.90.0 did; a streetdemo to Doon Way's hall street or a hall's room is refused while it is off
- * (game.js, hallHeldStreet). Tests turn it on with setHallFeatures(true).
+ * HALL_FEATURES: the group hall work (lanes doon1202, hall1203, hallsocial1203, hallbooks1203) was
+ * held back for v0.91.0 (Austin 2026-12-02) and turned on as stage 1 (Austin 2026-12-07, lane
+ * hallon): Doon Way's hall street, the members' machine room, the upgrades and the growing building,
+ * the hall room and its decorating, cabinet and members' shop, Go to my hall and /hall, the open
+ * house, the Officer role, Bind into a Book, the Bookcase and the charter wall. It stays one switch
+ * so the realtime server can turn it off again (its kill switch GRODDLE_HALL_FEATURES=0,
+ * hall_features.go): the server's hello says `halls: false` and the game goes back to the halls as
+ * live v0.90.0 had them (realtime-client.js hello, features/group-hall-street-feature.js). The site
+ * keeps its own (src/HallFeatures.php, GRODDLE_HALL_FEATURES false). Off, Archimedes Acres's hall
+ * street (692) is the only one open and its hut's door stays shut. Solo QA can turn it off with
+ * &halls=0. Tests turn it either way with setHallFeatures.
  */
-export const HALL_QA_PARAMS = Object.freeze(['hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo']);
 
-/** Whether this page starts with the hall work on: solo QA only. */
+/** Whether this page starts with the hall work on: always, unless a QA page asks &halls=0. */
 export function hallFeaturesFromPage(scope = globalThis) {
   try {
-    if (scope?.GRODDLE_MODE === 'multiplayer') return false;
     const q = new URLSearchParams(scope?.location?.search || '');
-    if (q.get('halls') === '0') return false;
-    if (q.get('halls') === '1') return true;
-    return HALL_QA_PARAMS.some((k) => q.has(k));
+    return q.get('halls') !== '0';
   } catch {
-    return false;
+    return true;
   }
 }
 
 let hallFeaturesOn = hallFeaturesFromPage();
 
-/** Is the held-back group hall work on (HALL_FEATURES above)? Off for players. */
+/** Is the group hall work on (HALL_FEATURES above)? On unless the server's kill switch says off. */
 export const hallFeatures = () => hallFeaturesOn;
 
 /** The halls whose street opened before the hall work (live v0.90.0), and with it. */
@@ -196,11 +191,19 @@ export function hallGatedFeature(feature) {
   });
 }
 
-/** A street the hall work added that stays out of sight while it is off (Doon Way's hall street, the halls' rooms). */
-export function hallHeldStreet(tsid) {
-  if (hallFeaturesOn) return false;
+/**
+ * A members' place the hall work added: Doon Way's hall street, the machine rooms and the hall rooms.
+ * The public encyclopedia leaves them out (Austin 2026-12-07: hall rooms stay out of it); Archimedes
+ * Acres's hall street kept its page from before the hall work.
+ */
+export function hallUnlisted(tsid) {
   const t = String(tsid || '').toUpperCase();
   return /^[GL]A947SLPDPB22IF$/.test(t) || /^[GL]HALLROOM\d+$/.test(t) || /^HALLCLUB_\d+$/.test(t);
+}
+
+/** A street the hall work added that stays out of sight while it is off (the kill switch). */
+export function hallHeldStreet(tsid) {
+  return !hallFeaturesOn && hallUnlisted(tsid);
 }
 
 /** Has hall job `jobId` its own street yet? */

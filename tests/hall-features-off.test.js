@@ -1,27 +1,28 @@
 /**
- * The group hall work held back (Austin 2026-12-02: it does not go live in v0.91.0; more feedback on
- * the Ideas board first): the game's switch (public/js/group-hall-lot.js HALL_FEATURES), the
- * realtime server's (hall_features.go) and the site's (src/HallFeatures.php) are off by default,
- * and off every way in is gone: Doon Way's hall street is closed, the hut's door and the hall rooms
- * shut, no upgrade projects, no Go to my hall in the Home window, no /hall, no Officer controls, no
- * Bind into a Book, no Bookcase or charter wall, the site's routes answer 404, and the release notes
- * and the restoration history leave the work out. Solo QA (&halls=1, a hall demo route) turns it on;
- * the online page never does.
+ * The group hall work (lanes doon1202, hall1203, hallsocial1203, hallbooks1203), held back for v0.91.0
+ * (Austin 2026-12-02) and turned on as stage 1 (Austin 2026-12-07, lane hallon). One switch each in
+ * the game (public/js/group-hall-lot.js HALL_FEATURES), the realtime server (hall_features.go) and the
+ * site (src/HallFeatures.php), all on by default. The server's is the kill switch
+ * (GRODDLE_HALL_FEATURES=0): its hello says halls false and the game turns its own off; the site's is
+ * GRODDLE_HALL_FEATURES defined false. Off, every way in is gone, as before stage 1: Doon Way's hall
+ * street is closed, the hut's door and the hall rooms shut, no upgrade projects, no Go to my hall in
+ * the Home window, no /hall, no Officer controls, no Bind into a Book, no Bookcase or charter wall,
+ * the site's routes answer 404, and Archimedes Acres's hall street is live v0.90.0's.
  */
 import assert from 'node:assert/strict';
-import { describe, it } from 'node:test';
+import { after, before, describe, it } from 'node:test';
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
-import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
-import { FEATURES } from '../public/js/features/index.js?v=3a8e2ca9';
+import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=daaddb9c';
+import { FEATURES } from '../public/js/features/index.js?v=7a1e1923';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { groupHallStreetFeature, hallLevelOf } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
-import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
-import { mergeHalls } from '../public/js/street-jobs-mp.js?v=b3f08a14';
+import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=1faa5834';
+import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=7f8e5b6d';
+import { mergeHalls } from '../public/js/street-jobs-mp.js?v=823387c0';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { PHP, HAS_PHP } from './php.js';
@@ -47,26 +48,64 @@ function member(streetTsid = '') {
   };
 }
 
-describe('the group hall work is off by default (HALL_FEATURES)', () => {
-  it('the switch is off, and only Archimedes Acres\'s hall street is open', () => {
+/** A realtime client stand-in that keeps its handlers, for the hello. */
+function fakeClient() {
+  const on = new Map();
+  return { state: 'online', on(evt, fn) { on.set(evt, [...(on.get(evt) || []), fn]); }, emit(evt, msg) { for (const fn of on.get(evt) || []) fn(msg); } };
+}
+
+describe('stage 1: the group hall work is on (HALL_FEATURES)', () => {
+  it('the switch is on, and Archimedes Acres\'s and Doon Way\'s hall streets are open', () => {
+    assert.equal(hallFeatures(), true);
+    assert.ok(OPEN_HALL_STREETS.includes('692') && OPEN_HALL_STREETS.includes('697'));
+    assert.equal(hallStreetOpen('697'), true, 'Doon Way opens');
+  });
+
+  it('every page starts with it on, online too; a solo QA page can turn it off with &halls=0', () => {
+    const page = (search, extra = {}) => hallFeaturesFromPage({ location: { search }, ...extra });
+    assert.equal(page(''), true);
+    assert.equal(page('', { GRODDLE_MODE: 'multiplayer' }), true, 'online');
+    assert.equal(page(`?streetdemo=${HALL_697}`), true);
+    assert.equal(page('?halls=0&hallsocialdemo=room'), false);
+  });
+
+  it('the realtime server\'s hello carries its switch, and a hello saying halls false turns the game\'s off', () => {
+    const client = readFileSync(join(root, 'public/js/realtime-client.js'), 'utf8');
+    assert.match(client, /halls: msg\.halls !== false/);
+    resetGroupHallStreet();
+    const c = fakeClient();
+    const engine = { ...member(), query: (hook, ...a) => (hook === 'realtimeClient' ? c : member().query(hook, ...a)), setData() {} };
+    try {
+      groupHallStreetFeature.onTick(16, 0, engine);
+      c.emit('hello', { id: 7, halls: false });
+      assert.equal(hallFeatures(), false, 'the kill switch');
+      assert.equal(hallStreetOpen('697'), false);
+      c.emit('hello', { id: 7, halls: true });
+      assert.equal(hallFeatures(), true, 'on again with the server');
+      c.emit('hello', { id: 7 });
+      assert.equal(hallFeatures(), true, 'an older server (no halls) leaves it on');
+    } finally {
+      setHallFeatures(true);
+      resetGroupHallStreet();
+    }
+  });
+
+  it('release notes, What\'s new and the restoration history no longer hold the work back', () => {
+    const held = JSON.parse(readFileSync(join(root, 'tools/release/held-back.json'), 'utf8')).features.find((f) => f.id === 'group-halls-1203');
+    assert.equal(held, undefined);
+    assert.equal(forNotes({ subject: '📦 NEW: Group halls together: roles, a hall room to decorate, a group cabinet, a members\' shop, Go to my hall and the open house' }), true);
+  });
+});
+
+describe('the kill switch: with the hall work off, the halls are as live v0.90.0 had them', () => {
+  before(() => setHallFeatures(false));
+  after(() => setHallFeatures(true));
+
+  it('only Archimedes Acres\'s hall street is open', () => {
     assert.equal(hallFeatures(), false);
     assert.deepEqual([...OPEN_HALL_STREETS], ['692']);
     assert.equal(hallStreetOpen('692'), true);
     assert.equal(hallStreetOpen('697'), false, 'Doon Way stays closed');
-  });
-
-  it('solo QA turns it on; the online page and &halls=0 never do', () => {
-    const page = (search, extra = {}) => hallFeaturesFromPage({ location: { search }, ...extra });
-    assert.equal(page(''), false);
-    assert.equal(page('?autostart=1&halls=1'), true);
-    for (const p of ['hallleveldemo=1', 'hallsocialdemo=room', 'hallbooksdemo=bookcase', 'machineroomdemo=fuelmaker']) assert.equal(page(`?${p}`), true, p);
-    // A streetdemo alone never does: Archimedes Acres's hall street was a v0.90.0 QA route too.
-    assert.equal(page(`?streetdemo=${HALL_692}`), false);
-    assert.equal(page(`?streetdemo=${HALL_697}`), false);
-    assert.equal(page('?streetdemo=GHALLROOM00692'), false);
-    assert.equal(page(`?streetdemo=${HALL_697}&halls=1`), true);
-    assert.equal(page('?halls=0&hallsocialdemo=room'), false);
-    assert.equal(page('?halls=1', { GRODDLE_MODE: 'multiplayer' }), false, 'never online');
   });
 
   it('the hall street: the hut\'s door shut, never built up, the room and Doon Way refused', () => {
@@ -109,39 +148,23 @@ describe('the group hall work is off by default (HALL_FEATURES)', () => {
     assert.equal(commandHelpLines().some((l) => l.startsWith('/hall')), false);
   });
 
-  it('a solo streetdemo to Doon Way\'s hall street or a hall\'s room is refused unless &halls=1', () => {
+  it('a solo streetdemo to Doon Way\'s hall street or a hall\'s room is refused while it is off', () => {
     for (const tsid of [HALL_697, 'GHALLROOM00692', 'GHALLROOM00697']) assert.equal(hallHeldStreet(tsid), true, tsid);
     assert.equal(hallHeldStreet(HALL_692), false, 'Archimedes Acres\'s hall street stays a QA route');
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
     assert.match(game, /const streetDemoRefused = Boolean\(streetDemoAsked && hallHeldStreet\(streetDemoAsked\)\);/);
     assert.match(game, /: streetDemoRefused \? null : streetDemoAsked;/);
-    setHallFeatures(hallFeaturesFromPage({ location: { search: `?streetdemo=${HALL_697}&halls=1` } }));
+    setHallFeatures(true);
     try {
-      assert.equal(hallHeldStreet(HALL_697), false, '&halls=1 lets it through');
+      assert.equal(hallHeldStreet(HALL_697), false, 'on, it lets them through');
     } finally {
       setHallFeatures(false);
     }
   });
 
-  it('the encyclopedia has no page for Doon Way\'s hall street or a hall\'s room', () => {
-    assert.equal(hallHeldStreet(HALL_697), true);
-    assert.equal(hallHeldStreet('GHALLROOM00692'), true);
-    assert.equal(hallHeldStreet(HALL_692), false);
+  it('the encyclopedia has no page for a hall\'s room (Austin 2026-12-07: hall rooms stay out of it)', () => {
     const pages = readdirSync(join(root, 'public/encyclopedia/streets'));
-    assert.deepEqual(pages.filter((d) => /ghallroom|ga947slpdpb22if/i.test(d)), []);
-    assert.doesNotMatch(readFileSync(join(root, 'public/encyclopedia/streets/a-group-hall/index.html'), 'utf8'), /Community Machine Room/, 'Archimedes Acres\'s hall street lists no door into its room');
-  });
-
-  it('release notes, What\'s new and the restoration history leave the work out', () => {
-    const held = JSON.parse(readFileSync(join(root, 'tools/release/held-back.json'), 'utf8')).features.find((f) => f.id === 'group-halls-1203');
-    assert.ok(held.subjects.length >= 7);
-    for (const subject of held.subjects) assert.equal(forNotes({ subject }), false, subject);
-    assert.equal(forNotes({ subject: '📦 NEW: Group chats on the website\'s /chat/, for each group\'s members' }), true, 'the /chat/ group chats still ship');
-    const history = JSON.parse(readFileSync(join(root, 'public/restoration/history.json'), 'utf8'));
-    const texts = new Set(history.changes.map((c) => c.text));
-    for (const subject of held.subjects) assert.equal(texts.has(subject.replace(/^\S+ (NEW|IMPROVE|FIX): /u, '')), false, `history.json lists: ${subject}`);
-    const recent = new Set(JSON.parse(readFileSync(join(root, 'public/restoration/data.json'), 'utf8')).git.recent.map((c) => c.text));
-    for (const subject of held.subjects) assert.equal(recent.has(subject.replace(/^\S+ (NEW|IMPROVE|FIX): /u, '')), false, `the restoration page's recent changes list: ${subject}`);
+    assert.deepEqual(pages.filter((d) => /ghallroom|hallclub/i.test(d)), []);
   });
 });
 
@@ -191,7 +214,7 @@ function streetAsDrawn(features, street, engine) {
   };
 }
 
-describe('Archimedes Acres\'s hall street with the switch off is live v0.90.0\'s', { skip: !HAS_LIVE_090 && `no ${LIVE_090} in this clone` }, () => {
+describe('Archimedes Acres\'s hall street with the kill switch thrown is live v0.90.0\'s', { skip: !HAS_LIVE_090 && `no ${LIVE_090} in this clone` }, () => {
   it('its doors, decos, ground, ecology and planned objects match v0.90.0, and the hut has nothing to click', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'hall-off-090-'));
     try {
@@ -200,7 +223,7 @@ describe('Archimedes Acres\'s hall street with the switch off is live v0.90.0\'s
       const old = await import(pathToFileURL(join(dir, 'public/js/features/index.js')).href);
       const street090 = JSON.parse(readFileSync(join(dir, 'public/assets/streets', `${HALL_692}.json`), 'utf8'));
       const street = () => json(`assets/streets/${HALL_692}.json`);
-      for (const search of ['?autostart=1', HALL_692_ROUTE]) {
+      for (const search of ['?autostart=1&halls=0', `${HALL_692_ROUTE}&halls=0`]) {
         // The page's own switch, as js/group-hall-lot.js reads it at boot.
         setHallFeatures(hallFeaturesFromPage({ location: { search } }));
         try {
@@ -225,7 +248,7 @@ describe('Archimedes Acres\'s hall street with the switch off is live v0.90.0\'s
           const doors = FEATURES.find((f) => f.id === 'doors');
           assert.deepEqual((prepared.doors || []).flatMap((door) => doors.verbsFor({ door, featureId: 'doors' }, soloPage(search, HALL_692))), [], `${search}: the hut has no verbs`);
         } finally {
-          setHallFeatures(false);
+          setHallFeatures(true);
         }
       }
     } finally {
@@ -234,10 +257,11 @@ describe('Archimedes Acres\'s hall street with the switch off is live v0.90.0\'s
   });
 });
 
-describe('the realtime server\'s and the site\'s switches are off too', () => {
-  it('the server: hallFeatures off unless GRODDLE_HALL_FEATURES=1', { skip: !HAS_SERVER && 'no server repo' }, () => {
+describe('the realtime server\'s and the site\'s switches', () => {
+  it('the server: hallFeatures on unless GRODDLE_HALL_FEATURES=0, and its hello says so', { skip: !HAS_SERVER && 'no server repo' }, () => {
     const src = readFileSync(join(SERVER_DIR, 'hall_features.go'), 'utf8');
-    assert.match(src, /var hallFeatures = os\.Getenv\("GRODDLE_HALL_FEATURES"\) == "1"/);
+    assert.match(src, /var hallFeatures = os\.Getenv\("GRODDLE_HALL_FEATURES"\) != "0"/);
+    assert.match(readFileSync(join(SERVER_DIR, 'hub.go'), 'utf8'), /"halls": hallFeatures/);
   });
 
   it('the site: on by default; with its kill switch thrown every hall route refuses with a 404', { skip: (!HAS_SITE && 'no site repo') || (!HAS_PHP && 'no php') }, () => {

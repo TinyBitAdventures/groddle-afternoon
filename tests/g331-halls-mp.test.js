@@ -13,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { HALL_TEXT, hallClock, hallFromServer, hoursText, isSharedJob, mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=b3f08a14';
+import { HALL_TEXT, hallClock, hallFromServer, hoursText, isSharedJob, mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=823387c0';
 import { jobStatus, normalizeStreetJobState, phaseRequirements, streetJobs } from '../public/js/street-jobs.js?v=9b10c32d';
 
 const root = join(import.meta.dirname, '..');
@@ -57,8 +57,8 @@ describe('the catalog (build-street-jobs.mjs halls)', () => {
     for (const street of Object.values(HALLS)) assert.ok(!(catalog.byStreet[street] || []).some((id) => HALLS[id]), street);
     assert.equal(catalog.counts.playableJobs, Object.keys(catalog.jobs).length);
     assert.ok(!Object.keys(catalog.classes).some((id) => id.startsWith('job_group_')), 'no hall class on the solo board');
-    // The feature merges them only in multiplayer.
-    assert.match(feature, /if \(mpMode\) mergeHalls\(catalog\);/);
+    // The feature merges them only in multiplayer (and the solo hall demo, js/hall-demo.js, which only shows them).
+    assert.match(feature, /if \(mpMode \|\| hallDemo\(\)\) mergeHalls\(catalog\);/);
     assert.match(feature, /street-jobs\.json\?v=jobs-6/);
   });
 });

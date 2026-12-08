@@ -13,8 +13,8 @@
 
 import { phaseBaseCost } from './street-jobs.js?v=9b10c32d';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { hallFeatures } from './group-hall-lot.js?v=6105c82c';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=62f2318d';
+import { hallFeatures } from './group-hall-lot.js?v=daaddb9c';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=82fe218b';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;
@@ -192,7 +192,7 @@ export function mergeHalls(catalog) {
   const halls = catalog?.halls;
   if (!halls?.jobs || catalog._hallsMerged) return false;
   for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
-  // Not while the hall work is held back (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02).
+  // Not while the hall work is off (js/group-hall-lot.js HALL_FEATURES: the server's kill switch).
   const upgrades = !hallFeatures() ? [] : Object.entries(hallUpgradeJobs()).filter(([, job]) => job.phases.every((p) => catalog.classes[p.classTsid]));
   for (const [id, job] of [...Object.entries(halls.jobs), ...upgrades]) {
     if (job.blockers?.length) continue;
@@ -257,6 +257,8 @@ export function rowFromServer(row, offset = 0) {
     me: row?.me && typeof row.me === 'object' ? { position: whole(row.me.position), cost: whole(row.me.cost) } : null,
     count: whole(row?.count),
     ...(row?.hall ? { hall: hallFromServer(row.hall, offset) } : {}),
+    // A hall upgrade (projects.go kind hallup): started by the group's founder or an officer (stage 1, Austin 2026-12-07).
+    ...(typeof row?.begun === 'boolean' ? { begun: row.begun } : {}),
   };
 }
 
