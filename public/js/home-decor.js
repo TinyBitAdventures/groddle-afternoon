@@ -1372,8 +1372,9 @@ const isTrophy = (cls) => (/^trophy_/.test(cls) && !/_piece\d+$/.test(cls)) || i
  * enabled; if (stack.is_bag || stack.is_trophy || stack.has_parent('furniture_base') ||
  * stack.hasTag('no_bag')) return false;` then its own kind or an empty box). So: not furniture, a
  * trophy, a bag (`bag`), a no_bag class (the Crafty Bot), or something that may not leave the pack
- * (`blocked`: a quest item, no_drop, an element; what cannot be picked up is never in the pack, and a
- * stack on the floor goes by its own Pick up). Everything else goes in. Returns null, or { reason, msg }.
+ * (`blocked`: a quest item, no_drop; what cannot be picked up is never in the pack, and a stack on the
+ * floor goes by its own Pick up). Everything else goes in. Returns null, or { reason, msg }. #1091 (Austin
+ * 2026-12-08): elements go in too, as before v0.98.0 (ours: Glitch's element_base canDrop refused them).
  * #996: an untradeable item goes in for display only (never for sale).
  *
  * #922 (Austin 2026-12-02): every tool goes in with its own wear. #1055 (Austin 2026-12-07, "Yes, as

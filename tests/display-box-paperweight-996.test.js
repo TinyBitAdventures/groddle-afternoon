@@ -12,10 +12,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=3a8e2ca9'; // the item catalog
+import '../public/js/features/index.js?v=e34f7743'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
-import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=4c49fc88';
-import { depositChoices } from '../public/js/features/home-storage-feature.js?v=44b28a89';
+import { DISPLAY_AFTER_QUEST, createHomeDecorState, displayDeposit, displayQuestReward, displayRefusal, displayWithdraw } from '../public/js/home-decor.js?v=7219cb43';
+import { depositChoices } from '../public/js/features/home-storage-feature.js?v=c2be5ae0';
 import { SDB_CLASS, sdbSelling, sdbUntradeable, sdbVerbs } from '../public/js/home-storage.js?v=f1f01e3d';
 import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
 import { ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=1930fc94';
@@ -88,7 +88,7 @@ describe('#996 the Ancestral Paperweight in a display box', () => {
   });
 
   it('both box paths ask the same rule (the Display button and verbs, and a drag onto the box)', () => {
-    assert.match(read('public/js/features/home-storage-feature.js'), /const displayBlocked = \(engine, cls\) => \(metaOf\(cls\)\.blocked \|\| metaOf\(cls\)\.element\) && !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
+    assert.match(read('public/js/features/home-storage-feature.js'), /const displayBlocked = \(engine, cls\) => metaOf\(cls\)\.blocked && !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /&& !displayQuestReward\(cls, engine\?\.questState\?\.completed\)/);
     assert.doesNotMatch(homes, /displayMeta\(cls\)\)/);

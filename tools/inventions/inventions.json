@@ -10093,6 +10093,25 @@
    ]
   },
   {
+   "id": "sdb-elements",
+   "title": "Elements (Red, Green, Blue and Shiny) go in a Storage Display Box",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/home-storage-feature.js",
+     "symbol": "displayBlocked"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "displayMeta"
+    }
+   ],
+   "why": "Glitch never let an element into a box: element_base canDrop returned {ok: 0} (items/element_red.js 143-145), so takeable_drop_conditions gave state null (items/include/takeable.js 110-115) and bag_furniture_sdb.js drop_ok_code 627-628 refused it; valid_items 677-679 left elements out too, and elements lived only in the Elemental Pouch. The remake let them in through v0.97.1 and players kept elements in boxes; #1055 (v0.98.0, 549e072e27b) refused them as Glitch did, so a box emptied of its element could not take it back (#1091). Ours: every element goes in a box again, as before v0.98.0. The cabinet still refuses them (bag_furniture_cabinet.js canContain is_element), and the Crafty Bot and trophies stay out of a box.",
+   "ruling": "Austin 2026-12-08 (#1091): \"Allow elements again, in v0.99.0\"",
+   "rows": []
+  },
+  {
    "id": "feed-max-what-counts",
    "title": "A Feed's How many goes no higher than still does something: one of any food but a crop for a Piggy, up to a stack of a crop, and for a Batterfly what reaches its top Guano",
    "kind": "behaviour",
