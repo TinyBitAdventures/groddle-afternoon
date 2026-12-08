@@ -107,6 +107,24 @@ export const ROUTES = {
     settle: 4500,
     run: walk,
   },
+  // I394: a decorated room with eight animated furniture styles (homes-feature furnishAnimDemo), and the
+  // same room with reduced motion (every piece its still) for the difference they make.
+  furnanim: {
+    label: 'Decorated room with eight animated furniture styles',
+    query: `?${COMMON}&homedemo=decorate&homeanimdemo=1`,
+    settle: 4500,
+    run: async (page) => {
+      await page.waitForTimeout(6000);
+    },
+  },
+  furnstill: {
+    label: 'The same room, reduced motion (stills)',
+    query: `?${COMMON}&homedemo=decorate&homeanimdemo=1&furnanimreduced=1`,
+    settle: 4500,
+    run: async (page) => {
+      await page.waitForTimeout(6000);
+    },
+  },
   builder: {
     label: 'Character builder, six heavy random looks',
     query: `?${COMMON}`,
@@ -439,7 +457,9 @@ async function main() {
   const args = [...GPU_ARGS, '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'];
   if (!flags.capped) args.push('--disable-gpu-vsync', '--disable-frame-rate-limit');
   if (flags.webgpu) args.push('--enable-unsafe-webgpu');
-  const browser = await chromium.launch({ headless: !flags.headed, args });
+  // Real Chrome, as tools/qa/browser.mjs launches (GRODDLE_BROWSER_CHANNEL= empty: Playwright's own Chromium).
+  const channel = process.env.GRODDLE_BROWSER_CHANNEL ?? 'chrome';
+  const browser = await chromium.launch({ headless: !flags.headed, args, ...(channel ? { channel } : {}) });
   const results = [];
   for (const name of names) {
     if (!ROUTES[name]) {
