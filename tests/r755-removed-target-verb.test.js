@@ -52,7 +52,8 @@ describe('#755: a verb on a thing just removed', () => {
   it('game.js: requestVerb drops a verb whose thing is gone instead of running it, and beginVerbAction does too', () => {
     const fn = game.slice(game.indexOf('function requestVerb('), game.indexOf('function stepToMineStand('));
     assert.match(fn, /if \(target\?\.sprite\?\.destroyed\) return false;[^\n]*\n\s*if \(!target\?\.sprite \|\| !player \|\| !verb\) return go\(\);/);
-    const begin = game.slice(game.indexOf('function beginVerbAction('), game.indexOf('function beginVerbAction(') + 600);
-    assert.match(begin, /if \(!target \|\| !verb \|\| currentAction\) return false;\s*if \(target\.sprite\?\.destroyed\) return false;[\s\S]*const tooFar = features\.query\('verbOutOfReach'/);
+    const begin = game.slice(game.indexOf('function beginVerbAction('), game.indexOf('function beginVerbAction(') + 900);
+    // #1093: a garden verb during another's bar says Slow down (gardenSlowDown) and is refused all the same.
+    assert.match(begin, /if \(!target \|\| !verb\) return false;\s*if \(currentAction\) \{[^}]*gardenSlowDown\(target\);\s*return false;\s*\}\s*if \(target\.sprite\?\.destroyed\) return false;[\s\S]*const tooFar = features\.query\('verbOutOfReach'/);
   });
 });

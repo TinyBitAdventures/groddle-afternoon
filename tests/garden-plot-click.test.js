@@ -87,9 +87,10 @@ describe('G1305: a plot click\'s best action, in GardenView.as onPlotClick\'s or
     assert.equal(line(plot('seeds'), none()), 'Get a Watering Can!', 'GardenPlotDetails.as 166-168');
   });
 
-  it('a shared bed waters dry plots only (the realtime server\'s rule)', () => {
+  it('#1093: a shared bed takes the same rule (the realtime server\'s gardens.go needsWater agrees)', () => {
     const thirsty = plot('seeds', { wet: true, wetAgoMs: 2 * GARDEN_HOUR_MS });
-    assert.equal(pick(thirsty, all(), { garden: { shared: true } }), 'fertilize', 'wet: Guano next, not water');
+    assert.equal(pick(thirsty, all(), { garden: { shared: true } }), 'water', 'wet an hour: water again, as a home bed');
+    assert.equal(pick(plot('seeds', { wet: true, wetAgoMs: 1000 }), all(), { garden: { shared: true } }), 'fertilize', 'just watered: Guano next');
     assert.equal(pick(plot('seeds'), all(), { garden: { shared: true } }), 'water');
   });
 

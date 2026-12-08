@@ -1538,15 +1538,14 @@ export function plantPlot(garden, key, inv, pc, seedId, opts = {}) {
  * wet soil under it (GardenPlotView.buildPlot 'wet'/'dry'). A wet empty plot starts a seed
  * growing at once.
  */
-export function plotNeedsWater(plot, now = Date.now(), garden = null) {
+export function plotNeedsWater(plot, now = Date.now()) {
   if (!plot) return false;
   if (!plot.wet) return true;
-  // A shared bed's water is the realtime server's (gardens.go water), a neighbour's the site's
-  // (HomeTending.php refuse): both water dry plots only.
-  if (garden?.shared || garden?.dryOnly) return false;
   // GardenView.as 540-543 and master_garden.js 1185-1196: a plot takes water again once it has
   // lost garden_water_threshold (config_prod.js 41: one hour) of its 12-hour watering; never
-  // when a new watering would leave it less than it has.
+  // when a new watering would leave it less than it has. #1093: the same on a shared street bed
+  // (the realtime server's gardens.go water) and a neighbour's bed (the site's HomeTending.php
+  // refuse), as Glitch's public gardens were: one rule, rewaterMs in both their data files.
   return plotWaterLeftMs(plot, now) < Math.min(plotWaterMs(plot), GARDEN_WATER_MS) - GARDEN_HOUR_MS;
 }
 
@@ -1554,6 +1553,13 @@ export function plotNeedsWater(plot, now = Date.now(), garden = null) {
 export function gardenNeedsWater(garden, now = Date.now()) {
   return Object.values(garden?.plots || {}).some((plot) => plotNeedsWater(plot, now, garden));
 }
+
+/**
+ * GardenManager.as sendAction 109-113: a garden act while the last one is still going (the client
+ * locked garden actions until the server answered) is refused with this feed line and CLICK_FAILURE
+ * (#1093: a click during the plant bar, a second seed while the first is still asked).
+ */
+export const GARDEN_SLOW_DOWN_LINE = 'Slow down! Gardening is a leisure activity.';
 
 /** potion_garden_water.js onPour, when no plot is dry. */
 export const GARDEN_NO_DRY_PLOTS_LINE = "Oops, there aren't any dry plots here.";

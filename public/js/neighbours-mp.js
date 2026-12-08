@@ -1043,8 +1043,9 @@ export function tendAct(before, after) {
   if (before.state === 'clean' && after.state === 'seeds' && after.seed) return { act: 'plant', seed: String(after.seed) };
   if (before.state === 'dirty' && after.state === 'clean') return { act: 'clear', seed: '' };
   if (before.state === 'crop' && after.state === 'dirty') return { act: 'harvest', seed: '' };
-  // G537: any dry plot takes water, an empty or picked one too (js/garden.js plotNeedsWater).
-  if (!before.wet && after.wet) return { act: 'water', seed: '' };
+  // G537: any dry plot takes water, an empty or picked one too (js/garden.js plotNeedsWater); #1093:
+  // a wet one again once it has lost an hour (GardenView.as 540-543), so its watering starts over.
+  if (after.wet && (!before.wet || (after.wetAt && after.wetAt !== before.wetAt))) return { act: 'water', seed: '' };
   return null;
 }
 
@@ -1052,7 +1053,7 @@ export function tendAct(before, after) {
 export function plotsSnapshot(garden) {
   const out = {};
   for (const [key, plot] of Object.entries(garden?.plots || {})) {
-    out[key] = { state: plot?.state || 'clean', seed: plot?.seed || null, wet: plot?.wet === true, ...(plot?.guanoAt ? { guanoAt: plot.guanoAt } : {}) };
+    out[key] = { state: plot?.state || 'clean', seed: plot?.seed || null, wet: plot?.wet === true, ...(plot?.wet === true && Number.isFinite(plot?.wetAt) ? { wetAt: plot.wetAt } : {}), ...(plot?.guanoAt ? { guanoAt: plot.guanoAt } : {}) };
   }
   return out;
 }

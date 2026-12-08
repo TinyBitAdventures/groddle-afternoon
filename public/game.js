@@ -760,6 +760,7 @@ import {
   suggestedPlotAction,
   plotClickAction,
   PLOT_CLICK_LINES,
+  GARDEN_SLOW_DOWN_LINE,
   ensureGardenItems,
   starterGardenSeeds,
   starterHerbSeeds,
@@ -12196,7 +12197,12 @@ function finishVerbWalk(vw, reason) {
 }
 
 function beginVerbAction(target, verb) {
-  if (!target || !verb || currentAction) return false;
+  if (!target || !verb) return false;
+  if (currentAction) {
+    // #1093: a seed dropped on a plot (or a plot's menu verb) during the last act's bar says so.
+    if (target.classId === 'garden_plot' || target.classId === 'garden_new') gardenSlowDown(target);
+    return false;
+  }
   if (target.sprite?.destroyed) return false;
   // Player report 33: the reach the realtime server checks when a shared verb lands is checked
   // before the swing too (features/street-objects-feature.js verbOutOfReach), so it never plays
@@ -13204,7 +13210,13 @@ function gardenTendActMenu() {
  * another player's crop in its planter's minute is refused (G368).
  */
 function clickGardenPlot(target) {
-  if (!target || currentAction) return;
+  if (!target) return;
+  // #1093: a click while the last act's bar runs is refused aloud, as Glitch's garden lock was
+  // (GardenManager.as sendAction 109-113), not dropped without a word.
+  if (currentAction) {
+    gardenSlowDown(target);
+    return;
+  }
   const garden = target.state?.garden;
   const pick = plotClickAction(getPlot(garden, target.state?.plotKey), inv, { garden });
   setCanvasData('plotClick', `${target.state?.plotKey || ''}:${pick.action || 'none'}`);
@@ -13228,6 +13240,13 @@ function clickGardenPlot(target) {
     return fail(PLANT_NO_SEEDS_LINE);
   }
   return undefined;
+}
+/** GardenManager.as 109-113: Glitch's feed line and CLICK_FAILURE for a garden act while one is going. */
+function gardenSlowDown(target) {
+  playSound('CLICK_FAILURE', { volume: 0.45 });
+  toast(GARDEN_SLOW_DOWN_LINE, 2200);
+  pushActivity(GARDEN_SLOW_DOWN_LINE);
+  setCanvasData('plotClick', `${target?.state?.plotKey || ''}:slow`);
 }
 /** #695: the stick's arrows stepping plots, each to when it steps again while held. */
 const gardenTendStickNext = new Map();
@@ -37407,6 +37426,8 @@ function drawGardenPlots(target) {
     cell.removeChildren().forEach((c) => c.destroy());
     cell.plotTarget = plotTarget;
 
+    // #1093: a shared plot drawn before the server's word (features/shared-gardens-feature.js) is dimmed.
+    cell.alpha = plot?.pending ? 0.62 : 1;
     const seed = plot?.seed ? SEED_CATALOG[plot.seed] : null;
     const pieces = plotPieces(plot, { gardenType: garden.gardenType, cropId: seed?.cropId, depleted: Boolean(garden.depleted) });
     const m = root.gardenLayout;

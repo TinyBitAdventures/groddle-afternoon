@@ -751,8 +751,6 @@ function createSession(engine, client) {
       const item = (st.items || []).find((it) => cultivationDef(it.protoClass)?.kind === 'garden' && !it.depleted && Math.abs(houseX + it.rx - (e.sprite?.x ?? NaN)) < 2);
       if (!item || !e.state?.garden) continue;
       const herb = cultivationDef(item.protoClass)?.gardenType === 'herb';
-      // The site waters a neighbour's dry plots only (HomeTending.php refuse): js/garden.js plotNeedsWater.
-      e.state.garden.dryOnly = true;
       beds.set(e, { yard, id: String(item.id), herb, snap: plotsSnapshot(e.state.garden) });
     }
     return beds;

@@ -79,13 +79,13 @@ describe('a plot takes water again once it has lost an hour (GardenView.as 540-5
     assert.equal(plot.wetAt, t);
   });
 
-  it('a shared bed and a neighbour\'s bed water dry plots only (the server and the site decide)', () => {
+  it('#1093: a shared bed and a neighbour\'s bed take the same rule (the server and the site agree)', () => {
     const g = createGarden({ cols: 1, rows: 1, now: 0 });
     wetPlot(g.plots['1-1'], 0);
     const later = GARDEN_WATER_MS - 1;
     assert.equal(plotNeedsWater(g.plots['1-1'], later, g), true);
-    assert.equal(plotNeedsWater(g.plots['1-1'], later, { ...g, shared: true }), false);
-    assert.equal(plotNeedsWater(g.plots['1-1'], later, { ...g, dryOnly: true }), false);
+    assert.equal(plotNeedsWater(g.plots['1-1'], later, { ...g, shared: true }), true);
+    assert.equal(plotNeedsWater(g.plots['1-1'], GARDEN_HOUR_MS - 1, { ...g, shared: true }), false);
   });
 
   it('a watering on the old 12-hour clock is never cut short', () => {

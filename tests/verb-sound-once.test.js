@@ -96,7 +96,7 @@ describe('G963 a verb plays its tool sound once', () => {
 
   it('game.js: one timed action at a time, and the finish runs through the ledger', () => {
     const begin = game.slice(game.indexOf('function beginVerbAction('), game.indexOf('function cancelCurrentAction('));
-    assert.match(begin, /if \(!target \|\| !verb \|\| currentAction\) return false;/, 'a second start while one runs is refused');
+    assert.match(begin, /if \(currentAction\) \{[^}]*return false;\s*\}/, 'a second start while one runs is refused');
     assert.match(begin, /toolLoopsEnded\.started\(target\);\s*currentAction\.toolSound = [^\n]*startActionSoundLoop\(/);
     const update = game.slice(game.indexOf('function updateCurrentAction('), game.indexOf('const SPEECH_REACTION_VERBS'));
     assert.match(update, /currentAction = null;\s*stopActionSoundLoop\(\);[\s\S]*toolLoopsEnded\.ended\(completed\.target, completed\.verbId, completed\.toolSound\);[\s\S]*executeVerb\(completed\.target/);
