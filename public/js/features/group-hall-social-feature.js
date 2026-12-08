@@ -77,7 +77,7 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
-} from '../group-hall-social.js?v=c5cfb657';
+} from '../group-hall-social.js?v=478c0c25';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=5fba8f38';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';

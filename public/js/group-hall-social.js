@@ -76,10 +76,11 @@ export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10,
  * the hall's own store: what was put away stays the hall's (stage 1).
  */
 export function hallRoomDecor(raw) {
-  const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
+  const { fresh, ...d } = raw && typeof raw === 'object' && !Array.isArray(raw) ? raw : {};
   const out = { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
-  // hallux: a room nobody has decorated yet stands its six pieces out, not in storage (the store keeps them all).
-  return Array.isArray(d.placed) ? out : hallRoomStarter(out);
+  // hallux: a room nobody has decorated yet (no placed list, or the site's fresh: true, HallSocial.php
+  // decorOf) stands its six pieces out, not in storage (the store keeps them all).
+  return Array.isArray(d.placed) && !fresh ? out : hallRoomStarter(out);
 }
 
 /** hallux: the seed with every kit piece in storage placed along the floor, past the door and the cabinet. */

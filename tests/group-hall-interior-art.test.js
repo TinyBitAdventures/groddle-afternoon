@@ -12,7 +12,7 @@ import { join } from 'node:path';
 
 import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=798c4517';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=12021496';
-import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=c5cfb657';
+import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=478c0c25';
 import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=3a5f6d3a';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=ae3472e1';
 import { CHARTER_ART } from '../public/js/group-hall-books.js?v=07abb936';
@@ -101,6 +101,10 @@ describe('the hall\'s furniture', () => {
     const room = normalizeHomeDecorState(hallRoomDecor(null));
     for (const c of HALL_FURNITURE_CLASSES) assert.equal(room.placed.filter((p) => p.classTsid === c).length, 1, c);
     assert.deepEqual(room.storage, {});
+    // The site's own fresh room (HallSocial.php decorOf) stands out the same, its flag not kept.
+    const site = hallRoomDecor({ placed: [], storage: { ...HALL_FURNITURE_KIT }, fresh: true });
+    for (const c of HALL_FURNITURE_CLASSES) assert.equal(site.placed.filter((p) => p.classTsid === c).length, 1, c);
+    assert.equal(site.fresh, undefined);
     // Put away, each goes back to the hall's store, ready to place again.
     const kept = normalizeHomeDecorState(hallRoomDecor({ placed: [], storage: { ...HALL_FURNITURE_KIT } }));
     const rows = listPlaceable(kept, {});
@@ -111,7 +115,7 @@ describe('the hall\'s furniture', () => {
     const src = readFileSync(join(SITE_DIR, 'src/HallSocial.php'), 'utf8');
     const kit = Object.fromEntries([...src.match(/HALL_KIT = \[([^\]]*)\]/)[1].matchAll(/'(\w+)' => (\d+)/g)].map((m) => [m[1], Number(m[2])]));
     assert.deepEqual(kit, { ...HALL_FURNITURE_KIT });
-    assert.match(src, /\['placed' => \[\], 'storage' => self::HALL_KIT\]/);
+    assert.match(src, /\['placed' => \[\], 'storage' => self::HALL_KIT, 'fresh' => true\]/);
   });
 });
 
