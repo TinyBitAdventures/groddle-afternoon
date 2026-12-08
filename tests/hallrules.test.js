@@ -153,10 +153,14 @@ describe('hallrules: the site mails back once and frees a hall with no members (
     assert.equal(r.releaseAgain.body.status, 'settled');
     assert.equal(r.releasedRow, 'released');
     // The placed chair and the painting in storage, the cabinet's apples and plums, box 4's ginger and
-    // takings, the hopper's planks and 120 fuel as 2 Fuel Cells, the bank's 500. Not the hall's starter kit.
-    assert.deepEqual(r.releasedMail.items, { apple: 5, fuel_cell: 2, furniture_chair: 1, furniture_painting: 1, ginger: 1, plank: 6, plum: 2 });
+    // takings, the hopper's planks and 120 fuel as 3 Fuel Cells (a part cell rounded up), the bank's 500,
+    // the book on the shelf. Not the hall's starter kit.
+    assert.deepEqual(r.releasedMail.items, { apple: 5, book: 1, fuel_cell: 3, furniture_chair: 1, furniture_painting: 1, ginger: 1, plank: 6, plum: 2 });
     assert.equal(r.releasedMail.currants, 507);
-    assert.equal(r.releasedMail.letters, 8);
+    assert.equal(r.releasedMail.letters, 9);
+    // The book goes with its words, as a Book copy keeps them (js/books.js bookFromSite), and is Ada's out.
+    assert.deepEqual(JSON.parse(r.releasedBook.tag), { title: 'Club Songs', pages: [{ title: 'First', body: 'la la', by: 'player:931', name: 'Zz Bea' }, { title: 'Second', body: 'da da', by: '' }], key: '00000000000000a1' });
+    assert.deepEqual(r.bookRows.map((b) => [b.book_key, b.status, b.taker_id]), [['00000000000000a1', 'taken', ADA], ['00000000000000b2', 'taken', 931]], 'a book already out stays its taker\'s');
     assert.equal(r.releasedSubject, "Your Group Hall's things");
     assert.deepEqual(r.releasedLeft, { social: 0, boxes: 0, pool: 0, bank: 0 });
     assert.ok(!Object.keys(r.releasedMail.items).some((c) => c.startsWith('hall_furniture_')));

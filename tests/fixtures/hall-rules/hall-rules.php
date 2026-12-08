@@ -34,6 +34,7 @@ use Groddle\Minn\Characters;
 use Groddle\Minn\Economy;
 use Groddle\Minn\Groups;
 use Groddle\Minn\HallExtras;
+use Groddle\Minn\HallLibrary;
 use Groddle\Minn\HallSocial;
 use Groddle\Minn\LedgerMail;
 use Groddle\Minn\Ledger;
@@ -169,6 +170,10 @@ try {
     $db->execute('UPDATE ' . $db->table(HallSocial::BOXES_TABLE) . " SET class_tsid = 'ginger', stock = 1, income = 7, stocked_by = 999 WHERE group_id = ? AND uid = 4", [$sun]);
     $db->execute('INSERT INTO ' . $db->table(HallExtras::POOL) . ' (group_id, user_id, class_tsid, n, created_at) VALUES (?, ?, ?, ?, ?), (?, ?, ?, ?, ?)', [$sun, BEA, 'plank', 6, $at($now), $sun, BEA, HallExtras::FUEL, 120, $at($now)]);
     $db->execute('INSERT INTO ' . $db->table(HallExtras::TABLE) . " (group_id, balance, updated_at) VALUES (?, 500, ?)", [$sun, $at($now)]);
+    // The bookcase: one book on the shelf (a page by Bea, one by Ada), one already taken out by Bea (hers to keep).
+    $books = $db->table(HallLibrary::BOOKS);
+    $db->execute("INSERT INTO {$books} (book_key, group_id, job_id, title, pages, authors, page_count, poster_id, shelved_at, status, taker_id) VALUES ('00000000000000a1', ?, '692', 'Club Songs', ?, ?, 2, ?, ?, 'shelved', 0), ('00000000000000b2', ?, '692', 'Out Already', ?, '', 1, ?, ?, 'taken', ?)",
+        [$sun, json_encode([['title' => 'First', 'body' => 'la la', 'author' => BEA], ['title' => 'Second', 'body' => 'da da', 'author' => 0]]), (string) BEA, ADA, $at($now - 100), $sun, json_encode([['title' => 'Mine', 'body' => 'x', 'author' => 0]]), BEA, $at($now - 100), BEA]);
     $leave = static fn (int $as, int $gid) => $answer(static function () use ($as, $gid, $request, $seams): Response {
         $r = $request(Method::Delete, "/groddle/v1/groups/{$gid}/members");
         return (new Groups($seams($as, $r)))->leave($r, (string) $gid);
@@ -210,6 +215,8 @@ try {
     }
     ksort($got['items']);
     $out['releasedMail'] = ['items' => $got['items'], 'currants' => $got['currants'], 'letters' => count($letters) - $mailAdaBefore];
+    $out['releasedBook'] = $db->row('SELECT class_tsid, count, tag FROM ' . $db->table(LedgerMail::TABLE) . " WHERE to_id = ? AND class_tsid = 'book'", [ADA]);
+    $out['bookRows'] = $db->rows("SELECT book_key, status, taker_id FROM {$books} ORDER BY book_key");
     $out['releasedSubject'] = LedgerMail::subject(['from_id' => 0, 'text' => LedgerHall::RELEASED_TEXT]);
     $out['releasedLeft'] = [
         'social' => (int) $db->value("SELECT COUNT(*) FROM {$social} WHERE group_id = ?", [$sun]),
