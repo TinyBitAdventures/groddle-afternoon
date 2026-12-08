@@ -758,9 +758,8 @@ export const hallExtrasFeature = {
   id: HALL_EXTRAS_FEATURE_ID,
 
   onStreetEnter(street, engine) {
-    vault = null;
+    // The lot's sign may be drawn before this (street-jobs-feature runs first): signs are cleared on leaving only.
     hopper = null;
-    signs.length = 0;
     if (!extrasOn(engine)) return;
     spawnHopper(engine, street);
   },
