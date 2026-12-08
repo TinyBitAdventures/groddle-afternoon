@@ -8,7 +8,7 @@ import { it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PORTAL_CLASS } from '../public/js/door-drink.js?v=b07ef345';
+import { PORTAL_CLASS } from '../public/js/door-drink.js?v=3e487ea2';
 
 const ROOT = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
