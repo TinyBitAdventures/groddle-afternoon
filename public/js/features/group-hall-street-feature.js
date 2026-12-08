@@ -42,11 +42,11 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=ac02f63c';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=c90cb815';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=18f347d6';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=24b32464';
 import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=2075375c';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=eb163841';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=745fe060';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=bc19d22b';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=0d76573b';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -213,7 +213,8 @@ export const groupHallStreetFeature = {
     if (!job) return hallRoomEcology(street?.tsid);
     const level = hallLevelOf(engine, job);
     planned = { tsid: street.tsid, level };
-    return hallStreetEcology(street.tsid, hallUpgradeCounts(level));
+    // Stage 2A: the group's shrine to its Giant (features/group-hall-shrine-feature.js), once it has one.
+    return hallStreetEcology(street.tsid, hallUpgradeCounts(level), engine?.query?.('hallShrinePlace', job, street, engine) || null);
   },
 
   /** The hall's name from its group (the server's row); "A Group Hall" until it is known. */

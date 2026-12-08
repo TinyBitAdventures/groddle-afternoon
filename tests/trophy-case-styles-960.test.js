@@ -228,7 +228,7 @@ describe('#960 the made Trophy Case', () => {
   });
 
   it('a house file sets down four cases at most, across its floors (debug import)', async () => {
-    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=33c38a91');
+    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=599237bd');
     const raw = { format: 'groddle-house', version: 1, segments: 20, floors: [
       { pieces: [300, 700, 1100].map((x) => ({ class: MADE_CASE, x, y: 300 })) },
       { pieces: [400, 900].map((x) => ({ class: 'bag_trophycase_crap', x, y: 300 })) },

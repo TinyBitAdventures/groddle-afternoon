@@ -1212,6 +1212,9 @@ function createSession(engine, client) {
       }
       box.append(chips);
       if (g.hall) box.append(el('p', { 'data-group-hall': g.hall.job }, hallStreetOpen(g.hall.job) ? OWNED_TEXT.detailsOpen(g.hall.street) : OWNED_TEXT.details(g.hall.street)));
+      // Stage 2A: the hall's shrine (features/group-hall-shrine-feature.js), with the hall work on.
+      const hallExtras = g.hall ? engine.query?.('groupHallExtras', { group: g }, engine) : null;
+      if (Array.isArray(hallExtras)) box.append(...hallExtras);
     }
     if (inviting === g.id) {
       const picks = el('div', { class: 'grp-picks' });

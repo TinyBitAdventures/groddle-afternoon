@@ -19,7 +19,7 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   treePlacementRequest,
-} from '../public/js/street-ecology.js?v=5e45542d';
+} from '../public/js/street-ecology.js?v=03dcfc5a';
 import { WOOD_TREE_SPOTS } from '../public/js/wood-tree-spots.js?v=e36ccbaa';
 import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';

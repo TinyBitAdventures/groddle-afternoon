@@ -31,8 +31,8 @@ import {
   rockSpawnPlan,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=5e45542d';
-import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=c8d75549';
+} from '../public/js/street-ecology.js?v=03dcfc5a';
+import { resourceSpawnPlan } from '../public/js/features/resource-nodes-feature.js?v=5500b699';
 import { creatureRequests, plannedStreet, setCreatureEcology, streetEcology, streetObjectLayout } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

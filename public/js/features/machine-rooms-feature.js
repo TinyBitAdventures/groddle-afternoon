@@ -85,7 +85,7 @@ import {
   secondsToString,
   takeJobIngredients,
   tankFuel,
-} from '../machine-rooms.js?v=aa80a6b1';
+} from '../machine-rooms.js?v=4d877d9d';
 import { refuelMachine, MAX_FUEL } from '../machines.js?v=84a69d0d';
 import { DROP_ITEMS, applyDropResult, isEmptyDrop, rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -107,6 +107,7 @@ import {
 } from '../machine-art.js?v=576c5206';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
+import { hallRoomJob } from '../group-hall-room.js?v=24b32464';
 
 export const MACHINE_ROOMS_FEATURE_ID = 'machine-rooms';
 const MUSIC_CARD = 'metalmaking_music';
@@ -283,10 +284,20 @@ function stopSounds() {
   loops = new Map();
 }
 
-/** onMakingComplete for a room machine: one roll of the recipe's table, once per finished job. */
+/**
+ * onMakingComplete for a room machine: one roll of the recipe's table, once per finished job. In a
+ * group hall's own machine room whose group's shrine has the bonus perk (lane hallshrine, ours:
+ * features/group-hall-shrine-feature.js hallShrinePerk), a second roll of the same table.
+ */
 function altarBonus(engine, classTsid, recipeId, made) {
   const table = made > 0 ? altarBonusTable(classTsid, recipeId) : null;
   if (!table) return;
+  const hall = hallRoomJob(engine.streetTsid);
+  const rolls = hall && engine.query?.('hallShrinePerk', 'bonus', hall) === true ? 2 : 1;
+  for (let i = 0; i < rolls; i += 1) altarRoll(engine, table);
+}
+
+function altarRoll(engine, table) {
   const forced = engine.param?.('machineroomroll');
   const rng = forced != null && forced !== '' ? () => (Math.max(0, Math.min(100, Number(forced) || 0)) + 0.5) / 101 : Math.random;
   const result = rollDropTable(table, rng);

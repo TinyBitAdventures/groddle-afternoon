@@ -10458,6 +10458,49 @@
    "noCompare": "Tiny Speck's sign_blank_wide_g1 deco as it is, with the group's name lettered on it"
   },
   {
+   "id": "hall-shrine",
+   "title": "A Group Hall's shrine: the group's Giant chosen by its members' vote, a shrine to it on the hall's street, group favor added by members' donations, and four small perks at its thresholds",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-shrine.js",
+     "symbol": "HALL_SHRINE_PERKS"
+    },
+    {
+     "file": "public/js/group-hall-shrine.js",
+     "symbol": "HALL_SHRINE_SPOTS"
+    },
+    {
+     "file": "public/js/group-hall-shrine.js",
+     "symbol": "voteWinner"
+    },
+    {
+     "file": "public/js/features/group-hall-shrine-feature.js",
+     "symbol": "groupHallShrineFeature"
+    },
+    {
+     "file": "public/js/hall-shrine-demo.js",
+     "symbol": "hallShrineDemo"
+    },
+    {
+     "file": "public/js/features/machine-rooms-feature.js",
+     "symbol": "altarBonus"
+    },
+    {
+     "file": "public/js/features/index.js",
+     "symbol": "groupHallShrineFeature"
+    }
+   ],
+   "why": "Glitch kept no group favor and gave a group no Giant (groups/group.js; a Group Hall held a Community Machine Room, quests/quest.js 188). Players Friendly and Aaor asked for a group to pick a Giant together and give to it together. The shrine is the game's own (Tiny Speck's shrine art, all eleven share one body) with Glitch's donate verb and values; a member's donation counts for their own favor as at any shrine and also adds the favor it earned them (donateToShrine's dailyFavor) to the group's, capped at 1,000 a gift and 2,000 a member a game day. The founder or an officer opens a three-day vote, one vote a member, the most votes wins, a tie keeps the Giant, one vote a week. Perks: the blessing at 1,000 (+25 mood once a game day, an emblem's Caress), the emblem on the hall's sign at 2,500 (Tiny Speck's emblem icon), a second Machine Room bonus roll in the hall's machine room at 5,000, +20 energy with the blessing at 10,000 (an emblem's Consider). No currants and no new items. The server keeps the favor and the vote (group_hall_shrine.go), the site checks who asks (src/HallShrine.php).",
+   "rows": [],
+   "rulingHints": [
+    "lane hallshrine (2026-12-08): stage 2A of the group halls, ideas from Friendly and Aaor; Austin: the founder and officers decide, the Giant by a members' vote",
+    "Austin 2026-12-08: halls in development, not released: behind HALL_FEATURES, reachable through ?halldemo=&hallshrine="
+   ],
+   "noCompare": "made of Tiny Speck art as it is: the game's shrine, the emblem_<giant> icons and invoking_shrine icon; nothing drawn (the dais is Grok Bot job 14's, not yet made)"
+  },
+  {
    "id": "offered-tab-lists-waiting-offers",
    "title": "The Quests sheet's Offered tab lists every waiting Magic Rock offer, each with Show me to open its card",
    "kind": "UI",

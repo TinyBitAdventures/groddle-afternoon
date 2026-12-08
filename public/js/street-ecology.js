@@ -1003,7 +1003,8 @@ export function populationForStreet(tsid, entry, { starter = false } = {}) {
     resourceNodeClasses: expandResourceClasses(counts, spots),
     // The starter's onboarding trees are the remake's own: they are planned.
     ...spotFields(spots, starter && !entry ? null : measuredTreeSpots(tsid), starter && !entry ? null : measuredWoodTreeSpots(tsid)),
-    ...shrineSpotField(shrine && entry ? tsid : null),
+    // A Group Hall's shrine stands where its row puts it (js/group-hall-shrine.js HALL_SHRINE_SPOTS).
+    ...(shrine && Number.isFinite(entry?.shrineSpot?.x) && Number.isFinite(entry?.shrineSpot?.y) ? { shrineSpot: { x: entry.shrineSpot.x, y: entry.shrineSpot.y } } : shrineSpotField(shrine && entry ? tsid : null)),
     ...(starterRockSpots ? { starterRockSpots } : {}),
   };
 }
