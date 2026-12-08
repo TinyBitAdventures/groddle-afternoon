@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d6
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=1140a59d';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=c357c96d';
-import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=ee38e100';
-import { climbOntoHouseRoof, homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=f5b17052';
+import { butlerApi } from './butler-feature.js?v=1772d1b3';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=d46a5d87';
+import { ROOF_HATCH_TEXT, houseHatchLeadsInside, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=55b7cd36';
+import { climbOntoHouseRoof, homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=075f899e';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=696c5dfa';
@@ -2564,7 +2564,12 @@ function createSession(engine, client) {
       else if (verbId === 'leave_tower') leaveTower();
       else if (verbId === 'tower_roof') roofOut('tower');
       // #1081: a one-floor house's hatch climbs onto its own roof, in this room; else onto its roof on the street.
-      else if (verbId === 'house_roof') { if (!climbOntoHouseRoof(engine, Number(target.sprite?.x))) roofOut('house'); }
+      else if (verbId === 'house_roof') {
+        // A flat lot house's hatch keeps its street roof (as on live).
+        const vh = visitorHomeState(visit?.view);
+        const inside = houseHatchLeadsInside(vh.house, 1 + (vh.floors?.upper?.length || 0));
+        if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) roofOut('house');
+      }
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();

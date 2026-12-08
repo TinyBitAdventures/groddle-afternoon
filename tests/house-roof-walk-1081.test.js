@@ -10,6 +10,9 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 globalThis.document ??= { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
@@ -27,15 +30,16 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=f5b17052');
+const { HOUSE_ROOF_CAMERA_REACH, floorAbove, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop } = await import('../public/js/features/homes-feature.js?v=075f899e');
 const { INTERIOR, createHomeDecorState, floorRestY } = await import('../public/js/home-decor.js?v=565fa352');
 const { createFloorsState, noteDoorPlaced, addFloor, DOOR_CLASS } = await import('../public/js/home-floors.js?v=3d980f91');
 const { roomPieces, HOUSE_ROOF_INSET } = await import('../public/js/home-wallpaper.js?v=631f35de');
-const { ROOF_HATCH, houseHasRoofWalk, houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=ee38e100');
+const { ROOF_HATCH, houseHasRoofWalk, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit } = await import('../public/js/roof-hatch.js?v=55b7cd36');
+const { houseLines } = await import('../public/js/home-house.js?v=45b5462b');
 const { roofJumpStep, roofUnder } = await import('../public/js/rooftop.js?v=b0bc8663');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=fbbb104a');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=b305b14d');
-const { LOT_HOUSE_CHASSIS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=4554588b');
+const { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=4554588b');
 
 const FLOOR = INTERIOR.floorY;
 const YARD_W = 900;
@@ -225,6 +229,24 @@ describe('#1081: the hatch onto the roof', () => {
       assert.ok(roofUnder(p.lines, { ...at, onGround: true }), `${segs}: on a roof line`);
       assert.ok(at.x >= roofOf(p.lines).x1 + ROOF_HATCH.edge);
     }
+  });
+
+  it('a flat lot house\'s hatch still exits to its roof on the street, as on live; every other one-floor house\'s to its own roof', () => {
+    for (const sprite of Object.keys(QUARTER_HOUSES)) {
+      const flat = Object.hasOwn(LOT_HOUSE_ROOFS, sprite);
+      assert.equal(houseHatchLeadsInside(lot(sprite), 1), !flat, sprite);
+      if (!flat) continue;
+      // The street roof the hatch stands you on (homes-feature climbOutOfHouse, neighbours-mp roofOut).
+      const lines = [{ id: 'home-ground', x1: 0, y1: 870, x2: 3000, y2: 870 }, ...houseLines(lot(sprite), 1200, 870)];
+      const at = roofHatchExit(lines, 0.5);
+      assert.ok(at && at.y < 870, `${sprite}: on its street roof`);
+    }
+    assert.equal(houseHatchLeadsInside(null, 1), true, 'a starter house');
+    for (const floors of [2, 3]) assert.equal(houseHatchLeadsInside(null, floors), false);
+    // Owner and visitor both ask houseHatchLeadsInside before the interior roof, else take the street.
+    const read = (rel) => readFileSync(join(import.meta.dirname, '..', rel), 'utf8');
+    assert.match(read('public/js/features/homes-feature.js'), /const inside = houseHatchLeadsInside\(shownOwnHouse\(engine\), floorCount\(floors\)\);\s*if \(!\(inside && climbOntoHouseRoof\(engine, [^)]*\)\)\)\) climbOutOfHouse\(engine\);/);
+    assert.match(read('public/js/features/neighbours-mp-feature.js'), /const inside = houseHatchLeadsInside\(vh\.house, [^;]*\);\s*if \(!\(inside && climbOntoHouseRoof\(engine, [^)]*\)\)\)\) roofOut\('house'\);/);
   });
 
   it('a two- or three-floor house\'s top floor stands no interior roof: its hatch keeps the street', () => {

@@ -93,10 +93,19 @@ export function houseHasFlatRoof(house) {
  * PURE (#1081, ours, inventions house-roof-walk; Austin 2026-12-08: "One-floor houses first, every style; hatch
  * on the top floor; visitors as on any floor"): true when a house of `floors` floors stands a roof line in its
  * own top floor (home-wallpaper.js roofY): a one-floor house, every style. Its hatch climbs out onto that roof
- * (interiorRoofExit), not the home street's; a two- or three-floor flat house's still climbs out onto the street.
+ * (interiorRoofExit) unless the house is flat-roofed (houseHatchLeadsInside); a flat house's goes to the street.
  */
 export function houseHasRoofWalk(floors) {
   return Math.floor(Number(floors) || 1) === 1;
+}
+
+/**
+ * PURE (#1081): true when the hatch of a house (`house`, `floors` floors) climbs onto its own interior roof:
+ * a one-floor house that is not flat-roofed. A flat lot house's hatch (the Alakol and small meadow houses) keeps
+ * leading to its roof on the home street, as on live (players come for its shooting-star view; #1008).
+ */
+export function houseHatchLeadsInside(house, floors) {
+  return houseHasRoofWalk(floors) && !houseHasFlatRoof(house);
 }
 
 /**

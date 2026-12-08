@@ -257,8 +257,8 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
 import { projectApi } from './street-jobs-feature.js?v=e382f48d';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
-import { ROOF_HATCH_TEXT, houseHatchX, interiorRoofExit, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=ee38e100';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=c357c96d';
+import { ROOF_HATCH_TEXT, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=55b7cd36';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d46a5d87';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=631f35de';
 import { renderHomeLocation } from '../home-shot-render.js?v=406e7b05';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=24101436';
@@ -12553,7 +12553,9 @@ export const homesFeature = {
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
     if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof') {
-      if (!climbOntoHouseRoof(engine, Number(target.sprite?.x))) climbOutOfHouse(engine);
+      // #1081: a one-floor house's own roof; a flat lot house's hatch keeps its street roof (as on live).
+      const inside = houseHatchLeadsInside(shownOwnHouse(engine), floorCount(floors));
+      if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) climbOutOfHouse(engine);
       return true;
     }
     if (target?.classId === 'magic_rock' && (ROCK_VERB_IDS.includes(verbId) || verbId === 'talk_to')) {
