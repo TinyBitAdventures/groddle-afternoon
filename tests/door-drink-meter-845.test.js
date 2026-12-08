@@ -10,8 +10,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as tools from '../public/js/tools.js?v=ddaa9618';
-import * as dd from '../public/js/door-drink.js?v=b07ef345';
-import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=8d37ac8c';
+import * as dd from '../public/js/door-drink.js?v=3e487ea2';
+import { doorDrinkFeature } from '../public/js/features/door-drink-feature.js?v=bb8e9464';
 
 const gameJs = readFileSync(new URL('../public/game.js', import.meta.url), 'utf8');
 

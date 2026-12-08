@@ -15,8 +15,8 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DOOR_DRINK, DOOR_DRINK_COPY, DOOR_DRINK_USES, applyServerUse, normalizePortalGroup, retireSoloDoors, sharedDoor } from '../public/js/door-drink.js?v=b07ef345';
-import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=8d37ac8c';
+import { DOOR_DRINK, DOOR_DRINK_COPY, DOOR_DRINK_USES, applyServerUse, normalizePortalGroup, retireSoloDoors, sharedDoor } from '../public/js/door-drink.js?v=3e487ea2';
+import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=bb8e9464';
 import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
 import { SERVER_DIR, SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
