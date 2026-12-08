@@ -12,10 +12,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=df30f8ab';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=e9ba1033';
 import { REPORT_PICTURE, REPORT_TEXT as T, createReportsApi, messagePictures, pictureSrc, picturesBody } from '../public/js/reports.js?v=f9d5ae14';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6de1c7e5';
-import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=ff608a04';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=01386edf';
+import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=150fefad';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -332,7 +332,8 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     byData(host, 'reportsSendReply').click();
     await waitFor(() => calls.reply.length === 2 && sheet.state === 'open');
     assert.deepEqual(calls.reply.map((c) => c.pictures), [[JPEG('a.png'), JPEG('b.png')], null]);
-    assert.equal(status(host), P.replyWithout);
+    // R75: and where the pictures wait.
+    assert.equal(status(host), `${P.replyWithout} ${P.waitingReply(2)}`);
     assert.equal(sheet.pictures.length, 2);
   });
 

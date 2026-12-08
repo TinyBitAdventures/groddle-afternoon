@@ -15,9 +15,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6de1c7e5';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=01386edf';
+import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=e9ba1033';
 import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=f9d5ae14';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=444d7ca7';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=d82bfbed';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -176,7 +177,8 @@ describe('G791: the Reports sheet (js/ui/reports-sheet.js)', () => {
     byData(host, 'reportsSendReply').click();
     await wait(20);
     assert.deepEqual(calls.reply.map((c) => c.picture), [PIC.url, null]);
-    assert.equal(byData(host, 'bugReportStatus').textContent, T.replySentNoPicture);
+    // R75: and where the picture waits.
+    assert.equal(byData(host, 'bugReportStatus').textContent, `${T.replySentNoPicture} ${P.waitingReply(1)}`);
     assert.equal(sheet.held, PIC);
   });
 
@@ -192,9 +194,11 @@ describe('G791: the Reports sheet (js/ui/reports-sheet.js)', () => {
     assert.equal(calls.reply[0].picture, null);
   });
 
-  it('a new report carries the held picture beside the one drawn as the form opens (2026-11-15: one of the four)', async () => {
+  it('a picture held with no form open (Shift+R) goes with the next new report, beside the one drawn as the form opens', async () => {
+    // R75: each form has its own pictures; one held while the window is closed waits for the next form shown.
     const { host, sheet, calls } = mount({ takePicture: () => {} });
     sheet.hold(PIC);
+    assert.equal(sheet.held, PIC, 'waiting, no form open');
     sheet.open('new');
     await wait(20);
     // The fake capture draws nothing here: the held picture is the report's only one.

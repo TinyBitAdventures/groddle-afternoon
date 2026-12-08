@@ -84,8 +84,11 @@
  * is named in a plain line. A new report's own picture of the game is the first thumbnail and
  * counts as one of the four; its x unticks Attach a picture. Every thumbnail opens the pictures
  * over the game (js/ui/picture-lightbox.js gallery: Esc, the close button, Left and Right between
- * them) and has a remove button. The pictures wait together (the held list) for the next reply or
- * new report, as G791's one did. In a thread each message shows its own pictures as thumbnails,
+ * them) and has a remove button. R75 (2026-12-07: pictures added in Write to us went with a reply
+ * on another report): each form has its own pictures, the new report's and each thread's reply box,
+ * let go when that form sends or the player goes Back from it; closing the window keeps them with
+ * their form. A picture held with no form open to take it (Shift+R in the game, the window closed)
+ * waits loose and goes to the next form shown. In a thread each message shows its own pictures as thumbnails,
  * opened the same way. A refused picture never costs the words: they go again without them.
  * QA hooks: [data-reports-tray=reply|new] (the thumbnails), [data-reports-thumb=<n>] (each,
  * data-lead on the game's own), [data-reports-thumb-remove], [data-reports-add] and
@@ -120,11 +123,11 @@
 import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=f9d5ae14';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=df30f8ab';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=e9ba1033';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=edeb8d65';
-import { lightboxLink } from './picture-lightbox.js?v=ff608a04';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=616f291b';
+import { lightboxLink } from './picture-lightbox.js?v=150fefad';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=9eccc7d9';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=d06d2dca';
 
 /** How long Send waits for a picture still drawing before it sends the world-only one (ms). */
@@ -201,9 +204,16 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   let idleTimer = null;
   // The preview's addresses this report (blob: URLs of its pictures, so Open in a new tab works), by picture.
   let previewUrls = new Map();
-  // G791: the pictures taken on purpose, added, dropped or pasted ({ url, width, height }), waiting for
-  // the next reply or new report (up to REPORT_PICTURES.max; a new report's own picture counts too).
+  // G791: the pictures taken on purpose, added, dropped or pasted ({ url, width, height }), waiting to go
+  // (up to REPORT_PICTURES.max; a new report's own picture counts too). R75: `held` is the shown form's
+  // (formKey: 'new', or 'reply:<id>' for a thread's reply box); another form's wait in formPics until it
+  // shows again; `loose` are those held with no form to take them, for the next form shown.
   let held = [];
+  let formKey = '';
+  const formPics = new Map();
+  let loose = [];
+  // Take a picture: the form the window comes back to, which the picture joins while the window is closed.
+  let takingFor = '';
   // Pictures being read (js/report-pictures.js convertPicture), and the work Send waits for.
   let reading = 0;
   let readingJob = Promise.resolve();
@@ -368,7 +378,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
 
   function publish() {
     panel.dataset.reportsView = view;
-    onState({ state, view, unread, ticket: ticket?.id || 0, last, held: held.length > 0 });
+    onState({ state, view, unread, ticket: ticket?.id || 0, last, held: waiting().length > 0 });
   }
   function say(line, error = false) {
     last = line || '';
@@ -664,23 +674,50 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     newTray.hidden = !leadOn && held.length === 0;
   }
 
+  /** R75: the form shown now ('new', 'reply:<id>'), or '' on the list. */
+  const formOf = () => (view === 'new' ? 'new' : view === 'thread' && ticket ? `reply:${ticket.id}` : '');
+  /** Whether a picture held now joins the shown form (the window open, or Take a picture coming back to it); else it waits loose. */
+  const toForm = () => Boolean(formKey) && (state !== 'closed' || takingFor === formKey);
+  /** The pictures a hold() adds to now. */
+  const waiting = () => (toForm() ? held : loose);
+  /** Every picture still waiting anywhere (their previews and rings stay). */
+  const allWaiting = () => [...held, ...loose, ...[...formPics.values()].flat()];
+
+  /** R75: the form shown changed: its own pictures back, the last one's put by, and any loose ones join it. */
+  function useForm(key) {
+    if (key !== formKey) {
+      if (formKey && held.length) formPics.set(formKey, held);
+      formKey = key;
+      held = (key && formPics.get(key)) || [];
+      formPics.delete(key);
+    }
+    if (key && state !== 'closed' && loose.length) {
+      const fits = roomFor(held.length);
+      held = [...held, ...loose.slice(0, fits)];
+      loose = loose.slice(fits);
+    }
+  }
+
   /**
-   * G791: keep a picture for the next reply or new report (one taken on purpose, or read from a
-   * file); null lets them all go. True when it is kept (a JPEG data URL, and room for it).
+   * G791: keep a picture for the form being written (one taken on purpose, or read from a file); with
+   * no form open, for the next one shown (R75). null lets those go. True when it is kept (a JPEG data
+   * URL, and room for it).
    */
   function hold(pic) {
+    const mine = toForm();
+    const pool = mine ? held : loose;
+    const set = (list) => { if (mine) held = list; else loose = list; };
     if (pic === null || pic === undefined) {
-      const was = held;
-      held = [];
-      for (const p of was) { forget(p); forgetMarks(p); }
+      set([]);
+      for (const p of pool) { forget(p); forgetMarks(p); }
       drawHeld();
       publish();
       return false;
     }
     const next = okShot(pic);
-    if (next && held.includes(next)) return true;
-    if (!next || held.length >= REPORT_PICTURES.max) return false;
-    held = [...held, next];
+    if (next && pool.includes(next)) return true;
+    if (!next || pool.length >= REPORT_PICTURES.max) return false;
+    set([...pool, next]);
     drawHeld();
     publish();
     return true;
@@ -748,8 +785,11 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     if (!takeOnPurpose || state !== 'open') return;
     // The words typed so far stay in their boxes (neither is cleared until it is sent).
     const back = view === 'thread' && ticket ? ticket.id : 0;
+    // R75: the picture joins the form the window comes back to.
+    takingFor = formKey;
     close();
     const resume = (line = '') => {
+      takingFor = '';
       if (state !== 'closed') return;
       if (back) {
         open('list');
@@ -800,6 +840,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     newBtn.hidden = view !== 'list';
     if (view === 'list') title.textContent = T.sheet;
     if (view === 'new') title.textContent = T.newReport;
+    useForm(formOf());
     drawHeld();
     publish();
   }
@@ -866,8 +907,9 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
 
   async function openTicket(id) {
     closePicture();
-    show('thread');
+    // R75: the ticket first, so its reply box's own pictures come with the thread.
     ticket = tickets.find((t) => t.id === id) || { id, status: 'open', subject: T.sheet };
+    show('thread');
     messages = [];
     picture = null;
     editable = false;
@@ -920,7 +962,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   function releasePreview() {
     const keep = new Map();
     // The waiting pictures keep theirs, and so do their marked copies (G808).
-    const kept = new Set([...held, ...held.map((p) => marks.shown(p))]);
+    const all = allWaiting();
+    const kept = new Set([...all, ...all.map((p) => marks.shown(p))]);
     for (const [pic, url] of previewUrls) {
       if (kept.has(pic)) keep.set(pic, url);
       else if (url.startsWith('blob:')) { try { globalThis.URL.revokeObjectURL(url); } catch { /* gone */ } }
@@ -1019,7 +1062,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   function newPictures() {
     round += 1;
     stopIdle();
-    marks.keepOnly(held);
+    marks.keepOnly(allWaiting());
     releasePreview();
     shots = { ui: null, world: null };
     jobs = { ui: null, world: null };
@@ -1108,6 +1151,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   function backToList() {
     if (state === 'sending') return;
     closePicture();
+    // R75: going Back closes the form, and its pictures go with it.
+    if (formKey && held.length) hold(null);
     show('list');
     drawList();
     say(listMeta());
@@ -1147,13 +1192,14 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
         r = await api.create(words, ctx);
         without = true;
       }
-      const sentWords = without ? (urls.length > 1 ? P.sentWithout : T.sentNoPicture) : T.sent;
-      // G791: the waiting pictures went with it (a refusal keeps them for another try).
+      // G791: the waiting pictures went with it (a refusal keeps them for another try, in Write to us: R75).
+      const stillWaiting = without && held.length ? ` ${P.waitingNew(held.length)}` : '';
+      const sentWords = (without ? (urls.length > 1 ? P.sentWithout : T.sentNoPicture) : T.sent) + stillWaiting;
       if (held.length && !without) hold(null);
       shot = null;
       round += 1;
       stopIdle();
-      marks.keepOnly(held);
+      marks.keepOnly(allWaiting());
       releasePreview();
       shots = { ui: null, world: null };
       jobs = { ui: null, world: null };
@@ -1219,7 +1265,10 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       state = 'open';
       drawThread();
       drawList();
-      say(without ? (urls.length > 1 ? P.replyWithout : T.replySentNoPicture) : T.replySent);
+      const sentWords = without ? `${urls.length > 1 ? P.replyWithout : T.replySentNoPicture} ${P.waitingReply(held.length)}` : T.replySent;
+      say(sentWords);
+      // R75: a refusal says where the pictures wait.
+      if (without) toast(sentWords, 4200);
       reply.focus();
     } catch (err) {
       state = 'open';
@@ -1530,9 +1579,9 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     /** Files (a drop, a paste, the picker) read into waiting pictures; resolves once they are read. */
     addFiles,
     /** The first waiting picture, or null (G791's one). */
-    get held() { return held[0] || null; },
-    /** Every waiting picture, in order (up to four). */
-    get pictures() { return held.slice(); },
+    get held() { return waiting()[0] || null; },
+    /** Every waiting picture, in order (up to four): the shown form's, or the loose ones while no form is open (R75). */
+    get pictures() { return waiting().slice(); },
     /** How many more the message being written can take. */
     get room() { return room(); },
     get state() { return state; },
