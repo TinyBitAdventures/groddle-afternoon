@@ -6488,6 +6488,30 @@
    ]
   },
   {
+   "id": "alakol-quarter-1200-block",
+   "title": "Isalan Interval Quarter, 1200 block: a second Alakol block street, the 1100 block's composition again with seven lots, and an arm on each block's signpost to the other",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quarter.js",
+     "symbol": "QUARTERS (Isalan Interval Quarter, 1200 block; links), quarterStreet"
+    },
+    {
+     "file": "public/assets/streets/GQRII1200BLOCK1.json"
+    },
+    {
+     "file": "public/assets/streets/GQRII1100BLOCK1.json",
+     "symbol": "signpost_quarter_exit"
+    }
+   ],
+   "why": "Alakol's quarter templates (inc_data_pols_prod.js alakol_01..03) are lost, so the 1200 block is the 1100 block's own composition again (alakol-quarter-block): Glitch's blocks were clones of their quarter's templates and any block could take any of them (groups/quarter.js add_street 170-183). Ours: Isalan Interval's (GCR137T2HK123RR, CC0) sky, layers, filters and decos with the same end cave, rock face and fallen logs left out, on one flat floor at y -100, 6000 px as it is; seven lots as the 1100 block has, of Tiny Speck's five Alakol house decos (pol_ext_alakol, CC0), all five with two of them twice and the large house never beside itself, 756 px apart (1008 across the signpost) so an owner's house fits between two, numbered by their place along the block in hundredths as the 1100 block's are (1210, 1223, 1235, 1252, 1265, 1277, 1290). Its signpost stands between the third house and the fourth (x -378), as the 1100 block's does, and leads back to Isalan Interval and to the 1100 block; the 1100 block's signpost gains a second arm to the 1200 block (locations/quarter.js set_quarter_signposts 58-87 made every signpost on a block a quarter signpost, the way to the other blocks). Each arm lands 100 px right of the other block's signpost, as the way in from Isalan Interval does.",
+   "ruling": "Austin 2026-12-07: \"Let's open a second block for Isalan Interval Quarter.\" (seven of the 1100 block's lots sold on live), then \"Isalan's 1200 block: add 7 more lots\" (seven lots a block, his 2026-12-04 call); same claim rules and price as the other quarters, one lot per player across every block; the template, width, house order and signpost arms chosen by lane isalan2",
+   "rows": [
+    "G1186"
+   ]
+  },
+  {
    "id": "quarter-lot-home-house",
    "title": "One house style per player, drawn on their home street and on their Quarter lot alike: Glitch's ten styles always, and the lot's own house (Alakol House, Meadow House) as a Customize your house card only while they hold a lot in that quarter",
    "kind": "behaviour",

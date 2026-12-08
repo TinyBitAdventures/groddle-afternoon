@@ -49,7 +49,7 @@ const build = (rows) => php(`echo json_encode(HomesMap::build($places, json_deco
 const lotOf = (snap, street, lot) => snap.areas.flatMap((a) => a.parts).find((p) => p.street === street).lots.find((l) => l.lot === lot);
 
 describe('the Homes page: the places come from the game\'s own street JSON (HomesMap::placesFrom)', { skip }, () => {
-  it('the Quarters\' three blocks of ten lots and Isalan Interval Quarter\'s seven, and the two reopened towers\' seven floors of eight doors', () => {
+  it('the Quarters\' three blocks of ten lots and Isalan Interval Quarter\'s two of seven, and the two reopened towers\' seven floors of eight doors', () => {
     const places = php('echo json_encode($places);');
     const byId = Object.fromEntries(places.areas.map((a) => [a.id, a]));
     assert.deepEqual(places.areas.map((a) => [a.id, a.kind]), [
@@ -68,9 +68,9 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
     const doors = places.areas.filter((a) => a.kind === 'tower').flatMap((a) => a.parts).reduce((n, p) => n + p.lots.length, 0);
     const lots = places.areas.filter((a) => a.kind === 'quarter').flatMap((a) => a.parts).reduce((n, p) => n + p.lots.length, 0);
     assert.equal(doors, 56, '7 floors x 8 doors');
-    assert.equal(lots, 37);
-    // Isalan Interval Quarter (Alakol, 2026-12-04): its seven lots, each the lot's own Alakol house.
-    assert.deepEqual(byId['isalan-interval-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRII1100BLOCK1', '1100 block', 7]]);
+    assert.equal(lots, 44);
+    // Isalan Interval Quarter (Alakol, 2026-12-04): its seven lots, each the lot's own Alakol house; its 1200 block's seven (2026-12-07).
+    assert.deepEqual(byId['isalan-interval-quarter'].parts.map((p) => [p.street, p.label, p.lots.length]), [['GQRII1100BLOCK1', '1100 block', 7], ['GQRII1200BLOCK1', '1200 block', 7]]);
     assert.deepEqual(byId['isalan-interval-quarter'].parts[0].lots.map((l) => l.sprite), ['door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_3', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_5']);
   });
 
@@ -91,7 +91,7 @@ describe('the Homes page: the places come from the game\'s own street JSON (Home
 describe('the Homes page: counts and privacy (HomesMap::build)', { skip }, () => {
   it('counts each part, area and kind; for sale is a null claim', () => {
     const snap = build([row('GQRMM1100BLOCK1', 1105), row('GQRMM1200BLOCK1', 1205), row('GDOBRLULU2V24DS', 110), row('GDOBRLULU2V24DS', 120)]);
-    assert.deepEqual(snap.lots, { claimed: 2, total: 37 });
+    assert.deepEqual(snap.lots, { claimed: 2, total: 44 });
     assert.deepEqual(snap.apartments, { claimed: 2, total: 56 });
     const greg = snap.areas.find((a) => a.id === 'gregarious-towers');
     assert.deepEqual([greg.claimed, greg.total, greg.parts[0].claimed, greg.parts[0].total], [2, 24, 2, 8]);
@@ -166,7 +166,7 @@ describe('the Homes page: drawing (HomesPages::body)', { skip }, () => {
   it('public: totals, strips of lots with their boundaries and houses, floors with "N of 8", no administrators\' part', () => {
     const html = draw('false');
     assert.match(html, /<h1>Homes<\/h1>/);
-    assert.match(html, /<p class="homes-figure-n">2 <span>of 37<\/span><\/p><p class="homes-figure-label">Quarter lots claimed/);
+    assert.match(html, /<p class="homes-figure-n">2 <span>of 44<\/span><\/p><p class="homes-figure-label">Quarter lots claimed/);
     assert.match(html, /<p class="homes-figure-n">9 <span>of 56<\/span><\/p><p class="homes-figure-label">Apartments taken/);
     assert.match(html, /<li class="homes-lot" data-state="claimed"><span class="homes-lot-no">1105<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_medium_03\.webp"/, 'the lot\'s own house as the owner\'s style draws it');
     assert.match(html, /<span class="homes-lot-no">1115<\/span><img class="homes-house" src="\/assets\/decos\/groddle\/door_asset_house_[a-z0-9_]+\.webp"[^>]*\/><span class="homes-lot-who">Claimed<\/span>(?:(?!<\/li>).)*, the lot's house</, 'their own style, name hidden: the lot\'s own house, never theirs');

@@ -21,7 +21,8 @@
  * Also the Quarters' blocks (public/js/quarter.js QUARTERS, G1186): Marylpole Mount Quarter,
  * 1100 block on Whipping Cross Crossing, 1200 block on Herring Bone Hatch, and the QUARTER
  * signpost on Marylpole Mount that leads to each; Mien Evoke Quarter, 1100 block, composed from
- * Mien Evoke (composeBlockBase), and the QUARTER signpost on Mien Evoke.
+ * Mien Evoke (composeBlockBase), and the QUARTER signpost on Mien Evoke; Isalan Interval Quarter's
+ * 1100 and 1200 blocks, composed from Isalan Interval, each block's signpost with an arm to the other (block.links).
  * Also the built Group Halls (public/js/group-hall-street.js, G1312): Archimedes Acres's (job 692,
  * laid on Fanfoot Flare) and Doon Way's (job 697, laid on Verdant Green), each with one signpost
  * back to its lot street (the lot is the way in), and each hall's Community Machine Room behind its
@@ -117,7 +118,7 @@ import {
   quarterLotHousesFrom,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=0a6828f8';
+} from '../public/js/quarter.js?v=599b98cc';
 import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=56149591';
 import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=f301381e';
 
@@ -313,9 +314,21 @@ for (const quarter of QUARTERS) {
   const parentArrive = arrivalInTarget(parent, quarter.parentSignX + 90, probe(quarter.parentSignX + 90));
   if (!parentArrive?.snapped) throw new Error(`no floor beside ${quarter.parentLabel}'s QUARTER signpost`);
   const arrives = [];
+  const out = { x: parentArrive.x, y: parentArrive.y };
+  const templates = new Map(quarter.blocks.map((block) => [block.tsid, block.compose ? composeBlockBase(read(`${block.compose.base}.json`), block) : read(`${block.template}.json`)]));
+  // A block's arms to its other blocks (block.links): the way from block A lands on block B just right of
+  // B's signpost that leads back to A, as the way in from the parent street does, measured on B as first laid.
+  const first = new Map(quarter.blocks.map((block) => [block.tsid, quarterStreet(templates.get(block.tsid), { parentArrive: out, block })]));
+  const landing = (to, from) => {
+    const room = first.get(to);
+    const sign = room.signposts.find((p) => p.connects.some((c) => c.tsid.slice(1) === from.slice(1))) || room.signposts[0];
+    const at = arrivalInTarget(room, sign.x + 100, sign.y - 4);
+    if (!at?.snapped) throw new Error(`no floor beside ${room.label}'s signpost back to ${from}`);
+    return { x: at.x, y: at.y };
+  };
   for (const block of quarter.blocks) {
-    const template = block.compose ? composeBlockBase(read(`${block.compose.base}.json`), block) : read(`${block.template}.json`);
-    const room = quarterStreet(template, { parentArrive: { x: parentArrive.x, y: parentArrive.y }, block });
+    const linkArrives = Object.fromEntries((block.links || []).map((to) => [to, landing(to, block.tsid)]));
+    const room = quarterStreet(templates.get(block.tsid), { parentArrive: out, block, linkArrives });
     const sign = room.signposts[0];
     const blockArrive = arrivalInTarget(room, sign.x + 100, sign.y - 4);
     if (!blockArrive?.snapped) throw new Error(`no floor beside ${room.label}'s signpost`);
