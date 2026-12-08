@@ -988,7 +988,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     const which = previewWhich({ attach: picBox.checked, want, has: { world: Boolean(shots.world?.url), ui: Boolean(shots.ui?.url) }, pending });
     const shown = which ? shots[which] : null;
     if (pending && picBox.checked) picHint.textContent = T.pictureDrawing;
-    else picHint.textContent = has ? (wantUi ? T.pictureHintUi : T.pictureHint) : T.pictureNone;
+    // Ticked off while it was still drawing (30 pictures chosen, 2026-12-07): the usual words, not "could not be drawn".
+    else picHint.textContent = has || (!none && !picBox.checked) ? (wantUi ? T.pictureHintUi : T.pictureHint) : T.pictureNone;
     picPreview.hidden = !shown;
     leadPic = shown;
     // G808: the thumbnail shows the rings drawn in (the big view opens the picture itself, its rings over it).

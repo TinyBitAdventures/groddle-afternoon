@@ -19,7 +19,7 @@ import { reactionsJson } from '../tools/build-reactions.mjs';
 import { NAMES_SHOWN, REACTIONS } from '../public/js/chat-reactions.js?v=e2534d9c';
 import { REPORT_TEXT, createReportsApi } from '../public/js/reports.js?v=b405ffe7';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../public/js/report-reactions.js?v=4aeb3c54';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=acaedcc8';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=f7af1b34';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');

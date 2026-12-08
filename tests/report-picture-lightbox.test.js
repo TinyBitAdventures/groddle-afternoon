@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { LIGHTBOX_FIT, LIGHTBOX_PAN_STEP, LIGHTBOX_TEXT, fitPicture, lightboxFocusTarget, lightboxLink, openLightbox, plainClick, zoomScroll } from '../public/js/ui/picture-lightbox.js?v=45cab02e';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=acaedcc8';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=f7af1b34';
 import { REPORT_TEXT } from '../public/js/reports.js?v=b405ffe7';
 
 const root = join(import.meta.dirname, '..');
