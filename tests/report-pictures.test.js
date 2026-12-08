@@ -1,7 +1,7 @@
 // Several pictures a report, any kind (Austin 2026-11-15: "The picture taking for reports is a bit rough.
 // Only allows for ingame screenshots and only 1 extra per posting... open it up for uploads... drag/drop
 // any image format... thumbnails with clickable previews before they submit"). A new report and a reply
-// carry up to four pictures: dropped, pasted, picked or taken, each read in the browser into the JPEG the
+// carry up to 30 pictures (four until 2026-12-07, lane picsfree: players send many region maps): dropped, pasted, picked or taken, each read in the browser into the JPEG the
 // site keeps (js/report-pictures.js), shown as thumbnails with an x, opened over the game together
 // (js/ui/picture-lightbox.js gallery); the thread shows each message's own. The site keeps several a
 // message (groddle-afternoon-site TicketStore MESSAGE_PICTURES by position, Tickets PICTURES_PER_*), and
@@ -12,10 +12,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=e9ba1033';
-import { REPORT_PICTURE, REPORT_TEXT as T, createReportsApi, messagePictures, pictureSrc, picturesBody } from '../public/js/reports.js?v=f9d5ae14';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=01386edf';
-import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=150fefad';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=e550d6e6';
+import { REPORT_PICTURE, REPORT_SEND, REPORT_TEXT as T, createReportsApi, messagePictures, pictureBatches, pictureSrc, picturesBody } from '../public/js/reports.js?v=b405ffe7';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6fd4cf9b';
+import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=45cab02e';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -101,7 +101,7 @@ const fakeConvert = async (f) => {
 };
 
 /** The sheet over a fake site: every reply and new report recorded. */
-function mount({ capture = () => null, refuse = false } = {}) {
+function mount({ capture = () => null, refuse = false, leave = 0 } = {}) {
   const doc = fakeDoc();
   const page = new Node('body', doc);
   doc.documentElement.append(page);
@@ -121,7 +121,9 @@ function mount({ capture = () => null, refuse = false } = {}) {
       const n = 8 + messages.length;
       const list = (Array.isArray(pictures) ? pictures : pictures ? [pictures] : []).map((_, i) => ({ url: `/report-pictures/3/${n}/${i + 1}`, width: 320, height: 200 }));
       messages = [...messages, { id: n, author: 'player', body: message, at: '2026-11-15T10:05:00Z', edited: null, pictures: list, picture: list[0] ? { ...list[0], url: `/report-pictures/3/${n}` } : null }];
-      return { ticket, messages, editable: false };
+      // 2026-12-07: `leave` of the last ones not added (a later request refused, js/reports.js sendRest).
+      const left = leave && Array.isArray(pictures) ? pictures.slice(-leave) : [];
+      return { ticket, messages, editable: false, message: n, picturesLeft: left, ...(left.length ? { pictureError: { data: { message: 'You have sent a lot of pictures just now. Try again in a little while.' } } } : {}) };
     },
     create: async (message, context, pictures = null) => { calls.create.push({ message, pictures }); return { status: 'sent', id: 4, ticket: { ...ticket, id: 4 } }; },
     close: async () => ({ ticket, messages }),
@@ -131,11 +133,14 @@ function mount({ capture = () => null, refuse = false } = {}) {
 }
 
 describe('reading a picture (js/report-pictures.js)', () => {
-  it('four a message, the files that fit taken in order', () => {
-    assert.equal(REPORT_PICTURES.max, 4);
-    assert.equal(roomFor(0), 4);
-    assert.equal(roomFor(3), 1);
-    assert.equal(roomFor(6), 0);
+  it('30 a message (the site\'s), the files that fit taken in order', () => {
+    assert.equal(REPORT_PICTURES.max, 30);
+    assert.equal(REPORT_PICTURES.max, REPORT_SEND.perMessage);
+    assert.equal(roomFor(0), 30);
+    assert.equal(roomFor(29), 1);
+    assert.equal(roomFor(31), 0);
+    assert.match(P.addHint, /Up to 30 a message/);
+    assert.doesNotMatch(Object.values(P).map((v) => (typeof v === 'function' ? v(2, 3) : v)).join(' '), /\b4 a message|up to 4\b/i);
     assert.deepEqual(takeForRoom(['a', 'b', 'c'], 2), { take: ['a', 'b'], over: 1 });
     assert.deepEqual(takeForRoom(['a'], 0), { take: [], over: 1 });
   });
@@ -230,6 +235,47 @@ describe('sending several (js/reports.js)', () => {
     assert.deepEqual(messagePictures({ picture: { url: '/report-pictures/3/9' } }).map((p) => p.url), ['/report-pictures/3/9']);
     assert.deepEqual(messagePictures({ pictures: [], picture: { url: '/report-pictures/3/9' } }), [], 'the list wins');
     assert.equal(pictureSrc({ url: '/report-pictures/3/9/4' }), '/report-pictures/3/9/4');
+    const many = Array.from({ length: 30 }, (_, i) => ({ url: `/report-pictures/3/9/${i + 1}` }));
+    assert.deepEqual(messagePictures({ pictures: many }).map((p) => p.url), many.map((p) => p.url), 'all 30, in order');
+  });
+
+  it('a long list goes in several requests: the message with the first 16, the rest added to it in order', async () => {
+    assert.equal(REPORT_SEND.perRequest, 16);
+    assert.deepEqual(pictureBatches([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]);
+    assert.deepEqual(pictureBatches([], 16), []);
+    const pics = Array.from({ length: 30 }, (_, i) => `p${i + 1}`);
+    const sent = [];
+    let refuseAdd = false;
+    const fetch = async (url, opts) => {
+      const body = JSON.parse(opts.body);
+      sent.push({ path: url.replace(/^.*\/groddle\/v1\//, ''), body });
+      if (refuseAdd && /pictures$/.test(url)) return { ok: false, status: 429, headers: { get: () => null }, json: async () => ({ code: 'groddle_report_picture_slow', message: 'Slow down.' }) };
+      const thread = { ticket: { id: 7 }, messages: [{ id: 41, pictures: [] }], message: 41 };
+      return { ok: true, status: 200, headers: { get: () => null }, json: async () => (url.endsWith('/tickets') ? { status: 'sent', id: 7, ticket: { id: 7 }, message: 40 } : thread) };
+    };
+    const api = createReportsApi({ baseUri: 'https://groddle.example/play/online/', fetch, nonce: '0123456789' });
+    const seen = [];
+    const r = await api.create('Maps', {}, pics, { onPictures: (n, of) => seen.push([n, of]) });
+    assert.deepEqual(sent.map((x) => x.path), ['tickets', 'tickets/7/messages/40/pictures']);
+    assert.deepEqual(sent[0].body.pictures, pics.slice(0, 16));
+    assert.deepEqual(sent[1].body, { pictures: pics.slice(16) });
+    assert.deepEqual(r.picturesLeft, []);
+    assert.equal(r.id, 7, 'a new report keeps its own answer');
+    assert.deepEqual(seen, [[16, 30]]);
+    // A reply: the thread after the last request; a refused one leaves the rest, in order, with the site's words.
+    sent.length = 0;
+    const a = await api.reply(7, 'More', pics.slice(0, 20));
+    assert.deepEqual(sent.map((x) => x.path), ['tickets/7/messages', 'tickets/7/messages/41/pictures']);
+    assert.equal(a.message, 41);
+    sent.length = 0;
+    refuseAdd = true;
+    const b = await api.reply(7, 'More', pics);
+    assert.deepEqual(b.picturesLeft, pics.slice(16));
+    assert.equal(b.pictureError.data.message, 'Slow down.');
+    // A short list is one request, as before.
+    sent.length = 0;
+    await api.reply(7, 'Few', pics.slice(0, 3));
+    assert.deepEqual(sent.map((x) => x.path), ['tickets/7/messages']);
   });
 });
 
@@ -277,11 +323,11 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     assert.deepEqual(shown, ['/report-pictures/3/8/1', '/report-pictures/3/9/1', '/report-pictures/3/9/2', '/report-pictures/3/9/3']);
   });
 
-  it('four at most: the rest are left out and said so; Add pictures and Take a picture wait while it is full', async () => {
+  it('30 at most: the rest are left out and said so; Add pictures and Take a picture wait while it is full', async () => {
     const { host, sheet } = mount();
     await sheet.openTicket(3);
-    await sheet.addFiles([1, 2, 3, 4, 5].map((n) => file(`p${n}.png`)));
-    assert.equal(sheet.pictures.length, 4);
+    await sheet.addFiles(Array.from({ length: 31 }, (_, i) => file(`p${i + 1}.png`)));
+    assert.equal(sheet.pictures.length, 30);
     assert.equal(status(host), P.leftOut(1));
     assert.equal(sheet.room, 0);
     assert.equal(byData(host, 'reportsAdd').disabled, true);
@@ -290,8 +336,9 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     assert.equal(status(host), P.full);
     // A thumbnail's x frees a place; focus stays in the row.
     const t = tray(host, 'reply');
+    assert.equal(thumbs(t).length, 30, 'every one a thumbnail, each with its x');
     byData(thumbs(t)[1], 'reportsThumbRemove').click();
-    assert.deepEqual(sheet.pictures.map((p) => p.name), ['p1.png', 'p3.png', 'p4.png']);
+    assert.deepEqual(sheet.pictures.map((p) => p.name), ['p1.png', ...Array.from({ length: 28 }, (_, i) => `p${i + 3}.png`)]);
     assert.equal(byData(host, 'reportsAdd').disabled, false);
     assert.ok(host.ownerDocument.activeElement?.dataset && 'reportsThumbRemove' in host.ownerDocument.activeElement.dataset);
   });
@@ -337,22 +384,22 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     assert.equal(sheet.pictures.length, 2);
   });
 
-  it('a new report: the game\'s own picture is the first thumbnail and one of the four; its x unticks it', async () => {
+  it('a new report: the game\'s own picture is the first thumbnail and one of the 30; its x unticks it', async () => {
     const { host, sheet, calls } = mount({ capture: () => ({ url: JPEG('game'), width: 640, height: 360 }) });
     sheet.open('new');
     await waitFor(() => !tray(host, 'new').hidden);
     const t = tray(host, 'new');
     assert.equal(thumbs(t).length, 1);
     assert.ok('lead' in thumbs(t)[0].dataset);
-    assert.equal(sheet.room, 3);
-    await sheet.addFiles([1, 2, 3, 4].map((n) => file(`p${n}.png`)));
-    assert.equal(sheet.pictures.length, 3, 'three beside the game\'s own');
+    assert.equal(sheet.room, 29);
+    await sheet.addFiles(Array.from({ length: 30 }, (_, i) => file(`p${i + 1}.png`)));
+    assert.equal(sheet.pictures.length, 29, '29 beside the game\'s own');
     assert.equal(status(host), P.leftOut(1));
-    assert.equal(thumbs(t).length, 4);
-    byData(host, 'bugReportText').value = 'Four pictures';
+    assert.equal(thumbs(t).length, 30);
+    byData(host, 'bugReportText').value = 'Thirty pictures';
     byData(host, 'bugReportSend').click();
     await waitFor(() => calls.create.length === 1);
-    assert.deepEqual(calls.create[0].pictures, [JPEG('game'), JPEG('p1.png'), JPEG('p2.png'), JPEG('p3.png')]);
+    assert.deepEqual(calls.create[0].pictures, [JPEG('game'), ...Array.from({ length: 29 }, (_, i) => JPEG(`p${i + 1}.png`))], 'in order, the game\'s own first');
     await waitFor(() => sheet.view === 'list');
     assert.deepEqual(sheet.pictures, []);
     // Again: the x on the game's own picture unticks Attach a picture, freeing its place.
@@ -360,8 +407,20 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     await waitFor(() => !tray(host, 'new').hidden);
     byData(thumbs(tray(host, 'new'))[0], 'reportsThumbRemove').click();
     assert.equal(byData(host, 'reportsPicture').checked, false);
-    assert.equal(sheet.room, 4);
+    assert.equal(sheet.room, 30);
     assert.equal(tray(host, 'new').hidden, true);
+  });
+
+  it('a long reply whose later pictures were refused keeps those waiting under the reply box, with one toast', async () => {
+    const { host, sheet, calls } = mount({ leave: 4 });
+    await sheet.openTicket(3);
+    await sheet.addFiles(Array.from({ length: 20 }, (_, i) => file(`m${i + 1}.png`)));
+    byData(host, 'reportsReplyText').value = 'Region maps';
+    byData(host, 'reportsSendReply').click();
+    await waitFor(() => calls.reply.length === 1 && sheet.state === 'open');
+    assert.equal(calls.reply[0].pictures.length, 20);
+    assert.deepEqual(sheet.pictures.map((p) => p.name), ['m17.png', 'm18.png', 'm19.png', 'm20.png'], 'the ones that did not go, in order');
+    assert.equal(status(host), `${P.someLeft(16, 20)} You have sent a lot of pictures just now. Try again in a little while. ${P.waitingReply(4)}`);
   });
 
   it('pictures dropped on the list open Write to us with them', async () => {
@@ -484,18 +543,21 @@ describe('the site keeps several a message (groddle-afternoon-site)', { skip: sk
 
   it('the rules, run (php): addresses, the lists, the limits, the body', { skip: phpSkip('gd') || noEngine }, () => {
     const out = JSON.parse(execFileSync(PHP, [join(root, 'tests/fixtures/minn-accounts/tickets.php'), engine, SITE_DIR], { encoding: 'utf8' })).replyPictures;
-    assert.deepEqual(out.byMessage['9'].map((p) => p.url), ['/report-pictures/3/9/1', '/report-pictures/3/9/2'], 'in order; a position past four is never listed');
-    assert.deepEqual(out.out[1].pictures.map((p) => pictureSrc(p)), ['/report-pictures/3/9/1', '/report-pictures/3/9/2'], 'the game shows what the site sends');
+    assert.deepEqual(out.byMessage['9'].map((p) => p.url), ['/report-pictures/3/9/1', '/report-pictures/3/9/2', '/report-pictures/3/9/30'], 'in order; a position past 30 is never listed');
+    assert.deepEqual(out.out[1].pictures.map((p) => pictureSrc(p)), ['/report-pictures/3/9/1', '/report-pictures/3/9/2', '/report-pictures/3/9/30'], 'the game shows what the site sends');
     assert.deepEqual(out.out[2].pictures, [], 'an administrator\'s message has none');
-    assert.deepEqual(out.adminOut[0].pictures.length, 2, 'the console and /groddle-check get the list');
-    assert.deepEqual(out.fit, { room: true, windowFull: false, dayFull: false, dayEdge: true });
+    assert.deepEqual(out.adminOut[0].pictures.length, 3, 'the console and /groddle-check get the list');
+    // 2026-12-07: 30 full-size maps at once fit; two messages' worth in ten minutes; the byte budgets stop a flood.
+    assert.deepEqual(out.fit, { room: true, thirtyFull: true, windowFull: false, dayFull: false, dayEdge: true, bytesWindowFull: false, bytesDayFull: false });
+    assert.deepEqual(out.adding, { fresh: true, edge: true, late: false, empty: false });
+    assert.deepEqual(out.send, { perMessage: 30, perRequest: 16, perRequestBody: true });
     assert.deepEqual(out.body, {
       none: { n: 0 },
       one: { n: 1 },
       list: { n: 2 },
       listWins: { n: 2 },
-      four: { n: 4 },
-      five: { code: 'groddle_report_picture_count', status: 400 },
+      sixteen: { n: 16 },
+      seventeen: { code: 'groddle_report_picture_count', status: 400 },
       notList: { code: 'groddle_report_picture', status: 400 },
       oneBad: { code: 'groddle_report_picture_type', status: 415 },
     });

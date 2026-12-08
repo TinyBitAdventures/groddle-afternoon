@@ -3,8 +3,8 @@
  * bit rough. Only allows for ingame screenshots and only 1 extra per posting... open it up for
  * uploads... drag/drop any image format... thumbnails with clickable previews before they submit").
  *
- * A message carries up to REPORT_PICTURES.max pictures (the site's ReportPicture::MAX_PER_MESSAGE);
- * a new report's own picture of the game counts as one of them. A picture can be any image the
+ * A message carries up to REPORT_PICTURES.max pictures (the site's ReportPicture::MAX_PER_MESSAGE,
+ * 30 since 2026-12-07); a new report's own picture of the game counts as one of them. A picture can be any image the
  * browser can open (PNG, JPEG, WebP, the first frame of a GIF, AVIF, BMP; HEIC where Safari opens
  * it): it is decoded here and drawn again as a JPEG within the site's limits (js/reports.js
  * REPORT_PICTURE: 1280x1280, 300 KiB, the same as the game's own picture), so the file's own bytes
@@ -19,11 +19,11 @@
  * and drawer, so the tests run it without a page (tests/report-pictures.test.js).
  */
 
-import { REPORT_PICTURE, base64Size, pictureSize } from './reports.js?v=f9d5ae14';
+import { REPORT_PICTURE, REPORT_SEND, base64Size, pictureSize } from './reports.js?v=b405ffe7';
 
 export const REPORT_PICTURES = Object.freeze({
-  /** The most pictures one message carries (src/ReportPicture.php MAX_PER_MESSAGE). */
-  max: 4,
+  /** The most pictures one message carries (src/ReportPicture.php MAX_PER_MESSAGE; 30 since 2026-12-07). */
+  max: REPORT_SEND.perMessage,
   /** The site refuses a picture with a side under this (ReportPicture::MIN_SIDE): a smaller one gets a margin. */
   minSide: 64,
   /** A file bigger than this is not read at all (a photo is a few MB; this keeps a phone's memory safe). */
@@ -35,20 +35,23 @@ export const REPORT_PICTURES = Object.freeze({
 /** The words (no dashes; a file is named as the player's system names it). */
 export const PICTURE_TEXT = Object.freeze({
   add: 'Add pictures',
-  addHint: 'Drop pictures here, paste one, or use Add pictures. Up to 4 a message; only you and the administrators see them.',
+  addHint: 'Drop pictures here, paste them, or use Add pictures. Up to 30 a message; only you and the administrators see them.',
   reading: 'Reading the pictures…',
   remove: (n) => `Remove picture ${n}`,
   open: (n, of) => `Open picture ${n} of ${of}`,
   thumbAlt: (n) => `Picture ${n} for your message`,
   gameAlt: 'The game when you reported it',
-  full: 'A message carries up to 4 pictures.',
-  leftOut: (n) => (n === 1 ? 'A message carries up to 4 pictures, so 1 was left out.' : `A message carries up to 4 pictures, so ${n} were left out.`),
+  full: 'A message carries up to 30 pictures.',
+  leftOut: (n) => (n === 1 ? 'A message carries up to 30 pictures, so 1 was left out.' : `A message carries up to 30 pictures, so ${n} were left out.`),
   notImage: (name) => `${name} is not a picture, so it was not added.`,
   unreadable: (name) => `${name} could not be opened as a picture in this browser, so it was not added.`,
   tooBig: (name) => `${name} is too big to read, so it was not added.`,
   dropHere: 'Drop the pictures to add them',
   sentWithout: 'Thanks! Your message was sent, without the pictures.',
   replyWithout: 'Reply sent, without the pictures.',
+  // 2026-12-07: a long list goes in several requests (js/reports.js sendRest).
+  sending: (n, of) => `Sending the pictures, ${n} of ${of}…`,
+  someLeft: (n, of) => `Your message was sent with ${n} of its ${of} pictures.`,
   // R75: after a refusal on the desktop Reports window, where the pictures wait for another try.
   waitingNew: (n) => (n === 1 ? 'Your picture is still waiting in Write to us.' : 'Your pictures are still waiting in Write to us.'),
   waitingReply: (n) => (n === 1 ? 'Your picture is still waiting under the reply box.' : 'Your pictures are still waiting under the reply box.'),

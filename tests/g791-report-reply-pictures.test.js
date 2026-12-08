@@ -6,8 +6,8 @@
 // report's size and type checks (ReportPicture) and a limit of its own, shows it to the player and
 // the administrators only (TicketPictures /report-pictures/<report>/<message>), and both threads
 // (the player's and the console's admin/tickets/{id}, which /groddle-check reads) carry it per message.
-// Since 2026-11-15 (lane reportpics, tests/report-pictures.test.js) a message carries up to four: the
-// picture taken is one of them, held in a list with any added, dropped or pasted.
+// Since 2026-11-15 (lane reportpics, tests/report-pictures.test.js) a message carries several (four, then 30 since
+// 2026-12-07, lane picsfree): the picture taken is one of them, held in a list with any added, dropped or pasted.
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -15,10 +15,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=01386edf';
-import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=e9ba1033';
-import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=f9d5ae14';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=d82bfbed';
+import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6fd4cf9b';
+import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=e550d6e6';
+import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=b405ffe7';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=c3e14652';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -92,9 +92,10 @@ describe('G791: the rules (js/reports.js)', () => {
   it('a reply\'s picture address is the report\'s and the message\'s number; nothing else is shown', () => {
     assert.equal(pictureSrc({ url: '/report-pictures/3/9' }), '/report-pictures/3/9');
     assert.equal(pictureSrc({ url: '/report-pictures/3' }), '/report-pictures/3');
-    // 2026-11-15: a message's nth picture (1 to 9) too.
+    // 2026-11-15: a message's nth picture too (1 to 9, then up to three digits since 2026-12-07: 30 a message).
     assert.equal(pictureSrc({ url: '/report-pictures/3/9/2' }), '/report-pictures/3/9/2');
-    for (const bad of ['/report-pictures/3/9/0', '/report-pictures/3/9/12', '/report-pictures/3/9/1/1', '/report-pictures/3/x', '//evil.example/report-pictures/3/9', '/report-pictures//9']) assert.equal(pictureSrc({ url: bad }), '', bad);
+    assert.equal(pictureSrc({ url: '/report-pictures/3/9/30' }), '/report-pictures/3/9/30');
+    for (const bad of ['/report-pictures/3/9/0', '/report-pictures/3/9/012', '/report-pictures/3/9/1000', '/report-pictures/3/9/1/1', '/report-pictures/3/x', '//evil.example/report-pictures/3/9', '/report-pictures//9']) assert.equal(pictureSrc({ url: bad }), '', bad);
   });
 
   it('Shift+R is the picture key, never while typing and never with Ctrl, Alt or Cmd', () => {
@@ -219,13 +220,13 @@ describe('G791: the Reports sheet (js/ui/reports-sheet.js)', () => {
     assert.equal(byData(host, 'reportsAdd').hidden, false);
   });
 
-  it('a picture that is not a JPEG data URL is never held, and four is the most', () => {
+  it('a picture that is not a JPEG data URL is never held, and 30 is the most', () => {
     const { sheet } = mount({ takePicture: () => {} });
     assert.equal(sheet.hold({ url: 'data:image/png;base64,AAAA', width: 1, height: 1 }), false);
     assert.equal(sheet.held, null);
-    for (let i = 0; i < 4; i++) assert.equal(sheet.hold({ ...PIC }), true);
-    assert.equal(sheet.hold({ ...PIC }), false, 'a fifth is not kept');
-    assert.equal(sheet.pictures.length, 4);
+    for (let i = 0; i < 30; i++) assert.equal(sheet.hold({ ...PIC }), true);
+    assert.equal(sheet.hold({ ...PIC }), false, 'a 31st is not kept');
+    assert.equal(sheet.pictures.length, 30);
   });
 });
 
@@ -248,7 +249,7 @@ describe('G791: the game wiring', () => {
   it('the phone page takes a photo with a reply too, and shows each message\'s picture', () => {
     const c = read('public/js/phone/companion.js');
     assert.match(c, /const photo = photoPicker\('pc-reply-photo', msg\);/);
-    assert.match(c, /reports\.reply\(t\.id, text, url\)/);
+    assert.match(c, /reports\.reply\(t\.id, text, url, null, \{ onPictures: going\(msg\) \}\)/);
     // 2026-11-15: each message's pictures (its list, else G791's one: js/reports.js messagePictures).
     assert.match(c, /const own = messagePictures\(m\)\.map\(/);
     assert.match(c, /const picker = photoPicker\('pc-photo', msg\);/, 'the new report keeps its picker');
@@ -284,8 +285,12 @@ describe('G791: the site keeps a reply\'s picture (groddle-afternoon-site)', { s
     assert.match(pics, /picturesSince\(/);
     assert.match(pics, /throw new RestError\(ReportPicture::CODE \. '_slow',/, 'a groddle_report_picture code: the game sends the words again');
     assert.match(reply, /\$store->add\(\(int\) \$row\['id'\], \$me->id, TicketStore::PLAYER, \$message, \$now, \$list, \$texts(, \$context)?\);/);
-    assert.match(php, /PICTURES_PER_WINDOW = 20;/);
-    assert.match(php, /PICTURES_PER_DAY = 60;/);
+    // 2026-12-07 (30 a message): two full messages in ten minutes, and a byte budget beside the counts.
+    assert.match(php, /PICTURES_PER_WINDOW = 60;/);
+    assert.match(php, /PICTURES_PER_DAY = 200;/);
+    assert.match(php, /PICTURE_BYTES_PER_WINDOW = 20_971_520;/);
+    assert.match(php, /PICTURE_BYTES_PER_DAY = 62_914_560;/);
+    assert.match(pics, /pictureBytesSince\(/);
     const store = src('src/TicketStore.php');
     const add = store.slice(store.indexOf('public function add('), store.indexOf('public function setStatus('));
     assert.match(add, /Ledger::atomically/, 'written with the message');
@@ -298,7 +303,7 @@ describe('G791: the site keeps a reply\'s picture (groddle-afternoon-site)', { s
   it('served to the report\'s player and the administrators only, a message only within its own report', () => {
     const php = src('src/TicketPictures.php');
     assert.match(php, /#\[Route\(Method::Get, '\/report-pictures\/\{id:\\d\+\}\/\{message:\\d\+\}', policy: new Policy\(Access::Public\)\)\]/);
-    assert.match(php, /#\[Route\(Method::Get, '\/report-pictures\/\{id:\\d\+\}\/\{message:\\d\+\}\/\{n:\\d\}', policy: new Policy\(Access::Public\)\)\]/);
+    assert.match(php, /#\[Route\(Method::Get, '\/report-pictures\/\{id:\\d\+\}\/\{message:\\d\+\}\/\{n:\\d\{1,3\}\}', policy: new Policy\(Access::Public\)\)\]/);
     assert.match(php, /->messagePicture\(\(int\) \$id, \(int\) \$message, \(int\) \$n\), \$user->id\)/);
     const store = src('src/TicketStore.php');
     assert.match(store, /WHERE message_id = \? AND position = \? AND ticket_id = \?', \[\$message, \$n - 1, \$ticket\]/);
@@ -316,6 +321,7 @@ describe('G791: the site keeps a reply\'s picture (groddle-afternoon-site)', { s
     assert.equal(mod.pictureSrc({ url: '/report-pictures/3/9' }), '/report-pictures/3/9');
     assert.equal(mod.pictureSrc({ url: '/report-pictures/3/9/2' }), '/report-pictures/3/9/2');
     assert.equal(mod.pictureSrc({ url: '/report-pictures/3/9/2/1' }), '');
+    assert.equal(mod.pictureSrc({ url: '/report-pictures/3/9/30' }), '/report-pictures/3/9/30', '30 a message since 2026-12-07');
     assert.deepEqual(mod.messagePictures({ pictures: [{ url: '/report-pictures/3/9/1' }, { url: 'https://x.example/a.jpg' }, { url: '/report-pictures/3/9/2' }] }).map((p) => p.url), ['/report-pictures/3/9/1', '/report-pictures/3/9/2']);
     assert.deepEqual(mod.messagePictures({ picture: { url: '/report-pictures/3/9' } }).map((p) => p.url), ['/report-pictures/3/9'], 'G791\'s one');
     assert.match(src('console/console.css'), /\.console-msg-pictures \{/);
@@ -332,6 +338,6 @@ describe('G791: the site keeps a reply\'s picture (groddle-afternoon-site)', { s
     assert.equal(pictureSrc(out.out[1].picture), '/report-pictures/3/9', 'the game shows what the site sends');
     assert.deepEqual(out.adminOut[0].picture, { url: '/report-pictures/3/9', width: 640, height: 360 });
     assert.deepEqual(out.adminOut[0].revisions, []);
-    assert.deepEqual(out.limits, { perWindow: 20, perDay: 60, perMessage: 4 });
+    assert.deepEqual(out.limits, { perWindow: 60, perDay: 200, perMessage: 30 });
   });
 });

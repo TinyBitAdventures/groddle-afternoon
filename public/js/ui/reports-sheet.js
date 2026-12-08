@@ -76,8 +76,8 @@
  * QA hooks: [data-reports-reply-picture] (the row), [data-reports-take] (Take a picture),
  * [data-reports-msg-picture] (a reply's picture in the thread), data-held on the panel.
  *
- * Several pictures, any kind (Austin 2026-11-15): a new report and a reply carry up to four
- * (js/report-pictures.js), a row of thumbnails under the box. Ways in: drop pictures anywhere on
+ * Several pictures, any kind (Austin 2026-11-15): a new report and a reply carry up to 30 (four until 2026-12-07)
+ * (js/report-pictures.js), a grid of thumbnails under the box (it scrolls past about two rows). Ways in: drop pictures anywhere on
  * this window (on the list it opens Write to us with them), Add pictures (the file picker, several
  * at once), paste one (Ctrl or Cmd+V), and Take a picture or Shift+R (one each). Each is read here
  * and made into the JPEG the site keeps, the file's own bytes never sent; one that cannot be read
@@ -120,14 +120,14 @@
  * [data-react-add], [data-react-chip], [data-react-picker], [data-react-pick]; canvas data reportReact.
  */
 
-import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=f9d5ae14';
+import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=b405ffe7';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=e9ba1033';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=e550d6e6';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=edeb8d65';
-import { lightboxLink } from './picture-lightbox.js?v=150fefad';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=9eccc7d9';
+import { lightboxLink } from './picture-lightbox.js?v=45cab02e';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=a045e157';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=d06d2dca';
 
 /** How long Send waits for a picture still drawing before it sends the world-only one (ms). */
@@ -517,7 +517,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
         li.append(words);
       }
       // Under its words, each message's pictures as thumbnails, opened over the game together: the
-      // report's own picture first under the report itself, then the message's own (G791, up to four).
+      // report's own picture first under the report itself, then the message's own (G791, up to 30).
       // Over the game, not a new tab (Austin 2026-11-03). After a pointer open or close focus goes
       // to this window's title: the window stays open, so the keys stay in it.
       const own = messagePictures(m).map((p) => ({ pic: p, alt: i === 0 ? T.reportPictureAlt : T.replyPictureAlt, hook: 'data-reports-msg-picture' }));
@@ -589,7 +589,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     return view === 'new' && picBox.checked && leadPic?.url ? leadPic : null;
   }
 
-  /** Whether the new report's own picture takes one of the four (ticked, and drawn or still drawing). */
+  /** Whether the new report's own picture takes one of the places (ticked, and drawn or still drawing). */
   function leadCounts() {
     if (!picBox.checked) return false;
     const want = mode();
@@ -650,7 +650,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   function drawHeld() {
     panel.dataset.held = String(held.length);
     panel.dataset.reading = String(reading);
-    // A new report's own picture and four waiting ones: the four the player chose go (ticked off).
+    // A new report's own picture and a full tray waiting: the ones the player chose go (ticked off).
     if (view === 'new' && picBox.checked && held.length >= REPORT_PICTURES.max) {
       picBox.checked = false;
       drawPicture();
@@ -1067,7 +1067,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     shots = { ui: null, world: null };
     jobs = { ui: null, world: null };
     queued = new Set(['world', 'ui']);
-    // The game's own picture is one of the four (2026-11-15): ticked while there is room beside the waiting ones.
+    // The game's own picture is one of the message's (2026-11-15): ticked while there is room beside the waiting ones.
     picBox.checked = held.length < REPORT_PICTURES.max;
     wantUi = true;
     uiBox.checked = picBox.checked;
@@ -1185,7 +1185,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       let r;
       let without = false;
       try {
-        r = await api.create(words, ctx, pic);
+        // 2026-12-07: a long list goes in several requests; the line counts them as they go.
+        r = await api.create(words, ctx, pic, { onPictures: (n, of) => say(P.sending(n, of)) });
       } catch (err) {
         // The site refused a picture, not the report: send the words without them.
         if (!pic || !pictureRefused(err)) throw err;
@@ -1194,8 +1195,11 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       }
       // G791: the waiting pictures went with it (a refusal keeps them for another try, in Write to us: R75).
       const stillWaiting = without && held.length ? ` ${P.waitingNew(held.length)}` : '';
-      const sentWords = (without ? (urls.length > 1 ? P.sentWithout : T.sentNoPicture) : T.sent) + stillWaiting;
+      // 2026-12-07: the ones a later request could not add wait under the new report's reply box.
+      const kept = without ? [] : keepUnsent(r);
+      const sentWords = kept.length ? partWords(r, urls.length, kept.length) : (without ? (urls.length > 1 ? P.sentWithout : T.sentNoPicture) : T.sent) + stillWaiting;
       if (held.length && !without) hold(null);
+      if (kept.length && r?.id) formPics.set(`reply:${r.id}`, kept);
       shot = null;
       round += 1;
       stopIdle();
@@ -1225,6 +1229,24 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     }
   }
 
+  /**
+   * 2026-12-07: the waiting pictures a long send could not add (r.picturesLeft: the last ones of the list, in
+   * order), taken out of `held` so they are not let go with the rest; the ones that went stay in `held`.
+   */
+  function keepUnsent(r) {
+    const n = Math.min(held.length, Array.isArray(r?.picturesLeft) ? r.picturesLeft.length : 0);
+    if (!n) return [];
+    const kept = held.slice(held.length - n);
+    held = held.slice(0, held.length - n);
+    return kept;
+  }
+
+  /** The words for a send that went with only some of its pictures: how many, the site's reason, where the rest wait. */
+  function partWords(r, of, waiting) {
+    const why = r?.pictureError?.data?.message ? ` ${r.pictureError.data.message}` : '';
+    return `${P.someLeft(Math.max(0, of - waiting), of)}${why} ${P.waitingReply(waiting)}`;
+  }
+
   async function sendTheReply() {
     if (state !== 'open' || view !== 'thread' || !ticket) return;
     const message = reply.value.trim();
@@ -1249,13 +1271,16 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       let ctx = null;
       try { ctx = context(); } catch { ctx = null; }
       try {
-        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), pic, ctx);
+        r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), pic, ctx, { onPictures: (n, of) => say(P.sending(n, of)) });
       } catch (err) {
         if (!pic || !pictureRefused(err)) throw err;
         r = await api.reply(ticket.id, message.slice(0, REPORT_MAX), null, ctx);
         without = true;
       }
+      // 2026-12-07: the ones a later request could not add stay under the reply box.
+      const kept = pic && !without ? keepUnsent(r) : [];
       if (pic && !without) hold(null);
+      if (kept.length) { held = kept; publish(); }
       reply.value = '';
       ticket = r.ticket;
       messages = r.messages || [];
@@ -1265,10 +1290,10 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       state = 'open';
       drawThread();
       drawList();
-      const sentWords = without ? `${urls.length > 1 ? P.replyWithout : T.replySentNoPicture} ${P.waitingReply(held.length)}` : T.replySent;
+      const sentWords = kept.length ? partWords(r, urls.length, kept.length) : without ? `${urls.length > 1 ? P.replyWithout : T.replySentNoPicture} ${P.waitingReply(held.length)}` : T.replySent;
       say(sentWords);
       // R75: a refusal says where the pictures wait.
-      if (without) toast(sentWords, 4200);
+      if (without || kept.length) toast(sentWords, 4200);
       reply.focus();
     } catch (err) {
       state = 'open';
@@ -1580,7 +1605,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     addFiles,
     /** The first waiting picture, or null (G791's one). */
     get held() { return waiting()[0] || null; },
-    /** Every waiting picture, in order (up to four): the shown form's, or the loose ones while no form is open (R75). */
+    /** Every waiting picture, in order (up to REPORT_PICTURES.max): the shown form's, or the loose ones while no form is open (R75). */
     get pictures() { return waiting().slice(); },
     /** How many more the message being written can take. */
     get room() { return room(); },

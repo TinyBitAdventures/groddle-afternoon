@@ -33,9 +33,9 @@
  * report's limits.
  *
  * Several pictures a message (Austin 2026-11-15): a new report or a reply
- * carries up to four (js/report-pictures.js: any picture the browser opens,
- * dropped, pasted, picked or taken, made into the same JPEG), sent as
- * "pictures"; each message lists its own (/report-pictures/<report>/<message>/<n>).
+ * carries up to REPORT_SEND.perMessage (30 since 2026-12-07; js/report-pictures.js:
+ * any picture the browser opens, made into the same JPEG), sent as "pictures";
+ * each message lists its own (/report-pictures/<report>/<message>/<n>).
  *
  * Reactions on a report's messages (Austin 2026-11-18): api.react; the rules are js/report-reactions.js.
  */
@@ -156,6 +156,19 @@ export const REPORT_PICTURE = Object.freeze({
   type: 'image/jpeg',
 });
 
+/** The site's ReportPicture MAX_PER_MESSAGE and PER_REQUEST (16 at 300 KiB: 6.6 MB, under the live PHP's 8 MB body). */
+export const REPORT_SEND = Object.freeze({
+  perMessage: 30,
+  perRequest: 16,
+});
+
+/** PURE: a list cut into the requests that carry it, in order (at most `per` each). */
+export function pictureBatches(list, per = REPORT_SEND.perRequest) {
+  const out = [];
+  for (let i = 0; i < list.length; i += per) out.push(list.slice(i, i + per));
+  return out;
+}
+
 /** A w x h view drawn at most maxWidth wide and maxHeight tall, the shape kept: [w, h] in whole pixels. */
 export function pictureSize(w, h, maxWidth = REPORT_PICTURE.maxWidth, maxHeight = REPORT_PICTURE.maxHeight) {
   const W = Math.max(0, Number(w) || 0);
@@ -180,21 +193,24 @@ export function pictureRefused(err) {
 /** A thread's picture address from the site (src/TicketPictures.php), or a message's (G791: /<report>/<message>, then /<n>), or ''. */
 export function pictureSrc(picture) {
   const url = typeof picture?.url === 'string' ? picture.url : '';
-  return /^\/report-pictures\/\d{1,12}(?:\/\d{1,12}(?:\/[1-9])?)?$/.test(url) ? url : '';
+  return /^\/report-pictures\/\d{1,12}(?:\/\d{1,12}(?:\/[1-9]\d{0,2})?)?$/.test(url) ? url : '';
 }
 
-/** A message's pictures as the site lists them (up to four), else G791's one; only the ones with a picture address. */
+/** A message's pictures as the site lists them (up to REPORT_SEND.perMessage), else G791's one; only the ones with a picture address. */
 export function messagePictures(m) {
   const list = Array.isArray(m?.pictures) ? m.pictures : m?.picture ? [m.picture] : [];
-  return list.filter((p) => pictureSrc(p)).slice(0, 4);
+  return list.filter((p) => pictureSrc(p)).slice(0, REPORT_SEND.perMessage);
 }
+
+/** PURE: a send's pictures as a list (a data URL, a list, or nothing). */
+export const pictureList = (pictures) => (Array.isArray(pictures) ? pictures : [pictures]).filter((p) => typeof p === 'string' && p);
 
 /**
  * The body's pictures: none, one as "picture" (every site takes it), or several as "pictures"
  * with the first again as "picture" for a site from before 2026-11-15, which keeps that one.
  */
 export function picturesBody(pictures) {
-  const list = (Array.isArray(pictures) ? pictures : [pictures]).filter((p) => typeof p === 'string' && p);
+  const list = pictureList(pictures);
   if (!list.length) return {};
   return list.length === 1 ? { picture: list[0] } : { pictures: list, picture: list[0] };
 }
@@ -447,6 +463,30 @@ export function createReportsApi({ baseUri, fetch: fetchFn = globalThis.fetch?.b
     }
   }
 
+  /**
+   * A long list's later batches (2026-12-07), added in order to the message that went with the first `sent`:
+   * the answer (a reply's thread as of the last batch) with picturesLeft, the data URLs that did not go, and
+   * pictureError when a batch was refused. A site that names no message keeps them all back.
+   */
+  async function sendRest(answer, id, message, sent, rest, onPictures) {
+    const of = sent + rest.flat().length;
+    let out = answer;
+    let pictureError = null;
+    let i = 0;
+    for (; i < rest.length && Number(message) > 0; i++) {
+      onPictures?.(sent, of);
+      try {
+        const r = await call(`tickets/${Number(id)}/messages/${Number(message)}/pictures`, { method: 'POST', body: { pictures: rest[i] } });
+        if (answer?.messages && r?.messages) out = { ...out, ...r };
+        sent += rest[i].length;
+      } catch (err) {
+        pictureError = err;
+        break;
+      }
+    }
+    return { ...out, picturesLeft: rest.slice(i).flat(), ...(pictureError ? { pictureError } : {}) };
+  }
+
   return {
     /** { tickets, unread, more }: a page from offset (#744; a site from before paging sends no more). */
     list: (offset = 0) => call(listPath(offset)),
@@ -454,13 +494,21 @@ export function createReportsApi({ baseUri, fetch: fetchFn = globalThis.fetch?.b
     unread: () => call('tickets/unread'),
     /** { ticket, messages, picture }; marks it read. */
     thread: (id) => call(`tickets/${Number(id)}`),
-    /** { status: sent, id, ticket }; pictures: a JPEG data URL or a list of up to four, or nothing. */
-    create: (message, context = {}, pictures = null) => call('tickets', { method: 'POST', body: { message, context, ...picturesBody(pictures) } }),
+    /** { status: sent, id, ticket, message }; pictures: a JPEG data URL, a list, or nothing (a long list: sendRest). */
+    create: async (message, context = {}, pictures = null, { onPictures = null } = {}) => {
+      const [first = [], ...rest] = pictureBatches(pictureList(pictures));
+      const r = await call('tickets', { method: 'POST', body: { message, context, ...picturesBody(first) } });
+      return sendRest(r, r?.id, r?.message, first.length, rest, onPictures);
+    },
     /**
-     * { ticket, messages }; pictures (G791): a JPEG data URL or a list of up to four, or nothing. context (#1000
-     * follow-up): what the game knows now, a new report's keys, kept with this message for the administrators.
+     * { ticket, messages, message }; pictures (G791) as create's. context (#1000 follow-up): what the game knows
+     * now, a new report's keys, kept with this message for the administrators.
      */
-    reply: (id, message, pictures = null, context = null) => call(`tickets/${Number(id)}/messages`, { method: 'POST', body: { message, ...(context && typeof context === 'object' ? { context } : {}), ...picturesBody(pictures) } }),
+    reply: async (id, message, pictures = null, context = null, { onPictures = null } = {}) => {
+      const [first = [], ...rest] = pictureBatches(pictureList(pictures));
+      const r = await call(`tickets/${Number(id)}/messages`, { method: 'POST', body: { message, ...(context && typeof context === 'object' ? { context } : {}), ...picturesBody(first) } });
+      return sendRest(r, id, r?.message, first.length, rest, onPictures);
+    },
     /** { ticket, messages } */
     close: (id) => call(`tickets/${Number(id)}/close`, { method: 'POST' }),
     /** { ticket, messages, editable }: new words for the report's first message, until an administrator reads it. */

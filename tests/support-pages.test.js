@@ -469,7 +469,10 @@ describe('Support: the drop zone\'s checks, as the server\'s (community/support-
 
   it('the limits are the server\'s own (ReportPicture, ReportFile, SupportPages)', () => {
     const num = (cls, k) => Number((src(`src/${cls}.php`).match(new RegExp(`const ${k} = ([\\d_]+);`)) || [])[1]?.replaceAll('_', ''));
-    assert.equal(f.LIMITS.pictures, num('ReportPicture', 'MAX_PER_MESSAGE'));
+    // 2026-12-07: the game's messages carry 30 (ReportPicture::MAX_PER_MESSAGE, in several requests); a form here is
+    // one post, so the website keeps its own 4 (SupportPages::MAX_PICTURES), never more than a message holds.
+    assert.equal(f.LIMITS.pictures, num('SupportPages', 'MAX_PICTURES'));
+    assert.ok(num('SupportPages', 'MAX_PICTURES') <= num('ReportPicture', 'MAX_PER_MESSAGE'));
     assert.equal(f.LIMITS.pictureBytes, num('ReportPicture', 'UPLOAD_MAX_BYTES'));
     assert.equal(f.LIMITS.texts, num('ReportFile', 'MAX_PER_MESSAGE'));
     assert.equal(f.LIMITS.textBytes, num('ReportFile', 'MAX_BYTES'));

@@ -17,7 +17,7 @@
  *   nothing walks, jumps or reaches the window behind while it is open.
  * - The link itself keeps its href and target: Cmd, Ctrl, Shift or a middle click still open a
  *   tab (as the site's console does, groddle-afternoon-site console/console.js openPicture).
- * - Several pictures (Austin 2026-11-15: up to four a message, and the ones about to be sent): a
+ * - Several pictures (Austin 2026-11-15: up to 30 a message since 2026-12-07, and the ones about to be sent): a
  *   `gallery` opens at its `index` with Previous and Next beside the picture and "2 of 4"; the Left
  *   and Right arrow keys (while the picture is fitted; at actual size they still move it) and a
  *   swipe across it go round them.
@@ -35,7 +35,7 @@
  */
 
 import { focusBackTarget, lastInput, pressedBy } from './focus-return.js?v=da190597';
-import { createMarker } from './picture-marks.js?v=9eccc7d9';
+import { createMarker } from './picture-marks.js?v=a045e157';
 import { opensOverGame } from '../site-pages.js?v=9b3049cf';
 
 export const LIGHTBOX_TEXT = Object.freeze({
