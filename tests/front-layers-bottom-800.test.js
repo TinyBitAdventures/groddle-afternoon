@@ -13,7 +13,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parallaxLayerOffset, parallaxSlideEndY } from '../public/js/street-render.js?v=45d06615';
-import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=0cd392dd';
+import { phoneGroundWorldHeight, reachableFloorY, sceneBottomLine } from '../public/js/location-view.js?v=07597f37';
 import { cameraWorldHeightForGround, MIN_GROUND_CLEARANCE } from '../public/js/movement.js?v=aed0c7e6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

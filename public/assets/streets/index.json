@@ -13482,6 +13482,15 @@
       "platforms": 1,
       "decos": 15,
       "reconstructed": true
+    },
+    "GQRII1200BLOCK1": {
+      "label": "Isalan Interval Quarter, 1200 block",
+      "file": "assets/streets/GQRII1200BLOCK1.json",
+      "hubId": "76",
+      "hubName": "Alakol",
+      "platforms": 1,
+      "decos": 507,
+      "reconstructed": true
     }
   }
 }

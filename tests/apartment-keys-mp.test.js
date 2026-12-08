@@ -34,7 +34,7 @@ const { neighboursMpFeature } = await import('../public/js/features/neighbours-m
 const { APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=b05b3b5e');
 const { towerLoadingMusic } = await import('../public/js/features/tower-floors-feature.js?v=40a20062');
 const { TOWERS } = await import('../public/js/tower-floors.js?v=df91afd0');
-const { QUARTERS } = await import('../public/js/quarter.js?v=0a6828f8');
+const { QUARTERS } = await import('../public/js/quarter.js?v=599b98cc');
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

@@ -20,7 +20,7 @@ import { homesFeature } from '../public/js/features/homes-feature.js?v=225abbc1'
 import { quarterFeature } from '../public/js/features/quarter-feature.js?v=e76ec19a';
 import { visitSceneTsid } from '../public/js/neighbours-mp.js?v=db612080';
 import { SIGN_FIRST_ARM_Y } from '../public/js/street-render.js?v=45d06615';
-import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=0a6828f8';
+import { QUARTER_TEXT, homeArm, lotArrival, normalizeHeld } from '../public/js/quarter.js?v=599b98cc';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

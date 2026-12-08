@@ -92,7 +92,7 @@ describe('the price source: each quarter at its closest Glitch pol type (inc_dat
         for (const spot of s.quarter.lots) assert.equal(lotPrice(s, spot.lot), want.price, `${b.tsid} ${spot.lot}`);
       }
     }
-    assert.equal(QUARTER_BLOCKS.length, 11);
+    assert.equal(QUARTER_BLOCKS.length, 12);
   });
 
   it('a lot\'s own price wins over the block\'s; a street with none is free', () => {

@@ -212,9 +212,9 @@ let urLoading = null;
  * BUILT_ROOMS: a new room gets a line here.
  */
 const ROOM_MODULES = {
-  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=bb9e2065'),
+  rainbow_run: () => import('../quest-rooms/rainbow-run.js?v=41c7fba3'),
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
-  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=d2216d12'),
+  color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=0ba851ce'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=695cd2cd'),
   kids_room: () => import('../quest-rooms/kids-room.js?v=f19ea904'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=9881c5f5'),

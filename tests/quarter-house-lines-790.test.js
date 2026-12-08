@@ -17,7 +17,7 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=0a6828f8';
+import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=599b98cc';
 import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=4554588b';
 import { houseLines } from '../public/js/home-house.js?v=6f711252';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';

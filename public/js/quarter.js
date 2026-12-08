@@ -72,7 +72,7 @@ import { TOWERS, towerFloorDoorSpots } from './tower-floors.js?v=df91afd0';
 import { doorPlateDigits } from './door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from './door-sign-art.js?v=3731d873';
 import { ALAKOL_HOUSES, MEADOW_HOUSES, QUARTER_HOUSES, lotHouseName } from './lot-houses.js?v=4554588b';
-import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=243790a7';
+import { QUARTER_LOT_HOUSES } from './quarter-lot-houses.js?v=3d72052e';
 
 /**
  * Apartments (Austin 2026-11-29, his four picks): two of the five abandoned towers (js/tower-floors.js,
@@ -213,6 +213,15 @@ function apartmentQuarter({ id, tower }) {
  *   rock face at its right end and its fallen logs left out, the rest on one flat floor at y -100; seven
  *   lots where the picture's houses stand, numbered by that place along the block in hundredths (`nums`,
  *   `lotXs`: 08, 22, 79 and 91 are attested), each the picture's Alakol house (ALAKOL_HOUSES).
+ * - 1200 (Austin 2026-12-07: "Let's open a second block for Isalan Interval Quarter."): a clone of the 1100
+ *   block's composition, as Glitch's blocks were clones of their quarter's templates (groups/quarter.js
+ *   add_street 170-183 sets any template on any block, so two blocks may share one): the same Isalan Interval
+ *   art with the same pieces left out, 6000 px as it is, seven lots as the 1100 block has (Austin
+ *   2026-12-07: "Isalan's 1200 block: add 7 more lots"; his 12-04 call, seven lots a block) of all five Alakol
+ *   houses, numbered by their place along it as the 1100's are. Its signpost between the third and fourth
+ *   house, as the 1100 block's, leads back to Isalan Interval and to the 1100 block, and the 1100 block's signpost gains an arm to
+ *   here (`links`: the other blocks its signpost has an arm to; locations/quarter.js set_quarter_signposts
+ *   58-87 made every signpost on a block a quarter signpost, the way to its other blocks).
  */
 export const QUARTERS = Object.freeze([
   Object.freeze({
@@ -312,6 +321,37 @@ export const QUARTERS = Object.freeze([
         }),
         // The picture's signpost, between the third house and the fourth (43 hundredths along).
         signX: -444,
+        // An arm on it to the 1200 block (2026-12-07).
+        links: Object.freeze(['GQRII1200BLOCK1']),
+      }),
+      Object.freeze({
+        tsid: 'GQRII1200BLOCK1',
+        quarter: 'II',
+        x: 1,
+        y: 2,
+        // Seven lots as the 1100 block has (Austin 2026-12-07), 756 px apart (1008 across the signpost between
+        // the third and the fourth, as the 1100 block's stands), numbered by their place along the block in
+        // hundredths as the 1100 block's are.
+        nums: Object.freeze([10, 23, 35, 52, 65, 77, 90]),
+        lotXs: Object.freeze([-2394, -1638, -882, 126, 882, 1638, 2394]),
+        compose: Object.freeze({
+          base: 'GCR137T2HK123RR',
+          width: 6000,
+          floorY: -100,
+          cutX: 0,
+          houseSet: 'alakol',
+          drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
+          dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
+          ground: Object.freeze([]),
+          band: Object.freeze([]),
+          // All five of Tiny Speck's Alakol houses, two of them twice, in another order than the 1100 block's,
+          // the large one never beside itself.
+          houses: Object.freeze(['door_asset_alakol_3', 'door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_4']),
+        }),
+        // Its signpost between the third house and the fourth, as the 1100 block's: back to Isalan Interval,
+        // and an arm to the 1100 block.
+        signX: -378,
+        links: Object.freeze(['GQRII1100BLOCK1']),
       }),
     ]),
   }),
@@ -844,10 +884,11 @@ export function quarterInfo(q = QUARTERS[0]) {
  * are features/quarter-feature.js's), one signpost back to its quarter's parent street.
  * @param {object} template the archived lot street's JSON (block.template), or composeBlockBase's
  *   street for a block.compose
- * @param {{ parentArrive: { x: number, y: number }, block?: object }} at where the way out lands
- *   (the parent street's screen space) and the block (QUARTER_BLOCKS)
+ * @param {{ parentArrive: { x: number, y: number }, block?: object, linkArrives?: object }} at where the way
+ *   out lands (the parent street's screen space), the block (QUARTER_BLOCKS) and, for each block its
+ *   `links` name (by tsid), where that arm lands on it (its screen space; the builder measures them)
  */
-export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0] }) {
+export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0], linkArrives = {} }) {
   const q = quarterOfBlock(block) || QUARTERS[0];
   const composed = Boolean(block.compose && template.composed);
   const layers = clone(template.layers);
@@ -865,9 +906,29 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
   // A block laid with the Alakol houses (Isalan Interval Quarter's) says so; the meadow blocks' words stay as they were.
   const alakol = composed && block.compose.houseSet === 'alakol';
   const N = `${n[0].toUpperCase()}${n.slice(1)}`;
+  // A later Alakol block is the first's composition again, widened (a quarter's blocks may share a template).
+  const twin = alakol && !first;
+  const wide = composed && template.composed.grow > 0 ? `widened to ${W} px` : `${W} px wide as it is`;
+  // block.links: the quarter's other blocks the block's signpost has an arm to, after its way out.
+  const linkArm = (tsid) => {
+    const to = q.blocks.find((b) => b.tsid === tsid);
+    if (!to) throw new Error(`${block.tsid} links to ${tsid}, no block of ${q.name}`);
+    return { tsid: `L${to.tsid.slice(1)}`, label: blockLabel(q.name, to.x, to.y), hub_id: q.hubId, arrive: { ...(linkArrives[to.tsid] || { x: 0, y: 0 }) } };
+  };
+  const links = block.links || [];
+  const signposts = [{
+    id: QUARTER_BLOCK_SIGN_ID,
+    x: block.signX,
+    y: signY,
+    w: 150,
+    h: 200,
+    connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } }, ...links.map(linkArm)],
+  }];
   return {
-    source: alakol
-      ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its end cave and rock left out, ${W} px wide as it is, with ${n} Alakol house decos (pol_ext_alakol, CC0) as the lots`
+    source: twin
+      ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed as the ${blockLabel(q.name, q.blocks[0].x, q.blocks[0].y).slice(q.name.length + 2)} is, from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its end cave and rock left out, ${wide}, with ${n} Alakol house decos (pol_ext_alakol, CC0) as the lots`
+      : alakol
+      ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its end cave and rock left out, ${wide}, with ${n} Alakol house decos (pol_ext_alakol, CC0) as the lots`
       : composed
       ? `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time, and ${q.hubName}'s quarter templates are lost); composed from ${template.label}'s sky, layers, filters and decos (${block.compose.base}, tinyspeck/glitch-locations locations-xml.zip, CC0) on one flat floor, its raised mounds left out and widened to ${W} px, with ${n} meadow house decos (pol_ext_meadow, CC0) as the lots`
       : `reconstruction: ${label} (not in tinyspeck/glitch-locations: quarters were made at run time); ${template.label}'s geometry and decos (${block.template}, tinyspeck/glitch-locations locations-xml.zip, CC0) with its ${n} meadow house decos as the lots${again}`,
@@ -881,20 +942,13 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
     gradient: { ...template.gradient },
     platforms,
     layers,
-    signposts: [{
-      id: QUARTER_BLOCK_SIGN_ID,
-      x: block.signX,
-      y: signY,
-      w: 150,
-      h: 200,
-      connects: [{ tsid: `L${q.parent.slice(1)}`, label: q.parentLabel, hub_id: q.hubId, arrive: { ...parentArrive } }],
-    }],
+    signposts,
     quarter: { ...quarterInfo(q), block: { x: block.x, y: block.y }, parent: q.parent, ...quarterPriceField(q), lots },
     stats: {
       platformCount: platforms.length,
       layerCount: layers.length,
       decoCount: layers.reduce((k, l) => k + (l.decos?.length || 0), 0),
-      signpostCount: 1,
+      signpostCount: signposts.length,
       doorCount: 0,
       ladderCount: 0,
       barrierCount: 0,
@@ -904,17 +958,20 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
         ? `groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and ${q.hubName}'s quarter templates (inc_data_pols_prod.js) are among the 54 of 55 lost.`
         : 'groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and 54 of the 55 templates are lost.',
       geometry: alakol
-        ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street, as the Glitchen wiki's picture of ${q.name} shows its block: its sky gradient, hills, trees, filters and ground decos, the cave at its left end, the rock face at its right end and its fallen logs (${template.composed.dropped.join(', ')}; before the middleground ${Object.values(template.composed.droppedIn || {}).flat().join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, ${W} px wide as it is (ours).`
+        ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street, as the Glitchen wiki's picture of ${q.name} shows its block${twin ? ', the same as the 1100 block' : ''}: its sky gradient, hills, trees, filters and ground decos, the cave at its left end, the rock face at its right end and its fallen logs (${template.composed.dropped.join(', ')}; before the middleground ${Object.values(template.composed.droppedIn || {}).flat().join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, ${twin ? `a stretch of each layer repeated to make it ${W} px wide for ten lots` : `${W} px wide as it is`} (ours).`
         : composed
         ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street: its sky gradient, hills, pines, filters and ground decos, its raised dirt mounds (${template.composed.dropped.join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, a stretch of each layer repeated to make it ${W} px wide (ours).`
         : `${template.label} (hub 28), an archived meadow street of ${n} numbered house lots: its sky, hills, trees and ${flat ? 'flat' : 'rolling'} ground as they are.`,
-      lots: alakol
+      lots: twin
+        ? `${N} of Tiny Speck's Alakol house decos (pol_ext_alakol), all five, two of them twice, as the For Sale houses, ${Math.min(...lots.slice(1).map((l, i) => l.x - lots[i].x))} px or more apart so an owner's house fits between two. Numbers ## are a house's place along the block in hundredths, as on the 1100 block (from the Alakol house numbers players kept: 4422 Isalan Interval Quarter, 4479 Stora Rede Quarter, 5208 Ojan Repine Quarter, 5491 Jadraan Fix Quarter).`
+        : alakol
         ? `${N} of Tiny Speck's Alakol house decos (pol_ext_alakol), in the order and at the places the wiki's picture of ${q.name} shows them, as the For Sale houses. Numbers ## are a house's place along the block in hundredths, as the picture's houses stand and the Alakol house numbers players kept (4422 Isalan Interval Quarter, 4479 Stora Rede Quarter, 5208 Ojan Repine Quarter, 5491 Jadraan Fix Quarter).`
         : composed
         ? `${n[0].toUpperCase()}${n.slice(1)} of Tiny Speck's meadow house decos (pol_ext_meadow), as the wiki's picture of ${q.name} shows the same houses, as the For Sale houses; spaced 565 px apart for the players' houses (G796). Numbers x5 as on Koita Clutter Quarter, 3300 block (video zOpNCk8f-fs).`
         : `Its ${n} meadow house decos, in order${again}, as the For Sale houses; spaced 565 px apart for the players' houses (G796). Numbers x5 as on Koita Clutter Quarter, 3300 block (video zOpNCk8f-fs).`,
       name: `generate_label: '<Name> Quarter, <x><y>00 block'. ${q.had}; this is the grid's ${first ? 'first block' : `block at column ${block.x}, row ${block.y}`}.`,
       wayOut: `get_exit_position: every signpost on a block leads to the quarter exit, here ${q.parentLabel} beside its QUARTER signpost.`,
+      ...(links.length ? { otherBlocks: `locations/quarter.js set_quarter_signposts 58-87: every signpost on a block was a quarter signpost, the way to the quarter's other blocks; here an arm on the block's signpost to ${links.map((t) => linkArm(t).label).join(', ')}.` } : {}),
     },
   };
 }
