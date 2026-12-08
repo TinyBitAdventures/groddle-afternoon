@@ -17,6 +17,7 @@
  */
 
 import { daylightState } from './game-day.js?v=1d62b128';
+import { STOOT_DOLL_ID, STOOT_DOLL_LABEL } from './stoot-doll.js?v=caf76200';
 
 /** Haqiq Cedony (Folivoria), the street in the photo. */
 export const RARE_VENDOR_STREET = 'GDORIA62TLQ2HOH';
@@ -33,6 +34,18 @@ export const RARE_VENDOR_SPOT = Object.freeze({ x: 3990, y: 772, facing: -1 });
 export const RARE_VENDOR_LABEL = 'Extremely Rare Items Vendor';
 export const RARE_VENDOR_SUBTITLE = 'Only about at night';
 export const RARE_VENDOR_BUY_TOOLTIP = 'Buy extremely rare items';
+
+/**
+ * What he sells at night beyond store 25 (Austin 2026-12-08, ours; inventions stoot-doll-rare-vendor).
+ * The Stoot Barfield Pullstring Doll: neither Glitch nor the remake ever gave it (GSJS has no store
+ * row, drop, quest or Rube trade for it; its only placed copy was on a location-dump street), so it
+ * goes on sale here at its catalog base_cost (items/stoot_barfield_pullstring_doll.js 16), as rare
+ * stock beside store 25's five rows. `stock` null: unlimited, as store 25's rows are not counted down.
+ * The Smuggler in the Smuggle the Smuggler cell keeps store 25 as Glitch had it, without the doll.
+ */
+export const RARE_VENDOR_OFFERS = Object.freeze([
+  Object.freeze({ classTsid: STOOT_DOLL_ID, label: STOOT_DOLL_LABEL, cost: 1_333_100, stock: null }),
+]);
 
 /** Whether it is night on Ur's clock at `now` (game-day.js daylightState). */
 export function rareVendorNight(now = Date.now()) {

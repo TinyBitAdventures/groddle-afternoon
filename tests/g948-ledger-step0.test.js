@@ -11,7 +11,8 @@ import { join } from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { gameFiles, gameText } from '../tools/build-economy.mjs';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=9e491a4c';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=bc2e70d2';
+import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=21bef582';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 
 import { ISLAND_CURRANTS, ISLAND_FLAGS, normalizeNewxpSave } from '../public/js/newxp.js?v=6601f940';
@@ -65,7 +66,7 @@ describe('G948 A20/A21: the economy builder reads every game folder', () => {
   it('the Rube Shaped Potato is no longer credit-gated, and the Camera is no longer capped at 5 a day', { skip: skipWithoutSite }, () => {
     const t = economy();
     // Every class the Extremely Rare Items Vendor sells (quest-rooms/penalty.js) can be bought, so none is credit-only.
-    for (const o of RARE_STORE.offers) assert.notEqual(t.items[o.classTsid]?.g, 'credit', o.classTsid);
+    for (const o of [...RARE_STORE.offers, ...RARE_VENDOR_OFFERS]) assert.notEqual(t.items[o.classTsid]?.g, 'credit', o.classTsid);
     assert.ok(RARE_STORE.offers.some((o) => o.classTsid === 'rube_potato'));
     assert.equal(t.items.rube_potato.g, undefined, 'a 500,000-currant purchase reads as an exchange, not a forged potato');
     assert.equal(t.items[CAMERA_OFFER.classTsid].g, undefined);

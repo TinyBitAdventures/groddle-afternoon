@@ -1794,6 +1794,9 @@
   "public/js/quest-rooms/gwendolyn.js": {
     "ours: // G318: remake objective lines, ours: the chain's quests have no requirements to": "ours-quest-room-gwendolyn"
   },
+  "public/js/quest-rooms/penalty.js": {
+    "ours: cost }): the night vendor on Haqiq Cedony adds ours": "stoot-doll-rare-vendor"
+  },
   "public/js/quest-rooms/rube-yard.js": {
     "ours: * points the way in our own words; \"Help a Rube out, will ya?\" stays his": "remake-copy"
   },
@@ -1836,7 +1839,9 @@
     "stand-in: Solo stand-in rivals (js/local-companions.js) with their": "ours-races"
   },
   "public/js/rare-vendor.js": {
+    "invented: night beyond store 25 (Austin 2026-12-08, ours; inventions": "stoot-doll-rare-vendor",
     "invented: out in the world (#949, Austin 2026-12-04, ours; inventions": "rare-vendor-night",
+    "ours: at night beyond store 25 (Austin 2026-12-08, ours; inventions": "stoot-doll-rare-vendor",
     "ours: out in the world (#949, Austin 2026-12-04, ours;": "rare-vendor-night"
   },
   "public/js/realtime-client.js": {

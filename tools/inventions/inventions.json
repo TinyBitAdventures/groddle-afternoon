@@ -10602,6 +10602,30 @@
    "rows": []
   },
   {
+   "id": "stoot-doll-rare-vendor",
+   "title": "The Stoot Barfield Pullstring Doll is on sale at the night Extremely Rare Items Vendor for 1,333,100 currants",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/rare-vendor.js",
+     "symbol": "RARE_VENDOR_OFFERS"
+    },
+    {
+     "file": "public/js/features/rare-vendor-feature.js",
+     "symbol": "openStore"
+    },
+    {
+     "file": "public/js/quest-rooms/penalty.js",
+     "symbol": "rareStoreProfile (extra)"
+    }
+   ],
+   "why": "Neither Glitch nor the remake ever gave the doll to a player: GSJS has no store row, drop, quest, Rube trade or recipe for it (it is tagged no_vendor and no_rube, and was added on 2012-12-04, days before the shutdown); its only placed copy sat on the location-dump street LDOU1UON87E3K2T, and the remake's unpickable memorial copy went in v0.48.0. Ours: the Extremely Rare Items Vendor on Haqiq Cedony sells it at night beside store 25's five rows, at its catalog base_cost 1,333,100 (items/stoot_barfield_pullstring_doll.js 16), stock not counted down. The Smuggler in the Smuggle the Smuggler cell keeps store 25 exactly as Glitch had it, without the doll: that cell is a one-time quest room, and the invention stays in one place.",
+   "noCompare": "Tiny Speck's own doll and vendor, sold together; nothing new drawn.",
+   "ruling": "Austin 2026-12-08 (decision page 12-08, #1060): the Stoot Barfield Pullstring Doll goes on sale as rare stock at the Extremely Rare Items Vendor, priced at Glitch's catalog base.",
+   "rows": []
+  },
+  {
    "id": "project-phase-ency",
    "title": "A street project's window links its phase to that phase's Encyclopedia page",
    "kind": "UI",

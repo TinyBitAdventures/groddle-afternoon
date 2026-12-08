@@ -121,8 +121,12 @@ export function ensureRareItems() {
   for (const [id, meta] of Object.entries(RARE_ITEMS)) ensureItem(id, { ...meta, stackMax: 1, ...(RARE_ICONS[id] ? { icon: RARE_ICONS[id] } : {}) });
 }
 
-/** Store 25 as a profile for engine.openShop. */
-export function rareStoreProfile() {
+/**
+ * Store 25 as a profile for engine.openShop. `extra` are offers beyond Glitch's five rows
+ * ({ classTsid, label, cost }): the night vendor on Haqiq Cedony adds ours (js/rare-vendor.js
+ * RARE_VENDOR_OFFERS); the Smuggler in this cell keeps store 25 as Glitch had it.
+ */
+export function rareStoreProfile(extra = []) {
   return {
     key: 'rare_items',
     id: 'npc_rare_item_vendor',
@@ -132,7 +136,10 @@ export function rareStoreProfile() {
     badge: 'R',
     color: 0x6b4f8a,
     buyMultiplier: RARE_STORE.buyMultiplier,
-    offers: RARE_STORE.offers.map((o) => ({ classTsid: o.classTsid, label: RARE_ITEMS[o.classTsid].label, buyPrice: o.cost, sellPrice: 0 })),
+    offers: [
+      ...RARE_STORE.offers.map((o) => ({ classTsid: o.classTsid, label: RARE_ITEMS[o.classTsid].label, buyPrice: o.cost, sellPrice: 0 })),
+      ...extra.map((o) => ({ classTsid: o.classTsid, label: o.label, buyPrice: o.cost, sellPrice: 0 })),
+    ],
   };
 }
 const VENDOR_CLIPS = { idle: [5, 109], talk: [5, 72], walk: [4, 16] }; // G276: idle's 110th cell is blank

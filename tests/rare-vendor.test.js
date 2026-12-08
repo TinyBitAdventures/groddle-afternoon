@@ -7,15 +7,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  RARE_VENDOR_OFFERS,
   RARE_VENDOR_SPOT,
   RARE_VENDOR_STREET,
   rareVendorHere,
   rareVendorNight,
   readRareVendorFrame,
-} from '../public/js/rare-vendor.js?v=b4291d76';
-import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=701bb450';
-import { FEATURES } from '../public/js/features/index.js?v=25bdb5bf';
-import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=9e491a4c';
+} from '../public/js/rare-vendor.js?v=21bef582';
+import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=f281f5ea';
+import { FEATURES } from '../public/js/features/index.js?v=5579253b';
+import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=bc2e70d2';
 import { daylightState, timestampForGameHour, GAME_HOUR_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { landingY } from '../public/js/walk-surface.js?v=fae97aef';
@@ -140,7 +141,9 @@ describe('the feature', () => {
     assert.equal(rareVendorFeature.runVerb(v, 'buy', e.engine), true);
     const shop = e.shop();
     assert.equal(shop.storeId, 25);
-    assert.deepEqual(shop.offers.map((o) => [o.classTsid, o.buyPrice]), RARE_STORE.offers.map((o) => [o.classTsid, o.cost]));
+    // Store 25, then the rare stock only he keeps (#1060: the Stoot doll at its base cost).
+    assert.deepEqual(shop.offers.map((o) => [o.classTsid, o.buyPrice]), [...RARE_STORE.offers, ...RARE_VENDOR_OFFERS].map((o) => [o.classTsid, o.cost]));
+    assert.deepEqual(shop.offers.at(-1), { classTsid: 'stoot_barfield_pullstring_doll', label: 'Stoot Barfield Pullstring Doll', buyPrice: 1_333_100, sellPrice: 0 });
     assert.equal(e.data.rareVendorShop, 'open');
     // Dawn, by the server's word: he goes, his store with him.
     e.handlers['msg:rare_vendor']({ t: 'rare_vendor', street: RARE_VENDOR_STREET, here: false, until: 2 });
