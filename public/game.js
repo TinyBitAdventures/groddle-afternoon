@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=81c5086a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=fbf8731e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=440018fa';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1261,7 +1261,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=3ece2b25';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=7e31f82f';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1309,7 +1309,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; /
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3883d5d1';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=8cd78146';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=073b9618';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=50d0ddc8';

@@ -138,7 +138,8 @@ export const HALL_TEXT = Object.freeze({
 export const HALL_CLAIM_TEXT = Object.freeze({
   get: "What you get: your group's own hall street, with a Community Machine Room (machines there make 5% more) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
   clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim, or everything put in is lost.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
-  phase2: (items, tools) => `Phase 2 asks for cooked food (${items})${tools ? ` and work with kitchen tools (${tools})` : ''}, so line up your cooks.`,
+  // hallux: each lot's phase 2 asks its own things (cooked food on most, crops and blocks on some), named as they are.
+  phase2: (items, tools) => `Phase 2 asks for ${items}${tools ? `, and work with ${tools}` : ''}. Line those up before you claim.`,
   skills: 'The tool work needs these skills:',
   checking: 'checking who is online...',
   someone: 'someone online knows it',

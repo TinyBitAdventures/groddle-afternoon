@@ -32,7 +32,8 @@ import { join } from 'node:path';
 import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
-import { hallUnlisted } from '../../public/js/group-hall-lot.js?v=2b09fa25';
+import { HALL_STREETS, hallUnlisted } from '../../public/js/group-hall-lot.js?v=2b09fa25';
+import { hallStreetJob } from '../../public/js/group-hall-street.js?v=9957ac72';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');
@@ -425,7 +426,14 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   } else if (st.project && st.surface) rm.push('It counts as built from the start, because the subway comes up here.');
   else if (st.project?.builtFromStart) rm.push('Its street project counts as built from the start.');
   else if (st.project) rm.push('Its street project counts as built from the start: its project board stands on the street every new player starts on.');
-  if (!st.starter) {
+  // hallux #8: a group's hall street is reached through its hall's door, built on its lot.
+  const hallJob = hallStreetJob(st.tsid);
+  if (hallJob) {
+    const lot = HALL_STREETS[hallJob];
+    const lotKey = lot ? d.streetKeyOf?.(lot.tsid) : '';
+    const lotHtml = lotKey && info(lotKey) ? `<a href="${P.href(lotKey)}">${esc(info(lotKey).name)}</a>` : esc(lot?.name || 'its lot');
+    rm.push(`A group's hall street. Its door is the Group Hall on ${lotHtml}: a group claims the lot there and builds its hall, then only its members can go in, or everyone while it holds an open house. <a href="${p}encyclopedia/how/build-a-group-hall/">How do I build a Group Hall?</a>`);
+  } else if (!st.starter) {
     if (!st.reach) rm.push('No road from the starting street leads here: the game brings you here another way, such as a quest, a party or a door that needs a key of its own.');
     else if (st.reach.projects === 0) rm.push('On a new world you can walk here from the start (the subway and the teleports count).');
     else if (st.reach.first && !(st.project?.closed && st.reach.projects === 1)) {

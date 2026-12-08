@@ -43,6 +43,9 @@ import { sellBack } from '../../public/js/quarter.js?v=599b98cc';
 import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=a8a4fe95';
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=161a0f8e';
 import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=f5203055';
+import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=2b09fa25';
+import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=3535bae5';
+import { soloNeed } from '../../public/js/street-jobs.js?v=6f50b45c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -53,6 +56,34 @@ const says = (rel, ...words) => { const text = readFileSync(join(PUB, rel), 'utf
 const floorReqs = (floors, inner) => Object.fromEntries(floorJobClass(floors, inner, json('assets/content/street-jobs.json').classes[DOOR_JOB]).requirements.map((r) => [r.classId, r.num]));
 /** The stores (encyclopedia data) that sell `id`. */
 const sellers = (d, test) => [...d.entries.values()].filter((e) => e.section === 'stores' && (e.shop?.offers || []).some((o) => test(o.classTsid))).map((e) => e.key);
+
+/*
+ * hallux #8: the Group Halls guide is drawn from the halls' own data (street-jobs.json halls, js/group-hall-lot.js
+ * HALL_STREETS, js/street-jobs-mp.js hallWorkSkills / hallPhaseAsks), so its lots, costs, clock and skills are the
+ * game's, never typed. Every number it says comes from the same data, and its facts recompute them.
+ */
+const HALLS = json('assets/content/street-jobs.json').halls;
+const hallJobs = () => Object.entries(HALLS.jobs).sort(([a], [b]) => Number(a) - Number(b));
+const hallReqs = (job) => (i) => HALLS.classes[job.phases[i]?.classTsid]?.requirements || [];
+const slugOf = (name) => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const one = (values) => (new Set(values).size === 1 ? values[0] : null);
+const hallClaim = one(hallJobs().map(([, j]) => soloNeed(j.claim?.find((c) => c.type === 'currants')?.num || 0)));
+const hallMinutes = one(hallJobs().map(([, j]) => j.duration));
+const hallDelays = hallJobs().map(([id, j]) => [id, Math.round((j.phases[1]?.delaySeconds || 0) / 60)]);
+const usualDelay = one(hallDelays.map(([, m]) => m).filter((m, i, all) => all.filter((x) => x === m).length > all.length / 2));
+const oddDelays = hallDelays.filter(([, m]) => m !== usualDelay);
+const skillLinks = (list) => list.map((s) => `[[skills:${s.skill}]]`).join(', ');
+const hallLotLine = ([id, j]) => {
+  const reqs = hallReqs(j);
+  const skills = hallWorkSkills(reqs, j.phases.length);
+  const two = hallPhaseAsks(reqs(1));
+  const lot = HALL_STREETS[id];
+  return `[[streets:${slugOf(lot.name)}]], [[places:${slugOf(j.hub)}]]. The first phase's tool work needs ${skillLinks(skills.filter((x) => x.phase === 1))}. The second asks for ${two.items.map((c) => `[[item:${c}]]`).join(', ')}, and its work needs ${skillLinks(skills.filter((x) => x.phase === 2))}.`;
+};
+const hallsCount = hallJobs().length;
+const words = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const hoursWords = (m) => (m % 60 === 0 ? `${m / 60} hours` : `${m} minutes`);
+const hallStreetOf = (id) => HALLS.jobs[id] && HALL_STREETS[id]?.name;
 
 export const HOW_PATH = 'encyclopedia/how/';
 export const HOW_TITLE = 'How do I…';
@@ -451,6 +482,50 @@ export const GUIDES = [
       { say: 'You need a house first', ok: () => says('js/features/treehouse-feature.js', "if (engine.homeContext?.()?.owned !== true) return 'no_home';") },
       { say: 'which region today\'s copy blew into', ok: () => says('js/features/treehouse-feature.js', "paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine)") },
       { say: 'for 80% of what you paid', ok: () => sellBack(2000) === 1600 && says('js/features/treehouse-feature.js', 'Math.floor(((h.paid || 0) * 4) / 5)') },
+    ],
+  },
+  /*
+   * 8. Group Halls (lane hallux, from the halls' data: see HALLS above). Glitch: GSJS groups and the "Build a
+   * Group-owned Location" projects (street-jobs.json halls, from the 2013 job classes job_group_*); the remake's
+   * amounts are 1/50 (street-jobs.js SOLO_DIVISOR).
+   */
+  {
+    slug: 'build-a-group-hall',
+    question: 'How do I build a Group Hall?',
+    short: 'Building a Group Hall',
+    answer: `A group claims one of the ${words[hallsCount]} hall lots, its members and friends bring what the hall asks for, and once it is built the group has its own hall street to meet in.`,
+    icon: `streets:${slugOf(HALL_STREETS[692].name)}`,
+    words: 'group hall halls group location clubhouse claim lot marker build members hall room machine room officer administrator',
+    queries: ['group hall', 'group halls', 'build a group hall'],
+    parts: [
+      { h: 'Step by step', steps: [
+        'Make or join a group first: Menu, then Groups. Only a group can claim a hall.',
+        `Go to one of the ${words[hallsCount]} hall lots below and click its Group Location Marker.`,
+        `Claim it for your group for ${hallClaim} currants. The first phase must then be finished within ${hoursWords(hallMinutes)}, or everything put in is lost.`,
+        'The first phase asks for items and for tool work: each kind of work needs a skill, listed for each lot below. Anyone on the street can bring items.',
+        `The second phase opens ${usualDelay} minutes after the first (${oddDelays.map(([id, m]) => `${m} on ${hallStreetOf(id)}`).join(', ')}) and has no clock.`,
+        "When it is built, every member gets a card to go in. The group's hall street has a Community Machine Room and a Hall Room to decorate.",
+      ] },
+      { h: 'Good to know', list: [
+        "Only members go into the hall, unless the group's administrator or an officer holds an open house for an hour.",
+        'If the clock runs out, everyone who helped is told.',
+        'The claim window lists the skills the tool work needs and marks the ones nobody online in your group has.',
+      ] },
+      { h: `The ${words[hallsCount]} lots`, list: hallJobs().map(hallLotLine) },
+    ],
+    covers: () => hallJobs().map(([id]) => `streets:${slugOf(HALL_STREETS[id].name)}`),
+    facts: [
+      { say: `one of the ${words[hallsCount]} hall lots`, ok: () => hallsCount === Object.keys(HALL_STREETS).length },
+      { say: `for ${hallClaim} currants`, ok: () => hallClaim > 0 && hallJobs().every(([, j]) => soloNeed(j.claim[0].num) === hallClaim) },
+      { say: `within ${hoursWords(hallMinutes)}`, ok: () => hallMinutes > 0 && says('js/street-jobs-mp.js', 'Phase 1 must be finished within') },
+      { say: `opens ${usualDelay} minutes after the first`, ok: () => usualDelay > 0 && oddDelays.length < hallsCount / 2 },
+      ...oddDelays.map(([id, m]) => ({ say: `${m} on ${hallStreetOf(id)}`, ok: () => HALLS.jobs[id].phases[1].delaySeconds === m * 60 })),
+      { say: 'has no clock', ok: () => HALL_CLAIM_TEXT.clock(180, 2).includes('The phases after it have no clock.') },
+      { say: 'Only a group can claim a hall', ok: () => says('js/street-jobs-mp.js', "noGroup: 'Claiming takes a group") },
+      { say: 'every member gets a card to go in', ok: () => says('js/features/group-hall-social-feature.js', 'function showBuiltCard(') },
+      { say: 'a Community Machine Room and a Hall Room', ok: () => HALL_CLAIM_TEXT.get.includes('Community Machine Room') && HALL_CLAIM_TEXT.get.includes('Hall Room') },
+      { say: 'holds an open house for an hour', ok: () => says('js/group-hall-social.js', "openHouseTip: 'Open the hall to everyone for an hour'") },
+      { say: 'marks the ones nobody online in your group has', ok: () => typeof HALL_CLAIM_TEXT.nobody === 'function' },
     ],
   },
 ];

@@ -108,13 +108,28 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=294f679c';
-import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
+} from '../groups.js?v=cdd41117';
+import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { avatarOf } from '../ui/buddy-face.js?v=cb11f179';
+
+/** hallux #8: the empty list's way to the Group Halls guide (only while halls are on). */
+function hallGuideLink() {
+  if (!hallFeatures() || typeof document === 'undefined') return null;
+  const p = document.createElement('p');
+  p.append(`${GROUP_TEXT.emptyHalls} `);
+  const a = document.createElement('a');
+  a.href = '/encyclopedia/how/build-a-group-hall/';
+  a.target = '_blank';
+  a.rel = 'noopener';
+  a.dataset.groupsHallGuide = '';
+  a.textContent = GROUP_TEXT.hallGuide;
+  p.append(a);
+  return p;
+}
 import { SW_ICON, peopleWindow, swBtn, swChip, swEmpty, swIcon, swRow, swSearch, swSection } from '../ui/social-window.js?v=2e92b059';
 
 export const GROUPS_FEATURE_ID = 'groups';
@@ -1290,7 +1305,7 @@ function createSession(engine, client) {
     }
     if (!list.groups.length) {
       nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `0 of ${list.max}`, []));
-      nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, null, { 'data-groups-none': '' }));
+      nodes.push(swEmpty('people', GROUP_TEXT.emptyMineTitle, GROUP_TEXT.emptyMineLine, hallGuideLink(), { 'data-groups-none': '' }));
     } else nodes.push(...sectionOf('mine', GROUP_TEXT.yours, `${list.groups.length} of ${list.max}`, list.groups.map(myGroupRow), { 'data-groups-mine': '' }));
     if (list.invites.length) {
       nodes.push(...sectionOf('invites', GROUP_TEXT.invitations, list.invites.length, list.invites.map((g) => groupRow(g, [

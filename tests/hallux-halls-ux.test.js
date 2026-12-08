@@ -27,7 +27,7 @@ describe('#4 the group card\'s hall strip', () => {
 });
 
 describe('#9 and #6 the lot while a group builds its hall', async () => {
-  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=f062b869');
+  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=3535bae5');
   const base = { kind: 'progress', main: ['6.3%', 'of phase 1'], alt: 'Project available', percent: 0.063, clickable: true, featured: false, key: 'x' };
   const hall = (until) => ({ claimed: true, owned: false, until, group: { id: 5, name: 'Walk Club' } });
   it('names the group and the whole build\'s share in the bubble', () => {
@@ -52,7 +52,7 @@ describe('#9 and #6 the lot while a group builds its hall', async () => {
 });
 
 describe('#5 the claim window: what you get, the clock, phase 2 and the skills', async () => {
-  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=f062b869');
+  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=3535bae5');
   const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=6f50b45c');
   const catalog = JSON.parse(src('assets/content/street-jobs.json'));
   mergeHalls(catalog);
@@ -82,7 +82,7 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
 
 describe('#7 finishing, and the build\'s words', async () => {
   const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=2cb5fe73');
-  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=f062b869');
+  const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=3535bae5');
   const { stepCountsText } = await import('../public/js/street-jobs.js?v=6f50b45c');
   it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
     assert.equal(SOCIAL.builtKicker, 'Your hall is built!');
@@ -160,5 +160,34 @@ describe('the members\' shop keeps to what Glitch could sell', async () => {
     assert.doesNotMatch(feature, /id: 'hall_none', label: HALL_TEXT\.buy/);
     assert.equal(HALL_TEXT.shopSign('Walk Club'), "Walk Club's shop");
     assert.match(feature, /label = 'group-hall-shop-sign'/);
+  });
+});
+
+describe('the claim window names phase 2\'s own asks', async () => {
+  const { HALL_CLAIM_TEXT } = await import('../public/js/street-jobs-mp.js?v=3535bae5');
+  it('a lot whose phase 2 asks for peat is not told to line up cooks', () => {
+    const t = HALL_CLAIM_TEXT.phase2('Peat, Plank', 'Shovel');
+    assert.equal(t, 'Phase 2 asks for Peat, Plank, and work with Shovel. Line those up before you claim.');
+    assert.doesNotMatch(t, /cooked|cooks/);
+  });
+});
+
+describe('players can find the halls (#8)', async () => {
+  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=8cd78146');
+  const { readFileSync } = await import('node:fs');
+  const pub = (rel) => readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8');
+  it('the Group Halls guide is built, and the hall street\'s page no longer says no road leads there', () => {
+    const guide = pub('encyclopedia/how/build-a-group-hall/index.html');
+    assert.match(guide, /How do I build a Group Hall\?/);
+    assert.match(guide, /Archimedes Acres/);
+    const street = pub('encyclopedia/streets/a-group-hall/index.html');
+    assert.doesNotMatch(street, /No road from the starting street leads here/);
+    assert.match(street, /how\/build-a-group-hall\//);
+  });
+  it('What\'s new\'s halls line says a group and ten lots, and links the guide; the empty Groups list does too', () => {
+    const line = JSON.parse(pub('play/whats-new.json')).releases.find((r) => r.version === 'v0.100.0').lines[0];
+    assert.match(line, /with a group, claim one of ten hall lots/);
+    assert.ok(WHATS_NEW_GUIDES.some((g) => g.match.test(line) && g.href === '/encyclopedia/how/build-a-group-hall/'));
+    assert.match(src('js/features/groups-feature.js'), /GROUP_TEXT\.emptyMineLine, hallGuideLink\(\)/);
   });
 });

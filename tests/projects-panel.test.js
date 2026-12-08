@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { normalizeStreetJobState, contributeCurrants, contributeItems, settlePhase, phaseBaseCost, phaseRequirements, workCheck, workGear } from '../public/js/street-jobs.js?v=6f50b45c';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=f062b869';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=3535bae5';
 import {
   PROJECTS_TEXT,
   agoWords,

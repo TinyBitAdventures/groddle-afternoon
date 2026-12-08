@@ -142,6 +142,9 @@ export const GROUP_TEXT = Object.freeze({
   neverMind: 'Never mind',
   emptyMineTitle: 'No groups yet',
   emptyMineLine: 'Find one, or make your own.',
+  // hallux #8: halls start from a group, so an empty list says so, with the guide.
+  emptyHalls: 'A group can build its own Group Hall together.',
+  hallGuide: 'How do I build a Group Hall?',
   emptySearchLine: 'Try fewer letters, or make your own group.',
   inYourChats: 'In your chats',
   youAreIn: 'You are in it',

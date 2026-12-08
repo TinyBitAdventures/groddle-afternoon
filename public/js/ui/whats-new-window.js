@@ -62,6 +62,11 @@ export const WHATS_NEW_WINDOW_TEXT = Object.freeze({
   partial: 'Only the newest versions could load.',
 });
 
+/** hallux #8: What's new lines that name a feature with an Encyclopedia guide link to it. */
+export const WHATS_NEW_GUIDES = Object.freeze([
+  Object.freeze({ match: /\bGroup Halls?\b/, text: 'How to build one', href: '/encyclopedia/how/build-a-group-hall/' }),
+]);
+
 /** PURE: the All versions list: every release, newest first, { version, short, date, lines }. */
 export function versionRows(data) {
   return releasesOf(data).map((r) => ({ version: r.version, short: shortVersion(r.version), date: releaseDate(r.date), lines: r.lines }));
@@ -245,6 +250,12 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     parts.list.replaceChildren(...release.lines.map((text) => {
       const li = el(doc, 'li');
       li.append(el(doc, 'i', { 'aria-hidden': 'true' }, '✓'), el(doc, 'span', {}, text));
+      // hallux #8: a line about a feature with an Encyclopedia guide links it (WHATS_NEW_GUIDES).
+      const guide = WHATS_NEW_GUIDES.find((g) => g.match.test(text));
+      if (guide) {
+        const a = el(doc, 'a', { href: guide.href, target: '_blank', rel: 'noopener', 'data-whats-new-guide': '' }, guide.text);
+        li.append(' ', a);
+      }
       return li;
     }));
   };
