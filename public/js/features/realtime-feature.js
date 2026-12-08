@@ -72,13 +72,16 @@ import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey } from '../chat-reactions.js?v=e2534d9c';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { playOverlay } from '../overlays.js?v=0bde37a6';
-import { publicStreet } from '../shared-street.js?v=dce5694b';
+import { sharedStreet } from '../shared-street.js?v=1d09f273';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
 import { NAMEPLATE_STYLE } from '../world-text.js?v=6b49f88c';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
 import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=96b10d6e';
+
+/** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
+export { sharedStreet };
 
 export const REALTIME_FEATURE_ID = 'realtime';
 /** Lines kept in the chat log. */
@@ -209,15 +212,6 @@ export function poseOf(player) {
     // Ticket 71: a triple jump's rise goes as its own word, so a follower takes the same step.
     anim: anim === 'lift' && player?.tripleJumping === true ? 'liftTriple' : anim,
   };
-}
-
-/** The street others can share with you now, or '' in a private place (js/shared-street.js). */
-export function sharedStreet(engine) {
-  if (!engine?.player || !engine.streetTsid) return '';
-  // A private scene some players share (a multiplayer race: races-feature realtimeStreet, RACE_<match>).
-  const own = engine.query?.('realtimeStreet', engine);
-  if (own) return String(own);
-  return publicStreet(engine);
 }
 
 /** What others draw you with: the character builder's vector look. */

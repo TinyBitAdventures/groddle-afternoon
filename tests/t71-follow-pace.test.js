@@ -29,7 +29,7 @@ import {
   takeoffDue,
   trailingX,
 } from '../public/js/follow-mp.js?v=d1ab910c';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=eb424cc0';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=295a7853';
 import { coastX, NORMAL_BUFF, WALK_MAX } from '../public/js/avatar-step.js?v=5fbdc22b';
 import { createJumpState, matchLeaderJumpStep, queueJump, resolveQueuedJump } from '../public/js/movement.js?v=aed0c7e6';
 

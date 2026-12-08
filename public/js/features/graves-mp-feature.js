@@ -41,7 +41,7 @@ import {
   normalizeGraveMourned,
 } from '../graves-mp.js?v=c529ba0e';
 import { HELL_SPRITES } from '../hell.js?v=542c0e6f';
-import { publicStreet } from '../shared-street.js?v=dce5694b';
+import { publicStreet } from '../shared-street.js?v=1d09f273';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=ea404052';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { hellFeature } from './hell-feature.js?v=8cb72c9a';
