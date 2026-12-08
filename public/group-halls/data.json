@@ -1,0 +1,3741 @@
+{
+ "about": "The Group Halls page's figures, lists and pictures (/group-halls/). Written by tools/group-halls-page/build-data.mjs from the game's hall data; do not edit by hand.",
+ "lot": {
+  "label": "Group Location Marker",
+  "verb": "talk to"
+ },
+ "facts": {
+  "lots": 10,
+  "claim": 200,
+  "claimGlitch": 10000,
+  "divisor": 50,
+  "clockMinutes": 180,
+  "phase2WaitMinutes": 5,
+  "phase2WaitOdd": [
+   {
+    "street": "Welldale",
+    "minutes": 20
+   }
+  ],
+  "workSeconds": 1.5,
+  "groupsMax": 20,
+  "upgrades": 2,
+  "openHouseMinutes": 60,
+  "announceHours": 3,
+  "shopBoxes": 4,
+  "crestShapes": 3,
+  "crestSymbols": 12,
+  "giants": 11,
+  "shrinePerks": [
+   {
+    "label": "Daily blessing",
+    "favor": 1000
+   },
+   {
+    "label": "Emblem on the sign",
+    "favor": 2500
+   },
+   {
+    "label": "Machine room bonus",
+    "favor": 5000
+   },
+   {
+    "label": "Stronger blessing",
+    "favor": 10000
+   }
+  ]
+ },
+ "regions": [
+  {
+   "name": "Groddle Meadow",
+   "art": "meadow",
+   "lots": [
+    "689",
+    "690",
+    "691",
+    "692",
+    "693"
+   ]
+  },
+  {
+   "name": "Groddle Forest",
+   "art": "forest",
+   "lots": [
+    "694",
+    "695",
+    "696",
+    "697",
+    "698"
+   ]
+  }
+ ],
+ "lots": [
+  {
+   "job": "689",
+   "name": "Estevan Hummock",
+   "url": "/encyclopedia/streets/estevan-hummock/",
+   "region": "Groddle Meadow",
+   "art": "meadow",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Engineer and Build_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "grade_aa_earth_block",
+       "name": "Urth Block",
+       "url": "/encyclopedia/items/grade_aa_earth_block/",
+       "num": 2
+      },
+      {
+       "id": "metal_rock",
+       "name": "Chunk of Metal Rock",
+       "url": "/encyclopedia/items/metal_rock/",
+       "num": 3
+      },
+      {
+       "id": "plank",
+       "name": "Plank",
+       "url": "/encyclopedia/items/plank/",
+       "num": 4
+      },
+      {
+       "id": "plain_crystal",
+       "name": "Plain Crystal",
+       "url": "/encyclopedia/items/plain_crystal/",
+       "num": 1
+      },
+      {
+       "id": "dullite",
+       "name": "Chunk of Dullite",
+       "url": "/encyclopedia/items/dullite/",
+       "num": 3
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "tinkertool",
+        "name": "Tinkertool",
+        "url": "/encyclopedia/items/tinkertool/"
+       },
+       "skill": {
+        "id": "tinkering_4",
+        "name": "Tinkering IV",
+        "url": "/encyclopedia/skills/tinkering_4/"
+       },
+       "num": 4,
+       "verb": "construct"
+      },
+      {
+       "tool": {
+        "id": "alchemical_tongs",
+        "name": "Alchemical Tongs",
+        "url": "/encyclopedia/items/alchemical_tongs/"
+       },
+       "skill": {
+        "id": "engineering_1",
+        "name": "Engineering",
+        "url": "/encyclopedia/skills/engineering_1/"
+       },
+       "num": 4,
+       "verb": "form"
+      },
+      {
+       "tool": {
+        "id": "ore_grinder",
+        "name": "Grinder",
+        "url": "/encyclopedia/items/ore_grinder/"
+       },
+       "skill": {
+        "id": "refining_2",
+        "name": "Refining II",
+        "url": "/encyclopedia/skills/refining_2/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "gassifier",
+        "name": "Gassifier",
+        "url": "/encyclopedia/items/gassifier/"
+       },
+       "skill": {
+        "id": "fuelmaking_1",
+        "name": "Fuelmaking",
+        "url": "/encyclopedia/skills/fuelmaking_1/"
+       },
+       "num": 4,
+       "verb": "gassify"
+      },
+      {
+       "tool": {
+        "id": "fancy_pick",
+        "name": "Fancy Pick",
+        "url": "/encyclopedia/items/fancy_pick/"
+       },
+       "skill": {
+        "id": "mining_3",
+        "name": "Mining III",
+        "url": "/encyclopedia/skills/mining_3/"
+       },
+       "num": 4,
+       "verb": "mine"
+      },
+      {
+       "tool": {
+        "id": "bubble_tuner",
+        "name": "Bubble Tuner",
+        "url": "/encyclopedia/items/bubble_tuner/"
+       },
+       "skill": {
+        "id": "bubbletuning_1",
+        "name": "Bubble Tuning",
+        "url": "/encyclopedia/skills/bubbletuning_1/"
+       },
+       "num": 4,
+       "verb": "tune"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Plant and Certify_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "barnacle_talc",
+       "name": "Barnacle Talc",
+       "url": "/encyclopedia/items/barnacle_talc/",
+       "num": 3
+      },
+      {
+       "id": "peat",
+       "name": "Block of Peat",
+       "url": "/encyclopedia/items/peat/",
+       "num": 3
+      },
+      {
+       "id": "grade_aa_earth_block",
+       "name": "Urth Block",
+       "url": "/encyclopedia/items/grade_aa_earth_block/",
+       "num": 1
+      },
+      {
+       "id": "fertilidust",
+       "name": "Fertilidust",
+       "url": "/encyclopedia/items/fertilidust/",
+       "num": 1
+      },
+      {
+       "id": "bean_bubble",
+       "name": "Bubble Tree Bean",
+       "url": "/encyclopedia/items/bean_bubble/",
+       "num": 1
+      },
+      {
+       "id": "plank",
+       "name": "Plank",
+       "url": "/encyclopedia/items/plank/",
+       "num": 3
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "watering_can",
+        "name": "Watering Can",
+        "url": "/encyclopedia/items/watering_can/"
+       },
+       "skill": {
+        "id": "croppery_1",
+        "name": "Croppery I",
+        "url": "/encyclopedia/skills/croppery_1/"
+       },
+       "num": 3,
+       "verb": "water"
+      },
+      {
+       "tool": {
+        "id": "egg_seasoner",
+        "name": "Egg Seasoner",
+        "url": "/encyclopedia/items/egg_seasoner/"
+       },
+       "skill": {
+        "id": "animalhusbandry_1",
+        "name": "Animal Husbandry",
+        "url": "/encyclopedia/skills/animalhusbandry_1/"
+       },
+       "num": 3,
+       "verb": "request incubation"
+      },
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "gardening_3",
+        "name": "Arborology III",
+        "url": "/encyclopedia/skills/gardening_3/"
+       },
+       "num": 4,
+       "verb": "dig"
+      },
+      {
+       "tool": {
+        "id": "crystallizer",
+        "name": "Crystalmalizing Chamber",
+        "url": "/encyclopedia/items/crystallizer/"
+       },
+       "skill": {
+        "id": "crystalography_1",
+        "name": "Crystallography",
+        "url": "/encyclopedia/skills/crystalography_1/"
+       },
+       "num": 4,
+       "verb": "crystalmalize"
+      },
+      {
+       "tool": {
+        "id": "scraper",
+        "name": "Scraper",
+        "url": "/encyclopedia/items/scraper/"
+       },
+       "skill": {
+        "id": "jellisac_hands_1",
+        "name": "Jellisac Hands",
+        "url": "/encyclopedia/skills/jellisac_hands_1/"
+       },
+       "num": 4,
+       "verb": "scoop"
+      },
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "meditativearts_3",
+        "name": "Meditative Arts III",
+        "url": "/encyclopedia/skills/meditativearts_3/"
+       },
+       "num": 4,
+       "verb": "focus mood"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "690",
+   "name": "Bailestorth Shin",
+   "url": "/encyclopedia/streets/bailestorth-shin/",
+   "region": "Groddle Meadow",
+   "art": "meadow",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Clusterfudge_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "berry_bowl",
+       "name": "Berry Bowl",
+       "url": "/encyclopedia/items/berry_bowl/",
+       "num": 1
+      },
+      {
+       "id": "cloudberry_daiquiri",
+       "name": "Cloudberry Daiquiri",
+       "url": "/encyclopedia/items/cloudberry_daiquiri/",
+       "num": 1
+      },
+      {
+       "id": "powder_of_startling_fecundity",
+       "name": "Powder of Startling Fecundity",
+       "url": "/encyclopedia/items/powder_of_startling_fecundity/",
+       "num": 1
+      },
+      {
+       "id": "exotic_juice",
+       "name": "Exotic Juice",
+       "url": "/encyclopedia/items/exotic_juice/",
+       "num": 1
+      },
+      {
+       "id": "cheese_plate",
+       "name": "Cheese Plate",
+       "url": "/encyclopedia/items/cheese_plate/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "focused_meditation_1",
+        "name": "Focused Meditation",
+        "url": "/encyclopedia/skills/focused_meditation_1/"
+       },
+       "num": 3,
+       "verb": "meditate"
+      },
+      {
+       "tool": {
+        "id": "alchemical_tongs",
+        "name": "Alchemical Tongs",
+        "url": "/encyclopedia/items/alchemical_tongs/"
+       },
+       "skill": {
+        "id": "alchemy_2",
+        "name": "Alchemy II",
+        "url": "/encyclopedia/skills/alchemy_2/"
+       },
+       "num": 3,
+       "verb": "convert"
+      },
+      {
+       "tool": {
+        "id": "tinkertool",
+        "name": "Tinkertool",
+        "url": "/encyclopedia/items/tinkertool/"
+       },
+       "skill": {
+        "id": "tinkering_3",
+        "name": "Tinkering III",
+        "url": "/encyclopedia/skills/tinkering_3/"
+       },
+       "num": 4,
+       "verb": "form"
+      },
+      {
+       "tool": {
+        "id": "beaker",
+        "name": "Beaker",
+        "url": "/encyclopedia/items/beaker/"
+       },
+       "skill": {
+        "id": "intermediateadmixing_1",
+        "name": "Intermediate Admixing",
+        "url": "/encyclopedia/skills/intermediateadmixing_1/"
+       },
+       "num": 3,
+       "verb": "convert"
+      },
+      {
+       "tool": {
+        "id": "spice_mill",
+        "name": "Spice Mill",
+        "url": "/encyclopedia/items/spice_mill/"
+       },
+       "skill": {
+        "id": "spicemilling_1",
+        "name": "Spice Milling",
+        "url": "/encyclopedia/skills/spicemilling_1/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "quill",
+        "name": "Quill",
+        "url": "/encyclopedia/items/quill/"
+       },
+       "skill": {
+        "id": "penmanship_1",
+        "name": "Penpersonship",
+        "url": "/encyclopedia/skills/penmanship_1/"
+       },
+       "num": 4,
+       "verb": "forge"
+      }
+     ],
+     "currants": 50
+    },
+    {
+     "title": "Pleasant Pretirement_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "waffles",
+       "name": "Waffle",
+       "url": "/encyclopedia/items/waffles/",
+       "num": 1
+      },
+      {
+       "id": "potato_patty",
+       "name": "Potato Patty",
+       "url": "/encyclopedia/items/potato_patty/",
+       "num": 1
+      },
+      {
+       "id": "corn_off_the_cob",
+       "name": "Corn-off-the-Cob",
+       "url": "/encyclopedia/items/corn_off_the_cob/",
+       "num": 1
+      },
+      {
+       "id": "chillybusting_chili",
+       "name": "Chilly-Busting Chili",
+       "url": "/encyclopedia/items/chillybusting_chili/",
+       "num": 1
+      },
+      {
+       "id": "grilled_cheese",
+       "name": "Grilled Cheese",
+       "url": "/encyclopedia/items/grilled_cheese/",
+       "num": 1
+      },
+      {
+       "id": "simple_bbq",
+       "name": "Simple BBQ",
+       "url": "/encyclopedia/items/simple_bbq/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "light_green_thumb_3",
+        "name": "Light Green Thumb III",
+        "url": "/encyclopedia/skills/light_green_thumb_3/"
+       },
+       "num": 4,
+       "verb": "dig"
+      },
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "soil_appreciation_5",
+        "name": "Soil Appreciation V",
+        "url": "/encyclopedia/skills/soil_appreciation_5/"
+       },
+       "num": 3,
+       "verb": "tend"
+      },
+      {
+       "tool": {
+        "id": "watering_can",
+        "name": "Watering Can",
+        "url": "/encyclopedia/items/watering_can/"
+       },
+       "skill": {
+        "id": "gardening_3",
+        "name": "Arborology III",
+        "url": "/encyclopedia/skills/gardening_3/"
+       },
+       "num": 3,
+       "verb": "water"
+      },
+      {
+       "tool": {
+        "id": "scraper",
+        "name": "Scraper",
+        "url": "/encyclopedia/items/scraper/"
+       },
+       "skill": {
+        "id": "botany_1",
+        "name": "Botany",
+        "url": "/encyclopedia/skills/botany_1/"
+       },
+       "num": 3,
+       "verb": "scrape"
+      },
+      {
+       "tool": {
+        "id": "bubble_tuner",
+        "name": "Bubble Tuner",
+        "url": "/encyclopedia/items/bubble_tuner/"
+       },
+       "skill": {
+        "id": "bubbletuning_1",
+        "name": "Bubble Tuning",
+        "url": "/encyclopedia/skills/bubbletuning_1/"
+       },
+       "num": 4,
+       "verb": "tune"
+      },
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "levitation_1",
+        "name": "Levitation",
+        "url": "/encyclopedia/skills/levitation_1/"
+       },
+       "num": 3,
+       "verb": "imagine levitation"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "691",
+   "name": "Waylon Way",
+   "url": "/encyclopedia/streets/waylon-way/",
+   "region": "Groddle Meadow",
+   "art": "meadow",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Sam's Breakfast_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "green_eggs",
+       "name": "Green Egg",
+       "url": "/encyclopedia/items/green_eggs/",
+       "num": 1
+      },
+      {
+       "id": "flummery",
+       "name": "Flummery",
+       "url": "/encyclopedia/items/flummery/",
+       "num": 1
+      },
+      {
+       "id": "savory_smoothie",
+       "name": "Savory Smoothie",
+       "url": "/encyclopedia/items/savory_smoothie/",
+       "num": 1
+      },
+      {
+       "id": "fruity_juice",
+       "name": "Fruity Juice",
+       "url": "/encyclopedia/items/fruity_juice/",
+       "num": 2
+      },
+      {
+       "id": "bubble_and_squeak",
+       "name": "Bubble and Squeak",
+       "url": "/encyclopedia/items/bubble_and_squeak/",
+       "num": 1
+      },
+      {
+       "id": "creamy_catsup",
+       "name": "Creamy Catsup",
+       "url": "/encyclopedia/items/creamy_catsup/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "fruit_changing_machine",
+        "name": "Fruit Changing Machine",
+        "url": "/encyclopedia/items/fruit_changing_machine/"
+       },
+       "skill": {
+        "id": "fruitchanging_1",
+        "name": "Fruit Changing",
+        "url": "/encyclopedia/skills/fruitchanging_1/"
+       },
+       "num": 4,
+       "verb": "convert"
+      },
+      {
+       "tool": {
+        "id": "frying_pan",
+        "name": "Frying Pan",
+        "url": "/encyclopedia/items/frying_pan/"
+       },
+       "skill": {
+        "id": "cheffery_3",
+        "name": "Cheffery III",
+        "url": "/encyclopedia/skills/cheffery_3/"
+       },
+       "num": 4,
+       "verb": "sizzle"
+      },
+      {
+       "tool": {
+        "id": "hatchet",
+        "name": "Hatchet",
+        "url": "/encyclopedia/items/hatchet/"
+       },
+       "skill": {
+        "id": "ezcooking_1",
+        "name": "EZ Cooking I",
+        "url": "/encyclopedia/skills/ezcooking_1/"
+       },
+       "num": 4,
+       "verb": "mince"
+      },
+      {
+       "tool": {
+        "id": "bean_seasoner",
+        "name": "Bean Seasoner",
+        "url": "/encyclopedia/items/bean_seasoner/"
+       },
+       "skill": {
+        "id": "botany_1",
+        "name": "Botany",
+        "url": "/encyclopedia/skills/botany_1/"
+       },
+       "num": 4,
+       "verb": "season"
+      },
+      {
+       "tool": {
+        "id": "spice_mill",
+        "name": "Spice Mill",
+        "url": "/encyclopedia/items/spice_mill/"
+       },
+       "skill": {
+        "id": "spicemilling_1",
+        "name": "Spice Milling",
+        "url": "/encyclopedia/skills/spicemilling_1/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "awesome_pot",
+        "name": "Awesome Pot",
+        "url": "/encyclopedia/items/awesome_pot/"
+       },
+       "skill": {
+        "id": "masterchef_1",
+        "name": "Master Chef I",
+        "url": "/encyclopedia/skills/masterchef_1/"
+       },
+       "num": 4,
+       "verb": "go mental"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Fat of the Land_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "pungent_sunrise",
+       "name": "Pungent Sunrise",
+       "url": "/encyclopedia/items/pungent_sunrise/",
+       "num": 1
+      },
+      {
+       "id": "spicy_quesadilla",
+       "name": "Spicy Quesadilla",
+       "url": "/encyclopedia/items/spicy_quesadilla/",
+       "num": 1
+      },
+      {
+       "id": "mexicali_eggs",
+       "name": "Mexicali Eggs",
+       "url": "/encyclopedia/items/mexicali_eggs/",
+       "num": 1
+      },
+      {
+       "id": "corn_off_the_cob",
+       "name": "Corn-off-the-Cob",
+       "url": "/encyclopedia/items/corn_off_the_cob/",
+       "num": 1
+      },
+      {
+       "id": "grade_aa_earth_block",
+       "name": "Urth Block",
+       "url": "/encyclopedia/items/grade_aa_earth_block/",
+       "num": 1
+      },
+      {
+       "id": "jellisac_clump",
+       "name": "Clump of Jellisac",
+       "url": "/encyclopedia/items/jellisac_clump/",
+       "num": 2
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "levitation_1",
+        "name": "Levitation",
+        "url": "/encyclopedia/skills/levitation_1/"
+       },
+       "num": 3,
+       "verb": "imagine levitation"
+      },
+      {
+       "tool": {
+        "id": "watering_can",
+        "name": "Watering Can",
+        "url": "/encyclopedia/items/watering_can/"
+       },
+       "skill": {
+        "id": "soil_appreciation_5",
+        "name": "Soil Appreciation V",
+        "url": "/encyclopedia/skills/soil_appreciation_5/"
+       },
+       "num": 3,
+       "verb": "water"
+      },
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "croppery_2",
+        "name": "Croppery II",
+        "url": "/encyclopedia/skills/croppery_2/"
+       },
+       "num": 3,
+       "verb": "tend"
+      },
+      {
+       "tool": {
+        "id": "spice_mill",
+        "name": "Spice Mill",
+        "url": "/encyclopedia/items/spice_mill/"
+       },
+       "skill": {
+        "id": "spicemilling_1",
+        "name": "Spice Milling",
+        "url": "/encyclopedia/skills/spicemilling_1/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "gardening_2",
+        "name": "Arborology II",
+        "url": "/encyclopedia/skills/gardening_2/"
+       },
+       "num": 3,
+       "verb": "dig"
+      },
+      {
+       "tool": {
+        "id": "beaker",
+        "name": "Beaker",
+        "url": "/encyclopedia/items/beaker/"
+       },
+       "skill": {
+        "id": "betterlearning_5",
+        "name": "Better Learning V",
+        "url": "/encyclopedia/skills/betterlearning_5/"
+       },
+       "num": 4,
+       "verb": "study"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "692",
+   "name": "Archimedes Acres",
+   "url": "/encyclopedia/streets/archimedes-acres/",
+   "region": "Groddle Meadow",
+   "art": "meadow",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Veggie Adventure_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "big_salad",
+       "name": "Big Salad",
+       "url": "/encyclopedia/items/big_salad/",
+       "num": 1
+      },
+      {
+       "id": "choice_crudites",
+       "name": "Choice Crudites",
+       "url": "/encyclopedia/items/choice_crudites/",
+       "num": 1
+      },
+      {
+       "id": "greasy_frybread",
+       "name": "Greasy Frybread",
+       "url": "/encyclopedia/items/greasy_frybread/",
+       "num": 1
+      },
+      {
+       "id": "lazy_salad",
+       "name": "Lazy Salad",
+       "url": "/encyclopedia/items/lazy_salad/",
+       "num": 1
+      },
+      {
+       "id": "papl_upside_down_pizza",
+       "name": "Pineapple Upside-Down Pizza",
+       "url": "/encyclopedia/items/papl_upside_down_pizza/",
+       "num": 1
+      },
+      {
+       "id": "spicy_grog",
+       "name": "Spicy Grog",
+       "url": "/encyclopedia/items/spicy_grog/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "test_tube",
+        "name": "Test Tube",
+        "url": "/encyclopedia/items/test_tube/"
+       },
+       "skill": {
+        "id": "ezcooking_2",
+        "name": "EZ Cooking II",
+        "url": "/encyclopedia/skills/ezcooking_2/"
+       },
+       "num": 3,
+       "verb": "experiment"
+      },
+      {
+       "tool": {
+        "id": "frying_pan",
+        "name": "Frying Pan",
+        "url": "/encyclopedia/items/frying_pan/"
+       },
+       "skill": {
+        "id": "cheffery_3",
+        "name": "Cheffery III",
+        "url": "/encyclopedia/skills/cheffery_3/"
+       },
+       "num": 3,
+       "verb": "fry"
+      },
+      {
+       "tool": {
+        "id": "awesome_pot",
+        "name": "Awesome Pot",
+        "url": "/encyclopedia/items/awesome_pot/"
+       },
+       "skill": {
+        "id": "masterchef_1",
+        "name": "Master Chef I",
+        "url": "/encyclopedia/skills/masterchef_1/"
+       },
+       "num": 4,
+       "verb": "amalgamate"
+      },
+      {
+       "tool": {
+        "id": "egg_seasoner",
+        "name": "Egg Seasoner",
+        "url": "/encyclopedia/items/egg_seasoner/"
+       },
+       "skill": {
+        "id": "animalhusbandry_1",
+        "name": "Animal Husbandry",
+        "url": "/encyclopedia/skills/animalhusbandry_1/"
+       },
+       "num": 4,
+       "verb": "sprinkle"
+      },
+      {
+       "tool": {
+        "id": "smelter",
+        "name": "Smelter",
+        "url": "/encyclopedia/items/smelter/"
+       },
+       "skill": {
+        "id": "smelting_1",
+        "name": "Smelting",
+        "url": "/encyclopedia/skills/smelting_1/"
+       },
+       "num": 4,
+       "verb": "melt"
+      },
+      {
+       "tool": {
+        "id": "crystallizer",
+        "name": "Crystalmalizing Chamber",
+        "url": "/encyclopedia/items/crystallizer/"
+       },
+       "skill": {
+        "id": "crystalography_1",
+        "name": "Crystallography",
+        "url": "/encyclopedia/skills/crystalography_1/"
+       },
+       "num": 4,
+       "verb": "consecrate"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Backyard BBQ_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "lemburger",
+       "name": "Lemburger",
+       "url": "/encyclopedia/items/lemburger/",
+       "num": 1
+      },
+      {
+       "id": "wicked_bolognese_sauce",
+       "name": "Wicked Bolognese Sauce",
+       "url": "/encyclopedia/items/wicked_bolognese_sauce/",
+       "num": 1
+      },
+      {
+       "id": "pickle",
+       "name": "Pickle",
+       "url": "/encyclopedia/items/pickle/",
+       "num": 1
+      },
+      {
+       "id": "chillybusting_chili",
+       "name": "Chilly-Busting Chili",
+       "url": "/encyclopedia/items/chillybusting_chili/",
+       "num": 1
+      },
+      {
+       "id": "super_veggie_kebabs",
+       "name": "Super Veggie Kebab",
+       "url": "/encyclopedia/items/super_veggie_kebabs/",
+       "num": 1
+      },
+      {
+       "id": "simple_bbq",
+       "name": "Simple BBQ",
+       "url": "/encyclopedia/items/simple_bbq/",
+       "num": 2
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "mike_tyson_grill",
+        "name": "Famous Pugilist Grill",
+        "url": "/encyclopedia/items/mike_tyson_grill/"
+       },
+       "skill": {
+        "id": "grilling_2",
+        "name": "Grilling II",
+        "url": "/encyclopedia/skills/grilling_2/"
+       },
+       "num": 4,
+       "verb": "grill"
+      },
+      {
+       "tool": {
+        "id": "saucepan",
+        "name": "Saucepan",
+        "url": "/encyclopedia/items/saucepan/"
+       },
+       "skill": {
+        "id": "saucery_2",
+        "name": "Saucery II",
+        "url": "/encyclopedia/skills/saucery_2/"
+       },
+       "num": 4,
+       "verb": "simmer"
+      },
+      {
+       "tool": {
+        "id": "fruit_changing_machine",
+        "name": "Fruit Changing Machine",
+        "url": "/encyclopedia/items/fruit_changing_machine/"
+       },
+       "skill": {
+        "id": "masterchef_1",
+        "name": "Master Chef I",
+        "url": "/encyclopedia/skills/masterchef_1/"
+       },
+       "num": 4,
+       "verb": "convert"
+      },
+      {
+       "tool": {
+        "id": "frying_pan",
+        "name": "Frying Pan",
+        "url": "/encyclopedia/items/frying_pan/"
+       },
+       "skill": {
+        "id": "cheffery_3",
+        "name": "Cheffery III",
+        "url": "/encyclopedia/skills/cheffery_3/"
+       },
+       "num": 4,
+       "verb": "fry"
+      },
+      {
+       "tool": {
+        "id": "knife_and_board",
+        "name": "Knife & Board",
+        "url": "/encyclopedia/items/knife_and_board/"
+       },
+       "skill": {
+        "id": "ezcooking_2",
+        "name": "EZ Cooking II",
+        "url": "/encyclopedia/skills/ezcooking_2/"
+       },
+       "num": 4,
+       "verb": "chop"
+      },
+      {
+       "tool": {
+        "id": "blender",
+        "name": "Blender",
+        "url": "/encyclopedia/items/blender/"
+       },
+       "skill": {
+        "id": "blending_2",
+        "name": "Blending II",
+        "url": "/encyclopedia/skills/blending_2/"
+       },
+       "num": 3,
+       "verb": "blend"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "693",
+   "name": "Welldale",
+   "url": "/encyclopedia/streets/welldale/",
+   "region": "Groddle Meadow",
+   "art": "meadow",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Lay Foundation_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "metal_rock",
+       "name": "Chunk of Metal Rock",
+       "url": "/encyclopedia/items/metal_rock/",
+       "num": 3
+      },
+      {
+       "id": "loam",
+       "name": "Lump of Loam",
+       "url": "/encyclopedia/items/loam/",
+       "num": 3
+      },
+      {
+       "id": "molybdenum",
+       "name": "Molybdenum Ingot",
+       "url": "/encyclopedia/items/molybdenum/",
+       "num": 1
+      },
+      {
+       "id": "grade_aa_earth_block",
+       "name": "Urth Block",
+       "url": "/encyclopedia/items/grade_aa_earth_block/",
+       "num": 2
+      },
+      {
+       "id": "barnacle",
+       "name": "Mortar Barnacle",
+       "url": "/encyclopedia/items/barnacle/",
+       "num": 3
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "gassifier",
+        "name": "Gassifier",
+        "url": "/encyclopedia/items/gassifier/"
+       },
+       "skill": {
+        "id": "gasmogrification_1",
+        "name": "Gasmogrification",
+        "url": "/encyclopedia/skills/gasmogrification_1/"
+       },
+       "num": 4,
+       "verb": "gassify"
+      },
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "bogspecialization_1",
+        "name": "Bog Specialization",
+        "url": "/encyclopedia/skills/bogspecialization_1/"
+       },
+       "num": 4,
+       "verb": "dig"
+      },
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "soil_appreciation_4",
+        "name": "Soil Appreciation IV",
+        "url": "/encyclopedia/skills/soil_appreciation_4/"
+       },
+       "num": 4,
+       "verb": "tend"
+      },
+      {
+       "tool": {
+        "id": "fancy_pick",
+        "name": "Fancy Pick",
+        "url": "/encyclopedia/items/fancy_pick/"
+       },
+       "skill": {
+        "id": "mining_4",
+        "name": "Mining IV",
+        "url": "/encyclopedia/skills/mining_4/"
+       },
+       "num": 4,
+       "verb": "mine"
+      },
+      {
+       "tool": {
+        "id": "ore_grinder",
+        "name": "Grinder",
+        "url": "/encyclopedia/items/ore_grinder/"
+       },
+       "skill": {
+        "id": "refining_2",
+        "name": "Refining II",
+        "url": "/encyclopedia/skills/refining_2/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "tinkertool",
+        "name": "Tinkertool",
+        "url": "/encyclopedia/items/tinkertool/"
+       },
+       "skill": {
+        "id": "engineering_1",
+        "name": "Engineering",
+        "url": "/encyclopedia/skills/engineering_1/"
+       },
+       "num": 4,
+       "verb": "assemble"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Shindig_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 20,
+     "items": [
+      {
+       "id": "best_bean_dip",
+       "name": "Best Bean Dip",
+       "url": "/encyclopedia/items/best_bean_dip/",
+       "num": 1
+      },
+      {
+       "id": "fruit_salad",
+       "name": "Fruit Salad",
+       "url": "/encyclopedia/items/fruit_salad/",
+       "num": 1
+      },
+      {
+       "id": "bubble_tea",
+       "name": "Bubble Tea",
+       "url": "/encyclopedia/items/bubble_tea/",
+       "num": 1
+      },
+      {
+       "id": "ixstyle_braised_meat",
+       "name": "Ix-Style Braised Meat",
+       "url": "/encyclopedia/items/ixstyle_braised_meat/",
+       "num": 1
+      },
+      {
+       "id": "tasty_pasta",
+       "name": "Tasty Pasta",
+       "url": "/encyclopedia/items/tasty_pasta/",
+       "num": 1
+      },
+      {
+       "id": "gurly_drink",
+       "name": "Gurly Drink",
+       "url": "/encyclopedia/items/gurly_drink/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "hatchet",
+        "name": "Hatchet",
+        "url": "/encyclopedia/items/hatchet/"
+       },
+       "skill": {
+        "id": "gardening_5",
+        "name": "Arborology V",
+        "url": "/encyclopedia/skills/gardening_5/"
+       },
+       "num": 3,
+       "verb": "chop"
+      },
+      {
+       "tool": {
+        "id": "bubble_tuner",
+        "name": "Bubble Tuner",
+        "url": "/encyclopedia/items/bubble_tuner/"
+       },
+       "skill": {
+        "id": "bubbletuning_1",
+        "name": "Bubble Tuning",
+        "url": "/encyclopedia/skills/bubbletuning_1/"
+       },
+       "num": 3,
+       "verb": "blow on"
+      },
+      {
+       "tool": {
+        "id": "blender",
+        "name": "Blender",
+        "url": "/encyclopedia/items/blender/"
+       },
+       "skill": {
+        "id": "blending_2",
+        "name": "Blending II",
+        "url": "/encyclopedia/skills/blending_2/"
+       },
+       "num": 4,
+       "verb": "blend"
+      },
+      {
+       "tool": {
+        "id": "frying_pan",
+        "name": "Frying Pan",
+        "url": "/encyclopedia/items/frying_pan/"
+       },
+       "skill": {
+        "id": "cheffery_1",
+        "name": "Cheffery I",
+        "url": "/encyclopedia/skills/cheffery_1/"
+       },
+       "num": 4,
+       "verb": "sear"
+      },
+      {
+       "tool": {
+        "id": "gassifier",
+        "name": "Gassifier",
+        "url": "/encyclopedia/items/gassifier/"
+       },
+       "skill": {
+        "id": "gasmogrification_1",
+        "name": "Gasmogrification",
+        "url": "/encyclopedia/skills/gasmogrification_1/"
+       },
+       "num": 4,
+       "verb": "fizz"
+      },
+      {
+       "tool": {
+        "id": "cocktail_shaker",
+        "name": "Cocktail Shaker",
+        "url": "/encyclopedia/items/cocktail_shaker/"
+       },
+       "skill": {
+        "id": "cocktailcrafting_1",
+        "name": "Cocktail Crafting I",
+        "url": "/encyclopedia/skills/cocktailcrafting_1/"
+       },
+       "num": 3,
+       "verb": "craft"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "694",
+   "name": "Addingfoot Trip",
+   "url": "/encyclopedia/streets/addingfoot-trip/",
+   "region": "Groddle Forest",
+   "art": "forest",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Build a Group Location",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "hard_bubble",
+       "name": "Hard Bubble",
+       "url": "/encyclopedia/items/hard_bubble/",
+       "num": 2
+      },
+      {
+       "id": "earth",
+       "name": "Lump of Earth",
+       "url": "/encyclopedia/items/earth/",
+       "num": 3
+      },
+      {
+       "id": "plank",
+       "name": "Plank",
+       "url": "/encyclopedia/items/plank/",
+       "num": 4
+      },
+      {
+       "id": "dullite",
+       "name": "Chunk of Dullite",
+       "url": "/encyclopedia/items/dullite/",
+       "num": 3
+      },
+      {
+       "id": "plain_crystal",
+       "name": "Plain Crystal",
+       "url": "/encyclopedia/items/plain_crystal/",
+       "num": 1
+      },
+      {
+       "id": "fuel_cell",
+       "name": "Fuel Cell",
+       "url": "/encyclopedia/items/fuel_cell/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "pick",
+        "name": "Pick",
+        "url": "/encyclopedia/items/pick/"
+       },
+       "skill": {
+        "id": "mining_4",
+        "name": "Mining IV",
+        "url": "/encyclopedia/skills/mining_4/"
+       },
+       "num": 2,
+       "verb": "clear"
+      },
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "soil_appreciation_4",
+        "name": "Soil Appreciation IV",
+        "url": "/encyclopedia/skills/soil_appreciation_4/"
+       },
+       "num": 3,
+       "verb": "level"
+      },
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "light_green_thumb_3",
+        "name": "Light Green Thumb III",
+        "url": "/encyclopedia/skills/light_green_thumb_3/"
+       },
+       "num": 4,
+       "verb": "dig"
+      },
+      {
+       "tool": {
+        "id": "scraper",
+        "name": "Scraper",
+        "url": "/encyclopedia/items/scraper/"
+       },
+       "skill": {
+        "id": "mining_3",
+        "name": "Mining III",
+        "url": "/encyclopedia/skills/mining_3/"
+       },
+       "num": 2,
+       "verb": "scrape"
+      },
+      {
+       "tool": {
+        "id": "beaker",
+        "name": "Beaker",
+        "url": "/encyclopedia/items/beaker/"
+       },
+       "skill": {
+        "id": "botany_1",
+        "name": "Botany",
+        "url": "/encyclopedia/skills/botany_1/"
+       },
+       "num": 3,
+       "verb": "scrutinize"
+      },
+      {
+       "tool": {
+        "id": "ore_grinder",
+        "name": "Grinder",
+        "url": "/encyclopedia/items/ore_grinder/"
+       },
+       "skill": {
+        "id": "refining_1",
+        "name": "Refining I",
+        "url": "/encyclopedia/skills/refining_1/"
+       },
+       "num": 3,
+       "verb": "crush"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Finish Up and Party On",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "juicy_carpaccio",
+       "name": "Juicy Carpaccio",
+       "url": "/encyclopedia/items/juicy_carpaccio/",
+       "num": 6
+      },
+      {
+       "id": "eggy_scramble",
+       "name": "Eggy Scramble",
+       "url": "/encyclopedia/items/eggy_scramble/",
+       "num": 11
+      },
+      {
+       "id": "pungent_sunrise",
+       "name": "Pungent Sunrise",
+       "url": "/encyclopedia/items/pungent_sunrise/",
+       "num": 2
+      },
+      {
+       "id": "creamy_martini",
+       "name": "Creamy Martini",
+       "url": "/encyclopedia/items/creamy_martini/",
+       "num": 5
+      },
+      {
+       "id": "earthshaker",
+       "name": "Earthshaker",
+       "url": "/encyclopedia/items/earthshaker/",
+       "num": 2
+      },
+      {
+       "id": "scrumptious_frittata",
+       "name": "Scrumptious Frittata",
+       "url": "/encyclopedia/items/scrumptious_frittata/",
+       "num": 7
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "mike_tyson_grill",
+        "name": "Famous Pugilist Grill",
+        "url": "/encyclopedia/items/mike_tyson_grill/"
+       },
+       "skill": {
+        "id": "grilling_2",
+        "name": "Grilling II",
+        "url": "/encyclopedia/skills/grilling_2/"
+       },
+       "num": 19,
+       "verb": "grill"
+      },
+      {
+       "tool": {
+        "id": "knife_and_board",
+        "name": "Knife & Board",
+        "url": "/encyclopedia/items/knife_and_board/"
+       },
+       "skill": {
+        "id": "masterchef_2",
+        "name": "Master Chef II",
+        "url": "/encyclopedia/skills/masterchef_2/"
+       },
+       "num": 18,
+       "verb": "prepare"
+      },
+      {
+       "tool": {
+        "id": "cocktail_shaker",
+        "name": "Cocktail Shaker",
+        "url": "/encyclopedia/items/cocktail_shaker/"
+       },
+       "skill": {
+        "id": "cocktailcrafting_2",
+        "name": "Cocktail Crafting II",
+        "url": "/encyclopedia/skills/cocktailcrafting_2/"
+       },
+       "num": 15,
+       "verb": "shake"
+      },
+      {
+       "tool": {
+        "id": "blender",
+        "name": "Blender",
+        "url": "/encyclopedia/items/blender/"
+       },
+       "skill": {
+        "id": "blending_2",
+        "name": "Blending II",
+        "url": "/encyclopedia/skills/blending_2/"
+       },
+       "num": 11,
+       "verb": "blend"
+      },
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "transcendental_radiation_1",
+        "name": "Transcendental Radiation I",
+        "url": "/encyclopedia/skills/transcendental_radiation_1/"
+       },
+       "num": 26,
+       "verb": "radiate"
+      },
+      {
+       "tool": {
+        "id": "spice_mill",
+        "name": "Spice Mill",
+        "url": "/encyclopedia/items/spice_mill/"
+       },
+       "skill": {
+        "id": "spicemilling_1",
+        "name": "Spice Milling",
+        "url": "/encyclopedia/skills/spicemilling_1/"
+       },
+       "num": 17,
+       "verb": "convert"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "695",
+   "name": "Hellenturret Pass",
+   "url": "/encyclopedia/streets/hellenturret-pass/",
+   "region": "Groddle Forest",
+   "art": "forest",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Lay the Turf_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "metal_rock",
+       "name": "Chunk of Metal Rock",
+       "url": "/encyclopedia/items/metal_rock/",
+       "num": 4
+      },
+      {
+       "id": "grade_aa_earth_block",
+       "name": "Urth Block",
+       "url": "/encyclopedia/items/grade_aa_earth_block/",
+       "num": 2
+      },
+      {
+       "id": "barnacle_talc",
+       "name": "Barnacle Talc",
+       "url": "/encyclopedia/items/barnacle_talc/",
+       "num": 3
+      },
+      {
+       "id": "loam",
+       "name": "Lump of Loam",
+       "url": "/encyclopedia/items/loam/",
+       "num": 3
+      },
+      {
+       "id": "peat",
+       "name": "Block of Peat",
+       "url": "/encyclopedia/items/peat/",
+       "num": 3
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "croppery_2",
+        "name": "Croppery II",
+        "url": "/encyclopedia/skills/croppery_2/"
+       },
+       "num": 2,
+       "verb": "tend"
+      },
+      {
+       "tool": {
+        "id": "watering_can",
+        "name": "Watering Can",
+        "url": "/encyclopedia/items/watering_can/"
+       },
+       "skill": {
+        "id": "soil_appreciation_4",
+        "name": "Soil Appreciation IV",
+        "url": "/encyclopedia/skills/soil_appreciation_4/"
+       },
+       "num": 3,
+       "verb": "soak"
+      },
+      {
+       "tool": {
+        "id": "scraper",
+        "name": "Scraper",
+        "url": "/encyclopedia/items/scraper/"
+       },
+       "skill": {
+        "id": "jellisac_hands_1",
+        "name": "Jellisac Hands",
+        "url": "/encyclopedia/skills/jellisac_hands_1/"
+       },
+       "num": 3,
+       "verb": "scoop"
+      },
+      {
+       "tool": {
+        "id": "fancy_pick",
+        "name": "Fancy Pick",
+        "url": "/encyclopedia/items/fancy_pick/"
+       },
+       "skill": {
+        "id": "mining_4",
+        "name": "Mining IV",
+        "url": "/encyclopedia/skills/mining_4/"
+       },
+       "num": 2,
+       "verb": "mine"
+      },
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "meditativearts_3",
+        "name": "Meditative Arts III",
+        "url": "/encyclopedia/skills/meditativearts_3/"
+       },
+       "num": 4,
+       "verb": "focus energy"
+      },
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "light_green_thumb_3",
+        "name": "Light Green Thumb III",
+        "url": "/encyclopedia/skills/light_green_thumb_3/"
+       },
+       "num": 3,
+       "verb": "dig"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Showcase and Schmooze_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "cheese_plate",
+       "name": "Cheese Plate",
+       "url": "/encyclopedia/items/cheese_plate/",
+       "num": 1
+      },
+      {
+       "id": "sparkly",
+       "name": "Chunk of Sparkly",
+       "url": "/encyclopedia/items/sparkly/",
+       "num": 3
+      },
+      {
+       "id": "cosmapolitan",
+       "name": "Cosma-politan",
+       "url": "/encyclopedia/items/cosmapolitan/",
+       "num": 1
+      },
+      {
+       "id": "pungent_sunrise",
+       "name": "Pungent Sunrise",
+       "url": "/encyclopedia/items/pungent_sunrise/",
+       "num": 1
+      },
+      {
+       "id": "flaming_humbaba",
+       "name": "Flaming Humbaba",
+       "url": "/encyclopedia/items/flaming_humbaba/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "transcendental_radiation_1",
+        "name": "Transcendental Radiation I",
+        "url": "/encyclopedia/skills/transcendental_radiation_1/"
+       },
+       "num": 3,
+       "verb": "radiate"
+      },
+      {
+       "tool": {
+        "id": "cocktail_shaker",
+        "name": "Cocktail Shaker",
+        "url": "/encyclopedia/items/cocktail_shaker/"
+       },
+       "skill": {
+        "id": "cocktailcrafting_2",
+        "name": "Cocktail Crafting II",
+        "url": "/encyclopedia/skills/cocktailcrafting_2/"
+       },
+       "num": 4,
+       "verb": "shake"
+      },
+      {
+       "tool": {
+        "id": "awesome_pot",
+        "name": "Awesome Pot",
+        "url": "/encyclopedia/items/awesome_pot/"
+       },
+       "skill": {
+        "id": "cheffery_2",
+        "name": "Cheffery II",
+        "url": "/encyclopedia/skills/cheffery_2/"
+       },
+       "num": 3,
+       "verb": "cook"
+      },
+      {
+       "tool": {
+        "id": "mike_tyson_grill",
+        "name": "Famous Pugilist Grill",
+        "url": "/encyclopedia/items/mike_tyson_grill/"
+       },
+       "skill": {
+        "id": "grilling_2",
+        "name": "Grilling II",
+        "url": "/encyclopedia/skills/grilling_2/"
+       },
+       "num": 4,
+       "verb": "grill"
+      },
+      {
+       "tool": {
+        "id": "knife_and_board",
+        "name": "Knife & Board",
+        "url": "/encyclopedia/items/knife_and_board/"
+       },
+       "skill": {
+        "id": "masterchef_2",
+        "name": "Master Chef II",
+        "url": "/encyclopedia/skills/masterchef_2/"
+       },
+       "num": 4,
+       "verb": "prepare"
+      },
+      {
+       "tool": {
+        "id": "spice_mill",
+        "name": "Spice Mill",
+        "url": "/encyclopedia/items/spice_mill/"
+       },
+       "skill": {
+        "id": "spicemilling_1",
+        "name": "Spice Milling",
+        "url": "/encyclopedia/skills/spicemilling_1/"
+       },
+       "num": 4,
+       "verb": "convert"
+      }
+     ],
+     "currants": 50
+    }
+   ]
+  },
+  {
+   "job": "696",
+   "name": "Evanfell Craine",
+   "url": "/encyclopedia/streets/evanfell-craine/",
+   "region": "Groddle Forest",
+   "art": "forest",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Get Fueled and Make a Plan_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "fuel_cell",
+       "name": "Fuel Cell",
+       "url": "/encyclopedia/items/fuel_cell/",
+       "num": 1
+      },
+      {
+       "id": "scrumptious_frittata",
+       "name": "Scrumptious Frittata",
+       "url": "/encyclopedia/items/scrumptious_frittata/",
+       "num": 2
+      },
+      {
+       "id": "potato_patty",
+       "name": "Potato Patty",
+       "url": "/encyclopedia/items/potato_patty/",
+       "num": 2
+      },
+      {
+       "id": "spinach_salad",
+       "name": "Spinach Salad",
+       "url": "/encyclopedia/items/spinach_salad/",
+       "num": 14
+      },
+      {
+       "id": "fertilidust_lite",
+       "name": "Fertilidust Lite",
+       "url": "/encyclopedia/items/fertilidust_lite/",
+       "num": 2
+      },
+      {
+       "id": "tooberry_shake",
+       "name": "Too-Berry Shake",
+       "url": "/encyclopedia/items/tooberry_shake/",
+       "num": 4
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "quill",
+        "name": "Quill",
+        "url": "/encyclopedia/items/quill/"
+       },
+       "skill": {
+        "id": "bureaucraticarts_2",
+        "name": "Bureaucratic Arts II",
+        "url": "/encyclopedia/skills/bureaucraticarts_2/"
+       },
+       "num": 25,
+       "verb": "sign"
+      },
+      {
+       "tool": {
+        "id": "test_tube",
+        "name": "Test Tube",
+        "url": "/encyclopedia/items/test_tube/"
+       },
+       "skill": {
+        "id": "intermediateadmixing_1",
+        "name": "Intermediate Admixing",
+        "url": "/encyclopedia/skills/intermediateadmixing_1/"
+       },
+       "num": 23,
+       "verb": "experiment"
+      },
+      {
+       "tool": {
+        "id": "bubble_tuner",
+        "name": "Bubble Tuner",
+        "url": "/encyclopedia/items/bubble_tuner/"
+       },
+       "skill": {
+        "id": "engineering_1",
+        "name": "Engineering",
+        "url": "/encyclopedia/skills/engineering_1/"
+       },
+       "num": 21,
+       "verb": "construct"
+      },
+      {
+       "tool": {
+        "id": "alchemical_tongs",
+        "name": "Alchemical Tongs",
+        "url": "/encyclopedia/items/alchemical_tongs/"
+       },
+       "skill": {
+        "id": "alchemy_2",
+        "name": "Alchemy II",
+        "url": "/encyclopedia/skills/alchemy_2/"
+       },
+       "num": 3,
+       "verb": "examine"
+      },
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "focused_meditation_1",
+        "name": "Focused Meditation",
+        "url": "/encyclopedia/skills/focused_meditation_1/"
+       },
+       "num": 4,
+       "verb": "meditate"
+      },
+      {
+       "tool": {
+        "id": "beaker",
+        "name": "Beaker",
+        "url": "/encyclopedia/items/beaker/"
+       },
+       "skill": {
+        "id": "fuelmaking_1",
+        "name": "Fuelmaking",
+        "url": "/encyclopedia/skills/fuelmaking_1/"
+       },
+       "num": 4,
+       "verb": "prepare"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Garden Pique-Nique_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "cheese_plate",
+       "name": "Cheese Plate",
+       "url": "/encyclopedia/items/cheese_plate/",
+       "num": 2
+      },
+      {
+       "id": "creamy_martini",
+       "name": "Creamy Martini",
+       "url": "/encyclopedia/items/creamy_martini/",
+       "num": 1
+      },
+      {
+       "id": "abbasid_ribs",
+       "name": "Abbasid Ribs",
+       "url": "/encyclopedia/items/abbasid_ribs/",
+       "num": 1
+      },
+      {
+       "id": "cosmapolitan",
+       "name": "Cosma-politan",
+       "url": "/encyclopedia/items/cosmapolitan/",
+       "num": 1
+      },
+      {
+       "id": "super_veggie_kebabs",
+       "name": "Super Veggie Kebab",
+       "url": "/encyclopedia/items/super_veggie_kebabs/",
+       "num": 1
+      },
+      {
+       "id": "common_crudites",
+       "name": "Common Crudites",
+       "url": "/encyclopedia/items/common_crudites/",
+       "num": 2
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "knife_and_board",
+        "name": "Knife & Board",
+        "url": "/encyclopedia/items/knife_and_board/"
+       },
+       "skill": {
+        "id": "masterchef_2",
+        "name": "Master Chef II",
+        "url": "/encyclopedia/skills/masterchef_2/"
+       },
+       "num": 4,
+       "verb": "chop"
+      },
+      {
+       "tool": {
+        "id": "mike_tyson_grill",
+        "name": "Famous Pugilist Grill",
+        "url": "/encyclopedia/items/mike_tyson_grill/"
+       },
+       "skill": {
+        "id": "grilling_2",
+        "name": "Grilling II",
+        "url": "/encyclopedia/skills/grilling_2/"
+       },
+       "num": 4,
+       "verb": "prepare"
+      },
+      {
+       "tool": {
+        "id": "cocktail_shaker",
+        "name": "Cocktail Shaker",
+        "url": "/encyclopedia/items/cocktail_shaker/"
+       },
+       "skill": {
+        "id": "cocktailcrafting_2",
+        "name": "Cocktail Crafting II",
+        "url": "/encyclopedia/skills/cocktailcrafting_2/"
+       },
+       "num": 4,
+       "verb": "shake"
+      },
+      {
+       "tool": {
+        "id": "spice_mill",
+        "name": "Spice Mill",
+        "url": "/encyclopedia/items/spice_mill/"
+       },
+       "skill": {
+        "id": "spicemilling_1",
+        "name": "Spice Milling",
+        "url": "/encyclopedia/skills/spicemilling_1/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "blender",
+        "name": "Blender",
+        "url": "/encyclopedia/items/blender/"
+       },
+       "skill": {
+        "id": "blending_2",
+        "name": "Blending II",
+        "url": "/encyclopedia/skills/blending_2/"
+       },
+       "num": 4,
+       "verb": "blend"
+      },
+      {
+       "tool": {
+        "id": "watering_can",
+        "name": "Watering Can",
+        "url": "/encyclopedia/items/watering_can/"
+       },
+       "skill": {
+        "id": "gardening_4",
+        "name": "Arborology IV",
+        "url": "/encyclopedia/skills/gardening_4/"
+       },
+       "num": 4,
+       "verb": "water"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "697",
+   "name": "Doon Way",
+   "url": "/encyclopedia/streets/doon-way/",
+   "region": "Groddle Forest",
+   "art": "forest",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Ready, Set, Action!_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "hearty_groddle_sammich",
+       "name": "Hearty Groddle Sammich",
+       "url": "/encyclopedia/items/hearty_groddle_sammich/",
+       "num": 1
+      },
+      {
+       "id": "orange_juice",
+       "name": "Orange Juice",
+       "url": "/encyclopedia/items/orange_juice/",
+       "num": 2
+      },
+      {
+       "id": "yummy_gruel",
+       "name": "Yummy Gruel",
+       "url": "/encyclopedia/items/yummy_gruel/",
+       "num": 2
+      },
+      {
+       "id": "exotic_fruit_salad",
+       "name": "Exotic Fruit Salad",
+       "url": "/encyclopedia/items/exotic_fruit_salad/",
+       "num": 2
+      },
+      {
+       "id": "fuel_cell",
+       "name": "Fuel Cell",
+       "url": "/encyclopedia/items/fuel_cell/",
+       "num": 1
+      },
+      {
+       "id": "tooberry_shake",
+       "name": "Too-Berry Shake",
+       "url": "/encyclopedia/items/tooberry_shake/",
+       "num": 2
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "bogspecialization_1",
+        "name": "Bog Specialization",
+        "url": "/encyclopedia/skills/bogspecialization_1/"
+       },
+       "num": 3,
+       "verb": "dig"
+      },
+      {
+       "tool": {
+        "id": "focusing_orb",
+        "name": "Focusing Orb",
+        "url": "/encyclopedia/items/focusing_orb/"
+       },
+       "skill": {
+        "id": "meditativearts_3",
+        "name": "Meditative Arts III",
+        "url": "/encyclopedia/skills/meditativearts_3/"
+       },
+       "num": 4,
+       "verb": "meditate"
+      },
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "soil_appreciation_5",
+        "name": "Soil Appreciation V",
+        "url": "/encyclopedia/skills/soil_appreciation_5/"
+       },
+       "num": 3,
+       "verb": "tend"
+      },
+      {
+       "tool": {
+        "id": "tinkertool",
+        "name": "Tinkertool",
+        "url": "/encyclopedia/items/tinkertool/"
+       },
+       "skill": {
+        "id": "engineering_1",
+        "name": "Engineering",
+        "url": "/encyclopedia/skills/engineering_1/"
+       },
+       "num": 5,
+       "verb": "assemble"
+      },
+      {
+       "tool": {
+        "id": "fancy_pick",
+        "name": "Fancy Pick",
+        "url": "/encyclopedia/items/fancy_pick/"
+       },
+       "skill": {
+        "id": "mining_4",
+        "name": "Mining IV",
+        "url": "/encyclopedia/skills/mining_4/"
+       },
+       "num": 4,
+       "verb": "mine"
+      },
+      {
+       "tool": {
+        "id": "ore_grinder",
+        "name": "Grinder",
+        "url": "/encyclopedia/items/ore_grinder/"
+       },
+       "skill": {
+        "id": "refining_2",
+        "name": "Refining II",
+        "url": "/encyclopedia/skills/refining_2/"
+       },
+       "num": 4,
+       "verb": "grind"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Celebratory Soirée_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "juicy_carpaccio",
+       "name": "Juicy Carpaccio",
+       "url": "/encyclopedia/items/juicy_carpaccio/",
+       "num": 1
+      },
+      {
+       "id": "cheese_plate",
+       "name": "Cheese Plate",
+       "url": "/encyclopedia/items/cheese_plate/",
+       "num": 1
+      },
+      {
+       "id": "exotic_fruit_salad",
+       "name": "Exotic Fruit Salad",
+       "url": "/encyclopedia/items/exotic_fruit_salad/",
+       "num": 1
+      },
+      {
+       "id": "sparkle_powder",
+       "name": "Sparkle Powder",
+       "url": "/encyclopedia/items/sparkle_powder/",
+       "num": 1
+      },
+      {
+       "id": "laughing_gas",
+       "name": "Laughing Gas",
+       "url": "/encyclopedia/items/laughing_gas/",
+       "num": 1
+      },
+      {
+       "id": "applejack",
+       "name": "Applejack",
+       "url": "/encyclopedia/items/applejack/",
+       "num": 2
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "awesome_pot",
+        "name": "Awesome Pot",
+        "url": "/encyclopedia/items/awesome_pot/"
+       },
+       "skill": {
+        "id": "masterchef_2",
+        "name": "Master Chef II",
+        "url": "/encyclopedia/skills/masterchef_2/"
+       },
+       "num": 3,
+       "verb": "radiate"
+      },
+      {
+       "tool": {
+        "id": "mike_tyson_grill",
+        "name": "Famous Pugilist Grill",
+        "url": "/encyclopedia/items/mike_tyson_grill/"
+       },
+       "skill": {
+        "id": "grilling_2",
+        "name": "Grilling II",
+        "url": "/encyclopedia/skills/grilling_2/"
+       },
+       "num": 3,
+       "verb": "grill"
+      },
+      {
+       "tool": {
+        "id": "blender",
+        "name": "Blender",
+        "url": "/encyclopedia/items/blender/"
+       },
+       "skill": {
+        "id": "blending_2",
+        "name": "Blending II",
+        "url": "/encyclopedia/skills/blending_2/"
+       },
+       "num": 4,
+       "verb": "blend"
+      },
+      {
+       "tool": {
+        "id": "saucepan",
+        "name": "Saucepan",
+        "url": "/encyclopedia/items/saucepan/"
+       },
+       "skill": {
+        "id": "saucery_2",
+        "name": "Saucery II",
+        "url": "/encyclopedia/skills/saucery_2/"
+       },
+       "num": 4,
+       "verb": "simmer"
+      },
+      {
+       "tool": {
+        "id": "cocktail_shaker",
+        "name": "Cocktail Shaker",
+        "url": "/encyclopedia/items/cocktail_shaker/"
+       },
+       "skill": {
+        "id": "cocktailcrafting_1",
+        "name": "Cocktail Crafting I",
+        "url": "/encyclopedia/skills/cocktailcrafting_1/"
+       },
+       "num": 4,
+       "verb": "shake"
+      },
+      {
+       "tool": {
+        "id": "knife_and_board",
+        "name": "Knife & Board",
+        "url": "/encyclopedia/items/knife_and_board/"
+       },
+       "skill": {
+        "id": "cheffery_3",
+        "name": "Cheffery III",
+        "url": "/encyclopedia/skills/cheffery_3/"
+       },
+       "num": 4,
+       "verb": "chop"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  },
+  {
+   "job": "698",
+   "name": "Fairgower Lane",
+   "url": "/encyclopedia/streets/fairgower-lane/",
+   "region": "Groddle Forest",
+   "art": "forest",
+   "claim": 200,
+   "clockMinutes": 180,
+   "phases": [
+    {
+     "title": "Rise & Shine_Group",
+     "label": "Build a Group Location",
+     "waitMinutes": 0,
+     "items": [
+      {
+       "id": "basic_omelet",
+       "name": "Basic Omelet",
+       "url": "/encyclopedia/items/basic_omelet/",
+       "num": 2
+      },
+      {
+       "id": "mild_sauce",
+       "name": "Mild Sauce",
+       "url": "/encyclopedia/items/mild_sauce/",
+       "num": 1
+      },
+      {
+       "id": "mabbish_coffee",
+       "name": "Mabbish Coffee",
+       "url": "/encyclopedia/items/mabbish_coffee/",
+       "num": 1
+      },
+      {
+       "id": "bun",
+       "name": "Bun",
+       "url": "/encyclopedia/items/bun/",
+       "num": 2
+      },
+      {
+       "id": "cloudberry_jam",
+       "name": "Cloudberry Jam",
+       "url": "/encyclopedia/items/cloudberry_jam/",
+       "num": 2
+      },
+      {
+       "id": "pineapple",
+       "name": "Pineapple",
+       "url": "/encyclopedia/items/pineapple/",
+       "num": 2
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "fruit_changing_machine",
+        "name": "Fruit Changing Machine",
+        "url": "/encyclopedia/items/fruit_changing_machine/"
+       },
+       "skill": {
+        "id": "fruitchanging_1",
+        "name": "Fruit Changing",
+        "url": "/encyclopedia/skills/fruitchanging_1/"
+       },
+       "num": 3,
+       "verb": "squash"
+      },
+      {
+       "tool": {
+        "id": "frying_pan",
+        "name": "Frying Pan",
+        "url": "/encyclopedia/items/frying_pan/"
+       },
+       "skill": {
+        "id": "cheffery_3",
+        "name": "Cheffery III",
+        "url": "/encyclopedia/skills/cheffery_3/"
+       },
+       "num": 3,
+       "verb": "sizzle"
+      },
+      {
+       "tool": {
+        "id": "awesome_pot",
+        "name": "Awesome Pot",
+        "url": "/encyclopedia/items/awesome_pot/"
+       },
+       "skill": {
+        "id": "masterchef_2",
+        "name": "Master Chef II",
+        "url": "/encyclopedia/skills/masterchef_2/"
+       },
+       "num": 4,
+       "verb": "boil"
+      },
+      {
+       "tool": {
+        "id": "saucepan",
+        "name": "Saucepan",
+        "url": "/encyclopedia/items/saucepan/"
+       },
+       "skill": {
+        "id": "saucery_2",
+        "name": "Saucery II",
+        "url": "/encyclopedia/skills/saucery_2/"
+       },
+       "num": 3,
+       "verb": "saucify"
+      },
+      {
+       "tool": {
+        "id": "knife_and_board",
+        "name": "Knife & Board",
+        "url": "/encyclopedia/items/knife_and_board/"
+       },
+       "skill": {
+        "id": "ezcooking_2",
+        "name": "EZ Cooking II",
+        "url": "/encyclopedia/skills/ezcooking_2/"
+       },
+       "num": 4,
+       "verb": "spread"
+      },
+      {
+       "tool": {
+        "id": "egg_seasoner",
+        "name": "Egg Seasoner",
+        "url": "/encyclopedia/items/egg_seasoner/"
+       },
+       "skill": {
+        "id": "animalhusbandry_1",
+        "name": "Animal Husbandry",
+        "url": "/encyclopedia/skills/animalhusbandry_1/"
+       },
+       "num": 4,
+       "verb": "season"
+      }
+     ],
+     "currants": 0
+    },
+    {
+     "title": "Deal with the Drudgery_Group",
+     "label": "Complete a Group Location",
+     "waitMinutes": 5,
+     "items": [
+      {
+       "id": "hearty_groddle_sammich",
+       "name": "Hearty Groddle Sammich",
+       "url": "/encyclopedia/items/hearty_groddle_sammich/",
+       "num": 1
+      },
+      {
+       "id": "carrot_margarita",
+       "name": "Carrot Margarita",
+       "url": "/encyclopedia/items/carrot_margarita/",
+       "num": 1
+      },
+      {
+       "id": "peat",
+       "name": "Block of Peat",
+       "url": "/encyclopedia/items/peat/",
+       "num": 4
+      },
+      {
+       "id": "chillybusting_chili",
+       "name": "Chilly-Busting Chili",
+       "url": "/encyclopedia/items/chillybusting_chili/",
+       "num": 1
+      },
+      {
+       "id": "proper_rice",
+       "name": "Proper Rice",
+       "url": "/encyclopedia/items/proper_rice/",
+       "num": 2
+      },
+      {
+       "id": "meat_gumbo",
+       "name": "Meat Gumbo",
+       "url": "/encyclopedia/items/meat_gumbo/",
+       "num": 1
+      }
+     ],
+     "work": [
+      {
+       "tool": {
+        "id": "smelter",
+        "name": "Smelter",
+        "url": "/encyclopedia/items/smelter/"
+       },
+       "skill": {
+        "id": "smelting_1",
+        "name": "Smelting",
+        "url": "/encyclopedia/skills/smelting_1/"
+       },
+       "num": 4,
+       "verb": "smelt"
+      },
+      {
+       "tool": {
+        "id": "ore_grinder",
+        "name": "Grinder",
+        "url": "/encyclopedia/items/ore_grinder/"
+       },
+       "skill": {
+        "id": "refining_2",
+        "name": "Refining II",
+        "url": "/encyclopedia/skills/refining_2/"
+       },
+       "num": 4,
+       "verb": "grind"
+      },
+      {
+       "tool": {
+        "id": "fancy_pick",
+        "name": "Fancy Pick",
+        "url": "/encyclopedia/items/fancy_pick/"
+       },
+       "skill": {
+        "id": "mining_2",
+        "name": "Mining II",
+        "url": "/encyclopedia/skills/mining_2/"
+       },
+       "num": 4,
+       "verb": "mine"
+      },
+      {
+       "tool": {
+        "id": "tinkertool",
+        "name": "Tinkertool",
+        "url": "/encyclopedia/items/tinkertool/"
+       },
+       "skill": {
+        "id": "engineering_1",
+        "name": "Engineering",
+        "url": "/encyclopedia/skills/engineering_1/"
+       },
+       "num": 3,
+       "verb": "assemble"
+      },
+      {
+       "tool": {
+        "id": "hoe",
+        "name": "Hoe",
+        "url": "/encyclopedia/items/hoe/"
+       },
+       "skill": {
+        "id": "soil_appreciation_3",
+        "name": "Soil Appreciation III",
+        "url": "/encyclopedia/skills/soil_appreciation_3/"
+       },
+       "num": 4,
+       "verb": "tend"
+      },
+      {
+       "tool": {
+        "id": "shovel",
+        "name": "Shovel",
+        "url": "/encyclopedia/items/shovel/"
+       },
+       "skill": {
+        "id": "gardening_3",
+        "name": "Arborology III",
+        "url": "/encyclopedia/skills/gardening_3/"
+       },
+       "num": 3,
+       "verb": "dig"
+      }
+     ],
+     "currants": 0
+    }
+   ]
+  }
+ ],
+ "stages": {
+  "w": 416,
+  "h": 360,
+  "from": [
+   "work has begun",
+   "past a third",
+   "past two thirds"
+  ],
+  "art": {
+   "meadow": [
+    {
+     "url": "assets/sprites/made/group-hall/hall_meadow_stage_1@3x.webp",
+     "w": 416,
+     "h": 360,
+     "page": "/group-halls/img/art/hall_meadow_stage_1.webp"
+    },
+    {
+     "url": "assets/sprites/made/group-hall/hall_meadow_stage_2@3x.webp",
+     "w": 416,
+     "h": 360,
+     "page": "/group-halls/img/art/hall_meadow_stage_2.webp"
+    },
+    {
+     "url": "assets/sprites/made/group-hall/hall_meadow_stage_3@3x.webp",
+     "w": 416,
+     "h": 360,
+     "page": "/group-halls/img/art/hall_meadow_stage_3.webp"
+    }
+   ],
+   "forest": [
+    {
+     "url": "assets/sprites/made/group-hall/hall_build_stage_1@3x.webp",
+     "w": 416,
+     "h": 360,
+     "page": "/group-halls/img/art/hall_build_stage_1.webp"
+    },
+    {
+     "url": "assets/sprites/made/group-hall/hall_build_stage_2@3x.webp",
+     "w": 416,
+     "h": 360,
+     "page": "/group-halls/img/art/hall_build_stage_2.webp"
+    },
+    {
+     "url": "assets/sprites/made/group-hall/hall_build_stage_3@3x.webp",
+     "w": 416,
+     "h": 360,
+     "page": "/group-halls/img/art/hall_build_stage_3.webp"
+    }
+   ]
+  }
+ },
+ "buildings": {
+  "glitch": [
+   {
+    "name": "shack",
+    "url": "assets/decos/groddle/group_hall_shack_placeholder_bea1.webp",
+    "w": 667,
+    "h": 350,
+    "page": "/group-halls/img/art/group_hall_shack_placeholder_bea1.webp"
+   },
+   {
+    "name": "clubhouse",
+    "url": "assets/decos/groddle/group_hall_clubhouse_placeholder_bea1.webp",
+    "w": 654,
+    "h": 498,
+    "page": "/group-halls/img/art/group_hall_clubhouse_placeholder_bea1.webp"
+   },
+   {
+    "name": "mansion",
+    "url": "assets/decos/groddle/group_hall_mansion_placeholder_bea1.webp",
+    "w": 733,
+    "h": 700,
+    "page": "/group-halls/img/art/group_hall_mansion_placeholder_bea1.webp"
+   }
+  ],
+  "forest": [
+   {
+    "name": "shack",
+    "url": "assets/sprites/made/group-hall/hall_forest_shack@2x.webp",
+    "w": 562,
+    "h": 351,
+    "page": "/group-halls/img/art/hall_forest_shack.webp"
+   },
+   {
+    "name": "clubhouse",
+    "url": "assets/sprites/made/group-hall/hall_forest_clubhouse@2x.webp",
+    "w": 655,
+    "h": 481,
+    "page": "/group-halls/img/art/hall_forest_clubhouse.webp"
+   },
+   {
+    "name": "mansion",
+    "url": "assets/sprites/made/group-hall/hall_forest_mansion@2x.webp",
+    "w": 731,
+    "h": 700,
+    "page": "/group-halls/img/art/hall_forest_mansion.webp"
+   }
+  ],
+  "meadow": [
+   {
+    "name": "shack",
+    "url": "assets/sprites/made/group-hall/hall_meadow_shack@2x.webp",
+    "w": 576,
+    "h": 351,
+    "page": "/group-halls/img/art/hall_meadow_shack.webp"
+   },
+   {
+    "name": "clubhouse",
+    "url": "assets/sprites/made/group-hall/hall_meadow_clubhouse@2x.webp",
+    "w": 655,
+    "h": 466,
+    "page": "/group-halls/img/art/hall_meadow_clubhouse.webp"
+   },
+   {
+    "name": "mansion",
+    "url": "assets/sprites/made/group-hall/hall_meadow_mansion@2x.webp",
+    "w": 693,
+    "h": 700,
+    "page": "/group-halls/img/art/hall_meadow_mansion.webp"
+   }
+  ]
+ },
+ "upgrades": [
+  {
+   "key": "garden",
+   "level": 1,
+   "title": "Plant a Community Garden",
+   "desc": "Plant a Community Garden beside your Group Hall: a crop bed every member can tend, as the public gardens are. The hall grows into a clubhouse.",
+   "adds": {
+    "garden": 1
+   },
+   "building": "clubhouse",
+   "items": [
+    {
+     "id": "barnacle_talc",
+     "name": "Barnacle Talc",
+     "url": "/encyclopedia/items/barnacle_talc/",
+     "num": 3
+    },
+    {
+     "id": "peat",
+     "name": "Block of Peat",
+     "url": "/encyclopedia/items/peat/",
+     "num": 3
+    },
+    {
+     "id": "grade_aa_earth_block",
+     "name": "Urth Block",
+     "url": "/encyclopedia/items/grade_aa_earth_block/",
+     "num": 1
+    },
+    {
+     "id": "fertilidust",
+     "name": "Fertilidust",
+     "url": "/encyclopedia/items/fertilidust/",
+     "num": 1
+    },
+    {
+     "id": "bean_bubble",
+     "name": "Bubble Tree Bean",
+     "url": "/encyclopedia/items/bean_bubble/",
+     "num": 1
+    },
+    {
+     "id": "plank",
+     "name": "Plank",
+     "url": "/encyclopedia/items/plank/",
+     "num": 3
+    }
+   ],
+   "work": [
+    {
+     "tool": {
+      "id": "watering_can",
+      "name": "Watering Can",
+      "url": "/encyclopedia/items/watering_can/"
+     },
+     "skill": {
+      "id": "croppery_1",
+      "name": "Croppery I",
+      "url": "/encyclopedia/skills/croppery_1/"
+     },
+     "num": 3,
+     "verb": "water"
+    },
+    {
+     "tool": {
+      "id": "egg_seasoner",
+      "name": "Egg Seasoner",
+      "url": "/encyclopedia/items/egg_seasoner/"
+     },
+     "skill": {
+      "id": "animalhusbandry_1",
+      "name": "Animal Husbandry",
+      "url": "/encyclopedia/skills/animalhusbandry_1/"
+     },
+     "num": 3,
+     "verb": "request incubation"
+    },
+    {
+     "tool": {
+      "id": "shovel",
+      "name": "Shovel",
+      "url": "/encyclopedia/items/shovel/"
+     },
+     "skill": {
+      "id": "gardening_3",
+      "name": "Arborology III",
+      "url": "/encyclopedia/skills/gardening_3/"
+     },
+     "num": 4,
+     "verb": "dig"
+    },
+    {
+     "tool": {
+      "id": "crystallizer",
+      "name": "Crystalmalizing Chamber",
+      "url": "/encyclopedia/items/crystallizer/"
+     },
+     "skill": {
+      "id": "crystalography_1",
+      "name": "Crystallography",
+      "url": "/encyclopedia/skills/crystalography_1/"
+     },
+     "num": 4,
+     "verb": "crystalmalize"
+    },
+    {
+     "tool": {
+      "id": "scraper",
+      "name": "Scraper",
+      "url": "/encyclopedia/items/scraper/"
+     },
+     "skill": {
+      "id": "jellisac_hands_1",
+      "name": "Jellisac Hands",
+      "url": "/encyclopedia/skills/jellisac_hands_1/"
+     },
+     "num": 4,
+     "verb": "scoop"
+    },
+    {
+     "tool": {
+      "id": "focusing_orb",
+      "name": "Focusing Orb",
+      "url": "/encyclopedia/items/focusing_orb/"
+     },
+     "skill": {
+      "id": "meditativearts_3",
+      "name": "Meditative Arts III",
+      "url": "/encyclopedia/skills/meditativearts_3/"
+     },
+     "num": 4,
+     "verb": "focus mood"
+    }
+   ],
+   "currants": 0
+  },
+  {
+   "key": "mining",
+   "level": 2,
+   "title": "Open a Mining Area",
+   "desc": "Open a Mining Area at your Group Hall: four rocks for the members to mine, as any street's rocks are. The hall grows into a mansion.",
+   "adds": {
+    "rock_metal_1": 2,
+    "rock_dullite_1": 1,
+    "rock_beryl_1": 1
+   },
+   "building": "mansion",
+   "items": [
+    {
+     "id": "metal_rock",
+     "name": "Chunk of Metal Rock",
+     "url": "/encyclopedia/items/metal_rock/",
+     "num": 4
+    },
+    {
+     "id": "grade_aa_earth_block",
+     "name": "Urth Block",
+     "url": "/encyclopedia/items/grade_aa_earth_block/",
+     "num": 2
+    },
+    {
+     "id": "barnacle_talc",
+     "name": "Barnacle Talc",
+     "url": "/encyclopedia/items/barnacle_talc/",
+     "num": 3
+    },
+    {
+     "id": "loam",
+     "name": "Lump of Loam",
+     "url": "/encyclopedia/items/loam/",
+     "num": 3
+    },
+    {
+     "id": "peat",
+     "name": "Block of Peat",
+     "url": "/encyclopedia/items/peat/",
+     "num": 3
+    }
+   ],
+   "work": [
+    {
+     "tool": {
+      "id": "hoe",
+      "name": "Hoe",
+      "url": "/encyclopedia/items/hoe/"
+     },
+     "skill": {
+      "id": "croppery_2",
+      "name": "Croppery II",
+      "url": "/encyclopedia/skills/croppery_2/"
+     },
+     "num": 2,
+     "verb": "tend"
+    },
+    {
+     "tool": {
+      "id": "watering_can",
+      "name": "Watering Can",
+      "url": "/encyclopedia/items/watering_can/"
+     },
+     "skill": {
+      "id": "soil_appreciation_4",
+      "name": "Soil Appreciation IV",
+      "url": "/encyclopedia/skills/soil_appreciation_4/"
+     },
+     "num": 3,
+     "verb": "soak"
+    },
+    {
+     "tool": {
+      "id": "scraper",
+      "name": "Scraper",
+      "url": "/encyclopedia/items/scraper/"
+     },
+     "skill": {
+      "id": "jellisac_hands_1",
+      "name": "Jellisac Hands",
+      "url": "/encyclopedia/skills/jellisac_hands_1/"
+     },
+     "num": 3,
+     "verb": "scoop"
+    },
+    {
+     "tool": {
+      "id": "fancy_pick",
+      "name": "Fancy Pick",
+      "url": "/encyclopedia/items/fancy_pick/"
+     },
+     "skill": {
+      "id": "mining_4",
+      "name": "Mining IV",
+      "url": "/encyclopedia/skills/mining_4/"
+     },
+     "num": 2,
+     "verb": "mine"
+    },
+    {
+     "tool": {
+      "id": "focusing_orb",
+      "name": "Focusing Orb",
+      "url": "/encyclopedia/items/focusing_orb/"
+     },
+     "skill": {
+      "id": "meditativearts_3",
+      "name": "Meditative Arts III",
+      "url": "/encyclopedia/skills/meditativearts_3/"
+     },
+     "num": 4,
+     "verb": "focus energy"
+    },
+    {
+     "tool": {
+      "id": "shovel",
+      "name": "Shovel",
+      "url": "/encyclopedia/items/shovel/"
+     },
+     "skill": {
+      "id": "light_green_thumb_3",
+      "name": "Light Green Thumb III",
+      "url": "/encyclopedia/skills/light_green_thumb_3/"
+     },
+     "num": 3,
+     "verb": "dig"
+    }
+   ],
+   "currants": 0
+  }
+ ],
+ "steps": [
+  {
+   "id": "group",
+   "glitch": [
+    {
+     "label": "Groups: make one, invite, join, leave, Public or Private",
+     "source": "GameServerJS groups/*.js"
+    },
+    {
+     "label": "The Administrator and Member roles",
+     "source": "GameServerJS groups/group.js"
+    }
+   ],
+   "ours": [
+    {
+     "label": "The Officer role between them",
+     "invention": "group-hall-social"
+    },
+    {
+     "label": "A group bank every member can see",
+     "invention": "group-hall-bank"
+    },
+    {
+     "label": "A crest and a member ID card",
+     "invention": "group-crest"
+    }
+   ]
+  },
+  {
+   "id": "lots",
+   "glitch": [
+    {
+     "label": "The ten hall projects and the streets they stand on",
+     "source": "glitch-locations jobs, items/group_hall_lot_marker.js"
+    },
+    {
+     "label": "The roped lot and its Group Location Marker sign",
+     "source": "group_hall_lot_marker.swf"
+    }
+   ],
+   "ours": []
+  },
+  {
+   "id": "claim",
+   "glitch": [
+    {
+     "label": "The claim, its currants and the 3-hour clock",
+     "source": "quests/job_group_*.js claimReqs, duration"
+    },
+    {
+     "label": "The claim window's words",
+     "source": "items/include/jobs.js"
+    }
+   ],
+   "ours": [
+    {
+     "label": "Plain words when a claim waits or is refused",
+     "invention": "project-refusal-words"
+    }
+   ]
+  },
+  {
+   "id": "phase1",
+   "glitch": [
+    {
+     "label": "What each lot's first phase asks for: items and tool work with a skill",
+     "source": "quests/job_group_*.js"
+    }
+   ],
+   "ours": [
+    {
+     "label": "Three build stages on the lot, and the hall's own thought icon",
+     "invention": "hall-build-stages"
+    }
+   ]
+  },
+  {
+   "id": "phase2",
+   "glitch": [
+    {
+     "label": "The second phase, its wait and what it asks for",
+     "source": "quests/job_*.js"
+    }
+   ],
+   "ours": []
+  },
+  {
+   "id": "built",
+   "glitch": [
+    {
+     "label": "A finished project made the group the owner of its hall",
+     "source": "quests/quest.js"
+    }
+   ],
+   "ours": [
+    {
+     "label": "The finished lot keeps the group's name",
+     "invention": "group-hall-owned"
+    },
+    {
+     "label": "Each region's own hall buildings",
+     "invention": "hall-forest-buildings"
+    },
+    {
+     "label": "The Meadow halls' buildings",
+     "invention": "hall-meadow-buildings"
+    },
+    {
+     "label": "A hall street for every lot (Tiny Speck's were never archived)",
+     "invention": "group-hall-street-templates"
+    }
+   ]
+  },
+  {
+   "id": "hall",
+   "glitch": [
+    {
+     "label": "The Community Machine Room: its machines and its bonus",
+     "source": "the Meadow's public machine room, machine_base"
+    },
+    {
+     "label": "The bookcase and every piece of home furniture",
+     "source": "glitch-items furniture"
+    }
+   ],
+   "ours": [
+    {
+     "label": "The members' own machine room in the hall",
+     "invention": "group-hall-machine-room"
+    },
+    {
+     "label": "The Hall Room, decorating and the Group Cabinet",
+     "invention": "group-hall-social"
+    },
+    {
+     "label": "The hall room's look and its six starter pieces",
+     "invention": "group-hall-interior-art"
+    },
+    {
+     "label": "The charter wall",
+     "invention": "hall-charter"
+    },
+    {
+     "label": "Books and the Bookcase",
+     "invention": "hall-books"
+    },
+    {
+     "label": "The weekly Giant's Request",
+     "invention": "hall-giants-request"
+    }
+   ]
+  },
+  {
+   "id": "upgrades",
+   "glitch": [
+    {
+     "label": "The upgrade projects' asks (Tiny Speck's hall job classes)",
+     "source": "quests/job_group_*.js"
+    },
+    {
+     "label": "The clubhouse and mansion placeholders",
+     "source": "group_hall_*_placeholder decos"
+    }
+   ],
+   "ours": [
+    {
+     "label": "The Community Garden and the Mining Area",
+     "invention": "group-hall-upgrades"
+    },
+    {
+     "label": "The building that grows with them",
+     "invention": "group-hall-buildings"
+    },
+    {
+     "label": "A weekly mystery seed in the garden",
+     "invention": "hall-mystery-seed"
+    }
+   ]
+  },
+  {
+   "id": "together",
+   "glitch": [
+    {
+     "label": "Shrines, their Giants and donating",
+     "source": "GameServerJS shrines"
+    }
+   ],
+   "ours": [
+    {
+     "label": "Open house and the members' shop",
+     "invention": "group-hall-social"
+    },
+    {
+     "label": "The shared hopper in the machine room",
+     "invention": "group-hall-hopper"
+    },
+    {
+     "label": "The group bank",
+     "invention": "group-hall-bank"
+    },
+    {
+     "label": "The crest and ID card",
+     "invention": "group-crest"
+    },
+    {
+     "label": "A shrine to the group's own Giant, with group favor and perks",
+     "invention": "hall-shrine"
+    }
+   ]
+  }
+ ],
+ "pictures": {
+  "hero": {
+   "alt": "A finished Meadow group hall: a cream and honey timber shack with the Zebra Club on its name board, its founder at the door.",
+   "from": "own",
+   "shot": "hero",
+   "files": [
+    {
+     "url": "/group-halls/img/hero-640.webp",
+     "w": 640,
+     "h": 325
+    },
+    {
+     "url": "/group-halls/img/hero-1200.webp",
+     "w": 1200,
+     "h": 609
+    }
+   ]
+  },
+  "group": {
+   "alt": "The Groups window with a new group's card: its bank, hopper, crest and ID card buttons in a row.",
+   "from": "walk2",
+   "shot": "09-group-card-extras",
+   "files": [
+    {
+     "url": "/group-halls/img/group-640.webp",
+     "w": 630,
+     "h": 295
+    },
+    {
+     "url": "/group-halls/img/group-1200.webp",
+     "w": 630,
+     "h": 295
+    }
+   ]
+  },
+  "lot": {
+   "alt": "A roped hall lot in Groddle Forest. The Group Location Marker sign offers Talk to.",
+   "from": "walk2",
+   "shot": "17-lot-verb-menu",
+   "files": [
+    {
+     "url": "/group-halls/img/lot-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/lot-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "claim": {
+   "alt": "The claim window: Build a Group-owned Location, the currants it needs, which group it is for, and Claim this project.",
+   "from": "walk2",
+   "shot": "18-claim-window",
+   "files": [
+    {
+     "url": "/group-halls/img/claim-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/claim-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "work": {
+   "alt": "The first phase's rows: items to give, and tool work that needs a skill.",
+   "from": "walk",
+   "shot": "23-work-rows-open",
+   "files": [
+    {
+     "url": "/group-halls/img/work-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/work-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "phase1-done": {
+   "alt": "The first phase is done: Build a Group-owned Location, phase 1 of 2, with each helper's share of the work.",
+   "from": "walk",
+   "shot": "28-phase-one-done-b",
+   "files": [
+    {
+     "url": "/group-halls/img/phase1-done-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/phase1-done-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "phase2": {
+   "alt": "The second phase's window: cooked dishes to give and kitchen-tool work.",
+   "from": "walk",
+   "shot": "30-phase-two-waiting",
+   "files": [
+    {
+     "url": "/group-halls/img/phase2-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/phase2-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "party": {
+   "alt": "The moment a hall is finished: the party on the lot and the members' card to go in.",
+   "placeholder": true,
+   "waits": "walk2 shot 33-finished-a"
+  },
+  "built": {
+   "alt": "A finished Forest group hall on its lot: a log and stone shack with the Zebra Club on the sign beside it.",
+   "from": "art",
+   "shot": "art1314/lot-forest-shack-built",
+   "files": [
+    {
+     "url": "/group-halls/img/built-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/built-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "hall-street": {
+   "alt": "A Forest hall street: the Community Machine Room hut with its ladder, and the Bookcase.",
+   "from": "art",
+   "shot": "art1314/forest-doonway-level0",
+   "files": [
+    {
+     "url": "/group-halls/img/hall-street-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/hall-street-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "charter": {
+   "alt": "The charter wall: the group's founder, the day the hall was built, its upgrades and every member with a title.",
+   "from": "walk",
+   "shot": "42-charter-window",
+   "files": [
+    {
+     "url": "/group-halls/img/charter-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/charter-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "request": {
+   "alt": "The Giant's Request board: Pot asks the hall to bring 12 Eggs this week.",
+   "from": "walk",
+   "shot": "43-request-board",
+   "files": [
+    {
+     "url": "/group-halls/img/request-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/request-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "machine-room": {
+   "alt": "The Community Machine Room: its sign, five machines, the hall's hopper barrel and a notice board.",
+   "from": "walk",
+   "shot": "47-machine-room",
+   "files": [
+    {
+     "url": "/group-halls/img/machine-room-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/machine-room-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "hall-room": {
+   "alt": "The Hall Room: a beamed, plastered room with the hall's starter furniture, the Group Cabinet and the vault.",
+   "from": "own",
+   "shot": "hall-room",
+   "files": [
+    {
+     "url": "/group-halls/img/hall-room-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/hall-room-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "decorate": {
+   "alt": "Decorate the hall: the hall's own furniture with Place here, what is in the room, and the wallpaper, floor and ceiling.",
+   "from": "walk",
+   "shot": "53-placed-hall-table",
+   "files": [
+    {
+     "url": "/group-halls/img/decorate-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/decorate-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "clubhouse": {
+   "alt": "A Forest hall street after the Community Garden: the hut has grown into a timber clubhouse.",
+   "from": "art",
+   "shot": "art1314/forest-doonway-level1",
+   "files": [
+    {
+     "url": "/group-halls/img/clubhouse-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/clubhouse-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "mansion": {
+   "alt": "A Forest hall street after the Mining Area: the clubhouse has grown into a mansion with a pillared porch.",
+   "from": "art",
+   "shot": "art1314/forest-doonway-level2",
+   "files": [
+    {
+     "url": "/group-halls/img/mansion-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/mansion-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "garden": {
+   "alt": "The Community Garden on a hall street: a crop bed the members tend together.",
+   "from": "own",
+   "shot": "garden",
+   "files": [
+    {
+     "url": "/group-halls/img/garden-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/garden-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "rocks": {
+   "alt": "The Mining Area on a hall street: four rocks for the members to mine.",
+   "from": "own",
+   "shot": "rocks",
+   "files": [
+    {
+     "url": "/group-halls/img/rocks-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/rocks-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "open-house": {
+   "alt": "An open house card on another player's screen: the hall is open, come visit, with Not now and Go there.",
+   "from": "walk",
+   "shot": "61-visitor-open-house-card",
+   "files": [
+    {
+     "url": "/group-halls/img/open-house-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/open-house-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
+  },
+  "shop": {
+   "alt": "The members' shop boxes by the hall, stocked for visitors to buy.",
+   "placeholder": true,
+   "waits": "walk2 shot 64-shop-boxes"
+  },
+  "crest": {
+   "alt": "The crest picker: a shield, a scallop or a pennant, twelve symbols and the crest's colours.",
+   "from": "own",
+   "shot": "crest",
+   "files": [
+    {
+     "url": "/group-halls/img/crest-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/crest-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "id-card": {
+   "alt": "A member's group ID card with the group's crest.",
+   "from": "own",
+   "shot": "id-card",
+   "files": [
+    {
+     "url": "/group-halls/img/id-card-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/id-card-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  },
+  "shrine": {
+   "alt": "The group's shrine on its hall street, on a stone dais under an arch with the crest in its medallion.",
+   "from": "own",
+   "shot": "shrine",
+   "files": [
+    {
+     "url": "/group-halls/img/shrine-640.webp",
+     "w": 640,
+     "h": 344
+    },
+    {
+     "url": "/group-halls/img/shrine-1200.webp",
+     "w": 1200,
+     "h": 644
+    }
+   ]
+  }
+ }
+}
