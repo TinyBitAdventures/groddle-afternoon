@@ -26,9 +26,13 @@ import {
   hallLive,
   setHallDemo,
 } from '../public/js/hall-demo.js?v=745fe060';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=020b46a8';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=e98b5d97';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=358ff72b';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=f0e80f45';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=2ba464e1';
+
+// The hall demo turns the held-back hall work on in its page (js/group-hall-lot.js HALL_QA_PARAMS); so do these tests.
+setHallFeatures(true);
 
 const catalog = () => {
   const c = JSON.parse(readFileSync(new URL('../public/assets/content/street-jobs.json', import.meta.url), 'utf8'));

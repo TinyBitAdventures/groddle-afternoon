@@ -112,7 +112,7 @@ import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=696c5dfa';
 import { gnomePlaceFor, visitGnomePlace } from '../garden-gnome.js?v=dcd57b38';
-import { homesFeature } from './homes-feature.js?v=0396af35';
+import { homesFeature } from './homes-feature.js?v=dcf261ff';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 
 export const ICONS_FEATURE_ID = 'giant-icons';

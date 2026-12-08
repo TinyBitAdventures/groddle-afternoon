@@ -39,10 +39,10 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=c55106ab';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=9f8c097a';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=844e78f8';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=e98b5d97';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=b9021094';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=76c41fa8';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=2ba464e1';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=f0e80f45';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=745fe060';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
@@ -160,10 +160,10 @@ function bind(engine) {
   const c = client(engine);
   if (!c || bound === c) return;
   bound = c;
-  // The server's kill switch (hall_features.go GRODDLE_HALL_FEATURES=0): its hello says halls false.
+  // The server's switch (hall_features.go, GRODDLE_HALL_FEATURES=1): only a hello saying halls true turns it on.
   c.on('hello', (me) => {
-    if (hallFeatures() === (me?.halls !== false)) return;
-    setHallFeatures(me?.halls !== false);
+    if (hallFeatures() === (me?.halls === true)) return;
+    setHallFeatures(me?.halls === true);
     publish(engine);
   });
   c.on('error', ({ code, message }) => {

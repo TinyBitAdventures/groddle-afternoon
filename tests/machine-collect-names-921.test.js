@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { collectLine } from '../public/js/machine-rooms.js?v=3c0dc6c1';
+import { collectLine } from '../public/js/machine-rooms.js?v=a1ed34fd';
 import { setMakingItemMeta } from '../public/js/making.js?v=b8999dcc';
 
 const root = join(import.meta.dirname, '..');

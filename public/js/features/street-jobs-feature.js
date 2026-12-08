@@ -153,17 +153,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=020b46a8';
+} from '../street-jobs-mp.js?v=358ff72b';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=793472cb';
+import { normalizeGroups } from '../groups.js?v=7512550c';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=844e78f8';
-import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=e98b5d97';
+import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2ba464e1';
+import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=f0e80f45';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=745fe060';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=c55106ab';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=4785a086';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=b9021094';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=61d91d71';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -830,11 +830,14 @@ function syncLot(engine) {
   const head = lotHead(engine);
   const owner = head ? null : lotOwnerHere(engine);
   const want = head || owner;
-  const level = owner ? hallLevelOf(engine, owner.jobId) : null;
+  // The hall's building on a finished hall's lot is the held-back hall work (HALL_FEATURES): off, the
+  // lot names its owner over the sign as before.
+  const built = Boolean(owner) && hallFeatures();
+  const level = built ? hallLevelOf(engine, owner.jobId) : null;
   if (lot && want && (lot.owner || '') === (owner?.group || '') && (lot.level ?? null) === level) return head;
   const at = lot?.at || engine.placement(LOT_PLACEMENT.key)[0] || besidePlayer(engine);
   clearLot(engine);
-  if (want) (owner ? spawnBuiltLot(engine, at, owner, level) : spawnLot(engine, at, want));
+  if (want) (built ? spawnBuiltLot(engine, at, owner, level) : spawnLot(engine, at, want, owner));
   return head;
 }
 
@@ -936,7 +939,8 @@ function spawnLot(engine, at, head, owner = null) {
   const z = itemZ(LOT_CLASS);
   // The sign clear of the shrine, trees and the rest (lotFit): slid along its floor, or facing the other way.
   const planned = lotPlanned(engine);
-  const fit = lotFit(at, planned, lotWalks(engine, planned));
+  // A spirit's walk is kept clear for the members' shop, which is the held-back hall work's.
+  const fit = hallFeatures() ? lotFit(at, planned, lotWalks(engine, planned)) : lotFit(at, planned, [], lotLayout(), { shop: false });
   const side = fit.side;
   const point = { x: fit.x, y: fit.x === at.x ? at.y : floorYAt(engine.platforms, fit.x, at.y) };
   // The plot: in_background (group_hall_lot_marker.js 134), behind everyone in the line along the rope.
