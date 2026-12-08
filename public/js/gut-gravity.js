@@ -99,10 +99,18 @@ function passedEnd(pl, x0, head0, x1, head1, platforms, ceilings) {
   const headAt = head0 + (head1 - head0) * t;
   const yAt = ceilingYAt(pl, ex);
   if (!(headAt < yAt)) return null;
+  // #1087: a tip is a notch's, where another line turns back from the end into the rock; an end no
+  // line meets is an open corner (Purplysa's first overhang, a <wall> over it), which Glitch's head
+  // circle rounds, so a head walking off it rises on up the face.
+  let notch = false;
   for (const q of platforms) {
-    if (q === pl || !ceilings.has(q.id)) continue;
-    if ((Math.abs(q.x1 - ex) <= 1.5 && Math.abs(q.y1 - yAt) <= 1.5) || (Math.abs(q.x2 - ex) <= 1.5 && Math.abs(q.y2 - yAt) <= 1.5)) return null;
+    if (q === pl) continue;
+    const meets = (Math.abs(q.x1 - ex) <= 1.5 && Math.abs(q.y1 - yAt) <= 1.5) || (Math.abs(q.x2 - ex) <= 1.5 && Math.abs(q.y2 - yAt) <= 1.5);
+    if (!meets) continue;
+    if (ceilings.has(q.id)) return null;
+    notch = true;
   }
+  if (!notch) return null;
   const x = ex + (x1 > hi ? -0.5 : 0.5);
   return { x, y: ceilingYAt(pl, x) };
 }

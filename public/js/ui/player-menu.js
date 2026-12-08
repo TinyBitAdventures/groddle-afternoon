@@ -34,7 +34,7 @@ import { IM_VERB_ID } from '../player-im.js?v=1e5eaa31';
 import { BUDDY_VERBS } from '../buddies.js?v=1f136f8a';
 import { BUDDY_DESTINATION_VERB } from '../buddy-list.js?v=b418f3f2';
 import { VISIT_VERB } from '../neighbours-mp.js?v=f18e7ddc';
-import { FOLLOW_STOP_VERB } from '../follow-mp.js?v=d1ab910c';
+import { FOLLOW_STOP_VERB } from '../follow-mp.js?v=db7356b9';
 import { SUMMON_VERB } from '../summon-mp.js?v=7f607935';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 

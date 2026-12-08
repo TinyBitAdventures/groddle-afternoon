@@ -10,7 +10,7 @@
  */
 import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=b305b14d';
 import { stickToSlope } from './slope-walk.js?v=9af1e505';
-import { pinToCeiling } from './gut-gravity.js?v=331f2db5';
+import { pinToCeiling } from './gut-gravity.js?v=a4f3939b';
 
 /*
  * The client's normal PhysicsSetting (GSJS config_base.js physics_configs.normal 58-77: gravity

@@ -33,7 +33,7 @@ import {
 } from '../public/js/rook-scratch.js?v=351cd812';
 import { ROOK_SCRATCH_ART } from '../public/js/rook-scratch-art.js?v=cba8ad5a';
 import { demoSettings, makeScratchLayer, reducedMotion, rookScratchFeature, scratchArtBytes, seededRng } from '../public/js/features/rook-scratch-feature.js?v=48e48cb7';
-import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=a5e48edf';
+import { rookAttackFeature } from '../public/js/features/rook-attack-feature.js?v=659e205a';
 import { createRookAttack } from '../public/js/rook-attack.js?v=edeac86a';
 import { check as checkArt } from '../tools/rook-scratch/build.mjs';
 

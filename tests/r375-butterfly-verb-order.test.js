@@ -1,8 +1,8 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { createAnimalState } from '../public/js/animals.js?v=0773805b';
-import { getVerbsFor } from '../public/content.js?v=6f24afcb';
+import { createAnimalState } from '../public/js/animals.js?v=8485c3f9';
+import { getVerbsFor } from '../public/content.js?v=03b8922f';
 
 // #375: butterfly verbs list Massage before Milk, so quick clicks go in doing order
 // (piggies already list pet before nibble). Glitch had milk 59 / massage 60 (npc_butterfly.js 703, 761).
