@@ -66,7 +66,7 @@ import {
 } from '../public/js/home-cultivation.js?v=9e048f22';
 import { MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, RADIO_USUAL_DX, fixtureFits, fixtureText, radioOut } from '../public/js/home-street-fixtures.js?v=db14c1f3';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=54ad95d1';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=6d73a8e7';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=5ece8d3c';
 import { SIDE_SHEET_IDS } from '../public/js/ui/panel-shell.js?v=f97ccdcb';
 import { page } from './social-fake-dom.js';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';

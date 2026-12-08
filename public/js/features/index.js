@@ -115,7 +115,7 @@ import { treehouseFeature } from './treehouse-feature.js?v=69a393de'; FEATURES.p
 import { gazetteFeature } from './gazette-feature.js?v=6ed1e6c1'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=f8de6de4'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=809a70bd'; FEATURES.push(interrogationRoomFeature);
-import { birthdayPartyFeature } from './birthday-party-feature.js?v=3e5fc8a7'; FEATURES.push(birthdayPartyFeature);
+import { birthdayPartyFeature } from './birthday-party-feature.js?v=e197c5d1'; FEATURES.push(birthdayPartyFeature);
 import { towerFloorsFeature } from './tower-floors-feature.js?v=40a20062'; FEATURES.push(towerFloorsFeature);
 import { subwayFeature } from './subway-feature.js?v=1ab9c049'; FEATURES.push(subwayFeature);
 import { vendorNpcsFeature } from './vendor-npcs-feature.js?v=5590dfd5'; FEATURES.push(vendorNpcsFeature);
@@ -131,7 +131,7 @@ import { purpleJourneyFeature } from './purple-journey-feature.js?v=511c637d'; F
 import { smallItemsFeature } from './small-items-feature.js?v=b1fc5d56'; FEATURES.push(smallItemsFeature);
 import { crabsFeature } from './crabs-feature.js?v=d986cba0'; FEATURES.push(crabsFeature);
 // G1245 (#661, ours): the Vine Radio on a home street, its Choose music sheet and its music.
-import { radioFeature } from './vine-radio-feature.js?v=6d73a8e7'; FEATURES.push(radioFeature);
+import { radioFeature } from './vine-radio-feature.js?v=5ece8d3c'; FEATURES.push(radioFeature);
 import { fireDragonFeature } from './fire-dragon-feature.js?v=3c4bc0d4'; FEATURES.push(fireDragonFeature);
 import { hellBarFeature } from './hell-bar-feature.js?v=bc5ff9c6'; FEATURES.push(hellBarFeature);
 import { machineRoomsFeature } from './machine-rooms-feature.js?v=b8fd813a'; FEATURES.push(machineRoomsFeature);

@@ -335,8 +335,8 @@ function spawn(engine, here) {
   const art = party ? partyArt(here) : RADIO_ART;
   const spr = new PIXI.Sprite(textureFromUrl(art.url));
   if (party) {
-    // The House Radio's art at its world size (js/house-radio.js HOUSE_RADIO_ART), its bottom on the floor.
-    spr.anchor.set(0.5, 1);
+    // The House Radio's art at its world size (js/house-radio.js HOUSE_RADIO_ART), on its measured feet.
+    standOnFeet(spr, art.url);
     spr.width = art.w * art.scale;
     spr.height = art.h * art.scale;
     spr.eventMode = 'static';

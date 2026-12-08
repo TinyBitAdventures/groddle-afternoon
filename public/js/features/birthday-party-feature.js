@@ -380,7 +380,8 @@ function spawnCake(engine) {
   box.y = at.y;
   box.zIndex = 22;
   const art = new PIXI.Sprite(textureFromUrl(A.url));
-  art.anchor.set(0.5, 1);
+  // The cake stands on its measured feet (js/sprite-feet.js), as every other piece of art does.
+  standOnFeet(art, A.url);
   art.width = A.w;
   art.height = A.h;
   const mask = new PIXI.Graphics();
@@ -422,7 +423,7 @@ function launchSlice(engine, toX, toY) {
   const A = BDAY_CAKE_ART;
   const edge = cake.box.x - A.w / 2 + Math.round((A.w * cakeStage((c?.left || 0) + 1, c?.slices || BDAY_CAKE.min)) / BDAY_CAKE.stages);
   const spr = new PIXI.Sprite(textureFromUrl(BDAY_SLICE_ART.url));
-  spr.anchor.set(0.5, 1);
+  standOnFeet(spr, BDAY_SLICE_ART.url);
   spr.width = BDAY_SLICE_ART.w;
   spr.height = BDAY_SLICE_ART.h;
   spr.zIndex = 70;
