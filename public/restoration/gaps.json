@@ -41,7 +41,7 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 2,
+    "unreleased": 3,
     "fixed": 984,
     "lost": 5,
     "purpose": 18,
@@ -1759,6 +1759,12 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
+        },
+        {
+          "id": "F500",
+          "text": "Elements could not go back into a storage display box.",
+          "report": 1091,
+          "state": "unreleased"
         },
         {
           "id": "G640",

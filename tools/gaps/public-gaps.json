@@ -9963,6 +9963,16 @@
         "game:373fde7cdda",
         "game:16120cc439f"
       ]
+    },
+    {
+      "id": "F500",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Elements could not go back into a storage display box.",
+      "report": 1091,
+      "commits": [
+        "game:efc1b0e9124"
+      ]
     }
   ]
 }
