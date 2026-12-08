@@ -1,0 +1,18 @@
+/**
+ * #1060: animation previews on item pages and the catalog's Animated filter (tools/catalog/anim-preview.mjs,
+ * anim-preview.js, catalog.js). Its own file, linked only by the pages that use it, so catalog.css and
+ * the thousands of pages keyed to it stay as they are.
+ */
+.cat-anim { margin: 4px 0 18px; display: inline-grid; gap: 8px; justify-items: start; max-width: 100%; }
+.cat-anim-pic { display: block; max-width: 100%; height: auto; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-sizing: content-box; }
+.cat-anim figcaption { font-size: 14px; color: var(--muted); max-width: 32em; }
+/* A style card that moves, or a lamp shown lit: a small badge on its picture, under reduced motion too. */
+.cat-play-badge { position: absolute; top: 2px; right: 2px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.5; color: var(--bg); background: var(--accent); }
+.cat-play-badge::before { content: "\25B6\FE0E\00A0"; font-size: 9px; }
+.cat-lit-badge::before { content: none; }
+/* The catalog card's Moves tag: in the card's tag row (catalog.js), a ▶ alone beside Not in Groddle or Never released. */
+.cat-card-moves { position: static; justify-self: center; }
+.cat-card-moves-dot { padding: 1px 5px; }
+.cat-card-moves-dot::before { content: "\25B6\FE0E"; }
+.cat-card-tags { display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; min-width: 0; }
+.cat-card-tags > .cat-card-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

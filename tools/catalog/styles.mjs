@@ -17,9 +17,14 @@ export function stylesOf(classTsid) {
     .map((row) => ({ id: row.id, name: row.label, credits: row.credits, currants: styleCurrants(row.credits), art: row.art }));
 }
 
-/** I394: whether any of a class's styles is an animated one (its page loads encyclopedia/items/style-anim.js). */
+/** I394: whether any of a class's styles is an animated one (its page loads encyclopedia/items/anim-preview.js). */
 export function hasAnimatedStyle(classTsid) {
   return stylesOf(classTsid).some((s) => FURNITURE_ANIM[`${classTsid}/${s.id}`]);
+}
+
+/** #1060: whether any of a class's styles is a lamp drawn lit in a room (js/lamp-lit.js, art.lit). */
+export function hasLitStyle(classTsid) {
+  return stylesOf(classTsid).some((s) => s.art.lit?.path);
 }
 
 /** "Free" or "25,000 currants". */
@@ -30,7 +35,7 @@ export function stylePrice(style) {
 /**
  * The page's Styles section: one card per style (its anchor `style-<id>`), the picture drawn from
  * the style's own @3x file at no more than its 1x size. `p` is the path from the page to the site root.
- * I394: an animated style's card names its loop (data-furn-anim), which the page's style-anim.js plays.
+ * I394: an animated style's card names its loop (data-furn-anim), which the page's anim-preview.js plays (#1060).
  */
 export function stylesSection(classTsid, { p = '', esc }) {
   const styles = stylesOf(classTsid);
@@ -43,11 +48,22 @@ export function stylesSection(classTsid, { p = '', esc }) {
     const scale = Math.min(1, box / Math.max(s.art.w, s.art.h));
     const w = Math.max(1, Math.round(s.art.w * scale));
     const h = Math.max(1, Math.round(s.art.h * scale));
-    // I394: a style Glitch played as a loop plays it on its card (js/furniture-anim-img.js).
-    const anim = FURNITURE_ANIM[`${classTsid}/${s.id}`] ? ` data-furn-anim="${esc(`${classTsid}/${s.id}`)}"` : '';
-    return `<li id="style-${esc(s.id)}"><span class="ency-tile cat-style"><span class="ency-tile-pic"><img class="ency-ic" src="${p}${esc(s.art.path)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"${anim} /></span> <span class="ency-tile-name">${esc(s.name)}</span> <span class="ency-tile-sub">${esc(stylePrice(s))}</span></span></li>`;
+    // I394: a style Glitch played as a loop plays it on its card (js/furniture-anim-img.js), with a Moves badge
+    // that stays under reduced motion (#1060).
+    const moves = Boolean(FURNITURE_ANIM[`${classTsid}/${s.id}`]);
+    const anim = moves ? ` data-furn-anim="${esc(`${classTsid}/${s.id}`)}"` : '';
+    // #1060: a lamp's card shows it lit, as a room draws it (js/lamp-lit.js), once it is in view.
+    const lit = !moves && s.art.lit?.path ? litAttrs(s.art.lit, box, esc) : '';
+    const badge = moves ? '<span class="cat-play-badge">Moves</span>' : lit ? '<span class="cat-play-badge cat-lit-badge">Lit</span>' : '';
+    return `<li id="style-${esc(s.id)}"><span class="ency-tile cat-style${moves ? ' cat-style-moves' : ''}"><span class="ency-tile-pic"><img class="ency-ic" src="${p}${esc(s.art.path)}" alt="" width="${w}" height="${h}" loading="lazy" decoding="async"${anim}${lit} />${badge}</span> <span class="ency-tile-name">${esc(s.name)}</span> <span class="ency-tile-sub">${esc(stylePrice(s))}</span></span></li>`;
   };
   return `<h3 id="styles">Styles</h3>
           <p>${esc(lead)}</p>
           <ul class="ency-tiles cat-styles">${styles.map(card).join('')}</ul>`;
+}
+
+/** The lit picture's data attributes: its path and its size fitted to the card's box. */
+function litAttrs(lit, box, esc) {
+  const scale = Math.min(1, box / Math.max(lit.w, lit.h));
+  return ` data-lit="${esc(lit.path)}" data-lit-size="${Math.max(1, Math.round(lit.w * scale))}x${Math.max(1, Math.round(lit.h * scale))}"`;
 }

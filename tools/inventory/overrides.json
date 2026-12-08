@@ -1002,7 +1002,7 @@
   },
   "item:stoot_barfield_pullstring_doll": {
     "status": "source",
-    "reason": "game.js spawnStootMemorial registers the doll on the Stoot memorial street GIFPV9EMLT72DP4 with its pull_string verb and exact 43 quotes (js/stoot-doll.js); GSJS has no source, the original's only placed copy sits on the location dump street LDOU1UON87E3K2T",
+    "reason": "Sold at night by the Extremely Rare Items Vendor on Haqiq Cedony for its base cost 1,333,100 (js/rare-vendor.js RARE_VENDOR_OFFERS; ours, inventions stoot-doll-rare-vendor, Austin 2026-12-08); its pull_string verb and exact 43 quotes are js/stoot-doll.js. GSJS has no source, the original's only placed copy sits on the location dump street LDOU1UON87E3K2T",
     "register": "G125"
   },
   "item:faded_heart": {
@@ -1595,7 +1595,7 @@
   },
   "quest:meditative_arts_with_friends": {
     "mp": "game 3030c2dd, server 0c75b7e, site d352b8b",
-    "mpReason": "offered in multiplayer; counted from the server's count of players meditating together (radiance.go meditated_together); meditate_10players is never set in GSJS, so the 10-player reading is ours",
+    "mpReason": "offered in multiplayer; counted from the server's count of players meditating together (radiance.go meditate_together); meditate_10players is never set in GSJS, so the 10-player reading is ours",
     "register": "G329"
   },
   "quest:teleportation_make_and_hand_out_tp_scripts": {

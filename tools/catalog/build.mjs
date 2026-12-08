@@ -63,7 +63,10 @@ import { loadUses } from './uses.mjs';
 import { fixExtrasSource } from '../item-info/fixes.mjs';
 import { dropBoilerplate, factsFile, pageFacts } from '../encyclopedia/search-facts.mjs';
 import { loadHandouts } from './handouts.mjs';
-import { hasAnimatedStyle, stylesSection } from './styles.mjs';
+import { codeIndex, staleNotes } from './note-refs.mjs';
+import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../repos.mjs';
+import { hasAnimatedStyle, hasLitStyle, stylesSection } from './styles.mjs';
+import { isAnimated, previewFigure } from './anim-preview.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
@@ -488,6 +491,19 @@ async function readRemake(names, questOffered = () => false) {
   vendors.push({ key: 'furniture', label: FURNITURE_STORE.label });
   for (const o of [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]) push(soldBy, o.classTsid, { key: 'furniture', label: FURNITURE_STORE.label, price: o.cost });
 
+  // #1060: the Extremely Rare Items Vendor (store 25, quest-rooms/penalty.js RARE_STORE): at night on Haqiq
+  // Cedony, with the rare stock only he keeps there (js/rare-vendor.js RARE_VENDOR_OFFERS: the Stoot doll),
+  // and as the Smuggler in the Smuggle the Smuggler cell.
+  const { RARE_STORE } = await import(js('quest-rooms/penalty.js'));
+  const rareVendor = await import(js('rare-vendor.js'));
+  vendors.push({ key: 'rare_item_vendor', label: rareVendor.RARE_VENDOR_LABEL });
+  const rareStreet = JSON.parse(readFileSync(join(pub, 'assets', 'streets', 'index.json'), 'utf8')).streets[rareVendor.RARE_VENDOR_STREET]?.label;
+  const cellQuest = String(content('quests.json').smuggle_the_smuggler_part1?.title || '').trim();
+  if (!rareStreet || !cellQuest) throw new Error('the Extremely Rare Items Vendor: his street or the Smuggler cell quest is gone');
+  const label = rareVendor.RARE_VENDOR_LABEL;
+  for (const o of RARE_STORE.offers) push(soldBy, o.classTsid, { key: 'rare_item_vendor', label, price: o.cost, note: `The ${label} stands on ${rareStreet} only at night on Ur’s clock, and keeps the same store in the cell of the quest “${cellQuest}”.` });
+  for (const o of rareVendor.RARE_VENDOR_OFFERS) push(soldBy, o.classTsid, { key: 'rare_item_vendor', label, price: o.cost, note: `Only the ${label} sells it, and only at night: he stands on ${rareStreet} while it is night on Ur’s clock. The Smuggler’s store in the cell of the quest “${cellQuest}” does not have it.` });
+
   // Recipes (assets/content/recipes.json, from catalog_recipes.js by build-recipes.mjs).
   const madeBy = new Map();
   const usedIn = new Map();
@@ -654,7 +670,7 @@ export function readQuestTimers(gsjs = GSJS) {
 
 /** Stores the inventory names that are not ordinary street spirits (evidence `vendor:<key>`). */
 const EXTRA_VENDORS = {
-  rare_item_vendor: 'Rare Item Vendor',
+  rare_item_vendor: 'Extremely Rare Items Vendor',
   race_ticket_dispenser: 'Race Ticket Dispenser',
 };
 
@@ -781,6 +797,9 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   const gsjsName = (id) => names.get(id)?.name || (existsSync(join(GSJS, 'items', `${id}.js`)) ? readGsjsItem(id).name : '');
   const { byItem: handouts, problems } = await loadHandouts({ nameOf: gsjsName, quests, offered: questOffered, skillName: remake.skillName });
   problems.push(...problems0);
+  // #1060: a note in tools/inventory/overrides.json that names a file or function the code no longer has
+  // (tools/catalog/note-refs.mjs): the Stoot doll's said game.js spawnStootMemorial for 21 releases.
+  problems.push(...staleOverrideNotes());
   const iconFiles = new Set(readdirSync(ICONS));
   const musicblocks = JSON.parse(readFileSync(join(pub, 'musicblocks', 'data.json'), 'utf8'));
   const musicCards = new Set(musicblocks.sets.flatMap((s) => s.blocks.map((b) => b.id)));
@@ -797,6 +816,9 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
       .flatMap((v) => waysFor(v, remake, evidence.get(v), quests, all.get(v)?.takeable, handouts, questOffered)) : [];
     const ways = mergeWays(own, more);
     if (status === 'source' && !ways.length) problems.push(`${it.id}: in the remake, but no table or handover says how to get it (tools/catalog/handouts.mjs)`);
+    // #1060: a thing you carry is in the remake because something gives it: its page names that, never
+    // only the inventory's generic words (fallbackOnly).
+    if (status === 'source' && it.takeable && fallbackOnly(ways)) problems.push(`${it.id}: a thing you carry, but its page says only "${ways.map((w) => w.text).join(' ')}": name its real source (a table, tools/catalog/handouts.mjs or an override's how:)`);
     return {
       it,
       status,
@@ -839,6 +861,8 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
       get: e.get,
       sold: [...new Set(e.ways.filter((w) => w.vendor).map((w) => w.vendor))],
       desc: plainText(e.it.desc).slice(0, 220),
+      // #1060: it moves (tools/catalog/anim-preview.mjs): the Animated filter.
+      ...(isAnimated(e.it.id) ? { anim: 1 } : {}),
       // Never released in Glitch (tools/encyclopedia/never-released.mjs): catalog.js tags its card.
       ...(neverReleased(`item:${e.it.id}`) ? { nr: 1 } : {}),
     })),
@@ -928,7 +952,7 @@ export const GETS = [
  */
 function waysFor(id, remake, evidence, quests, takeable, handouts, questOffered) {
   const ways = [];
-  for (const v of remake.soldBy.get(id) || []) ways.push({ kind: 'sold', vendor: v.key, label: v.label, price: v.price });
+  for (const v of remake.soldBy.get(id) || []) ways.push({ kind: 'sold', vendor: v.key, label: v.label, price: v.price, ...(v.note ? { note: v.note } : {}) });
   for (const r of remake.madeBy.get(id) || []) ways.push({ kind: 'made', recipe: r });
   for (const c of remake.otherMade.get(id) || []) ways.push({ kind: 'made', conv: c });
   for (const h of remake.harvests.get(id) || []) ways.push({ kind: 'harvest', harvest: h });
@@ -951,6 +975,23 @@ function waysFor(id, remake, evidence, quests, takeable, handouts, questOffered)
  * says how) never add to a page that already says how.
  */
 const FALLBACK_WAYS = new Set(['Found out in the world.', 'A drop you can get as you play.']);
+
+/** PURE (#1060): whether every way is the inventory's generic fallback words (evidenceWay). */
+export function fallbackOnly(ways) {
+  return ways.length > 0 && ways.every((w) => w.kind === 'other' && FALLBACK_WAYS.has(w.text));
+}
+
+/**
+ * #1060: the notes in tools/inventory/overrides.json naming a file or function that is gone
+ * (tools/catalog/note-refs.mjs), read against the game, GSJS and, when they are beside it, the
+ * site and server repos.
+ */
+export function staleOverrideNotes(path = join(root, 'tools', 'inventory', 'overrides.json')) {
+  const extra = [HAS_SITE ? SITE_DIR : null, HAS_SERVER ? SERVER_DIR : null].filter(Boolean);
+  const judge = (file) => !((/\.php$/.test(file) && !HAS_SITE) || (/\.go$/.test(file) && !HAS_SERVER));
+  return staleNotes(JSON.parse(readFileSync(path, 'utf8')), codeIndex({ root, gsjs: GSJS, extra }), () => true, { judge })
+    .map((p) => `tools/inventory/overrides.json ${p}`);
+}
 export function mergeWays(own, more) {
   const key = (w) => JSON.stringify(w);
   const seen = new Set(own.map(key));
@@ -973,7 +1014,9 @@ const FOOT = (p) => `  <footer class="foot">
     </div>
   </footer>`;
 
-const shell = ({ p, title, description, body, script, scriptKey = null }) => `<!doctype html>
+/** #1060: the previews' and the Animated filter's styles, linked only by the pages that use them. */
+const ANIM_CSS = 'encyclopedia/items/anim.css';
+const shell = ({ p, title, description, body, script, scriptKey = null, css = null }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -985,7 +1028,7 @@ const shell = ({ p, title, description, body, script, scriptKey = null }) => `<!
   <link rel="stylesheet" href="${p}${sharedLink('site/site-nav.css', root)}" />
 ${script ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
   <link rel="stylesheet" href="${p}${sharedLink('encyclopedia/items/catalog.css', root)}" />
-  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
+${css ? `  <link rel="stylesheet" href="${p}${css}?v=${moduleKeyOf(css, root)}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png?v=arch" />
 ${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(scriptKey || `${OUT}/${script}`, root)}"></script>\n` : ''}</head>
@@ -1055,6 +1098,10 @@ ${data.vendors.map((v) => `              <option value="${esc(v.key)}"${vendorIc
           <span class="cat-chips-label">Get it now:</span>
           ${data.gets.map((g) => chip('get', g.key, g.label, getCount(g.key))).join('\n          ')}
         </div>
+        <div class="chips" role="group" aria-label="Animated">
+          ${chip('anim', '1', 'Animated', data.items.filter((i) => i.anim).length)}
+          <span class="cat-chips-label">its page plays how it moves in Glitch</span>
+        </div>
       </div>
       <p class="cat-count" id="count" aria-live="polite">${fmt(c.listed)} items</p>
       <ul class="cat-grid" id="grid"></ul>
@@ -1063,7 +1110,7 @@ ${data.vendors.map((v) => `              <option value="${esc(v.key)}"${vendorIc
     </div>
   </main>
 `;
-  return shell({ p: '../../', title: 'Item catalog · Groddle Encyclopedia', description: `Every item in Tiny Speck's Glitch and its status in the Groddle Afternoon remake: ${fmt(c.inRemake)} of ${fmt(c.listed)} are in.`, body, script: 'catalog.js' });
+  return shell({ p: '../../', title: 'Item catalog · Groddle Encyclopedia', description: `Every item in Tiny Speck's Glitch and its status in the Groddle Afternoon remake: ${fmt(c.inRemake)} of ${fmt(c.listed)} are in.`, body, script: 'catalog.js', css: ANIM_CSS });
 }
 
 function itemPage(e, ctx) {
@@ -1101,7 +1148,9 @@ function itemPage(e, ctx) {
   // How to get it in the remake.
   const recipesShown = new Set();
   const ways = e.ways.map((w) => {
-    if (w.kind === 'sold' || w.recipe) return '';
+    // #1060: where a vendor who is not always about stands (the Extremely Rare Items Vendor).
+    if (w.kind === 'sold') return w.note ? `<li>${esc(w.note)}</li>` : '';
+    if (w.recipe) return '';
     if (w.conv) return `<li>${convText(w.conv)}</li>`;
     if (w.harvest) return `<li>${harvestText(w.harvest)}</li>`;
     return `<li>${esc(w.text)}</li>`;
@@ -1222,6 +1271,8 @@ function itemPage(e, ctx) {
 
   // Report #669: every style the picker offers for it, with its picture and price (tools/catalog/styles.mjs).
   const styles = stylesSection(it.id, { p, esc });
+  // #1060: how it moves, played from its sprite strip (tools/catalog/anim-preview.mjs).
+  const preview = previewFigure(it.id, { p, esc });
   const remakeBody = e.status === 'source'
     ? `
           <h3>How to get it</h3>
@@ -1310,7 +1361,7 @@ ${usesHtml.length ? `          <ul class="cat-list">
         <div>
           <h2 id="orig-h">In Tiny Speck’s game</h2>
           ${desc.length ? `<div class="cat-desc">${desc.map((d) => `<p>${d}</p>`).join('')}</div>` : '<p class="cat-muted">The game code gives it no description.</p>'}
-${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) => `            <li>${x}</li>`).join('\n')}\n          </ul>\n` : ''}${buffs.length ? `          <h3>Buffs</h3>\n          <ul class="cat-list">\n            ${buffs.join('\n            ')}\n          </ul>\n` : ''}${timers.length ? `          <h3>Quest timers</h3>\n          <ul class="cat-list">\n            ${timers.join('\n            ')}\n          </ul>\n` : ''}          <p class="cat-source">From Tiny Speck’s game code.</p>
+${preview ? `          ${preview}\n` : ''}${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) => `            <li>${x}</li>`).join('\n')}\n          </ul>\n` : ''}${buffs.length ? `          <h3>Buffs</h3>\n          <ul class="cat-list">\n            ${buffs.join('\n            ')}\n          </ul>\n` : ''}${timers.length ? `          <h3>Quest timers</h3>\n          <ul class="cat-list">\n            ${timers.join('\n            ')}\n          </ul>\n` : ''}          <p class="cat-source">From Tiny Speck’s game code.</p>
         </div>
         <dl class="cat-facts">
           <dt>Category</dt><dd>${esc(e.category)}</dd>
@@ -1365,8 +1416,8 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
     title: `${it.name} · Groddle Encyclopedia`,
     description: `${plainDesc ? `${plainDesc.slice(0, 150)} ` : ''}${here ? `${status.label}${e.status === 'source' ? '' : ' in the remake'}.` : `${status.label}: not in Groddle.`}`.trim(),
     body,
-    // I394: a page with an animated style plays it on its card (encyclopedia/items/style-anim.js).
-    ...(hasAnimatedStyle(it.id) ? { script: '../style-anim.js', scriptKey: `${OUT}/style-anim.js` } : {}),
+    // I394, #1060: a page with a preview, an animated style or a lit lamp style plays them (encyclopedia/items/anim-preview.js).
+    ...(preview || hasAnimatedStyle(it.id) || (e.status === 'source' && hasLitStyle(it.id)) ? { script: '../anim-preview.js', scriptKey: `${OUT}/anim-preview.js`, css: ANIM_CSS } : {}),
   });
 }
 
@@ -1561,7 +1612,7 @@ export function foldedPage(it, to) {
 
 /* -- Write / check -------------------------------------- */
 
-const STATIC = new Set(['catalog.js', 'catalog.css', 'combobox.js', 'style-anim.js']);
+const STATIC = new Set(['catalog.js', 'catalog.css', 'combobox.js', 'anim-preview.js', 'anim.css']);
 
 function strays(files) {
   const dir = join(pub, OUT);

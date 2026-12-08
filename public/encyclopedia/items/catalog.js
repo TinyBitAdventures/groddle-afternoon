@@ -2,11 +2,12 @@
  * The item catalog grid: draws every item in ./data.json (written by
  * tools/catalog/build.mjs) once, then filters by toggling `hidden`, so typing
  * and clicking never rebuild the list. Icons load lazily with fixed sizes, and
- * the filters live in the address (?q=&here=&status=&cat=&get=&sold=) so a link can
+ * the filters live in the address (?q=&here=&status=&cat=&get=&sold=&anim=) so a link can
  * open the catalog already filtered (?sold=<key> opens one vendor's stock). The
  * Category and Sold by selects are drawn as themed comboboxes (./combobox.js).
  * In Groddle (?here=yes|no) splits what the remake has from what it doesn't, and a card
- * of an item not in Groddle says so beside its status.
+ * of an item not in Groddle says so beside its status. Animated (?anim=1, #1060) keeps the items
+ * whose page plays how they move (data.json anim), each card with a Moves tag.
  */
 import { combobox } from './combobox.js?v=f2510e19';
 
@@ -20,7 +21,7 @@ const IN_REMAKE = new Set(['source', 'rebuilt', 'reimagined', 'solo', 'partial',
 /** Lower case, accents and punctuation folded, for search. */
 const fold = (s) => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ');
 
-const state = { q: '', here: '', status: '', cat: '', get: new Set(), sold: '' };
+const state = { q: '', here: '', status: '', cat: '', get: new Set(), sold: '', anim: false };
 
 function readUrl() {
   const p = new URLSearchParams(location.search);
@@ -30,6 +31,7 @@ function readUrl() {
   state.cat = p.get('cat') || '';
   state.sold = p.get('sold') || '';
   state.get = new Set((p.get('get') || '').split(',').filter(Boolean));
+  state.anim = p.get('anim') === '1';
 }
 
 function writeUrl() {
@@ -40,6 +42,7 @@ function writeUrl() {
   if (state.cat) p.set('cat', state.cat);
   if (state.get.size) p.set('get', [...state.get].join(','));
   if (state.sold) p.set('sold', state.sold);
+  if (state.anim) p.set('anim', '1');
   const qs = p.toString();
   history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
 }
@@ -65,7 +68,12 @@ function card(item, statusLabel) {
   const tag = item.nr ? '<span class="ency-unreleased cat-card-tag">Never released<span class="ency-sep">,</span></span> ' : '';
   // Not in Groddle (tools/catalog/why-not.mjs): the same kind of tag, unless Never released already says it.
   const out = !item.nr && !IN_REMAKE.has(item.status) ? '<span class="cat-out cat-card-tag">Not in Groddle<span class="ency-sep">,</span></span> ' : '';
-  return `<li><a class="cat-card${item.nr || out ? ' cat-card-nr' : ''}${out ? ' cat-card-out' : ''}" href="${item.id}/" title="${esc(item.name)}">${tag}${out}${icon}<span class="cat-name">${esc(item.name)}<span class="ency-sep">,</span></span> <span class="cat-st st-${item.status}">${statusLabel[item.status]}</span></a></li>`;
+  // #1060: it moves; its page plays it. Beside another tag, only its ▶ (the word for screen readers).
+  const moves = !item.anim ? '' : tag || out
+    ? '<span class="cat-play-badge cat-card-moves cat-card-moves-dot" title="Moves"><span class="visually-hidden">Moves</span><span class="ency-sep">,</span></span>'
+    : '<span class="cat-play-badge cat-card-moves cat-card-tag">Moves<span class="ency-sep">,</span></span> ';
+  const tags = moves && (tag || out) ? `<span class="cat-card-tags">${tag}${out}${moves}</span> ` : `${tag}${out}${moves}`;
+  return `<li><a class="cat-card${item.nr || out || item.anim ? ' cat-card-nr' : ''}${out ? ' cat-card-out' : ''}" href="${item.id}/" title="${esc(item.name)}">${tags}${icon}<span class="cat-name">${esc(item.name)}<span class="ency-sep">,</span></span> <span class="cat-st st-${item.status}">${statusLabel[item.status]}</span></a></li>`;
 }
 
 async function main() {
@@ -83,6 +91,7 @@ async function main() {
   const statusChips = [...document.querySelectorAll('[data-status]')];
   const hereChips = [...document.querySelectorAll('[data-here]')];
   const getChips = [...document.querySelectorAll('[data-get]')];
+  const animChips = [...document.querySelectorAll('[data-anim]')];
 
   readUrl();
   if (state.cat && ![...cat.options].some((o) => o.value === state.cat)) state.cat = '';
@@ -106,6 +115,7 @@ async function main() {
         && (!state.cat || item.category === state.cat)
         && (!state.sold || item.sold.includes(state.sold))
         && (!state.get.size || item.get.some((g) => state.get.has(g)))
+        && (!state.anim || item.anim === 1)
         && words.every((w) => hay[i].includes(w));
       if (rows[i].hidden === ok) rows[i].hidden = !ok;
       if (ok) { shown += 1; if (IN_REMAKE.has(item.status)) inRemake += 1; }
@@ -113,6 +123,7 @@ async function main() {
     for (const c of statusChips) c.setAttribute('aria-pressed', String(c.dataset.status === state.status));
     for (const c of hereChips) c.setAttribute('aria-pressed', String(c.dataset.here === state.here));
     for (const c of getChips) c.setAttribute('aria-pressed', String(state.get.has(c.dataset.get)));
+    for (const c of animChips) c.setAttribute('aria-pressed', String(state.anim));
     const total = data.items.length;
     $('count').textContent = shown === total
       ? `${fmt(total)} items, ${fmt(inRemake)} of them in the remake`
@@ -127,6 +138,7 @@ async function main() {
   sold.addEventListener('change', () => { state.sold = sold.value; schedule(); });
   for (const c of statusChips) c.addEventListener('click', () => { state.status = c.dataset.status; schedule(); });
   for (const c of hereChips) c.addEventListener('click', () => { state.here = c.dataset.here; schedule(); });
+  for (const c of animChips) c.addEventListener('click', () => { state.anim = !state.anim; schedule(); });
   for (const c of getChips) {
     c.addEventListener('click', () => {
       if (state.get.has(c.dataset.get)) state.get.delete(c.dataset.get);

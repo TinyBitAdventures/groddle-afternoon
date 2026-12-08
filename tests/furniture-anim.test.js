@@ -337,9 +337,10 @@ describe('I394: where furniture is drawn', () => {
     const page = read('encyclopedia/items/furniture_coffeetable/index.html');
     assert.match(page, /data-furn-anim="furniture_coffeetable\/194"/);
     // After the data map and its hook (tests/data-versions.test.js), as the catalog page's own script.
-    assert.match(page, /<script src="\.\.\/\.\.\/\.\.\/js\/data-urls\.js\?v=[0-9a-f]{8}"><\/script>[\s\S]*<script type="module" src="\.\.\/style-anim\.js\?v=[0-9a-f]{8}"><\/script>/);
-    assert.match(read('encyclopedia/items/style-anim.js'), /import \{ animateStyleImgs \} from '\.\.\/\.\.\/js\/furniture-anim-img\.js\?v=[0-9a-f]{8}';\s+animateStyleImgs\(document, '\.\.\/\.\.\/\.\.\/'\);/);
-    assert.doesNotMatch(read('encyclopedia/items/furniture_chair/index.html'), /style-anim\.js/, 'a page with no animated style loads none');
+    assert.match(page, /<script src="\.\.\/\.\.\/\.\.\/js\/data-urls\.js\?v=[0-9a-f]{8}"><\/script>[\s\S]*<script type="module" src="\.\.\/anim-preview\.js\?v=[0-9a-f]{8}"><\/script>/);
+    // #1060: the page's preview script (encyclopedia/items/anim-preview.js) plays the style cards too.
+    assert.match(read('encyclopedia/items/anim-preview.js'), /import \{ animateStyleImgs \} from '\.\.\/\.\.\/js\/furniture-anim-img\.js\?v=[0-9a-f]{8}';[\s\S]*animateStyleImgs\(document, ROOT\);/);
+    assert.doesNotMatch(read('encyclopedia/items/furniture_chair/index.html'), /anim-preview\.js/, 'a page with no animated style loads none');
     assert.doesNotMatch(read('js/furniture-anim-img.js'), /textures\.js|pixi/i, 'a page loads no game modules for it');
   });
   it("the style picker's preview and the cabinet window play it too", () => {
