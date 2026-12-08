@@ -55,7 +55,7 @@ import {
   retireSoloDoors,
   sharedDoor,
   useDoorDrink,
-} from '../door-drink.js?v=b07ef345';
+} from '../door-drink.js?v=3e487ea2';
 import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -358,6 +358,10 @@ function travel(engine, target) {
   const gate = engine.travelGate?.(target.tsid) || { ok: true };
   if (gate.ok === false) return say(engine, gate.msg, false);
   if (engine.streetExists && !engine.streetExists(target.tsid)) return say(engine, DOOR_DRINK_COPY.noDestination, false);
+  // I273: never into a street still under construction for you (players/inc_teleportation.js 219-223
+  // refused a teleport there; a door from before the chain skipped such streets can still point at one).
+  const building = engine.query?.('streetUnderConstruction', target.tsid, engine);
+  if (building) return say(engine, building.road || building.note || DOOR_DRINK_COPY.noDestination, false);
   last = `entered:${target.tsid}`;
   // #674: one sound, the trip's. portal.js doorOpened/openDoor made one move, pc.teleportToLocation
   // (items/portal.js 80, 127), and that played TELEPORT_AWAY, or TELEPORT_AWAY_HUB into another hub
@@ -435,7 +439,9 @@ export function completePour(engine, now = Date.now()) {
   if (mpOn()) return pourShared(engine, { x: spot.x - b.l, y: spot.y - b.t });
   const used = useDoorDrink(group, engine.inv);
   if (!used.ok) return null;
-  const id = addPortal(group, { tsid: engine.streetTsid, x: spot.x - b.l, y: spot.y - b.t }, now);
+  // I273: a door on a street still being built stands outside the chain (street-jobs-feature streetLocked).
+  const locked = (tsid) => engine.query?.('streetLocked', tsid, engine) === true;
+  const id = addPortal(group, { tsid: engine.streetTsid, x: spot.x - b.l, y: spot.y - b.t }, now, { locked });
   // items/item.js notifyVerb on success.
   counted(engine);
   say(engine, DOOR_DRINK_COPY.poured);

@@ -515,8 +515,23 @@
    "rows": []
   },
   {
+   "id": "door-drink-unbuilt-hint",
+   "title": "A line after a Door Drink door's \"destination has yet to be created\" when it stands on a street still being built, saying it never links",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/door-drink.js",
+     "symbol": "DOOR_DRINK_COPY.unbuiltDoor"
+    }
+   ],
+   "why": "A door poured on a street still being built stays out of the chain, as Glitch's initPortal 101-107 skipped it, so it never leads anywhere; Glitch said only its own line, and players read that as a door still to be linked (#845, I273).",
+   "ruling": "Austin 2026-12-07 (I273 approved, lane picktools brief)",
+   "rows": []
+  },
+  {
    "id": "door-drink-shared-online",
-   "title": "Shared Door Drink doors online: the door shows at once, a door on a closed street still joins the chain, and nobody else sees a door open",
+   "title": "Shared Door Drink doors online: the door shows at once and nobody else sees a door open",
    "kind": "behaviour",
    "status": "kept",
    "where": [
@@ -529,7 +544,7 @@
      "symbol": "applyServerUse"
     }
    ],
-   "why": "#1053 restores Glitch's one world chain (groups/portal.js), with three differences: the pour shows its door and takes its pour at once and the server's word settles or undoes it (Austin's pattern for shared acts; Glitch waited for the server); a door poured on a street closed by a street project still joins the chain (Glitch's initPortal skipped a door on a locked street; here closed roads are each player's own and the trip into one is refused); and when a player enters a door only they see it open (Glitch broadcast the door's opening and closing to the street). The realtime server (groddle-afternoon-server portals.go) also takes one pour a player every 2 s.",
+   "why": "#1053 restores Glitch's one world chain (groups/portal.js), with two differences: the pour shows its door and takes its pour at once and the server's word settles or undoes it (Austin's pattern for shared acts; Glitch waited for the server); and when a player enters a door only they see it open (Glitch broadcast the door's opening and closing to the street). The realtime server (groddle-afternoon-server portals.go) also takes one pour a player every 2 s. Since I273 (2026-12-07) a door on a street still being built stays out of the chain as Glitch's initPortal did (no longer a difference).",
    "rows": [],
    "ruling": "Austin 2026-12-06/07, approved in lane picks"
   },

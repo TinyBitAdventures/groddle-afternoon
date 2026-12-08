@@ -29,7 +29,7 @@ import { ONSCREEN_SPRITES } from '../public/js/sprite-onscreen.js?v=cdeffc77';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=022dcf03';
 import { NPC_GLITCH_SHEETS } from '../public/js/npc-glitch-sheets.js?v=1163dc99';
 import { POTION_ART } from '../public/js/potion-art.js?v=9d731b38';
-import { PORTAL_SHEET } from '../public/js/door-drink.js?v=b07ef345';
+import { PORTAL_SHEET } from '../public/js/door-drink.js?v=3e487ea2';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 

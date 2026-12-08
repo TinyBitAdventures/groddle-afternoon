@@ -2262,6 +2262,17 @@
    "public/assets/content/street-jobs.json classes job_street_ph4_01b r414 plop"
   ]
  },
+ "portal": {
+  "lines": [
+   "Enter it to step out at the door it links with: the newest door leads to the door poured before it, and the older doors lead to the newest. A door with nowhere to go yet says so."
+  ],
+  "evidence": [
+   "public/js/door-drink.js:252-255 canEnter: a door with a target lets you through; none: \"This portal's destination has yet to be created.\"",
+   "public/js/features/door-drink-feature.js:355-385 travel and enterDoor: the door opens and takes you to its target",
+   "public/js/features/door-drink-feature.js:574-578 verbsFor: Enter, \"Enter the portal\"",
+   "public/js/door-drink.js:196-237 addPortal: the new door targets the previous active door, every older door the new one"
+  ]
+ },
  "potion_amorous_philtre": {
   "lines": [
    "Quaff it for Feeling Called Love: 10% of your max mood at once and a heart over you for 60 seconds.",
@@ -2337,11 +2348,13 @@
  },
  "potion_chris": {
   "lines": [
-   "Pour it to open a Hyperspacetime Portal Door where you stand: each new door links both ways with the one you poured before it, so you can Enter one and come out at the other.",
+   "Pour it to open a Hyperspacetime Portal Door where you stand: each new door links both ways with the last door poured before it (online anyone's, solo your own), so you can Enter one and come out at the other. A door poured on a street still being built never links.",
    "Each bottle holds 3 pours. It will not pour in homes, instances or Hell."
   ],
   "evidence": [
    "public/js/door-drink.js:1-27 header: potion_chris pour creates a portal; solo chain pairs each new door with the previous one, two ways",
+   "public/js/door-drink.js:29-33 online the chain is the world's (#1053): a new door links with the last door anyone poured",
+   "public/js/door-drink.js:196-212 I273: a door poured on a street still being built stands outside the chain",
    "public/js/door-drink.js:30-56 DOOR_DRINK, DOOR_DRINK_USES 3, 'Open a door to adventure', PORTAL_LABEL",
    "public/js/door-drink.js:99-104 canPour refuses inHome, inInstance, inHell",
    "public/js/features/door-drink-feature.js:236 onPourComplete -> create_portal; index.js:110 feature registered"

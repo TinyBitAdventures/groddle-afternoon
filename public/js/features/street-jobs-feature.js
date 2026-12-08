@@ -3992,6 +3992,17 @@ export const streetJobsFeature = {
   },
 
   /**
+   * I273: is this street still being built for the whole world (Glitch's jobs_is_street_locked,
+   * locations/inc_jobs.js 723-735: a street project not done)? Your own kept roads do not count. A
+   * Door Drink's door poured on one stays outside the portal chain (door-drink-feature completePour).
+   * True or null (no opinion, R58).
+   */
+  streetLocked(tsid) {
+    if (!catalog || !tsid || waitingWorld()) return null;
+    return closedStreets(state, catalog, { ...opts(), mine: false }).includes(String(tsid).replace(/^L/, 'G')) || null;
+  },
+
+  /**
    * Gap 3: the spirit's talk to while it has a project (street_spirit.js talk_to 279-315: its
    * tooltip, and offerJobs first). Its place in the menu stays after Browse goods (and reminisce),
    * as the source's sort_on 53 follows buy/sell 52 and reminisce 51.

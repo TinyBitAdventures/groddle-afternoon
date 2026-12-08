@@ -1302,9 +1302,9 @@
     "register": "G195"
   },
   "item:portal": {
-    "status": "unbuilt_original",
-    "reason": "Hyperspacetime Portal Door: none of the 2,846 archived street files places one and no GSJS code creates one (only catalog.js lists it). The auto match was the party teleporter's 'portal' phase name in party-spaces-feature.js, a different thing (G147)",
-    "register": "G147"
+    "status": "source",
+    "reason": "Hyperspacetime Portal Door: poured from a Door Drink (potion_chris.js onPour 531-536 -> groups/portal.js create_portal 8-16, set_active_portal 48-84), all doors in one chain; built G123 (js/door-drink.js, features/door-drink-feature.js), shared online since v0.97.0 (#1053). G147's 'no GSJS code creates one' missed the portal group (#1082)",
+    "register": "G123"
   },
   "location:LDOG1ST9G1E2EV5": {
     "status": "unbuilt_original",
