@@ -39,7 +39,6 @@ import { createMinnAccountCore } from '../minn-account-core.js?v=a0910610';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=683e1475';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
 import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=b405ffe7';
-import { PICTURE_TEXT, REPORT_PICTURES, convertPicture, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=7bb96752';
 import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=9e557d33';
 
 const doc = globalThis.document;
@@ -376,6 +375,8 @@ async function loadReports() {
   write.addEventListener('click', () => newReport());
   panelHead(panel, REPORT_TEXT.sheet, { action: write });
   loadingLine(panel);
+  // The photo tools come with the list, so a form's Add photos is ready when it shows.
+  loadPictures().catch(() => { /* a picker asks again */ });
   let answer;
   try {
     answer = await reports.list();
@@ -521,7 +522,7 @@ function drawThread(answer, status = '') {
         // A refused picture never costs the words.
         if (!url || !pictureRefused(err)) throw err;
         answer = await reports.reply(t.id, text, null);
-        words = urls.length > 1 ? PICTURE_TEXT.replyWithout : REPORT_TEXT.replySentNoPicture;
+        words = urls.length > 1 ? pics.PICTURE_TEXT.replyWithout : REPORT_TEXT.replySentNoPicture;
       }
       drawThread(answer, words);
     } catch (err) {
@@ -599,6 +600,14 @@ function linkMessages(list, bodies) {
 /** The pictures over the page (js/ui/picture-lightbox.js, plain DOM), loaded at the first tap on a picture. */
 let lightboxModule = null;
 const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=a00f2a93').catch((err) => { lightboxModule = null; throw err; }));
+/**
+ * The photo tools (js/report-pictures.js: any picture read into the report's JPEG, the tray's words), loaded when
+ * the Reports panel opens or a form's picker is made, not with the page (tests/phone-companion.test.js budget).
+ * `pics` is the module once here: every use of it comes after a photo was taken, so after the load.
+ */
+let picsModule = null;
+let pics = null;
+const loadPictures = () => (picsModule ||= import('../report-pictures.js?v=7bb96752').then((m) => (pics = m)).catch((err) => { picsModule = null; throw err; }));
 /** G808: the rings module, loaded with the lightbox at the first tap on a photo about to go. */
 let marksModule = null;
 const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=302ad013').catch((err) => { marksModule = null; throw err; }));
@@ -629,7 +638,10 @@ function photoPicker(id, msg) {
   let photos = [];
   let reading = 0;
   let job = Promise.resolve();
-  const pick = el('input', { type: 'file', id, accept: REPORT_PICTURES.accept, multiple: true, class: 'pc-file' });
+  const pick = el('input', { type: 'file', id, multiple: true, class: 'pc-file' });
+  const accept = (m) => { pick.accept = m.REPORT_PICTURES.accept; };
+  if (pics) accept(pics);
+  else loadPictures().then(accept).catch(() => { /* the change below asks again */ });
   const pickLabel = el('label', { for: id, class: 'pc-button pc-button-quiet' }, T.photo);
   const preview = el('ul', { class: 'pc-photo-preview', hidden: true, 'aria-label': REPORT_TEXT.trayLabel, 'data-phone-photo-preview': '' });
   // G808: each photo's rings (js/ui/picture-marks.js createMarkBook), made at the first open.
@@ -639,11 +651,15 @@ function photoPicker(id, msg) {
     markTag = MARK_TEXT.tag;
     book ||= createMarkBook({ onChange: () => drawPreview() });
   });
-  const gallery = () => photos.map((p, i) => ({ src: p.url, width: p.width, height: p.height, alt: PICTURE_TEXT.thumbAlt(i + 1), mark: book ? book.holder(p) : null }));
+  const gallery = () => photos.map((p, i) => ({ src: p.url, width: p.width, height: p.height, alt: pics.PICTURE_TEXT.thumbAlt(i + 1), mark: book ? book.holder(p) : null }));
   pick.addEventListener('change', () => {
     const files = Array.from(pick.files || []);
     pick.value = '';
     if (!files.length) return;
+    loadPictures().then(() => takePhotos(files)).catch(() => { msg.textContent = T.failed; });
+  });
+  function takePhotos(files) {
+    const { PICTURE_TEXT, REPORT_PICTURES, convertPicture, refusalWords: pictureRefusal, roomFor, takeForRoom } = pics;
     const { take, over } = takeForRoom(files, roomFor(photos.length + reading));
     const notes = over ? [take.length ? PICTURE_TEXT.leftOut(over) : PICTURE_TEXT.full] : [];
     reading += take.length;
@@ -662,8 +678,10 @@ function photoPicker(id, msg) {
       }
       msg.textContent = notes.join(' ');
     }).catch(() => {});
-  });
+  }
   function drawPreview() {
+    if (!pics) return;
+    const { PICTURE_TEXT, REPORT_PICTURES } = pics;
     const full = photos.length + reading >= REPORT_PICTURES.max;
     preview.hidden = photos.length === 0;
     pickLabel.textContent = photos.length ? T.photoMore : T.photo;
@@ -698,10 +716,10 @@ function photoPicker(id, msg) {
 }
 
 /** 2026-12-07: the words when a long send went with only some of its pictures, else ''. */
-const going = (msg) => (n, of) => { msg.textContent = PICTURE_TEXT.sending(n, of); };
+const going = (msg) => (n, of) => { msg.textContent = pics.PICTURE_TEXT.sending(n, of); };
 function partWords(a, of) {
   const left = a?.picturesLeft?.length || 0;
-  return left ? `${PICTURE_TEXT.someLeft(of - left, of)} ${a.pictureError?.data?.message || ''}`.trim() : '';
+  return left ? `${pics.PICTURE_TEXT.someLeft(of - left, of)} ${a.pictureError?.data?.message || ''}`.trim() : '';
 }
 
 function newReport() {
@@ -737,7 +755,7 @@ function newReport() {
       if (photo && pictureRefused(err)) {
         try {
           sent = await reports.create(text, context, null);
-          words = urls.length > 1 ? PICTURE_TEXT.sentWithout : REPORT_TEXT.sentNoPicture;
+          words = urls.length > 1 ? pics.PICTURE_TEXT.sentWithout : REPORT_TEXT.sentNoPicture;
         } catch (again) {
           msg.textContent = refusalWords(again);
           send.disabled = false;

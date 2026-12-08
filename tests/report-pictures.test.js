@@ -519,7 +519,10 @@ describe('styles and the phone page', () => {
 
   it('the phone page takes several photos, reads each into the report\'s JPEG and opens them over the page', () => {
     const c = read('public/js/phone/companion.js');
-    assert.match(c, /type: 'file', id, accept: REPORT_PICTURES\.accept, multiple: true/);
+    // The photo tools load with the Reports panel, not the page (phone-companion.test.js budget): accept is set then.
+    assert.match(c, /type: 'file', id, multiple: true/);
+    assert.match(c, /pick\.accept = m\.REPORT_PICTURES\.accept/);
+    assert.match(c, /import\('\.\.\/report-pictures\.js\?v=[0-9a-f]+'\)/);
     assert.match(c, /const p = await convertPicture\(file, \{ doc \}\);/);
     assert.match(c, /takeForRoom\(files, roomFor\(photos\.length \+ reading\)\)/);
     assert.match(c, /'data-phone-photo-remove': ''/);
