@@ -20,9 +20,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GIFT_BOX, GIFT_WRAPPED, boxStack, stackBox } from '../public/js/gifts.js?v=0a0f1588';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=8ac2fa9b';
-import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=633d489e';
+import { GIFT_BOX, GIFT_WRAPPED, boxStack, giftTag, stackBox } from '../public/js/gifts.js?v=e35a82d1';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=5a6f12cd';
+import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=7a9a39a1';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
@@ -147,9 +147,15 @@ describe('#1073: the site counts a wrapped box on the ground as the box and what
     const code = `foreach (['Economy', 'LedgerMath'] as $c) require ${JSON.stringify(SITE_DIR)} . "/src/$c.php"; use Groddle\\Minn\\{Economy, LedgerMath};
       $e = Economy::shared();
       echo json_encode(array_map(fn ($x) => LedgerMath::holdings($x, $e)['items'], json_decode($argv[1], true)));`;
-    const out = JSON.parse(execFileSync(PHP, ['-r', code, JSON.stringify([inPack, onGround, inMovingBox])]).toString());
+    // #1094: packed or set down by its id only (out of a cabinet), the box stays in the slice and counts once.
+    const idOnly = { classTsid: GIFT_WRAPPED, count: 1, tags: [giftTag(BOX)] };
+    const idInMovingBox = { playerState: JSON.stringify({ inventory: {}, systems: { features: { gifts: { boxes: [BOX] }, 'moving-box': { boxes: [{ items: [idOnly] }] } } } }) };
+    const idOnGround = { playerState: state([BOX]), droppedItems: JSON.stringify({ streets: { LIF101: [{ id: 'world-item-2', ...idOnly, x: 1, y: 2 }] } }) };
+    const out = JSON.parse(execFileSync(PHP, ['-r', code, JSON.stringify([inPack, onGround, inMovingBox, idInMovingBox, idOnGround])]).toString());
     assert.ok(out[0].bag_gift_box === 1 && out[0].cherry === 3, JSON.stringify(out[0]));
     assert.deepEqual(out[1], out[0], 'on the ground');
     assert.deepEqual(out[2], out[0], 'in a Moving Box');
+    assert.deepEqual(out[3], out[0], 'in a Moving Box by its id only');
+    assert.deepEqual(out[4], out[0], 'on the ground by its id only');
   });
 });

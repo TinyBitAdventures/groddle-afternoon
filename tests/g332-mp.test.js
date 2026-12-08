@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import {
   BOX_SLOTS,
   GIFT_BOX,
+  BOX_KEEP,
   GIFT_TEXT,
   GIFT_WRAPPED,
   boxReason,
@@ -28,8 +29,8 @@ import {
   unwrapGrowl,
   unwrapPack,
   wrapBox,
-} from '../public/js/gifts.js?v=0a0f1588';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=8ac2fa9b';
+} from '../public/js/gifts.js?v=e35a82d1';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=5a6f12cd';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -128,6 +129,10 @@ describe('the Gift Box (bag_gift_box.js, bag_gift_box_wrapped.js)', () => {
     assert.equal(wrapBox(slice, [{ c: 'cherry', n: 1 }, { c: 'apple', n: 1 }, { c: 'plank', n: 1 }, { c: 'grain', n: 1 }], have(inv), TABLE).error, GIFT_TEXT.boxFull);
     assert.equal(wrapBox(slice, [{ c: 'element_red', n: 1 }], have(inv), TABLE).ok, false);
     assert.equal(wrapBox(slice, [{ c: 'cherry', n: 11 }], have(inv), TABLE).ok, false, 'no more than the pack holds');
+    // #1094: a full slice refuses the wrap, never drops its oldest box.
+    const full = { boxes: Array.from({ length: BOX_KEEP }, (_, i) => ({ id: `w${i + 1}`, items: [{ c: 'cherry', n: 1 }], at: 1 })), next: BOX_KEEP + 1 };
+    assert.equal(wrapBox(full, [{ c: 'cherry', n: 1 }], have(inv), TABLE).error, GIFT_TEXT.tooMany);
+    assert.equal(normalizeGiftsSlice(full).boxes.length, BOX_KEEP, 'a full slice keeps every box');
     assert.equal(wrapBox(slice, [{ c: 'cherry', n: 1 }], have({ cherry: 1 }), TABLE).ok, false, 'needs the box');
     assert.notEqual(boxReason('bag_generic', TABLE), '');
     assert.notEqual(boxReason('furniture_chair', TABLE), '');

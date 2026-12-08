@@ -60,8 +60,11 @@ export function withGiftBox(profile) {
   };
 }
 
-/** Wrapped boxes the slice keeps (LedgerGift::BOX_KEEP). */
-export const BOX_KEEP = 40;
+/**
+ * Wrapped boxes the slice keeps (LedgerGift::BOX_KEEP). Past it a wrap is refused, never the oldest
+ * box dropped (#1094); a box received past it is the only trim, far past what anyone carries.
+ */
+export const BOX_KEEP = 400;
 /** bag_gift_box.js modal_callback 677-678: the box and three more. */
 export const RECYCLE_PAPER = 4;
 
@@ -79,6 +82,7 @@ export const GIFT_TEXT = Object.freeze({
   wrapTip: 'Wrap this Gift Box', // bag_gift_box.js:263
   wrapped: 'With the speed and vigor of the Glitchmas Yeti, you wrap the Gift Box into a nice little package.', // :295
   wrapEmpty: 'Put something in the Gift Box first.', // ours
+  tooMany: 'You have too many wrapped Gift Boxes. Give or unwrap some first.', // ours (BOX_KEEP)
   boxFull: 'A Gift Box holds three stacks.', // ours (capacity 3)
   unwrap: 'Unwrap',
   unwrapTip: 'Unwrap this Gift Box', // bag_gift_box_wrapped.js:428
@@ -183,6 +187,7 @@ export function normalizeGiftsSlice(seed) {
  */
 export function wrapBox(slice, picks, have, table, tagsOf = () => []) {
   if (have(GIFT_BOX) < 1) return { ok: false, error: 'You need a Wrappable Gift Box.' };
+  if ((slice?.boxes?.length || 0) >= BOX_KEEP) return { ok: false, error: GIFT_TEXT.tooMany };
   const items = [];
   for (const raw of Array.isArray(picks) ? picks : []) {
     const it = cleanItem(raw);
