@@ -18,7 +18,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GENTLE_ISLAND, GENTLE_ISLAND_TSIDS, exitBoxAction, islandHomeReturn, tutorialHoldLine } from '../public/js/newxp.js?v=c7a3ff73';
-import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=33684a82';
+import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=547b4ce1';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BASEMENT = 'GDONEDVHC4030KF';

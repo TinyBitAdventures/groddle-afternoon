@@ -128,7 +128,7 @@ import {
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=01046a61';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=656c5dae';
 import * as kit from '../quest-rooms/kit.js?v=2baee8ac';
-import { locationEventsApi } from './location-events-feature.js?v=e66fd4b2';
+import { locationEventsApi } from './location-events-feature.js?v=5ddd1f72';
 import {
   acceptOffer,
   ensureQuestOfferState,

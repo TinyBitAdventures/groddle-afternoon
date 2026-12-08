@@ -15,11 +15,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=19e79644';
-import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=7bb96752';
-import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=b405ffe7';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=c448ffb2';
-import { hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=d115eeb9';
+import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=f4081356';
+import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=fc9e6aee';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=5bab120d';
+import { hotkeySections } from '../public/js/client-hotkeys.js?v=6f6d0c45';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
