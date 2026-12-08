@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.100.0",
+      "date": "2026-12-08",
+      "lines": [
+        "Group Halls are here: claim a hall for your group, build it together, then meet in its own room and street.",
+        "Each hall has a shrine to the group's Giant, a shared bank and hopper, a crest, and a weekly Giant's Request.",
+        "Isalan Interval Quarter has a new 1200 block with seven more lots.",
+        "Fish tanks, firefly jars and 22 more furniture styles move as in Glitch, and all 33 lamps glow when placed.",
+        "Climb onto a one-floor house's roof through its hatch, and water a neighbour's wet garden plot again."
+      ]
+    },
+    {
       "version": "v0.99.0",
       "date": "2026-12-08",
       "lines": [

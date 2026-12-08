@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.100.0",
+      "date": "2026-12-08",
+      "lines": [
+        "Group Halls are here: claim a hall for your group, build it together, then meet in its own room and street.",
+        "Each hall has a shrine to the group's Giant, a shared bank and hopper, a crest, and a weekly Giant's Request.",
+        "Isalan Interval Quarter has a new 1200 block with seven more lots.",
+        "Fish tanks, firefly jars and 22 more furniture styles move as in Glitch, and all 33 lamps glow when placed.",
+        "Climb onto a one-floor house's roof through its hatch, and water a neighbour's wet garden plot again."
+      ]
+    },
+    {
       "version": "v0.99.0",
       "date": "2026-12-08",
       "lines": [
@@ -199,17 +210,6 @@
         "Waterfall Hollow can't trap you past the Conch, and Piggies stay inside a Magic Pig Stick's range.",
         "Tabletop decorations and lamps sit on the hearth, and on a phone wallpapering leaves no blank wall.",
         "A bigger loading card on wide screens, and the spindle says what it spun."
-      ]
-    },
-    {
-      "version": "v0.83.0",
-      "date": "2026-11-29",
-      "lines": [
-        "Bags pack tightly now, gaps closing up at the end; Fixed slots is in Settings, beside a new Zoom keys switch.",
-        "Claimed Quarter lots show the owner's house again, with a plain look to choose and a name on a mailbox.",
-        "56 free apartments to claim in Sabudana Drama Towers and Gregarious Towers.",
-        "Streets with lost art no longer show green boxes (The Greedy Street Spirit and four others).",
-        "Machine Stands place again, Pit Stop completes at the fold, and eight fixes from your latest reports."
       ]
     }
   ]

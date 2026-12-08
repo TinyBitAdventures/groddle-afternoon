@@ -2526,9 +2526,9 @@
       "landing/phone-menu.webp": "acea3b23",
       "landing/phone-side.webp": "156a32b2",
       "landing/phone-street.webp": "6291b652",
-      "play/whats-new-all.json": "d48629f8",
-      "play/whats-new.json": "89491ad0",
-      "restoration/gaps.json": "8d881811",
+      "play/whats-new-all.json": "488e462e",
+      "play/whats-new.json": "2ea9c9bc",
+      "restoration/gaps.json": "b7b07821",
       "restoration/made.json": "0e6de8df",
     },
   };
