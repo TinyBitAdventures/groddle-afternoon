@@ -46,7 +46,7 @@ import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEco
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=cc8566d2';
 import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=f53010fb';
 import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=00343160';
-import { hallDemo, hallDemoClient, hallDemoLevel, hallLive } from '../hall-demo.js?v=82a7a285';
+import { hallDemo, hallDemoClient, hallDemoLevel, hallLive } from '../hall-demo.js?v=e841cd47';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 

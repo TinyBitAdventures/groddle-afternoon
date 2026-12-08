@@ -414,6 +414,12 @@ export function cssLengthPx(value, remPx = 16) {
   return m[2] === 'rem' ? n * (Number(remPx) || 16) : n;
 }
 
+/** Stage 3 (features/hall-extras-feature.js): a chat's own circle (a group's crest), or null for the initial. */
+let chatAvatarHook = null;
+export function setChatAvatarHook(fn) {
+  chatAvatarHook = typeof fn === 'function' ? fn : null;
+}
+
 export function mountSocialDrawer({
   root,
   dock,
@@ -911,6 +917,8 @@ export function mountSocialDrawer({
 
   /** A conversation's round avatar: its letter (or the one it was given) in its colour. */
   function chatAvatar(t, cls = 'social-chat-av') {
+    const own = chatAvatarHook?.(t, cls);
+    if (own) return own;
     const a = avatarOf(t.label);
     return el('span', { class: `social-av ${cls}`, 'data-hue': String(a.hue), 'aria-hidden': 'true' }, t.initial || a.initial);
   }

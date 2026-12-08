@@ -75,11 +75,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=afc8e3fb';
+} from '../group-hall-social.js?v=3a237db6';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=cc8566d2';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=82a7a285';
-import { hallRoomScene } from './homes-feature.js?v=0f0707d3';
-import { enterHall } from './group-hall-street-feature.js?v=633e818a';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=e841cd47';
+import { hallRoomScene } from './homes-feature.js?v=446cd056';
+import { enterHall } from './group-hall-street-feature.js?v=7c7c1566';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -503,6 +503,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     exit: engine.register?.({ classId: CLASS_EXIT, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.leave, subtitle: HALL_TEXT.leaveTip, sprite: exit, state: { job: room.job } }),
     cabinet: spawnCabinet(engine, built.groundY),
   };
+  // Stage 3 (features/hall-extras-feature.js): the group's vault.
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, groundY: built.groundY, doorX: built.doorX }, engine);
   room.pieces = spots?.pieces || [];
   renderBar(engine);
 }
@@ -1337,6 +1339,12 @@ export const groupHallSocialFeature = {
   },
 
   /** Menu > Groups: an officer's chip, who decorates, and what you may change about them (features/groups-feature.js). */
+  /** Stage 3 (features/hall-extras-feature.js): the lot's shop box `uid` and its group, or null. */
+  hallShopBox(uid) {
+    const box = shopBox(uid);
+    return box && shop ? { box, group: shop.group, job: shop.job } : null;
+  },
+
   groupPersonExtras({ group, person, me, changed } = {}, engine) {
     if (!mp(engine) || typeof document === 'undefined' || !group || !person) return null;
     const out = [];

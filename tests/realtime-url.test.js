@@ -11,7 +11,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { socketUrl } from '../public/js/realtime-client.js?v=e0185e1f';
+import { socketUrl } from '../public/js/realtime-client.js?v=ac1fd3cb';
 import { PHP } from './php.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

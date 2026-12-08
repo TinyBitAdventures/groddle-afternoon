@@ -1109,6 +1109,9 @@ function createSession(engine, client) {
 
   /** A group's picture: its initial on a tile in the hue its name gives (the drawer's head colours). */
   function tile(g) {
+    // Stage 3 (features/hall-extras-feature.js): the group's crest, when it has one.
+    const crest = engine.query?.('groupPic', g, engine);
+    if (crest) return crest;
     const a = avatarOf(g.name);
     return el('span', { class: 'sw-tile social-av', 'data-hue': String(a.hue), 'aria-hidden': 'true' }, a.initial);
   }
@@ -1200,7 +1203,10 @@ function createSession(engine, client) {
     const box = el('div', { class: 'sw-expand grp-people', 'data-group-expand': String(g.id) });
     if (people.has(g.id)) {
       const who = people.get(g.id);
-      box.append(el('p', {}, `${who.length} ${who.length === 1 ? 'member' : 'members'}.`));
+      const count = el('p', {}, `${who.length} ${who.length === 1 ? 'member' : 'members'}.`);
+      const crest = engine.query?.('groupPic', g, engine);
+      if (crest) count.prepend(crest, document.createTextNode(' '));
+      box.append(count);
       const chips = el('div', { class: 'sw-who' });
       for (const p of who) {
         const c = el('span', { class: 'sw-pchip' }, p.name);
@@ -1255,7 +1261,9 @@ function createSession(engine, client) {
       button('Invite', { 'data-group-invite': id }, () => toggleInvite(g), { sec: true }),
       pw.moreButton(g.name, items, { attrs: { class: 'sw-more grp-act', 'data-group-more': id } }),
     ];
-    return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [editing?.id === g.id ? editForm(g) : null, expandFor(g)] });
+    // Stage 3: the bank's balance, the crest and the ways into the bank, hopper, crest and ID card.
+    const extras = engine.query?.('groupExtrasSection', { group: g, rerender: render }, engine) || null;
+    return groupRow(g, actions, { chips: [swChip(g.mode === 'private' ? GROUP_TEXT.private : GROUP_TEXT.public)], extra: [editing?.id === g.id ? editForm(g) : null, extras, expandFor(g)] });
   }
 
   function render() {

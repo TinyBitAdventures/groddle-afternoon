@@ -203,7 +203,8 @@ export function normalizeBox(b) {
   const price = Math.max(0, Math.floor(Number(b?.price) || 0));
   const id = Math.floor(Number(b?.stocker?.id) || 0);
   const stocker = id > 0 ? { id, name: String(b?.stocker?.name || '').slice(0, 40) } : null;
-  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true };
+  // Stage 3 (js/hall-extras.js): where the box's takings go, its stocker's choice.
+  return { uid, cls, stock, price, selling: Boolean(cls && stock > 0 && price > 0), income: Math.max(0, Math.floor(Number(b?.income) || 0)), stocker, mine: b?.mine === true, pays: b?.pays === 'bank' ? 'bank' : 'stocker' };
 }
 
 /**

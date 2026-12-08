@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=eba54800';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c819b423';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=4f370070';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -828,7 +828,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=f3a78d1a';
 import { tripStartSpot } from './js/trip-save.js?v=40f51ca3';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=f53010fb';
-import { hallDemo } from './js/hall-demo.js?v=82a7a285';
+import { hallDemo } from './js/hall-demo.js?v=e841cd47';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -1236,7 +1236,7 @@ import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
 import { mountNotifyView } from './js/notify-view.js?v=8f5ead33';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=b4ac1069';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=e974d4e5';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=f245d279';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
@@ -1259,7 +1259,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=7a352bc8';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=9360e2a2';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -41161,6 +41161,8 @@ async function main() {
   packRow.install();
   installPhoneLayout();
   installInterfaceSettings({ engine, avatarPortrait: ownerPortraitUrl, settings: topBar?.settings || null });
+  // Lane hallident: a group ID card's picture (features/hall-extras-feature.js).
+  engine.avatarPortrait = ownerPortraitUrl;
   // #745: the Menu's What's new row and its window, which opens only when asked (also from the loading card).
   installWhatsNewWindow();
   document.querySelector('.top-actions')?.addEventListener('click', () => {

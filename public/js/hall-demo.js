@@ -19,6 +19,9 @@
  *   (the hall street at the Bookcase and charter wall). A build stage always starts at the lot.
  * - &hallrole=admin (default: the founder) | officer | member | visitor (not in the group: an open house
  *   on, the way anyone sees the hall then).
+ * - Stage 3 (lane hallident, js/hall-extras-demo.js): ?halldemo=bank (the hall room, by the vault) |
+ *   pool (the machine room, by the hopper) | crest (the lot, the crest on the sign and its picker): the
+ *   hall built, stage 3 on; &hallstart= still moves you.
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
@@ -27,6 +30,8 @@ export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
 export const HALL_DEMO_STAGES = Object.freeze(['built', 'build', 'garden', 'clubhouse', 'mining', 'mansion']);
 export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room', 'library']);
+/** Stage 3's demo states (lane hallident) and where each starts. */
+export const HALL_DEMO_EXTRAS = Object.freeze({ bank: 'room', pool: 'machine', crest: 'lot' });
 
 /** Where each start puts you (screen px on the street, as streetdemo's streetx/streety). */
 const STARTS = Object.freeze({
@@ -49,11 +54,13 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
     return null;
   }
   if (!q.has('halldemo')) return null;
+  // Stage 3: a demo state of its own, or &hallextras=1 with any other stage ('on').
+  const extras = Object.hasOwn(HALL_DEMO_EXTRAS, String(q.get('halldemo') || '')) ? String(q.get('halldemo')) : q.get('hallextras') === '1' ? 'on' : '';
   const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
-  const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, 'lot');
+  const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, HALL_DEMO_EXTRAS[extras] || 'lot');
   const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'visitor'], 'admin');
   const visitor = asked === 'visitor';
-  return Object.freeze({ stage, start, role: visitor ? 'member' : asked, visitor, open: visitor || q.get('hallopen') === '1', at: STARTS[start] });
+  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: visitor || q.get('hallopen') === '1', at: STARTS[start] });
 }
 
 let config = hallDemoFrom();
@@ -111,7 +118,7 @@ function freshWorld() {
     boxes: [
       { uid: 1, class: 'cherry', stock: 40, price: 4, income: 0, stocker: PEOPLE[2] },
       { uid: 2, class: 'plank', stock: 12, price: 25, income: 75, stocker: ME },
-      { uid: 3, class: 'beryl', stock: 6, price: 40, income: 0, stocker: PEOPLE[1] },
+      { uid: 3, class: 'beryl', stock: 6, price: 40, income: 0, stocker: PEOPLE[1], pays: 'bank' },
       { uid: 4, class: '', stock: 0, price: 0, income: 0, stocker: null },
     ],
     members: PEOPLE.map((p) => ({ ...p, role: p.id === 1 ? role : p.id === 2 ? (role === 'admin' ? 'officer' : 'admin') : 'member', decorate: p.id === 3 })),
@@ -142,7 +149,7 @@ export function hallDemoOpen() {
 
 function boxJson(b) {
   const mine = b.stocker?.id === ME.id;
-  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}) };
+  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}), ...(config?.extras ? { pays: b.pays === 'bank' ? 'bank' : 'stocker' } : {}) };
 }
 
 function hallAnswer() {
@@ -251,6 +258,13 @@ export function hallDemoSite() {
       if (typeof body?.decorate === 'boolean') m.decorate = body.decorate;
       return { member: { ...m } };
     },
+    /** Stage 3 (hall-extras.js): where this box's takings go, its stocker's choice. */
+    async pays(_gid, uid, to) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
+      b.pays = to === 'bank' ? 'bank' : 'stocker';
+      return { uid: b.uid, pays: b.pays };
+    },
     async upgrade(_gid, key) {
       if (!lead()) throw refuse("Only the group's founder and officers start the hall's projects.");
       W().started[key] = true;
@@ -273,6 +287,12 @@ export function hallDemoStart(key) {
 
 let client = null;
 
+/** Stage 3 (js/hall-extras-demo.js): where a sale from a box paying the bank goes. */
+let takings = null;
+export function setHallDemoTakings(fn) {
+  takings = typeof fn === 'function' ? fn : null;
+}
+
 /** A realtime client stand-in: always online, answering the hall's own frames. */
 export function hallDemoClient() {
   if (!config) return null;
@@ -287,7 +307,7 @@ export function hallDemoClient() {
   client = {
     demo: true,
     state: 'online',
-    me: { ...ME, halls: true },
+    me: { ...ME, halls: true, hallExtras: Boolean(config?.extras) },
     street: '',
     wanted: '',
     on(evt, fn) {
@@ -315,7 +335,8 @@ export function hallDemoClient() {
         const n = Math.max(1, Math.floor(Number(body.count) || 0));
         if (!b || !b.class || b.stock < n) return later('msg:hall_sdb_bought', { op: body.op, status: 'refused', why: 'stock', text: 'That box is empty.' });
         b.stock -= n;
-        b.income += n * b.price;
+        if (b.pays === 'bank' && config?.extras && takings) takings(b, n * b.price, `${n} ${b.class}`);
+        else b.income += n * b.price;
         return later('msg:hall_sdb_bought', { op: body.op, status: 'settled', uid: b.uid, class: b.class, n, total: n * b.price, stock: b.stock });
       }
       return undefined;

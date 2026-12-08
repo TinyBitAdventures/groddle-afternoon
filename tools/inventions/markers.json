@@ -721,6 +721,7 @@
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
+    "ours: Lane hallident (ours): a group's bank and vault, the hall's shared": "group-hall-bank",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
@@ -1154,6 +1155,17 @@
   "public/js/hall-demo.js": {
     "stand-in: * online code against the stand-ins (hallLive, hallClient, hallSite). Nothing here": "group-hall-solo-demo",
     "stand-in: A realtime client stand-in: always online, answering the hall's own frames.": "group-hall-solo-demo"
+  },
+  "public/js/hall-extras-demo.js": {
+    "stand-in: stage 3 (lane hallident): js/hall-demo.js's stand-in for the site, for the": "group-hall-bank"
+  },
+  "public/js/hall-extras.js": {
+    "invented: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
+    "ours: * - The crest and the ID card are ours (flask's idea). The shields and symbols here are": "group-hall-bank",
+    "ours: * - The hopper is ours (Friendly's idea): Glitch's machines made for": "group-hall-bank",
+    "ours: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
+    "ours: member reads and the shop paying into it are ours.": "group-hall-bank",
+    "ours: outlines in a 100 x 120 box (placeholders, ours; the site's HallExtras::SHAPES).": "group-hall-bank"
   },
   "public/js/halls-mp.js": {
     "ours: * players meet there. Ours: a line when every bureaucrat is busy (the": "ours-halls",

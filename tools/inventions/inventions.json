@@ -12051,6 +12051,90 @@
    "why": "The solo preview (&qa=birthday) shows four named stand-in avatars and the honoree so the room can be judged alone; never online or in a server's event, where only real players appear (tests/birthday-party-mp.test.js).",
    "ruling": "Austin 2026-12-07 (bdayparty lane): asked for a birthday party room an administrator runs for a player, then: capture every player online and anyone who signs in (not the tutorial), leave any time with no way back, everyone returned at the end; then 10 minutes by default with 5, 15 or 30 from the console; then 'In the real event I'd like just people'",
    "rows": []
+  },
+  {
+   "id": "group-hall-bank",
+   "title": "A group's bank: members put in their own currants; the founder and officers take out with a reason every member reads in the bank's ledger; a members' shop box may pay its takings into it (its stocker's choice, to the stocker by default); a vault in the hall room",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/hall-extras.js",
+     "symbol": "mayWithdraw"
+    },
+    {
+     "file": "public/js/features/hall-extras-feature.js",
+     "symbol": "bankNodes"
+    },
+    {
+     "file": "public/js/hall-extras-demo.js",
+     "symbol": "hallExtrasDemoSite"
+    }
+   ],
+   "why": "Glitch had an organization balance (GameServerJS groups/organization.js 40-110: get_balance, make_deposit, make_withdrawal, a transaction_history of who, when and how much) but no group bank. Who may withdraw, the reason, the ledger every member reads, the refusal past the balance (Glitch clamped), the shop paying in and the vault are ours (compostghost's idea, the halls plan page).",
+   "rows": [
+    "G331"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-08: stage 3 (lane hallident): build it behind its own switch, off by default, in development with previews"
+   ]
+  },
+  {
+   "id": "group-hall-hopper",
+   "title": "The hall machine room's shared hopper: members put in recipe inputs and Fuel Cells, any member with the skill runs a machine from it at once, and what it makes is shared by the currant value each member's things gave the batch (whole items, largest remainder, by mail), or goes into the group cabinet as a lead chooses",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/hall-extras.js",
+     "symbol": "splitByWeight"
+    },
+    {
+     "file": "public/js/hall-extras.js",
+     "symbol": "POOL_RULE"
+    },
+    {
+     "file": "public/js/features/hall-extras-feature.js",
+     "symbol": "hopperNodes"
+    }
+   ],
+   "why": "Glitch's machines made for one player at a time (inc_making.js); a pool shared between players is ours (Friendly's idea, register I346).",
+   "rows": [
+    "G331"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-08: stage 3 (lane hallident): build it behind its own switch, off by default, in development with previews"
+   ]
+  },
+  {
+   "id": "group-crest",
+   "title": "A group's crest (a shield shape, a Giant's symbol and two colours from one palette) on the hall's sign, the Groups window's rows and members, and group chats; and a member's group ID card (picture, group, title, member since)",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/hall-extras.js",
+     "symbol": "crestSvg"
+    },
+    {
+     "file": "public/js/hall-extras.js",
+     "symbol": "CREST_SHAPE_PATHS"
+    },
+    {
+     "file": "public/js/features/hall-extras-feature.js",
+     "symbol": "cardNodes"
+    }
+   ],
+   "why": "Glitch's groups had no emblem or card (flask's idea). The shields are placeholder outlines and the symbols Tiny Speck's CC0 Giant shrine vectors until Grok Bot's job 14 (research/art-briefs/hall-identity-2026-12-08); no mascot.",
+   "rows": [
+    "G331"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-08: stage 3 (lane hallident): build it behind its own switch, off by default, in development with previews"
+   ]
   }
  ]
 }

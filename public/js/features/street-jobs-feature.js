@@ -161,9 +161,9 @@ import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
 import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=f53010fb';
 import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=00343160';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=82a7a285';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=e841cd47';
 import { hallStreetOf } from '../group-hall-street.js?v=d02945e3';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=633e818a';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=7c7c1566';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=d76a3c2c';
@@ -891,6 +891,8 @@ function spawnLot(engine, at, head, owner = null) {
     plate.y = sign.y - LOT_ART.sign.h - 4;
     plate.zIndex = itemZ(LOT_CLASS, 0.02);
     engine.entityLayer.addChild(plate);
+    // Stage 3 (features/hall-extras-feature.js): the group's crest by its name.
+    engine.query?.('hallSignShown', { group: owner.group, job: head.jobId, x: plate.x, y: plate.y, w: plate.width, z: plate.zIndex }, engine);
   }
   const target = owner
     ? engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: OWNED_TEXT.name(owner.group), subtitle: hallStreetOpen(head.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed, sprite: sign })
