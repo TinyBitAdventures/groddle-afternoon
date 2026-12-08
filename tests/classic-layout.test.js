@@ -20,8 +20,8 @@ import {
   FRAME,
   CLASSIC_MIN_W,
   CLASSIC_MIN_H,
-} from '../public/js/classic/classic-layout.js?v=80767e9a';
-import { stageFor } from '../public/js/location-view.js?v=07597f37';
+} from '../public/js/classic/classic-layout.js?v=6aaafd0e';
+import { stageFor } from '../public/js/location-view.js?v=1a498455';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const near = (a, b, eps = 0.01) => assert.ok(Math.abs(a - b) <= eps, `${a} ≈ ${b}`);

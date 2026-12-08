@@ -8,10 +8,10 @@ import { createGhostQuestState } from './ghost-quest.js?v=98babb85';
 import { normalizeParadiseState } from './paradise-flight.js?v=1efb8b2f';
 import { normalizeFeatSnapshot } from './feats.js?v=f6c3b551';
 import { normalizeEmotionalBearState } from './emotional-bear.js?v=982d25a0';
-import { normalizeHomeState } from './homes.js?v=77b19b7b';
+import { normalizeHomeState } from './homes.js?v=d2274f39';
 import { normalizeMailboxState } from './mailbox.js?v=d04b8238';
 import { normalizeFeatureSlices } from './feature-host.js?v=2d7ccc8d';
-import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=6befc614';
+import { adoptHiddenSums, normalizeQuestOfferState } from './quest-offers.js?v=cb5608e4';
 import { cleanBuild } from './save-build.js?v=588eae75';
 
 export const PLAYER_SAVE_VERSION = 7;

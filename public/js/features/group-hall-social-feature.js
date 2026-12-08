@@ -79,7 +79,7 @@ import {
 } from '../group-hall-social.js?v=040146d5';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=397ad0c1';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=3dd06a5e';
-import { hallRoomScene } from './homes-feature.js?v=d49051db';
+import { hallRoomScene } from './homes-feature.js?v=40bcb5f8';
 import { enterHall } from './group-hall-street-feature.js?v=ea00028c';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

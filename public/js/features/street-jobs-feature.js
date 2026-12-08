@@ -64,7 +64,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=ae71135a';
 import { listRecipesProducing } from '../making.js?v=23152d32';
 import { GIANTS } from '../shrines.js?v=5f45c5a1';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=60034171';
+import { teleportationFeature } from './teleportation-feature.js?v=1c8433bf';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -124,7 +124,7 @@ import {
 } from '../street-jobs.js?v=e1a110d6';
 import { gateTerms } from '../subway.js?v=6fb5c2aa';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=5f6eb35f';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=051b51db';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=01046a61';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=d2548a37';

@@ -21,7 +21,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { addItem, countItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5dd090';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=05797bc4';
 import { applyCorrection } from '../public/js/features/ledger-feature.js?v=9390568d';
 import { bagToGo, bagsKept, layoutHeld, layoutPack, normalizePrefs } from '../public/js/pack-slots.js?v=be7cf866';
 

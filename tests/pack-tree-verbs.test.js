@@ -23,11 +23,11 @@ import {
   relabelWeeHarvest,
   woodTreeSide,
 } from '../public/js/pack-tree-verbs.js?v=bfcb87be';
-import { packTreeVerbsFeature, runPackTreeVerb } from '../public/js/features/pack-tree-verbs-feature.js?v=92ebded5';
-import { getVerbsFor } from '../public/content.js?v=81c5086a';
-import { plotVerbs } from '../public/js/patches.js?v=e8a3f448';
-import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=ddaa9618';
-import { FEATURES } from '../public/js/features/index.js?v=dd899f7d';
+import { packTreeVerbsFeature, runPackTreeVerb } from '../public/js/features/pack-tree-verbs-feature.js?v=8da63323';
+import { getVerbsFor } from '../public/content.js?v=2eaa22bd';
+import { plotVerbs } from '../public/js/patches.js?v=853cef1c';
+import { createToolConditionState, setToolRemaining } from '../public/js/tools.js?v=8e4a8635';
+import { FEATURES } from '../public/js/features/index.js?v=8b60b1c3';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '..', 'glitch-GameServerJS');

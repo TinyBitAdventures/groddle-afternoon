@@ -31,8 +31,8 @@ import { normalizeVisitIcons } from './giant-icons.js?v=12dc24a2';
 import { GIFT_WRAPPED } from './gifts.js?v=11a2d923';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=4a1576dc';
 import { housePlace, isHousePlace } from './home-floors.js?v=7f533cf9';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=d7dd386c';
-import { blockOf, lotHouseOf } from './quarter.js?v=599b98cc';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=6db45df3';
+import { blockOf, lotHouseOf } from './quarter.js?v=6eb910a5';
 import { isLotHouseSprite } from './lot-houses.js?v=4554588b';
 
 /** The realtime server's street for a player's home street (homes.go). */

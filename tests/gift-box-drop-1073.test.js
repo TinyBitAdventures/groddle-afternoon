@@ -20,9 +20,9 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { GIFT_BOX, GIFT_WRAPPED, boxStack, stackBox } from '../public/js/gifts.js?v=0a0f1588';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=8ac2fa9b';
-import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=633d489e';
+import { GIFT_BOX, GIFT_WRAPPED, boxStack, stackBox } from '../public/js/gifts.js?v=11a2d923';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=b3dbdf10';
+import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppedItemState, serializeDroppedItemState } from '../public/js/world-items.js?v=7a9a39a1';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';

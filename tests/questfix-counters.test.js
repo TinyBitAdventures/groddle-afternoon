@@ -28,10 +28,10 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=6befc614';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=550440da';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=e8a3f448';
-import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
+} from '../public/js/quest-offers.js?v=cb5608e4';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=bcc18c95';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=853cef1c';
+import { createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {
   questVerbsFeature,
@@ -39,7 +39,7 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=b881e5cb';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=36f441d9';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=b44da059';
 import {
   cubimalFor,
   giveCubimalVerb,

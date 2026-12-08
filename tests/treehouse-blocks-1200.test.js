@@ -39,13 +39,13 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_QUARTER } = await import('../public/js/treehouse.js?v=a8a4fe95');
-const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=a40aa131');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=e1759d7c');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=161a0f8e');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_QUARTER } = await import('../public/js/treehouse.js?v=879de919');
+const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=99b923e3');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=a245edf1');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=1ca219a8');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=9319d081');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=88214dc0');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=f5203055');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=d1170bed');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=3a016731');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=8e4a8635');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');

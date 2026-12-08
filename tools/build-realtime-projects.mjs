@@ -55,7 +55,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { requireServer, serverPath } from './repos.mjs';
 import { TOWER_JOBS, towerFloorClass } from '../public/js/home-tower.js?v=8c76460f';
-import { cultivationDef } from '../public/js/home-cultivation.js?v=7336e815';
+import { cultivationDef } from '../public/js/home-cultivation.js?v=6aeb6838';
 import { SOLO_DIVISOR, STREET_JOB_COOLDOWN_MS, WORK_UNIT_MS, jobDivisor, soloNeed } from '../public/js/street-jobs.js?v=e1a110d6';
 import { exemptForEveryone, freeWays } from '../public/js/open-roads.js?v=d2548a37';
 import { routeGraph } from '../public/js/street-graph.js?v=01046a61';

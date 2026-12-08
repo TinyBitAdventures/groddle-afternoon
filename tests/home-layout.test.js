@@ -17,13 +17,13 @@ import { homedir } from 'node:os';
 import {
   HOME_LAYOUT_ART_ROOTS, HOME_LAYOUT_KINDS, HOME_LAYOUT_LIMITS, HOME_LAYOUT_TEXTS, HOME_LAYOUT_VERSION,
   HOME_FRAME_WINDOW, boxFromCorners, buildHomeLayout, describeHomeThing, hexColour, homeLayoutJson, homeLayoutKeyOf, homeViewFrame, layoutArtPath, splitFrameToSheet,
-} from '../public/js/home-layout.js?v=a9717a08';
-import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=6a5ad85c';
-import { phoneStage, stageFor } from '../public/js/location-view.js?v=07597f37';
-import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=d49051db';
+} from '../public/js/home-layout.js?v=dc825e5e';
+import { collectHomeLayout, walkHomeScene } from '../public/js/home-layout-scene.js?v=be529909';
+import { phoneStage, stageFor } from '../public/js/location-view.js?v=1a498455';
+import { STREET_WORLD_H } from '../public/js/features/homes-feature.js?v=40bcb5f8';
 import { AVATAR_STILL, homeKeyOf } from '../public/js/profiles.js?v=1daccbb9';
 import { HIRES_SPRITES, SPLIT_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
-import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=d49051db';
+import { HOUSE_STYLE_KEYS } from '../public/js/features/homes-feature.js?v=40bcb5f8';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP } from './php.js';
 
