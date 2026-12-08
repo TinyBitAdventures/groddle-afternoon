@@ -31,8 +31,8 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=9957ac72';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=2b09fa25';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=0b2a2f15';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=414e284a';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
 import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=3a5f6d3a';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';

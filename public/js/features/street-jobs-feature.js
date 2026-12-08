@@ -160,17 +160,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=397a5fd8';
+} from '../street-jobs-mp.js?v=65c04601';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
-import { normalizeGroups } from '../groups.js?v=871962c8';
+import { normalizeGroups } from '../groups.js?v=6dcb6f66';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
-import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
-import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=a02c4274';
+import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=414e284a';
+import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=ea30609b';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=9957ac72';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=3dfabb4d';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=0b2a2f15';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=78ff5780';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';

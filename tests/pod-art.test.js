@@ -9,7 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
-import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=997d719e';
+import { nodeKeyMap } from '../public/js/features/homes-feature.js?v=70f900b6';
 import { homeNodes } from '../public/js/yard-stock-mp.js?v=b3b68650';
 import { SPRITE_FEET } from '../public/js/sprite-feet-data.js?v=ad2bd9b5';
 import { stageFoot, swfStage } from '../tools/swf-stage.mjs';

@@ -57,7 +57,7 @@ import { MACHINE_ROOMS } from './exploration.js?v=77831ddc';
 import { FRESH_FUEL, FUEL_PER_CELL, MAX_FUEL } from './machines.js?v=84a69d0d';
 import { ITEM_CATALOG } from './inventory.js?v=a765eb41';
 import { MAKING_BUSY } from './make-tools.js?v=86877c3e';
-import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=aaaa30a1';
+import { HALL_ROOM_TSIDS, hallRoomJob } from './group-hall-room.js?v=5fba8f38';
 
 /** config_prod.js:1332 machine_rooms, as built (G prefix). */
 export const MACHINE_ROOM_TSIDS = Object.freeze([...MACHINE_ROOMS]);
