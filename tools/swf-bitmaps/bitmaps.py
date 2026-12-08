@@ -473,16 +473,19 @@ def decode(swf, bid):
 
 
 def _merge_tables(tables, img):
-    t = tables
-    if t[:4] == b'\xff\xd9\xff\xd8':
-        t = t[4:]
-    if t.endswith(b'\xff\xd9'):
-        t = t[:-2]
-    if img[:4] == b'\xff\xd9\xff\xd8':
-        img = img[4:]
-    if img[:2] == b'\xff\xd8':
-        img = img[2:]
-    return t + img
+    """A DefineBits image joined to the SWF's JPEGTables: one stream, SOI + tables + image."""
+    def body(x):
+        if x[:4] == b'\xff\xd9\xff\xd8':
+            x = x[4:]
+        if x[:2] == b'\xff\xd8':
+            x = x[2:]
+        if x.endswith(b'\xff\xd9') and x.find(b'\xff\xda') < 0:
+            x = x[:-2]
+        return x
+    t = body(tables)
+    if not t:
+        return img
+    return b'\xff\xd8' + t + body(img)
 
 
 def _strip_inner_eoi_soi(img):
@@ -695,10 +698,18 @@ def prepare(path, out, zoom=3, sprite=None, origin=None):
                 repeat[f['bitmap']] = True
     for bid, (W, H) in sorted(sizes.items()):
         b = swf['bitmaps'][bid]
-        im, src = source_pixels(swf, bid, path, flas)
+        try:
+            im, src = source_pixels(swf, bid, path, flas)
+        except Exception as e:  # left to FFDec (sweep.py --check still lists the output)
+            print(f'swf-bitmaps: {os.path.basename(origin or path)} bitmap {bid} not decoded: {e}', file=sys.stderr)
+            continue
         big = resample(im, W, H, repeat.get(bid, False))
         edits[b['at']] = (b['q'] + b['ln'], lossless2(bid, big))
         done.append({'id': bid, 'w': b['w'], 'h': b['h'], 'W': W, 'H': H, 'source': src})
+    sizes = {r['id']: sizes[r['id']] for r in done}
+    if not sizes:
+        _write(out, body, swf['ver'])
+        return []
     for sid, (code, at, q, ln, fl) in swf['fills'].items():
         mine = [f for f in fl if f['bitmap'] in sizes]
         if not mine:
