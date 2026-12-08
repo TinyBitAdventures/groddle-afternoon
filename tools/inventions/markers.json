@@ -1101,6 +1101,8 @@
     "ours: * their members' publications. All of it is ours (inventions: hall-books, hall-charter): Glitch's": "hall-charter"
   },
   "public/js/group-hall-lot.js": {
+    "invented: * art, so the building is ours, inventions group-hall-lot-building): the hall's own": "group-hall-lot-building",
+    "ours: * art, so the building is ours, inventions group-hall-lot-building): the hall's": "group-hall-lot-building",
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"
   },
   "public/js/group-hall-room.js": {
@@ -1123,7 +1125,9 @@
   },
   "public/js/group-hall-street.js": {
     "invented: * Ours (inventions:": "group-hall-street-layout",
+    "invented: while its group has it open to everyone (ours: inventions group-hall-lot-building).": "group-hall-lot-building",
     "ours: * Ours (inventions:": "group-hall-street-layout",
+    "ours: door while its group has it open to everyone (ours: inventions group-hall-lot-building).": "group-hall-lot-building",
     "ours: enter: 'enter', // ours (Glitch: the hall's signpost on the lot": "group-hall-street-layout",
     "ours: notBuilt: \"This group hall isn't built yet.\", // ours": "group-hall-street-layout",
     "ours: reached right now. Try again in a moment.\", // ours": "group-hall-street-layout",

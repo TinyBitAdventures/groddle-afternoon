@@ -12010,6 +12010,39 @@
    "why": "The solo preview (&qa=birthday) shows four named stand-in avatars and the honoree so the room can be judged alone; never online or in a server's event, where only real players appear (tests/birthday-party-mp.test.js).",
    "ruling": "Austin 2026-12-07 (bdayparty lane): asked for a birthday party room an administrator runs for a player, then: capture every player online and anyone who signs in (not the tutorial), leave any time with no way back, everyone returned at the end; then 10 minutes by default with 5, 15 or 30 from the console; then 'In the real event I'd like just people'",
    "rows": []
+  },
+  {
+   "id": "group-hall-lot-building",
+   "title": "A finished Group Hall's lot shows the hall's building as it stands now (the shack, then the clubhouse, then the mansion), the group's name on a sign beside it and the members' shop boxes past it; the building is the door into the hall's street",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "LOT_BUILDINGS"
+    },
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "lotLayout"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "spawnBuiltLot"
+    },
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "HALL_STREET_TEXT"
+    }
+   ],
+   "why": "Glitch hid the lot's marker once a hall was finished (quest.js 1831-1863) and opened the hall's street from there; the archive has no outside art for a finished hall. The building is Tiny Speck's group hall placeholders (bldg_ext_apt.swf, CC0); putting it on the lot, which one goes with which level, the name sign (groddle1.swf sign_blank_wide_g1), the door, the open-house line and where the shop boxes stand are ours. No forest art exists, so Doon Way's lot shows the same meadow buildings.",
+   "rows": [
+    "G1312",
+    "G1301"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-07: \"shows the group house like a project. Shouldn't it look like a building to enter?\": the finished hall's lot shows its building, with the group's name and a door; the project look stays while it is being built"
+   ]
   }
  ]
 }

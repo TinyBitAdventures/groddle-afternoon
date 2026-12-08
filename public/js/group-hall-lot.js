@@ -57,16 +57,81 @@ export const LOT_SIGN_X = LOT_ART.sign.x + LOT_ART.sign.w / 2;
  */
 export const LOT_SIGN_BLOCKERS = Object.freeze({ shrine: 70, vendor: 60, trees: 55, rocks: 55, gardens: 140 });
 
+/**
+ * The finished hall on its lot (Austin 2026-12-07, "shouldn't it look like a building to enter?";
+ * Glitch hid the lot when the hall was finished, quest.js 1831-1863, and its POL had no outside
+ * art, so the building is ours, inventions group-hall-lot-building): the hall's own building as it stands now, Tiny Speck's group hall
+ * placeholders (bldg_ext_apt.swf, CC0): the shack while the hall is new, the clubhouse once the
+ * Community Garden is built, the mansion once the Mining Area is (as js/group-hall-upgrades.js
+ * HALL_BUILDINGS puts the clubhouse and the mansion on the hall's street). w x h is the art's placed
+ * size (half its 2x PNG), foot how far above its bottom the floor line is, door the door's middle
+ * from the art's centre. Each stands at most LOT_BUILDING_W wide, on the lot's middle. No forest
+ * art was drawn for these, so a forest lot (Doon Way) shows the same meadow buildings.
+ */
+export const LOT_BUILDINGS = Object.freeze({
+  0: Object.freeze({ sprite: 'group_hall_shack_placeholder_bea1', w: 667, h: 350, foot: 26, door: -54, name: 'shack' }),
+  1: Object.freeze({ sprite: 'group_hall_clubhouse_placeholder_bea1', w: 654, h: 498, foot: 30, door: -50, name: 'clubhouse' }),
+  2: Object.freeze({ sprite: 'group_hall_mansion_placeholder_bea1', w: 733, h: 700, foot: 6, door: -98, name: 'mansion' }),
+});
+export const LOT_BUILDING_W = 600;
+/** The art sinks this far into the ground, as the hall street's buildings do (group-hall-upgrades SINK). */
+export const LOT_BUILDING_SINK = 6;
+/** The building's sign (groddle1.swf sign_blank_wide_g1, CC0, a board on two posts) with the group's name on it. */
+export const LOT_NAME_SIGN = Object.freeze({ sprite: 'sign_blank_wide_g1', w: 164, h: 109, gap: 24, signClass: 'deco_sign_vag_mud' });
+
+/** The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }. */
+export function lotBuilding(level) {
+  const art = LOT_BUILDINGS[Math.max(0, Math.min(2, Math.floor(Number(level) || 0)))];
+  const scale = Math.min(1, LOT_BUILDING_W / art.w);
+  return { ...art, scale, pw: Math.round(art.w * scale), ph: Math.round(art.h * scale) };
+}
+
+/** Where a built hall's shop boxes stand: this far past the building's end, 80 px apart. */
+export const LOT_BUILT_SHOP_GAP = 40;
+
+/**
+ * The lot's pieces as px from its origin (its middle on the floor) facing right (side 1): the sign
+ * you click ({ x, w, h }), the shop's stretch ({ l, r }, its four 60 px boxes) and, for a finished
+ * hall, the building ({ l, r, h }). The project look (LOT_ART: the plot and its sign at the left end,
+ * the boxes along the rope from the sign), or `building` (lotBuilding): the name sign at its left
+ * end, the boxes past its right end.
+ */
+export function lotLayout(building = null) {
+  if (!building) {
+    return { sign: { x: LOT_SIGN_X, w: LOT_ART.sign.w, h: LOT_ART.sign.h }, shop: { l: LOT_SIGN_X + LOT_SHOP_SPAN.from, r: LOT_SIGN_X + LOT_SHOP_SPAN.to }, building: null };
+  }
+  const half = building.pw / 2;
+  const shopL = half + LOT_BUILT_SHOP_GAP;
+  return {
+    sign: { x: -half - LOT_NAME_SIGN.gap - LOT_NAME_SIGN.w / 2, w: LOT_NAME_SIGN.w, h: LOT_NAME_SIGN.h },
+    shop: { l: shopL, r: shopL + (LOT_SHOP_SPAN.to - LOT_SHOP_SPAN.from) },
+    building: { l: -half, r: half, h: building.ph },
+  };
+}
+
+/** The shop boxes' x (world) for a lot at x facing `side` with `layout` (lotLayout): 80 px apart from the shop's near end. */
+export function lotShopXs(x, side, layout = lotLayout()) {
+  const near = side < 0 ? -1 : 1;
+  return Array.from({ length: 4 }, (_, i) => Math.round(x + near * (layout.shop.l + 30 + i * 80)));
+}
+
+/** A piece's world stretch { l, r } when the lot stands at x facing `side`. */
+function span(x, side, l, r) {
+  const a = x + side * l;
+  const b = x + side * r;
+  return { l: Math.min(a, b), r: Math.max(a, b) };
+}
+
 /** Is the sign clear when the lot stands at x facing `side` (1 as drawn, -1 mirrored)? */
-function signClear(x, y, side, planned) {
-  const half = LOT_ART.sign.w / 2;
-  const sx = x + side * LOT_SIGN_X;
+function signClear(x, y, side, planned, layout = lotLayout()) {
+  const half = layout.sign.w / 2;
+  const sx = x + side * layout.sign.x;
   return !Object.entries(LOT_SIGN_BLOCKERS).some(([key, w]) =>
     (planned[key] || []).some((b) => Math.abs(b.x - sx) < w + half && Math.abs(b.y - y) < 90));
 }
 
 /**
- * Where a built hall's shop boxes stand, along the rope from the sign (group-hall-social.js
+ * Where a hall's shop boxes stand in the project look, along the rope from the sign (group-hall-social.js
  * shopBoxXs: the first 130 px in, 80 px apart, four of them, each 60 px wide): px from the sign's
  * centre, and how tall a box stands.
  */
@@ -74,29 +139,28 @@ export const LOT_SHOP_SPAN = Object.freeze({ from: 100, to: 400, h: 80 });
 /** Room left between a walk and a box or the sign (a spirit's leaves reach past its body's 106 px). */
 export const LOT_WALK_GAP = 30;
 
-/** The shop's stretch (l..r) when the lot stands at x facing `side`. */
-export function lotShopSpan(x, side) {
-  const sx = x + side * LOT_SIGN_X;
-  const a = sx + side * LOT_SHOP_SPAN.from;
-  const b = sx + side * LOT_SHOP_SPAN.to;
-  return { l: Math.min(a, b), r: Math.max(a, b) };
+/** The shop's stretch (l..r) when the lot stands at x facing `side` (`layout`: lotLayout, the project look by default). */
+export function lotShopSpan(x, side, layout = lotLayout()) {
+  return span(x, side, layout.shop.l, layout.shop.r);
 }
 
 /**
- * Are the shop's boxes and the sign clear when the lot stands at x facing `side`: of every walk in `walks` (a
- * pacing Street Spirit's whole walk, street-ecology.js vendorPaceBlock { l, r, t, b }: the Animal
- * Goods Vendor paced over the first box on Archimedes Acres, hall stage 1 review 2026-12-07) and,
- * with `planned`, of the planned things drawn in front of them (LOT_SIGN_BLOCKERS)?
+ * Are the shop's boxes, the sign and (a finished hall's) the building clear when the lot stands at x
+ * facing `side`: of every walk in `walks` (a pacing Street Spirit's whole walk, street-ecology.js
+ * vendorPaceBlock { l, r, t, b }: the Animal Goods Vendor paced over the first box on Archimedes
+ * Acres, hall stage 1 review 2026-12-07) and, with `planned`, the boxes of the planned things drawn
+ * in front of them (LOT_SIGN_BLOCKERS)?
  */
-function shopClear(x, y, side, walks, planned = null) {
-  // The sign, what you click, is kept out of a walk too.
-  const sx = x + side * LOT_SIGN_X;
-  const half = LOT_ART.sign.w / 2;
+function shopClear(x, y, side, walks, planned = null, layout = lotLayout(), whole = true) {
   const g = LOT_WALK_GAP;
-  if (walks.some((w) => w.l - g < sx + half && w.r + g > sx - half && w.t < y && w.b > y - LOT_ART.sign.h)) return false;
-  const { l, r } = lotShopSpan(x, side);
-  if (walks.some((w) => w.l - g < r && w.r + g > l && w.t < y && w.b > y - LOT_SHOP_SPAN.h)) return false;
+  const pieces = [
+    { ...span(x, side, layout.sign.x - layout.sign.w / 2, layout.sign.x + layout.sign.w / 2), h: layout.sign.h },
+    { ...lotShopSpan(x, side, layout), h: LOT_SHOP_SPAN.h },
+    ...(layout.building && whole ? [{ ...span(x, side, layout.building.l, layout.building.r), h: layout.building.h }] : []),
+  ];
+  if (pieces.some((p) => walks.some((w) => w.l - g < p.r && w.r + g > p.l && w.t < y && w.b > y - p.h))) return false;
   if (!planned) return true;
+  const { l, r } = pieces[1];
   return !Object.entries(LOT_SIGN_BLOCKERS).some(([key, w]) =>
     (planned[key] || []).some((b) => b.x + w > l && b.x - w < r && Math.abs(b.y - y) < 90));
 }
@@ -109,20 +173,26 @@ function shopClear(x, y, side, walks, planned = null) {
  * where the sign is clear, as drawn (the sign at the left end) or, failing that, with the rope
  * mirrored and the sign at the right end (the sign's own art is never mirrored). The shop's boxes
  * want the same room: the nearest x where they are clear of `walks` and of the planned things
- * too, else clear of the walks, else only the sign.
+ * too, else clear of the walks, else only the sign. `layout` (lotLayout): the project look, or a
+ * finished hall's building with its sign and boxes, which takes more floor (and may slide 800 px):
+ * its building keeps out of a walk too where it can, its sign and boxes before that.
  * `planned`: { key: [{ x, y }] } from engine.placement; `walks`: vendorPaceBlock boxes. Returns { x, side }.
  */
-export function lotFit(point, planned = {}, walks = []) {
-  const slack = Math.max(0, Math.min(400, ((Number(point.room) || 0) - LOT_ART.plot.w) / 2));
+export function lotFit(point, planned = {}, walks = [], layout = lotLayout()) {
+  const wide = layout.building ? Math.max(LOT_ART.plot.w, layout.shop.r - layout.sign.x + layout.sign.w / 2) : LOT_ART.plot.w;
+  const slack = Math.max(0, Math.min(layout.building ? 800 : 400, ((Number(point.room) || 0) - wide) / 2));
+  // Everything clear of the walks and the boxes of the planned things; else the building may stand
+  // behind a spirit's walk (it is big, and a spirit only passes in front) but not the sign or boxes.
   const tiers = [
-    (x, side) => shopClear(x, point.y, side, walks, planned),
-    (x, side) => shopClear(x, point.y, side, walks),
+    (x, side) => shopClear(x, point.y, side, walks, planned, layout),
+    (x, side) => shopClear(x, point.y, side, walks, null, layout),
+    (x, side) => shopClear(x, point.y, side, walks, null, layout, false),
     () => true,
   ];
   for (const ok of tiers) {
     for (let step = 0; step <= slack; step += 10) {
       for (const dx of step ? [step, -step] : [0]) {
-        for (const side of [1, -1]) if (signClear(point.x + dx, point.y, side, planned) && ok(point.x + dx, side)) return { x: point.x + dx, side };
+        for (const side of [1, -1]) if (signClear(point.x + dx, point.y, side, planned, layout) && ok(point.x + dx, side)) return { x: point.x + dx, side };
       }
     }
   }

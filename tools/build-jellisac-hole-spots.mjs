@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { JELLISAC_SPOTS } from '../public/js/node-spots-data.js?v=97d4281c';
 import { FRONT_SEE_THROUGH, MEASURED_NODE_COVERS, frontDrift, streetEcologyAliases } from '../public/js/street-ecology.js?v=c4c9b770';
 import { decoCovers } from '../public/js/barnacle-walls.js?v=7e40b1de';
-import { DECO_TWINS } from '../public/js/street-render.js?v=8901d83b';
+import { DECO_TWINS } from '../public/js/street-render.js?v=ca936063';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = 'public/js/jellisac-hole-spots-data.js';

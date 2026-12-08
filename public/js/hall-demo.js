@@ -17,8 +17,8 @@
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room) | library
  *   (the hall street at the Bookcase and charter wall). A build stage always starts at the lot.
- * - &hallrole=admin (default: the founder) | officer | member | visitor (not in the group: an open house
- *   on, the way anyone sees the hall then).
+ * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
+ *   (not in the group, an open house on: the way anyone sees the hall then).
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
@@ -51,9 +51,9 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   if (!q.has('halldemo')) return null;
   const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, 'lot');
-  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'visitor'], 'admin');
-  const visitor = asked === 'visitor';
-  return Object.freeze({ stage, start, role: visitor ? 'member' : asked, visitor, open: visitor || q.get('hallopen') === '1', at: STARTS[start] });
+  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
+  const visitor = asked === 'visitor' || asked === 'outsider';
+  return Object.freeze({ stage, start, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: STARTS[start] });
 }
 
 let config = hallDemoFrom();

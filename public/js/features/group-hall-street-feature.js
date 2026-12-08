@@ -39,11 +39,11 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=a1473c58';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=bb0c356b';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=cc8e6547';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=562d58d5';
-import { hallDemo, hallDemoClient, hallDemoLevel, hallLive } from '../hall-demo.js?v=82a7a285';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=c55106ab';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=9f8c097a';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=844e78f8';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=e98b5d97';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=745fe060';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -102,7 +102,8 @@ export function hallEntryFor(engine, job) {
     mp: mp(engine),
     online: c?.state === 'online',
     owner: engine.query?.('groupHallOwner', job) || null,
-    myGroups: engine.query?.('myGroupIds', engine) ?? null,
+    // The solo hall demo's group list stands in for the site's (js/hall-demo.js hallDemoGroups).
+    myGroups: hallDemo() && engine?.mode !== 'multiplayer' ? (hallDemoGroups() || []).map((g) => g.id) : engine.query?.('myGroupIds', engine) ?? null,
     open: hallStreetOpen(job),
   });
   // Lane hallsocial1203: while the hall is open to everyone (features/group-hall-social-feature.js), anyone may go in.

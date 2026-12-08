@@ -48,8 +48,8 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { floorYAt } from '../group-hall-lot.js?v=cc8e6547';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=a1473c58';
+import { floorYAt } from '../group-hall-lot.js?v=844e78f8';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=c55106ab';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -75,11 +75,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=3f5f10fe';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bb0c356b';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=82a7a285';
-import { hallRoomScene } from './homes-feature.js?v=4f9f3ebd';
-import { enterHall } from './group-hall-street-feature.js?v=f6aa4e9f';
+} from '../group-hall-social.js?v=c59becd5';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=9f8c097a';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=745fe060';
+import { hallRoomScene } from './homes-feature.js?v=0396af35';
+import { enterHall } from './group-hall-street-feature.js?v=4785a086';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -850,7 +850,8 @@ function drawShop(engine) {
   if (!shop || !engine.PIXI) return;
   for (const v of shop.views) if (v.box && !v.box.destroyed) v.box.destroy({ children: true });
   shop.views = [];
-  const xs = shopBoxXs(shop.spot, shop.spot.side || 1);
+  // A finished hall's lot says where its boxes go (past its building, group-hall-lot.js lotShopXs).
+  const xs = Array.isArray(shop.spot.boxes) && shop.spot.boxes.length === SHOP_BOXES ? shop.spot.boxes : shopBoxXs(shop.spot, shop.spot.side || 1);
   const art = pieceArt(SHOP_BOX_CLASS);
   for (let uid = 1; uid <= SHOP_BOXES; uid++) {
     const b = shop.boxes.get(uid);
@@ -1218,6 +1219,15 @@ export const groupHallSocialFeature = {
       shopTry += 1;
       if (engine.query?.('groupHallLotSpot', lotJob) && ownerOf(engine, lotJob)) loadShop(engine, lotJob);
     }
+    // The lot drawn again (its hall built up: a bigger building, the boxes past it): the boxes follow.
+    if (lotJob && shop?.job === lotJob && now - (groupHallSocialFeature._spotAt || 0) > 1000) {
+      groupHallSocialFeature._spotAt = now;
+      const spot = engine.query?.('groupHallLotSpot', lotJob);
+      if (spot && (spot.x !== shop.spot.x || String(spot.boxes || '') !== String(shop.spot.boxes || ''))) {
+        shop.spot = spot;
+        drawShop(engine);
+      }
+    }
     // The bar's minutes left.
     if (bar && !bar.hidden && now - (groupHallSocialFeature._barAt || 0) > 15000) {
       groupHallSocialFeature._barAt = now;
@@ -1318,6 +1328,12 @@ export const groupHallSocialFeature = {
   hallOpenHouse(job) {
     const o = openHalls.get(String(job || ''));
     return Boolean(o && o.until > Date.now());
+  },
+
+  /** Minutes left of hall `job`'s open house (0 when it is shut): the lot's door says so (street-jobs-feature). */
+  hallOpenMinutes(job) {
+    const o = openHalls.get(String(job || ''));
+    return o ? openMinutesLeft(o.until) : 0;
   },
 
   /** The Home window's places (game.js renderHomePanel): your groups' halls. */
