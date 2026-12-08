@@ -53,7 +53,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
-import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
+import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=8e4a8635';
 import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=a6cd06fe';
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=6d86d887';
 import { floorRun } from '../street-spirits.js?v=bf97f044';
@@ -61,10 +61,10 @@ import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=1658a493';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=ae71135a';
-import { listRecipesProducing } from '../making.js?v=b8999dcc';
+import { listRecipesProducing } from '../making.js?v=23152d32';
 import { GIANTS } from '../shrines.js?v=5f45c5a1';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=3802641b';
+import { teleportationFeature } from './teleportation-feature.js?v=60034171';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -124,7 +124,7 @@ import {
 } from '../street-jobs.js?v=e1a110d6';
 import { gateTerms } from '../subway.js?v=6fb5c2aa';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
-import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=98c3d0a5';
+import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=ef6a0fb9';
 import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=01046a61';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
 import { openWorld } from '../open-roads.js?v=d2548a37';

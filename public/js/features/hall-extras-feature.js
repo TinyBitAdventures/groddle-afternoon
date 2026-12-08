@@ -18,13 +18,13 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=31f3ae01';
+} from '../hall-extras.js?v=4f7953eb';
 import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=3dd06a5e';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=6d0c98b9';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=d9998bf6';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { RECIPE_CATALOG } from '../making.js?v=b8999dcc';
+import { RECIPE_CATALOG } from '../making.js?v=23152d32';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { anchorBottomCentre } from '../sprite-feet.js?v=80cd8119';
 import { worldToScreen } from '../street-model.js?v=b305b14d';

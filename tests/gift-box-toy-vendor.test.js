@@ -8,8 +8,8 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GIFT_BOX_OFFER, withGiftBox } from '../public/js/gifts.js?v=0a0f1588';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=28c474d2';
+import { GIFT_BOX_OFFER, withGiftBox } from '../public/js/gifts.js?v=11a2d923';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=48721a2b';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 
 const root = join(import.meta.dirname, '..');
