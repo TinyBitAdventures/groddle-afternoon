@@ -27,6 +27,10 @@
   "from": "walk",
   "shot": "30-phase-two-waiting"
  },
+ "party": {
+  "from": "walk2",
+  "shot": "33-finished-a"
+ },
  "built": {
   "from": "art",
   "shot": "art1314/lot-forest-shack-built"
@@ -75,13 +79,17 @@
   "from": "walk",
   "shot": "61-visitor-open-house-card"
  },
+ "shop": {
+  "from": "walk2",
+  "shot": "69b-visitor-buy-menu"
+ },
  "crest": {
   "from": "own",
   "shot": "crest"
  },
  "id-card": {
-  "from": "own",
-  "shot": "id-card"
+  "from": "walk2",
+  "shot": "74-desk-id-card"
  },
  "shrine": {
   "from": "own",

@@ -53,9 +53,9 @@ export const SLOTS = [
   { slot: 'garden', alt: 'The Community Garden on a hall street: a crop bed the members tend together.', sources: [{ walk2: '54-hall-garden' }, { own: 'garden' }] },
   { slot: 'rocks', alt: 'The Mining Area on a hall street: four rocks for the members to mine.', sources: [{ walk2: '55-hall-rocks' }, { own: 'rocks' }] },
   { slot: 'open-house', alt: 'An open house card on another player\'s screen: the hall is open, come visit, with Not now and Go there.', sources: [{ walk2: '61-visitor-open-house-card' }, { walk: '61-visitor-open-house-card' }] },
-  { slot: 'shop', alt: 'The members\' shop boxes by the hall, stocked for visitors to buy.', sources: [{ walk2: '64-shop-boxes' }, { walk2: '68-visitor-shop-box' }] },
+  { slot: 'shop', alt: 'The members\' shop boxes by the hall, stocked for visitors to buy.', sources: [{ walk2: '64-shop-boxes' }, { walk2: '68-visitor-shop-box' }, { walk2: '69b-visitor-buy-menu' }] },
   { slot: 'crest', alt: 'The crest picker: a shield, a scallop or a pennant, twelve symbols and the crest\'s colours.', sources: [{ own: 'crest' }, { art: 'art1314/room-crest-picker' }] },
-  { slot: 'id-card', alt: 'A member\'s group ID card with the group\'s crest.', sources: [{ own: 'id-card' }, { art: 'art1314/room-id-card' }] },
+  { slot: 'id-card', alt: 'A member\'s group ID card with the group\'s crest.', sources: [{ walk2: '74-desk-id-card', crop: [412, 138, 452, 300] }, { own: 'id-card' }, { art: 'art1314/room-id-card' }] },
   { slot: 'shrine', alt: 'The group\'s shrine on its hall street, on a stone dais under an arch with the crest in its medallion.', sources: [{ own: 'shrine' }, { art: 'art1314/shrine-dais-crest' }] },
 ];
 

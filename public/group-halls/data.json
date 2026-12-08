@@ -3491,8 +3491,20 @@
   },
   "party": {
    "alt": "The moment a hall is finished: the party on the lot and the members' card to go in.",
-   "placeholder": true,
-   "waits": "walk2 shot 33-finished-a"
+   "from": "walk2",
+   "shot": "33-finished-a",
+   "files": [
+    {
+     "url": "/group-halls/img/party-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/party-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
   },
   "built": {
    "alt": "A finished Forest group hall on its lot: a log and stone shack with the Zebra Club on the sign beside it.",
@@ -3700,8 +3712,20 @@
   },
   "shop": {
    "alt": "The members' shop boxes by the hall, stocked for visitors to buy.",
-   "placeholder": true,
-   "waits": "walk2 shot 64-shop-boxes"
+   "from": "walk2",
+   "shot": "69b-visitor-buy-menu",
+   "files": [
+    {
+     "url": "/group-halls/img/shop-640.webp",
+     "w": 640,
+     "h": 400
+    },
+    {
+     "url": "/group-halls/img/shop-1200.webp",
+     "w": 1200,
+     "h": 750
+    }
+   ]
   },
   "crest": {
    "alt": "The crest picker: a shield, a scallop or a pennant, twelve symbols and the crest's colours.",
@@ -3722,18 +3746,18 @@
   },
   "id-card": {
    "alt": "A member's group ID card with the group's crest.",
-   "from": "own",
-   "shot": "id-card",
+   "from": "walk2",
+   "shot": "74-desk-id-card",
    "files": [
     {
      "url": "/group-halls/img/id-card-640.webp",
-     "w": 640,
-     "h": 344
+     "w": 452,
+     "h": 300
     },
     {
      "url": "/group-halls/img/id-card-1200.webp",
-     "w": 1200,
-     "h": 644
+     "w": 452,
+     "h": 300
     }
    ]
   },
