@@ -197,7 +197,7 @@ function wantCrests(engine, ids, then = null) {
 /* ------------------------------------------------------------------ */
 
 const CSS = `
-.hx-win { position: fixed; z-index: var(--z-panel); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
+.hx-win { position: fixed; z-index: var(--z-dialog); left: 50%; transform: translateX(-50%); top: calc(max(140px, 17vh) + var(--safe-t, 0px)); width: min(460px, calc(100vw - 24px));
   max-height: calc(100vh - max(140px, 17vh) - var(--safe-t, 0px) - var(--pack-live-height, 112px) - 8px); overflow: auto;
   background: var(--surface-card); color: var(--text); border-radius: var(--radius-2xl); box-shadow: var(--shadow-3); padding: var(--sp-5) var(--sp-6); font: 600 var(--fs-sm) var(--font-ui); }
 .hx-win h2 { margin: 0 0 var(--sp-3); font-size: var(--fs-lg); display: flex; align-items: center; gap: var(--sp-3); }
@@ -652,8 +652,9 @@ function spawnHopper(engine, street) {
 }
 
 /** The lot's sign (street-jobs-feature spawnLot): the owning group's crest beside its name. */
-function signCrest(engine, { group, x, y, w = 0, z = 0, at = 'beside', size = 29 } = {}) {
-  const gid = Number(group?.id) || 0;
+function signCrest(engine, { group, job, x, y, w = 0, z = 0, at = 'beside', size = 29 } = {}) {
+  // The sign names the group (street-jobs-feature's owner.group is its name): its id comes from the hall's row.
+  const gid = Number(group?.id) || groupOfJob(engine, job);
   if (!gid || !engine.PIXI || !engine.entityLayer || typeof document === 'undefined') return;
   // Beside a name plate (its left), or over a sign board (centred above it).
   const spot = { gid, x: at === 'over' ? x : x - w / 2 - 16, y: at === 'over' ? y : y + 2, z, size, sprite: null };
