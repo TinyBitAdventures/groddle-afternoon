@@ -82,6 +82,7 @@
  * window.groddleBugReport.open('list'|'new'), .openTicket(id), .refresh() in multiplayer.
  */
 
+import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
 import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=fc9e6aee';
 import { mountReportsSheet } from '../ui/reports-sheet.js?v=d115eeb9';
 import { PICTURE_TEXT } from '../report-pictures.js?v=f4081356';
@@ -355,7 +356,8 @@ export function reportContext(engine, errors = [], env = globalThis, bait = null
     ...extensionContext(bait, env.document),
     // The site keeps only the context keys it knows; a failed probe (and #662's failed images) also
     // ride in the errors so they reach it now.
-    errors: withExtras(errors, [failed && gpu ? `render probe: ${gpu}` : '', String(images || '').slice(0, MAX_ERROR)]),
+    // R76 (#1086): the last bag Drops and moves (which bag, how full, exact or refused: js/bag-trail.js).
+    errors: withExtras(errors, [failed && gpu ? `render probe: ${gpu}` : '', String(images || '').slice(0, MAX_ERROR), bagTrailLine(Date.now(), MAX_ERROR)]),
   };
 }
 

@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=81c5086a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=722cb804';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8cfdec93';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -573,6 +573,7 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=d3767102';
 import { stockUseVerb } from './js/stock-use.js?v=69c4ee50';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
+import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=be7cf866';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
@@ -5521,12 +5522,18 @@ function colorizeActivityText(text) {
     );
 }
 
+/**
+ * The pack slot button of a stack: the one at `place`, the tool `copy`, or the `bag`. R76 (#1086): one
+ * asked for by place, copy or bag is that one or null, never another of its class (a popover anchored
+ * on the first bag of a class handed its key to Drop). Only a class asked for as a whole (no place,
+ * copy or bag; never a bag class) takes its first slot.
+ */
 function findPackSlotElement(classTsid, copy = null, bag = null, place = null) {
   const all = [...document.querySelectorAll('.pack-slot[data-tsid]')].filter((el) => el.dataset.tsid === classTsid);
-  return (place && all.find((el) => isPackPlace(el, place)))
-    || (copy != null && all.find((el) => el.dataset.packCopy === String(copy)))
-    || (bag && all.find((el) => el.dataset.packBag === String(bag)))
-    || all[0] || null;
+  if (place) return all.find((el) => isPackPlace(el, place)) || null;
+  if (copy != null) return all.find((el) => el.dataset.packCopy === String(copy)) || null;
+  if (bag) return all.find((el) => el.dataset.packBag === String(bag)) || null;
+  return isBagClass(classTsid) ? null : all[0] || null;
 }
 
 /** Whether a pack slot button is the stack at this place ({ container, index }). */
@@ -7077,7 +7084,8 @@ function renderPackPopover(classTsid, anchor = null) {
   pop.querySelector('[data-pack-drop]')?.addEventListener('click', () => {
     // A bag is one bag: drop the one this menu is about, with what it holds (no count chooser).
     if (isBagClass(classTsid)) {
-      dropPackBag(classTsid, packSelectedBag || sourceAnchor?.dataset?.packBag || '');
+      // R76 (#1086): the menu's own bag; never one found by class.
+      dropPackBag(classTsid, packSelectedBag || '');
       return;
     }
     if (stackCount <= 1) {
@@ -18839,14 +18847,16 @@ function dropPackBag(classTsid, key) {
     toast(PACK_COPY.bagLeaving);
     return;
   }
-  const bagKey = layout?.bags?.[key]?.cls === classTsid
-    ? key
-    : layout?.pack?.slots?.find((s) => s.kind === 'bag' && s.cls === classTsid && !leaving(s.key))?.key;
+  // R76 (#1086): the bag asked for, or none: never the first of its class (three reports of an empty
+  // bag's Drop taking a full one). Every Drop of a bag is noted for reports (js/bag-trail.js).
+  const bagKey = key && layout?.bags?.[key]?.cls === classTsid ? key : '';
   const box = bagKey ? layout.bags[bagKey] : null;
+  noteBagAction({ act: 'drop', cls: classTsid, key, used: box?.used ?? null, slots: box?.capacity ?? null, how: box ? 'exact' : 'refused' });
   if (!box) {
     closePackPopover();
-    if (layout?.pack?.slots?.some((s) => s.kind === 'bag' && s.cls === classTsid)) toast(PACK_COPY.bagLeaving);
-    else dropPackItem(classTsid, 1);
+    // No bag arrangement at all (no bags feature): the count is all there is.
+    if (!layout?.bags) dropPackItem(classTsid, 1);
+    else toast(BAG_NOT_FOUND);
     return;
   }
   if (!box.used && !box.name && !box.sort) {

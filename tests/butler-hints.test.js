@@ -17,7 +17,7 @@ import { BUTLER_HINTS, createButlerState, pickHint } from '../public/js/butler.j
 import { ownerHintCtx } from '../public/js/features/butler-feature.js?v=feb01d65';
 import { countHouseVisit, homesFeature } from '../public/js/features/homes-feature.js?v=000e601e';
 import { homeTowerFeature, towerApi } from '../public/js/features/home-tower-feature.js?v=bbbff66e';
-import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=20959f6e';
+import { slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=9c010a95';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -52,7 +52,7 @@ import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLa
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
-import { bagToGo, ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
+import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=3e609609';
@@ -122,6 +122,7 @@ import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js
 import { anchorBottomCentre } from '../sprite-feet.js?v=80cd8119';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
+import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { GIFT_WRAPPED } from '../gifts.js?v=0a0f1588';
 
 export const HOME_STORAGE_ID = 'home-storage';
@@ -760,19 +761,18 @@ async function refreshVisitCabinet(engine) {
 }
 
 /**
- * The pack's bag a move into a cabinet means (#108): the one dragged or whose menu is open,
- * else the one a count of its class would take (pack-slots.js bagToGo, R76: an empty plain bag
- * first, never one that holds something while an empty one is there). Returns { key, box } or null.
+ * The pack's bag a move into a cabinet means (#108): the one dragged or whose menu is open, and only
+ * that one. R76 (#1086): never one picked by class (bagToGo) when it is not found: { refused: true }
+ * then, and the move stops. Each bag move is noted for reports (js/bag-trail.js). Returns
+ * { key, box }, { refused: true }, or null when the pack keeps no bag arrangement.
  */
 function packBag(engine, cls, key = '') {
   const layout = engine.query?.('packLayout', engine);
   if (!layout?.bags) return null;
   const named = String(key || engine.query?.('packMenuBagKey') || '');
-  if (layout.bags[named]?.cls === cls) return { key: named, box: layout.bags[named] };
-  const placed = new Set((layout.pack?.slots || []).filter((s) => s.kind === 'bag' && s.cls === cls && !engine.query?.('packBagLeaving', s.key, engine)).map((s) => s.key));
-  const prefs = layout.prefs ? { ...layout.prefs, bags: layout.prefs.bags.filter((b) => placed.has(b.key)) } : null;
-  const pick = prefs ? bagToGo(prefs, cls) : '';
-  return pick && layout.bags[pick] ? { key: pick, box: layout.bags[pick] } : null;
+  const box = named && layout.bags[named]?.cls === cls ? layout.bags[named] : null;
+  noteBagAction({ act: 'store', cls, key: named, used: box?.used ?? null, slots: box?.capacity ?? null, how: box ? 'exact' : 'refused' });
+  return box ? { key: named, box } : { refused: true };
 }
 
 /**
@@ -810,6 +810,10 @@ function cabinetPutFromPack(engine, cls, count, { slot = null, copy = null, bag 
   }
   // #108: a bag goes in whole, with what it holds (the owner's own cabinet); a key-holder moves empty bags only.
   const held = isBagClass(cls) ? packBag(engine, cls, bag) : null;
+  if (held?.refused) {
+    win.handle.note(BAG_NOT_FOUND, true);
+    return 0;
+  }
   if (held && (held.box.slots?.length || held.box.name || held.box.sort)) {
     if (win.owner) {
       win.handle.note(T.ownerBags, true);
