@@ -5,7 +5,7 @@
 import { it } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { swatchLine } from '../public/js/features/homes-feature.js?v=54ad95d1';
+import { swatchLine } from '../public/js/features/homes-feature.js?v=7c8f20f8';
 
 it('one papered wall section says a section of your wall', () => {
   const line = swatchLine('wall', { name: 'Red Brick', segment: 3 });

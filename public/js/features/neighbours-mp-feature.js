@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=9e048
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=2945e854';
+import { butlerApi } from './butler-feature.js?v=9a6dfa25';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=12ca7aab';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=54ad95d1';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=7c8f20f8';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=bcd727c7';
@@ -172,8 +172,8 @@ import {
   normalizeGiftAnswer,
   normalizeTendActs,
   GIFT_QUEST,
-  OWNER_STACK_TEXT,
   isOwnerStackId,
+  ownerStackLock,
   ownerStacksFor,
   giftedThisQuest,
   noteGift,
@@ -199,9 +199,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=9829ae08';
+} from '../neighbours-mp.js?v=f18e7ddc';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=f129fcb3';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=d9dd7ecf';
 import { takeDragged } from '../drag-stack.js?v=edbb49c8';
 import { worldPoint } from './world-drop-feature.js?v=84306f13';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=e33a8a07';
@@ -2869,15 +2869,19 @@ export const neighboursMpFeature = {
     return out.length ? out : null;
   },
 
-  /** G1190 (takeable.js 33-36): the owner's own stack on a visit is locked to its owner: Pick up is greyed with the source's line. */
+  /**
+   * G1190 (takeable.js 33-36): the owner's own stack on a visit is locked to its owner: Pick up is greyed with the
+   * source's line; #1073: a wrapped Gift Box's line says only the person who set it down picks it up.
+   */
   decorateVerbs(target, verbs) {
     if (target?.classId !== 'dropped_item' || !isOwnerStackId(target.state?.id) || !Array.isArray(verbs)) return null;
-    return verbs.map((v) => (String(v?.id || '').split(':')[0] === 'pickup' ? { ...v, enabled: false, reason: OWNER_STACK_TEXT.locked } : v));
+    const reason = ownerStackLock(target.state?.classTsid);
+    return verbs.map((v) => (String(v?.id || '').split(':')[0] === 'pickup' ? { ...v, enabled: false, reason } : v));
   },
 
   /** G1190: and no other way (a drag to the pack) takes it either. */
   groundPickupRefused(target) {
-    return target?.classId === 'dropped_item' && isOwnerStackId(target.state?.id || target.worldItemId) ? OWNER_STACK_TEXT.locked : null;
+    return target?.classId === 'dropped_item' && isOwnerStackId(target.state?.id || target.worldItemId) ? ownerStackLock(target.state?.classTsid) : null;
   },
 
   /** G944 (yard-verbs-mp-feature): the yard I visit names something new or gone; true once the room is being built again. */

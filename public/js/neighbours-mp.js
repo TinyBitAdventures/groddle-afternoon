@@ -28,6 +28,7 @@ import { SEED_CATALOG, applyFertilizer, sowPlot, wetPlot } from './garden.js?v=b
 import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=eac010b1';
 import { normalizeVisitIcons } from './giant-icons.js?v=71207015';
+import { GIFT_WRAPPED } from './gifts.js?v=0a0f1588';
 import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=ffc6f725';
 import { housePlace, isHousePlace } from './home-floors.js?v=ec72b6b6';
 import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=656f853c';
@@ -671,7 +672,18 @@ export function normalizeHomeView(answer) {
  * the floor they were anyone's), but they live in the owner's save, which no visitor's pickup moves.
  */
 export const OWNER_STACK_PREFIX = 'home-own-';
-export const OWNER_STACK_TEXT = Object.freeze({ locked: 'You are not allowed to pick this up.' }); // takeable.js:34
+export const OWNER_STACK_TEXT = Object.freeze({
+  locked: 'You are not allowed to pick this up.', // takeable.js:34
+  giftBox: 'Only the person who set it down can pick it up.', // ours (#1073, Austin 2026-12-07)
+});
+
+/**
+ * Why a visitor's Pick up is greyed on a stack the owner keeps in their house: a wrapped Gift Box says whose it is
+ * (#1073, Austin 2026-12-07: only the person who set it down picks it up), anything else takeable.js's line.
+ */
+export function ownerStackLock(classTsid) {
+  return classTsid === GIFT_WRAPPED ? OWNER_STACK_TEXT.giftBox : OWNER_STACK_TEXT.locked;
+}
 
 /** The site's rows, checked: [{ id, place: 'house' | 'house:<1|2>' | 'tower:<n>', c, n, x, y, on? }]. */
 export function normalizeOwnerStacks(rows) {

@@ -25,9 +25,9 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { homePlaceOf, isSharedStreet, shareReason } from '../public/js/drops-mp.js?v=ffc6f725';
 import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?fresh=housedrops';
-import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=54287d0b';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=015da1f4';
-import { OWNER_STACK_TEXT, isOwnerStackId, normalizeHomeView, normalizeOwnerStacks, ownerStacksFor, sharedHomeStreet } from '../public/js/neighbours-mp.js?v=9829ae08';
+import { homeStreetMpFeature } from '../public/js/features/home-street-mp-feature.js?v=25d1ba8e';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=f42ee4fa';
+import { OWNER_STACK_TEXT, isOwnerStackId, normalizeHomeView, normalizeOwnerStacks, ownerStackLock, ownerStacksFor, sharedHomeStreet } from '../public/js/neighbours-mp.js?v=f18e7ddc';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -249,6 +249,20 @@ describe('what the owner keeps in their own save, seen by a visitor', () => {
     const shared = { classId: 'dropped_item', state: { id: OP, classTsid: MB, count: 1 } };
     assert.equal(neighboursMpFeature.decorateVerbs(shared, verbs), null);
     assert.equal(neighboursMpFeature.groundPickupRefused(shared), null);
+  });
+
+  // #1073 (Austin 2026-12-07): only the person who set a wrapped Gift Box down picks it up. A visitor sees Pick up
+  // greyed with that line, as every owner-only verb shows, and a drag to the pack is refused with it too.
+  it('a wrapped Gift Box the owner set down: Pick up greyed with whose it is', () => {
+    const [stack] = ownerStacksFor({ ...view, stacks: [{ id: 9, place: 'house', c: 'bag_gift_box_wrapped', n: 1, x: 400, y: 600 }] }, 'interior', { roomX: 0 });
+    const target = { classId: 'dropped_item', state: { id: stack.id, classTsid: stack.classTsid, count: 1 }, worldItemId: stack.id };
+    const verbs = [{ id: 'pickup', label: 'Pick up', enabled: true }, { id: 'examine', label: 'examine', enabled: true }];
+    const out = neighboursMpFeature.decorateVerbs(target, verbs);
+    assert.deepEqual(out[0], { id: 'pickup', label: 'Pick up', enabled: false, reason: 'Only the person who set it down can pick it up.' });
+    assert.equal(out[0].reason, OWNER_STACK_TEXT.giftBox);
+    assert.deepEqual(out[1], verbs[1]);
+    assert.equal(neighboursMpFeature.groundPickupRefused(target), OWNER_STACK_TEXT.giftBox);
+    assert.equal(ownerStackLock('cherry'), OWNER_STACK_TEXT.locked, 'anything else keeps takeable.js\'s line');
   });
 
   it('the line is takeable.js\'s own', () => {
