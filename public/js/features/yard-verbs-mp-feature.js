@@ -94,10 +94,10 @@ import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { quoteWoodTreeHarvest, woodTreeStatusLabel } from '../woodcutting.js?v=3368dc4e';
 import { animalStatusLabel } from '../animals.js?v=a72ec646';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=d2c8d2c4';
-import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=db612080';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState } from '../home-cultivation.js?v=7336e815';
+import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=eed6fe9c';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
-import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=225abbc1';
+import { BACK_YARD_GROUND_Y, STREET_GROUND_Y, homesFeature, wearHomeCultivation, yardRowShifts } from './homes-feature.js?v=a72fe3ca';
 import { holdYardAnimal } from './animal-husbandry-feature.js?v=22e76eaa';
 import { patchesFeature, treeFrameUrl } from './patches-feature.js?v=e0419bb0';
 import {
@@ -121,7 +121,7 @@ import {
   turnVisitorTreeDay,
   visitorAnimalState,
   visitorTreeState,
-} from '../yard-verbs-mp.js?v=8b4ce882';
+} from '../yard-verbs-mp.js?v=279e59b4';
 import { yardFixtureRows, yardFixtureVerbs, yardFixturesKey } from '../yard-fixtures-mp.js?v=779efe3d';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { followYardPath, holdYardWalk, stickForClass } from '../yard-wander.js?v=51e7a46d';
@@ -144,7 +144,7 @@ import {
   normalizeStockView,
   visitorNode,
   visitorRock,
-} from '../yard-stock-mp.js?v=957958f8';
+} from '../yard-stock-mp.js?v=356edc17';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
 import { answerWaitMs, offlineLine } from '../online-request.js?v=5fa7a635';

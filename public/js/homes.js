@@ -19,7 +19,7 @@
  */
 
 import { isLotHouse, normalizeHouse } from './home-house.js?v=6f711252';
-import { blockOf, lotHouseOf } from './quarter.js?v=0a6828f8';
+import { blockOf, lotHouseOf } from './quarter.js?v=599b98cc';
 import { HUB_DEFAULT_MUSIC } from './ambient-music.js?v=51b27b38';
 
 export const HOME_STREET_TSID = 'RH_HOME_EXT';

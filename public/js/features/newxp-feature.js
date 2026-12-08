@@ -171,12 +171,12 @@ import {
 } from '../newxp-replay.js?v=92b151fe';
 import { getQuestCatalog } from '../content-catalogs.js?v=2fb5495a';
 import { locationEventsApi } from './location-events-feature.js?v=5ddd1f72';
-import * as kit from '../quest-rooms/kit.js?v=2baee8ac';
+import * as kit from '../quest-rooms/kit.js?v=2be397bd';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
 import { upgradeSource } from '../sprite-hires.js?v=9b63d6bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c73237b5';
-import { HOME_MACHINE } from '../home-ticket.js?v=1ac4b3cd';
+import { HOME_MACHINE } from '../home-ticket.js?v=257ee00f';
 import { createAnimalState } from '../animals.js?v=a72ec646';
 import {
   AK_ANIMALS,
