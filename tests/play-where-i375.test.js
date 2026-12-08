@@ -34,7 +34,7 @@ import { normalizeRadioState, pickOpen, radioPlaylist, radioSubtitle } from '../
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=4c49fc88';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=952e676a';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=88b2d1db';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=9b2532b8';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

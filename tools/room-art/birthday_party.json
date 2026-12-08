@@ -1,0 +1,61 @@
+{
+ "source": "tinyspeck/glitch-locations kukubee.swf (CC0), rendered by tools/deco-pipeline",
+ "settings": {
+  "version": 1,
+  "zoom": 3,
+  "quality": 82,
+  "lossless_over": 4.5,
+  "same_colour": 8.0,
+  "same_alpha": 12.0,
+  "svg_colour": 4.0,
+  "svg_alpha": 5.0,
+  "min_gain": 6.0,
+  "dense": 2.9,
+  "max_3x": 8192,
+  "big_3x": 4096,
+  "seam_radius": 3,
+  "seam_radius_free": 2,
+  "seam_min": 4,
+  "seam_max": 0.2
+ },
+ "tools": {
+  "cwebp": "1.6.0",
+  "ffdec_jar_sha": "090ab695053ad94c",
+  "ffdec_render": "msaa4"
+ },
+ "pieces": {
+  "k01_chocolatecake_01": {
+   "scale": 0,
+   "density": 2,
+   "band": 0,
+   "stage": [
+    932.9,
+    426.3
+   ],
+   "px": [
+    300,
+    138
+   ],
+   "file": "k01_chocolatecake_01@2x.webp",
+   "swf": "bundle:kukubee.swf#k01_chocolatecake_01",
+   "swf_sha": "ea2046b9686acfa6",
+   "key": "ea2046b9686acfa6:0:2:0:{\"big_3x\": 4096, \"dense\": 2.9, \"lossless_over\": 4.5, \"max_3x\": 8192, \"min_gain\": 6.0, \"quality\": 82, \"same_alpha\": 12.0, \"same_colour\": 8.0, \"seam_max\": 0.2, \"seam_min\": 4, \"seam_radius\": 3, \"seam_radius_free\": 2, \"svg_alpha\": 5.0, \"svg_colour\": 4.0, \"version\": 1, \"zoom\": 3}:size=[150, 69]",
+   "size": [
+    150,
+    69
+   ],
+   "out_px": [
+    300,
+    138
+   ],
+   "world": [
+    150,
+    69
+   ],
+   "bytes": 6324,
+   "lossless": false,
+   "err": 3.2,
+   "sha": "7ecdc3c05c816928"
+  }
+ }
+}

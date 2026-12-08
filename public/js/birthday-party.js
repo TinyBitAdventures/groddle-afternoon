@@ -15,7 +15,10 @@
  * a string of bulbs (bldg_int_apt.swf apartment_hall_lightbulb), lanterns (firebog.swf lantern) and
  * the banner, a plank sign (groddle1.swf groddle_sign_blank_plank) with "Happy Birthday, <name>!"
  * printed the way the game prints sign words (js/deco-sign.js). Glitch had no balloons, streamers,
- * party hats or birthday cake items, so there are none (no invented art).
+ * party hats or birthday cake items, so there are none (no invented art). The cake in the middle of
+ * the table is Tiny Speck's one whole cake, kukubee.swf's k01_chocolatecake_01 (a location deco no
+ * archived street places; tools/room-art/build.py set birthday_party), drawn by the feature so it can
+ * be cut down as slices go.
  *
  * Rules
  * - One event at a time, dedicated to a player (a name, at most BDAY_NAME_MAX characters) with an
@@ -28,12 +31,28 @@
  * - The gifts table: each attendee takes each gift once (per player, not first come first served),
  *   from the event's list (BDAY_GIFTS unless the administrator set one). Nothing is sold or bought.
  *   Online every gift is the server's grant through the site's ledger, never the page's word.
+ * - Austin's additions (2026-12-07, lane bdayfun):
+ *   - The cake (BDAY_CAKE): everyone gets one slice, once. Glitch had no cake to eat, so a slice is
+ *     Tiny Speck's own Pumpkin Pie (BDAY_CAKE.c: an existing item, nothing new in the economy; eaten
+ *     it gives the Full of Pie buff, +20 mood and +20 energy a tick, as any Pumpkin Pie). It is cut for
+ *     everyone who has been in the room, never fewer than BDAY_CAKE.min slices, and shows in
+ *     BDAY_CAKE.stages stages as slices go (cakeStage). Online each slice is the server's grant through
+ *     the site's ledger.
+ *   - The House Radio on the table (features/vine-radio-feature.js, mode 'party'): any guest starts or stops it and
+ *     picks from the Vine Radio's own list (a region's library or a theme track: partyPick); everyone in
+ *     the room hears the same, from the same point. A guest waits BDAY_RADIO_EVERY_MS between changes.
+ *     The birthday player and administrators can lock it (mayTune).
+ *   - Snaps: the camera works in the room (the party's hold does not block Camera Mode), and a Snap
+ *     taken here is named for the party ("Flask's birthday party").
  *
  * QA (solo): /play/?autostart=1&fresh=1&questoffer=off&qa=birthday&bdayname=Flask
- *   (&bdaymsg=<text>, &bdayexpire=<seconds> for the clock, &bdayautoplay=gift|leave).
+ *   (&bdaymsg=<text>, &bdayexpire=<seconds> for the clock, &bdayautoplay=gift|leave|cake,
+ *   &bdaycake=<slices gone> for the cake's stage, &bdayradio=<pick> to start the radio,
+ *   &bdaylocked=1 locked by the birthday Glitch, &bdayhonoree=1 you are the birthday Glitch).
  */
 
 import { INTERROGATION_BOUNDS, INTERROGATION_DOOR, INTERROGATION_FLOOR_Y, INTERROGATION_WALLS } from './interrogation-room.js?v=f621c3b9';
+import { BIRTHDAY_FILES } from './birthday-art.js?v=3f131113';
 
 export const BDAY_TSID = 'GIFBDAYPARTY001';
 export const BDAY_LABEL = 'Birthday Party';
@@ -85,10 +104,116 @@ export const BDAY_TEXT = Object.freeze({
   taken: 'You already took one. Leave some joy for the others!',
   takenVerb: 'Taken',
   gotGift: (label) => `You took a ${label} from the gifts table.`,
+  cake: 'Birthday cake',
+  cakeSub: (left, slices) => (left > 0 ? `${left} of ${slices} slices left` : 'All eaten!'),
+  cakeHadSub: 'You had your slice',
+  slice: 'Have a slice',
+  sliceTip: 'One slice for every guest (a Pumpkin Pie: Glitch had no cake to eat)',
+  sliceHad: "You've had your slice. Leave some cake for the others!",
+  gotSlice: (name) => `You took a slice of ${name}'s birthday cake.`,
+  radioName: 'House Radio',
+  radioExamine: 'The party\'s radio. Anyone can choose the music, and everyone here hears it.',
+  radioLead: 'Everyone at the party hears this. Any guest can change it.',
+  radioLockedLead: (who) => `${who} locked the radio. Only the birthday Glitch or an administrator can change it.`,
+  radioLock: 'Lock the radio',
+  radioUnlock: 'Unlock the radio',
+  radioLockTip: 'Only you (and administrators) can change the music while it is locked',
+  radioLocked: (who) => `${who} locked the radio.`,
+  radioUnlocked: (who) => `${who} unlocked the radio.`,
+  radioSlow: 'Give the radio a moment before you change it again.',
+  radioPlaying: (who, label) => `${who} put on ${label}.`,
+  radioStopped: (who) => `${who} stopped the radio.`,
+  radioPlayHere: 'Play at the party',
+  radioStoppedSub: 'Stopped',
   guestSub: 'Party guest',
   honoreeSub: 'The birthday Glitch',
   offline: 'Not connected. Try again in a moment.',
 });
+
+/* ------------------------------------------------------------------ */
+/* The cake                                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The cake: a slice is one Pumpkin Pie (`c`; the site's AdminBirthday::CAKE_CLASS, birthday.go
+ * bdayCakeClass), never fewer than `min` slices (birthday.go bdayCakeMin), drawn in `stages` stages.
+ */
+export const BDAY_CAKE = Object.freeze({ c: 'pumpkin_pie', min: 12, stages: 6 });
+
+/** The cake's stage now: `stages` whole, 1 the last piece, 0 when every slice has gone. */
+export function cakeStage(left, slices, stages = BDAY_CAKE.stages) {
+  const n = Math.max(1, Math.floor(Number(slices) || BDAY_CAKE.min));
+  const l = Math.max(0, Math.min(n, Math.floor(Number(left) || 0)));
+  if (l <= 0) return 0;
+  return Math.max(1, Math.min(stages, Math.ceil((l / n) * stages)));
+}
+
+/** A cake as kept: { slices, left, mine }. */
+export function normalizeCake(seed = {}) {
+  const slices = Math.max(BDAY_CAKE.min, Math.floor(Number(seed?.slices) || BDAY_CAKE.min));
+  const left = Math.max(0, Math.min(slices, Math.floor(Number.isFinite(Number(seed?.left)) ? Number(seed.left) : slices)));
+  return { slices, left, mine: seed?.mine === true };
+}
+
+/** May this guest have a slice: the party going, and theirs not had yet. */
+export function mayTakeSlice(ev, now = Date.now()) {
+  if (!eventAlive(ev, now)) return { ok: false, why: 'over' };
+  if (ev.cake?.mine) return { ok: false, why: 'taken', text: BDAY_TEXT.sliceHad };
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------------ */
+/* The House Radio                                                    */
+/* ------------------------------------------------------------------ */
+
+/** A guest's least gap between two changes (birthday.go bdayRadioEvery). */
+export const BDAY_RADIO_EVERY_MS = 10_000;
+
+/** A pick the party radio plays (birthday.go bdayPickRe): a region's library or a theme track; else ''. */
+export function partyPick(raw) {
+  const s = String(raw || '');
+  return /^(region:[0-9]{1,6}|track:[A-Za-z0-9_.-]{1,80})$/.test(s) ? s : '';
+}
+
+/** The radio as kept: { on, pick, by, at, now, locked, lockedBy } (at and now on the server's clock, ms). */
+export function normalizeRadio(seed = {}) {
+  const pick = partyPick(seed?.pick);
+  const by = cleanText(seed?.by, BDAY_NAME_MAX);
+  const lockedBy = cleanText(seed?.locked_by ?? seed?.lockedBy, BDAY_NAME_MAX);
+  return {
+    on: seed?.on === true && Boolean(pick),
+    pick,
+    by,
+    at: Math.max(0, Number(seed?.at) || 0),
+    now: Math.max(0, Number(seed?.now) || 0),
+    locked: seed?.locked === true,
+    lockedBy,
+  };
+}
+
+/**
+ * May this guest change the radio now: `keeper` the birthday Glitch or an administrator (they change
+ * it while locked, and never wait), `lastAt` their last change (ms, this page's clock).
+ */
+export function mayTune(radio, { keeper = false, lastAt = 0, now = Date.now() } = {}) {
+  if (radio?.locked && !keeper) return { ok: false, why: 'locked', text: BDAY_TEXT.radioLocked(radio.lockedBy || 'The birthday Glitch') };
+  const wait = BDAY_RADIO_EVERY_MS - (now - (Number(lastAt) || 0));
+  if (!keeper && lastAt && wait > 0) return { ok: false, why: 'slow', waitMs: wait, text: BDAY_TEXT.radioSlow };
+  return { ok: true };
+}
+
+/**
+ * Seconds into the pick a page starts at: the server's (now - at) when it said so, plus the time
+ * since its word came (`recvAt`, this page's clock). 0 when it never played.
+ */
+export function radioSeekSec(radio, recvAt = 0, clientNow = Date.now()) {
+  if (!radio?.on || !radio.at || !radio.now) return 0;
+  const ms = radio.now - radio.at + Math.max(0, (Number(clientNow) || 0) - (Number(recvAt) || 0));
+  return Math.max(0, ms) / 1000;
+}
+
+/** Is this the birthday Glitch (their character's name, any case)? */
+export const isHonoree = (ev, name) => Boolean(ev?.name) && cleanName(name).toLowerCase() === ev.name.toLowerCase();
 
 /** The guests a solo preview shows standing round (the honoree joins them). */
 export const BDAY_PREVIEW_GUESTS = Object.freeze(['Amp', 'Bumbishfish', 'Lily Linguistic', 'Juju Bandit']);
@@ -137,6 +262,8 @@ export function startEvent({ name, message = '', gifts = null, now = Date.now(),
       left: false,
       inside: false,
       returnTo: null,
+      cake: normalizeCake(),
+      radio: normalizeRadio(),
     },
   };
 }
@@ -186,6 +313,9 @@ export function normalizeEvent(seed, now = Date.now()) {
     expiresAt,
     warned: Array.isArray(seed.warned) ? seed.warned.filter((s) => BDAY_WARNINGS.includes(s)) : [],
     taken: Object.fromEntries(Object.entries(seed.taken || {}).filter(([k, v]) => /^[a-z0-9_]{1,64}$/.test(k) && v)),
+    cake: normalizeCake(seed.cake),
+    radio: normalizeRadio(seed.radio),
+    mayLock: seed.mayLock === true,
     left: seed.left === true,
     inside: seed.inside === true,
     returnTo: back && typeof back.tsid === 'string' && /^[A-Z0-9_]{3,40}$/.test(back.tsid)
@@ -228,18 +358,32 @@ export const BDAY_LIGHTS = Object.freeze([
   // A faint pool along the floor, so feet land on the rug, the room still dark.
   Object.freeze({ x: BDAY_TABLE_MID - 60, y: BDAY_FLOOR_Y + 6, rx: 560, ry: 70, a: 0.45 }),
 ]);
-/** The cakes on the table (world x): the big one in the middle, a slice each side. */
-export const BDAY_CAKES = Object.freeze([BDAY_TABLE_MID, BDAY_TABLE_MID - 200, BDAY_TABLE_MID + 200]);
+/**
+ * The cake (kukubee.swf k01_chocolatecake_01, tools/room-art/build.py birthday_party): in the middle of
+ * the table, its bottom on the table top (world, bottom-centre); drawn by the feature, cut from the
+ * right as slices go.
+ */
+const [CAKE_FILE, CAKE_W, CAKE_H] = BIRTHDAY_FILES.k01_chocolatecake_01;
+export const BDAY_CAKE_ART = Object.freeze({ url: `assets/sprites/birthday/${CAKE_FILE}`, w: CAKE_W, h: CAKE_H });
+export const BDAY_CAKE_SPOT = Object.freeze({ x: BDAY_TABLE_MID, y: BDAY_TABLE.top + 4 });
+/** A slice as it is handed out (the plated slice the street set has: kukubee2.swf k04_cake_01). */
+export const BDAY_SLICE_ART = Object.freeze({ url: 'assets/decos/groddle/k04_cake_01.webp', w: 46, h: 40 });
+/** The candles stand either side of the cake. */
+const CANDLE_GAP = 14;
+const CAKE_CLEAR = BDAY_CAKE_ART.w / 2 + CANDLE_GAP + 10 + 26;
+/** The House Radio (js/house-radio.js art, at half size) stands on the table's left end, past the candlestick. */
+export const BDAY_RADIO_SPOT = Object.freeze({ x: BDAY_TABLE.l + 76, y: BDAY_TABLE.top + 4, scale: 0.5 });
+const RADIO_CLEAR = 76 + 21 + 26;
 /**
  * Where the gifts sit on the table top (world x, bottom on the top), in list order: spread along it
- * between the candlesticks, each kept clear of the cakes.
+ * between the radio and the far candlestick, each kept clear of the cake and its candles.
  */
 export function giftSpots(count) {
   const n = Math.max(0, Math.min(BDAY_GIFTS_MAX, count));
-  const l = BDAY_TABLE.l + 70;
+  const l = BDAY_TABLE.l + RADIO_CLEAR;
   const r = BDAY_TABLE.r - 70;
   const free = [];
-  for (let x = l; x <= r; x += 4) if (BDAY_CAKES.every((c, i) => Math.abs(x - c) > (i === 0 ? 70 : 48))) free.push(x);
+  for (let x = l; x <= r; x += 4) if (Math.abs(x - BDAY_CAKE_SPOT.x) > CAKE_CLEAR) free.push(x);
   const out = [];
   for (let i = 0; i < n; i += 1) {
     const x = free[Math.round(n === 1 ? (free.length - 1) / 2 : ((free.length - 1) * i) / (n - 1))];
@@ -261,14 +405,12 @@ function tableDecos() {
     deco('apartment_rug_red', BDAY_TABLE_MID - 60, t.y + 26, 880, 63, 0),
     deco('k04_table_03', a, t.y, TABLE_W, TABLE_H, 10),
     deco('k04_table_03', b, t.y, TABLE_W, TABLE_H, 11),
-    // The cakes between the gifts, a candlestick at each end, candles round the middle cake.
+    // A candlestick at each end; the cake in the middle is the feature's (cut down as slices go),
+    // a candle either side of it.
     deco('k04_candlestick_01', t.l + 22, top + 4, 57, 77, 20),
     deco('k04_candlestick_01', t.r - 22, top + 4, 57, 77, 20),
-    deco('k04_cake_01', BDAY_CAKES[0], top + 4, 97, 85, 22),
-    deco('k04_cake_01', BDAY_CAKES[1], top + 4, 61, 53, 21),
-    deco('k04_cake_01', BDAY_CAKES[2], top + 4, 61, 53, 21, { flip: true }),
-    deco('k04_candle_01', BDAY_CAKES[0] - 58, top + 4, 19, 44, 21),
-    deco('k04_candle_01', BDAY_CAKES[0] + 58, top + 4, 19, 44, 21),
+    deco('k04_candle_01', BDAY_CAKE_SPOT.x - BDAY_CAKE_ART.w / 2 - CANDLE_GAP, top + 4, 19, 44, 21),
+    deco('k04_candle_01', BDAY_CAKE_SPOT.x + BDAY_CAKE_ART.w / 2 + CANDLE_GAP, top + 4, 19, 44, 21),
   ];
   return out;
 }
@@ -319,7 +461,7 @@ export function birthdayStreet() {
   ];
   const decoCount = layers.reduce((n, l) => n + l.decos.length, 0);
   return {
-    source: 'reconstruction (ours): the birthday party room, the Interrogation room\'s shell (js/interrogation-room.js: hub 67\'s staff room) dressed with CC0 Tiny Speck decos (kukubee2.swf, bldg_int_apt.swf, bldg_int_bhall.swf, groddle1.swf, firebog.swf)',
+    source: 'reconstruction (ours): the birthday party room, the Interrogation room\'s shell (js/interrogation-room.js: hub 67\'s staff room) dressed with CC0 Tiny Speck decos (kukubee2.swf, bldg_int_apt.swf, bldg_int_bhall.swf, groddle1.swf, firebog.swf); the cake (kukubee.swf) is drawn by the feature',
     reconstructed: true,
     tsid: BDAY_TSID,
     label: BDAY_LABEL,

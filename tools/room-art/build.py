@@ -40,6 +40,11 @@ Sets (each: decos, world scale per deco, output folder, a plan and a generated J
   puffs and cattail sprigs, the backdrop of every An Autumn Day Snap. js/quest-rooms/an-autumn-day.js.
 - rainbow_run (G108): arbito1.swf's sliced planet, profile head, rainbow slide, chequered ribbon, pink
   stairs and the meadow pieces the street set lacks, from the Rainbow Run Snaps. js/quest-rooms/rainbow-run.js.
+- birthday_party (lane bdayfun, Austin 2026-12-07): the birthday party's cake. Glitch had no
+  birthday cake item; its one whole cake is kukubee.swf's k01_chocolatecake_01, a layered chocolate
+  cake with a drizzled glaze that no archived street places (the plated slice k04_cake_01 is the
+  street set's). Rendered at the size the room's table shows it; js/birthday-party.js BDAY_CAKE_ART
+  draws it whole and features/birthday-party-feature.js cuts it down as slices go.
 - tower_room_16 (G97): Room 16's way out, firebog.swf's ground_cutaway_hollow1 rendered at the door's own
   size, so the pod's mouth is sharp (the street deco is a 27 x 57 px stage stretched to 196 x 214).
   js/tower-challenge-rooms.js gives the door this file as its `src`.
@@ -141,6 +146,17 @@ SETS = {
             'wardrobia_shelf_long': (1, 2, 0),
             'wardrobia_shelf_short': (1, 2, 0),
             'wardrobia_arrow_1': (1.05, 2, 0),
+        },
+    },
+    # The birthday party's cake (lane bdayfun): kukubee.swf's whole chocolate cake, drawn 150 x 69 on the
+    # party room's table (the stage's own 2.19 : 1), at 2x for the table's close camera.
+    'birthday_party': {
+        'bundle': 'kukubee.swf',
+        'out': 'assets/sprites/birthday',
+        'js': 'js/birthday-art.js',
+        'export': 'BIRTHDAY_FILES',
+        'pieces': {
+            'k01_chocolatecake_01': (0, 2, 0, 'kukubee.swf', {'size': [150, 69]}),
         },
     },
     # Room 16 (G97): the way out is the bottletree pod's mouth, ground_cutaway_hollow1 drawn at the

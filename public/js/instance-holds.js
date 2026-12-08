@@ -11,8 +11,11 @@
  * still counts it.
  */
 
-/** Holds that are a place to be, not something being done (party-spaces-feature HOLD). */
-export const PLACE_HOLDS = Object.freeze(['party']);
+/**
+ * Holds that are a place to be, not something being done (party-spaces-feature HOLD; the birthday
+ * party's room, birthday-party-feature HOLD: lane bdayfun, so its guests snap, eat their slice and emote).
+ */
+export const PLACE_HOLDS = Object.freeze(['party', 'birthday']);
 
 /** Whether a hold makes the player busy; { leaving: true } for an action that leaves the place. */
 export function holdKeepsBusy(hold, { leaving = false } = {}) {

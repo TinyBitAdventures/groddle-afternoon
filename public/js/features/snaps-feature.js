@@ -514,7 +514,10 @@ function snapSpot(engine) {
     inHome: Boolean(home.inHome),
     indexed: (tsid) => Boolean(resolveIndexTsid(tsid) === tsid && STREET_INDEX.streets?.[tsid]),
   });
-  return { street, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
+  // A private place that names itself (the birthday party: "Flask's birthday party"; the site names it
+  // from the event it runs, birthday-party-feature snapPlaceHere).
+  const place = street ? null : engine.query?.('snapPlaceHere', engine) || null;
+  return { street, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0), ...(place ? { place: place.place, placeLabel: place.label } : {}) };
 }
 
 function flash(onPeak) {
@@ -667,7 +670,7 @@ function openPolaroid(engine, s, picture, spot, ctx) {
       if (filters?.tsid) note(engine, s, `filter:${filters.tsid}`);
       shown = kept;
       // G1284: a whole-home Snap says so, and the site checks it against its larger limits.
-      const out = await s.account.saveSnap({ image: kept.b64, caption: cleanCaption(input.value), street: spot.street, x: spot.x, y: spot.y, ...(kept.limits === WHOLE_SNAP ? { whole: true } : {}), ...(spot.meteor ? { meteor: true } : {}) });
+      const out = await s.account.saveSnap({ image: kept.b64, caption: cleanCaption(input.value), street: spot.street, x: spot.x, y: spot.y, ...(spot.place ? { place: spot.place } : {}), ...(kept.limits === WHOLE_SNAP ? { whole: true } : {}), ...(spot.meteor ? { meteor: true } : {}) });
       setAlbum(s, out);
       s.size = `${kept.w || shown.w}x${kept.h || shown.h}`;
       note(engine, s, `saved:${out?.snap?.id || ''}`);
@@ -718,7 +721,7 @@ function openDownload(engine, s, picture, ctx) {
   const card = el('div', { class: 'snap-polaroid', role: 'dialog', 'aria-label': 'Snap' });
   const img = el('img', { alt: '', src: picture.url, width: String(picture.w), height: String(picture.h) });
   const row = el('div', { class: 'snap-row' });
-  const name = snapFileName(engine.street?.label || '', new Date());
+  const name = snapFileName(engine.query?.('snapPlaceHere', engine)?.label || engine.street?.label || '', new Date());
   const download = el('a', { class: 'snap-save', href: '#', download: name, 'data-snap-download': '' }, T.download);
   const close = el('button', { type: 'button', class: 'snap-link', 'data-snap-close': '' }, T.close);
   const msg = el('p', { class: 'snap-note', role: 'status', 'aria-live': 'polite' }, T.soloNote);
@@ -843,9 +846,10 @@ async function copyLink(snap, msg) {
 /* Menu, Snaps                                                          */
 /* ------------------------------------------------------------------ */
 
-function placeText(tsid) {
+function placeText(tsid, place = '') {
   const meta = streetMeta(tsid);
-  return meta ? `${meta.label}${meta.hubName ? `, ${meta.hubName}` : ''}` : '';
+  // A private place the site named when it was taken (the birthday party: "Flask's birthday party").
+  return meta ? `${meta.label}${meta.hubName ? `, ${meta.hubName}` : ''}` : String(place || '');
 }
 
 function openAlbum(engine, s) {
@@ -885,7 +889,7 @@ function openAlbum(engine, s) {
     const grid = el('div', { class: 'snap-grid' });
     a.snaps.forEach((snap, index) => {
       const c = el('div', { class: 'snap-card', 'data-snap-id': String(snap.id) });
-      const open = el('button', { type: 'button', class: 'snap-card-open', 'data-snap-open': String(snap.id), 'aria-label': `${T.view}: ${snap.caption || placeText(snap.street) || T.viewer}` });
+      const open = el('button', { type: 'button', class: 'snap-card-open', 'data-snap-open': String(snap.id), 'aria-label': `${T.view}: ${snap.caption || placeText(snap.street, snap.place) || T.viewer}` });
       // Its own width and height: the card takes the Snap's shape before the picture loads.
       const size = snap.width > 0 && snap.height > 0 ? { width: String(snap.width), height: String(snap.height) } : {};
       open.append(el('img', { alt: '', src: isSnapUrl(snap.small) ? snap.small : snap.url, loading: 'lazy', decoding: 'async', ...size }));
@@ -895,7 +899,7 @@ function openAlbum(engine, s) {
       else if (standing.kind === 'public') open.append(el('span', { class: 'snap-card-badge', 'data-snap-public': '' }, standing.badge));
       open.addEventListener('click', () => openViewer(engine, s, index, open));
       c.append(open);
-      const where = placeText(snap.street);
+      const where = placeText(snap.street, snap.place);
       if (where) c.append(el('b', {}, where));
       if (snap.caption) c.append(el('i', {}, snap.caption));
       grid.append(c);
@@ -997,7 +1001,7 @@ function openViewer(engine, s, index = 0, returnTo = null) {
     img.alt = snap.caption || '';
     caption.textContent = snap.caption || '';
     caption.hidden = !snap.caption;
-    meta.textContent = [placeText(snap.street), snapDate(snap.at), T.position(v.index + 1, list().length)].filter(Boolean).join(' · ');
+    meta.textContent = [placeText(snap.street, snap.place), snapDate(snap.at), T.position(v.index + 1, list().length)].filter(Boolean).join(' · ');
     state.textContent = snapStanding(snap).note;
     prev.disabled = viewerStep(list().length, v.index, -1) < 0;
     next.disabled = viewerStep(list().length, v.index, 1) < 0;
