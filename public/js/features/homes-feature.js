@@ -288,6 +288,7 @@ import {
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
 import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=5b48cbc1';
+import { markHomeLight } from '../home-night.js?v=e91a75db';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=29e877bb';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=b6f53ddd';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
@@ -3758,6 +3759,9 @@ function furnitureView(PIXI, item) {
   attachLitFrame(PIXI, box, spr, art);
   // I394 (#1060): a style Glitch played as a loop (the Fish Tank Coffee Table, the firefly jars...) plays it.
   attachFurnitureAnim(PIXI, box, spr, item.classTsid, upgradeId);
+  // Homes at night (ours, js/home-night.js, behind its flag): a piece that gives light says so, and a
+  // window gets its night glass (hidden until the room darkens).
+  markHomeLight(PIXI, box, spr, item.classTsid, upgradeId);
   if (item.slot === 'ceiling') {
     const cord = new PIXI.Graphics();
     cord.rect(-1, -8, 2, 10).fill(0x5a4a3a);

@@ -64,6 +64,7 @@
     "ours: * #894 (I329, ours): the line the vendor finder said for an": "make-find-vendor",
     "ours: * #894 (I330, ours): `count` is the Make window's count; the row": "make-count-over-have",
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
+    "ours: * HOMES AT NIGHT (ours, js/home-night.js; behind its flag, off by": "homes-at-night",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: * cardimg1203 (ours): the loading pictures of the streets you can": "loading-picture-prefetch",
     "ours: // #722 (ours): Home, House and Tower beside it, run as /home,": "map-home-shortcuts",
@@ -696,6 +697,7 @@
     "ours: // (ours, Austin 2026-12-04). #1020 (Austin 2026-12-05:": "staff-house-plaque",
     "ours: // G1245: so can the Vine Radio (ours); it keeps its music for when it is put out": "ours-vine-radio",
     "ours: // G1375: the Glitchmas Tree keepsake (ours, CC0 tree_xmas): a thank you for the town tree,": "glitchmas-tree-keepsake",
+    "ours: // Homes at night (ours, js/home-night.js, behind its flag): a piece": "homes-at-night",
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
@@ -1225,6 +1227,9 @@
     "ours: only the owner or a key-holder of the home (ours: Glitch let anyone": "placed-machine-build-owner-only",
     "ours: set down on a cultivation in the back yard (ours: see": "machine-back-yard-clearances",
     "ours: your Tower) or in a Community Machine Room.', // ours": "remake-copy"
+  },
+  "public/js/home-night.js": {
+    "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night"
   },
   "public/js/home-shot.js": {
     "invented: * The camera option is a remake addition (inventions: camera-whole-house): Glitch's camera": "camera-whole-house",
@@ -2594,6 +2599,10 @@
   },
   "tools/garden-art/build.mjs": {
     "stand-in: the drawn plot dishes and wooden bed (G316 stand-ins) and the root-frame": "drawn-garden-plots"
+  },
+  "tools/home-night/build.mjs": {
+    "ours: * Homes at night (ours, behind the homenight flag): the light sources": "homes-at-night",
+    "ours: * light in a room at night (js/home-night.js, ours, behind the homenight flag). kind: lamp, fire,": "homes-at-night"
   },
   "tools/home-wallpaper/configs.mjs": {
     "glitch-had-none: * Glitch never offered them; their pieces are in the CC0": "unhidden-home-finishes",

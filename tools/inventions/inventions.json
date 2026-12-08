@@ -11961,6 +11961,54 @@
    "why": "The solo preview (&qa=birthday) shows four named stand-in avatars and the honoree so the room can be judged alone; never online or in a server's event, where only real players appear (tests/birthday-party-mp.test.js).",
    "ruling": "Austin 2026-12-07 (bdayparty lane): asked for a birthday party room an administrator runs for a player, then: capture every player online and anyone who signs in (not the tutorial), leave any time with no way back, everyone returned at the end; then 10 minutes by default with 5, 15 or 30 from the console; then 'In the real event I'd like just people'",
    "rows": []
+  },
+  {
+   "id": "homes-at-night",
+   "title": "Homes at night: a home's rooms darken with Ur's clock (eased dusk and dawn, warm then cool) and their lamps, fires, firefly jars, LCD screens, fish tanks and Disco Ball light them in their own colours; windows show the night sky and let moonlight in (behind the homenight flag, off)",
+   "kind": "visual",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "createHomeNightView"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "homeNightFlag"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "homeNightScope"
+    },
+    {
+     "file": "public/js/home-night.js",
+     "symbol": "markHomeLight"
+    },
+    {
+     "file": "public/js/home-night-lights-data.js",
+     "symbol": "HOME_NIGHT_LIGHTS"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "tickHomeNight"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "furnitureView (markHomeLight)"
+    },
+    {
+     "file": "tools/home-night/build.mjs",
+     "symbol": "candidates"
+    },
+    {
+     "file": "tools/home-night/analyse.py",
+     "symbol": "night_glass"
+    }
+   ],
+   "why": "Glitch lit every room the same at every hour: no world tint, no night indoors, and a placed lamp's lit frame (#1060) was only a picture. Ours: in the house's rooms, Tower floors, the apartment, treehouse rooms, group hall rooms and party spaces (never a street, a home street or a place with its own light), a light map (the ambient by the hour plus each light source's pool, its colour and centre read from the CC0 art by tools/home-night) multiplies the room under the speech bubbles; additive halos, flicker on fires and a turning Disco Ball (still under reduced motion); a faint lift keeps avatars readable and name plates draw over the dark; the two windows' glass gets a painted night sky (our picture, from the window art's own glass). Phones and lite graphics get the cheap version (an eighth-size map, four lights, no halos).",
+   "noCompare": "Glitch had no night indoors, so there is no original to show beside it; the night glass is the window's own art with its glass filled.",
+   "ruling": "Austin 2026-12-08: \"I don't think Glitch had night however I think this makes a lot of sense to build. Let's build it under a feature flag to activate in a future release.\" Built behind the homenight flag (localStorage groddle.homeNight, solo ?homenight=1), off for players until a release turns it on.",
+   "rows": []
   }
  ]
 }

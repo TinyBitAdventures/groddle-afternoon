@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=54a87823';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d5612138';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0216cc0e';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -952,6 +952,7 @@ import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
+import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=e91a75db';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=d074299f';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
@@ -1258,7 +1259,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=4ff40b5a';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e2c1d9c5';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -4397,6 +4398,72 @@ function tickAtmosphere() {
   const shown = atmosphere.visible ? `rgb(${r} ${g} ${b}) ${now.opacity.toFixed(3)}` : '';
   if (app?.canvas && app.canvas.dataset.atmosphere !== shown) app.canvas.dataset.atmosphere = shown;
 }
+
+/**
+ * HOMES AT NIGHT (ours, js/home-night.js; behind its flag, off by default): a home's rooms darken with
+ * Ur's clock and their lamps light them. With the flag off this does nothing at all: no layer is made.
+ * Online and solo alike: localStorage['groddle.homeNight'] = 'on'; solo QA `?homenight=1`. NIGHT TINT
+ * off turns it off with the world tint. In a room the dark takes the Dametime atmosphere's place
+ * (shapeAtmosphere), so a lamp is not under two washes.
+ */
+const homeNight = createHomeNightFlag();
+enableHomeNight(homeNight.get());
+let homeNightView = null;
+const homeNightClock = { at: -Infinity, hour: 12 };
+const homeNightParams = new URLSearchParams(location.search);
+/** QA: &homenightlite=1 the phone's cheap version on any device; &homenightreduced=1 reduced motion; &homenightlights=0 the dark alone. */
+const HOME_NIGHT_LITE_QA = homeNightParams.get('homenightlite') === '1';
+const HOME_NIGHT_NO_LIGHTS_QA = homeNightParams.get('homenightlights') === '0';
+const HOME_NIGHT_REDUCED_QA = homeNightParams.get('homenightreduced') === '1';
+const homeNightMotion = (() => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') || null; } catch { return null; } })();
+let atmosphereEdge = null;
+
+/** The Dametime atmosphere covers the world left of `edge` only (null: everywhere; -Infinity: nowhere). */
+function shapeAtmosphere(edge) {
+  if (!atmosphere || atmosphere.destroyed || atmosphereEdge === edge) return;
+  atmosphereEdge = edge;
+  atmosphere.clear();
+  if (edge === null) atmosphere.rect(-1e5, -1e5, 2e5, 2e5).fill(0xffffff);
+  else if (Number.isFinite(edge)) atmosphere.rect(-1e5, -1e5, 1e5 + edge, 2e5).fill(0xffffff);
+  else atmosphere.rect(0, 0, 0, 0).fill(0xffffff);
+}
+
+function tickHomeNight() {
+  if (!homeNight.get() || !world || !app) return;
+  homeNightView ||= createHomeNightView({ PIXI, world, before: fxLayer });
+  const t = performance.now();
+  if (t - homeNightClock.at >= 500) {
+    homeNightClock.at = t;
+    homeNightClock.hour = daylightState(dametimeDisplayNow()).hour;
+  }
+  const scope = state.started && nightTintOn() ? homeNightScope(currentStreet, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX }) : null;
+  const b = currentStreet?.bounds || { l: 0, r: WORLD_W, t: 0, b: GROUND_Y };
+  const avatars = scope ? [{ x: player?.x || 0, y: player?.y || 0 }, ...(features.query('minimapPlayers', engine) || [])] : [];
+  const st = homeNightView.update({
+    active: Boolean(scope),
+    hour: homeNightClock.hour,
+    edge: scope?.edge,
+    bounds: { l: b.l, r: b.r, t: b.t - (Number(bgLayer?.cameraTopReach) || 0), b: b.b },
+    avatars,
+    lite: LITE_MEMORY || HOME_NIGHT_LITE_QA,
+    reducedMotion: HOME_NIGHT_REDUCED_QA || Boolean(homeNightMotion?.matches),
+    textRoots: [entityLayer],
+    noLights: HOME_NIGHT_NO_LIGHTS_QA,
+  });
+  shapeAtmosphere(st.active ? scope.edge : null);
+  setCanvasData('homeNight', st.active ? `on ${st.level} ${st.lights}${st.lite ? ' lite' : ''}` : 'off');
+}
+/** QA: the flag and the view's state; `page` gives each light's point in page px (tests measure pixels there). */
+globalThis.groddleHomeNight = () => {
+  const st = homeNightView?.state() || { active: false, points: [] };
+  const rect = app?.canvas?.getBoundingClientRect();
+  const k = rect && app.renderer?.screen?.width ? rect.width / app.renderer.screen.width : 1;
+  const page = (st.points || []).map((p) => {
+    const g = world ? world.toGlobal(p) : p;
+    return { ...p, px: Math.round((rect?.left || 0) + g.x * k), py: Math.round((rect?.top || 0) + g.y * k) };
+  });
+  return { flag: homeNight.get(), ...st, points: page };
+};
 
 /**
  * G320: a toast waits behind a street loading card, and in multiplayer behind the start card too
@@ -41253,6 +41320,7 @@ async function main() {
     // G655: freed textures go once the renders since have rebuilt their batches (retireTextures).
     run('retire textures', () => retireQueue.tick());
     run('atmosphere', tickAtmosphere);
+    run('home night', tickHomeNight);
     if (!state.started) {
       run('street view', drawStreetFrame);
       return;
