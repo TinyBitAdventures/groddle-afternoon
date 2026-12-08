@@ -27,14 +27,14 @@ import { requireSite, sitePath } from './repos.mjs';
 export const OUT = sitePath('data', 'garden-seeds.json');
 
 export async function gardenSeedsJson() {
-  const { SEED_CATALOG, GARDEN_WATER_MS, GARDEN_SPEEDUP, LEGACY_GARDEN, legacyGrowMs } = await import('../public/js/garden.js?v=b43b84de');
+  const { SEED_CATALOG, GARDEN_HOUR_MS, GARDEN_WATER_MS, GARDEN_SPEEDUP, LEGACY_GARDEN, legacyGrowMs } = await import('../public/js/garden.js?v=b43b84de');
   const { SHARED_GARDEN_STREETS } = await import('../public/js/shared-gardens.js?v=74c7070a');
   const seeds = Object.keys(SEED_CATALOG).sort().map((id) => {
     const s = SEED_CATALOG[id];
     return `${JSON.stringify(id)}:{"t":${JSON.stringify(s.gardenType === 'herb' ? 'herb' : 'default')},"g1":${s.grow1Ms},"g2":${s.grow2Ms},"l1":${legacyGrowMs(s.grow1H)},"l2":${legacyGrowMs(s.grow2H)},"c":${JSON.stringify(s.cropId)},"n":${s.produces}}`;
   });
-  const doc = 'Written by groddle-afternoon game tools/build-garden-seeds.mjs from js/garden.js SEED_CATALOG: t the garden type, g1/g2 the stage times in ms at pace (how many times faster than Glitch a garden runs), l1/l2 the same on the clock before it, c the crop, n produces_count; waterMs how long a watering lasts at pace, legacyWaterMs before it; shared the public gardens shared online (js/shared-gardens.js).';
-  return `{"_doc":${JSON.stringify(doc)},"pace":${GARDEN_SPEEDUP},"waterMs":${GARDEN_WATER_MS},"legacyWaterMs":${LEGACY_GARDEN.waterMs},"shared":${JSON.stringify([...SHARED_GARDEN_STREETS])},"seeds":{\n${seeds.join(',\n')}}}\n`;
+  const doc = 'Written by groddle-afternoon game tools/build-garden-seeds.mjs from js/garden.js SEED_CATALOG: t the garden type, g1/g2 the stage times in ms at pace (how many times faster than Glitch a garden runs), l1/l2 the same on the clock before it, c the crop, n produces_count; waterMs how long a watering lasts at pace, legacyWaterMs before it; rewaterMs how much of a watering must be gone before a wet plot takes water again (garden_water_threshold, one source hour); shared the public gardens shared online (js/shared-gardens.js).';
+  return `{"_doc":${JSON.stringify(doc)},"pace":${GARDEN_SPEEDUP},"waterMs":${GARDEN_WATER_MS},"rewaterMs":${GARDEN_HOUR_MS},"legacyWaterMs":${LEGACY_GARDEN.waterMs},"shared":${JSON.stringify([...SHARED_GARDEN_STREETS])},"seeds":{\n${seeds.join(',\n')}}}\n`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -138,13 +138,16 @@ describe('key-holders tending the owner\'s gardens', () => {
     // G537: an empty or picked plot takes water too.
     assert.deepEqual(tendAct({ state: 'clean', wet: false }, { state: 'clean', wet: true }), { act: 'water', seed: '' });
     assert.deepEqual(tendAct({ state: 'dirty', wet: false }, { state: 'dirty', wet: true }), { act: 'water', seed: '' });
+    // #1093: a wet plot watered again (an hour gone) starts its watering over: an act too.
+    assert.deepEqual(tendAct({ state: 'seeds', wet: true, wetAt: 1000 }, { state: 'seeds', wet: true, wetAt: 900000 }), { act: 'water', seed: '' });
+    assert.equal(tendAct({ state: 'seeds', wet: true, wetAt: 1000 }, { state: 'seeds', wet: true, wetAt: 1000 }), null);
   });
 
   it('applies a key-holder\'s act to the owner\'s own garden as the site recorded it', () => {
     const g = createGarden({ cols: 2, rows: 1, now: 0 });
     assert.equal(applyTendAct(g, { plot: '1-1', act: 'plant', seed: 'seed_spinach', at: 1000 }, tickGarden), true);
     assert.equal(applyTendAct(g, { plot: '1-1', act: 'water', at: 2000 }, tickGarden), true);
-    assert.deepEqual(plotsSnapshot(g)['1-1'], { state: 'seeds', seed: 'seed_spinach', wet: true });
+    assert.deepEqual(plotsSnapshot(g)['1-1'], { state: 'seeds', seed: 'seed_spinach', wet: true, wetAt: 2000 });
     // The seed and the water are on today's garden clock, as the owner's own would be.
     assert.equal(g.plots['1-1'].pace, GARDEN_SPEEDUP);
     assert.equal(g.plots['1-1'].wetPace, GARDEN_SPEEDUP);
@@ -295,13 +298,17 @@ describe('the site\'s Butler and tending rules', { skip: skipSite }, () => {
       $ok = HomeTending::refuse($clean, ['act' => 'plant', 'seed' => 'herb_seed_rubeweed'], 'herb', 0, $seeds);
       $waterClean = HomeTending::refuse($clean, ['act' => 'water', 'seed' => ''], 'default', 0, $seeds);
       $waterWet = HomeTending::refuse((object) ['state' => 'clean', 'wet' => true], ['act' => 'water', 'seed' => ''], 'default', 0, $seeds);
+      $wetAt = (object) ['state' => 'seeds', 'seed' => 'seed_spinach', 'wet' => true, 'wetAt' => 0, 'wetPace' => $seeds['pace']];
+      $rewater = [HomeTending::refuse($wetAt, ['act' => 'water', 'seed' => ''], 'default', $seeds['rewaterMs'] - 1, $seeds), HomeTending::refuse($wetAt, ['act' => 'water', 'seed' => ''], 'default', $seeds['rewaterMs'] + 1, $seeds), HomeTending::refuse((object) ['state' => 'seeds', 'wet' => true, 'wetAt' => 0], ['act' => 'water', 'seed' => ''], 'default', $seeds['waterMs'], $seeds)];
       HomeTending::applyAct($p, 'harvest', '', 60000000);
       $homes = (object) ['cult' => (object) ['gardens' => (object) ['g1' => (object) ['gardenType' => 'default', 'plots' => (object) ['1-1' => (object) ['state' => 'seeds', 'seed' => 'seed_spinach', 'wet' => false]]]]]];
       $shown = HomeTending::overlay($homes, [['yard' => 'street', 'garden' => 'g1', 'plot' => '1-1', 'act' => 'water', 'seed' => '', 'at_ms' => 99]]);
-      echo json_encode([$a, $b, $water, $harvest, $herb, $ok, $p->state, $shown->cult->gardens->g1->plots->{'1-1'}->wet, $homes->cult->gardens->g1->plots->{'1-1'}->wet, $waterClean, $waterWet]);`);
+      echo json_encode([$a, $b, $water, $harvest, $herb, $ok, $p->state, $shown->cult->gardens->g1->plots->{'1-1'}->wet, $homes->cult->gardens->g1->plots->{'1-1'}->wet, $waterClean, $waterWet, $rewater]);`);
     // Spinach: 4 s to shoots, 4 s more to a crop; the watering dries after 12 h.
     // G537: a dry empty plot takes water; a wet one does not.
-    assert.deepEqual(out, [['shoots', true], ['crop', false], null, null, 'Only herb seeds go in an herb garden.', null, 'dirty', true, false, null, 'That plot is already wet.']);
+    // #1093: a wet plot again once an hour of its watering is gone (GardenView.as 540-543), never cutting
+    // short a watering poured on the old 12-hour clock.
+    assert.deepEqual(out, [['shoots', true], ['crop', false], null, null, 'Only herb seeds go in an herb garden.', null, 'dirty', true, false, null, 'That plot is already wet.', ['That plot is already wet.', null, 'That plot is already wet.']]);
   });
 });
 

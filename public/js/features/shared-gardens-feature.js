@@ -66,6 +66,7 @@ import {
   hasHoe,
   hasWateringCan,
   pickSeedToPlant,
+  plotNeedsWater,
   seedFitsGarden,
 } from '../garden.js?v=b43b84de';
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=ddaa9618';
@@ -482,7 +483,8 @@ function planVerb(engine, target, verbId) {
   }
   if (verbId === 'water') {
     const profile = gardenActionProfile(gType, 'water', learned(engine), upgrades(engine));
-    if (plot.wet || !hasWateringCan(inv) || !toolWorks(engine, WATERING_CAN_TOOLS, profile.toolWear) || energy <= profile.energy) return null;
+    // #1093: a wet plot again once an hour of its watering is gone (js/garden.js plotNeedsWater).
+    if (!plotNeedsWater(plot) || !hasWateringCan(inv) || !toolWorks(engine, WATERING_CAN_TOOLS, profile.toolWear) || energy <= profile.energy) return null;
     const roll = Math.random();
     return rollPasses(roll, profile.successRate) ? { send: { id, tool: toolUsed(engine, WATERING_CAN_TOOLS, profile.toolWear) }, rolls: [roll] } : { local: true, rolls: [roll] };
   }
