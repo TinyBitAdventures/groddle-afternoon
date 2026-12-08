@@ -2808,9 +2808,84 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5700,
+  "commits": 5736,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Pictures added to one report no longer ride on a reply to another"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The party room's lightbulb no longer hangs past its wall"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Wine of the Dead pours on the apartment balcony garden"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Giant Icons and Garden Gnomes in your house move like anything else you set down"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "Treehouse yard visitors see what grows in its Patches"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Esquibeth's quest no longer blocks clicks after its narration"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Patches no longer stand behind front art (Pielis Pass's Dark Patch under the vine)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Feeling Called Love is contagious online: walk into another player to pass it on"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Rainbow Juice and the other street potions pour at parties and in shared rooms"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Birthday party cake, House Radio and snaps: one slice per guest from a cake cut down in stages, a shared radio any guest picks for the room (10 s wait, the birthday Glitch and admins lock it), Camera Mode in the room with the snap named for the party"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "Your profile's home street shows your Quarter lot's house and your yard again after you pick the lot's house"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Cultivate the treehouse yard; a plain fall off the landing"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Treehouse yard garden and three Patches, solo and online"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "new",
+    "text": "Treehouse garden yard below the landing, with steps down a tree"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "A wrapped Gift Box can be dropped and picked up again, still wrapped"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2835,44 +2910,9 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "The treehouse no longer shows the house's sale boxes, Note Poles and piles"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "improve",
-    "text": "A settled treehouse purchase uses up the oldest Groddle Gazette; a refused claim keeps it"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Doon Way Treehouses' 1200 and 1300 blocks, every free treehouse for sale, any Gazette buys"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The Wittgenstein doll's quote shows a space, not \"&nbsp;\""
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "improve",
-    "text": "Birthday party stand-in guests only in the solo QA preview (test: online shows only real players), online guests arrive spread along the rug, no QA autoplay online"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "On a sideways phone the treehouse name plank stays over the pack row while you stand on its porch (#1060)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Entering a Tower from its roof lands on the top floor, under the hatch"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Rule-placed Mortar Barnacles face their side of the wall and sit whole on it, off the grass"
    }
   ]
  },
- "tests": 2066,
+ "tests": 2077,
  "generatedAt": "2026-12-07"
 }
