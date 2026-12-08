@@ -122,7 +122,7 @@ import {
   percentCompleteText,
   stepCountsText,
   jobRewardsText,
-} from '../street-jobs.js?v=6f50b45c';
+} from '../street-jobs.js?v=64a90119';
 import { gateTerms } from '../subway.js?v=6fb5c2aa';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=98c3d0a5';
@@ -160,7 +160,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=8f4e39cf';
+} from '../street-jobs-mp.js?v=397a5fd8';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=871962c8';
@@ -178,8 +178,8 @@ import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=f5efd3c4';
 import { TELEPORTERS } from '../hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=58ff9e37';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=68b9570c';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=7b660e21';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=5a733811';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
 import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=91f7d262';
@@ -2441,8 +2441,9 @@ function renderPanel(engine) {
           const picker = qtyPicker({ jobId, rid: r.id, act: 'work', max: check.ok ? left : 0, busy: false, go: (n) => startWork(engine, jobId, r.id, n), why });
           if (check.ok) picker.title = `${left} units, ${(WORK_UNIT_MS / 1000).toFixed(1)}s each`;
           acts.append(picker);
-          // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work.
-          if (!check.ok) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
+          // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work. hallux: not for a
+          // missing skill, which the row's skill line already says ("needs Mining IV, you don't know it yet").
+          if (!check.ok && !check.missingSkill) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
           if (check.canHire && !shared(jobId)) {
             const quote = hireQuote(state, catalog, jobId, r.id);
             const h = el('button', { type: 'button', dataset: { sjAct: 'hire' } }, `Hire a hand · ${priceText(quote.cost)}`);

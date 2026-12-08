@@ -30,8 +30,8 @@ const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
 const nmp = await import('../public/js/neighbours-mp.js?v=a39c4b08');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=0b4ae346');
-const { createBalconyState } = await import('../public/js/home-cultivation.js?v=3cfaf6b7');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=43dedb54');
+const { createBalconyState } = await import('../public/js/home-cultivation.js?v=c17e1238');
 const { createGarden } = await import('../public/js/garden.js?v=a7f8d8b8');
 const { visitGardenPlots } = await import('../public/js/home-live.js?v=ea5b9cc6');
 

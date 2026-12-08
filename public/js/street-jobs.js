@@ -741,7 +741,7 @@ export function workCheck(state, catalog, jobId, rid, ctx = {}, now = Date.now()
   const skillName = (id) => (ctx.skillName ? ctx.skillName(id) : String(id).replace(/_/g, ' '));
   if (ctx.tick && tired) return { ok: false, req, tool, canHire: false, msg: "You don't have enough energy to continue." };
   if (!tool) return { ok: false, req, canHire, msg: ctx.tick ? "You don't have the necessary working tool." : noWorkingToolMsg(tools, ctx.inv, itemName) };
-  if (missingSkill) return { ok: false, req, canHire, tool, msg: `You don't know ${skillName(req.skill)}.` };
+  if (missingSkill) return { ok: false, req, canHire, tool, missingSkill: true, msg: `You don't know ${skillName(req.skill)}.` };
   if (tired) return { ok: false, req, tool, canHire: false, msg: "You don't have enough energy to continue." };
   return { ok: true, req, tool, canHire: false };
 }

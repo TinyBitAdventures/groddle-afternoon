@@ -81,7 +81,7 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=aaaa30a1';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=f2bd7c47';
+import { hallRoomScene } from './homes-feature.js?v=997d719e';
 import { enterHall } from './group-hall-street-feature.js?v=3dfabb4d';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -1458,7 +1458,7 @@ export const groupHallSocialFeature = {
   holdQuestOffers() {
     if (typeof document === 'undefined' || !document.querySelectorAll) return null;
     // R58: no opinion is null, never a plain false.
-    return [...document.querySelectorAll('.hx-win, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0) || null;
+    return [...document.querySelectorAll('.hx-win, .hx-strip, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0) || null;
   },
 
   /** hallux: the name of the group whose hall `job` is open to everyone now ('' when it is not). */

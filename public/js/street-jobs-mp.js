@@ -11,7 +11,7 @@
  * into its state.
  */
 
-import { phaseBaseCost } from './street-jobs.js?v=6f50b45c';
+import { phaseBaseCost } from './street-jobs.js?v=64a90119';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=2b09fa25';
 import { hallUpgradeJobs } from './group-hall-upgrades.js?v=a02c4274';
@@ -139,7 +139,7 @@ export const HALL_TEXT = Object.freeze({
  * knows it. Ours.
  */
 export const HALL_CLAIM_TEXT = Object.freeze({
-  get: "What you get: your group's own hall street, with a Community Machine Room (machines there make 5% more) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
+  get: "What you get: your group's own hall street, with a Community Machine Room (its machines sometimes make a bonus Fuel Cell or Urth Block) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
   clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim, or everything put in is lost.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
   // hallux: each lot's phase 2 asks its own things (cooked food on most, crops and blocks on some), named as they are.
   phase2: (items, tools) => `Phase 2 asks for ${items}${tools ? `, and work with ${tools}` : ''}. Line those up before you claim.`,

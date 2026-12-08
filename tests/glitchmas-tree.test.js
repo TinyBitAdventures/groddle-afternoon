@@ -45,7 +45,7 @@ import {
   phaseIsComplete,
   phaseRequirements,
   settlePhase,
-} from '../public/js/street-jobs.js?v=6f50b45c';
+} from '../public/js/street-jobs.js?v=64a90119';
 import { GAME_HOUR_MS } from '../public/js/game-day.js?v=1d62b128';
 
 /** A wall time in Pacific (Ur's calendar, America/Los_Angeles; December and January are PST, UTC-8). */
