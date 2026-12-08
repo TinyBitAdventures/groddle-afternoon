@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.99.0",
+      "date": "2026-12-08",
+      "lines": [
+        "Treehouses have a garden yard below the landing, with a Crop Garden and three Patches to grow in.",
+        "Change your treehouse: pick any of the six hanging treehouse styles for your lot, free.",
+        "Birthday parties have a cake with a slice for every guest, a shared radio, and snaps named for the party.",
+        "Feeling Called Love is contagious online: walk into another player to pass it on.",
+        "Wrapped Gift Boxes can be set down and picked up again, and reports take up to 30 pictures."
+      ]
+    },
+    {
       "version": "v0.98.0",
       "date": "2026-12-07",
       "lines": [
@@ -199,17 +210,6 @@
         "56 free apartments to claim in Sabudana Drama Towers and Gregarious Towers.",
         "Streets with lost art no longer show green boxes (The Greedy Street Spirit and four others).",
         "Machine Stands place again, Pit Stop completes at the fold, and eight fixes from your latest reports."
-      ]
-    },
-    {
-      "version": "v0.82.0",
-      "date": "2026-11-28",
-      "lines": [
-        "A House Radio plays your street music at home, bought from the Vine Radio's Choose music.",
-        "One meteor shower each Glitch night, with a warning about ten minutes ahead.",
-        "Pack and bag slots stay put, as in Glitch: a gap stays where a bag or stack left.",
-        "Animal machines and Magic Sticks work in your house and back yard too, and machines can stand in the yard.",
-        "Symphonious Maximus plays its music, a note for every star and drums in its glow orbs."
       ]
     }
   ]

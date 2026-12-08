@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.98.0",
+  "release": "v0.99.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -41,8 +41,8 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 3,
-    "fixed": 984,
+    "unreleased": 0,
+    "fixed": 987,
     "lost": 5,
     "purpose": 18,
     "idea": 10
@@ -540,12 +540,6 @@
           "id": "G1360",
           "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on.",
           "state": "known"
-        },
-        {
-          "id": "F498",
-          "text": "In the gut, a low overhang's open end could hold you stuck against the rock instead of letting you round the corner.",
-          "report": 1087,
-          "state": "unreleased"
         },
         {
           "id": "G678",
@@ -1140,6 +1134,13 @@
           "report": 1019,
           "state": "fixed",
           "version": "v0.98.0"
+        },
+        {
+          "id": "F498",
+          "text": "In the gut, a low overhang's open end could hold you stuck against the rock instead of letting you round the corner.",
+          "report": 1087,
+          "state": "fixed",
+          "version": "v0.99.0"
         }
       ]
     },
@@ -1759,12 +1760,6 @@
           "id": "G1343",
           "text": "Houses on quarter lots have no porch or steps to stand on, because the original quarter layouts are lost.",
           "state": "known"
-        },
-        {
-          "id": "F500",
-          "text": "Elements could not go back into a storage display box.",
-          "report": 1091,
-          "state": "unreleased"
         },
         {
           "id": "G640",
@@ -2611,6 +2606,13 @@
           "report": 1057,
           "state": "fixed",
           "version": "v0.98.0"
+        },
+        {
+          "id": "F500",
+          "text": "Elements could not go back into a storage display box.",
+          "report": 1091,
+          "state": "fixed",
+          "version": "v0.99.0"
         },
         {
           "id": "G48",
@@ -4591,12 +4593,6 @@
           "state": "known"
         },
         {
-          "id": "F499",
-          "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
-          "report": 1086,
-          "state": "unreleased"
-        },
-        {
           "id": "F68",
           "text": "An open bag closed when you clicked away, so you could not watch its counts while collecting.",
           "report": 287,
@@ -4690,6 +4686,13 @@
           "report": 1026,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F499",
+          "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
+          "report": 1086,
+          "state": "fixed",
+          "version": "v0.99.0"
         }
       ]
     },
