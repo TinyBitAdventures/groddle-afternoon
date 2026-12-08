@@ -8,7 +8,7 @@
  * Units are px per frame at 60 fps (spec 2.3). A body is { x, y, vx, vy, onGround } with the feet
  * at x, y in screen space (the street's top-left origin, y down).
  */
-import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=b305b14d';
+import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isSteepSide, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=b305b14d';
 import { stickToSlope } from './slope-walk.js?v=9af1e505';
 import { pinToCeiling } from './gut-gravity.js?v=a4f3939b';
 
@@ -471,6 +471,17 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
     body.vx = 0;
   }
   const preFloorY = body.y;
+  // #1083: a walk faster than the normal walk's frame follows the floor it walks up, so it climbs
+  // every step the normal walk climbs (followWalkedFloor).
+  if (wasGrounded && !flip && !steep && body.vy >= 0 && (buff.gravity ?? 1) > 0) {
+    const followed = followWalkedFloor(ground, prevX, prevY, body.x, body.vy, (x, y) => onSteepSide(platforms, x, y));
+    if (followed?.side) {
+      // At a steep side's foot: stopped there, as the normal walk is.
+      body.x = followed.x;
+      body.y = followed.y;
+      body.vy = 0;
+    } else if (followed && followed.y < body.y) body.y = followed.y;
+  }
   const floor = ground(body.x, body.y, body.vy);
   if (body.y >= floor && body.vy >= 0) {
     body.y = floor;
@@ -497,6 +508,45 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   if (worldH > 0) streetTopBottom(body, { worldH, floor, gravity: buff.gravity ?? 1, headReach: head.reach });
   if (hold) holdHead(body, hold, platforms, prevX, prevY, sideHead, Boolean(flip), headSkip);
   return body;
+}
+
+/**
+ * #1083: the feet of a grounded walker carried along the floor from (x0, y0) to x1 in equal pieces
+ * no longer than the normal walk's frame (WALK_MAX), each piece put on the floor GROUND_SNAP over
+ * or under the feet as one normal frame is. Returns { x, y }, the feet at x1, or null when the
+ * frame is no longer than a normal one (nothing to follow) or a piece loses the floor (a ledge's
+ * end, a step too tall): the frame then resolves as before. A piece that would put the feet on a
+ * steep side (`side(x, y)`, street-model.js isSteepSide) ends the walk at the piece before it
+ * ({ x, y, side: true }): walls stay walls, and the normal walk stops at their foot too. Before,
+ * the floor was looked up only at x1: at Walk Speed III (5.32 px a frame) Vuoksi Vale's short steep step (40 px up over 12, Tiny
+ * Speck's own line) rose 17.7 px in one frame, past the 16 px snap, and the walker fell through
+ * the bottom path to the street's bottom. Glitch's foot circle met lines at any speed.
+ */
+export function followWalkedFloor(ground, x0, y0, x1, vy, side = null) {
+  const dx = x1 - x0;
+  const n = Math.ceil(Math.abs(dx) / WALK_MAX - 1e-9);
+  if (!(n >= 2)) return null;
+  let x = x0;
+  let y = y0;
+  for (let i = 1; i <= n; i += 1) {
+    const xi = x0 + (dx * i) / n;
+    const f = ground(xi, y, vy);
+    if (!(Math.abs(f - y) <= GROUND_SNAP)) return null;
+    if (side?.(xi, f)) return { x, y, side: true };
+    x = xi;
+    y = f;
+  }
+  return { x, y };
+}
+
+/** Whether (x, y) lies on a steep side among `platforms` (isSteepSide: 60 px or longer, or solid from below). */
+function onSteepSide(platforms, x, y) {
+  for (const p of platforms || []) {
+    if (!isSteepSide(p)) continue;
+    const ly = platformYAt(p, x);
+    if (ly != null && Math.abs(ly - y) < 0.5) return true;
+  }
+  return false;
 }
 
 /**
