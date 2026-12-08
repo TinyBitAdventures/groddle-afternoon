@@ -152,6 +152,8 @@ export const NEIGHBOURS_TEXT = Object.freeze({
 export function mayTendYard(yard, key, aptKey = false) {
   // The apartment balcony's gardens: the apartment's key alone (mayTendBalcony; keys are per place).
   if (yard === 'balcony') return aptKey === true;
+  // Lane treeyard: the treehouse yard's (yard "tree"): the house's key, as the treehouse's own door and cabinets.
+  if (yard === 'tree') return key === true;
   return key === true || yard === 'street';
 }
 
@@ -772,10 +774,14 @@ export function mayOpenApartment({ me = 0, owner = 0, aptKey = false, letIn = fa
   return positiveId(me) === o || aptKey === true || letIn === true;
 }
 
-/** The owner's gardens a waiting tend act is on (src/HomeTending.php yard): the back yard, the apartment balcony, else the home street. */
+/**
+ * The owner's gardens a waiting tend act is on (src/HomeTending.php yard): the back yard, the apartment balcony,
+ * the treehouse's yard (yard "tree", lane treeyard: homes.treehouse.yard), else the home street.
+ */
 export function tendGardensFor(st, yard) {
   if (yard === 'back') return st?.backCult || null;
   if (yard === 'balcony') return st?.aptCult || null;
+  if (yard === 'tree') return st?.treeCult || null;
   return st?.cult || null;
 }
 
@@ -1092,7 +1098,8 @@ export function normalizeTendActs(list, from = null) {
     // The realtime server's home_tended names who tended once for all its acts (homes_help.go).
     from: { id: positiveId(a?.from?.id ?? from?.id), name: String(a?.from?.name || from?.name || 'Someone').slice(0, 40) },
     // The apartment balcony's gardens too (yard "balcony": apartment keys).
-    yard: a?.yard === 'back' || a?.yard === 'balcony' ? a.yard : 'street',
+    // And the treehouse yard's (yard "tree": the house's keys, as the treehouse's door).
+    yard: a?.yard === 'back' || a?.yard === 'balcony' || a?.yard === 'tree' ? a.yard : 'street',
     garden: String(a?.garden || a?.g || ''),
     plot: String(a?.plot || a?.p || ''),
     act: String(a?.act || a?.a || ''),

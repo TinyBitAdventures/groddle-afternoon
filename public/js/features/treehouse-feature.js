@@ -42,24 +42,28 @@ import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=dff9b5e9';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=86fb7592';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
   TREEHOUSE_PRICE,
   TREEHOUSE_QUARTER,
   TREEHOUSE_STYLES,
+  TREEHOUSE_STYLE_NAMES,
   TREEHOUSE_TEXT,
   grantTestTreehouse,
+  isTreehousePick,
   normalizeTreehouseHeld,
   normalizeTreehouseSlice,
   treehouseBlockOf,
+  treehouseLot,
   treehouseLotName,
   treehouseQaAsk,
   treehouseSliceSave,
-} from '../treehouse.js?v=e897486d';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, floorYAt, lotDoorSpot, quarterLot } from '../treehouse-quarter.js?v=ce0a95d8';
-import { GAZETTE_TEXT } from '../gazette.js?v=3d3fa09d';
-import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=b99c9e71';
+} from '../treehouse.js?v=ecb95466';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, lotDoorSpot, lotStyled, quarterLot } from '../treehouse-quarter.js?v=e301762e';
+import { GAZETTE_TEXT } from '../gazette.js?v=3e9c5327';
+import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=9211b363';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -106,6 +110,9 @@ function publish(engine) {
   engine?.setData?.('treehouseDoor', mine ? 'owned' : views.some((v) => v.sale) ? 'sale' : '');
   engine?.setData?.('treehousePlanks', views.filter((v) => v.plank).map((v) => `${v.lot}:${v.plank.words}`).join('|'));
   engine?.setData?.('treehouseLots', views.map((v) => `${v.lot}${v.owned ? '*' : v.other ? '@' : v.sale ? '$' : ''}`).join(','));
+  // Lane treestyle: each lot's style as drawn ("1105:gf01,1135:gf02"), and whether Change your treehouse is open.
+  engine?.setData?.('treehouseStyles', views.map((v) => `${v.lot}:${v.style}`).join(','));
+  engine?.setData?.('treehousePicker', treehousePickerOpen() ? '1' : '0');
   engine?.setData?.('treehouseQa', ask ? `${ask}:${qa.stage}` : '');
   const L = currentListing(engine);
   engine?.setData?.('treehouseListing', L ? `${L.day}:${L.listed.map((l) => l.lot).join(',')}|${L.sold.map((l) => l.lot).join(',')}` : '');
@@ -266,6 +273,11 @@ function holdNow(engine, held) {
   slice = { ...slice, held: held ? normalizeTreehouseHeld(held) : null };
   if (JSON.stringify(slice.held) === before) return false;
   if (slice.held) blockStreet(slice.held.street);
+  // Lane treestyle: Change your treehouse follows what you hold (shut when you hold none).
+  if (treehousePickerOpen()) {
+    if (slice.held) refreshTreehousePicker();
+    else closeTreehousePicker();
+  }
   engine.save?.();
   engine.homeShortcutsChanged?.();
   publish(engine);
@@ -286,7 +298,7 @@ function takeAnswer(engine, answer, tsid) {
       const lot = Number(row?.lot);
       const id = Number(row?.owner?.id);
       if (!Number.isInteger(lot) || !(id > 0)) continue;
-      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false });
+      owners.set(lot, { id, name: row.owner.hidden ? '' : String(row.owner.name || ''), hidden: row.owner.hidden === true, showName: row.showName !== false, treeStyle: isTreehousePick(row.treeStyle) ? row.treeStyle : '' });
     }
     ownersFor = body(tsid);
   }
@@ -356,6 +368,37 @@ function myName(engine, lot) {
   return (o && o.id === myId(engine) && o.name) || online?.client?.me?.name || globalThis.GRODDLE_MP_BOOT?.player?.name || '';
 }
 
+/**
+ * Lane treestyle: a lot's street pieces for the style it is drawn as (`s`, treehouse-quarter lotStyled; `l` the lot
+ * as built): its pine moved so its trunk runs through the house's trunk piece, the vine at the porch's open end
+ * shown and the other end's hidden, and the vine's ladder (engine.climbWalls, screen px) at the end shown. The
+ * porch and its walk line stay as they are (every hanging style stands on the same boards). Idempotent.
+ */
+function styleLot(engine, l, s, B) {
+  const decos = engine.decoViews;
+  const pine = decos?.get?.(`treehouse_pine_${l.lot}`);
+  if (pine && !pine.destroyed && Number.isFinite(l.pine?.x) && Number.isFinite(s.pineX)) {
+    if (!Number.isFinite(pine._treeBuiltX)) pine._treeBuiltX = pine.x;
+    pine.x = pine._treeBuiltX + (s.pineX - l.pine.x);
+  }
+  if (!l.vines) return;
+  const side = s.trunkSide === 'right' ? 'left' : 'right';
+  for (const [end, v] of Object.entries(l.vines)) {
+    for (const id of v.ids || []) {
+      const spr = decos?.get?.(id);
+      if (spr && !spr.destroyed) spr.visible = end === side;
+    }
+  }
+  const walls = engine.climbWalls;
+  const v = l.vines[side];
+  if (!Array.isArray(walls) || !v) return;
+  const id = `ladder_treehouse_${l.lot}`;
+  const wall = { id, x: Math.round(v.x - B.l), yTop: Math.round(Math.min(v.top, v.bottom) - B.t), yBot: Math.round(Math.max(v.top, v.bottom) - B.t), source: 'ladder' };
+  const at = walls.findIndex((w) => w?.id === id);
+  if (at >= 0) walls[at] = wall;
+  else walls.push(wall);
+}
+
 /** The block's lots: yours, someone's, for sale (its board), or empty (online before the listing comes). */
 async function drawLots(street, engine) {
   const mine = ++generation;
@@ -371,18 +414,21 @@ async function drawLots(street, engine) {
     const owned = who === 'mine';
     const other = Boolean(who && who !== 'mine');
     const sale = !who && isListed(L, street.tsid, l.lot);
-    const door = { sprite: l.sprite, x: Math.round(l.x - B.l), y: Math.round(l.y - B.t), w: l.w, h: l.h, for_sale: sale };
+    // Lane treestyle: the style its owner picked (yours from the slice, another's from the site's row), else the lot's own.
+    const s = lotStyled(l, owned ? slice.held?.style : other ? who.treeStyle : '');
+    styleLot(engine, l, s, B);
+    const door = { sprite: s.sprite, x: Math.round(s.x - B.l), y: Math.round(s.y - B.t), w: s.w, h: s.h, for_sale: sale };
     const { sprite } = buildDoorSprite(engine.PIXI, door, available);
     // The house up its tree, its door near the porch: most of the art is the house you click.
-    sprite._worldHitW = Math.round(l.w * 0.8);
-    sprite._worldHitH = Math.round(l.h * 0.8);
+    sprite._worldHitW = Math.round(s.w * 0.8);
+    sprite._worldHitH = Math.round(s.h * 0.8);
     sprite.zIndex = DOOR_Z;
     sprite.label = owned ? 'treehouse-door' : sale ? 'treehouse-door-sale' : 'treehouse-door-shut';
     engine.entityLayer.addChild(sprite);
     const name = other ? (who.hidden || !who.name ? '' : who.name) : '';
     // #1060: the owner's name on a plank under the porch's end while they show it, and in the door's hint.
     const words = owned ? plankWords({ name: myName(engine, l.lot), showName: slice.held?.showName }) : other ? plankWords({ name, showName: who.showName }) : '';
-    const plank = treehousePlankView(engine.PIXI, words, l, B);
+    const plank = treehousePlankView(engine.PIXI, words, s, B);
     if (plank) engine.entityLayer.addChild(plank);
     const yours = owned && !multiplayer(engine) && !qaName && !engine.pc?.name;
     const target = engine.register({
@@ -398,7 +444,7 @@ async function drawLots(street, engine) {
     const half = QUARTER_ART.porch.w / 2;
     const porchX = l.door.x - B.l + (0.5 - PORCH_DOOR_FX) * QUARTER_ART.porch.w;
     const porch = { l: porchX - half, r: porchX + half, under: l.floorY - B.t - PORCH_RISE / 2 };
-    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank, porch });
+    views.push({ sprite, target, lot: l.lot, owned, other, sale, door: l.door, plank, porch, style: s.style });
   }
   publish(engine);
 }
@@ -544,24 +590,95 @@ async function setNameShown(engine, show) {
   return true;
 }
 
+/** The style of the lot you hold as it was built (its own), '' with none. */
+function ownStyle() {
+  const h = slice.held;
+  return h ? treehouseLot(h.street, h.lot)?.style || '' : '';
+}
+
+/**
+ * Lane treestyle (ours, inventions treehouse-change-style): your treehouse drawn as another of the six hanging
+ * styles, free. Solo the slice keeps it; online the site does (POST quarter/look {"kind":"treehouse","treeStyle"},
+ * '' for the lot's own: groddle_quarter_lots.tree_style, gone with the lot when it is given up), then everyone on
+ * the block reads it again (QUARTER_LOT_WORD). True once kept.
+ */
+async function setTreeStyle(engine, style) {
+  const h = slice.held;
+  if (!h) {
+    tell(engine, TREEHOUSE_TEXT.none);
+    return false;
+  }
+  if (!isTreehousePick(style)) return false;
+  if (style === h.style) return true;
+  const want = style === ownStyle() ? '' : style;
+  if (multiplayer(engine)) {
+    const o = ensureOnline(engine);
+    if (!o?.account?.quarterLook) {
+      tell(engine, QUARTER_TEXT_OFF);
+      return false;
+    }
+    try {
+      await o.account.quarterLook({ kind: 'treehouse', treeStyle: want });
+    } catch (err) {
+      tell(engine, err?.message || QUARTER_TEXT_OFF);
+      return false;
+    }
+  }
+  if (!slice.held || slice.held.lot !== h.lot) return false;
+  slice = { ...slice, held: normalizeTreehouseHeld({ ...slice.held, treeStyle: want }) };
+  engine.save?.();
+  engine.homeShortcutsChanged?.();
+  if (multiplayer(engine)) {
+    const row = owners.get(slice.held.lot);
+    if (row && row.id === myId(engine)) row.treeStyle = want;
+    online?.client?.emote?.(QUARTER_LOT_WORD);
+  }
+  if (engine.street && treehouseBlockOf(engine.street.tsid)) drawLots(engine.street, engine);
+  tell(engine, TREEHOUSE_TEXT.styleChanged(TREEHOUSE_STYLE_NAMES[slice.held.style] || TREEHOUSE_STYLE_NAMES[style]));
+  return true;
+}
+
+/** Lane treestyle: the Change your treehouse window (js/ui/treehouse-picker.js), docked as the house's is on a phone. */
+/** The window's width beside the street on a computer (house-picker's card, 390 px): the view looks past it. */
+const PICKER_W = 390;
+
+function openStylePicker(engine) {
+  if (!slice.held) return tell(engine, TREEHOUSE_TEXT.none);
+  // On a computer the window stands over the street's left: the view looks half its width left, so your treehouse
+  // sits beside it (as the house's Customize window frames the house); a phone docks the street beside it instead.
+  let look = null;
+  let docked = false;
+  const ok = openTreehousePicker({
+    label: treehouseLotName(slice.held.lot),
+    own: ownStyle(),
+    current: () => slice.held?.style || '',
+    pick: (style) => setTreeStyle(engine, style),
+    onDock: (dock) => {
+      docked = Boolean(dock);
+      engine.setStageDock?.(dock);
+      if (dock && look) {
+        engine.setCameraLook?.(0, 0);
+        look = null;
+      }
+    },
+    onClose: () => {
+      const now = engine.cameraLook;
+      if (look && now && now.x === look.x && now.y === look.y) engine.setCameraLook?.(0, 0);
+      look = null;
+      publish(engine);
+    },
+  });
+  if (ok && !docked && typeof engine.setCameraLook === 'function' && !engine.cameraLook?.x && !engine.cameraLook?.y) look = engine.setCameraLook(-Math.round(PICKER_W / 2), 0);
+  publish(engine);
+  return ok;
+}
+
 /** Through your treehouse's door (homes-feature enterTreehouse); false when it could not start. */
 function enterTreehouse(engine) {
   const v = views.find((x) => x.owned);
   if (!v) return false;
   engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
   return engine.query?.('enterTreehouse', { street: slice.held?.street || engine.street?.tsid, x: v.door.x, label: TREEHOUSE_QUARTER.label }, engine);
-}
-
-/** The forest floor of a block under a lot, screen px ({ tsid, label, x, y }), or null (its street not loaded yet). */
-function landingUnder(tsid, lotNo) {
-  const b = treehouseBlockOf(tsid);
-  const street = b ? streets.get(b.tsid) || blockStreet(b.tsid) : null;
-  const lot = street ? quarterLot(street, Number(lotNo)) : null;
-  if (!lot || !street.bounds) return null;
-  const floors = (street.platforms || []).filter((p) => !String(p.id).startsWith('plat_treehouse_'));
-  const y = floorYAt(floors, lot.x);
-  if (y == null) return null;
-  return { tsid: street.tsid, label: street.label, x: Math.round(lot.x - street.bounds.l), y: Math.round(y - street.bounds.t) };
 }
 
 /* ------------------------------------------------------------------ */
@@ -683,6 +800,9 @@ export const treehouseFeature = {
       ask: () => askListing(engine),
       refresh: () => refresh(engine),
       name: (show) => setNameShown(engine, show !== false),
+      // Lane treestyle: pick a style (gf01..gf06), and open or shut Change your treehouse.
+      style: (st) => setTreeStyle(engine, String(st || '')),
+      picker: (open = true) => (open ? openStylePicker(engine) : closeTreehousePicker()),
       // #1060 QA: the solo plank's name (solo has no character name; "" puts "You" back).
       soloName: (n) => { qaName = String(n || '').slice(0, 40); if (engine.street) drawLots(engine.street, engine); return qaName; },
       get held() { return slice.held ? { ...slice.held } : null; },
@@ -723,6 +843,8 @@ export const treehouseFeature = {
 
   onStreetClear(engine) {
     generation += 1;
+    // Lane treestyle: the window is for your lot here; leaving the block shuts it.
+    if (treehousePickerOpen()) closeTreehousePicker();
     clearViews(engine);
   },
 
@@ -741,6 +863,7 @@ export const treehouseFeature = {
         v('treehouse_enter', TREEHOUSE_TEXT.enterVerb, TREEHOUSE_TEXT.enterTip, true),
         v('treehouse_sell', TREEHOUSE_TEXT.sellVerb, TREEHOUSE_TEXT.sellTip(slice.held?.paid || 0)),
         v('treehouse_name', shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName, shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName),
+        v('treehouse_style', TREEHOUSE_TEXT.styleVerb, TREEHOUSE_TEXT.styleTip),
       ];
     }
     if (s.other && multiplayer(engine)) {
@@ -763,6 +886,7 @@ export const treehouseFeature = {
       case 'treehouse_enter': enterTreehouse(engine); return true;
       case 'treehouse_sell': askSell(engine); return true;
       case 'treehouse_name': setNameShown(engine, slice.held?.showName === false); return true;
+      case 'treehouse_style': openStylePicker(engine); return true;
       case 'treehouse_buy': offer(engine, s.lot); return true;
       case 'treehouse_knock':
       case 'treehouse_inside':
@@ -771,19 +895,6 @@ export const treehouseFeature = {
       case 'treehouse_look': tell(engine, s.sale ? TREEHOUSE_TEXT.saleTip : TREEHOUSE_TEXT.notTodayLine, 3000); return true;
       default: return false;
     }
-  },
-
-  /**
-   * Round 3: where a fall off your treehouse's back ledge lands (features/balcony-jump-feature.js): the forest
-   * floor of its block under your lot, screen px ({ tsid, label, x, y }), or null (nothing held, its street not loaded).
-   */
-  treehouseJumpLanding() {
-    return slice.held ? landingUnder(slice.held.street, slice.held.lot) : null;
-  },
-
-  /** A visit inside someone's treehouse (neighbours-mp-feature treehouseVisitHere { street, lot }): the floor under that lot. */
-  treehouseLotLanding(at) {
-    return at ? landingUnder(at.street, at.lot) : null;
   },
 
   /**
@@ -854,6 +965,9 @@ export const treehouseFeature = {
 
 /** Buy a lot on the block you stand on (no dialogue) and sell yours back: the QA handle and tests. */
 export { buy as buyTreehouse, sell as sellTreehouse };
+
+/** Lane treestyle: pick a style for your treehouse (no window): the QA handle and tests. */
+export { setTreeStyle as setTreehouseStyle };
 
 /** Tests: the feature's state put back to a fresh load. */
 export function resetTreehouseForTests() {

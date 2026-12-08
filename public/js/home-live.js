@@ -160,6 +160,19 @@ export function homeRefreshFrames(kinds) {
  * gardens' plots (updated in place, a garden is not rebuilt for a crop) or a cultivation's wear
  * (the site's count, never drawn). A different key means the scene is built again.
  */
+/** A visit's plots by what shows (stage, tree, maturity, fruit): a tree growing redraws the scene, its timers ticking don't. */
+function plotLooks(plots) {
+  const p = obj(plots);
+  if (!p) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(p)) {
+    const t = obj(obj(v)?.tree);
+    const s = obj(t?.state);
+    out[k] = [obj(v)?.stage, obj(v)?.deadClass, obj(obj(v)?.seedling)?.trantClass, t?.classId, s?.maturity, s?.fruitCount].join(':');
+  }
+  return out;
+}
+
 export function visitSceneKey(view) {
   const homes = obj(view?.homes) || {};
   const strip = (st) => {
@@ -175,16 +188,16 @@ export function visitSceneKey(view) {
   };
   return stablePrint({
     home: view?.home || null,
-    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard), ...(obj(homes.apartment) ? { apartment: { ...homes.apartment, balcony: strip(homes.apartment.balcony) } } : {}) },
+    homes: { ...homes, cult: strip(homes.cult), backYard: strip(homes.backYard), ...(obj(homes.apartment) ? { apartment: { ...homes.apartment, balcony: strip(homes.apartment.balcony) } } : {}), ...(obj(homes.treehouse) ? { treehouse: { ...homes.treehouse, yard: strip(homes.treehouse.yard), plots: plotLooks(homes.treehouse.plots) } } : {}) },
     butler: view?.butler || null,
     gnomes: view?.gnomes || null,
     key: view?.key === true,
   });
 }
 
-/** The plots of a garden in a home view: yard 'street' (cult), 'back' (backYard) or 'balcony' (apartment.balcony), by its id. */
+/** The plots of a garden in a home view: yard 'street' (cult), 'back' (backYard), 'balcony' (apartment.balcony) or 'tree' (treehouse.yard), by its id. */
 export function visitGardenPlots(view, yard, id) {
   const homes = obj(view?.homes) || {};
-  const st = yard === 'balcony' ? obj(obj(homes.apartment)?.balcony) : yard === 'back' ? obj(homes.backYard) : obj(homes.cult);
+  const st = yard === 'balcony' ? obj(obj(homes.apartment)?.balcony) : yard === 'tree' ? obj(obj(homes.treehouse)?.yard) : yard === 'back' ? obj(homes.backYard) : obj(homes.cult);
   return obj(obj(st?.gardens)?.[id]?.plots);
 }

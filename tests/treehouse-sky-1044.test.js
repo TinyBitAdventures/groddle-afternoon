@@ -56,7 +56,7 @@ const docBefore = globalThis.document;
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
 
 const { HOME_PLACES, homePlaceAt, ownSkyReason, skyFollowsClock, skyLook } = await import('../public/js/sky-clock.js?v=98daf61b');
-const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=66b2e06f');
+const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6b30e224');
 
 after(() => {
   globalThis.fetch = fetchBefore;
@@ -67,9 +67,9 @@ after(() => {
 const AT = { street: 'GDOBRNDMU2V2Q34', lot: 240, label: '240 Gregarious Towers', hall: 'Gregarious Towers, floor 2' };
 const BALCONY_SKY = { top: 'a9d8f0', bottom: 'd8eef6' };
 
-const { TREEHOUSE, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=e897486d');
+const { TREEHOUSE, TREEHOUSE_TSID } = await import('../public/js/treehouse.js?v=ecb95466');
 const BLOCK = 'GTRDW1100BLOCK1';
-const TREE_SKY = { top: TREEHOUSE.sky.top.toString(16).padStart(6, '0'), bottom: TREEHOUSE.back.air.haze.toString(16).padStart(6, '0') };
+const TREE_SKY = { top: TREEHOUSE.sky.top.toString(16).padStart(6, '0'), bottom: TREEHOUSE.forest.haze.toString(16).padStart(6, '0') };
 function homeEngine() {
   const base = {
     PIXI: testPixi,
@@ -148,8 +148,9 @@ describe('#1044: the treehouse is a ledge with a room', () => {
       const back = backOf(bg);
       assert.equal(back.sortableChildren, true);
       const sky = back.children.find((c) => c.label === 'treehouse-sky');
-      const forest = back.children.find((c) => c.label === 'treehouse-air-forest');
-      const tree = back.children.find((c) => c.label === 'treehouse-air-tree');
+      // Lane treeyard: the yard's forest floor and its step tree stand where the open air's forest and pines were.
+      const forest = back.children.find((c) => c.label === 'treehouse-yard-ground');
+      const tree = back.children.find((c) => c.label === 'treehouse-step-tree');
       const dayTop = sky.fills[0];
       assert.equal(bg.setSkyLook(night(bg.skyGradient)), true);
       bg.updateParallax(-200, 0, 1280, 700, 800);
@@ -160,12 +161,13 @@ describe('#1044: the treehouse is a ledge with a room', () => {
       assert.notEqual(sky.fills[0], dayTop, 'the sky repainted');
       assert.ok(((sky.fills[0] >> 16) & 255) < 0x30, 'a dark top');
       assert.notEqual(forest.tint, 0xffffff, 'the forest tinted');
-      if (tree) assert.notEqual(tree.tint, TREEHOUSE.back.air.trees[0].tint ?? 0xffffff, 'the tall pines tinted');
+      assert.notEqual(tree.tint, 0xffffff, 'the step tree tinted');
       assert.equal(bg.skyLookNow().day, false);
       bg.setSkyLook(noon(bg.skyGradient));
       assert.equal(stars.visible, false);
       assert.equal(sky.fills[0], dayTop, 'its own sky by day');
-      assert.equal(forest.tint, 0xffffff);
+      assert.equal(forest.tint, TREEHOUSE.yard.ground, 'the forest floor its own colour by day');
+      assert.equal(tree.tint, 0xffffff);
       assert.equal(bg.skyLookNow(), null);
     });
   }
@@ -183,10 +185,10 @@ describe('#1044: the treehouse is a ledge with a room', () => {
     const layer = bg.meteorLayer();
     assert.equal(layer.label, 'sky-meteors');
     const back = backOf(bg);
-    const forest = back.children.find((c) => c.label === 'treehouse-air-forest');
-    const tree = back.children.find((c) => c.label === 'treehouse-air-tree');
+    const forest = back.children.find((c) => c.label === 'treehouse-far-pine');
+    const tree = back.children.find((c) => c.label === 'treehouse-yard-far');
     assert.ok(back.children.includes(layer));
-    assert.ok(layer.zIndex > forest.zIndex && (!tree || layer.zIndex < tree.zIndex));
+    assert.ok(layer.zIndex > forest.zIndex && layer.zIndex < tree.zIndex, "in front of the far forest's rows, behind the yard's trees");
     bg.updateParallax(-300, 40, 1100, 600, 760);
     assert.deepEqual([layer.x, layer.y, layer.viewW, layer.viewH], [-300, 40, 1100, 760]);
   });

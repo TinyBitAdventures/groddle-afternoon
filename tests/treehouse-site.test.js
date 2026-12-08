@@ -113,6 +113,33 @@ describe('who sees the treehouse on a visit (Neighbours.php)', { skip: skipSite 
     assert.equal(bare.treehouse, undefined);
   });
 
+  it('the visit slice sends what grows in the treehouse yard\'s Patches (Austin 2026-12-07), as they stand now', () => {
+    const now = Date.now();
+    const tree = { classTsid: 'trant_bean', kind: 'patch', stage: 'tree', since: now - 5000, dueAt: 0, tree: { classId: 'trant_bean', state: { maturity: 4, health: 7, fruitCount: 2 }, grownAt: now - 5000, resetAt: now - 5000 } };
+    const dug = { classTsid: 'patch', kind: 'patch', stage: 'dug', since: now - 10 * 60 * 60 * 1000, dueAt: now - 60000 };
+    const items = [
+      { id: 1, protoClass: 'proto_crop_garden_medium', rx: -800 },
+      { id: 2, protoClass: 'proto_patch', endClass: 'patch', rx: -1517 },
+      { id: 3, protoClass: 'proto_patch', endClass: 'patch', rx: -1207 },
+      { id: 4, protoClass: 'proto_patch', endClass: 'patch', rx: -474, depleted: true },
+    ];
+    const state = {
+      systems: { features: { homes: { decor: { placed: [] }, cult: { items: [{ id: 9, protoClass: 'proto_patch', endClass: 'patch', rx: 300 }] }, treehouse: { placed: [], yard: { yard: 'treehouse', items } } } } },
+      world: { streets: {
+        RH_HOME_TREE: { features: { patches: { plots: { 'patch:0': dug, 'patch:1': tree, 'patch:2': tree } } } },
+        RH_HOME_EXT: { features: { patches: { plots: { 'patch:0': tree } } } },
+      } },
+    };
+    const slice = php(['WordFilter', 'HomePool', 'HomeYard', 'Neighbours'], `echo json_encode(Groddle\\Minn\\Neighbours::homesSlice(json_decode(${JSON.stringify(JSON.stringify(state))})));`);
+    assert.deepEqual(Object.keys(slice.treehouse.plots).sort(), ['patch:0', 'patch:1'], 'its live Patches only (a worn-out one has no plot), from the treehouse\'s own slot');
+    assert.equal(slice.treehouse.plots['patch:1'].tree.classId, 'trant_bean');
+    assert.equal(slice.treehouse.plots['patch:1'].tree.state.fruitCount, 2);
+    assert.equal(slice.treehouse.plots['patch:0'].stage, 'dirty', 'a dug Patch past its time has filled back in');
+    assert.equal(slice.cult.items.length, 1, 'the street\'s Patches are not the treehouse\'s');
+    const none = php(['WordFilter', 'HomePool', 'HomeYard', 'Neighbours'], `echo json_encode(Groddle\\Minn\\Neighbours::homesSlice(json_decode(${JSON.stringify(JSON.stringify({ systems: state.systems }))})));`);
+    assert.equal(none.treehouse.plots, undefined, 'no plots saved: none sent');
+  });
+
   it('a let-in proof may name the treehouse, which opens neither the house nor its yard', () => {
     const secret = 'test-secret-test-secret-test-secret-12';
     const now = 1_700_000_000;
@@ -402,6 +429,27 @@ try {
         return ['snap' => $snap, 'html' => HomesPages::body($snap, false), 'admin' => HomesPages::body($snap, true)];
     };
     $out['pageShown'] = $page();
+    // Lane treestyle: Ada picks the Chimney (gf05) for her treehouse; a Ground one, a word and a style for another kind are refused.
+    $out['styleSet'] = $look(7, ['kind' => 'treehouse', 'treeStyle' => 'gf05']);
+    $out['styleGround'] = $look(7, ['kind' => 'treehouse', 'treeStyle' => 'gf09']);
+    $out['styleWord'] = $look(7, ['kind' => 'treehouse', 'treeStyle' => 7]);
+    $out['styleLot'] = $look(7, ['kind' => 'lot', 'treeStyle' => 'gf02']);
+    $out['styleRow'] = $db->value("SELECT tree_style FROM {$t} WHERE user_id = 7 AND kind = ?", [Quarter::KIND_TREEHOUSE]);
+    $styles = static function (int $as) use ($get, $seams): array {
+        $g = $get('/groddle/v1/quarter/' . TREE_BLOCK);
+        $a = json_decode((new Quarter($seams($as, $g)))->block($g, TREE_BLOCK)->body, true);
+        $o = [];
+        foreach ($a['lots'] as $l) {
+            $o[(string) $l['lot']] = $l['treeStyle'] ?? '';
+        }
+        return ['lots' => $o, 'held' => $a['held']['treehouse']];
+    };
+    $out['styleSeen'] = ['owner' => $styles(7), 'visitor' => $styles(8)];
+    $seam = $seams(0, $get('/'));
+    $out['styleOf'] = [Quarter::treehouseOf($seam, 7), Quarter::treehouseOf($seam, 8)];
+    $out['pageStyled'] = $page();
+    $out['styleBack'] = $look(7, ['kind' => 'treehouse', 'treeStyle' => '']);
+    $out['styleSeenBack'] = $styles(8);
     $out['lookTree'] = $look(7, ['kind' => 'treehouse', 'showName' => false]);
     $out['lookTreeName'] = $look(7, ['kind' => 'treehouse', 'name' => 'Oak']);
     $out['treehouseForHidden'] = [Quarter::treehouseFor($db, 7, 12), Quarter::treehouseFor($db, 7, 7)];
@@ -422,12 +470,17 @@ try {
     $out['pageOthersHidden'] = $page();
     $out['treehouseFor'] = Quarter::treehouseFor($db, 7, 12);
 
+    $look(7, ['kind' => 'treehouse', 'treeStyle' => 'gf03']);
     $out['releaseTreehouse'] = $release('quarter-00000000000000b2', ['kind' => 'treehouse']);
+    $out['styleGone'] = $db->value("SELECT COUNT(*) FROM {$t} WHERE user_id = 7 AND kind = ?", [Quarter::KIND_TREEHOUSE]);
     $out['purseAfter'] = $purse(7);
     $out['keysAfter'] = [Neighbours::keyIn($db, 7, 9, Neighbours::PLACE_HOUSE), Neighbours::keyIn($db, 7, 10, Neighbours::PLACE_APARTMENT)];
     $out['releaseNone'] = $release('quarter-00000000000000b3', ['kind' => 'treehouse']);
     $out['ownerAfter'] = $visit(7);
     $out['houseKeyAfter'] = $visit(9);
+    // Lane treestyle: bought again, the lot is its own style (the pick went with the sale).
+    $out['styleReclaim'] = $claim('quarter-00000000000000e1', TREE_BLOCK, 1105);
+    $out['styleReclaimSeen'] = $styles(8);
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 } finally {
@@ -554,7 +607,7 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
   });
 
   it('hiding the treehouse\'s name: its own show_name only, no name and no link on the page, the house\'s and the apartment\'s untouched', () => {
-    assert.deepEqual(r.lookTree.answer, { status: 'saved', kind: 'treehouse', street: TREE_BLOCK, lot: 1105, showName: false, name: '' });
+    assert.deepEqual(r.lookTree.answer, { status: 'saved', kind: 'treehouse', street: TREE_BLOCK, lot: 1105, showName: false, name: '', treeStyle: '' });
     assert.deepEqual(r.lookTree.rows, { apartment: 1, lot: 1, treehouse: 0 });
     assert.equal(r.lookTreeName.answer.http, 422, 'a treehouse takes no name');
     const lis = treeLis(r.pageTreeHidden.html);
@@ -594,5 +647,28 @@ describe('the treehouse routes (Quarter.php, Neighbours.php, a throwaway databas
     assert.equal(r.ownerAfter.where, null);
     assert.equal(r.ownerAfter.room, null, 'the save\'s old treehouse furniture is no room');
     assert.equal(r.houseKeyAfter.where, null);
+  });
+
+  it('lane treestyle: the owner picks one of the six hanging styles; it is kept with the lot and told to everyone on the block', () => {
+    assert.deepEqual(r.styleSet.answer, { status: 'saved', kind: 'treehouse', street: TREE_BLOCK, lot: 1105, showName: true, name: '', treeStyle: 'gf05' });
+    assert.equal(r.styleRow, 'gf05');
+    for (const k of ['styleGround', 'styleWord', 'styleLot']) assert.deepEqual(r[k].answer, { http: 422, code: 'groddle_invalid' }, k);
+    assert.equal(r.styleSeen.visitor.lots['1105'], 'gf05', 'a visitor sees the pick');
+    assert.equal(r.styleSeen.visitor.lots['1115'], '', 'a lot with none: its own');
+    assert.equal(r.styleSeen.owner.held.treeStyle, 'gf05', 'the owner\'s held treehouse carries it');
+    assert.equal(r.styleSeen.visitor.held.treeStyle, undefined, 'Bo picked none');
+    assert.deepEqual(r.styleOf, [{ street: TREE_BLOCK, lot: 1105, style: 'gf05' }, { street: TREE_BLOCK, lot: 1115, style: 'gf01' }], 'the visit view: the pick, else the lot\'s own');
+    const lis = treeLis(r.pageStyled.html);
+    assert.match(lis[1105], /door_asset_treehouse_05\.webp/, 'the Homes page draws the pick');
+    assert.match(lis[1115], /door_asset_treehouse_02\.webp/, 'and the lot\'s own for a lot with none');
+    assert.match(lis[1125], /door_asset_treehouse_03\.webp/, 'and for a lot nobody holds');
+    assert.equal(r.styleBack.answer.treeStyle, '');
+    assert.equal(r.styleSeenBack.lots['1105'], '', 'back to the lot\'s own');
+  });
+
+  it('lane treestyle: giving the treehouse up takes the pick with it; bought again, the lot is its own style', () => {
+    assert.equal(r.styleGone, 0);
+    assert.equal(r.styleReclaim.status, 'settled');
+    assert.equal(r.styleReclaimSeen.lots['1105'], '');
   });
 });
