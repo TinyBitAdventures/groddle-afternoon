@@ -65,14 +65,19 @@ const LOOPS = {
   'furniture_walldeco/296': ['Lion Head Fountain', 48],
 };
 
+/** The plain Fireplace's loop (no upgrade): its base SWF, not a style (tools/furniture-anim/render.py BASE_ID). */
+const PLAIN_FIREPLACE = 'furniture_fireplace/base';
+
 /** Frame 1 against the still, mean difference 0-255 (render.py ALIGN_MAX): past it the frames cover the whole still. */
 const ALIGN_MAX = 4;
 
 describe('I394: the animated styles', () => {
   it('33 SWF loops: each animated at its loop length, or still because no frame moves', () => {
     assert.equal(Object.keys(LOOPS).length, 33);
-    assert.deepEqual(Object.keys(ANIM).sort(), Object.keys(LOOPS).sort(), 'render.py looked at every loop');
-    const anim = Object.keys(FURNITURE_ANIM);
+    // Beside the styles, the plain Fireplace's base SWF (lane animitems: tests/animitems.test.js).
+    const styles = (keys) => keys.filter((k) => k !== PLAIN_FIREPLACE);
+    assert.deepEqual(styles(Object.keys(ANIM)).sort(), Object.keys(LOOPS).sort(), 'render.py looked at every loop');
+    const anim = styles(Object.keys(FURNITURE_ANIM));
     assert.deepEqual([...anim, ...FURNITURE_ANIM_STILL].sort(), Object.keys(LOOPS).sort());
     for (const [key, [name, frames]] of Object.entries(LOOPS)) {
       assert.equal(nameOf(key), name, key);
@@ -91,9 +96,11 @@ describe('I394: the animated styles', () => {
     execFileSync(process.execPath, [join(ROOT, 'tools/furniture-anim/build.mjs'), '--check'], { stdio: 'pipe' });
   });
 
-  it('the eight Fireplaces are still (22 frames alike; the fire is its own piece), the other 25 play', () => {
+  it('the eight Fireplace styles are still (22 frames alike; the fire is its own piece), the other 25 play', () => {
     assert.deepEqual([...FURNITURE_ANIM_STILL].sort(), Object.keys(LOOPS).filter((k) => k.startsWith('furniture_fireplace/')).sort());
-    assert.equal(Object.keys(FURNITURE_ANIM).length, 25);
+    // 25 styles and the plain Fireplace, whose hearth flickers (animitems).
+    assert.equal(Object.keys(FURNITURE_ANIM).length, 26);
+    assert.ok(FURNITURE_ANIM[PLAIN_FIREPLACE]);
     assert.ok(FURNITURE_ANIM['furniture_tabledeco/708'] && FURNITURE_ANIM['furniture_tabledeco/358'], 'the Fire and the Firebog Fire Bowl burn');
   });
 
@@ -162,7 +169,7 @@ before(async () => {
     get src() { return this._src; }
   };
   T = await import('../public/js/textures.js?v=ea404052');
-  A = await import('../public/js/furniture-anim.js?v=29e877bb');
+  A = await import('../public/js/furniture-anim.js?v=55091e95');
 });
 
 const wait = () => new Promise((r) => setTimeout(r, 5));

@@ -33,6 +33,11 @@ the mean difference (0-255) between frame 1 and the shipped still over the still
 pixel off scores far higher); past ALIGN_MAX the band takes in the whole still, so no seam shows
 where the still meets the frames (tests/furniture-anim.test.js).
 Then `node tools/furniture-anim/build.mjs` writes public/js/furniture-anim-data.js.
+
+Plain pieces (lane animitems, 2026-12-08): a class whose base SWF (tools/furniture-upgrades/base.json)
+loops is keyed "<class>/base", its still the class's own art (assets/sprites/furniture/<class>.webp).
+Of the base SWFs only the Fireplace's loops: scene "1", 22 frames, loopers ["1"], the firelight
+flickering on its hearth (the OGA sheet Tiny Speck exported for it holds the same 22 frames).
 """
 import hashlib, json, os, shutil, subprocess, sys, tempfile
 
@@ -52,6 +57,11 @@ UP_ART = os.path.join(SPIKE, 'tools/furniture-upgrades/art.json')
 ANIM = os.path.join(HERE, 'anim.json')
 OUT = os.path.join(SPIKE, 'public/assets/sprites/furniture/anim')
 STILLS = os.path.join(SPIKE, 'public/assets/sprites/furniture/upgrades')
+BASE_STILLS = os.path.join(SPIKE, 'public/assets/sprites/furniture')
+BASE = os.path.join(SPIKE, 'tools/furniture-upgrades/base.json')
+# A plain piece (no upgrade) is keyed "<class>/base": its still is assets/sprites/furniture/<class>.webp
+# (the recovered OGA frame 1, 3x from tools/vector-sprites/stills.json), its SWF the class's base SWF.
+BASE_ID = 'base'
 ZOOM = 3
 FPS = 30
 MAX_SIDE = 4096
@@ -80,6 +90,35 @@ def animated_keys(plan):
         if info['frames'] > 2:
             out.append(key)
     return out
+
+
+def base_plan():
+    """The plain pieces whose base SWF loops (animitems, 2026-12-08): "<class>/base" -> a plan row.
+    Only the Fireplace's base SWF has one (22 frames: the firelight flickering on its hearth, the
+    OGA sheet Tiny Speck exported holds all 22); every other base SWF in tools/furniture-upgrades/base.json
+    has a single placed frame."""
+    out = {}
+    base = json.load(open(BASE))
+    for cls, row in sorted(base.items()):
+        src = os.path.expanduser(row['swf'])
+        if not os.path.exists(src) or swfinfo.read(src)['frames'] <= 2:
+            continue
+        out[f'{cls}/{BASE_ID}'] = {'swf': row['swf']}
+    return out
+
+
+def still_path(cls, uid):
+    if uid == BASE_ID:
+        return os.path.join(BASE_STILLS, f'{cls}@3x.webp')
+    return os.path.join(STILLS, cls, f'{uid}@3x.webp')
+
+
+def still_size(key, up_art):
+    """The still's 1x [w, h]: art.json for a style, the 1x file for a plain piece."""
+    cls, uid = key.split('/')
+    if uid == BASE_ID:
+        return list(Image.open(os.path.join(BASE_STILLS, f'{cls}.webp')).size)
+    return [up_art[key]['w'], up_art[key]['h']]
 
 
 def loop_range(key, info):
@@ -163,7 +202,7 @@ def render_key(key, p, up_art, work):
     f1 = imgs[1]
     box = tuple(p['box']) if p.get('box') else (lambda t: (t[2], t[3], t[0], t[1]))(trim(f1))
     cls, uid = key.split('/')
-    still = load(os.path.join(STILLS, cls, f'{uid}@3x.webp'))
+    still = load(still_path(cls, uid))
     ox, oy = still_origin(f1, box, still)
     # The moving band over the loop, in render pixels.
     moving = np.zeros(f1.shape[:2], bool)
@@ -222,7 +261,7 @@ def render_key(key, p, up_art, work):
         sheets[str(scale)] = {'w': atlas.width, 'h': atlas.height, 'bytes': os.path.getsize(dst)}
     return {
         'sha': sha(src), 'swfFps': swf_fps(src), 'fps': FPS, 'loop': [first, last], 'frames': last - first + 1,
-        'band': band, 'still': [up_art[key]['w'], up_art[key]['h']], 'cells': len(cells), 'cols': cols, 'rows': rows,
+        'band': band, 'still': still_size(key, up_art), 'cells': len(cells), 'cols': cols, 'rows': rows,
         'seq': seq, 'sheets': sheets, 'align': align,
     }
 
@@ -232,9 +271,10 @@ def main(args):
     work = args[args.index('--work') + 1] if '--work' in args else tempfile.mkdtemp(prefix='furnanim-')
     only = [a for a in args if not a.startswith('--') and a != work]
     plan = json.load(open(PLAN))
+    plan.update(base_plan())
     up_art = json.load(open(UP_ART))
     anim = json.load(open(ANIM)) if os.path.exists(ANIM) else {}
-    keys = animated_keys(plan)
+    keys = sorted(animated_keys({k: v for k, v in plan.items() if not k.endswith('/' + BASE_ID)}) + list(base_plan()))
     for key in list(anim):
         if key not in keys:
             anim.pop(key)

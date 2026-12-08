@@ -6,6 +6,8 @@
  *   node tools/furniture-anim/build.mjs --check    exit 1 when it is stale, a sheet is missing, or a
  *                                                  style's still changed size since its loop was cut
  *
+ * A plain piece's loop is keyed "<class>/base" (render.py BASE_ID; the plain Fireplace) and checked
+ * against the class's catalog art.
  * A style whose frames never move (the eight Fireplaces: 22 frames alike, the fire is its own
  * piece) is left out: render.py records nothing for it.
  */
@@ -20,6 +22,9 @@ const ANIM = join(here, 'anim.json');
 const UP_ART = join(root, 'tools/furniture-upgrades/art.json');
 const OUT = join(root, 'public/js/furniture-anim-data.js');
 const DIR = 'assets/sprites/furniture/anim';
+/** A plain piece's loop is keyed "<class>/base" (render.py BASE_ID); its still is the catalog's art. */
+const BASE_ID = 'base';
+const { FURNITURE_CATALOG } = await import('../../public/js/homes-catalog.js?v=021ff424');
 
 export function build() {
   const anim = JSON.parse(readFileSync(ANIM, 'utf8'));
@@ -33,7 +38,7 @@ export function build() {
       still.push(key);
       continue;
     }
-    const up = art[key];
+    const up = id === BASE_ID ? FURNITURE_CATALOG[cls]?.art : art[key];
     if (!up || up.w !== a.still[0] || up.h !== a.still[1]) problems.push(`${key}: its still changed size: run render.py ${key}`);
     // 1x, 2x, 3x: a density render.py left out (its atlas would pass 4096 px) is null.
     const sheets = [1, 2, 3].map((n) => (a.sheets[String(n)] ? `${DIR}/${cls}/${id}${n === 1 ? '' : `@${n}x`}.webp` : null));

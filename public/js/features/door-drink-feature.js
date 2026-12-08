@@ -28,6 +28,7 @@
  *     the new door and comes back through it (&doordrinkhold=1 stops before
  *     entering). Canvas: doorDrinkPortals, doorDrinkActive, doorDrinkUses,
  *     doorDrinkLast, doorDrinkPour, doorDrinkHere, doorDrinkAutoplay.
+ *     groddleItemAnim() (animitems): a shut door's turning rays, frames and sheets held.
  */
 
 import { ITEM_CATALOG, ensureItem } from '../inventory.js?v=a765eb41';
@@ -58,6 +59,7 @@ import {
 } from '../door-drink.js?v=3e487ea2';
 import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
+import { attachItemAnim, detachItemAnim, itemAnimState, tickItemAnims } from '../item-anim.js?v=229dfda5';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { sharedStreet } from '../shared-street.js?v=1d09f273';
 
@@ -110,6 +112,8 @@ function publish(engine) {
   engine.setData('doorDrinkLast', last || 'none');
   engine.setData('doorDrinkPour', pouring ? 'pouring' : 'idle');
   engine.setData('doorDrinkHere', [...views.keys()].join(',') || 'none');
+  // animitems QA: groddleItemAnim() says which shut doors play their rays.
+  globalThis.groddleItemAnim = itemAnimState;
 }
 
 function say(engine, msg, ok = true, hint = '') {
@@ -151,7 +155,10 @@ function spawnDoor(engine, id, portal) {
     portalId: id,
     sprite,
   });
-  views.set(id, { target, sprite, mode: 'closed', modeAt: 0, closeAt: 0, travel: null });
+  const v = { target, sprite, mode: 'closed', modeAt: 0, closeAt: 0, travel: null };
+  views.set(id, v);
+  // animitems: a shut door's rays turn behind it, as Glitch looped the "closed" label (js/item-anim.js).
+  attachItemAnim(PIXI, sprite, 'portal/closed', { playing: () => v.mode === 'closed' });
 }
 
 function removeDoor(engine, id) {
@@ -159,6 +166,7 @@ function removeDoor(engine, id) {
   if (!v) return;
   views.delete(id);
   engine.unregister?.(v.target);
+  detachItemAnim(v.sprite);
   if (v.sprite && !v.sprite.destroyed) v.sprite.destroy();
 }
 
@@ -556,6 +564,7 @@ export const doorDrinkFeature = {
     autoplay(engine, now);
     tickPour(engine, now, dtMs);
     tickDoors(engine, now);
+    tickItemAnims(now, { screen: engine.renderer?.screen || null, resolution: engine.resolution || 1 });
     if (now >= pruneAt) {
       pruneAt = now + 500;
       if (ensureMp(engine) && mpOn()) tickPending(engine, now);

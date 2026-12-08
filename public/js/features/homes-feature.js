@@ -3695,7 +3695,7 @@ function publishHouse(engine) {
 /**
  * I394 QA: `?autostart=1&fresh=1&homedemo=decorate&homeanimdemo=1` gives the demo room's lamps their
  * animated styles (Lava Lamp, Firefly Jar Floor Lamp, Firefly Jars) and sets down a Fish Tank Coffee
- * Table, a Fish Tank, a Disco Ball, a Cyanosphere LCD and a Spaceship Cabinet. Add
+ * Table, a Fish Tank, a Disco Ball, a Cyanosphere LCD, a Spaceship Cabinet and a plain Fireplace. Add
  * &furnanimreduced=1 for reduced motion. `groddleFurnitureAnim()` (and canvas data furnAnim) says
  * what plays: pieces, playing, sheets held, loads, frees and each piece's frame.
  */
@@ -3708,6 +3708,8 @@ export const ANIM_DEMO = Object.freeze([
   ['furniture_ceilingdeco', '190', 640],
   ['furniture_walldeco', '191', 830, 430],
   ['bag_furniture_cabinet', '307', 980],
+  // animitems: a plain Fireplace, its hearth flickering (the base SWF's 22 frames, key furniture_fireplace/base).
+  ['furniture_fireplace', '', 1180],
 ]);
 
 /**
