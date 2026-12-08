@@ -20,7 +20,7 @@ import {
   newClassesIn,
   normalizeDiscoveryState,
 } from '../public/js/item-discovery.js?v=9626a11c';
-import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=f22b090d';
+import { itemDiscoveryFeature, resetItemDiscoveryForTests, scanForDiscoveries } from '../public/js/features/item-discovery-feature.js?v=85cc9602';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const read = (p) => readFileSync(`${root}${p}`, 'utf8');

@@ -29,7 +29,7 @@ import {
   unwrapPack,
   wrapBox,
 } from '../public/js/gifts.js?v=0a0f1588';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=2354156a';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=1d4c024f';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

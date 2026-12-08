@@ -16,7 +16,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { flipArc, reachStreet, streetWorld } from '../public/js/builder/reach-graph.js?v=096c22a5';
+import { flipArc, reachStreet, streetWorld } from '../public/js/builder/reach-graph.js?v=9f483c27';
 import { GUT_ROOF_LINES, ceilingYAt, gutCeilingIds } from '../public/js/gut-gravity.js?v=a4f3939b';
 import { gravityFlipStreets, shippedStreetFiles } from '../tools/builder/validator-context.mjs';
 import { shippedArrivals } from '../tools/builder/calibrate.mjs';

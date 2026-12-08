@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=b8520853';
+import { NORMAL_BUFF, avatarGround, stepAvatar } from '../public/js/avatar-step.js?v=1f6c1b45';
 import { barriersScreen, platformsScreen, streetWidth, worldToScreen } from '../public/js/street-model.js?v=b305b14d';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

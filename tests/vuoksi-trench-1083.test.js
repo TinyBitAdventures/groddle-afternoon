@@ -20,8 +20,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=3f91c894';
-import { stepAvatar, steerBody } from '../public/js/avatar-step.js?v=be005f55';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=9f483c27';
+import { stepAvatar, steerBody } from '../public/js/avatar-step.js?v=1f6c1b45';
 
 const SPIKE = process.env.GRODDLE_SPIKE || join(import.meta.dirname, '..');
 const street = JSON.parse(readFileSync(join(SPIKE, 'public/assets/streets/GTJ135JKNQU113D.json'), 'utf8'));

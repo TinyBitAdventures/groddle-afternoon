@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { contributionsText, jobText, phaseName, plainText } from '../public/js/street-jobs.js?v=e1a110d6';
-import { cleanQuestMarkup } from '../public/js/quests.js?v=2d4250de';
+import { cleanQuestMarkup } from '../public/js/quests.js?v=3fb54787';
 
 const root = join(import.meta.dirname, '..');
 const catalog = JSON.parse(readFileSync(join(root, 'public/assets/content/street-jobs.json'), 'utf8'));

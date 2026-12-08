@@ -22,12 +22,12 @@ import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=c27de7d9';
-import { createQuestState } from '../public/js/quests.js?v=2d4250de';
-import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=4e85385d';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=2fb5495a';
+import { createQuestState } from '../public/js/quests.js?v=3fb54787';
+import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=13af2f30';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=8fde663b';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=2dece8cd';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=37a5f649';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=a09640d9';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=ad8e7171';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=f7a990e3';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';

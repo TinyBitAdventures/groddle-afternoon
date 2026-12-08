@@ -5,9 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SLOTH_POOF_ART, slothPoofBase } from '../public/js/features/newxp-feature.js?v=e7e7ace6';
+import { SLOTH_POOF_ART, slothPoofBase } from '../public/js/features/newxp-feature.js?v=33684a82';
 import { itemstackOverlayPoint, standPlacement } from '../public/js/overlay-art.js?v=c73237b5';
-import { training1Layout } from '../public/js/newxp.js?v=227824da';
+import { training1Layout } from '../public/js/newxp.js?v=c7a3ff73';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 const manifest = JSON.parse(readFileSync(join(PUBLIC, 'assets/sprites/overlays/overlays.json'), 'utf8'));
