@@ -240,17 +240,21 @@ describe('the realtime server\'s and the site\'s switches are off too', () => {
     assert.match(src, /var hallFeatures = os\.Getenv\("GRODDLE_HALL_FEATURES"\) == "1"/);
   });
 
-  it('the site: every hall route refuses with a 404 while off', { skip: (!HAS_SITE && 'no site repo') || (!HAS_PHP && 'no php') }, () => {
+  it('the site: on by default; with its kill switch thrown every hall route refuses with a 404', { skip: (!HAS_SITE && 'no site repo') || (!HAS_PHP && 'no php') }, () => {
     for (const [file, only] of [['src/HallSocial.php', null], ['src/HallLibrary.php', null], ['src/Groups.php', 'setMember']]) {
       const src = readFileSync(join(SITE_DIR, file), 'utf8');
       const routes = [...src.matchAll(/#\[Route[^\n]*\]\n\s*public function (\w+)\([^)]*\): Response\n\s*\{\n\s*(\S[^\n]*)/g)].filter((m) => !only || m[1] === only);
       assert.ok(routes.length > 0, file);
       for (const m of routes) assert.equal(m[2], 'HallFeatures::guard();', `${file} ${m[1]}`);
     }
-    const run = spawnSync(PHP, ['-r', `require '${join(SITE_DIR, 'src/HallFeatures.php')}';
+    // Stage 1 (Austin 2026-12-07): on unless wp-config defines GRODDLE_HALL_FEATURES false (the site's kill switch).
+    const guard = (define) => spawnSync(PHP, ['-r', `${define} require '${join(SITE_DIR, 'src/HallFeatures.php')}';
       spl_autoload_register(function ($c) { if ($c === 'Minn\\\\RestError') { eval('namespace Minn; class RestError extends \\\\Exception { public function __construct(public string $errorCode, string $m, public int $status) { parent::__construct($m); } }'); } });
       try { Groddle\\Minn\\HallFeatures::guard(); echo 'open'; } catch (Minn\\RestError $e) { echo $e->status, ' ', $e->errorCode; }
       echo Groddle\\Minn\\HallFeatures::on() ? ' on' : ' off';`], { encoding: 'utf8' });
-    assert.equal(run.stdout.trim(), '404 rest_no_route off', run.stderr);
+    const off = guard("define('GRODDLE_HALL_FEATURES', false);");
+    assert.equal(off.stdout.trim(), '404 rest_no_route off', off.stderr);
+    const on = guard('');
+    assert.equal(on.stdout.trim(), 'open on', on.stderr);
   });
 });

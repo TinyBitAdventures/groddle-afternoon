@@ -14,7 +14,7 @@ declare(strict_types=1);
 [, $engine, $extension, $host, $user, $pass] = $argv;
 define('ABSPATH', sys_get_temp_dir() . '/');
 define('MINN_ENGINE_DIR', $engine);
-// The group hall work is held back (the site's HallFeatures, off unless this is defined); these tests turn it on.
+// The group hall work is on (stage 1, Austin 2026-12-07); defining this false is the site's kill switch.
 define('GRODDLE_HALL_FEATURES', true);
 // A made-up secret, so the site signs its realtime calls; a fake answers them (nothing leaves the process).
 define('GRODDLE_REALTIME_SECRET', 'hall-social-test-secret-hall-social-test-secret');
@@ -83,7 +83,7 @@ try {
 
     // == Players, their saves (the ledger seeds from them) ==
     $packs = [
-        ADA => [['furniture_chair' => 2, 'apple' => 20, 'pick' => 1], 50],
+        ADA => [['furniture_chair' => 2, 'apple' => 20, 'pick' => 1, 'cherry' => 5], 50],
         BEA => [['apple' => 12], 100],
         CY => [['plum' => 4], 0],
         DI => [[], 1000],
@@ -120,7 +120,9 @@ try {
     $none = $group('No Hall', 'public', ED, [], null);
 
     $caps = Capabilities::fromDb($db);
-    $server = new Fake(['*' => ['status' => 'ok']]);
+    // The realtime server's answer, changed by the upgrade checks (the closure reads it when called).
+    $reply = ['status' => 'ok'];
+    $server = new Fake(['*' => static function () use (&$reply) { return $reply; }]);
     $request = static fn (Method $method, string $path, array $body = [], array $headers = [], string $raw = ''): Request => new Request($method, $path, [], $headers, [], $raw !== '' ? $raw : ($body === [] ? '' : json_encode($body)), true, 'groddle.test');
     $answer = static function (Closure $call): array {
         try {
@@ -186,7 +188,7 @@ try {
     $chair = static fn (int $id, int $x) => ['id' => $id, 'classTsid' => 'furniture_chair', 'x' => $x, 'y' => 500];
     $out['decorBea'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 0, 'decor' => ['placed' => [$chair(1, 300)]]]);
     $first = $op('hd');
-    $out['decorPlace'] = $decor(ADA, ['op' => $first, 'rev' => 0, 'decor' => ['placed' => [$chair(1, 300), $chair(2, 500)], 'wall' => 'creamy_stripes', 'storage' => ['furniture_bed' => 3]]]);
+    $out['decorPlace'] = $decor(ADA, ['op' => $first, 'rev' => 0, 'decor' => ['placed' => [$chair(1, 300), $chair(2, 500)], 'wall' => 'creamy_stripes']]);
     $out['decorPlaceTrade'] = $trades($first);
     $out['afterPlace'] = $peek();
     $out['decorAgain'] = $decor(ADA, ['op' => $first, 'rev' => 0, 'decor' => ['placed' => []]]);
@@ -196,10 +198,11 @@ try {
     $out['decorCant'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => [$chair(1, 300), $chair(2, 500), ['id' => 4, 'classTsid' => 'contraband', 'x' => 100, 'y' => 500]]]]);
     $out['decorBad'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => [['id' => 1, 'classTsid' => 'Not A Class']]]]);
     $out['decorBig'] = $decor(ADA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => array_map($chair, range(1, 201), range(1, 201))]]);
-    // Ada lets Bea decorate; Bea takes one chair out of the hall: it is hers.
+    // Ada lets Bea decorate. Bea cannot take a chair out of the hall (it is the hall's); picking it up puts it in the hall's storage.
     $out['letBea'] = $groupsAs(ADA, Method::Put, $memberPath($sun, BEA), 'setMember', [(string) $sun, (string) BEA], ['decorate' => true])['status'];
+    $out['decorDrop'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 1, 'decor' => ['placed' => [$chair(2, 520)], 'wall' => 'creamy_stripes']]);
     $take = $op('hd');
-    $out['decorTake'] = $decor(BEA, ['op' => $take, 'rev' => 1, 'decor' => ['placed' => [$chair(2, 520)], 'wall' => 'creamy_stripes']]);
+    $out['decorTake'] = $decor(BEA, ['op' => $take, 'rev' => 1, 'decor' => ['placed' => [$chair(2, 520)], 'wall' => 'creamy_stripes', 'storage' => ['furniture_chair' => 1]]]);
     $out['afterTake'] = $peek();
     $out['decorCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => ($c['body']['kind'] ?? '') === 'decor'));
     $out['viewAfterDecor'] = $view(BEA, $sun)['body'];
@@ -207,12 +210,17 @@ try {
     $painting = ['id' => 5, 'classTsid' => 'furniture_painting', 'x' => 200, 'y' => 300];
     $case = ['id' => 6, 'classTsid' => 'bag_trophycase_base', 'x' => 800, 'y' => 500, 'trophies' => ['trophy_fruit']];
     $untracked = $op('hd');
-    $out['decorUntracked'] = $decor(ADA, ['op' => $untracked, 'rev' => 2, 'decor' => ['placed' => [$chair(2, 520), $painting, $case], 'wall' => 'creamy_stripes']]);
+    $out['decorUntracked'] = $decor(ADA, ['op' => $untracked, 'rev' => 2, 'decor' => ['placed' => [$chair(2, 520), $painting, $case], 'wall' => 'creamy_stripes', 'storage' => ['furniture_chair' => 1]]]);
     $out['decorUntrackedTrade'] = $trades($untracked);
     $pickUp = $op('hd');
-    $out['decorUntrackedPickUp'] = $decor(BEA, ['op' => $pickUp, 'rev' => 3, 'decor' => ['placed' => [$chair(2, 520), $case], 'wall' => 'creamy_stripes']]);
+    $out['decorUntrackedPickUp'] = $decor(BEA, ['op' => $pickUp, 'rev' => 3, 'decor' => ['placed' => [$chair(2, 520), $case], 'wall' => 'creamy_stripes', 'storage' => ['furniture_chair' => 1, 'furniture_painting' => 1], 'styles' => ['furniture_chair' => 'wood']]]);
     $out['decorUntrackedPickUpTrade'] = $trades($pickUp);
     $out['afterUntracked'] = $peek();
+    // Placed again from the hall's storage: nothing moves through anyone's ledger.
+    $out['decorFromStorage'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 4, 'decor' => ['placed' => [$chair(2, 520), $chair(1, 300), $case], 'wall' => 'creamy_stripes', 'storage' => ['furniture_painting' => 1]]]);
+    $out['decorBadStorage'] = $decor(BEA, ['op' => $op('hd'), 'rev' => 5, 'decor' => ['placed' => [], 'storage' => ['Not A Class' => 1]]]);
+    $out['afterFromStorage'] = $peek();
+    $out['viewAfterStorage'] = $view(ADA, $sun)['body']['decor'];
 
     // == Open house ==
     $open = static fn (int $as, int $gid) => $hall($as, Method::Post, "/groddle/v1/halls/{$gid}/open", 'openRoute', [(string) $gid]);
@@ -249,14 +257,17 @@ try {
     $stockOp = $op('hb');
     $out['stock'] = $stock(ADA, 3, ['op' => $stockOp, 'class' => 'apple', 'n' => 10]);
     $out['stockAgain'] = $stock(ADA, 3, ['op' => $stockOp, 'class' => 'apple', 'n' => 10]);
-    $out['stockOther'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'apple', 'n' => 1]);
+    $out['stockTheirs'] = $stock(ADA, 1, ['op' => $op('hb'), 'class' => 'apple', 'n' => 1]);
+    $out['stockOther'] = $stock(ADA, 3, ['op' => $op('hb'), 'class' => 'cherry', 'n' => 1]);
     $out['stockNoBox'] = $stock(ADA, 9, ['op' => $op('hb'), 'class' => 'apple', 'n' => 1]);
     $out['afterStock'] = $peek();
     $price = static fn (int $as, int $uid, int $p) => $hall($as, Method::Put, $boxPath($uid), 'priceRoute', [(string) $sun, (string) $uid], ['price' => $p]);
     $out['priceMember'] = $price(DI, 1, 12);
-    $out['price'] = $price(BEA, 1, 12);
+    $out['priceTheirs'] = $price(BEA, 1, 12);
+    $out['priceFree'] = $price(DI, 4, 5);
+    $out['price'] = $price(CY, 1, 12);
     $out['viewShopDi'] = $view(DI, $sun)['body']['boxes'];
-    $out['viewShopBea'] = $view(BEA, $sun)['body']['boxes'];
+    $out['viewShopCy'] = $view(CY, $sun)['body']['boxes'];
 
     // Buying (the realtime server's signed call)
     $sdb = static function (array $body, bool $sign = true) use ($request, $answer, $seams): array {
@@ -278,21 +289,39 @@ try {
     $out['buyMore'] = $buy(DI, 50, 12);
     $out['buySoldOut'] = $buy(DI, 1, 12);
     $out['afterBuy'] = $peek();
-    $out['boxAfterBuy'] = $view(ADA, $sun)['body']['boxes'][0];
+    $out['boxAfterBuy'] = $view(CY, $sun)['body']['boxes'][0];
+    $out['boxAfterBuyAda'] = $view(ADA, $sun)['body']['boxes'][0];
 
     // Collect, and take back
     $collect = static fn (int $as, int $uid, string $o) => $hall($as, Method::Post, $boxPath($uid, 'collect'), 'collectRoute', [(string) $sun, (string) $uid], ['op' => $o]);
     $collectOp = $op('hbc');
     $out['collectMember'] = $collect(DI, 1, $op('hbc'));
-    $out['collect'] = $collect(BEA, 1, $collectOp);
-    $out['collectAgain'] = $collect(BEA, 1, $collectOp);
-    $out['collectNothing'] = $collect(BEA, 1, $op('hbc'));
+    $out['collectTheirs'] = $collect(BEA, 1, $op('hbc'));
+    $out['collect'] = $collect(CY, 1, $collectOp);
+    $out['collectAgain'] = $collect(CY, 1, $collectOp);
+    $out['collectNothing'] = $collect(CY, 1, $op('hbc'));
+    $out['boxFreed'] = $view(ADA, $sun)['body']['boxes'][0];
     $out['stockAgainForTake'] = $stock(BEA, 2, ['op' => $op('hb'), 'class' => 'apple', 'n' => 4]);
     $take = static fn (int $as, int $uid, int $n) => $hall($as, Method::Post, $boxPath($uid, 'take'), 'takeRoute', [(string) $sun, (string) $uid], ['op' => $op('hb'), 'n' => $n]);
-    $out['take'] = $take(ADA, 2, 10);
-    $out['takeEmpty'] = $take(ADA, 2, 1);
+    $out['takeTheirs'] = $take(ADA, 2, 10);
+    $out['take'] = $take(BEA, 2, 10);
+    $out['takeEmpty'] = $take(BEA, 2, 1);
+    $out['boxTakenFree'] = $view(BEA, $sun)['body']['boxes'][1];
     $out['afterShop'] = $peek();
     $out['shopNotes'] = array_values(array_map(static fn (array $c): string => (string) ($c['body']['text'] ?? ''), array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_note' && ($c['body']['kind'] ?? '') === 'shop')));
+
+    // == Upgrades: the administrator or an officer starts one; the realtime server decides ==
+    $upgrade = static fn (int $as, mixed $key) => $hall($as, Method::Post, "/groddle/v1/halls/{$sun}/upgrade", 'upgradeRoute', [(string) $sun], ['key' => $key]);
+    $out['upgradeMember'] = $upgrade(BEA, 'garden');
+    $out['upgradeBad'] = $upgrade(CY, 'pool');
+    $reply = ['status' => 'started'];
+    $out['upgradeOfficer'] = $upgrade(CY, 'garden');
+    $reply = ['status' => 'refused', 'why' => 'after', 'text' => "Your group has to finish the hall's last project first."];
+    $out['upgradeRefused'] = $upgrade(ADA, 'mining');
+    $reply = 'not json';
+    $out['upgradeOffline'] = $upgrade(ADA, 'garden');
+    $reply = ['status' => 'ok'];
+    $out['upgradeCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_up_start'));
 
     // == The group cabinet (the realtime server's signed call) ==
     $cab = static function (int $actor, string $kind, string $class, int $n, ?int $slot = null, ?string $o = null) use ($request, $answer, $seams, $sun): array {
