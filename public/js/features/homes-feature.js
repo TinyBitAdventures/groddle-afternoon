@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fae97aef';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=ddaa9618';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=1afcb286';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=2e7dbb85';
 import { ELEMENT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
@@ -169,7 +169,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=565fa352';
+} from '../home-decor.js?v=335a5f05';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f0863f8c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -255,11 +255,12 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=e382f48d';
+import { projectApi } from './street-jobs-feature.js?v=b2d3672b';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchLeadsInside, houseHatchX, interiorRoofExit, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=55b7cd36';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d46a5d87';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=631f35de';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=e789888f';
+import { HOUSE_ROOF_INSET, pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=6fd44c20';
+import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { renderHomeLocation } from '../home-shot-render.js?v=406e7b05';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=24101436';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
@@ -346,7 +347,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=3d980f91';
+} from '../home-floors.js?v=82bf2a79';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -356,12 +357,12 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=15790874';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=e7d1f80a';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=ea33e4fd';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=3adcb3dc';
-import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=cb0e74d8';
+import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=f9f3621a';
 import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseOutside, treehouseRoof } from '../treehouse.js?v=e897486d';
 
 export const HOMES_FEATURE_ID = 'homes';
@@ -1195,8 +1196,18 @@ export function towerFloorAboveIndex(tower, floor) {
   return floor + 1 < built ? floor + 1 : -1;
 }
 
+/**
+ * #1081: the house style whose roof top a one-floor house's room wears (js/house-roof-top.js): the house its
+ * street shows, its owner's or (a visit: the visit's homeContext) the owner's; null for a Quarter lot's house,
+ * which keeps the attic's beam frame. A picked lot house is in homeContext `lotHouse`, a visited one in `house`.
+ */
+function roofTopOf(engine) {
+  const ctx = engine?.homeContext?.() || {};
+  return roofTopStyle(ctx.lotHouse ? shownOwnHouse(engine) : houseOf(ctx.house || ctx.style || 'meadow'));
+}
+
 /** The room drawRoomShell draws for `opts` (its pieces and bounds). */
-function shellRoom(opts = {}) {
+function shellRoom(opts = {}, engine = null) {
   // BUILDER: a swatch preview draws the room as it would look (HandOfDecorator startPreviewingSwatch).
   // #762: the attic only over the top floor (floorAbove, by the floor shown: a preview is a copy of it).
   // #826: a Tower floor's scene names the floor over it (`towerAbove`: its decor, or null under the dark ceiling).
@@ -1207,13 +1218,14 @@ function shellRoom(opts = {}) {
     leftOpen: Boolean(opts.yard),
     above: tower ? opts.towerAbove?.state || null : floorAbove(floors, houseDecor, decor),
     cap: tower && !opts.towerAbove,
+    roof: roofTopOf(engine),
   });
 }
 
 /** The textures of the room's pieces for `opts`, asked for (so they start loading). */
 function shellTextures(engine, opts = {}) {
   const hires = wantsHiresPieces(engine);
-  return shellRoom(opts).pieces.map((row) => textureFromUrl(pieceUrl(row.piece, hires)));
+  return shellRoom(opts, engine).pieces.map((row) => textureFromUrl(pieceUrl(row.piece, hires)));
 }
 
 /**
@@ -1246,7 +1258,7 @@ export function roomRedraw(texturesFor, draw, { loaded = isLoaded, wait = whenLo
 function drawRoomShell(engine, container, opts = {}) {
   const { PIXI } = engine;
   container.removeChildren().forEach((child) => child.destroy({ children: true }));
-  const room = shellRoom(opts);
+  const room = shellRoom(opts, engine);
   const width = room.width;
   const top = room.top - 200;
   const bottom = room.bottom + 200;
@@ -1396,7 +1408,10 @@ const ROOF_LINE_START = 2;
  */
 export const HOUSE_ROOF_CAMERA_REACH = 300;
 export function houseRoofCameraReach(room) {
-  return Number.isFinite(room?.roofY) ? HOUSE_ROOF_CAMERA_REACH : 0;
+  if (!Number.isFinite(room?.roofY)) return 0;
+  // A roof top (js/house-roof-top.js) stands its line higher than the beam frame's: the camera rises that much more.
+  const frameRoofY = Number.isFinite(room.top) ? room.top + HOUSE_ROOF_INSET : room.roofY;
+  return HOUSE_ROOF_CAMERA_REACH + Math.max(0, Math.round(frameRoofY - room.roofY));
 }
 
 /**
@@ -1418,11 +1433,24 @@ export function houseRoofWalkTop(room) {
 export function houseBarriers(room, x0 = 0) {
   if (!room?.leftOpen || !Number.isFinite(room.wallFoot) || !Number.isFinite(room.wallTop)) return [];
   const ceilingY = Number.isFinite(room.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
-  return [
+  const out = [
     { id: 'home-outer-wall', x: x0, y: room.wallTop, h: room.wallFoot - room.wallTop, pc_perm: null, item_perm: null },
     { id: 'home-frame-wall', x: x0 + (Number(room.postX) || 0), y: ceilingY, h: room.wallFoot - ceilingY, pc_perm: null, item_perm: null },
   ];
+  // #1081: a roof top's closing feature (the Cottage's chimney, the Frog House's cupcake...) closes the roof's
+  // right end at its face, from the roof into the roof's body and up past any jump (players stand on the roof,
+  // never in the chimney).
+  const end = room.roofTop?.end;
+  if (Number.isFinite(end?.x) && Number.isFinite(room.roofY)) {
+    const y = room.roofY - ROOF_END_WALL_H;
+    out.push({ id: 'home-roof-end', x: x0 + end.x, y, h: room.roofY + ROOF_END_WALL_DEPTH - y, pc_perm: null, item_perm: null });
+  }
+  return out;
 }
+
+/** #1081: the roof's end wall at a roof top's closing feature reaches this far over the roof line and into the roof's body (px). */
+const ROOF_END_WALL_H = 400;
+const ROOF_END_WALL_DEPTH = 10;
 
 /**
  * #772: the room's furniture lines made again from `state` in the scene's own line list, in place
@@ -3522,7 +3550,7 @@ let housePanelDemoDone = false;
 
 /**
  * QA (home demos): &homehouse=<chassis> builds that house once, free (&homehouseconfig=part:n,...
- * picks parts, &homehousefacing=right turns it round).
+ * picks parts, &homehousefacing=right turns it round), on the home street or in the house (#1081: its roof top).
  */
 function qaHouse(engine) {
   if (houseDemoDone) return;
@@ -11648,6 +11676,8 @@ function homeScene(room, engine) {
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
   countHouseVisit(engine, floor != null ? 'tower' : room === 'interior' ? 'house' : 'street');
   if (floor != null) return towerFloorScene(engine, floor);
+  // QA (#1081): &homehouse in the house too, so its roof top is the style asked for (&homedemo=interior).
+  if (room === 'interior') qaHouse(engine);
   decor = houseDecor;
   if (room !== 'interior') {
     towerApi.clearFloor();

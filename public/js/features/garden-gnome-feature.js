@@ -23,12 +23,12 @@
  * teach(value). Canvas: gnomes (id@x:state:dir:phrases per gnome here, ';'), gnomePlace, gnomeLast.
  */
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
-import { readVisitScene } from '../neighbours-mp.js?v=c0d6a470';
+import { readVisitScene } from '../neighbours-mp.js?v=f37046ac';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=ea404052';
 import { GNOME_ART, GNOME_ART_DIR } from '../garden-gnome-art.js?v=994b7c76';
 import { filterText } from '../word-filter.js?v=9a7a7ebb';
 import { HOME_INTERIOR_TSID, HOME_STREET_TSID } from '../homes.js?v=696c5dfa';
-import { homesFeature } from './homes-feature.js?v=075f899e';
+import { homesFeature } from './homes-feature.js?v=f18ff2a3';
 import {
   GNOME_CLASS,
   GNOME_PHRASE_MAX,
@@ -51,7 +51,7 @@ import {
   shiftGnomes,
   teachMenu,
   tickGnome,
-} from '../garden-gnome.js?v=14fcd00d';
+} from '../garden-gnome.js?v=e308aab0';
 
 export const GARDEN_GNOME_ID = 'garden-gnome';
 const NAME = 'Garden Gnome';

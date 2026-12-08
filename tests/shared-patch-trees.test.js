@@ -31,7 +31,7 @@ import {
 import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=54ddb288';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=75fe4e9c';
 import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=6166d6af';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=dc27b7e9';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=e66aef2c';
 import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=974c7599';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=453965f2';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=edeac86a';

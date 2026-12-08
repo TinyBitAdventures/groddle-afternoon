@@ -34,9 +34,9 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=075f899e');
-const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=565fa352');
-const { roomPieces } = await import('../public/js/home-wallpaper.js?v=631f35de');
+const { atticDropSpot, housePlatforms, houseBarriers, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=f18ff2a3');
+const { INTERIOR, FURNITURE_HEADROOM, createHomeDecorState, furniturePlatforms, placeFurniture } = await import('../public/js/home-decor.js?v=335a5f05');
+const { roomPieces } = await import('../public/js/home-wallpaper.js?v=6fd44c20');
 const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=fbbb104a');
 const { avatarHeadReach, barriersScreen } = await import('../public/js/street-model.js?v=b305b14d');
 const { behindFloor } = await import('../public/js/reach.js?v=4a16bf56');
@@ -191,7 +191,8 @@ describe('#762: the house has Glitch\'s ceiling, attic floor and walls', () => {
     const scene = visitorHomeScene(engine, view, 'interior');
     assert.ok(scene.platforms.some((l) => l.id === 'home-ceiling'));
     assert.ok(scene.platforms.some((l) => l.id === 'home-attic-floor'));
-    assert.equal(scene.background.barriers.length, 2);
+    // #1081: and, on a one-floor house with its style's roof top (the Cottage's here), the roof's end at the chimney.
+    assert.deepEqual(scene.background.barriers.map((w) => w.id), ['home-outer-wall', 'home-frame-wall', 'home-roof-end']);
   });
 
   it('game.js gives a home scene\'s and a visit scene\'s street its walls (stepAvatar reads barriersScreen(currentStreet))', () => {

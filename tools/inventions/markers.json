@@ -1296,6 +1296,10 @@
     "ours: * inside\"; Austin's rulings 2026-11-28). Ours: Glitch had no music item for homes, as it had": "ours-house-radio",
     "ours: one after the first, with no limit on how many. Ours (Austin can": "ours-house-radio"
   },
+  "public/js/house-roof-top.js": {
+    "invented: * #1081 (ours, inventions house-roof-walk): the roof top a one-floor": "house-roof-walk",
+    "ours: * #1081 (ours, inventions house-roof-walk): the roof top a": "house-roof-walk"
+  },
   "public/js/imagination.js": {
     "remake-own: * Remake choices (documented in the skill doc): the tutorial is": "ours-imagination"
   },
