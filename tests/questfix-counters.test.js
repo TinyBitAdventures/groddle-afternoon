@@ -9,8 +9,8 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=46fbe1c0';
-import { createQuestState } from '../public/js/quests.js?v=e6eb6898';
+import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=0fef01c8';
+import { createQuestState } from '../public/js/quests.js?v=7d27d8c4';
 import {
   acceptOffer,
   routeQuestEvent,
@@ -28,9 +28,9 @@ import {
   PURPLE_JOURNEY_STREETS,
   COLD_COMFORT,
   COLD_COMFORT_LEAVE_TEXT,
-} from '../public/js/quest-offers.js?v=fbc0abc7';
+} from '../public/js/quest-offers.js?v=48e7ac77';
 import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=550440da';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=97a3c35d';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=e8a3f448';
 import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
 import { performEmotionalBearAction, createEmotionalBearState } from '../public/js/emotional-bear.js?v=982d25a0';
 import {
@@ -39,7 +39,7 @@ import {
   SLATHER_VERB,
   SLATHER_COPY,
 } from '../public/js/features/quest-verbs-feature.js?v=b881e5cb';
-import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=8d88d177';
+import { onOwnYard } from '../public/js/features/quest-offers-feature.js?v=55a04f71';
 import {
   cubimalFor,
   giveCubimalVerb,

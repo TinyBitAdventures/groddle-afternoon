@@ -34,7 +34,7 @@ import { goodsWithHeldTags, normalizeGoods, normalizeSlice, sameGoods, settleDon
 import { giftEffects, normalizeGift, normalizeGiftsSlice, wrapBox } from '../public/js/gifts.js?v=3e92976e';
 import { dropEffect, normalizeGroundStack, normalizeItem } from '../public/js/drops-mp.js?v=1afcbf0c';
 import { normalizeListing } from '../public/js/auctions.js?v=eae5e04b';
-import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=f1f01e3d';
+import { cabinetMove, cabinetPut, cabinetTake, normalizeContents } from '../public/js/home-storage.js?v=b05b3b5e';
 import { CUBIMAL_NAMING } from '../public/js/cubimals.js?v=12e3e0e4';
 import { FAVOR_GIANTS } from '../public/js/potions.js?v=4f4c996d';
 import { HOPPER_CEILING, STILL } from '../public/js/machines.js?v=84a69d0d';

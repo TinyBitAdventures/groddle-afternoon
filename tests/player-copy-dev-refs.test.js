@@ -27,8 +27,8 @@ import { ensureVendorItems, VENDOR_PROFILES } from '../public/js/vendor.js?v=79b
 import { ensureMakingItems } from '../public/js/making.js?v=b8999dcc';
 import { ensureMiningItems } from '../public/js/mining.js?v=412a569e';
 import { ensureGardenItems } from '../public/js/garden.js?v=b43b84de';
-import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=2c7fdbf1';
-import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=cb1fcc5d';
+import { ensureMusicblockItems } from '../public/js/musicblocks.js?v=4f108ab2';
+import { ensureSpinningWheelItems } from '../public/js/spinning-wheel.js?v=70626004';
 import { ensureCubimalItems } from '../public/js/cubimals.js?v=12e3e0e4';
 import { ensureHellItems } from '../public/js/hell.js?v=542c0e6f';
 import { ensureFoxItems } from '../public/js/foxes.js?v=f6f2d1e1';
@@ -36,7 +36,7 @@ import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination-data.js?v=4a85e7fe';
 import { remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { HOTKEYS_FOOTER, HOTKEYS_TITLE, hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
-import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=e93ca86f';
+import { SKILL_REMAKE_NOTES } from '../public/js/skill-tree.js?v=6e576cd6';
 
 /**
  * Strings the AST scan finds that no player reads, each with why. Keep this

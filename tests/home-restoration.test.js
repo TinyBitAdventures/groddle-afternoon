@@ -27,7 +27,7 @@ import {
   restoreJobId,
   restoreRewardMultiplier,
   usesLeft,
-} from '../public/js/home-cultivation.js?v=d82d672f';
+} from '../public/js/home-cultivation.js?v=d9bfdf53';
 import {
   cancelJob,
   contributeItems,
@@ -38,7 +38,7 @@ import {
   phaseIsComplete,
   phaseRequirements,
   settlePhase,
-} from '../public/js/street-jobs.js?v=9b10c32d';
+} from '../public/js/street-jobs.js?v=e1a110d6';
 import { PROTO_DEPLETED_ART } from '../public/js/home-proto-art.js?v=aece4221';
 import { CULTIVATION_CLASSES } from '../public/js/homes-catalog.js?v=021ff424';
 import {
@@ -48,7 +48,7 @@ import {
   rekeyRocks,
   rockItems,
   soilKeyMap,
-} from '../public/js/features/homes-feature.js?v=7b10449a';
+} from '../public/js/features/homes-feature.js?v=fff184a3';
 
 const root = join(import.meta.dirname, '..', 'public');
 const catalog = JSON.parse(readFileSync(join(root, 'assets/content/street-jobs.json'), 'utf8'));

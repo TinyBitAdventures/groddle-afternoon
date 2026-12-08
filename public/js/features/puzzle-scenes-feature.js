@@ -60,7 +60,7 @@ import {
   sceneTsid,
 } from '../puzzle-scenes.js?v=5bb118a5';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { createStuckAsker } from '../stuck-prompt.js?v=fc7ecb74';
+import { createStuckAsker } from '../stuck-prompt.js?v=d3767102';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { partySpaceForStreet } from '../party-spaces.js?v=71f3d8f0';

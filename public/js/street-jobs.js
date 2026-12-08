@@ -59,11 +59,11 @@
  */
 
 export const SOLO_DIVISOR = 50;
-import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=942ff929';
+import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=d2548a37';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { soloSkill } from './street-jobs-solo.js?v=7b93d622';
+import { soloSkill } from './street-jobs-solo.js?v=1bf33845';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
-import { fewestClosures, streetGraph } from './street-graph.js?v=cc65fda1';
+import { fewestClosures, streetGraph } from './street-graph.js?v=01046a61';
 /** items/include/jobs.js startJobWork unit_duration. */
 export const WORK_UNIT_MS = 1500;
 /** locations/inc_jobs.js jobs_get_available: 30 * 60 seconds. */

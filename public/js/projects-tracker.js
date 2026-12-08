@@ -16,9 +16,9 @@
  * and only the player's own share is read from it (`mine`). Words come from `labels`.
  */
 
-import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=9b10c32d';
-import { keptOpen } from './open-roads.js?v=942ff929';
-import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=7b93d622';
+import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=e1a110d6';
+import { keptOpen } from './open-roads.js?v=d2548a37';
+import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=1bf33845';
 
 /** The projects the panel follows: a street's build or upgrade, and online a group hall. Homes' restorations stay their home's. */
 export const TRACKED_KINDS = Object.freeze(['street', 'upgrade', 'hall']);

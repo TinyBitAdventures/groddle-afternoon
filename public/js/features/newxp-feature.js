@@ -147,17 +147,17 @@ import {
   tutorialHold as tutorialHoldRule,
   tutorialHoldLine,
   tutorialPlace,
-} from '../newxp.js?v=6601f940';
+} from '../newxp.js?v=9600415b';
 import { countWords } from '../words.js?v=274023af';
 import { ALWAYS_OPEN_WINDOWS } from '../window-gate.js?v=8a3ab784';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { QUOIN_SHEET, QUOIN_TYPES, qrazyRewardForLevel } from '../quoins.js?v=d7c4e3ec';
-import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=cc65fda1';
+import { loadRoadsFor, reachableStreets } from '../street-graph.js?v=01046a61';
 import { soundForQuoin } from '../sound-moments.js?v=3c397ba9';
 import { IMAGINATION_UPGRADES } from '../imagination.js?v=db4f5b36';
 import { EZ_COOKIN_TSID, EZ_FOOD, practiceScreen } from '../practice-streets.js?v=557238c1';
-import { assignQuest, completeQuest } from '../quests.js?v=e6eb6898';
-import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=fbc0abc7';
+import { assignQuest, completeQuest } from '../quests.js?v=7d27d8c4';
+import { acceptOffer, enqueueQuestOffer, ensureQuestOfferState, genericBagsOwned, questAwardPayload, turnInQuest } from '../quest-offers.js?v=48e7ac77';
 import {
   REPLAY_DONE_COUNTER,
   REPLAY_GATE,
@@ -168,16 +168,16 @@ import {
   replayOwnedCards,
   replaySkill,
   replayStage,
-} from '../newxp-replay.js?v=7394dc11';
-import { getQuestCatalog } from '../content-catalogs.js?v=46fbe1c0';
-import { locationEventsApi } from './location-events-feature.js?v=175a66cf';
+} from '../newxp-replay.js?v=3fca8b33';
+import { getQuestCatalog } from '../content-catalogs.js?v=0fef01c8';
+import { locationEventsApi } from './location-events-feature.js?v=92e6e0e2';
 import * as kit from '../quest-rooms/kit.js?v=2baee8ac';
 import { frameTexture, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
 import { upgradeSource } from '../sprite-hires.js?v=9b63d6bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { displayTopOf, itemstackOverlayPoint, playPoofIn, playSheetOverlay, poofInAlpha } from '../overlay-art.js?v=c73237b5';
-import { HOME_MACHINE } from '../home-ticket.js?v=951edfee';
-import { createAnimalState } from '../animals.js?v=8b237c94';
+import { HOME_MACHINE } from '../home-ticket.js?v=5715febe';
+import { createAnimalState } from '../animals.js?v=11249a1b';
 import {
   AK_ANIMALS,
   AK_BUBBLE,

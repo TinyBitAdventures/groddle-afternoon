@@ -11,8 +11,8 @@ import { readFileSync } from 'node:fs';
 import { VENDOR_FINDER_TEXT, vendorFinderRows, vendorKinds, vendorRowWhere } from '../public/js/vendor-finder.js?v=4a20e1e5';
 import { vendorFinderFeature } from '../public/js/features/vendor-finder-feature.js?v=d61e1c0f';
 import { setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c4c9b770';
-import { findRoute } from '../public/js/map-routes.js?v=d76a3c2c';
-import { streetGraph } from '../public/js/street-graph.js?v=cc65fda1';
+import { findRoute } from '../public/js/map-routes.js?v=f5efd3c4';
+import { streetGraph } from '../public/js/street-graph.js?v=01046a61';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { selectVendorProfile } from '../public/js/vendor.js?v=79b2ed6f';
 

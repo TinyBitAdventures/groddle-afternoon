@@ -18,10 +18,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
-import { builtForEveryone, closedForEveryone, exemptForEveryone, freeWays, keptForYou, openWorld, projectReachable } from '../public/js/open-roads.js?v=942ff929';
-import { closedStreets, isJobBuilt, jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=9b10c32d';
-import { projectEntry, PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=d3f3cb90';
-import { TELEPORTERS } from '../public/js/hidden-floors.js?v=df231b13';
+import { builtForEveryone, closedForEveryone, exemptForEveryone, freeWays, keptForYou, openWorld, projectReachable } from '../public/js/open-roads.js?v=d2548a37';
+import { closedStreets, isJobBuilt, jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
+import { projectEntry, PROJECTS_TEXT } from '../public/js/projects-tracker.js?v=ffd3ec3e';
+import { TELEPORTERS } from '../public/js/hidden-floors.js?v=ef2d8e68';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 

@@ -28,14 +28,14 @@ import {
   refusedText,
   teleportCounters,
   teleportKindOf,
-} from '../public/js/follow-mp.js?v=d1ab910c';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=eb424cc0';
+} from '../public/js/follow-mp.js?v=1c6b255f';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=c007e94a';
 import { COMPANION_FOLLOW_TRAIL_DISTANCE } from '../public/js/local-companions.js?v=188f756c';
-import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=46fbe1c0';
-import { createQuestState } from '../public/js/quests.js?v=e6eb6898';
-import { pendingQuestOffers } from '../public/js/quest-offers.js?v=fbc0abc7';
+import { loadContentCatalogsFromDir, getQuestCatalog, getAchievementCatalog } from '../public/js/content-catalogs.js?v=0fef01c8';
+import { createQuestState } from '../public/js/quests.js?v=7d27d8c4';
+import { pendingQuestOffers } from '../public/js/quest-offers.js?v=48e7ac77';
 import { MULTIPLAYER_QUESTS, MULTIPLAYER_QUESTS_LEFT_OUT, creditedMultiplayerQuests } from '../public/js/quests-mp.js?v=e697cec3';
-import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=c3eb1dcb';
+import { questsMpFeature } from '../public/js/features/quests-mp-feature.js?v=0614cd26';
 import { economyCredits } from '../tools/build-economy.mjs';
 import { tradeTable } from '../tools/build-realtime-trade.mjs';
 

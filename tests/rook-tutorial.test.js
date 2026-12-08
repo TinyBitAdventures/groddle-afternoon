@@ -13,7 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOK_HIDDEN_HUBS, streetIsRookable } from '../public/js/rook-attack.js?v=edeac86a';
-import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=6601f940';
+import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=9600415b';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
