@@ -22,7 +22,7 @@ import {
   prunePortals,
   sharedDoor,
 } from '../public/js/door-drink.js?v=3e487ea2';
-import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=bb8e9464';
+import { doorDrinkFeature, completePour } from '../public/js/features/door-drink-feature.js?v=a73233ba';
 
 const A = 'GLI2V0UN7RD1T2J';
 const B = 'GCR10NQRPKJ16H6';

@@ -5,7 +5,7 @@
  * Prices are styleCurrants: a style's credits_cost at CURRANTS_PER_CREDIT (G358, lane FURNSELL).
  */
 import { listUpgrades, styleCurrants } from '../../public/js/furniture-upgrades.js?v=3eb16e09';
-import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=b6f53ddd';
+import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
 
 /**
  * The styles of a class, without its plain piece: [{ id, name, credits, currants, art: { path, w, h } }].

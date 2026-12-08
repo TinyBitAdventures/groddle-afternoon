@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
-import { FURNITURE_ANIM, FURNITURE_ANIM_STILL } from '../public/js/furniture-anim-data.js?v=b6f53ddd';
+import { FURNITURE_ANIM, FURNITURE_ANIM_STILL } from '../public/js/furniture-anim-data.js?v=bdb23c9e';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
 const ROOT = join(import.meta.dirname, '..');
