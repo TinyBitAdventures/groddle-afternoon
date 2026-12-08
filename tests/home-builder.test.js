@@ -38,7 +38,7 @@ import {
   placeFurniture,
   stackSurfaceAt,
   surfaceHeight,
-} from '../public/js/home-decor.js?v=d5ee5ece';
+} from '../public/js/home-decor.js?v=2834cd38';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
 
 const root = join(import.meta.dirname, '..');

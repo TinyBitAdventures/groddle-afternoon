@@ -21,11 +21,11 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { addItem, createInventory, removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=ef4928c6';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=b37099d1';
 import { bindToolInventory, createToolConditionState, setToolRemaining, toolCopies } from '../public/js/tools.js?v=ddaa9618';
 import { draggedCount, draggedHere, draggedStack, markDragged, takeDragged } from '../public/js/drag-stack.js?v=3e609609';
 import { runDrop } from '../public/js/features/world-drop-feature.js?v=b50f3a7d';
-import { registerButlerDrop } from '../public/js/butler-drop.js?v=21b8bf86';
+import { registerButlerDrop } from '../public/js/butler-drop.js?v=08ff2178';
 import { beginDrag, dragDrop, endDrag } from '../public/js/drop-targets.js?v=1d3855c2';
 
 const root = join(import.meta.dirname, '..', 'public');
