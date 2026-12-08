@@ -21,14 +21,14 @@ import { join } from 'node:path';
 
 import {
   HALL_SHRINE_BLESSING, HALL_SHRINE_DAIS, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_RULES, HALL_SHRINE_SPOTS,
-  emblemIcon, giantName, groupFavorFrom, hasPerk, nextPerk, perksAt, shrineRows, shrineView, voteWinner,
-} from '../public/js/group-hall-shrine.js?v=61622dbb';
+  emblemIcon, giantName, groupFavorFrom, hasPerk, nextPerk, perksAt, shrineRows, shrineSub, shrineView, voteWinner,
+} from '../public/js/group-hall-shrine.js?v=c183d373';
 import { GIANTS } from '../public/js/shrines.js?v=3b755daf';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=5c60ef07';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=42de50b6';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=ef530fb6';
-import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=2db2e552';
-import { FEATURES } from '../public/js/features/index.js?v=bf72f778';
+import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=30cdb0a6';
+import { FEATURES } from '../public/js/features/index.js?v=13625a59';
 import { fakePixi } from './fake-scene.js';
 import { GAME_DIR, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 
@@ -117,9 +117,12 @@ describe('the shrine\'s rules (js/group-hall-shrine.js)', () => {
     assert.equal(none.favor, 0);
     assert.ok(!hasPerk(none, 'blessing'));
     const rows = shrineRows(v);
-    assert.deepEqual(rows.map((r) => r.key), ['giant', 'perk-blessing', 'perk-emblem', 'perk-bonus', 'perk-blessing2', 'vote']);
-    assert.match(rows[0].note, /Group favor with Zille: 2,600/);
-    assert.match(rows.at(-1).note, /2 votes so far\. Alph 2 Your vote: Alph\./);
+    assert.deepEqual(rows.map((r) => r.key), ['giant', 'perk-blessing', 'perk-emblem', 'perk-bonus', 'perk-blessing2', 'vote', 'votes', 'mine']);
+    assert.deepEqual([rows[0].name, rows[0].note], ['Zille', '2,600 group favor']);
+    assert.deepEqual(rows.slice(1, 5).map((r) => r.note), ['on', 'on', 'at 5,000', 'at 10,000']);
+    assert.deepEqual(rows.slice(-2).map((r) => [r.name, r.note]), [['2 votes', 'Alph leads'], ['Your vote', 'Alph']]);
+    for (const r of rows) assert.ok(r.name.length <= 20 && r.note.length <= 22, `short enough for the window: ${r.name} / ${r.note}`);
+    assert.equal(shrineSub(v), 'Next: Machine room bonus at 5,000 favor');
     assert.deepEqual(shrineRows(shrineView(null)).map((r) => r.key), ['giant']);
   });
 });

@@ -25,8 +25,8 @@
  * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant).
  */
 
-import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, emblemIcon, giantName, hasPerk, shrineRows, shrineView } from '../group-hall-shrine.js?v=61622dbb';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=a5a2d7d3';
+import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=c183d373';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=6ab3d97b';
 import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=7b2a578a';
 import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=5c60ef07';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=ef530fb6';
@@ -247,10 +247,14 @@ function dressLotSign(engine) {
     pic.label = EMBLEM_LABEL;
     pic.giantId = want;
     // Scaled, not sized (a sprite sized before its picture loads keeps the wrong size): the 46 px
-    // icon at 0.6, on the board's upper right corner (the sign is 164 x 109, its board the top two thirds).
-    pic.scale.set(0.6);
-    pic.x = 82 - 46 * 0.6 - 4;
-    pic.y = -109 + 4;
+    // icon at 0.75, a medallion stood on the middle of the sign's top (the board is the sign's first
+    // child, its top edge at its y; the hall's name sign's beam, or the lot's plain sign).
+    const board = sign.children.find((c) => c?.label !== EMBLEM_LABEL);
+    const top = Number(board?.y) || -109;
+    const k = 0.75;
+    pic.scale.set(k);
+    pic.x = -(46 * k) / 2;
+    pic.y = top - 46 * k + 12;
     sign.addChild(pic);
   }
   engine.setData?.('hallShrineEmblem', want);
@@ -281,7 +285,7 @@ function openLook(engine, job) {
   const rows = shrineRows(view);
   last = 'look';
   publish(engine);
-  return openListDialog({ title: title(engine, job), sub: view.giant ? HALL_SHRINE_TEXT.giant(giantName(view.giant)) : '', rows });
+  return openListDialog({ title: title(engine, job), sub: shrineSub(view), rows });
 }
 
 async function openVote(engine, job, gid) {
@@ -410,7 +414,7 @@ function groupSection(args, engine) {
         const img = el('img', { src: r.icon, alt: '', width: '20', height: '20', class: 'grp-shrine-emblem' });
         row.append(img, document.createTextNode(' '));
       }
-      row.append(document.createTextNode(r.note ? `${r.name} ${r.note}` : r.name));
+      row.append(document.createTextNode(r.note ? `${r.name}: ${r.note}` : r.name));
       box.append(row);
     }
     const actions = el('div', { class: 'sw-inl', 'data-shrine-actions': '' });

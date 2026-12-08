@@ -30,7 +30,7 @@ import {
 } from '../public/js/small-items.js?v=0b9ea3fa';
 import { smallItemsFeature } from '../public/js/features/small-items-feature.js?v=dffdb1eb';
 import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=be7a4ec5';
-import { FEATURES } from '../public/js/features/index.js?v=bf72f778';
+import { FEATURES } from '../public/js/features/index.js?v=13625a59';
 import { countItem } from '../public/js/inventory.js?v=a765eb41';
 import { pickWoodTool, quoteWoodTreeHarvest, harvestWoodTree, woodToolLabel } from '../public/js/woodcutting.js?v=3368dc4e';
 import { TOOL_CONDITION_CATALOG, createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=ddaa9618';

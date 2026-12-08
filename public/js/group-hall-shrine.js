@@ -48,10 +48,10 @@ export const HALL_SHRINE_DAIS = Object.freeze({ w: 300, h: 40, job: 14, brief: '
  * and Glitch-scale: no currants, and no item from nothing beyond the Machine Room bonus's own table.
  */
 export const HALL_SHRINE_PERKS = Object.freeze([
-  Object.freeze({ id: 'blessing', favor: 1000, label: 'Daily blessing', gives: '+25 mood once a game day for each member who visits the shrine (an emblem\'s Caress)' }),
-  Object.freeze({ id: 'emblem', favor: 2500, label: 'Emblem on the sign', gives: 'The Giant\'s emblem on the hall\'s sign by its lot' }),
-  Object.freeze({ id: 'bonus', favor: 5000, label: 'Machine room bonus', gives: 'A second roll of the Machine Room bonus for a finished job in the hall\'s own machine room (its "5%" made 10%)' }),
-  Object.freeze({ id: 'blessing2', favor: 10000, label: 'Stronger blessing', gives: '+20 energy with the daily blessing too (an emblem\'s Consider)' }),
+  Object.freeze({ id: 'blessing', short: '+25 mood a day', favor: 1000, label: 'Daily blessing', gives: '+25 mood once a game day for each member who visits the shrine (an emblem\'s Caress)' }),
+  Object.freeze({ id: 'emblem', short: 'Emblem on the sign', favor: 2500, label: 'Emblem on the sign', gives: 'The Giant\'s emblem on the hall\'s sign by its lot' }),
+  Object.freeze({ id: 'bonus', short: '2nd machine bonus', favor: 5000, label: 'Machine room bonus', gives: 'A second roll of the Machine Room bonus for a finished job in the hall\'s own machine room (its "5%" made 10%)' }),
+  Object.freeze({ id: 'blessing2', short: '+20 energy a day', favor: 10000, label: 'Stronger blessing', gives: '+20 energy with the daily blessing too (an emblem\'s Consider)' }),
 ]);
 
 /** The blessing's gifts (the server's hallBlessMood, hallBlessEnergy). */
@@ -62,13 +62,20 @@ export const HALL_SHRINE_RULES = Object.freeze({ voteDays: 3, everyDays: 7, give
 
 export const HALL_SHRINE_TEXT = Object.freeze({
   title: (group) => (group ? `${group}'s shrine` : 'Group shrine'),
+  noGiantShort: 'No Giant yet',
+  noGiantNote: 'a lead opens a vote',
+  voteOpenShort: 'Vote open',
+  yourVoteShort: 'Your vote',
+  noVoteShort: 'not yet',
+  lastKeptShort: 'Last vote tied',
+  nextVoteShort: 'Next vote',
   noGiant: 'Your group has no Giant yet. The founder or an officer opens a vote, and every member has one vote.',
   giant: (name) => `The group's Giant is ${name}.`,
   favor: (n, name) => `Group favor with ${name}: ${n.toLocaleString('en-US')}`,
   next: (perk, n) => `Next: ${perk} at ${n.toLocaleString('en-US')} favor`,
   allPerks: 'Every shrine perk is unlocked.',
   voteOpen: (ends) => `A vote for the group's Giant is open until ${ends}.`,
-  voteCount: (n) => `${n} ${n === 1 ? 'vote' : 'votes'} so far.`,
+  voteCount: (n) => `${n} ${n === 1 ? 'vote' : 'votes'}`,
   yourVote: (name) => `Your vote: ${name}.`,
   noVote: 'You haven\'t voted yet.',
   lastKept: (name) => (name ? `The last vote was a tie, so the group kept ${name}.` : 'The last vote had no winner.'),
@@ -91,7 +98,7 @@ export const HALL_SHRINE_TEXT = Object.freeze({
   gave: (n, name) => `+${n} group favor with ${name}`,
   members: 'Only the group\'s members can do that at its shrine.',
   offline: 'The hall\'s shrine can\'t be reached right now. Try again in a moment.',
-  perkOn: 'unlocked',
+  perkOn: 'on',
   perkAt: (n) => `at ${n.toLocaleString('en-US')}`,
   section: 'Group shrine',
 });
@@ -169,10 +176,10 @@ export function groupFavorFrom(result, givenToday = 0) {
 }
 
 /** A date as "Thursday 10 December" (the vote's end, in the player's own time). */
-export function voteDate(ms) {
+export function voteDate(ms, short = false) {
   const d = new Date(whole(ms));
   if (!Number.isFinite(d.getTime()) || !ms) return '';
-  return d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  return d.toLocaleDateString('en-GB', short ? { weekday: 'short', day: 'numeric', month: 'short' } : { weekday: 'long', day: 'numeric', month: 'long' });
 }
 
 /**
@@ -184,16 +191,27 @@ export function shrineRows(view, { now = Date.now() } = {}) {
   const T = HALL_SHRINE_TEXT;
   const rows = [];
   const name = giantName(v.giant);
+  const n = (x) => x.toLocaleString('en-US');
   if (name) {
-    rows.push({ key: 'giant', icon: emblemIcon(v.giant), name: T.giant(name), note: T.favor(v.favor, name) });
-    for (const p of HALL_SHRINE_PERKS) rows.push({ key: `perk-${p.id}`, icon: v.perks.includes(p.id) ? emblemIcon(v.giant) : SHRINE_ICON, name: p.label, note: `${v.perks.includes(p.id) ? T.perkOn : T.perkAt(p.favor)}: ${p.gives}` });
-  } else rows.push({ key: 'giant', icon: SHRINE_ICON, name: T.noGiant, note: '' });
+    rows.push({ key: 'giant', icon: emblemIcon(v.giant), name, note: `${n(v.favor)} group favor` });
+    for (const p of HALL_SHRINE_PERKS) rows.push({ key: `perk-${p.id}`, icon: v.perks.includes(p.id) ? emblemIcon(v.giant) : SHRINE_ICON, name: p.short, note: v.perks.includes(p.id) ? T.perkOn : T.perkAt(p.favor) });
+  } else rows.push({ key: 'giant', icon: SHRINE_ICON, name: T.noGiantShort, note: T.noGiantNote });
   if (v.vote) {
-    const counts = Object.entries(v.vote.tally).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([g, n]) => `${giantName(g)} ${n}`).join(', ');
-    rows.push({ key: 'vote', icon: SHRINE_ICON, name: T.voteOpen(voteDate(v.vote.ends)), note: [T.voteCount(v.vote.votes), counts, v.vote.mine ? T.yourVote(giantName(v.vote.mine)) : T.noVote].filter(Boolean).join(' ') });
-  } else if (v.last?.kept) rows.push({ key: 'last', icon: SHRINE_ICON, name: T.lastKept(giantName(v.last.giant)), note: '' });
-  if (!v.vote && v.nextVote > now) rows.push({ key: 'nextVote', icon: SHRINE_ICON, name: T.nextVote(voteDate(v.nextVote)), note: '' });
+    const lead = Object.entries(v.vote.tally).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0];
+    rows.push({ key: 'vote', icon: SHRINE_ICON, name: T.voteOpenShort, note: `until ${voteDate(v.vote.ends, true)}` });
+    rows.push({ key: 'votes', icon: lead ? emblemIcon(lead[0]) : SHRINE_ICON, name: T.voteCount(v.vote.votes), note: lead ? `${giantName(lead[0])} leads` : '' });
+    rows.push({ key: 'mine', icon: v.vote.mine ? emblemIcon(v.vote.mine) : SHRINE_ICON, name: T.yourVoteShort, note: v.vote.mine ? giantName(v.vote.mine) : T.noVoteShort });
+  } else if (v.last?.kept) rows.push({ key: 'last', icon: SHRINE_ICON, name: T.lastKeptShort, note: giantName(v.last.giant) ? `kept ${giantName(v.last.giant)}` : '' });
+  if (!v.vote && v.nextVote > now) rows.push({ key: 'nextVote', icon: SHRINE_ICON, name: T.nextVoteShort, note: voteDate(v.nextVote, true) });
   return rows;
+}
+
+/** The window's line under its title: the next perk, the vote, or how to get a Giant. */
+export function shrineSub(view) {
+  const v = view || shrineView(null);
+  const T = HALL_SHRINE_TEXT;
+  if (!v.giant) return v.vote ? T.voteOpen(voteDate(v.vote.ends)) : T.noGiant;
+  return v.next ? T.next(v.next.label, v.next.favor) : T.allPerks;
 }
 
 /** The hall job whose shrine spot this is, or '' (only halls with a spot). */
