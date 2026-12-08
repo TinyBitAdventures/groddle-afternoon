@@ -140,6 +140,7 @@ import {
   hallClock,
   hallRefusalText,
   isSharedJob,
+  lotClaimView,
   mergeHalls,
   listsFrom,
   localTime,
@@ -154,17 +155,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=fa99a2b9';
+} from '../street-jobs-mp.js?v=a89c5802';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { normalizeGroups } from '../groups.js?v=294f679c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
 import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
-import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=a46f94e8';
+import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=a02c4274';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=0db57266';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=ebf472d2';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=9957ac72';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=fe27a42b';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -1108,9 +1109,16 @@ function tickLot(engine, now) {
   const head = syncLot(engine);
   if (!lot || !head) return;
   lot.jobId = head.jobId;
-  const v = indicatorView(head, now);
+  // hallux #9 and #6: a claimed hall's bubble names who builds it, and its clock in the last half hour.
+  const hall = state.jobs?.[head.jobId]?.hall || null;
+  const v = lotClaimView(indicatorView(head, now), hall, hall?.claimed ? buildProgress(engine, head.jobId) : 0, now);
   lot.indicator.update(v, now);
   lot.bubble = v ? v.main.join(' ') : '';
+  const label = hall?.claimed && !hall.owned && hall.group?.name ? HALL_TEXT.buildingName(hall.group.name) : LOT_TEXT.label;
+  if (lot.target && lot.target.label !== label) {
+    lot.target.label = label;
+    engine.setData?.('streetJobLotLabel', label);
+  }
   if (lot.stage) syncLotStage(engine, head.jobId);
 }
 
@@ -4322,7 +4330,12 @@ export const streetJobsFeature = {
       // An open house running: the door says so (anyone may go in for its last minutes).
       const verb = enterVerb(lot.owner);
       const minutes = Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
-      return [minutes > 0 ? { ...verb, tooltip: `${verb.tooltip}. ${HALL_STREET_TEXT.openHouse(minutes)}` } : verb];
+      if (minutes > 0) return [{ ...verb, tooltip: `${verb.tooltip}. ${HALL_STREET_TEXT.openHouse(minutes)}` }];
+      // hallux #9: someone outside the group sees the door shut, and why, instead of a refusal after.
+      const gid = Number(state.jobs?.[lot.jobId]?.hall?.group?.id) || 0;
+      const mine = engine.query?.('myGroupIds', engine);
+      if (gid && Array.isArray(mine) && !mine.some((g) => Number(g) === gid)) return [{ ...verb, enabled: false, tooltip: HALL_STREET_TEXT.membersOnly }];
+      return [verb];
     }
     if (target.classId !== BOARD_CLASS || !catalog) return [];
     const head = boardHeadline(engine);

@@ -26,8 +26,8 @@ import {
   hallLive,
   setHallDemo,
 } from '../public/js/hall-demo.js?v=2cbf8d75';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=fa99a2b9';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=a46f94e8';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=a89c5802';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=a02c4274';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
 

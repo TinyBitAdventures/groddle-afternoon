@@ -19,11 +19,11 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=0db57266';
+import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=9957ac72';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=fa99a2b9';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=758e7c68';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=ebf472d2';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=a89c5802';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=21ec1bf0';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=fe27a42b';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -222,6 +222,12 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
     assert.deepEqual(trips, [[HALL, { label: "A Private Group's Group Hall", arrive: { ...DOON_WAY_HALL.inside }, via: 'door' }]]);
     assert.ok(!toasts.includes(`${OWNED_TEXT.name('A Private Group')}. ${OWNED_TEXT.closed}`), toasts.join(' | '));
     assert.equal(F.travelGate(HALL, engine, {}), null, 'the Map and teleports let a member in too');
+  });
+
+  it("someone outside the group sees the door shut and why, before trying it (hallux #9)", () => {
+    groups = [9];
+    const verbs = streetJobsFeature.verbsFor(target(), engine);
+    assert.deepEqual(verbs.map((v) => [v.id, v.enabled, v.tooltip]), [['enter', false, 'Members only (open house lets everyone in)']]);
   });
 
   it("anyone else hears Glitch's words and stays out", () => {

@@ -14,7 +14,7 @@
 import { phaseBaseCost } from './street-jobs.js?v=e1a110d6';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { hallFeatures } from './group-hall-lot.js?v=2b09fa25';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=a46f94e8';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=a02c4274';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;
@@ -119,7 +119,31 @@ export const HALL_TEXT = Object.freeze({
   yourClaim: 'Claiming this hall for your group... the street is checking with the ledger.',
   // #502: no answer before the wait ran out (ours).
   noAnswer: "The street didn't answer your claim. Try again in a moment.",
+  // hallux #9: the lot while a group builds it (ours): the bubble and the sign name the group.
+  beingBuilt: (group, pct) => `Being built by ${group}: ${pct}%`,
+  buildingName: (group) => `${group}'s Group Hall (being built)`,
+  // hallux #6: the claim's last half hour, on the lot for everyone (ours).
+  minutesLeft: (m) => `${m} minute${m === 1 ? '' : 's'} left!`,
 });
+
+/** hallux #6: the lot shows the claim's clock in its last 30 minutes (ms). */
+export const HALL_LAST_CALL_MS = 30 * 60 * 1000;
+
+/**
+ * hallux #9 and #6: the lot's bubble while a group builds its hall: "Being built by <group>: N%" (N the
+ * whole build, every phase), and in the claim's last 30 minutes how many are left. `view` is the
+ * project bubble's (job-indicator.js jobIndicatorView); null or a hall nobody claimed keeps it.
+ */
+export function lotClaimView(view, hall, progress, now = Date.now()) {
+  if (!view || !hall?.claimed || hall.owned || !hall.group?.name) return view;
+  const pct = Math.floor(Math.min(1, Math.max(0, Number(progress) || 0)) * 100);
+  const main = [HALL_TEXT.beingBuilt(hall.group.name, pct)];
+  const left = hall.until ? hall.until - now : 0;
+  if (left > 0 && left <= HALL_LAST_CALL_MS) main.push(HALL_TEXT.minutesLeft(Math.max(1, Math.ceil(left / 60000))));
+  const out = { ...view, kind: 'progress', main, alt: '', percent: Math.min(1, Math.max(0, Number(progress) || 0)), clickable: true };
+  out.key = `${out.kind}|${out.main.join('|')}||${out.percent}|${out.featured ? 'f' : ''}`;
+  return out;
+}
 
 /*
  * #502: every refusal a hall claim can meet, in the hall box's words. The
