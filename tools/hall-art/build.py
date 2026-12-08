@@ -278,9 +278,42 @@ def furniture():
     out = {}
     for (name, box), p in zip(FURNITURE, parts):
         img, origin = cut(im, p[4])
-        size1 = fit(box, img.width, img.height)
+        if name in FILL_WIDTH:
+            # Austin 2026-12-08 (job 12's fit fixes): the bench fills its space's width, as long as the
+            # brief's 260 (it came back flatter than the box, so fitting the height left it 180 wide).
+            size1 = (box[0], max(1, round(img.height * box[0] / img.width)))
+        else:
+            size1 = fit(box, img.width, img.height)
+        if name == 'plinth':
+            img = glass(img)
         out[f'hall_furniture_{name}'] = (pair(img, size1, 3), 3, {})
     return out
+
+
+FILL_WIDTH = {'bench'}
+
+
+def glass(img):
+    """The plinth's dome made see-through (Austin 2026-12-08: the drop drew it as a milky solid). Above
+    the wooden base, the dome's pale grey body keeps a third of its alpha; its darker outline and its
+    white highlights stay near solid, so it reads as clear glass with what is behind it showing."""
+    a = np.array(img).astype(np.float32)
+    rgb, al = a[:, :, :3], a[:, :, 3]
+    mx, mn = rgb.max(axis=2), rgb.min(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1), 0)
+    light = rgb.mean(axis=2)
+    # The base starts at the first row that is mostly wood (warm and saturated).
+    wood = (sat > 0.3) & (rgb[:, :, 0] > rgb[:, :, 2]) & (al > 128)
+    rows = wood.sum(axis=1) > 0.6 * (al > 128).sum(axis=1).clip(min=1)
+    top = int(np.argmax(rows)) if rows.any() else a.shape[0]
+    dome = np.zeros(al.shape, bool)
+    dome[:top] = True
+    dome &= (sat < 0.2) & (al > 0)
+    body = float(np.median(light[dome])) if dome.any() else 0
+    keep = 0.32 + 0.68 * np.clip(np.abs(light - body) / 38.0, 0, 1)
+    al[dome] = al[dome] * keep[dome]
+    a[:, :, 3] = al
+    return Image.fromarray(a.round().clip(0, 255).astype(np.uint8))
 
 
 def signs():

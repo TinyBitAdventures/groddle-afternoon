@@ -13,10 +13,10 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallStreetAt, isForestHall } from '../public/js/group-hall-upgrades.js?v=abcf2240';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallStreetAt, isForestHall } from '../public/js/group-hall-upgrades.js?v=b0976d3f';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7a277a62';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=9ec3f770';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f5d09fc8';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=bb4ff849';
 import { doorDestination } from '../public/js/doors.js?v=b91097e9';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fae97aef';

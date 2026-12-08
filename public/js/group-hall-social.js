@@ -33,7 +33,7 @@
 
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7a277a62';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=0903f2fa';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=c49444db';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';

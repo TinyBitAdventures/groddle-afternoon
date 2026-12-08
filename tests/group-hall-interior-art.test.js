@@ -7,16 +7,17 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 
 import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=798c4517';
-import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=c49444db';
-import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=66635d82';
-import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=e8eccc5c';
+import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=12021496';
+import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=cb2502fd';
+import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=f889a5c8';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=b48cdeb7';
 import { CHARTER_ART } from '../public/js/group-hall-books.js?v=0b9e58f4';
 import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=0903f2fa';
-import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../public/js/group-hall-upgrades.js?v=abcf2240';
+import { FOREST_HALL_BUILDINGS, HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE, doorBoardFit } from '../public/js/group-hall-upgrades.js?v=b0976d3f';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -88,6 +89,13 @@ describe('the hall\'s furniture', () => {
     }
   });
 
+  it('the bench is as long as its space, and the plinth\'s dome is clear glass (Austin 2026-12-08)', () => {
+    assert.equal(HALL_FURNITURE_DECOR.hall_furniture_bench.art.w, 260);
+    // The dome's body lets the room show through: in the plinth's top third most of its pixels are see-through.
+    const png = execFileSync('python3.11', ['-c', 'import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert("RGBA");w,h=im.size;a=[p[3] for p in im.crop((0,0,w,h//3)).getdata() if p[3]>0];print(sum(1 for v in a if v<200)/len(a))', pub(HALL_FURNITURE_DECOR.hall_furniture_plinth.art.path)], { encoding: 'utf8' });
+    assert.ok(Number(png) > 0.5, `the dome is see-through (${png.trim()})`);
+  });
+
   it('granted: a new hall room keeps one of each in its storage, ready to place', () => {
     assert.deepEqual(HALL_ROOM_SEED.storage, HALL_FURNITURE_KIT);
     const room = normalizeHomeDecorState(hallRoomDecor(null));
@@ -119,5 +127,14 @@ describe('the charter, the name signs and the plaque', () => {
     const b = built.pieces.hall_name_sign_board.anchors;
     assert.ok(JSON.stringify(b).includes(JSON.stringify([HALL_DOOR_BOARD.text.x, HALL_DOOR_BOARD.text.y, HALL_DOOR_BOARD.text.w, HALL_DOOR_BOARD.text.h])), 'the board\'s writing area');
     assert.deepEqual(Object.keys(HALL_DOOR_SIGNS), ['0', '1', '2']);
+  });
+
+  it('the door board is drawn to fit between its door\'s posts, its shape kept (Austin 2026-12-08)', () => {
+    for (const spot of [...Object.values(HALL_DOOR_SIGNS), FOREST_HALL_BUILDINGS[1].signs, FOREST_HALL_BUILDINGS[2].signs]) {
+      const fit = doorBoardFit(spot);
+      assert.ok(fit.w >= 120 && fit.w < HALL_DOOR_BOARD.w, `narrower than the art's own ${HALL_DOOR_BOARD.w}: ${fit.w}`);
+      assert.equal(fit.h, Math.round((HALL_DOOR_BOARD.h * fit.w) / HALL_DOOR_BOARD.w));
+    }
+    assert.deepEqual(doorBoardFit({}), { dx: 0, w: HALL_DOOR_BOARD.w, h: HALL_DOOR_BOARD.h, k: 1 });
   });
 });

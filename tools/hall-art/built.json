@@ -6,7 +6,7 @@
   "drop/C-furniture.png": "8ef73f133c0cefb0ba5958ebac96dc9b65878ff7ad56cd4d2dcce1f081728afd",
   "drop/D-name-sign.png": "0d6dedbccaf953b5195ce09f0495446d71589af3f39ae6ac7dda2f43d1a78497",
   "drop/E-plaque.png": "fb03bdb8c9b5592685a9a8071f6cdba0eaefcf8c95873f0cb601b95a69bb276a",
-  "tool": "5188f64350c9f5789b5a24323d8d3bd1c665a926c10c44e661a0ae5cd9ca31be"
+  "tool": "ee15664473b63de2f0a4c63b13ab34754bdb9585ed3d4e72fcaddcbd71001be8"
  },
  "files": {
   "assets/homes/hall/hall_room_ceiling_0@2x.webp": {
@@ -270,17 +270,17 @@
   },
   "assets/sprites/made/group-hall/hall_furniture_bench.webp": {
    "size": [
-    180,
-    45
+    260,
+    65
    ],
-   "sha256": "15eed942defb343507d6f0a817bcefedbf2f97476d0d3ae10727b7b91533d86c"
+   "sha256": "096c50fa2ed64c0274285ad2d7d16b4121009d22794769e0d2cd4762ce574361"
   },
   "assets/sprites/made/group-hall/hall_furniture_bench@3x.webp": {
    "size": [
-    540,
-    135
+    780,
+    195
    ],
-   "sha256": "02df03a8a2b902f0583a9f061f76882b1c0a0ba266f675234d85c5dd594a31ac"
+   "sha256": "42f90bfe4d42c9ec035bae8ec50fbe87bab34ed93d238cf2fa2d362d2160248d"
   },
   "assets/sprites/made/group-hall/hall_furniture_coat_stand.webp": {
    "size": [
@@ -315,14 +315,14 @@
     67,
     150
    ],
-   "sha256": "0af0f98057b284995590cc748b664db2f7ad51c5ccc163b993e109ab180962ec"
+   "sha256": "2c41b49821422b0765f455cc2d2a232c85663818afb9380b6379d34539514912"
   },
   "assets/sprites/made/group-hall/hall_furniture_plinth@3x.webp": {
    "size": [
     201,
     450
    ],
-   "sha256": "f3cd90d55e03668b09751f778348c6b2f84c62e97f14800461f8e93cc1948534"
+   "sha256": "02227335f54e9958ba21a4c2d8375ffa7bef4f507fd7f65d0c41a4c53c903142"
   },
   "assets/sprites/made/group-hall/hall_furniture_table.webp": {
    "size": [
@@ -448,8 +448,8 @@
   },
   "hall_furniture_bench": {
    "size": [
-    180,
-    45
+    260,
+    65
    ],
    "files": [
     "assets/sprites/made/group-hall/hall_furniture_bench.webp",

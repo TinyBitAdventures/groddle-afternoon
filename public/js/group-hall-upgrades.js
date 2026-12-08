@@ -168,8 +168,8 @@ const SINK = 6;
 const FOREST_ART = 'assets/sprites/made/group-hall';
 export const FOREST_HALL_BUILDINGS = Object.freeze({
   0: Object.freeze({ src: `${FOREST_ART}/hall_forest_shack@2x.webp`, w: 562, h: 351, foot: 5, door: -51, name: 'shack', art: 'forest', signs: Object.freeze({ dx: -51, boardTop: 196, plaque: Object.freeze({ dx: 64, h: 92 }) }) }),
-  1: Object.freeze({ src: `${FOREST_ART}/hall_forest_clubhouse@2x.webp`, w: 655, h: 481, foot: 24, door: -58, name: 'clubhouse', art: 'forest', signs: Object.freeze({ dx: -58, boardTop: 263, plaque: Object.freeze({ dx: 81, h: 125 }) }) }),
-  2: Object.freeze({ src: `${FOREST_ART}/hall_forest_mansion@2x.webp`, w: 731, h: 700, foot: 7, door: -73, name: 'mansion', art: 'forest', signs: Object.freeze({ dx: -73, boardTop: 218, plaque: Object.freeze({ dx: 82, h: 170 }) }) }),
+  1: Object.freeze({ src: `${FOREST_ART}/hall_forest_clubhouse@2x.webp`, w: 655, h: 481, foot: 24, door: -58, name: 'clubhouse', art: 'forest', signs: Object.freeze({ dx: -58, boardTop: 263, board: Object.freeze({ dx: 0, w: 132 }), plaque: Object.freeze({ dx: 81, h: 125 }) }) }),
+  2: Object.freeze({ src: `${FOREST_ART}/hall_forest_mansion@2x.webp`, w: 731, h: 700, foot: 7, door: -73, name: 'mansion', art: 'forest', signs: Object.freeze({ dx: -73, boardTop: 218, board: Object.freeze({ dx: 0, w: 140 }), plaque: Object.freeze({ dx: 82, h: 170 }) }) }),
 });
 /** The Groddle Forest hub: a hall whose lot is there has the Forest buildings. */
 export const FOREST_HALL_HUB = '56';
@@ -209,10 +209,19 @@ export const HALL_PLAQUE = Object.freeze({
  * the plaque on the wall or column right of the door. Measured on the decos at 1x.
  */
 export const HALL_DOOR_SIGNS = Object.freeze({
-  0: Object.freeze({ dx: 0, boardTop: 207, plaque: Object.freeze({ dx: 76, h: 112 }) }),
-  1: Object.freeze({ dx: -50, boardTop: 224, plaque: Object.freeze({ dx: 62, h: 160 }) }),
-  2: Object.freeze({ dx: -98, boardTop: 226, plaque: Object.freeze({ dx: 66, h: 150 }) }),
+  0: Object.freeze({ dx: 0, boardTop: 207, board: Object.freeze({ dx: 12, w: 156 }), plaque: Object.freeze({ dx: 76, h: 112 }) }),
+  1: Object.freeze({ dx: -50, boardTop: 224, board: Object.freeze({ dx: -30, w: 130 }), plaque: Object.freeze({ dx: 62, h: 160 }) }),
+  2: Object.freeze({ dx: -98, boardTop: 226, board: Object.freeze({ dx: 0, w: 140 }), plaque: Object.freeze({ dx: 66, h: 150 }) }),
 });
+/**
+ * The board drawn to fit its space (Austin 2026-12-08, job 12's fit fixes): `board.w` the width between
+ * the door's posts or columns (the art scaled to it, its height with it), `board.dx` from the door's
+ * middle to the space's. Measured on each building at 1x; a spot without one keeps the board's own size.
+ */
+export function doorBoardFit(spot) {
+  const w = Number(spot?.board?.w) || HALL_DOOR_BOARD.w;
+  return { dx: Number(spot?.board?.dx) || 0, w, h: Math.round((HALL_DOOR_BOARD.h * w) / HALL_DOOR_BOARD.w), k: w / HALL_DOOR_BOARD.w };
+}
 
 /** Where the board and the plaque go on hall `job`'s door at `level` (a Forest building's own, else HALL_DOOR_SIGNS). */
 export function hallDoorSigns(level, job) {

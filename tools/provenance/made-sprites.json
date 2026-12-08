@@ -1160,9 +1160,9 @@
     },
     "hall_furniture_bench": {
       "file": "public/assets/sprites/made/group-hall/hall_furniture_bench@3x.webp",
-      "sha256": "02df03a8a2b902f0583a9f061f76882b1c0a0ba266f675234d85c5dd594a31ac",
+      "sha256": "42f90bfe4d42c9ec035bae8ec50fbe87bab34ed93d238cf2fa2d362d2160248d",
       "file1": "public/assets/sprites/made/group-hall/hall_furniture_bench.webp",
-      "sha256_1": "15eed942defb343507d6f0a817bcefedbf2f97476d0d3ae10727b7b91533d86c",
+      "sha256_1": "096c50fa2ed64c0274285ad2d7d16b4121009d22794769e0d2cd4762ce574361",
       "licence": "ai-generated",
       "generated": true,
       "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
@@ -1184,7 +1184,7 @@
       "source": {
         "sheet_sha256": "8ef73f133c0cefb0ba5958ebac96dc9b65878ff7ad56cd4d2dcce1f081728afd",
         "model": "C-furniture.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 4:3, all five attachments in order, full prompt + \"Now PICTURE C only, as the prompt describes.\"; came back 3312x2480 RGBA; billed to Burst ($0.187) as Base was empty. 2026-12-07.",
-        "cut": "the long bench (C2) cut from C-furniture.png as its own piece by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed to its alpha box and fitted inside its README box: 180 x 45 at 1x and @3x, lossless WebP: tools/hall-art/build.py (anchors in tools/hall-art/built.json)",
+        "cut": "the long bench (C2) cut from C-furniture.png as its own piece by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed to its alpha box and fitted inside its README box: 180 x 45 at 1x and @3x, lossless WebP: tools/hall-art/build.py (anchors in tools/hall-art/built.json); refitted 2026-12-08 (Austin, job 12's fit fixes): as wide as its 260 px space, 260 x 65",
         "pack": "research/art-briefs/hall-interior-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
@@ -1253,9 +1253,9 @@
     },
     "hall_furniture_plinth": {
       "file": "public/assets/sprites/made/group-hall/hall_furniture_plinth@3x.webp",
-      "sha256": "f3cd90d55e03668b09751f778348c6b2f84c62e97f14800461f8e93cc1948534",
+      "sha256": "02227335f54e9958ba21a4c2d8375ffa7bef4f507fd7f65d0c41a4c53c903142",
       "file1": "public/assets/sprites/made/group-hall/hall_furniture_plinth.webp",
-      "sha256_1": "0af0f98057b284995590cc748b664db2f7ad51c5ccc163b993e109ab180962ec",
+      "sha256_1": "2c41b49821422b0765f455cc2d2a232c85663818afb9380b6379d34539514912",
       "licence": "ai-generated",
       "generated": true,
       "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
@@ -1277,7 +1277,7 @@
       "source": {
         "sheet_sha256": "8ef73f133c0cefb0ba5958ebac96dc9b65878ff7ad56cd4d2dcce1f081728afd",
         "model": "C-furniture.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 4:3, all five attachments in order, full prompt + \"Now PICTURE C only, as the prompt describes.\"; came back 3312x2480 RGBA; billed to Burst ($0.187) as Base was empty. 2026-12-07.",
-        "cut": "the plinth with its empty glass dome (C5) cut from C-furniture.png as its own piece by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed to its alpha box and fitted inside its README box: 67 x 150 at 1x and @3x, lossless WebP: tools/hall-art/build.py (anchors in tools/hall-art/built.json)",
+        "cut": "the plinth with its empty glass dome (C5) cut from C-furniture.png as its own piece by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed to its alpha box and fitted inside its README box: 67 x 150 at 1x and @3x, lossless WebP: tools/hall-art/build.py (anchors in tools/hall-art/built.json); 2026-12-08 (Austin, job 12's fit fixes): the dome's pale body made see-through (a third of its alpha kept, its outline and highlights near solid), tools/hall-art/build.py glass()",
         "pack": "research/art-briefs/hall-interior-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }

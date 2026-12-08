@@ -45,11 +45,11 @@
 import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=7a277a62';
 import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=9ec3f770';
 import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=0903f2fa';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=abcf2240';
-import { textureFromUrl } from '../textures.js?v=ea404052';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=b0976d3f';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { HALL_DOOR_BOARD, HALL_PLAQUE, hallDoorSigns } from '../group-hall-upgrades.js?v=abcf2240';
+import { HALL_DOOR_BOARD, HALL_PLAQUE, doorBoardFit, hallDoorSigns } from '../group-hall-upgrades.js?v=b0976d3f';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=c3a70865';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
@@ -241,18 +241,27 @@ function spawnSigns(engine, street, job) {
   root.zIndex = itemZ('furniture_bookcase');
   const board = new PIXI.Container();
   board.label = 'group-hall-door-board';
+  // Fitted to the space between the door's posts (doorBoardFit): the art scaled, the name kept legible.
+  const fit = doorBoardFit(spot);
   const art = new PIXI.Sprite(textureFromUrl(HALL_DOOR_BOARD.url));
-  art.x = -HALL_DOOR_BOARD.w / 2;
+  const size = () => {
+    if (art.destroyed) return;
+    art.width = fit.w;
+    art.height = fit.h;
+  };
+  size();
+  if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, size);
+  art.x = -fit.w / 2;
   board.addChild(art);
   const t = HALL_DOOR_BOARD.text;
   const plate = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x4a2e14, align: 'center', padding: 2 } });
   plate.resolution = 3;
   plate.anchor?.set(0.5, 0.5);
-  plate.x = -HALL_DOOR_BOARD.w / 2 + t.x + t.w / 2;
-  plate.y = t.y + t.h / 2;
+  plate.x = -fit.w / 2 + (t.x + t.w / 2) * fit.k;
+  plate.y = (t.y + t.h / 2) * fit.k;
   plate.label = 'group-hall-door-name';
   board.addChild(plate);
-  board.x = x;
+  board.x = x + fit.dx;
   board.y = foot - spot.boardTop;
   const plaque = new PIXI.Sprite(textureFromUrl(HALL_PLAQUE.locked));
   plaque.label = 'group-hall-door-plaque';
@@ -260,7 +269,7 @@ function spawnSigns(engine, street, job) {
   plaque.y = foot - spot.plaque.h;
   root.addChild(board, plaque);
   engine.entityLayer.addChild(root);
-  signs = { job, root, board, plate, plaque, name: null, open: null };
+  signs = { job, root, board, plate, plaque, plateW: t.w * fit.k, name: null, open: null };
   syncSigns(engine);
 }
 
@@ -272,6 +281,10 @@ function syncSigns(engine) {
     signs.name = name;
     signs.plate.text = name;
     if (signs.plate.style) signs.plate.style.fontSize = name.length > 18 ? 10 : name.length > 13 ? 11 : 13;
+    // A long name on a narrow board: the text shrinks to the board's plate.
+    signs.plate.scale?.set?.(1);
+    const wide = Number(signs.plate.width) || 0;
+    if (wide > signs.plateW) signs.plate.scale?.set?.(signs.plateW / wide);
     signs.board.visible = Boolean(name);
   }
   const open = openHouse(engine, signs.job);

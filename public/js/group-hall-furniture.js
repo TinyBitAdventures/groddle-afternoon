@@ -34,7 +34,7 @@ const piece = (key, label, desc, w, h, extra = {}) => Object.freeze({
 /** The six pieces, by class. */
 export const HALL_FURNITURE_DECOR = Object.freeze(Object.fromEntries([
   piece('table', 'Hall Table', 'A long plank table for the whole group to sit round.', 278, 90, { surface: 84 }),
-  piece('bench', 'Hall Bench', 'A plain plank bench. Room for three, or two and a hat.', 180, 45, { surface: 39 }),
+  piece('bench', 'Hall Bench', 'A plain plank bench. Room for three, or two and a hat.', 260, 65, { surface: 56 }),
   piece('lectern', 'Hall Lectern', 'A lectern with its gavel, for meetings that need calling to order.', 80, 100),
   piece('banner', 'Hall Banner', "A plain white banner on its stand, waiting for the group's colours.", 90, 191),
   piece('plinth', 'Hall Plinth', 'A wooden plinth under a glass dome, with nothing in it yet.', 67, 150),
