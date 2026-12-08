@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=0a6828f8';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=46407c76';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e7c4181b';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

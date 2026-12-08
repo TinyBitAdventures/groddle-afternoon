@@ -51,7 +51,8 @@
         "📦 NEW: The eight template halls' streets are held with the hall work off, and their rooms, gardens and rocks are in the data",
         "📦 NEW: The site's hall_extra call tells a group's members about its bank, hopper and crest (off by default)",
         "📦 NEW: All ten Group Halls have a street (HallSocial::STREETS)",
-        "📦 NEW: A group's bank, the hall's shared hopper and the group's crest, behind their own switch (off)"
+        "📦 NEW: A group's bank, the hall's shared hopper and the group's crest, behind their own switch (off)",
+        "🐛 FIX: A built group hall's name sign carries the group's crest too"
       ]
     }
   ]

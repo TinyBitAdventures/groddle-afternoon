@@ -926,6 +926,8 @@ function spawnBuiltLot(engine, at, owner, level) {
   sign._worldHitW = LOT_NAME_SIGN.w;
   sign._worldHitH = LOT_NAME_SIGN.h;
   engine.entityLayer.addChild(house, sign);
+  // Stage 3 (features/hall-extras-feature.js): the group's crest over its name sign.
+  engine.query?.('hallSignShown', { group: owner.group, job: owner.jobId, x: sign.x, y: sign.y - LOT_NAME_SIGN.h - 2, at: 'over', size: 44, z: sign.zIndex }, engine);
   const label = OWNED_TEXT.name(owner.group);
   const subtitle = hallStreetOpen(owner.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
   const target = engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label, subtitle, sprite: house, state: { building: building.name } });

@@ -652,10 +652,11 @@ function spawnHopper(engine, street) {
 }
 
 /** The lot's sign (street-jobs-feature spawnLot): the owning group's crest beside its name. */
-function signCrest(engine, { group, x, y, w = 0, z = 0 } = {}) {
+function signCrest(engine, { group, x, y, w = 0, z = 0, at = 'beside', size = 29 } = {}) {
   const gid = Number(group?.id) || 0;
   if (!gid || !engine.PIXI || !engine.entityLayer || typeof document === 'undefined') return;
-  const spot = { gid, x: x - w / 2 - 16, y: y + 2, z, sprite: null };
+  // Beside a name plate (its left), or over a sign board (centred above it).
+  const spot = { gid, x: at === 'over' ? x : x - w / 2 - 16, y: at === 'over' ? y : y + 2, z, size, sprite: null };
   signs.push(spot);
   const draw = () => drawSign(engine, spot);
   if (crests.has(gid)) draw();
@@ -675,8 +676,8 @@ function drawSign(engine, spot) {
     if (spot.sprite) spot.sprite.destroy?.();
     const spr = new engine.PIXI.Sprite(engine.PIXI.Texture.from(canvas));
     spr.label = 'hall-sign-crest';
-    spr.width = 24;
-    spr.height = 29;
+    spr.height = spot.size;
+    spr.width = Math.round((spot.size * 100) / 120);
     spr.anchor?.set?.(0.5, 1);
     spr.x = spot.x;
     spr.y = spot.y;
