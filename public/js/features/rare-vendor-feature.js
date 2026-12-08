@@ -6,7 +6,8 @@
  * clock decides (checked about once a second, so he comes and goes while you stand there); online the
  * realtime server's (rare_vendor.go: a frame on arrival, at dusk and at dawn), and until it has said so
  * he is not there. Buy opens store 25, the same store and items as the penalty cell's Smuggler
- * (quest-rooms/penalty.js). A store of his left open at dawn closes.
+ * (quest-rooms/penalty.js), and the rare stock only he keeps (rare-vendor.js RARE_VENDOR_OFFERS: the
+ * Stoot Barfield Pullstring Doll). A store of his left open at dawn closes.
  *
  * QA: ?autostart=1&questoffer=off&streetdemo=GDORIA62TLQ2HOH&streetx=3900&streety=760&timedemo=night
  * (solo, the clock hook: timedemo=night|dawn|day|dusk sets the hour he goes by, as it sets the sky);
@@ -17,12 +18,13 @@
 import {
   RARE_VENDOR_BUY_TOOLTIP,
   RARE_VENDOR_LABEL,
+  RARE_VENDOR_OFFERS,
   RARE_VENDOR_SPOT,
   RARE_VENDOR_STREET,
   RARE_VENDOR_SUBTITLE,
   readRareVendorFrame,
   rareVendorHere,
-} from '../rare-vendor.js?v=b4291d76';
+} from '../rare-vendor.js?v=21bef582';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { timestampForGameHour } from '../game-day.js?v=1d62b128';
 import { animated } from '../quest-rooms/kit.js?v=dd234bca';
@@ -126,7 +128,7 @@ function settle(engine) {
 
 function openStore(engine) {
   ensureRareItems();
-  engine.openShop?.(rareStoreProfile());
+  engine.openShop?.(rareStoreProfile(RARE_VENDOR_OFFERS));
   run.shopOpen = true;
   publish(engine);
 }

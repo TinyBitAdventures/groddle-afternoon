@@ -24,6 +24,23 @@ const BADGES = JSON.parse(readFileSync(join(PUB, 'assets', 'content', 'achieveme
 /** About 1 in n, for a chance of 1/n. */
 const oneIn = (chance) => `about 1 in ${Math.round(1 / chance)}`;
 
+/** "a, b and c". */
+const andWords = (list) => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`);
+
+/**
+ * The regions (the street index's hub names) of the public streets that hide Señor Funpickle
+ * (funpickle.js isFindStreet over the streets PUBLIC_HUBS covers, as funpickle-feature.js eligible).
+ */
+export function funpickleRegions(fp) {
+  const idx = JSON.parse(readFileSync(join(PUB, 'assets', 'streets', 'index.json'), 'utf8'));
+  const names = new Set();
+  for (const [tsid, st] of Object.entries(idx.streets)) {
+    if (st.hubId == null || !fp.PUBLIC_HUBS.includes(String(st.hubId)) || !fp.isFindStreet(tsid)) continue;
+    if (st.hubName) names.add(st.hubName);
+  }
+  return [...names].sort((a, b) => a.localeCompare(b, 'en'));
+}
+
 /**
  * The handovers, each as { items, site, mark, text(h) }. h.name(id) is an item's or creature's
  * GSJS name, h.quest(id) a quest's “title” (the check fails when the game does not offer it),
@@ -71,6 +88,14 @@ const HANDOUTS = [
     site: 'js/quest-rooms/esquibeth.js',
     mark: "ctx.give('conch'",
     text: (h) => `Taken from the pedestal in the hollow on the quest ${h.quest('last_pilgrimage_of_esquibeth')}.`,
+  },
+  {
+    // #1060: Señor Funpickle's street find (js/funpickle.js shouldPlaceFind, features/funpickle-feature.js):
+    // the regions its streets lie in, never the streets, which are the same for everyone.
+    items: ['special_item_that_only_beta_testers_get'],
+    site: 'js/funpickle.js',
+    mark: 'return isFindStreet(tsid);',
+    text: (h) => `A hidden street find: from level ${h.m.funpickle.FIND_MIN_LEVEL} it lies on the ground on about 1 in ${h.m.funpickle.FIND_ODDS} public streets, the same streets for everyone, and once picked up it never turns up again. Those streets are in ${andWords(funpickleRegions(h.m.funpickle))}.`,
   },
   {
     items: ['crabato_juice'],
@@ -155,6 +180,7 @@ export async function loadHandouts({ nameOf, quests, offered, skillName }) {
     hellTickets: await mod('hell-tickets.js'),
     ghost: await mod('ghost-quest.js'),
     smallItems: await mod('small-items.js'),
+    funpickle: await mod('funpickle.js'),
   };
   const problems = [];
   const files = new Map();

@@ -19,7 +19,7 @@ import { andList } from './parts.mjs';
 export const MEET_ELSEWHERE = Object.freeze({
   // #908: the Smuggle the Smuggler cell (public/js/quest-rooms/penalty.js 83-136, store 25 there), and since
   // world1204 Haqiq Cedony at night (js/features/rare-vendor-feature.js, js/rare-vendor.js).
-  npc_rare_item_vendor: 'In the remake: you meet them on Haqiq Cedony at night, and in the cell of the quest Smuggle the Smuggler, where they sell their extremely rare items.',
+  npc_rare_item_vendor: 'In the remake: you meet them on Haqiq Cedony at night, and in the cell of the quest Smuggle the Smuggler, where they sell their extremely rare items. On Haqiq Cedony they also sell the Stoot Barfield Pullstring Doll, which the cell’s store does not have.',
   // game.js builds Mr. Block's playroom for Four Letter Words; kids-room.js holds Child's Play and Word Up.
   npc_letterblock: "In the remake: you meet them only in Mr. Block's playroom, inside the quests Child's Play, Four Letter Words and Word Up.",
   // features/gwendolyn-room-23-feature.js (Room 23, behind Corridor Five's key door) and quest-rooms/gwendolyn.js.

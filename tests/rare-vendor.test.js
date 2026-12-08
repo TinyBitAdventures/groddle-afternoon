@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  RARE_VENDOR_OFFERS,
   RARE_VENDOR_SPOT,
   RARE_VENDOR_STREET,
   rareVendorHere,
@@ -140,7 +141,9 @@ describe('the feature', () => {
     assert.equal(rareVendorFeature.runVerb(v, 'buy', e.engine), true);
     const shop = e.shop();
     assert.equal(shop.storeId, 25);
-    assert.deepEqual(shop.offers.map((o) => [o.classTsid, o.buyPrice]), RARE_STORE.offers.map((o) => [o.classTsid, o.cost]));
+    // Store 25, then the rare stock only he keeps (#1060: the Stoot doll at its base cost).
+    assert.deepEqual(shop.offers.map((o) => [o.classTsid, o.buyPrice]), [...RARE_STORE.offers, ...RARE_VENDOR_OFFERS].map((o) => [o.classTsid, o.cost]));
+    assert.deepEqual(shop.offers.at(-1), { classTsid: 'stoot_barfield_pullstring_doll', label: 'Stoot Barfield Pullstring Doll', buyPrice: 1_333_100, sellPrice: 0 });
     assert.equal(e.data.rareVendorShop, 'open');
     // Dawn, by the server's word: he goes, his store with him.
     e.handlers['msg:rare_vendor']({ t: 'rare_vendor', street: RARE_VENDOR_STREET, here: false, until: 2 });

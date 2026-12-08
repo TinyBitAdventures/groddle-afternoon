@@ -1,0 +1,88 @@
+/**
+ * Animation previews on item pages (#1060, Austin 2026-12-08: "Can we add animation previews to the
+ * encyclopedia? Maybe even as a filter/category."). An item animates when the game holds a loop of it:
+ *
+ *  - a furniture piece's own loop (js/furniture-anim-data.js "<class>/base": the plain Fireplace's
+ *    hearth) or its styles' loops ("<class>/<upgrade>": fish tanks, firefly jars, lamps...);
+ *  - a street item's resting state (js/item-anim-data.js "<class>/<state>": the shut Portal Door's rays);
+ *  - a thing's tool animation as the pack plays it (js/packed-sheets-data.js: the potion bottles, the
+ *    powder shakers, the Scraper, Super Scraper, Ace of Spades and Shovel).
+ *
+ * Its page shows one preview (previewFigure): the sprite strip played at Glitch's own fps on a canvas,
+ * a still under reduced motion, nothing loaded until it scrolls into view (encyclopedia/items/
+ * anim-preview.js). The piece's own loop first, then a street state, then a tool animation, then its
+ * first moving style; the style cards play their loops too and carry a Moves badge (styles.mjs). The
+ * catalog's Animated filter lists every item that animates (isAnimated).
+ */
+import { FURNITURE_ANIM } from '../../public/js/furniture-anim-data.js?v=bdb23c9e';
+import { ITEM_ANIM } from '../../public/js/item-anim-data.js?v=3e298536';
+import { potionBottleSheet } from '../../public/js/potion-bottles.js?v=17925871';
+import { powderShakerSheet } from '../../public/js/powder-shakers.js?v=fcd18855';
+import { nodeToolSheet } from '../../public/js/node-tools.js?v=47a93d54';
+import { stylesOf } from './styles.mjs';
+
+/** The plain piece's loop key (js/furniture-anim-core.js BASE_ANIM_ID). */
+const BASE = 'base';
+/** The largest side a preview is drawn at, in CSS px, and the most it is blown up. */
+const BOX = 200;
+const MAX_UP = 2;
+
+const itemStates = (classTsid) => Object.keys(ITEM_ANIM).filter((k) => k.startsWith(`${classTsid}/`)).map((k) => k.slice(classTsid.length + 1));
+const packedOf = (classTsid) => potionBottleSheet(classTsid) || powderShakerSheet(classTsid) || nodeToolSheet(classTsid) || null;
+const movingStyles = (classTsid) => stylesOf(classTsid).filter((s) => FURNITURE_ANIM[`${classTsid}/${s.id}`]);
+
+/** Whether anything of this class moves (the catalog's Animated filter). */
+export function isAnimated(classTsid) {
+  return Boolean(FURNITURE_ANIM[`${classTsid}/${BASE}`] || itemStates(classTsid).length || packedOf(classTsid) || movingStyles(classTsid).length);
+}
+
+const bandFields = (row) => ({ fps: row.fps, seq: [...row.seq], cols: row.cols, band: [...row.band], still: [...row.still], sheets: [...row.sheets] });
+
+/**
+ * The preview of a class: { cfg, w, h, caption } (cfg the player's JSON: k 'band' with the still's
+ * picture and the band atlas, or k 'packed' with the strip), or null when nothing of it moves.
+ */
+export function previewOf(classTsid) {
+  const base = FURNITURE_ANIM[`${classTsid}/${BASE}`];
+  if (base) {
+    return withSize({ k: 'band', src: `assets/sprites/furniture/${classTsid}@3x.webp`, ...bandFields(base) }, base.still, `As it moves in a room: ${frames(base.seq.length, base.fps)}.`);
+  }
+  const state = itemStates(classTsid)[0];
+  if (state) {
+    const row = ITEM_ANIM[`${classTsid}/${state}`];
+    return withSize({ k: 'band', src: `assets/sprites/item-anim/${classTsid}/${state}-still.webp`, ...bandFields(row) }, row.still, `As it stands on a street: ${frames(row.seq.length, row.fps)}.`);
+  }
+  const def = packedOf(classTsid);
+  if (def) {
+    const seq = def.seq ? [...def.seq] : Array.from({ length: def.plays }, (_, i) => i);
+    return withSize({ k: 'packed', src: def.path, fw: def.fw, fh: def.fh, cols: def.cols, seq, cell: [...def.cell], at: [...def.at], fps: def.fps }, def.cell, `As it plays when you use it: ${frames(seq.length, def.fps)}.`);
+  }
+  const styles = movingStyles(classTsid);
+  if (styles.length) {
+    const s = styles[0];
+    const row = FURNITURE_ANIM[`${classTsid}/${s.id}`];
+    const more = styles.length > 1 ? `, one of ${styles.length} styles that move` : ', the style that moves';
+    return withSize({ k: 'band', src: s.art.path, ...bandFields(row) }, row.still, `The ${s.name}${more} (Styles, below): ${frames(row.seq.length, row.fps)}.`);
+  }
+  return null;
+}
+
+const frames = (n, fps) => `${n} frames at ${fps} frames a second, as Glitch played it`;
+
+function withSize(cfg, [w, h], caption) {
+  const k = Math.min(MAX_UP, BOX / Math.max(w, h));
+  return { cfg, w: Math.max(1, Math.round(w * k)), h: Math.max(1, Math.round(h * k)), caption };
+}
+
+/**
+ * The preview's HTML: a figure the page's anim-preview.js fills when it comes into view (a canvas the
+ * preview's size, its caption). '' when nothing of the class moves. `p` is the path to the site root.
+ */
+export function previewFigure(classTsid, { p = '', esc }) {
+  const pv = previewOf(classTsid);
+  if (!pv) return '';
+  return `<figure class="cat-anim" data-anim="${esc(JSON.stringify(pv.cfg))}" data-root="${esc(p)}">
+            <canvas class="cat-anim-pic" width="${pv.w}" height="${pv.h}" aria-hidden="true"></canvas>
+            <figcaption>${esc(pv.caption)}</figcaption>
+          </figure>`;
+}

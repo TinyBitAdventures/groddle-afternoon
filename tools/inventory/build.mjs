@@ -490,6 +490,9 @@ export async function collect({ spike = SPIKE, log = () => {} } = {}) {
   // The Extremely Rare Items Vendor (store 25): the imprisoned Smuggler's Buy verb in the Penalty Box.
   const { RARE_STORE } = await import(join(pub, 'js/quest-rooms/penalty.js'));
   for (const o of RARE_STORE.offers) addReach(o.classTsid, 'vendor:rare_item_vendor (store 25, js/quest-rooms/penalty.js)');
+  // At night on Haqiq Cedony he also sells our rare stock (js/rare-vendor.js RARE_VENDOR_OFFERS, the Stoot doll).
+  const { RARE_VENDOR_OFFERS } = await import(join(pub, 'js/rare-vendor.js'));
+  for (const o of RARE_VENDOR_OFFERS) addReach(o.classTsid, 'vendor:rare_item_vendor (at night on Haqiq Cedony, js/rare-vendor.js RARE_VENDOR_OFFERS)');
   // Imagination cards that give an item (reward type 8, keepable cards such as the Paradise tickets):
   // features/imagination-feature.js adds it to the pack when the card is bought. Live cards only.
   const imgData = await import(join(pub, 'js/imagination-data.js'));
