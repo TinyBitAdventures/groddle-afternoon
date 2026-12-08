@@ -24,7 +24,7 @@ import {
   questRewardSummary,
   listQuestLog,
 } from '../public/js/quests.js?v=56ede532';
-import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
+import { builtInstanceQuests } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
 import {
   OFFER_INTERVAL_MS,
   COUNTER_ROUTES,
@@ -53,7 +53,7 @@ import {
   tickQuestTimers,
   restartTimedQuest,
   questTimerStatus,
-} from '../public/js/quest-offers.js?v=e171cecb';
+} from '../public/js/quest-offers.js?v=6befc614';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';
 
 const CONTENT = join(dirname(fileURLToPath(import.meta.url)), '../public/assets/content');

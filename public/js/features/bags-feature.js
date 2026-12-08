@@ -147,6 +147,7 @@ import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag,
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.js?v=96fcfb56';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
 import { openListDialog } from '../ui/storage-windows.js?v=35a4291d';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
@@ -689,6 +690,12 @@ function movedToolRanks(engine, before, from, to, prefs) {
 
 function doMove(engine, from, to) {
   const before = layoutPack(engine.inv, slice.prefs, opts());
+  // R76 (#1086): a bag moved is noted for reports, the one at `from` by its own key (js/bag-trail.js).
+  const moved = (from?.container === 'pack' ? before.pack.slots : before.bags[from?.container]?.slots)?.[from?.index];
+  if (moved?.kind === 'bag') {
+    const box = before.bags[moved.key];
+    noteBagAction({ act: 'move', cls: moved.cls, key: moved.key, used: box?.used ?? null, slots: box?.capacity ?? null });
+  }
   const result = moveStack(engine.inv, slice.prefs, from, to, opts());
   if (result.ok) {
     const ranks = engine.toolState ? movedToolRanks(engine, before, from, to, result.prefs) : null;
@@ -704,9 +711,16 @@ function doMove(engine, from, to) {
   return result;
 }
 
-/** The bag a Rename is about: the menu's bag when it is of this class, else the first of the class. */
+/**
+ * The bag a Rename or a sorting verb is about: the menu's bag when it is of this class, else none.
+ * R76 (#1086): never the first of the class (a verb on one bag acted on another of its colour).
+ */
 function bagKeyFor(layout, cls, key = menuBag) {
-  if (key && layout.bags[key]?.cls === cls) return key;
+  return key && layout.bags[key]?.cls === cls ? key : '';
+}
+
+/** The first bag of a class, for the few reads that name the class only (the pouch's one-name save, a badge's top-up). */
+function firstBagKey(layout, cls) {
   return Object.values(layout.bags).find((b) => b.cls === cls)?.key || '';
 }
 
@@ -1349,7 +1363,7 @@ export const bagsFeature = {
   /** The first bag of a class in the pack ({ key, cls, label, name, className }), or null. */
   packFirstBag(cls, engine) {
     if (!engine?.inv) return null;
-    const key = bagKeyFor(layoutPack(engine.inv, slice.prefs, opts()), String(cls || ''), '');
+    const key = firstBagKey(layoutPack(engine.inv, slice.prefs, opts()), String(cls || ''));
     return key ? bagsFeature.packBagInfo(key, engine) : null;
   },
 
@@ -1361,7 +1375,8 @@ export const bagsFeature = {
   packBagCounts(cls, engine) {
     if (!engine?.inv) return null;
     const layout = layoutPack(engine.inv, slice.prefs, opts());
-    const key = bagKeyFor(layout, String(cls || ''));
+    // A read, not a move: the menu's bag, else the first of its class (a badge's top-up has no menu).
+    const key = bagKeyFor(layout, String(cls || '')) || firstBagKey(layout, String(cls || ''));
     if (!key) return null;
     const counts = {};
     for (const s of layout.bags[key].slots) if (s.kind === 'stack') counts[s.cls] = (counts[s.cls] || 0) + s.count;
@@ -1455,7 +1470,11 @@ export const bagsFeature = {
       if (!isBagClass(cls) || !engine?.inv) return false;
       const layout = layoutPack(engine.inv, slice.prefs, opts());
       const key = bagKeyFor(layout, cls);
-      if (!key) return false;
+      noteBagAction({ act: 'rename', cls, key: menuBag || '', used: layout.bags[key]?.used ?? null, slots: layout.bags[key]?.capacity ?? null, how: key ? 'exact' : 'refused' });
+      if (!key) {
+        engine.toast?.(BAG_NOT_FOUND);
+        return true;
+      }
       // verbs.rename 515: the box shows user_name, a sort's name included.
       const box = layout.bags[key];
       askBagName(box.name || (box.sortNamed ? sortName(box.sort) : ''), (value) => applyBagName(engine, key, value));

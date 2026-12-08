@@ -142,6 +142,8 @@ export function normalizeQuestOfferState(seed = {}) {
     offered: cleanTimeMap(src.offered),
     declined: cleanTimeMap(src.declined),
     failed: cleanTimeMap(src.failed),
+    // #1097: quests a failure took out of the log to be offered again (releaseFailedQuest).
+    failRepeat: cleanTimeMap(src.failRepeat),
     repeats: cleanTimeMap(src.repeats),
     managed: cleanTimeMap(src.managed),
     queue,
@@ -189,6 +191,8 @@ export function ensureQuestOfferState(questState) {
   if (!questState.offers || typeof questState.offers !== 'object' || !questState.offers.queue) {
     questState.offers = normalizeQuestOfferState(questState.offers);
   }
+  // #1097: an offer state made before failRepeat (kept in memory, not reloaded) gains it.
+  if (!questState.offers.failRepeat || typeof questState.offers.failRepeat !== 'object') questState.offers.failRepeat = {};
   return questState.offers;
 }
 
@@ -600,6 +604,58 @@ export function setQuestHeldCheck(fn) {
   questHeldCheck = typeof fn === 'function' ? fn : null;
 }
 
+/**
+ * #1097: a failed quest with no Try again row of its own: one the quest log hides (hide_questlog: the
+ * three seasons' parts) or a repeat. Glitch's failQuest (players/inc_quests.js 456-465) moved a
+ * failed repeatable out of the todo list into a fail_repeat store, so its giver offered it again;
+ * a hidden quest left failed in the list was never seen again (no row, and no giver offers a
+ * failed quest), so it waits forever. Both need a way back.
+ */
+export function failedQuestHasNoWayBack(questState, classTsid) {
+  const def = getQuestCatalog()[classTsid];
+  if (!def || !questState?.active?.[classTsid]) return false;
+  if (!ensureQuestOfferState(questState).failed[classTsid]) return false;
+  return Boolean(def.isRepeatable || def.hideQuestlog);
+}
+
+/**
+ * #1097: out of the log after a failure (Glitch's fail_repeat store, inc_quests.js 456-465), so its
+ * giver offers it again: active and its offer marks go, the failure is noted in failRepeat. Nothing
+ * is marked done (a repeat done before stays done; a first run stays undone).
+ */
+export function releaseFailedQuest(questState, classTsid, now = Date.now()) {
+  const offers = ensureQuestOfferState(questState);
+  if (!questState?.active?.[classTsid]) return false;
+  delete questState.active[classTsid];
+  for (const key of ['offered', 'declined', 'failed', 'timers', 'distinct', 'managed']) delete offers[key]?.[classTsid];
+  offers.queue = offers.queue.filter((id) => id !== classTsid);
+  offers.failRepeat[classTsid] = Math.max(0, Math.floor(Number(now) || 0));
+  return true;
+}
+
+/** #1097: a save left with a failed quest that has no way back (before this fix) is released, once on load and after. */
+export function releaseStuckFailedQuests(questState, now = Date.now()) {
+  const out = [];
+  for (const id of Object.keys(questState?.active || {})) {
+    if (failedQuestHasNoWayBack(questState, id) && releaseFailedQuest(questState, id, now)) out.push(id);
+  }
+  return out;
+}
+
+/**
+ * #1097: who offers a hidden quest again after a failure released it. Its own NPC triggers, or, when
+ * it has none (An Autumn Day: the familiar offered it once, as Summer's chain ended), the NPCs that
+ * offer the quests it opens (its repeat: the street spirits' reminisce).
+ */
+function npcTriggersAfterFailure(def, questState) {
+  if (!def?.hideQuestlog || !ensureQuestOfferState(questState).failRepeat[def.classTsid]) return [];
+  const out = [];
+  for (const next of Object.values(getQuestCatalog())) {
+    if ((next?.prereqQuests || []).includes(def.classTsid)) out.push(...(next.offerTriggers || []).filter(isNpcTrigger));
+  }
+  return out;
+}
+
 function eligibleTrigger(def, questState, pc, ctx, { npc = false } = {}) {
   // G329: in multiplayer the quests that need other players (js/quests-mp.js) are offered
   // too, by their own trigger or the one quests-mp.js gives them. Solo: def.solo alone.
@@ -611,7 +667,8 @@ function eligibleTrigger(def, questState, pc, ctx, { npc = false } = {}) {
   // waits until one does (street-jobs-feature questHold: closed project roads, solo or the shared
   // world), from the familiar and from every NPC (their callers' ctx, or the check the game set).
   if ((ctx.questHeld || questHeldCheck)?.(def.classTsid)) return null;
-  const triggers = (mp?.offerTriggers || def.offerTriggers || []).filter((t) => (npc ? isNpcTrigger(t) : isFamiliarTrigger(t)));
+  let triggers = (mp?.offerTriggers || def.offerTriggers || []).filter((t) => (npc ? isNpcTrigger(t) : isFamiliarTrigger(t)));
+  if (npc && !triggers.length) triggers = npcTriggersAfterFailure(def, questState);
   const met = triggers.filter((t) => triggerMet(t, def, questState, pc, ctx));
   if (!met.length) return null;
   if (!prerequisitesMet(def, questState, pc, ctx).ok) return null;
@@ -708,6 +765,8 @@ export function nextQuestOffer(questState, pc = null, ctx = {}) {
  */
 export function npcQuestOffers(questState, npcClass, pc = null, ctx = {}) {
   const offers = ensureQuestOfferState(questState);
+  // #1097: a giver asked first lets go of a failure that has no way back (the sync does it too).
+  releaseStuckFailedQuests(questState, ctx.now ?? Date.now());
   const npcCtx = { ...ctx, npc: npcClass };
   const offered = [];
   for (const def of Object.values(getQuestCatalog())) {
@@ -844,6 +903,7 @@ export function acceptOffer(questState, classTsid, ctx = {}) {
   delete offers.offered[classTsid];
   delete offers.declined[classTsid];
   delete offers.failed[classTsid];
+  delete offers.failRepeat[classTsid];
   delete offers.distinct[classTsid];
   // Quests this engine handed out; legacy story/starter quests keep their own
   // progress path and are skipped by managedOnly routing.

@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ITEM_CATALOG, isToolItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
 import { PACK_CAPACITY, layoutPack } from '../public/js/pack-slots.js?v=be7cf866';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=b37099d1';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=3e5dd090';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OPTS = { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, order: Object.keys(ITEM_CATALOG) };
@@ -167,7 +167,8 @@ describe('game.js: the menu stays on the slot it was opened from', () => {
     assert.match(pop, /const anchorPlace = packPlaceOf\(anchor\);\s*if \(anchorPlace\) packSelectedPlace = anchorPlace;/);
     assert.match(pop, /findPackSlotElement\(classTsid, packSelectedCopy, packSelectedBag, packSelectedPlace\)/);
     assert.match(game, /onScroll: \(\) => \{[\s\S]{0,120}findPackSlotElement\(packSelected, packSelectedCopy, packSelectedBag, packSelectedPlace\)/);
-    assert.match(game, /return \(place && all\.find\(\(el\) => isPackPlace\(el, place\)\)\)/);
+    // R76 (#1086): that slot or none, never the first of the item.
+    assert.match(game, /if \(place\) return all\.find\(\(el\) => isPackPlace\(el, place\)\) \|\| null;/);
   });
 
   it('two stacks that draw the same card keep their own buttons', () => {

@@ -11,7 +11,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } from '../public/js/content-catalogs.js?v=ae71135a';
 import { createQuestState } from '../public/js/quests.js?v=56ede532';
-import { ensureQuestOfferState, npcQuestOffers, pendingQuestOffers, waitingOffers } from '../public/js/quest-offers.js?v=e171cecb';
+import { ensureQuestOfferState, npcQuestOffers, pendingQuestOffers, waitingOffers } from '../public/js/quest-offers.js?v=6befc614';
 import {
   REMINISCE_VERB,
   SPIRIT_REMINISCE_TEXT,
@@ -20,7 +20,7 @@ import {
   isStreetSpiritClass,
   spiritReminisceOffers,
   withReminisceVerb,
-} from '../public/js/spirit-reminisce.js?v=e8574014';
+} from '../public/js/spirit-reminisce.js?v=52f19a53';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(root, '../glitch-GameServerJS');
@@ -135,6 +135,7 @@ describe('G562: no Magic Rock offer and no Offered entry', () => {
     assert.match(feature, /verbId === 'reminisce' && isStreetSpiritClass/);
     // Summer and Winter open with the source's buttons from the spirit, Autumn through the offer engine.
     assert.match(feature, /openStoryQuestOffer\?\.\(id, \{ kicker, acceptLabel: SPIRIT_REMINISCE_TEXT\.accept/);
-    assert.match(feature, /acceptOffer\(engine\.questState, id, reminisceCtx\(engine\)\)/);
+    // #1097: the card's own quest (the repeat, or a part 1 a failure let go).
+    assert.match(feature, /acceptOffer\(engine\.questState, card\.classTsid, reminisceCtx\(engine\)\)/);
   });
 });

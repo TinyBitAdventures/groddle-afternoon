@@ -22,7 +22,8 @@
  *   Yellow Yawning's right end back to Shim Shiri (js/collision-teleporters.js, G681, with the
  *   census of every street's Collision-triggered Teleporters), and the Vortex of Random's back
  *   doors there: Ain't That Dry and Chiti Tiga to each other, Harrisa Hara to Snowed In and back
- *   (reports #707, #708), and Koulato Cluster's hidden-ladder wormhole to Ruta Asuncion (#710).
+ *   (reports #707, #708), Koulato Cluster's hidden-ladder wormhole to Ruta Asuncion (#710), Axis
+ *   Denyde's EXIT pit to Intate Treats (#1099) and Corridor Five's shaft back up (our stand-in).
  * - The painted "EXIT" on both floors: the forgotten floor's archived
  *   sign_txt and, on the lost floor, the word read off the footage.
  * - Goorsh Gam's canopy and Ilmenskie's cave mouth: there the avatar walks
@@ -42,7 +43,8 @@
  *   forgotten_to_odena, ilmenskie_to_missing, missing_to_ilmenskie,
  *   level3west_pit_left, level3west_pit_right, aint_that_dry_to_chiti_tiga,
  *   chiti_tiga_to_aint_that_dry, harrisa_hara_to_snowed_in, snowed_in_to_harrisa_hara,
- *   koulato_cluster_to_ruta_asuncion). Canvas
+ *   koulato_cluster_to_ruta_asuncion, axis_denyde_exit_to_intate_treats,
+ *   corridor_five_shaft_back_up). Canvas
  *   data: hiddenFloorBoxes, hiddenFloorSign, hiddenFloorLast,
  *   hiddenFloorTeleports, hiddenFloorFeet (feet height over the street's
  *   lowest box bottom, for jump QA), hiddenFloorCanopy (client physics on),
@@ -73,7 +75,7 @@ import { narakaTeleportersOn } from '../hell.js?v=542c0e6f';
 import { wintryPortalTeleportersOn } from '../wintry-portal.js?v=1437deda';
 import { cavePitTeleportersOn } from '../cave-pit.js?v=85aad63f';
 import { seamTeleportersOn } from '../seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=e57be0e9';
+import { WIRED_TELEPORTERS, collisionTeleportersOn } from '../collision-teleporters.js?v=819f4e46';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { teleportWithinStreet } from '../within-street.js?v=5ce33cdf';
 
@@ -86,7 +88,7 @@ export function walkInTeleportersOn(tsid) {
 
 /**
  * PURE (#645): how far over the floor under it a teleporter's box starts (world px; 0 or less: the feet
- * are in it standing there), from the street's walkable lines across its x; null with no floor under it.
+ * are in it standing there), from the street's walkable lines across its x, else the street's bottom.
  */
 export function teleporterFloorGap(street, row) {
   const b = row?.box;
@@ -104,6 +106,9 @@ export function teleporterFloorGap(street, row) {
     const y = p.x1 === p.x2 ? Math.max(p.y1, p.y2) : p.y1 + ((p.y2 - p.y1) * (x - p.x1)) / (p.x2 - p.x1);
     if (y >= top && (floor === null || y < floor)) floor = y;
   }
+  // #1099: with no line under it the street's bottom is the floor (avatar-step.js avatarGround, #714):
+  // Axis Denyde's EXIT pit.
+  if (floor === null && Number.isFinite(Number(bounds.b))) floor = Number(bounds.b);
   return floor === null ? null : Math.round(floor - bottom);
 }
 

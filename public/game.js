@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=81c5086a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=54657bac';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=dd899f7d';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -48,9 +48,9 @@ import {
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=e8574014';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=e171cecb';
-import { repairLostChainOffers } from './js/chain-offers.js?v=dba7c34a';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=52f19a53';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=6befc614';
+import { repairLostChainOffers } from './js/chain-offers.js?v=7df32788';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=22d0039b';
 import {
   PHANTOM_QUEST_ID,
@@ -108,6 +108,7 @@ import {
 import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=1bd1abd6';
 import {
   AXIS_DENYDE_STREET_ID,
+  AXIS_DENYDE_ARRIVAL,
   CAVE_IN_BOX_ID,
   CAVE_IN_STREET_ID,
   HOGTIED_JONES_ID,
@@ -120,7 +121,8 @@ import {
   pickupIlmenskieJones,
   releaseIlmenskieJones,
   rememberIlmenskieSource,
-} from './js/ilmenskie-quest.js?v=433ca65b';
+} from './js/ilmenskie-quest.js?v=e7220e60';
+import { collisionTeleportersOn } from './js/collision-teleporters.js?v=819f4e46';
 import {
   LEGALIZE_ALLEY_EXIT_PROMPT_MS,
   LEGALIZE_BACK_ALLEY_BEATS,
@@ -571,6 +573,7 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=d3767102';
 import { stockUseVerb } from './js/stock-use.js?v=69c4ee50';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
+import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=be7cf866';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
@@ -602,7 +605,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=94138a1e';
+} from './js/player-save.js?v=a1c9df9f';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -959,7 +962,7 @@ import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=e257ee47';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
 import { nextStripTsids, stripPrefetchAllowed, STRIP_PREFETCH_MAX } from './js/strip-prefetch.js?v=b39767e7';
-import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=21753c56';
+import { streetMapSetting, toggleStreetMap } from './js/ui/street-minimap.js?v=5689b40a';
 import './js/classic/classic-zoom.js?v=adf84fdd';
 import { mountImaginationHub, hubHomeAction, hubRefusal } from './js/ui/imagination-hub.js?v=0be6dc60';
 import { newDayBubble, shuffleNewDayMessages, waitForScreenGates } from './js/screen-queue.js?v=40222620';
@@ -1221,7 +1224,7 @@ import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=75e234
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
-import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=5b31ac9c';
+import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js/ui/topbar.js?v=301b2cbf';
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
@@ -1261,7 +1264,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=9cc17e19';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=df04ace0';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1308,7 +1311,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=3883d5d1';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=046ff199';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=a2d51700';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=80cd8119';
@@ -5519,12 +5522,18 @@ function colorizeActivityText(text) {
     );
 }
 
+/**
+ * The pack slot button of a stack: the one at `place`, the tool `copy`, or the `bag`. R76 (#1086): one
+ * asked for by place, copy or bag is that one or null, never another of its class (a popover anchored
+ * on the first bag of a class handed its key to Drop). Only a class asked for as a whole (no place,
+ * copy or bag; never a bag class) takes its first slot.
+ */
 function findPackSlotElement(classTsid, copy = null, bag = null, place = null) {
   const all = [...document.querySelectorAll('.pack-slot[data-tsid]')].filter((el) => el.dataset.tsid === classTsid);
-  return (place && all.find((el) => isPackPlace(el, place)))
-    || (copy != null && all.find((el) => el.dataset.packCopy === String(copy)))
-    || (bag && all.find((el) => el.dataset.packBag === String(bag)))
-    || all[0] || null;
+  if (place) return all.find((el) => isPackPlace(el, place)) || null;
+  if (copy != null) return all.find((el) => el.dataset.packCopy === String(copy)) || null;
+  if (bag) return all.find((el) => el.dataset.packBag === String(bag)) || null;
+  return isBagClass(classTsid) ? null : all[0] || null;
 }
 
 /** Whether a pack slot button is the stack at this place ({ container, index }). */
@@ -7075,7 +7084,8 @@ function renderPackPopover(classTsid, anchor = null) {
   pop.querySelector('[data-pack-drop]')?.addEventListener('click', () => {
     // A bag is one bag: drop the one this menu is about, with what it holds (no count chooser).
     if (isBagClass(classTsid)) {
-      dropPackBag(classTsid, packSelectedBag || sourceAnchor?.dataset?.packBag || '');
+      // R76 (#1086): the menu's own bag; never one found by class.
+      dropPackBag(classTsid, packSelectedBag || '');
       return;
     }
     if (stackCount <= 1) {
@@ -18837,14 +18847,16 @@ function dropPackBag(classTsid, key) {
     toast(PACK_COPY.bagLeaving);
     return;
   }
-  const bagKey = layout?.bags?.[key]?.cls === classTsid
-    ? key
-    : layout?.pack?.slots?.find((s) => s.kind === 'bag' && s.cls === classTsid && !leaving(s.key))?.key;
+  // R76 (#1086): the bag asked for, or none: never the first of its class (three reports of an empty
+  // bag's Drop taking a full one). Every Drop of a bag is noted for reports (js/bag-trail.js).
+  const bagKey = key && layout?.bags?.[key]?.cls === classTsid ? key : '';
   const box = bagKey ? layout.bags[bagKey] : null;
+  noteBagAction({ act: 'drop', cls: classTsid, key, used: box?.used ?? null, slots: box?.capacity ?? null, how: box ? 'exact' : 'refused' });
   if (!box) {
     closePackPopover();
-    if (layout?.pack?.slots?.some((s) => s.kind === 'bag' && s.cls === classTsid)) toast(PACK_COPY.bagLeaving);
-    else dropPackItem(classTsid, 1);
+    // No bag arrangement at all (no bags feature): the count is all there is.
+    if (!layout?.bags) dropPackItem(classTsid, 1);
+    else toast(BAG_NOT_FOUND);
     return;
   }
   if (!box.used && !box.name && !box.sort) {
@@ -28353,7 +28365,9 @@ function updateParadiseFlight(dt) {
 }
 
 function updateIlmenskieAutoplay() {
-  if (new URLSearchParams(location.search).get('jonesautoplay') !== '1') return;
+  // jonesautoplay=1 leaves by Map; =pit drops into the EXIT pit instead (#1099), its teleporter's way out.
+  const autoMode = new URLSearchParams(location.search).get('jonesautoplay');
+  if (autoMode !== '1' && autoMode !== 'pit') return;
   if (!questState.active?.[ILMENSKIE_QUEST_ID] || ilmenskieAutoBusy) return;
   const now = Date.now();
   if (now < ilmenskieAutoNextAt) return;
@@ -28377,6 +28391,12 @@ function updateIlmenskieAutoplay() {
   }
   if (currentStreetTsid === AXIS_DENYDE_STREET_ID && rescue.metJones && !rescue.pickedUpJones && ilmenskieTarget) {
     handleIlmenskieTarget(ilmenskieTarget, 'pickup');
+    return;
+  }
+  if (currentStreetTsid === AXIS_DENYDE_STREET_ID && rescue.pickedUpJones && autoMode === 'pit') {
+    const pit = collisionTeleportersOn(AXIS_DENYDE_STREET_ID)[0]?.box;
+    if (pit && player) Object.assign(player, { x: pit.x, y: pit.y - pit.h - 100, vx: 0, vy: 0, onGround: false });
+    ilmenskieAutoNextAt = now + 3000;
     return;
   }
   if (currentStreetTsid === AXIS_DENYDE_STREET_ID && rescue.pickedUpJones) {
@@ -28542,8 +28562,8 @@ async function teleportToAxisDenyde() {
   closeVerbMenu();
   pushActivity('Teleporting through the sealed entrance to Axis Denyde…');
   await enterStreetWithTransition(AXIS_DENYDE_STREET_ID, {
-    spawnX: 2240,
-    spawnY: 330,
+    spawnX: AXIS_DENYDE_ARRIVAL.x,
+    spawnY: AXIS_DENYDE_ARRIVAL.y,
     quiet: true,
   });
   savePlayerLocation(rescue.sourceLocation);
@@ -28567,16 +28587,34 @@ async function teleportFromAxisDenyde() {
     spawnY: destination.y,
     quiet: true,
   });
+  // The quest's side of leaving is ilmenskieLeftCavern's (enterStreet), as for the EXIT pit.
   savePlayerLocation(destination);
   savePlayerState();
+  return currentStreetTsid !== AXIS_DENYDE_STREET_ID;
+}
+
+/**
+ * #1099: out of Axis Denyde by any road: the Map's way out (teleportFromAxisDenyde) or the EXIT
+ * pit's Collision-triggered Teleporter to Intate Treats (js/collision-teleporters.js, run by
+ * features/hidden-floors-feature.js). Jones stays in the pack and the story as it was (Release
+ * works anywhere but the cavern, hogtied_piggy_explorer.js 42); the cavern's Jones goes, the
+ * objective and the canvas move on, and the player state is saved. Called from enterStreet.
+ */
+function ilmenskieLeftCavern() {
+  if (!questState.active?.[ILMENSKIE_QUEST_ID]) return;
+  const rescue = ilmenskieStory();
+  ilmenskieTarget = null;
   if (app?.canvas) {
     app.canvas.dataset.ilmenskiePhase = rescue.phase;
     app.canvas.dataset.ilmenskieObjective = ilmenskieObjective(rescue, currentStreetTsid);
+    app.canvas.dataset.ilmenskieLeft = currentStreetTsid;
   }
-  toast('You escaped the Sealed Cavern. Release Jones from your pack.', 4200);
-  pushActivity('You teleported out of Axis Denyde with Ilmenskie Jones.');
+  if (rescue.pickedUpJones && !rescue.releasedJones) {
+    toast('You escaped the Sealed Cavern. Release Jones from your pack.', 4200);
+    pushActivity('You got out of Axis Denyde with Ilmenskie Jones.');
+  }
+  savePlayerState();
   updateHud();
-  return true;
 }
 
 function releasePackedIlmenskieJones() {
@@ -30177,6 +30215,8 @@ async function enterStreet(tsid, opts = {}) {
     if (startSpot) savePlayerLocation(startSpot);
   }
   features.prepareStreet(data, engine);
+  // #1099: the street left behind, for the ways out of a quest room (ilmenskieLeftCavern).
+  const leftTsid = currentStreetTsid;
   currentStreet = data;
   streetArriving = true;
   currentStreetTsid = data.tsid;
@@ -30463,6 +30503,7 @@ async function enterStreet(tsid, opts = {}) {
   spawnPhantomQuestEncounter();
   spawnIlmenskieJones();
   features.streetEnter(data, engine, opts);
+  if (leftTsid === AXIS_DENYDE_STREET_ID && data.tsid !== AXIS_DENYDE_STREET_ID) ilmenskieLeftCavern();
   prefetchNextStrips(currentStreet);
   mapTrail = noteMapTrail(mapTrail, { tsid: data.tsid, hubId: data.hubId });
   if (firstVisit) emitGameEvent(`street_first_visit:${data.tsid}`);

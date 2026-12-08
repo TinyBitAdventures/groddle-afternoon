@@ -26,7 +26,7 @@ import { avatarGround, stepAvatar, JUMP_SPEED } from '../public/js/avatar-step.j
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier, TRIPLE_JUMP_UPGRADES } from '../public/js/movement.js?v=aed0c7e6';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { inTeleporter, teleportersOn, PLAIN_JUMP_APEX } from '../public/js/hidden-floors.js?v=c5e6abda';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=7f404520';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=32f6d98c';
 import {
   NORTHWEST_PASSAGE_TSID,
   WINTRY_CAGE,

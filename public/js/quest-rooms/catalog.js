@@ -393,6 +393,12 @@ export const GIVER_LABELS = Object.freeze({
   npc_maintenance_bot: 'MaintenanceBot M-64',
   play_cube: 'Play Cube',
   conch: 'Conch',
+  // #1097: the seasons' repeats (and a failed part 1) come from any street spirit's reminisce.
+  street_spirit: 'Street Spirit',
+  street_spirit_groddle: 'Street Spirit',
+  street_spirit_firebog: 'Street Spirit',
+  street_spirit_ix: 'Street Spirit',
+  street_spirit_zutto: 'Street Spirit',
 });
 export const MAGIC_ROCK_GIVER = Object.freeze({ npc: 'magic_rock', label: 'Magic Rock' });
 

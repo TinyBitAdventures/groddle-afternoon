@@ -80,6 +80,36 @@ export const SNOWED_IN_TSID = 'GA9RLGSQ05F3Q69';
 export const KOULATO_CLUSTER_TSID = 'GIF10RP1DBU11NU';
 export const RUTA_ASUNCION_TSID = 'GM410TMR0S2S1';
 
+/**
+ * Axis Denyde's EXIT (report #1099; the Ilmenskie Jones quest room, js/ilmenskie-quest.js). The
+ * street's file lists one Collision-triggered Teleporter (LHFIV4V8J6J2I7U.xml 27: IHF2SG9U8BJ2TU6),
+ * and the street paints "EXIT" on a tilted sign at world (1636, -402) (GHFIV4V8J6J2I7U.xml
+ * 3003-3013: groddle_sign_blank_1323972635437, sign_txt EXIT) over the drop right of the wall at
+ * x 1623: no floor line runs there, so you fall to the street's bottom (location.b), 212 px under
+ * the floor you fell from, and no jump (142.5 px) climbs back. The pit was the way out. Its
+ * instanceProps were never archived; the quest names two places (teleportation_rescue_pig.js 20-29:
+ * axis_denyde and intate_treats, prod LHFR6PV2Q2D24KJ), Intate Treats being the cave-in outside
+ * (its caveIn box: "you can't get in this way"). So the EXIT puts you on Intate Treats, on the floor
+ * just left of the cave-in's rocks (world 360, -117), clear of the caveIn box. Ours: the box (the
+ * pit's whole floor, x 1624 to the street's end, up to 200 px over the bottom) and the landing.
+ * Leaving this way is leaving the cavern as by Map: Jones stays in the pack, and game.js lets go
+ * of the cavern on any arrival elsewhere (ilmenskieLeftCavern).
+ */
+export const AXIS_DENYDE_TSID = 'GHFIV4V8J6J2I7U';
+export const INTATE_TREATS_TSID = 'GHFR6PV2Q2D24KJ';
+
+/**
+ * Corridor Five (Gwendolyn's Tower quest corridor, js/gwendolyn-room-23.js). The street's file lists
+ * one Collision-triggered Teleporter (LTJ10M515812V0C.xml 480: ITJ10VGL6812C1T), its box and target
+ * never archived. The walkway (y -692 to -404) runs between two walls; the left one (x -1631, top
+ * -769) is 77 px over the walkway's end, and past it a shaft drops 530 px to a floor under the
+ * walkway (plat_1304666165708, y -164, out to the wall at x 757) that no door or plain jump leaves
+ * (STREET_TRAPS lists its four lines). The census called it "every floor reaches a door"; the
+ * #1099 exit check found it does not. Ours, as Level 3 West's pit (js/cave-pit.js, G527): the
+ * shaft's floor puts you back on the walkway's left end, on the same street.
+ */
+export const CORRIDOR_FIVE_TSID = 'GTJ10M515812V0C';
+
 // Screen space (street x + 3000, y + 1000), bottom-centre: the passage floor (plat_1351189425427,
 // y -448..-444) from x 2860 to the street's end, up to its ceiling (plat_1351202243944, y -605).
 export const WIRED_TELEPORTERS = Object.freeze([
@@ -161,6 +191,33 @@ export const WIRED_TELEPORTERS = Object.freeze([
     // ladder hidden, so the flag is here.
     secret: true,
   }),
+  // Axis Denyde screen space is world + (2000, 1000): the wall at x 3623 (world 1623) drops to the
+  // street's bottom at y 1000; the pit runs to the street's right end (x 4000).
+  Object.freeze({
+    id: 'axis_denyde_exit_to_intate_treats',
+    objref: 'IHF2SG9U8BJ2TU6',
+    from: AXIS_DENYDE_TSID,
+    to: INTATE_TREATS_TSID,
+    label: 'Intate Treats',
+    box: Object.freeze({ x: 3812, y: 1000, w: 376, h: 200 }),
+    // Intate Treats world (360, -117), screen space world + (1000, 1500): the floor left of the
+    // cave-in (plat_1326485256508), left of its caveIn box (world 450..850).
+    arrive: Object.freeze({ x: 1360, y: 1383 }),
+    why: 'The pit under the painted EXIT (world 1636, -402) out of the sealed cavern to Intate Treats, outside its cave-in (teleportation_rescue_pig.js 20-29).',
+  }),
+  // Corridor Five screen space is world + (2250, 1500): the shaft is x 431..619 (world -1819..-1631),
+  // its floor y 1336 (world -164); the walkway's left end is world (-1560, -690).
+  Object.freeze({
+    id: 'corridor_five_shaft_back_up',
+    objref: null,
+    from: CORRIDOR_FIVE_TSID,
+    to: CORRIDOR_FIVE_TSID,
+    same: true,
+    label: 'Corridor Five',
+    box: Object.freeze({ x: 525, y: 1340, w: 176, h: 120 }),
+    arrive: Object.freeze({ x: 690, y: 810 }),
+    why: 'Ours: the shaft past the left wall, whose floor no door or plain jump leaves, back up to the walkway (#1099 census check).',
+  }),
 ]);
 
 const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1);
@@ -170,30 +227,37 @@ export function collisionTeleportersOn(tsid) {
   return WIRED_TELEPORTERS.filter((t) => sameTsid(tsid, t.from));
 }
 
-const row = (tsid, label, count, state, note) => Object.freeze({ tsid, label, count, state, note });
+/**
+ * #1099: how a 'wired' or 'here' row's way out works, so tests/teleporter-census-exits-1099.test.js
+ * can check each one is really there and reachable (a row once said "wired" with nothing built):
+ * - 'boxes': walk-in teleporters the hidden-floors feature runs on the street (walkInTeleportersOn);
+ *   from every arrival, every floor (the street's bottom too) gets to a box, a post or a door.
+ * - 'hell': Hell One's hole (js/hell.js HELL_LOCATION.hellHole), from its spawns.
+ * - 'puzzle': a puzzle street (assets/content/puzzle-triggers.json) the puzzles feature runs and leaves.
+ * - 'room': a room only its module enters (no post or door anywhere leads in), left by the room's own way out.
+ */
+const row = (tsid, label, count, state, note, exit = state === 'here' ? 'boxes' : null) => Object.freeze({ tsid, label, count, state, note, exit });
 
 /** Every street whose location file lists a Collision-triggered Teleporter (G681, 2026-11-13). */
 export const TELEPORTER_CENSUS = Object.freeze([
   // Wired elsewhere.
-  row('GA524M0OMOE2OGT', 'Mada Tamaha', 4, 'wired', 'js/hell.js NARAKA_TELEPORTERS: the pit floor\'s two ends (1qsoo4vYM74 2:44); the other two not on record'),
-  row('GA5PPFP86NF2FOS', 'Hell One', 1, 'wired', 'js/hell.js hellHole: the floor gap under signpost_hell to Mahatam Audarika'),
-  row('GA9KL9UE1D82RFO', 'Odena Odes', 1, 'wired', 'js/hidden-floors.js: the ceiling pocket to the forgotten floor'),
-  row('GDOOSA8V29J24I3', 'The forgotten floor', 1, 'wired', 'js/hidden-floors.js: past the EXIT back to Odena Odes'),
-  row('GIF102FDNU11314', 'Ilmenskie', 1, 'wired', 'js/hidden-floors.js: the top right ledge to the missing floor'),
-  row('GIF16GDJ89724E3', 'Goorsh Gam', 1, 'wired', 'js/hidden-floors.js: the top left treetop to the lost floor'),
-  row('GLI107JLRU11EM2', 'Level 3 West', 1, 'wired', 'js/cave-pit.js: our own stand-in, each end of the pit back up (G527)'),
-  row('GLI23D3LDHD1FQA', 'Northwest Passage', 1, 'wired', 'js/wintry-portal.js: the snowy oval to Wintry Place'),
-  row('GDOHDJ84BST2UI2', 'Oppidan Avenue', 4, 'wired', 'js/seam-teleporters.js (G620): the four alcoves'),
-  row('GHVP7QOKT403F5Q', 'Purplysa', 17, 'wired', 'puzzle-triggers.json: the 17 crystal clusters, respawn hazards'),
-  row('GDOSHD9J6NT2HUJ', 'Umbra', 4, 'wired', 'js/penumbra.js: the way in and out of Penumbra'),
-  row('GIFPV9EMLT72DP4', 'unnnn', 2, 'wired', 'js/tower-mid-rooms.js STOOT_TELEPORTER_ID: out of the crawlspace'),
-  row('GNVV9IM8PL4301V', "A Summer's Day", 1, 'wired', 'js/summers-day.js and puzzle-triggers.json: the quest room\'s exit'),
-  row('GHFRK14DDU53RQQ', "A L'il Animal Kinship", 1, 'wired', 'js/skillquest-ak.js: the EXIT, the newxp finish box'),
-  row('GUVCT29PSU53G9V', 'Lift Your Light Green Thumb', 1, 'wired', 'js/newxp.js finishBox: the skill quest room\'s exit'),
-  row('GDOBUP8IR8E2IPH', 'Toxic Moon', 2, 'wired', 'js/party-spaces.js: a party space, entered and left by the party teleporter'),
-  row('GHF8DDDBTPF3P4U', 'Area 42', 1, 'wired', 'js/quest-rooms/gwendolyn.js: a quest room the rebuild runs as a scene'),
-  row('GHFIV4V8J6J2I7U', 'Axis Denyde', 1, 'wired', 'js/ilmenskie-quest.js: the rescue room, left by teleporting out'),
-  row('GTJ10M515812V0C', 'Corridor Five', 1, 'wired', 'js/gwendolyn-room-23.js: Room 23 and back; every floor reaches a door'),
+  row('GA524M0OMOE2OGT', 'Mada Tamaha', 4, 'wired', 'js/hell.js NARAKA_TELEPORTERS: the pit floor\'s two ends (1qsoo4vYM74 2:44); the other two not on record', 'boxes'),
+  row('GA5PPFP86NF2FOS', 'Hell One', 1, 'wired', 'js/hell.js hellHole: the floor gap under signpost_hell to Mahatam Audarika', 'hell'),
+  row('GA9KL9UE1D82RFO', 'Odena Odes', 1, 'wired', 'js/hidden-floors.js: the ceiling pocket to the forgotten floor', 'boxes'),
+  row('GDOOSA8V29J24I3', 'The forgotten floor', 1, 'wired', 'js/hidden-floors.js: past the EXIT back to Odena Odes', 'boxes'),
+  row('GIF102FDNU11314', 'Ilmenskie', 1, 'wired', 'js/hidden-floors.js: the top right ledge to the missing floor', 'boxes'),
+  row('GIF16GDJ89724E3', 'Goorsh Gam', 1, 'wired', 'js/hidden-floors.js: the top left treetop to the lost floor', 'boxes'),
+  row('GLI107JLRU11EM2', 'Level 3 West', 1, 'wired', 'js/cave-pit.js: our own stand-in, each end of the pit back up (G527)', 'boxes'),
+  row('GLI23D3LDHD1FQA', 'Northwest Passage', 1, 'wired', 'js/wintry-portal.js: the snowy oval to Wintry Place', 'boxes'),
+  row('GDOHDJ84BST2UI2', 'Oppidan Avenue', 4, 'wired', 'js/seam-teleporters.js (G620): the four alcoves', 'boxes'),
+  row('GHVP7QOKT403F5Q', 'Purplysa', 17, 'wired', 'puzzle-triggers.json: the 17 crystal clusters, respawn hazards', 'puzzle'),
+  row('GDOSHD9J6NT2HUJ', 'Umbra', 4, 'wired', 'js/penumbra.js: the way in and out of Penumbra', 'puzzle'),
+  row('GIFPV9EMLT72DP4', 'unnnn', 2, 'wired', 'js/tower-mid-rooms.js STOOT_TELEPORTER_ID: out of the crawlspace', 'room'),
+  row('GNVV9IM8PL4301V', "A Summer's Day", 1, 'wired', 'js/summers-day.js and puzzle-triggers.json: the quest room\'s exit', 'puzzle'),
+  row('GHFRK14DDU53RQQ', "A L'il Animal Kinship", 1, 'wired', 'js/skillquest-ak.js: the EXIT, the newxp finish box', 'room'),
+  row('GUVCT29PSU53G9V', 'Lift Your Light Green Thumb', 1, 'wired', 'js/newxp.js finishBox: the skill quest room\'s exit', 'room'),
+  row('GDOBUP8IR8E2IPH', 'Toxic Moon', 2, 'wired', 'js/party-spaces.js: a party space, entered and left by the party teleporter', 'room'),
+  row('GHF8DDDBTPF3P4U', 'Area 42', 1, 'wired', 'js/quest-rooms/gwendolyn.js: a quest room the rebuild runs as a scene', 'room'),
   // Signposts standing in.
   row('GM4115NJ46G8M', 'Groddle Ladder', 2, 'stand-in', 'js/ladder-top-signposts.js: the spine ladder\'s top post to The Great Hole to Ix; the other not on record, no trap'),
   row('GLI2VDR4JRD1AEG', 'The Great Hole to Ix', 1, 'stand-in', 'the hole between its one-way walls (x -2752, -2595) leads down by the buried Groddle Ladder post (isBuriedSignpost)'),
@@ -203,6 +267,8 @@ export const TELEPORTER_CENSUS = Object.freeze([
   row(HARRISA_HARA_TSID, 'Harrisa Hara', 1, 'here', 'WIRED_TELEPORTERS: the ledge top beam into Snowed In (snap 265988, 2012-12-09); back from Snowed In is ours'),
   row(AINT_THAT_DRY_TSID, "Ain't That Dry", 1, 'here', 'WIRED_TELEPORTERS: the left end beam to Chiti Tiga (footage u93BSqMeF9E 3119-3143 s)'),
   row(CHITI_TIGA_TSID, 'Chiti Tiga', 1, 'here', 'WIRED_TELEPORTERS: the ledge top beam to Ain\'t That Dry (the Glitchen wiki\'s Folivoria page)'),
+  row(AXIS_DENYDE_TSID, 'Axis Denyde', 1, 'here', 'WIRED_TELEPORTERS: the pit under the painted EXIT to Intate Treats outside the cave-in (#1099); before, nothing ran it and the pit trapped'),
+  row(CORRIDOR_FIVE_TSID, 'Corridor Five', 1, 'here', 'WIRED_TELEPORTERS: our stand-in, the shaft past the left wall back up to the walkway (#1099 census check); was "wired" to js/gwendolyn-room-23.js, but the floor under the walkway trapped'),
   row(KOULATO_CLUSTER_TSID, 'Koulato Cluster', 1, 'here', 'WIRED_TELEPORTERS: the hidden ladder\'s top, jump right, to Ruta Asuncion (glitch forum 2012, Quick Tip #16); the landing is ours'),
   // Inert: target lost, nothing traps.
   row('GA54AT4AK613NBL', 'Facta Verba', 1, 'inert', 'no walls, every arrival reaches all three posts; target lost'),

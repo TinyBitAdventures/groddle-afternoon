@@ -24,8 +24,8 @@ import {
   strayLetterCommand,
 } from '../public/js/slash-commands.js?v=cb4ee28b';
 import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=31b97c71';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=6052b7c9';
-import { FEATURES } from '../public/js/features/index.js?v=54657bac';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=a6af7c48';
+import { FEATURES } from '../public/js/features/index.js?v=dd899f7d';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=b09a480a';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=160f1a3e';

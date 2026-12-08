@@ -104,6 +104,7 @@ import {
   readyOfferedQuests,
   readyOfferText,
   tickQuestTimers,
+  releaseStuckFailedQuests,
   toolBreakEvents,
   turnInQuest,
   waitingOffers,
@@ -114,7 +115,7 @@ import {
   COLD_COMFORT_LEAVE_TEXT,
   HOME_TREE_GROWN_TEXT,
   SEED_TO_SCYTHE,
-} from '../quest-offers.js?v=e171cecb';
+} from '../quest-offers.js?v=6befc614';
 import { PEAT_TEXT, retireSoloPeatQuest } from '../peat-quest.js?v=654cdb1b';
 import { retireDeadQuests, retiredQuestLine } from '../retired-quests.js?v=61758261';
 import { STATION_QUEST, settleStationQuest } from '../meditation-station.js?v=0fa61e10';
@@ -883,6 +884,12 @@ export const questOffersFeature = {
       const retired = retireDeadQuests(qs);
       if (retired.length) {
         for (const title of retired) engine.pushActivity(retiredQuestLine(title));
+        engine.save();
+        engine.updateHud?.();
+      }
+      // #1097: a failed quest with no Try again row (a hidden part, a repeat) goes back to its giver;
+      // a save stuck that way before the fix is let go at its first sync.
+      if (releaseStuckFailedQuests(qs, now).length) {
         engine.save();
         engine.updateHud?.();
       }

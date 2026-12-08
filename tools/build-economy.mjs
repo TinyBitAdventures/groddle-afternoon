@@ -124,9 +124,9 @@ import { ROOK_HALL_QUEST_ID, ROOK_HALL_START_QUEST_ID } from '../public/js/rook-
 import { DE_EMBIGGENIFY_QUEST_ID, DE_EMBIGGENIFY_PART2_QUEST_ID } from '../public/js/de-embiggenify.js?v=e4e87b16';
 import { PHANTOM_QUEST_ID, REMEMBER_QUEST_ID } from '../public/js/ghost-quest.js?v=98babb85';
 import { HOG_HAUL_QUEST_ID } from '../public/js/hog-haul.js?v=50d2e072';
-import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=433ca65b';
+import { ILMENSKIE_QUEST_ID } from '../public/js/ilmenskie-quest.js?v=e7220e60';
 // G979: Buy a Bag starts with the first skill learned, without its prerequisites (learn_first_skill.js 74-76).
-import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=e171cecb';
+import { FIRST_SKILL_QUEST_ID } from '../public/js/quest-offers.js?v=6befc614';
 import { CAMERA_OFFER } from '../public/js/snaps.js?v=1b4695d7';
 import { GIFT_BOX_OFFER } from '../public/js/gifts.js?v=0a0f1588';
 // #670: the classes a player keeps their own on shared ground (a note, a Still), which the site's house-floor move reads.

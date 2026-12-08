@@ -21,7 +21,7 @@ import {
   pickupIlmenskieJones,
   releaseIlmenskieJones,
   rememberIlmenskieSource,
-} from '../public/js/ilmenskie-quest.js?v=433ca65b';
+} from '../public/js/ilmenskie-quest.js?v=e7220e60';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(here, '..', 'public');

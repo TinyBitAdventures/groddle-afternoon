@@ -126,7 +126,7 @@ import {
   wayBackFrom,
 } from '../quest-instance.js?v=54b8cdeb';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=01046a61';
-import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=656c5dae';
+import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=5ed103d4';
 import * as kit from '../quest-rooms/kit.js?v=dd234bca';
 import { locationEventsApi } from './location-events-feature.js?v=e11da100';
 import {
@@ -137,9 +137,10 @@ import {
   offerCanWait,
   putOffOffer,
   questMoveNote,
+  releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=e171cecb';
-import { holdChainOffer } from '../chain-offers.js?v=dba7c34a';
+} from '../quest-offers.js?v=6befc614';
+import { holdChainOffer } from '../chain-offers.js?v=7df32788';
 import { parseQuestConversation } from '../quests.js?v=56ede532';
 import { getQuestCatalog } from '../content-catalogs.js?v=ae71135a';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -225,11 +226,11 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=0dc4340c'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=5f6fb54b'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=1746fff8'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=a582c820'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=cc598be0'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=b7c2bb61'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=370e9438'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=e31dd9a1'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=5173bf31'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=6f0a1160'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=5f71d2f8'),
   penalty: () => import('../quest-rooms/penalty.js?v=e3011b4b'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=de4478d7'),
@@ -266,7 +267,13 @@ const questDef = (id) => getQuestCatalog()?.[id] || null;
 function giverFor(engine, id) {
   const gate = FAMILIAR_GATES[id];
   const familiar = Boolean(gate) && engine?.questCustomPrereq?.(id, { condition: 'custom_code', value: gate }) === true;
-  return questGiver(questDef(id), { familiar });
+  const def = questDef(id);
+  // #1097: a hidden part no NPC offers (An Autumn Day) goes back to the giver of the quest it opens.
+  if (def?.hideQuestlog && !(def.offerTriggers || []).some((t) => t.npc)) {
+    const next = Object.values(getQuestCatalog() || {}).find((q) => (q?.prereqQuests || []).includes(id) && (q.offerTriggers || []).some((t) => t.npc));
+    if (next) return questGiver(next);
+  }
+  return questGiver(def, { familiar });
 }
 const roomQuests = () => Object.keys(QUEST_ROOMS).filter((id) => isBuiltRoom(QUEST_ROOMS[id]) || demo.quest === id);
 
@@ -377,6 +384,12 @@ function logRestartable(engine, questId) {
  */
 const RETRY_PROMPT_QUESTS = new Set(['le_miserable_part_2', 'smuggle_the_smuggler_part2', 'smuggle_the_smuggler_part3']);
 
+/** #1097: a failed quest its giver offers again: a repeat or a hidden part (not one kept for the giver's prompt). */
+function releasesToGiver(questId) {
+  const def = getQuestCatalog()[questId];
+  return Boolean(def && (def.isRepeatable || def.hideQuestlog) && !RETRY_PROMPT_QUESTS.has(questId));
+}
+
 /** G313: a failed quest the source takes out of the log (failQuest 457-469: no onStarted). */
 function sourceRemoves(questId) {
   return !getQuestCatalog()[questId]?.needsStart && !RETRY_PROMPT_QUESTS.has(questId);
@@ -449,6 +462,14 @@ function failQuest(engine, questId) {
   // le_miserable_part_2.js onExitLocation 64-74: failQuest('le_miserable') too (a no-op once it is done).
   if (questId === 'le_miserable_part_2') failQuest(engine, 'le_miserable');
   if (!activeQuest(engine, questId)) return '';
+  // #1097: a repeat, or a part the log hides, has no Try again row: out of the log, back to its giver
+  // (inc_quests.js 456-465, the fail_repeat store), unless its giver is out of reach (the prompt below).
+  if (releasesToGiver(questId)) {
+    delete save.retry[questId];
+    releaseFailedQuest(engine.questState, questId);
+    engine.updateHud?.();
+    return 'giver';
+  }
   if (logRestartable(engine, questId)) {
     ensureQuestOfferState(engine.questState).failed[questId] = Date.now();
     delete save.retry[questId];
@@ -1335,6 +1356,8 @@ async function leaveInstance(engine, opts = {}) {
     engine.pushActivity(
       inLog
         ? `${ended}. Choose Try again in your quest log to start it over.`
+        : failed === 'giver'
+          ? `${ended}. Ask the ${giverFor(engine, questId).label} to try again.`
         : failed === 'removed'
           ? `${ended}, so the quest is gone from your log.`
           : result.outcome === 'expired'

@@ -151,7 +151,8 @@ describe('game.js and the bags feature', () => {
   const bags = readFileSync(join(root, 'public/js/features/bags-feature.js'), 'utf8');
 
   it("a bag's Drop drops the bag its menu is about, with no count chooser", () => {
-    assert.match(game, /if \(isBagClass\(classTsid\)\) \{\s*dropPackBag\(classTsid, packSelectedBag/);
+    // R76 (#1086): the menu's own bag only (a comment may sit between).
+    assert.match(game, /if \(isBagClass\(classTsid\)\) \{\s*(\/\/[^\n]*\n\s*)*dropPackBag\(classTsid, packSelectedBag \|\| ''\);/);
     assert.match(game, /if \(anchor\?\.dataset\?\.packBag\) packSelectedBag = anchor\.dataset\.packBag;/);
     assert.match(game, /findPackSlotElement\(classTsid, packSelectedCopy, packSelectedBag(, packSelectedPlace)?\)/);
   });

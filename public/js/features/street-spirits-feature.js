@@ -120,10 +120,10 @@ import {
   setCurrentState,
 } from '../conversations.js?v=8b5536cc';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=e171cecb';
+import { acceptOffer, npcQuestOffers, questStatus } from '../quest-offers.js?v=6befc614';
 import { getQuestCatalog } from '../content-catalogs.js?v=ae71135a';
-import { questRoomConverse } from './quest-instances-feature.js?v=092bf4df';
-import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=e8574014';
+import { questRoomConverse } from './quest-instances-feature.js?v=63675439';
+import { SPIRIT_REMINISCE_TEXT, isStreetSpiritClass, spiritReminisceOffers, withReminisceVerb } from '../spirit-reminisce.js?v=52f19a53';
 import { questDoneAt } from '../quests.js?v=56ede532';
 
 export const STREET_SPIRITS_FEATURE_ID = 'street-spirits';
@@ -657,6 +657,7 @@ function autoplay(engine) {
 /* ------------------------------------------------------------------ */
 
 const AUTUMN_REPEAT = 'an_autumn_day_part2';
+const AUTUMN_PART1 = 'an_autumn_day';
 
 function reminisceCtx(engine) {
   return {
@@ -670,9 +671,14 @@ function reminisceCtx(engine) {
   };
 }
 
-/** The Autumn repeat's offer card from this spirit, or null (the offer engine: its npc trigger and canOffer). */
+/**
+ * The Autumn repeat's offer card from this spirit, or null (the offer engine: its npc trigger and canOffer).
+ * #1097: a part 1 that failed and was let go (quest-offers.js releaseFailedQuest) is the spirit's to
+ * offer again in its place, so the memory is never out of reach.
+ */
 function autumnCard(engine, target) {
-  return npcQuestOffers(engine.questState, target.classId, engine.pc, reminisceCtx(engine)).offered.find((c) => c.classTsid === AUTUMN_REPEAT) || null;
+  const offered = npcQuestOffers(engine.questState, target.classId, engine.pc, reminisceCtx(engine)).offered;
+  return offered.find((c) => c.classTsid === AUTUMN_REPEAT) || offered.find((c) => c.classTsid === AUTUMN_PART1) || null;
 }
 
 /** The repeats this spirit can offer now (Summer and Winter: game.js's own checks; Autumn: the offer engine). */
@@ -703,8 +709,8 @@ function offerRepeat(engine, target, id) {
     note: card.moveNote,
     onAccept: () => {
       // quest-instances-feature starts the room for an accepted, managed quest (maybeStartAccepted).
-      const result = acceptOffer(engine.questState, id, reminisceCtx(engine));
-      engine.setData('spiritReminisceLast', result.ok ? `accepted:${id}` : `accept-failed:${id}`);
+      const result = acceptOffer(engine.questState, card.classTsid, reminisceCtx(engine));
+      engine.setData('spiritReminisceLast', result.ok ? `accepted:${card.classTsid}` : `accept-failed:${card.classTsid}`);
       if (result.ok) engine.pushActivity(`New quest: ${card.title}`);
       engine.save();
       engine.updateHud?.();
