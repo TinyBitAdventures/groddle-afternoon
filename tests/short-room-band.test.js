@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SHORT_SCENE_BAND, shortSceneBand } from '../public/js/location-view.js?v=07597f37';
-import { stageSkyColour } from '../public/js/street-render.js?v=ca936063';
+import { stageSkyColour } from '../public/js/street-render.js?v=166427d7';
 import { ROOM_NO_SKY, gradientTop, sceneRoot } from '../public/js/quest-rooms/kit.js?v=dd234bca';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -50,7 +50,9 @@ describe('G863: a short room\'s band colour', () => {
   it('a Tower floor or upper house floor gives the timber wall drawn outside the house; the yard floor keeps its sky', () => {
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /const HOME_OUTSIDE_FILL = 0x2a2019;/);
-    assert.match(homes, /outside\.rect\(x0, top, x1 - x0, bottom - top\)\.fill\(HOME_OUTSIDE_FILL\);/);
+    // #1081: over a one-floor house's roof the timber starts at the attic's top (wallTopY), elsewhere at the band's top.
+    assert.match(homes, /const wallTopY = Number\.isFinite\(room\.roofY\) \? room\.top : top;/);
+    assert.match(homes, /outside\.rect\(x0, wallTopY, x1 - x0, bottom - wallTopY\)\.fill\(HOME_OUTSIDE_FILL\);/);
     assert.match(homes, /if \(!opts\.yard\) root\.skyTop = HOME_OUTSIDE_SKY;/);
   });
 

@@ -23,8 +23,8 @@ import {
   normalizeCrownsPaid,
   normalizeCrownsPaidBack,
 } from '../public/js/crowns-mp.js?v=ab077bca';
-import { crownsFeature, crownsMpTeleport } from '../public/js/features/crowns-feature.js?v=176a860a';
-import { GAME_TELEPORTER_PRICE, GAME_TELEPORTER_STREET, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=85981dda';
+import { crownsFeature, crownsMpTeleport } from '../public/js/features/crowns-feature.js?v=8df978b9';
+import { GAME_TELEPORTER_PRICE, GAME_TELEPORTER_STREET, GAME_TELEPORTER_TEXT } from '../public/js/features/game-teleporter-feature.js?v=a0eaa46f';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath, skipWithoutServer } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -226,6 +226,6 @@ describe('the site\'s spend route takes the teleporter\'s 50 (LedgerSpend.php)',
       ]);`;
     const out = JSON.parse(execFileSync(PHP, ['-r', code]).toString());
     assert.deepEqual(out, { price: 50, fifty: true, more: false, items: false, op: true, mine: true, party: false, atm: false });
-    assert.match(readFileSync(sitePath('src/LedgerSpend.php'), 'utf8'), /private const WHY = \['party_pack', 'party_atm', 'game_teleporter', 'feat_donation'\];/);
+    assert.match(readFileSync(sitePath('src/LedgerSpend.php'), 'utf8'), /private const WHY = \['party_pack', 'party_atm', 'game_teleporter', 'feat_donation', 'hall_request'\];/);
   });
 });

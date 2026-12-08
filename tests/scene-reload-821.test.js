@@ -23,17 +23,18 @@ import { join, relative } from 'node:path';
 
 import { sceneLocationRecord, sceneWayBack } from '../public/js/scene-reload.js?v=0ee7081b';
 import { visitReloadPlan, visitSceneTsid } from '../public/js/neighbours-mp.js?v=a39c4b08';
-import { FEATURES } from '../public/js/features/index.js?v=5147d0bd';
+import { FEATURES } from '../public/js/features/index.js?v=18dbb895';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=5aaed760';
-import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=a109676d';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=ad365518';
+import { purpleJourneyFeature, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=1bcfab45';
 import { neighbourSceneTsid, NEIGHBOURS } from '../public/js/neighbours.js?v=13f35acd';
 import { questSceneTsid } from '../public/js/quest-instance.js?v=54b8cdeb';
 import { sceneTsid as puzzleSceneTsid } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 import { SCENE_TSIDS as NEWXP_SCENES } from '../public/js/newxp.js?v=28a822e8';
 import { raceSceneTsid, RACES } from '../public/js/races.js?v=ab22a079';
-import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=29807102';
+import { HALL_DOORS, hallSceneTsid } from '../public/js/features/bureaucratic-halls-feature.js?v=34399461';
 import { hallRoomTsid as hallClubTsid } from '../public/js/group-hall-social.js?v=df9b35e0';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0db57266';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF } from '../public/js/purple-journey.js?v=5e078ed8';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -60,8 +61,8 @@ const SCENES = {
   'public/js/features/purple-journey-feature.js': [VOYAGE_SCENE],
   'public/js/features/races-feature.js': Object.keys(RACES).map((id) => raceSceneTsid(id)),
   'public/js/features/bureaucratic-halls-feature.js': Object.values(HALL_DOORS).map((d) => ({ tsid: hallSceneTsid(d.tsid), street: d.street })),
-  // hallsocial1203: a Group Hall's room (HALLCLUB_<job>), out by its door on the hall's street.
-  'public/js/features/group-hall-social-feature.js': ['692', '697'].map((job) => hallClubTsid(job)),
+  // hallsocial1203: a Group Hall's room (HALLCLUB_<job>); a reload starts at the hall's lot (reloadLocation).
+  'public/js/features/group-hall-social-feature.js': ['692', '697'].map((job) => ({ tsid: hallClubTsid(job), street: HALL_STREET_JOBS[job].lot })),
 };
 
 function jsFiles(dir) {

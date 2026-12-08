@@ -53,6 +53,7 @@ const GAME_SELECTS = {
   'public/js/features/auctions-feature.js': 2, // Browse by type, Sort
   'public/js/features/street-jobs-feature.js': 1, // the hall's group
   'public/js/features/group-hall-social-feature.js': 1, // the Hall Room's wallpaper, floor and ceiling (hallsocial1203)
+  'public/js/features/hall-extras-feature.js': 1, // the hall hopper's Batches go to (hallident: split or the group cabinet)
   'public/js/ui/projects-sheet.js': 1, // the Projects sheet's Roads to a region (G801)
   'public/js/features/home-street-mp-feature.js': 1, // the signpost pole's Pole, Sign and Size (one maker)
   'public/js/features/homes-feature.js': 1, // the Storage Display Box's Display

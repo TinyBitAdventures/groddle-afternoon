@@ -81,7 +81,8 @@ describe('the style profile (tools/builder/style-profile.mjs, assets/content/sty
     // Doon Way Treehouses' 1200 and 1300 blocks (2026-12-07, narrow vine pieces): 250 before.
     // The birthday party room's candles, candlesticks and small cake slices (2026-12-07): 87 before.
     // The eight template halls (their template's decos, the hut and the tree for the room's door; lane hallstreets): 86 and 249 before.
-    assert.deepEqual(world.roles.middleground.decoW, [87, 250, 704]);
+    // integ1209 (v0.100.0): Isalan Interval Quarter's 1200 block with the ten hall streets and rooms together: 87 before.
+    assert.deepEqual(world.roles.middleground.decoW, [86, 250, 704]);
     assert.ok(world.roles.sky.filters.saturation.band[1] < world.roles.middleground.filters.saturation.band[1], 'further back is greyer');
     for (const role of Object.values(world.roles)) {
       assert.equal(role.palette.hue.length, 12);

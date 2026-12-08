@@ -53,7 +53,8 @@ describe('#842: a street\'s Encyclopedia page by its tsid', () => {
     assert.ok(h && built(h), h);
     assert.equal(encyclopediaPage(index, { section: 'streets', tsid: `L${home.slice(1)}` }), h, 'an L tsid is its G street');
     // Almost every street the remake has has a page (the encyclopedia leaves a few out with a reason).
-    const all = Object.keys(STREETS.streets);
+    // The Group Halls' streets and machine rooms (members' places, on since v0.100.0) are not counted.
+    const all = Object.keys(STREETS.streets).filter((t) => STREETS.streets[t].label !== 'A Group Hall' && !/^GHALLROOM\d{5}$/.test(t));
     const missing = all.filter((t) => !encyclopediaPage(index, { section: 'streets', tsid: t }));
     assert.ok(missing.length < all.length * 0.05, `${missing.length} of ${all.length} without a page`);
   });
