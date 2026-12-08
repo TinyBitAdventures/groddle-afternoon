@@ -1267,7 +1267,11 @@ export const tradeFeature = {
     saved.applied = [...saved.applied, id].slice(-APPLIED_KEEP);
     // R3: listed in every write until one holding it lands (the site stamps it by id then).
     stamping = [...stamping, id].slice(-STAMP_MAX);
-    confirmStamps(engine?.save ? engine : stampEngine);
+    // #1086: the write that stamps it goes once the caller has applied it (true means "apply it now"), never
+    // before: a write made here listed the id with the pack as it was, so the site counted the drop (or the
+    // take) and saw the bag still held, one more than it could account for, and clamped a real one.
+    const target = engine?.save ? engine : stampEngine;
+    queueMicrotask(() => confirmStamps(target));
     return true;
   },
 
