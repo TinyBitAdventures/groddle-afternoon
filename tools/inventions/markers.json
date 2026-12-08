@@ -756,6 +756,7 @@
   },
   "public/js/features/musicblocks-feature.js": {
     "invented: * kept by Austin 2026-11-18 (G1001; invention": "collection-count-on-arrival",
+    "ours: * - The GNG gift (desk FUNPICKLE, ours; js/musicblocks.js endgameGiftDue): all 25": "musicblock-gng-gift",
     "remake-own: * leaves the pack stays counted: the remake's own rule (Glitch wanted all five held at": "collection-count-on-arrival"
   },
   "public/js/features/naraka-drinks-feature.js": {
@@ -1438,7 +1439,9 @@
     "ours: * Report #808 (ours): while the avatar is in the air on a floor with": "upper-floor-jump-lead"
   },
   "public/js/musicblocks.js": {
+    "glitch-had-none: * Desk FUNPICKLE (ours: Glitch had no such gift): before the Funpickle was in the": "musicblock-gng-gift",
     "no-source: * uncollected street\" had no source and is gone. Blocks come": "musicblock-street-blocks",
+    "ours: * Desk FUNPICKLE (ours: Glitch had no such gift): before the Funpickle": "musicblock-gng-gift",
     "remake-own: * block waiting on every street: the remake's own \"one unowned block on": "musicblock-street-blocks"
   },
   "public/js/name-colours.js": {

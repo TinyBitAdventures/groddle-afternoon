@@ -314,7 +314,7 @@ import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../lands
 import { payDrop } from './drops-feature.js?v=1c2a4251';
 import { rollDropTable } from '../drop-tables.js?v=1ed0b596';
 import { takeFromHouse } from '../ledger-house.js?v=b34f5c89';
-import { STORAGE_TEXT, storagePickupLock } from '../home-storage.js?v=f1f01e3d';
+import { STORAGE_TEXT, homeHeldCounts, storagePickupLock } from '../home-storage.js?v=f1f01e3d';
 import {
   DOOR_CLASS,
   DOOR_JOB_PHASES,
@@ -12547,6 +12547,14 @@ export const homesFeature = {
       for (const row of Array.isArray(room?.placed) ? room.placed : []) if (row?.classTsid === cls) n += 1;
     }
     return n;
+  },
+
+  /**
+   * #1092: class -> count of everything the home keeps (furniture storage, every cabinet's slots and
+   * the bags in them, display boxes), on every floor, the Tower, the apartment and the treehouse.
+   */
+  homeItemsHeld() {
+    return homeHeldCounts(homeRooms());
   },
 
   /**

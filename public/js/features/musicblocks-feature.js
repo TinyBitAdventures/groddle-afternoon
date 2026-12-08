@@ -21,8 +21,9 @@
  *   one a new player is set down on when leaving the tutorial (newxp-feature's newxpExitStreet;
  *   Glitch's greeting locations were where a new player first arrived after it), and Hechey Track
  *   (the street index default, where a skipped tutorial and a lost exit land).
- * - The GNG gift (desk FUNPICKLE, js/musicblocks.js endgameGiftDue): all 25 series tunes owned
- *   sends Musicblock GNG once, the way giveAward sends it.
+ * - The GNG gift (desk FUNPICKLE, ours; js/musicblocks.js endgameGiftDue): all 25 series tunes
+ *   kept at once, in the pack, its bags or the home (cabinets, bags in them, storage: the homes
+ *   feature's homeItemsHeld, #1092), sends Musicblock GNG to the pack once, the way giveAward sends it.
  *
  * QA: ?autostart=1&fresh=1&resetgame=1&questoffer=off&musicblockdemo=start takes every block out
  * of the pack (the solo kit holds DG-2) so Hechey Track lays one down; &musicblockdemo=gift puts
@@ -131,8 +132,10 @@ export function layStartStreetMusicblock(engine, tsid) {
 
 /** giveAward 372-378: the activity line, then the block into the pack. */
 export function sendEndgameGift(engine) {
-  if (countItem(engine.inv, MUSICBLOCK_ENDGAME_GIFT) > 0) st.gift = true;
-  if (!endgameGiftDue(engine.inv, st.gift)) return false;
+  // #1092: what the home keeps counts too (cabinets, the bags in them, storage).
+  const held = engine.query?.('homeItemsHeld') || null;
+  if (countItem(engine.inv, MUSICBLOCK_ENDGAME_GIFT) > 0 || (Number(held?.[MUSICBLOCK_ENDGAME_GIFT]) || 0) > 0) st.gift = true;
+  if (!endgameGiftDue(engine.inv, st.gift, held)) return false;
   st.gift = true;
   engine.pushActivity?.(MUSICBLOCK_ENDGAME_GIFT_LINE);
   engine.toast?.(MUSICBLOCK_ENDGAME_GIFT_LINE, 6000);

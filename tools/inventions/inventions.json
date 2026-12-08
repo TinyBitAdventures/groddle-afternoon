@@ -5202,6 +5202,31 @@
    ]
   },
   {
+   "id": "musicblock-gng-gift",
+   "title": "Musicblock GNG sent to the pack with a thank-you once all 25 series Musicblocks are kept at once, in the pack, its bags, a cabinet or house storage",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/musicblocks.js",
+     "symbol": "endgameGiftDue"
+    },
+    {
+     "file": "public/js/features/musicblocks-feature.js",
+     "symbol": "sendEndgameGift"
+    },
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "homeHeldCounts"
+    }
+   ],
+   "why": "Glitch had no such gift: its only Musicblock GNG was the beta testers' Special Item award (special_item_that_only_beta_testers_get.js giveAward 372-378). The remake's desk FUNPICKLE sends GNG once (G938 replaced its street drop on 2026-11-17), through giveAward's path (an activity line, then the block into the pack). Report #1092: the 25 counted only in the pack, so a player keeping them in bags in a cabinet never got it.",
+   "ruling": "Austin 2026-12-08 (#1092): count cabinets and house storage too, anywhere the player keeps things; mark it as ours",
+   "rows": [
+    "G938"
+   ]
+  },
+  {
    "id": "street-spirit-hashed-store",
    "title": "A street with no store in map_stores still gets a street spirit store, picked by a hash of its tsid",
    "kind": "behaviour",
