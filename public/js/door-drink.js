@@ -58,6 +58,8 @@ export const DOOR_DRINK_COPY = Object.freeze({
   noDestination: "This portal's destination has yet to be created.",
   // #845 (ours, Austin 2026-11-30): the line after Glitch's own, saying how a first door gets somewhere.
   linkDoors: 'Pour another Door Drink somewhere else to link the doors.',
+  // I273 (ours, Austin 2026-12-07): the line after it for a door poured on a street still being built.
+  unbuiltDoor: 'A door poured on a street still being built never links to another.',
   // potion_base onPourComplete -> buildVerbMessage(1, 'pour', 'poured')
   poured: 'You poured a Door Drink.',
 });
@@ -77,7 +79,8 @@ function normalizeTarget(t) {
 }
 
 /**
- * Saved state: { active, seq, portals: { id: { tsid, x, y, createdAt, deleteAt, target } }, bottleUses, retired }.
+ * Saved state: { active, seq, portals: { id: { tsid, x, y, createdAt, deleteAt, target, locked } }, bottleUses, retired }.
+ * locked (I273): the door stood on a street still being built and is outside the chain.
  * retired (#1053): how many of the save's own doors were cleared when doors became the world's online.
  */
 export function normalizePortalGroup(seed = {}) {
@@ -91,7 +94,8 @@ export function normalizePortalGroup(seed = {}) {
       y: Math.round(num(p.y)),
       createdAt: num(p.createdAt),
       deleteAt: p.deleteAt ? num(p.deleteAt) : 0,
-      target: normalizeTarget(p.target),
+      target: p.locked ? null : normalizeTarget(p.target),
+      ...(p.locked ? { locked: true } : {}),
     };
   }
   const active = portals[s.active] ? s.active : null;
@@ -115,7 +119,9 @@ export function sharedDoor(d) {
   const n = Number(d.id);
   if (!Number.isInteger(n) || n <= 0) return null;
   const t = d.target && typeof d.target === 'object' ? normalizeTarget({ tsid: d.target.street, x: d.target.x, y: d.target.y }) : null;
-  return { id: `s${n}`, x: Math.round(num(d.x)), y: Math.round(num(d.y)), target: t };
+  const door = { id: `s${n}`, x: Math.round(num(d.x)), y: Math.round(num(d.y)), target: d.locked === true ? null : t };
+  if (d.locked === true) door.locked = true;
+  return door;
 }
 
 /**
@@ -188,11 +194,25 @@ export function bumpDropLocation(x, y, signposts = []) {
  * portal's id. The new door targets the previous active door; every other
  * door now targets the new one; doors other than those two are deleted
  * 10 s after they were made.
+ *
+ * I273 (#845): `opts.locked(tsid)` says a street is still being built (Glitch's
+ * jobs_is_street_locked, locations/inc_jobs.js 723-735). A door poured on one
+ * stands but never joins the chain (items/portal.js initPortal 101-107): no
+ * destination, not the active door, no other door leads to it, and nothing
+ * retargets or deletes it. So the next pour links to the last door on a built
+ * street. An older active door on such a street (a save from before) is no
+ * destination either; it goes with the other old doors.
  */
-export function addPortal(group, { tsid, x, y }, now = Date.now()) {
+export function addPortal(group, { tsid, x, y }, now = Date.now(), opts = {}) {
+  const isLocked = typeof opts.locked === 'function' ? opts.locked : () => false;
   group.seq += 1;
   const id = `p${group.seq}`;
-  const oldActive = group.active && group.portals[group.active] ? group.active : null;
+  if (isLocked(tsid)) {
+    group.portals[id] = { tsid, x: Math.round(x), y: Math.round(y), createdAt: now, deleteAt: 0, target: null, locked: true };
+    return id;
+  }
+  const activeDoor = group.active && group.portals[group.active] ? group.active : null;
+  const oldActive = activeDoor && !isLocked(group.portals[activeDoor].tsid) ? activeDoor : null;
   const old = oldActive ? group.portals[oldActive] : null;
   group.portals[id] = {
     tsid,
@@ -204,7 +224,7 @@ export function addPortal(group, { tsid, x, y }, now = Date.now()) {
   };
   group.active = id;
   for (const [pid, p] of Object.entries(group.portals)) {
-    if (pid === id) continue;
+    if (pid === id || p.locked) continue;
     p.target = { tsid, x: Math.round(x), y: Math.round(y) };
     if (pid !== oldActive && !p.deleteAt) p.deleteAt = p.createdAt + DELETE_AFTER_MS;
   }
@@ -230,7 +250,7 @@ export function portalsOn(group, tsid) {
 
 /** portal.js verbs.enter conditions; a first door's refusal carries the line after it (`hint`, #845). */
 export function canEnter(portal) {
-  if (!portal?.target) return { ok: false, msg: DOOR_DRINK_COPY.noDestination, hint: DOOR_DRINK_COPY.linkDoors };
+  if (!portal?.target) return { ok: false, msg: DOOR_DRINK_COPY.noDestination, hint: portal?.locked ? DOOR_DRINK_COPY.unbuiltDoor : DOOR_DRINK_COPY.linkDoors };
   return { ok: true, target: portal.target };
 }
 
