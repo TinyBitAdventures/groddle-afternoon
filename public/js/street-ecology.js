@@ -1174,6 +1174,11 @@ export const STEADY_FLOOR_GROUPS = Object.freeze({
  */
 export const SOIL_FOOTPRINT = 120;
 export const SOIL_STEADY_FLOOR = Object.freeze({ maxSlope: 0.25, ledgeRun: 0, edgeDrop: 12, keep: true });
+/**
+ * #1078: a soil plot's box for the front art check: the weedy mound as drawn, about 80 x 32 of
+ * patch-*.webp's 115 x 32 (the mound is 79 px wide; the rest of the frame is clear).
+ */
+export const SOIL_FRONT_BOX = Object.freeze([80, 32]);
 
 /**
  * #1029 (R2, G727 left): a planned shrine stands on flat ground. The planner put Ounaas Means' shrine
@@ -2025,7 +2030,15 @@ export const FRONT_BOXES = Object.freeze({
   // behind the front fir's trunk (middleplus tree_coniferous_fg_2), the player vanishing there too.
   // Its art as drawn (UNDER_CANOPY_WIDTHS / _HEIGHTS: 58 x 94); found and clicked, so FRONT_FIND_SHARE.
   raceDispenser: [UNDER_CANOPY_WIDTHS.raceDispenser, UNDER_CANOPY_HEIGHTS.raceDispenser],
+  // #1078 (R2): a soil plot too (patches-feature soilPlacementGroups, `soil:<class>`): Pielis Pass's Dark
+  // Patch stood behind a front vine, and 10 of 183 shared plots on 9 streets were 30% or more behind front
+  // art. The box is the weedy mound as drawn (SOIL_FRONT_BOX); a plot is found and clicked, so it moves at
+  // FRONT_FIND_SHARE (SOIL_FRONT_KEYS), and only the covered ones move (reseatHiddenNodes keeps `was`).
+  'soil:patch': SOIL_FRONT_BOX,
+  'soil:patch_dark': SOIL_FRONT_BOX,
 });
+/** #1078: the soil groups FRONT_BOXES holds: moved off the front art after their group, at FRONT_FIND_SHARE. */
+export const SOIL_FRONT_KEYS = Object.freeze(['soil:patch', 'soil:patch_dark']);
 /**
  * G1236: the planned things players click that nothing planned after them may stand on (the planner
  * keeps them clear as it keeps a signpost or a door): Glitch set each by hand, clear of the rocks and
@@ -2115,7 +2128,7 @@ export const FURNITURE_FRONT_KEYS = Object.freeze(['furnitureStone', 'furnitureM
  * layers: it walks out from behind a fill or a sliding layer's deco, and the planner would otherwise
  * put it inside a rock or a tree rather than behind one (GIFBSQJTGME2KRH, tests/piggies-walk-on.test.js).
  */
-export function hiddenBehindFront(spot, key, fronts, bar = FRONT_FIND_KEYS.includes(key) ? FRONT_FIND_SHARE : FRONT_HIDE_SHARE) {
+export function hiddenBehindFront(spot, key, fronts, bar = FRONT_FIND_KEYS.includes(key) || SOIL_FRONT_KEYS.includes(key) ? FRONT_FIND_SHARE : FRONT_HIDE_SHARE) {
   const size = REACH_BOXES[key] || FRONT_BOXES[key];
   if (!size || !fronts?.length) return false;
   const [w, h] = size;
@@ -2548,6 +2561,8 @@ export function planStreetPlacements(
   // R43 (#680): the planned rocks' and nodes' art boxes, where they stand once seated (NODE_ART_BOX).
   const nodeArt = [];
 
+  // #1078: the last soil group (`soil:<class>`, patches-feature), after which covered soil plots move.
+  const lastSoilRequest = (requests || []).reduce((last, r, i) => (String(r?.key || '').startsWith('soil:') ? i : last), -1);
   for (const [requestIndex, request] of (requests || []).entries()) {
     const count = whole(request?.count, 0, 40);
     const clearance = whole(request?.clearance, 40, 600);
@@ -2613,7 +2628,8 @@ export function planStreetPlacements(
     // G1236: a thing with no scenery height keeps off the fixtures players click by its art's box
     // (FRONT_BOXES), so a planned node or a stone never stands on a signpost, a door, a shrine or the vendor.
     // A Salmon swims past them (its spot is only where it starts), as a flyer flies.
-    const art = !(height > 0) && !perching && request.key !== 'resource:npc_salmon' && (FRONT_BOXES[request.key] || FIXTURE_ART_BOXES[request.key]);
+    // #1078: a soil plot's box is for the front art only, so its group is planned as before and only a covered plot moves.
+    const art = !(height > 0) && !perching && request.key !== 'resource:npc_salmon' && !SOIL_FRONT_KEYS.includes(request.key) && (FRONT_BOXES[request.key] || FIXTURE_ART_BOXES[request.key]);
     const fixtureBox = art ? { footprint: art[0], height: art[1] } : null;
     // R43 (#680): a piece of street furniture keeps off every rock and node before it too (the measured
     // nodes' boxes, measuredNodeCovers, and the planned ones' art, nodeArt): Konka Brink's planned
@@ -2641,7 +2657,9 @@ export function planStreetPlacements(
     }
     // #490: what a covered node may move to after the plan (reseatHiddenNodes): a free spot this group takes.
     if (NODE_FRONT_KEYS.includes(request.key)) {
-      const loose = FURNITURE_FRONT_KEYS.includes(request.key);
+      // #1078: a soil plot is never left out (SOIL_STEADY_FLOOR keep) and is found and clicked: with no
+      // clear spot it takes the roomiest crowded one, as furniture does (Doon Way's one Patch, 67% behind a front deco).
+      const loose = FURNITURE_FRONT_KEYS.includes(request.key) || SOIL_FRONT_KEYS.includes(request.key);
       const fit = (c) => !used.has(c.id) && c.item !== false && steadyAt(c) && (c.room || 0) >= footprint
         && !covers.has(c.id) && !(branchFree && onBranch.has(c.id)) && !(maxSlope != null && (c.slope || 0) > maxSlope)
         && (loose || !zoneMiss(c)) && !footAtWalkway(c, footprint, walkways);
@@ -2779,7 +2797,11 @@ export function planStreetPlacements(
     // whatever it plans after them, has them at the same spots. Moved after the whole plan, Lonkari
     // Line's Peat Bog stood where the page's mailbox had been planned clear of its first spot.
     // `reseat: false` (tests only): the plan as it was before #490, to show what reseatHiddenNodes moved.
-    if (reseat && fits.has(request.key)) moved.push(...reseatHiddenNodes({ groups, occupied: reachMoved.length ? [...occupied, ...reachMoved.filter((m) => !isQuoinGroup(m.key))] : occupied, candidates, used, fronts, fits, keys: [request.key] }));
+    // #1078: the soil plots move once the street's last soil group is planned (SOIL_FRONT_KEYS), so the
+    // soil groups after a moved plot (a dead tree's) are planned as before and only covered plots move.
+    const soilKeys = reseat && lastSoilRequest === requestIndex ? SOIL_FRONT_KEYS.filter((k) => fits.has(k)) : [];
+    const reseatKeys = reseat && fits.has(request.key) && !SOIL_FRONT_KEYS.includes(request.key) ? [request.key, ...soilKeys] : soilKeys;
+    if (reseatKeys.length) moved.push(...reseatHiddenNodes({ groups, occupied: reachMoved.length ? [...occupied, ...reachMoved.filter((m) => !isQuoinGroup(m.key))] : occupied, candidates, used, fronts, fits, keys: reseatKeys }));
     // A rock or quoin (NEW_PLAYER_REACH_GROUPS) on a floor only a triple jump lands on (`plainOut`) moves
     // now to the nearest free spot a plain jump reaches, ranked as the loop above ranks (tierOf; a rock
     // also keeps off the spots the later groups would take, laterSpots), then keeping half of every
@@ -3252,6 +3274,8 @@ function reseatHiddenNodes({ groups, occupied, candidates, used, fronts, fits, k
       used.delete(point.id);
       used.add(best.id);
       moved.push({ key, index, from: { x: point.x, y: point.y }, ...(share != null ? { share } : {}) });
+      // #1078 (R57): a soil plot keeps where it stood (`was`), so a plot a player planted there stays there.
+      if (SOIL_FRONT_KEYS.includes(key) && !point.was) point.was = { x: point.x, y: point.y };
       Object.assign(point, { x: best.x, y: best.y, id: best.id, room: best.room || 0 });
       if (best.afloat) point.afloat = true;
       else delete point.afloat;

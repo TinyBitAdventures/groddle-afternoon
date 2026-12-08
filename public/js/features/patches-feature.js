@@ -49,7 +49,7 @@
 
 import { ensureItem } from '../inventory.js?v=a765eb41';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=c4c9b770';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=7acba298';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=92f639e7';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
@@ -79,7 +79,7 @@ import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../t
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=ddaa9618';
 import { effectTokens } from '../notify.js?v=c9d79ec5';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=6866d31e';
+import { plotSignature, replayRng } from '../shared-patches.js?v=304a2778';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 
@@ -142,7 +142,8 @@ export function soilSpawnPlan(counts, placement, opts = {}) {
     points.slice(0, group.count).forEach((point, index) => {
       if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return;
       // A spot at one of several depths (the apartment balcony's, item-bands.js depthZ) keeps it.
-      plan.push({ key: `${classTsid}:${index}`, classTsid, x: point.x, y: point.y, ...(point.depth ? { depth: point.depth } : {}) });
+      // #1078 (R57): a plot moved off the front art carries where it stood (`was`): one planted there stays there.
+      plan.push({ key: `${classTsid}:${index}`, classTsid, x: point.x, y: point.y, ...(point.depth ? { depth: point.depth } : {}), ...(point.was ? { was: { x: point.was.x, y: point.was.y } } : {}) });
     });
   }
   return plan;
@@ -185,6 +186,41 @@ export function followTreeSpot(key, at, treeSpot = null) {
   const x = Math.round(tree.x);
   const y = Math.round(tree.y - 2);
   return at && at.x === x && at.y === y ? at : { x, y };
+}
+
+/** #1078 (R57): the stages a player put there: a Seedling, a grown tree, or the dead tree it left. */
+export const PLANTED_STAGES = Object.freeze(['seedling', 'tree', 'dead']);
+const planted = (plot) => PLANTED_STAGES.includes(plot?.stage);
+
+/**
+ * #1078 (R57: never move what players own): the plan with a planted plot at its saved spot. A plot
+ * moved off the front art carries where it stood (`was`, street-ecology.js reseatHiddenNodes); the
+ * first time a save's street is laid out since (slot.soilFront unset), a plot planted there keeps
+ * that spot in slot.kept, for as long as something grows in it (a cleared or withered plot moves).
+ * Only unplanted plots move. A plot planted after the move is planted at the new spot.
+ */
+export function keepPlantedSpots(slot, plan) {
+  if (!slot || typeof slot !== 'object') return plan;
+  if (slot.soilFront !== 1) {
+    for (const item of plan) {
+      if (!item.was || !planted(normalizePlot(slot.plots?.[item.key]))) continue;
+      slot.kept ||= {};
+      slot.kept[item.key] = { x: item.was.x, y: item.was.y };
+    }
+    slot.soilFront = 1;
+  }
+  if (!slot.kept) return plan;
+  const out = plan.map((item) => {
+    const at = slot.kept[item.key];
+    if (!at) return item;
+    if (!planted(normalizePlot(slot.plots?.[item.key]))) {
+      delete slot.kept[item.key];
+      return item;
+    }
+    return { ...item, x: at.x, y: at.y };
+  });
+  if (!Object.keys(slot.kept).length) delete slot.kept;
+  return out;
 }
 
 /** Reuse saved plots (whatever stage they reached) or create fresh ones. */
@@ -910,7 +946,8 @@ function streetItems(engine) {
   const shared = sharedHandle(engine);
   const treeSpot = (index) => engine.placement?.('trees')?.[index];
   if (shared) {
-    const items = lastPlan.map((item) => ({ ...item, plot: shared.plot(item.key, item.classTsid), shared: true }));
+    // #1078 (R57): a plot planted before it moved off the front art stands where the server keeps it.
+    const items = lastPlan.map((item) => ({ ...item, ...(shared.spot?.(item.key) || {}), plot: shared.plot(item.key, item.classTsid), shared: true }));
     for (const extra of shared.extras() || []) {
       // A dead street tree's plot stands where its tree stands on this page (followTreeSpot).
       if (!items.some((item) => item.key === extra.key)) items.push({ ...extra, ...followTreeSpot(extra.key, extra, treeSpot), adopted: true, shared: true });
@@ -919,7 +956,7 @@ function streetItems(engine) {
   }
   const slot = engine.streetSlot(PATCHES_FEATURE_ID);
   const now = Date.now();
-  let planned = [...lastPlan, ...adoptedPlan(slot, treeSpot)];
+  let planned = [...keepPlantedSpots(slot, lastPlan), ...adoptedPlan(slot, treeSpot)];
   planned = setupDemo(engine, slot, planned);
   const items = prepareStreetPlots(slot, planned, { tsid: engine.streetTsid, hubId: hubIdOf(engine), now });
   // Catch up on time spent away (seedlings, regrowth, tree maturity).
