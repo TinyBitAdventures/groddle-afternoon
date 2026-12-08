@@ -15,7 +15,8 @@
  *   sits above that point, tools/furniture-upgrades/render.py --feet; top, on a
  *   piece things rest on: its visible top over the middle, px from the art's top
  *   edge, tools/furniture-upgrades/tops.mjs; lit, on a two-frame lamp: its lit placed
- *   frame { path, w, h, x, y }, x and y its top-left from the art's top-left, which a room draws in
+ *   frame { path, w, h, x, y[, scale] }, x and y its top-left from the art's top-left (scale: how much
+ *   larger a room draws the art, the Rook Claw Ceiling Lamp's half-size iconic picture), which a room draws in
  *   place of the art while the pack, the shop and the encyclopedia keep the unlit picture). A Door style's row.doorArt is its
  *   art per role ({ up, up_job, down }, cropped alike; row.art is up_job).
  */
@@ -2725,7 +2726,15 @@ export const FURNITURE_UPGRADES = Object.freeze({
      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/661@3x.webp",
      "w": 83,
      "h": 63,
-     "foot": 0
+     "foot": 0,
+     "lit": {
+      "path": "assets/sprites/furniture/upgrades/furniture_ceilinglamp/661-lit@3x.webp",
+      "w": 159,
+      "h": 217,
+      "x": 0,
+      "y": 0,
+      "scale": 1.916
+     }
     }
    },
    "696": {

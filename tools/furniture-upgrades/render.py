@@ -60,7 +60,9 @@ Austin 2026-12-08: placed lamps show lit, as Glitch did). That frame is written 
 lower on the stage than the iconic frame, and the remake draws the unlit art where it stands now) and
 cropped on its 1x grid. art.json's `lit` {w, h, x, y} gives its size and where its top-left sits from
 the unlit art's top-left (1x px), so a room draws it over the same body: the base stays put and the
-glow grows outward. Size, foot, cx, plats and the
+glow grows outward. The Rook Claw Ceiling Lamp's iconic frame draws it at about half its placed size:
+its `lit.scale` (1.92) is how much larger a room draws its unlit art, the body, as Glitch placed it,
+and its offsets are from that scaled art. Size, foot, cx, plats and the
 hit box stay the unlit art's.
 """
 import hashlib, json, os, shutil, subprocess, sys, tempfile
@@ -198,6 +200,35 @@ def body_shift(png1, png2):
     est = (int(round((xb.min() + xb.max() - xa.min() - xa.max()) / 2)), int(yb.max() - ya.max()))
     score, dx, dy = best_shift(a, b, est)
     return dx, dy, score
+
+
+def body_fit_scaled(png1, png2):
+    """For a lamp whose iconic frame draws it smaller than it is placed (the Rook Claw Ceiling Lamp's
+    is about half): the scale k from the iconic body to the placed one, and where the iconic body's
+    top-left lands in the placed render once scaled (render px), with how well the bodies then agree."""
+    import numpy as np
+    from PIL import Image
+    a, b = body_mask(png1), body_mask(png2)
+    ya, xa = np.nonzero(a)
+    yb, xb = np.nonzero(b)
+    wa, ha = xa.max() - xa.min() + 1, ya.max() - ya.min() + 1
+    wb, hb = xb.max() - xb.min() + 1, yb.max() - yb.min() + 1
+    k = (wb / wa + hb / ha) / 2
+    crop = a[ya.min():ya.max() + 1, xa.min():xa.max() + 1]
+    big = np.asarray(Image.fromarray(crop.astype(np.uint8) * 255).resize((round(wa * k), round(ha * k)), Image.NEAREST)) > 127
+    best = None
+    for dy in range(-4, 5):
+        for dx in range(-4, 5):
+            X, Y = int(xb.min()) + dx, int(yb.min()) + dy
+            c = b[Y:Y + big.shape[0], X:X + big.shape[1]]
+            if c.shape != big.shape:
+                continue
+            inter = int((c & big).sum())
+            score = inter / max(1, int(big.sum()) + int(b.sum()) - inter)
+            if best is None or score > best[0]:
+                best = (score, X, Y)
+    score, X, Y = best
+    return k, (int(xa.min()), int(ya.min())), (X, Y), score
 
 
 def lit_box(png, ox, oy):
@@ -365,15 +396,22 @@ def lit_pass(lamps, art, work, b):
                     best = (d, X, Y)
         _, ux, uy = best
         sx, sy, score = body_shift(f1, f2)
-        if score < LIT_MATCH:
+        k = 1
+        if score >= LIT_MATCH:
+            lx, ly = ux + sx, uy + sy
+        else:
             # The Rook Claw Ceiling Lamp (661): its iconic frame is the lamp at about half the size it
-            # is placed at, so no lit frame lies on the unlit body; it keeps the unlit art.
-            print(f'  {key}: the lit body matches the unlit only {score:.2f}: no lit art')
-            art[key].pop('lit', None)
-            if os.path.exists(lit_dst):
-                os.remove(lit_dst)
-            continue
-        lx, ly = ux + sx, uy + sy
+            # is placed at. The room draws it at Glitch's placed size: the unlit art scaled by k (the
+            # piece's body, art.lit.scale) and the lit frame on it, offsets from the scaled art.
+            k, (bx, by), (X, Y), score = body_fit_scaled(f1, f2)
+            if score < LIT_MATCH:
+                print(f'  {key}: the lit body matches the unlit only {score:.2f}: no lit art')
+                art[key].pop('lit', None)
+                if os.path.exists(lit_dst):
+                    os.remove(lit_dst)
+                continue
+            lx, ly = round(X - k * (bx - ux)), round(Y - k * (by - uy))
+            sx, sy = lx - ux, ly - uy
         l, t, r, b2 = lit_box(f2, lx, ly)
         # A border first, so a crop rounded out to the 1x grid past the render's edge stays whole.
         subprocess.run(['magick', f2, '-bordercolor', 'none', '-border', str(ZOOM), '-crop',
@@ -385,8 +423,9 @@ def lit_pass(lamps, art, work, b):
         assert edge <= 8, f"{key}: its light reaches the render edge ({edge})"
         subprocess.run(['cwebp', '-quiet', '-metadata', 'none', '-q', '88', '-m', '4', '-sharp_yuv',
                         '-alpha_q', '100', '-alpha_filter', 'best', tmp, '-o', lit_dst], check=True)
-        art[key]['lit'] = {'w': (r - l) // ZOOM, 'h': (b2 - t) // ZOOM, 'x': (l - lx) // ZOOM, 'y': (t - ly) // ZOOM}
-        print(f'  {key}: lit body {sx},{sy} render px from the unlit (match {score:.2f})')
+        art[key]['lit'] = {'w': (r - l) // ZOOM, 'h': (b2 - t) // ZOOM, 'x': (l - lx) // ZOOM, 'y': (t - ly) // ZOOM,
+                           **({'scale': round(k, 3)} if k != 1 else {})}
+        print(f'  {key}: lit body {sx},{sy} render px from the unlit (scale {k:.3f}, match {score:.2f})')
     shutil.rmtree(src_dir, ignore_errors=True)
     shutil.rmtree(out_dir, ignore_errors=True)
 
