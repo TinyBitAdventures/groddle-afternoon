@@ -11013,6 +11013,21 @@
    "rows": []
   },
   {
+   "id": "door-knock-limit",
+   "title": "Two knocks at someone's door, then an hour before you can knock there again",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "msg:home_refused (why knocks, shown as sent)"
+    }
+   ],
+   "why": "A new player knocked again and again at another player's house door. Glitch had no limit: houses_auth_request refused a knock only while one was waiting (inc_houses.js 126-128, \"request already sent?\"), and houses_auth_req dropped the request on a no or the 20 s timeout (164), so a visitor could knock again at once. Ours: the realtime server (groddle-afternoon-server homes.go knockResting, knockCounted) lets 2 knocks from one visitor reach one owner (house, apartment and treehouse doors together), then refuses more for an hour from the last with \"You've knocked twice. Try again later.\"; a yes from the owner clears the count, and keys or a let-in still open the door. Held in memory beside the knocks (a restart forgets it).",
+   "ruling": "Austin 2026-12-08: \"Can we add a limit on door knocks. Maybe 2 knocks then a message to ask them to try again later (like a hour cooldown?)\"",
+   "rows": []
+  },
+  {
    "id": "arrival-line-follows-clock",
    "title": "The Activity line a load leaves follows the Groddle clock and the place: \"A new morning|afternoon|evening|night begins in|on <place>\"",
    "kind": "content",
