@@ -37,7 +37,7 @@ export const SLOTS = [
   { slot: 'group', alt: 'The Groups window with a new group\'s card: its bank, hopper, crest and ID card buttons in a row.', sources: [{ walk2: '09-group-card-extras', crop: [340, 432, 630, 295] }, { walk2: '08-group-made' }, { walk2: '07-make-group-filled' }] },
   { slot: 'lot', alt: 'A roped hall lot in Groddle Forest. The Group Location Marker sign offers Talk to.', sources: [{ walk2: '17-lot-verb-menu' }, { walk: '17-lot-verb-menu' }] },
   { slot: 'claim', alt: 'The claim window: Build a Group-owned Location, the currants it needs, which group it is for, and Claim this project.', sources: [{ walk2: '18-claim-window' }, { walk: '18-claim-window' }] },
-  { slot: 'work', alt: 'The first phase\'s rows: items to give, and tool work that needs a skill.', sources: [{ walk2: '25-worker-bubble-seen-by-member' }, { walk2: '23-work-rows-open' }, { walk: '23-work-rows-open' }] },
+  { slot: 'work', alt: 'The first phase\'s window: who claimed it and the time left, items to give, and tool work that needs a skill.', sources: [{ walk2: '23-work-rows-open' }, { walk: '23-work-rows-open' }] },
   { slot: 'phase1-done', alt: 'The first phase is done: Build a Group-owned Location, phase 1 of 2, with each helper\'s share of the work.', sources: [{ walk2: '28-phase-one-done-b' }, { walk: '28-phase-one-done-b' }] },
   { slot: 'phase2', alt: 'The second phase\'s window: cooked dishes to give and kitchen-tool work.', sources: [{ walk2: '30-phase-two-waiting' }, { walk: '30-phase-two-waiting' }] },
   { slot: 'party', alt: 'The moment a hall is finished: the party on the lot and the members\' card to go in.', sources: [{ walk2: '33-finished-a' }, { walk2: '32-finished-b' }] },

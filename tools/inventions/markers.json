@@ -712,8 +712,8 @@
     "invented: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of": "roof-hatch",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "invented: // #1044 (ours, inventions day-night-skies): the balcony's sky follows the": "day-night-skies",
-    "invented: Glitch's element_base canDrop refused them; inventions": "sdb-elements",
     "invented: // #1081 (ours, inventions house-roof-walk): a one-floor house's roof": "house-roof-walk",
+    "invented: Glitch's element_base canDrop refused them; inventions": "sdb-elements",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
@@ -735,8 +735,8 @@
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
-    "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never": "group-hall-interior-art",
+    "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
@@ -2744,6 +2744,18 @@
   },
   "tools/garden-art/build.mjs": {
     "stand-in: the drawn plot dishes and wooden bed (G316 stand-ins) and the root-frame": "drawn-garden-plots"
+  },
+  "tools/group-halls-page/build-data.mjs": {
+    "invented: Map(JSON.parse(readFileSync(join(root, 'tools', 'inventions', 'inventions.json'), 'utf8')).entries.map((e)": "group-halls-page",
+    "invented: Speck's (with its source) and what is ours (its inventions entry).": "group-halls-page",
+    "invented: return { label, invention: id": "group-halls-page",
+    "invented: throw new Error(`step ${s.id}: no inventions entry": "group-halls-page",
+    "ours: * Speck's own placeholders beside ours (js/group-hall-lot.js,": "group-halls-page",
+    "ours: is Tiny Speck's (with its source) and what is ours (its inventions entry).": "group-halls-page"
+  },
+  "tools/group-halls-page/pictures.mjs": {
+    "no-source: * shot it came from. A slot with no source left is a marked placeholder on the page until": "group-halls-page",
+    "no-source: console.log(`${slot.slot}: no source yet": "group-halls-page"
   },
   "tools/home-night/build.mjs": {
     "ours: * Homes at night (ours, behind the homenight flag): the light sources": "homes-at-night",

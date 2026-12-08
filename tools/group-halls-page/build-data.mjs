@@ -13,7 +13,7 @@
  * - upgrades: the Community Garden and the Mining Area (js/group-hall-upgrades.js HALL_UPGRADES);
  * - facts: the small figures (groups a player may join, the open house's hour, the shop's boxes...);
  * - steps: for each step, what is Glitch's and what is new in Groddle. "New" rows name their entry in
- *   tools/inventions/inventions.json (the build fails on an id the register lacks);
+ *   the R16 register (the build fails on an id the register lacks);
  * - pictures: each picture slot (tools/group-halls-page/pictures.mjs SLOTS) with the files
  *   pictures.mjs made in public/group-halls/img/, or a placeholder that says which shot it waits for.
  *
@@ -70,12 +70,21 @@ export const STEPS = [
   },
   {
     id: 'phase1',
-    glitch: [['What each lot\'s first phase asks for: items and tool work with a skill', 'quests/job_group_*.js']],
-    ours: [['Three build stages on the lot, and the hall\'s own thought icon', 'hall-build-stages']],
+    glitch: [
+      ['What each lot\'s first phase asks for: items and tool work with a skill', 'quests/job_group_*.js'],
+      ['Hire a hand for tool work you have no skill for, at its base cost in currants', 'job requirements\' base_cost'],
+    ],
+    ours: [
+      ['Three build stages on the lot, and the hall\'s own thought icon', 'hall-build-stages'],
+      ['Everything given comes back by mail if the clock runs out', 'group-hall-clock-refund'],
+    ],
   },
   {
     id: 'phase2',
-    glitch: [['The second phase, its wait and what it asks for', 'quests/job_*.js']],
+    glitch: [
+      ['The second phase, its wait and what it asks for', 'quests/job_*.js'],
+      ['Hire a hand for tool work you have no skill for, at its base cost in currants', 'job requirements\' base_cost'],
+    ],
     ours: [],
   },
   {
@@ -124,6 +133,7 @@ export const STEPS = [
       ['The group bank', 'group-hall-bank'],
       ['The crest and ID card', 'group-crest'],
       ['A shrine to the group\'s own Giant, with group favor and perks', 'hall-shrine'],
+      ['A hall with no members stands 7 days, then its lot opens again', 'group-hall-no-members'],
     ],
   },
 ];

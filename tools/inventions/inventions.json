@@ -12908,6 +12908,56 @@
    "noCompare": "Glitch had no night indoors, so there is no original to show beside it; the night glass is the window's own art with its glass filled.",
    "ruling": "Austin 2026-12-08: \"I don't think Glitch had night however I think this makes a lot of sense to build. Let's build it under a feature flag to activate in a future release.\" Built behind the homenight flag (localStorage groddle.homeNight, solo ?homenight=1), off for players until a release turns it on.",
    "rows": []
+  },
+  {
+   "id": "group-hall-clock-refund",
+   "title": "Group halls: when the first phase's clock runs out, the lot resets and everyone who gave gets their things and currants back by mail, the claim's currants included",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-08, the v0.100.0 hall rulings (built by lane hallrules)",
+   "where": [
+    {
+     "file": "public/js/street-jobs-mp.js"
+    }
+   ],
+   "why": "In Glitch a hall claim that ran out of time lost everything put in. Groddle mails it back so a group that tries a lot and fails is not punished twice.",
+   "rows": []
+  },
+  {
+   "id": "group-hall-no-members",
+   "title": "Group halls: a hall whose group has no members stands for 7 days with a no members sign, then its lot opens for a new claim and what was inside goes to the last member by mail",
+   "kind": "behaviour",
+   "status": "kept",
+   "ruling": "Austin 2026-12-08, the v0.100.0 hall rulings (built by lane hallrules)",
+   "where": [
+    {
+     "file": "public/js/groups.js"
+    }
+   ],
+   "why": "Glitch had no rule for a hall whose group emptied; with only ten lots, an empty group would hold one for good.",
+   "rows": []
+  },
+  {
+   "id": "group-halls-page",
+   "title": "The Group Halls page (/group-halls/): the hall flow step by step, each step's parts marked From Glitch or New in Groddle from the register, its pictures from the hall walkthroughs and the solo hall demo",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "tools/group-halls-page/build-data.mjs",
+     "symbol": "STEPS"
+    },
+    {
+     "file": "tools/group-halls-page/to-minn.mjs",
+     "symbol": "BANDS"
+    },
+    {
+     "file": "tools/group-halls-page/pictures.mjs",
+     "symbol": "SLOTS"
+    }
+   ],
+   "why": "Glitch never had a page like it. Its words and layout are ours; the hall data, the claim window's words and the placeholder buildings it shows are Tiny Speck's, and each step says which.",
+   "rows": []
   }
  ]
 }
