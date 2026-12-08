@@ -27,7 +27,7 @@ describe('#4 the group card\'s hall strip', () => {
 });
 
 describe('#9 and #6 the lot while a group builds its hall', async () => {
-  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=a89c5802');
+  const { HALL_LAST_CALL_MS, lotClaimView } = await import('../public/js/street-jobs-mp.js?v=a8fd4cf5');
   const base = { kind: 'progress', main: ['6.3%', 'of phase 1'], alt: 'Project available', percent: 0.063, clickable: true, featured: false, key: 'x' };
   const hall = (until) => ({ claimed: true, owned: false, until, group: { id: 5, name: 'Walk Club' } });
   it('names the group and the whole build\'s share in the bubble', () => {
@@ -48,5 +48,34 @@ describe('#9 and #6 the lot while a group builds its hall', async () => {
   it('the lot\'s sign names the group while it builds', () => {
     const feature = src('js/features/street-jobs-feature.js');
     assert.match(feature, /HALL_TEXT\.buildingName\(hall\.group\.name\)/);
+  });
+});
+
+describe('#5 the claim window: what you get, the clock, phase 2 and the skills', async () => {
+  const { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills, mergeHalls } = await import('../public/js/street-jobs-mp.js?v=a8fd4cf5');
+  const { normalizeStreetJobState, phaseRequirements } = await import('../public/js/street-jobs.js?v=e1a110d6');
+  const catalog = JSON.parse(src('assets/content/street-jobs.json'));
+  mergeHalls(catalog);
+  const state = normalizeStreetJobState({ initialized: true });
+  const phases = catalog.jobs['694'].phases.length;
+  it('lists each tool-work skill once, with its tools and phase (Addingfoot Trip asks Mining IV in phase 1)', () => {
+    const needs = hallWorkSkills((i) => phaseRequirements(state, catalog, '694', i), phases);
+    const mining = needs.find((n) => n.skill === 'mining_4');
+    assert.ok(mining, needs.map((n) => n.skill).join(', '));
+    assert.equal(mining.phase, 1);
+    assert.ok(mining.tools.length >= 1);
+    assert.equal(new Set(needs.map((n) => n.skill)).size, needs.length, 'once each');
+    assert.ok(needs.some((n) => n.phase === 2), 'phase 2 kitchen tools too');
+  });
+  it('says what phase 2 asks before the claim, and that only phase 1 has a clock', () => {
+    const asks = hallPhaseAsks(phaseRequirements(state, catalog, '694', 1));
+    assert.ok(asks.items.length >= 5 && asks.tools.length >= 5, JSON.stringify(asks));
+    assert.match(HALL_CLAIM_TEXT.clock(180, 2), /^Phase 1 must be finished within 3 hours of the claim, or everything put in is lost\. The phases after it have no clock\.$/);
+    assert.match(HALL_CLAIM_TEXT.get, /Community Machine Room/);
+  });
+  it('the window drops the street projects\' amounts note for a hall', () => {
+    const feature = src('js/features/street-jobs-feature.js');
+    assert.match(feature, /else if \(unclaimed\) statusLine\.textContent = job\.kind === 'hall' \? '' : MP_TEXT\.note;/);
+    assert.match(feature, /HALL_CLAIM_TEXT\.nobody\(chosen\?\.name/);
   });
 });

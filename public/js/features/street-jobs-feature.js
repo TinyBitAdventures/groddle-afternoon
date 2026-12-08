@@ -131,6 +131,7 @@ import { openWorld } from '../open-roads.js?v=d2548a37';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=ae71135a';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
+  HALL_CLAIM_TEXT,
   HALL_TEXT,
   MP_TEXT,
   applyWorld,
@@ -140,6 +141,8 @@ import {
   hallClock,
   hallRefusalText,
   isSharedJob,
+  hallPhaseAsks,
+  hallWorkSkills,
   lotClaimView,
   mergeHalls,
   listsFrom,
@@ -155,9 +158,9 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=a89c5802';
+} from '../street-jobs-mp.js?v=a8fd4cf5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
-import { createMinnAccount } from '../minn-account.js?v=d71db200';
+import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=294f679c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
@@ -1987,6 +1990,9 @@ const PANEL_CSS = `
 .sj-map-card .sj-map-mine:hover,.sj-map-card .sj-map-mine:focus-visible{background:var(--c-cream-96c)}
 .sj-hall{margin:var(--sp-1) 0 var(--sp-4);padding:.45rem var(--sp-5);border-radius:var(--radius-md);background:color-mix(in srgb, var(--surface-bright) 86%, transparent);border:1px solid var(--border);font-size:var(--fs-md);color:var(--c-sand-39)}
 .sj-hall p{margin:var(--sp-1) 0}
+.sj-hall-skills{margin:0 0 var(--sp-2);padding-left:1.1rem;font-size:var(--fs-sm)}
+.sj-hall-skills li.is-missing{color:var(--c-umber-45);font-weight:700}
+.sj-hall-skills li.is-missing::before{content:"✕ "}
 .sj-hall .sj-hall-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;margin-top:var(--sp-3)}
 .sj-hall :is(select,.combo-input){font:inherit;font-size:var(--fs-md);padding:.2rem .3rem;border-radius:var(--radius-sm);border:1px solid var(--c-sand-83);max-width:100%}
 .sj-hall .combo{width:calc(var(--combo-longest,12) * .6em + 2.6rem);max-width:100%}
@@ -2413,7 +2419,9 @@ function renderPanel(engine) {
   }
   if (job.kind === 'hall' && status.status === 'done') statusLine.textContent = `${HALL_TEXT.owned(hall?.group?.name || 'A group')} ${hallStreetOpen(jobId) ? HALL_TEXT.openStreet : HALL_TEXT.noStreet}`;
   else if (unbegun) statusLine.textContent = HALL_UPGRADE_TEXT.locked;
-  else if (unclaimed) statusLine.textContent = MP_TEXT.note;
+  else if (unclaimed) statusLine.textContent = job.kind === 'hall' ? '' : MP_TEXT.note;
+  // hallux: a hall's status line is not the street projects' developer note on amounts.
+  if (job.kind === 'hall' && statusLine.textContent.startsWith(MP_TEXT.note)) statusLine.textContent = statusLine.textContent.slice(MP_TEXT.note.length).trim();
   if (job.kind === 'restore' && (status.status === 'active' || status.status === 'open')) {
     const reward = Math.round((def.rewards?.xp || 0) * (Number(job.rewardMultiplier) || 1));
     statusLine.textContent = `${external.get(jobId)?.note || ''} Original amounts${jobDivisor(job) === 1 ? '' : ` / ${jobDivisor(job)}`}.${reward ? ` Finishing it pays up to ${reward.toLocaleString()} iMG.` : ''}${work ? ` Working: ${work.units} units so far.` : ''}`.trim();
@@ -2520,6 +2528,14 @@ function renderHall(engine, box, jobId, job, hall, status) {
     return;
   }
   if (note) box.append(el('p', { class: 'sj-note', role: 'alert', dataset: { sjHallNote: 'refused' } }, note.text));
+  // hallux: what a claim gets, its clock (phase 1 only), and phase 2's cooking, before anyone pays.
+  const phases = job.phases?.length || 1;
+  box.append(el('p', { dataset: { sjHallGet: '' } }, HALL_CLAIM_TEXT.get));
+  box.append(el('p', { dataset: { sjHallClockRule: '' } }, HALL_CLAIM_TEXT.clock(minutes, phases)));
+  if (phases > 1) {
+    const asks = hallPhaseAsks(phaseRequirements(state, catalog, jobId, 1));
+    if (asks.items.length) box.append(el('p', { dataset: { sjHallPhase2: '' } }, HALL_CLAIM_TEXT.phase2(asks.items.map((c) => itemLabel(c)).join(', '), asks.tools.map((c) => itemLabel(c)).join(', '))));
+  }
   box.append(el('p', {}, `${HALL_TEXT.need} ${claim.toLocaleString()} currants.`));
   const groups = hallGroups.list;
   if (!groups) {
@@ -2530,6 +2546,21 @@ function renderHall(engine, box, jobId, job, hall, status) {
   if (!groups.length) {
     box.append(el('p', {}, HALL_TEXT.noGroup));
     return;
+  }
+  if (!groups.some((g) => g.id === hallGroups.chosen)) hallGroups.chosen = groups[0].id;
+  // hallux #5: the skills the tool work needs, marked where nobody in the chosen group who is online knows it.
+  const needs = hallWorkSkills((i) => phaseRequirements(state, catalog, jobId, i), phases);
+  if (needs.length) {
+    const chosen = groups.find((g) => g.id === hallGroups.chosen);
+    const known = hallSkills.get(hallGroups.chosen);
+    if (!known) loadHallSkills(engine, hallGroups.chosen);
+    const ul = el('ul', { class: 'sj-hall-skills', dataset: { sjHallSkills: String(hallGroups.chosen) } });
+    for (const n of needs) {
+      const has = known ? known.skills.includes(n.skill) || (engine.learnedSkills || []).includes(n.skill) : null;
+      const why = has == null ? HALL_CLAIM_TEXT.checking : has ? HALL_CLAIM_TEXT.someone : HALL_CLAIM_TEXT.nobody(chosen?.name || 'your group');
+      ul.append(el('li', { class: has === false ? 'is-missing' : '', dataset: { sjHallSkill: n.skill, sjHallSkillKnown: has == null ? '' : String(has) } }, `${skillLabel(n.skill)} (${n.tools.map((c) => itemLabel(c)).join(' or ')}, phase ${n.phase}): ${why}`));
+    }
+    box.append(el('p', {}, HALL_CLAIM_TEXT.skills), ul);
   }
   const rowEl = el('div', { class: 'sj-hall-row' });
   if (hallConfirm === jobId) {
@@ -2555,6 +2586,7 @@ function renderHall(engine, box, jobId, job, hall, status) {
     if (!groups.some((g) => g.id === hallGroups.chosen)) hallGroups.chosen = groups[0].id;
     pick.addEventListener('change', () => {
       hallGroups.chosen = Number(pick.value) || 0;
+      renderPanel(engine);
     });
     const b = el('button', { type: 'button', class: 'primary', dataset: { sjAct: 'claim' } }, HALL_TEXT.claim);
     b.disabled = (engine.pc.currants || 0) < claim || Boolean(mp?.claiming);
@@ -2566,6 +2598,23 @@ function renderHall(engine, box, jobId, job, hall, status) {
     rowEl.append(el('span', {}, HALL_TEXT.pickGroup), pick, b);
   }
   box.append(rowEl);
+}
+
+/** hallux #5: the skills each group's online members know (Groups::skills), by group id, kept a minute. */
+const hallSkills = new Map();
+const hallSkillsAsked = new Map();
+function loadHallSkills(engine, gid) {
+  if (!gid || Date.now() - (hallSkillsAsked.get(gid) || 0) < 60000) return;
+  hallSkillsAsked.set(gid, Date.now());
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  const account = createMinnAccount({ baseUri: document.baseURI, nonce: boot.nonce || '' });
+  account.groupSkills(gid)
+    .then((a) => {
+      hallSkills.set(gid, { skills: Array.isArray(a?.skills) ? a.skills.map(String) : [], online: Number(a?.online) || 1 });
+      setTimeout(() => hallSkills.delete(gid), 60000);
+    })
+    .catch(() => {})
+    .finally(() => renderPanel(engine));
 }
 
 /** The groups a claim may name: the caller's own (groddle/v1/groups, Groups::answer). */

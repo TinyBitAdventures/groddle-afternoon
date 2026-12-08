@@ -34,9 +34,9 @@ import {
   tabOrder,
   writeMemory,
 } from '../public/js/groups.js?v=294f679c';
-import { createMinnAccount } from '../public/js/minn-account.js?v=d71db200';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=fbf80bf1';
-import { FEATURES } from '../public/js/features/index.js?v=27a4d107';
+import { createMinnAccount } from '../public/js/minn-account.js?v=44668dfa';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=934d844f';
+import { FEATURES } from '../public/js/features/index.js?v=b99c8d58';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -637,7 +637,7 @@ describe('groups across the repos', () => {
     assert.ok(manifest.tables.groddle_group_invites.includes('PRIMARY KEY  (group_id,user_id)'));
     const php = readFileSync(sitePath('src/Groups.php'), 'utf8');
     for (const route of ["'/groddle/v1/groups'", "'/groddle/v1/groups/search'", "'/groddle/v1/groups/{id:\\d+}'", "'/groddle/v1/groups/{id:\\d+}/members'", "'/groddle/v1/groups/{id:\\d+}/invites'"]) assert.ok(php.includes(route), route);
-    assert.equal((php.match(/Access::SignedIn/g) || []).length, 11, 'every route is signed-in only (setMember, hallsocial1203, the eleventh)');
+    assert.equal((php.match(/Access::SignedIn/g) || []).length, 12, 'every route is signed-in only (setMember, hallsocial1203, the eleventh; hallux skills, the twelfth)');
     assert.match(php, /#\[Route\(Method::Put, '\/groddle\/v1\/groups\/chats'/, 'the chats a character keeps open (Austin 2026-12-02)');
     assert.match(php, /->post\('group_invite', \['player' => \$who, 'group' => \$gid/, 'an invitation is told to the realtime server');
     assert.match(php, /#\[Route\(Method::Put, '\/groddle\/v1\/groups\/\{id:\\d\+\}'/, '#698: the administrator\'s edit');

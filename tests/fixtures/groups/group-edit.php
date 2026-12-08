@@ -208,6 +208,27 @@ try {
     $db->execute("UPDATE {$members} SET role = 'officer' WHERE group_id = ? AND user_id = ?", [$four, DI]);
     $db->execute("DELETE FROM {$members} WHERE group_id = ? AND user_id = ?", [$four, CY]);
     $out['heir']['readTime'] = array_map(static fn (array $m): array => [$m['id'], $m['role']], Groups::membersOf($db, $four));
+
+    // == hallux: the hall claim window's skills: who in the group is online and what they know ==
+    $five = $group('Skill Club', 'public', ADA, [BEA, DI]);
+    $save = static function (int $id, array $learned) use ($db, $at, $now): void {
+        $state = json_encode(['systems' => ['skills' => ['learned' => $learned]]]);
+        $db->execute('INSERT INTO ' . $db->table('groddle_mp_saves') . ' (user_id, data, version, updated_at) VALUES (?, ?, 1, ?) ON DUPLICATE KEY UPDATE data = VALUES(data)', [$id, json_encode(['entries' => ['playerState' => $state]]), $at($now)]);
+    };
+    $save(ADA, ['botany_1']);
+    $save(BEA, ['mining_1', 'mining_2']);
+    $save(DI, ['refining_1']);
+    $skills = static function (int $as, int $gid, Fake $server) use ($db, $site, $caps, $request, $answer): array {
+        $r = $request(Method::Get, "/groddle/v1/groups/{$gid}/skills");
+        $g = new Groups(new Seams($db, $site, $r, Reader::forUser($as, $caps, '', 'token-' . $as), $server->http()));
+        return $answer(static fn (): Response => $g->skills($r, (string) $gid));
+    };
+    $online = new Fake(['*' => ['players' => [['id' => BEA, 'name' => 'Zz Bea', 'street' => ''], ['id' => CY, 'name' => 'Zz Cy', 'street' => '']]]]);
+    $out['skills'] = [
+        'ada' => $skills(ADA, $five, $online)['body'] ?? null,
+        'offline' => $skills(ADA, $five, new Fake([]))['body'] ?? null,
+        'outsider' => $skills(CY, $five, $online)['status'],
+    ];
 } finally {
     $root->query("DROP DATABASE IF EXISTS `{$name}`");
 }

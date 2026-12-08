@@ -126,6 +126,51 @@ export const HALL_TEXT = Object.freeze({
   minutesLeft: (m) => `${m} minute${m === 1 ? '' : 's'} left!`,
 });
 
+/**
+ * hallux (the claim window, findings #5 and the phase 2 warning): what a claim gets, its clock, what
+ * phase 2 asks, and the skills the tool work needs, each marked when nobody in the group who is online
+ * knows it. Ours.
+ */
+export const HALL_CLAIM_TEXT = Object.freeze({
+  get: "What you get: your group's own hall street, with a Community Machine Room (machines there make 5% more) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
+  clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim, or everything put in is lost.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
+  phase2: (items, tools) => `Phase 2 asks for cooked food (${items})${tools ? ` and work with kitchen tools (${tools})` : ''}, so line up your cooks.`,
+  skills: 'The tool work needs these skills:',
+  checking: 'checking who is online...',
+  someone: 'someone online knows it',
+  nobody: (group) => `nobody in ${group} who is online knows it`,
+});
+
+/**
+ * Every skill a hall's tool work needs, once each, in phase order: [{ skill, phase (1-based), tools }].
+ * `reqsOf(i)` is phase i's requirements (street-jobs.js phaseRequirements).
+ */
+export function hallWorkSkills(reqsOf, phases) {
+  const out = [];
+  for (let i = 0; i < phases; i++) {
+    for (const r of reqsOf(i) || []) {
+      if (r.type !== 'work' || !r.skill) continue;
+      const tools = r.classIds?.length ? r.classIds : [r.classId].filter(Boolean);
+      const had = out.find((o) => o.skill === r.skill);
+      if (had) {
+        for (const t of tools) if (!had.tools.includes(t)) had.tools.push(t);
+      } else out.push({ skill: r.skill, phase: i + 1, tools: [...tools] });
+    }
+  }
+  return out;
+}
+
+/** The items and tools a hall's phase asks for ({ items, tools } of class ids, once each). */
+export function hallPhaseAsks(reqs) {
+  const items = [];
+  const tools = [];
+  for (const r of reqs || []) {
+    if (r.type === 'item' && r.classId && !items.includes(r.classId)) items.push(r.classId);
+    if (r.type === 'work') for (const t of r.classIds?.length ? r.classIds.slice(0, 1) : [r.classId].filter(Boolean)) if (!tools.includes(t)) tools.push(t);
+  }
+  return { items, tools };
+}
+
 /** hallux #6: the lot shows the claim's clock in its last 30 minutes (ms). */
 export const HALL_LAST_CALL_MS = 30 * 60 * 1000;
 

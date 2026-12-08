@@ -146,4 +146,10 @@ describe('#698: editing a group on a throwaway database (Groups::edit)', { skip:
     assert.deepEqual(r.heir.leave2, { promoted: { id: 921, name: 'Zz Bea' }, roles: [[921, 'admin']] });
     assert.deepEqual(r.heir.readTime, [[923, 'admin'], [921, 'member']], 'an older group without one shows its officer as administrator');
   });
+
+  it('the hall claim window learns which skills the group\'s online members know (hallux #5)', () => {
+    assert.deepEqual(r.skills.ada, { live: true, online: 2, skills: ['botany_1', 'mining_1', 'mining_2'] }, 'Ada and Bea are on; Di is not; Cy is not in it');
+    assert.deepEqual(r.skills.offline, { live: false, online: 1, skills: ['botany_1'] }, 'no server: only the caller');
+    assert.equal(r.skills.outsider, 404);
+  });
 });
