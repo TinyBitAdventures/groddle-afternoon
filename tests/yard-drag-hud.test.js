@@ -249,7 +249,9 @@ describe('review 2026-11-27 leftover 2: what pops up by itself mid-drag leaves t
     }
     await t.shot('popup-quest-card-mid-drag-1352x802.png');
     assert.equal(await cardUp(), true, 'the New Quest card popped up mid-drag');
-    assert.equal(got.under, 'quest-dialogue', 'the card is under the pointer');
+    // hallux #10: the rock's card box lets the pointer through to the street round its card (Glitch's
+    // dialogs were windows, not modal), so the point is under the card's box or the street itself.
+    assert.ok(['quest-dialogue', 'game-root'].includes(got.under), `the card's box or the street under the pointer: ${got.under}`);
     assert.equal(await step(page, 'drag'), true, 'the drag goes on');
     assert.equal(got.over, 'home-place:ok', 'the room still takes it under the card');
     got = await step(page, 'drop', at);
