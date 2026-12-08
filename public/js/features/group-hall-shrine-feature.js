@@ -28,14 +28,14 @@
 import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=b273caf4';
 import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=4c415636';
 import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=3dd06a5e';
-import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=62effa88';
-import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=4abefeba';
+import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=0db57266';
+import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=2b09fa25';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
+import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
 
 export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
 

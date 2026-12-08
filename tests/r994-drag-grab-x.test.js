@@ -12,8 +12,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { grabbedPoint, moveGrabOffset } from '../public/js/features/homes-feature.js?v=e2a35da4';
-import { createHomeDecorState, snapPlacement } from '../public/js/home-decor.js?v=9c8aa9e0';
+import { grabbedPoint, moveGrabOffset } from '../public/js/features/homes-feature.js?v=ab645ba3';
+import { createHomeDecorState, snapPlacement } from '../public/js/home-decor.js?v=3a5f6d3a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const X0 = 300; // the room's world x

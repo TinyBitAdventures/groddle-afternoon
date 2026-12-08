@@ -18,7 +18,7 @@
  */
 
 import { ensureQuestOfferState } from '../quest-offers.js?v=e171cecb';
-import { nodeId } from '../street-objects.js?v=18394d55';
+import { nodeId } from '../street-objects.js?v=583d429b';
 import { PEAT_ANSWER_GRACE_MS, PEAT_EVENT, PEAT_QUEST, PEAT_TEXT, fullBogNear, peatHelperRow, peatHelperRun } from '../peat-quest.js?v=654cdb1b';
 import { getBuffCatalog } from '../content-catalogs.js?v=ae71135a';
 import { BUFF_ICONS } from '../buff-triggers.js?v=e3eaf5d1';

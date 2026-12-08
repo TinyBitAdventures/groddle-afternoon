@@ -15,7 +15,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState } from '../public/js/quests.js?v=56ede532';
 import { acceptOffer, routeQuestEvent, gardenPlotEvents } from '../public/js/quest-offers.js?v=e171cecb';
 import { createGarden, listPlotKeys } from '../public/js/garden.js?v=a7f8d8b8';
-import { runVerb } from '../public/content.js?v=530fc3a7';
+import { runVerb } from '../public/content.js?v=81c5086a';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const PUB = join(here, '../public');
