@@ -123,13 +123,21 @@
 import { REPORT_EXTENSIONS_MAX, REPORT_FILTER_MIN, REPORT_MAX, REPORT_TABS, REPORT_TEXT as T, STATUS_WORDS, canEditFirst, inTab, matchesReport, messagePictures, numberedLine, pictureRefused, pictureSrc, readByTeamAt, readByTeamWords, refusalWords, reportNumber, showsReplied, sortReports, tabCounts, tabLabel, unreadCount, whenWords, appendReports } from '../reports.js?v=b405ffe7';
 import { createReactionUI } from './reaction-strip.js?v=4653a6c3';
 import { parseReportReactionKey, reactorOf, reportReactionKey, reportReactions } from '../report-reactions.js?v=4aeb3c54';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=e550d6e6';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, filesOf, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=7bb96752';
 import { focusBack } from './focus-return.js?v=da190597';
 import { appendLinkedText, bindChatLinks } from '../chat-links.js?v=edeb8d65';
-import { lightboxLink } from './picture-lightbox.js?v=45cab02e';
-import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=a045e157';
+import { lightboxLink } from './picture-lightbox.js?v=a00f2a93';
+import { MARK_TEXT, bakeMarks, createMarkBook } from './picture-marks.js?v=302ad013';
 import { REPORT_MENU_TEXT, bindReportRowMenu, copyText, reportLink } from './report-row-menu.js?v=d06d2dca';
 
+/**
+ * R75: after a refusal, where the pictures wait for another try. Here, not in js/report-pictures.js, so the phone
+ * page's first load (tests/phone-companion.test.js budget) does not carry words only this window shows.
+ */
+export const PICTURE_WAIT_TEXT = Object.freeze({
+  waitingNew: (n) => (n === 1 ? 'Your picture is still waiting in Write to us.' : 'Your pictures are still waiting in Write to us.'),
+  waitingReply: (n) => (n === 1 ? 'Your picture is still waiting under the reply box.' : 'Your pictures are still waiting under the reply box.'),
+});
 /** How long Send waits for a picture still drawing before it sends the world-only one (ms). */
 export const PICTURE_WAIT_MS = 6000;
 
@@ -1194,7 +1202,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
         without = true;
       }
       // G791: the waiting pictures went with it (a refusal keeps them for another try, in Write to us: R75).
-      const stillWaiting = without && held.length ? ` ${P.waitingNew(held.length)}` : '';
+      const stillWaiting = without && held.length ? ` ${PICTURE_WAIT_TEXT.waitingNew(held.length)}` : '';
       // 2026-12-07: the ones a later request could not add wait under the new report's reply box.
       const kept = without ? [] : keepUnsent(r);
       const sentWords = kept.length ? partWords(r, urls.length, kept.length) : (without ? (urls.length > 1 ? P.sentWithout : T.sentNoPicture) : T.sent) + stillWaiting;
@@ -1244,7 +1252,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   /** The words for a send that went with only some of its pictures: how many, the site's reason, where the rest wait. */
   function partWords(r, of, waiting) {
     const why = r?.pictureError?.data?.message ? ` ${r.pictureError.data.message}` : '';
-    return `${P.someLeft(Math.max(0, of - waiting), of)}${why} ${P.waitingReply(waiting)}`;
+    return `${P.someLeft(Math.max(0, of - waiting), of)}${why} ${PICTURE_WAIT_TEXT.waitingReply(waiting)}`;
   }
 
   async function sendTheReply() {
@@ -1290,7 +1298,7 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
       state = 'open';
       drawThread();
       drawList();
-      const sentWords = kept.length ? partWords(r, urls.length, kept.length) : without ? `${urls.length > 1 ? P.replyWithout : T.replySentNoPicture} ${P.waitingReply(held.length)}` : T.replySent;
+      const sentWords = kept.length ? partWords(r, urls.length, kept.length) : without ? `${urls.length > 1 ? P.replyWithout : T.replySentNoPicture} ${PICTURE_WAIT_TEXT.waitingReply(held.length)}` : T.replySent;
       say(sentWords);
       // R75: a refusal says where the pictures wait.
       if (without || kept.length) toast(sentWords, 4200);

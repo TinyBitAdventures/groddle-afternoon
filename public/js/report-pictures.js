@@ -52,9 +52,6 @@ export const PICTURE_TEXT = Object.freeze({
   // 2026-12-07: a long list goes in several requests (js/reports.js sendRest).
   sending: (n, of) => `Sending the pictures, ${n} of ${of}…`,
   someLeft: (n, of) => `Your message was sent with ${n} of its ${of} pictures.`,
-  // R75: after a refusal on the desktop Reports window, where the pictures wait for another try.
-  waitingNew: (n) => (n === 1 ? 'Your picture is still waiting in Write to us.' : 'Your pictures are still waiting in Write to us.'),
-  waitingReply: (n) => (n === 1 ? 'Your picture is still waiting under the reply box.' : 'Your pictures are still waiting under the reply box.'),
   counter: (n, of) => `${n} of ${of}`,
   prev: 'Previous picture (Left arrow)',
   next: 'Next picture (Right arrow)',

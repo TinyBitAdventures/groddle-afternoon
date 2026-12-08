@@ -15,10 +15,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6fd4cf9b';
-import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=e550d6e6';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=73a3084c';
+import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=7bb96752';
 import { REPORT_TEXT as T, createReportsApi, isPictureKey, pictureSrc } from '../public/js/reports.js?v=b405ffe7';
-import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=c3e14652';
+import { REPORT_LEAVE_OUT } from '../public/js/features/bug-report-feature.js?v=c22b39ca';
 import { hotkeySections } from '../public/js/client-hotkeys.js?v=29bd7c90';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -179,7 +179,7 @@ describe('G791: the Reports sheet (js/ui/reports-sheet.js)', () => {
     await wait(20);
     assert.deepEqual(calls.reply.map((c) => c.picture), [PIC.url, null]);
     // R75: and where the picture waits.
-    assert.equal(byData(host, 'bugReportStatus').textContent, `${T.replySentNoPicture} ${P.waitingReply(1)}`);
+    assert.equal(byData(host, 'bugReportStatus').textContent, `${T.replySentNoPicture} ${W.waitingReply(1)}`);
     assert.equal(sheet.held, PIC);
   });
 

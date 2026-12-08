@@ -9,8 +9,8 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=e550d6e6';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6fd4cf9b';
+import { PICTURE_TEXT as P } from '../public/js/report-pictures.js?v=7bb96752';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=73a3084c';
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const pic = (n) => ({ url: `data:image/jpeg;base64,${Buffer.from([0xff, 0xd8, 0xff, 0xe0, n]).toString('base64')}`, width: 762, height: 520 });
 
@@ -141,7 +141,7 @@ describe('R75: each form has its own pictures', () => {
     await wait(30);
     assert.equal(calls.reply.length, 2, 'the words went again without them');
     assert.equal(sheet.pictures.length, 2);
-    assert.equal(toasts.at(-1), `${P.replyWithout} ${P.waitingReply(2)}`);
+    assert.equal(toasts.at(-1), `${P.replyWithout} ${W.waitingReply(2)}`);
   });
 
   it('a picture held with no form open (Shift+R in the game) goes with the next form shown, once', async () => {

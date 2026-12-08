@@ -12,10 +12,10 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=e550d6e6';
+import { PICTURE_TEXT as P, REPORT_PICTURES, convertPicture, dragHasFiles, fileName, filesOf, mayBePicture, pictureAttempts, pictureError, refusalWords, roomFor, takeForRoom } from '../public/js/report-pictures.js?v=7bb96752';
 import { REPORT_PICTURE, REPORT_SEND, REPORT_TEXT as T, createReportsApi, messagePictures, pictureBatches, pictureSrc, picturesBody } from '../public/js/reports.js?v=b405ffe7';
-import { mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=6fd4cf9b';
-import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=45cab02e';
+import { PICTURE_WAIT_TEXT as W, mountReportsSheet } from '../public/js/ui/reports-sheet.js?v=73a3084c';
+import { LIGHTBOX_TEXT, galleryStep, openLightbox } from '../public/js/ui/picture-lightbox.js?v=a00f2a93';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
@@ -380,7 +380,7 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     await waitFor(() => calls.reply.length === 2 && sheet.state === 'open');
     assert.deepEqual(calls.reply.map((c) => c.pictures), [[JPEG('a.png'), JPEG('b.png')], null]);
     // R75: and where the pictures wait.
-    assert.equal(status(host), `${P.replyWithout} ${P.waitingReply(2)}`);
+    assert.equal(status(host), `${P.replyWithout} ${W.waitingReply(2)}`);
     assert.equal(sheet.pictures.length, 2);
   });
 
@@ -420,7 +420,7 @@ describe('the Reports window\'s pictures (js/ui/reports-sheet.js)', () => {
     await waitFor(() => calls.reply.length === 1 && sheet.state === 'open');
     assert.equal(calls.reply[0].pictures.length, 20);
     assert.deepEqual(sheet.pictures.map((p) => p.name), ['m17.png', 'm18.png', 'm19.png', 'm20.png'], 'the ones that did not go, in order');
-    assert.equal(status(host), `${P.someLeft(16, 20)} You have sent a lot of pictures just now. Try again in a little while. ${P.waitingReply(4)}`);
+    assert.equal(status(host), `${P.someLeft(16, 20)} You have sent a lot of pictures just now. Try again in a little while. ${W.waitingReply(4)}`);
   });
 
   it('pictures dropped on the list open Write to us with them', async () => {

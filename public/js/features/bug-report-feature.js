@@ -83,8 +83,8 @@
  */
 
 import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=b405ffe7';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=6fd4cf9b';
-import { PICTURE_TEXT } from '../report-pictures.js?v=e550d6e6';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=73a3084c';
+import { PICTURE_TEXT } from '../report-pictures.js?v=7bb96752';
 import { canvasTransparent } from '../render-probe.js?v=ac2e88d2';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=ea404052';
