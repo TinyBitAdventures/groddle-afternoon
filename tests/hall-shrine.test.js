@@ -27,8 +27,8 @@ import { GIANTS } from '../public/js/shrines.js?v=3b755daf';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=5c60ef07';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=42de50b6';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=ef530fb6';
-import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=30cdb0a6';
-import { FEATURES } from '../public/js/features/index.js?v=13625a59';
+import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=ac0edc13';
+import { FEATURES } from '../public/js/features/index.js?v=3776e86d';
 import { fakePixi } from './fake-scene.js';
 import { GAME_DIR, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 
@@ -239,6 +239,16 @@ describe('the feature (js/features/group-hall-shrine-feature.js)', () => {
     assert.equal(engine.data.hallShrineLast, 'blessed:again');
     feature.restore({ version: 1, blessedDay: 77 });
     assert.equal(feature._state().blessedDay, 77);
+  });
+
+  it('online, asks the server once the socket is up on the street (the hall work comes on with its hello)', () => {
+    const engine = engineFor();
+    feature.onTick(16, 0, engine);
+    feature.onTick(16, 0, engine);
+    assert.deepEqual(engine.sent.filter((m) => m.t === 'hall_shrine_sync'), [{ t: 'hall_shrine_sync', job: '692' }], 'once a street');
+    engine.handlers.hello();
+    feature.onTick(16, 0, engine);
+    assert.equal(engine.sent.filter((m) => m.t === 'hall_shrine_sync').length, 2, 'again on a new hello');
   });
 
   it('answers the bonus perk for the hall\'s machine room', () => {

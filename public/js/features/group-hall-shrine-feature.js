@@ -34,6 +34,7 @@ import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
+import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 
 export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
@@ -48,6 +49,8 @@ let last = '';
 let bound = null;
 let site = null;
 let autoplayed = false;
+let exposed = false;
+let synced = ''; // the street (and socket) this page last asked the server about
 let asked = new Map(); // hall job -> when Menu > Groups last asked the site for its shrine
 
 const demoOn = (engine) => Boolean(hallDemo()) && engine?.mode !== 'multiplayer';
@@ -181,6 +184,7 @@ function bind(engine) {
   const c = client(engine);
   if (!c || bound === c) return;
   bound = c;
+  c.on('hello', () => { synced = ''; });
   c.on('msg:hall_shrine', (msg) => keep(engine, String(msg?.job || ''), msg?.shrine));
   c.on('msg:hall_shrine_blessed', (msg) => blessed(engine, msg));
   c.on('msg:hall_shrine_refused', (msg) => {
@@ -498,7 +502,28 @@ export const groupHallShrineFeature = {
   },
 
   onTick(_dtMs, _now, engine) {
-    if (online(engine)) bind(engine);
+    if (!exposed) {
+      exposed = true;
+      // QA (local hosts and solo only, js/qa-gate.js): what the shrine knows here.
+      exposeQA('groddleHallShrine', {
+        state: () => {
+          const job = hallHere(engine) || lotHere(engine);
+          return { job, here: hallHere(engine), view: views.get(job) || null, owner: ownerOf(engine, job), member: myGroupRow(engine, job), synced, last, blessedDay };
+        },
+      });
+    }
+    if (online(engine)) {
+      bind(engine);
+      // Online the hall work turns on with the server's hello, after the street was entered: ask
+      // once the socket is up on each street (and again on a new socket).
+      const c = client(engine);
+      const job = hallHere(engine) || lotHere(engine);
+      const key = `${engine.streetTsid}|${c?.id ?? ''}`;
+      if (job && c?.state === 'online' && synced !== key) {
+        synced = key;
+        sync(engine, job);
+      }
+    }
     if (lotHere(engine)) dressLotSign(engine);
     autoplay(engine);
   },
@@ -559,6 +584,8 @@ export const groupHallShrineFeature = {
     site = null;
     autoplayed = false;
     asked = new Map();
+    synced = '';
+    exposed = false;
     closeStorageWindow();
   },
 };
