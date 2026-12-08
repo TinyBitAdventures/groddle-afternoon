@@ -29,7 +29,7 @@ import {
   setStreetEcologyCatalog,
   streetReservedSpots,
   WHOLE_TREE_ART,
-} from '../public/js/street-ecology.js?v=c4c9b770';
+} from '../public/js/street-ecology.js?v=5e45542d';
 import { creatureRequests, setCreatureEcology } from '../tools/build-realtime-objects.mjs';
 
 const root = join(import.meta.dirname, '..');

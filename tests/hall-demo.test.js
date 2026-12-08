@@ -26,8 +26,8 @@ import {
   hallLive,
   setHallDemo,
 } from '../public/js/hall-demo.js?v=82a7a285';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=e64ee09a';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=562d58d5';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=5c1988f7';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=a598002b';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
 
 const catalog = () => {

@@ -27,10 +27,10 @@ import {
   hallLabel,
   hallStreetEcology,
   hallStreetJob,
-} from '../public/js/group-hall-street.js?v=a1473c58';
-import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=cc8e6547';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=e64ee09a';
-import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=f6aa4e9f';
+} from '../public/js/group-hall-street.js?v=9d9f1515';
+import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=f1e14b79';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5c1988f7';
+import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=20a552b5';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
 
@@ -64,10 +64,17 @@ describe('the hall street (js/group-hall-street.js, tools/build-rebuilt-rooms.mj
     assert.equal(hallStreetJob(LOT), '');
   });
 
-  it('only the built halls\' lots lead in; the others still say their street comes later', () => {
+  it('only the built halls\' lots lead in; with the hall work off, only Archimedes Acres\'s', () => {
     assert.deepEqual([...OPEN_HALL_STREETS].sort(), Object.keys(HALL_STREET_JOBS).sort());
     assert.equal(hallStreetOpen('692'), true);
-    assert.equal(hallStreetOpen('694'), false);
+    assert.equal(hallStreetOpen('694'), true, 'a template hall (js/group-hall-template.js)');
+    setHallFeatures(false);
+    try {
+      assert.deepEqual([...OPEN_HALL_STREETS], ['692']);
+      assert.equal(hallStreetOpen('694'), false);
+    } finally {
+      setHallFeatures(true);
+    }
   });
 
   it('is laid on Fanfoot Flare: its ground and layers, no hidden box, one signpost back to Archimedes Acres', () => {

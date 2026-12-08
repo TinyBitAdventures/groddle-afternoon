@@ -49,7 +49,9 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { OWNED_TEXT } from './group-hall-lot.js?v=cc8e6547';
+import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=f1e14b79';
+import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=5ae2af78';
+import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=2c8492ef';
 
 /** Archimedes Acres's hall's template street (CC0 geometry and decos). */
 export const HALL_TEMPLATE_TSID = 'GCR10M2FUJK177P';
@@ -103,6 +105,72 @@ export const DOON_LAYOUT = Object.freeze({
 });
 
 /**
+ * The eight halls laid from a template (lane hallstreets, 2026-12-07; js/group-hall-template.js):
+ * each hall's own target street (assets/content/street-jobs.json halls), its hub, and the street
+ * its lot stands on (js/group-hall-lot.js HALL_STREETS).
+ */
+const TEMPLATE_HALL_STREETS = Object.freeze({
+  689: Object.freeze({ tsid: 'GIF3E4IKDPB2SCK', hubId: '58', hubName: 'Groddle Meadow' }),
+  690: Object.freeze({ tsid: 'GIF3J2MNDPB26MK', hubId: '58', hubName: 'Groddle Meadow' }),
+  691: Object.freeze({ tsid: 'GIF3LGVODPB29DT', hubId: '58', hubName: 'Groddle Meadow' }),
+  693: Object.freeze({ tsid: 'GA51072NDPB2RPN', hubId: '58', hubName: 'Groddle Meadow' }),
+  694: Object.freeze({ tsid: 'GA9499BQDPB2P0S', hubId: '56', hubName: 'Groddle Forest' }),
+  695: Object.freeze({ tsid: 'GA94CFMRDPB2VIC', hubId: '56', hubName: 'Groddle Forest' }),
+  696: Object.freeze({ tsid: 'GA94E8ASDPB203T', hubId: '56', hubName: 'Groddle Forest' }),
+  698: Object.freeze({ tsid: 'GA94AT3RDPB2U91', hubId: '56', hubName: 'Groddle Forest' }),
+});
+
+/**
+ * A template hall's layout (world px) from its places on the composed street
+ * (js/group-hall-template.js templatePlaces, as written to js/group-hall-template-layouts.js): the
+ * hut on its flat run, its roof and ladder as on every hall, the ground it stands in front of, and
+ * the places of the charter wall, the Bookcase, the Community Garden's bed and the Mining Area's rocks.
+ */
+export function templateLayout(job, places) {
+  const t = hallTemplateOf(job);
+  if (!t || !places) return null;
+  return Object.freeze({
+    signId: t.sign,
+    arrive: Object.freeze({ x: places.arrive.x, y: places.arrive.y }),
+    hut: Object.freeze({ sprite: 'community_machine_room_ext', x: places.hut.x, y: places.hut.y + 8, w: 556, h: 393 }),
+    roof: HALL_LAYOUT.roof,
+    ladder: HALL_LAYOUT.ladder,
+    behind: HALL_GROUND[t.kind],
+    charter: Object.freeze({ x: places.charter.x, y: places.charter.y }),
+    bookcase: Object.freeze({ x: places.bookcase.x, y: places.bookcase.y }),
+    garden: Object.freeze({ ...HALL_GARDEN_BED, x: places.garden.x, y: places.garden.y }),
+    mine: Object.freeze({ x: places.mine.x, y: places.mine.y }),
+    rocks: Object.freeze(places.rocks.map((r) => Object.freeze({ x: r.x, y: r.y, shape: r.shape }))),
+  });
+}
+
+function templateHallRows() {
+  const out = {};
+  for (const [job, row] of Object.entries(TEMPLATE_HALL_STREETS)) {
+    const t = hallTemplateOf(job);
+    const lot = HALL_STREETS[job];
+    const made = HALL_TEMPLATE_LAYOUTS[job] || null;
+    const how = t.mirror ? `${t.baseLabel}'s, laid mirrored` : `${t.baseLabel}'s`;
+    out[job] = Object.freeze({
+      tsid: row.tsid,
+      lot: lot.tsid,
+      lotName: lot.name,
+      hubId: row.hubId,
+      hubName: row.hubName,
+      inside: made ? Object.freeze({ ...made.inside }) : null,
+      lotOut: made ? Object.freeze({ ...made.lotOut }) : null,
+      template: t.base,
+      compose: Object.freeze({ template: t.key, mirror: t.mirror }),
+      layout: made ? templateLayout(job, made.places) : null,
+      source: `reconstruction: ${lot.name}'s Group Hall (L${row.tsid.slice(1)}, hall job ${job}; not in tinyspeck/glitch-locations), laid from the ${t.name} template (${t.glitch}, lost): ${how} geometry and decos (${t.base}, locations-xml.zip, CC0) under ${lot.name}'s sky and far layers, with the Community Machine Room exterior and its roof as on Middle Valley Clearing (GLI23FELDHD1O3C), and a wood ladder`,
+      geometry: `${t.name} (inc_data_pols_prod.js 585-628; its street is lost): ${how} walk line (hub ${row.hubId}, as this hall's), with a flat run for the hut and the building that grows in its place, one for the Community Garden and one for the Mining Area, and its signpost at the end as the way out.`,
+      hutWhy: "The video hall's Community Machine Room hut on the template's flat run, cleared of trees and bushes for the clubhouse and the mansion that grow in its place, its roof walkable (Middle Valley Clearing's roof line) and a ladder up its right side.",
+    });
+  }
+  return out;
+}
+
+/**
  * The halls whose street is built, by job id: the hall's street (its target_street, G-prefixed as
  * the game's streets are), the public street its lot stands on, the template street it is laid on
  * and where its pieces go. Archimedes Acres first (2026-11-25), Doon Way second (2026-12-02).
@@ -139,6 +207,7 @@ export const HALL_STREET_JOBS = Object.freeze({
     geometry: "Verdant Green (hub 56, as this hall's): the hub's one street with a single signpost on an upper ledge at the left and a long lower path to the right; none of its one-signpost streets has the video's three tiers.",
     hutWhy: 'The video hall\'s Community Machine Room hut on the street\'s flattest run clear of trunks, its roof walkable (Middle Valley Clearing\'s roof line) and a ladder up its right side; its door is the hut\'s own art (locked in the video).',
   }),
+  ...templateHallRows(),
 });
 
 /** Archimedes Acres's hall (job 692). */
@@ -224,7 +293,35 @@ export function hallEntry({ mp = false, online = false, owner = null, myGroups =
 export function hallStreetEcology(tsid, counts = {}) {
   const job = hallStreetJob(tsid);
   if (!job) return null;
-  return { label: HALL_STREET_TEXT.unnamed, sourceTsid: `L${HALL_STREET_JOBS[job].tsid.slice(1)}`, counts: { ...counts }, quoins: 0, reconstructed: true };
+  const pins = hallUpgradePins(job);
+  const rocks = Object.keys(counts || {}).some((k) => /^rock_/.test(k) && counts[k] > 0);
+  return {
+    label: HALL_STREET_TEXT.unnamed,
+    sourceTsid: `L${HALL_STREET_JOBS[job].tsid.slice(1)}`,
+    counts: { ...counts },
+    quoins: 0,
+    reconstructed: true,
+    // A template hall's places for its upgrades (js/group-hall-template.js): the bed and the rocks stand there, not where the planner would put them.
+    ...(pins && counts?.garden ? { gardenBeds: pins.gardenBeds } : {}),
+    ...(pins && rocks ? { rockSpots: pins.rockSpots } : {}),
+  };
+}
+
+const STREET_BOUNDS = Object.freeze({ l: -3000, t: -1000 });
+
+/**
+ * A template hall's upgrade places in street px (screen space, as measured spots are): its garden
+ * bed { x, y, cols, rows, gardenType, style } and its rocks [x, y, shape] in the Mining Area's order
+ * (two Metal, a Dullite, a Beryl). null for a hall laid by hand (the planner places those).
+ */
+export function hallUpgradePins(job) {
+  const layout = HALL_STREET_JOBS[String(job || '')]?.layout;
+  if (!layout?.garden || !layout?.rocks) return null;
+  const B = STREET_BOUNDS;
+  return {
+    gardenBeds: [{ x: layout.garden.x - B.l, y: layout.garden.y - B.t, cols: layout.garden.cols, rows: layout.garden.rows, gardenType: layout.garden.gardenType, style: layout.garden.style }],
+    rockSpots: layout.rocks.map((r) => [r.x - B.l, r.y - B.t, r.shape]),
+  };
 }
 
 /* ------------------------------------------------------------------ */
@@ -269,13 +366,21 @@ export function hutPieces(platforms = [], layout = HALL_LAYOUT) {
  * @param {string} jobId the hall job (692, 697)
  * @param {{ lotArrive: { x: number, y: number } }} at where the way out lands (the lot street's screen space)
  */
-export function groupHallStreet(template, jobId, { lotArrive }) {
+export function groupHallStreet(archived, jobId, { lotArrive, backdrop = null }) {
   const hall = hallStreetOf(jobId);
   if (!hall) throw new Error(`hall ${jobId} has no street`);
+  let template = archived;
+  let layout = hall.layout;
+  if (hall.compose) {
+    // A template hall (js/group-hall-template.js): the template laid for this hall, its places measured on it.
+    if (!backdrop) throw new Error(`hall ${jobId} needs its lot street for its sky`);
+    const made = composeTemplateStreet(archived, backdrop, hall.compose);
+    template = made.street;
+    layout = templateLayout(jobId, made.places);
+  }
   const layers = clone(template.layers);
   const platforms = clone(template.platforms);
   const mg = layers.find((l) => l.name === 'middleground');
-  const layout = hall.layout;
   const p = hutPieces(platforms, layout);
   // The hut stands behind the plants in front of it (they draw after it) and in front of the banks behind.
   const behind = mg.decos.filter((d) => layout.behind.test(d.sprite));
@@ -288,7 +393,9 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
   // The ladder in front of the hut and the plants, as a tiling drew it (above every middleground deco).
   mg.decos.push(...ladderDecos(p.ladder, 1 + Math.max(...mg.decos.map((d) => d.z))));
   platforms.push(p.roof);
-  const ladders = [{ ...p.ladder }];
+  // A template keeps its own ladders and walls (Buckward Vale's tree ladder); a hall laid by hand had none.
+  const ladders = [...(hall.compose ? clone(template.ladders || []) : []), { ...p.ladder }];
+  const barriers = hall.compose ? clone(template.barriers || []) : [];
   const sign = template.signposts.find((s) => s.id === layout.signId);
   if (!sign) throw new Error(`${template.label} has no ${layout.signId}`);
   const signposts = [{
@@ -310,6 +417,7 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
     signposts,
     doors: [],
     ladders,
+    ...(barriers.length ? { barriers } : {}),
     stats: {
       platformCount: platforms.length,
       layerCount: layers.length,
@@ -317,7 +425,7 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
       signpostCount: signposts.length,
       doorCount: 0,
       ladderCount: ladders.length,
-      barrierCount: 0,
+      barrierCount: barriers.length,
     },
     why: {
       street: 'quest.js 1831-1863: the hall job finished on a street made beforehand (its target_street); none of the ten survives, nor any group template.',
@@ -326,6 +434,7 @@ export function groupHallStreet(template, jobId, { lotArrive }) {
       name: "quest.js 1849-1854 named it after the group ('A Private Group' for a private one); here \"<group>'s Group Hall\" (Austin 2026-11-25).",
       entry: 'inc_pols.js pols_canEnter 286-349: members only; the realtime server checks each join against the site\'s signed groups list.',
       wayOut: 'Its one signpost leads back to the lot street, in front of the lot.',
+      ...(hall.compose ? { template: `${hallTemplateOf(jobId).name}, ours (js/group-hall-template.js): a street of the hall's hub with room for the hut and the building it grows into, the Community Garden and the Mining Area, cleared of what stands up there; the sky and far layers are the lot street's.` } : {}),
     },
   };
 }
