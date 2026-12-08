@@ -173,11 +173,25 @@ export const LOT_NAME_SIGN = Object.freeze({ url: 'assets/sprites/made/group-hal
  * The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }.
  * `own` is a hall's own art for that level instead (a Forest hall's, js/group-hall-upgrades.js
  * FOREST_HALL_BUILDINGS: `src` its file, the rest as LOT_BUILDINGS), else Tiny Speck's placeholders.
+ * `k` scales it further (a lot's own scale, LOT_FIT_SCALES).
  */
-export function lotBuilding(level, own = null) {
+export function lotBuilding(level, own = null, k = 1) {
   const art = own || LOT_BUILDINGS[Math.max(0, Math.min(2, Math.floor(Number(level) || 0)))];
-  const scale = Math.min(1, LOT_BUILDING_W / art.w);
+  const scale = Math.min(1, LOT_BUILDING_W / art.w) * (Number(k) > 0 ? Number(k) : 1);
   return { ...art, scale, pw: Math.round(art.w * scale), ph: Math.round(art.h * scale) };
+}
+
+/**
+ * A lot's own building scale by level (hallfit, Austin 2026-12-08: "shift the trees and new group halls
+ * around as you'd recommend"): Welldale's mansion stands at 0.95 (its height reached the Fruit Tree up
+ * the bank: no clear spot at full size, tools/hall-lot-fit/sweep.mjs); its shack and clubhouse fit at
+ * full size. { job: { level: k } }.
+ */
+export const LOT_FIT_SCALES = Object.freeze({ 693: Object.freeze({ 2: 0.95 }) });
+
+/** PURE: hall `job`'s building scale at `level` on its lot (LOT_FIT_SCALES), 1 for most. */
+export function lotFitScale(job, level) {
+  return LOT_FIT_SCALES[String(job || '')]?.[Math.max(0, Math.min(2, Math.floor(Number(level) || 0)))] || 1;
 }
 
 /** Where a built hall's shop boxes stand: this far past the building's end, 80 px apart. */

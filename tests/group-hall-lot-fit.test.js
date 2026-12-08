@@ -4,27 +4,24 @@
  * (its building at its placed size, its name sign, its shop boxes) overlaps a thing on the street a
  * player clicks (js/group-hall-lot-blocks.js lotBlocks) or another piece of the lot. The sweep
  * (tools/hall-lot-fit/sweep.mjs) stands every hall lot in the game, every building level, in both
- * arts, and fails on any overlap, except the lots with no room at all, named below with what would
- * make room (Austin's call: move a tree or scale the building).
+ * arts, and fails on any overlap. Two lots had no room (Austin 2026-12-08: "Go ahead and shift the
+ * trees and new group halls around as you'd recommend"): Estevan Hummock's Bubble Tree moved up its
+ * floor line (wood-tree-spots.js HALL_LOT_TREE_SPOTS) and Welldale's mansion stands at 0.95
+ * (group-hall-lot.js LOT_FIT_SCALES).
  *
  * On the placement before hallfit (hallart ce6b78be92c), 13 of the 66 cases were clear: the building
  * was never kept off trees, the shrine or a spirit's walk, only its sign and boxes were.
  */
 import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
-import { LOT_BLOCK_GAP, LOT_LEVEL_PX, lotBuilding, lotFit, lotHits, lotLayout, lotPieces, lotRun, runFootAt } from '../public/js/group-hall-lot.js?v=ba1ba02b';
-import { LOT_BLOCK_KEYS, LOT_TREE_WIDTHS, lotBlocks } from '../public/js/group-hall-lot-blocks.js?v=58bb628a';
-import { FOREST_HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=188f78f4';
+import { LOT_BLOCK_GAP, LOT_LEVEL_PX, lotBuilding, lotFit, lotHits, lotLayout, lotPieces, lotRun, runFootAt } from '../public/js/group-hall-lot.js?v=4abefeba';
+import { LOT_BLOCK_KEYS, LOT_TREE_WIDTHS, lotBlocks } from '../public/js/group-hall-lot-blocks.js?v=7d6d039b';
+import { FOREST_HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=d14cb6d6';
 import { caseLine, sweepHallLots } from '../tools/hall-lot-fit/sweep.mjs';
-
-/**
- * The lots with no clear spot for the whole lot, building included, on their floor (2026-12-08):
- * - Estevan Hummock (689), every level: its level ground between the hills is crowded by eight trees;
- *   moving the Bubble Tree at x 1219 makes room, or a building at 0.6 of its size.
- * - Welldale (693), the mansion: its height reaches the trees up the bank; moving the Fruit Tree at
- *   x 4163 or the Wood Tree at x 2214 stands it in one row, or a mansion at 0.95 of its size.
- */
-const NO_ROOM = Object.freeze({ 689: ['shack', 'clubhouse', 'mansion'], 693: ['mansion'] });
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { streetObjectLayout } from '../tools/build-realtime-objects.mjs';
+import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 describe('hallfit: a finished hall lot never stands over what a player clicks', () => {
   let cases;
@@ -38,18 +35,26 @@ describe('hallfit: a finished hall lot never stands over what a player clicks', 
     assert.deepEqual([...new Set(cases.map((c) => c.job))].sort(), ['689', '690', '691', '692', '693', '694', '695', '696', '697', '698']);
   });
 
-  it('keeps every piece of every lot clear, except the lots with no room', () => {
-    const bad = cases.filter((c) => !c.clear && !(NO_ROOM[c.job] || []).includes(c.building));
-    assert.deepEqual(bad.map(caseLine), []);
+  it('keeps every piece of every lot clear', () => {
+    assert.deepEqual(cases.filter((c) => !c.clear).map(caseLine), []);
   });
 
-  it('still has no room where the list says so (a tree or scale decision is owed)', () => {
-    for (const [job, buildings] of Object.entries(NO_ROOM)) {
-      for (const building of buildings) {
-        const these = cases.filter((c) => c.job === job && c.building === building);
-        assert.ok(these.length && these.every((c) => !c.clear), `${job} ${building}: room now, so take it off NO_ROOM`);
-      }
+  it('fits Estevan Hummock at full size with its Bubble Tree moved, and Welldale with its mansion at 0.95', () => {
+    for (const c of cases.filter((k) => k.job === '689')) {
+      assert.ok(c.clear && c.scale === 1, caseLine(c));
+      assert.ok(!c.hits.some((h) => h.key.startsWith('trees:7:')), caseLine(c));
     }
+    for (const c of cases.filter((k) => k.job === '693')) assert.ok(c.clear && c.scale === (c.building === 'mansion' ? 0.95 : 1), caseLine(c));
+  });
+
+  it('moves Estevan Hummock\'s Bubble Tree as tree 7 (its state kept), in the game\'s and the server\'s layout', { skip: skipWithoutServer }, () => {
+    const root = join(import.meta.dirname, '..');
+    const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8')).streets;
+    const layout = streetObjectLayout(JSON.parse(readFileSync(join(root, 'public', index.GLI32KHF0UD1AOK.file), 'utf8')));
+    const tree = layout.trees.find(([i]) => i === 7);
+    assert.deepEqual(tree.slice(0, 3), [7, 'trant_bubble', 2219]);
+    const shared = JSON.parse(readFileSync(serverPath('data/objects.json'), 'utf8')).streets.GLI32KHF0UD1AOK.trees;
+    assert.deepEqual(shared.find(([i]) => i === 7), tree);
   });
 
   it('puts Archimedes Acres\'s building clear of the Bean Tree it stood over (Austin\'s report)', () => {

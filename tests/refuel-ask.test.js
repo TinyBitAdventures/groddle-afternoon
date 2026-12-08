@@ -14,8 +14,8 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=86da0fdf';
-import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=9b0970c8';
+import { REFUEL_COUNT_TITLE, machineTank, refuelCount, roomMachineVerbs } from '../public/js/machine-rooms.js?v=95bd0bcb';
+import { normalizeMachine, placedMachineVerbs } from '../public/js/home-machines.js?v=a2300141';
 import { refuelMachine } from '../public/js/machines.js?v=84a69d0d';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=ddaa9618';

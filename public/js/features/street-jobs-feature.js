@@ -54,8 +54,8 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
-import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=03dcfc5a';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=58bb628a';
+import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../street-ecology.js?v=a339c8e3';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=7d6d039b';
 import { floorRun } from '../street-spirits.js?v=bf97f044';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=ca936063';
@@ -154,17 +154,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=c42995f1';
+} from '../street-jobs-mp.js?v=334afa6a';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=0aa10011';
+import { normalizeGroups } from '../groups.js?v=c94b23b6';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=ba1ba02b';
-import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=188f78f4';
+import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=4abefeba';
+import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=d14cb6d6';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=3dd06a5e';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=07feab9f';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=1d095c0b';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=62effa88';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=5ce9116c';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -899,7 +899,8 @@ function spawnBuiltLot(engine, at, owner, level) {
   // A Forest hall's own buildings (job 13), else Tiny Speck's placeholders. QA (solo): &hallart=forest
   // shows them on the hall demo's Meadow lot, so the shack can be seen without a Forest hall built.
   const forest = isForestHall(owner.jobId) || (!mpMode && engine.param?.('hallart') === 'forest');
-  const building = lotBuilding(level, forest ? FOREST_HALL_BUILDINGS[Math.max(0, Math.min(2, Number(level) || 0))] : null);
+  // hallfit: a lot's own scale (LOT_FIT_SCALES: Welldale's mansion at 0.95).
+  const building = lotBuilding(level, forest ? FOREST_HALL_BUILDINGS[Math.max(0, Math.min(2, Number(level) || 0))] : null, lotFitScale(owner.jobId, level));
   const layout = lotLayout(building);
   // hallfit: no piece of it over a tree, a rock, the shrine, a spirit's walk, a signpost or a door (lotFit's rule).
   const fit = lotFitFor(engine, at, layout);

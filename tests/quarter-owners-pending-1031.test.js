@@ -32,7 +32,7 @@ const hadImage = 'Image' in globalThis;
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = { baseURI: 'https://groddle.localhost/play/online/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body: new FakeEl('body'), getElementById: () => null, querySelector: () => null };
-const { lotArt, ownersPending, quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=f59b7f58');
+const { lotArt, ownersPending, quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=1be664e6');
 after(() => {
   for (const [k, v] of Object.entries(saved)) { if (v === undefined) delete globalThis[k]; else globalThis[k] = v; }
   if (!hadImage) delete globalThis.Image;

@@ -22,12 +22,12 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../../public/js/street-loader.js?v=9319d081';
 import { platformsScreen, streetWidth } from '../../public/js/street-model.js?v=b305b14d';
-import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots, vendorPaceBlock } from '../../public/js/street-ecology.js?v=03dcfc5a';
-import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lotFitPieces, lotHits, lotLayout, lotRun } from '../../public/js/group-hall-lot.js?v=ba1ba02b';
-import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=58bb628a';
-import { FOREST_HALL_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=188f78f4';
+import { ecologyForStreet, planStreetPlacements, populationForStreet, setStreetEcologyCatalog, streetReservedSpots, vendorPaceBlock } from '../../public/js/street-ecology.js?v=a339c8e3';
+import { HALL_STREETS, LOT_ART, LOT_PLACEMENT, floorYAt, lotBuilding, lotFit, lotFitPieces, lotFitScale, lotHits, lotLayout, lotRun } from '../../public/js/group-hall-lot.js?v=4abefeba';
+import { LOT_BLOCK_KEYS, lotBlocks } from '../../public/js/group-hall-lot-blocks.js?v=7d6d039b';
+import { FOREST_HALL_BUILDINGS } from '../../public/js/group-hall-upgrades.js?v=d14cb6d6';
 import { HALL_DEMO_JOB, HALL_DEMO_SPOTS } from '../../public/js/hall-demo.js?v=3dd06a5e';
-import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=9e7eed92';
+import { BATTERFLY_GROUP } from '../../public/js/features/animal-husbandry-feature.js?v=b25a3c89';
 import { floorRun } from '../../public/js/street-spirits.js?v=bf97f044';
 import { creatureRequests, setCreatureEcology } from '../build-realtime-objects.mjs';
 
@@ -79,7 +79,7 @@ export async function hallLotStreet(job) {
 const overlap = (a, b) => Math.min(a.r, b.r) - Math.max(a.l, b.l) > 0 && a.t < b.b && a.b > b.t;
 
 /**
- * Every case: { job, name, via, level, art, building, x, side, clear, hits, pieces }. `fit` is lotFit
+ * Every case: { job, name, via, level, art, building, scale (the lot's own, LOT_FIT_SCALES), x, side, clear, hits }. `fit` is lotFit
  * by default; the sweep of an older placement passes its own (point, street, layout) => { x, side }.
  */
 export async function sweepHallLots({ fit = null } = {}) {
@@ -90,7 +90,7 @@ export async function sweepHallLots({ fit = null } = {}) {
       const run = lotRun(street.platforms, point.x, point.y);
       for (const art of ARTS) {
         for (const level of LEVELS) {
-          const building = lotBuilding(level, art === 'forest' ? FOREST_HALL_BUILDINGS[level] : null);
+          const building = lotBuilding(level, art === 'forest' ? FOREST_HALL_BUILDINGS[level] : null, lotFitScale(job, level));
           const layout = lotLayout(building);
           const got = fit ? fit(point, street, layout) : lotFit({ ...point, run }, street.planned, [], layout, { blocks: street.blocks });
           // An older placement (no `pieces`): the row on the floor at its x, as its page drew it.
@@ -100,7 +100,7 @@ export async function sweepHallLots({ fit = null } = {}) {
           for (let i = 0; i < pieces.length; i++) {
             for (let j = i + 1; j < pieces.length; j++) if (overlap(pieces[i], pieces[j])) hits.push({ piece: pieces[i].piece, key: `lot:${pieces[j].piece}`, px: 1 });
           }
-          out.push({ job, name: street.name, hub: street.hubName, via: point.via, level, art, building: building.name, x: Math.round(got.x), side: got.side, split: Boolean(got.split), sign: got.sign, boxes: got.boxes, moved: Math.round(got.x - point.x), clear: !hits.length, hits, run: { left: run.left, right: run.right } });
+          out.push({ job, name: street.name, hub: street.hubName, via: point.via, level, art, building: building.name, scale: lotFitScale(job, level), x: Math.round(got.x), side: got.side, split: Boolean(got.split), sign: got.sign, boxes: got.boxes, moved: Math.round(got.x - point.x), clear: !hits.length, hits, run: { left: run.left, right: run.right } });
         }
       }
     }
@@ -117,7 +117,7 @@ export async function proposeFor(c) {
   const street = await hallLotStreet(c.job);
   const point = street.points.find((p) => p.via === c.via);
   const run = lotRun(street.platforms, point.x, point.y);
-  const building = lotBuilding(c.level, c.art === 'forest' ? FOREST_HALL_BUILDINGS[c.level] : null);
+  const building = lotBuilding(c.level, c.art === 'forest' ? FOREST_HALL_BUILDINGS[c.level] : null, lotFitScale(c.job, c.level));
   const clearWith = (layout, blocks) => {
     const got = lotFit({ ...point, run }, street.planned, [], layout, { blocks });
     return got.clear ? got : null;

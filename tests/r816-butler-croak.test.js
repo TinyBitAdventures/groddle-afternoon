@@ -9,7 +9,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BUTLER_IDLE2_SOUND, idle2Croaks } from '../public/js/features/butler-feature.js?v=c74ac0a4';
+import { BUTLER_IDLE2_SOUND, idle2Croaks } from '../public/js/features/butler-feature.js?v=3f419b32';
 
 const src = readFileSync(new URL('../public/js/features/butler-feature.js', import.meta.url), 'utf8');
 

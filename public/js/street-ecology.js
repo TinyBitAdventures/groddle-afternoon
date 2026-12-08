@@ -24,7 +24,7 @@ import {
 } from './node-spots-data.js?v=97d4281c';
 import { DIRT_PILE_PICTURE_SPOTS, PEAT_PICTURE_SPOTS, TREE_PICTURE_SPOTS } from './node-picture-spots-data.js?v=36608622';
 import { SHRINE_SPOTS } from './shrine-spots-data.js?v=c45dc2c2';
-import { WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=e36ccbaa';
+import { HALL_LOT_TREE_SPOTS, WOOD_TREE_SPOTS } from './wood-tree-spots.js?v=4c1165b3';
 import { gardenBedWidth, measuredGardenBeds, pictureGardenBeds } from './garden-beds.js?v=8b7b6b5b';
 import { JELLISAC_HOLE_SPOTS } from './jellisac-hole-spots-data.js?v=256c00e9';
 import { STONE_FRONT_MASKS } from './stone-front-masks-data.js?v=31b2b54a';
@@ -495,11 +495,12 @@ export function measuredTreeSpots(tsid) {
  */
 export function measuredWoodTreeSpots(tsid) {
   for (const alias of streetEcologyAliases(tsid)) {
-    const rows = WOOD_TREE_SPOTS[alias];
-    if (rows?.length) {
+    // hallfit: a tree moved for a Group Hall's lot (HALL_LOT_TREE_SPOTS) is pinned the same way, for its class.
+    const rows = [...(WOOD_TREE_SPOTS[alias] || []), ...(HALL_LOT_TREE_SPOTS[alias] || [])];
+    if (rows.length) {
       return rows
         .filter((row) => Number.isInteger(row?.[0]) && Number.isFinite(row?.[1]) && Number.isFinite(row?.[2]))
-        .map(([index, x, y]) => ({ index, x, y }));
+        .map(([index, x, y, classTsid]) => ({ index, x, y, ...(classTsid ? { classTsid: String(classTsid) } : {}) }));
     }
   }
   return null;
@@ -605,8 +606,9 @@ export function treePlacementRequest(population) {
 export function pinnedWoodTrees(population) {
   const classes = population?.treeClasses || [];
   const seen = new Set();
-  return (population?.woodTreeSpots || []).filter(({ index, x, y }) => {
-    if (classes[index] !== 'wood_tree' || seen.has(index) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
+  return (population?.woodTreeSpots || []).filter(({ index, x, y, classTsid }) => {
+    // A Wood Tree, or (hallfit, HALL_LOT_TREE_SPOTS) a tree of the class its row names.
+    if (classes[index] !== (classTsid || 'wood_tree') || seen.has(index) || !Number.isFinite(x) || !Number.isFinite(y)) return false;
     seen.add(index);
     return true;
   }).map(({ index, x, y }) => ({ index, x, y }));
