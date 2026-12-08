@@ -1291,7 +1291,37 @@
     "crest_symbol_heart",
     "hall_mascot_idle",
     "hall_mascot_wave",
-    "hall_mascot_asleep"
+    "hall_mascot_asleep",
+    "house_roof_cottage_left",
+    "house_roof_cottage_mid",
+    "house_roof_cottage_right",
+    "house_roof_frog_left",
+    "house_roof_frog_mid",
+    "house_roof_frog_right",
+    "house_roof_creepy_left",
+    "house_roof_creepy_mid",
+    "house_roof_creepy_right",
+    "house_roof_hominid_left",
+    "house_roof_hominid_mid",
+    "house_roof_hominid_right",
+    "house_roof_firebog_left",
+    "house_roof_firebog_mid",
+    "house_roof_firebog_right",
+    "house_roof_whimsy_left",
+    "house_roof_whimsy_mid",
+    "house_roof_whimsy_right",
+    "house_roof_orient_left",
+    "house_roof_orient_mid",
+    "house_roof_orient_right",
+    "house_roof_shipwreck_left",
+    "house_roof_shipwreck_mid",
+    "house_roof_shipwreck_right",
+    "house_roof_tipi_left",
+    "house_roof_tipi_mid",
+    "house_roof_tipi_right",
+    "house_roof_bone_left",
+    "house_roof_bone_mid",
+    "house_roof_bone_right"
    ]
   },
   {
@@ -11088,17 +11118,21 @@
   },
   {
    "id": "house-roof-walk",
-   "title": "A one-floor house's interior stands its roof: a walk line along the attic's flat top frame, the yard's sky over it, the camera rising to it, a roof hatch up, and a step off its left end drops into the back yard",
+   "title": "A one-floor house's interior stands its roof: its style's roof top (Grok Bot's job 16) along the attic, the walk line on its flat top, the yard's sky over it, the camera rising to it, a roof hatch up, a step off its left end drops into the back yard and its closing feature ends the walk",
    "kind": "behaviour",
    "status": "kept",
    "where": [
     {
+     "file": "public/js/house-roof-top.js",
+     "symbol": "ROOF_TOP, roofTopStyle, roofTopRows (the art: house-roof-top-art.js, tools/house-roof-top/build.py)"
+    },
+    {
      "file": "public/js/home-wallpaper.js",
-     "symbol": "housePieces roofY, wallTop (one floor), HOUSE_ROOF_INSET"
+     "symbol": "housePieces roofY, roofTop, wallTop (one floor), HOUSE_ROOF_INSET, the roof layer"
     },
     {
      "file": "public/js/features/homes-feature.js",
-     "symbol": "shellLines home-roof, houseRoofCameraReach, HOUSE_ROOF_CAMERA_REACH, drawRoomShell (timber stops at the attic's top), interiorBackground cameraTopReach, climbOntoHouseRoof"
+     "symbol": "shellLines home-roof, houseRoofCameraReach, HOUSE_ROOF_CAMERA_REACH, houseBarriers home-roof-end, roofTopOf, drawRoomShell (timber stops at the attic's top), interiorBackground cameraTopReach, climbOntoHouseRoof"
     },
     {
      "file": "public/js/roof-hatch.js",
@@ -11109,8 +11143,8 @@
      "symbol": "runVerb house_roof (a visitor's)"
     }
    ],
-   "why": "Glitch's 2012 house interiors had no line above the top floor: the location's top bound cut through the attic (inc_homes.js 507-513 counts attic_h_visible, 65 of its 208 px), so the roof was never on screen, and the left outer wall ran up past the attic (627-633). The 2011 Alakol POL houses had balconies and a roof terrace in their own one-location template (players partied on them, #1081), which our separate-floor interiors do not have. Ours: in a one-floor house of any style (the interior frame is the same for all), a roof line 4 px into the attic art's flat top frame (y -16 over a 620 floor), solid from the top, marked roof: true, so stargazing and the jump-off watch work as on a flat lot house's roof; the camera may rise 300 px over the scene's top (plus the phone's top bar); the timber past the right end stops at the attic's top, so the yard's sky shows over the roof; the outer wall stops at the roof line, so walking off the roof's left end falls into the back yard (the attic stays sealed, I229); the right end is the world's edge. The way up is the roof hatch (roof-hatch), straight onto the roof over it, owner and visitors alike, except in a flat lot house, whose hatch keeps its street roof as on live (the interior roof is there, with no hatch to it) (anyone let in, as every floor, G1313); online the roof is the room's own place, so everyone in the house sees who is up there. Two- and three-floor houses keep their top floors as they were (no yard under them; a fall would need a hand-over).",
-   "ruling": "Austin 2026-12-08 (#1081, compostghost; I367): \"One-floor houses first, every style; hatch on the top floor; visitors as on any floor\". Coordinator 2026-12-08 (relayed): flat lot houses keep their hatch to the street roof, exactly as on live.",
+   "why": "Glitch's 2012 house interiors had no line above the top floor: the location's top bound cut through the attic (inc_homes.js 507-513 counts attic_h_visible, 65 of its 208 px), so the roof was never on screen, and the left outer wall ran up past the attic (627-633). The 2011 Alakol POL houses had balconies and a roof terrace in their own one-location template (players partied on them, #1081), which our separate-floor interiors do not have. Ours: in a one-floor house of any style (the interior frame is the same for all), a roof line 4 px into the attic art's flat top frame (y -16 over a 620 floor), solid from the top, marked roof: true, so stargazing and the jump-off watch work as on a flat lot house's roof; the camera may rise 300 px over the scene's top (plus the phone's top bar); the timber past the right end stops at the attic's top, so the yard's sky shows over the roof; the outer wall stops at the roof line, so walking off the roof's left end falls into the back yard (the attic stays sealed, I229); the right end is the world's edge. The roof top (2026-12-08, Grok Bot's job 16, CC0 1.0, tools/provenance/made-sprites.json house_roof_*): each house style's own (the house its street shows; the Cottage's thatch and stone chimney, the Frog House's icing and cupcake, and so on for all ten) drawn as a left end, a middle repeated and a right end over the attic, its beam's foot over the attic's top rail and its flat top 73 px over that; the roof line runs 3 px into the flat top (49 px over the attic art's top, 50 px higher than the frame's) and the camera rises that much more; the closing feature at the right end (chimney, cupcake, finial...) is a wall from the roof up past any jump, so the walk ends at its face. A Quarter lot's house has no roof top of its own and keeps the beam frame and its line. The way up is the roof hatch (roof-hatch), straight onto the roof over it, owner and visitors alike, except in a flat lot house, whose hatch keeps its street roof as on live (the interior roof is there, with no hatch to it) (anyone let in, as every floor, G1313); online the roof is the room's own place, so everyone in the house sees who is up there. Two- and three-floor houses keep their top floors as they were (no yard under them; a fall would need a hand-over).",
+   "ruling": "Austin 2026-12-08 (#1081, compostghost; I367): \"One-floor houses first, every style; hatch on the top floor; visitors as on any floor\". Coordinator 2026-12-08 (relayed): flat lot houses keep their hatch to the street roof, exactly as on live. Austin 2026-12-08: Grok Bot's roof tops (job 16) approved to wire in.",
    "rows": []
   },
   {

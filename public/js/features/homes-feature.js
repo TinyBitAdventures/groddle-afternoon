@@ -263,9 +263,10 @@ import { projectApi } from './street-jobs-feature.js?v=1a6561b9';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=8c76460f';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=322de975';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d213ef58';
-import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=ae3472e1';
+import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=ae3472e1';
 import { renderHomeLocation } from '../home-shot-render.js?v=1c0762f5';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
+import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=1bbe570a';
 import { patchesFeature, plotStill } from './patches-feature.js?v=33b2b1b4';
@@ -1216,8 +1217,18 @@ export function towerFloorAboveIndex(tower, floor) {
   return floor + 1 < built ? floor + 1 : -1;
 }
 
+/**
+ * #1081: the house style whose roof top a one-floor house's room wears (js/house-roof-top.js): the house its
+ * street shows, its owner's or (a visit: the visit's homeContext) the owner's; null for a Quarter lot's house,
+ * which keeps the attic's beam frame. A picked lot house is in homeContext `lotHouse`, a visited one in `house`.
+ */
+function roofTopOf(engine) {
+  const ctx = engine?.homeContext?.() || {};
+  return roofTopStyle(ctx.lotHouse ? shownOwnHouse(engine) : houseOf(ctx.house || ctx.style || 'meadow'));
+}
+
 /** The room drawRoomShell draws for `opts` (its pieces and bounds). */
-function shellRoom(opts = {}) {
+function shellRoom(opts = {}, engine = null) {
   // BUILDER: a swatch preview draws the room as it would look (HandOfDecorator startPreviewingSwatch).
   // #762: the attic only over the top floor (floorAbove, by the floor shown: a preview is a copy of it).
   // #826: a Tower floor's scene names the floor over it (`towerAbove`: its decor, or null under the dark ceiling).
@@ -1228,13 +1239,14 @@ function shellRoom(opts = {}) {
     leftOpen: Boolean(opts.yard),
     above: tower ? opts.towerAbove?.state || null : floorAbove(floors, houseDecor, decor),
     cap: tower && !opts.towerAbove,
+    roof: roofTopOf(engine),
   });
 }
 
 /** The textures of the room's pieces for `opts`, asked for (so they start loading). */
 function shellTextures(engine, opts = {}) {
   const hires = wantsHiresPieces(engine);
-  return shellRoom(opts).pieces.map((row) => textureFromUrl(pieceUrl(row.piece, hires)));
+  return shellRoom(opts, engine).pieces.map((row) => textureFromUrl(pieceUrl(row.piece, hires)));
 }
 
 /**
@@ -1267,7 +1279,7 @@ export function roomRedraw(texturesFor, draw, { loaded = isLoaded, wait = whenLo
 function drawRoomShell(engine, container, opts = {}) {
   const { PIXI } = engine;
   container.removeChildren().forEach((child) => child.destroy({ children: true }));
-  const room = shellRoom(opts);
+  const room = shellRoom(opts, engine);
   const width = room.width;
   const top = room.top - 200;
   const bottom = room.bottom + 200;
@@ -1417,7 +1429,10 @@ const ROOF_LINE_START = 2;
  */
 export const HOUSE_ROOF_CAMERA_REACH = 300;
 export function houseRoofCameraReach(room) {
-  return Number.isFinite(room?.roofY) ? HOUSE_ROOF_CAMERA_REACH : 0;
+  if (!Number.isFinite(room?.roofY)) return 0;
+  // A roof top (js/house-roof-top.js) stands its line higher than the beam frame's: the camera rises that much more.
+  const frameRoofY = Number.isFinite(room.top) ? room.top + HOUSE_ROOF_INSET : room.roofY;
+  return HOUSE_ROOF_CAMERA_REACH + Math.max(0, Math.round(frameRoofY - room.roofY));
 }
 
 /**
@@ -1439,11 +1454,24 @@ export function houseRoofWalkTop(room) {
 export function houseBarriers(room, x0 = 0) {
   if (!room?.leftOpen || !Number.isFinite(room.wallFoot) || !Number.isFinite(room.wallTop)) return [];
   const ceilingY = Number.isFinite(room.ceilingY) ? room.ceilingY : INTERIOR.ceilingY;
-  return [
+  const out = [
     { id: 'home-outer-wall', x: x0, y: room.wallTop, h: room.wallFoot - room.wallTop, pc_perm: null, item_perm: null },
     { id: 'home-frame-wall', x: x0 + (Number(room.postX) || 0), y: ceilingY, h: room.wallFoot - ceilingY, pc_perm: null, item_perm: null },
   ];
+  // #1081: a roof top's closing feature (the Cottage's chimney, the Frog House's cupcake...) closes the roof's
+  // right end at its face, from the roof into the roof's body and up past any jump (players stand on the roof,
+  // never in the chimney).
+  const end = room.roofTop?.end;
+  if (Number.isFinite(end?.x) && Number.isFinite(room.roofY)) {
+    const y = room.roofY - ROOF_END_WALL_H;
+    out.push({ id: 'home-roof-end', x: x0 + end.x, y, h: room.roofY + ROOF_END_WALL_DEPTH - y, pc_perm: null, item_perm: null });
+  }
+  return out;
 }
+
+/** #1081: the roof's end wall at a roof top's closing feature reaches this far over the roof line and into the roof's body (px). */
+const ROOF_END_WALL_H = 400;
+const ROOF_END_WALL_DEPTH = 10;
 
 /**
  * #772: the room's furniture lines made again from `state` in the scene's own line list, in place
@@ -3544,7 +3572,7 @@ let housePanelDemoDone = false;
 
 /**
  * QA (home demos): &homehouse=<chassis> builds that house once, free (&homehouseconfig=part:n,...
- * picks parts, &homehousefacing=right turns it round).
+ * picks parts, &homehousefacing=right turns it round), on the home street or in the house (#1081: its roof top).
  */
 function qaHouse(engine) {
   if (houseDemoDone) return;
@@ -12041,6 +12069,8 @@ function homeScene(room, engine) {
   const floor = room === 'interior' ? towerApi.currentFloor() : null;
   countHouseVisit(engine, floor != null ? 'tower' : room === 'interior' ? 'house' : 'street');
   if (floor != null) return towerFloorScene(engine, floor);
+  // QA (#1081): &homehouse in the house too, so its roof top is the style asked for (&homedemo=interior).
+  if (room === 'interior') qaHouse(engine);
   decor = houseDecor;
   if (room !== 'interior') {
     towerApi.clearFloor();

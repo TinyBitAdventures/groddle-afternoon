@@ -191,7 +191,8 @@ describe('#762: the house has Glitch\'s ceiling, attic floor and walls', () => {
     const scene = visitorHomeScene(engine, view, 'interior');
     assert.ok(scene.platforms.some((l) => l.id === 'home-ceiling'));
     assert.ok(scene.platforms.some((l) => l.id === 'home-attic-floor'));
-    assert.equal(scene.background.barriers.length, 2);
+    // #1081: and, on a one-floor house with its style's roof top (the Cottage's here), the roof's end at the chimney.
+    assert.deepEqual(scene.background.barriers.map((w) => w.id), ['home-outer-wall', 'home-frame-wall', 'home-roof-end']);
   });
 
   it('game.js gives a home scene\'s and a visit scene\'s street its walls (stepAvatar reads barriersScreen(currentStreet))', () => {
