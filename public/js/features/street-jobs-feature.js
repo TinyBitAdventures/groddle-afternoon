@@ -154,7 +154,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=2cc17d8a';
+} from '../street-jobs-mp.js?v=96177f77';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { normalizeGroups } from '../groups.js?v=aa7dfd8f';
@@ -2667,6 +2667,7 @@ function arrive(engine, mine) {
   if (mine !== generation || !catalog) return;
   arrivalOwed = 0;
   seedHallDemo();
+  if (mpMode) mergeHalls(catalog);
   // Ticket 50: a street you stand on opens its roads, so none of them can cut you off from here,
   // and if closed roads further on still stand between here and the rest of the world, the
   // fewest of them open too (keepWayHome).
@@ -2763,6 +2764,9 @@ function createMp(engine, client) {
 
   client.on('msg:project_world', (msg) => {
     clock(msg);
+    // The hall upgrades join the board once the hello has turned the hall work on (it comes after the
+    // catalog); a street that gained one is entered again so its board and giver stand.
+    if (mergeHalls(catalog) && worldKnown && !arrivalOwed) arrivalOwed = generation;
     applyWorld(state, catalog, msg, offset);
     worldKnown = true;
     // #520: the street entered before the server's answer arrives now.

@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=19130d8e';
 import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0db57266';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=2cc17d8a';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=96177f77';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
 import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=509fa9c5';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=9ffce7c3';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=70199d32';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9e08f4fd';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
@@ -95,6 +95,23 @@ describe('the upgrades: two projects per built hall, in order', () => {
     assert.equal(jobStatus(state, catalog, 'hall692-mining', Date.now(), { sharedWorld: true }).status, 'built', 'not offered yet');
     state.jobs['hall692-garden'] = { doneAt: 5 };
     assert.equal(jobStatus(state, catalog, 'hall692-mining', Date.now(), { sharedWorld: true }).status, 'open');
+  });
+
+  it('online, a catalog loaded before the hello frame still gains the upgrades once the hello turns the halls on (hallux #1)', () => {
+    const catalog = json('assets/content/street-jobs.json');
+    setHallFeatures(false);
+    try {
+      assert.equal(mergeHalls(catalog), true, 'the halls merge at the catalog load');
+      assert.deepEqual(Object.keys(catalog.jobs).filter((id) => /^hall\d+-/.test(id)), [], 'no upgrades before the hello');
+      setHallFeatures(true);
+      assert.equal(mergeHalls(catalog), true, 'the hello turned the halls on: the upgrades merge now');
+      assert.deepEqual(catalog.byStreet[HALL].filter((id) => id.startsWith('hall')), ['hall692-garden', 'hall692-mining']);
+      assert.equal(mergeHalls(catalog), false, 'and only once');
+    } finally {
+      setHallFeatures(true);
+    }
+    const src = readFileSync(join(root, 'public/js/features/street-jobs-feature.js'), 'utf8');
+    assert.match(src, /msg:project_world', \(msg\) => \{\n\s+clock\(msg\);[\s\S]{0,300}mergeHalls\(catalog\)/, 'the server answer after the hello merges them');
   });
 
   it("the garden's bed is shared online, as a public garden's (data/gardens.json keeps it shut until built)", () => {

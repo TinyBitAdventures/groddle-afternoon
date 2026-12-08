@@ -190,20 +190,31 @@ export function hoursText(minutes) {
  */
 export function mergeHalls(catalog) {
   const halls = catalog?.halls;
-  if (!halls?.jobs || catalog._hallsMerged) return false;
-  for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
-  // Not while the hall work is off (js/group-hall-lot.js HALL_FEATURES: the server's kill switch).
-  const upgrades = !hallFeatures() ? [] : Object.entries(hallUpgradeJobs()).filter(([, job]) => job.phases.every((p) => catalog.classes[p.classTsid]));
-  for (const [id, job] of [...Object.entries(halls.jobs), ...upgrades]) {
-    if (job.blockers?.length) continue;
+  if (!halls?.jobs) return false;
+  const add = (id, job) => {
+    if (job.blockers?.length) return;
     catalog.jobs[id] = job;
     for (const tsid of job.connecting || []) {
       const list = (catalog.byStreet[tsid] ||= []);
       if (!list.includes(id)) list.push(id);
     }
+  };
+  let grew = false;
+  if (!catalog._hallsMerged) {
+    for (const [id, def] of Object.entries(halls.classes || {})) if (!catalog.classes[id]) catalog.classes[id] = def;
+    for (const [id, job] of Object.entries(halls.jobs)) add(id, job);
+    catalog._hallsMerged = true;
+    grew = true;
   }
-  catalog._hallsMerged = true;
-  return true;
+  // The upgrades only while the hall work is on (js/group-hall-lot.js HALL_FEATURES: the server's kill
+  // switch). Online that is the server's hello, which comes after the catalog: this merges them then
+  // (the project_world answer and every arrival call it again), not only at the catalog's first load.
+  if (hallFeatures() && !catalog._hallUpgradesMerged) {
+    for (const [id, job] of Object.entries(hallUpgradeJobs())) if (job.phases.every((p) => catalog.classes[p.classTsid])) add(id, job);
+    catalog._hallUpgradesMerged = true;
+    grew = true;
+  }
+  return grew;
 }
 
 /** A hall row's claim as the server sent it (group_halls.go hallJSON), checked. */
