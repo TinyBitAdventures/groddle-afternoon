@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=798c4517';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=12021496';
 import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=040146d5';
-import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=1b110ef9';
+import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=b2eeb569';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=32e7b62b';
 import { CHARTER_ART } from '../public/js/group-hall-books.js?v=7676e925';
 import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=160f1a3e';

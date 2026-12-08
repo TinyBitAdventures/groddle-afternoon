@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 const { Display, fakePixi } = await import('./fake-scene.js');
 const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=6f711252');
-const { houseContainer } = await import('../public/js/features/homes-feature.js?v=397a5ae6');
+const { houseContainer } = await import('../public/js/features/homes-feature.js?v=7bdca384');
 
 class FakeSource { emit() {} resize() { return true; } update() {} on() {} once() {} off() {} }
 class FakeTexture { constructor(o = {}) { this.source = o.source || new FakeSource(); } }

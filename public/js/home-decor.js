@@ -59,7 +59,7 @@ import {
 } from './homes-catalog.js?v=021ff424';
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3eb16e09';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
-import { HEARTH_LEDGES } from './hearth-ledges-data.js';
+import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=b05b3b5e';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=ddaa9618';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
