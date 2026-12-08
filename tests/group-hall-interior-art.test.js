@@ -96,10 +96,14 @@ describe('the hall\'s furniture', () => {
     assert.ok(Number(png) > 0.5, `the dome is see-through (${png.trim()})`);
   });
 
-  it('granted: a new hall room keeps one of each in its storage, ready to place', () => {
+  it('granted: a new hall room has one of each, stood out on its floor (hallux: no longer waiting in storage)', () => {
     assert.deepEqual(HALL_ROOM_SEED.storage, HALL_FURNITURE_KIT);
     const room = normalizeHomeDecorState(hallRoomDecor(null));
-    const rows = listPlaceable(room, {});
+    for (const c of HALL_FURNITURE_CLASSES) assert.equal(room.placed.filter((p) => p.classTsid === c).length, 1, c);
+    assert.deepEqual(room.storage, {});
+    // Put away, each goes back to the hall's store, ready to place again.
+    const kept = normalizeHomeDecorState(hallRoomDecor({ placed: [], storage: { ...HALL_FURNITURE_KIT } }));
+    const rows = listPlaceable(kept, {});
     for (const c of HALL_FURNITURE_CLASSES) assert.equal(rows.find((r) => r.classTsid === c)?.stored, 1, c);
   });
 

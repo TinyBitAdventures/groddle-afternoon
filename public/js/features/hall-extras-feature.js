@@ -252,7 +252,7 @@ const CSS = `
 .hx-strip .sw-btn { height: 28px; padding: 0 var(--sp-5); font-size: var(--fs-sm); }
 .hx-strip ul { list-style: none; margin: 0; padding: 0; width: 100%; color: var(--text-muted); font-weight: 500; }
 :root.touch-phone .sw-row > .hx-strip { grid-column: 1 / -1; }
-:root[data-ui="classic"] .sw-row > .hx-strip { grid-column: 1 / -1; border-radius: 0; background: var(--c-classic-well); border-color: var(--c-classic-rule); color: var(--c-classic-text); }
+:root[data-ui="classic"] .sw-row > .hx-strip { grid-column: 1 / -1; border-radius: 0; }
 .hx-chat-crest { display: inline-flex; align-items: center; justify-content: center; background: transparent; }
 .sw-tile.hx-tile { background: transparent; display: inline-flex; align-items: center; justify-content: center; }
 `;

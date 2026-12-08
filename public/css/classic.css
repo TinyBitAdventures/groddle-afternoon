@@ -4944,3 +4944,6 @@
 :root[data-ui="classic"] #crab-talk .ct-btn { min-height: calc(30 * var(--cu)); padding: 0 calc(12 * var(--cu)); border: 1px solid color-mix(in srgb, var(--c-classic-panel) 55%, transparent); border-radius: 4px; background: linear-gradient(180deg, var(--c-classic-btn-dark-top), var(--c-classic-btn-dark-bottom)); box-shadow: 0 1px 2px color-mix(in srgb, var(--c-classic-ink) 50%, transparent); color: var(--c-classic-btn-dark-label); font: 800 calc(var(--fs-classic-row) * 1.07 * var(--cu-n, 1))/1 var(--font-classic-title); }
 :root[data-ui="classic"] #crab-talk .ct-btn:focus-visible { outline: 2px solid var(--c-classic-focus); outline-offset: 1px; }
 /* === end crabtalk === */
+
+/* hallux: a group card's hall strip (features/hall-extras-feature.js .hx-strip) in the Classic well. */
+:root[data-ui="classic"] .sw-row > .hx-strip { background: var(--c-classic-well); border-color: var(--c-classic-rule); color: var(--c-classic-text); }

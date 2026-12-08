@@ -224,7 +224,8 @@ describe('chats kept per character, mute, and invitations at once', () => {
     A.events.length = 0;
     A.client.msg({ t: 'group_invited', group: 15, name: 'Quiet Ones', by: 'Bo' });
     await wait();
-    assert.equal(fetches, before + 1, 'the list again, at once (not in 30 minutes)');
+    // hallux: the harness's prompt answers See invitation at once, which opens the window (its own list and Find).
+    assert.ok(fetches >= before + 1, 'the list again, at once (not in 30 minutes)');
     const text = 'Bo invited you to Quiet Ones. Join it from Menu, Groups.';
     // hallux: the toast became a card that waits (engine.prompt, See invitation); the harness's prompt answers it.
     assert.deepEqual(A.events, [`activity:${text}`]);
