@@ -237,7 +237,8 @@ const CSS = `
 .hx-win .hx-swatch { display: inline-block; width: 22px; height: 22px; border-radius: var(--radius-sm); }
 .hx-win .hx-sym { width: 30px; height: 30px; display: block; object-fit: contain; }
 .hx-win .hx-preview { display: flex; justify-content: center; margin: 0 0 var(--sp-3); }
-.hx-card { position: relative; width: 308px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 308px 220px; color: var(--c-brown-32); }
+.hx-card { position: relative; width: 358px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 358px 220px; color: var(--c-brown-32); }
+@media (max-width: 400px) { .hx-card { zoom: 0.86; } }
 .hx-card > * { position: absolute; box-sizing: border-box; }
 .hx-card-photo { object-fit: contain; object-position: center bottom; padding: var(--sp-1); }
 .hx-card-crest { display: flex; align-items: center; justify-content: center; }
@@ -612,18 +613,19 @@ function crestNodes(engine, v) {
 let portrait = '';
 
 /**
- * The card's frame (job 14 C, tools/hall-art2/built.json hall_id_card): 308 x 220 at 1x, drawn at that size;
+ * The card's frame (job 18 A, the 1.6 : 1 redraw of job 14 C; tools/hall-art2/built.json hall_id_card): 358 x 220
+ * at 1x, drawn at that size (a little smaller on a narrow phone);
  * the member's picture in its window under the clip, the crest in its circle, name and title on its two
  * plates, and the day they joined under them. Rects [x, y, w, h] from the card's top-left.
  */
 const CARD_ART = Object.freeze({
   url: 'assets/sprites/made/group-hall/hall_id_card@3x.webp',
-  w: 308,
+  w: 358,
   h: 220,
-  photo: Object.freeze([30, 42, 96, 125]),
-  crest: Object.freeze([178, 25, 64, 64]),
-  plates: Object.freeze([Object.freeze([146, 101, 134, 22]), Object.freeze([146, 134, 134, 22])]),
-  since: Object.freeze([146, 164, 92, 30]),
+  photo: Object.freeze([37, 44, 97, 120]),
+  crest: Object.freeze([202, 27, 64, 64]),
+  plates: Object.freeze([Object.freeze([156, 101, 167, 22]), Object.freeze([156, 132, 167, 22])]),
+  since: Object.freeze([154, 160, 125, 28]),
 });
 
 /** An art URL with its content key (js/data-urls.js groddleDataUrl), as element.style takes it. */

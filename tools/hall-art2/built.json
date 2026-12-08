@@ -8,11 +8,11 @@
   "j13/E-icon.png": "2f0cf08f559ddd7d9edbf04f0ad73d59c8c7cd19cb19508feb7966e83b68e620",
   "j14/A-shrine-dais.png": "57f3a494dea8bc1aaf91dabfed48972348559faf07af89e22fd36732b3382aab",
   "j14/B-vault.png": "f465c3b3d6ab0bd39ea5d78dba733ac7263cd0fcea8b618128cb003113117bad",
-  "j14/C-id-card.png": "9276de19375163b01107e0cfdade44de5e539d825c3f6a719c04ee6b9af5c85b",
   "j14/D-shields.png": "04e08727a2b6386c212583103ab1287bf4117a4980da6121255cb0a5969269de",
   "j14/E-symbols.png": "365acaed174753fc446deddc2450581ea54767dc6f4d366580bb8759611a7a53",
   "j14/F-mascot.png": "ff672e9bb481a3739d3bab9fa10baeffe2db2af8758c9484ac2fec016ed52406",
-  "tool": "55ddd49067fa8521e9f1d2b15d651a3b59d6d1308a95df27859c659c718e39c1"
+  "j18/A-id-card.png": "20bf779ae262bf79de495c7a743e7add62ef54220e459960c8012336a8a6c3af",
+  "tool": "869714266abfac60d74c4f814a35c82239c029ed0a5f6ca0dd30b925ec9fbaa9"
  },
  "files": {
   "assets/sprites/made/group-hall/crest_banner_face.webp": {
@@ -360,17 +360,17 @@
   },
   "assets/sprites/made/group-hall/hall_id_card.webp": {
    "size": [
-    308,
+    358,
     220
    ],
-   "sha256": "22f193251545bf81686bbb66b2458f01e9f2e69479772eea2da4e4cd52dd7ed8"
+   "sha256": "274402a7fbfc8c05076346c47531cfbfa90b63cd4960db9e02fdac02205e7027"
   },
   "assets/sprites/made/group-hall/hall_id_card@3x.webp": {
    "size": [
-    924,
+    1074,
     660
    ],
-   "sha256": "e528960773834b36556cd637b3d16ebd5b9859615ee6c640a5b5d28f56f39cbe"
+   "sha256": "39ab0d947f62334c2c3a12e5d049fbd30db2144485bb020fbb58ba877a7c02f1"
   },
   "assets/sprites/made/group-hall/hall_mascot_asleep.webp": {
    "size": [
@@ -845,7 +845,7 @@
   },
   "hall_id_card": {
    "size": [
-    308,
+    358,
     220
    ],
    "files": [
@@ -854,38 +854,44 @@
    ],
    "anchors": {
     "photo": [
-     30,
-     42,
-     96,
-     125
+     37,
+     44,
+     97,
+     120
     ],
     "crest": [
-     178,
-     25,
+     202,
+     27,
      64,
      64
     ],
     "plates": [
      [
-      146,
+      156,
       101,
-      134,
+      167,
       22
      ],
      [
-      146,
-      134,
-      134,
+      156,
+      132,
+      167,
       22
      ]
     ],
-    "stamp": [
-     241,
-     162,
-     40,
-     38
+    "since": [
+     154,
+     160,
+     125,
+     28
     ],
-    "note": "photo: the empty window under the clip; crest: the empty circle's inside; plates: the two blank plates' faces; stamp: the leaf stamp (all [x, y, w, h] from the card's top-left)"
+    "stamp": [
+     285,
+     154,
+     43,
+     47
+    ],
+    "note": "job 18: photo: the empty window under the clip; crest: the empty circle's inside; plates: the two blank plates' faces; since: the blank strip under the plates, left of the stamp; stamp: the leaf stamp (all [x, y, w, h] from the card's top-left)"
    }
   },
   "hall_mascot_asleep": {
