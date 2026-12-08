@@ -1135,6 +1135,10 @@
     "ours: unnamed: 'A Group Hall', // ours": "group-hall-street-layout",
     "ours: your groups. Try again in a moment.', // ours": "group-hall-street-layout"
   },
+  "public/js/group-hall-template.js": {
+    "invented: * Ours (inventions:": "group-hall-street-templates",
+    "ours: * Ours (inventions:": "group-hall-street-templates"
+  },
   "public/js/group-hall-upgrades.js": {
     "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",

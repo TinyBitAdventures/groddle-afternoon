@@ -40,13 +40,13 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=c59becd5';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=844e78f8';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=c55106ab';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=2cc711ce';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=4785a086';
-import { normalizeGroup } from '../public/js/groups.js?v=793472cb';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=93507533';
+} from '../public/js/group-hall-social.js?v=996458ff';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=2075375c';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ac02f63c';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=4c25e9a3';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=4006d74a';
+import { normalizeGroup } from '../public/js/groups.js?v=da42f298';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=62ea1639';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is on since stage 1 (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-07).
@@ -116,7 +116,7 @@ describe('the rules (js/group-hall-social.js)', () => {
     }
     const street = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
     assert.doesNotMatch(street, /woodtreedoor/, 'no tree door on the hall street (Austin 2026-12-07)');
-    assert.equal(hallRoomJob('HALLCLUB_689'), '', 'a hall with no street has no room');
+    assert.equal(hallRoomJob('HALLCLUB_699'), '', 'a hall with no street has no room');
     assert.equal(hallHere('GA5101HF7F429V5'), '');
   });
 
@@ -158,7 +158,7 @@ describe('the rules (js/group-hall-social.js)', () => {
     const list = hallChoices([
       { id: 3, name: 'Ada Pals', hall: { job: '692' } },
       { id: 4, name: 'No Hall' },
-      { id: 5, name: 'Old Hall', hall: { job: '689' } },
+      { id: 5, name: 'Old Hall', hall: { job: '699' } },
     ], [
       { job: '692', group: 3, name: 'Ada Pals', until: 99 },
       { job: '697', group: 9, name: 'Bo Club', until: 99 },

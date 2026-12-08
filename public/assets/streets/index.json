@@ -13482,6 +13482,150 @@
       "platforms": 1,
       "decos": 19,
       "reconstructed": true
+    },
+    "GIF3E4IKDPB2SCK": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GIF3E4IKDPB2SCK.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 18,
+      "decos": 195,
+      "reconstructed": true
+    },
+    "GHALLROOM00689": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00689.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GIF3J2MNDPB26MK": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GIF3J2MNDPB26MK.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 23,
+      "decos": 189,
+      "reconstructed": true
+    },
+    "GHALLROOM00690": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00690.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GIF3LGVODPB29DT": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GIF3LGVODPB29DT.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 23,
+      "decos": 200,
+      "reconstructed": true
+    },
+    "GHALLROOM00691": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00691.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GA51072NDPB2RPN": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GA51072NDPB2RPN.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 18,
+      "decos": 279,
+      "reconstructed": true
+    },
+    "GHALLROOM00693": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00693.json",
+      "hubId": "58",
+      "hubName": "Groddle Meadow",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GA9499BQDPB2P0S": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GA9499BQDPB2P0S.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 21,
+      "decos": 251,
+      "reconstructed": true
+    },
+    "GHALLROOM00694": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00694.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GA94CFMRDPB2VIC": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GA94CFMRDPB2VIC.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 21,
+      "decos": 255,
+      "reconstructed": true
+    },
+    "GHALLROOM00695": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00695.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GA94E8ASDPB203T": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GA94E8ASDPB203T.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 15,
+      "decos": 297,
+      "reconstructed": true
+    },
+    "GHALLROOM00696": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00696.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
+    },
+    "GA94AT3RDPB2U91": {
+      "label": "A Group Hall",
+      "file": "assets/streets/GA94AT3RDPB2U91.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 15,
+      "decos": 319,
+      "reconstructed": true
+    },
+    "GHALLROOM00698": {
+      "label": "Community Machine Room",
+      "file": "assets/streets/GHALLROOM00698.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 2,
+      "decos": 3,
+      "reconstructed": true
     }
   }
 }

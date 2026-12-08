@@ -34,15 +34,18 @@
  * the kill switch's look); the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1
  * runs a job). With &halls=0, Doon Way's street (GA947SLPDPB22IF) and the rooms refuse a streetdemo.
  * The whole hall as a group's founder sees it, solo: ?halldemo= (js/hall-demo.js).
+ * Walk them all (lane hallstreets): ?autostart=1&questoffer=off&hallwalk=1 starts on the first hall
+ * street (&hallwalk=<job> on that hall's); `]` and `[` go to the next and the one before, each landing
+ * by its signpost; add &hallleveldemo=2 to see each built up (the mansion, its garden and its rocks).
  * Canvas data: groupHall (the job id on a hall street or in its room, else ''), groupHallRoom (the job
  * id in a hall's room, else ''), groupHallLast (entered:<job> | room:<job> | refused:<why> | out:<job> |
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=c55106ab';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=9f8c097a';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=844e78f8';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=e98b5d97';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=ac02f63c';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=c90cb815';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=2075375c';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=eb163841';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=745fe060';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
@@ -262,6 +265,7 @@ export const groupHallStreetFeature = {
     }
     if (toLot && street?.tsid !== hallStreetOf(toLot.job)?.lot) toLot = null;
     publish(engine);
+    hallWalk(engine);
   },
 
   onTick(dtMs, now, engine) {
@@ -285,6 +289,44 @@ export const groupHallStreetFeature = {
   },
 };
 
+/** PURE: QA's hall walk (&hallwalk): the hall streets in job order, and the one `step` from `job`. */
+export function hallWalkStep(job, step = 1) {
+  const jobs = Object.keys(HALL_STREET_JOBS).filter((j) => hallStreetOpen(j)).sort();
+  if (!jobs.length) return '';
+  const i = jobs.indexOf(String(job || ''));
+  return jobs[(((i < 0 ? (step > 0 ? -1 : 0) : i) + step) % jobs.length + jobs.length) % jobs.length];
+}
+
+let walkKeys = null;
+let walkStarted = false;
+
+/** &hallwalk: to hall `job`'s street, landing by its signpost (solo QA, past the members' gate). */
+function walkTo(engine, job) {
+  const hall = HALL_STREET_JOBS[job];
+  if (!hall?.inside) return;
+  return engine.enter?.(hall.tsid, { spawnX: hall.inside.x, spawnY: hall.inside.y, bypassFeatureGates: true });
+}
+
+function hallWalk(engine) {
+  const walk = engine?.param?.('hallwalk');
+  if (walk == null || walk === '' || mp(engine) || !hallFeatures()) return;
+  const doc = globalThis.document;
+  if (!walkStarted) {
+    walkStarted = true;
+    const first = HALL_STREET_JOBS[walk] ? String(walk) : hallWalkStep('', 1);
+    // After this arrival settles (a trip from inside onStreetEnter would start mid-arrival).
+    if (hallStreetJob(engine.streetTsid) !== first) setTimeout(() => walkTo(engine, first), 400);
+  }
+  if (walkKeys || !doc?.addEventListener) return;
+  walkKeys = (e) => {
+    if (e.key !== ']' && e.key !== '[') return;
+    if (/^(INPUT|TEXTAREA)$/.test(e.target?.tagName || '')) return;
+    e.preventDefault();
+    walkTo(engine, hallWalkStep(hallStreetJob(engine.streetTsid), e.key === ']' ? 1 : -1));
+  };
+  doc.addEventListener('keydown', walkKeys);
+}
+
 /** Tests: reset the module's state. */
 export function resetGroupHallStreet() {
   last = '';
@@ -292,4 +334,7 @@ export function resetGroupHallStreet() {
   toLot = null;
   bound = null;
   retry = false;
+  if (walkKeys) globalThis.document?.removeEventListener?.('keydown', walkKeys);
+  walkKeys = null;
+  walkStarted = false;
 }
