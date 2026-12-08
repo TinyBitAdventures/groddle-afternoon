@@ -103,6 +103,10 @@ export const GROUP_TEXT = Object.freeze({
   invitedYou: (who, group) => `${who} invited you to ${group}.`,
   // Austin 2026-12-02: the toast and Activity line when an invitation comes (the server's group_invited).
   invitedYouJoin: (who, group) => `${who} invited you to ${group}. Join it from Menu, Groups.`,
+  // hallux: the invitation asks, with a way straight to it.
+  invitedCard: (who, group) => `${who} invited you to join ${group}.`,
+  seeInvite: 'See invitation',
+  inviteLater: 'Later',
   invitesWaiting: (n) => `${n} group ${n === 1 ? 'invitation' : 'invitations'} waiting`,
   // Mute (Austin 2026-12-02): a muted chat stays open and keeps its lines, without counting on the Chats button.
   mute: 'Mute',

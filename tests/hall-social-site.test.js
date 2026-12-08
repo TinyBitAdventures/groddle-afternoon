@@ -258,8 +258,9 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.upgradeRefused.status, 409);
     assert.equal(r.upgradeRefused.body.text, "Your group has to finish the hall's last project first.");
     assert.equal(r.upgradeOffline.status, 503);
+    assert.match(r.upgradeUnknown.body.text, /^That upgrade isn't on this hall's board yet/);
     assert.deepEqual(r.upgradeCalls[0], { call: 'hall_up_start', body: { job: '692', key: 'garden', group: r.upgradeCalls[0].body.group, by: 'Zz Cy' } });
-    assert.equal(r.upgradeCalls.length, 3, 'the member and the bad key never reach the server');
+    assert.equal(r.upgradeCalls.length, 4, 'the member and the bad key never reach the server');
   });
 
   it('anyone buys through the realtime server: the price shown, what they can afford, cut to the stock', () => {

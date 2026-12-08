@@ -163,7 +163,7 @@ import {
 } from '../street-jobs-mp.js?v=3535bae5';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
-import { normalizeGroups } from '../groups.js?v=cdd41117';
+import { normalizeGroups } from '../groups.js?v=871962c8';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
 import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
@@ -1643,8 +1643,11 @@ function finishJob(engine, jobId, out, solo) {
 /**
  * A group hall (G331): players/inc_jobs.js:484's "Hooray!", your share of each
  * phase, and whose hall it is (quest.js doJobEffects 1831-1863). The source's
- * completion promises a teleport to the new location; its street is not in
- * the archive, so there is no script and no road.
+ * completion teleported you to the new location; here no Teleportation Script
+ * is given: the hall's door on its lot leads to the group's hall street
+ * (features/group-hall-street-feature.js), and its members get the "Your hall is
+ * built!" card with Go in now (group-hall-social-feature.js showBuiltCard). This
+ * dialog reaches only the final phase's contributors (project_reward).
  */
 function finishHall(engine, jobId, job, contributions, note) {
   const group = state.jobs[jobId]?.hall?.group?.name || 'its group';

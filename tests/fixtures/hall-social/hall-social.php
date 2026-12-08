@@ -326,6 +326,9 @@ try {
     $out['upgradeOfficer'] = $upgrade(CY, 'garden');
     $reply = ['status' => 'refused', 'why' => 'after', 'text' => "Your group has to finish the hall's last project first."];
     $out['upgradeRefused'] = $upgrade(ADA, 'mining');
+    // hallux: a wordless 400 (an upgrade the hall's board lacks) says so, not "That did not work".
+    $reply = ['status' => 'error', 'http' => 400];
+    $out['upgradeUnknown'] = $upgrade(ADA, 'garden');
     $reply = 'not json';
     $out['upgradeOffline'] = $upgrade(ADA, 'garden');
     $reply = ['status' => 'ok'];

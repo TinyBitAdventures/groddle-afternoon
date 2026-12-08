@@ -108,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=cdd41117';
+} from '../groups.js?v=871962c8';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2b09fa25';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -1486,8 +1486,18 @@ function createSession(engine, client) {
     if (!(id > 0) || !name) return;
     const by = String(msg.by ?? '').slice(0, 32).trim() || UNNAMED_PLAYER;
     const text = GROUP_TEXT.invitedYouJoin(by, name);
-    engine.toast?.(text, 5000);
+    if (!engine.prompt) engine.toast?.(text, 5000);
     engine.pushActivity?.(text);
+    // hallux: a card that waits for an answer (a toast was missed), with See invitation opening Groups.
+    if (engine.prompt) {
+      engine.prompt({
+        text: GROUP_TEXT.invitedCard(by, name),
+        choices: [{ label: GROUP_TEXT.inviteLater, value: false }, { label: GROUP_TEXT.seeInvite, value: true }],
+        timeout: 30,
+        timeoutValue: false,
+        onChoice: (v) => { if (v === true) openGroups(); },
+      });
+    }
     engine.setData?.('groupsInvited', `${id}:${name}`);
     // A list on its way may have been read before the invitation was stored: ask once more after it.
     Promise.resolve(loading).then(() => refresh());

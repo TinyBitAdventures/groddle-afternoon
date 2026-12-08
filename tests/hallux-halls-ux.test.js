@@ -191,3 +191,13 @@ describe('players can find the halls (#8)', async () => {
     assert.match(src('js/features/groups-feature.js'), /GROUP_TEXT\.emptyMineLine, hallGuideLink\(\)/);
   });
 });
+
+describe('an invitation waits for an answer', async () => {
+  const { GROUP_TEXT } = await import('../public/js/groups.js?v=871962c8');
+  it('a card with See invitation opens Groups', () => {
+    const f = src('js/features/groups-feature.js');
+    assert.match(f, /choices: \[\{ label: GROUP_TEXT\.inviteLater, value: false \}, \{ label: GROUP_TEXT\.seeInvite, value: true \}\]/);
+    assert.match(f, /onChoice: \(v\) => \{ if \(v === true\) openGroups\(\); \}/);
+    assert.equal(GROUP_TEXT.seeInvite, 'See invitation');
+  });
+});
