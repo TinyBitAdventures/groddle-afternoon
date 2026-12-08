@@ -646,7 +646,8 @@
     "stand-in: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins"
   },
   "public/js/features/home-storage-feature.js": {
-    "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside"
+    "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside",
+    "ours: canContain. #1073: a wrapped Gift Box stays out (ours:": "ours-home-storage"
   },
   "public/js/features/home-street-mp-feature.js": {
     "invented: * #1024 (ours, Austin 2026-12-05; inventions friend-apartment-door): the apartment the owner": "friend-apartment-door",
@@ -1064,9 +1065,9 @@
   },
   "public/js/gifts.js": {
     "ours: \"That can't be given to another player.\", // ours: the ledger does not carry": "remake-copy",
-    "ours: 'Give it to someone, or unwrap it first.', // ours: the box's contents live with the": "remake-copy",
     "ours: 'Put something in the Gift Box first.', // ours": "remake-copy",
     "ours: 'There is nobody here to give it to.', // ours": "remake-copy",
+    "ours: 'Wait until your Gift Box has been given.', // ours (#1073): a box being given can't go down": "remake-copy",
     "ours: boxFull: 'A Gift Box holds three stacks.', // ours (capacity": "remake-copy",
     "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts"
   },
