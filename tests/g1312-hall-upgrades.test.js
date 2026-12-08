@@ -20,11 +20,11 @@ import { join } from 'node:path';
 import { HALL_UPGRADES, hallLevel, hallUpgradeCounts, hallUpgradeId, hallUpgradeJobs, hallUpgradeOf, hallUpgradeOption } from '../public/js/group-hall-upgrades.js?v=a02c4274';
 import { ARCHIMEDES_HALL, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=9957ac72';
 import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=2b09fa25';
-import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=e4890665';
+import { isSharedJob, mergeHalls } from '../public/js/street-jobs-mp.js?v=8f4e39cf';
 import { jobStatus, normalizeStreetJobState } from '../public/js/street-jobs.js?v=6f50b45c';
 import { HALL_GARDEN_STREETS, isSharedGardenStreet } from '../public/js/shared-gardens.js?v=12684abd';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=1ac83b27';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=43b08116';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=3dfabb4d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 

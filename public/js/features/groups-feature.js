@@ -1495,7 +1495,7 @@ function createSession(engine, client) {
         choices: [{ label: GROUP_TEXT.inviteLater, value: false }, { label: GROUP_TEXT.seeInvite, value: true }],
         timeout: 30,
         timeoutValue: false,
-        onChoice: (v) => { if (v === true) openGroups(); },
+        onChoice: (v) => { if (v === true) openPanel(); },
       });
     }
     engine.setData?.('groupsInvited', `${id}:${name}`);
@@ -1636,6 +1636,16 @@ export const groupsFeature = {
     const s = ensure(engine);
     if (!s) return null;
     s.openChat(channel, { focus: false, intro: false });
+    return true;
+  },
+
+  /** hallux: the Groups window, its Find box searching for `name` (a hall lot's "About this group"). */
+  groupsFind(name, engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    const s = ensure(engine);
+    if (!s) return null;
+    s.openPanel();
+    s.find(String(name || '').slice(0, 40));
     return true;
   },
 

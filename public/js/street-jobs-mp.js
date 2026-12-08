@@ -111,6 +111,7 @@ export const HALL_TEXT = Object.freeze({
   built: (group, street) => `${group} owns the Group Hall${street ? ` on ${street}` : ''}! Its street will open in a later update.`, // ours
   // G1312: a hall whose street is built (group-hall-lot.js hallStreetOpen). Ours.
   openStreet: 'Its members can go in from the lot.',
+  aboutGroup: (group) => `About ${group} (Groups)`,
   // hallux idea: the open house's time left, on the lot's sign.
   openHouseLeft: (min) => `Open house: everyone may go in for ${min} more ${min === 1 ? 'minute' : 'minutes'}`,
   builtOpen: (group, street) => `${group} owns the Group Hall on ${street}! Its members can go in from the lot.`,

@@ -160,7 +160,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=e4890665';
+} from '../street-jobs-mp.js?v=8f4e39cf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=871962c8';
@@ -2065,6 +2065,7 @@ const PANEL_CSS = `
 .sj-hall{margin:var(--sp-1) 0 var(--sp-4);padding:.45rem var(--sp-5);border-radius:var(--radius-md);background:color-mix(in srgb, var(--surface-bright) 86%, transparent);border:1px solid var(--border);font-size:var(--fs-md);color:var(--c-sand-39)}
 .sj-hall p{margin:var(--sp-1) 0}
 .sj-hall-skills{margin:0 0 var(--sp-2);padding-left:1.1rem;font-size:var(--fs-sm)}
+.sj-link{background:none;border:0;padding:0;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .sj-hall-skills li.is-missing{color:var(--c-umber-45);font-weight:700}
 .sj-hall-skills li.is-missing::before{content:"✕ "}
 .sj-hall .sj-hall-row{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;margin-top:var(--sp-3)}
@@ -2589,6 +2590,15 @@ function renderHall(engine, box, jobId, job, hall, status) {
   }
   if (hall?.claimed) {
     box.append(el('p', {}, `${HALL_TEXT.claimedBy(hall.group?.name || 'a group')}${hall.by?.name ? ` (${hall.by.name})` : ''}.`));
+    // hallux: someone outside the group can look the group up (Groups, Find).
+    const mine = (engine.query?.('myGroupIds', engine) || []).map(Number);
+    if (hall.group?.name && hall.group?.id && !mine.includes(Number(hall.group.id))) {
+      const about = el('button', { type: 'button', class: 'sj-link', dataset: { sjHallAbout: '' } }, HALL_TEXT.aboutGroup(hall.group.name));
+      about.addEventListener('click', () => engine.query?.('groupsFind', hall.group.name, engine));
+      const line = el('p');
+      line.append(about);
+      box.append(line);
+    }
     const clock = hallClock(hall);
     if (clock) box.append(el('p', { dataset: { sjHallClock: '' } }, clock));
     // hallux: the next phase's wait, at the top where it is seen (the status line sits under every step).
