@@ -18,12 +18,13 @@ import { beforeEach, describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 
 import {
-  HALL_ROOM_DOORS,
+  ARCH_DOOR_ID,
   HALL_TEXT,
   SHOP_BOXES,
   decorForSite,
   hallChoices,
   hallHere,
+  hallStore,
   hallRoomDecor,
   hallRoomJob,
   hallRoomTsid,
@@ -36,6 +37,7 @@ import {
   openMinutesLeft,
   parseHallPrice,
   roleControls,
+  shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
 } from '../public/js/group-hall-social.js?v=83ab42ed';
@@ -47,7 +49,7 @@ import { normalizeGroup } from '../public/js/groups.js?v=86392bb4';
 import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=49f5f67a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
-// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+// The group hall work is on since stage 1 (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-07).
 setHallFeatures(true);
 
 /** A fake realtime client: handlers by event, frames sent. */
@@ -103,15 +105,18 @@ function fakeEngine(client, extra = {}) {
 }
 
 describe('the rules (js/group-hall-social.js)', () => {
-  it('the room is HALLCLUB_<job> for each hall with a street, and each has its door', () => {
+  it('the room is HALLCLUB_<job> for each hall with a street, entered from its machine room\'s arched door', () => {
     for (const job of OPEN_HALL_STREETS) {
       assert.equal(hallRoomJob(hallRoomTsid(job)), job);
       assert.equal(hallHere(hallRoomTsid(job)), job);
       assert.equal(hallHere(HALL_STREET_JOBS[job].tsid), job);
       assert.equal(lotStreetJob(HALL_STREET_JOBS[job].lot), job);
-      assert.ok(HALL_ROOM_DOORS[job], `hall ${job} has a door to its room`);
+      const machine = JSON.parse(readFileSync(new URL(`../public/assets/streets/GHALLROOM${job.padStart(5, '0')}.json`, import.meta.url), 'utf8'));
+      assert.deepEqual(machine.doors.map((d) => d.id), [ARCH_DOOR_ID], `hall ${job}'s machine room has its one arched door`);
     }
-    assert.equal(hallRoomJob('HALLCLUB_689'), '', 'a hall with no street has no room');
+    const street = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(street, /woodtreedoor/, 'no tree door on the hall street (Austin 2026-12-07)');
+    assert.equal(hallRoomJob('HALLCLUB_699'), '', 'a hall with no street has no room');
     assert.equal(hallHere('GA5101HF7F429V5'), '');
   });
 
@@ -153,7 +158,7 @@ describe('the rules (js/group-hall-social.js)', () => {
     const list = hallChoices([
       { id: 3, name: 'Ada Pals', hall: { job: '692' } },
       { id: 4, name: 'No Hall' },
-      { id: 5, name: 'Old Hall', hall: { job: '689' } },
+      { id: 5, name: 'Old Hall', hall: { job: '699' } },
     ], [
       { job: '692', group: 3, name: 'Ada Pals', until: 99 },
       { job: '697', group: 9, name: 'Bo Club', until: 99 },
@@ -165,16 +170,22 @@ describe('the rules (js/group-hall-social.js)', () => {
     ]);
   });
 
-  it("the shop: four boxes along the lot's rope; Buy for anyone while it sells, the rest for decorators", () => {
+  it("the shop: four boxes along the lot's rope; Buy for anyone while it sells; a box is its stocker's (Austin 2026-12-07)", () => {
     assert.equal(SHOP_BOXES, 4);
     assert.deepEqual(shopBoxXs({ x: 1000, y: -40 }, 1), [1190, 1270, 1350, 1430]);
     assert.deepEqual(shopBoxXs({ x: 1000, y: -40 }, -1), [810, 730, 650, 570]);
     const ids = (vs) => vs.map((v) => v.id);
-    const selling = { uid: 1, class: 'apple', stock: 3, price: 12, income: 24 };
-    assert.deepEqual(ids(shopBoxVerbs(selling)), ['hall_buy']);
-    assert.deepEqual(ids(shopBoxVerbs(selling, { decorate: true })), ['hall_buy', 'hall_stock', 'hall_price', 'hall_take', 'hall_collect']);
+    const mine = { uid: 1, class: 'apple', stock: 3, price: 12, income: 24, stocker: { id: 7, name: 'Ada' }, mine: true };
+    const theirs = { uid: 3, class: 'plum', stock: 3, price: 12, stocker: { id: 8, name: 'Bo' }, mine: false };
+    assert.deepEqual(ids(shopBoxVerbs(mine)), ['hall_buy', 'hall_price', 'hall_take', 'hall_collect'], 'the stocker keeps their box, decorating or not');
+    assert.deepEqual(ids(shopBoxVerbs(mine, { decorate: true })), ['hall_buy', 'hall_stock', 'hall_price', 'hall_take', 'hall_collect']);
+    assert.deepEqual(ids(shopBoxVerbs(theirs, { decorate: true })), ['hall_buy'], "another member's box: only Buy");
     assert.deepEqual(ids(shopBoxVerbs({ uid: 2 })), []);
-    assert.deepEqual(ids(shopBoxVerbs({ uid: 2 }, { decorate: true })), ['hall_stock']);
+    assert.deepEqual(ids(shopBoxVerbs({ uid: 2 }, { decorate: true })), ['hall_stock'], 'a free box: a decorator stocks it');
+    assert.equal(shopBoxLine(theirs), 'stocked by Bo');
+    assert.equal(shopBoxLine(mine), 'stocked by you');
+    assert.deepEqual(normalizeBox(normalizeBox(mine)), normalizeBox(mine), 'a box normalized twice keeps what it sells');
+    assert.deepEqual(ids(shopBoxVerbs(normalizeBox(theirs))), ['hall_buy']);
     assert.equal(normalizeBox({ uid: 2, class: 'Bad Class!', stock: 5, price: 3 }).selling, false);
     assert.equal(normalizeBox({ uid: 2, class: 'apple', stock: 0, price: 3 }).selling, false);
     assert.equal(parseHallPrice('12'), 12);
@@ -183,12 +194,14 @@ describe('the rules (js/group-hall-social.js)', () => {
     assert.equal(parseHallPrice('1.5'), null);
   });
 
-  it("the room's decor never carries the hall a furniture storage (a piece picked up goes to your pack)", () => {
+  it("what is placed belongs to the hall: the room's decor keeps the hall's own store (Austin 2026-12-07)", () => {
     const d = hallRoomDecor({ placed: [{ id: 1, classTsid: 'furniture_chair', x: 300, y: 600 }], storage: { furniture_bed: 2 }, styles: {}, wall: 'x' });
-    assert.equal(d.storage, undefined);
+    assert.deepEqual(d.storage, { furniture_bed: 2 }, 'put-away pieces stay the hall\'s');
     assert.equal(d.starterKit, true, 'no free starter furniture in a hall');
     assert.equal(d.wallSegments, 10);
-    assert.equal(decorForSite({ placed: [], storage: { furniture_chair: 1 } }).storage, undefined);
+    assert.deepEqual(decorForSite({ placed: [], storage: { furniture_chair: 1 } }).storage, { furniture_chair: 1 });
+    assert.deepEqual(hallStore({ storage: { furniture_chair: 2, furniture_bed: 0, furniture_rug: 1 } }), [{ cls: 'furniture_chair', n: 2 }, { cls: 'furniture_rug', n: 1 }]);
+    assert.equal(HALL_TEXT.staysTitle, 'This stays in the hall');
   });
 });
 
@@ -244,10 +257,13 @@ describe('the feature, online', () => {
     assert.equal(e.inv.plum, 3);
   });
 
-  it("the room's door, exit, cabinet and the shop's boxes answer their verbs", () => {
+  it("the machine room's arched door leads into the room too; the room's exit, cabinet and the shop's boxes answer their verbs", () => {
     const c = fakeClient();
     const e = fakeEngine(c);
-    assert.equal(F.verbsFor({ classId: 'group_hall_room_door', state: { job: '692' } }, e)[0].id, 'hall_room_enter');
+    const arch = { classId: 'street_door', featureId: 'doors', door: { id: ARCH_DOOR_ID } };
+    assert.equal(F.extraVerbs(arch, { ...e, streetTsid: 'GHALLROOM00692' })[0].id, 'hall_room_enter');
+    assert.equal(F.extraVerbs(arch, { ...e, streetTsid: 'GA51318ODPB2UF7' }), null, 'only in the machine room');
+    assert.equal(F.extraVerbs({ ...arch, door: { id: 'door_other' } }, { ...e, streetTsid: 'GHALLROOM00692' }), null);
     assert.equal(F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, e)[0].id, 'hall_room_leave');
     const cab = F.verbsFor({ classId: 'group_hall_cabinet', state: { job: '692' } }, e)[0];
     assert.equal(cab.enabled, false, 'not a member here: no cabinet');
@@ -287,5 +303,19 @@ describe('the three repos agree', () => {
     // hallClubPrefix since landing with hall1203 (its hallRoomPrefix names the machine room).
     assert.equal(src.match(/hallClubPrefix\s*=\s*"([^"]+)"/)[1], 'HALLCLUB_');
     assert.equal(Number(src.match(/hallBoxesMax\s*=\s*(\d+)/)[1]), SHOP_BOXES);
+  });
+});
+
+describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\")", () => {
+  it("is a house's own door on the right end wall, with one verb, Leave, back to the machine room", () => {
+    const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(feature, /drawTowerExit/, 'not the flat Tower door on the slanted left wall');
+    assert.match(feature, /const exit = spots\.door;/);
+    assert.match(feature, /built\.doorX - HALL_ROOM\.inFront/, 'in by the door, in front of it, as in a house');
+    const scene = homes.slice(homes.indexOf('export function hallRoomScene'), homes.indexOf('export function visitorHomeScene'));
+    assert.match(scene, /background\.room\?\.door \|\| \{ piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y \+ 18, w: 75, h: 236 \}/, "a house interior's door spec (spawnInteriorTargets)");
+    const verbs = F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, {});
+    assert.deepEqual(verbs.map((v) => [v.id, v.label]), [['hall_room_leave', 'Leave']]);
   });
 });

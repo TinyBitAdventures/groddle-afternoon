@@ -1,0 +1,395 @@
+/**
+ * The group hall solo demo (lane hallon, Austin 2026-12-07: "a SOLO DEMO so Austin can explore
+ * everything without an account"). Group halls are online only (G331): their rows come from the
+ * realtime server, the hall's room, cabinet, shop and open house from the site. On a solo page with
+ * ?halldemo= this module stands in for both, in this page only: you are the founder of the "Zebra
+ * Club", which owns Archimedes Acres's Group Hall (job 692), and the hall features run their own
+ * online code against the stand-ins (hallLive, hallClient, hallSite). Nothing here is ever saved,
+ * nothing reaches a server, and it never runs online (js/game-mode.js: the online page strips its
+ * query string before any module loads).
+ *
+ * The link: /play/?autostart=1&fresh=1&questoffer=off&halldemo=<stage>
+ * - stage: built (the hall finished, its first upgrade not started; the default) | build (the hall
+ *   mid-build: claimed, its second phase half done) | garden (the Community Garden under way) |
+ *   clubhouse (the garden built: the clubhouse) | mining (the Mining Area under way) | mansion
+ *   (both built: the mansion).
+ * - &hallopen=1: an open house on (42 minutes left).
+ * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
+ *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room) | library
+ *   (the hall street at the Bookcase and charter wall) | shrine (beside the group's shrine; its states
+ *   &hallshrine=, js/hall-shrine-demo.js). A build stage always starts at the lot.
+ * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
+ *   (not in the group, an open house on: the way anyone sees the hall then).
+ * - Stage 3 (lane hallident, js/hall-extras-demo.js): ?halldemo=bank (the hall room, by the vault) |
+ *   pool (the machine room, by the hopper) | crest (the lot, the crest on the sign and its picker): the
+ *   hall built, stage 3 on; &hallstart= still moves you.
+ */
+
+import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
+
+export const HALL_DEMO_JOB = '692';
+export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
+export const HALL_DEMO_STAGES = Object.freeze(['built', 'build', 'garden', 'clubhouse', 'mining', 'mansion']);
+export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room', 'library', 'shrine']);
+/** Stage 3's demo states (lane hallident) and where each starts. */
+export const HALL_DEMO_EXTRAS = Object.freeze({ bank: 'room', pool: 'machine', crest: 'lot' });
+
+/** Where each start puts you (screen px on the street, as streetdemo's streetx/streety). */
+export const HALL_DEMO_SPOTS = Object.freeze({
+  lot: { tsid: 'GLI32N0F1UD114O', x: 3250, y: 914 },
+  street: { tsid: 'GA51318ODPB2UF7', x: 230, y: 560 },
+  machine: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
+  room: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
+  library: { tsid: 'GA51318ODPB2UF7', x: 2240, y: 745 },
+  // Beside the group's shrine (js/group-hall-shrine.js HALL_SHRINE_SPOTS 692, world x 1300; lane hallshrine).
+  shrine: { tsid: 'GA51318ODPB2UF7', x: 4130, y: 950 },
+});
+
+const one = (v, list, dflt) => (list.includes(String(v || '')) ? String(v) : dflt);
+
+/** The demo this page asks for, or null (online, or no ?halldemo=). */
+export function hallDemoFrom(search = globalThis.location?.search || '', mode = GAME_MODE) {
+  if (mode === MULTIPLAYER) return null;
+  let q;
+  try {
+    q = new URLSearchParams(search || '');
+  } catch {
+    return null;
+  }
+  if (!q.has('halldemo')) return null;
+  // Stage 3: a demo state of its own, or &hallextras=1 with any other stage ('on').
+  const extras = Object.hasOwn(HALL_DEMO_EXTRAS, String(q.get('halldemo') || '')) ? String(q.get('halldemo')) : q.get('hallextras') === '1' ? 'on' : '';
+  const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
+  const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, HALL_DEMO_EXTRAS[extras] || 'lot');
+  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
+  const visitor = asked === 'visitor' || asked === 'outsider';
+  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: HALL_DEMO_SPOTS[start] });
+}
+
+let config = hallDemoFrom();
+
+/** The demo running on this page, or null. */
+export const hallDemo = () => config;
+
+/** Tests: run the demo as asked by `search` (null: none). */
+export function setHallDemo(search) {
+  config = search == null ? null : hallDemoFrom(search, 'solo');
+  world = null;
+  return config;
+}
+
+/** The hall features' "online": the real game online, or the demo. */
+export const hallLive = (engine) => engine?.mode === MULTIPLAYER || Boolean(config);
+
+/** How far the demo's group has built its hall up (js/group-hall-upgrades.js levels). */
+export function hallDemoLevel(stage = config?.stage) {
+  return stage === 'clubhouse' || stage === 'mining' ? 1 : stage === 'mansion' ? 2 : 0;
+}
+
+/* ------------------------------------------------------------------ */
+/* The demo's world (this page only)                                   */
+/* ------------------------------------------------------------------ */
+
+const ME = Object.freeze({ id: 1, name: 'You' });
+const PEOPLE = Object.freeze([
+  { id: 1, name: 'You' },
+  { id: 2, name: 'Mabbie Grendel' },
+  { id: 3, name: 'Tinker Pot' },
+  { id: 4, name: 'Ollo Fennel' },
+]);
+
+let world = null;
+
+function freshWorld() {
+  const role = config?.role || 'admin';
+  const now = Date.now();
+  return {
+    rev: 3,
+    // The hall's own look and furniture (js/group-hall-style.js, js/group-hall-furniture.js), with a
+    // rug and a chair from the members' homes.
+    decor: {
+      placed: [
+        { id: 1, classTsid: 'hall_furniture_banner', x: 190, y: 620 },
+        { id: 2, classTsid: 'hall_furniture_lectern', x: 360, y: 620 },
+        { id: 3, classTsid: 'furniture_rug', x: 660, y: 620 },
+        { id: 4, classTsid: 'hall_furniture_table', x: 660, y: 620 },
+        { id: 5, classTsid: 'furniture_chair', x: 480, y: 620 },
+        { id: 6, classTsid: 'hall_furniture_bench', x: 930, y: 620 },
+        { id: 7, classTsid: 'hall_furniture_plinth', x: 1120, y: 620 },
+        { id: 8, classTsid: 'hall_furniture_coat_stand', x: 1290, y: 620 },
+      ],
+      nextId: 9,
+      place: 'hall',
+      storage: { furniture_chair: 2 },
+    },
+    cabinet: [{ classTsid: 'cherry', count: 12 }, { classTsid: 'plank', count: 30 }, { classTsid: 'meat', count: 8 }],
+    boxes: [
+      { uid: 1, class: 'cherry', stock: 40, price: 4, income: 0, stocker: PEOPLE[2] },
+      { uid: 2, class: 'plank', stock: 12, price: 25, income: 75, stocker: ME },
+      { uid: 3, class: 'beryl', stock: 6, price: 40, income: 0, stocker: PEOPLE[1], pays: 'bank' },
+      { uid: 4, class: '', stock: 0, price: 0, income: 0, stocker: null },
+    ],
+    members: PEOPLE.map((p) => ({ ...p, role: p.id === 1 ? role : p.id === 2 ? (role === 'admin' ? 'officer' : 'admin') : 'member', decorate: p.id === 3 })),
+    openUntil: config?.open ? now + 42 * 60000 : 0,
+    started: { garden: config?.stage === 'garden' || hallDemoLevel() >= 1, mining: config?.stage === 'mining' || hallDemoLevel() >= 2 },
+  };
+}
+
+const W = () => (world ||= freshWorld());
+const myRow = () => W().members.find((m) => m.id === ME.id);
+const lead = () => myRow().role === 'admin' || myRow().role === 'officer';
+const decorates = () => lead() || myRow().decorate === true;
+const clone = (v) => JSON.parse(JSON.stringify(v));
+
+/** The site's group list row for the demo's group (groups-feature myGroupList). */
+export function hallDemoGroups() {
+  if (!config) return null;
+  if (config.visitor) return [];
+  const me = myRow();
+  return [{ id: HALL_DEMO_GROUP.id, name: HALL_DEMO_GROUP.name, role: me.role, decorate: decorates(), hall: config.stage === 'build' ? null : { job: HALL_DEMO_JOB }, members: W().members.map((m) => ({ ...m })) }];
+}
+
+/** The open houses on now ({ job, group, name, until }). */
+export function hallDemoOpen() {
+  if (!config || !(W().openUntil > Date.now())) return [];
+  return [{ job: HALL_DEMO_JOB, group: HALL_DEMO_GROUP.id, name: HALL_DEMO_GROUP.name, until: W().openUntil }];
+}
+
+function boxJson(b) {
+  const mine = b.stocker?.id === ME.id;
+  return { uid: b.uid, class: b.class, stock: b.stock, price: b.price, selling: Boolean(b.class && b.stock > 0 && b.price > 0), stocker: b.stocker ? { ...b.stocker } : null, mine, ...(mine ? { income: b.income } : {}), ...(config?.extras ? { pays: b.pays === 'bank' ? 'bank' : 'stocker' } : {}) };
+}
+
+function hallAnswer() {
+  const w = W();
+  const me = myRow();
+  return {
+    group: { ...HALL_DEMO_GROUP },
+    job: HALL_DEMO_JOB,
+    member: !config?.visitor,
+    role: config?.visitor ? null : me.role,
+    decorate: !config?.visitor && decorates(),
+    lead: !config?.visitor && lead(),
+    rev: w.rev,
+    decor: clone(w.decor),
+    cabinet: clone(w.cabinet),
+    boxes: w.boxes.map(boxJson),
+    open: w.openUntil > Date.now() ? { until: w.openUntil } : null,
+  };
+}
+
+const refuse = (message, status = 403, data = null) => Object.assign(new Error(message), { status, code: 'hall_demo', data });
+
+/** What a hall's decor holds: pieces standing in it and its own store (the site's HallSocial::holdings). */
+export function decorHoldings(decor) {
+  const out = {};
+  for (const p of decor?.placed || []) if (p?.classTsid) out[p.classTsid] = (out[p.classTsid] || 0) + 1;
+  for (const [cls, n] of Object.entries(decor?.storage || {})) if (Number(n) > 0) out[cls] = (out[cls] || 0) + Math.floor(Number(n));
+  return out;
+}
+
+/** The site's rule for a hall decor change: holdings may rise (from a pack) but never fall. */
+export function decorChange(before, after) {
+  const a = decorHoldings(before);
+  const b = decorHoldings(after);
+  const gave = {};
+  for (const cls of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    const d = (b[cls] || 0) - (a[cls] || 0);
+    if (d < 0) return { ok: false };
+    if (d > 0) gave[cls] = d;
+  }
+  return { ok: true, gave };
+}
+
+/** The site's routes for the demo (the shape of group-hall-social-feature's siteApi). */
+export function hallDemoSite() {
+  return {
+    async hall() {
+      return hallAnswer();
+    },
+    async decor(_gid, { rev, decor }) {
+      const w = W();
+      if (!decorates()) throw refuse('Only members the group lets decorate can change the hall.');
+      if (Number(rev) !== w.rev) throw refuse('Someone else changed the hall. Have another look.', 409, { decor: clone(w.decor), rev: w.rev });
+      const change = decorChange(w.decor, decor);
+      if (!change.ok) throw refuse('That belongs to the hall.');
+      w.decor = clone(decor);
+      w.rev += 1;
+      return { status: 'saved', rev: w.rev, decor: clone(w.decor), gave: change.gave, got: {} };
+    },
+    async open() {
+      if (!lead()) throw refuse("Only the group's founder and officers can open the hall.");
+      W().openUntil = Date.now() + 60 * 60000;
+      return { open: { until: W().openUntil }, announced: true };
+    },
+    async close() {
+      if (!lead()) throw refuse("Only the group's founder and officers can open the hall.");
+      W().openUntil = 0;
+      return { open: null };
+    },
+    async price(_gid, uid, price) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
+      b.price = Number(price) || 0;
+      return { box: boxJson(b) };
+    },
+    async stock(_gid, uid, { class: cls, n }) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!decorates()) throw refuse('Only members the group lets decorate can stock the shop.');
+      if (!b || (b.stocker && b.stocker.id !== ME.id)) throw refuse("That box is another member's.");
+      if (b.class && b.class !== cls) throw refuse('That box holds something else.');
+      b.class = cls;
+      b.stock += Number(n) || 0;
+      b.stocker = { ...ME };
+      return { n: Number(n) || 0, box: boxJson(b) };
+    },
+    async take(_gid, uid, { n }) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
+      const k = Math.min(b.stock, Number(n) || 0);
+      b.stock -= k;
+      if (!b.stock && !b.income) Object.assign(b, { class: '', price: 0, stocker: null });
+      return { n: k, box: boxJson(b) };
+    },
+    async collect(_gid, uid) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
+      const currants = b.income;
+      b.income = 0;
+      if (!b.stock) Object.assign(b, { class: '', price: 0, stocker: null });
+      return { status: 'collected', currants };
+    },
+    async role(_gid, uid, body) {
+      const m = W().members.find((x) => x.id === Number(uid));
+      if (!m) throw refuse('No such member.', 404);
+      if (body?.role) m.role = body.role;
+      if (typeof body?.decorate === 'boolean') m.decorate = body.decorate;
+      return { member: { ...m } };
+    },
+    /** Stage 3 (hall-extras.js): where this box's takings go, its stocker's choice. */
+    async pays(_gid, uid, to) {
+      const b = W().boxes.find((x) => x.uid === Number(uid));
+      if (!b || b.stocker?.id !== ME.id) throw refuse("That box is another member's.");
+      b.pays = to === 'bank' ? 'bank' : 'stocker';
+      return { uid: b.uid, pays: b.pays };
+    },
+    async upgrade(_gid, key) {
+      if (!lead()) throw refuse("Only the group's founder and officers start the hall's projects.");
+      W().started[key] = true;
+      return { status: 'started', key };
+    },
+  };
+}
+
+/** Whether upgrade `key` has been started by the founder or an officer (the server's started flag). */
+export const hallDemoStarted = (key) => Boolean(config && W().started[key]);
+
+/** Mark upgrade `key` started (the demo site's upgrade route did). */
+export function hallDemoStart(key) {
+  if (config) W().started[key] = true;
+}
+
+/* ------------------------------------------------------------------ */
+/* The realtime server, as far as the hall features ask it             */
+/* ------------------------------------------------------------------ */
+
+let client = null;
+
+/** Stage 3 (js/hall-extras-demo.js): where a sale from a box paying the bank goes. */
+let takings = null;
+export function setHallDemoTakings(fn) {
+  takings = typeof fn === 'function' ? fn : null;
+}
+
+/** A realtime client stand-in: always online, answering the hall's own frames. */
+export function hallDemoClient() {
+  if (!config) return null;
+  if (client) return client;
+  const handlers = new Map();
+  const emit = (evt, msg) => {
+    for (const fn of handlers.get(evt) || []) {
+      try { fn(msg); } catch (err) { console.warn('hall demo', evt, err); }
+    }
+  };
+  const later = (evt, msg) => setTimeout(() => emit(evt, msg), 120);
+  client = {
+    demo: true,
+    state: 'online',
+    me: { ...ME, halls: true, hallExtras: Boolean(config?.extras) },
+    street: '',
+    wanted: '',
+    on(evt, fn) {
+      if (!handlers.has(evt)) handlers.set(evt, []);
+      handlers.get(evt).push(fn);
+      return () => handlers.set(evt, (handlers.get(evt) || []).filter((f) => f !== fn));
+    },
+    join() {},
+    send(t, body = {}) {
+      const w = W();
+      if (t === 'hall_cabinet_move') {
+        const cls = String(body.class || '');
+        const n = Math.max(1, Math.floor(Number(body.n) || 0));
+        const row = w.cabinet.find((r) => r.classTsid === cls);
+        if (body.kind === 'take') {
+          if (!row || row.count < n) return later('msg:hall_cabinet_moved', { op: body.op, status: 'refused', why: 'short', text: "The cabinet doesn't have that many." });
+          row.count -= n;
+          if (!row.count) w.cabinet.splice(w.cabinet.indexOf(row), 1);
+        } else if (row) row.count += n;
+        else w.cabinet.push({ classTsid: cls, count: n });
+        return later('msg:hall_cabinet_moved', { op: body.op, status: 'settled', kind: body.kind, class: cls, n, contents: clone(w.cabinet) });
+      }
+      if (t === 'hall_sdb_buy') {
+        const b = w.boxes.find((x) => x.uid === Number(body.uid));
+        const n = Math.max(1, Math.floor(Number(body.count) || 0));
+        if (!b || !b.class || b.stock < n) return later('msg:hall_sdb_bought', { op: body.op, status: 'refused', why: 'stock', text: 'That box is empty.' });
+        b.stock -= n;
+        if (b.pays === 'bank' && config?.extras && takings) takings(b, n * b.price, `${n} ${b.class}`);
+        else b.income += n * b.price;
+        return later('msg:hall_sdb_bought', { op: body.op, status: 'settled', uid: b.uid, class: b.class, n, total: n * b.price, stock: b.stock });
+      }
+      return undefined;
+    },
+  };
+  return client;
+}
+
+/* ------------------------------------------------------------------ */
+/* The hall's projects (street-jobs-feature's rows)                    */
+/* ------------------------------------------------------------------ */
+
+const half = (cls) => {
+  const got = {};
+  for (const r of cls?.requirements || []) if (Number(r.group || 1) === 1) got[r.id] = Math.floor((Number(r.num) || 0) / 2);
+  return got;
+};
+
+/**
+ * The server's project rows for the demo's hall and its upgrades (the wire shape of
+ * street-jobs-mp.js rowFromServer), from the merged catalog. `now` in ms.
+ */
+export function hallDemoRows(catalog, now = Date.now()) {
+  if (!config || !catalog?.jobs) return {};
+  const stage = config.stage;
+  const group = { ...HALL_DEMO_GROUP };
+  const top = [{ id: 2, name: 'Mabbie Grendel', cost: 5200 }, { id: 1, name: 'You', cost: 3100 }, { id: 3, name: 'Tinker Pot', cost: 1400 }];
+  const day = 24 * 3600 * 1000;
+  const rows = {};
+  const hall = catalog.jobs[HALL_DEMO_JOB];
+  if (stage === 'build') {
+    const phase = Math.max(0, (hall?.phases?.length || 1) - 1);
+    rows[HALL_DEMO_JOB] = { phase, got: half(catalog.classes?.[hall?.phases?.[phase]?.classTsid]), mine: {}, started: now - 3 * 3600 * 1000, top, count: 3, hall: { claim: 10000, minutes: 180, claimed: true, owned: false, until: now + 95 * 60000, by: { ...ME }, group } };
+    return rows;
+  }
+  rows[HALL_DEMO_JOB] = { phase: Math.max(0, (hall?.phases?.length || 1) - 1), done: now - 6 * day, top, count: 3, hall: { claim: 10000, minutes: 180, claimed: true, owned: true, by: { ...ME }, group } };
+  const level = hallDemoLevel(stage);
+  const keys = ['garden', 'mining'];
+  keys.forEach((key, i) => {
+    const id = `hall${HALL_DEMO_JOB}-${key}`;
+    const job = catalog.jobs[id];
+    if (!job) return;
+    if (level > i) rows[id] = { phase: 0, done: now - (2 - i) * day, started: now - (3 - i) * day, top, count: 3, begun: true };
+    else if (stage === key) rows[id] = { phase: 0, got: half(catalog.classes?.[job.phases?.[0]?.classTsid]), mine: {}, started: now - 3600 * 1000, top, count: 2, begun: true };
+    else if (level === i) rows[id] = { phase: 0, got: {}, mine: {}, begun: hallDemoStarted(key) };
+  });
+  return rows;
+}

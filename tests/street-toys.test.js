@@ -18,7 +18,7 @@ import {
   toyDecoId,
   toyHitBox,
 } from '../public/js/street-toys.js?v=16441fad';
-import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=0230b429';
+import { GLITCH_ONE_CLICK, oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
 import { createEventRuntime, runLocationEvent } from '../public/js/location-events.js?v=38d93b15';
 import { SOUND_FILES } from '../public/js/sound-keys.js?v=ba985f6d';
 

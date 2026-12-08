@@ -27,8 +27,8 @@ import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hot
 import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=957dd662';
 import { FEATURES } from '../public/js/features/index.js?v=8b01bf21';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=86392bb4';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
+import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=c94b23b6';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=4abefeba';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
 setHallFeatures(true);

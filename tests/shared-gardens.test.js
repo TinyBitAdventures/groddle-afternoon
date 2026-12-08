@@ -526,7 +526,7 @@ describe('report 188: the Herb Gardens streets grow herbs in both beds', () => {
     assert.deepEqual(parsePlotId('herb3:1-1'), { bed: 'herb3', key: '1-1' });
     assert.equal(parsePlotId('herb10:1-1'), null);
     assert.equal(parsePlotId('herb1:1-1'), null);
-    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=74c7070a');
+    const { gardenBedKey } = await import('../public/js/shared-gardens.js?v=9b4aaf31');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb', bed: 'herb2' })), 'herb2');
     assert.equal(gardenBedKey(createGarden({ gardenType: 'herb' })), 'herb');
     assert.equal(gardenBedKey(createGarden({})), 'default');

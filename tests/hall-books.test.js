@@ -325,7 +325,7 @@ describe('the Bookcase and the charter wall on a hall\'s street (js/group-hall-b
   });
 
   it('each stands on its street\'s floor, nearly level, clear of the hut, its ladder and the signpost', () => {
-    const layouts = { 692: HALL_LAYOUT, 697: DOON_LAYOUT };
+    const layouts = { 692: HALL_LAYOUT, 697: DOON_LAYOUT, ...Object.fromEntries(Object.entries(HALL_STREET_JOBS).filter(([, r]) => r.compose).map(([j, r]) => [j, r.layout])) };
     for (const [job, place] of Object.entries(HALL_BOOK_PLACES)) {
       const s = street(HALL_STREET_JOBS[job].tsid);
       const L = layouts[job];

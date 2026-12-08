@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=62effa88';
 import {
   APPLIED_KEEP,
   applyWorld,
@@ -64,7 +65,8 @@ describe('the server table (tools/build-realtime-projects.mjs)', () => {
     const halls = Object.keys(catalog.halls?.jobs || {}).length;
     // + each built hall's two upgrades (js/group-hall-upgrades.js, kind 'hallup': tests/g1312-hall-upgrades.test.js).
     const hallups = Object.values(t.jobs).filter((j) => j.kind === 'hallup').length;
-    assert.equal(hallups, 4);
+    // Two for each hall street (lane hallstreets: Archimedes Acres, Doon Way and the eight laid from a template).
+    assert.equal(hallups, 2 * Object.keys(HALL_STREET_JOBS).length);
     assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups);
     assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall' || j.kind === 'hallup'));
     const job = t.jobs[JOB];
@@ -246,8 +248,9 @@ describe('the feature keeps solo as it was', () => {
     assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return false;/);
     assert.match(feature, /if \(check\.canHire && !shared\(jobId\)\)/);
     assert.match(feature, /if \(shared\(jobId\)\) return;\n  if \(!phaseIsComplete/);
-    // Solo saves what it always did.
-    assert.match(feature, /if \(mpMode\) return catalog \? sharedSlice\(state, catalog, mpLists\) : \{ \.\.\.state, \.\.\.mpLists \};\n    return state;/);
+    // Solo saves what it always did (the hall demo, js/hall-demo.js, leaves its own hall rows out).
+    assert.match(feature, /if \(mpMode\) return catalog \? sharedSlice\(state, catalog, mpLists\) : \{ \.\.\.state, \.\.\.mpLists \};\n/);
+    assert.match(feature, /if \(hallDemo\(\) && catalog\) \{\n[\s\S]*?\['hall', 'hallup'\][\s\S]*?return \{ \.\.\.state, jobs \};\n    \}\n    return state;/);
   });
 });
 

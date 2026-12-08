@@ -24,7 +24,7 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState, getQuestProgress } from '../public/js/quests.js?v=56ede532';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=e171cecb';
 import { ARMED_STEPS } from '../public/js/quest-armed.js?v=08dee976';
-import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=fe1bd286';
+import { PIT_STOP_HINT, PIT_STOP_NOT_COUNTED } from '../public/js/machine-rooms.js?v=95bd0bcb';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=8fde663b';
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=b8a45067';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=e2a35da4';

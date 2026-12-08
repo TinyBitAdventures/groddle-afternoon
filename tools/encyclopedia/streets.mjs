@@ -32,7 +32,7 @@ import { join } from 'node:path';
 import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
-import { hallHeldStreet } from '../../public/js/group-hall-lot.js?v=6105c82c';
+import { hallUnlisted } from '../../public/js/group-hall-lot.js?v=4abefeba';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');
@@ -97,8 +97,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
     const map = drawn.get(g);
     const place = map?.place || hubPlace.get(String(row.hubId));
     const inv = locInv.get(`L${g.slice(1)}`) || locInv.get(g);
-    // The group hall work held back (public/js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02): no page for Doon Way's hall street or the halls' rooms until it is released.
-    if (hallHeldStreet(g)) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'held-back' }); continue; }
+    // The group halls' members' places (public/js/group-hall-lot.js hallUnlisted; Austin 2026-12-07: hall rooms stay out of the encyclopedia).
+    if (hallUnlisted(g)) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'members-only' }); continue; }
     if (inv?.status === 'excluded') { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: 'excluded' }); continue; }
     if (!place) { leftOut.push({ tsid: g, name: labelOf(g), region: row.hubName || '', why: row.hubName ? 'no-region' : 'no-hub' }); continue; }
     kept.push({ g, row, map, place, status: inv?.status || 'source' });
@@ -207,7 +207,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
         giant: pop.giantId || null, gardens: pop.gardens + (pop.gardenBoxes || 0), interiorWhy: ecoRow?.interiorWhy || '', empty: Boolean(pop.sourceEmpty),
         here: [...here].sort((a, b) => KIND_ORDER.indexOf(kindOf(a[0])) - KIND_ORDER.indexOf(kindOf(b[0])) || b[1] - a[1] || a[0].localeCompare(b[0])),
         signposts: (signs.streets?.[g] || []).filter((t) => t !== g),
-        doors: (signs.doors?.[g] || []).filter((to) => !hallHeldStreet(to)).map((to) => ({ to, key: doorKey(to) })),
+        doors: (signs.doors?.[g] || []).filter((to) => !hallUnlisted(to)).map((to) => ({ to, key: doorKey(to) })),
         sealed, sealedIn,
         oneWay: Object.entries(cut).map(([from, to]) => ({ from, to })),
         station, surface,
@@ -513,7 +513,7 @@ ${placesSorted.map((pk) => `              <option value="${esc(info(pk).name)}"$
       </div>
       <p class="cat-count" id="count" aria-live="polite">${fmt(list.length)} streets</p>
       ${groups}
-      <p class="cat-source">${fmt(d.streetsLeftOut.filter((x) => x.why !== 'held-back').length)} more of the remake’s streets have no page: they belong to no region on the map (the old new-player streets of May 2010, and quest and party places you are sent to).</p>
+      <p class="cat-source">${fmt(d.streetsLeftOut.filter((x) => x.why !== 'members-only').length)} more of the remake’s streets have no page: they belong to no region on the map (the old new-player streets of May 2010, and quest and party places you are sent to).</p>
     </div>
   </main>
 `;

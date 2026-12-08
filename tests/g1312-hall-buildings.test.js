@@ -13,14 +13,14 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { HALL_BUILDINGS, hallStreetAt } from '../public/js/group-hall-upgrades.js?v=62f2318d';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
-import { hallRoomTsid } from '../public/js/group-hall-room.js?v=f301381e';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallStreetAt, isForestHall } from '../public/js/group-hall-upgrades.js?v=d14cb6d6';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=62effa88';
+import { hallRoomTsid } from '../public/js/group-hall-room.js?v=9e681de3';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=5ce9116c';
 import { doorDestination } from '../public/js/doors.js?v=b91097e9';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fae97aef';
-import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=4abefeba';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
 setHallFeatures(true);
@@ -50,14 +50,20 @@ describe("the hall building at each level", () => {
       const s = structuredClone(s0);
       for (const level of [1, 2]) {
         hallStreetAt(s, level);
-        const b = HALL_BUILDINGS[level];
+        // A Forest hall's own building (job 13, lane hallart), its door on the entry spot; the Meadow's Tiny Speck's.
+        const b = hallBuildingFor(level, job);
+        assert.equal(b, isForestHall(job) ? FOREST_HALL_BUILDINGS[level] : HALL_BUILDINGS[level]);
         const mg = s.layers.find((l) => l.name === 'middleground');
         assert.equal(mg.decos.some((d) => d.id === 'deco_group_hall_hut' || String(d.id || '').startsWith('deco_group_hall_ladder_')), false, 'the hut and its ladder go');
         assert.equal(s.platforms.some((p) => p.id === 'plat_group_hall_roof'), false, 'and its roof');
-        assert.equal(s.ladders.length, 0);
+        // A template hall keeps its template's own ladders (js/group-hall-template.js); the hut's goes.
+        assert.equal(s.ladders.some((l) => l.id === 'ladder_group_hall_roof'), false);
+        assert.equal(s.ladders.length, s0.ladders.length - 1);
         assert.equal(s.doors.length, 1);
         const [door] = s.doors;
-        assert.deepEqual([door.sprite, door.w, door.h, door.x], [b.sprite, b.w, b.h, hut.x - s0.bounds.l]);
+        const x = b.src ? hut.x + HALL_ENTRY_DX - b.door : hut.x;
+        assert.deepEqual([door.src || door.sprite, door.w, door.h, door.x], [b.src || b.sprite, b.w, b.h, x - s0.bounds.l]);
+        assert.equal(s.hallBuildingArt, b.art || 'placeholder');
         // Its floor line (the porch step, the hedge bed) 6 px into the ground.
         assert.ok(Math.abs(door.y - b.foot - 6 - floor) <= 12, `${b.name} at ${door.y}, the walk at ${floor}`);
         assert.equal(doorDestination(door, { current: hall.tsid, siblings: s.doors }).street, hallRoomTsid(job));

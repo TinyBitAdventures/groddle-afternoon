@@ -42,7 +42,7 @@
  * Addresses: #draft=<id>&street=<key> opens a draft's street, #view=<tsid> a shipped street.
  * QA: window.groddleBuilderQA (state, with the effects' stats; camera, matchView, select, anchorOf, selectGeo, geoHandles).
  */
-import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=45d06615';
+import { buildStreetView, loadDecoManifest, loadSignpostTextures, DECO_TWINS, flashBlurSize } from '../street-render.js?v=ca936063';
 import { worldToScreen, platformsScreen, isStandable, streetWidth, streetHeight, navigableSignposts } from '../street-model.js?v=b305b14d';
 import { ensureStreetIndex, STREET_INDEX, resolveIndexTsid } from '../street-loader.js?v=9319d081';
 import { loadStreetEcologyCatalog, ecologyForStreet } from '../street-ecology.js?v=7acba298';
@@ -65,7 +65,7 @@ import { layerRole } from './layer-role.js?v=e585f610';
 import { installNewArt, withNewArt, provenanceSection } from './new-art.js?v=e13c0169';
 import * as textureUrls from '../textures.js?v=ea404052';
 import { installPixiFixes } from '../pixi-fixes.js?v=ef99a4c6';
-import { installHiresDecos } from '../deco-hires.js?v=24101436';
+import { installHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { OVERLAY_COLOURS, drawGeometryOverlay, drawReachOverlay, drawEffectMarkers, strokeSegs } from './overlays.js?v=889d8228';
 import { createStreetEffects, createRumbleClock, prefersReducedMotion } from '../street-effects.js?v=0cb8e582';
 import { effectInspector, rumbleSection } from './editor-effects.js?v=eda24e3e';

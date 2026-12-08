@@ -33,7 +33,7 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=86392bb4';
+} from '../public/js/groups.js?v=c94b23b6';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d71db200';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=f584f046';
 import { FEATURES } from '../public/js/features/index.js?v=8b01bf21';

@@ -22,7 +22,7 @@
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { ANIM_DECOS } from './deco-anim-list.js?v=e5f4d34a';
-import { wantsHiresDecos } from './deco-hires.js?v=24101436';
+import { wantsHiresDecos } from './deco-hires.js?v=75e2340b';
 import { isLoaded, onFailed, onLoaded, textureFromUrl } from './textures.js?v=ea404052';
 
 export const ANIM_BASE = 'assets/decos/animated/';

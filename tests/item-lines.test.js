@@ -109,13 +109,13 @@ describe('street data (build-street-layers.mjs item_perm)', () => {
 
   it('the rebuilt streets: the ones copied from an archived street carry it, the 50 drawn by hand have none', () => {
     const rebuilt = allStreets().filter((s) => /^reconstruction/.test(s.source || ''));
-    assert.equal(rebuilt.length, 70); // + Isalan Interval Quarter's 1200 block (2026-12-07), + the birthday party room (2026-12-07: the Interrogation room's shell, drawn by hand), + Doon Way Treehouses' 1200 and 1300 blocks (treemore 2026-12-07), + Doon Way Treehouses' block (2026-12-06), + Isalan Interval Quarter's block (G1186), + the 15 abandoned-tower floors (G144), Louise Pasture Villa (G371), the Interrogation room (G352), the two practice streets (G682), the Quarters' three blocks (G1186), Archimedes Acres's and Doon Way's Group Halls (G1312) and their Community Machine Rooms (hall1203)
+    assert.equal(rebuilt.length, 86); // + Isalan Interval Quarter's 1200 block (2026-12-07), + the eight template halls' Group Halls (lane hallstreets, js/group-hall-template.js) and their Community Machine Rooms, + the birthday party room (2026-12-07: the Interrogation room's shell, drawn by hand), + Doon Way Treehouses' 1200 and 1300 blocks (treemore 2026-12-07), + Doon Way Treehouses' block (2026-12-06), + Isalan Interval Quarter's block (G1186), + the 15 abandoned-tower floors (G144), Louise Pasture Villa (G371), the Interrogation room (G352), the two practice streets (G682), the Quarters' three blocks (G1186), Archimedes Acres's and Doon Way's Group Halls (G1312) and their Community Machine Rooms (hall1203)
     // tools/build-enchanted-forests.mjs slices the parent street; tools/build-forest-machine-room.mjs
     // copies the Meadow room's template; Louise Pasture Villa (G371) the apartment lobby template's;
     // the Quarter's blocks (G1186) Whipping Cross Crossing's and Herring Bone Hatch's ground, and Mien Evoke Quarter's block Mien
     // Evoke's art on one floor of its own (item_perm -1, as Whipping Cross Crossing's); the Group Hall streets (G1312) Fanfoot Flare's and Verdant Green's.
-    const copied = rebuilt.filter((s) => /Enchanted Forest hollows|Forest Community Machine Room|apartment lobby template|Whipping Cross Crossing's geometry|Herring Bone Hatch's geometry|composed from Mien Evoke's sky|composed from Isalan Interval's sky|composed as the 1100 block is, from Isalan Interval's sky|Fanfoot Flare's geometry|Verdant Green's geometry|copied from the Meadow Community Machine Room|Doon Way's sky, layers and forest floor/.test(s.source));
-    assert.equal(copied.length, 17); // + Isalan Interval Quarter's 1200 block (2026-12-07), + Doon Way Treehouses' 1200 and 1300 blocks (treemore), + Doon Way Treehouses' block (Doon Way's floor, item_perm as archived), + Isalan Interval Quarter's block, + the two Group Halls' machine rooms (hall1203), the Meadow room's copies
+    const copied = rebuilt.filter((s) => /Enchanted Forest hollows|Forest Community Machine Room|apartment lobby template|Whipping Cross Crossing's geometry|Herring Bone Hatch's geometry|composed from Mien Evoke's sky|composed from Isalan Interval's sky|Fanfoot Flare's geometry|Verdant Green's geometry|copied from the Meadow Community Machine Room|Doon Way's sky, layers and forest floor|composed as the 1100 block is, from Isalan Interval's sky|laid from the Group (Meadows|Forest) [12] template/.test(s.source));
+    assert.equal(copied.length, 33); // + Isalan Interval Quarter's 1200 block (2026-12-07), + the eight template halls (their template's lines, item_perm as archived) and their machine rooms (lane hallstreets), + Doon Way Treehouses' 1200 and 1300 blocks (treemore), + Doon Way Treehouses' block (Doon Way's floor, item_perm as archived), + Isalan Interval Quarter's block, + the two Group Halls' machine rooms (hall1203), the Meadow room's copies
     assert.ok(copied.every((s) => s.platforms.every((p) => 'item_perm' in p)));
     // G682: EZ Cookin's table tops are item shelves on purpose (pc_perm 0, item_perm -1: the food rests
     // there, the avatar walks through, as on the archived practice streets' side table); its floors carry none.
@@ -259,8 +259,8 @@ describe('the other lines the rule changes', () => {
       soft += n;
       if (n) softStreets += 1;
     }
-    assert.equal(soft, 2256); // hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
-    assert.equal(softStreets, 288);
+    assert.equal(soft, 2264); // hallstreets: + the eight template halls' machine rooms' ceilings. hall1203: + the two Group Halls' machine rooms' ceilings (the Meadow room's). R5: Room 23 gets a roof over its new upper floor; G371: Louise Pasture Villa's ceiling (Gregarious Towers')
+    assert.equal(softStreets, 296);
     // G682: + EZ Cookin's four table tops (item shelves: items rest, the avatar walks through).
     assert.equal(disagree, 74);
     assert.equal(disagreeStreets.size, 33);

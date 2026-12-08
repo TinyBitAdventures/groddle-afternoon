@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART } from './books.js?v=a21a6266';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=56149591';
-import { hallStreetOpen } from './group-hall-lot.js?v=6105c82c';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=62effa88';
+import { hallStreetOpen } from './group-hall-lot.js?v=4abefeba';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';
@@ -44,8 +44,22 @@ export const BOOKCASE_SHELVES = Object.freeze([
 /** A shelved Book as drawn on a shelf: the Book's icon stood on its board, this wide. */
 export const SHELF_BOOK_W = 22;
 
-/** Tiny Speck's wide blank sign (the sign_blank_wide_g1 deco, 436 x 290, drawn at half: its 2x art). */
-export const CHARTER_ART = Object.freeze({ url: 'assets/decos/groddle/sign_blank_wide_g1.webp', w: 218, h: 145, scale: 0.5, board: Object.freeze({ x: -100, y: -140, w: 200, h: 78 }) });
+/**
+ * The charter (ours, inventions group-hall-interior-art: Grok Bot's hall interior pack, 2026-12-07,
+ * CC0 1.0, made for Groddle; tools/hall-art/build.py): a parchment in a carved frame on two short
+ * legs, its title plate empty for the group's name. Its foot's middle at the origin; `board` the
+ * plate's flat part between its nails (tools/hall-art/built.json hall_charter text, 1x px). Before
+ * it, Tiny Speck's wide blank sign stood in (sign_blank_wide_g1).
+ */
+export const CHARTER_ART = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_charter@3x.webp', w: 193, h: 260, scale: 1, board: Object.freeze({ x: -60, y: -238, w: 121, h: 30 }) });
+
+/** The charter plate's lettering for a group's name: one line while it fits, smaller and on two past that. */
+export function charterPlateStyle(name) {
+  const n = String(name || '').length;
+  if (n <= 14) return { fontSize: 13, wrap: false };
+  if (n <= 20) return { fontSize: 11, wrap: false };
+  return { fontSize: 10, wrap: true };
+}
 
 /** A member's title: one short line (groddle-afternoon-site HallLibrary::MEMBER_TITLE). */
 export const CHARTER_TITLE_MAX = 24;
@@ -58,6 +72,10 @@ export const CHARTER_TITLE_MAX = 24;
 export const HALL_BOOK_PLACES = Object.freeze({
   692: Object.freeze({ charter: Object.freeze({ x: -900, y: -258 }), bookcase: Object.freeze({ x: 80, y: -243 }) }),
   697: Object.freeze({ charter: Object.freeze({ x: 120, y: -82 }), bookcase: Object.freeze({ x: 1200, y: -46 }) }),
+  // The halls laid from a template (js/group-hall-template.js): the places their template keeps clear either side of the building.
+  ...Object.fromEntries(Object.entries(HALL_STREET_JOBS)
+    .filter(([, row]) => row.layout?.charter && row.layout?.bookcase)
+    .map(([job, row]) => [job, Object.freeze({ charter: row.layout.charter, bookcase: row.layout.bookcase })])),
 });
 
 export const HALL_BOOKS_TEXT = Object.freeze({
@@ -167,6 +185,8 @@ export function charterRows(data = {}) {
     upgrades: (Array.isArray(data.upgrades) ? data.upgrades : []).filter((u) => u?.label).map((u) => HALL_BOOKS_TEXT.upgrade(String(u.label), charterDate(u.at))),
     members,
     admin: data.admin === true,
+    // Lane hallgoals: the Giant's Requests fulfilled (the site's HallGoals; '' while they are off).
+    requests: Number.isFinite(Number(data.requests)) && data.requests !== null && data.requests !== undefined ? `Giant's Requests fulfilled: ${Math.max(0, Math.floor(Number(data.requests)))}` : '',
   };
 }
 

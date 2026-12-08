@@ -480,7 +480,8 @@ export function createRealtimeClient({
       case 'hello':
         // off: the account's "Appear offline" (groddle-afternoon-server presence.go), as the ticket said.
         // cone: the chat cone of silence (hub.go, G480), as the ticket or the player's groups list said.
-        me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, cone: msg.cone === true };
+        // halls: the server's group hall switch (hall_features.go; false = its kill switch is on).
+        me = { id: Number(msg.you?.id), name: String(msg.you?.name || ''), off: msg.off === true, cone: msg.cone === true, halls: msg.halls === true, hallExtras: msg.hallExtras === true };
         // R63: a note of yours that comes back (an auction ended, a letter returned) is yours again.
         setCopyTagSelf(me.id);
         answerWait = Number(msg.wait) > 0 ? Number(msg.wait) : 0;

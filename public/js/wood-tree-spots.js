@@ -22,3 +22,17 @@ export const WOOD_TREE_SPOTS = Object.freeze({
   // the heart.
   GHV88RQU60B3Q0G: Object.freeze([Object.freeze([1, 1610, 744])]),
 });
+
+/**
+ * Trees moved to make room for a Group Hall's lot (lane hallfit, Austin 2026-12-08: "Go ahead and shift
+ * the trees and new group halls around as you'd recommend"). On Estevan Hummock the lot's level ground
+ * had no clear stretch for any hall building; the Bubble Tree (tree 7, planned at x 1219, y 910) moves
+ * the least distance that clears every level in both arts, up the same floor line to x 2219, its trunk
+ * clear of the Bean and Fruit Trees beside it (tools/hall-lot-fit/sweep.mjs). Rows are [tree index, x,
+ * y, class]: pinned as WOOD_TREE_SPOTS's (its index, id tree:<i> and saved state kept; only its x
+ * changes), for a tree of that class (street-ecology.js pinnedWoodTrees). The realtime server's
+ * objects.json is built from the same pin (tools/build-realtime-objects.mjs).
+ */
+export const HALL_LOT_TREE_SPOTS = Object.freeze({
+  GLI32KHF0UD1AOK: Object.freeze([Object.freeze([7, 2219, 805, 'trant_bubble'])]),
+});

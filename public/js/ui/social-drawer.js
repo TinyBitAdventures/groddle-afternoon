@@ -107,7 +107,7 @@
  * socialChats (the list's ids in order), socialUnread (id:n,... for every tab and conversation with
  * news, chats:n the Chats total); window.groddleSocial.
  */
-import { colorizeAmounts } from '../notify-view.js?v=8f5ead33';
+import { colorizeAmounts } from '../notify-view.js?v=652a0cb5';
 import { bindContextTrigger, MORE_KEYS_LABEL } from './context-menu.js?v=4fc8bdbd';
 import { IM_VERB_ID } from '../player-im.js?v=1e5eaa31';
 import { selectionCovers } from './context-guard.js?v=0f71ac17';
@@ -412,6 +412,12 @@ export function cssLengthPx(value, remPx = 16) {
   if (!m) return NaN;
   const n = parseFloat(m[1]);
   return m[2] === 'rem' ? n * (Number(remPx) || 16) : n;
+}
+
+/** Stage 3 (features/hall-extras-feature.js): a chat's own circle (a group's crest), or null for the initial. */
+let chatAvatarHook = null;
+export function setChatAvatarHook(fn) {
+  chatAvatarHook = typeof fn === 'function' ? fn : null;
 }
 
 export function mountSocialDrawer({
@@ -911,6 +917,8 @@ export function mountSocialDrawer({
 
   /** A conversation's round avatar: its letter (or the one it was given) in its colour. */
   function chatAvatar(t, cls = 'social-chat-av') {
+    const own = chatAvatarHook?.(t, cls);
+    if (own) return own;
     const a = avatarOf(t.label);
     return el('span', { class: `social-av ${cls}`, 'data-hue': String(a.hue), 'aria-hidden': 'true' }, t.initial || a.initial);
   }

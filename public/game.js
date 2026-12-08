@@ -829,6 +829,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=b9a2259d';
 import { tripStartSpot } from './js/trip-save.js?v=f2aa48d1';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=6105c82c';
+import { hallDemo } from './js/hall-demo.js?v=3dd06a5e';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -844,7 +845,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=45d06615';
+} from './js/street-render.js?v=ca936063';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1213,9 +1214,9 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=022dcf03';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=fe1bd286';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=95bd0bcb';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=84fe9b0d';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=24101436';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=75e2340b';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
@@ -1234,9 +1235,9 @@ import { createMusicNext, MUSIC_KEEP_MAX } from './js/music-next.js?v=5281ff08';
 import { contextNeedsResume, createAudioResumer } from './js/audio-resume.js?v=440d0096';
 import { backgroundSound, backgroundSoundOn } from './js/background-sound.js?v=d40d26b7';
 import { bubbleMs } from './js/read-time.js?v=3151fb1a';
-import { mountNotifyView } from './js/notify-view.js?v=8f5ead33';
+import { mountNotifyView } from './js/notify-view.js?v=652a0cb5';
 import { PLAY_HERE_STATES } from './js/online-request.js?v=5fa7a635';
-import { mountSocialDrawer } from './js/ui/social-drawer.js?v=b4ac1069';
+import { mountSocialDrawer } from './js/ui/social-drawer.js?v=2024462f';
 import { installPhonePill, mountPhoneLayout, socialPillCount } from './js/ui/phone-layout.js?v=f245d279';
 import { bindChatLinks, setGameLinkLabels } from './js/chat-links.js?v=edeb8d65';
 import { GAME_LINK_TEXT } from './js/chat-game-links.js?v=de87fe7b';
@@ -1276,7 +1277,7 @@ import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=a1ba2f8b';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=67067d7a';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=c73237b5';
 import { setLazySheets } from './js/sprite-sheets.js?v=68263bd4';
@@ -38532,10 +38533,12 @@ async function main() {
   const stootDemoTsid = bootParams.has('stootdemo')
     ? resolveIndexTsid(STOOT_MEMORIAL_STREET_ID)
     : null;
-  // While the group hall work is held back (js/group-hall-lot.js HALL_FEATURES) a streetdemo to one of
-  // its places (Doon Way's hall street, a hall's room) is refused, and the page starts as it would
-  // without one; &halls=1 opens them for QA.
-  const streetDemoAsked = bootParams.has('streetdemo') ? resolveIndexTsid(bootParams.get('streetdemo')) : null;
+  // With the group hall work off (js/group-hall-lot.js HALL_FEATURES, the server's kill switch or
+  // &halls=0) a streetdemo to one of its places (Doon Way's hall street, a hall's room) is refused, and
+  // the page starts as it would without one. The hall demo (js/hall-demo.js, ?halldemo=) starts where
+  // its &hallstart= says unless a streetdemo says otherwise.
+  const hallDemoAt = bootParams.has('streetdemo') ? null : hallDemo()?.at || null;
+  const streetDemoAsked = bootParams.has('streetdemo') ? resolveIndexTsid(bootParams.get('streetdemo')) : hallDemoAt ? resolveIndexTsid(hallDemoAt.tsid) : null;
   const streetDemoRefused = Boolean(streetDemoAsked && hallHeldStreet(streetDemoAsked));
   const streetDemoTsid = draftStart?.tsid
     ? draftStart.tsid
@@ -38545,8 +38548,8 @@ async function main() {
     : null;
   const focusedDemoTsid = streetDemoTsid || stootDemoTsid || followDemoTsid;
   const startTsid = focusedDemoTsid || savedLoc?.tsid || STREET_INDEX.default;
-  const demoX = bootParams.has('streetx') ? Number(bootParams.get('streetx')) : NaN;
-  const demoY = bootParams.has('streety') ? Number(bootParams.get('streety')) : NaN;
+  const demoX = bootParams.has('streetx') ? Number(bootParams.get('streetx')) : hallDemoAt ? hallDemoAt.x : NaN;
+  const demoY = bootParams.has('streety') ? Number(bootParams.get('streety')) : hallDemoAt ? hallDemoAt.y : NaN;
   const startOpts = focusedDemoTsid
     ? {
         ...(Number.isFinite(demoX) ? { spawnX: demoX } : {}),
@@ -41217,7 +41220,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=2fd2edbd').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=0d4e40bd').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),
@@ -41308,6 +41311,8 @@ async function main() {
   packRow.install();
   installPhoneLayout();
   installInterfaceSettings({ engine, avatarPortrait: ownerPortraitUrl, settings: topBar?.settings || null });
+  // Lane hallident: a group ID card's picture (features/hall-extras-feature.js).
+  engine.avatarPortrait = ownerPortraitUrl;
   // #745: the Menu's What's new row and its window, which opens only when asked (also from the loading card).
   installWhatsNewWindow();
   document.querySelector('.top-actions')?.addEventListener('click', () => {

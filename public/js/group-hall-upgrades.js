@@ -24,11 +24,12 @@
  *   public garden's are (js/shared-gardens.js).
  * - mining: job_group_ph1_02 "Lay the Turf" (Metal Rock, Urth Blocks, Barnacle Talc: the digging one),
  *   after the garden, then four rocks (two Metal, a Dullite, a Beryl) mined as any street's rocks are.
- * Who may build: whoever stands on the hall street, which is only the group's members (the hall's
- * gate). A hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
+ * Who may build: the founder or an officer starts each one (HALL_UPGRADE_TEXT, stage 1), then whoever
+ * stands on the hall street, which is only the group's members (the hall's gate), puts things in. A
+ * hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=56149591';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=62effa88';
 
 /** The upgrades in the order they are built (each needs the one before). */
 export const HALL_UPGRADES = Object.freeze([
@@ -49,6 +50,22 @@ export const HALL_UPGRADES = Object.freeze([
     counts: Object.freeze({ rock_metal_1: 2, rock_dullite_1: 1, rock_beryl_1: 1 }),
   }),
 ]);
+
+/**
+ * Who decides (Austin 2026-12-07, stage 1): the group's founder (its administrator) or an officer
+ * starts each upgrade (the site's POST groddle/v1/halls/{group}/upgrade, the realtime server's
+ * hall_upgrade_start); then every member puts things in. Until then its row says begun false and
+ * the project takes nothing. Words ours.
+ */
+export const HALL_UPGRADE_TEXT = Object.freeze({
+  locked: "Your group's founder or an officer starts the hall's next project.",
+  start: 'Start this project',
+  starting: 'Starting...',
+  started: 'Started! Every member can put things in now.',
+});
+
+/** Has a hall upgrade's row been started (begun false only before the founder or an officer starts it)? */
+export const hallUpgradeBegun = (row) => row?.begun !== false;
 
 /** The project id of hall `job`'s upgrade `key` ("hall692-garden"). */
 export const hallUpgradeId = (job, key) => `hall${String(job)}-${key}`;
@@ -123,9 +140,9 @@ export const hallUpgradeOption = (level) => HALL_UPGRADES.find((u) => u.level ==
 
 /**
  * The hall building at each level: the Community Machine Room hut while the hall is new (the video's),
- * then Tiny Speck's group hall placeholders (CC0, Children of Ur's coU-decos apartment_exterior
- * group_hall_*_placeholder_bea1: a shack, a clubhouse and a mansion drawn for the halls that never
- * came): the clubhouse once the Community Garden is built, the mansion once the Mining Area is. The
+ * then Tiny Speck's group hall placeholders (CC0, bldg_ext_apt.swf's group_hall_*_placeholder_bea1,
+ * rendered at 2x and 3x by the deco pipeline; Children of Ur's coU-decos copy matched them: a shack, a
+ * clubhouse and a mansion drawn for the halls that never came): the clubhouse once the Community Garden is built, the mansion once the Mining Area is. The
  * building is the door into the group's Community Machine Room (js/group-hall-room.js), as a POL
  * house's art is its door (door_asset_house_*). The shack is left out: the hut stands for the start.
  * The Organization levels' member caps (11, 25, 80) are not used: a hall holds any number of members.
@@ -139,12 +156,91 @@ export const HALL_BUILDINGS = Object.freeze({
 const SINK = 6;
 
 /**
+ * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's job 13, research/
+ * art-briefs/hall-buildings-2026-12-08, CC0 1.0, tools/hall-art2/build.py): the shack, the clubhouse
+ * and the mansion redrawn in Groddle Forest's logs, river stone and moss at the placeholders' size,
+ * for the halls whose lot is in Groddle Forest (hub 56: Doon Way's and the four Forest template
+ * halls). Tiny Speck's plaster placeholders stay on the Meadow halls, where they belong. `src` the
+ * @2x file (drawn at w x h), foot and door as HALL_BUILDINGS and LOT_BUILDINGS (door: its middle from
+ * the art's middle), signs as HALL_DOOR_SIGNS (dx the door's middle from the building's).
+ * On the hall street the building stands so its door is the hall's entry spot (HALL_ENTRY_DX).
+ * `plank` (hallfit, Austin 2026-12-08: "the wide plank above the shack's door is blank"): the shack's own
+ * name board, the wide plank over its door (1x px from the art's top-left, measured on the @2x file). The
+ * brief left every board blank for the game to letter ("no words on any board"); the shack stands only
+ * on the lot (the hall street has the hut at level 0, so job 12's D2 board never hangs on it), so the
+ * lot writes the group's name on this plank as the hall street writes it on D2 over the other doors.
+ */
+const FOREST_ART = 'assets/sprites/made/group-hall';
+export const FOREST_HALL_BUILDINGS = Object.freeze({
+  0: Object.freeze({ src: `${FOREST_ART}/hall_forest_shack@2x.webp`, w: 562, h: 351, foot: 5, door: -51, name: 'shack', art: 'forest', signs: Object.freeze({ dx: -51, boardTop: 196, plaque: Object.freeze({ dx: 64, h: 92 }) }), plank: Object.freeze({ x: 124, y: 125, w: 198, h: 59 }) }),
+  1: Object.freeze({ src: `${FOREST_ART}/hall_forest_clubhouse@2x.webp`, w: 655, h: 481, foot: 24, door: -58, name: 'clubhouse', art: 'forest', signs: Object.freeze({ dx: -58, boardTop: 263, board: Object.freeze({ dx: 0, w: 132 }), plaque: Object.freeze({ dx: 81, h: 125 }) }) }),
+  2: Object.freeze({ src: `${FOREST_ART}/hall_forest_mansion@2x.webp`, w: 731, h: 700, foot: 7, door: -73, name: 'mansion', art: 'forest', signs: Object.freeze({ dx: -73, boardTop: 218, board: Object.freeze({ dx: 0, w: 140 }), plaque: Object.freeze({ dx: 82, h: 170 }) }) }),
+});
+/** The Groddle Forest hub: a hall whose lot is there has the Forest buildings. */
+export const FOREST_HALL_HUB = '56';
+export const isForestHall = (job) => HALL_STREET_JOBS[String(job || '')]?.hubId === FOREST_HALL_HUB;
+/**
+ * The hall's entry spot, from the hut's middle: where you land coming out of its room (js/group-hall-room.js
+ * HUT_DOOR.dx + HUT_DOOR_STEP, beside the hut's door).
+ */
+export const HALL_ENTRY_DX = -52;
+
+/** The building on hall `job`'s street at `level` (1 or 2; the hut stands at 0): null at 0. */
+export function hallBuildingFor(level, job) {
+  const l = Math.min(2, Math.max(0, Math.floor(Number(level) || 0)));
+  if (!l) return null;
+  return isForestHall(job) ? FOREST_HALL_BUILDINGS[l] : HALL_BUILDINGS[l];
+}
+
+/**
+ * The group's name board over the hall's door and the members-only plaque beside it (ours, inventions
+ * group-hall-interior-art: Grok Bot's hall pack, D2 and E, CC0 1.0, tools/hall-art/build.py; the @3x
+ * files draw at their 1x size). `text` the board's flat middle, `nail` where the plaque hangs from.
+ */
+export const HALL_DOOR_BOARD = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_name_sign_board@3x.webp', w: 192, h: 80, text: Object.freeze({ x: 31, y: 42, w: 130, h: 24 }) });
+export const HALL_PLAQUE = Object.freeze({
+  locked: 'assets/sprites/made/group-hall/hall_plaque_locked@3x.webp',
+  open: 'assets/sprites/made/group-hall/hall_plaque_open@3x.webp',
+  w: 36,
+  h: 46,
+  nail: Object.freeze({ x: 17, y: 0 }),
+});
+/**
+ * Where they go, by level, from the street door's spot (its x and foot): the hut's door (118 x 151,
+ * group-hall-room.js HUT_DOOR), the board over its arch, under the hut's own Community Machine Room
+ * sign, and the plaque on the wall right of it; a
+ * building's door (the whole building is the street door: its art's bottom at the door's y) is `dx`
+ * from its middle, its board hung under the awning (the clubhouse) or the pediment (the mansion),
+ * the plaque on the wall or column right of the door. Measured on the decos at 1x.
+ */
+export const HALL_DOOR_SIGNS = Object.freeze({
+  0: Object.freeze({ dx: 0, boardTop: 207, board: Object.freeze({ dx: 12, w: 156 }), plaque: Object.freeze({ dx: 76, h: 112 }) }),
+  1: Object.freeze({ dx: -50, boardTop: 224, board: Object.freeze({ dx: -30, w: 130 }), plaque: Object.freeze({ dx: 62, h: 160 }) }),
+  2: Object.freeze({ dx: -98, boardTop: 226, board: Object.freeze({ dx: 0, w: 140 }), plaque: Object.freeze({ dx: 66, h: 150 }) }),
+});
+/**
+ * The board drawn to fit its space (Austin 2026-12-08, job 12's fit fixes): `board.w` the width between
+ * the door's posts or columns (the art scaled to it, its height with it), `board.dx` from the door's
+ * middle to the space's. Measured on each building at 1x; a spot without one keeps the board's own size.
+ */
+export function doorBoardFit(spot) {
+  const w = Number(spot?.board?.w) || HALL_DOOR_BOARD.w;
+  return { dx: Number(spot?.board?.dx) || 0, w, h: Math.round((HALL_DOOR_BOARD.h * w) / HALL_DOOR_BOARD.w), k: w / HALL_DOOR_BOARD.w };
+}
+
+/** Where the board and the plaque go on hall `job`'s door at `level` (a Forest building's own, else HALL_DOOR_SIGNS). */
+export function hallDoorSigns(level, job) {
+  const l = Math.min(2, Math.max(0, Math.floor(Number(level) || 0)));
+  return (l && isForestHall(job) ? FOREST_HALL_BUILDINGS[l].signs : HALL_DOOR_SIGNS[l]) || HALL_DOOR_SIGNS[0];
+}
+
+/**
  * The hall street as its group has built it up (in place; the street JSON as js/group-hall-street.js
  * lays it, level 0, is returned unchanged): from level 1 the hut, its roof and its ladder give way to
  * the level's building, which is the door into the machine room. Returns the street.
  */
 export function hallStreetAt(street, level) {
-  const building = HALL_BUILDINGS[Math.min(2, Math.max(0, Math.floor(Number(level) || 0)))];
+  const building = hallBuildingFor(level, hallStreetJob(street?.tsid));
   if (!building || !street?.layers) return street;
   const mg = street.layers.find((l) => l.name === 'middleground');
   // Where the hut stood (kept on the street, so a street built up twice in one load moves on again).
@@ -155,10 +251,16 @@ export function hallStreetAt(street, level) {
   mg.decos = mg.decos.filter((d) => d.id !== 'deco_group_hall_hut' && !String(d.id || '').startsWith('deco_group_hall_ladder_'));
   street.platforms = (street.platforms || []).filter((p) => p.id !== 'plat_group_hall_roof');
   street.ladders = (street.ladders || []).filter((l) => l.id !== 'ladder_group_hall_roof');
-  street.doors = (street.doors || []).map((d) => (d.id === 'door_group_hall_room'
-    ? { ...d, sprite: building.sprite, x: hut.x - street.bounds.l, y: floorY + building.foot + SINK - street.bounds.t, w: building.w, h: building.h }
-    : d));
+  // A Forest building is its own art (`src`), stood so its door is the hall's entry spot.
+  const x = building.src ? hut.x + HALL_ENTRY_DX - building.door : hut.x;
+  street.doors = (street.doors || []).map((d) => {
+    if (d.id !== 'door_group_hall_room') return d;
+    const { sprite, src, ...rest } = d;
+    const art = building.src ? { src: building.src } : { sprite: building.sprite };
+    return { ...rest, ...art, x: x - street.bounds.l, y: floorY + building.foot + SINK - street.bounds.t, w: building.w, h: building.h };
+  });
   if (street.stats) Object.assign(street.stats, { platformCount: street.platforms.length, ladderCount: street.ladders.length, decoCount: street.layers.reduce((n, l) => n + (l.decos?.length || 0), 0) });
   street.hallBuilding = building.name;
+  street.hallBuildingArt = building.art || 'placeholder';
   return street;
 }

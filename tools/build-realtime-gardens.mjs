@@ -38,9 +38,9 @@ import { GARDEN_FERTILIZE_PERC, GARDEN_SPEEDUP, GARDEN_WATER_MS, LEGACY_GARDEN, 
 import { GARDEN_LOCK_MS, SHARED_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=74c7070a';
 import { GARDEN_POTIONS, POTION_USES } from '../public/js/master-garden.js?v=98f17b13';
 import { placementRequests } from './build-realtime-objects.mjs';
-import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=74c7070a';
-import { hallStreetEcology } from '../public/js/group-hall-street.js?v=56149591';
-import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=62f2318d';
+import { HALL_GARDEN_STREETS } from '../public/js/shared-gardens.js?v=9b4aaf31';
+import { hallStreetEcology } from '../public/js/group-hall-street.js?v=62effa88';
+import { hallStreetAt, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=d14cb6d6';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');

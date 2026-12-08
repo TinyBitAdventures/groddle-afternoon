@@ -37,14 +37,14 @@ describe('encyclopedia streets', () => {
     const kept = streets();
     assert.equal(kept.length + d.streetsLeftOut.length, Object.keys(index).length);
     assert.ok(kept.length > 1400, `${kept.length} street pages`);
-    // held-back: a street of the group hall work, kept out of sight while it is off (js/group-hall-lot.js HALL_FEATURES).
-    for (const x of d.streetsLeftOut) assert.ok(['no-region', 'no-hub', 'excluded', 'held-back'].includes(x.why), `${x.name}: ${x.why}`);
+    // members-only: a group hall's members' place (js/group-hall-lot.js hallUnlisted).
+    for (const x of d.streetsLeftOut) assert.ok(['no-region', 'no-hub', 'excluded', 'members-only'].includes(x.why), `${x.name}: ${x.why}`);
     // Only the old May 2010 new-player streets, the instanced quest and party places and the moderators'
     // Interrogation room (hub 67 Multiplayer Quests, G352) are left out.
     for (const x of d.streetsLeftOut.filter((y) => y.why === 'no-region')) assert.match(x.region, /New Start|Puzzles|Tower Quest|Simple Level Quests|Multiplayer Quests|Skill Quests/, x.name);
     const dirs = readdirSync(join(pub, 'encyclopedia/streets'), { withFileTypes: true }).filter((x) => x.isDirectory() && x.name !== 'with').map((x) => x.name).sort();
     assert.deepEqual(dirs, kept.map((e) => e.id).sort());
-    assert.match(read('encyclopedia/streets/index.html'), new RegExp(`${d.streetsLeftOut.filter((x) => x.why !== 'held-back').length} more of the remake’s streets have no page`));
+    assert.match(read('encyclopedia/streets/index.html'), new RegExp(`${d.streetsLeftOut.filter((x) => x.why !== 'members-only').length} more of the remake’s streets have no page`));
   });
 
   it('links every street of a region page to its own page, and lists the streets its map does not draw', { skip }, () => {

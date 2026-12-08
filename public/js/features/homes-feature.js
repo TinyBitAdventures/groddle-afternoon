@@ -252,6 +252,8 @@ import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
+import { HALL_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=12021496';
+import { hallSwatchUrl } from '../group-hall-style.js?v=798c4517';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
@@ -293,7 +295,7 @@ import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=5b48cbc1';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=29e877bb';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=b6f53ddd';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=45d06615';
+import { oneArmSignpost } from '../street-render.js?v=ca936063';
 import { ROCK_CATALOG } from '../mining.js?v=412a569e';
 import {
   HOUSE_SIGN,
@@ -714,6 +716,8 @@ export function ensureFurnitureItems() {
   ensureItem(KEEPSAKE_CLASS, { ...KEEPSAKE_ITEM, tags: [...KEEPSAKE_ITEM.tags] });
   // Slice 3: its String of Lights (ours, pack 1's D icon), never traded either.
   ensureItem(STRING_CLASS, { ...STRING_ITEM, tags: [...STRING_ITEM.tags] });
+  // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never traded.
+  for (const c of HALL_FURNITURE_CLASSES) ensureItem(c, hallFurnitureItem(c));
   // G318: items/wall_segment.js 8.
   ensureItem('wall_segment', { label: 'Wall Segment', desc: 'On its own, it would just fall over. But among a house and other Wall Segments, it becomes the building block of home expansions. Useful for widening and adding floors to houses.' });
 }
@@ -4899,6 +4903,9 @@ function swatchUrl(kind, key) {
   // Your apartment's own Apt Suite swatches (js/apartment-style.js).
   const apt = aptSwatchUrl(kind, key);
   if (apt) return apt;
+  // The hall room's own (js/group-hall-style.js).
+  const hall = hallSwatchUrl(kind, key);
+  if (hall) return hall;
   const piece = swatchPiece(kind, key);
   return piece ? pieceUrl(piece) : '';
 }
@@ -10221,12 +10228,16 @@ export function hallRoomScene(engine, hallDecor = {}) {
     const background = interiorBackground(shim, {});
     const width = interiorWidth(room);
     const furniture = renderOrder(room).map((item) => ({ ...item }));
+    // The way out is a house's own (spawnInteriorTargets): the room's door spec, else
+    // door_asset_entry_basic on the right end wall, 84 px in (inc_homes.js door_pos).
+    const spec = background.room?.door || { piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y + 18, w: 75, h: 236 };
     return {
       width,
       height: background.worldH,
       groundY: GROUND_Y,
       background,
       platforms: background.platformsScreen,
+      doorX: spec.x,
       populate(eng) {
         const { PIXI } = eng;
         const layers = addFurnitureLayers(eng, 0);
@@ -10237,7 +10248,15 @@ export function hallRoomScene(engine, hallDecor = {}) {
           furnitureHolder(layers, item).addChild(box);
           pieces.push({ item, box });
         });
-        return { pieces };
+        const door = new PIXI.Sprite(textureFromUrl(pieceUrl(spec.piece, wantsHiresPieces(eng))));
+        anchorBottomCentre(door, 'deco');
+        door.width = spec.w;
+        door.height = spec.h;
+        door.x = spec.x;
+        door.y = spec.y;
+        door.zIndex = 8;
+        eng.entityLayer.addChild(door);
+        return { pieces, door };
       },
     };
   });

@@ -64,10 +64,17 @@ describe('the hall street (js/group-hall-street.js, tools/build-rebuilt-rooms.mj
     assert.equal(hallStreetJob(LOT), '');
   });
 
-  it('only the built halls\' lots lead in; the others still say their street comes later', () => {
+  it('only the built halls\' lots lead in; with the hall work off, only Archimedes Acres\'s', () => {
     assert.deepEqual([...OPEN_HALL_STREETS].sort(), Object.keys(HALL_STREET_JOBS).sort());
     assert.equal(hallStreetOpen('692'), true);
-    assert.equal(hallStreetOpen('694'), false);
+    assert.equal(hallStreetOpen('694'), true, 'a template hall (js/group-hall-template.js)');
+    setHallFeatures(false);
+    try {
+      assert.deepEqual([...OPEN_HALL_STREETS], ['692']);
+      assert.equal(hallStreetOpen('694'), false);
+    } finally {
+      setHallFeatures(true);
+    }
   });
 
   it('is laid on Fanfoot Flare: its ground and layers, no hidden box, one signpost back to Archimedes Acres', () => {

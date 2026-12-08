@@ -1,0 +1,419 @@
+/**
+ * Group hall goals, stage 2B (lane hallgoals, 2026-12-08; ideas from compostghost and Friendly): two
+ * recurring things a group does together at its hall. Ours, all of it: Glitch's groups had no weekly
+ * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The model is Glitch's
+ * week-long world feats and street projects (GameServerJS groups/feat.js, quests/job_*.js): one
+ * shared counter, everyone's part in it shown, a reward to everyone who put something in.
+ *
+ * 1. Giant's Request. Each game week (rolling at the week's turn: Hairday, js/game-day.js) the hall
+ *    gets one shared goal from a Giant: bring N of an item, or do N of a verb (mine, harvest, make,
+ *    water, pet, dig, donate) as a group. A notice board on the hall street shows it, its progress
+ *    and who helped. When it is met everyone who put something in gets a little favor with that
+ *    Giant, some mood and a few upgrade materials (by mail), and the hall's charter counts one more
+ *    request fulfilled. The pool (REQUEST_POOL) is 19 requests, none needing money, sized by the
+ *    group's active members. A group that has chosen its Giant (lane hallshrine) gets that Giant's
+ *    requests; others get a Giant picked by the week.
+ * 2. The mystery seed. Once a group's Community Garden is built it can plant one mystery seed a
+ *    week beside the bed. It grows through four stages (Tiny Speck's trant art: a seedling patch,
+ *    then the tree at maturity 1, 3, 7 and 10), each needing a water, a fertilize and a song from at
+ *    least two different members and about a real day (SEED_STAGE_MS), so three to four days in all.
+ *    What it grows into stays a mystery until it is ready (one of the six trants). At harvest every
+ *    member who tended it gets a share of its fruit, more for more tending.
+ *
+ * The realtime server owns both (groddle-afternoon-server hall_goals.go, its table written from this
+ * file by tools/build-realtime-hall-goals.mjs); the site shows them on the group's page and counts
+ * fulfilled requests on the charter (groddle-afternoon-site src/HallGoals.php). Everything is behind
+ * HALL_GOALS (off by default, Austin: in development with previews): the server's GRODDLE_HALL_GOALS=1,
+ * the site's option groddle_hall_goals, a solo page's &hallgoals=1 or ?halldemo= (js/hall-demo.js).
+ */
+
+import { GAME_DAY_MS, GAME_EPOCH_MS, GAME_YEAR_MS } from './game-day.js?v=1d62b128';
+import { GIANT_NAMES } from './giant-names.js?v=0e295891';
+import { hallFeatures } from './group-hall-lot.js?v=4abefeba';
+
+/* ------------------------------------------------------------------ */
+/* The switch                                                          */
+/* ------------------------------------------------------------------ */
+
+/** Whether this page asks for the hall goals (solo QA: &hallgoals=1, or the hall demo). */
+export function hallGoalsFromPage(scope = globalThis) {
+  try {
+    const q = new URLSearchParams(scope?.location?.search || '');
+    return q.get('hallgoals') === '1' || (q.has('halldemo') && q.get('hallgoals') !== '0');
+  } catch {
+    return false;
+  }
+}
+
+let goalsOn = hallGoalsFromPage();
+
+/** Is the hall goals work on? Off by default; the server's word online (hall_goals "on"). Never without the hall work. */
+export const hallGoalsOn = () => goalsOn && hallFeatures();
+
+/** Tests and the online answer: turn it on or off (returns whether it is on). */
+export function setHallGoals(on) {
+  goalsOn = on === true;
+  return goalsOn;
+}
+
+/* ------------------------------------------------------------------ */
+/* The game week                                                       */
+/* ------------------------------------------------------------------ */
+
+/** The weekday count game-day.js dametimeParts rotates on (dayOfYear + 307 * year: the client's own 307). */
+function weekdayCount(ms) {
+  const elapsed = Number(ms) - GAME_EPOCH_MS;
+  const year = Math.floor(elapsed / GAME_YEAR_MS);
+  const dayOfYear = Math.floor((elapsed - year * GAME_YEAR_MS) / GAME_DAY_MS);
+  return dayOfYear + 307 * year;
+}
+
+/** The start (ms) of the game day `ms` falls in. */
+const dayStart = (ms) => GAME_EPOCH_MS + Math.floor((Number(ms) - GAME_EPOCH_MS) / GAME_DAY_MS) * GAME_DAY_MS;
+
+/**
+ * The game week `now` falls in: { n, start, end } (ms). A week starts on a Hairday (eight days, four
+ * real hours each: 32 real hours) as the calendar's weekday rotation has it; the year's turn repeats a
+ * weekday (308 days on a 307 rotation), so one week a year is nine days long.
+ */
+export function gameWeek(now = Date.now()) {
+  const n = Math.floor(weekdayCount(now) / 8);
+  let start = dayStart(now);
+  for (let i = 0; i < 10 && Math.floor(weekdayCount(start - GAME_DAY_MS) / 8) === n; i++) start -= GAME_DAY_MS;
+  let end = dayStart(now) + GAME_DAY_MS;
+  for (let i = 0; i < 10 && Math.floor(weekdayCount(end) / 8) === n; i++) end += GAME_DAY_MS;
+  return { n, start, end };
+}
+
+/* ------------------------------------------------------------------ */
+/* Giant's Request                                                      */
+/* ------------------------------------------------------------------ */
+
+/** The Giants a request can come from (the favor keys; Tii's favor key is `ti`, js/giant-names.js). */
+export const REQUEST_GIANTS = Object.freeze(['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'tii', 'zille']);
+
+/**
+ * The verbs a request can ask for: the badge counters the game already emits for them (feature-host
+ * onEvent; the event names js/quest-offers.js lists) and each report's pace on the server (at most
+ * `pace` a player in 10 minutes, `burst` held: as fast as an honest player goes).
+ */
+export const REQUEST_ACTS = Object.freeze({
+  mine: Object.freeze({ match: /^rock_[a-z0-9_]+:mine$/, one: 'mine', label: (n) => `mine ${n} times`, pace: 60, burst: 60 }),
+  harvest: Object.freeze({ match: /^(?:trants_harvested:|garden_harvest:|herb_harvest:)/, one: 'harvest', label: (n) => `harvest ${n} times from trees and gardens`, pace: 60, burst: 60 }),
+  make: Object.freeze({ match: /^making_recipe:/, one: 'make', label: (n) => `make ${n} things`, pace: 60, burst: 60 }),
+  water_trees: Object.freeze({ match: /^(?:trants_watered:|wood_tree(?:_enchanted)?:water$)/, one: 'water', label: (n) => `water trees ${n} times`, pace: 60, burst: 60 }),
+  pet_trees: Object.freeze({ match: /^(?:trants_petted:|wood_tree(?:_enchanted)?:pet$)/, one: 'pet', label: (n) => `pet trees ${n} times`, pace: 60, burst: 60 }),
+  pet_piggies: Object.freeze({ match: /^npc_piggy:pet$/, one: 'pet', label: (n) => `pet Piggies ${n} times`, pace: 60, burst: 60 }),
+  milk_butterflies: Object.freeze({ match: /^npc_butterfly:milk$/, one: 'milk', label: (n) => `milk Butterflies ${n} times`, pace: 60, burst: 60 }),
+  dig: Object.freeze({ match: /^soil_dug:/, one: 'dig', amount: 'event', label: (n) => `dig up ${n} lumps of earth or loam`, pace: 120, burst: 120 }),
+  donate: Object.freeze({ match: /^shrines_donated:/, one: 'donate', label: (n) => `donate at a shrine ${n} times`, pace: 30, burst: 30 }),
+});
+
+const give = (cls, one, many) => Object.freeze({ cls, one, many });
+const items = (...rows) => Object.freeze(rows.map(([c, n]) => Object.freeze({ c, n })));
+
+/**
+ * The pool (ours): 19 requests, one or two per Giant, in that Giant's line of work. `per` is one
+ * active member's share (requestTarget scales it), `give` a class to bring (the ledger takes it) or
+ * `act` a verb from REQUEST_ACTS. Rewards to every contributor: `favor` with the request's Giant,
+ * `mood`, and `items` by mail (upgrade materials, or the Giant's own sort of thing). No money anywhere.
+ */
+export const REQUEST_POOL = Object.freeze([
+  { id: 'alph_make', giant: 'alph', act: 'make', per: 6, items: items(['plank', 6]) },
+  { id: 'alph_planks', giant: 'alph', give: give('plank', 'Plank', 'Planks'), per: 10, items: items(['board', 2]) },
+  { id: 'cosma_bubbles', giant: 'cosma', give: give('plain_bubble', 'Plain Bubble', 'Plain Bubbles'), per: 15, items: items(['plank', 4], ['board', 1]) },
+  { id: 'cosma_butterflies', giant: 'cosma', act: 'milk_butterflies', per: 5, items: items(['milk_butterfly', 4]) },
+  { id: 'friendly_beer', giant: 'friendly', give: give('beer', 'Beer', 'Beers'), per: 4, items: items(['board', 2]) },
+  { id: 'grendaline_water', giant: 'grendaline', act: 'water_trees', per: 10, items: items(['plank', 6]) },
+  { id: 'humbaba_piggies', giant: 'humbaba', act: 'pet_piggies', per: 6, items: items(['meat', 4]) },
+  { id: 'humbaba_meat', giant: 'humbaba', give: give('meat', 'Meat', 'Meats'), per: 6, items: items(['board', 2]) },
+  { id: 'lem_paper', giant: 'lem', give: give('paper', 'Sheet of Paper', 'Sheets of Paper'), per: 10, items: items(['plank', 4], ['board', 1]) },
+  { id: 'mab_harvest', giant: 'mab', act: 'harvest', per: 12, items: items(['grain', 10]) },
+  { id: 'mab_grain', giant: 'mab', give: give('grain', 'Grain', 'Grains'), per: 15, items: items(['plank', 6]) },
+  { id: 'pot_eggs', giant: 'pot', give: give('egg_plain', 'Egg', 'Eggs'), per: 6, items: items(['board', 2]) },
+  { id: 'pot_cheese', giant: 'pot', give: give('cheese', 'Cheese', 'Cheeses'), per: 3, items: items(['plank', 4], ['board', 1]) },
+  { id: 'spriggan_pet', giant: 'spriggan', act: 'pet_trees', per: 10, items: items(['plank', 6]) },
+  { id: 'spriggan_cherries', giant: 'spriggan', give: give('cherry', 'Cherry', 'Cherries'), per: 20, items: items(['board', 2]) },
+  { id: 'tii_shrines', giant: 'tii', act: 'donate', per: 3, items: items(['pinch_of_salt', 6]) },
+  { id: 'tii_salt', giant: 'tii', give: give('pinch_of_salt', 'Pinch of Salt', 'Pinches of Salt'), per: 8, items: items(['plank', 6]) },
+  { id: 'zille_mine', giant: 'zille', act: 'mine', per: 40, items: items(['grade_aa_earth_block', 1]) },
+  { id: 'zille_dig', giant: 'zille', act: 'dig', per: 15, items: items(['plank', 4], ['board', 1]) },
+].map((r) => Object.freeze({ favor: 25, mood: 30, ...r })));
+
+export const REQUEST_BY_ID = Object.freeze(Object.fromEntries(REQUEST_POOL.map((r) => [r.id, r])));
+
+/** A request is sized for 2 to 12 active members (a group of one still has a week's work for two). */
+export const REQUEST_MEMBERS = Object.freeze({ min: 2, max: 12 });
+
+/** How long a member counts as active for sizing: seen at the hall's goals in the last two real weeks. */
+export const ACTIVE_MS = 14 * 24 * 3600 * 1000;
+
+/** The goal for `active` members. */
+export function requestTarget(def, active = 1) {
+  const n = Math.max(REQUEST_MEMBERS.min, Math.min(REQUEST_MEMBERS.max, Math.floor(Number(active) || 0)));
+  return Math.max(1, Math.round((Number(def?.per) || 1) * n));
+}
+
+/** A small stable hash (FNV-1a) the server's pick uses too (hall_goals.go hallGoalHash). */
+export function goalHash(text) {
+  let h = 0x811c9dc5;
+  const s = String(text);
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i) & 0xff;
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h >>> 0;
+}
+
+/**
+ * The week's request for a group: its chosen Giant's (one of that Giant's, by the week), else a Giant
+ * by the group and the week, and one of theirs. { def, giant }.
+ */
+export function pickRequest(group, week, chosen = '') {
+  const giant = REQUEST_GIANTS.includes(chosen) ? chosen : REQUEST_GIANTS[goalHash(`giant:${group}:${week}`) % REQUEST_GIANTS.length];
+  const theirs = REQUEST_POOL.filter((r) => r.giant === giant);
+  const def = theirs[goalHash(`req:${group}:${week}`) % theirs.length];
+  return { def, giant };
+}
+
+/** The Giant's name ("Tii"). */
+export const giantName = (giant) => GIANT_NAMES[String(giant || '')] || 'A Giant';
+
+/** What a request asks, in words: "bring 40 Planks", "mine 80 times". */
+export function requestAsk(def, target) {
+  if (!def) return '';
+  if (def.give) return `bring ${target} ${target === 1 ? def.give.one : def.give.many}`;
+  return REQUEST_ACTS[def.act]?.label(target) || '';
+}
+
+/** The increments one game event makes toward request `def` (an act request), or 0. */
+export function actIncrement(def, counter, amount = 1) {
+  const act = REQUEST_ACTS[def?.act];
+  if (!act || !act.match.test(String(counter || ''))) return 0;
+  return act.amount === 'event' ? Math.max(0, Math.floor(Number(amount) || 0)) : 1;
+}
+
+/* ------------------------------------------------------------------ */
+/* The mystery seed                                                     */
+/* ------------------------------------------------------------------ */
+
+/** What a mystery seed can grow into: Tiny Speck's six trants (assets/content/trants.json) and the fruit each gives. */
+export const SEED_KINDS = Object.freeze({
+  trant_bean: Object.freeze({ label: 'Bean Tree', fruit: 'bean_plain', one: 'Bean', many: 'Beans' }),
+  trant_bubble: Object.freeze({ label: 'Bubble Tree', fruit: 'plain_bubble', one: 'Plain Bubble', many: 'Plain Bubbles' }),
+  trant_egg: Object.freeze({ label: 'Egg Plant', fruit: 'egg_plain', one: 'Egg', many: 'Eggs' }),
+  trant_fruit: Object.freeze({ label: 'Fruit Tree', fruit: 'cherry', one: 'Cherry', many: 'Cherries' }),
+  trant_gas: Object.freeze({ label: 'Gas Plant', fruit: 'general_vapour', one: 'General Vapour', many: 'General Vapour' }),
+  trant_spice: Object.freeze({ label: 'Spice Plant', fruit: 'all_spice', one: 'Allspice', many: 'Allspices' }),
+});
+export const SEED_KIND_IDS = Object.freeze(Object.keys(SEED_KINDS));
+
+/** Its stages: 0 just planted, 1 to 3 growing, 4 ready to harvest. */
+export const SEED_STAGES = Object.freeze(['planted', 'sprout', 'sapling', 'young', 'ready']);
+export const SEED_READY = SEED_STAGES.length - 1;
+
+/** The tending a stage needs: each once, by at least SEED_HELPERS different members (one for a group of one). */
+export const SEED_TENDS = Object.freeze({
+  water: Object.freeze({ label: 'Water', done: 'watered', tip: 'Give the mystery seed a drink' }),
+  fertilize: Object.freeze({ label: 'Fertilize', done: 'fertilized', tip: 'Work a little compost in around it' }),
+  sing: Object.freeze({ label: 'Sing to', done: 'sang to', tip: 'Sing it a song (it likes that)' }),
+});
+export const SEED_TEND_IDS = Object.freeze(Object.keys(SEED_TENDS));
+export const SEED_HELPERS = 2;
+
+/** The least a stage takes once it is fully tended: 20 real hours (four stages, about three and a half days). */
+export const SEED_STAGE_MS = 20 * 3600 * 1000;
+
+/** The fruit one tender's share holds: 20, 8 more for each time they tended, at most 60. */
+export const SEED_SHARE = Object.freeze({ base: 20, per: 8, max: 60 });
+export const seedShare = (tends) => Math.min(SEED_SHARE.max, SEED_SHARE.base + SEED_SHARE.per * Math.max(0, Math.floor(Number(tends) || 0)));
+
+/** The kind a group's seed planted in week `week` grows into (a mystery to the players until it is ready). */
+export const seedKindFor = (group, week) => SEED_KIND_IDS[goalHash(`seed:${group}:${week}`) % SEED_KIND_IDS.length];
+
+/** How many different members a stage needs: two, or one when only one is active. */
+export const seedHelpersNeeded = (active) => (Math.floor(Number(active) || 0) <= 1 ? 1 : SEED_HELPERS);
+
+/**
+ * Whether a stage's tending is done: every tend in `tends` ({ water: [uids], ... }) and at least
+ * `helpers` different members among them.
+ */
+export function stageTended(tends, helpers = SEED_HELPERS) {
+  const who = new Set();
+  for (const id of SEED_TEND_IDS) {
+    const list = Array.isArray(tends?.[id]) ? tends[id] : [];
+    if (!list.length) return false;
+    for (const u of list) who.add(Number(u));
+  }
+  return who.size >= helpers;
+}
+
+/**
+ * The art for a seed at `stage` of `kind` (url, w and h as drawn, its foot at the bottom middle): the
+ * seedling patch while just planted, then Tiny Speck's trant clips (assets/sprites/trants/frames, the
+ * frames js/trant-looks.js draws street trees from): a sprout (m1), a sapling (m3), a young tree
+ * (m7, bare), and at harvest the true kind full of fruit (m10).
+ */
+export function seedArt(stage, kind = 'trant_bean') {
+  const s = Math.max(0, Math.min(SEED_READY, Math.floor(Number(stage) || 0)));
+  if (s === 0) return { url: 'assets/sprites/soil/patch-seedling.webp', w: 104, h: 46 };
+  // Before it is ready nobody can tell what it is: it grows as a bean tree does, the plainest-looking;
+  // the true kind shows when it is ready.
+  if (s < SEED_READY) return { url: `assets/sprites/trants/frames/trant_bean_${['', 'm1', 'm3', 'm7_f0'][s]}.webp`, w: 198, h: 270 };
+  const k = SEED_KINDS[kind] ? kind : 'trant_bean';
+  const [w, h] = SEED_READY_SIZE[k];
+  return { url: `assets/sprites/trants/frames/${k}_m10.webp`, w, h };
+}
+
+/** Each kind's full-grown frame (px). */
+const SEED_READY_SIZE = Object.freeze({ trant_bean: [198, 270], trant_bubble: [167, 277], trant_egg: [296, 278], trant_fruit: [271, 249], trant_gas: [276, 258], trant_spice: [318, 250] });
+
+/** The empty seed plot (a dug patch) where a group with a Community Garden plants its seed. */
+export const SEED_PLOT_ART = Object.freeze({ url: 'assets/sprites/soil/patch-dug.webp', w: 115, h: 32 });
+
+/** The request board: Tiny Speck's notice board, its eleven frames filling up with notes as the request does. */
+export function boardArt(total, target, done = false) {
+  const f = done ? 10 : Math.max(0, Math.min(10, Math.floor((10 * Math.max(0, Number(total) || 0)) / Math.max(1, Number(target) || 1))));
+  return { url: `assets/sprites/street-furniture/notice-board-m${f}.webp`, w: 212, h: 147, frame: f };
+}
+
+/* ------------------------------------------------------------------ */
+/* Places on the hall streets                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Where the request board and the seed stand on each hall street (world px, x the middle, y near
+ * the floor; the feature finds the walk line). Ours: the board beside the charter wall, the seed by
+ * the Community Garden's bed. For the halls laid by hand (692, 697) the places are picked on their
+ * streets; for the eight laid from a template, from their layout's charter and garden.
+ */
+export const GOAL_PLACES_BY_HAND = Object.freeze({
+  692: Object.freeze({ board: Object.freeze({ x: -1130, y: -258 }), seed: Object.freeze({ x: 1850, y: -60 }) }),
+  697: Object.freeze({ board: Object.freeze({ x: -120, y: -82 }), seed: Object.freeze({ x: 1560, y: -46 }) }),
+});
+
+/** A template hall's places from its layout ({ charter, garden }): the board 220 px from the charter, the seed past the bed. */
+export function goalPlacesFrom(layout) {
+  if (!layout?.charter || !layout?.garden) return null;
+  const side = layout.charter.x > (layout.hut?.x ?? 0) ? 1 : -1;
+  const bedW = (Number(layout.garden.cols) || 4) * 50;
+  return {
+    board: { x: layout.charter.x + side * 220, y: layout.charter.y },
+    seed: { x: layout.garden.x + bedW / 2 + 110, y: layout.garden.y },
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Words                                                                */
+/* ------------------------------------------------------------------ */
+
+export const HALL_GOALS_TEXT = Object.freeze({
+  board: "Giant's Request",
+  boardSub: (giant) => `${giantName(giant)} asks something of this hall`,
+  read: 'read',
+  contribute: 'Help',
+  title: (giant) => `${giantName(giant)}'s Request`,
+  ask: (giant, what) => `${giantName(giant)} asks this hall to ${what} this week.`,
+  progress: (total, target) => `${Math.min(total, target)} of ${target}`,
+  helpers: 'Who helped',
+  nobody: 'Nobody has helped yet. Be the first!',
+  done: (giant) => `Done! ${giantName(giant)} is pleased with this hall.`,
+  doneReward: 'Everyone who helped got some favor, mood and a few things by mail.',
+  ends: (when) => `A new request comes ${when}.`,
+  fulfilled: (n) => `Requests fulfilled: ${n}`,
+  give: (one) => `Bring ${one}`,
+  giveHow: 'How many?',
+  giveNone: (many) => `You have no ${many} with you.`,
+  gave: (n, one, many) => `You brought ${n} ${n === 1 ? one : many} for the request.`,
+  counted: (n) => `${n} counted toward the hall's request.`,
+  actHow: (what) => `Go and ${what}: every time counts while this week's request is open.`,
+  members: 'Only members of the group can help with its request.',
+  solo: "Group halls' requests are in the online game.",
+  rewardTitle: "Request fulfilled!",
+  rewardBody: (giant) => `${giantName(giant)}'s request for your hall is done.`,
+  rewardMail: 'A few things are on their way to your mailbox.',
+  seed: 'Mystery Seed',
+  seedSub: (stage) => ({ planted: 'Just planted', sprout: 'A little sprout', sapling: 'A sapling', young: 'A young tree', ready: 'Ready to harvest' })[SEED_STAGES[stage]] || '',
+  seedPlot: 'Seed plot',
+  seedPlotSub: 'Plant the group\'s mystery seed here',
+  plant: 'Plant',
+  planted: 'You planted the mystery seed. Everyone in the group can tend it.',
+  plantedWeek: 'Your group has planted its seed this week. Another can go in next week.',
+  needGarden: 'Your group needs its Community Garden built first.',
+  tended: (verb) => `You ${verb} the mystery seed.`,
+  tendedAlready: (verb) => `You already ${verb} it at this stage. Someone else can.`,
+  stageNeeds: (left, helpers) => `It still needs: ${left.join(', ')}${helpers > 1 ? ` (from at least ${helpers} different members)` : ''}.`,
+  stageWait: (when) => `It's had all it needs for now and will grow ${when}.`,
+  grew: (stage) => `The mystery seed grew: ${stageWord(stage)}.`,
+  harvest: 'Harvest',
+  harvested: (label) => `The ${label} is harvested! Everyone who tended it gets a share.`,
+  share: (n, one, many) => `Your share: ${n} ${n === 1 ? one : many}, on the way by mail.`,
+  notTender: 'Only members who tended it share the harvest. Tend the next one!',
+  seedHelpers: 'Tended by',
+  groupCard: "This week's request",
+  groupSeed: 'Mystery seed',
+});
+
+const stageWord = (stage) => ({ 1: 'a little sprout', 2: 'a sapling', 3: 'a young tree', 4: 'ready to harvest' })[stage] || 'planted';
+
+/** "in 3 hours", "in 25 minutes", "soon". */
+export function inWords(ms) {
+  const m = Math.round(Math.max(0, Number(ms) || 0) / 60000);
+  if (m < 1) return 'soon';
+  if (m < 90) return `in ${m} minute${m === 1 ? '' : 's'}`;
+  const h = Math.round(m / 60);
+  if (h < 36) return `in ${h} hours`;
+  return `in ${Math.round(h / 24)} days`;
+}
+
+/** The tends a seed's current stage still needs, in words ("Water", "Sing to"). */
+export function tendsLeft(tends) {
+  return SEED_TEND_IDS.filter((id) => !(Array.isArray(tends?.[id]) && tends[id].length)).map((id) => SEED_TENDS[id].label);
+}
+
+/* ------------------------------------------------------------------ */
+/* The server's answer, normalized                                      */
+/* ------------------------------------------------------------------ */
+
+const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+const people = (list) => (Array.isArray(list) ? list : []).map((p) => ({ id: num(p?.id), name: String(p?.name || 'Someone').slice(0, 40), n: num(p?.n) })).filter((p) => p.id > 0);
+
+/** A hall_goals answer as the board and the group card read it (unknown fields dropped). */
+export function goalsFrom(msg) {
+  if (!msg || typeof msg !== 'object') return null;
+  const r = msg.req && typeof msg.req === 'object' ? msg.req : null;
+  const def = r ? REQUEST_BY_ID[String(r.id || '')] : null;
+  const s = msg.seed && typeof msg.seed === 'object' ? msg.seed : null;
+  return {
+    on: msg.on !== false,
+    group: num(msg.group),
+    job: String(msg.job || ''),
+    week: { n: num(msg.week?.n), start: num(msg.week?.start), end: num(msg.week?.end) },
+    fulfilled: num(msg.fulfilled),
+    active: Math.max(1, num(msg.active)),
+    req: def ? {
+      id: def.id,
+      def,
+      giant: REQUEST_GIANTS.includes(r.giant) ? r.giant : def.giant,
+      target: Math.max(1, num(r.target)),
+      total: num(r.total),
+      mine: num(r.mine),
+      done: num(r.done),
+      by: people(r.by).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name)),
+    } : null,
+    seed: s ? {
+      stage: Math.max(0, Math.min(SEED_READY, num(s.stage))),
+      kind: SEED_KINDS[s.kind] ? s.kind : '',
+      planted: num(s.planted),
+      stageAt: num(s.stageAt),
+      growAt: num(s.growAt),
+      helpers: Math.max(1, num(s.helpers) || SEED_HELPERS),
+      tends: Object.fromEntries(SEED_TEND_IDS.map((id) => [id, (Array.isArray(s.tends?.[id]) ? s.tends[id] : []).map(num).filter((u) => u > 0)])),
+      by: people(s.by),
+      harvested: num(s.harvested),
+    } : null,
+    canPlant: msg.canPlant === true,
+    garden: msg.garden === true,
+    plantedWeek: msg.plantedWeek === true,
+  };
+}

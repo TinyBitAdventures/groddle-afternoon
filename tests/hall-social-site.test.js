@@ -19,9 +19,9 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=4abefeba';
 
-// The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.
+// The group hall work is on (stage 1, Austin 2026-12-07); the tests say so in case a kill switch is thrown.
 setHallFeatures(true);
 
 function mysql() {
@@ -113,34 +113,42 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     const v = r.viewBefore;
     assert.equal(v.ada.body.job, '692');
     assert.equal(v.ada.body.member, true);
-    assert.deepEqual(v.ada.body.decor, { placed: [] });
+    assert.deepEqual(v.ada.body.decor, { placed: [], storage: { hall_furniture_banner: 1, hall_furniture_bench: 1, hall_furniture_coat_stand: 1, hall_furniture_lectern: 1, hall_furniture_plinth: 1, hall_furniture_table: 1 } }, 'a new hall room keeps one of each piece of hall furniture');
     assert.equal(v.ada.body.cabinet.length, 32);
     assert.equal(v.ada.body.boxes.length, 4);
     assert.equal(v.bea.body.decorate, false);
+    assert.deepEqual([v.ada.body.lead, v.bea.body.lead, v.di.body.lead], [true, false, false], 'lead: the administrator and officers');
     assert.equal(v.di.body.member, false);
     assert.equal(v.di.body.decor, null);
     assert.equal(v.di.body.cabinet, null);
-    assert.equal(v.di.body.boxes[0].income, undefined, 'takings are the decorators\'');
+    assert.equal(v.di.body.boxes[0].income, undefined, 'takings are the stocker\'s');
+    assert.deepEqual(v.di.body.boxes[0], { uid: 1, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false });
     // quest.js 1849-1854: a private group's hall is "A Private Group" to anyone outside it.
     assert.equal(v.diPrivate.body.group.name, 'A Private Group');
     for (const k of ['far', 'none', 'missing']) assert.equal(v[k].code, 'groddle_hall_none', k);
   });
 
-  it('decorating moves the pieces between the decorator\'s ledger and the hall, once per op', () => {
+  it('decorating moves what a decorator places from their ledger into the hall, once per op; what is placed is the hall\'s', () => {
     assert.equal(r.decorBea.code, 'groddle_hall_decorate');
     assert.equal(r.decorPlace.body.status, 'settled');
     assert.equal(r.decorPlace.body.rev, 1);
     assert.deepEqual(r.decorPlace.body.gave, { furniture_chair: 2 });
-    assert.equal(r.decorPlace.body.decor.storage, undefined, 'the hall keeps no furniture bag');
+    assert.equal(r.decorPlace.body.decor.storage, undefined, 'nothing in the hall\'s storage yet');
     assert.equal(r.decorPlaceTrade.length, 1);
     assert.equal(r.decorPlaceTrade[0].a_id, ADA);
     assert.equal(r.afterPlace[ADA].items.furniture_chair, undefined);
     assert.equal(r.decorAgain.body.again, true);
     assert.equal(r.decorAgain.body.rev, 1);
     assert.equal(r.decorOtherOp.body.status, 'refused');
-    // Bea, let decorate, takes a chair out: it is hers now.
-    assert.deepEqual(r.decorTake.body.got, { furniture_chair: 1 });
-    assert.equal(r.afterTake[BEA].items.furniture_chair, 1);
+    // Austin 2026-12-07: what is placed belongs to the hall. Bea, let decorate, cannot take a chair out of it...
+    assert.equal(r.decorDrop.body.why, 'halls');
+    assert.equal(r.decorDrop.body.text, 'That belongs to the hall.');
+    // ...picking it up puts it in the hall's storage, and nobody's ledger changes.
+    assert.equal(r.decorTake.body.status, 'settled');
+    assert.deepEqual(r.decorTake.body.decor.storage, { furniture_chair: 1 });
+    assert.equal(Object.keys(r.decorTake.body.got).length, 0);
+    assert.equal(r.afterTake[BEA].items.furniture_chair, undefined);
+    assert.deepEqual(r.afterTake[ADA].items, r.afterPlace[ADA].items);
     assert.equal(r.viewAfterDecor.rev, 2);
     assert.deepEqual(r.decorCalls.map((c) => c.body.rev), [1, 2]);
   });
@@ -162,12 +170,23 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.decorUntrackedTrade.length, 1);
     assert.equal(r.decorUntrackedTrade[0].a_id, ADA);
     assert.match(r.decorUntrackedTrade[0].a_gave, /furniture_painting/);
-    assert.deepEqual(r.decorUntrackedPickUp.body.got, { furniture_painting: 1 });
-    assert.equal(r.decorUntrackedPickUpTrade[0].a_id, BEA);
-    assert.match(r.decorUntrackedPickUpTrade[0].b_gave, /furniture_painting/);
+    // Picked up, the painting stays the hall's (its storage, with the pieces' styles): no trade.
+    assert.equal(r.decorUntrackedPickUp.body.status, 'settled');
+    assert.deepEqual(r.decorUntrackedPickUp.body.decor.storage, { furniture_chair: 1, furniture_painting: 1 });
+    assert.deepEqual(r.decorUntrackedPickUp.body.decor.styles, { furniture_chair: 'wood' });
+    assert.equal(r.decorUntrackedPickUpTrade.length, 0);
     assert.equal(r.afterUntracked[ADA].items.furniture_painting, undefined, 'never in the ledger');
     assert.equal(r.afterUntracked[BEA].items.furniture_painting, undefined);
     assert.deepEqual(r.afterUntracked[ADA].items, r.afterTake[ADA].items);
+  });
+
+  it('a piece placed again from the hall\'s storage moves through nobody\'s ledger; a bad storage is refused', () => {
+    assert.equal(r.decorFromStorage.body.status, 'settled');
+    assert.equal(r.decorFromStorage.body.decor.placed.length, 3);
+    assert.deepEqual(r.decorFromStorage.body.decor.storage, { furniture_painting: 1 });
+    assert.deepEqual(r.afterFromStorage, r.afterUntracked);
+    assert.deepEqual(r.viewAfterStorage.storage, { furniture_painting: 1 });
+    assert.equal(r.decorBadStorage.code, 'groddle_hall_decor');
   });
 
   it('the administrator or an officer opens the hall for an hour; Global hears it at most every three hours', () => {
@@ -189,34 +208,57 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.openOffline, 200, 'the realtime server not answering changes nothing');
   });
 
-  it('decorators stock, price, take back and collect from the shop\'s boxes', () => {
+  it('a decorator stocks a free box and it is theirs: only they add more, price, take back and collect', () => {
     assert.equal(r.stockMember.body.status, 'settled');
     assert.equal(r.stockTool.body.why, 'tool');
     assert.equal(r.stockFurniture.body.why, 'cant');
     assert.equal(r.stockShort.body.why, 'short');
     assert.deepEqual([r.stock.body.n, r.stock.body.stock], [10, 10]);
     assert.equal(r.stockAgain.body.again, true);
+    // Austin 2026-12-07: a box's currants go to the member who stocked it.
+    assert.equal(r.stockTheirs.body.why, 'theirs');
+    assert.equal(r.stockTheirs.body.text, "That box is another member's.");
     assert.equal(r.stockOther.body.why, 'other');
     assert.equal(r.stockNoBox.code, 'groddle_hall_box');
     assert.equal(r.afterStock[ADA].items.apple, 10);
-    assert.equal(r.priceMember.code, 'groddle_hall_decorate');
-    assert.deepEqual(r.viewShopDi[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true });
+    assert.equal(r.priceMember.code, 'groddle_hall_box_theirs');
+    assert.equal(r.priceTheirs.code, 'groddle_hall_box_theirs');
+    assert.equal(r.priceFree.code, 'groddle_hall_decorate', 'a free box: decorators only');
+    assert.deepEqual(r.viewShopDi[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true, stocker: { id: CY, name: 'Zz Cy' }, mine: false });
+    assert.deepEqual(r.viewShopCy[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true, stocker: { id: CY, name: 'Zz Cy' }, mine: true, income: 0 });
     assert.equal(r.collectMember.status, 403);
+    assert.equal(r.collectTheirs.code, 'groddle_hall_box_theirs');
     assert.deepEqual([r.collect.body.status, r.collect.body.currants], ['collected', 12]);
     assert.equal(r.collectAgain.body.again, true);
     assert.equal(r.collectNothing.code, 'groddle_box_nothing');
+    assert.deepEqual(r.boxFreed, { uid: 1, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false }, 'sold out and collected: free again');
+    assert.equal(r.takeTheirs.body.why, 'theirs');
     assert.equal(r.take.body.n, 4);
     assert.equal(r.take.body.stock, 0);
     assert.equal(r.takeEmpty.body.why, 'gone');
-    assert.equal(r.afterShop[BEA].currants, 112);
+    assert.equal(r.boxTakenFree.stocker, null);
+    assert.equal(r.afterShop[CY].currants, 12, 'the takings went to Cy, who stocked the plums');
+    assert.equal(r.afterShop[BEA].currants, 100);
+    assert.equal(r.afterShop[BEA].items.apple, 12, 'Bea took her own apples back');
     assert.deepEqual(r.shopNotes, [
       "Zz Cy put 1 Plum in the hall's shop.",
       "Zz Ada put 10 Apples in the hall's shop.",
-      "Zz Bea priced the hall's Plums at 12 currants each.",
-      "Zz Bea collected 12 currants from the hall's shop.",
+      "Zz Cy priced the hall's Plums at 12 currants each.",
+      "Zz Cy collected 12 currants from the hall's shop.",
       "Zz Bea put 4 Apples in the hall's shop.",
-      "Zz Ada took 4 Apples from the hall's shop.",
+      "Zz Bea took 4 Apples from the hall's shop.",
     ]);
+  });
+
+  it('the administrator or an officer starts an upgrade; the realtime server decides whether it may start', () => {
+    assert.equal(r.upgradeMember.code, 'groddle_hall_upgrade_role');
+    assert.equal(r.upgradeBad.code, 'groddle_hall_upgrade');
+    assert.deepEqual(r.upgradeOfficer.body, { status: 'started', key: 'garden' });
+    assert.equal(r.upgradeRefused.status, 409);
+    assert.equal(r.upgradeRefused.body.text, "Your group has to finish the hall's last project first.");
+    assert.equal(r.upgradeOffline.status, 503);
+    assert.deepEqual(r.upgradeCalls[0], { call: 'hall_up_start', body: { job: '692', key: 'garden', group: r.upgradeCalls[0].body.group, by: 'Zz Cy' } });
+    assert.equal(r.upgradeCalls.length, 3, 'the member and the bad key never reach the server');
   });
 
   it('anyone buys through the realtime server: the price shown, what they can afford, cut to the stock', () => {
@@ -232,7 +274,8 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.buySoldOut.body.why, 'gone');
     assert.equal(r.afterBuy[DI].currants, 988);
     assert.equal(r.afterBuy[DI].items.plum, 1);
-    assert.equal(r.boxAfterBuy.income, 12, 'the takings wait on the box');
+    assert.equal(r.boxAfterBuy.income, 12, 'the takings wait on the box for its stocker');
+    assert.equal(r.boxAfterBuyAda.income, undefined, 'nobody else sees them');
   });
 
   it('members put in and take out of the group cabinet; tools, outsiders and a full cabinet are refused', () => {
@@ -245,9 +288,26 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.cabTake.body.note, 'Zz Cy took 2 Apples from the group cabinet.');
     assert.equal(r.cabTakeTooMany.body.n, 1, 'cut to what is there');
     assert.equal(r.cabEmpty.body.why, 'gone');
-    assert.equal(r.afterCab[BEA].items.apple, 5);
+    assert.equal(r.afterCab[BEA].items.apple, 9);
     assert.equal(r.afterCab[CY].items.apple, 3);
     assert.equal(r.cabinetView.di, null);
     assert.equal(r.cabFull.body.why, 'full');
+  });
+
+  it('a member who leaves gets their unsold stock and takings back by mail, and their box is free again', () => {
+    assert.equal(r.stockBeforeLeave.body.status, 'settled');
+    assert.equal(r.leaveBea.status, 200);
+    assert.deepEqual(r.leaveBea.body.shop, { items: { apple: 3 }, currants: 40 });
+    const mail = r.leaveMail.map((m) => [m.class_tsid, Number(m.count), Number(m.currants), m.status]);
+    assert.deepEqual(mail, [['', 0, 40, 'sent'], ['apple', 3, 0, 'sent']], 'a letter of apples and one of currants, from the Post');
+    assert.ok(r.leaveMail.every((m) => Number(m.from_id) === 0 && Number(m.to_id) === BEA));
+    assert.match(r.leaveMail[0].text, /You left the group/);
+    assert.deepEqual(r.leaveBox, { uid: 2, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false }, 'the box is free');
+    assert.equal(r.leaveNotes.length, 1, 'one line in the hall\'s activity');
+    assert.equal(r.leaveNotes[0].text, "Zz Bea left the group, and what they had in the hall's shop went back to them by mail.");
+    assert.equal(r.leaveNotes[0].kind, 'shop');
+    assert.deepEqual(r.leaveOps.map((o) => [Number(o.actor_id), Number(o.n), Number(o.total)]), [[BEA, 3, 40]]);
+    assert.equal(r.leaveCy.status, 200);
+    assert.equal(r.leaveCy.body.shop, undefined, 'nothing in the shop: nothing sent');
   });
 });
