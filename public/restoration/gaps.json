@@ -41,7 +41,7 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 0,
+    "unreleased": 6,
     "fixed": 987,
     "lost": 5,
     "purpose": 18,
@@ -55,6 +55,12 @@
           "id": "G10",
           "text": "Most of Glitch's private quest rooms and Jethimadh Tower rooms left no map behind. Each one is rebuilt by hand from players' recordings and snaps, and some may never come back.",
           "state": "known"
+        },
+        {
+          "id": "F504",
+          "text": "In Le Misérable a Glitch who had not shrunk could pass the first crawl doorway.",
+          "report": 1090,
+          "state": "unreleased"
         },
         {
           "id": "G682",
@@ -540,6 +546,12 @@
           "id": "G1360",
           "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on.",
           "state": "known"
+        },
+        {
+          "id": "F501",
+          "text": "Walk Speed III and IV fell under the street at a short steep step, as on Vuoksi Vale.",
+          "report": 1083,
+          "state": "unreleased"
         },
         {
           "id": "G678",
@@ -1239,6 +1251,12 @@
       "name": "Map",
       "items": [
         {
+          "id": "F506",
+          "text": "A destination set on Axis Denyde or Umbra was dropped instead of routing once you left.",
+          "report": 1088,
+          "state": "unreleased"
+        },
+        {
           "id": "G471",
           "text": "There is no world map or subway map view yet, and GO buttons do not take the colour of the region they lead to.",
           "state": "fixed",
@@ -1595,6 +1613,12 @@
           "id": "G412",
           "text": "Rare items from the Penalty Box shop are not numbered and do not stay tied to their first owner yet.",
           "state": "known"
+        },
+        {
+          "id": "F503",
+          "text": "A Door Drink's door could lead to a street still being built, and the Hyperspacetime Portal Door's encyclopedia page did not say how a door appears.",
+          "report": 1082,
+          "state": "unreleased"
         },
         {
           "id": "F83",
@@ -4813,6 +4837,12 @@
       "name": "Gardens",
       "items": [
         {
+          "id": "F502",
+          "text": "A public or neighbour's garden plot that was still wet could not be watered again, and a seed planted in a public garden took a while to show.",
+          "report": 1093,
+          "state": "unreleased"
+        },
+        {
           "id": "F93",
           "text": "Joining a street with a felled tree drew its Patch twice.",
           "report": 321,
@@ -5754,6 +5784,12 @@
     {
       "name": "Encyclopedia",
       "items": [
+        {
+          "id": "F505",
+          "text": "Musicblock GNG did not count the blocks kept in cabinets and house storage.",
+          "report": 1092,
+          "state": "unreleased"
+        },
         {
           "id": "G1021",
           "text": "Some Encyclopedia item pages, like Wine of the Dead, said only which remake file held them instead of how to get the item.",

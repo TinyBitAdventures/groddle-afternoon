@@ -9973,6 +9973,71 @@
       "commits": [
         "game:efc1b0e9124"
       ]
+    },
+    {
+      "id": "F501",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "Walk Speed III and IV fell under the street at a short steep step, as on Vuoksi Vale.",
+      "report": 1083,
+      "commits": [
+        "game:f92d667bc69"
+      ]
+    },
+    {
+      "id": "F502",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "A public or neighbour's garden plot that was still wet could not be watered again, and a seed planted in a public garden took a while to show.",
+      "report": 1093,
+      "commits": [
+        "game:f98d5244b6d",
+        "game:41f68265ccb",
+        "server:7d823a2",
+        "site:1d4b120"
+      ]
+    },
+    {
+      "id": "F503",
+      "area": "Items",
+      "show": "fixing",
+      "text": "A Door Drink's door could lead to a street still being built, and the Hyperspacetime Portal Door's encyclopedia page did not say how a door appears.",
+      "report": 1082,
+      "commits": [
+        "game:57fc4e6432f",
+        "game:48b80d94608",
+        "server:2d8b188"
+      ]
+    },
+    {
+      "id": "F504",
+      "area": "Quest rooms",
+      "show": "fixing",
+      "text": "In Le Misérable a Glitch who had not shrunk could pass the first crawl doorway.",
+      "report": 1090,
+      "commits": [
+        "game:c4594633181"
+      ]
+    },
+    {
+      "id": "F505",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "Musicblock GNG did not count the blocks kept in cabinets and house storage.",
+      "report": 1092,
+      "commits": [
+        "game:e6cf71df233"
+      ]
+    },
+    {
+      "id": "F506",
+      "area": "Map",
+      "show": "fixing",
+      "text": "A destination set on Axis Denyde or Umbra was dropped instead of routing once you left.",
+      "report": 1088,
+      "commits": [
+        "game:38902354acd"
+      ]
     }
   ]
 }
