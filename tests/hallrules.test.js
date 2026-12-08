@@ -21,10 +21,10 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=71d6b44b';
-import { HALL_CLAIM_TEXT, HALL_TEXT, hallFromServer, mergeHalls, mpHireQuote } from '../public/js/street-jobs-mp.js?v=56b2b2aa';
-import { GROUP_TEXT } from '../public/js/groups.js?v=4f932938';
-import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=6f50b45c';
+import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=cad8dba4';
+import { HALL_CLAIM_TEXT, HALL_TEXT, hallFromServer, mergeHalls, mpHireQuote } from '../public/js/street-jobs-mp.js?v=d37fee91';
+import { GROUP_TEXT } from '../public/js/groups.js?v=e8d6c6d8';
+import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=64a90119';
 
 setHallFeatures(true);
 

@@ -13,7 +13,7 @@
 import { hasBadWord, NAME_REFUSED } from './word-filter.js?v=9a7a7ebb';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { CHAT_MAX_CHARS } from './ui/chat-input.js?v=5289fa8a';
-import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=404a4c1d';
+import { OWNED_TEXT, hallStreetName } from './group-hall-lot.js?v=cad8dba4';
 
 /** config_prod.js:39 max_groups. */
 export const GROUPS_MAX = 20;

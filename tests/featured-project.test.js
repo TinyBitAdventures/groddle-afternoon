@@ -15,9 +15,9 @@ import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredLabel, feat
 import { FEATURED_MENU_ID, FEATURED_PILL_ID, FEATURED_ROW_ID, renderFeaturedLine, renderFeaturedRow } from '../public/js/ui/featured-project.js?v=c0e25467';
 import { buildProjectsPanel, renderProjects } from '../public/js/ui/projects-sheet.js?v=5a733811';
 import { jobIndicatorView } from '../public/js/job-indicator.js?v=987bbf80';
-import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=e1a110d6';
-import { rowFromServer } from '../public/js/street-jobs-mp.js?v=17dde32c';
-import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=ffd3ec3e';
+import { normalizeStreetJobState } from '../public/js/street-jobs.js?v=64a90119';
+import { rowFromServer } from '../public/js/street-jobs-mp.js?v=d37fee91';
+import { PROJECTS_TEXT, projectEntry } from '../public/js/projects-tracker.js?v=7b660e21';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');
