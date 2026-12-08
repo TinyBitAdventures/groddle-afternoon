@@ -68,12 +68,13 @@ function card(item, statusLabel) {
   const tag = item.nr ? '<span class="ency-unreleased cat-card-tag">Never released<span class="ency-sep">,</span></span> ' : '';
   // Not in Groddle (tools/catalog/why-not.mjs): the same kind of tag, unless Never released already says it.
   const out = !item.nr && !IN_REMAKE.has(item.status) ? '<span class="cat-out cat-card-tag">Not in Groddle<span class="ency-sep">,</span></span> ' : '';
-  // #1060: it moves; its page plays it. Beside another tag, only its ▶ (the word for screen readers).
-  const moves = !item.anim ? '' : tag || out
-    ? '<span class="cat-play-badge cat-card-moves cat-card-moves-dot" title="Moves"><span class="visually-hidden">Moves</span><span class="ency-sep">,</span></span>'
+  // #1060: it moves; its page plays it. Alone it is the card's tag; beside another tag it is a ▶ in the
+  // picture's row, left of the picture (anim.css), the word kept for screen readers.
+  const dot = item.anim && (tag || out);
+  const moves = !item.anim ? '' : dot
+    ? '<span class="cat-play-badge cat-card-moves cat-card-moves-dot" title="Moves"><span class="ency-sep">Moves,</span></span> '
     : '<span class="cat-play-badge cat-card-moves cat-card-tag">Moves<span class="ency-sep">,</span></span> ';
-  const tags = moves && (tag || out) ? `<span class="cat-card-tags">${tag}${out}${moves}</span> ` : `${tag}${out}${moves}`;
-  return `<li><a class="cat-card${item.nr || out || item.anim ? ' cat-card-nr' : ''}${out ? ' cat-card-out' : ''}" href="${item.id}/" title="${esc(item.name)}">${tags}${icon}<span class="cat-name">${esc(item.name)}<span class="ency-sep">,</span></span> <span class="cat-st st-${item.status}">${statusLabel[item.status]}</span></a></li>`;
+  return `<li><a class="cat-card${item.nr || out || item.anim ? ' cat-card-nr' : ''}${out ? ' cat-card-out' : ''}${dot ? ' cat-card-dot' : ''}" href="${item.id}/" title="${esc(item.name)}">${tag}${out}${moves}${icon}<span class="cat-name">${esc(item.name)}<span class="ency-sep">,</span></span> <span class="cat-st st-${item.status}">${statusLabel[item.status]}</span></a></li>`;
 }
 
 async function main() {

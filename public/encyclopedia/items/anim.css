@@ -10,9 +10,12 @@
 .cat-play-badge { position: absolute; top: 2px; right: 2px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1.5; color: var(--bg); background: var(--accent); }
 .cat-play-badge::before { content: "\25B6\FE0E\00A0"; font-size: 9px; }
 .cat-lit-badge::before { content: none; }
-/* The catalog card's Moves tag: in the card's tag row (catalog.js), a ▶ alone beside Not in Groddle or Never released. */
+/* The catalog card's Moves tag: alone, the card's tag (catalog.js); beside Not in Groddle or Never released,
+   a ▶ in the picture's row, at its left, so the two never share a line. */
 .cat-card-moves { position: static; justify-self: center; }
-.cat-card-moves-dot { padding: 1px 5px; }
+.cat-card-dot .cat-card-moves-dot { grid-row: 2; grid-column: 1; justify-self: start; align-self: start; padding: 1px 5px; }
+.cat-card-dot .cat-ic { grid-row: 2; grid-column: 1; }
 .cat-card-moves-dot::before { content: "\25B6\FE0E"; }
-.cat-card-tags { display: inline-flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; min-width: 0; }
-.cat-card-tags > .cat-card-tag { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* A card's name keeps to its clamped lines: stretched to the grid row, the box showed the top of the line
+   after the ellipsis (catalog.css .cat-name). Here because the index, the one page of cards, links this. */
+.cat-card .cat-name { align-self: start; }
