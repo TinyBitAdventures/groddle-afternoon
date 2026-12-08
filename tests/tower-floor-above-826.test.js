@@ -30,7 +30,7 @@ globalThis.Image ??= class { set src(_) {} };
 
 const homes = await import('../public/js/features/homes-feature.js?v=d49051db');
 const { visitorHomeScene } = homes;
-const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=1b110ef9');
+const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=3ce93e4e');
 const { roomPieces } = await import('../public/js/home-wallpaper.js?v=32e7b62b');
 
 const TOWER = { wall: 'grey_unfinished', floor: 'starter_crappy', ceiling: 'starter_crappy_ceiling', wallSegments: 6, layout: 'tower' };

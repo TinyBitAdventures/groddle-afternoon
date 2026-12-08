@@ -24,10 +24,10 @@ import {
 import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=aebd2f6b';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
 import { HOME_TEXTURE_CONFIGS } from '../public/js/homes-catalog.js?v=021ff424';
-import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=e8a3f448';
+import { SOIL_SPAWN_CAPS, canPlantBean } from '../public/js/patches.js?v=853cef1c';
 import { TOWER_PART_CHOICES, TOWER_STYLES, composeTower, towerBounds } from '../public/js/home-tower.js?v=8c76460f';
 import { MIN_GROUND_CLEARANCE, cameraTargetY, cameraWorldHeightForGround, yCamOffsetAnchor } from '../public/js/movement.js?v=aed0c7e6';
-import { INTERIOR } from '../public/js/home-decor.js?v=1b110ef9';
+import { INTERIOR } from '../public/js/home-decor.js?v=3ce93e4e';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
 import { gardenLayout, gardenStyle } from '../public/js/garden-view.js?v=2fbeb9cc';
 import { listCultivationClasses } from '../public/js/home-cultivation.js?v=7336e815';

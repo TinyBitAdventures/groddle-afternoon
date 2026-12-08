@@ -67,7 +67,7 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=a765eb41';
-import { setToolRemaining, toolCopies } from '../tools.js?v=ddaa9618';
+import { setToolRemaining, toolCopies } from '../tools.js?v=8e4a8635';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
 import { hiresSpriteUrl } from '../sprite-hires.js?v=9b63d6bf';
 import { rollResourceNodeDrop } from './drops-feature.js?v=6db6da5d';
@@ -80,7 +80,7 @@ import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=19d1ba50';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=209cc41a';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -110,7 +110,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=550440da';
+} from '../resource-nodes.js?v=bcc18c95';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=6befc614';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=0bde37a6';

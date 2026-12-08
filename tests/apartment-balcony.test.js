@@ -52,7 +52,7 @@ const mbMod = await import('../public/js/features/moving-box-feature.js?v=cd0a66
 const { BAND_Z, depthZ } = await import('../public/js/item-bands.js?v=66a98f62');
 const { gardenPartZ } = await import('../public/js/garden-view.js?v=2fbeb9cc');
 const { balconySpotDepth } = await import('../public/js/home-cultivation.js?v=7336e815');
-const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=aebd2f6b');
+const { patchesFeature, plotStill } = await import('../public/js/features/patches-feature.js?v=1a9bbcc4');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

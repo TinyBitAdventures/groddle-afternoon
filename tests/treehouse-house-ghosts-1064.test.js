@@ -45,7 +45,7 @@ const { homeStreetMpFeature } = await import('../public/js/features/home-street-
 const { homeStorageFeature } = await import('../public/js/features/home-storage-feature.js?v=b09e7237');
 const { trophyInfoFeature } = await import('../public/js/features/trophy-info-feature.js?v=df04ace0');
 const { BDAY_TSID } = await import('../public/js/birthday-party.js?v=2505079e');
-const { gnomePlaceFor } = await import('../public/js/garden-gnome.js?v=32b7c1a2');
+const { gnomePlaceFor } = await import('../public/js/garden-gnome.js?v=d3a79a49');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

@@ -18,8 +18,8 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=ddaa9618';
-import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=633d489e';
+import { bindToolInventory, copyTag, copyTags, createToolConditionState, setCopyTag, takeToolCopy } from '../public/js/tools.js?v=8e4a8635';
+import { dropInventoryStack, createDroppedItemState, pickupDroppedStack } from '../public/js/world-items.js?v=7a9a39a1';
 import { cabinetPut, cabinetTake } from '../public/js/home-storage.js?v=b05b3b5e';
 import { normalizeMovingBox, packMovingBox } from '../public/js/old-house-storage.js?v=f0863f8c';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';

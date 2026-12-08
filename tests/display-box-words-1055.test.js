@@ -31,13 +31,14 @@ import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
 import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=e6e7c04c';
 import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=b09e7237';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=05e46728';
-import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
+import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const box = { classTsid: 'bag_furniture_sdb', display: null };
 const CUBIMALS = Object.keys(TOOL_CONDITION_CATALOG).filter((c) => /^npc_cubimal_/.test(c));
-const WORDS = Object.keys(TOOL_CONDITION_CATALOG).filter((c) => TOOL_CONDITION_CATALOG[c].tags);
+// #1094: a wrapped Gift Box keeps its box's id on its copy, but it is a bag: no display box takes it (Glitch).
+const WORDS = Object.keys(TOOL_CONDITION_CATALOG).filter((c) => TOOL_CONDITION_CATALOG[c].tags && c !== 'bag_gift_box_wrapped');
 const RUFUS = 'Rufus';
 const BO = { name: 'Bo', level: 3, xp: 9 };
 

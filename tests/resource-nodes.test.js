@@ -38,14 +38,14 @@ import {
   RESOURCE_DROP_TABLES,
   DUST_TRAP_RARE_KEY_CHANCE,
   DUST_TRAP_DROP_ITEM_DEFS
-} from '../public/js/resource-nodes.js?v=550440da';
+} from '../public/js/resource-nodes.js?v=bcc18c95';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import {
   TOOL_CONDITION_CATALOG,
   createToolConditionState,
   getToolCondition,
   setToolRemaining,
-} from '../public/js/tools.js?v=ddaa9618';
+} from '../public/js/tools.js?v=8e4a8635';
 import {
   setStreetEcologyCatalog,
   ecologyForStreet,

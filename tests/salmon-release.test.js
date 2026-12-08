@@ -19,7 +19,7 @@ import {
   salmonReleaseConditions,
   swimmingSalmonCount,
   tickResourceNode,
-} from '../public/js/resource-nodes.js?v=550440da';
+} from '../public/js/resource-nodes.js?v=bcc18c95';
 import { MOOD_XP_SOURCES } from '../public/js/mood-xp.js?v=e311b45c';
 import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=c8340017';
 import { eventIncrements } from '../public/js/solo-feats.js?v=60dae717';

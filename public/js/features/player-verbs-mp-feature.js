@@ -58,7 +58,7 @@ import { CONCH, CONCH_CLASS, CONCH_QUEST, conchHeardFor, conchVerbsOpen } from '
 import { GAME_DAY_MS } from '../game-day.js?v=1d62b128';
 import { playSheetOverlay } from '../overlay-art.js?v=c73237b5';
 import { showRainbow, rainbowSound } from '../overlays.js?v=0bde37a6';
-import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=742224f4';
+import { copyFromLedger, spendCopyCharge } from '../copy-charges.js?v=de68a7bc';
 import {
   BEAR,
   CHARADES_BUFF,

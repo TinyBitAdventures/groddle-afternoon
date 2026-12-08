@@ -39,18 +39,18 @@ import {
   renderX,
   roomMachineVerbs,
   tankFuel,
-} from '../public/js/machine-rooms.js?v=8747c3ad';
+} from '../public/js/machine-rooms.js?v=df3d1314';
 import { FOREST_MACHINE_ROOM_HELD, FOREST_MACHINE_ROOM_TSID } from '../public/js/forest-machine-room.js?v=5f7e4589';
-import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=84a69d0d';
+import { FRESH_FUEL, MAX_FUEL, refuelMachine } from '../public/js/machines.js?v=ebca594e';
 import { DROP_TABLES, applyDropResult, rollDropTable } from '../public/js/drop-tables.js?v=1ed0b596';
 import { countItem, removeItem } from '../public/js/inventory.js?v=a765eb41';
-import { canUseTool } from '../public/js/tools.js?v=ddaa9618';
-import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=b8999dcc';
+import { canUseTool } from '../public/js/tools.js?v=8e4a8635';
+import { MACHINE_EXTRA_WAIT_MS as MAKING_EXTRA_WAIT_MS, MAKING_TOOL_SKILLS, RECIPE_CATALOG, canCraft, craftRecipe, ensureMakingItems, loadRecipeCatalogFromFile } from '../public/js/making.js?v=23152d32';
 import { fixedFurniturePoints, furniturePlacementGroups } from '../public/js/street-furniture.js?v=a234ff76';
 import { worldToScreen } from '../public/js/street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../public/js/walk-surface.js?v=fae97aef';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=e3be1a2b';
+import { machineRoomsFeature } from '../public/js/features/machine-rooms-feature.js?v=57918be1';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = join(spike, '../glitch-GameServerJS');

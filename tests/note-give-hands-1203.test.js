@@ -19,7 +19,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { page } from './social-fake-dom.js';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=ddaa9618';
+import { bindToolInventory, copyTags, createToolConditionState, setCopyTag } from '../public/js/tools.js?v=8e4a8635';
 import { setCopyTagSelf } from '../public/js/copy-tags.js?v=93c2fa98';
 import { carriedNoteList, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=5c20fc31';
 

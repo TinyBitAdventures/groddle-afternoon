@@ -69,7 +69,7 @@
  */
 
 import { addItem, ensureItem } from '../inventory.js?v=a765eb41';
-import { isPoisoned } from '../tree-poison.js?v=faddda3f';
+import { isPoisoned } from '../tree-poison.js?v=52a92e3e';
 import { GREEDY_ACTS, GREEDY_STREET_SPIRIT_QUEST_ID, canOfferGreedyFirst } from '../greedy-street-spirit.js?v=b0ce2437';
 import { questStatus } from '../quest-offers.js?v=6befc614';
 import { questDoneAt } from '../quests.js?v=56ede532';

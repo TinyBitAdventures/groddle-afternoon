@@ -13,8 +13,8 @@ import { teleportationFeature } from './teleportation-feature.js?v=3802641b';
 import { racesFeature } from './races-feature.js?v=aba5c229';
 import { mayhemFeature } from './mayhem-feature.js?v=065372d6';
 import { crownsFeature } from './crowns-feature.js?v=fd2eb232';
-import { patchesFeature } from './patches-feature.js?v=aebd2f6b';
-import { foxesFeature } from './foxes-feature.js?v=d481c9e0';
+import { patchesFeature } from './patches-feature.js?v=1a9bbcc4';
+import { foxesFeature } from './foxes-feature.js?v=8d4aebe9';
 import { heliKittiesFeature } from './heli-kitties-feature.js?v=1c003acf';
 import { homesFeature } from './homes-feature.js?v=d49051db';
 import { rookAttackFeature } from './rook-attack-feature.js?v=1dda5168';
@@ -112,7 +112,7 @@ import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=67cfc967'; FEA
 import { quarterFeature } from './quarter-feature.js?v=47e39c78'; FEATURES.push(quarterFeature);
 import { treehouseFeature } from './treehouse-feature.js?v=e1759d7c'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
-import { gazetteFeature } from './gazette-feature.js?v=d3e6c2e6'; FEATURES.push(gazetteFeature);
+import { gazetteFeature } from './gazette-feature.js?v=88214dc0'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=93540730'; FEATURES.push(deadEndsFeature);
 import { interrogationRoomFeature } from './interrogation-room-feature.js?v=e8ffe925'; FEATURES.push(interrogationRoomFeature);
 import { birthdayPartyFeature } from './birthday-party-feature.js?v=d14ce5a4'; FEATURES.push(birthdayPartyFeature);
@@ -159,7 +159,7 @@ import { qurazyFeature } from './qurazy-feature.js?v=9c7f16c2'; FEATURES.push(qu
 import { energyDecayFeature } from './energy-decay-feature.js?v=419a3535'; FEATURES.push(energyDecayFeature);
 import { partyFeature } from './party-feature.js?v=6cc0bbc7'; FEATURES.push(partyFeature);
 import { sharedQuoinsFeature } from './shared-quoins-feature.js?v=ec5b0ffb'; FEATURES.push(sharedQuoinsFeature);
-import { tradeFeature } from './trade-feature.js?v=fbfa9891'; FEATURES.push(tradeFeature);
+import { tradeFeature } from './trade-feature.js?v=d05ef0ab'; FEATURES.push(tradeFeature);
 import { ledgerFeature } from './ledger-feature.js?v=9390568d'; FEATURES.push(ledgerFeature);
 import { vendorFinderFeature } from './vendor-finder-feature.js?v=ec251594'; FEATURES.push(vendorFinderFeature);
 import { buddiesFeature } from './buddies-feature.js?v=f05d79cf'; FEATURES.push(buddiesFeature);
@@ -192,9 +192,9 @@ import { homeStorageFeature } from './home-storage-feature.js?v=b09e7237'; FEATU
 import { snapFrameFeature } from './snap-frame-feature.js?v=e2901ad2'; FEATURES.push(snapFrameFeature);
 import { trophyInfoFeature } from './trophy-info-feature.js?v=df04ace0'; FEATURES.push(trophyInfoFeature);
 import { homeLiveFeature } from './home-live-feature.js?v=2e169d7d'; FEATURES.push(homeLiveFeature);
-import { findSellersFeature } from './find-sellers-feature.js?v=e7356b5a'; FEATURES.push(findSellersFeature);
+import { findSellersFeature } from './find-sellers-feature.js?v=dcc706e0'; FEATURES.push(findSellersFeature);
 import { questVerbsFeature } from './quest-verbs-feature.js?v=b881e5cb'; FEATURES.push(questVerbsFeature);
-import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=4a59e6f5'; FEATURES.push(itemVerbsMoreFeature);
+import { itemVerbsMoreFeature } from './item-verbs-more-feature.js?v=aa8d0229'; FEATURES.push(itemVerbsMoreFeature);
 import { yourLooksFeature } from './your-looks-feature.js?v=69433b99'; FEATURES.push(yourLooksFeature);
 import { questPinsFeature } from './quest-pins-feature.js?v=0e07d9a1'; FEATURES.push(questPinsFeature);
 import { zoneEffectsFeature } from './zone-effects-feature.js?v=0fcfe117'; FEATURES.push(zoneEffectsFeature);
@@ -212,16 +212,16 @@ import { gardenGnomeFeature } from './garden-gnome-feature.js?v=9acd247f'; FEATU
 // The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli Kitty on their home street, online only.
 import { petCatFeature } from './pet-cat-feature.js?v=ff78087f'; FEATURES.push(petCatFeature);
 import { collectionTrophiesFeature } from './collection-trophies-feature.js?v=696dafc2'; FEATURES.push(collectionTrophiesFeature);
-import { recipeMemoryFeature } from './recipe-memory-feature.js?v=547f25d0'; FEATURES.push(recipeMemoryFeature);
-import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=375de17d'; FEATURES.push(compoundDiscoveryFeature);
-import { sharedGardensFeature } from './shared-gardens-feature.js?v=4d2d636a'; FEATURES.push(sharedGardensFeature);
-import { sharedPatchesFeature } from './shared-patches-feature.js?v=e1fccf13'; FEATURES.push(sharedPatchesFeature);
-import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=46219380'; FEATURES.push(cubimalBattleFeature);
+import { recipeMemoryFeature } from './recipe-memory-feature.js?v=cad8fd9f'; FEATURES.push(recipeMemoryFeature);
+import { compoundDiscoveryFeature } from './compound-discovery-feature.js?v=68938e09'; FEATURES.push(compoundDiscoveryFeature);
+import { sharedGardensFeature } from './shared-gardens-feature.js?v=ef416b0d'; FEATURES.push(sharedGardensFeature);
+import { sharedPatchesFeature } from './shared-patches-feature.js?v=f9ec1a57'; FEATURES.push(sharedPatchesFeature);
+import { cubimalBattleFeature } from './cubimal-battle-feature.js?v=defca798'; FEATURES.push(cubimalBattleFeature);
 import { chatPurgeFeature } from './chat-purge-feature.js?v=cb6c250d'; FEATURES.push(chatPurgeFeature);
 import { streetFixesFeature } from './street-fixes-feature.js?v=06e9f5a2'; FEATURES.push(streetFixesFeature);
-import { skillBubblesFeature } from './skill-bubbles-feature.js?v=d1d18769'; FEATURES.push(skillBubblesFeature);
+import { skillBubblesFeature } from './skill-bubbles-feature.js?v=28c90abf'; FEATURES.push(skillBubblesFeature);
 // G947 (M3): crews on a home street (help mine, help dig); answers help-mine-feature's queries there.
-import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=6046ea3d'; FEATURES.push(homeCrewMpFeature);
+import { homeCrewMpFeature } from './home-crew-mp-feature.js?v=1f15d4e6'; FEATURES.push(homeCrewMpFeature);
 // TODAYCARD: the start card's Today panel and nudge for a returning player (asks solo-feats for startCardFeat).
 import { startTodayFeature } from './start-today-feature.js?v=2cab6a69'; FEATURES.push(startTodayFeature);
 // G1312: a finished Group Hall's street, members only, entered from its lot (street-jobs-feature).
@@ -235,7 +235,7 @@ import { hallBooksFeature } from './hall-books-feature.js?v=4b002434'; FEATURES.
 // Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
 import { hallGoalsFeature } from './hall-goals-feature.js?v=c2903602'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Lane hallident (ours): a group's bank and vault, the hall's shared hopper, the crest and the ID card (stage 3, off by default).
-import { hallExtrasFeature } from './hall-extras-feature.js?v=69920ad4'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
+import { hallExtrasFeature } from './hall-extras-feature.js?v=2de886dd'; FEATURES.push(hallGatedFeature(hallExtrasFeature));
 // Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members vote for, group favor and its perks.
 import { groupHallShrineFeature } from './group-hall-shrine-feature.js?v=5371ed10'; FEATURES.push(hallGatedFeature(groupHallShrineFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
@@ -257,15 +257,15 @@ import { groundRulesFeature } from './ground-rules-feature.js?v=9dbaca0b'; FEATU
 // #861: "You discover a useful new item!": the first of a class in the pack (items_added 602-629).
 import { itemDiscoveryFeature } from './item-discovery-feature.js?v=a31d6e2d'; FEATURES.push(itemDiscoveryFeature);
 // I378 (#1043): released animals on the Quarter's lot blocks, the same for everyone online (realtime server home_pets.go).
-import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=b7e37dd4'; FEATURES.push(quarterPetsMpFeature);
+import { quarterPetsMpFeature } from './quarter-pets-mp-feature.js?v=1fa14c35'; FEATURES.push(quarterPetsMpFeature);
 // The screen rooks of a Rook attack: rooks scratch and peck the screen, the damage heals (RookManager.as; asks rook-attack for rookScreenState).
 import { rookScratchFeature } from './rook-scratch-feature.js?v=48e48cb7'; FEATURES.push(rookScratchFeature);
-import { chickenScareFeature } from './chicken-scare-feature.js?v=144ff9a2'; FEATURES.push(chickenScareFeature);
+import { chickenScareFeature } from './chicken-scare-feature.js?v=23517eae'; FEATURES.push(chickenScareFeature);
 import { gameTeleporterFeature } from './game-teleporter-feature.js?v=99187ce6'; FEATURES.push(gameTeleporterFeature);
 import { levelUpMpFeature } from './level-up-mp-feature.js?v=22659e6d'; FEATURES.push(levelUpMpFeature);
 // G982 Pot Luck Day, part A: the chicken costumes (after seasons-feature, whose seasonOn it asks).
 import { potLuckFeature } from './pot-luck-feature.js?v=b47888f8'; FEATURES.push(potLuckFeature);
-import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=f82c153d'; FEATURES.push(potLuckFeastFeature);
+import { potLuckFeastFeature } from './pot-luck-feast-feature.js?v=45ed7b86'; FEATURES.push(potLuckFeastFeature);
 // G1009 Thanksgiving Day's feast: eat-in-place piles of the week's table food (asks pot-luck-feast for its counts).
 import { feastDayFeature } from './feast-day-feature.js?v=1204f824'; FEATURES.push(feastDayFeature);
 // G1375 Light the Glitchmas Tree: the town tree project on Groddle Forest Junction (runs through street-jobs' projectApi).
@@ -275,12 +275,12 @@ import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=08b0
 import { calendarFeature } from './calendar-feature.js?v=953791fe'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=5b7a8cc6'; FEATURES.push(newUrFeature);
-import { newUrPartyFeature } from './new-ur-party-feature.js?v=a08b05dc'; FEATURES.push(newUrPartyFeature);
+import { newUrPartyFeature } from './new-ur-party-feature.js?v=ae09c7c9'; FEATURES.push(newUrPartyFeature);
 // Meteor showers and lone shooting stars in the night sky (ours): started from the console, synced by the server.
 import { meteorShowerFeature } from './meteor-shower-feature.js?v=b82afd7f'; FEATURES.push(meteorShowerFeature);
 import { rooftopFeature } from './rooftop-feature.js?v=d8c56c26'; FEATURES.push(rooftopFeature);
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
-import { rareVendorFeature } from './rare-vendor-feature.js?v=38f72b05'; FEATURES.push(rareVendorFeature);
-import { streetObjectsFeature } from './street-objects-feature.js?v=72cfad5e'; FEATURES.push(streetObjectsFeature);
+import { rareVendorFeature } from './rare-vendor-feature.js?v=2c4401c1'; FEATURES.push(rareVendorFeature);
+import { streetObjectsFeature } from './street-objects-feature.js?v=0ccad75e'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=34da2116'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=367c2f9a'; FEATURES.push(accountBackupFeature);

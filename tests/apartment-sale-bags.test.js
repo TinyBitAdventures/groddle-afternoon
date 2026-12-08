@@ -32,7 +32,7 @@ const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=d7dd386c');
 const { homesFeature, apartmentGiveBack } = await import('../public/js/features/homes-feature.js?v=d49051db');
 const mbMod = await import('../public/js/features/moving-box-feature.js?v=cd0a66a9');
 const { normalizeMovingBox, unpackSpots } = await import('../public/js/old-house-storage.js?v=f0863f8c');
-const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=633d489e');
+const { createDroppedItemState, placeDroppedBag } = await import('../public/js/world-items.js?v=7a9a39a1');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

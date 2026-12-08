@@ -25,7 +25,7 @@ import {
   makeEnergyCap,
   makingSkillAdjustments,
   setRecipeCatalog,
-} from '../public/js/making.js?v=b8999dcc';
+} from '../public/js/making.js?v=23152d32';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../public');

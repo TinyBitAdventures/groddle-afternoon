@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import { projectApi, streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f6469268';
 import { soloNeed } from '../public/js/street-jobs.js?v=e1a110d6';
-import { createToolConditionState, toolCopies } from '../public/js/tools.js?v=ddaa9618';
+import { createToolConditionState, toolCopies } from '../public/js/tools.js?v=8e4a8635';
 import { soloTerms } from '../public/js/street-jobs-solo.js?v=1bf33845';
 import { FakeEl, fakePixi, Display } from './fake-scene.js';
 

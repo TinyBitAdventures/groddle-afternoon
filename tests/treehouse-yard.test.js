@@ -63,10 +63,10 @@ const {
 } = await import('../public/js/home-cultivation.js?v=7336e815');
 const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=d49051db');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=e1759d7c');
-const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=475b23a5');
+const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=72887498');
 const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=ea5b9cc6');
-const { createGarden } = await import('../public/js/garden.js?v=a7f8d8b8');
-const { createPlot, growTree } = await import('../public/js/patches.js?v=e8a3f448');
+const { createGarden } = await import('../public/js/garden.js?v=27bb1284');
+const { createPlot, growTree } = await import('../public/js/patches.js?v=853cef1c');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };

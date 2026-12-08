@@ -26,7 +26,7 @@
 
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
+import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=a234ff76';
 import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=5c20fc31';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload } from '../books.js?v=a21a6266';

@@ -18,7 +18,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=1b110ef9';
+import { createHomeDecorState, DISPLAY_TEXT, displayDeposit, displayRefusal, displayWithdraw, surfaceHeight } from '../public/js/home-decor.js?v=3ce93e4e';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { basePlats } from '../tools/furniture-upgrades/build.mjs';
 
@@ -115,7 +115,7 @@ describe('a Storage Display Box takes things, as the original did', () => {
   });
 
   it('#473: forty emblems on the floor all go in, whatever room the pack has (capacity 1000 stacks, stackmax 1)', async () => {
-    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=633d489e');
+    const { createDroppedItemState, dropInventoryStack, pickupDroppedStack } = await import('../public/js/world-items.js?v=7a9a39a1');
     const state = room();
     const dropped = createDroppedItemState();
     const inv = { emblem_alph: 40 };
@@ -198,7 +198,7 @@ describe('G1205: Set down, from a box to the floor without the pack (#384)', () 
   const fn = homes.slice(homes.indexOf('function boxToFloor('), homes.indexOf('function expandHouse('));
 
   it('what the box holds goes onto the floor beside it, the pack never holding it', async () => {
-    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=633d489e');
+    const { createDroppedItemState, dropInventoryStack } = await import('../public/js/world-items.js?v=7a9a39a1');
     const state = room();
     const inv = { emblem_alph: 40 };
     displayDeposit(state, inv, 8, 'emblem_alph', 40);

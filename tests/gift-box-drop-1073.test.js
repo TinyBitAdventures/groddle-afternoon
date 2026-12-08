@@ -26,6 +26,15 @@ import { createDroppedItemState, placeWholeStack, takeDroppedRecord, parseDroppe
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
+import { page } from './social-fake-dom.js';
+import { bindToolInventory, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
+import { DISPLAY_TEXT, displayRefusal } from '../public/js/home-decor.js?v=3ce93e4e';
+
+// #1094: the gifts session needs a page (gifts-feature ensure), or its tick never runs and a check of
+// it tests nothing.
+globalThis.document = page().doc;
+globalThis.fetch = async () => ({ ok: false, json: async () => null });
+const client = { state: 'offline', players: [], on() { return () => {}; }, off() {}, send() { return false; } };
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -34,8 +43,11 @@ const skipSite = !HAS_SITE ? 'no groddle-afternoon-site checkout' : !HAS_PHP ? '
 const ADA = { id: 7, name: 'Ada' };
 const BOX = { id: 'gift-00000000000000a1', items: [{ c: 'cherry', n: 3 }, { c: 'pick', n: 1, r: 40 }, { c: 'npc_cubimal_chick', n: 1, t: 'Pip' }], from: ADA, at: 1700000000000 };
 
+// One engine for every test: the session binds to the first engine it sees (one per page).
+const engine0 = {};
 function mpEngine(boxes, wrapped = boxes.length) {
-  const engine = { mode: 'multiplayer', started: true, inv: { [GIFT_WRAPPED]: wrapped }, query: () => null, refreshPack() {}, save() {} };
+  const inv = { [GIFT_WRAPPED]: wrapped };
+  const engine = Object.assign(engine0, { mode: 'multiplayer', started: true, inv, toolState: bindToolInventory(createToolConditionState(), inv), query: (k) => (k === 'realtimeClient' ? client : null), refreshPack() {}, save() {} });
   giftsFeature.init(engine);
   giftsFeature.restore({ boxes, next: 5 }, engine);
   return engine;
@@ -73,8 +85,10 @@ describe('#1073: a wrapped Gift Box goes down and comes back up wrapped', () => 
     const row = loaded.streets.LIF101[0];
     assert.deepEqual(row.tags, stack.tags, 'the box keeps its giver and id on the ground');
     assert.equal(row.contents.length, 3);
-    // The tick never trims a box that is on the ground (the slice already let it go).
+    // The tick (the session runs: a page is here) leaves the pack's box and the one on the ground alone.
     giftsFeature.onTick(16, 0, engine);
+    assert.ok(globalThis.groddleGifts, 'the gifts session runs');
+    assert.deepEqual(giftsFeature.giftBoxList(engine).map((b) => b.id), ['w2']);
     const record = takeDroppedRecord(loaded, 'LIF101', row.id);
     assert.deepEqual(giftsFeature.packWholeIn(record, engine), { ok: true });
     assert.equal(engine.inv[GIFT_WRAPPED], 2);
@@ -116,9 +130,10 @@ describe('#1073: a wrapped Gift Box goes down and comes back up wrapped', () => 
     assert.ok(pick.indexOf('pickupWholeStack(') > 0 && pick.indexOf('pickupWholeStack(') < pick.indexOf('pickupDroppedBag(target)'));
   });
 
-  it('a cabinet or display box does not take it (its slot keeps a class and count, not the box)', () => {
+  it('a display box does not take it (a bag, Glitch); a cabinet does, by its id (#1094, tests/gift-box-sdb-1094.test.js)', () => {
+    assert.deepEqual(displayRefusal({ classTsid: 'bag_furniture_sdb' }, GIFT_WRAPPED, {}), { reason: 'bad_item', msg: DISPLAY_TEXT.badItem });
     const src = read('public/js/features/home-storage-feature.js');
-    assert.match(src, /function metaOf[\s\S]{0,400}GIFT_WRAPPED/);
+    assert.doesNotMatch(src.slice(src.indexOf('function metaOf'), src.indexOf('const isTool')), /GIFT_WRAPPED/);
   });
 });
 

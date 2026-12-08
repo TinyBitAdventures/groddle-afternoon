@@ -163,6 +163,11 @@ function taggedClasses() {
     // Lane treehome1206 (ours, js/gazette.js): a Groddle Gazette keeps the Groddle day it was printed (a whole
     // number), so an old copy reads as old. No tradeable class: it never travels as a copy's words.
     ['groddle_gazette', tagged('Groddle Gazette', 'ours: js/gazette.js, the day it was printed', 'day')],
+    // #1094: a wrapped Gift Box keeps its own id on its copy (js/gifts.js giftTag), so what is inside (the gifts
+    // slice, by that id) stays the box's wherever it goes in your own keeping (a cabinet, a bag, the floor), as
+    // Glitch kept it in the box itself (bag_gift_box_wrapped.js hiddenItems; bag_furniture_cabinet.js canContain
+    // 437-444 took it whole). No tradeable class: it never travels as a copy's words.
+    ['bag_gift_box_wrapped', tagged('Gift Box', 'bag_gift_box_wrapped.js hiddenItems; ours: the box id', 'gift')],
     // emotional_bear.js 620-641: this.upgrades per bear. Bit 1 Lips (kiss), bit 2 Moon.
     ['emotional_bear', { label: 'Emotional Bear', capacity: 3, baseCost: 0, repairable: false, contents: true, empty: 0, bits: ['kiss', 'moon'], noMeter: true, source: 'emotional_bear.js upgrades' }],
   ]);

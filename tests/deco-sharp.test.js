@@ -18,7 +18,7 @@ import { FAR_SHARP_BUDGET_BYTES, FAR_SLACKS, SHARP_SLACK, SVG_MAX_PIXELS, SVG_MA
 import { resolutionOfUrl } from '../public/js/textures.js?v=ea404052';
 import { landscapeArt } from '../public/js/features/homes-feature.js?v=d49051db';
 import { EXTERIOR_STYLES, INTERIOR_STYLES, streetLook, yardLook } from '../public/js/home-styles.js?v=aff8ab1c';
-import { layoutArtPath } from '../public/js/home-layout.js?v=6d65ff59';
+import { layoutArtPath } from '../public/js/home-layout.js?v=a9717a08';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const decoDir = join(root, 'public/assets/decos/groddle');

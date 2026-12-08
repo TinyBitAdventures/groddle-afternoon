@@ -100,7 +100,7 @@ describe('every Glitch drop and pickup rule has an answer in the remake (R64)', 
 
 describe('the drop refusals this lane added (R64), as game.js asks them (packDropBlockReason)', () => {
   it('Hog-tied Piggy: Release is its way down (hogtied_piggy.js verbs.drop {state: null})', async () => {
-    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=3d2e787b');
+    const { animalHusbandryFeature } = await import('../public/js/features/animal-husbandry-feature.js?v=59f010b8');
     assert.equal(animalHusbandryFeature.packDropBlockReason('hogtied_piggy'), 'Use Release to set the Piggy down.');
     assert.equal(animalHusbandryFeature.packDropBlockReason('piglet'), null);
   });
@@ -120,11 +120,11 @@ describe('the drop refusals this lane added (R64), as game.js asks them (packDro
   });
 
   it('fox bait and brushes drop anywhere but a Preserve', async () => {
-    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=d481c9e0');
+    const { foxesFeature } = await import('../public/js/features/foxes-feature.js?v=8d4aebe9');
     // No street loaded: not a Preserve.
     assert.equal(foxesFeature.packDropBlockReason('fox_bait'), null);
     assert.equal(foxesFeature.packDropBlockReason('fox_brush'), null);
-    const { FOX_TEXT } = await import('../public/js/foxes.js?v=f6f2d1e1');
+    const { FOX_TEXT } = await import('../public/js/foxes.js?v=c6bbf836');
     assert.equal(FOX_TEXT.noLittering, 'No littering in the Preserve');
   });
 });

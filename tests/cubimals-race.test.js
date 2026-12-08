@@ -35,7 +35,7 @@ import {
   setCubimalFree,
 } from '../public/js/cubimals.js?v=12e3e0e4';
 import { addItem, countItem, createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
+import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=0b5f3fc1';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
 import { FEATURES } from '../public/js/features/index.js?v=dd899f7d';

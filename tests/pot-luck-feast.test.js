@@ -41,8 +41,8 @@ import {
   shownRows,
   tableCountLabel,
 } from '../public/js/pot-luck-feast.js?v=971888be';
-import { SEED_CATALOG } from '../public/js/garden.js?v=a7f8d8b8';
-import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=b8999dcc';
+import { SEED_CATALOG } from '../public/js/garden.js?v=27bb1284';
+import { canCraft, setSeasonalRecipeCheck } from '../public/js/making.js?v=23152d32';
 import { TROPHY_DECOR, isTrophyDecor, trophyOfBadge } from '../public/js/home-trophies.js?v=956b9429';
 import { takesNoSlot } from '../public/js/pack-slots.js?v=be7cf866';
 import { dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';

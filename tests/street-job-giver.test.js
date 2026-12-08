@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f6469268';
 import { streetSpiritsFeature } from '../public/js/features/street-spirits-feature.js?v=0f29bc47';
 import { soloNeed } from '../public/js/street-jobs.js?v=e1a110d6';
-import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
+import { createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import {
   JOB_INDICATOR_TEXT,
   flipAlpha,

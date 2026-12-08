@@ -60,10 +60,11 @@ import {
 import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3eb16e09';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=b05b3b5e';
-import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=ddaa9618';
+import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=8e4a8635';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
 import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f0863f8c';
-import { stackMaxOf } from './pack-slots.js?v=be7cf866';
+import { isBagClass, stackMaxOf } from './pack-slots.js?v=be7cf866';
+import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
 import { APT_LOOK, APT_STYLE, APT_TEXTURES, isAptTexture } from './apartment-style.js?v=af5d35c2';
 import { SNAP_FRAME_CLASS, cleanSnapId } from './snap-frame.js?v=3afa9ae2';
@@ -1401,6 +1402,7 @@ const isTrophy = (cls) => (/^trophy_/.test(cls) && !/_piece\d+$/.test(cls)) || i
  * Glitch"): a copy with words of its own too (a Cubimal's name and battle level, a note, a Book, a
  * script, the Gazette, a lit pumpkin, a Still, a Draught's Giant), with them (displayKeepsWords).
  * `loses`: what the copies going in keep of their own that a box cannot (DISPLAY_LOSES), '' for nothing.
+ * #1094: no bag goes in (isDisplayBag), whatever the caller says.
  */
 export function displayRefusal(box, classTsid, { bag = false, blocked = false, loses = '' } = {}) {
   if (!box || !isSdbClass(box.classTsid)) return { reason: 'not_box', msg: '' };
@@ -1410,10 +1412,23 @@ export function displayRefusal(box, classTsid, { bag = false, blocked = false, l
   // (js/home-storage.js sdbUntradeable: never selling, only its owner takes it out; the site's
   // LedgerBoxes::buy refuses the class). Ours: Glitch's drop_ok_code (bag_furniture_sdb.js 624-636)
   // refused the soulbound twig through takeable_drop_conditions (#868, inventions ours-sdb-display-only).
-  if (!cls || isFurniture(cls) || isTrophy(cls) || bag || NO_BAG_CLASSES.has(cls) || blocked) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
+  if (!cls || isFurniture(cls) || isTrophy(cls) || bag || isDisplayBag(cls) || NO_BAG_CLASSES.has(cls) || blocked) return { reason: 'bad_item', msg: DISPLAY_TEXT.badItem };
   if (box.display && box.display.classTsid !== cls) return { reason: 'other_class', msg: DISPLAY_TEXT.otherClass };
   if (loses) return { reason: 'loses', msg: DISPLAY_TEXT.loses(loses) };
   return null;
+}
+
+/**
+ * #1094: a bag never goes in a display box, as in Glitch (bag_furniture_sdb.js drop_ok_code 631 and
+ * deposit's valid_items 678-687: stack.is_bag). displayRefusal asks it itself, so every way in refuses
+ * one (a drag, the Display picker, deposit, displayDeposit): the pack's bags (js/pack-slots.js
+ * isBagClass) and the Gift Boxes, bags in Glitch (bag_gift_box_wrapped.js 18) and pack items here. A
+ * wrapped one's contents belong to the box's id (features/gifts-feature.js), which a box's one class and
+ * count would lose.
+ */
+export function isDisplayBag(classTsid) {
+  const cls = cleanKey(classTsid);
+  return isBagClass(cls) || SOURCE_RENAMABLE_BAGS.includes(cls);
 }
 
 /**

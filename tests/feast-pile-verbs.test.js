@@ -20,8 +20,8 @@ import vm from 'node:vm';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const making = await import('../public/js/making.js?v=b8999dcc');
-const { SEED_CATALOG } = await import('../public/js/garden.js?v=a7f8d8b8');
+const making = await import('../public/js/making.js?v=23152d32');
+const { SEED_CATALOG } = await import('../public/js/garden.js?v=27bb1284');
 const { loadContentCatalogsFromDir } = await import('../public/js/content-catalogs.js?v=ae71135a');
 const inventory = await import('../public/js/inventory.js?v=a765eb41');
 const buffs = await import('../public/js/buffs.js?v=03fbf376');

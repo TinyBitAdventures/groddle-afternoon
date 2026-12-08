@@ -29,9 +29,9 @@ import { supplyFeature } from '../public/js/features/supply-feature.js?v=cb91cb2
 import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=1fcfe90a';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=d49051db';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=b5a03c8d';
+import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=0457c33c';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
-import { createToolConditionState } from '../public/js/tools.js?v=ddaa9618';
+import { createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';

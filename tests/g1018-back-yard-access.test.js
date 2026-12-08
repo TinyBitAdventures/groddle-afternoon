@@ -15,10 +15,10 @@ import { describe, it } from 'node:test';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=3554ba01';
-import { applyStockAct, normalizeStockView } from '../public/js/yard-stock-mp.js?v=356edc17';
-import { forgetInside, insideProof, insideQuery, normalizeHomeView, rememberInside, visitSceneTsid } from '../public/js/neighbours-mp.js?v=475b23a5';
-import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=550440da';
+import { BACK_YARD_PREFIX, bareBackYardAnswer, normalizeYardActs } from '../public/js/yard-verbs-mp.js?v=4109ad81';
+import { applyStockAct, normalizeStockView } from '../public/js/yard-stock-mp.js?v=3392a839';
+import { forgetInside, insideProof, insideQuery, normalizeHomeView, rememberInside, visitSceneTsid } from '../public/js/neighbours-mp.js?v=72887498';
+import { getResourceNodeDef } from '../public/js/resource-nodes.js?v=bcc18c95';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

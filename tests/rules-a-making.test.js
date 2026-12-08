@@ -16,7 +16,7 @@ import {
   ensureMakingItems,
   loadRecipeCatalogFromFile,
   makingXpCeiling,
-} from '../public/js/making.js?v=b8999dcc';
+} from '../public/js/making.js?v=23152d32';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { XP_FOR_LEVEL } from '../public/js/progression.js?v=05ff0260';

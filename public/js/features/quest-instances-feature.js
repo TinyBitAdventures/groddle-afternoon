@@ -232,7 +232,7 @@ const ROOM_MODULES = {
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=e31dd9a1'),
   gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=6f0a1160'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=5f71d2f8'),
-  penalty: () => import('../quest-rooms/penalty.js?v=e3011b4b'),
+  penalty: () => import('../quest-rooms/penalty.js?v=d073781e'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=de4478d7'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=a6230393'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=e5d87055'),

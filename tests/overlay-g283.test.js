@@ -25,8 +25,8 @@ import {
   setFreeTooltip,
   setFreeVerbState,
 } from '../public/js/animal-set-free.js?v=6fcd8355';
-import { getVerbsFor } from '../public/content.js?v=81c5086a';
-import { createAnimalState } from '../public/js/animals.js?v=3f0157b8';
+import { getVerbsFor } from '../public/content.js?v=2eaa22bd';
+import { createAnimalState } from '../public/js/animals.js?v=87463280';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pub = join(here, '../public');
@@ -44,7 +44,7 @@ describe('G283: the stun orb and the beam in view', () => {
   // Desk ORBERA (G293): the orb moved down to just above the name labels, so
   // the camera no longer looks up for it (tests/desk-decisions.test.js).
   it('the orb (200 px over your feet) sits in the 408 px viewport without the camera looking up', async () => {
-    const { ORB_ART } = await import('../public/js/features/rook-attack-feature.js?v=1dda5168');
+    const { ORB_ART } = await import('../public/js/features/rook-attack-feature.js?v=225c55ac');
     const { placeRookBadge, badgeExtent } = await import('../public/js/rook-badge-place.js?v=e2bcbbaa');
     const viewH = 408;
     const feet = viewH * (0.5 + 150 / 600); // movement.js yCamOffsetAnchor(150)

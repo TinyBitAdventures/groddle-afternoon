@@ -21,8 +21,8 @@ import {
   seedInSeason,
   seedSeasonLine,
   setSeasonalSeedCheck,
-} from '../public/js/garden.js?v=a7f8d8b8';
-import { getVerbsFor } from '../public/content.js?v=81c5086a';
+} from '../public/js/garden.js?v=27bb1284';
+import { getVerbsFor } from '../public/content.js?v=2eaa22bd';
 import { activeSeasons, parseSeasonDate } from '../public/js/seasons.js?v=7f2fd51a';
 import { seasonsFeature } from '../public/js/features/seasons-feature.js?v=28401c39';
 import { createInventory, addItem } from '../public/js/inventory.js?v=a765eb41';

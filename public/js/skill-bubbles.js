@@ -41,14 +41,14 @@ import { SPEECH_BUBBLE_Z } from './fx-z.js?v=913488da';
 import { playItemOverlay } from './item-overlay.js?v=7e9ddefe';
 import { jobWorkToolSheet } from './job-work-fx.js?v=b7b725be';
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
-import { ROCK_CATALOG } from './mining.js?v=412a569e';
+import { ROCK_CATALOG } from './mining.js?v=4267acf5';
 import { PICK_SHEETS, nodeToolSheet } from './node-tools.js?v=47a93d54';
 import { MUSICBLOCK_CATALOG } from './musicblocks.js?v=4f108ab2';
 import { PACKED_SHEETS } from './packed-sheets-data.js?v=192c6f15';
 import { potionBottleClasses, potionBottleSheet } from './potion-bottles.js?v=17925871';
 import { powderShakerSheet } from './powder-shakers.js?v=fcd18855';
 import { WOTD_TOOL } from './wine-pour-fx.js?v=364e22d2';
-import { firstWorkingTool } from './tools.js?v=ddaa9618';
+import { firstWorkingTool } from './tools.js?v=8e4a8635';
 import { anchorBottomCentre } from './sprite-feet.js?v=80cd8119';
 
 /** inc_skill_packages.js 294-305: the bubble the others see. */
