@@ -65,6 +65,8 @@ export const TOWER_FRAME = Object.freeze({
   elevatorH: 514,
   elevatorX: 90,
 });
+/** #1081: the roof line sits this far down into the attic art's flat top frame band (px). */
+export const HOUSE_ROOF_INSET = 4;
 export const LAYERS = Object.freeze(['base', 'wall', 'shadow', 'frame_h', 'frame_v']);
 const KIND_KEY = { wall: 'walls', floor: 'floors', ceiling: 'ceilings' };
 
@@ -295,11 +297,16 @@ function housePieces(state, W, leftOpen = false, above = null) {
     // #762: the left-open end's two walls start wallFoot up, over the way out: the frame post's at x 8
     // (postX) up to the ceiling (inc_homes.js 1409-1415), and the house's outer wall at x 0 up past the
     // attic, house_h + attic_h over the ground (627-633).
+    // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: "One-floor houses first, every style"): a
+    // one-floor house (the left-open floor that has the attic) stands a roof line along the attic's flat top
+    // frame (`roofY`), and its outer wall stops there, so a step off the roof's left end drops into the yard.
+    // Two- and three-floor houses keep their top floors as they were (no yard under them).
     ...(leftOpen ? {
       leftOpen: true, floorStart: 56, rampX: -20, groundY: B, openTop: B - (F.frameHeight + F.openEndY),
       postX: 8,
       wallFoot: B - (F.frameHeight + F.divY + 1),
-      wallTop: B + F.basementH - (458 + 2 * F.frameHeight + F.basementH + F.atticVisible + F.atticH),
+      wallTop: attic ? atticBottom - F.atticH + HOUSE_ROOF_INSET : B + F.basementH - (458 + 2 * F.frameHeight + F.basementH + F.atticVisible + F.atticH),
+      ...(attic ? { roofY: atticBottom - F.atticH + HOUSE_ROOF_INSET } : {}),
     } : {}),
   };
 }

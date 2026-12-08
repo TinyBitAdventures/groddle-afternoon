@@ -15,8 +15,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=46fbe1c0';
-import { createQuestState, assignQuest } from '../public/js/quests.js?v=e6eb6898';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=775f0c25';
+import { createQuestState, assignQuest } from '../public/js/quests.js?v=e69fba53';
 import {
   FIRST_SKILL_QUEST_ID,
   TUTORIAL_GENERIC_BAGS,
@@ -26,7 +26,7 @@ import {
   routeQuestEvent,
   settleFirstSkillQuest,
   turnInQuest,
-} from '../public/js/quest-offers.js?v=fbc0abc7';
+} from '../public/js/quest-offers.js?v=df80bc54';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(ROOT, 'public/assets/content');

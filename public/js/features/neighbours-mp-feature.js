@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=d82d6
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=bb9496bc';
-import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=12ca7aab';
-import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=7b10449a';
+import { butlerApi } from './butler-feature.js?v=1140a59d';
+import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=c357c96d';
+import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=ee38e100';
+import { climbOntoHouseRoof, homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=f5b17052';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=696c5dfa';
@@ -199,11 +199,11 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=babb1838';
+} from '../neighbours-mp.js?v=c0d6a470';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=60e45d8d';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=c04aa698';
 import { takeDragged } from '../drag-stack.js?v=edbb49c8';
-import { worldPoint } from './world-drop-feature.js?v=059bfbe8';
+import { worldPoint } from './world-drop-feature.js?v=5c48a046';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=e33a8a07';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -2563,7 +2563,8 @@ function createSession(engine, client) {
       else if (verbId === 'enter_tower') enterTower();
       else if (verbId === 'leave_tower') leaveTower();
       else if (verbId === 'tower_roof') roofOut('tower');
-      else if (verbId === 'house_roof') roofOut('house');
+      // #1081: a one-floor house's hatch climbs onto its own roof, in this room; else onto its roof on the street.
+      else if (verbId === 'house_roof') { if (!climbOntoHouseRoof(engine, Number(target.sprite?.x))) roofOut('house'); }
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();

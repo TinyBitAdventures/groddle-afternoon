@@ -9,12 +9,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=460886f9';
+import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=ee38e100';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=e33a8a07';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=4554588b';
 import { houseLines } from '../public/js/home-house.js?v=45b5462b';
-import { runArc } from '../public/js/builder/reach-graph.js?v=69522865';
-import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { runArc } from '../public/js/builder/reach-graph.js?v=08eb76f7';
+import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=fbbb104a';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
@@ -44,11 +44,11 @@ describe('which homes have a hatch', () => {
     assert.equal(towerNeedsHatch({ ...tower('adobe', 1, 9), built: false }), false);
   });
 
-  it('every flat-roofed house style, whatever its floors; no pitched one', () => {
+  it('every flat-roofed house style, whatever its floors; a pitched one only with one floor (#1081)', () => {
     for (const sprite of Object.keys(QUARTER_HOUSES)) {
       const flat = Object.hasOwn(LOT_HOUSE_ROOFS, sprite);
       assert.equal(houseHasFlatRoof(lot(sprite)), flat, sprite);
-      for (const floors of [1, 2, 3]) assert.equal(houseHatchX({ house: lot(sprite), floor: floors - 1, floors, width: 1050 }) != null, flat, `${sprite} ${floors}`);
+      for (const floors of [1, 2, 3]) assert.equal(houseHatchX({ house: lot(sprite), floor: floors - 1, floors, width: 1050 }) != null, flat || floors === 1, `${sprite} ${floors}`);
     }
     assert.equal(houseHasFlatRoof({ chassis: 'cottage' }), false);
   });

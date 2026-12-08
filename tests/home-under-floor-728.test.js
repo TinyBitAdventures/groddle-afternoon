@@ -24,9 +24,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { STACK_SINK_PX, underFloorRestY } from '../public/js/walk-surface.js?v=fae97aef';
-import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=7b10449a';
-import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=4c49fc88';
-import { roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
+import { BACK_YARD_GROUND_Y, housePlatforms, settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=f5b17052';
+import { createHomeDecorState, INTERIOR, interiorWidth } from '../public/js/home-decor.js?v=565fa352';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=631f35de';
 import { avatarHitBox, behindFloor } from '../public/js/reach.js?v=4a16bf56';
 
 const root = join(import.meta.dirname, '..');
@@ -47,8 +47,8 @@ const cubeBox = (x, y) => ({ left: x - 16, right: x + 16, top: y - 32, bottom: y
 describe('#728: a stack under the house floor', () => {
   it('the yard is 60 px under the floor, and the floor is the only line in the room under its ceiling', () => {
     assert.equal(BACK_YARD_GROUND_Y, INTERIOR.floorY + 60);
-    // #762: over it, the room's shell: the ceiling and the attic's floor.
-    assert.deepEqual(lines.map((p) => p.id), ['home-yard', 'home-yard-ramp', 'home-floor', 'home-ceiling', 'home-attic-floor']);
+    // #762: over it, the room's shell: the ceiling and the attic's floor; #1081: a one-floor house's roof.
+    assert.deepEqual(lines.map((p) => p.id), ['home-yard', 'home-yard-ramp', 'home-floor', 'home-ceiling', 'home-attic-floor', 'home-roof']);
     assert.ok(lines.filter((p) => p.shell).every((p) => p.y1 < INTERIOR.floorY - 400));
   });
 

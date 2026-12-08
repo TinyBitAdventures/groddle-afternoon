@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 
 import { CONCH, conchHeardFor, conchVerbsOpen } from '../public/js/conch.js?v=846ffad2';
 import { doerCounters, doerSide } from '../public/js/player-verbs-mp.js?v=44bd6c24';
-import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=5956a4db';
+import { playerVerbsMpFeature } from '../public/js/features/player-verbs-mp-feature.js?v=f399bd8e';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 
 const QUEST = 'last_pilgrimage_of_esquibeth';

@@ -680,6 +680,7 @@
     "invented: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of": "roof-hatch",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "invented: // #1044 (ours, inventions day-night-skies): the balcony's sky follows the": "day-night-skies",
+    "invented: // #1081 (ours, inventions house-roof-walk): a one-floor house's roof": "house-roof-walk",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
@@ -689,6 +690,7 @@
     "ours: * Ours: a pin over a carried cultivation, its point": "cultivate-drag-pin-and-reason",
     "ours: * The treehouse room's backdrop (ours, as the 2011 render of GF_POL shows it): the sky": "treehouse-room",
     "ours: // #1044 (ours, inventions day-night-skies): the balcony's sky": "day-night-skies",
+    "ours: // #1081 (ours, inventions house-roof-walk): a one-floor": "house-roof-walk",
     "ours: // #749 at home (js/sky-clock.js, ours): the clock's sky, as street-render.js": "day-night-skies",
     "ours: // #782: the House Radio (ours): never sold, auctioned, mailed, given or traded": "ours-house-radio",
     "ours: // #826, ours (Austin's ruling): over a Tower's top floor (and": "tower-top-dark-ceiling",
@@ -1282,6 +1284,8 @@
     "ours: window's line on a badge whose trophy is earned (ours: the original's window said nothing).": "ours-home-trophies"
   },
   "public/js/home-wallpaper.js": {
+    "invented: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
+    "ours: // #1081 (ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
     "ours: // #508 (G1028), ours: the tower's tile 0 is the floor's main piece,": "tower-floor-tile-zero-main"
   },
   "public/js/house-plaque-art.js": {
@@ -1865,8 +1869,10 @@
     "ours: The line a player reads when one leaves the log (ours).": "ours-retired-quests"
   },
   "public/js/roof-hatch.js": {
+    "invented: * PURE (#1081, ours, inventions house-roof-walk; Austin 2026-12-08: \"One-floor": "house-roof-walk",
     "invented: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The escape": "roof-hatch",
     "ours: * PURE (#1063, ours, Austin 2026-12-07): entering a Tower from its": "roof-hatch",
+    "ours: * PURE (#1081, ours, inventions house-roof-walk; Austin 2026-12-08:": "house-roof-walk",
     "ours: * The roof hatch (#1008 / #1009; ours, inventions roof-hatch). Austin 2026-12-05: \"The": "roof-hatch"
   },
   "public/js/rooftop.js": {
