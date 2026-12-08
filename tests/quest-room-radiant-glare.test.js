@@ -26,7 +26,7 @@ import {
   tierAt,
   tierSurfaces,
   walkable,
-} from '../public/js/quest-rooms/radiant-glare.js?v=a98a6426';
+} from '../public/js/quest-rooms/radiant-glare.js?v=e1b20a29';
 import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

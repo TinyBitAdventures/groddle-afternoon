@@ -72,7 +72,7 @@ import { textureFromUrl } from '../textures.js?v=ea404052';
 import { OVERLAY_BUBBLE_URL, OVERLAY_USES, overlayBubbleBox, playOverlay } from '../overlays.js?v=0bde37a6';
 import { SPEECH_BUBBLE_Z } from '../fx-z.js?v=913488da';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
-import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
+import { anchorBottomCentre } from '../sprite-feet.js?v=7cbcf885';
 import { HOME_SHOT_COPY } from '../home-shot.js?v=8198618a';
 
 export const CAMERA_FEATURE_ID = 'camera-mode';

@@ -44,8 +44,8 @@ test.describe('integration playtest regressions', () => {
 
   test('the Magic Rock waits out rook attacks, Naraka and meditation', async () => {
     const { createFeatureHost } = await import('../public/js/feature-host.js?v=2d7ccc8d');
-    const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=42b8732c');
-    const { hellFeature } = await import('../public/js/features/hell-feature.js?v=eead1e22');
+    const { rookAttackFeature } = await import('../public/js/features/rook-attack-feature.js?v=a3468be2');
+    const { hellFeature } = await import('../public/js/features/hell-feature.js?v=85a80fbf');
     const { createRookAttack } = await import('../public/js/rook-attack.js?v=edeac86a');
     const host = createFeatureHost([rookAttackFeature, hellFeature]);
     rookAttackFeature.restore({ active: createRookAttack({ tsid: 'L1', now: Date.now() }) });

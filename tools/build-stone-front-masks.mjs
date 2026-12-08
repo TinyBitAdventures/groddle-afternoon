@@ -15,7 +15,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { DECO_TWINS } from '../public/js/street-render.js?v=ca936063';
+import { DECO_TWINS } from '../public/js/street-render.js?v=166427d7';
 import { applyStreetIndex, loadStreetDataFromFs, setZoneStreetsShown } from '../public/js/street-loader.js?v=9319d081';
 import { platformsScreen, streetWidth } from '../public/js/street-model.js?v=b305b14d';
 import {

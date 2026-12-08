@@ -42,8 +42,8 @@ import {
   machineIntervalMs,
   rowFloor,
 } from '../public/js/animal-husbandry.js?v=f16de03b';
-import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=5f5a2325';
-import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=92650f86';
+import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=361f50a0';
+import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=077185fb';
 import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=3554ba01';
 import { yardFixtureRows } from '../public/js/yard-fixtures-mp.js?v=779efe3d';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
