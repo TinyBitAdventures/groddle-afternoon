@@ -31,7 +31,7 @@
  * the four strongest lights, no halos, no lifts, no flicker.
  */
 
-import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=bf9846c1';
+import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from './home-night-lights-data.js?v=1d43bfd4';
 import { textureFromUrl } from './textures.js?v=ea404052';
 
 export const HOME_NIGHT_STORAGE_KEY = 'groddle.homeNight';
