@@ -2808,9 +2808,29 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5752,
+  "commits": 5762,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "Elements go back in a Storage Display Box again"
+   },
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "Butler gifts and parcels no longer get clamped by a save written before the pack changed (#1086)"
+   },
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "A drop or pick up no longer makes the site think you hold one bag too many and take a real one away (#1086)"
+   },
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "A dropped, sold, given or stored bag is the bag you chose, never another bag that then spills what it held (#1086)"
+   },
    {
     "date": "2026-12-08",
     "kind": "fix",
@@ -2910,29 +2930,9 @@
     "date": "2026-12-07",
     "kind": "new",
     "text": "Cultivate the treehouse yard; a plain fall off the landing"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Treehouse yard garden and three Patches, solo and online"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Treehouse garden yard below the landing, with steps down a tree"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "A wrapped Gift Box can be dropped and picked up again, still wrapped"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The birthday party room carries a physics delta and its own place in the street hub check"
    }
   ]
  },
- "tests": 2078,
+ "tests": 2082,
  "generatedAt": "2026-12-08"
 }
