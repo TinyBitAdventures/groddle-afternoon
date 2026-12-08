@@ -14,8 +14,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=9dcb853b';
-import { getVerbsFor } from '../public/content.js?v=03b8922f';
+import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=be7cf866';
+import { getVerbsFor } from '../public/content.js?v=6e5d937a';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=31471ac8';
 import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=bca0e9cf';
 

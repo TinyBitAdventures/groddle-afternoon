@@ -11,7 +11,7 @@ import {
   parseDroppedItemState,
   pickupDroppedStack,
   serializeDroppedItemState,
-} from '../public/js/world-items.js?v=8be7a632';
+} from '../public/js/world-items.js?v=633d489e';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 
 const publicRoot = join(import.meta.dirname, '..', 'public');

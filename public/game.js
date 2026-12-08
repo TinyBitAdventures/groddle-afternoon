@@ -9,9 +9,9 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=03b8922f';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=6e5d937a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b1ddc257';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=0ed5bf5b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -571,7 +571,7 @@ import { createStuckAsker } from './js/stuck-prompt.js?v=fc7ecb74';
 import { stockUseVerb } from './js/stock-use.js?v=c14f50ef';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
 import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
-import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=9dcb853b';
+import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=be7cf866';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
 import { beginDrag, currentDrag, endDrag, endTouchLifts, installDropRegistry, packStackOf, registerDropTarget, touchLift } from './js/drop-targets.js?v=1d3855c2';
 import { FLOAT_TEXT_Z, SPEECH_BUBBLE_Z } from './js/fx-z.js?v=913488da';
@@ -595,8 +595,8 @@ import {
   placeWholeStack,
   setDownStack,
   takeDroppedRecord,
-} from './js/world-items.js?v=8be7a632';
-import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=d08c0004';
+} from './js/world-items.js?v=633d489e';
+import { ownRowToSharedFloor, packToSharedFloor } from './js/home-floor-share.js?v=23d6fd90';
 import {
   createPlayerSave,
   inspectPlayerSave,
@@ -731,7 +731,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=b8999dcc';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=887d9bee';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=d3f3a54c';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -805,7 +805,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f61a17ae';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=9053a1c4';
+import { bootHouseFile } from './js/house-file-loader.js?v=996c7546';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -1255,10 +1255,10 @@ import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelea
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
-import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
-import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
+import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
+import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=2c0c6841';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=0241a33d';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1270,7 +1270,7 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=0230b429';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=e9ef027a';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=2b5ec66e';
 import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -6298,7 +6298,8 @@ function beginToolRepair(classTsid, copy = null, opts = {}) {
 /** Original-style pack inspection card with contextual use, recipe, and sell actions. */
 /**
  * A verb on a bag's menu (sell, give, auction) that may take one bag of its class away takes this one:
- * the bags of a class leave last-first (pack-slots.js bagLeavesLast), so its name and its place go with it.
+ * it is marked to leave (bags-feature packBagLeaves, R76), so when the count comes down, now or on the
+ * server's answer, this bag goes and not another of its class.
  */
 function leavingMenuBag(classTsid) {
   if (isBagClass(classTsid) && packSelectedBag) features.query('packBagLeaves', packSelectedBag, engine);
@@ -18558,8 +18559,8 @@ function packDropPoint(classTsid) {
   return { x, y: landingY(streetPlatforms, x, player.y - 20) ?? player.y };
 }
 
-function dropPackItem(classTsid, requested = 1) {
-  if (!state.started || !player || !currentStreetTsid) return;
+function dropPackItem(classTsid, requested = 1, { bag = '' } = {}) {
+  if (!state.started || !player || !currentStreetTsid) return false;
   const blocked = packDropBlockReason(classTsid);
   playerActed('drop', { classTsid });
   // A class a feature puts down itself (the Crafty Bot): its own drop, or its own reason.
@@ -18567,11 +18568,11 @@ function dropPackItem(classTsid, requested = 1) {
   if (own) {
     if (own.ok) closePackPopover();
     else if (own.msg) toast(own.msg);
-    return;
+    return Boolean(own.ok);
   }
   if (blocked) {
     toast(blocked);
-    return;
+    return false;
   }
   // From a stack's menu the drop is that stack's: no more than it holds, and it comes off it
   // (main.js doVerb 3243-3246 caps the count at the stack's; player report 2026-11-01).
@@ -18580,7 +18581,7 @@ function dropPackItem(classTsid, requested = 1) {
   if (!count) {
     toast('That stack is no longer in your pack.');
     closePackPopover();
-    return;
+    return false;
   }
   // Online the stack leaves when the server answers: the take waits for it.
   takeFromMenuStack(classTsid, count, 60000);
@@ -18594,9 +18595,9 @@ function dropPackItem(classTsid, requested = 1) {
     return;
   }
   // G332: in multiplayer a public street's drop is everyone's, through the server (features/drops-mp-feature.js).
-  if (features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy }, engine)) {
+  if (features.query('sharedDrop', { classTsid, count, x, y, copy: dropCopy, ...(bag ? { bag } : {}) }, engine)) {
     closePackPopover();
-    return;
+    return true;
   }
   // The chosen tool moves last (js/tools.js takeToolCopy), so its wear is the one that goes down.
   const held = countItem(inv, classTsid);
@@ -18613,11 +18614,13 @@ function dropPackItem(classTsid, requested = 1) {
     { now: Date.now(), points: leavingToolPoints(classTsid, count), tags: leavingToolTags(classTsid, count), ...(currentStreetTsid === HOME_INTERIOR_TSID || currentStreetTsid === HOME_APARTMENT_TSID || currentStreetTsid === HOME_TREEHOUSE_TSID ? { pile: true } : {}), ...(keepsOwnStack(classTsid) ? { merge: false } : {}) }
   );
   closePackPopover();
+  // R76 (#1086): the bag chosen leaves by its own name with its count.
+  if (result.ok && bag) features.query('packBagGoes', bag, engine);
   if (!result.ok) {
     // Still held: back to its own place among the class's tools.
     if (dropCopy != null) moveToolCopy(toolState, classTsid, held - 1, dropCopy);
     toast('Could not drop that item.');
-    return;
+    return false;
   }
   saveDroppedItems();
   refreshDroppedWorldItems();
@@ -18628,6 +18631,7 @@ function dropPackItem(classTsid, requested = 1) {
   floatText(result.stack.x, result.stack.y - 55, `−${result.count} ${label}`, 0xf2c879);
   playSound('ITEM_DROP', { volume: 0.6 });
   updateHud();
+  return true;
 }
 
 /**
@@ -18733,17 +18737,27 @@ function dropPackBag(classTsid, key) {
     return;
   }
   const layout = features.query('packLayout', engine);
+  // R76 (#1086): a bag whose drop waits for the server's answer is on its way out (its slot is held): never dropped twice.
+  const leaving = (k) => features.query('packBagLeaving', k, engine) === true;
+  if (key && layout?.bags?.[key]?.cls === classTsid && leaving(key)) {
+    closePackPopover();
+    toast(PACK_COPY.bagLeaving);
+    return;
+  }
   const bagKey = layout?.bags?.[key]?.cls === classTsid
     ? key
-    : layout?.pack?.slots?.find((s) => s.kind === 'bag' && s.cls === classTsid)?.key;
+    : layout?.pack?.slots?.find((s) => s.kind === 'bag' && s.cls === classTsid && !leaving(s.key))?.key;
   const box = bagKey ? layout.bags[bagKey] : null;
   if (!box) {
-    dropPackItem(classTsid, 1);
+    closePackPopover();
+    if (layout?.pack?.slots?.some((s) => s.kind === 'bag' && s.cls === classTsid)) toast(PACK_COPY.bagLeaving);
+    else dropPackItem(classTsid, 1);
     return;
   }
   if (!box.used && !box.name && !box.sort) {
-    features.query('packBagLeaves', bagKey, engine);
-    dropPackItem(classTsid, 1);
+    // The bag chosen is the one that goes, whenever the count comes down (now in solo, on the answer online).
+    features.query('packBagLeaves', bagKey, engine, { drop: true });
+    if (!dropPackItem(classTsid, 1, { bag: bagKey })) features.query('packBagStays', bagKey, engine);
     return;
   }
   const locked = packBagDropBlockReason(classTsid, bagKey);

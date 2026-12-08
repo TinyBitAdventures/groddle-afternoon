@@ -74,7 +74,7 @@ import {
 } from '../trade.js?v=d868902a';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { beginDrag, registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=edbb49c8';
+import { draggedCount, draggedStack, takeDragged } from '../drag-stack.js?v=3e609609';
 
 export const TRADE_FEATURE_ID = 'trade';
 export const TRADE_VERB = 'trade_start';
@@ -1267,7 +1267,11 @@ export const tradeFeature = {
     saved.applied = [...saved.applied, id].slice(-APPLIED_KEEP);
     // R3: listed in every write until one holding it lands (the site stamps it by id then).
     stamping = [...stamping, id].slice(-STAMP_MAX);
-    confirmStamps(engine?.save ? engine : stampEngine);
+    // #1086: the write that stamps it goes once the caller has applied it (true means "apply it now"), never
+    // before: a write made here listed the id with the pack as it was, so the site counted the drop (or the
+    // take) and saw the bag still held, one more than it could account for, and clamped a real one.
+    const target = engine?.save ? engine : stampEngine;
+    queueMicrotask(() => confirmStamps(target));
     return true;
   },
 

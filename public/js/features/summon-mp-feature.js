@@ -56,7 +56,7 @@ import {
   summonVerb,
 } from '../summon-mp.js?v=7f607935';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
-import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=f18e7ddc';
+import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=8d6ff169';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 
 export const SUMMON_MP_FEATURE_ID = 'summon-mp';

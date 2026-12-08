@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=9e048
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=afb4d0e7';
+import { butlerApi } from './butler-feature.js?v=2abf1413';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=bcb0233b';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=2eba02ed';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=2509440a';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=bcd727c7';
@@ -199,11 +199,11 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=f18e7ddc';
+} from '../neighbours-mp.js?v=8d6ff169';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=4b33e839';
-import { takeDragged } from '../drag-stack.js?v=edbb49c8';
-import { worldPoint } from './world-drop-feature.js?v=cdbda0fe';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=2bce2fac';
+import { takeDragged } from '../drag-stack.js?v=3e609609';
+import { worldPoint } from './world-drop-feature.js?v=928b6dcd';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=e33a8a07';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 import { characterOf } from '../character-guard.js?v=510034a7';
@@ -1464,13 +1464,16 @@ function createSession(engine, client) {
 
   butlerApi.setParcelHook?.({
     owns: isSiteParcel,
-    /** giveStack: the site moves a package into my ledger first; true when the pack should get it. */
+    /**
+     * giveStack: the site moves a package into my ledger first; its credit (the receipt) when the pack
+     * may get it, else false. #1086: the Butler takes the receipt when it hands the stack over, in the
+     * same turn as the pack changes: a receipt taken here was written before the stack came in.
+     */
     async take(eng, id) {
       try {
         const a = await account.takeParcel(id);
         if (!a?.item || !a.credit) return false;
-        // Once per credit (the trade slice remembers it, so the ledger counts it once).
-        return eng.query?.('ledgerReceipt', String(a.credit), eng) !== false;
+        return String(a.credit);
       } catch (err) {
         notice(err?.message || T.failed, 3600);
         return false;
@@ -1549,9 +1552,9 @@ function createSession(engine, client) {
       }
       if (!a) return { ok: false, text: T.failed };
       if (!a.ok) return { ok: false, text: a.text };
-      const applied = eng.query?.('ledgerReceipt', a.op, eng) !== false;
       publishStock({ gift: a.gift ? { classTsid: a.gift.c, count: a.gift.n } : null, visitors: butlerApi.mpState?.(eng)?.visitors });
-      return { ok: true, applied, got: a.got, gift: a.gift };
+      // #1086: the receipt (a.op) is taken by the Butler as the pack changes (butler-feature giveThroughSite).
+      return { ok: true, op: a.op, got: a.got, gift: a.gift };
     },
   });
 

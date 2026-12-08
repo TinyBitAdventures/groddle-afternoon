@@ -112,10 +112,10 @@ import {
   isBagClass,
   layoutPack,
   arrangeIntoBags,
+  bagGone,
   BAG_SORTS,
   BAG_SORT_COPY,
   bagKeep,
-  bagLeavesLast,
   bagSort,
   bagSortIcon,
   canMagicSort,
@@ -140,7 +140,7 @@ import {
   unitOrder,
   unitPlaces,
   unitRankAt,
-} from '../pack-slots.js?v=9dcb853b';
+} from '../pack-slots.js?v=be7cf866';
 import { TOOL_CONDITION_CATALOG, moveToolCopy, pickToolCopies, placeToolCopies } from '../tools.js?v=ddaa9618';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { BAG_NAME_MAX, BAG_RENAME_COPY, BAG_RENAME_HINT, bagLabel, canRenameBag, cleanBagName, renamedTo } from '../bag-names.js?v=a93d53c4';
@@ -187,6 +187,21 @@ let takes = [];
 const TAKE_WAIT_MS = 60000;
 /** A take done here and now (eat, a solo drop) lands at once; one that didn't soon lapses. */
 const TAKE_SOON_MS = 1500;
+/**
+ * R76 (#1086): bags chosen to leave whose count has not come down yet ({ key, cls, until, drop }): a
+ * drop waiting for the server's answer, a sale, gift, letter or store. When the class's count falls,
+ * these go first (pack-slots.js layoutPack bagsLeave, bagsKept), whenever the count lands. A drop's
+ * bag (`drop`) is held in the pack's view while its answer waits (packTakes, layoutHeld) and can't be
+ * dropped again (packBagLeaving). One ends when its bag leaves, when the drop is refused or given up
+ * (packBagStays) or after BAG_LEAVE_MS.
+ */
+let leaving = [];
+const BAG_LEAVE_MS = 5 * 60000;
+const leavingNow = () => {
+  const now = Date.now();
+  leaving = leaving.filter((m) => m.until > now);
+  return leaving;
+};
 let demoDone = false;
 /** The bag whose menu is open (game.js renderPackPopover: packBagMenu), its prefs key, or ''. */
 let menuBag = '';
@@ -217,7 +232,7 @@ let starterAsked = false;
 function opts() {
   // #1045: no labels copy (layoutPack reads a label from the catalog itself, the same words) and the
   // catalog's order is one kept list: the pack lays itself out on every HUD beat.
-  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get() };
+  return { capacity: PACK_CAPACITY, catalog: ITEM_CATALOG, isTool: isToolItem, lastFirst: hasCopies, order: itemCatalogClasses(), sortitude: hasCard(engineRef, SORT_CARDS.sortitude), packing: bagPacking.get(), bagsLeave: leavingNow().filter((m) => !m.drop).map((m) => m.key), bagsWait: leaving.filter((m) => m.drop).map((m) => m.key) };
 }
 
 /**
@@ -589,6 +604,11 @@ function reconcileNow(engine) {
   takes = takes.filter((t) => t.until > now);
   const prefsBefore = takes.length ? slice.prefs : null;
   const layout = layoutPack(inv, slice.prefs, takes.length ? { ...opts(), takeFirst: takes } : opts());
+  // A bag chosen to leave that has left (its row gone) is done.
+  if (leaving.length) {
+    const kept = new Set(layout.prefs.bags.map((b) => b.key));
+    leaving = leaving.filter((m) => kept.has(m.key));
+  }
   if (engine?.started) {
     const before = lastLayout;
     const changes = rockChanges(slice.rock, layout.rock, before?.slotted || layout.slotted, layout.slotted);
@@ -1093,7 +1113,8 @@ export const bagsFeature = {
   /** The stacks marked to give the next of their class that leave ({ cls, container, index, n }), for game.js's pack view. */
   packTakes() {
     const now = Date.now();
-    return takes.filter((t) => t.until > now).map(({ cls, container, index, n }) => ({ cls, container, index, n }));
+    const bags = leavingNow().filter((m) => m.drop).map(({ cls, key }) => ({ cls, bag: key, n: 1 }));
+    return [...takes.filter((t) => t.until > now).map(({ cls, container, index, n }) => ({ cls, container, index, n })), ...bags];
   },
 
   /**
@@ -1168,10 +1189,55 @@ export const bagsFeature = {
     return { ok: true, cls: res.cls, contents, ...(res.name ? { name: res.name } : {}), ...bagKeep(res.cls, res) };
   },
 
-  /** An empty bag's drop (shared or not) takes the bag the player chose (pack-slots.js bagLeavesLast). */
-  packBagLeaves(key) {
-    slice.prefs = bagLeavesLast(slice.prefs, key);
+  /**
+   * R76 (#1086): the bag the player chose (an empty bag's drop, shared or not; a sale, gift, letter or
+   * store) is the one that goes when its class's count comes down, now or when the server answers:
+   * it is marked to leave (layoutPack bagsLeave); a drop's (`{ drop: true }`) slot is held until then.
+   * Returns false for a key that is no bag of the pack.
+   */
+  packBagLeaves(key, _engine, { drop = false } = {}) {
+    const k = String(key || '');
+    const row = slice.prefs.bags.find((b) => b.key === k);
+    if (!row) return false;
+    leaving = leavingNow().filter((m) => m.key !== k);
+    leaving.push({ key: k, cls: row.cls, until: Date.now() + BAG_LEAVE_MS, drop: drop === true });
+    if (drop && slice.open === k) slice.open = '';
     return true;
+  },
+
+  /**
+   * R76 (#1086): the bag `key` has just left by its own name (a drop the server answered for that
+   * bag: drops-mp-feature apply took one of its class out of the inventory a moment ago). Its row goes
+   * with it, so no other bag of its class can be the one that leaves. Only an empty bag goes this way
+   * (a bag that holds something leaves through packTakeBag); a row already gone, or a count that did
+   * not come down, changes nothing. Returns true when the row went.
+   */
+  packBagGoes(key, engine) {
+    const k = String(key || '');
+    const row = slice.prefs.bags.find((b) => b.key === k);
+    leaving = leaving.filter((m) => m.key !== k);
+    if (!row || !engine?.inv) return false;
+    if ((slice.prefs.place[k] || []).some(Boolean)) return false;
+    const rows = slice.prefs.bags.filter((b) => b.cls === row.cls).length;
+    if (rows <= (Number(engine.inv[row.cls]) || 0)) return false;
+    slice.prefs = bagGone(slice.prefs, k);
+    if (slice.open === k) slice.open = '';
+    return true;
+  },
+
+  /** A bag marked to leave stays after all (its drop was refused or given up). */
+  packBagStays(key) {
+    const k = String(key || '');
+    const was = leaving.length;
+    leaving = leaving.filter((m) => m.key !== k);
+    if (leaving.length !== was) engineRef?.refreshPack?.();
+    return true;
+  },
+
+  /** Whether the bag is on its way out (a drop waiting for its answer): it can't be dropped again. */
+  packBagLeaving(key) {
+    const k = String(key || '');
+    return Boolean(k) && leavingNow().some((m) => m.key === k && m.drop);
   },
 
   /**
@@ -1422,6 +1488,7 @@ export const bagsFeature = {
     named = [];
     focus = null;
     takes = [];
+    leaving = [];
     menuBag = '';
     starterAsked = false;
     // Bag packing is the player's, kept in this slice: a save without it is Pack tightly (the default).
