@@ -786,12 +786,15 @@ async function main() {
     return;
   }
   mkdirSync(WORK, { recursive: true });
+  const bitmapsOf = new Map();
   const record = (job, sheet, r) => {
     const { frames, ...summary } = r;
     results[sheet.path] = {
       animal: job.name,
       ...(job.character ? { character: job.character } : {}),
       ...summary,
+      // tools/swf-bitmaps VERSION when the render drew prepared bitmaps (sweep.py --check asks for it).
+      ...(bitmapsOf.get(job) ? { bitmaps: bitmapsOf.get(job) } : {}),
       ...((sheet.firstDraw ?? job.firstDraw ?? manifest.firstDraw) ? { firstDraw: true } : {}),
       frameScores: frames?.map((f) => f.score),
     };
@@ -866,7 +869,15 @@ async function main() {
     // #658: a record job's live loops sit after the timeline; the export range takes them in.
     const range = job.frameRange && job.record?.live?.length ? [job.frameRange[0], rootSprite.frames] : job.frameRange || null;
     // job.zoom is the 3x zoom; other densities scale it.
-    const frameDir = await exportSprite(source, job.sprite, +(((job.zoom ?? 3) * S) / 3).toFixed(6), job.renderer ?? 'png', range);
+    const zoom = +(((job.zoom ?? 3) * S) / 3).toFixed(6);
+    // Embedded bitmaps this zoom would magnify are resampled once to their drawn size (tools/swf-bitmaps).
+    const bm = sharpBitmaps(source, zoom, job.sprite, swf);
+    if (bm) {
+      console.log(`  bitmaps: ${bm.bitmaps.map((b) => `${b.w}x${b.h}->${b.W}x${b.H} (${b.source})`).join(', ')}`);
+      source = bm.swf;
+    }
+    bitmapsOf.set(job, bm ? bm.version : null);
+    const frameDir = await exportSprite(source, job.sprite, zoom, job.renderer ?? 'png', range);
     for (const sheet of sheets) {
       const t = Date.now();
       let r;
@@ -987,6 +998,27 @@ function checkManifest(manifest, results) {
   for (const b of bad) console.log(`stale: ${b}`);
   console.log(bad.length ? `${bad.length} problem(s)` : `${relative(ROOT, manifestPath)}: ok`);
   return bad.length === 0;
+}
+
+const BITMAPS_PY = join(HERE, '../swf-bitmaps/bitmaps.py');
+
+/**
+ * tools/swf-bitmaps/bitmaps.py prepare: a copy of `swf` whose embedded bitmaps that a render at `zoom`
+ * (of `sprite`, 0 = the root timeline) would magnify are resampled once, Lanczos, to the size they are
+ * drawn at (from the FLA beside `origin`, the glitch-items SWF, when it holds them lossless), so FFDec
+ * draws them 1:1 instead of blowing them up nearest-neighbour. null when there are none. Cached in WORK
+ * by the SWF's bytes and bitmaps.py's text.
+ */
+function sharpBitmaps(swf, zoom, sprite, origin) {
+  const key = createHash('sha1').update(readFileSync(swf)).update(readFileSync(BITMAPS_PY)).update(`${zoom}:${sprite}:${origin}`).digest('hex').slice(0, 10);
+  const out = join(WORK, `${basename(swf, '.swf')}.bm-${key}.swf`);
+  const meta = `${out}.json`;
+  if (!existsSync(meta)) {
+    const r = execFileSync('python3', ['-I', BITMAPS_PY, 'prepare', swf, out, '--zoom', String(zoom), ...(sprite ? ['--sprite', String(sprite)] : []), '--origin', origin], { encoding: 'utf8' });
+    writeFileSync(meta, r);
+  }
+  const r = JSON.parse(readFileSync(meta, 'utf8'));
+  return r.bitmaps.length ? { swf: out, version: r.version, bitmaps: r.bitmaps } : null;
 }
 
 /** tools/icon-hires/swfinfo.py rewrite: an uncompressed copy whose stage grows by `pad` stage sizes per side. */

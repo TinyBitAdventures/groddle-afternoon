@@ -21,6 +21,7 @@
   "sha": "f45ef1f6b509b1b2",
   "foot": -26,
   "cx": 1,
+  "bitmaps": 1,
   "top": 3
  },
  "bag_furniture_cabinet/307": {
@@ -37,6 +38,7 @@
   "sha": "65eebe3aaa03a483",
   "foot": -30,
   "cx": -2,
+  "bitmaps": 1,
   "top": 1
  },
  "bag_furniture_cabinet/352": {
@@ -108,7 +110,8 @@
   "h": 75,
   "sha": "697244f50d4fdf4e",
   "foot": -15,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "bag_furniture_sdb/215": {
   "w": 66,
@@ -220,14 +223,16 @@
   "h": 79,
   "sha": "0ae003c761817acd",
   "foot": -18,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "bag_furniture_sdb/442": {
   "w": 62,
   "h": 74,
   "sha": "d104698dce98db5b",
   "foot": -14,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "bag_furniture_sdb/508": {
   "w": 79,
@@ -478,6 +483,7 @@
   "sha": "12583b784ba1cf81",
   "foot": -27,
   "cx": 0,
+  "bitmaps": 1,
   "top": 1
  },
  "bag_furniture_smallcabinet/350": {
@@ -545,7 +551,8 @@
   "h": 122,
   "sha": "62e44f638542d8fd",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "bag_furniture_wallcabinet/351": {
   "w": 99,
@@ -638,6 +645,7 @@
   "sha": "5ea79316f2c8ab3d",
   "foot": -25,
   "cx": 1,
+  "bitmaps": 1,
   "top": 1
  },
  "furniture_armchair/241": {
@@ -814,6 +822,7 @@
   "sha": "fcd3ed2e5ad830cb",
   "foot": -44,
   "cx": 0,
+  "bitmaps": 1,
   "top": 38
  },
  "furniture_bed/3": {
@@ -894,6 +903,7 @@
   "sha": "3a57853bf171bef4",
   "foot": -57,
   "cx": 0,
+  "bitmaps": 1,
   "top": 1
  },
  "furniture_bed/523": {
@@ -966,6 +976,7 @@
   "sha": "5e35c682a189f326",
   "foot": -26,
   "cx": 0,
+  "bitmaps": 1,
   "top": 5
  },
  "furniture_bench/29": {
@@ -990,6 +1001,7 @@
   "sha": "6eca3017a16eba52",
   "foot": -25,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_bench/361": {
@@ -1082,7 +1094,8 @@
   "h": 184,
   "sha": "3d4d8759c0a1d7d8",
   "foot": -174,
-  "cx": -4
+  "cx": -4,
+  "bitmaps": 1
  },
  "furniture_ceilingdeco/452": {
   "w": 40,
@@ -1110,7 +1123,8 @@
   "h": 236,
   "sha": "976e0d27af035355",
   "foot": -229,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_ceilingdeco/456": {
   "w": 97,
@@ -1222,7 +1236,8 @@
   "h": 102,
   "sha": "d20e8b5841ae272a",
   "foot": -100,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_ceilingdeco/613": {
   "w": 88,
@@ -1278,7 +1293,8 @@
   "h": 181,
   "sha": "ea2589add08c2280",
   "foot": -172,
-  "cx": -1
+  "cx": -1,
+  "bitmaps": 1
  },
  "furniture_ceilinglamp/491": {
   "w": 75,
@@ -1415,7 +1431,8 @@
    "h": 176,
    "x": -8,
    "y": 0
-  }
+  },
+  "bitmaps": 1
  },
  "furniture_ceilinglamp/661": {
   "w": 83,
@@ -1762,6 +1779,7 @@
   "sha": "36e41a2bccf7a0df",
   "foot": -24,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/257": {
@@ -1770,6 +1788,7 @@
   "sha": "5ad4f4f56623052a",
   "foot": -22,
   "cx": 0,
+  "bitmaps": 1,
   "top": 3
  },
  "furniture_counter/258": {
@@ -1786,6 +1805,7 @@
   "sha": "59f9b4bf4954358a",
   "foot": -30,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/285": {
@@ -1794,6 +1814,7 @@
   "sha": "7bc9747570094c42",
   "foot": -26,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/408": {
@@ -1801,8 +1822,8 @@
   "h": 77,
   "sha": "121adc793abc7683",
   "foot": -24,
-  "top": 0,
-  "cx": -1
+  "cx": -1,
+  "top": 0
  },
  "furniture_counter/477": {
   "w": 195,
@@ -1834,6 +1855,7 @@
   "sha": "8b5698416b45ca3e",
   "foot": -25,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/540": {
@@ -1866,6 +1888,7 @@
   "sha": "17fb04bc2e525a81",
   "foot": -26,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/590": {
@@ -1874,6 +1897,7 @@
   "sha": "d0ce279b5f168bad",
   "foot": -26,
   "cx": 1,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/591": {
@@ -1882,6 +1906,7 @@
   "sha": "3a6691f6ae9fcd27",
   "foot": -31,
   "cx": 1,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/641": {
@@ -1922,6 +1947,7 @@
   "sha": "78c4352ee7d1190f",
   "foot": -23,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_counter/80": {
@@ -1930,6 +1956,7 @@
   "sha": "1a9a9c7bfda1c4a0",
   "foot": -23,
   "cx": 0,
+  "bitmaps": 1,
   "top": 1
  },
  "furniture_counter/82": {
@@ -1938,6 +1965,7 @@
   "sha": "7824760c628a555e",
   "foot": -22,
   "cx": 0,
+  "bitmaps": 1,
   "top": 1
  },
  "furniture_desk/151": {
@@ -1946,6 +1974,7 @@
   "sha": "13377b1c91aee806",
   "foot": -27,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_desk/238": {
@@ -2051,21 +2080,24 @@
   "h": 198,
   "sha": "d1e7d6c1fc4f7b18",
   "foot": -5,
-  "cx": -3
+  "cx": -3,
+  "bitmaps": 1
  },
  "furniture_door/275_down": {
   "w": 161,
   "h": 198,
   "sha": "d1e7d6c1fc4f7b18",
   "foot": -5,
-  "cx": -3
+  "cx": -3,
+  "bitmaps": 1
  },
  "furniture_door/275_up": {
   "w": 161,
   "h": 198,
   "sha": "d1e7d6c1fc4f7b18",
   "foot": -5,
-  "cx": -3
+  "cx": -3,
+  "bitmaps": 1
  },
  "furniture_door/286": {
   "w": 108,
@@ -2198,21 +2230,24 @@
   "h": 178,
   "sha": "f458fe447ac36ac3",
   "foot": -2,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_door/337_down": {
   "w": 150,
   "h": 178,
   "sha": "f458fe447ac36ac3",
   "foot": -2,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_door/337_up": {
   "w": 150,
   "h": 178,
   "sha": "f458fe447ac36ac3",
   "foot": -2,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_door/380": {
   "w": 127,
@@ -2303,21 +2338,24 @@
   "h": 168,
   "sha": "1528c2425322a81a",
   "foot": -2,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_door/384_down": {
   "w": 101,
   "h": 168,
   "sha": "1528c2425322a81a",
   "foot": -2,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_door/384_up": {
   "w": 101,
   "h": 168,
   "sha": "1528c2425322a81a",
   "foot": -2,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_door/385": {
   "w": 100,
@@ -2429,21 +2467,24 @@
   "h": 171,
   "sha": "ce61ce83f029a75e",
   "foot": -1,
-  "cx": 1
+  "cx": 1,
+  "bitmaps": 1
  },
  "furniture_door/390_down": {
   "w": 100,
   "h": 171,
   "sha": "ce61ce83f029a75e",
   "foot": -1,
-  "cx": 1
+  "cx": 1,
+  "bitmaps": 1
  },
  "furniture_door/390_up": {
   "w": 100,
   "h": 171,
   "sha": "ce61ce83f029a75e",
   "foot": -1,
-  "cx": 1
+  "cx": 1,
+  "bitmaps": 1
  },
  "furniture_door/391": {
   "w": 127,
@@ -2698,6 +2739,7 @@
   "sha": "c43907d22bd7b9f6",
   "foot": -25,
   "cx": 1,
+  "bitmaps": 1,
   "top": 2
  },
  "furniture_fireplace/713": {
@@ -2795,21 +2837,24 @@
    "h": 198,
    "x": 0,
    "y": 0
-  }
+  },
+  "bitmaps": 1
  },
  "furniture_floorlamp/278": {
   "w": 82,
   "h": 186,
   "sha": "6e0793c02aca085e",
   "foot": -19,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_floorlamp/355": {
   "w": 56,
   "h": 178,
   "sha": "2eafd55209bfd0a2",
   "foot": -19,
-  "cx": -1
+  "cx": -1,
+  "bitmaps": 1
  },
  "furniture_floorlamp/422": {
   "w": 77,
@@ -2902,7 +2947,8 @@
    "h": 130,
    "x": -5,
    "y": 0
-  }
+  },
+  "bitmaps": 1
  },
  "furniture_floorlamp/639": {
   "w": 146,
@@ -2915,7 +2961,8 @@
    "h": 182,
    "x": 0,
    "y": 0
-  }
+  },
+  "bitmaps": 1
  },
  "furniture_floorlamp/659": {
   "w": 76,
@@ -2941,7 +2988,8 @@
    "h": 307,
    "x": -21,
    "y": -125
-  }
+  },
+  "bitmaps": 1
  },
  "furniture_floorlamp/91": {
   "w": 59,
@@ -2978,6 +3026,7 @@
   "sha": "962284eaabbc7f79",
   "foot": -27,
   "cx": 0,
+  "bitmaps": 1,
   "top": 5
  },
  "furniture_loveseat/28": {
@@ -2986,6 +3035,7 @@
   "sha": "dd426cf06530ce2b",
   "foot": -23,
   "cx": 0,
+  "bitmaps": 1,
   "top": 1
  },
  "furniture_loveseat/360": {
@@ -3127,7 +3177,8 @@
   "h": 460,
   "sha": "2b9d69254c22fd51",
   "foot": -25,
-  "cx": 1
+  "cx": 1,
+  "bitmaps": 1
  },
  "furniture_roomdeco/312": {
   "w": 486,
@@ -3141,14 +3192,16 @@
   "h": 126,
   "sha": "76df2481e01580b4",
   "foot": -21,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_roomdeco/330": {
   "w": 87,
   "h": 93,
   "sha": "aebb6b5a60fb4639",
   "foot": -32,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_roomdeco/331": {
   "w": 76,
@@ -3211,14 +3264,16 @@
   "h": 74,
   "sha": "3bd31ef9500c2cbf",
   "foot": -17,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_roomdeco/574": {
   "w": 69,
   "h": 74,
   "sha": "347cb02475158385",
   "foot": -17,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_roomdeco/575": {
   "w": 69,
@@ -3232,7 +3287,8 @@
   "h": 367,
   "sha": "bd167a702642c0d2",
   "foot": -34,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_roomdeco/623": {
   "w": 63,
@@ -3407,7 +3463,8 @@
   "h": 56,
   "sha": "6ab5dddaef96ef08",
   "foot": -26,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_rug/245": {
   "w": 427,
@@ -3449,14 +3506,16 @@
   "h": 60,
   "sha": "fa56d27ac889d788",
   "foot": -29,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_rug/418": {
   "w": 326,
   "h": 67,
   "sha": "86e6250d506ab5c8",
   "foot": -28,
-  "cx": -5
+  "cx": -5,
+  "bitmaps": 1
  },
  "furniture_rug/451": {
   "w": 312,
@@ -3603,6 +3662,7 @@
   "sha": "c4a733ef8dfb5b88",
   "foot": 28,
   "cx": 2,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_shelf/614": {
@@ -3611,6 +3671,7 @@
   "sha": "56c1d4d786f29c02",
   "foot": 26,
   "cx": 2,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_shelf/642": {
@@ -3771,6 +3832,7 @@
   "sha": "46f16eebd5fdb78a",
   "foot": -25,
   "cx": -3,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_sidetable/415": {
@@ -3819,6 +3881,7 @@
   "sha": "7bfdb43d75797755",
   "foot": -21,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_sidetable/501": {
@@ -3875,6 +3938,7 @@
   "sha": "fccd3325a0273856",
   "foot": -24,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_sidetable/538": {
@@ -3955,6 +4019,7 @@
   "sha": "21d03d7f610ae3a7",
   "foot": -25,
   "cx": 0,
+  "bitmaps": 1,
   "top": 12
  },
  "furniture_sofa/16": {
@@ -4027,6 +4092,7 @@
   "sha": "563b78072b40c175",
   "foot": -25,
   "cx": 0,
+  "bitmaps": 1,
   "top": 12
  },
  "furniture_sofa/405": {
@@ -4035,6 +4101,7 @@
   "sha": "6533315308435214",
   "foot": -25,
   "cx": 0,
+  "bitmaps": 1,
   "top": 12
  },
  "furniture_sofa/406": {
@@ -4042,7 +4109,8 @@
   "h": 217,
   "sha": "764f2b4002c153cd",
   "foot": -27,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_sofa/485": {
   "w": 239,
@@ -4137,6 +4205,7 @@
   "sha": "9fae1475893ecf96",
   "foot": -23,
   "cx": -2,
+  "bitmaps": 1,
   "top": 1
  },
  "furniture_stool/419": {
@@ -4225,6 +4294,7 @@
   "sha": "5a4c455b0551df0c",
   "foot": -25,
   "cx": 1,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_table/363": {
@@ -4281,6 +4351,7 @@
   "sha": "eb69c1b7fe7a016e",
   "foot": -20,
   "cx": 1,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_table/616": {
@@ -4289,6 +4360,7 @@
   "sha": "f69c23d424d917c4",
   "foot": -20,
   "cx": 0,
+  "bitmaps": 1,
   "top": 0
  },
  "furniture_table/62": {
@@ -4313,6 +4385,7 @@
   "sha": "d4dea0bee6549af5",
   "foot": -23,
   "cx": 0,
+  "bitmaps": 1,
   "top": 3
  },
  "furniture_table/680": {
@@ -4364,7 +4437,8 @@
   "h": 83,
   "sha": "3ca5d5e010aec6d0",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_tabledeco/139": {
   "w": 66,
@@ -4434,21 +4508,24 @@
   "h": 58,
   "sha": "4f75dde2c48997fa",
   "foot": -6,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_tabledeco/343": {
   "w": 60,
   "h": 50,
   "sha": "796a0c4520cd5098",
   "foot": -3,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_tabledeco/346": {
   "w": 46,
   "h": 54,
   "sha": "0cae8676376d95f6",
   "foot": -3,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_tabledeco/356": {
   "w": 64,
@@ -4462,7 +4539,8 @@
   "h": 98,
   "sha": "2510e6ab799843f0",
   "foot": -4,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_tabledeco/373": {
   "w": 81,
@@ -4511,7 +4589,8 @@
   "h": 56,
   "sha": "e5e3d37b4db21c41",
   "foot": -6,
-  "cx": 1
+  "cx": 1,
+  "bitmaps": 1
  },
  "furniture_tabledeco/599": {
   "w": 85,
@@ -4539,7 +4618,8 @@
   "h": 51,
   "sha": "835dd47f0b4fc080",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_tabledeco/632": {
   "w": 33,
@@ -4602,7 +4682,8 @@
   "h": 75,
   "sha": "6fa2573a0e9019bc",
   "foot": -5,
-  "cx": -1
+  "cx": -1,
+  "bitmaps": 1
  },
  "furniture_tablelamp/432": {
   "w": 75,
@@ -4670,7 +4751,8 @@
   "h": 246,
   "sha": "5553adc90800dd16",
   "foot": 0,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_walldeco/136": {
   "w": 84,
@@ -4691,7 +4773,8 @@
   "h": 136,
   "sha": "859ba6b7561f723b",
   "foot": 2,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_walldeco/164": {
   "w": 131,
@@ -4705,7 +4788,8 @@
   "h": 132,
   "sha": "886918d307f96003",
   "foot": 2,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_walldeco/180": {
   "w": 164,
@@ -4719,7 +4803,8 @@
   "h": 89,
   "sha": "443869b4a1085efd",
   "foot": 17,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_walldeco/182": {
   "w": 100,
@@ -4733,7 +4818,8 @@
   "h": 125,
   "sha": "ca8b0f3c01cd9f53",
   "foot": 18,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_walldeco/184": {
   "w": 110,
@@ -4747,7 +4833,8 @@
   "h": 86,
   "sha": "10f4306aa010deba",
   "foot": 18,
-  "cx": -2
+  "cx": -2,
+  "bitmaps": 1
  },
  "furniture_walldeco/191": {
   "w": 150,
@@ -4789,7 +4876,8 @@
   "h": 88,
   "sha": "15b4f6f47a13ae8f",
   "foot": 1,
-  "cx": 0
+  "cx": 0,
+  "bitmaps": 1
  },
  "furniture_walldeco/296": {
   "w": 104,
@@ -4803,7 +4891,8 @@
   "h": 100,
   "sha": "a69148f903f9d06f",
   "foot": 6,
-  "cx": -1
+  "cx": -1,
+  "bitmaps": 1
  },
  "furniture_walldeco/339": {
   "w": 24,
