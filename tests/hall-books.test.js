@@ -27,12 +27,12 @@ import { COPY_TAG_JSON_MAX, COPY_TAG_RULES, cleanCopyTagOf } from '../public/js/
 import { arrivedCopyTag, bindToolInventory, copyTags, createToolConditionState, leavingCopyTag, setCopyTag } from '../public/js/tools.js?v=ddaa9618';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';
 import { wholeStack } from '../public/js/whole-stack.js?v=e5533b3b';
-import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=2e12d49a';
-import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=a1473c58';
-import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=cc8e6547';
-import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=9708d19b';
-import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=d5e2c26a';
-import { FEATURES } from '../public/js/features/index.js?v=9e5afbcd';
+import { BOOKCASE_ART, CHARTER_ART, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, charterDate, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../public/js/group-hall-books.js?v=dc876b2d';
+import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=d02945e3';
+import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=f53010fb';
+import { carriedNoteList, giveCarriedNote, streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=838d66cf';
+import { demoAccount, hallBooksFeature as feature, packBooks } from '../public/js/features/hall-books-feature.js?v=37e6aecb';
+import { FEATURES } from '../public/js/features/index.js?v=c819b423';
 import { FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -325,7 +325,7 @@ describe('the Bookcase and the charter wall on a hall\'s street (js/group-hall-b
   });
 
   it('each stands on its street\'s floor, nearly level, clear of the hut, its ladder and the signpost', () => {
-    const layouts = { 692: HALL_LAYOUT, 697: DOON_LAYOUT };
+    const layouts = { 692: HALL_LAYOUT, 697: DOON_LAYOUT, ...Object.fromEntries(Object.entries(HALL_STREET_JOBS).filter(([, r]) => r.compose).map(([j, r]) => [j, r.layout])) };
     for (const [job, place] of Object.entries(HALL_BOOK_PLACES)) {
       const s = street(HALL_STREET_JOBS[job].tsid);
       const L = layouts[job];

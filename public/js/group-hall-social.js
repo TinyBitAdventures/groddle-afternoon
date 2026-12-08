@@ -31,8 +31,8 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=a1473c58';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=cc8e6547';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=d02945e3';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=f53010fb';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
