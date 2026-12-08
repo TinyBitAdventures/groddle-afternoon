@@ -46,19 +46,19 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=1b110ef9';
-import { copyNote } from '../copy-picks.js?v=50d0ddc8';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=e6e7c04c';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=3ce93e4e';
+import { copyNote } from '../copy-picks.js?v=fddb0668';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=6f82f4d6';
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { bagToGo, ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
-import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=3e609609';
+import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=7454fe23';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=475b23a5';
-import { homesFeature } from './homes-feature.js?v=163e03e2';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=72887498';
+import { homesFeature } from './homes-feature.js?v=5e791b88';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -122,7 +122,7 @@ import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js
 import { anchorBottomCentre } from '../sprite-feet.js?v=80cd8119';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
-import { GIFT_WRAPPED } from '../gifts.js?v=0a0f1588';
+import { GIFT_WRAPPED } from '../gifts.js?v=11a2d923';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -165,13 +165,14 @@ function iconOf(cls) {
 const stackmax = (cls) => stackMaxOf(cls, ITEM_CATALOG);
 
 /**
- * What the remake knows of a class for canContain. #1073: a wrapped Gift Box stays out (ours: Glitch's
- * cabinet took one, canContain 437-444): what is inside lives with the box (features/gifts-feature.js),
- * and a slot keeps a class and a count, so the box would come back empty.
+ * What the remake knows of a class for canContain. #1094: a wrapped Gift Box goes in whole, as Glitch's
+ * cabinet took it (canContain 437-444): its copy carries the box's id into the slot (js/tools.js tags) and
+ * what is inside stays the box's (features/gifts-feature.js). A display box refuses it (home-decor.js
+ * displayRefusal: a bag).
  */
 function metaOf(cls) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop') || cls === GIFT_WRAPPED, noBag: NO_BAG_CLASSES.has(cls) };
+  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop'), noBag: NO_BAG_CLASSES.has(cls) };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
 /**
@@ -625,6 +626,8 @@ function cabinetTitle(row) {
 function accepts(cls) {
   const refused = cabinetRefusal(cls, metaOf(cls));
   if (refused) return refused.msg;
+  // #1094: what is inside a wrapped Gift Box is its owner's save's, not the site's counts.
+  if (win?.owner && cls === GIFT_WRAPPED) return T.ownerBags;
   if (win?.owner && isTool(cls)) return T.ownerTools;
   return null;
 }
@@ -878,6 +881,11 @@ function cabinetTakeToPack(engine, slot, n) {
   if (Number.isFinite(room)) k = Math.min(k, room);
   if (k <= 0) {
     win.handle.note(T.noRoom, true);
+    return 0;
+  }
+  // #1094: a wrapped Gift Box comes out only to its owner (what is inside is their save's, by the box's id).
+  if (win.owner && s.classTsid === GIFT_WRAPPED) {
+    win.handle.note(T.ownerBags, true);
     return 0;
   }
   if (win.owner) {

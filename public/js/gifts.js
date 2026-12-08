@@ -31,7 +31,7 @@
  * each box as one bag_gift_box and what is inside (LedgerMath::holdings).
  */
 
-import { cleanCopyTag } from './tools.js?v=ddaa9618';
+import { cleanCopyTag } from './tools.js?v=8e4a8635';
 import { noteArrivedWords } from './copy-tags.js?v=93c2fa98';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
 import { keepsakeReason } from './keepsakes.js?v=22d0039b';
@@ -326,8 +326,26 @@ export function boxStack(box) {
     ...(it.r != null ? { points: [it.r] } : {}),
     ...(it.t != null ? { tags: [it.t] } : {}),
   }));
-  const gift = { id: clean.id, at: clean.at, ...(clean.from ? { from: clean.from } : {}) };
-  return { classTsid: GIFT_WRAPPED, count: 1, ...(contents.length ? { contents } : {}), tags: [{ gift }] };
+  return { classTsid: GIFT_WRAPPED, count: 1, ...(contents.length ? { contents } : {}), tags: [giftTag(clean)] };
+}
+
+/**
+ * #1094: the words a wrapped box's copy keeps wherever it lies (js/tools.js tags, kind 'gift'): its id,
+ * when it was wrapped and who gave it, as boxStack's own. What is inside belongs to that id (the gifts
+ * slice, features/gifts-feature.js), not to how many wrapped boxes the pack holds, so any move that
+ * keeps a copy's words (a cabinet, a bag, a Moving Box) keeps the box's contents too.
+ */
+export function giftTag(box) {
+  const id = String(box?.id || '');
+  if (!REF_RE.test(id)) return null;
+  const from = cleanFrom(box?.from);
+  return { gift: { id, at: n0(box?.at), ...(from ? { from } : {}) } };
+}
+
+/** #1094: the box id a wrapped copy's words name, or ''. */
+export function giftTagId(tag) {
+  const id = tag?.gift?.id;
+  return typeof id === 'string' && REF_RE.test(id) ? id : '';
 }
 
 /**

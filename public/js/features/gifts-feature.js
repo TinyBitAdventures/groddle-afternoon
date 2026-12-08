@@ -19,10 +19,15 @@
  *   connect asks the site for gives it has not applied (a missed answer).
  * - A Wrappable Gift Box in the pack: Wrap (up to three stacks go inside),
  *   Recycle (four Sheets of Paper). A wrapped Gift Box: Unwrap, or give it.
- *   The wrapped boxes and what is inside live in this feature's slice; the
- *   pack holds one bag_gift_box_wrapped per box. #1073: Drop sets one down
- *   whole, what is inside and who gave it with it, the player's own as a bag
- *   with things in it is (packWholeOut / packWholeIn, game.js dropWholeStack).
+ *   What is inside a wrapped box lives in this feature's slice under the box's
+ *   id, and each bag_gift_box_wrapped copy in the pack carries that id (#1094,
+ *   js/gifts.js giftTag on js/tools.js tags), so a box is its own wherever it
+ *   goes in the player's keeping: a cabinet or a bag keeps the id and the slice
+ *   keeps what is inside; #1073: Drop sets one down whole, what is inside and
+ *   who gave it with it, the player's own as a bag with things in it is
+ *   (packWholeOut / packWholeIn, game.js dropWholeStack). Nothing ever trims the
+ *   slice to the pack's count (#1094: that threw away the newest box's
+ *   contents when a box left by a path that did not tell the slice).
  * - Counts: items_given:<class> for the giver ({ to, toLevel, count }: the
  *   QUESTS lane's kindly_randomness and hand-out quests read it), and
  *   items_received:<class> for the receiver (takeable.js 278-281).
@@ -37,15 +42,15 @@
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, listPackSlots, removeItem } from '../inventory.js?v=a765eb41';
-import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, leavingCopyTag, leavingToolWear, receiveToolCopy, takeToolCopy } from '../tools.js?v=ddaa9618';
+import { TOOL_CONDITION_CATALOG, copyTag, copyTagKind, copyTags, leavingCopyTag, leavingToolWear, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=50d0ddc8';
+import { copyPicks, copyWire, markLeaving, packPicks, takeCopies } from '../copy-picks.js?v=fddb0668';
 import { unitRankAt } from '../pack-slots.js?v=be7cf866';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { createItemPicker } from '../ui/item-picker.js?v=f2c2dbc4';
 import { countStart } from '../ui/count-chooser.js?v=de434291';
 // The same key as features/index.js: one module instance holds the carried notes.
-import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=0012e185';
+import { carriedNoteList, giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=f7dde72c';
 import { noteDropWire } from '../ground-notes.js?v=06318239';
 import {
   BOX_KEEP,
@@ -60,6 +65,8 @@ import {
   findBox,
   formatStack,
   giftEffects,
+  giftTag,
+  giftTagId,
   giveReason,
   normalizeGift,
   normalizeGiftsSlice,
@@ -70,10 +77,10 @@ import {
   unwrapPack,
   withGiftBox,
   wrapBox,
-} from '../gifts.js?v=0a0f1588';
+} from '../gifts.js?v=11a2d923';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { draggedHere, draggedStack } from '../drag-stack.js?v=3e609609';
+import { draggedHere, draggedStack } from '../drag-stack.js?v=7454fe23';
 
 export const GIFTS_FEATURE_ID = 'gifts';
 export const GIFT_VERB = 'gift_give';
@@ -82,6 +89,118 @@ const SYNC_EVERY_MS = 60000;
 
 let slice = normalizeGiftsSlice(null);
 let multiplayer = false;
+/** The gifts session (multiplayer with a page): a box under a give in flight stays put. */
+let session = null;
+
+// —— #1094: each wrapped box is its own, by its id ——
+
+/**
+ * Every box id named by a wrapped box kept outside the pack: the home's cabinets and display boxes (and
+ * the bags in them), packed Moving Boxes (features' storedStacksOf), and the player's own floors
+ * (engine.droppedItems). A box whose stack names it there is not the pack's to take.
+ */
+function storedBoxIds(engine) {
+  const ids = new Set();
+  const walk = (rows, depth = 0) => {
+    for (const r of Array.isArray(rows) ? rows : []) {
+      if (!r || typeof r !== 'object') continue;
+      if ((r.classTsid ?? r.cls) === GIFT_WRAPPED && Array.isArray(r.tags)) {
+        for (const t of r.tags) {
+          const id = giftTagId(t);
+          if (id) ids.add(id);
+        }
+      }
+      if (depth < 3 && Array.isArray(r.contents)) walk(r.contents, depth + 1);
+    }
+  };
+  walk(engine?.collect?.('storedStacksOf', GIFT_WRAPPED, engine));
+  for (const rows of Object.values(engine?.droppedItems?.streets || {})) walk(rows);
+  return ids;
+}
+
+/** The pack's wrapped copies' words in pack order, or null without per-copy state (an engine with no toolState). */
+function packTags(engine) {
+  if (!engine?.toolState) return null;
+  return countItem(engine.inv || {}, GIFT_WRAPPED) > 0 ? copyTags(engine.toolState, GIFT_WRAPPED) : [];
+}
+
+/**
+ * The box each wrapped copy in the pack is, in pack order (null for a copy with none: a box lost before).
+ * A copy that names no box the slice holds (a save from before #1094, a path that moved only the count)
+ * takes the first box no copy names and no stack kept elsewhere names, in the slice's order, so an older
+ * save's list maps to its boxes in pack order. It never drops a box: a box that is nowhere in the pack
+ * stays in the slice (it may lie in a cabinet). Without per-copy state, the first boxes, one per copy.
+ */
+function bindPack(engine) {
+  const n = countItem(engine?.inv || {}, GIFT_WRAPPED);
+  const tags = packTags(engine);
+  if (!tags) return Array.from({ length: n }, (_, i) => slice.boxes[i] || null);
+  const byId = new Map(slice.boxes.map((b) => [b.id, b]));
+  const held = tags.map(() => null);
+  const claimed = new Set();
+  const loose = [];
+  tags.forEach((t, i) => {
+    const id = giftTagId(t);
+    if (id && byId.has(id) && !claimed.has(id)) {
+      claimed.add(id);
+      held[i] = byId.get(id);
+    } else loose.push(i);
+  });
+  if (!loose.length) return held;
+  let spare = [];
+  if (slice.boxes.length > claimed.size) {
+    const elsewhere = storedBoxIds(engine);
+    spare = slice.boxes.filter((b) => !claimed.has(b.id) && !elsewhere.has(b.id));
+  }
+  for (const i of loose) {
+    const b = spare.shift() || null;
+    held[i] = b;
+    const t = b ? giftTag(b) : null;
+    if (JSON.stringify(tags[i] ?? null) !== JSON.stringify(t)) setCopyTag(engine.toolState, GIFT_WRAPPED, i, t);
+  }
+  return held;
+}
+
+/** The boxes in the pack, in pack order. */
+function heldBoxes(engine) {
+  return bindPack(engine).filter(Boolean);
+}
+
+/** The slice index of the box a give or a Butler answer names: by its id, else a box in the pack with the same contents. */
+function findHeld(engine, ref, items) {
+  if (ref) {
+    const i = slice.boxes.findIndex((b) => b.id === ref);
+    if (i >= 0) return i;
+  }
+  const held = heldBoxes(engine);
+  const j = findBox(held, '', items);
+  return j >= 0 ? slice.boxes.indexOf(held[j]) : -1;
+}
+
+/** One wrapped copy out of the pack: the one that is box `id` (its words go with it), else the last. */
+function takeBoxCopy(engine, id) {
+  if (countItem(engine.inv, GIFT_WRAPPED) < 1) return false;
+  const tags = packTags(engine);
+  if (tags) {
+    bindPack(engine);
+    const i = copyTags(engine.toolState, GIFT_WRAPPED).findIndex((t) => giftTagId(t) === id);
+    if (i >= 0) takeToolCopy(engine.toolState, GIFT_WRAPPED, { copy: i });
+  }
+  removeItem(engine.inv, GIFT_WRAPPED, 1);
+  return true;
+}
+
+/** One wrapped copy into the pack, naming `box` (null: a box with nothing known inside). */
+function addBoxCopy(engine, box) {
+  addItem(engine.inv, GIFT_WRAPPED, 1);
+  if (engine.toolState) setCopyTag(engine.toolState, GIFT_WRAPPED, countItem(engine.inv, GIFT_WRAPPED) - 1, box ? giftTag(box) : null);
+}
+
+/** Take a box out of the slice (by identity). */
+function dropFromSlice(box) {
+  const i = slice.boxes.indexOf(box);
+  if (i >= 0) slice.boxes.splice(i, 1);
+}
 
 const STYLE = `
 .gift-win { position: fixed; z-index: calc(var(--z-dialog) + 5); left: 50%; top: calc(10vh + var(--safe-t, 0px)); transform: translateX(-50%); width: min(520px, calc(100vw - 32px)); max-height: calc(82vh - var(--safe-t, 0px)); overflow-y: auto; box-sizing: border-box;
@@ -239,7 +358,7 @@ function createSession(engine, client) {
   function publish() {
     engine.setData?.('giftState', wrap ? 'wrap' : give ? 'open' : sending.size ? 'sending' : 'none');
     engine.setData?.('giftLast', lastLine);
-    engine.setData?.('giftBoxes', JSON.stringify(slice.boxes.map((b) => b.items.map((it) => `${it.c}:${it.n}`).join(','))));
+    engine.setData?.('giftBoxes', JSON.stringify(heldBoxes(engine).map((b) => b.items.map((it) => `${it.c}:${it.n}`).join(','))));
   }
 
   function say(text, kind = '') {
@@ -289,7 +408,7 @@ function createSession(engine, client) {
       const fromScript = mine && copyTagKind(c) === 'script' ? scriptFromTag(copyTag(engine.toolState, c, rank)) : null;
       out.push({ kind: 'stack', c, n: 1, max: Math.min(have, stackMax(c, table), own), label: itemLabel(c, mine && own === 1 ? 1 : have), ...(mine ? { note: mine.note, title: fromScript ? scriptLabel(fromScript) : '' } : {}), have: fromScript ? 1 : have, reason });
     }
-    slice.boxes.forEach((b) => {
+    heldBoxes(engine).forEach((b) => {
       if (busyBoxes.has(b.id)) return;
       out.push({ kind: 'box', c: GIFT_WRAPPED, n: 1, boxId: b.id, label: b.from ? `Gift Box from ${b.from.name}` : 'Gift Box', reason: '' });
     });
@@ -492,6 +611,8 @@ function createSession(engine, client) {
     const inv = engine.inv;
     const blankNote = gift.side === 'gave' && gift.item?.c === GIFT_NOTE && !gift.note;
     for (const [c, d] of Object.entries(fx.pack)) {
+      // #1094: a wrapped box comes and goes as its own copy, with its id (below).
+      if (c === GIFT_WRAPPED && (fx.addBox || fx.removeBox)) continue;
       // The tool given from its own slot is the one that leaves (its copy moves last first).
       if (d < 0 && tool?.c === c && engine.toolState && tool.pick) takeCopies(engine.toolState, c, tool.pick, -d);
       else if (d < 0 && tool?.c === c && engine.toolState && tool.copy < countItem(inv, c)) takeToolCopy(engine.toolState, c, { copy: tool.copy });
@@ -521,10 +642,16 @@ function createSession(engine, client) {
     }
     if (fx.addNote) giveCarriedNote(engine, fx.addNote);
     if (fx.removeBox) {
-      const i = findBox(slice.boxes, fx.removeBox.ref, fx.removeBox.items);
-      if (i >= 0) slice.boxes.splice(i, 1);
+      const i = findHeld(engine, fx.removeBox.ref, fx.removeBox.items);
+      if (i >= 0) {
+        takeBoxCopy(engine, slice.boxes[i].id);
+        slice.boxes.splice(i, 1);
+      } else if (countItem(inv, GIFT_WRAPPED) > 0) removeItem(inv, GIFT_WRAPPED, 1);
     }
-    if (fx.addBox) slice.boxes.push(fx.addBox);
+    if (fx.addBox) {
+      slice.boxes.push(fx.addBox);
+      addBoxCopy(engine, fx.addBox);
+    }
     for (const row of fx.counters) engine.achievement?.(row.counter, row.amount, row.detail);
     lastLine = fx.line;
     engine.pushActivity?.(fx.line);
@@ -677,6 +804,8 @@ function createSession(engine, client) {
     const out = wrapBox(slice, picks, (c) => countItem(engine.inv, c), table, (c) => ITEM_CATALOG[c]?.tags || []);
     if (!out.ok) return say(out.error, 'error');
     for (const [c, d] of Object.entries(out.pack)) {
+      // #1094: the wrapped box comes in as its own copy, with its id (below).
+      if (c === GIFT_WRAPPED) continue;
       if (d > 0) addItem(engine.inv, c, d);
       else {
         // The chosen copies move last first, so they are the ones the count going down takes.
@@ -687,6 +816,7 @@ function createSession(engine, client) {
     }
     slice.boxes.push(out.box);
     slice.next = out.next;
+    addBoxCopy(engine, out.box);
     lastLine = GIFT_TEXT.wrapped;
     engine.pushActivity?.(GIFT_TEXT.wrapped);
     engine.toast?.(GIFT_TEXT.wrapped, 3200);
@@ -696,10 +826,17 @@ function createSession(engine, client) {
   }
 
   function unwrapOne() {
-    const box = slice.boxes[0];
+    // #1094: the box whose menu is open (bags-feature packFocused), else the first one with something in it.
+    const held = bindPack(engine);
+    const at = engine.query?.('packFocused', GIFT_WRAPPED, engine);
+    const layout = at ? engine.query?.('packLayout', engine) : null;
+    const rank = layout ? unitRankAt(layout, GIFT_WRAPPED, at.container, at.index) : -1;
+    const box = (rank >= 0 && held[rank]) || held.find(Boolean);
     if (!box || countItem(engine.inv, GIFT_WRAPPED) < 1) return false;
-    slice.boxes.shift();
+    takeBoxCopy(engine, box.id);
+    dropFromSlice(box);
     for (const [c, d] of Object.entries(unwrapPack(box))) {
+      if (c === GIFT_WRAPPED) continue;
       if (d > 0) addItem(engine.inv, c, d);
       else removeItem(engine.inv, c, Math.min(countItem(engine.inv, c), -d));
     }
@@ -871,7 +1008,7 @@ function createSession(engine, client) {
     others,
     givables,
     tick(now) {
-      // The pack can change under an open window; the slice keeps no more boxes than the pack shows.
+      // The pack can change under an open window.
       if (give || wrap) {
         const key = JSON.stringify(engine.inv);
         if (key !== this._packKey) {
@@ -879,14 +1016,22 @@ function createSession(engine, client) {
           render();
         }
       }
-      const wrapped = countItem(engine.inv, GIFT_WRAPPED);
-      if (slice.boxes.length > wrapped && !sending.size) slice.boxes.length = wrapped;
+      // #1094: never trims the slice (a box out of the pack may lie in a cabinet or on the floor, its
+      // contents still its own); it only names each wrapped copy's box, when the pack's copies change.
+      const packKey = () => {
+        const tags = packTags(engine);
+        return `${countItem(engine.inv, GIFT_WRAPPED)}|${slice.boxes.length}|${tags ? JSON.stringify(tags) : ''}`;
+      };
+      if (packKey() !== this._bindKey || now - (this._bindAt || 0) > 2000) {
+        bindPack(engine);
+        this._bindKey = packKey();
+        this._bindAt = now;
+      }
       if (now - syncedAt > SYNC_EVERY_MS && client.state === 'online') sync();
     },
   };
 }
 
-let session = null;
 let guard = false;
 
 function ensure(engine) {
@@ -955,7 +1100,7 @@ export const giftsFeature = {
       out.push({ id: 'gift_recycle', label: GIFT_TEXT.recycle, enabled: true, reason: '', tooltip: GIFT_TEXT.recycleTip });
     }
     if (c === GIFT_WRAPPED) {
-      const ok = session.boxes.length > 0;
+      const ok = heldBoxes(engine).length > 0;
       out.push({ id: 'gift_unwrap', label: GIFT_TEXT.unwrap, enabled: ok, reason: ok ? '' : 'There is nothing in it.', tooltip: GIFT_TEXT.unwrapTip, primary: true });
     }
     const reason = session.table ? giveReason(c, session.table, ITEM_CATALOG[c]?.tags, engine.questState) : '';
@@ -983,15 +1128,15 @@ export const giftsFeature = {
    */
   giftBoxList(engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer') return null;
-    return slice.boxes.map((b) => ({ id: b.id, items: b.items.map((it) => ({ ...it })), from: b.from ? { ...b.from } : null }));
+    return heldBoxes(engine).map((b) => ({ id: b.id, items: b.items.map((it) => ({ ...it })), from: b.from ? { ...b.from } : null }));
   },
 
   giftBoxOut(ref, items, engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer') return null;
-    const i = findBox(slice.boxes, ref, items);
+    const i = findHeld(engine, ref, items);
     if (i < 0) return false;
+    takeBoxCopy(engine, slice.boxes[i].id);
     slice.boxes.splice(i, 1);
-    if (countItem(engine.inv, GIFT_WRAPPED) > 0) removeItem(engine.inv, GIFT_WRAPPED, 1);
     engine.refreshPack?.();
     return true;
   },
@@ -1001,17 +1146,20 @@ export const giftsFeature = {
     const clean = normalizeGiftsSlice({ boxes: [box] }).boxes[0];
     if (!clean || !clean.items.length) return false;
     ensureGiftItems();
+    if (slice.boxes.some((b) => b.id === clean.id)) clean.id = `w${slice.next++}`;
     slice.boxes.push(clean);
     if (slice.boxes.length > BOX_KEEP) slice.boxes.splice(0, slice.boxes.length - BOX_KEEP);
-    addItem(engine.inv, GIFT_WRAPPED, 1);
+    addBoxCopy(engine, clean);
     engine.refreshPack?.();
     return true;
   },
 
-  /** #1073: while every box the slice holds is being given (the answer takes it), none can go down. */
-  packDropBlockReason(classTsid) {
-    if (!multiplayer || classTsid !== GIFT_WRAPPED || !session || !slice.boxes.length) return null;
-    return slice.boxes.some((b) => !session.boxSending(b.id)) ? null : GIFT_TEXT.giving;
+  /** #1073: while every box in the pack is being given (the answer takes it), none can go down. */
+  packDropBlockReason(classTsid, engine) {
+    if (!multiplayer || classTsid !== GIFT_WRAPPED || !session) return null;
+    const held = engine?.inv ? heldBoxes(engine) : slice.boxes;
+    if (!held.length) return null;
+    return held.some((b) => !session.boxSending(b.id)) ? null : GIFT_TEXT.giving;
   },
 
   /** #1073: game.js: a wrapped Gift Box goes down and comes up whole (packWholeOut, packWholeIn). */
@@ -1023,20 +1171,29 @@ export const giftsFeature = {
    * #1073: game.js dropWholeStack, any way a wrapped Gift Box leaves the pack for the ground (Drop, a
    * drag, Decoration Mode): it goes down whole with what is inside and who gave it (gifts.js boxStack),
    * as takeable_drop moved the box with its hiddenItems (bag_gift_box_wrapped.js verbs.drop 174-193).
-   * The pack's box and the slice's leave together (the newest box not being given), so the tick never
-   * trims one. A wrapped box whose box was lost before goes down as just itself. Null: not a wrapped
-   * box here (solo, another class, none in the pack).
+   * The pack's copy and the slice's box leave together (#1094: the last copy in the pack not being
+   * given, and the box its id names). A wrapped box whose box was lost before goes down as just itself.
+   * Null: not a wrapped box here (solo, another class, none in the pack, every one being given).
    */
   packWholeOut(classTsid, engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer' || classTsid !== GIFT_WRAPPED || countItem(engine.inv, GIFT_WRAPPED) < 1) return null;
-    let i = slice.boxes.length - 1;
-    while (i >= 0 && session?.boxSending(slice.boxes[i].id)) i -= 1;
-    const stack = i >= 0 ? boxStack(slice.boxes[i]) : null;
-    if (i >= 0 && !stack) return null;
-    if (i >= 0) slice.boxes.splice(i, 1);
+    const copies = bindPack(engine);
+    let i = copies.length - 1;
+    while (i >= 0 && copies[i] && session?.boxSending(copies[i].id)) i -= 1;
+    if (i < 0) return null;
+    const box = copies[i];
+    if (box) {
+      const stack = boxStack(box);
+      if (!stack) return null;
+      takeBoxCopy(engine, box.id);
+      dropFromSlice(box);
+      engine.refreshPack?.();
+      return stack;
+    }
+    if (engine.toolState) takeToolCopy(engine.toolState, GIFT_WRAPPED, { copy: i });
     removeItem(engine.inv, GIFT_WRAPPED, 1);
     engine.refreshPack?.();
-    return stack || { classTsid: GIFT_WRAPPED, count: 1 };
+    return { classTsid: GIFT_WRAPPED, count: 1 };
   },
 
   /**
@@ -1047,13 +1204,19 @@ export const giftsFeature = {
    */
   packWholeIn(stack, engine) {
     if (!multiplayer || engine?.mode !== 'multiplayer' || stack?.classTsid !== GIFT_WRAPPED || Number(stack.count) !== 1) return null;
-    const box = stackBox(stack);
-    if (box) {
-      // Never two boxes with one id (the give and Butler answers find a box by it).
-      if (slice.boxes.some((b) => b.id === box.id)) box.id = `w${slice.next++}`;
-      slice.boxes.push(box);
+    const id = giftTagId(stack.tags?.[0]);
+    const inside = Array.isArray(stack.contents) && stack.contents.length > 0;
+    // #1094: a box whose contents stayed in the slice under its id (one from a cabinet or a Moving Box).
+    let box = id && !inside ? slice.boxes.find((b) => b.id === id) || null : null;
+    if (!box && inside) {
+      box = stackBox(stack);
+      if (box) {
+        // Never two boxes with one id (the give and Butler answers find a box by it).
+        if (slice.boxes.some((b) => b.id === box.id)) box.id = `w${slice.next++}`;
+        slice.boxes.push(box);
+      }
     }
-    addItem(engine.inv, GIFT_WRAPPED, 1);
+    addBoxCopy(engine, box);
     engine.refreshPack?.();
     return { ok: true };
   },

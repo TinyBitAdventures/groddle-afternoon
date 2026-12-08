@@ -26,10 +26,10 @@
  */
 
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { INTERIOR } from '../home-decor.js?v=1b110ef9';
+import { INTERIOR } from '../home-decor.js?v=3ce93e4e';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { standOnFeet } from '../sprite-feet.js?v=80cd8119';
-import { homesFeature } from './homes-feature.js?v=163e03e2';
+import { homesFeature } from './homes-feature.js?v=5e791b88';
 import {
   MOVING_BOX,
   MOVING_BOX_CLASS,
@@ -232,6 +232,12 @@ export const movingBoxFeature = {
    */
   movingBoxPack(spec, engine) {
     return packIntoMovingBoxes(engine, { ...spec, where: spec?.where || '' });
+  },
+
+  /** #1094: the packed boxes' stacks of `classTsid` or holding something (features/gifts-feature.js reads the wrapped Gift Boxes' ids). */
+  storedStacksOf(classTsid) {
+    const cls = String(classTsid || '');
+    return boxes.flatMap((b) => (Array.isArray(b?.items) ? b.items : []).filter((it) => it && (it.classTsid === cls || Array.isArray(it.contents))));
   },
 
   save() {
