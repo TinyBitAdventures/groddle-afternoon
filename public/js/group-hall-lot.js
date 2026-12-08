@@ -52,18 +52,26 @@ export const LOT_ART = Object.freeze({
  * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13 D, research/art-briefs/
  * hall-buildings-2026-12-08, CC0 1.0, tools/hall-art2/build.py). Tiny Speck drew the empty lot and the finished
  * hall but nothing between, so a build ran for hours with no sign of it: stakes and materials once work
- * has begun, half walls with the door frame and a scaffold past a third, the walls up with roof logs and a
- * tarp past two thirds. The three share one canvas (w x h at 1x, the @3x file drawn at it), standing on its
- * bottom, which is `lift` px over the plot's front edge, its middle `dx` from the origin (right of the sign,
- * mirrored with the lot). Behind the hall work's switch, as the rest of the hall art.
+ * has begun, half walls with the door frame and a scaffold past a third, the timber frame with bare rafters
+ * and a pennant past two thirds (job 15, hall-forest-frame-stage-2026-12-08: job 13's stone walls under a
+ * tarp read as the finished stone hut). The three share one canvas (w x h at 1x, the @3x file drawn at it),
+ * standing on its bottom, which is `lift` px over the plot's front edge, its middle `dx` from the origin
+ * (right of the sign, mirrored with the lot). `urls` are the Forest's; `art` has each region's own (lotStageUrls:
+ * the Meadow's, job 17 D, hall-meadow-buildings-2026-12-08, in cream plaster and honey timber on the same
+ * canvas). Behind the hall work's switch, as the rest of the hall art.
  */
+const stageUrls = (name) => Object.freeze([1, 2, 3].map((n) => `assets/sprites/made/group-hall/${name}_${n}@3x.webp`));
+const FOREST_STAGE_URLS = stageUrls('hall_build_stage');
 export const LOT_STAGES = Object.freeze({
-  urls: Object.freeze([1, 2, 3].map((n) => `assets/sprites/made/group-hall/hall_build_stage_${n}@3x.webp`)),
+  urls: FOREST_STAGE_URLS,
+  art: Object.freeze({ forest: FOREST_STAGE_URLS, meadow: stageUrls('hall_meadow_stage') }),
   w: 416,
   h: 360,
   dx: 70,
   lift: 45,
 });
+/** PURE: the stage pictures for a lot whose hall has `art` ('forest' or 'meadow'; any other, the Forest's). */
+export const lotStageUrls = (art) => LOT_STAGES.art[art] || LOT_STAGES.urls;
 /** The plot's front edge from the origin (LOT_ART.plot's bottom). */
 export const LOT_PLOT_FRONT = LOT_ART.plot.y + LOT_ART.plot.h;
 
@@ -150,8 +158,9 @@ export const LOT_SIGN_BLOCKERS = Object.freeze({ shrine: 70, vendor: 60, trees: 
  * Community Garden is built, the mansion once the Mining Area is (as js/group-hall-upgrades.js
  * HALL_BUILDINGS puts the clubhouse and the mansion on the hall's street). w x h is the art's placed
  * size (half its 2x PNG), foot how far above its bottom the floor line is, door the door's middle
- * from the art's centre. Each stands at most LOT_BUILDING_W wide, on the lot's middle. No forest
- * art was drawn for these, so a forest lot (Doon Way) shows the same meadow buildings.
+ * from the art's centre. Each stands at most LOT_BUILDING_W wide, on the lot's middle. Every hall lot is
+ * in the Forest or the Meadow, and each region has its own buildings now (js/group-hall-upgrades.js
+ * hallOwnBuildings, jobs 13 and 17), so these stand in only for a lot in neither.
  */
 export const LOT_BUILDINGS = Object.freeze({
   0: Object.freeze({ sprite: 'group_hall_shack_placeholder_bea1', w: 667, h: 350, foot: 26, door: -54, name: 'shack' }),
@@ -171,8 +180,9 @@ export const LOT_NAME_SIGN = Object.freeze({ url: 'assets/sprites/made/group-hal
 
 /**
  * The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }.
- * `own` is a hall's own art for that level instead (a Forest hall's, js/group-hall-upgrades.js
- * FOREST_HALL_BUILDINGS: `src` its file, the rest as LOT_BUILDINGS), else Tiny Speck's placeholders.
+ * `own` is a hall's own art for that level instead (its region's, js/group-hall-upgrades.js
+ * hallOwnBuildings: FOREST_HALL_BUILDINGS or MEADOW_HALL_BUILDINGS, `src` its file, the rest as
+ * LOT_BUILDINGS), else Tiny Speck's placeholders.
  * `k` scales it further (a lot's own scale, LOT_FIT_SCALES).
  */
 export function lotBuilding(level, own = null, k = 1) {

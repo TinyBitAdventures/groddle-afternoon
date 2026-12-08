@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { before, describe, it } from 'node:test';
 import { LOT_BLOCK_GAP, LOT_LEVEL_PX, lotBuilding, lotFit, lotHits, lotLayout, lotPieces, lotRun, runFootAt } from '../public/js/group-hall-lot.js?v=2b09fa25';
 import { LOT_BLOCK_KEYS, LOT_TREE_WIDTHS, lotBlocks } from '../public/js/group-hall-lot-blocks.js?v=6d86d887';
-import { FOREST_HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=19130d8e';
+import { FOREST_HALL_BUILDINGS, MEADOW_HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=19130d8e';
 import { caseLine, sweepHallLots } from '../tools/hall-lot-fit/sweep.mjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -122,10 +122,12 @@ describe('hallfit: the rule', () => {
     assert.equal(runFootAt(run, 1200, 1800), 800);
   });
 
-  it('measures the Forest shack\'s name plank on its art', () => {
-    const { plank, w, h } = FOREST_HALL_BUILDINGS[0];
-    assert.ok(plank && plank.x > 0 && plank.x + plank.w < w && plank.y > 0 && plank.y + plank.h < h);
-    // Over the door: the plank's middle within 10 px of the door's (its `door`, from the art's middle).
-    assert.ok(Math.abs(plank.x + plank.w / 2 - (w / 2 + FOREST_HALL_BUILDINGS[0].door)) <= 10);
+  it('measures the Forest and Meadow shacks\' name plank on their art', () => {
+    for (const shack of [FOREST_HALL_BUILDINGS[0], MEADOW_HALL_BUILDINGS[0]]) {
+      const { plank, w, h } = shack;
+      assert.ok(plank && plank.x > 0 && plank.x + plank.w < w && plank.y > 0 && plank.y + plank.h < h, shack.art);
+      // Over the door: the plank's middle within 10 px of the door's (its `door`, from the art's middle).
+      assert.ok(Math.abs(plank.x + plank.w / 2 - (w / 2 + shack.door)) <= 10, shack.art);
+    }
   });
 });

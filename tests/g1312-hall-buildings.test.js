@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallStreetAt, isForestHall } from '../public/js/group-hall-upgrades.js?v=19130d8e';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallStreetAt, isForestHall, MEADOW_HALL_BUILDINGS, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=19130d8e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0db57266';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=4f04303f';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=9e08f4fd';
@@ -50,9 +50,9 @@ describe("the hall building at each level", () => {
       const s = structuredClone(s0);
       for (const level of [1, 2]) {
         hallStreetAt(s, level);
-        // A Forest hall's own building (job 13, lane hallart), its door on the entry spot; the Meadow's Tiny Speck's.
+        // The region's own building (the Forest's job 13, lane hallart; the Meadow's job 17, lane hallart2), its door on the entry spot.
         const b = hallBuildingFor(level, job);
-        assert.equal(b, isForestHall(job) ? FOREST_HALL_BUILDINGS[level] : HALL_BUILDINGS[level]);
+        assert.equal(b, isForestHall(job) ? FOREST_HALL_BUILDINGS[level] : isMeadowHall(job) ? MEADOW_HALL_BUILDINGS[level] : HALL_BUILDINGS[level]);
         const mg = s.layers.find((l) => l.name === 'middleground');
         assert.equal(mg.decos.some((d) => d.id === 'deco_group_hall_hut' || String(d.id || '').startsWith('deco_group_hall_ladder_')), false, 'the hut and its ladder go');
         assert.equal(s.platforms.some((p) => p.id === 'plat_group_hall_roof'), false, 'and its roof');
@@ -81,8 +81,9 @@ describe("the hall building at each level", () => {
       return s;
     };
     assert.equal(at(0).doors[0].sprite, 'door_asset_community_machine_room_ext');
-    assert.equal(at(1).doors[0].sprite, HALL_BUILDINGS[1].sprite);
-    assert.equal(at(2).doors[0].sprite, HALL_BUILDINGS[2].sprite);
+    // Archimedes Acres is a Meadow hall: the Meadow's own clubhouse and mansion (job 17).
+    assert.equal(at(1).doors[0].src, MEADOW_HALL_BUILDINGS[1].src);
+    assert.equal(at(2).doors[0].src, MEADOW_HALL_BUILDINGS[2].src);
     const s = street(hall.tsid);
     F.prepareStreet(s, { param: () => null, query: (hook) => (hook === 'groupHallLevel' ? 1 : null) });
     assert.equal(s.hallBuilding, 'clubhouse');

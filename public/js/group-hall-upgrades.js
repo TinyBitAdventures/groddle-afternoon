@@ -160,7 +160,7 @@ const SINK = 6;
  * art-briefs/hall-buildings-2026-12-08, CC0 1.0, tools/hall-art2/build.py): the shack, the clubhouse
  * and the mansion redrawn in Groddle Forest's logs, river stone and moss at the placeholders' size,
  * for the halls whose lot is in Groddle Forest (hub 56: Doon Way's and the four Forest template
- * halls). Tiny Speck's plaster placeholders stay on the Meadow halls, where they belong. `src` the
+ * halls). The Meadow halls have their own (MEADOW_HALL_BUILDINGS, job 17). `src` the
  * @2x file (drawn at w x h), foot and door as HALL_BUILDINGS and LOT_BUILDINGS (door: its middle from
  * the art's middle), signs as HALL_DOOR_SIGNS (dx the door's middle from the building's).
  * On the hall street the building stands so its door is the hall's entry spot (HALL_ENTRY_DX).
@@ -179,6 +179,31 @@ export const FOREST_HALL_BUILDINGS = Object.freeze({
 /** The Groddle Forest hub: a hall whose lot is there has the Forest buildings. */
 export const FOREST_HALL_HUB = '56';
 export const isForestHall = (job) => HALL_STREET_JOBS[String(job || '')]?.hubId === FOREST_HALL_HUB;
+
+/**
+ * The Meadow halls' own buildings (ours, inventions hall-meadow-buildings: Grok Bot's job 17, research/
+ * art-briefs/hall-meadow-buildings-2026-12-08, CC0 1.0, tools/hall-art2/build.py): the Forest set's shack,
+ * clubhouse and mansion drawn again in the Meadow's cream plaster, honey timber and pale fieldstone, for
+ * the halls whose lot is in Groddle Meadow (hub 58: Archimedes Acres's and the four Meadow template halls),
+ * in place of Tiny Speck's plaster placeholders. Each was cut as the Forest one was and measured on the same
+ * features, so the door, its board and plaque, the floor line and the shack's name plank stand where the
+ * Forest building's do (each within a few px of the Forest's; the mansion was drawn narrower, 693 px to the
+ * Forest's 731, at the same height and door size, its door nearer its middle). Fields as FOREST_HALL_BUILDINGS.
+ */
+export const MEADOW_HALL_BUILDINGS = Object.freeze({
+  0: Object.freeze({ src: `${FOREST_ART}/hall_meadow_shack@2x.webp`, w: 576, h: 351, foot: 5, door: -57, name: 'shack', art: 'meadow', signs: Object.freeze({ dx: -57, boardTop: 199, plaque: Object.freeze({ dx: 64, h: 93 }) }), plank: Object.freeze({ x: 135, y: 121, w: 185, h: 60 }) }),
+  1: Object.freeze({ src: `${FOREST_ART}/hall_meadow_clubhouse@2x.webp`, w: 655, h: 466, foot: 23, door: -64, name: 'clubhouse', art: 'meadow', signs: Object.freeze({ dx: -64, boardTop: 259, board: Object.freeze({ dx: 0, w: 132 }), plaque: Object.freeze({ dx: 81, h: 127 }) }) }),
+  2: Object.freeze({ src: `${FOREST_ART}/hall_meadow_mansion@2x.webp`, w: 693, h: 700, foot: 10, door: -48, name: 'mansion', art: 'meadow', signs: Object.freeze({ dx: -48, boardTop: 230, board: Object.freeze({ dx: 0, w: 140 }), plaque: Object.freeze({ dx: 86, h: 182 }) }) }),
+});
+/** The Groddle Meadow hub: a hall whose lot is there has the Meadow buildings. */
+export const MEADOW_HALL_HUB = '58';
+export const isMeadowHall = (job) => HALL_STREET_JOBS[String(job || '')]?.hubId === MEADOW_HALL_HUB;
+/** Each region's buildings by its art's name (the lot's ?hallart= QA too). */
+export const HALL_ART_BUILDINGS = Object.freeze({ forest: FOREST_HALL_BUILDINGS, meadow: MEADOW_HALL_BUILDINGS });
+/** PURE: hall `job`'s art: 'forest', 'meadow', or '' (a hall in neither region: Tiny Speck's placeholders). */
+export const hallArt = (job) => (isForestHall(job) ? 'forest' : isMeadowHall(job) ? 'meadow' : '');
+/** PURE: hall `job`'s own buildings by level (its region's), or null. */
+export const hallOwnBuildings = (job) => HALL_ART_BUILDINGS[hallArt(job)] || null;
 /**
  * The hall's entry spot, from the hut's middle: where you land coming out of its room (js/group-hall-room.js
  * HUT_DOOR.dx + HUT_DOOR_STEP, beside the hut's door).
@@ -189,7 +214,7 @@ export const HALL_ENTRY_DX = -52;
 export function hallBuildingFor(level, job) {
   const l = Math.min(2, Math.max(0, Math.floor(Number(level) || 0)));
   if (!l) return null;
-  return isForestHall(job) ? FOREST_HALL_BUILDINGS[l] : HALL_BUILDINGS[l];
+  return hallOwnBuildings(job)?.[l] || HALL_BUILDINGS[l];
 }
 
 /**
@@ -228,10 +253,10 @@ export function doorBoardFit(spot) {
   return { dx: Number(spot?.board?.dx) || 0, w, h: Math.round((HALL_DOOR_BOARD.h * w) / HALL_DOOR_BOARD.w), k: w / HALL_DOOR_BOARD.w };
 }
 
-/** Where the board and the plaque go on hall `job`'s door at `level` (a Forest building's own, else HALL_DOOR_SIGNS). */
+/** Where the board and the plaque go on hall `job`'s door at `level` (its region's building's own, else HALL_DOOR_SIGNS). */
 export function hallDoorSigns(level, job) {
   const l = Math.min(2, Math.max(0, Math.floor(Number(level) || 0)));
-  return (l && isForestHall(job) ? FOREST_HALL_BUILDINGS[l].signs : HALL_DOOR_SIGNS[l]) || HALL_DOOR_SIGNS[0];
+  return (l && hallOwnBuildings(job)?.[l]?.signs) || HALL_DOOR_SIGNS[l] || HALL_DOOR_SIGNS[0];
 }
 
 /**
@@ -251,7 +276,7 @@ export function hallStreetAt(street, level) {
   mg.decos = mg.decos.filter((d) => d.id !== 'deco_group_hall_hut' && !String(d.id || '').startsWith('deco_group_hall_ladder_'));
   street.platforms = (street.platforms || []).filter((p) => p.id !== 'plat_group_hall_roof');
   street.ladders = (street.ladders || []).filter((l) => l.id !== 'ladder_group_hall_roof');
-  // A Forest building is its own art (`src`), stood so its door is the hall's entry spot.
+  // A region's building is its own art (`src`), stood so its door is the hall's entry spot.
   const x = building.src ? hut.x + HALL_ENTRY_DX - building.door : hut.x;
   street.doors = (street.doors || []).map((d) => {
     if (d.id !== 'door_group_hall_room') return d;
