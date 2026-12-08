@@ -30,11 +30,18 @@ import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
 export const GARDEN_GUANO_FEATURE_ID = 'garden-guano';
 const VERB = 'fertilize';
 
-/** The world box of a plot target (spawnGarden: bottom centre of the plot, _gardenHitW by _gardenHitH). */
-export function plotHit(target, x, y) {
+/**
+ * #1093: how far (world px) outside every plot a dropped seed or Guano still finds the nearest one.
+ * Glitch hit-tested the whole dragged icon against each plot's view (DragVO.as 169-181
+ * hitTestObject), so a drop at a plot's edge took; here the pointer has a few px of grace.
+ */
+export const DROP_SNAP_PX = 8;
+
+/** The world box of a plot target (spawnGarden: bottom centre of the plot, _gardenHitW by _gardenHitH), pad px wider. */
+export function plotHit(target, x, y, pad = 0) {
   const s = target?.sprite;
   if (!s || s.destroyed || !s._gardenHitW) return false;
-  return x >= s.x - s._gardenHitW / 2 && x <= s.x + s._gardenHitW / 2 && y >= s.y - s._gardenHitH && y <= s.y;
+  return x >= s.x - s._gardenHitW / 2 - pad && x <= s.x + s._gardenHitW / 2 + pad && y >= s.y - s._gardenHitH - pad && y <= s.y + pad;
 }
 
 /** What a plot says to a dragged Guano: the verb it would run, and the tip. */
@@ -97,8 +104,18 @@ function plotAt(engine, event) {
   const k = (engine.camera?.w || 960) / rect.width;
   const p = engine.entityLayer.toLocal(new engine.PIXI.Point((event.clientX - rect.left) * k, (event.clientY - rect.top) * k));
   // Report #204: the back row's reach overlaps the row in front; the plot whose base is under the pointer (js/garden-view.js).
-  const plots = (engine.interactables || []).filter((t) => t.classId === 'garden_plot' && plotHit(t, p.x, p.y));
-  return plots[nearestPlotIndex(plots.map((t) => t.sprite), p.x, p.y)] || null;
+  return dropPlot(engine.interactables, p.x, p.y);
+}
+
+/**
+ * The plot a drop at world x, y means: the one under it (#204's nearest base when boxes overlap),
+ * else (#1093) the nearest whose box is within DROP_SNAP_PX, else null.
+ */
+export function dropPlot(interactables, x, y) {
+  const all = (interactables || []).filter((t) => t.classId === 'garden_plot');
+  let plots = all.filter((t) => plotHit(t, x, y));
+  if (!plots.length) plots = all.filter((t) => plotHit(t, x, y, DROP_SNAP_PX));
+  return plots[nearestPlotIndex(plots.map((t) => t.sprite), x, y)] || null;
 }
 
 function endDrag(engine) {

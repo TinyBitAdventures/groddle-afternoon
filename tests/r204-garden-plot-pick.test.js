@@ -124,6 +124,7 @@ describe('report #204: the plot under the pointer', () => {
     assert.match(game, /const hit = pickInteractableAt\(wx, wy\);\s*\n\s*if \(hit\) setHoverTarget\(hit, \{ pointer: true \}\);/, 'hover');
     assert.match(game, /const best = pickInteractableAt\(sx, sy\);/, 'click');
     const guano = readFileSync(new URL('../public/js/features/garden-guano-feature.js', import.meta.url), 'utf8');
-    assert.match(guano, /nearestPlotIndex\(plots\.map\(\(t\) => t\.sprite\), p\.x, p\.y\)/);
+    assert.match(guano, /return dropPlot\(engine\.interactables, p\.x, p\.y\);/);
+    assert.match(guano, /nearestPlotIndex\(plots\.map\(\(t\) => t\.sprite\), x, y\)/);
   });
 });

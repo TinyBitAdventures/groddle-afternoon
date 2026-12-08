@@ -17,10 +17,17 @@
  *   that fails runs the verb here alone with that draw (a failed water or pick
  *   changes no plot), one that passes asks the server and runs with it on the
  *   go-ahead, on the plot as the server had it. The server's plot lands after.
- * - Plant: the save is written first (the ledger learns of a seed bought a
- *   moment ago from that write, the plan's catch 1), the site's ledger takes
- *   the seed, and the go-ahead's op is applied once (ledgerReceipt) as the
- *   plant takes the seed from the pack. Guano the same.
+ * - Plant: asked at once, and the seed is drawn in the plot at once, dimmed
+ *   (#1093: the save first and the ledger's round trip took seconds a plant).
+ *   The site's ledger takes the seed, and the go-ahead's op is applied once
+ *   (ledgerReceipt) as the plant takes the seed from the pack: no seed leaves
+ *   the pack before the server's yes. A refusal puts the plot back as the
+ *   server has it, with the server's line. A ledger that has not heard of a
+ *   seed bought a moment ago (the plan's catch 1) refuses no_item: then the
+ *   save is written and the plant asked once more. Guano the same, undrawn.
+ *   One seed or Guano at a time: another while one is asked is Glitch's
+ *   "Slow down!" (GardenManager.as 109-113), as the server would refuse it.
+ * - Water and Water All are drawn wet at once too, dimmed, until the answer.
  * - Pick: the go-ahead carries the grant (the base crop the server credited
  *   to the ledger); the pick here adds it with any super harvest, the save is
  *   written, then the grant is acknowledged (garden_ack). A grant resent on
@@ -65,9 +72,12 @@ import {
   waterAllPlan,
   hasHoe,
   hasWateringCan,
+  GARDEN_SLOW_DOWN_LINE,
   pickSeedToPlant,
   plotNeedsWater,
   seedFitsGarden,
+  sowPlot,
+  wetPlot,
 } from '../garden.js?v=b43b84de';
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=ddaa9618';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -166,6 +176,48 @@ function publish(engine) {
     }
   }
   engine.setData?.('sharedGardensView', view.join(','));
+  // #1093: the plots drawn before the server's word.
+  engine.setData?.('sharedGardensPending', [...pending.values()].filter((p) => p.drawn).flatMap((p) => p.ids || []).join(','));
+}
+
+/**
+ * #1093: the plots an ask is about, drawn as the go-ahead would leave them (the seed in, or wet) and
+ * marked pending (dimmed, game.js drawGardenPlots) until the answer. Nothing leaves the pack here.
+ */
+function drawAsked(rec, now = Date.now()) {
+  const garden = rec.target?.state?.garden;
+  if (!garden?.shared) return;
+  const bk = gardenBedKey(garden);
+  for (const id of rec.ids || []) {
+    const at = parsePlotId(id);
+    const plot = at && at.bed === bk ? garden.plots?.[at.key] : null;
+    if (!plot) continue;
+    if (rec.base === 'plant') sowPlot(plot, rec.send.seed, now, Number(rec.send.mod) > 0 ? rec.send.mod : 1);
+    else wetPlot(plot, now);
+    plot.pending = true;
+  }
+}
+
+/** The asks still drawn, drawn again over plots the server's frames just set. */
+function redrawAsked() {
+  const now = Date.now();
+  for (const rec of pending.values()) if (rec.drawn) drawAsked(rec, now);
+}
+
+/** An ask that will not land: its plots back as the server has them, redrawn (the others' asks kept). */
+function undrawAsked(engine, rec) {
+  if (!rec?.drawn) return;
+  rec.drawn = false;
+  restorePlots(engine, rec.target);
+  redrawAsked();
+  redraw(engine);
+  engine.setData?.('sharedGardensRolledBack', (rec.ids || []).join(','));
+}
+
+/** One seed or Guano at a time (the server's use asker refuses a second meanwhile: slow_down). */
+function ledgerAskOut() {
+  for (const p of pending.values()) if (p.ledger) return true;
+  return false;
 }
 
 /** The bed entities on this street that are this feature's (garden.shared). */
@@ -208,6 +260,7 @@ function takeSnapshot(engine, msg) {
     for (const key of Object.keys(garden.plots || {})) applyPlot(garden.plots[key], { state: 'clean' }, copy.offset, now);
   }
   takePlots(engine, msg.plots, now);
+  redrawAsked();
   stripOldCopies(engine);
   redraw(engine);
 }
@@ -292,7 +345,9 @@ function bind(engine) {
   c.on('state', ({ state }) => {
     if (state === 'online') return;
     if (pending.size && !ENDED_STATES.has(state)) engine.toast?.(waitLine(c, COPY.timeout), 2400);
+    const drawn = [...pending.values()].filter((p) => p.drawn);
     pending.clear();
+    for (const p of drawn) undrawAsked(engine, p);
     if (LOCAL_STATES.has(state)) backToLocal(engine);
     const beds = copy.beds;
     reset();
@@ -315,6 +370,7 @@ function bind(engine) {
     if (msg.snap) takeSnapshot(engine, msg);
     else if (copy.snap && !copy.none) {
       takePlots(engine, msg.plots, Date.now());
+      redrawAsked();
       redraw(engine);
     }
   });
@@ -464,7 +520,7 @@ function planVerb(engine, target, verbId) {
       if (rollPasses(roll, profile.successRate)) ids.push(plotId(bk, key));
     }
     if (!ids.length) return { local: true, rolls };
-    return { send: { bed: bk, ids, tool: toolUsed(engine, WATERING_CAN_TOOLS, profile.toolWear) }, rolls };
+    return { send: { bed: bk, ids, tool: toolUsed(engine, WATERING_CAN_TOOLS, profile.toolWear) }, rolls, draw: true };
   }
   const plot = target.state?.plot;
   const key = target.state?.plotKey;
@@ -479,14 +535,14 @@ function planVerb(engine, target, verbId) {
     if (chosen && seed?.seedId !== chosen) return null;
     if (plot.state !== 'clean' || !seed || !seedFitsGarden(seed, gType) || energy <= cost('plant')) return null;
     const mod = 1 - gardenGrowModifier(gType, upgrades(engine));
-    return { send: { id, seed: seed.seedId, mod }, rolls: [], flush: true };
+    return { send: { id, seed: seed.seedId, mod }, rolls: [], ledger: true, draw: true };
   }
   if (verbId === 'water') {
     const profile = gardenActionProfile(gType, 'water', learned(engine), upgrades(engine));
     // #1093: a wet plot again once an hour of its watering is gone (js/garden.js plotNeedsWater).
     if (!plotNeedsWater(plot) || !hasWateringCan(inv) || !toolWorks(engine, WATERING_CAN_TOOLS, profile.toolWear) || energy <= profile.energy) return null;
     const roll = Math.random();
-    return rollPasses(roll, profile.successRate) ? { send: { id, tool: toolUsed(engine, WATERING_CAN_TOOLS, profile.toolWear) }, rolls: [roll] } : { local: true, rolls: [roll] };
+    return rollPasses(roll, profile.successRate) ? { send: { id, tool: toolUsed(engine, WATERING_CAN_TOOLS, profile.toolWear) }, rolls: [roll], draw: true } : { local: true, rolls: [roll] };
   }
   if (verbId === 'harvest') {
     const profile = gardenActionProfile(gType, 'harvest', learned(engine), upgrades(engine));
@@ -503,7 +559,7 @@ function planVerb(engine, target, verbId) {
   }
   if (verbId === 'fertilize') {
     if (!fertilizeCheck(plot).ok || countItem(inv, GARDEN_FERTILIZER) < 1) return null;
-    return { send: { id }, rolls: [], flush: true };
+    return { send: { id }, rolls: [], ledger: true };
   }
   return null;
 }
@@ -562,19 +618,45 @@ function ask(engine, target, verbId) {
       return true;
     }
   }
-  reqSeq += 1;
-  const req = reqSeq;
-  pending.open(req, { id, target, verbId, rolls: plan.rolls });
-  // The plan's catch 1: the ledger learns of a seed (or Guano) bought a moment ago from the save write.
-  pending.send(req, () => c.send('garden_act', { req, verb: base, ...plan.send }), {
-    save: plan.flush ? () => persist(engine) : null,
-    done: (out) => unsent(engine, out),
-  });
+  // #1093: a second seed (or Guano) while the first is still asked: Glitch's line, not the server's refusal later.
+  if (plan.ledger && ledgerAskOut()) {
+    slowDown(engine);
+    return true;
+  }
+  const rec = { id, target, verbId, base, rolls: plan.rolls, send: plan.send, ledger: Boolean(plan.ledger), ids: plan.send.ids || [plan.send.id], drawn: Boolean(plan.draw) };
+  if (rec.drawn) {
+    drawAsked(rec);
+    redraw(engine);
+  }
+  sendAsk(engine, c, rec, null);
   return true;
 }
 
-/** R26: a request that never went out says why. */
-function unsent(engine, out) {
+/** Glitch's garden lock (GardenManager.as 109-113): the feed line and CLICK_FAILURE. */
+function slowDown(engine) {
+  engine.toast?.(GARDEN_SLOW_DOWN_LINE, 2200);
+  engine.pushActivity?.(GARDEN_SLOW_DOWN_LINE);
+  engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+  lastAnswer = 'slow';
+  engine.setData?.('sharedGardensLast', lastAnswer);
+}
+
+/** Send an ask (a new req each time); save: a save that goes first (a retry after no_item). */
+function sendAsk(engine, c, rec, save) {
+  reqSeq += 1;
+  const req = reqSeq;
+  pending.open(req, rec);
+  pending.send(req, () => c.send('garden_act', { req, verb: rec.base, ...rec.send }), {
+    save,
+    done: (out) => unsent(engine, out, rec),
+  });
+  publish(engine);
+}
+
+/** R26: a request that never went out says why, and its drawn plots go back. */
+function unsent(engine, out, rec = null) {
+  if (out === 'sent') return;
+  if (rec) undrawAsked(engine, rec);
   if (out === 'unsent') engine.toast?.(waitLine(client, COPY.connecting), 2400);
   else if (out === 'save-failed') engine.toast?.(COPY.saveFailed, 2600);
 }
@@ -594,14 +676,23 @@ function answered(engine, msg, ok) {
   lastAnswer = `${msg?.id || msg?.bed || ''}:${msg?.verb || ''}:${ok ? 'ok' : msg?.code || 'no'}${p?.late ? ':late' : ''}`;
   if (!p || p.gone || copy.street !== engine.streetTsid) {
     if (msg?.plots) takePlots(engine, msg.plots, now);
+    redrawAsked();
     redraw(engine);
     // The player walked on before the answer: a refusal is still said.
     if (p && !ok) refuseLine(engine, msg);
     return;
   }
   if (!ok) {
+    // The plan's catch 1 (#1093): the ledger had not heard of a seed or Guano bought a moment ago. The
+    // save that tells it goes, then the same ask once more; the plot stays drawn meanwhile.
+    if (p.ledger && msg.code === 'no_item' && !p.retried && client) {
+      p.retried = true;
+      sendAsk(engine, client, p, () => persist(engine));
+      return;
+    }
     if (msg.plots) takePlots(engine, msg.plots, now);
-    redraw(engine);
+    if (p.drawn) undrawAsked(engine, p);
+    else redraw(engine);
     refuseLine(engine, msg);
     return;
   }
@@ -616,8 +707,9 @@ function answered(engine, msg, ok) {
   const g = msg.grant && typeof msg.grant === 'object' ? msg.grant : null;
   const before = g ? countItem(engine.inv, g.c) : 0;
   runHere(engine, p.target, p.verbId, p.rolls);
-  // Then the server's word on the plots.
+  // Then the server's word on the plots (the drawn ones lose their dimming).
   if (msg.plots) takePlots(engine, msg.plots, now);
+  redrawAsked();
   redraw(engine);
   if (g) finishGrant(engine, g, before);
 }
@@ -758,7 +850,12 @@ export const sharedGardensFeature = {
       syncAskedAt = wall;
       c.send('garden_sync');
     }
-    if (pending.expire().length) engine.toast?.(COPY.timeout, 2400);
+    const late = pending.expire();
+    if (late.length) {
+      engine.toast?.(COPY.timeout, 2400);
+      // A late yes still lands (answered); meanwhile the plot shows what the server has.
+      for (const p of late) undrawAsked(engine, p);
+    }
     if (overlays.size) tickOverlays(engine);
   },
 
@@ -781,6 +878,8 @@ export const sharedGardensFeature = {
       const isBed = target.classId === 'garden_new';
       if (isBed ? verbId === 'water_all' : VERBS.has(base) && (base === verbId || base === 'plant')) return waitLine(client, COPY.connecting);
     }
+    // #1093: a second seed or Guano while the first is asked: Glitch's line before the bar.
+    if (target?.classId === 'garden_plot' && shared(engine) && ledgerAskOut() && ['plant', 'fertilize'].includes(String(verbId || '').split(':')[0])) return GARDEN_SLOW_DOWN_LINE;
     if (verbId !== 'harvest' || target?.classId !== 'garden_plot' || !target.state?.garden?.shared || !shared(engine)) return null;
     return lockedFor(target.state.plot, me()) ? LOCK_LINE : null;
   },

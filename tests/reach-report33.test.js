@@ -175,7 +175,7 @@ describe('33b: a shared verb that starts also lands', () => {
   });
 
   it('game.js refuses before the swing, with the server\'s line', () => {
-    assert.match(game, /function beginVerbAction\(target, verb\) \{\s*if \(!target \|\| !verb \|\| currentAction\) return false;[\s\S]{0,300}const tooFar = features\.query\('verbOutOfReach', target, verb\.id, engine\);\s*if \(tooFar\) \{\s*toast\(tooFar, 2600\);/);
+    assert.match(game, /function beginVerbAction\(target, verb\) \{\s*if \(!target \|\| !verb\) return false;\s*if \(currentAction\) \{[^}]*\}[\s\S]{0,300}const tooFar = features\.query\('verbOutOfReach', target, verb\.id, engine\);\s*if \(tooFar\) \{\s*toast\(tooFar, 2600\);/);
     const feature = readFileSync(join(root, 'public/js/features/street-objects-feature.js'), 'utf8');
     assert.match(feature, /verbOutOfReach\(target, verbId, engine, at\) \{\s*return outOfReach\(engine, target, verbId, at\);/);
     assert.match(feature, /\['rock', 'tree', 'node'\]\.includes\(idKind\(verb\.id\)\)/);

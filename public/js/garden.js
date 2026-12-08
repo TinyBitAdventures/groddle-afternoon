@@ -1554,6 +1554,13 @@ export function gardenNeedsWater(garden, now = Date.now()) {
   return Object.values(garden?.plots || {}).some((plot) => plotNeedsWater(plot, now, garden));
 }
 
+/**
+ * GardenManager.as sendAction 109-113: a garden act while the last one is still going (the client
+ * locked garden actions until the server answered) is refused with this feed line and CLICK_FAILURE
+ * (#1093: a click during the plant bar, a second seed while the first is still asked).
+ */
+export const GARDEN_SLOW_DOWN_LINE = 'Slow down! Gardening is a leisure activity.';
+
 /** potion_garden_water.js onPour, when no plot is dry. */
 export const GARDEN_NO_DRY_PLOTS_LINE = "Oops, there aren't any dry plots here.";
 
