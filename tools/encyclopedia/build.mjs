@@ -48,6 +48,7 @@ import { tinySpeckText } from '../achievement-overrides.mjs';
 import { whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
+import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=b881e5cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -189,9 +190,9 @@ function entryHead(e, P, { kickerExtra = '', subline = '', hero = '', frame = ''
   </header>`;
 }
 
-function remakeBand(e, extra = '') {
+function remakeBand(e, extra = '', own = '') {
   const nr = neverReleased(e.key);
-  const words = nr ? nr.remake : e.unshipped?.remake || e.cantEarn || remakeWords(e);
+  const words = nr ? nr.remake : e.unshipped?.remake || e.cantEarn || own || remakeWords(e);
   return band('remake-h', 'In the remake', `<div class="cat-remake-body"><p class="cat-status-text">${esc(words)}</p>${e.unshipped ? '' : extra}</div>`, { alt: true });
 }
 
@@ -230,6 +231,8 @@ export async function buildEncyclopedia(data = null) {
   const d = data || await loadEncyclopedia();
   // #802: every way to make an item other than a recipe, as the item pages say them (quest steps).
   if (!d.otherMade) d.otherMade = (await otherWays()).otherMade;
+  // #1060: how to get each Cubimal (boxes, their odds, the stores and the Gameshow wheel).
+  if (!d.cubimalWays) d.cubimalWays = await loadCubimalWays();
   const { entries, items, back } = d;
   const questsJson = JSON.parse(readFileSync(join(root, 'public/assets/content/quests.json'), 'utf8'));
   const questTitles = Object.fromEntries(Object.entries(questsJson.quests || questsJson).map(([id, q]) => [id, q?.title || '']));
@@ -614,8 +617,24 @@ ${band('give-h', e.store ? 'What they sell' : 'What it gives', [sells.length ? P
 ${band('verbs-h', 'What you can do', [verbList(c?.verbs || []), sub('Skills that change it', P.tiles(skills))].filter(Boolean).join('\n        '), { lead: c?.verbs?.length ? 'Its verbs, with Tiny Speck’s tooltips.' : '' })}
 ${band('where-h', 'Where to find it', streetsWith || (placeChips.length ? `<p class="ency-lead-small">On ${fmt(totalStreets)} street${totalStreets === 1 ? '' : 's'} in ${fmt(lives.length)} region${lives.length === 1 ? '' : 's'}, by the 2012 map and the streets’ own files.</p>${P.chips(placeChips)}` : ''), { alt: true })}
 ${band('rel-h', 'Quests and achievements', [sub('Quests', P.tiles(quests)), sub('Achievements', P.tiles(achs)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy))), sub('Where it comes from', P.tiles(comesFrom)), sub('The Giant', P.tiles(uniqBy(backOf(e.key, (b) => b.from.startsWith('giants:')), (b) => b.from).map((b) => P.tile(b.from)))), sub('Skills this Giant favors', P.tiles(giantSkills)), sub(spiritLooks ? 'How it looks in other regions' : 'Other shrines to this Giant', P.tiles(variants))].filter(Boolean).join('\n        '))}
-${remakeBand(e)}
+${cubimalRemake(e, P, info, d)}
   </main>`;
+}
+
+/**
+ * #1060: a Cubimal never roams the world: its In the remake band names the box, its odds, the stores
+ * that sell the box and the Gameshow wheel (cubimal-ways.mjs), never the Animals line "you will meet
+ * it out in the world". A Cubimal in the remake with none of those fails the build.
+ */
+function cubimalRemake(e, P, info, d) {
+  if (!e.id.startsWith('npc_cubimal_') || e.status !== 'source') return remakeBand(e);
+  const ways = d.cubimalWays?.get(e.id) || [];
+  if (!ways.length) throw new Error(`${e.key}: a Cubimal in the remake, but no box, store or wheel gives it (tools/encyclopedia/cubimal-ways.mjs)`);
+  const link = (key, name) => (info(key) ? `<a href="${P.href(key)}">${esc(name)}</a>` : esc(name));
+  const nameOf = (key) => d.nameOf(key) || key.split(':').pop();
+  const lines = cubimalWayLines(ways, { link, nameOf });
+  const words = ways.some((w) => w.kind === 'box') ? 'In the remake: it comes out of a Cubimal box, never out in the world.' : 'In the remake: a vendor sells it; it never roams the world.';
+  return remakeBand(e, `<h3>How to get it</h3><ul class="cat-list">${lines.map((l) => `<li>${l}</li>`).join('')}</ul>`, words);
 }
 
 /** A regional Street Spirit's region (js/street-spirits.js: street_spirit_zutto rises in Uralia), else its class word. */

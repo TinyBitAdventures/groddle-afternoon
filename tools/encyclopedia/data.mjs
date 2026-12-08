@@ -336,6 +336,13 @@ export async function loadEncyclopedia({ inventory = readInventoryAll() } = {}) 
   }
   const fox = entries.get('people:npc_fox_ranger');
   if (fox) fox.store = storeOf('fox_ranger', foxes.FOX_RANGER_STORE.name, foxes.FOX_RANGER_STORE.items.map((o) => ({ classTsid: o.classTsid, price: o.cost })));
+  // #1060: the Extremely Rare Items Vendor's store 25 (quest-rooms/penalty.js), and the rare stock he keeps at night (js/rare-vendor.js).
+  const rare = entries.get('people:npc_rare_item_vendor');
+  if (rare) {
+    const { RARE_STORE } = await import(js('quest-rooms/penalty.js'));
+    const { RARE_VENDOR_LABEL, RARE_VENDOR_OFFERS } = await import(js('rare-vendor.js'));
+    rare.store = storeOf('rare_item_vendor', RARE_VENDOR_LABEL, [...RARE_STORE.offers, ...RARE_VENDOR_OFFERS].map((o) => ({ classTsid: o.classTsid, price: o.cost })));
+  }
   const clerk = entries.get('people:npc_bureaucrat');
   if (clerk) clerk.store = storeOf('bureaucracy', 'Bureaucratic Hall clerk', Object.entries(bureaucracy.BUREAUCRACY_ITEMS).map(([id, o]) => ({ classTsid: id, price: o.cost })));
 
