@@ -593,27 +593,23 @@ export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name
  * growing building, the hall room and its decorating, cabinet and members' shop, Go to my hall and
  * /hall, the open house, the Officer role, Bind into a Book, the Bookcase and the charter wall, a
  * finished hall's building on its lot. Held back from v0.91.0 (Austin 2026-12-02), turned on as stage
- * 1 (2026-12-07) and held back again (Austin 2026-12-08: the halls stay in development and do not
- * turn on in the next release). Off, the game is as live v0.90.0: Archimedes Acres's hall street
- * (692) is the only one open and its hut's door stays shut.
+ * 1 (2026-12-07), held back again (2026-12-08 morning) and released in v0.100.0 (Austin 2026-12-08:
+ * "Let's also land the Group Halls into this release"). Off (a kill switch), the game is as live
+ * v0.90.0: Archimedes Acres's hall street (692) is the only one open and its hut's door stays shut.
  *
- * It turns on only where someone asks: solo, a hall demo (?halldemo=, js/hall-demo.js), a hall QA
- * route (HALL_QA_PARAMS, lane hallstreets' hallwalk too) or &halls=1 (&halls=0 keeps it off); online, only when the realtime
- * server's hello says `halls: true` (its own switch, GRODDLE_HALL_FEATURES=1 in its environment,
- * hall_features.go; the site's is src/HallFeatures.php, GRODDLE_HALL_FEATURES defined true), which
- * is how groddle.localhost tests it online. A streetdemo alone never does. Tests turn it either way
- * with setHallFeatures.
+ * Solo it is on unless the page asks &halls=0. Online it follows the realtime server's hello
+ * (`halls`: hall_features.go, on unless GRODDLE_HALL_FEATURES=0; the site's src/HallFeatures.php is
+ * on unless wp-config defines GRODDLE_HALL_FEATURES false), so the server can turn it off again
+ * without a game release. Tests turn it either way with setHallFeatures.
  */
 export const HALL_QA_PARAMS = Object.freeze(['halldemo', 'hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo', 'hallwalk']);
 
-/** Whether this page starts with the hall work on: solo QA only (online waits for the server's hello). */
+/** Whether this page starts with the hall work on: solo unless &halls=0 (online waits for the server's hello). */
 export function hallFeaturesFromPage(scope = globalThis) {
   try {
     if (scope?.GRODDLE_MODE === 'multiplayer') return false;
     const q = new URLSearchParams(scope?.location?.search || '');
-    if (q.get('halls') === '0') return false;
-    if (q.get('halls') === '1') return true;
-    return HALL_QA_PARAMS.some((k) => q.has(k));
+    return q.get('halls') !== '0';
   } catch {
     return false;
   }
@@ -621,7 +617,7 @@ export function hallFeaturesFromPage(scope = globalThis) {
 
 let hallFeaturesOn = hallFeaturesFromPage();
 
-/** Is the group hall work on (HALL_FEATURES above)? Off for players. */
+/** Is the group hall work on (HALL_FEATURES above)? On unless a kill switch says off. */
 export const hallFeatures = () => hallFeaturesOn;
 
 /** The halls whose street opened before the hall work (live v0.90.0), and with it. */
