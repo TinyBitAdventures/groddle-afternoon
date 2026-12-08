@@ -82,7 +82,10 @@ export function frameSteps(frames, max = MAX_TICK_FRAMES) {
   return Array.from({ length: n }, () => total / n);
 }
 
-/** The avatar's height against walls at scale 1 (blockBarrierCrossing bodyH); ceilings use avatarHeadReach. */
+/**
+ * The avatar's 80 px box at scale 1, for trigger boxes (holes, physics changers). Walls and ceilings
+ * meet the head circle (avatarHeadReach, #1090).
+ */
 export const AVATAR_BODY_H = 80;
 /** The street ground resolve's snap (resolveGround's `snap`), as game.js calls it. */
 export const GROUND_SNAP = 16;
@@ -422,11 +425,13 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
   body.y += body.vy * dt;
   // `worldL`: a scene reaching left of 0 (#854, an apartment's open air past its balcony); 0 elsewhere.
   body.x = clamp(body.x, (Number(worldL) || 0) + EDGE_MARGIN, worldW - EDGE_MARGIN);
-  // The avatar's collision height (80 px) shrinks with a street's pc_scale.
-  const bodyH = AVATAR_BODY_H * bodyScale;
   // A rising head stops under an underside or ceiling (platform pc_perm 1 or null)
   // at the client's head circle, 111 px over the feet at scale 1 (avatarHeadReach).
   const head = avatarHeadReach(bodyScale);
+  // #1090: walls meet the head circle too, not an 80 px box: the client tests the foot and the head
+  // circles against walls (AvatarPhysicsHandler.as 1006-1016, the head at calcCircleGap 567), so at
+  // Le Misérable's 0.866 only a shrunk avatar fits the 69 px crawl doorways.
+  const bodyH = head.reach;
   // #296: the head is tested where the walls let the avatar be this frame, not past a wall it is
   // pressed into (there the ceiling ran out and the head went up past it, then over the wall).
   const headX = barriers.length ? blockBarrierCrossing(barriers, prevX, body.x, body.y, bodyH) : body.x;

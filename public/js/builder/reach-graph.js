@@ -31,7 +31,7 @@
  *
  * Pure: no DOM, no Pixi.
  */
-import { platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW } from '../street-model.js?v=b305b14d';
+import { avatarHeadReach, platformsScreen, barriersScreen, wallsScreen, isStandable, platformYAt, resolveGround, ladderTopDeck, worldToScreen, streetWidth, streetHeight, navigableSignposts, isBuriedSignpost, blockBarrierCrossing, LADDER_GRAB_BELOW } from '../street-model.js?v=b305b14d';
 import { stepAvatar, avatarGround, steerAccel, steerBody, FLOOR_ACCEL_ADD, NORMAL_BUFF, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO, UNDER_LINE_SLACK, FOOT_RADIUS, STREET_END_FEET } from '../avatar-step.js?v=5fbdc22b';
 import { ladderTopSignpostLadder } from '../ladder-top-signposts.js?v=9db58ded';
 import { physicsMultipliers } from '../location-events.js?v=38d93b15';
@@ -851,7 +851,7 @@ function addFlipEdges({ world, g, lines, lineNodes, dangling, addLanding, roomAt
 /** A barrier stops a walk from xa to xb at feet y (the stepper's own rule, blockBarrierCrossing). */
 function blocked(barriers, xa, xb, y, world) {
   if (!barriers.length) return false;
-  return Math.abs(blockBarrierCrossing(barriers, xa, xb, y, 80 * (world.scale || 1)) - xb) > 0.5;
+  return Math.abs(blockBarrierCrossing(barriers, xa, xb, y, avatarHeadReach(world.scale || 1).reach) - xb) > 0.5;
 }
 
 // —— Targets and arrivals ——
