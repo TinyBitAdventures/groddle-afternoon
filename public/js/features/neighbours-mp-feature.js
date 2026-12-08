@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=6f892
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=b43b84de';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=f47fa7fb';
+import { butlerApi } from './butler-feature.js?v=16aafa3d';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=12ca7aab';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=6248b720';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=b433673d';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=696c5dfa';
@@ -130,7 +130,7 @@ import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=3adcb3dc'
 import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=ecb95466';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
-import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=4dac2004';
+import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=a0fc4e96';
 import {
   BUTLER_MESSAGE_MAX,
   KEY_VERB,

@@ -269,7 +269,7 @@ import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=c0711e66';
 import { patchesFeature, plotStill } from './patches-feature.js?v=664daa2a';
 import { depthZ } from '../item-bands.js?v=66a98f62';
-import { GROWN_TREE_LABELS, createPlot, growTree, plotLabel } from '../patches.js?v=97a3c35d';
+import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=97a3c35d';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -9637,6 +9637,18 @@ function visitorTowerFloorDecor(v, floor) {
   });
 }
 
+/** Lane treeyard: the site's plots for a visit (plot key => plot), each normalized as the patches feature reads its slot. */
+export function visitorPlots(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  for (const [key, saved] of Object.entries(raw).slice(0, 24)) {
+    if (!/^(patch|patch_dark):\d{1,2}$/.test(key)) continue;
+    const plot = normalizePlot(saved);
+    if (plot) out[key] = plot;
+  }
+  return out;
+}
+
 /** G328: the homes slice a visitor is shown, normalized as restore() does (no rock; MPVISIT: the Tower and its floors). */
 export function visitorHomeState(view = {}) {
   const slice = view?.homes && typeof view.homes === 'object' ? view.homes : {};
@@ -9667,6 +9679,8 @@ export function visitorHomeState(view = {}) {
     aptBalcony: createBalconyState(slice.apartment?.balcony && typeof slice.apartment.balcony === 'object' ? slice.apartment.balcony : {}),
     // Lane treeyard: its treehouse's yard (TREE_YARD_BED), its garden's plots as the owner keeps them.
     treeYard: createTreeYardState(slice.treehouse?.yard && typeof slice.treehouse.yard === 'object' ? slice.treehouse.yard : {}),
+    // Austin 2026-12-07: what grows in its Patches, as they stand now (Neighbours::homesSlice treehouse.plots).
+    treePlots: visitorPlots(slice.treehouse?.plots),
     cult: normalizeCultivationState(slice.cult || {}),
     backCult: createBackYardState(slice.backYard || {}),
     streetStyle: STREET_STYLE_BY_KEY[slice.streetStyle]?.built ? slice.streetStyle : null,
@@ -9751,6 +9765,7 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
   const layer = engine.entityLayer;
   const targets = [];
   const now = Date.now();
+  const soilKeys = soilKeyMap(st.items);
   for (const p of yardDrawParts(st.items, now)) {
     const { item, def } = p;
     const x = houseX + item.rx;
@@ -9797,8 +9812,9 @@ function drawVisitorYard(engine, st, groundY, houseX, opts = {}) {
     } else if (p.part === 'node') {
       shown = resourceNodeStill(engine, { classTsid: p.node.classTsid, x: x + p.node.dx, y: gy + p.node.dy, key: `${item.id}:${p.node.classTsid}` });
     } else if (p.part === 'patch') {
-      // The owner's plot is their game's (the site sends no back-yard plots): a fresh Patch.
-      shown = plotStill(engine, { x, y: gy, classTsid: item.endClass, depth });
+      // The owner's plot as the site sends it (the treehouse yard's: opts.plots by soilKeyMap key), else a fresh Patch.
+      const plot = opts.plots?.[soilKeys.get(item.id)?.[0]] || null;
+      shown = plotStill(engine, { x, y: gy, classTsid: item.endClass, depth, plot });
     }
     if (Array.isArray(opts.drawn)) opts.drawn.push({ part: p.part, protoClass: item.protoClass, shown });
   }
@@ -9999,7 +10015,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           const exit = treehouseDoorSprite(eng);
           eng.entityLayer.addChild(exit);
           // Lane treeyard: the yard as the owner keeps it: its garden tended with the house's key (neighbours-mp mayTendYard 'tree').
-          const gardens = drawVisitorYard(eng, v.treeYard, T.yard.floorY, 0, { drawn: opts.drawn });
+          // Austin 2026-12-07: a visitor sees its garden and Patches and what grows in them, as a house's back yard.
+          const gardens = drawVisitorYard(eng, v.treeYard, T.yard.floorY, 0, { drawn: opts.drawn, plots: v.treePlots });
           return { exit, gardens, pieces, roomX: T.x0 };
         },
       };

@@ -113,6 +113,33 @@ describe('who sees the treehouse on a visit (Neighbours.php)', { skip: skipSite 
     assert.equal(bare.treehouse, undefined);
   });
 
+  it('the visit slice sends what grows in the treehouse yard\'s Patches (Austin 2026-12-07), as they stand now', () => {
+    const now = Date.now();
+    const tree = { classTsid: 'trant_bean', kind: 'patch', stage: 'tree', since: now - 5000, dueAt: 0, tree: { classId: 'trant_bean', state: { maturity: 4, health: 7, fruitCount: 2 }, grownAt: now - 5000, resetAt: now - 5000 } };
+    const dug = { classTsid: 'patch', kind: 'patch', stage: 'dug', since: now - 10 * 60 * 60 * 1000, dueAt: now - 60000 };
+    const items = [
+      { id: 1, protoClass: 'proto_crop_garden_medium', rx: -800 },
+      { id: 2, protoClass: 'proto_patch', endClass: 'patch', rx: -1517 },
+      { id: 3, protoClass: 'proto_patch', endClass: 'patch', rx: -1207 },
+      { id: 4, protoClass: 'proto_patch', endClass: 'patch', rx: -474, depleted: true },
+    ];
+    const state = {
+      systems: { features: { homes: { decor: { placed: [] }, cult: { items: [{ id: 9, protoClass: 'proto_patch', endClass: 'patch', rx: 300 }] }, treehouse: { placed: [], yard: { yard: 'treehouse', items } } } } },
+      world: { streets: {
+        RH_HOME_TREE: { features: { patches: { plots: { 'patch:0': dug, 'patch:1': tree, 'patch:2': tree } } } },
+        RH_HOME_EXT: { features: { patches: { plots: { 'patch:0': tree } } } },
+      } },
+    };
+    const slice = php(['WordFilter', 'HomePool', 'HomeYard', 'Neighbours'], `echo json_encode(Groddle\\Minn\\Neighbours::homesSlice(json_decode(${JSON.stringify(JSON.stringify(state))})));`);
+    assert.deepEqual(Object.keys(slice.treehouse.plots).sort(), ['patch:0', 'patch:1'], 'its live Patches only (a worn-out one has no plot), from the treehouse\'s own slot');
+    assert.equal(slice.treehouse.plots['patch:1'].tree.classId, 'trant_bean');
+    assert.equal(slice.treehouse.plots['patch:1'].tree.state.fruitCount, 2);
+    assert.equal(slice.treehouse.plots['patch:0'].stage, 'dirty', 'a dug Patch past its time has filled back in');
+    assert.equal(slice.cult.items.length, 1, 'the street\'s Patches are not the treehouse\'s');
+    const none = php(['WordFilter', 'HomePool', 'HomeYard', 'Neighbours'], `echo json_encode(Groddle\\Minn\\Neighbours::homesSlice(json_decode(${JSON.stringify(JSON.stringify({ systems: state.systems }))})));`);
+    assert.equal(none.treehouse.plots, undefined, 'no plots saved: none sent');
+  });
+
   it('a let-in proof may name the treehouse, which opens neither the house nor its yard', () => {
     const secret = 'test-secret-test-secret-test-secret-12';
     const now = 1_700_000_000;

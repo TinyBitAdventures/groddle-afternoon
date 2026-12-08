@@ -61,11 +61,12 @@ const {
   quoteYardExpansion,
   treeYardGarden,
 } = await import('../public/js/home-cultivation.js?v=6f892f21');
-const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=6248b720');
+const { homesFeature, treehouseGiveBack, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=b433673d');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=56ada371');
 const { mayTendYard, normalizeTendActs, tendGardensFor } = await import('../public/js/neighbours-mp.js?v=e5efa852');
-const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=4dac2004');
+const { visitGardenPlots, visitSceneKey } = await import('../public/js/home-live.js?v=a0fc4e96');
 const { createGarden } = await import('../public/js/garden.js?v=b43b84de');
+const { createPlot, growTree } = await import('../public/js/patches.js?v=97a3c35d');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };
@@ -275,6 +276,28 @@ describe('online: a house key-holder tends the yard (yard "tree", the site\'s Ho
     assert.equal(tendGardensFor({ treeCult, cult: {}, backCult: {} }, 'tree'), treeCult);
     const plots = { '1-1': { state: 'crop' } };
     assert.deepEqual(visitGardenPlots(view(plots), 'tree', '1'), plots);
+  });
+
+  it('a visitor sees what grows in the Patches: the owner\'s plots (homesSlice treehouse.plots) drawn in them', () => {
+    const tree = createPlot('patch', { now: 1000 });
+    tree.stage = 'seedling';
+    tree.seedling = { trantClass: 'trant_bean', beanClass: '', plantedAt: 1000, minAt: 1000, maxAt: 2000, upgradeGrowLevel: 0, petted: 3, petters: 1, growLevel: 4, thirdPetAt: 1000 };
+    growTree(tree, 2000);
+    const seen = view({});
+    seen.homes.treehouse.plots = JSON.parse(JSON.stringify({ 'patch:1': tree, 'patch:9': { stage: 'nonsense' }, '../x': tree }));
+    const eng = homeEngine();
+    const drawn = [];
+    visitorHomeScene(eng, seen, 'treehouse', { drawn }).populate(eng);
+    const patches = drawn.filter((d) => d.part === 'patch');
+    assert.equal(patches.length, 3, 'all three Patches');
+    // The second Patch (id 3, plot key patch:1) carries the owner's Bean Tree (drawn as a tree: on its feet,
+    // facing its way); the others are fresh Patches (soil); a bad plot or key is a fresh Patch too.
+    const z = patches.map((d) => d.shown?.zIndex);
+    assert.ok(z[1] > z[0] && z[0] === z[2], `the tree stands in front of the soil: ${z}`);
+    assert.notEqual(visitSceneKey(seen), visitSceneKey(view({})), 'a tree grown in a Patch is a new look for the visitor');
+    const later = JSON.parse(JSON.stringify(seen));
+    later.homes.treehouse.plots['patch:1'].tree.lastCycleAt = 99999;
+    assert.equal(visitSceneKey(later), visitSceneKey(seen), 'its timers ticking are not');
   });
 
   it('a crop changing in the yard is no new scene for a visitor (the garden is updated in place)', () => {
