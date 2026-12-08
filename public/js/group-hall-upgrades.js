@@ -29,7 +29,7 @@
  * hall left out of OPEN_HALL_STREETS has no street, so no upgrade.
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=b9021094';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=854875c2';
 
 /** The upgrades in the order they are built (each needs the one before). */
 export const HALL_UPGRADES = Object.freeze([
@@ -154,6 +154,33 @@ export const HALL_BUILDINGS = Object.freeze({
   2: Object.freeze({ sprite: 'group_hall_mansion_placeholder_bea1', w: 733, h: 700, foot: 6, name: 'mansion' }),
 });
 const SINK = 6;
+
+/**
+ * The group's name board over the hall's door and the members-only plaque beside it (ours, inventions
+ * group-hall-interior-art: Grok Bot's hall pack, D2 and E, CC0 1.0, tools/hall-art/build.py; the @3x
+ * files draw at their 1x size). `text` the board's flat middle, `nail` where the plaque hangs from.
+ */
+export const HALL_DOOR_BOARD = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_name_sign_board@3x.webp', w: 192, h: 80, text: Object.freeze({ x: 31, y: 42, w: 130, h: 24 }) });
+export const HALL_PLAQUE = Object.freeze({
+  locked: 'assets/sprites/made/group-hall/hall_plaque_locked@3x.webp',
+  open: 'assets/sprites/made/group-hall/hall_plaque_open@3x.webp',
+  w: 36,
+  h: 46,
+  nail: Object.freeze({ x: 17, y: 0 }),
+});
+/**
+ * Where they go, by level, from the street door's spot (its x and foot): the hut's door (118 x 151,
+ * group-hall-room.js HUT_DOOR), the board over its arch, under the hut's own Community Machine Room
+ * sign, and the plaque on the wall right of it; a
+ * building's door (the whole building is the street door: its art's bottom at the door's y) is `dx`
+ * from its middle, its board hung under the awning (the clubhouse) or the pediment (the mansion),
+ * the plaque on the wall or column right of the door. Measured on the decos at 1x.
+ */
+export const HALL_DOOR_SIGNS = Object.freeze({
+  0: Object.freeze({ dx: 0, boardTop: 207, plaque: Object.freeze({ dx: 76, h: 112 }) }),
+  1: Object.freeze({ dx: -50, boardTop: 224, plaque: Object.freeze({ dx: 62, h: 160 }) }),
+  2: Object.freeze({ dx: -98, boardTop: 226, plaque: Object.freeze({ dx: 66, h: 150 }) }),
+});
 
 /**
  * The hall street as its group has built it up (in place; the street JSON as js/group-hall-street.js

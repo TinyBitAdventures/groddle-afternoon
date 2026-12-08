@@ -47,7 +47,7 @@
  * on that street, so it skips nothing the street gates.
  */
 
-import { hallFeatures } from './group-hall-lot.js?v=2ba464e1';
+import { hallFeatures } from './group-hall-lot.js?v=b165a83b';
 
 /** main.js doChatCommand, inc_houses.js and location.js lines, verbatim (ownWayOut is ours, #827). */
 export const SLASH_TEXT = Object.freeze({

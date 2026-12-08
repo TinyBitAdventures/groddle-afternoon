@@ -31,8 +31,9 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=b9021094';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=2ba464e1';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=854875c2';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=b165a83b';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=c49444db';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
@@ -59,10 +60,13 @@ export function lotStreetJob(tsid) {
 }
 
 /**
- * The room's decor before anyone decorates it: a house room of ten wall segments with the homes'
- * starting swatches (home-decor.js normalizeHomeDecorState fills them), no free furniture.
+ * The room's decor before anyone decorates it: a house room of ten wall segments in the hall's own
+ * look (place 'hall': js/group-hall-style.js, the starting wall, floor and ceiling, which
+ * home-decor.js normalizeHomeDecorState fills in), and one of each of the hall's own pieces of
+ * furniture in its storage (js/group-hall-furniture.js HALL_FURNITURE_KIT; the site's
+ * HallSocial::HALL_KIT seeds the same). A hall decorated before keeps what it had.
  */
-export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10, starterKit: true });
+export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10, starterKit: true, place: 'hall', storage: HALL_FURNITURE_KIT });
 
 /**
  * The hall's room as the site keeps it, or the seed. Its storage (and an upgraded piece's styles) is
@@ -70,7 +74,7 @@ export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10,
  */
 export function hallRoomDecor(raw) {
   const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
-  return { ...HALL_ROOM_SEED, ...d, layout: 'house', starterKit: true };
+  return { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
 }
 
 /** What the room's decor sends the site: the whole room, its store with it (the site checks nothing leaves the hall). */

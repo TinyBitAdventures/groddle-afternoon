@@ -76,8 +76,13 @@ export const LOT_BUILDINGS = Object.freeze({
 export const LOT_BUILDING_W = 600;
 /** The art sinks this far into the ground, as the hall street's buildings do (group-hall-upgrades SINK). */
 export const LOT_BUILDING_SINK = 6;
-/** The building's sign (groddle1.swf sign_blank_wide_g1, CC0, a board on two posts) with the group's name on it. */
-export const LOT_NAME_SIGN = Object.freeze({ sprite: 'sign_blank_wide_g1', w: 164, h: 109, gap: 24, signClass: 'deco_sign_vag_mud' });
+/**
+ * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's hall pack, D1, CC0 1.0,
+ * tools/hall-art/build.py): a carved board hung from a log beam on two posts, the group's name in `text`
+ * (its panel's flat middle, 1x px from the art's top-left), drawn at `scale` (w, h: as drawn) so it
+ * stands between the building and a spirit's walk. Tiny Speck's wide blank sign stood in before.
+ */
+export const LOT_NAME_SIGN = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_name_sign_post@3x.webp', art: Object.freeze({ w: 294, h: 230 }), scale: 0.8, w: 235, h: 184, gap: 8, signClass: 'deco_sign_vag_mud', text: Object.freeze({ x: 71, y: 96, w: 156, h: 32 }) });
 
 /** The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }. */
 export function lotBuilding(level) {

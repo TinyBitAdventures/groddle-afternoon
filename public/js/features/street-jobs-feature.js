@@ -63,7 +63,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=46fbe1c0';
 import { listRecipesProducing } from '../making.js?v=b8999dcc';
 import { GIANTS } from '../shrines.js?v=3b755daf';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=b8fe6a47';
+import { teleportationFeature } from './teleportation-feature.js?v=be7ea622';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -153,17 +153,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=358ff72b';
+} from '../street-jobs-mp.js?v=189dd137';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=7512550c';
+import { normalizeGroups } from '../groups.js?v=5a3dbb60';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=2ba464e1';
-import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=f0e80f45';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=745fe060';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=b9021094';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=61d91d71';
+import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=b165a83b';
+import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=0fd1aff4';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=104346a3';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=854875c2';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=e12b1680';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -901,19 +901,22 @@ function spawnBuiltLot(engine, at, owner, level) {
   // The group's name on its sign, at the building's far end from the boxes.
   const sign = new PIXI.Container();
   sign.label = 'group-hall-lot-sign';
-  const board = new PIXI.Sprite(deco(LOT_NAME_SIGN.sprite));
-  board.width = LOT_NAME_SIGN.w;
-  board.height = LOT_NAME_SIGN.h;
+  // The hall's name sign on its posts (ours, Grok Bot's hall pack): the @3x file draws at its 1x size.
+  const k = LOT_NAME_SIGN.scale;
+  const board = new PIXI.Sprite(textureFromUrl(LOT_NAME_SIGN.url));
+  board.scale.set(k);
   board.x = -LOT_NAME_SIGN.w / 2;
   board.y = -LOT_NAME_SIGN.h;
   sign.addChild(board);
-  const words = signWords({ signText: owner.group, signClass: LOT_NAME_SIGN.signClass, w: LOT_NAME_SIGN.w - 26 });
+  const area = LOT_NAME_SIGN.text;
+  const words = signWords({ signText: owner.group, signClass: LOT_NAME_SIGN.signClass, w: (area.w - 6) * k });
   if (words) {
-    const text = new PIXI.Text({ text: words.text, style: { ...words.style, fontSize: owner.group.length > 18 ? 13 : 16, padding: 2 } });
+    const text = new PIXI.Text({ text: words.text, style: { ...words.style, fontSize: owner.group.length > 18 ? 10 : owner.group.length > 12 ? 12 : 14, padding: 2 } });
     text.resolution = 3;
     text.anchor.set(0.5, 0.5);
-    // The board's middle (its posts are the bottom third).
-    text.y = -LOT_NAME_SIGN.h * 0.66;
+    // The panel's flat middle, hung from the beam.
+    text.x = -LOT_NAME_SIGN.w / 2 + (area.x + area.w / 2) * k;
+    text.y = -LOT_NAME_SIGN.h + (area.y + area.h / 2) * k;
     text.label = 'group-hall-lot-name';
     sign.addChild(text);
   }

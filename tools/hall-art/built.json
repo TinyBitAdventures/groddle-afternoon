@@ -1,0 +1,1069 @@
+{
+ "about": "Written by tools/hall-art/build.py. Do not edit: rerun it. inputs: the drop pictures and the tool; files: each output, its size in px and sha256; pieces: each piece's 1x size, its files and the anchors the game needs, in 1x px from the piece's top-left ([x, y, w, h] for rects).",
+ "inputs": {
+  "drop/A-room.png": "002a0a1f9221a1da1528687af4fd64e00cfb0b966bcfa6a4bd293e42237bda08",
+  "drop/B-charter.png": "e072f166fa40a1c9838fc9fae214f1b201fe9ae4a587817991481bf6a5daf813",
+  "drop/C-furniture.png": "8ef73f133c0cefb0ba5958ebac96dc9b65878ff7ad56cd4d2dcce1f081728afd",
+  "drop/D-name-sign.png": "0d6dedbccaf953b5195ce09f0495446d71589af3f39ae6ac7dda2f43d1a78497",
+  "drop/E-plaque.png": "fb03bdb8c9b5592685a9a8071f6cdba0eaefcf8c95873f0cb601b95a69bb276a",
+  "tool": "5188f64350c9f5789b5a24323d8d3bd1c665a926c10c44e661a0ae5cd9ca31be"
+ },
+ "files": {
+  "assets/homes/hall/hall_room_ceiling_0@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "81ec11ae177585497179530c16aad3436ca2f05e340d7321eb4174c73675df11"
+  },
+  "assets/homes/hall/hall_room_ceiling_1@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "a5c8d2c78604c35ba6a2d14e3ad49ffe632df30db5e076278027f0bbd7dcc78c"
+  },
+  "assets/homes/hall/hall_room_ceiling_2@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "283c7d831e710d5d6ec72a2712c2ffd4f1ab240d3a09309175b7306f199f673e"
+  },
+  "assets/homes/hall/hall_room_ceiling_3@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "5cd84527984d7ad4dbeb673f723dc2547fa06b2280012f66576a5e4ff35ce9c6"
+  },
+  "assets/homes/hall/hall_room_ceiling_4@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "3f171497bce77162b353b3cf54937c40bb2284e45cce99585ca4c2090a59c398"
+  },
+  "assets/homes/hall/hall_room_ceiling_5@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "cb07732a5a27de269ad2889c5a378e054b981ac69cfcd98d1645b2020bdbaac7"
+  },
+  "assets/homes/hall/hall_room_ceiling_6@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "a484b23de06d1f279e3a277ebe62d6d5d6db8ba59fefa05105b8bff6302c2676"
+  },
+  "assets/homes/hall/hall_room_ceiling_7@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "74549930a5df0073d77eeacb8c93c051c5e5fc7a3ab4a197e4f5791f4913b4d2"
+  },
+  "assets/homes/hall/hall_room_ceiling_8@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "4dcf3900ac943c5f276f9b3272a44fa9c0f9ee803a9c516a1701e7831679951e"
+  },
+  "assets/homes/hall/hall_room_ceiling_9@2x.webp": {
+   "size": [
+    300,
+    126
+   ],
+   "sha256": "c8203df8be4074219eff0dcf2e92e3a54578e1ecd5e27e4bd3f69bd4120b22c4"
+  },
+  "assets/homes/hall/hall_room_ceiling_swatch@2x.webp": {
+   "size": [
+    100,
+    100
+   ],
+   "sha256": "e98a9796d0cdcfe36507747f3b05896edcddc72a838f11b664d48bbc8ea82088"
+  },
+  "assets/homes/hall/hall_room_floor_0@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "078ec5bf7e24dc76fcc81986991355b0a19f0086334266515a375a9e1c10ea4c"
+  },
+  "assets/homes/hall/hall_room_floor_1@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "e38bda3c521a11e7d3550ce4f4d45cd812b31a72e163383b8f3c4c5e9351a4a7"
+  },
+  "assets/homes/hall/hall_room_floor_2@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "fe51961c5aa03e22e3f776a7a3d1a2109ff636621b5376a1fc1e88a70f92bde4"
+  },
+  "assets/homes/hall/hall_room_floor_3@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "9fd44edd92852af662340bdc547a05b03c645d94aeeab266f3993d66a9172559"
+  },
+  "assets/homes/hall/hall_room_floor_4@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "b3ffb9e13dbdf18efbc42aaca21fe84a721c76a0920b832d515293f2c401ad95"
+  },
+  "assets/homes/hall/hall_room_floor_5@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "2651f24f248411bad828dd93a5e38574cb7d3c915d8a89977a1eca563e0d38d7"
+  },
+  "assets/homes/hall/hall_room_floor_6@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "2d8cadeb82a076983ba3ed9ad74cbd5f98af80f12779c3e19e857be8e9cec079"
+  },
+  "assets/homes/hall/hall_room_floor_7@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "19ce0f12939e2011ca52b9b1e0b672524c24fcce1c79aa9614701bee3145b412"
+  },
+  "assets/homes/hall/hall_room_floor_8@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "51eea37826368e15beffbf74ce308c11c0761be161627262a5ca77d8da2d828b"
+  },
+  "assets/homes/hall/hall_room_floor_9@2x.webp": {
+   "size": [
+    300,
+    216
+   ],
+   "sha256": "f36576b30ebe78bf3843332f2399403755737369daf12263eba9d040a4693dbd"
+  },
+  "assets/homes/hall/hall_room_floor_swatch@2x.webp": {
+   "size": [
+    100,
+    100
+   ],
+   "sha256": "df57f534a62076efca9470b5cfd2dc48262d9c778234b806bcfb6f6f01e08187"
+  },
+  "assets/homes/hall/hall_room_wall_0@2x.webp": {
+   "size": [
+    300,
+    916
+   ],
+   "sha256": "f7d4595ec6001a95cf7273ee4e362e4a1aa9f65b9c8501f534db6cc67d4fb141"
+  },
+  "assets/homes/hall/hall_room_wall_1@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "27900f072f73c6de1f4b02a6362d1d3e22b07e5c0bd041b5e850e8ffadb240ee"
+  },
+  "assets/homes/hall/hall_room_wall_2@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "4dcf7e1defee3d0901cc54263049f327f501f2876045ad61d1fb009d13c0046a"
+  },
+  "assets/homes/hall/hall_room_wall_3@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "4b4ce2d62b6943854f9c768eb15254ba3ef9cf0c39e220e7880b730977036405"
+  },
+  "assets/homes/hall/hall_room_wall_4@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "391dfd97619cb28bad3ba08664c5dbba2512c40460456d94d615c2895b664ba6"
+  },
+  "assets/homes/hall/hall_room_wall_5@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "ec7043a0f582eb26682526f8175d8f53855d629539882b28a210e134ad768db3"
+  },
+  "assets/homes/hall/hall_room_wall_6@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "0e193fa7846cfa60ee6cf7ef1cda8e4201c9d3d3afedac854f5beea457f87aa8"
+  },
+  "assets/homes/hall/hall_room_wall_7@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "c26f715509dec87dc7e17220130dd05d02620481598c250c8b18a14c3c8d099f"
+  },
+  "assets/homes/hall/hall_room_wall_8@2x.webp": {
+   "size": [
+    300,
+    600
+   ],
+   "sha256": "06609bed2766e7673dc1b245c350deb52f4382de16f45afa8a4356c06beccffe"
+  },
+  "assets/homes/hall/hall_room_wall_9@2x.webp": {
+   "size": [
+    300,
+    916
+   ],
+   "sha256": "91a9c76690cb2251640b07609e686a417ed9b354a45b96da51eea45a26450996"
+  },
+  "assets/homes/hall/hall_room_wall_swatch@2x.webp": {
+   "size": [
+    100,
+    100
+   ],
+   "sha256": "ead55fbba006932dc4ae6726de78f5d51c98b81c423d2c91bbb2bd7cd1b3d5b9"
+  },
+  "assets/sprites/made/group-hall/hall_charter.webp": {
+   "size": [
+    193,
+    260
+   ],
+   "sha256": "cf7b2a7596c80a34da1ad5742413575ebf47e44a3a381850f3d856e08d1482b6"
+  },
+  "assets/sprites/made/group-hall/hall_charter@3x.webp": {
+   "size": [
+    579,
+    780
+   ],
+   "sha256": "66aea1e08edbb40156ece125c079e84fbb72b09be0661bf0de7cf32777cddd6c"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_banner.webp": {
+   "size": [
+    90,
+    191
+   ],
+   "sha256": "6dcf1fecdadbffcc90ceedaf76a4cb247bee977e38ff81e1befbdb520707fc9a"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_banner@3x.webp": {
+   "size": [
+    270,
+    573
+   ],
+   "sha256": "5f01cea632bb08823d73d160e6f6cf3e6b6075ecab83ffd8a84ec48cc3b84428"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_bench.webp": {
+   "size": [
+    180,
+    45
+   ],
+   "sha256": "15eed942defb343507d6f0a817bcefedbf2f97476d0d3ae10727b7b91533d86c"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_bench@3x.webp": {
+   "size": [
+    540,
+    135
+   ],
+   "sha256": "02df03a8a2b902f0583a9f061f76882b1c0a0ba266f675234d85c5dd594a31ac"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_coat_stand.webp": {
+   "size": [
+    57,
+    170
+   ],
+   "sha256": "1a2e24c24ce25a965ed00102231a5d53a2bc8c828143fb9da7c1f4282bbd0468"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_coat_stand@3x.webp": {
+   "size": [
+    171,
+    510
+   ],
+   "sha256": "47659285e3c6b7f3be0188099b5dacaf88fe35a0e424700e3501e680c1520636"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_lectern.webp": {
+   "size": [
+    80,
+    100
+   ],
+   "sha256": "72587c6ecc16a4c48924db7f6d60f08f798bda7b941f7cd1df7581e6463d44d3"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_lectern@3x.webp": {
+   "size": [
+    240,
+    300
+   ],
+   "sha256": "7bad4309ba998a6938662d53a4fd98f1f7da6306700e609d8c005a03e6161067"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_plinth.webp": {
+   "size": [
+    67,
+    150
+   ],
+   "sha256": "0af0f98057b284995590cc748b664db2f7ad51c5ccc163b993e109ab180962ec"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_plinth@3x.webp": {
+   "size": [
+    201,
+    450
+   ],
+   "sha256": "f3cd90d55e03668b09751f778348c6b2f84c62e97f14800461f8e93cc1948534"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_table.webp": {
+   "size": [
+    278,
+    90
+   ],
+   "sha256": "d45b465b52f30dfc2e57c0e7032a368f73541b6f8a06dd81c50074a941dc2278"
+  },
+  "assets/sprites/made/group-hall/hall_furniture_table@3x.webp": {
+   "size": [
+    834,
+    270
+   ],
+   "sha256": "de993360417d4b123527c969384bd3d3e33ac8b43886874b431def6e89565b64"
+  },
+  "assets/sprites/made/group-hall/hall_name_sign_board.webp": {
+   "size": [
+    192,
+    80
+   ],
+   "sha256": "c8a33215d1b43aa21383765e280f1e09476081e30bbbc2d181d9c5207c221c15"
+  },
+  "assets/sprites/made/group-hall/hall_name_sign_board@3x.webp": {
+   "size": [
+    576,
+    240
+   ],
+   "sha256": "eddf6f0c9ca930e7ebc40040a9ee67852db295007ce8184d75840cf318426c65"
+  },
+  "assets/sprites/made/group-hall/hall_name_sign_post.webp": {
+   "size": [
+    294,
+    230
+   ],
+   "sha256": "c76d7134a75c948085c4f8462ef3b36cc317f12abd8936cd74f2a33f5532eea8"
+  },
+  "assets/sprites/made/group-hall/hall_name_sign_post@3x.webp": {
+   "size": [
+    882,
+    690
+   ],
+   "sha256": "a5803b807b33c3828ba9d5858a9edecbbf41bd6044c70afb959582a9ebac7791"
+  },
+  "assets/sprites/made/group-hall/hall_plaque_locked.webp": {
+   "size": [
+    36,
+    46
+   ],
+   "sha256": "4a70937e373c78b9ab23c664ce16d6a9d8b3af23f8967f4a41841bffe8d16e7f"
+  },
+  "assets/sprites/made/group-hall/hall_plaque_locked@3x.webp": {
+   "size": [
+    108,
+    138
+   ],
+   "sha256": "d88a5fa26b2a30a97e3f8863c3ed1deb2388fd6d6994b491d94349a149634702"
+  },
+  "assets/sprites/made/group-hall/hall_plaque_open.webp": {
+   "size": [
+    36,
+    46
+   ],
+   "sha256": "b0b0add2e75b63bd037c975c2079343d09e7c2d25d22e6fe01884547bb041f27"
+  },
+  "assets/sprites/made/group-hall/hall_plaque_open@3x.webp": {
+   "size": [
+    108,
+    138
+   ],
+   "sha256": "f34fa23948cf9f20924a61a3542a13d95df2ab62af0cb50353d9eef470312ead"
+  },
+  "assets/sprites/made/group-hall/hall_room_backdrop.webp": {
+   "size": [
+    1500,
+    447
+   ],
+   "sha256": "2960f9aca8893da4e255b50af32150798520d84c55964a327fc58cac24ecf5d3"
+  },
+  "assets/sprites/made/group-hall/hall_room_backdrop@2x.webp": {
+   "size": [
+    3000,
+    894
+   ],
+   "sha256": "7998b8778a79af682c9bbf9a4af482101ff133648693cfe22c776453744417aa"
+  }
+ },
+ "pieces": {
+  "hall_charter": {
+   "size": [
+    193,
+    260
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_charter.webp",
+    "assets/sprites/made/group-hall/hall_charter@3x.webp"
+   ],
+   "anchors": {
+    "title_plate": [
+     23,
+     20,
+     147,
+     33
+    ],
+    "title_text": [
+     37,
+     22,
+     121,
+     30
+    ],
+    "note": "title_plate: the empty wooden plate's face [x, y, w, h]; title_text: the part of it clear of its two nails, where the group's name is written"
+   }
+  },
+  "hall_furniture_banner": {
+   "size": [
+    90,
+    191
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_furniture_banner.webp",
+    "assets/sprites/made/group-hall/hall_furniture_banner@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_furniture_bench": {
+   "size": [
+    180,
+    45
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_furniture_bench.webp",
+    "assets/sprites/made/group-hall/hall_furniture_bench@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_furniture_coat_stand": {
+   "size": [
+    57,
+    170
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_furniture_coat_stand.webp",
+    "assets/sprites/made/group-hall/hall_furniture_coat_stand@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_furniture_lectern": {
+   "size": [
+    80,
+    100
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_furniture_lectern.webp",
+    "assets/sprites/made/group-hall/hall_furniture_lectern@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_furniture_plinth": {
+   "size": [
+    67,
+    150
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_furniture_plinth.webp",
+    "assets/sprites/made/group-hall/hall_furniture_plinth@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_furniture_table": {
+   "size": [
+    278,
+    90
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_furniture_table.webp",
+    "assets/sprites/made/group-hall/hall_furniture_table@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_name_sign_board": {
+   "size": [
+    192,
+    80
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_name_sign_board.webp",
+    "assets/sprites/made/group-hall/hall_name_sign_board@3x.webp"
+   ],
+   "anchors": {
+    "panel": [
+     29,
+     28,
+     133,
+     43
+    ],
+    "text": [
+     31,
+     42,
+     130,
+     24
+    ],
+    "note": "panel: the empty arched centre panel inside the carved rim [x, y, w, h]; text: the widest flat rect inside it, where the group's name is written"
+   }
+  },
+  "hall_name_sign_post": {
+   "size": [
+    294,
+    230
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_name_sign_post.webp",
+    "assets/sprites/made/group-hall/hall_name_sign_post@3x.webp"
+   ],
+   "anchors": {
+    "panel": [
+     68,
+     78,
+     162,
+     57
+    ],
+    "text": [
+     71,
+     96,
+     156,
+     32
+    ],
+    "note": "panel: the empty arched centre panel inside the carved rim [x, y, w, h]; text: the widest flat rect inside it, where the group's name is written"
+   }
+  },
+  "hall_plaque_locked": {
+   "size": [
+    36,
+    46
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_plaque_locked.webp",
+    "assets/sprites/made/group-hall/hall_plaque_locked@3x.webp"
+   ],
+   "anchors": {
+    "nail": [
+     17,
+     0
+    ],
+    "note": "nail: the top centre of the nail it hangs from; the locked and open plaques share one canvas"
+   }
+  },
+  "hall_plaque_open": {
+   "size": [
+    36,
+    46
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_plaque_open.webp",
+    "assets/sprites/made/group-hall/hall_plaque_open@3x.webp"
+   ],
+   "anchors": {
+    "nail": [
+     17,
+     0
+    ],
+    "note": "nail: the top centre of the nail it hangs from; the locked and open plaques share one canvas"
+   }
+  },
+  "hall_room_backdrop": {
+   "size": [
+    1500,
+    447
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_room_backdrop.webp",
+    "assets/sprites/made/group-hall/hall_room_backdrop@2x.webp"
+   ],
+   "anchors": {
+    "floor_y": 355,
+    "ceiling_bottom_y": 77,
+    "plain_left_wall": [
+     105,
+     77,
+     304,
+     278
+    ],
+    "bays": [
+     [
+      105,
+      77,
+      304,
+      278
+     ],
+     [
+      438,
+      77,
+      298,
+      278
+     ],
+     [
+      765,
+      77,
+      296,
+      278
+     ],
+     [
+      1090,
+      77,
+      303,
+      278
+     ]
+    ],
+    "windows_x": [
+     [
+      566,
+      43
+     ],
+     [
+      1219,
+      43
+     ]
+    ],
+    "side_walls_x": [
+     [
+      0,
+      105
+     ],
+     [
+      1394,
+      106
+     ]
+    ],
+    "note": "floor_y: where the back wall meets the floor; plain_left_wall: bay 1 of the back wall (plaster and wainscot, no window) from the left corner post to the first post, for the room door; bays: the four bays [x, y, w, h], windows in bays 2 and 4; windows_x, side_walls_x: [x, w]",
+    "src_crop": [
+     20,
+     768,
+     3292,
+     1743
+    ],
+    "opaque_lifted_px": 51
+   }
+  },
+  "hall_room_ceiling_0": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_0@2x.webp"
+   ],
+   "anchors": {
+    "segment": 0
+   }
+  },
+  "hall_room_ceiling_1": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_1@2x.webp"
+   ],
+   "anchors": {
+    "segment": 1
+   }
+  },
+  "hall_room_ceiling_2": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_2@2x.webp"
+   ],
+   "anchors": {
+    "segment": 2
+   }
+  },
+  "hall_room_ceiling_3": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_3@2x.webp"
+   ],
+   "anchors": {
+    "segment": 3
+   }
+  },
+  "hall_room_ceiling_4": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_4@2x.webp"
+   ],
+   "anchors": {
+    "segment": 4
+   }
+  },
+  "hall_room_ceiling_5": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_5@2x.webp"
+   ],
+   "anchors": {
+    "segment": 5
+   }
+  },
+  "hall_room_ceiling_6": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_6@2x.webp"
+   ],
+   "anchors": {
+    "segment": 6
+   }
+  },
+  "hall_room_ceiling_7": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_7@2x.webp"
+   ],
+   "anchors": {
+    "segment": 7
+   }
+  },
+  "hall_room_ceiling_8": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_8@2x.webp"
+   ],
+   "anchors": {
+    "segment": 8
+   }
+  },
+  "hall_room_ceiling_9": {
+   "size": [
+    150,
+    63
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_9@2x.webp"
+   ],
+   "anchors": {
+    "segment": 9
+   }
+  },
+  "hall_room_ceiling_swatch": {
+   "size": [
+    50,
+    50
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_ceiling_swatch@2x.webp"
+   ],
+   "anchors": {
+    "swatch": "ceiling"
+   }
+  },
+  "hall_room_floor_0": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_0@2x.webp"
+   ],
+   "anchors": {
+    "segment": 0
+   }
+  },
+  "hall_room_floor_1": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_1@2x.webp"
+   ],
+   "anchors": {
+    "segment": 1
+   }
+  },
+  "hall_room_floor_2": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_2@2x.webp"
+   ],
+   "anchors": {
+    "segment": 2
+   }
+  },
+  "hall_room_floor_3": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_3@2x.webp"
+   ],
+   "anchors": {
+    "segment": 3
+   }
+  },
+  "hall_room_floor_4": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_4@2x.webp"
+   ],
+   "anchors": {
+    "segment": 4
+   }
+  },
+  "hall_room_floor_5": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_5@2x.webp"
+   ],
+   "anchors": {
+    "segment": 5
+   }
+  },
+  "hall_room_floor_6": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_6@2x.webp"
+   ],
+   "anchors": {
+    "segment": 6
+   }
+  },
+  "hall_room_floor_7": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_7@2x.webp"
+   ],
+   "anchors": {
+    "segment": 7
+   }
+  },
+  "hall_room_floor_8": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_8@2x.webp"
+   ],
+   "anchors": {
+    "segment": 8
+   }
+  },
+  "hall_room_floor_9": {
+   "size": [
+    150,
+    108
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_9@2x.webp"
+   ],
+   "anchors": {
+    "segment": 9
+   }
+  },
+  "hall_room_floor_swatch": {
+   "size": [
+    50,
+    50
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_floor_swatch@2x.webp"
+   ],
+   "anchors": {
+    "swatch": "floor"
+   }
+  },
+  "hall_room_wall_0": {
+   "size": [
+    150,
+    458
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_0@2x.webp"
+   ],
+   "anchors": {
+    "segment": 0,
+    "end": true
+   }
+  },
+  "hall_room_wall_1": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_1@2x.webp"
+   ],
+   "anchors": {
+    "segment": 1,
+    "end": false
+   }
+  },
+  "hall_room_wall_2": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_2@2x.webp"
+   ],
+   "anchors": {
+    "segment": 2,
+    "end": false
+   }
+  },
+  "hall_room_wall_3": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_3@2x.webp"
+   ],
+   "anchors": {
+    "segment": 3,
+    "end": false
+   }
+  },
+  "hall_room_wall_4": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_4@2x.webp"
+   ],
+   "anchors": {
+    "segment": 4,
+    "end": false
+   }
+  },
+  "hall_room_wall_5": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_5@2x.webp"
+   ],
+   "anchors": {
+    "segment": 5,
+    "end": false
+   }
+  },
+  "hall_room_wall_6": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_6@2x.webp"
+   ],
+   "anchors": {
+    "segment": 6,
+    "end": false
+   }
+  },
+  "hall_room_wall_7": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_7@2x.webp"
+   ],
+   "anchors": {
+    "segment": 7,
+    "end": false
+   }
+  },
+  "hall_room_wall_8": {
+   "size": [
+    150,
+    300
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_8@2x.webp"
+   ],
+   "anchors": {
+    "segment": 8,
+    "end": false
+   }
+  },
+  "hall_room_wall_9": {
+   "size": [
+    150,
+    458
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_9@2x.webp"
+   ],
+   "anchors": {
+    "segment": 9,
+    "end": true
+   }
+  },
+  "hall_room_wall_swatch": {
+   "size": [
+    50,
+    50
+   ],
+   "files": [
+    "assets/homes/hall/hall_room_wall_swatch@2x.webp"
+   ],
+   "anchors": {
+    "swatch": "wall"
+   }
+  }
+ }
+}
