@@ -2221,7 +2221,7 @@
       "encyclopedia/facts/sounds.json": "4fc1f580",
       "encyclopedia/facts/streets.json": "f1160d11",
       "encyclopedia/items/data.json": "01719d43",
-      "encyclopedia/items/facts.json": "c6cc3dd5",
+      "encyclopedia/items/facts.json": "e2992a1e",
       "encyclopedia/search.json": "3684c235",
       "landing/card-music.webp": "1cd145d8",
       "landing/full/card-music.webp": "b66ee7a0",
