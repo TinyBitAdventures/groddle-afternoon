@@ -13,9 +13,10 @@
  * - The Giant: the founder or an officer opens a vote (three days, one vote a member, most votes
  *   wins, a tie keeps the current Giant; one a week). No Giant yet, no shrine.
  * - Perks at the group's favor with its Giant (HALL_SHRINE_PERKS), all small Glitch-scale gifts.
- * - The dais (Grok Bot job 14, research/art-briefs/hall-identity-2026-12-08/, not drawn yet): each
- *   spot keeps HALL_SHRINE_DAIS clear under and around the shrine, so the dais can be set in later
- *   without moving anything.
+ * - The dais (Grok Bot job 14 A, research/art-briefs/hall-identity-2026-12-08/, CC0 1.0,
+ *   tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone dais with two steps under a
+ *   carved arch, the shrine standing on its top (HALL_SHRINE_DAIS_ART), drawn at the shrine's own scale.
+ *   Each spot keeps HALL_SHRINE_DAIS clear under and around the shrine.
  */
 
 /** The eleven Giants (js/shrines.js GIANT_IDS, Tii's id is ti; the server's hallShrineGiants, the site's HallShrine::GIANTS). */
@@ -40,8 +41,39 @@ export const HALL_SHRINE_SPOTS = Object.freeze({
   698: Object.freeze({ x: 1100, nearY: -107 }),
 });
 
-/** The room the coming dais needs (Grok Bot job 14): this wide, centred on the shrine's foot. */
+/** The room the dais needs (Grok Bot job 14): this wide, centred on the shrine's foot. */
 export const HALL_SHRINE_DAIS = Object.freeze({ w: 300, h: 40, job: 14, brief: 'research/art-briefs/hall-identity-2026-12-08/' });
+
+/**
+ * The dais's art (tools/hall-art2/built.json hall_shrine_dais), 1x px: its size, where a 151 x 188 shrine's
+ * feet stand (`stand`, from its top-left) and the empty medallion at the top of the arch ([x, y, w, h], the
+ * group's crest goes there). The @3x file is drawn at the shrine's scale (game.js spawnShrine: 0.78), its
+ * bottom on the floor, so the shrine stands (h - stand.y) x scale px up, on the dais's top.
+ */
+export const HALL_SHRINE_DAIS_ART = Object.freeze({
+  url: 'assets/sprites/made/group-hall/hall_shrine_dais@3x.webp',
+  w: 417,
+  h: 358,
+  stand: Object.freeze({ x: 207, y: 277 }),
+  medallion: Object.freeze([173, 0, 71, 70]),
+});
+
+/** PURE: the dais at shrine scale `k` for a shrine whose feet were at (x, floorY): its top-left, size, the shrine's new y and the medallion's middle. */
+export function daisPlacement(x, floorY, k = 1) {
+  const A = HALL_SHRINE_DAIS_ART;
+  const s = Math.abs(Number(k) || 1);
+  const left = x - A.stand.x * s;
+  const top = floorY - A.h * s;
+  const [mx, my, mw, mh] = A.medallion;
+  return {
+    x: left,
+    y: top,
+    w: A.w * s,
+    h: A.h * s,
+    shrineY: floorY - (A.h - A.stand.y) * s,
+    medallion: { x: left + (mx + mw / 2) * s, y: top + (my + mh / 2) * s, size: Math.min(mw, mh) * s },
+  };
+}
 
 /**
  * The perks, at the group's favor with its Giant (the server's hallShrinePerks). Every one is small

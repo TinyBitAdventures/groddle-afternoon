@@ -493,7 +493,9 @@ export function mountNotifyView(notifier, { root, setData = () => {}, logButtonH
     // sat at the top over the top bar's pills and the tutorial pill. On a wide window they fit between
     // the pills and never meet them; on a narrow one they go under whatever they would cover.
     // G921: and the phone's quest step line while it is out (under the street's name upright).
-    for (const sel of ['#hud-stats', 'header.top-bar .top-actions', '#newxp-pill', '#quest-pins-btn[data-line="on"] .qpb-line']) {
+    // The group hall's name pill (features/group-hall-social-feature.js .hall-bar) stands under the street's
+    // name too: the pack's "16 slots now" notice covered it in the hall room (hallart), so they go under it.
+    for (const sel of ['#hud-stats', 'header.top-bar .top-actions', '#newxp-pill', '#quest-pins-btn[data-line="on"] .qpb-line', '.hall-bar[data-hall-bar]']) {
       const r = relRect(document.querySelector(sel), rr);
       if (r) blockers.push(r);
     }

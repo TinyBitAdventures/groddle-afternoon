@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 
 import { convertLocationXml } from '../public/js/location-xml.js?v=32377f99';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=637c7ad8';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=7a277a62';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LOCATIONS = join(ROOT, '../streets/mnt/stos/location_data');

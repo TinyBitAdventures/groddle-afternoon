@@ -9,38 +9,41 @@
  * Behind its own switch, OFF by default (hallExtrasOn: the server's hello, or the hall demo's stage 3
  * states, js/hall-extras-demo.js), and the hall work's (registered through hallGatedFeature).
  *
- * Placeholder art, marked so the real art drops in (research/art-briefs/hall-identity-2026-12-08,
- * Grok Bot job 14): the vault is Tiny Speck's Pile of Currants, the hopper Tiny Speck's Barrel
- * Cabinet (both CC0 item icons), each with data-art-slot / art slot names below; the crest's shields
- * are plain outlines and its symbols the Giants' shrine symbols; the ID card is a plain frame.
+ * Art: Grok Bot's job 14 (research/art-briefs/hall-identity-2026-12-08, CC0 1.0, tools/hall-art2/build.py):
+ * the vault shut and open, the crest's shields and symbols (js/hall-extras.js), the ID card's frame
+ * (CARD_ART). The hopper is still Tiny Speck's Barrel Cabinet (a CC0 item icon, data-art-slot hall-hopper).
  */
 
 import {
-  CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SHAPE_PATHS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
-  crestHex, crestSvg, crestSymbolLabel, crestSymbolUrl, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
+  CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
+  crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=2f73dc05';
+} from '../hall-extras.js?v=16a0e4f0';
 import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=c3a70865';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=8942b135';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=2df387a5';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { RECIPE_CATALOG } from '../making.js?v=b8999dcc';
-import { textureFromUrl } from '../textures.js?v=ea404052';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=7cee93e6';
-import { hallSocialJob } from '../group-hall-social.js?v=d22ae1f1';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=e974d4e5';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=9ec3f770';
+import { hallSocialJob } from '../group-hall-social.js?v=66635d82';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=2024462f';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 
 const CLASS_VAULT = 'group_hall_vault';
 const CLASS_HOPPER = 'group_hall_hopper';
 const CLASS_BOX = 'group_hall_shop_box';
-/** Placeholder art (Tiny Speck CC0 item icons) until job 14's vault and hopper. */
-const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: 'assets/sprites/icons/pile_of_currants@3x.webp', w: 68, h: 80 });
+/**
+ * The vault (ours, inventions group-hall-bank: Grok Bot's job 14 B, CC0 1.0, tools/hall-art2/build.py): an iron
+ * safe, shut, and open with its gold while the bank's window is open. Both states share one canvas (the
+ * open door swings out to the right), drawn at its 1x size. The hopper is still Tiny Speck's barrel.
+ */
+const VAULT_ART = Object.freeze({ slot: 'hall-vault', url: 'assets/sprites/made/group-hall/hall_vault_closed@3x.webp', open: 'assets/sprites/made/group-hall/hall_vault_open@3x.webp', w: 140, h: 150 });
 const HOPPER_ART = Object.freeze({ slot: 'hall-hopper', url: 'assets/sprites/icons/bag_cabinet_barrel@3x.webp', w: 90, h: 105 });
 /** Where they stand: the vault a little in from the hall room's door (where you come in), the hopper between the Woodworker and the Metal Machine (room world x). */
 const VAULT_IN_FROM_DOOR = 300;
@@ -182,13 +185,19 @@ async function loadView(engine, gid) {
 }
 
 /** Ask the site for the crests of `ids` not known yet (one call), then `then`. */
+/** Callbacks waiting on a crest already asked for (a second sign asking while the first ask is out). */
+const crestWaiters = [];
+
 function wantCrests(engine, ids, then = null) {
-  const need = [...new Set(ids.map(Number).filter((id) => id > 0 && !crests.has(id) && !crestAsked.has(id)))];
+  const wanted = [...new Set(ids.map(Number).filter((id) => id > 0 && !crests.has(id)))];
+  const need = wanted.filter((id) => !crestAsked.has(id));
+  if (then && wanted.length > need.length) crestWaiters.push(then);
   if (!need.length) return;
   for (const id of need) crestAsked.add(id);
   siteOf(engine).crests(need).then((a) => {
     for (const id of need) crests.set(id, normalizeCrest(a?.crests?.[id] ?? a?.crests?.[String(id)]));
-    then?.();
+    if (then && wanted.length === need.length) then();
+    for (const w of crestWaiters.splice(0)) w();
   }).catch(() => { for (const id of need) crestAsked.delete(id); });
 }
 
@@ -226,14 +235,15 @@ const CSS = `
 .hx-win .hx-picks button { padding: var(--sp-1); line-height: 0; }
 .hx-win .hx-picks button[aria-pressed=true] { outline: 3px solid var(--accent); outline-offset: 1px; }
 .hx-win .hx-swatch { display: inline-block; width: 22px; height: 22px; border-radius: var(--radius-sm); }
-.hx-win .hx-sym { width: 26px; height: 30px; display: block; }
+.hx-win .hx-sym { width: 30px; height: 30px; display: block; object-fit: contain; }
 .hx-win .hx-preview { display: flex; justify-content: center; margin: 0 0 var(--sp-3); }
-.hx-card { display: grid; grid-template-columns: 96px 1fr; gap: var(--sp-4); align-items: center; padding: var(--sp-4); border: 2px dashed var(--border); border-radius: var(--radius-xl); background: var(--surface); }
-.hx-card img { width: 96px; height: 110px; object-fit: contain; }
-.hx-card dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: var(--sp-1) var(--sp-3); }
-.hx-card dt { color: var(--text-muted); font-weight: 500; }
-.hx-card dd { margin: 0; font-weight: 700; }
-.hx-placeholder { color: var(--text-muted); font-weight: 500; font-size: var(--fs-xs); margin-top: var(--sp-2); }
+.hx-card { position: relative; width: 308px; height: 220px; margin: 0 auto; background: no-repeat 0 0 / 308px 220px; color: var(--c-brown-32); }
+.hx-card > * { position: absolute; box-sizing: border-box; }
+.hx-card-photo { object-fit: contain; object-position: center bottom; padding: var(--sp-1); }
+.hx-card-crest { display: flex; align-items: center; justify-content: center; }
+.hx-card-plate { display: flex; align-items: center; justify-content: center; padding: 0 var(--sp-3); font-weight: 800; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hx-card-plate.is-title { font-weight: 600; font-size: var(--fs-xs); }
+.hx-card-since { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; font-size: var(--fs-xs); line-height: 1.1; opacity: 0.8; }
 .hx-strip { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-2) 0; }
 .hx-strip ul { list-style: none; margin: 0; padding: 0; width: 100%; color: var(--text-muted); font-weight: 500; }
 .hx-chat-crest { display: inline-flex; align-items: center; justify-content: center; background: transparent; }
@@ -302,6 +312,25 @@ function closeWin(engine) {
   win?.node?.remove();
   win = null;
   engine?.setData?.('hallExtras', 'closed');
+  syncVault(engine);
+}
+
+/** The vault stands open while its bank's window is open (job 14 B). */
+function syncVault(engine) {
+  if (!vault?.spr || vault.spr.destroyed) return;
+  const open = Boolean(win && win.tab === 'bank' && (!vault.gid || win.gid === vault.gid));
+  if (vault.open === open) return;
+  vault.open = open;
+  const spr = vault.spr;
+  spr.texture = textureFromUrl(open ? VAULT_ART.open : VAULT_ART.url);
+  const size = () => {
+    if (spr.destroyed) return;
+    spr.width = VAULT_ART.w;
+    spr.height = VAULT_ART.h;
+  };
+  size();
+  if (spr.texture?.source && !isLoaded(spr.texture.source)) onLoaded(spr.texture.source, size);
+  engine?.setData?.('hallVault', open ? 'open' : 'closed');
 }
 
 async function reload(engine) {
@@ -344,6 +373,7 @@ function drawWin(engine) {
   else if (win.tab === 'crest') nodes.push(...crestNodes(engine, v));
   else nodes.push(...cardNodes(engine, v));
   win.node.replaceChildren(...nodes);
+  syncVault(engine);
 }
 
 function answer(engine, out, okText) {
@@ -508,7 +538,7 @@ function crestNodes(engine, v) {
   if (!v.lead) {
     out.push(now ? el('div', { class: 'hx-preview' }) : el('p', { class: 'hx-note' }, T.crestNone));
     if (now) out[0].append(crestNode(now, 120, v.group?.name));
-    out.push(el('p', { class: 'hx-note' }, "The group's founder and officers choose its crest."), el('p', { class: 'hx-placeholder', 'data-art-slot': 'hall-crest' }, T.crestPlaceholder));
+    out.push(el('p', { class: 'hx-note' }, "The group's founder and officers choose its crest."));
     return out;
   }
   win.draft ||= { ...(now || DEFAULT_CREST) };
@@ -535,10 +565,11 @@ function crestNodes(engine, v) {
     }
     out.push(row);
   };
+  // Each shield as it would be, in the draft's colours, without a symbol.
   const shapeSvg = (s) => () => {
     const span = el('span');
-    span.innerHTML = `<svg viewBox="0 0 100 120" width="22" height="26" aria-hidden="true"><path d="${CREST_SHAPE_PATHS[s]}" fill="${crestHex(d.field)}" stroke="currentColor" stroke-width="5"/></svg>`;
-    return span.firstChild;
+    span.innerHTML = crestSvg({ ...d, shape: s, symbol: '' }, { size: 36 });
+    return span.firstChild || el('span', { class: 'hx-sym' });
   };
   pick(T.shape, CREST_SHAPES.map((s) => ({ value: s, label: CREST_SHAPE_LABELS[s], node: shapeSvg(s) })), 'shape');
   pick(T.symbol, ['', ...CREST_SYMBOLS].map((s) => ({ value: s, label: crestSymbolLabel(s), node: () => (s ? el('img', { class: 'hx-sym', src: crestSymbolUrl(s), alt: '' }) : el('span', { class: 'hx-sym' }, '∅')) })), 'symbol');
@@ -566,7 +597,7 @@ function crestNodes(engine, v) {
       return a;
     }, 'The crest is down.'), { disabled: win.busy || !now }),
   );
-  out.push(row, el('p', { class: 'hx-placeholder', 'data-art-slot': 'hall-crest' }, T.crestPlaceholder));
+  out.push(row);
   return out;
 }
 
@@ -574,11 +605,37 @@ function crestNodes(engine, v) {
 
 let portrait = '';
 
+/**
+ * The card's frame (job 14 C, tools/hall-art2/built.json hall_id_card): 308 x 220 at 1x, drawn at that size;
+ * the member's picture in its window under the clip, the crest in its circle, name and title on its two
+ * plates, and the day they joined under them. Rects [x, y, w, h] from the card's top-left.
+ */
+const CARD_ART = Object.freeze({
+  url: 'assets/sprites/made/group-hall/hall_id_card@3x.webp',
+  w: 308,
+  h: 220,
+  photo: Object.freeze([30, 42, 96, 125]),
+  crest: Object.freeze([178, 25, 64, 64]),
+  plates: Object.freeze([Object.freeze([146, 101, 134, 22]), Object.freeze([146, 134, 134, 22])]),
+  since: Object.freeze([146, 164, 92, 30]),
+});
+
+/** An art URL with its content key (js/data-urls.js groddleDataUrl), as element.style takes it. */
+const keyedArt = (url) => (typeof globalThis.groddleDataUrl === 'function' ? globalThis.groddleDataUrl(url) : url);
+
 function cardNodes(engine, v) {
   if (!v.member || !v.card) return [el('p', { class: 'hx-note' }, T.member)];
   const c = v.card;
-  const card = el('div', { class: 'hx-card', 'data-hx-card': '', 'data-art-slot': 'hall-id-card' });
-  const img = el('img', { alt: c.name, 'data-hx-portrait': '' });
+  const card = el('div', { class: 'hx-card', 'data-hx-card': '', 'data-art-slot': 'hall-id-card', role: 'group', 'aria-label': T.card });
+  card.style.backgroundImage = `url("${keyedArt(CARD_ART.url)}")`;
+  const at = (node, [x, y, w, h]) => {
+    node.style.left = `${x}px`;
+    node.style.top = `${y}px`;
+    node.style.width = `${w}px`;
+    node.style.height = `${h}px`;
+    return node;
+  };
+  const img = at(el('img', { class: 'hx-card-photo', alt: c.name, 'data-hx-portrait': '' }), CARD_ART.photo);
   if (portrait) img.src = portrait;
   else {
     Promise.resolve(engine.avatarPortrait?.()).then((url) => {
@@ -588,19 +645,16 @@ function cardNodes(engine, v) {
       }
     }).catch(() => {});
   }
-  const dl = el('dl');
   const crest = crests.get(win.gid);
-  const groupDd = el('dd');
-  const cn = crest ? crestNode(crest, 22, v.group?.name) : null;
-  if (cn) groupDd.append(cn, document.createTextNode(' '));
-  groupDd.append(document.createTextNode(v.group?.name || ''));
-  for (const [k, val] of [['Name', c.name], ['Group', groupDd], ['Title', c.title], [T.cardMember, sinceText(c.since)]]) {
-    dl.append(el('dt', {}, k));
-    if (typeof val === 'string') dl.append(el('dd', {}, val));
-    else dl.append(val);
-  }
-  card.append(img, dl);
-  return [card, el('p', { class: 'hx-placeholder' }, T.cardPlaceholder)];
+  const ring = at(el('span', { class: 'hx-card-crest' }), CARD_ART.crest);
+  const cn = crest ? crestNode(crest, 54, v.group?.name) : null;
+  if (cn) ring.append(cn);
+  const group = v.group?.name || '';
+  const name = at(el('span', { class: 'hx-card-plate', 'data-hx-card-name': '' }, c.name || ''), CARD_ART.plates[0]);
+  const title = at(el('span', { class: 'hx-card-plate is-title', 'data-hx-card-title': '' }, [c.title, group].filter(Boolean).join(', ')), CARD_ART.plates[1]);
+  const since = at(el('span', { class: 'hx-card-since', 'data-hx-card-since': '' }, sinceText(c.since) ? `${T.cardMember} ${sinceText(c.since)}` : ''), CARD_ART.since);
+  card.append(img, ring, name, title, since);
+  return [card];
 }
 
 /* ------------------------------------------------------------------ */
@@ -630,8 +684,13 @@ function spawnThing(engine, art, x, y, classId, label, subtitle, state) {
   const { PIXI } = engine;
   const spr = new PIXI.Sprite(textureFromUrl(art.url));
   anchorBottomCentre(spr, 'deco');
-  spr.width = art.w;
-  spr.height = art.h;
+  const size = () => {
+    if (spr.destroyed) return;
+    spr.width = art.w;
+    spr.height = art.h;
+  };
+  size();
+  if (spr.texture?.source && !isLoaded(spr.texture.source)) onLoaded(spr.texture.source, size);
   spr.x = x;
   spr.y = y;
   spr.zIndex = 5;
@@ -655,26 +714,32 @@ function spawnHopper(engine, street) {
 function signCrest(engine, { group, job, x, y, w = 0, z = 0, at = 'beside', size = 29 } = {}) {
   // The sign names the group (street-jobs-feature's owner.group is its name): its id comes from the hall's row.
   const gid = Number(group?.id) || groupOfJob(engine, job);
-  if (!gid || !engine.PIXI || !engine.entityLayer || typeof document === 'undefined') return;
+  if (!gid || !engine.PIXI || !engine.entityLayer || typeof document === 'undefined') return false;
   // Beside a name plate (its left), or over a sign board (centred above it).
   const spot = { gid, x: at === 'over' ? x : x - w / 2 - 16, y: at === 'over' ? y : y + 2, z, size, sprite: null };
   signs.push(spot);
   const draw = () => drawSign(engine, spot);
   if (crests.has(gid)) draw();
   else wantCrests(engine, [gid], draw);
+  return true;
 }
 
 function drawSign(engine, spot) {
   spot.sprite?.destroy?.();
   spot.sprite = null;
   const crest = crests.get(spot.gid);
-  if (!crest || !engine.entityLayer) return;
+  const urls = crestUrls(crest);
+  if (!urls || !engine.entityLayer) return;
+  // Drawn at 3x its 29 to 48 px, the crest's art (job 14) loaded first: face, rim and symbol.
   const canvas = document.createElement('canvas');
-  canvas.width = 72;
-  canvas.height = 86;
-  const put = (img) => {
-    drawCrest(canvas, crest, img);
+  canvas.width = 150;
+  canvas.height = 180;
+  const want = Object.entries(urls).filter(([, u]) => u);
+  const loaded = {};
+  const put = () => {
     if (spot.sprite) spot.sprite.destroy?.();
+    if (!engine.entityLayer || engine.entityLayer.destroyed) return;
+    drawCrest(canvas, crest, loaded);
     const spr = new engine.PIXI.Sprite(engine.PIXI.Texture.from(canvas));
     spr.label = 'hall-sign-crest';
     spr.height = spot.size;
@@ -686,16 +751,25 @@ function drawSign(engine, spot) {
     engine.entityLayer.addChild(spr);
     spot.sprite = spr;
   };
-  const url = crestSymbolUrl(crest.symbol);
-  if (!url) return put(null);
-  const have = symbolImages.get(url);
-  if (have?.complete) return put(have);
-  const img = have || new Image();
-  if (!have) {
-    symbolImages.set(url, img);
-    img.src = url;
+  let left = want.length;
+  for (const [key, url] of want) {
+    const have = symbolImages.get(url);
+    const img = have || new Image();
+    const done = () => {
+      loaded[key] = img;
+      left -= 1;
+      if (!left) put();
+    };
+    if (have?.complete && have.naturalWidth) {
+      done();
+      continue;
+    }
+    if (!have) {
+      symbolImages.set(url, img);
+      img.src = url;
+    }
+    img.addEventListener('load', done, { once: true });
   }
-  img.addEventListener('load', () => put(img), { once: true });
   return undefined;
 }
 
@@ -818,14 +892,18 @@ export const hallExtrasFeature = {
   hallRoomShown({ job, group, groundY, doorX = 900 } = {}, engine) {
     if (!extrasOn(engine) || !engine?.entityLayer) return null;
     const gid = Number(group) || groupOfJob(engine, job);
-    vault = { job, gid, ...spawnThing(engine, VAULT_ART, Math.max(480, doorX - VAULT_IN_FROM_DOOR), groundY, CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
+    vault = { job, gid, open: null, ...spawnThing(engine, VAULT_ART, Math.max(480, doorX - VAULT_IN_FROM_DOOR), groundY, CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
+    syncVault(engine);
     return null;
   },
 
-  /** The hall's sign (street-jobs-feature spawnLot): the owning group's crest by its name. */
+  /**
+   * The hall's sign (street-jobs-feature spawnLot) and the shrine dais's medallion: the owning group's
+   * crest. True once it is placed (asked for, when the crests are still loading); null while stage 3 is
+   * off or the hall's group is not known yet, so the dais asks again.
+   */
   hallSignShown(args = {}, engine) {
-    if (extrasOn(engine)) signCrest(engine, args);
-    return null;
+    return extrasOn(engine) && signCrest(engine, args) ? true : null;
   },
 
   /** The Groups window's row picture: the group's crest when it has one. */

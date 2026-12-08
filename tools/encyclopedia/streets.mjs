@@ -32,7 +32,7 @@ import { join } from 'node:path';
 import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
-import { hallUnlisted } from '../../public/js/group-hall-lot.js?v=b8f7b055';
+import { hallUnlisted } from '../../public/js/group-hall-lot.js?v=0903f2fa';
 
 const root = join(import.meta.dirname, '..', '..');
 const PUB = join(root, 'public');

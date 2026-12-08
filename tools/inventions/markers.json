@@ -641,6 +641,10 @@
     "ours: and charter wall (lane hallbooks1203, idea I270; ours,": "hall-books",
     "stand-in: An account-shaped stand-in kept in this page (QA only; tests pass their own": "hall-books"
   },
+  "public/js/features/hall-extras-feature.js": {
+    "invented: * The vault (ours, inventions group-hall-bank: Grok Bot's job 14 B, CC0 1.0,": "group-hall-bank",
+    "ours: * The vault (ours, inventions group-hall-bank: Grok Bot's job 14": "group-hall-bank"
+  },
   "public/js/features/hall-goals-feature.js": {
     "invented: stage 2B (lane hallgoals, 2026-12-08; ours, inventions hall-giants-request": "hall-giants-request",
     "made-up: * QA (solo, the hall demo, a made-up server in this": "hall-giants-request",
@@ -1131,9 +1135,15 @@
     "ours: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces": "group-hall-interior-art"
   },
   "public/js/group-hall-lot.js": {
+    "invented: * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13 D,": "hall-build-stages",
     "invented: * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's hall pack,": "group-hall-interior-art",
+    "invented: * The hall build's thought icon (ours, inventions hall-build-stages: Grok Bot's job 13 E, CC0": "hall-build-stages",
+    "invented: * The hall's mascot (ours, inventions hall-mascot: Grok Bot's job 14 F, CC0 1.0,": "hall-mascot",
     "invented: * art, so the building is ours, inventions group-hall-lot-building): the hall's own": "group-hall-lot-building",
+    "ours: * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13": "hall-build-stages",
     "ours: * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
+    "ours: * The hall build's thought icon (ours, inventions hall-build-stages: Grok Bot's job 13": "hall-build-stages",
+    "ours: * The hall's mascot (ours, inventions hall-mascot: Grok Bot's job 14 F,": "hall-mascot",
     "ours: * art, so the building is ours, inventions group-hall-lot-building): the hall's": "group-hall-lot-building",
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"
   },
@@ -1143,7 +1153,9 @@
     "remake-own: * - The board starts empty (no notice of the remake's own is pinned": "group-hall-machine-room"
   },
   "public/js/group-hall-shrine.js": {
-    "ours: (stage 2A of the group halls, lane hallshrine; ours: Glitch kept no": "hall-shrine"
+    "invented: * tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone dais with two steps": "hall-shrine",
+    "ours: (stage 2A of the group halls, lane hallshrine; ours: Glitch kept no": "hall-shrine",
+    "ours: * tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone dais": "hall-shrine"
   },
   "public/js/group-hall-social.js": {
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
@@ -1180,7 +1192,9 @@
   },
   "public/js/group-hall-upgrades.js": {
     "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
+    "invented: * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's job 13,": "hall-forest-buildings",
     "invented: and the members-only plaque beside it (ours, inventions": "group-hall-interior-art",
+    "ours: * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's": "hall-forest-buildings",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
     "ours: * the project takes nothing. Words ours.": "group-hall-upgrades",
     "ours: door and the members-only plaque beside it (ours,": "group-hall-interior-art",
@@ -1205,11 +1219,10 @@
   },
   "public/js/hall-extras.js": {
     "invented: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
-    "ours: * - The crest and the ID card are ours (flask's idea). The shields and symbols here are": "group-hall-bank",
+    "ours: * - The crest and the ID card are ours (flask's idea). Their art is Grok Bot's job 14": "group-crest",
     "ours: * - The hopper is ours (Friendly's idea): Glitch's machines made for": "group-hall-bank",
     "ours: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
-    "ours: member reads and the shop paying into it are ours.": "group-hall-bank",
-    "ours: outlines in a 100 x 120 box (placeholders, ours; the site's HallExtras::SHAPES).": "group-hall-bank"
+    "ours: member reads and the shop paying into it are ours.": "group-hall-bank"
   },
   "public/js/hall-goals.js": {
     "invented: * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The": "hall-giants-request",

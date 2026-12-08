@@ -17,7 +17,7 @@ import { randomBytes } from 'node:crypto';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, POOL_RULE } from '../public/js/hall-extras.js?v=2f73dc05';
+import { CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, POOL_RULE } from '../public/js/hall-extras.js?v=16a0e4f0';
 
 function mysql() {
   const env = String(process.env.GRODDLE_TEST_MYSQL || '').trim();
@@ -227,7 +227,10 @@ describe('hallident: the bank, the hopper and the crest (throwaway database)', {
     assert.equal(r.crestBad.status, 400);
     assert.equal(r.crestSame.status, 400, 'two different colours');
     assert.equal(r.crestSet.status, 200);
-    assert.deepEqual(r.crestOutsider, { shape: 'heater', symbol: 'friendly', field: 'blue', charge: 'gold' });
+    assert.deepEqual(r.crestOutsider, { shape: 'heater', symbol: 'leaf', field: 'blue', charge: 'gold' });
+    // Job 14's art: the placeholder keys are not taken any more, and a crest kept with them reads as the shield, no symbol.
+    assert.equal(r.crestGiant.status, 400);
+    assert.deepEqual(r.legacy, { shape: 'heater', symbol: '', field: 'red', charge: 'cream' });
     assert.deepEqual(Object.keys(r.crests.body.crests), ['1']);
     assert.equal(r.crestClear.status, 200);
     assert.equal(r.crestClear.body.crest, null);

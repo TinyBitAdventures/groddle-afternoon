@@ -338,10 +338,12 @@ try {
 
     // == The crest and the ID card ==
     $crest = static fn (int $as, array $body) => $x($as, Method::Put, "/groddle/v1/groups/{$g}/crest", 'crestRoute', [$g], $body);
-    $good = ['shape' => 'heater', 'symbol' => 'friendly', 'field' => 'blue', 'charge' => 'gold'];
+    $good = ['shape' => 'heater', 'symbol' => 'leaf', 'field' => 'blue', 'charge' => 'gold'];
     $out['crestMember'] = $crest(BEA, $good);
     $out['crestBad'] = $crest(ADA, ['shape' => 'heater', 'symbol' => 'nope', 'field' => 'blue', 'charge' => 'gold']);
-    $out['crestSame'] = $crest(ADA, ['shape' => 'heater', 'symbol' => 'pot', 'field' => 'blue', 'charge' => 'blue']);
+    $out['crestSame'] = $crest(ADA, ['shape' => 'heater', 'symbol' => 'star', 'field' => 'blue', 'charge' => 'blue']);
+    $out['crestGiant'] = $crest(ADA, ['shape' => 'kite', 'symbol' => 'pot', 'field' => 'blue', 'charge' => 'gold']);
+    $out['legacy'] = HallExtras::crestFrom('kite:friendly:red:cream');
     $out['crestSet'] = $crest(ADA, $good);
     $out['crests'] = $x(DI, Method::Get, '/groddle/v1/groups/crests', 'crests', [], [], ['ids' => "{$sun},{$none},999"]);
     $out['crestOutsider'] = $view(DI)['body']['crest'] ?? null;

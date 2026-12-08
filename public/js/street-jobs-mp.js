@@ -13,8 +13,8 @@
 
 import { phaseBaseCost } from './street-jobs.js?v=9b10c32d';
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
-import { hallFeatures } from './group-hall-lot.js?v=b8f7b055';
-import { hallUpgradeJobs } from './group-hall-upgrades.js?v=560f1371';
+import { hallFeatures } from './group-hall-lot.js?v=0903f2fa';
+import { hallUpgradeJobs } from './group-hall-upgrades.js?v=abcf2240';
 
 /** items/include/jobs.js getJobLeaderboard: the top ten. */
 export const LEADERBOARD_SIZE = 10;

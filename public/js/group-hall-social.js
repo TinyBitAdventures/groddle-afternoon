@@ -31,8 +31,8 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=637c7ad8';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=b8f7b055';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=7a277a62';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=0903f2fa';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=c49444db';
 
 /** The hall's room: its realtime street id and its job. */
@@ -258,6 +258,9 @@ export const HALL_TEXT = Object.freeze({
   enter: 'enter',
   leave: 'Leave',
   leaveTip: 'Back to the Community Machine Room',
+  mascot: 'The hall keeper',
+  mascotSub: 'Minds the hall. Naps at night.',
+  mascotWave: 'Wave',
   cabinet: 'Group Cabinet',
   cabinetSub: (group) => `${String(group || '').trim() || 'The group'}'s, for every member`,
   openCabinet: 'open',

@@ -8,16 +8,20 @@ import assert from 'node:assert/strict';
 import { beforeEach, describe, it } from 'node:test';
 
 import {
-  CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, FUEL, crestSvg, hallExtrasFromPage, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, mayWithdraw,
+  CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, FUEL, crestSvg, crestSymbolUrl, hallExtrasFromPage, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, mayWithdraw,
   normalizeCrest, parseAmount, cleanWhy, setHallExtras, splitByWeight,
-} from '../public/js/hall-extras.js?v=2f73dc05';
+} from '../public/js/hall-extras.js?v=16a0e4f0';
 import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=c3a70865';
-import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=8942b135';
-import { FEATURES } from '../public/js/features/index.js?v=b6a4332a';
+import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=2df387a5';
+import { FEATURES } from '../public/js/features/index.js?v=80310bbb';
 import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=c49444db';
 import { RECIPE_CATALOG } from '../public/js/making.js?v=b8999dcc';
-import { readFileSync } from 'node:fs';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=d22ae1f1';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=66635d82';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 const RECIPES = {
   board: { id: '1', name: 'Board', tool: 'woodworker', toolWear: 1, taskLimit: 40, inputs: [{ classTsid: 'plank', qty: 4 }], outputs: [{ classTsid: 'board', qty: 1 }] },
@@ -65,23 +69,36 @@ describe('hallident: the switch', () => {
 
 describe('hallident: the crest', () => {
   it('keeps only the palette, shapes and symbols, and never one colour for both', () => {
-    assert.equal(CREST_SHAPES.length, 4);
-    assert.equal(CREST_SYMBOLS.length, 11);
+    assert.deepEqual([...CREST_SHAPES], ['heater', 'round', 'banner']);
+    assert.equal(CREST_SYMBOLS.length, 12);
     assert.equal(CREST_COLOURS.length, 12);
-    assert.deepEqual(normalizeCrest({ shape: 'kite', symbol: 'lem', field: 'red', charge: 'cream' }), { shape: 'kite', symbol: 'lem', field: 'red', charge: 'cream' });
-    assert.deepEqual(normalizeCrest({ shape: 'kite', symbol: '', field: 'red', charge: 'cream' })?.symbol, '');
-    assert.equal(normalizeCrest({ shape: 'kite', symbol: 'lem', field: 'red', charge: 'red' }), null);
-    assert.equal(normalizeCrest({ shape: 'star', symbol: 'lem', field: 'red', charge: 'cream' }), null);
-    assert.equal(normalizeCrest({ shape: 'kite', symbol: 'cthulhu', field: 'red', charge: 'cream' }), null);
-    assert.equal(normalizeCrest({ shape: 'kite', symbol: 'lem', field: '#ff0000', charge: 'cream' }), null);
+    assert.deepEqual(normalizeCrest({ shape: 'round', symbol: 'fish', field: 'red', charge: 'cream' }), { shape: 'round', symbol: 'fish', field: 'red', charge: 'cream' });
+    assert.deepEqual(normalizeCrest({ shape: 'banner', symbol: '', field: 'red', charge: 'cream' })?.symbol, '');
+    assert.equal(normalizeCrest({ shape: 'round', symbol: 'fish', field: 'red', charge: 'red' }), null);
+    assert.equal(normalizeCrest({ shape: 'star', symbol: 'fish', field: 'red', charge: 'cream' }), null);
+    assert.equal(normalizeCrest({ shape: 'round', symbol: 'cthulhu', field: 'red', charge: 'cream' }), null);
+    assert.equal(normalizeCrest({ shape: 'round', symbol: 'fish', field: '#ff0000', charge: 'cream' }), null);
   });
 
-  it('draws as an SVG marked placeholder, its symbol a CC0 Giant symbol', () => {
-    const svg = crestSvg({ shape: 'heater', symbol: 'friendly', field: 'blue', charge: 'gold' }, { title: 'Zebra <Club>' });
-    assert.match(svg, /data-crest-placeholder/);
-    assert.match(svg, /assets\/sprites\/giant-symbols\/friendly\.svg/);
+  it('reads a crest kept before the art: the kite as the shield, a Giant symbol as none', () => {
+    assert.deepEqual(normalizeCrest({ shape: 'kite', symbol: 'lem', field: 'red', charge: 'cream' }), { shape: 'heater', symbol: '', field: 'red', charge: 'cream' });
+  });
+
+  it("draws as an SVG of job 14's art: the face and rim tinted in its colours, the symbol on top", () => {
+    const svg = crestSvg({ shape: 'heater', symbol: 'teapot', field: 'blue', charge: 'gold' }, { title: 'Zebra <Club>' });
+    assert.doesNotMatch(svg, /data-crest-placeholder/);
+    assert.match(svg, /crest_heater_face@3x\.webp/);
+    assert.match(svg, /crest_heater_rim@3x\.webp/);
+    assert.match(svg, /crest_symbol_teapot@3x\.webp/);
+    assert.match(svg, /flood-color="#3c6fb4"/);
+    assert.match(svg, /flood-color="#e0b341"/);
     assert.doesNotMatch(svg, /<Club>/);
     assert.equal(crestSvg(null), '');
+  });
+
+  it('every shield and symbol file is built', () => {
+    for (const s of CREST_SHAPES) for (const part of ['face', 'rim']) assert.ok(existsSync(join(root, 'public', CREST_SHAPE_ART[s][part])), `${s} ${part}`);
+    for (const s of CREST_SYMBOLS) assert.ok(existsSync(join(root, 'public', crestSymbolUrl(s))), s);
   });
 });
 
@@ -173,11 +190,11 @@ describe('hallident: the demo stand-in', () => {
   });
 
   it('the crest: leads set it, it must be a crest', async () => {
-    assert.deepEqual((await site.crest(1, { shape: 'banner', symbol: 'ti', field: 'teal', charge: 'cream' })).crest, { shape: 'banner', symbol: 'ti', field: 'teal', charge: 'cream' });
-    assert.deepEqual((await site.crests([1, 7])).crests, { 1: { shape: 'banner', symbol: 'ti', field: 'teal', charge: 'cream' } });
+    assert.deepEqual((await site.crest(1, { shape: 'banner', symbol: 'heart', field: 'teal', charge: 'cream' })).crest, { shape: 'banner', symbol: 'heart', field: 'teal', charge: 'cream' });
+    assert.deepEqual((await site.crests([1, 7])).crests, { 1: { shape: 'banner', symbol: 'heart', field: 'teal', charge: 'cream' } });
     setHallDemo('?halldemo=crest&hallrole=member');
     resetHallExtrasDemo();
-    await assert.rejects(site.crest(1, { shape: 'banner', symbol: 'ti', field: 'teal', charge: 'cream' }));
+    await assert.rejects(site.crest(1, { shape: 'banner', symbol: 'heart', field: 'teal', charge: 'cream' }));
     assert.equal(hallDemo().extras, 'crest');
     setHallDemo(null);
   });

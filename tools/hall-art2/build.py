@@ -1,0 +1,409 @@
+#!/usr/bin/env python3
+"""
+The group halls' buildings and identity art (ours), cut from Grok Bot's 2026-12-08 drops: job 13
+(research/art-briefs/hall-buildings-2026-12-08/drop/: A the Forest shack, B the Forest clubhouse, C the
+Forest mansion, D the three build stages, E the thought icon, two choices) and job 14
+(research/art-briefs/hall-identity-2026-12-08/drop/: A the shrine dais, B the vault closed and open, C the
+ID card frame, D three crest shields, E twelve crest symbols, F the mascot in three poses). Each drop's
+model.txt says how it was made; tools/provenance/made-sprites.json lists every file this writes.
+
+As tools/hall-art/build.py (job 12): alpha under 40 is the drop's haze and goes to 0 before anything is
+cut; alpha from 249 up is made opaque (GPT Image stops at 254). A picture's pieces are split by the empty
+columns (and rows) between them, trimmed to their alpha box and fitted inside their 1x box from the
+brief's README, their shape kept. Pieces that swap in place (the build stages, the vault's two states,
+the mascot's poses, the shields) share one scale and one canvas, standing on its bottom.
+
+The anchors the game needs (each building's floor line and door, the dais's standing spot and arch, the
+card's photo window, crest circle and plates) were measured once on the drop pictures, in their own
+pixels (the SRC_* constants below), and are written into built.json in 1x px from each piece's
+top-left.
+
+Two pieces do not fit their brief's box as drawn (built.json notes): the dais is sized so a Tiny Speck
+shrine (151 x 188) stands under its arch, which makes it larger than the brief's 260 x 300; the vault's
+open door swings out past the closed safe's side, so both states share the wider canvas.
+
+  python3.11 -I tools/hall-art2/build.py            write the files and built.json
+  python3.11 -I tools/hall-art2/build.py --check    exit 1 when a file or an input changed
+
+GRODDLE_ART_BRIEFS overrides the briefs folder (default ~/Documents/glitch-audit/research/art-briefs).
+Needs numpy and Pillow (python3.11 has them where python3 does not).
+"""
+import hashlib
+import io
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+PUB = os.path.join(ROOT, 'public')
+BRIEFS = os.environ.get('GRODDLE_ART_BRIEFS') or os.path.expanduser('~/Documents/glitch-audit/research/art-briefs')
+J13 = os.path.join(BRIEFS, 'hall-buildings-2026-12-08', 'drop')
+J14 = os.path.join(BRIEFS, 'hall-identity-2026-12-08', 'drop')
+OUT = 'assets/sprites/made/group-hall'
+BUILT = os.path.join(HERE, 'built.json')
+DROPS = {
+    'j13/A-shack.png': (J13, 'A-shack.png'), 'j13/B-clubhouse.png': (J13, 'B-clubhouse.png'),
+    'j13/C-mansion.png': (J13, 'C-mansion.png'), 'j13/D-stages.png': (J13, 'D-stages.png'),
+    'j13/E-icon.png': (J13, 'E-icon.png'),
+    'j14/A-shrine-dais.png': (J14, 'A-shrine-dais.png'), 'j14/B-vault.png': (J14, 'B-vault.png'),
+    'j14/C-id-card.png': (J14, 'C-id-card.png'), 'j14/D-shields.png': (J14, 'D-shields.png'),
+    'j14/E-symbols.png': (J14, 'E-symbols.png'), 'j14/F-mascot.png': (J14, 'F-mascot.png'),
+}
+
+HAZE = 40
+OPAQUE = 249
+GAP = 20  # empty columns (or rows) at least this wide part two pieces
+
+# Job 13 A, B, C: the 1x box (the Tiny Speck placeholder's placed size) and, in the drop's own px, the
+# floor line (where the building meets the walk: the stone base's front for the shack and the
+# clubhouse, whose porch step hangs below it; the foot of the steps and the fern bed for the mansion)
+# and the door (its middle, the top of its frame, its foot), from luminance and alpha scans.
+BUILDINGS = {
+    'shack': dict(drop='j13/A-shack.png', box=(667, 351), floor=2165, door=(1360, 1319, 2165), board=1150, plaque=(1700, 1700)),
+    'clubhouse': dict(drop='j13/B-clubhouse.png', box=(655, 498), floor=2240, door=(1400, 1500, 2142), board=1150, plaque=(1770, 1780)),
+    'mansion': dict(drop='j13/C-mansion.png', box=(734, 700), floor=2770, door=(1188, 1958, 2511), board=1966, plaque=(1500, 2150)),
+}
+STAGE_BOX = (440, 360)
+ICON_BOX = (40, 40)
+
+# Job 14.
+SHRINE = (151, 188)   # a Tiny Speck shrine frame at 1x (js/shrine-variants.js plain)
+SRC_DAIS = dict(stand_y=1880, arch_y=605, post_inner=(973, 2318), medallion=(1418, 58, 1884, 518))
+SHRINE_ROOM = 6       # px between the shrine's top and the arch, at 1x
+VAULT_BOX = (150, 150)
+CARD_BOX = (350, 220)
+SRC_CARD = dict(photo=(435, 590, 1377, 1822), crest=(2203, 739, 315), plates=[(1573, 1170, 2888, 1387), (1573, 1495, 2888, 1714)],
+                stamp=(2505, 1770, 2898, 2143))
+SHIELD_BOX = (64, 72)
+SHIELDS = ('heater', 'round', 'banner')       # D1 shield, D2 scalloped badge, D3 pennant: js/hall-extras.js CREST_SHAPES
+SYMBOL_BOX = (40, 40)
+SYMBOLS = ('leaf', 'pickaxe', 'book', 'teapot', 'star', 'mushroom', 'fish', 'hammer', 'note', 'butterfly', 'cog', 'heart')
+MASCOT_BOX = (60, 70)
+POSES = ('idle', 'wave', 'asleep')
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def load(key):
+    d, f = DROPS[key]
+    im = np.array(Image.open(os.path.join(d, f)).convert('RGBA'))
+    a = im[:, :, 3]
+    im[a < HAZE] = 0
+    a[a >= OPAQUE] = 255
+    return im
+
+
+def runs(mask, gap=GAP, min_len=40):
+    """Stretches of True in a 1-d mask, joined over gaps shorter than `gap`: [(start, end)] inclusive."""
+    idx = np.nonzero(mask)[0]
+    if not len(idx):
+        return []
+    out, s, p = [], idx[0], idx[0]
+    for i in idx[1:]:
+        if i - p > gap:
+            out.append((s, p))
+            s = i
+        p = i
+    out.append((s, p))
+    return [r for r in out if r[1] - r[0] + 1 >= min_len]
+
+
+def split_cols(im, n):
+    a = im[:, :, 3] > 0
+    r = runs(a.any(0))
+    assert len(r) == n, (n, r)
+    return [(x0, x1) for x0, x1 in r]
+
+
+def crop(im, x0, y0, x1, y1):
+    """The piece in [x0..x1] x [y0..y1] trimmed to its alpha box: (Image, origin)."""
+    sub = im[y0:y1 + 1, x0:x1 + 1].copy()
+    img = Image.fromarray(sub)
+    b = img.getbbox()
+    return img.crop(b), (x0 + b[0], y0 + b[1])
+
+
+def col_pieces(im, n):
+    h = im.shape[0]
+    return [crop(im, x0, 0, x1, h - 1) for x0, x1 in split_cols(im, n)]
+
+
+def fit_scale(box, w, h):
+    return min(box[0] / w, box[1] / h)
+
+
+def resize(img, size):
+    return img.resize((max(1, int(round(size[0]))), max(1, int(round(size[1])))), Image.LANCZOS)
+
+
+def scaled(img, k, n=1):
+    return resize(img, (img.width * k * n, img.height * k * n))
+
+
+def to1x(rect, origin, k):
+    x0, y0, x1, y1 = rect
+    ox, oy = origin
+    return [int(round((x0 - ox) * k)), int(round((y0 - oy) * k)), int(round((x1 + 1 - x0) * k)), int(round((y1 + 1 - y0) * k))]
+
+
+def canvas_set(pieces, k, scales, align='bottom-centre'):
+    """Pieces at one scale k on one canvas (the largest), each standing on its bottom, centred (or
+    left-aligned): {scale: [Image]}, the canvas's 1x size and each piece's 1x offset."""
+    w1 = max(int(round(p.width * k)) for p in pieces)
+    h1 = max(int(round(p.height * k)) for p in pieces)
+    out = {n: [] for n in scales}
+    offs = []
+    for p in pieces:
+        pw, ph = int(round(p.width * k)), int(round(p.height * k))
+        ox = 0 if align == 'bottom-left' else (w1 - pw) // 2
+        offs.append([ox, h1 - ph])
+        for n in scales:
+            c = Image.new('RGBA', (w1 * n, h1 * n), (0, 0, 0, 0))
+            c.paste(resize(p, (pw * n, ph * n)), (ox * n, (h1 - ph) * n))
+            out[n].append(c)
+    return out, (w1, h1), offs
+
+
+# ---------------------------------------------------------------- job 13
+
+def buildings():
+    out = {}
+    for name, b in BUILDINGS.items():
+        im = load(b['drop'])
+        img, origin = crop(im, 0, 0, im.shape[1] - 1, im.shape[0] - 1)
+        k = fit_scale(b['box'], img.width, img.height)
+        w1, h1 = int(round(img.width * k)), int(round(img.height * k))
+        ox, oy = origin
+        dx, dtop, dfoot = b['door']
+        anchors = {
+            'foot': int(round((oy + img.height - 1 - b['floor']) * k)),
+            'door': {'dx': int(round((dx - ox) * k - w1 / 2)), 'top': int(round((oy + img.height - dtop) * k)), 'foot': int(round((oy + img.height - dfoot) * k))},
+            'boardTop': int(round((oy + img.height - b['board']) * k)),
+            'plaque': {'dx': int(round((b['plaque'][0] - dx) * k)), 'h': int(round((oy + img.height - b['plaque'][1]) * k))},
+            'note': 'foot: how far above the art\'s bottom its floor line is; door: its middle from the art\'s middle (dx), '
+                    'the top of its frame and its foot above the art\'s bottom; boardTop: where the name board\'s top hangs, '
+                    'above the art\'s bottom; plaque: the members-only plaque\'s nail, from the door\'s middle (dx) and above the bottom (h)',
+        }
+        out[f'hall_forest_{name}'] = ({2: resize(img, (w1 * 2, h1 * 2))}, (w1, h1), anchors)
+    return out
+
+
+def stages():
+    im = load('j13/D-stages.png')
+    parts = col_pieces(im, 3)
+    imgs = [p for p, _ in parts]
+    k = min(fit_scale(STAGE_BOX, p.width, p.height) for p in imgs)
+    sets, size, offs = canvas_set(imgs, k, (1, 3))
+    return {f'hall_build_stage_{i + 1}': ({1: sets[1][i], 3: sets[3][i]}, size, {'piece': offs[i] + [int(round(imgs[i].width * k)), int(round(imgs[i].height * k))]})
+            for i in range(3)}
+
+
+def icons():
+    im = load('j13/E-icon.png')
+    out = {}
+    for (img, _), name in zip(col_pieces(im, 2), ('orb', 'dome')):
+        k = fit_scale(ICON_BOX, img.width, img.height)
+        sets, size, _ = canvas_set([img], k, (1, 3))
+        c = {n: Image.new('RGBA', (ICON_BOX[0] * n, ICON_BOX[1] * n), (0, 0, 0, 0)) for n in (1, 3)}
+        for n in (1, 3):
+            c[n].paste(sets[n][0], ((ICON_BOX[0] - size[0]) // 2 * n, (ICON_BOX[1] - size[1]) // 2 * n))
+        out[f'hall_icon_{name}'] = (c, ICON_BOX, {})
+    return out
+
+
+# ---------------------------------------------------------------- job 14
+
+def dais():
+    im = load('j14/A-shrine-dais.png')
+    img, origin = crop(im, 0, 0, im.shape[1] - 1, im.shape[0] - 1)
+    d = SRC_DAIS
+    k = (SHRINE[1] + SHRINE_ROOM) / (d['stand_y'] - d['arch_y'])
+    w1, h1 = int(round(img.width * k)), int(round(img.height * k))
+    ox, oy = origin
+    anchors = {
+        'stand': [int(round(((d['post_inner'][0] + d['post_inner'][1]) / 2 - ox) * k)), int(round((d['stand_y'] - oy) * k))],
+        'opening': to1x((d['post_inner'][0], d['arch_y'], d['post_inner'][1], d['stand_y']), origin, k),
+        'medallion': to1x(d['medallion'], origin, k),
+        'shrine': list(SHRINE),
+        'note': 'stand: where a shrine\'s feet go (x, y from the top-left); opening: the arch\'s clear space over it; medallion: the '
+                'empty round plate at the top (the crest goes there). Sized for a 151 x 188 shrine, not the brief\'s 260 x 300 '
+                '(the drop\'s arch is lower and wider than the brief asked)',
+    }
+    return {'hall_shrine_dais': ({1: resize(img, (w1, h1)), 3: resize(img, (w1 * 3, h1 * 3))}, (w1, h1), anchors)}
+
+
+def vault():
+    im = load('j14/B-vault.png')
+    parts = col_pieces(im, 2)
+    imgs = [p for p, _ in parts]
+    k = min(fit_scale(VAULT_BOX, p.width, p.height) for p in imgs)
+    sets, size, offs = canvas_set(imgs, k, (1, 3), align='bottom-left')
+    return {f'hall_vault_{s}': ({1: sets[1][i], 3: sets[3][i]}, size, {'note': 'the closed and the open vault share one canvas, the safe on its left'})
+            for i, s in enumerate(('closed', 'open'))}
+
+
+def card():
+    im = load('j14/C-id-card.png')
+    img, origin = crop(im, 0, 0, im.shape[1] - 1, im.shape[0] - 1)
+    k = fit_scale(CARD_BOX, img.width, img.height)
+    w1, h1 = int(round(img.width * k)), int(round(img.height * k))
+    c = SRC_CARD
+    cx, cy, r = c['crest']
+    anchors = {
+        'photo': to1x(c['photo'], origin, k),
+        'crest': to1x((cx - r, cy - r, cx + r, cy + r), origin, k),
+        'plates': [to1x(p, origin, k) for p in c['plates']],
+        'stamp': to1x(c['stamp'], origin, k),
+        'note': 'photo: the empty window under the clip; crest: the empty circle\'s inside; plates: the two blank plates\' faces; '
+                'stamp: the leaf stamp (all [x, y, w, h] from the card\'s top-left)',
+    }
+    return {'hall_id_card': ({1: resize(img, (w1, h1)), 3: resize(img, (w1 * 3, h1 * 3))}, (w1, h1), anchors)}
+
+
+def split_tone(img):
+    """A shield's face (the pale middle) and rim (the darker edge) as two white-ish layers whose
+    alpha splits each pixel between them by its lightness, so the game tints each in its own colour."""
+    a = np.asarray(img).astype(np.float32)
+    rgb, al = a[:, :, :3], a[:, :, 3]
+    lum = rgb.mean(2)
+    solid = al > 200
+    face_l = np.percentile(lum[solid], 75)
+    rim_l = np.percentile(lum[solid], 8)
+    w = np.clip((face_l - 12 - lum) / max(1.0, face_l - 12 - rim_l), 0, 1)  # 1 rim, 0 face
+    layers = {}
+    for name, part in (('face', 1 - w), ('rim', w)):
+        ref = face_l if name == 'face' else rim_l
+        light = np.clip(rgb / max(ref, 1.0) * 235.0, 0, 255)
+        out = np.dstack([light, (al * part)]).astype(np.uint8)
+        layers[name] = Image.fromarray(out, 'RGBA')
+    return layers
+
+
+def shields():
+    im = load('j14/D-shields.png')
+    imgs = [p for p, _ in col_pieces(im, 3)]
+    k = min(fit_scale(SHIELD_BOX, p.width, p.height) for p in imgs)
+    out = {}
+    for name, img in zip(SHIELDS, imgs):
+        pw, ph = int(round(img.width * k)), int(round(img.height * k))
+        ox, oy = (SHIELD_BOX[0] - pw) // 2, (SHIELD_BOX[1] - ph) // 2
+        for part, layer in split_tone(img).items():
+            imgs_n = {}
+            for n in (1, 3):
+                c = Image.new('RGBA', (SHIELD_BOX[0] * n, SHIELD_BOX[1] * n), (0, 0, 0, 0))
+                c.paste(resize(layer, (pw * n, ph * n)), (ox * n, oy * n))
+                imgs_n[n] = c
+            out[f'crest_{name}_{part}'] = (imgs_n, SHIELD_BOX, {'piece': [ox, oy, pw, ph]})
+    return out
+
+
+def symbols():
+    im = load('j14/E-symbols.png')
+    a = im[:, :, 3] > 0
+    rows = runs(a.any(1))
+    assert len(rows) == 3, rows
+    cells = []
+    for y0, y1 in rows:
+        band = a[y0:y1 + 1]
+        cols = runs(band.any(0))
+        assert len(cols) == 4, (y0, cols)
+        for x0, x1 in cols:
+            cells.append(crop(im, x0, y0, x1, y1)[0])
+    out = {}
+    for name, img in zip(SYMBOLS, cells):
+        k = fit_scale(SYMBOL_BOX, img.width, img.height)
+        pw, ph = int(round(img.width * k)), int(round(img.height * k))
+        c = {}
+        for n in (1, 3):
+            cv = Image.new('RGBA', (SYMBOL_BOX[0] * n, SYMBOL_BOX[1] * n), (0, 0, 0, 0))
+            cv.paste(resize(img, (pw * n, ph * n)), ((SYMBOL_BOX[0] - pw) // 2 * n, (SYMBOL_BOX[1] - ph) // 2 * n))
+            c[n] = cv
+        out[f'crest_symbol_{name}'] = (c, SYMBOL_BOX, {})
+    return out
+
+
+def mascot():
+    im = load('j14/F-mascot.png')
+    imgs = [p for p, _ in col_pieces(im, 3)]
+    # The standing pose fills the box; the curled-up sleeper is wider than it, at the same scale.
+    k = fit_scale(MASCOT_BOX, imgs[0].width, imgs[0].height)
+    sets, size, offs = canvas_set(imgs, k, (1, 3))
+    return {f'hall_mascot_{p}': ({1: sets[1][i], 3: sets[3][i]}, size, {}) for i, p in enumerate(POSES)}
+
+
+def webp(img):
+    buf = io.BytesIO()
+    img.save(buf, 'WEBP', lossless=True, quality=100, method=6, exact=False)
+    return buf.getvalue()
+
+
+def build():
+    pieces = {}
+    for f in (buildings, stages, icons, dais, vault, card, shields, symbols, mascot):
+        pieces.update(f())
+    files, meta = {}, {}
+    for name, (imgs, size1, anchors) in sorted(pieces.items()):
+        rels = []
+        for scale, img in sorted(imgs.items()):
+            rel = f'{OUT}/{name}.webp' if scale == 1 else f'{OUT}/{name}@{scale}x.webp'
+            files[rel] = (webp(img), img.size)
+            rels.append(rel)
+        meta[name] = {'size': list(size1), 'files': rels, 'anchors': anchors}
+    return files, meta
+
+
+def inputs():
+    out = {}
+    for key, (d, f) in sorted(DROPS.items()):
+        with open(os.path.join(d, f), 'rb') as fh:
+            out[key] = sha(fh.read())
+    with open(__file__, 'rb') as fh:
+        out['tool'] = sha(fh.read())
+    return out
+
+
+def main():
+    if '--check' in sys.argv:
+        try:
+            built = json.load(open(BUILT))
+        except FileNotFoundError:
+            print('hall-art2: built.json missing')
+            return 1
+        bad = [rel for rel, row in built['files'].items()
+               if not os.path.exists(os.path.join(PUB, rel)) or sha(open(os.path.join(PUB, rel), 'rb').read()) != row['sha256']]
+        if os.path.isdir(J13) and os.path.isdir(J14):
+            bad += [f'input {k}' for k, v in inputs().items() if built['inputs'].get(k) != v]
+        else:
+            print('hall-art2: drop folders not here; checked the files only')
+        if bad:
+            print('hall-art2: out of date:', ', '.join(bad))
+            return 1
+        print(f'hall-art2: {len(built["files"])} files up to date')
+        return 0
+    files, meta = build()
+    os.makedirs(os.path.join(PUB, OUT), exist_ok=True)
+    for rel, (b, _) in files.items():
+        with open(os.path.join(PUB, rel), 'wb') as fh:
+            fh.write(b)
+    with open(BUILT, 'w') as fh:
+        json.dump({
+            'about': 'Written by tools/hall-art2/build.py. Do not edit: rerun it. inputs: the drop pictures and the tool; files: each '
+                     'output, its size in px and sha256; pieces: each piece\'s 1x size, its files and the anchors the game needs, in '
+                     '1x px ([x, y, w, h] for rects).',
+            'inputs': inputs(),
+            'files': {rel: {'size': list(size), 'sha256': sha(b)} for rel, (b, size) in sorted(files.items())},
+            'pieces': meta,
+        }, fh, indent=1)
+        fh.write('\n')
+    print(f'hall-art2: wrote {len(files)} files')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

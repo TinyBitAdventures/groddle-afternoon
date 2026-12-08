@@ -14,13 +14,13 @@
  *   make_deposit, make_withdrawal and a transaction_history of who, when, how much). Who may withdraw,
  *   the reason, the ledger every member reads and the shop paying into it are ours.
  * - The hopper is ours (Friendly's idea): Glitch's machines made for one player at a time.
- * - The crest and the ID card are ours (flask's idea). The shields and symbols here are placeholders:
- *   the shapes are plain outlines and the symbols are the Giants' shrine symbols (Tiny Speck's CC0
- *   vectors, assets/sprites/giant-symbols), until Grok Bot's job 14 (research/art-briefs/
- *   hall-identity-2026-12-08) draws the real shields, 12 symbols and the card's frame. No mascot.
+ * - The crest and the ID card are ours (flask's idea). Their art is Grok Bot's job 14 (research/art-briefs/
+ *   hall-identity-2026-12-08, CC0 1.0, tools/hall-art2/build.py): three shields, each a pale face and a
+ *   darker rim the game tints in the group's two colours, twelve full-colour symbols, and the card's
+ *   frame. The mascot (job 14 F) is not here: it shows only with ?hallmascot=1 (features/group-hall-social-feature.js).
  */
 
-import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=17cb9ea1';
+import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=d46fdb26';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */
@@ -109,16 +109,14 @@ export const EXTRAS_TEXT = Object.freeze({
   crest: 'Crest',
   crestEdit: 'Change the crest',
   crestNone: 'No crest yet.',
-  crestPlaceholder: 'Placeholder shields until the hall art is drawn.',
   shape: 'Shield',
   symbol: 'Symbol',
   field: 'Colour',
-  charge: 'Symbol colour',
+  charge: 'Rim colour',
   save: 'Save',
   clear: 'Take down',
   card: 'ID card',
   cardMember: 'Member since',
-  cardPlaceholder: 'Placeholder card until its frame is drawn.',
   pays: 'Takings go',
   paysStocker: 'To me',
   paysBank: "To the group's bank",
@@ -130,20 +128,34 @@ export const EXTRAS_TEXT = Object.freeze({
 /* The crest                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Shield outlines in a 100 x 120 box (placeholders, ours; the site's HallExtras::SHAPES). */
-export const CREST_SHAPE_PATHS = Object.freeze({
-  heater: 'M6 6 H94 V52 C94 86 72 106 50 116 C28 106 6 86 6 52 Z',
-  round: 'M6 62 A44 44 0 1 1 94 62 A44 44 0 1 1 6 62 Z',
-  kite: 'M50 4 C78 10 94 26 94 44 C94 72 70 100 50 116 C30 100 6 72 6 44 C6 26 22 10 50 4 Z',
-  banner: 'M10 4 H90 V112 L50 92 L10 112 Z',
+/**
+ * The shields (job 14 D): a classic shield, a scalloped badge and a forked pennant, each a face and a rim
+ * drawn white so the game tints them (the face in the crest's field colour, the rim in its second colour),
+ * in a 64 x 72 box. The keys are the site's HallExtras::SHAPES; `kite` (a placeholder outline before the
+ * art) reads as the shield. `cy`: where the symbol's middle goes, px down the box.
+ */
+const CREST_ART = 'assets/sprites/made/group-hall';
+export const CREST_SHAPE_ART = Object.freeze({
+  heater: Object.freeze({ face: `${CREST_ART}/crest_heater_face@3x.webp`, rim: `${CREST_ART}/crest_heater_rim@3x.webp`, cy: 33 }),
+  round: Object.freeze({ face: `${CREST_ART}/crest_round_face@3x.webp`, rim: `${CREST_ART}/crest_round_rim@3x.webp`, cy: 36 }),
+  banner: Object.freeze({ face: `${CREST_ART}/crest_banner_face@3x.webp`, rim: `${CREST_ART}/crest_banner_rim@3x.webp`, cy: 38 }),
 });
-export const CREST_SHAPES = Object.freeze(Object.keys(CREST_SHAPE_PATHS));
-export const CREST_SHAPE_LABELS = Object.freeze({ heater: 'Heater', round: 'Round', kite: 'Kite', banner: 'Banner' });
+export const CREST_BOX = Object.freeze({ w: 64, h: 72, symbol: 40 });
+export const CREST_SHAPES = Object.freeze(Object.keys(CREST_SHAPE_ART));
+export const CREST_SHAPE_LABELS = Object.freeze({ heater: 'Shield', round: 'Scallop', banner: 'Pennant' });
 
-/** The Giants' shrine symbols (Tiny Speck CC0, tools/giant-symbols/build.mjs; ti is Tii). '' is none. */
-export const CREST_SYMBOLS = Object.freeze(['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille']);
-export const crestSymbolUrl = (s) => (CREST_SYMBOLS.includes(s) ? `assets/sprites/giant-symbols/${s}.svg` : '');
-export const crestSymbolLabel = (s) => (s === 'ti' ? 'Tii' : s ? s[0].toUpperCase() + s.slice(1) : 'None');
+/** The twelve symbols (job 14 E), full colour, 40 x 40; the site's HallExtras::SYMBOLS. '' is none. */
+export const CREST_SYMBOLS = Object.freeze(['leaf', 'pickaxe', 'book', 'teapot', 'star', 'mushroom', 'fish', 'hammer', 'note', 'butterfly', 'cog', 'heart']);
+export const crestSymbolUrl = (s) => (CREST_SYMBOLS.includes(s) ? `${CREST_ART}/crest_symbol_${s}@3x.webp` : '');
+const SYMBOL_LABELS = Object.freeze({ note: 'Music note' });
+export const crestSymbolLabel = (s) => SYMBOL_LABELS[s] || (s ? s[0].toUpperCase() + s.slice(1) : 'None');
+
+/**
+ * Crests kept before the art (the placeholder outlines and the Giants' shrine symbols): the kite reads
+ * as the shield, a Giant's symbol as none (the site's HallExtras::LEGACY does the same).
+ */
+const LEGACY_SHAPES = Object.freeze({ kite: 'heater' });
+const LEGACY_SYMBOLS = Object.freeze(['alph', 'cosma', 'friendly', 'grendaline', 'humbaba', 'lem', 'mab', 'pot', 'spriggan', 'ti', 'zille']);
 
 /** One palette (the site's HallExtras::COLOURS), so no crest is unreadable or garish. */
 export const CREST_COLOURS = Object.freeze([
@@ -166,8 +178,8 @@ export const crestHex = (key) => HEX[key] || '';
 /** A crest the site would keep ({shape, symbol, field, charge}), or null. */
 export function normalizeCrest(c) {
   if (!c || typeof c !== 'object') return null;
-  const shape = String(c.shape || '');
-  const symbol = String(c.symbol ?? '');
+  const shape = LEGACY_SHAPES[c.shape] || String(c.shape || '');
+  const symbol = LEGACY_SYMBOLS.includes(c.symbol) ? '' : String(c.symbol ?? '');
   const field = String(c.field || '');
   const charge = String(c.charge || '');
   if (!CREST_SHAPES.includes(shape) || !(symbol === '' || CREST_SYMBOLS.includes(symbol)) || !HEX[field] || !HEX[charge] || field === charge) return null;
@@ -175,62 +187,78 @@ export function normalizeCrest(c) {
 }
 
 /** A fresh crest to start the picker from (a group with none). */
-export const DEFAULT_CREST = Object.freeze({ shape: 'heater', symbol: 'friendly', field: 'blue', charge: 'gold' });
+export const DEFAULT_CREST = Object.freeze({ shape: 'heater', symbol: 'leaf', field: 'blue', charge: 'gold' });
 
 let tintIds = 0;
 
+/** Where the pieces go in the crest's 100 x 120 box (the 64 x 72 art scaled to 100 wide, standing in its middle). */
+function crestLayout(shape) {
+  const k = 100 / CREST_BOX.w;
+  const top = (120 - CREST_BOX.h * k) / 2;
+  const sym = CREST_BOX.symbol * k;
+  const cy = top + (CREST_SHAPE_ART[shape]?.cy ?? CREST_BOX.h / 2) * k;
+  return { k, top, h: CREST_BOX.h * k, sym: { x: 50 - sym / 2, y: cy - sym / 2, size: sym } };
+}
+
 /**
- * The crest as an inline SVG (the group page, the member list, chat rows): the shield in its colour
- * with a darker edge, the symbol tinted the second colour. `placeholder` marks it for the art swap
- * (data-crest-placeholder; the real art replaces this function's body, the keys stay).
+ * The crest as an inline SVG (the group page, the member list, chat rows): the shield's face tinted the
+ * field colour and its rim the second colour (multiplied, so the art's shading stays), the symbol on top
+ * in its own colours.
  */
 export function crestSvg(crest, { size = 28, title = '' } = {}) {
   const c = normalizeCrest(crest);
   if (!c) return '';
   const id = `crest-tint-${(tintIds += 1)}`;
+  const art = CREST_SHAPE_ART[c.shape];
+  const L = crestLayout(c.shape);
   const sym = crestSymbolUrl(c.symbol);
-  const label = title ? `<title>${title.replace(/[<>&"]/g, '')}</title>` : '';
-  const art = sym
-    ? `<defs><filter id="${id}" color-interpolation-filters="sRGB"><feFlood flood-color="${crestHex(c.charge)}"/><feComposite in2="SourceAlpha" operator="in"/></filter></defs><image href="${sym}" x="22" y="24" width="56" height="64" preserveAspectRatio="xMidYMid meet" filter="url(#${id})"/>`
-    : '';
-  return `<svg class="hx-crest" data-crest="${c.shape}:${c.symbol}:${c.field}:${c.charge}" data-crest-placeholder="" viewBox="0 0 100 120" width="${Math.round(size * 100 / 120)}" height="${size}" role="img" aria-label="${title ? title.replace(/[<>&"]/g, '') : 'Group crest'}">${label}<path d="${CREST_SHAPE_PATHS[c.shape]}" fill="${crestHex(c.field)}" stroke="rgba(0,0,0,0.45)" stroke-width="4"/>${art}</svg>`;
+  const clean = (t) => t.replace(/[<>&"]/g, '');
+  const label = title ? `<title>${clean(title)}</title>` : '';
+  const tint = (fid, hex) => `<filter id="${fid}" color-interpolation-filters="sRGB" x="0" y="0" width="1" height="1"><feFlood flood-color="${hex}" result="c"/><feBlend in="SourceGraphic" in2="c" mode="multiply" result="m"/><feComposite in="m" in2="SourceAlpha" operator="in"/></filter>`;
+  const layer = (href, fid) => `<image href="${href}" x="0" y="${L.top}" width="100" height="${L.h}" preserveAspectRatio="none" filter="url(#${fid})"/>`;
+  const symbol = sym ? `<image href="${sym}" x="${L.sym.x}" y="${L.sym.y}" width="${L.sym.size}" height="${L.sym.size}" preserveAspectRatio="xMidYMid meet"/>` : '';
+  return `<svg class="hx-crest" data-crest="${c.shape}:${c.symbol}:${c.field}:${c.charge}" viewBox="0 0 100 120" width="${Math.round(size * 100 / 120)}" height="${size}" role="img" aria-label="${title ? clean(title) : 'Group crest'}">${label}<defs>${tint(`${id}-f`, crestHex(c.field))}${tint(`${id}-r`, crestHex(c.charge))}</defs>${layer(art.face, `${id}-f`)}${layer(art.rim, `${id}-r`)}${symbol}</svg>`;
+}
+
+/** The art a crest is drawn from: { face, rim, symbol } urls (symbol '' for none). */
+export function crestUrls(crest) {
+  const c = normalizeCrest(crest);
+  if (!c) return null;
+  return { face: CREST_SHAPE_ART[c.shape].face, rim: CREST_SHAPE_ART[c.shape].rim, symbol: crestSymbolUrl(c.symbol) };
 }
 
 /**
- * The crest on a canvas (the hall's sign in the world, where an SVG's own <image> cannot load):
- * `symbol` a loaded Image of the symbol, or null. Returns the canvas.
+ * The crest on a canvas (the hall's sign in the world): `images` the loaded { face, rim, symbol } (Image or
+ * canvas; symbol may be null). The face and rim are tinted as crestSvg does. Returns the canvas.
  */
-export function drawCrest(canvas, crest, symbol = null) {
+export function drawCrest(canvas, crest, images = {}) {
   const c = normalizeCrest(crest);
   const ctx = canvas?.getContext?.('2d');
   if (!c || !ctx) return canvas;
   const k = canvas.height / 120;
+  const L = crestLayout(c.shape);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.save();
-  ctx.scale(k, k);
-  const shape = new Path2D(CREST_SHAPE_PATHS[c.shape]);
-  ctx.fillStyle = crestHex(c.field);
-  ctx.fill(shape);
-  ctx.lineWidth = 4;
-  ctx.strokeStyle = 'rgba(0,0,0,0.45)';
-  ctx.stroke(shape);
-  ctx.restore();
-  if (symbol) {
-    const tmp = canvas.ownerDocument?.createElement?.('canvas') || new OffscreenCanvas(canvas.width, canvas.height);
-    tmp.width = canvas.width;
-    tmp.height = canvas.height;
-    const t = tmp.getContext('2d');
-    const w = 56 * k;
-    const h = 64 * k;
-    const r = Math.min(w / (symbol.naturalWidth || symbol.width || w), h / (symbol.naturalHeight || symbol.height || h));
-    const dw = (symbol.naturalWidth || symbol.width || w) * r;
-    const dh = (symbol.naturalHeight || symbol.height || h) * r;
-    t.drawImage(symbol, 50 * k - dw / 2, 56 * k - dh / 2, dw, dh);
-    t.globalCompositeOperation = 'source-in';
-    t.fillStyle = crestHex(c.charge);
-    t.fillRect(0, 0, tmp.width, tmp.height);
-    ctx.drawImage(tmp, 0, 0);
+  const make = () => {
+    const t = canvas.ownerDocument?.createElement?.('canvas') || new OffscreenCanvas(canvas.width, canvas.height);
+    t.width = canvas.width;
+    t.height = canvas.height;
+    return t;
+  };
+  const x0 = (canvas.width - 100 * k) / 2;
+  for (const [key, hex] of [['face', crestHex(c.field)], ['rim', crestHex(c.charge)]]) {
+    const img = images[key];
+    if (!img) continue;
+    const t = make();
+    const g = t.getContext('2d');
+    g.drawImage(img, x0, L.top * k, 100 * k, L.h * k);
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = hex;
+    g.fillRect(0, 0, t.width, t.height);
+    g.globalCompositeOperation = 'destination-in';
+    g.drawImage(img, x0, L.top * k, 100 * k, L.h * k);
+    ctx.drawImage(t, 0, 0);
   }
+  if (images.symbol) ctx.drawImage(images.symbol, x0 + L.sym.x * k, L.sym.y * k, L.sym.size * k, L.sym.size * k);
   return canvas;
 }
 

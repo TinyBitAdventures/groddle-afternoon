@@ -153,17 +153,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=c979ba95';
+} from '../street-jobs-mp.js?v=6cbc5afa';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=f464d733';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
+import { normalizeGroups } from '../groups.js?v=a88d7a5f';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=b8f7b055';
-import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=560f1371';
+import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=0903f2fa';
+import { FOREST_HALL_BUILDINGS, HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun, isForestHall } from '../group-hall-upgrades.js?v=abcf2240';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=c3a70865';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=637c7ad8';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=a7e30d11';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=7a277a62';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=f5d09fc8';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
@@ -876,7 +876,10 @@ function lotPlanned(engine) {
 function spawnBuiltLot(engine, at, owner, level) {
   const { PIXI } = engine;
   const z = itemZ(LOT_CLASS);
-  const building = lotBuilding(level);
+  // A Forest hall's own buildings (job 13), else Tiny Speck's placeholders. QA (solo): &hallart=forest
+  // shows them on the hall demo's Meadow lot, so the shack can be seen without a Forest hall built.
+  const forest = isForestHall(owner.jobId) || (!mpMode && engine.param?.('hallart') === 'forest');
+  const building = lotBuilding(level, forest ? FOREST_HALL_BUILDINGS[Math.max(0, Math.min(2, Number(level) || 0))] : null);
   const layout = lotLayout(building);
   const planned = lotPlanned(engine);
   const fit = lotFit(at, planned, lotWalks(engine, planned), layout);
@@ -890,9 +893,14 @@ function spawnBuiltLot(engine, at, owner, level) {
   house.x = point.x;
   house.y = point.y;
   house.zIndex = z;
-  const art = new PIXI.Sprite(deco(building.sprite));
-  art.width = building.pw;
-  art.height = building.ph;
+  const art = new PIXI.Sprite(building.src ? textureFromUrl(building.src) : deco(building.sprite));
+  const size = () => {
+    if (art.destroyed) return;
+    art.width = building.pw;
+    art.height = building.ph;
+  };
+  size();
+  if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, size);
   art.x = -building.pw / 2;
   art.y = -building.ph + Math.round((building.foot + LOT_BUILDING_SINK) * building.scale);
   house.addChild(art);
@@ -937,6 +945,7 @@ function spawnBuiltLot(engine, at, owner, level) {
   engine.setData('streetJobLot', owner.jobId);
   engine.setData('streetJobLotX', String(Math.round(point.x)));
   engine.setData('streetJobLotBuilding', building.name);
+  engine.setData('streetJobLotArt', building.art || 'placeholder');
 }
 
 function spawnLot(engine, at, head, owner = null) {
@@ -968,6 +977,20 @@ function spawnLot(engine, at, head, owner = null) {
   sign._worldHitW = Math.ceil(LOT_ART.sign.w);
   sign._worldHitH = Math.ceil(LOT_ART.sign.h);
   engine.entityLayer.addChild(plot, sign);
+  // Job 13 D (the hall work's): the build's stage on the plot, in front of it and behind the sign.
+  let stage = null;
+  if (!owner && hallFeatures()) {
+    stage = new PIXI.Sprite(textureFromUrl(LOT_STAGES.urls[0]));
+    stage.label = 'group-hall-lot-stage';
+    stage.anchor?.set?.(0.5, 1);
+    stage.x = point.x + side * LOT_STAGES.dx;
+    stage.y = point.y + LOT_PLOT_FRONT - LOT_STAGES.lift;
+    stage.scale.x = side;
+    stage.zIndex = itemZ(LOT_CLASS, 0.005);
+    stage.visible = false;
+    stage.stage = 0;
+    engine.entityLayer.addChild(stage);
+  }
   // G1301: a hall a group owns names it over the sign, in the world's nameplate lettering (ours:
   // Glitch renamed the hall's own location after the group, quest.js 1846-1852, which is not here).
   let plate = null;
@@ -992,7 +1015,7 @@ function spawnLot(engine, at, head, owner = null) {
   indicator.root.y = sign.y - LOT_ART.sign.h - 4;
   // A hall a group owns offers nothing: no bubble over its sign.
   if (!owner) (engine.fxLayer || engine.entityLayer).addChild(indicator.root);
-  lot = { jobId: head.jobId, owner: owner?.group || '', at, plot, sign, plate, target, indicator, bubble: '', x: point.x, side };
+  lot = { jobId: head.jobId, owner: owner?.group || '', at, plot, sign, plate, stage, target, indicator, bubble: '', x: point.x, side };
   engine.setData('streetJobLot', head.jobId);
   engine.setData('streetJobLotX', String(Math.round(point.x)));
 }
@@ -1007,10 +1030,13 @@ function clearLot(engine) {
   if (!lot.sign.destroyed) lot.sign.destroy({ children: true });
   if (!lot.plot.destroyed) lot.plot.destroy({ children: true });
   if (lot.plate && !lot.plate.destroyed) lot.plate.destroy();
+  if (lot.stage && !lot.stage.destroyed) lot.stage.destroy();
   lot = null;
+  engine?.setData('streetJobLotStage', '');
   engine?.setData('streetJobLot', '');
   engine?.setData('streetJobLotX', '');
   engine?.setData('streetJobLotBuilding', '');
+  engine?.setData('streetJobLotArt', '');
 }
 
 /**
@@ -1040,6 +1066,29 @@ function tickLot(engine, now) {
   const v = indicatorView(head, now);
   lot.indicator.update(v, now);
   lot.bubble = v ? v.main.join(' ') : '';
+  if (lot.stage) syncLotStage(engine, head.jobId);
+}
+
+/** The build's progress over all its phases (0 to 1): the phases done and the share of this one (jobPerc). */
+function buildProgress(engine, jobId) {
+  const job = jobDef(catalog, jobId);
+  if (!job?.phases?.length) return 0;
+  const status = jobStatus(state, catalog, jobId, Date.now(), { ...opts(), street: engine.streetTsid });
+  if (status.status === 'done' || status.status === 'built') return 1;
+  const phase = Math.min(status.phase || 0, job.phases.length - 1);
+  return Math.min(1, (phase + jobPerc(phaseRequirements(state, catalog, jobId))) / job.phases.length);
+}
+
+/** Job 13 D: the stage the lot shows (QA &lotstage=1|2|3 in the solo hall demo). */
+function syncLotStage(engine, jobId) {
+  const raw = mpMode ? null : engine.param?.('lotstage');
+  const qa = raw != null && raw !== '' ? Number(raw) : NaN;
+  const want = qa >= 0 && qa <= 3 ? Math.floor(qa) : lotStage(buildProgress(engine, jobId));
+  if (lot.stage.stage === want) return;
+  lot.stage.stage = want;
+  lot.stage.visible = want > 0;
+  if (want) lot.stage.texture = textureFromUrl(LOT_STAGES.urls[want - 1]);
+  engine.setData?.('streetJobLotStage', String(want));
 }
 
 function signpostTsids(street) {
@@ -1572,7 +1621,10 @@ function workCtx(engine) {
  * bubble, 40x40, the tool's tool_animation, delta_y -110), drawn in front of the street on the fx
  * layer like the Focusing Orb's meditation (meditation-feature zIndex 40). js/job-work-fx.js.
  */
-function toolBubble(engine, tool, label) {
+/** Job 13 E: a hall build's work shows the hall's thought icon in its bubble (the hall work's switch on). */
+const hallWorkIcon = (jobId) => (jobId && hallFeatures() && lotOffers(jobId) ? hallIconUrl() : '');
+
+function toolBubble(engine, tool, label, icon = '') {
   const { PIXI } = engine;
   const root = new PIXI.Container();
   root.zIndex = 40;
@@ -1584,9 +1636,19 @@ function toolBubble(engine, tool, label) {
   bubble.circle(0, 0, r).fill({ color: 0xffffff, alpha: 0.94 }).stroke({ color: 0x8c7a5b, width: 1.5, alpha: 0.7 });
   bubble.poly([-6, r - 2, 6, r - 2, 0, r + tail]).fill({ color: 0xffffff, alpha: 0.94 });
   root.addChild(bubble);
-  const sheet = jobWorkToolSheet(tool);
+  const sheet = icon ? null : jobWorkToolSheet(tool);
   let art;
-  if (sheet) {
+  if (icon) {
+    art = new PIXI.Sprite(textureFromUrl(icon));
+    art.label = 'job-hall-icon';
+    const fit = () => {
+      if (art.destroyed) return;
+      art.width = HALL_ICON_SIZE;
+      art.height = HALL_ICON_SIZE;
+    };
+    fit();
+    if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, fit);
+  } else if (sheet) {
     const base = sourceFromUrl(sheet.url);
     const frames = [];
     for (let i = 0; i < sheet.frames; i += 1) {
@@ -1608,13 +1670,14 @@ function toolBubble(engine, tool, label) {
 }
 
 /** Your own tool bubble, over your avatar for the run of units. */
-function workToolFx(engine, tool) {
-  const root = toolBubble(engine, tool, 'job-work-tool');
+function workToolFx(engine, tool, jobId = '') {
+  const icon = hallWorkIcon(jobId);
+  const root = toolBubble(engine, tool, 'job-work-tool', icon);
   root.x = engine.player.x;
   // #583: above the head, its tail at the top of it (jobWorkBubbleY), not on the face.
   root.y = jobWorkBubbleY(engine.player.y, avatarDrawnHeight(engine.player));
   (engine.fxLayer || engine.entityLayer).addChild(root);
-  engine.setData?.('jobWorkTool', `${tool}:${jobWorkToolSheet(tool) ? 'animation' : 'icon'}`);
+  engine.setData?.('jobWorkTool', `${tool}:${icon ? 'hall' : jobWorkToolSheet(tool) ? 'animation' : 'icon'}`);
   return root;
 }
 
@@ -1647,12 +1710,13 @@ function crewNote(engine) {
   engine.setData?.('jobCrewTools', [...(mp?.crew?.entries() || [])].map(([id, c]) => `${id}:${c.tool}`).join(','));
 }
 
-function crewSet(engine, id, tool) {
+function crewSet(engine, id, tool, job = '') {
   if (!mp?.crew || !id || id === n0(mp.client.me?.id)) return;
   const was = mp.crew.get(id);
-  if (was && was.tool === tool) return;
+  if (was && was.tool === tool && was.job === job) return;
   crewDrop(id);
-  if (tool && crewTools().has(tool)) mp.crew.set(id, { tool, sprite: null });
+  // The server names the job (projects_crew.go) so a hall's build shows the hall's icon (job 13 E).
+  if (tool && crewTools().has(tool)) mp.crew.set(id, { tool, job, sprite: null });
   crewNote(engine);
 }
 
@@ -1677,7 +1741,7 @@ function tickCrew(engine) {
       continue;
     }
     if (!live) {
-      c.sprite = toolBubble(engine, c.tool, 'job-crew-tool');
+      c.sprite = toolBubble(engine, c.tool, 'job-crew-tool', hallWorkIcon(c.job ? localOf(c.job) : ''));
       layer.addChild(c.sprite);
     }
     c.sprite.x = root.x;
@@ -1699,7 +1763,7 @@ function startWork(engine, jobId, rid, maxUnits = Infinity) {
     engine.toast(check.msg);
     return false;
   }
-  const fx = workToolFx(engine, check.tool);
+  const fx = workToolFx(engine, check.tool, jobId);
   work = {
     jobId,
     rid,
@@ -2098,6 +2162,13 @@ function renderPanel(engine) {
   const kind = external.get(jobId)?.kindLabel || { upgrade: 'Street Upgrade', restore: 'Restoration Project', hall: HALL_TEXT.kicker }[job.kind] || 'Street Project';
   q('[data-sj-kicker]').textContent = `${kind} · ${external.get(jobId)?.kicker || job.hub || streetLabel(engine.streetTsid)}`;
   q('[data-sj-title]').textContent = job.title;
+  // Job 13 E: a hall's build window carries the hall's thought icon by its title (the hall work's switch on).
+  const iconUrl = job.kind === 'hall' ? hallWorkIcon(jobId) : '';
+  if (iconUrl) {
+    const img = el('img', { class: 'sj-hall-icon', src: iconUrl, alt: '', width: String(HALL_ICON_SIZE), height: String(HALL_ICON_SIZE), dataset: { sjHallIcon: '' } });
+    img.style.cssText = 'vertical-align:middle;margin-right:8px';
+    q('[data-sj-title]').prepend(img);
+  }
   const desc = job.kind === 'street'
     ? plainText(jobText(job.desc || def.desc, { location: job.label }))
     : job.desc;
@@ -2759,9 +2830,9 @@ function createMp(engine, client) {
   client.on('msg:project_expired', (msg) => applyExpired(msg));
   // Gap 2: the other workers' tool bubbles (tickCrew).
   s.crew = new Map(); // id -> { tool, sprite }
-  client.on('msg:project_working', (msg) => crewSet(engine, n0(msg.id), String(msg.tool || '')));
+  client.on('msg:project_working', (msg) => crewSet(engine, n0(msg.id), String(msg.tool || ''), String(msg.job || '')));
   client.on('msg:project_workers', (msg) => {
-    for (const row of Array.isArray(msg.list) ? msg.list : []) crewSet(engine, n0(row?.id), String(row?.tool || ''));
+    for (const row of Array.isArray(msg.list) ? msg.list : []) crewSet(engine, n0(row?.id), String(row?.tool || ''), String(row?.job || ''));
   });
   client.on('roster', ({ players } = {}) => {
     const here = new Set((players || []).map((p) => n0(p?.id)));

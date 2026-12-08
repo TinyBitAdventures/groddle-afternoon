@@ -42,14 +42,14 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=637c7ad8';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=7cee93e6';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=b8f7b055';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=560f1371';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=7a277a62';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=9ec3f770';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=0903f2fa';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=abcf2240';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../group-hall-upgrades.js?v=560f1371';
+import { HALL_DOOR_BOARD, HALL_PLAQUE, hallDoorSigns } from '../group-hall-upgrades.js?v=abcf2240';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=c3a70865';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
@@ -210,7 +210,8 @@ function bind(engine) {
  * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's hall pack D2
  * and E, CC0 1.0): the group's name on a board hung over the door, and the members-only plaque beside
  * it, its padlock shut, open while the hall has an open house. The door is the hut's (level 0) or, once
- * the hall is built up, the clubhouse's or the mansion's own (js/group-hall-upgrades.js HALL_DOOR_SIGNS).
+ * the hall is built up, the clubhouse's or the mansion's own (js/group-hall-upgrades.js hallDoorSigns: a Forest
+ * hall's buildings, job 13, have their own spots).
  */
 function clearSigns(engine) {
   if (!signs) return;
@@ -231,7 +232,7 @@ function spawnSigns(engine, street, job) {
   const { PIXI } = engine;
   const door = (street?.doors || []).find((d) => d.id === 'door_group_hall_room');
   if (!PIXI || !engine.entityLayer || !door) return;
-  const spot = HALL_DOOR_SIGNS[hallLevelOf(engine, job)] || HALL_DOOR_SIGNS[0];
+  const spot = hallDoorSigns(hallLevelOf(engine, job), job);
   // The door's foot and middle: the hut's door is its own; a building's is in its art (spot.dx).
   const x = door.x + spot.dx;
   const foot = door.y - (spot.lift || 0);

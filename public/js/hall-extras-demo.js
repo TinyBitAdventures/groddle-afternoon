@@ -11,7 +11,7 @@
  */
 
 import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, setHallDemoTakings } from './hall-demo.js?v=c3a70865';
-import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=2f73dc05';
+import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=16a0e4f0';
 
 const ME = Object.freeze({ id: 1, name: 'You' });
 const NAMES = Object.freeze({ 1: 'You', 2: 'Mabbie Grendel', 3: 'Tinker Pot', 4: 'Ollo Fennel' });
@@ -34,7 +34,7 @@ function freshWorld() {
     role,
     balance: 2450,
     log,
-    crest: { shape: 'heater', symbol: 'friendly', field: 'blue', charge: 'gold' },
+    crest: { shape: 'heater', symbol: 'leaf', field: 'blue', charge: 'gold' },
     mode: 'split',
     // Rows in the order they went in (the site's FIFO).
     pool: [

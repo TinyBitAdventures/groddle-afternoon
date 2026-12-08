@@ -48,8 +48,9 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { floorYAt } from '../group-hall-lot.js?v=b8f7b055';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=637c7ad8';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose } from '../group-hall-lot.js?v=0903f2fa';
+import { daylightState } from '../game-day.js?v=1d62b128';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=7a277a62';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -75,11 +76,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=d22ae1f1';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=7cee93e6';
+} from '../group-hall-social.js?v=66635d82';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=9ec3f770';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=c3a70865';
-import { hallRoomScene } from './homes-feature.js?v=3b4ee66a';
-import { enterHall } from './group-hall-street-feature.js?v=a7e30d11';
+import { hallRoomScene } from './homes-feature.js?v=04e87a32';
+import { enterHall } from './group-hall-street-feature.js?v=f5d09fc8';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -87,6 +88,7 @@ const ARCH_VERB = 'hall_room_enter';
 const CLASS_EXIT = 'group_hall_room_exit';
 const CLASS_CABINET = 'group_hall_cabinet';
 const CLASS_BOX = 'group_hall_shop_box';
+const CLASS_MASCOT = 'group_hall_mascot';
 const CABINET_CLASS = 'bag_furniture_cabinet';
 
 // Online, or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the server.
@@ -505,6 +507,7 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   };
   // Stage 3 (features/hall-extras-feature.js): the group's vault.
   engine.query?.('hallRoomShown', { job: room.job, group: room.group, groundY: built.groundY, doorX: built.doorX }, engine);
+  mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   room.pieces = spots?.pieces || [];
   renderBar(engine);
 }
@@ -526,6 +529,40 @@ function spawnCabinet(engine, groundY) {
   spr._worldHitH = 120;
   engine.entityLayer.addChild(spr);
   return engine.register?.({ classId: CLASS_CABINET, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.cabinet, subtitle: HALL_TEXT.cabinetSub(room?.name), sprite: spr, state: { job: room?.job } }) || null;
+}
+
+/* The mascot (job 14 F, ?hallmascot=1 only): idles by the door, waves when clicked, sleeps at night. */
+let mascot = null;
+
+function spawnMascot(engine, groundY, doorX = 900) {
+  const spr = new engine.PIXI.Sprite(textureFromUrl(HALL_MASCOT.urls.idle));
+  anchorBottomCentre(spr, 'deco');
+  spr.x = doorX - HALL_MASCOT.fromDoor;
+  spr.y = groundY;
+  spr.zIndex = 6;
+  spr.label = 'group-hall-mascot';
+  spr._worldHitW = HALL_MASCOT.w;
+  spr._worldHitH = HALL_MASCOT.h;
+  engine.entityLayer.addChild(spr);
+  const target = engine.register?.({ classId: CLASS_MASCOT, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.mascot, subtitle: HALL_TEXT.mascotSub, sprite: spr, state: { job: room?.job } }) || null;
+  const m = { spr, target, pose: '', wavedAt: -Infinity, groundY };
+  tickMascot(engine, m, performance.now());
+  return m;
+}
+
+function tickMascot(engine, m, now) {
+  if (!m || m.spr.destroyed) return;
+  const night = hallMascotChoice().sleep || daylightState().phase === 'night';
+  const pose = hallMascotPose({ now, wavedAt: m.wavedAt, night });
+  if (pose !== m.pose) {
+    m.pose = pose;
+    m.spr.texture = textureFromUrl(HALL_MASCOT.urls[pose]);
+    engine.setData?.('hallMascot', pose);
+  }
+  m.spr.width = HALL_MASCOT.w;
+  // Idle: a slow breath; asleep: slower and deeper. The feet stay on the floor (anchored at the bottom).
+  const breath = pose === 'wave' ? 0 : Math.sin(now / (pose === 'asleep' ? 900 : 520)) * (pose === 'asleep' ? 0.035 : 0.02);
+  m.spr.height = HALL_MASCOT.h * (1 + breath);
 }
 
 async function leaveRoom(engine, { toLot = false, text = '' } = {}) {
@@ -1205,9 +1242,11 @@ export const groupHallSocialFeature = {
   onStreetClear() {
     if (shop) shop.views = [];
     shop = null;
+    mascot = null;
   },
 
   onTick(dtMs, now, engine) {
+    if (mascot) tickMascot(engine, mascot, performance.now());
     if (!mp(engine)) {
       if (engine.started !== false) runDemo(engine);
       return;
@@ -1242,6 +1281,7 @@ export const groupHallSocialFeature = {
   verbsFor(target, engine) {
     const on = online(engine);
     if (target.classId === CLASS_EXIT) return [{ id: 'hall_room_leave', label: HALL_TEXT.leave, enabled: true, tooltip: HALL_TEXT.leaveTip, durationMs: 0, primary: true }];
+    if (target.classId === CLASS_MASCOT) return [{ id: 'hall_mascot_wave', label: HALL_TEXT.mascotWave, enabled: true, tooltip: HALL_TEXT.mascotSub, durationMs: 0, primary: true }];
     if (target.classId === CLASS_CABINET) {
       const ok = Boolean(room?.member);
       return [{ id: 'hall_cabinet_open', label: HALL_TEXT.openCabinet, enabled: ok && on, reason: ok ? (on ? '' : HALL_TEXT.offline) : HALL_TEXT.cabinetVisitor, tooltip: HALL_TEXT.cabinetSub(room?.name), durationMs: 0, primary: true }];
@@ -1255,6 +1295,10 @@ export const groupHallSocialFeature = {
   },
 
   runVerb(target, verbId, engine) {
+    if (target.classId === CLASS_MASCOT) {
+      if (mascot) mascot.wavedAt = performance.now();
+      return true;
+    }
     if (target.classId === CLASS_EXIT) {
       leaveRoom(engine);
       return true;

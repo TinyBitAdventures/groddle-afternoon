@@ -25,13 +25,13 @@
  * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant).
  */
 
-import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=c183d373';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=1c833849';
+import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=b273caf4';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=3bc3b3e0';
 import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=c3a70865';
-import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=637c7ad8';
-import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=b8f7b055';
+import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=7a277a62';
+import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=0903f2fa';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
-import { textureFromUrl } from '../textures.js?v=ea404052';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
@@ -262,6 +262,51 @@ function dressLotSign(engine) {
     sign.addChild(pic);
   }
   engine.setData?.('hallShrineEmblem', want);
+}
+
+/**
+ * The dais under the hall's shrine (job 14 A): once the game's shrine stands on the hall street, the
+ * dais goes behind it, its bottom on the floor where the shrine stood, and the shrine is lifted onto its
+ * top; the group's crest (stage 3, features/hall-extras-feature.js) hangs in the arch's medallion.
+ */
+const DAIS_LABEL = 'group-hall-shrine-dais';
+function dressDais(engine) {
+  const job = hallHere(engine);
+  const layer = engine?.entityLayer;
+  if (!job || !layer?.children || !engine.PIXI) return;
+  const shrine = layer.children.find((c) => c?.shrineTarget && !c.destroyed && String(c.shrineTarget.classId || '').startsWith('npc_shrine_'));
+  if (!shrine) return;
+  if (shrine._hallDais) {
+    // The crest in the medallion, once stage 3 answers (it may come on after the dais is drawn).
+    if (!shrine._hallDaisCrest && !shrine._hallDais.destroyed) shrine._hallDaisCrest = askCrest(engine, job, shrine._hallDais, shrine._hallDaisAt);
+    return;
+  }
+  const k = Math.abs(Number(shrine.scale?.y) || 1);
+  const at = daisPlacement(shrine.x, shrine.y, k);
+  const dais = new engine.PIXI.Sprite(textureFromUrl(HALL_SHRINE_DAIS_ART.url));
+  dais.label = DAIS_LABEL;
+  dais.x = at.x;
+  dais.y = at.y;
+  const size = () => {
+    if (dais.destroyed) return;
+    dais.width = at.w;
+    dais.height = at.h;
+  };
+  size();
+  if (dais.texture?.source && !isLoaded(dais.texture.source)) onLoaded(dais.texture.source, size);
+  dais.zIndex = (Number(shrine.zIndex) || 0) - 0.01;
+  layer.addChild(dais);
+  shrine._hallDais = dais;
+  shrine._hallDaisAt = at;
+  shrine.y = at.shrineY;
+  shrine._hallDaisCrest = askCrest(engine, job, dais, at);
+  engine.setData?.('hallShrineDais', `on:${Math.round(at.medallion.x)}:${Math.round(at.y + at.h - at.shrineY)}`);
+}
+
+/** The group's crest in the dais's medallion (stage 3 on and the group has one): true once placed. */
+function askCrest(engine, job, dais, at) {
+  const m = at.medallion;
+  return engine.query?.('hallSignShown', { job, x: m.x, y: m.y + m.size * 0.42, at: 'over', size: Math.round(m.size * 0.84), z: dais.zIndex + 0.005 }, engine) === true;
 }
 
 function publish(engine) {
@@ -508,7 +553,9 @@ export const groupHallShrineFeature = {
       exposeQA('groddleHallShrine', {
         state: () => {
           const job = hallHere(engine) || lotHere(engine);
-          return { job, here: hallHere(engine), view: views.get(job) || null, owner: ownerOf(engine, job), member: myGroupRow(engine, job), synced, last, blessedDay };
+          const shrine = engine.entityLayer?.children?.find((c) => c?._hallDais);
+          const crest = engine.entityLayer?.children?.filter((c) => c?.label === 'hall-sign-crest').map((c) => [Math.round(c.x), Math.round(c.y), Math.round(c.height), c.zIndex, c.visible]);
+          return { job, here: hallHere(engine), view: views.get(job) || null, owner: ownerOf(engine, job), member: myGroupRow(engine, job), synced, last, blessedDay, dais: shrine ? { crest: shrine._hallDaisCrest === true, zIndex: shrine._hallDais.zIndex, signs: crest } : null };
         },
       });
     }
@@ -525,6 +572,7 @@ export const groupHallShrineFeature = {
       }
     }
     if (lotHere(engine)) dressLotSign(engine);
+    if (hallHere(engine)) dressDais(engine);
     autoplay(engine);
   },
 

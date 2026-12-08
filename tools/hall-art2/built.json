@@ -1,0 +1,984 @@
+{
+ "about": "Written by tools/hall-art2/build.py. Do not edit: rerun it. inputs: the drop pictures and the tool; files: each output, its size in px and sha256; pieces: each piece's 1x size, its files and the anchors the game needs, in 1x px ([x, y, w, h] for rects).",
+ "inputs": {
+  "j13/A-shack.png": "adeb2b31fdca770639b42545ac04d6a58081bf7744150e7020d9cb88840ed0c5",
+  "j13/B-clubhouse.png": "1c0e7ec5f14d6ec06b6d273c145d6482da7743494cdc686c1578caace6162855",
+  "j13/C-mansion.png": "f259c17d700168d682a5753dc44bf7c01f8af66d12f58f1eff34ec7cf1763aa1",
+  "j13/D-stages.png": "0c33a4a2f9032499b147e0fceeadb5c276ccd6fba01d99edf234900583648709",
+  "j13/E-icon.png": "2f0cf08f559ddd7d9edbf04f0ad73d59c8c7cd19cb19508feb7966e83b68e620",
+  "j14/A-shrine-dais.png": "57f3a494dea8bc1aaf91dabfed48972348559faf07af89e22fd36732b3382aab",
+  "j14/B-vault.png": "f465c3b3d6ab0bd39ea5d78dba733ac7263cd0fcea8b618128cb003113117bad",
+  "j14/C-id-card.png": "9276de19375163b01107e0cfdade44de5e539d825c3f6a719c04ee6b9af5c85b",
+  "j14/D-shields.png": "04e08727a2b6386c212583103ab1287bf4117a4980da6121255cb0a5969269de",
+  "j14/E-symbols.png": "365acaed174753fc446deddc2450581ea54767dc6f4d366580bb8759611a7a53",
+  "j14/F-mascot.png": "ff672e9bb481a3739d3bab9fa10baeffe2db2af8758c9484ac2fec016ed52406",
+  "tool": "55ddd49067fa8521e9f1d2b15d651a3b59d6d1308a95df27859c659c718e39c1"
+ },
+ "files": {
+  "assets/sprites/made/group-hall/crest_banner_face.webp": {
+   "size": [
+    64,
+    72
+   ],
+   "sha256": "2edbba5c906e4c81f10d4f33d5db2161b1231c1237054dc75e16fe2a9a03c74d"
+  },
+  "assets/sprites/made/group-hall/crest_banner_face@3x.webp": {
+   "size": [
+    192,
+    216
+   ],
+   "sha256": "1fdcb4994f204c91718ff837298d7f0995cc001a4ed72055e8a374dbdff75e71"
+  },
+  "assets/sprites/made/group-hall/crest_banner_rim.webp": {
+   "size": [
+    64,
+    72
+   ],
+   "sha256": "25e17b1c1a09b0c48304ee7f08124a0da5bbcb0fdd577d288042aafbbd5f5c39"
+  },
+  "assets/sprites/made/group-hall/crest_banner_rim@3x.webp": {
+   "size": [
+    192,
+    216
+   ],
+   "sha256": "5a9c24092615715f26242a1fb6e88227cb4700f6eafb13b1a854f750f1209269"
+  },
+  "assets/sprites/made/group-hall/crest_heater_face.webp": {
+   "size": [
+    64,
+    72
+   ],
+   "sha256": "f3f89af289090d5f06ce8918200f451822c2e9b2eaf1ab3dce5bd1c10a59364c"
+  },
+  "assets/sprites/made/group-hall/crest_heater_face@3x.webp": {
+   "size": [
+    192,
+    216
+   ],
+   "sha256": "1a367719f9acf154f25686fc6e7de0fb80918fb5e6b874449802ac14b99b1863"
+  },
+  "assets/sprites/made/group-hall/crest_heater_rim.webp": {
+   "size": [
+    64,
+    72
+   ],
+   "sha256": "3143f99b661f98a601dbfd2d3b34e42204649550209998f79412294b4b0e14b5"
+  },
+  "assets/sprites/made/group-hall/crest_heater_rim@3x.webp": {
+   "size": [
+    192,
+    216
+   ],
+   "sha256": "e0defd3b8ef1885c61b51655eff16c20fa7524a03c135e9942535979aadbdf28"
+  },
+  "assets/sprites/made/group-hall/crest_round_face.webp": {
+   "size": [
+    64,
+    72
+   ],
+   "sha256": "2885ed8a92f51024a1c0ebc9bdb6f9e6a5a1852d3cfaaac1bb853eb06d75fc99"
+  },
+  "assets/sprites/made/group-hall/crest_round_face@3x.webp": {
+   "size": [
+    192,
+    216
+   ],
+   "sha256": "4a646d405c1fa188e59d494ee320a58b2f90dbec8e94e905a67950bbc88d32d4"
+  },
+  "assets/sprites/made/group-hall/crest_round_rim.webp": {
+   "size": [
+    64,
+    72
+   ],
+   "sha256": "30be56207b56237d899b7eafb89a71d35dbfb86585d4b81fa36f41c260fd5db7"
+  },
+  "assets/sprites/made/group-hall/crest_round_rim@3x.webp": {
+   "size": [
+    192,
+    216
+   ],
+   "sha256": "4132a59c0f10eb50c01526619987af9d246e464d853b561d8fe077b198f9b312"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_book.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "551c69357ef18eaa3300b1055428ee2c8fca2df1911fa71b5d8a3c44e6e7a167"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_book@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "6eae5338e5684c67541067359d0f21276b514356603b93b03f34969354e73e76"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_butterfly.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "6e1bc7b8103fa4b4cd5fac115b3ac5d46c68bc8cb9e81f61c4f24a9dc603630e"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_butterfly@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "9acb7eb2f6c95d7075dd6e222c86520dc59c0b03967e051af59781228a3d4b03"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_cog.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "d187c4e0b60ff93bdb0b26dc34a2fbf4de40fab6f3fa0c9ff9463cc4d8af2269"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_cog@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "5bdc8312f288e1d5b41444980214726973755aff8e78a7b518da1f5e5c5e9537"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_fish.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "08d048c03c4af757e4fdbf81e69313c218119036aec8f9f3c68461ffe351d880"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_fish@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "68fbdacfa70b4a4379aaf57f0e81b01eab082f463096b8f64c85f7e90a9ce8ed"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_hammer.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "3b18d0481f7280b0188828ae99146c58caed0328c8b6d68039e4937988a4be7d"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_hammer@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "9b4ebd09d44f954862f8ff8a1a3b5b9b8eb1d7544102e43f7bc20587bdacd294"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_heart.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "7967a02fd5d6bb6c57236dfc6b1b01eabcce8ae50938395fe27cb13a0e1b0413"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_heart@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "7002c3c192f1ef2b0ea7efe7c01ce48d66173068f9b0e52a5258be1b82a3d906"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_leaf.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "dbab658998e3f84305be623f012050fd0acb6f11e929a785ed0d4bc6542c5753"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_leaf@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "9fe9a4e6a7879d4018dfab84cc731b8f373d1a98f0af0ff692bdecf76e204bda"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_mushroom.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "c0055b4c9f5436207a15dcf92eaa4b9d73c1091f216f23fea2ac87f789c989be"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_mushroom@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "10793bea85c9950e2e70d18fc3c2f9813835f54d123acad9f8f93e94a033d94b"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_note.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "233443a06deac2a5a26e5c1e3ba76ef9cb150ec0457ef4540f84df1a6d59a726"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_note@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "d09bd7dfd7e78f47943ebdc02542e64293f9bead85bb720f6930558b177ec93f"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_pickaxe.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "ef01e46a8af50ee4124da5d4a6d5df3715e507e640bd34ab0920c2a9729f1c68"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_pickaxe@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "700754665c3cdaab7dbe3a747803331ec233c786e0da2c5dd3eb0f0e5471f0f4"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_star.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "8b0e58b07511a5d26a38114e324c96d5fa7bf5f0419958722d7be2d81c50de0f"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_star@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "940786454e2bf1f3c75deab1194cb28c8b451c97998ffb93c984ad392c614856"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_teapot.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "63a6285b91d1a65bf3d59a09ed179a3a23c634fbe5d29fdc48afb0bc9326e8b3"
+  },
+  "assets/sprites/made/group-hall/crest_symbol_teapot@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "09f1d276abce6a6c9fb91deac384e3e839d7c5a15579129ea06a75ca2f896500"
+  },
+  "assets/sprites/made/group-hall/hall_build_stage_1.webp": {
+   "size": [
+    416,
+    360
+   ],
+   "sha256": "82d0447c49236b4a4b651f8b8b209501746371b387a8983def7a5db1be833939"
+  },
+  "assets/sprites/made/group-hall/hall_build_stage_1@3x.webp": {
+   "size": [
+    1248,
+    1080
+   ],
+   "sha256": "21ad88f90b892df232092355acb5df9beea7c03255385d26bc72b34df8747639"
+  },
+  "assets/sprites/made/group-hall/hall_build_stage_2.webp": {
+   "size": [
+    416,
+    360
+   ],
+   "sha256": "116e5748cbbf94e9337e9e362ccf02858ce66a97be17f9fde7317b869fdb10af"
+  },
+  "assets/sprites/made/group-hall/hall_build_stage_2@3x.webp": {
+   "size": [
+    1248,
+    1080
+   ],
+   "sha256": "20407b8b51cfb3030e60fb222cf6dc85de4fee9f8ea862082c0d8a4f7e469bb2"
+  },
+  "assets/sprites/made/group-hall/hall_build_stage_3.webp": {
+   "size": [
+    416,
+    360
+   ],
+   "sha256": "d2ccd7ee46b9992b01bf1552d733b76efdb610757d76b2b684a0dc3a56e30f84"
+  },
+  "assets/sprites/made/group-hall/hall_build_stage_3@3x.webp": {
+   "size": [
+    1248,
+    1080
+   ],
+   "sha256": "eb6c0119172c2ef807a216bcfa92eb686fb99a00a218b5f128e507e5fc84492b"
+  },
+  "assets/sprites/made/group-hall/hall_forest_clubhouse@2x.webp": {
+   "size": [
+    1310,
+    962
+   ],
+   "sha256": "7c8abc1df963c0689f21a73723564a0063a5e07279b354c8608d7d945269b938"
+  },
+  "assets/sprites/made/group-hall/hall_forest_mansion@2x.webp": {
+   "size": [
+    1462,
+    1400
+   ],
+   "sha256": "dc2a871456ba921dd201f1657e77ceb0320e854a08748cf63630ad1df11cda8d"
+  },
+  "assets/sprites/made/group-hall/hall_forest_shack@2x.webp": {
+   "size": [
+    1124,
+    702
+   ],
+   "sha256": "565e15e9ae3ad562063a247f994e63025d5c6da53ab64ee9b6f37dd7d66f7a2b"
+  },
+  "assets/sprites/made/group-hall/hall_icon_dome.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "59b5d03e58f119d755fa1c4b9001672567a9f36e5d8cfeecf7d74a962c4aaf03"
+  },
+  "assets/sprites/made/group-hall/hall_icon_dome@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "5f61e4da8dab2d5fb677d933e1c2c3a2df60601f1bd7b706eb6da2528e2eee2d"
+  },
+  "assets/sprites/made/group-hall/hall_icon_orb.webp": {
+   "size": [
+    40,
+    40
+   ],
+   "sha256": "78f60b73630dc89ddcd6a43d8c66982ad954b0135a6a9489e0638900326b0925"
+  },
+  "assets/sprites/made/group-hall/hall_icon_orb@3x.webp": {
+   "size": [
+    120,
+    120
+   ],
+   "sha256": "b01ad75efddaa63c9be47412ac4f1a4f89937ecd297a93b58d2952ff409c9c4b"
+  },
+  "assets/sprites/made/group-hall/hall_id_card.webp": {
+   "size": [
+    308,
+    220
+   ],
+   "sha256": "22f193251545bf81686bbb66b2458f01e9f2e69479772eea2da4e4cd52dd7ed8"
+  },
+  "assets/sprites/made/group-hall/hall_id_card@3x.webp": {
+   "size": [
+    924,
+    660
+   ],
+   "sha256": "e528960773834b36556cd637b3d16ebd5b9859615ee6c640a5b5d28f56f39cbe"
+  },
+  "assets/sprites/made/group-hall/hall_mascot_asleep.webp": {
+   "size": [
+    69,
+    66
+   ],
+   "sha256": "df65bd90ab5cb85b1f4a0663ba01556880a1d43c23d3523be5257dd2f302f0f9"
+  },
+  "assets/sprites/made/group-hall/hall_mascot_asleep@3x.webp": {
+   "size": [
+    207,
+    198
+   ],
+   "sha256": "b5c9f892e43f021808ba712f0f92298b9bffe07c95ad46632470187c701ce772"
+  },
+  "assets/sprites/made/group-hall/hall_mascot_idle.webp": {
+   "size": [
+    69,
+    66
+   ],
+   "sha256": "099fb2b7e3be33cb7d620feedde12c26e452207067d6c532fd9b4d20432878ca"
+  },
+  "assets/sprites/made/group-hall/hall_mascot_idle@3x.webp": {
+   "size": [
+    207,
+    198
+   ],
+   "sha256": "29a5a8c32df69eb3ef40a79a11a8bdc878d2f4fcd396dd73cfdebfbe3d420129"
+  },
+  "assets/sprites/made/group-hall/hall_mascot_wave.webp": {
+   "size": [
+    69,
+    66
+   ],
+   "sha256": "76edd7d3f5f026684968d9bc3b7b3a42c626af8fee531025a99c14c91a486111"
+  },
+  "assets/sprites/made/group-hall/hall_mascot_wave@3x.webp": {
+   "size": [
+    207,
+    198
+   ],
+   "sha256": "020cc472fe7789fbb0a784f7402acaedfe4ff83895ec03f52310a84fd20618a3"
+  },
+  "assets/sprites/made/group-hall/hall_shrine_dais.webp": {
+   "size": [
+    417,
+    358
+   ],
+   "sha256": "7dcf1f86f2207b63ba684b4cfb8c56ed8bb532d6112be23d624e6618aa76ce7b"
+  },
+  "assets/sprites/made/group-hall/hall_shrine_dais@3x.webp": {
+   "size": [
+    1251,
+    1074
+   ],
+   "sha256": "ece386f3ccc3555a8cad5cf932db30f398eeabe9b7792b28b4fefb04c2fac7b5"
+  },
+  "assets/sprites/made/group-hall/hall_vault_closed.webp": {
+   "size": [
+    140,
+    150
+   ],
+   "sha256": "aad1ab3b17dde97351e478f0e8f1cf45c665e2e356178073a3d85140e89d5976"
+  },
+  "assets/sprites/made/group-hall/hall_vault_closed@3x.webp": {
+   "size": [
+    420,
+    450
+   ],
+   "sha256": "09ae53d04fadec6a714dfa57bd4b2726d453ba96f34fd418a4aa763bee2be83c"
+  },
+  "assets/sprites/made/group-hall/hall_vault_open.webp": {
+   "size": [
+    140,
+    150
+   ],
+   "sha256": "2f1442e9c0e2774dd29337543725728eee5e42015e99d20e6aeeac50cd628f8e"
+  },
+  "assets/sprites/made/group-hall/hall_vault_open@3x.webp": {
+   "size": [
+    420,
+    450
+   ],
+   "sha256": "c9865807e7c0ebf5abf870c4215e41ad137d53a7cc131be9be10cd441ee5c30c"
+  }
+ },
+ "pieces": {
+  "crest_banner_face": {
+   "size": [
+    64,
+    72
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_banner_face.webp",
+    "assets/sprites/made/group-hall/crest_banner_face@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     1,
+     5,
+     62,
+     62
+    ]
+   }
+  },
+  "crest_banner_rim": {
+   "size": [
+    64,
+    72
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_banner_rim.webp",
+    "assets/sprites/made/group-hall/crest_banner_rim@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     1,
+     5,
+     62,
+     62
+    ]
+   }
+  },
+  "crest_heater_face": {
+   "size": [
+    64,
+    72
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_heater_face.webp",
+    "assets/sprites/made/group-hall/crest_heater_face@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     5,
+     5,
+     54,
+     62
+    ]
+   }
+  },
+  "crest_heater_rim": {
+   "size": [
+    64,
+    72
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_heater_rim.webp",
+    "assets/sprites/made/group-hall/crest_heater_rim@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     5,
+     5,
+     54,
+     62
+    ]
+   }
+  },
+  "crest_round_face": {
+   "size": [
+    64,
+    72
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_round_face.webp",
+    "assets/sprites/made/group-hall/crest_round_face@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     0,
+     4,
+     64,
+     63
+    ]
+   }
+  },
+  "crest_round_rim": {
+   "size": [
+    64,
+    72
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_round_rim.webp",
+    "assets/sprites/made/group-hall/crest_round_rim@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     0,
+     4,
+     64,
+     63
+    ]
+   }
+  },
+  "crest_symbol_book": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_book.webp",
+    "assets/sprites/made/group-hall/crest_symbol_book@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_butterfly": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_butterfly.webp",
+    "assets/sprites/made/group-hall/crest_symbol_butterfly@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_cog": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_cog.webp",
+    "assets/sprites/made/group-hall/crest_symbol_cog@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_fish": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_fish.webp",
+    "assets/sprites/made/group-hall/crest_symbol_fish@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_hammer": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_hammer.webp",
+    "assets/sprites/made/group-hall/crest_symbol_hammer@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_heart": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_heart.webp",
+    "assets/sprites/made/group-hall/crest_symbol_heart@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_leaf": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_leaf.webp",
+    "assets/sprites/made/group-hall/crest_symbol_leaf@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_mushroom": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_mushroom.webp",
+    "assets/sprites/made/group-hall/crest_symbol_mushroom@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_note": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_note.webp",
+    "assets/sprites/made/group-hall/crest_symbol_note@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_pickaxe": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_pickaxe.webp",
+    "assets/sprites/made/group-hall/crest_symbol_pickaxe@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_star": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_star.webp",
+    "assets/sprites/made/group-hall/crest_symbol_star@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "crest_symbol_teapot": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/crest_symbol_teapot.webp",
+    "assets/sprites/made/group-hall/crest_symbol_teapot@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_build_stage_1": {
+   "size": [
+    416,
+    360
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_build_stage_1.webp",
+    "assets/sprites/made/group-hall/hall_build_stage_1@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     20,
+     229,
+     375,
+     131
+    ]
+   }
+  },
+  "hall_build_stage_2": {
+   "size": [
+    416,
+    360
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_build_stage_2.webp",
+    "assets/sprites/made/group-hall/hall_build_stage_2@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     0,
+     104,
+     416,
+     256
+    ]
+   }
+  },
+  "hall_build_stage_3": {
+   "size": [
+    416,
+    360
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_build_stage_3.webp",
+    "assets/sprites/made/group-hall/hall_build_stage_3@3x.webp"
+   ],
+   "anchors": {
+    "piece": [
+     14,
+     0,
+     387,
+     360
+    ]
+   }
+  },
+  "hall_forest_clubhouse": {
+   "size": [
+    655,
+    481
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_forest_clubhouse@2x.webp"
+   ],
+   "anchors": {
+    "foot": 24,
+    "door": {
+     "dx": -58,
+     "top": 186,
+     "foot": 46
+    },
+    "boardTop": 263,
+    "plaque": {
+     "dx": 81,
+     "h": 125
+    },
+    "note": "foot: how far above the art's bottom its floor line is; door: its middle from the art's middle (dx), the top of its frame and its foot above the art's bottom; boardTop: where the name board's top hangs, above the art's bottom; plaque: the members-only plaque's nail, from the door's middle (dx) and above the bottom (h)"
+   }
+  },
+  "hall_forest_mansion": {
+   "size": [
+    731,
+    700
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_forest_mansion@2x.webp"
+   ],
+   "anchors": {
+    "foot": 7,
+    "door": {
+     "dx": -73,
+     "top": 220,
+     "foot": 75
+    },
+    "boardTop": 218,
+    "plaque": {
+     "dx": 82,
+     "h": 170
+    },
+    "note": "foot: how far above the art's bottom its floor line is; door: its middle from the art's middle (dx), the top of its frame and its foot above the art's bottom; boardTop: where the name board's top hangs, above the art's bottom; plaque: the members-only plaque's nail, from the door's middle (dx) and above the bottom (h)"
+   }
+  },
+  "hall_forest_shack": {
+   "size": [
+    562,
+    351
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_forest_shack@2x.webp"
+   ],
+   "anchors": {
+    "foot": 5,
+    "door": {
+     "dx": -51,
+     "top": 164,
+     "foot": 5
+    },
+    "boardTop": 196,
+    "plaque": {
+     "dx": 64,
+     "h": 92
+    },
+    "note": "foot: how far above the art's bottom its floor line is; door: its middle from the art's middle (dx), the top of its frame and its foot above the art's bottom; boardTop: where the name board's top hangs, above the art's bottom; plaque: the members-only plaque's nail, from the door's middle (dx) and above the bottom (h)"
+   }
+  },
+  "hall_icon_dome": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_icon_dome.webp",
+    "assets/sprites/made/group-hall/hall_icon_dome@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_icon_orb": {
+   "size": [
+    40,
+    40
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_icon_orb.webp",
+    "assets/sprites/made/group-hall/hall_icon_orb@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_id_card": {
+   "size": [
+    308,
+    220
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_id_card.webp",
+    "assets/sprites/made/group-hall/hall_id_card@3x.webp"
+   ],
+   "anchors": {
+    "photo": [
+     30,
+     42,
+     96,
+     125
+    ],
+    "crest": [
+     178,
+     25,
+     64,
+     64
+    ],
+    "plates": [
+     [
+      146,
+      101,
+      134,
+      22
+     ],
+     [
+      146,
+      134,
+      134,
+      22
+     ]
+    ],
+    "stamp": [
+     241,
+     162,
+     40,
+     38
+    ],
+    "note": "photo: the empty window under the clip; crest: the empty circle's inside; plates: the two blank plates' faces; stamp: the leaf stamp (all [x, y, w, h] from the card's top-left)"
+   }
+  },
+  "hall_mascot_asleep": {
+   "size": [
+    69,
+    66
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_mascot_asleep.webp",
+    "assets/sprites/made/group-hall/hall_mascot_asleep@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_mascot_idle": {
+   "size": [
+    69,
+    66
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_mascot_idle.webp",
+    "assets/sprites/made/group-hall/hall_mascot_idle@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_mascot_wave": {
+   "size": [
+    69,
+    66
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_mascot_wave.webp",
+    "assets/sprites/made/group-hall/hall_mascot_wave@3x.webp"
+   ],
+   "anchors": {}
+  },
+  "hall_shrine_dais": {
+   "size": [
+    417,
+    358
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_shrine_dais.webp",
+    "assets/sprites/made/group-hall/hall_shrine_dais@3x.webp"
+   ],
+   "anchors": {
+    "stand": [
+     207,
+     277
+    ],
+    "opening": [
+     105,
+     83,
+     205,
+     194
+    ],
+    "medallion": [
+     173,
+     0,
+     71,
+     70
+    ],
+    "shrine": [
+     151,
+     188
+    ],
+    "note": "stand: where a shrine's feet go (x, y from the top-left); opening: the arch's clear space over it; medallion: the empty round plate at the top (the crest goes there). Sized for a 151 x 188 shrine, not the brief's 260 x 300 (the drop's arch is lower and wider than the brief asked)"
+   }
+  },
+  "hall_vault_closed": {
+   "size": [
+    140,
+    150
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_vault_closed.webp",
+    "assets/sprites/made/group-hall/hall_vault_closed@3x.webp"
+   ],
+   "anchors": {
+    "note": "the closed and the open vault share one canvas, the safe on its left"
+   }
+  },
+  "hall_vault_open": {
+   "size": [
+    140,
+    150
+   ],
+   "files": [
+    "assets/sprites/made/group-hall/hall_vault_open.webp",
+    "assets/sprites/made/group-hall/hall_vault_open@3x.webp"
+   ],
+   "anchors": {
+    "note": "the closed and the open vault share one canvas, the safe on its left"
+   }
+  }
+ }
+}

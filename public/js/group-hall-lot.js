@@ -48,6 +48,91 @@ export const LOT_ART = Object.freeze({
   sign: Object.freeze({ url: 'assets/sprites/street-jobs/group_hall_lot_sign@3x.webp', x: -236.35, y: -107.85, w: 85.9, h: 107.85 }),
 });
 
+/**
+ * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13 D, research/art-briefs/
+ * hall-buildings-2026-12-08, CC0 1.0, tools/hall-art2/build.py). Tiny Speck drew the empty lot and the finished
+ * hall but nothing between, so a build ran for hours with no sign of it: stakes and materials once work
+ * has begun, half walls with the door frame and a scaffold past a third, the walls up with roof logs and a
+ * tarp past two thirds. The three share one canvas (w x h at 1x, the @3x file drawn at it), standing on its
+ * bottom, which is `lift` px over the plot's front edge, its middle `dx` from the origin (right of the sign,
+ * mirrored with the lot). Behind the hall work's switch, as the rest of the hall art.
+ */
+export const LOT_STAGES = Object.freeze({
+  urls: Object.freeze([1, 2, 3].map((n) => `assets/sprites/made/group-hall/hall_build_stage_${n}@3x.webp`)),
+  w: 416,
+  h: 360,
+  dx: 70,
+  lift: 45,
+});
+/** The plot's front edge from the origin (LOT_ART.plot's bottom). */
+export const LOT_PLOT_FRONT = LOT_ART.plot.y + LOT_ART.plot.h;
+
+/** PURE: the stage (0 none, 1, 2, 3) a build `progress` (0 to 1, over all its phases) shows. */
+export function lotStage(progress) {
+  const p = Number(progress) || 0;
+  if (p <= 0) return 0;
+  return p >= 2 / 3 ? 3 : p >= 1 / 3 ? 2 : 1;
+}
+
+/**
+ * The hall build's thought icon (ours, inventions hall-build-stages: Grok Bot's job 13 E, CC0 1.0,
+ * tools/hall-art2/build.py): what each player working a hall's build thinks of, in the work bubble over
+ * them and on the build window. The 2011 video (GlitchAddict, "New Group Halls ~ Beta ~") shows a pale
+ * blue orb; the plan's note said a domed hall. Both are drawn until Austin picks: ?hallicon=orb|dome,
+ * the dome by default. 40 x 40 at 1x.
+ */
+export const HALL_ICONS = Object.freeze({
+  orb: 'assets/sprites/made/group-hall/hall_icon_orb@3x.webp',
+  dome: 'assets/sprites/made/group-hall/hall_icon_dome@3x.webp',
+});
+export const HALL_ICON_DEFAULT = 'dome';
+export const HALL_ICON_SIZE = 40;
+
+/** PURE: the icon a page asks for (?hallicon=orb|dome), else the default. */
+export function hallIconChoice(search = globalThis.location?.search || '') {
+  try {
+    const v = String(new URLSearchParams(search).get('hallicon') || '');
+    return HALL_ICONS[v] ? v : HALL_ICON_DEFAULT;
+  } catch {
+    return HALL_ICON_DEFAULT;
+  }
+}
+export const hallIconUrl = (search) => HALL_ICONS[hallIconChoice(search)];
+
+/**
+ * The hall's mascot (ours, inventions hall-mascot: Grok Bot's job 14 F, CC0 1.0, tools/hall-art2/build.py): a
+ * small furry keeper who idles by the door in the hall room (between it and the vault), waves when clicked and sleeps at night.
+ * Off unless the page asks (?hallmascot=1; QA ?hallmascot=sleep forces the night pose): Austin has not
+ * chosen it for the halls. The three poses share one canvas, w x h at 1x, standing on its bottom.
+ */
+export const HALL_MASCOT = Object.freeze({
+  urls: Object.freeze({
+    idle: 'assets/sprites/made/group-hall/hall_mascot_idle@3x.webp',
+    wave: 'assets/sprites/made/group-hall/hall_mascot_wave@3x.webp',
+    asleep: 'assets/sprites/made/group-hall/hall_mascot_asleep@3x.webp',
+  }),
+  w: 69,
+  h: 66,
+  fromDoor: 170,
+  waveMs: 1600,
+});
+
+/** PURE: whether the page shows the mascot (?hallmascot=1, or =sleep), and whether it forces sleep. */
+export function hallMascotChoice(search = globalThis.location?.search || '') {
+  try {
+    const v = String(new URLSearchParams(search).get('hallmascot') || '');
+    return { on: v === '1' || v === 'sleep', sleep: v === 'sleep' };
+  } catch {
+    return { on: false, sleep: false };
+  }
+}
+
+/** PURE: the pose at a moment: waving within waveMs of a click, asleep at night, else idle. */
+export function hallMascotPose({ now = 0, wavedAt = -Infinity, night = false } = {}) {
+  if (now - wavedAt < HALL_MASCOT.waveMs) return 'wave';
+  return night ? 'asleep' : 'idle';
+}
+
 /** The sign's centre from the origin (its post's foot is at y 0): the hit box and the bubble go there. */
 export const LOT_SIGN_X = LOT_ART.sign.x + LOT_ART.sign.w / 2;
 
@@ -84,9 +169,13 @@ export const LOT_BUILDING_SINK = 6;
  */
 export const LOT_NAME_SIGN = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_name_sign_post@3x.webp', art: Object.freeze({ w: 294, h: 230 }), scale: 0.8, w: 235, h: 184, gap: 8, signClass: 'deco_sign_vag_mud', text: Object.freeze({ x: 71, y: 96, w: 156, h: 32 }) });
 
-/** The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }. */
-export function lotBuilding(level) {
-  const art = LOT_BUILDINGS[Math.max(0, Math.min(2, Math.floor(Number(level) || 0)))];
+/**
+ * The building for hall level `level` (0, 1 or 2) at its placed size on the lot: { ...art, scale, pw, ph }.
+ * `own` is a hall's own art for that level instead (a Forest hall's, js/group-hall-upgrades.js
+ * FOREST_HALL_BUILDINGS: `src` its file, the rest as LOT_BUILDINGS), else Tiny Speck's placeholders.
+ */
+export function lotBuilding(level, own = null) {
+  const art = own || LOT_BUILDINGS[Math.max(0, Math.min(2, Math.floor(Number(level) || 0)))];
   const scale = Math.min(1, LOT_BUILDING_W / art.w);
   return { ...art, scale, pw: Math.round(art.w * scale), ph: Math.round(art.h * scale) };
 }
