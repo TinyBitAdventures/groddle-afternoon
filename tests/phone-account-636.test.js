@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=4d778df9';
+import { PHONE_TEXT } from '../public/js/phone/companion-data.js?v=5992c07a';
 import { createMinnAccountCore } from '../public/js/minn-account-core.js?v=a0910610';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { markPseudos, pictureLinks, pseudoContent, restorePseudos } from '../public/js/features/bug-report-feature.js?v=444d7ca7';
+import { markPseudos, pictureLinks, pseudoContent, restorePseudos } from '../public/js/features/bug-report-feature.js?v=5a52e4e6';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

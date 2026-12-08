@@ -18,7 +18,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d71db200';
-import { REPORT_PICTURE } from '../public/js/reports.js?v=f9d5ae14';
+import { REPORT_PICTURE } from '../public/js/reports.js?v=9e45fcb4';
 import {
   DEVICE_KEY,
   PHONE_TEXT,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=4d778df9';
+} from '../public/js/phone/companion-data.js?v=5992c07a';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');

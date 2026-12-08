@@ -22,10 +22,10 @@ import {
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=86fa23ab';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=29bd7c90';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=70ad8e9b';
-import { FEATURES } from '../public/js/features/index.js?v=3a8e2ca9';
+} from '../public/js/slash-commands.js?v=49f5f67a';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=6f6d0c45';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=dd386aad';
+import { FEATURES } from '../public/js/features/index.js?v=93b12be8';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=86392bb4';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=6105c82c';
