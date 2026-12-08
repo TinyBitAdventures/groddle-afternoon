@@ -73,7 +73,7 @@ const bandBody = {
   ],
   build: () => [
     p('', 'The first phase has two kinds of rows: things to give and tool work. Anyone on the street can give things, even people outside the group. Tool work needs the right tool and a skill, so share it around. Things that cost more count for more of the total.'),
-    p('', 'Tool work nobody in the group has the skill for can be hired: a neighbour does it for its base cost in currants, as in Glitch.'),
+    p('', 'Tool work nobody in the group has the skill for can be hired, for its base cost in currants. This is new in Groddle.'),
     p('', 'The first phase has a clock. If it runs out, the lot resets, and everyone who gave gets their things and currants back by mail, the currants of the claim included. Gather things before you claim all the same.'),
     p('', 'The lot shows the work as it goes: stakes and stacked materials, then half walls and a scaffold, then a timber frame. Each region has its own.'),
     data({ part: 'stages' }),
@@ -84,7 +84,7 @@ const bandBody = {
     origins('phase1'),
   ],
   finish: () => [
-    p('', 'The second phase opens a few minutes after the first and has no clock, so the group can take its time. On most lots it asks for cooked dishes and kitchen work. Kitchen work nobody can do can be hired too, at its base cost.'),
+    p('', 'The second phase opens a few minutes after the first and has no clock, so the group can take its time. On most lots it asks for cooked dishes and kitchen work. Tool work nobody in the group has the skill for can be hired here too, for its base cost in currants.'),
     data({ part: 'phase', lot: '694', phase: 2 }),
     fig('phase2', 'Phase 2 on Addingfoot Trip: dishes to cook and bring.'),
     origins('phase2'),

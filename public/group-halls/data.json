@@ -3208,10 +3208,6 @@
     {
      "label": "What each lot's first phase asks for: items and tool work with a skill",
      "source": "quests/job_group_*.js"
-    },
-    {
-     "label": "Hire a hand for tool work you have no skill for, at its base cost in currants",
-     "source": "job requirements' base_cost"
     }
    ],
    "ours": [
@@ -3222,6 +3218,10 @@
     {
      "label": "Everything given comes back by mail if the clock runs out",
      "invention": "group-hall-clock-refund"
+    },
+    {
+     "label": "Hiring tool work nobody in the group has the skill for, at its base cost in currants",
+     "invention": "solo-stand-ins"
     }
    ]
   },
@@ -3231,13 +3231,14 @@
     {
      "label": "The second phase, its wait and what it asks for",
      "source": "quests/job_*.js"
-    },
-    {
-     "label": "Hire a hand for tool work you have no skill for, at its base cost in currants",
-     "source": "job requirements' base_cost"
     }
    ],
-   "ours": []
+   "ours": [
+    {
+     "label": "Hiring tool work nobody in the group has the skill for, at its base cost in currants",
+     "invention": "solo-stand-ins"
+    }
+   ]
   },
   {
    "id": "built",

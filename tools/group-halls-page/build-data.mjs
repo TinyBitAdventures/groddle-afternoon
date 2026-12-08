@@ -72,20 +72,19 @@ export const STEPS = [
     id: 'phase1',
     glitch: [
       ['What each lot\'s first phase asks for: items and tool work with a skill', 'quests/job_group_*.js'],
-      ['Hire a hand for tool work you have no skill for, at its base cost in currants', 'job requirements\' base_cost'],
     ],
     ours: [
       ['Three build stages on the lot, and the hall\'s own thought icon', 'hall-build-stages'],
       ['Everything given comes back by mail if the clock runs out', 'group-hall-clock-refund'],
+      ['Hiring tool work nobody in the group has the skill for, at its base cost in currants', 'solo-stand-ins'],
     ],
   },
   {
     id: 'phase2',
     glitch: [
       ['The second phase, its wait and what it asks for', 'quests/job_*.js'],
-      ['Hire a hand for tool work you have no skill for, at its base cost in currants', 'job requirements\' base_cost'],
     ],
-    ours: [],
+    ours: [['Hiring tool work nobody in the group has the skill for, at its base cost in currants', 'solo-stand-ins']],
   },
   {
     id: 'built',
