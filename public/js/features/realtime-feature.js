@@ -948,6 +948,11 @@ export const realtimeFeature = {
     return session ? session.speechTargets() : null;
   },
 
+  /** I390: every other player's Glitch on this street (Pixi roots), left out of a stuck press's picture (js/stuck-report.js privatePicture). */
+  remoteAvatars() {
+    return session ? [...session.remotes.values()].map((r) => r.root).filter((root) => root && !root.destroyed) : [];
+  },
+
   /** G387: another player's Glitch on this street (its Pixi root), for overlays drawn over it; null when not here. */
   remoteAvatar(id) {
     const r = session?.remotes.get(Number(id));

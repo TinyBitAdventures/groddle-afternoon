@@ -44,7 +44,7 @@ import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=56149591';
 import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=d0d243fd';
 import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=58ff941e';
 import { normalizeGroup } from '../public/js/groups.js?v=86392bb4';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=86fa23ab';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=49f5f67a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is held back for players (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-02); these tests turn it on.

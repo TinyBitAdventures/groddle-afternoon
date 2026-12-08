@@ -12185,6 +12185,29 @@
    ],
    "why": "Glitch's turn_up_sound_overlay (inc_data_overlays.js 186) only told the player to turn up their speakers and volume sliders. The quest is played by ear, so ours adds one button under the same words while Mute is on or Effects is at 0; it presses the Sound popover's own Mute and Effects (their saved settings and audio wake-up), sits above the intro's click-anywhere layer and goes when pressed or when the intro ends. With sound on the warning is the plain line, as before. Asked for in the #1075 fix brief (2026-12-07).",
    "rows": []
+  },
+  {
+   "id": "stuck-press-noted",
+   "title": "Online, I'm stuck and /stuck also note where you got stuck for the team: \"Moved you back. We've noted where you got stuck.\"",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/stuck-report.js",
+     "symbol": "prepareStuckNote"
+    },
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "STUCK_TEXT"
+    },
+    {
+     "file": "public/js/features/slash-commands-feature.js",
+     "symbol": "stuckNote"
+    }
+   ],
+   "why": "Glitch had no /stuck and no stuck log: a stuck player asked a guide. Report #1087 expected the button to tell us; it was client only. Ours: before the move the game takes the place, a small picture without other players or chat, and what it knew (build, screen, gravity, trail, the line under the feet), sends it after the move to the site's stuck list (no ticket, 10 a day a player, the console's Stuck tab), and says one line. Solo sends nothing.",
+   "ruling": "Austin 2026-12-08 (I390, bandits #1087)",
+   "rows": []
   }
  ]
 }

@@ -550,6 +550,8 @@ export const locationEventsApi = {
     const setting = effectiveSetting(clock);
     return setting ? setting.gravity / NORMAL_PHYSICS.gravity : 1;
   },
+  /** I390: the names of the event physics on the player now (a gut tube's gravity, a launch's jetpack), for a stuck press. */
+  physicsNames: () => Object.keys(current?.runtime.physics || {}),
   /** Simulation clock (ms): the one event timers and physics use. */
   clock: () => clock,
   /**

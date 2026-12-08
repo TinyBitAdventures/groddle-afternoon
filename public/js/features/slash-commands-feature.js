@@ -48,6 +48,9 @@
  *   G792: nine players got stuck and most never found /stuck, so the Menu (Modern and
  *   Classic share #more-list; phones too) has an "I'm stuck" row that runs /stuck itself,
  *   with every rule above (cooldown, quest room, refusals), after the Menu has closed.
+ *   I390 (#1087): online, a move also records a stuck press for the team (js/stuck-report.js: the place, a small
+ *   picture taken before the move without other players or chat, what the game knew, the trail sampled here in
+ *   onTick), sent after the move; once the site kept it the one line is STUCK_TEXT.noted. Solo sends nothing.
  * - /tp: the administrators' teleport (js/admin-teleport.js, v0.2.2), multiplayer
  *   only; the site's admin/teleport route decides who may, and anyone else sees
  *   the ordinary Unknown command line. Solo says /tp is not available.
@@ -74,13 +77,16 @@ import { hellFeature } from './hell-feature.js?v=a7304738';
 import { locationEventsApi } from './location-events-feature.js?v=e66fd4b2';
 import { towerApi } from './home-tower-feature.js?v=2626a3d7';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=86fa23ab';
+import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=49f5f67a';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=d71db200';
 import { readVisitScene } from '../neighbours-mp.js?v=db612080';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
+import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=787e08ca';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=5a52e4e6';
+import { createReportsApi } from '../reports.js?v=9e45fcb4';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';
 
@@ -109,6 +115,12 @@ let pocketCheckAt = 0;
 let pocketHinted = false;
 /** Tests replace the clock. */
 let now = () => Date.now();
+/** I390: the last positions and speeds online (js/stuck-report.js trailPush), for a stuck press. */
+let stuckTrail = [];
+let trailAt = 0;
+let stuckApi = null;
+/** Tests: what a stuck press is made from (js/stuck-report.js prepareStuckNote deps), or null for the page's own. */
+let stuckDeps = null;
 let last = '';
 let lastLine = '';
 
@@ -260,9 +272,41 @@ function pocketHintTick(engine) {
   publish(engine);
 }
 
+/**
+ * I390: online, what a stuck press sends (js/stuck-report.js), made before the move: a report's context, the
+ * picture without other players or chat, the street's physics, the trail; posted through the Reports API.
+ */
+function stuckNote(engine, plan) {
+  if (engine?.mode !== 'multiplayer') return null;
+  const boot = globalThis.GRODDLE_MP_BOOT || {};
+  const deps = stuckDeps || {
+    context: () => reportContext(engine, [], globalThis),
+    capture: () => (typeof document === 'undefined' ? null : capturePicture(engine, document, STUCK_PICTURE)),
+    physics: () => ({ gravity: locationEventsApi.gravity?.() ?? 1, names: locationEventsApi.physicsNames?.() || [] }),
+    post: (body) => {
+      stuckApi ||= createReportsApi({ baseUri: globalThis.document?.baseURI, nonce: boot.nonce || '' });
+      return stuckApi.stuck(body);
+    },
+    storage: globalThis.localStorage,
+    playerId: boot.player?.id,
+  };
+  try {
+    return prepareStuckNote(engine, plan, { ...deps, trail: stuckTrail, now: now() });
+  } catch {
+    return null;
+  }
+}
+
+/** The move's line, or I390's one line once the site kept the press. */
+async function movedLine(note, line) {
+  return note && (await note.send()) ? STUCK_TEXT.noted : line;
+}
+
 /** /stuck's move: the street's arrival, or the door at home. */
 async function stuck(engine, plan) {
   let result;
+  // I390: taken here, before the move, so the picture and the place are where the player got stuck.
+  const note = stuckNote(engine, plan.stuck);
   if (plan.stuck === 'quest-room') {
     // Out of the quest room as its Leave does (quest-instances-feature questRoomLeave); no cooldown.
     const room = engine.query?.('questRoomHere', engine);
@@ -273,7 +317,7 @@ async function stuck(engine, plan) {
       return;
     }
     // G1139: a place with its own words for it (subway-feature: a train car with no ride).
-    activity(engine, room?.stuckLine || (room?.puzzle ? STUCK_TEXT.donePuzzle : room?.solved ? STUCK_TEXT.doneQuestRoomSolved : STUCK_TEXT.doneQuestRoom));
+    activity(engine, await movedLine(note, room?.stuckLine || (room?.puzzle ? STUCK_TEXT.donePuzzle : room?.solved ? STUCK_TEXT.doneQuestRoomSolved : STUCK_TEXT.doneQuestRoom)));
     last = '/stuck:quest-room';
     publish(engine);
     return;
@@ -290,7 +334,7 @@ async function stuck(engine, plan) {
   // gravity, a launch's jetpack) and its launch pads re-armed: reports #194, #198.
   if (plan.stuck === 'arrival') locationEventsApi.stuck(engine);
   stuckAt = now();
-  activity(engine, plan.stuck === 'arrival' ? STUCK_TEXT.done : STUCK_TEXT.doneHome);
+  activity(engine, await movedLine(note, plan.stuck === 'arrival' ? STUCK_TEXT.done : STUCK_TEXT.doneHome));
   last = `/stuck:${plan.stuck === 'arrival' ? result.from || 'arrival' : plan.stuck}`;
   engine.save?.();
   publish(engine);
@@ -565,6 +609,8 @@ export const slashCommandsFeature = {
   _onChatBlur: (e) => onChatBlur(e),
 
   onStreetEnter(street) {
+    stuckTrail = [];
+    trailAt = 0;
     trapLines = [];
     trapMs = 0;
     trapCheckAt = 0;
@@ -597,6 +643,14 @@ export const slashCommandsFeature = {
   },
 
   onTick(_dtMs, _now, engine) {
+    // I390: the trail a stuck press carries, online only (solo sends nothing).
+    if (engine?.mode === 'multiplayer' && engine.started) {
+      const t = now();
+      if (t - trailAt >= STUCK_REPORT.trailEveryMs) {
+        trailAt = t;
+        trailPush(stuckTrail, engine.player, t);
+      }
+    }
     if (pocketLines.length && !pocketHinted) pocketHintTick(engine);
     if (trapLines.length && !stuckHinted) stuckHintTick(engine);
   },
@@ -652,12 +706,20 @@ export const slashCommandsFeature = {
     tpDeps = fn;
   },
 
+  /** Tests (I390): what a stuck press is made from and posted through, or null for the page's own. */
+  _setStuckDeps(deps) {
+    stuckDeps = deps || null;
+  },
+
   /** Tests. */
   _state() {
-    return { used: { ...used }, last, lastLine, stuckAt, stuckHinted, trapMs };
+    return { used: { ...used }, last, lastLine, stuckAt, stuckHinted, trapMs, stuckTrail: stuckTrail.map((s) => ({ ...s })) };
   },
   _reset() {
     used = { house: false, tower: false };
+    stuckTrail = [];
+    trailAt = 0;
+    stuckDeps = null;
     stuckAt = 0;
     stuckHinted = false;
     slashOpened = false;

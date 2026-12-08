@@ -517,5 +517,7 @@ export function createReportsApi({ baseUri, fetch: fetchFn = globalThis.fetch?.b
     react: (id, message, e, on) => call(`tickets/${Number(id)}/messages/${Number(message)}/reactions`, { method: 'POST', body: { e, on: Boolean(on) } }),
     /** { ticket, unread }: the new reply dot back on a report an administrator wrote in last (the list's menu, js/ui/report-row-menu.js). */
     markUnread: (id) => call(`tickets/${Number(id)}/unread`, { method: 'POST' }),
+    /** I390: { status: noted, id }: an I'm stuck press, no ticket (js/stuck-report.js stuckPayload's body; the site's src/StuckPresses.php). */
+    stuck: (body) => call('stuck', { method: 'POST', body }),
   };
 }
