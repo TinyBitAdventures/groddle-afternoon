@@ -17,7 +17,7 @@ import {
   resetAnimalKinshipDay,
 } from '../public/js/animal-kinship.js?v=fe34691c';
 import { createAnimalState, animalStatusLabel } from '../public/js/animals.js?v=8b237c94';
-import { getVerbsFor, runVerb } from '../public/content.js?v=54a87823';
+import { getVerbsFor, runVerb } from '../public/content.js?v=49a9d4b3';
 import { createToolConditionState, getToolCondition, setToolRemaining } from '../public/js/tools.js?v=ddaa9618';
 
 const here = dirname(fileURLToPath(import.meta.url));

@@ -56,6 +56,14 @@
  * that empties frees its slot and nothing else moves. A save from before
  * prefs.n splits each class into full stacks first, in saved order, once.
  *
+ * Bag identity (R76, #1086): a bag is its own thing, its prefs key, as Glitch's itemstack was
+ * (takeable.js takeable_drop 157-213 moves the bag the client named). A bag that holds something
+ * leaves by its key (takeBag); a count of a bag class that falls (an empty bag's drop answered,
+ * a sale, gift, letter, store, a ledger correction) takes the bags chosen to leave (opts.bagsLeave),
+ * then empty plain ones, then empty named ones, then empty ones whose own drop waits (opts.bagsWait:
+ * the answer takes that bag by its name, bagGone), and a bag that holds something only when no empty
+ * one is left (bagsKept). Before, it took the last rows, whichever bag that was by then.
+ *
  * Bag names (items/bag_bigger.js verbs.rename 475-520, getLabel 592-598; js/bag-names.js):
  * a bag's name is its own, kept on its row in prefs.bags, so two Bigger Bags can
  * have different names; the bag's label (its tray's head, its slot's tip and
@@ -322,6 +330,8 @@ export const PACK_COPY = Object.freeze({
   pickupDisabled: 'Your inventory is full!',
   /** takeable.js:76-79, picking up anyway. */
   pickupFull: 'Your bag is full!',
+  /** R76 (#1086): Drop on a bag whose drop is still waiting for the server's answer. */
+  bagLeaving: 'That bag is already on its way down.',
   /** inc_stores.js:170-173. */
   buyNone: "You can't buy that -- there's no more room in your inventory!",
   /** inc_stores.js:179-181. */
@@ -387,7 +397,10 @@ export function slotFitHtml(cls, catalog = null) {
  * marked stacks first (`marks`: [{ cls, container, index, n }], the stack the drop was made from, as
  * features/bags-feature.js packTakeFrom marks it), then the class's first stacks in slot order, as the
  * count going down will take them (layoutPack takeFirst). A slot left with none keeps its place, marked
- * `held` (drawn as free). Pure: the layout is copied, never changed.
+ * `held` (drawn as free). A bag on its way out is a mark with its key ({ cls, bag }, bags-feature
+ * packBagLeaves; R76, #1086): its pack slot is held, so it can't be chosen again while the drop
+ * waits; a bag class's count held with no bag named holds no bag (layoutPack picks which goes, bagsKept).
+ * Pure: the layout is copied, never changed.
  */
 export function layoutHeld(layout, held, marks = []) {
   if (!layout?.pack || !held || !Object.keys(held).length) return layout;
@@ -405,7 +418,17 @@ export function layoutHeld(layout, held, marks = []) {
       left -= k;
       if (sl.count <= 0) sl.held = true;
     };
-    for (const m of Array.isArray(marks) ? marks : []) if (m?.cls === cls) take(slotAt(m), Math.max(1, Math.floor(Number(m.n) || 1)));
+    if (isBagClass(cls)) {
+      for (const m of Array.isArray(marks) ? marks : []) {
+        if (m?.cls !== cls || !m.bag || left < 1) continue;
+        const sl = pack.slots.find((x) => x.kind === 'bag' && x.key === String(m.bag));
+        if (!sl || sl.held) continue;
+        sl.held = true;
+        left -= 1;
+      }
+      continue;
+    }
+    for (const m of Array.isArray(marks) ? marks : []) if (m?.cls === cls && !m.bag) take(slotAt(m), Math.max(1, Math.floor(Number(m.n) || 1)));
     for (const sl of order) take(sl);
   }
   return { ...layout, pack, bags };
@@ -546,11 +569,60 @@ function classOrder(inv, opts) {
   return out;
 }
 
+/** True when a saved bag row holds nothing (no stack in its saved slots). */
+const rowHolds = (prefs, key) => (prefs.place[key] || []).some(Boolean);
+
+/**
+ * R76 (#1086): which bag goes when a class's count says fewer than its saved rows. A bag is its own
+ * thing, as Glitch's itemstack was (items/include/takeable.js takeable_drop 157-213 moves `this`
+ * bag, the one the client named): the count alone never picks a bag by its place in the rows.
+ * The rows leave in this order, last-first within each: an empty bag the player chose to leave by a
+ * count (`leave`: a sale, gift, letter or store), an empty bag with no name or sort, an empty bag with
+ * one, an empty bag whose own drop waits for its answer (`wait`: that answer takes it by its name,
+ * bagGone), and only then a bag that holds something (its contents are laid out again: they stay
+ * held, in the pack, other bags or the rock). A bag that holds something leaves the pack by its key
+ * (takeBag), never by a count. Returns the rows kept, in saved order.
+ */
+export function bagsKept(rows, n, prefs, leave = [], wait = []) {
+  const list = Array.isArray(rows) ? rows : [];
+  const want = Math.max(0, Math.floor(Number(n) || 0));
+  if (list.length <= want) return list.slice();
+  const chosen = new Set((Array.isArray(leave) ? leave : []).map(String));
+  const waits = new Set((Array.isArray(wait) ? wait : []).map(String));
+  const tier = (row) => {
+    if (rowHolds(prefs, row.key)) return 4;
+    if (chosen.has(row.key)) return 0;
+    if (waits.has(row.key)) return 3;
+    return row.name || row.sort ? 2 : 1;
+  };
+  const out = list
+    .map((row, i) => ({ row, i, t: tier(row) }))
+    .sort((a, b) => a.t - b.t || b.i - a.i)
+    .slice(0, list.length - want)
+    .map((x) => x.row);
+  return list.filter((row) => !out.includes(row));
+}
+
+/**
+ * Which of a class's bags would go first if its count fell by one, as layoutPack picks (bagsKept):
+ * its prefs key, or '' (no bag of the class). For a path that has to name one (a store by class).
+ */
+export function bagToGo(prefs, cls, leave = [], wait = []) {
+  const saved = normalizePrefs(prefs);
+  const rows = saved.bags.filter((b) => b.cls === cls);
+  if (!rows.length) return '';
+  const kept = bagsKept(rows, rows.length - 1, saved, leave, wait);
+  return rows.find((r) => !kept.includes(r))?.key || '';
+}
+
 /**
  * The pack's slots, each bag's slots and what the magic rock holds.
  * @param {Record<string, number>} inv
  * @param {object} prefs saved arrangement (normalizePrefs)
- * @param {{ capacity?: number, catalog?: object, isTool?: (cls: string) => boolean, lastFirst?: (cls: string) => boolean, order?: string[], labels?: Record<string,string>, takeFirst?: { container: string, index: number }[] }} [opts]
+ * @param {{ capacity?: number, catalog?: object, isTool?: (cls: string) => boolean, lastFirst?: (cls: string) => boolean, order?: string[], labels?: Record<string,string>, bagsLeave?: string[], bagsWait?: string[], takeFirst?: { container: string, index: number }[] }} [opts]
+ *   bagsLeave: bag keys chosen to leave by a count (a sale, gift, letter or store): when a bag class's
+ *   count is fewer than its saved rows, these go first; bagsWait: bags whose own drop waits for its
+ *   answer, which a count takes only after every other empty bag (bagsKept, R76).
  *   takeFirst: saved places (prefs place keys and indexes) whose stacks a class's
  *   fewer comes off before the first-in-slot-order rule: the stack a verb was
  *   used on (main.js doVerb 3239-3250 acts on the stack the client named).
@@ -566,6 +638,10 @@ export function layoutPack(inv, prefs = null, opts = {}) {
   // held moves when a bag arrives (bag.js:89-238 addItemStack only adds it).
   const used = new Set(saved.bags.map((row) => row.key));
   const instances = [];
+  // R76 (#1086): a class with fewer bags than saved rows loses the bags chosen to leave, else the empty plain ones (bagsKept).
+  const leave = Array.isArray(opts.bagsLeave) ? opts.bagsLeave.map(String) : [];
+  const wait = Array.isArray(opts.bagsWait) ? opts.bagsWait.map(String) : [];
+  const gone = [];
   const savedByCls = new Map();
   for (const row of saved.bags) {
     if (!savedByCls.has(row.cls)) savedByCls.set(row.cls, []);
@@ -575,7 +651,8 @@ export function layoutPack(inv, prefs = null, opts = {}) {
   for (const cls of order) {
     if (!isBagClass(cls)) continue;
     const n = Math.max(0, Math.floor(Number(inv[cls]) || 0));
-    const rows = (savedByCls.get(cls) || []).slice(0, n);
+    const rows = bagsKept(savedByCls.get(cls) || [], n, saved, leave, wait);
+    for (const row of savedByCls.get(cls) || []) if (!rows.includes(row)) gone.push(row.key);
     for (const row of rows) instances.push({ key: row.key, cls, placed: false, name: row.name || '', sort: row.sort || '', sortNamed: Boolean(row.sortNamed) });
     for (let i = rows.length; i < n; i += 1) {
       const key = nextBagKey(used);
@@ -852,6 +929,7 @@ export function layoutPack(inv, prefs = null, opts = {}) {
     used: packUsed(),
     free: capacity - packUsed(),
     prefs: nextPrefs,
+    bagsGone: gone,
     packing: tight ? 'tight' : 'fixed',
     ...(tight ? { moved } : {}),
   };
@@ -1240,10 +1318,28 @@ export function takeBag(inv, prefs, key, opts = {}) {
 }
 
 /**
- * Which bag of a class leaves the pack when one goes (a drop of an empty bag,
- * shared or not): the arrangement with `key` last among its class's bags, since
- * layoutPack keeps a class's first saved bags (the newest went before: player
- * report 2026-11-01). Returns prefs.
+ * R76 (#1086): the arrangement once the bag `key` has left by its own name (an empty bag's drop the
+ * server answered: drops-mp-feature apply), its slot left empty (#786), nothing else moved. The
+ * caller has taken one of its class out of the inventory with it, so the rows and the count agree
+ * and layoutPack has no bag to choose. Returns prefs (unchanged for a key it doesn't hold).
+ */
+export function bagGone(prefs, key) {
+  const next = normalizePrefs(prefs);
+  const k = String(key || '');
+  if (!next.bags.some((b) => b.key === k)) return next;
+  next.bags = next.bags.filter((b) => b.key !== k);
+  const at = next.place.pack.indexOf(`@${k}`);
+  if (at >= 0) vacate(next, 'pack', at);
+  delete next.place[k];
+  delete next.n[k];
+  return trimPack(next);
+}
+
+/**
+ * The arrangement with `key` last among its class's bags (player report 2026-11-01). Since R76
+ * (#1086) a bag chosen to leave is named to layoutPack (opts.bagsLeave, bags-feature packBagLeaves),
+ * so it goes whenever the count lands; the order of the rows only breaks ties within bagsKept's
+ * tiers (last first). Returns prefs.
  */
 export function bagLeavesLast(prefs, key) {
   const next = normalizePrefs(prefs);
@@ -1260,7 +1356,8 @@ export function bagLeavesLast(prefs, key) {
  * class's bags hold nothing (a bag the magic rock holds holds nothing), or 0 when the bag the
  * player chose (`chosen`, a prefs key: the one dragged to the vendor or whose menu sold it)
  * holds something; `prefs` is the arrangement with the class's empty bags last, the chosen
- * one very last, so the ones that leave are empty (layoutPack keeps a class's first saved bags).
+ * one very last, so the ones that leave are empty (layoutPack's bagsKept takes empty bags first,
+ * last-first; R76).
  */
 export function saleBags(inv, prefs, cls, opts = {}, chosen = '') {
   if (!isBagClass(cls)) return null;

@@ -22,9 +22,9 @@ import {
   normalizeGroundStack,
   normalizeMine,
   shareReason,
-} from '../public/js/drops-mp.js?v=1afcbf0c';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=f2b34243';
-import { giftsFeature } from '../public/js/features/gifts-feature.js?v=392b73c9';
+} from '../public/js/drops-mp.js?v=fbab1251';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=cbc878c4';
+import { giftsFeature } from '../public/js/features/gifts-feature.js?v=568ad3b2';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
@@ -108,7 +108,7 @@ describe('solo is untouched', () => {
     assert.ok(index.indexOf('drops-mp-feature.js') > index.indexOf('trade-feature.js'), 'after trade-feature (ledgerReceipt)');
     assert.ok(index.indexOf('drops-mp-feature.js') < index.indexOf('street-objects-feature.js'));
     const game = readFileSync(join(root, 'public/game.js'), 'utf8');
-    assert.match(game, /features\.query\('sharedDrop', \{ classTsid, count, x, y, copy: dropCopy \}, engine\)/);
+    assert.match(game, /features\.query\('sharedDrop', \{ classTsid, count, x, y, copy: dropCopy, \.\.\.\(bag \? \{ bag \} : \{\}\) \}, engine\)/);
     assert.match(game, /features\.query\('sharedPickup', target, engine, room != null && room < wantCount \? room : wantCount\)/);
     // #157: collected from every feature (the door keys share the street's ground too).
     assert.match(game, /features\.collect\('sharedDroppedStacks', droppedStacksTsid\(\), engine\)/);

@@ -12,7 +12,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { bagLeavesLast, giveBag, layoutPack, takeBag, unitPlaces } from '../public/js/pack-slots.js?v=9dcb853b';
+import { bagLeavesLast, giveBag, layoutPack, takeBag, unitPlaces } from '../public/js/pack-slots.js?v=be7cf866';
 import {
   createDroppedItemState,
   dropInventoryStack,
@@ -20,7 +20,7 @@ import {
   placeDroppedBag,
   serializeDroppedItemState,
   takeDroppedRecord,
-} from '../public/js/world-items.js?v=870db708';
+} from '../public/js/world-items.js?v=4bb99bf4';
 import { bindToolInventory, createToolConditionState, pickToolCopies, placeToolCopies, toolCopies } from '../public/js/tools.js?v=ddaa9618';
 
 const root = join(import.meta.dirname, '..');
@@ -162,7 +162,7 @@ describe('game.js and the bags feature', () => {
 
   it('a bag with things in it stays the player\'s own; an empty one drops as any stack (shared online)', () => {
     const fn = game.slice(game.indexOf('function dropPackBag('), game.indexOf('function pickupDroppedBag('));
-    assert.match(fn, /packBagLeaves[\s\S]*dropPackItem\(classTsid, 1\)/);
+    assert.match(fn, /packBagLeaves', bagKey, engine, \{ drop: true \}\)[\s\S]*dropPackItem\(classTsid, 1, \{ bag: bagKey \}\)/);
     assert.match(fn, /packTakeBag[\s\S]*placeDroppedBag/);
     assert.doesNotMatch(fn, /sharedDrop/);
   });

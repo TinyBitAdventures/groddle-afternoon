@@ -83,9 +83,9 @@ import { GROUND_NOTE_TEXT, NOTE_CLASS, noteCopyWords, noteDropWire } from '../gr
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { pileMaxOf } from '../world-items.js?v=870db708';
+import { pileMaxOf } from '../world-items.js?v=4bb99bf4';
 import { PLAY_HERE_STATES, createOnlineRequests, offlineLine, sharedOffline, shiftAnswerWaitMs } from '../online-request.js?v=5fa7a635';
-import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=1afcbf0c';
+import { DROP_OP, DROP_QUEUE_MAX, DROP_TEXT, bucketTake, dropEffect, dropRefusalText, eatenStack, groundFrom, homePlaceOf, isFloorPlace, isPublicStreet, likeSharedStack, normalizeGroundStack, normalizeItem, normalizeMine, pickupAsk, pigAnimalKey, shareReason, stackAt, stackLeft, towerHintDue } from '../drops-mp.js?v=fbab1251';
 import { greyPickup, rarePickupRule } from '../ground-rules.js?v=156149a0';
 
 export const DROPS_MP_FEATURE_ID = 'drops-mp';
@@ -230,6 +230,8 @@ function createSession(engine, client) {
   function endPending(q, { quiet = false } = {}) {
     if (!q || q.done) return;
     q.done = true;
+    // R76 (#1086): a bag's drop that ends with no answer applied (refused, given up, left behind): the bag stays.
+    if (q.bag && !q.settled) engine.query?.('packBagStays', q.bag, engine);
     // The drops shown on it, and those waiting to be set on it, are on its real stack now (or, refused, on their own).
     const now = q.op && stacks.has(q.op) ? q.op : null;
     for (const o of pending) if (o.target === q.id) o.target = now;
@@ -243,7 +245,7 @@ function createSession(engine, client) {
 
   function endAllPending() {
     if (!pending.length && !claims.length && !moving) return;
-    for (const q of pending) q.done = true;
+    for (const q of pending) endPending(q, { quiet: true });
     for (const q of claims) q.done = true;
     moving = null;
     pendingChanged();
@@ -478,7 +480,7 @@ function createSession(engine, client) {
    * One settled op: true when it was applied now (`copy`: the tool chosen for a drop; `claim`: where
    * Decoration Mode sets a stack taken whole, R50; when it can't go there it comes to the pack).
    */
-  function apply(op, side, item, at = null, copy = null, claim = null, { sounded = false, bot = null } = {}) {
+  function apply(op, side, item, at = null, copy = null, claim = null, { sounded = false, bot = null, bag = '' } = {}) {
     if (!op || engine.query?.('ledgerReceipt', op, engine) !== true) return false;
     if (side === 'took' && claim && setDownClaim(claim, item, sounded)) return true;
     // G1316: the Crafty Bot's take goes into its job (and is saved there); one it stopped waiting for, to the pack.
@@ -500,6 +502,8 @@ function createSession(engine, client) {
       if (d > 0) addItem(inv, c, d);
       else removeItem(inv, c, Math.min(countItem(inv, c), -d));
     }
+    // R76 (#1086): a bag's drop answered for that bag takes that bag's row with the count (bags-feature packBagGoes).
+    if (side === 'dropped' && bag && item?.n === 1) engine.query?.('packBagGoes', bag, engine);
     // G605: a Plop picked up brings its seeds (its words) into the pack's Plop table (animal-husbandry-feature).
     if (side === 'took' && item.c === 'plop' && item.n === 1 && item.t) engine.query?.('plopSeedsIn', item.t, engine);
     if (fx.tool && TOOL_CONDITION_CATALOG[fx.tool.c] && engine.toolState && (fx.pack[fx.tool.c] || 0) > 0) {
@@ -530,6 +534,8 @@ function createSession(engine, client) {
     if (n < 1) return;
     leaveCopy(d.c, d.copy);
     removeItem(engine.inv, d.c, n);
+    // R76: the bag chosen is the one that goes down here too.
+    if (d.bag && n === 1) engine.query?.('packBagGoes', d.bag, engine);
     // A tool keeps its own wear on the ground (the wear sent with the drop).
     const out = engine.dropWorldStack?.(d.c, n, d.x, d.y, d.r != null ? Array(n).fill(d.r) : undefined, d.t != null && n === 1 ? [d.t] : undefined);
     if (!out?.ok) {
@@ -621,13 +627,14 @@ function createSession(engine, client) {
     if (s && street && street === client.street) stacks.set(s.id, s);
     if (q) {
       q.op = s ? s.id : String(msg.into || '');
+      q.settled = true;
       endPending(q, { quiet: true });
     }
     // A drop that joined a like stack on a house floor says what left the pack (`item`); the stack it
     // joined comes again as ground_added, with its new count (drops.go "Merging").
     const it = normalizeItem(msg.item);
     const joined = msg.into ? stacks.get(String(msg.into)) : null;
-    apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q) });
+    apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q), bag: q?.bag || '' });
     towerHint();
     pendingChanged();
     pump();
@@ -888,7 +895,7 @@ function createSession(engine, client) {
    * sent while another is being weighed waits its turn (the server weighs one at a time and answered
    * "Wait a moment"); each goes when the last is answered and the server's rate allows.
    */
-  function drop({ classTsid, count, x, y, copy = null, into = null, merge = true }) {
+  function drop({ classTsid, count, x, y, copy = null, into = null, merge = true, bag = '' }) {
     const p = here();
     const c = String(classTsid || '');
     if (!p) return offlineDrop(c);
@@ -899,18 +906,28 @@ function createSession(engine, client) {
     if (reasonAt(p, c)) return null;
     if (dropping && Date.now() - dropping.at >= WAIT_MS) giveUp(); // no answer came: let the next go
     if (countItem(engine.inv, c) < 1) return null;
+    // R76: a bag's drop that goes nowhere leaves the bag where it is (no longer marked to leave).
+    const stays = () => {
+      if (bag) engine.query?.('packBagStays', String(bag), engine);
+      return true;
+    };
+    // A bag already on its way down is not dropped again (its first drop keeps it marked).
+    if (bag && (pending.some((q) => !q.done && q.bag === String(bag)) || queue.some((w) => w.bag === String(bag)))) return true;
     if (queue.length >= DROP_QUEUE_MAX) {
       engine.toast?.(DROP_TEXT.busy, 2400);
-      return true;
+      return stays();
     }
     // What the pack shows: the drops shown already took theirs out of its view (none left: nothing more goes, as a
     // queued drop with nothing left to send was skipped).
     const visible = countItem(engine.inv, c) - (held()?.[c] || 0);
-    if (visible < 1) return true;
+    if (visible < 1) return stays();
     // #891: each note keeps its own words (note.js stackmax 1): one at a time.
     const n = c === NOTE_CLASS ? 1 : Math.min(Math.max(1, Math.floor(Number(count) || 1)), visible);
+    // R76 (#1086): a bag's drop names its bag (bags-feature packBagLeaves marked it): that one goes when the answer lands.
+    const b = bag && n === 1 ? String(bag) : '';
     const q = showDrop(p, { c, n, x, y, into: into ? String(into) : null, merge: merge !== false });
-    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: into ? String(into) : null, merge: merge !== false, pend: q });
+    if (b) q.bag = b;
+    queue.push({ street: p.street, classTsid: c, count: n, x, y, copy, into: into ? String(into) : null, merge: merge !== false, pend: q, bag: b });
     pendingChanged();
     pump();
     return true;
@@ -992,7 +1009,7 @@ function createSession(engine, client) {
   }
 
   /** One drop to the server, its count cut to what the pack has now (the drops before it went first). */
-  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, pend = null }) {
+  function send(p, { classTsid: c, count, x, y, copy, into = null, merge = true, pend = null, bag = '' }) {
     if (reasonAt(p, c)) return false;
     // Set on a drop still shown when it was dropped: that one's real stack now (it was answered first), else beside it.
     if (into && !DROP_OP.test(into)) {
@@ -1022,7 +1039,7 @@ function createSession(engine, client) {
       if (t) item.t = t;
     }
     const ref = `d${Date.now().toString(36)}${(refN += 1)}`;
-    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, at: Date.now(), pend };
+    dropping = { ref, c, n, r: item.r, t: item.t ?? null, copy: chosen, x: Number(x) || 0, y: Number(y) || 0, at: Date.now(), pend, ...(bag ? { bag } : {}) };
     // The ledger must have seen what the drop takes: write the save first.
     persist(engine).then(() => {
       if (dropping?.ref !== ref) return;
@@ -1393,7 +1410,7 @@ function createSession(engine, client) {
       if (frozenFloorHere()) redraw();
       // Drops shown for a place left: given up, back in the pack's view.
       if (pending.some((q) => !q.done && q.street !== client.street)) {
-        for (const q of pending) if (q.street !== client.street) q.done = true;
+        for (const q of pending) if (q.street !== client.street) endPending(q, { quiet: true });
         pendingChanged();
       }
       if (now - syncedAt > SYNC_EVERY_MS && client.state === 'online') sync();

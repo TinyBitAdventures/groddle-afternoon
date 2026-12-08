@@ -46,18 +46,18 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=4c49fc88';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=749681ec';
 import { copyNote } from '../copy-picks.js?v=50d0ddc8';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=4f5a8662';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=0920ecc6';
 import { pieceLabel } from '../furniture-upgrades.js?v=60575d2a';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
-import { ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=9dcb853b';
+import { bagToGo, ownBagLabel, stackMaxOf, isBagClass } from '../pack-slots.js?v=be7cf866';
 import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
-import { draggedStack, takeDragged } from '../drag-stack.js?v=edbb49c8';
+import { draggedStack, takeDragged } from '../drag-stack.js?v=3e609609';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=babb1838';
-import { homesFeature } from './homes-feature.js?v=7b10449a';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=357abb36';
+import { homesFeature } from './homes-feature.js?v=45105181';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -753,16 +753,18 @@ async function refreshVisitCabinet(engine) {
 
 /**
  * The pack's bag a move into a cabinet means (#108): the one dragged or whose menu is open,
- * else the one of its class that leaves last anyway. Returns { key, box } or null.
+ * else the one a count of its class would take (pack-slots.js bagToGo, R76: an empty plain bag
+ * first, never one that holds something while an empty one is there). Returns { key, box } or null.
  */
 function packBag(engine, cls, key = '') {
   const layout = engine.query?.('packLayout', engine);
   if (!layout?.bags) return null;
   const named = String(key || engine.query?.('packMenuBagKey') || '');
   if (layout.bags[named]?.cls === cls) return { key: named, box: layout.bags[named] };
-  const mine = (layout.pack?.slots || []).filter((s) => s.kind === 'bag' && s.cls === cls);
-  const last = mine.at(-1);
-  return last && layout.bags[last.key] ? { key: last.key, box: layout.bags[last.key] } : null;
+  const placed = new Set((layout.pack?.slots || []).filter((s) => s.kind === 'bag' && s.cls === cls && !engine.query?.('packBagLeaving', s.key, engine)).map((s) => s.key));
+  const prefs = layout.prefs ? { ...layout.prefs, bags: layout.prefs.bags.filter((b) => placed.has(b.key)) } : null;
+  const pick = prefs ? bagToGo(prefs, cls) : '';
+  return pick && layout.bags[pick] ? { key: pick, box: layout.bags[pick] } : null;
 }
 
 /**
@@ -810,7 +812,7 @@ function cabinetPutFromPack(engine, cls, count, { slot = null, copy = null, bag 
     row.contents = normalizeContents(row.classTsid, row.contents, stackmax);
     return cabinetPutBag(engine, row, cls, held, Number.isInteger(slot) ? slot : null);
   }
-  // An empty bag: the one chosen is the one that leaves (pack-slots.js bagLeavesLast), not another of its class.
+  // An empty bag: the one chosen is the one that leaves (bags-feature packBagLeaves, R76), not another of its class.
   if (held) engine.query?.('packBagLeaves', held.key);
   const have = countItem(engine.inv, cls);
   let n = Math.min(Math.max(1, Math.floor(Number(count) || 1)), have);
