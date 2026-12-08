@@ -866,6 +866,27 @@
    ]
   },
   {
+   "id": "hall-hire-online",
+   "title": "Hire a hand for a group hall's tool work online: any contributor pays the step's base cost in currants and the server credits the units, in either phase",
+   "kind": "behaviour",
+   "status": "proposed",
+   "items": [],
+   "where": [
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "mpHire"
+    },
+    {
+     "file": "public/js/street-jobs-mp.js",
+     "symbol": "mpHireQuote"
+    }
+   ],
+   "why": "Glitch had no hire for street or hall projects (GSJS and glitch-client have none); Hire a hand is the remake's solo stand-in (solo-stand-ins, G320). The server's side is groddle-afternoon-server group_hall_hire.go. Austin asked for it online for halls on 2026-12-08 believing it was Glitch's; the coordinator is putting that it is ours to him. It is its own commit in the game and the server (lane hallrules), so it can be left out on its own.",
+   "rows": [
+    "G320"
+   ]
+  },
+  {
    "id": "synth-stand-in-sounds",
    "title": "Synth stand-ins and borrowed tracks for sounds and music with no surviving file",
    "kind": "content",

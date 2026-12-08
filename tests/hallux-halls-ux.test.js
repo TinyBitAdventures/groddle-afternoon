@@ -70,7 +70,7 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
   it('says what phase 2 asks before the claim, and that only phase 1 has a clock', () => {
     const asks = hallPhaseAsks(phaseRequirements(state, catalog, '694', 1));
     assert.ok(asks.items.length >= 5 && asks.tools.length >= 5, JSON.stringify(asks));
-    assert.match(HALL_CLAIM_TEXT.clock(180, 2), /^Phase 1 must be finished within 3 hours of the claim, or everything put in is lost\. The phases after it have no clock\.$/);
+    assert.match(HALL_CLAIM_TEXT.clock(180, 2), /^Phase 1 must be finished within 3 hours of the claim\. If it isn't, the project starts over and everything put in, the claim's currants too, goes back by mail\. The phases after it have no clock\.$/);
     assert.match(HALL_CLAIM_TEXT.get, /Community Machine Room \(its machines sometimes make a bonus Fuel Cell or Urth Block\)/);
     assert.doesNotMatch(HALL_CLAIM_TEXT.get, /5%/, 'the bonus is a chance at an extra, not 5% more');
   });

@@ -151,6 +151,7 @@ import {
   localTime,
   markContributed,
   migrateToShared,
+  mpHireQuote,
   phaseShare,
   remember,
   rewardParts,
@@ -166,7 +167,7 @@ import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { normalizeGroups } from '../groups.js?v=442c69ac';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
-import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=404a4c1d';
+import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=404a4c1d';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=411a2cef';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=3dd06a5e';
 import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=9dcce52b';
@@ -245,6 +246,8 @@ const waitingWorld = () => mpMode && !worldKnown;
 const mpChoice = {};
 /** Is this project the server's (multiplayer, a street's build or upgrade)? */
 const shared = (jobId) => mpMode && Boolean(catalog) && isSharedJob(catalog, jobId);
+/** A group hall's project (hallrules: its tool work may be hired out online). */
+const isHall = (jobId) => jobDef(catalog, jobId)?.kind === 'hall';
 /**
  * HOMES3: a home restoration's id on the realtime server (projectApi.register
  * job.wire, projects.go kind "restore") and the id it has here: the owner's
@@ -841,7 +844,7 @@ function syncLot(engine) {
   // lot names its owner over the sign as before.
   const built = Boolean(owner) && hallFeatures();
   const level = built ? hallLevelOf(engine, owner.jobId) : null;
-  if (lot && want && (lot.owner || '') === (owner?.group || '') && (lot.level ?? null) === level) return head;
+  if (lot && want && (lot.owner || '') === (owner?.group || '') && Boolean(lot.orphan) === Boolean(owner?.orphan) && (lot.level ?? null) === level) return head;
   const at = lot?.at || engine.placement(LOT_PLACEMENT.key)[0] || besidePlayer(engine);
   clearLot(engine);
   if (want) (built ? spawnBuiltLot(engine, at, owner, level) : spawnLot(engine, at, want, owner));
@@ -940,9 +943,11 @@ function spawnBuiltLot(engine, at, owner, level) {
   // hallfit: a building with its own name board (the Forest and Meadow shacks' plank over the door) carries the
   // group's name there, in the world's nameplate lettering.
   const plank = building.plank;
-  const plankWords = plank ? signWords({ signText: owner.group, signClass: LOT_NAME_SIGN.signClass, w: (plank.w - 24) * building.scale }) : null;
+  // hallrules: a hall with no members says so where its group's name was.
+  const signName = owner.orphan ? OWNED_TEXT.orphan : owner.group;
+  const plankWords = plank ? signWords({ signText: signName, signClass: LOT_NAME_SIGN.signClass, w: (plank.w - 24) * building.scale }) : null;
   if (plankWords) {
-    const fontSize = owner.group.length > 18 ? 12 : owner.group.length > 12 ? 14 : 17;
+    const fontSize = signName.length > 18 ? 12 : signName.length > 12 ? 14 : 17;
     // Cream letters edged dark, as the world's nameplates (the sign's mud-brown letters were lost on the plank's wood).
     const plate = new PIXI.Text({ text: plankWords.text, style: { ...plankWords.style, fontSize, fill: 0xfff3d6, stroke: { color: 0x3a2410, width: 3 }, padding: 3 } });
     plate.resolution = 3;
@@ -968,9 +973,9 @@ function spawnBuiltLot(engine, at, owner, level) {
   board.y = -LOT_NAME_SIGN.h;
   sign.addChild(board);
   const area = LOT_NAME_SIGN.text;
-  const words = signWords({ signText: owner.group, signClass: LOT_NAME_SIGN.signClass, w: (area.w - 6) * k });
+  const words = signWords({ signText: signName, signClass: LOT_NAME_SIGN.signClass, w: (area.w - 6) * k });
   if (words) {
-    const text = new PIXI.Text({ text: words.text, style: { ...words.style, fontSize: owner.group.length > 18 ? 10 : owner.group.length > 12 ? 12 : 14, padding: 2 } });
+    const text = new PIXI.Text({ text: words.text, style: { ...words.style, fontSize: signName.length > 18 ? 10 : signName.length > 12 ? 12 : 14, padding: 2 } });
     text.resolution = 3;
     text.anchor.set(0.5, 0.5);
     // The panel's flat middle, hung from the beam.
@@ -988,12 +993,12 @@ function spawnBuiltLot(engine, at, owner, level) {
   engine.entityLayer.addChild(house, sign);
   // Stage 3 (features/hall-extras-feature.js): the group's crest over its name sign.
   engine.query?.('hallSignShown', { group: owner.group, job: owner.jobId, x: sign.x, y: sign.y - LOT_NAME_SIGN.h - 2, at: 'over', size: 44, z: sign.zIndex }, engine);
-  const label = OWNED_TEXT.name(owner.group);
-  const subtitle = hallStreetOpen(owner.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
+  const label = ownerLabel(owner);
+  const subtitle = owner.orphan ? OWNED_TEXT.orphanFrees(orphanDays(owner.frees)) : hallStreetOpen(owner.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
   const target = engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label, subtitle, sprite: house, state: { building: building.name } });
   const signTarget = engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label, subtitle, sprite: sign, state: { building: building.name } });
   const indicator = createJobIndicator(PIXI, { onClick: () => openLot(engine), textureFor: textureFromUrl });
-  lot = { jobId: owner.jobId, owner: owner.group, level, building, layout, fit, at, plot: house, sign, plate: null, target, signTarget, indicator, bubble: '', x: point.x, side, signText: words?.text || '' };
+  lot = { jobId: owner.jobId, owner: owner.group, orphan: Boolean(owner.orphan), frees: owner.frees || 0, level, building, layout, fit, at, plot: house, sign, plate: null, target, signTarget, indicator, bubble: '', x: point.x, side, signText: words?.text || '' };
   engine.setData('streetJobLot', owner.jobId);
   engine.setData('streetJobLotX', String(Math.round(point.x)));
   engine.setData('streetJobLotBuilding', building.name);
@@ -1055,7 +1060,7 @@ function spawnLot(engine, at, head, owner = null) {
   // Glitch renamed the hall's own location after the group, quest.js 1846-1852, which is not here).
   let plate = null;
   if (owner) {
-    plate = new PIXI.Text({ text: OWNED_TEXT.name(owner.group), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6dc, stroke: { color: 0x3a2a18, width: 3 }, padding: 2 } });
+    plate = new PIXI.Text({ text: ownerLabel(owner), style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6dc, stroke: { color: 0x3a2a18, width: 3 }, padding: 2 } });
     plate.resolution = 3;
     anchorBottomCentre(plate, 'text');
     plate.label = 'group-hall-lot-owner';
@@ -1067,7 +1072,7 @@ function spawnLot(engine, at, head, owner = null) {
     engine.query?.('hallSignShown', { group: owner.group, job: head.jobId, x: plate.x, y: plate.y, w: plate.width, z: plate.zIndex }, engine);
   }
   const target = owner
-    ? engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: OWNED_TEXT.name(owner.group), subtitle: hallStreetOpen(head.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed, sprite: sign })
+    ? engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: ownerLabel(owner), subtitle: owner.orphan ? OWNED_TEXT.orphanFrees(orphanDays(owner.frees)) : hallStreetOpen(head.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed, sprite: sign })
     : engine.register({ classId: LOT_CLASS, featureId: STREET_JOBS_FEATURE_ID, label: LOT_TEXT.label, subtitle: LOT_TEXT.desc, sprite: sign });
   const indicator = createJobIndicator(PIXI, { onClick: () => openLot(engine), textureFor: textureFromUrl });
   indicator.root.label = 'job-indicator-lot';
@@ -1075,7 +1080,7 @@ function spawnLot(engine, at, head, owner = null) {
   indicator.root.y = sign.y - LOT_ART.sign.h - 4;
   // A hall a group owns offers nothing: no bubble over its sign.
   if (!owner) (engine.fxLayer || engine.entityLayer).addChild(indicator.root);
-  lot = { jobId: head.jobId, owner: owner?.group || '', at, plot, sign, plate, stage, target, indicator, bubble: '', x: point.x, side };
+  lot = { jobId: head.jobId, owner: owner?.group || '', orphan: Boolean(owner?.orphan), frees: owner?.frees || 0, at, plot, sign, plate, stage, target, indicator, bubble: '', x: point.x, side };
   engine.setData('streetJobLot', head.jobId);
   engine.setData('streetJobLotX', String(Math.round(point.x)));
 }
@@ -1106,7 +1111,9 @@ function clearLot(engine) {
  */
 function openLot(engine) {
   if (lot?.owner) {
-    if (hallStreetOf(lot.jobId)) enterHall(engine, lot.jobId);
+    // hallrules: a hall with no members is shut until its lot is free.
+    if (lot.orphan) engine.toast(`${OWNED_TEXT.orphan}. ${OWNED_TEXT.orphanFrees(orphanDays(lot.frees))}`, 3200);
+    else if (hallStreetOf(lot.jobId)) enterHall(engine, lot.jobId);
     else engine.toast(`${OWNED_TEXT.name(lot.owner)}. ${OWNED_TEXT.closed}`, 3200);
     return;
   }
@@ -1122,8 +1129,8 @@ function tickLot(engine, now) {
   if (lotGen !== generation || !lotStreet) return;
   // hallux idea: a built hall's sign says how long its open house has left.
   if (lot?.owner && lot.target) {
-    const left = Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
-    const base = hallStreetOpen(lot.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
+    const left = lot.orphan ? 0 : Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
+    const base = lot.orphan ? OWNED_TEXT.orphanFrees(orphanDays(lot.frees)) : hallStreetOpen(lot.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
     const subtitle = left > 0 ? `${base} · ${HALL_TEXT.openHouseLeft(left)}` : base;
     if (lot.target.subtitle !== subtitle) {
       lot.target.subtitle = subtitle;
@@ -2454,8 +2461,9 @@ function renderPanel(engine) {
           // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work. hallux: not for a
           // missing skill, which the row's skill line already says ("needs Mining IV, you don't know it yet").
           if (!check.ok && !check.missingSkill) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
-          if (check.canHire && !shared(jobId)) {
-            const quote = hireQuote(state, catalog, jobId, r.id);
+          // hallrules (Austin 2026-12-08): a shared hall's work may be hired out too, on the server (ours: inventions hall-hire-online).
+          if (check.canHire && (!shared(jobId) || isHall(jobId))) {
+            const quote = shared(jobId) ? mpHireQuote(r, state.jobs[jobId]?.held?.[r.id]) : hireQuote(state, catalog, jobId, r.id);
             const h = el('button', { type: 'button', dataset: { sjAct: 'hire' } }, `Hire a hand · ${priceText(quote.cost)}`);
             h.title = `${check.msg} A neighbour who has it does the rest for its base cost.`;
             if ((engine.pc.currants || 0) < quote.cost) markOff(h, JOB_ASK_TEXT.whyHire(quote.cost));
@@ -2768,7 +2776,7 @@ function doCurrants(engine, jobId, n, rid = '') {
 }
 
 function doHire(engine, jobId, rid) {
-  if (shared(jobId)) return false;
+  if (shared(jobId)) return isHall(jobId) ? mpHire(engine, jobId, rid) : false;
   const res = hireWork(state, catalog, jobId, rid, workCtx(engine));
   if (!res.ok) return engine.toast(res.msg), false;
   engine.pushActivity(`You hired a hand for ${res.units} units of work (${res.cost.toLocaleString()} currants).`);
@@ -3108,7 +3116,7 @@ function createMp(engine, client) {
       // quest.js 1434: a restoration (type 5) adds no job_contributions.
       const rec = countsForBadges(jobDef(catalog, jobId)) ? markContributed(state, jobId, String(msg.cls || '')) : { newPhase: false };
       creditPhase(engine, rec);
-      engine.pushActivity(c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
+      engine.pushActivity(msg.hire === true ? HALL_TEXT.hired(n0(msg.units), n0(msg.currants)) : c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
     }
     if (c) engine.playSound('ITEM_GIVE', { volume: 0.55 });
     lastResult = `${jobId}:given:${c || 'currants'}`;
@@ -3277,6 +3285,40 @@ function mpGive(engine, jobId, what) {
     publish(engine);
   };
   giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_give', payload), still: () => s.giving === giving, unsaved }).then((sent) => {
+    if (sent || s.giving !== giving) return;
+    s.giving = null;
+    engine.toast(MP_TEXT.offline);
+    renderPanel(engine);
+    publish(engine);
+  });
+  return true;
+}
+
+/**
+ * Hire a hand for a group hall's tool work (hallrules): ours, not Glitch's (inventions hall-hire-online,
+ * the solo stand-in of solo-stand-ins taken online for halls). The server credits the units and the
+ * ledger takes the currants, at most the quote shown (groddle-afternoon-server group_hall_hire.go).
+ */
+function mpHire(engine, jobId, rid) {
+  const s = ensureMp(engine);
+  if (!s) return engine.toast(MP_TEXT.offline), false;
+  if (s.giving) return engine.toast(MP_TEXT.counting), false;
+  const req = phaseRequirements(state, catalog, jobId).find((r) => r.id === rid);
+  const quote = mpHireQuote(req, state.jobs[jobId]?.held?.[rid]);
+  if (!quote.ok) return engine.toast('Nothing here needs that right now.'), false;
+  if (n0(engine.pc.currants) < quote.cost) return engine.toast(JOB_ASK_TEXT.whyHire(quote.cost)), false;
+  const giving = { job: jobId, req: rid, at: Date.now() };
+  s.giving = giving;
+  s.note = null;
+  renderPanel(engine);
+  publish(engine);
+  const unsaved = () => {
+    s.giving = null;
+    engine.toast(MP_TEXT.unsaved);
+    renderPanel(engine);
+    publish(engine);
+  };
+  giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_hire', { job: wireOf(jobId), req: rid, max: quote.cost }), still: () => s.giving === giving, unsaved }).then((sent) => {
     if (sent || s.giving !== giving) return;
     s.giving = null;
     engine.toast(MP_TEXT.offline);
@@ -4485,6 +4527,8 @@ export const streetJobsFeature = {
     if (target.classId === LOT_CLASS) {
       if (!catalog) return [];
       if (!lot?.owner) return [lotVerb(lotHead(engine))];
+      // hallrules: a hall with no members: nobody goes in.
+      if (lot.orphan) return [{ ...ownedVerb({ group: lot.owner }), enabled: false, tooltip: `${OWNED_TEXT.orphan}. ${OWNED_TEXT.orphanFrees(orphanDays(lot.frees))}` }];
       // G1312: a hall with its street built is entered from its lot.
       if (!hallStreetOf(lot.jobId)) return [ownedVerb({ group: lot.owner })];
       // An open house running: the door says so (anyone may go in for its last minutes).

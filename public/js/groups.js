@@ -120,11 +120,11 @@ export const GROUP_TEXT = Object.freeze({
     heir ? `${heir} becomes its administrator.` : '',
     hall ? `You won't be able to go into its hall any more, and anything in your hall shop boxes comes back to you by mail.` : '',
   ].filter(Boolean).join(' '),
-  // hallux #2: the last member's confirm says the hall is left with nobody to go in (what then happens
-  // to the hall itself is Groups::hallAfterGroupEnds, one place).
+  // hallux #2, hallrules (Austin 2026-12-08): the last member's confirm says what becomes of the hall
+  // (Groups::hallAfterGroupEnds; the realtime server's 7 days, group_hall_rules.go).
   leaveLastConfirm: (name, { hall = null } = {}) => [
     `Leave ${name}? You are its last member, so the group ends.`,
-    hall ? `Its Group Hall on ${hall.street} is left with no members, so nobody can go in.` : '',
+    hall ? `Its Group Hall on ${hall.street} will say it has no members for 7 days, then its lot is free for a new claim. Anything left in the hall comes to you by mail then.` : '',
   ].filter(Boolean).join(' '),
   yes: 'Yes',
   no: 'Never mind.',

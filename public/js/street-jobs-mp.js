@@ -131,6 +131,8 @@ export const HALL_TEXT = Object.freeze({
   awardDone: 'Group Hall Built!',
   // hallux #6: the claim's last half hour, on the lot for everyone (ours).
   minutesLeft: (m) => `${m} minute${m === 1 ? '' : 's'} left!`,
+  // hallrules: a hired hand's line, as the solo board's (doHire). Ours (inventions hall-hire-online).
+  hired: (units, cost) => `You hired a hand for ${units} units of work (${Number(cost).toLocaleString('en-US')} currants).`,
 });
 
 /**
@@ -140,7 +142,8 @@ export const HALL_TEXT = Object.freeze({
  */
 export const HALL_CLAIM_TEXT = Object.freeze({
   get: "What you get: your group's own hall street, with a Community Machine Room (its machines sometimes make a bonus Fuel Cell or Urth Block) and a Hall Room to decorate. Later the group can add a garden and a mining area.",
-  clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim, or everything put in is lost.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
+  // hallrules (Austin 2026-12-08): what was put in comes back by mail when the clock runs out.
+  clock: (minutes, phases) => `Phase 1 must be finished within ${hoursText(minutes)} of the claim. If it isn't, the project starts over and everything put in, the claim's currants too, goes back by mail.${phases > 1 ? ' The phases after it have no clock.' : ''}`,
   // hallux: each lot's phase 2 asks its own things (cooked food on most, crops and blocks on some), named as they are.
   phase2: (items, tools) => `Phase 2 asks for ${items}${tools ? `, and work with ${tools}` : ''}. Line those up before you claim.`,
   skills: 'The tool work needs these skills:',
@@ -307,7 +310,20 @@ export function hallFromServer(h, offset = 0) {
     until: localTime(h.until, offset),
     by: h.by ? who(h.by) : null,
     group: h.group ? who(h.group) : null,
+    // hallrules: a hall whose group has no members left (since orphan), its lot free at frees.
+    ...(whole(h.orphan) > 0 ? { orphan: localTime(h.orphan, offset), frees: localTime(h.frees, offset) } : {}),
   };
+}
+
+/**
+ * Hire a hand online (hallrules; ours, inventions hall-hire-online; groddle-afternoon-server
+ * group_hall_hire.go): the units left of a hall's work step, less any being counted, at its base cost a
+ * unit (street-jobs.js hireQuote's rule).
+ */
+export function mpHireQuote(req, held = 0) {
+  if (!req || req.type !== 'work' || req.done) return { ok: false, units: 0, cost: 0 };
+  const units = Math.max(0, whole(req.need) - whole(req.got) - whole(held));
+  return { ok: units > 0, req, units, cost: units * whole(req.baseCost) };
 }
 
 /** "2 hours 5 minutes left to finish this phase" (JobDialog.as showTimerAndTitle). */

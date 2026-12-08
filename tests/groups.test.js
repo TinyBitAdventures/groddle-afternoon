@@ -679,9 +679,9 @@ describe('leaving a group with a hall, or as its administrator (hallux #2, #3)',
     assert.equal(normalizeGroups({ groups: [{ id: 7, name: 'x', heir: { id: 0 } }] }).groups[0].heir, null);
   });
 
-  it('the last member\'s confirm mentions the hall left with nobody to go in', () => {
+  it('the last member\'s confirm says the hall waits 7 days with no members, then its things come by mail', () => {
     const g = normalizeGroups({ groups: [{ id: 7, name: 'Walk Club', members: 1, hall: { job: '694' } }] }).groups[0];
-    assert.match(GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }), /^Leave Walk Club\? You are its last member, so the group ends\. Its Group Hall on \S.* is left with no members, so nobody can go in\.$/);
+    assert.match(GROUP_TEXT.leaveLastConfirm(g.name, { hall: g.hall }), /^Leave Walk Club\? You are its last member, so the group ends\. Its Group Hall on \S.* will say it has no members for 7 days, then its lot is free for a new claim\. Anything left in the hall comes to you by mail then\.$/);
     const src = readFileSync(join(import.meta.dirname, '../public/js/features/groups-feature.js'), 'utf8');
     assert.match(src, /leaveLastConfirm\(g\.name, \{ hall: g\.hall \}\)/);
     assert.match(src, /leaveConfirm\(g\.name, \{ heir: g\.heir\?\.name \|\| '', hall: g\.hall \}\)/);

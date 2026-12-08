@@ -245,8 +245,9 @@ describe('the feature keeps solo as it was', () => {
     assert.match(feature, /const shared = \(jobId\) => mpMode && Boolean\(catalog\) && isSharedJob\(catalog, jobId\);/);
     assert.match(feature, /mpMode = engine\?\.mode === 'multiplayer';/);
     assert.match(feature, /function doGive\(engine, jobId, classId, n, rid = ''\) \{\n  if \(shared\(jobId\)\) return mpGive/);
-    assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return false;/);
-    assert.match(feature, /if \(check\.canHire && !shared\(jobId\)\)/);
+    // hallrules: a shared hall's work is hired on the server; other shared projects still offer no hire.
+    assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return isHall\(jobId\) \? mpHire\(engine, jobId, rid\) : false;/);
+    assert.match(feature, /if \(check\.canHire && \(!shared\(jobId\) \|\| isHall\(jobId\)\)\)/);
     assert.match(feature, /if \(shared\(jobId\)\) return;\n  if \(!phaseIsComplete/);
     // Solo saves what it always did (the hall demo, js/hall-demo.js, leaves its own hall rows out).
     assert.match(feature, /if \(mpMode\) return catalog \? sharedSlice\(state, catalog, mpLists\) : \{ \.\.\.state, \.\.\.mpLists \};\n/);
