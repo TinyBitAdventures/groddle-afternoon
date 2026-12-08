@@ -161,7 +161,8 @@ try {
     // == 2. The last member leaves: the hall has no members (its row), the realtime server told ==
     $social = $db->table(HallSocial::TABLE);
     $decor = ['placed' => [['id' => 1, 'classTsid' => 'furniture_chair', 'x' => 300, 'y' => 500]], 'storage' => HallSocial::HALL_KIT + ['furniture_painting' => 1]];
-    $db->execute("INSERT INTO {$social} (group_id, job_id, decor, rev, cabinet, updated_at) VALUES (?, '692', ?, 1, ?, ?)", [$sun, json_encode($decor), json_encode([['classTsid' => 'apple', 'count' => 5], null, ['classTsid' => 'plum', 'count' => 2]]), $at($now)]);
+    // Open to everyone for the next hour: the open house ends with the group.
+    $db->execute("INSERT INTO {$social} (group_id, job_id, decor, rev, cabinet, open_until, updated_at) VALUES (?, '692', ?, 1, ?, ?, ?)", [$sun, json_encode($decor), json_encode([['classTsid' => 'apple', 'count' => 5], null, ['classTsid' => 'plum', 'count' => 2]]), $at($now + 3600), $at($now)]);
     for ($uid = 1; $uid <= HallSocial::BOXES; $uid++) {
         $db->execute('INSERT INTO ' . $db->table(HallSocial::BOXES_TABLE) . " (group_id, uid, class_tsid, stock, price, income, updated_at) VALUES (?, ?, '', 0, 0, 0, ?)", [$sun, $uid, $at($now)]);
     }
@@ -182,9 +183,11 @@ try {
     $out['releaseWithMembers'] = $ledgerHall(['op' => 'release', 'id' => 'job-g-sun-1', 'job' => '692']);
     $out['leaveBea'] = $leave(BEA, $sun)['status'];
     $out['rowAfterBea'] = $hallRow('job-g-sun-1');
+    $out['openAfterBea'] = $db->value("SELECT open_until FROM {$social} WHERE group_id = ?", [$sun]) !== null;
     $out['leaveAda'] = $leave(ADA, $sun)['status'];
     $row = $hallRow('job-g-sun-1');
     $out['rowAfterAda'] = ['status' => $row['status'], 'orphan' => $row['orphan_at'] !== null, 'last' => (int) $row['last_member']];
+    $out['openAfterAda'] = $db->value("SELECT open_until FROM {$social} WHERE group_id = ?", [$sun]);
     $out['orphanCalls'] = array_values(array_filter($calls(), static fn (array $c): bool => $c['call'] === 'hall_orphan'));
     $out['checkAfter'] = $ledgerHall(['op' => 'check', 'id' => 'job-g-sun-1', 'job' => '692'])['body'];
     $out['hallOfGone'] = HallSocial::hallOf($db, $sun);

@@ -180,6 +180,8 @@ describe('hallrules: the site mails back once and frees a hall with no members (
     assert.equal(r.rowAfterBea.orphan_at, null, 'not while a member is left');
     assert.equal(r.leaveAda, 200);
     assert.deepEqual(r.rowAfterAda, { status: 'built', orphan: true, last: ADA });
+    assert.equal(r.openAfterBea, true, 'open while a member is left');
+    assert.equal(r.openAfterAda, null, 'its open house ends with the group');
     assert.equal(r.orphanCalls.length, 1);
     assert.deepEqual({ ...r.orphanCalls[0].body, at: 0 }, { job: '692', claim: 'job-g-sun-1', at: 0 });
     assert.equal(r.checkAfter.orphan, r.orphanCalls[0].body.at);
