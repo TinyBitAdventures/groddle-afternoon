@@ -259,7 +259,7 @@ import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
 import { projectApi } from './street-jobs-feature.js?v=0e86c874';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=8c76460f';
-import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=0cd338e0';
+import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=0cd338e0';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=2626a3d7';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt } from '../home-wallpaper.js?v=efeff56a';
 import { renderHomeLocation } from '../home-shot-render.js?v=1c0762f5';
@@ -1266,9 +1266,12 @@ function drawRoomShell(engine, container, opts = {}) {
   const outside = new PIXI.Graphics();
   const OUTSIDE_W = 640;
   // With the back yard, the left side is the yard itself (interiorBackground draws it).
+  // #1081: over a one-floor house's roof the yard's sky (pinned to the view) shows: the timber past its
+  // right end stops at the attic's top.
+  const wallTopY = Number.isFinite(room.roofY) ? room.top : top;
   for (const [x0, x1] of opts.yard ? [[width, width + OUTSIDE_W]] : [[-OUTSIDE_W, 0], [width, width + OUTSIDE_W]]) {
-    outside.rect(x0, top, x1 - x0, bottom - top).fill(HOME_OUTSIDE_FILL);
-    for (let x = x0; x < x1; x += 46) outside.rect(x, top, 4, bottom - top).fill(HOME_OUTSIDE_BOARD);
+    outside.rect(x0, wallTopY, x1 - x0, bottom - wallTopY).fill(HOME_OUTSIDE_FILL);
+    for (let x = x0; x < x1; x += 46) outside.rect(x, wallTopY, 4, bottom - wallTopY).fill(HOME_OUTSIDE_BOARD);
   }
   outside.rect(0, room.bottom, width, 200).fill(0x3b2a1e);
   // #826, ours (Austin's ruling): over a Tower's top floor (and a floor going up) a plain dark ceiling, never the sky,
@@ -1387,7 +1390,36 @@ export function shellLines(room, x0 = 0, width = 0) {
   if (Number.isFinite(room?.atticFloorY)) {
     out.push({ id: 'home-attic-floor', x1: x0 + ATTIC_FLOOR_START, y1: room.atticFloorY, x2: width, y2: room.atticFloorY, pc_perm: null, pcPerm: null, item_perm: null, itemPerm: null, shell: true, reachOpen: true });
   }
+  // #1081 (ours, inventions house-roof-walk): a one-floor house's roof (home-wallpaper.js roofY), solid from the
+  // top, marked `roof` (stargazing and the jump-off watch, js/rooftop.js). It starts ROOF_LINE_START past the
+  // outer wall (x0): a foot leaves it 4 px past its end, already over the yard, and the wall stops at it.
+  if (Number.isFinite(room?.roofY)) {
+    out.push({ id: 'home-roof', x1: x0 + ROOF_LINE_START, y1: room.roofY, x2: width, y2: room.roofY, pc_perm: -1, pcPerm: -1, roof: true, shell: true });
+  }
   return out;
+}
+
+/** #1081: where the roof line starts past the outer wall (px). */
+const ROOF_LINE_START = 2;
+
+/**
+ * #1081: how far over the scene's top (world y 0) the camera may rise in a one-floor house, so the feet on
+ * the roof (y -16) stand well under the view's top with room for a jump (game.js cameraTopLimit adds the
+ * phone's top bar to it). PURE.
+ */
+export const HOUSE_ROOF_CAMERA_REACH = 300;
+export function houseRoofCameraReach(room) {
+  return Number.isFinite(room?.roofY) ? HOUSE_ROOF_CAMERA_REACH : 0;
+}
+
+/**
+ * #1081: how high over the scene's top the feet may go in a one-floor house (the client's location top, which
+ * stopped the feet, AvatarPhysicsHandler.as setAndBoundPositionOnSelf): a Glitch's height (110 px, game.js
+ * CAMERA_PIN_HEADROOM) under the camera's reach, so a jump off the roof stays in view. 0 without a roof. PURE.
+ */
+export function houseRoofWalkTop(room) {
+  const reach = houseRoofCameraReach(room);
+  return reach > 0 ? -(reach - 110) : 0;
 }
 
 /**
@@ -1527,6 +1559,11 @@ function interiorBackground(engine, opts = {}) {
     house.addChildAt(upstairs, house.children.indexOf(shell) + 1);
     root.upstairs = upstairs;
     root.cameraTopReach = Math.max(0, -Math.floor(root.room.top));
+  } else if (houseRoofCameraReach(root.room) > 0) {
+    // #1081: a one-floor house's roof: the camera may rise over it (the yard's sky is up there), and feet
+    // stand over the scene's top (game.js sceneWorldTop, stepAvatar worldT).
+    root.cameraTopReach = houseRoofCameraReach(root.room);
+    root.worldTop = houseRoofWalkTop(root.room);
   }
   // QA: the floor drawn over this one and how many things stand on it ('' when none).
   if ((opts.upstairs || opts.towerAbove !== undefined) && typeof engine.setData === 'function') engine.setData('homeUpstairs', upstairs ? `${opts.towerAbove ? 'tower' : ''}${upstairs.upstairsFloor}:${upstairs.children.length}` : '');
@@ -9232,7 +9269,9 @@ function keepInsideWalls(engine) {
   if (room.leftOpen) {
     const wallX = x0 + 8;
     const was = lastWallX;
-    if (was != null && (was < wallX) !== (p.x < wallX) && p.y - AVATAR_HEAD < room.openTop) {
+    // #1081: a one-floor house's roof (feet on it or over it) runs on past the wall's top, out over the yard.
+    const overRoof = Number.isFinite(room.roofY) && p.y <= room.roofY + 4;
+    if (was != null && !overRoof && (was < wallX) !== (p.x < wallX) && p.y - AVATAR_HEAD < room.openTop) {
       p.x = was < wallX ? wallX - 1 : wallX + 1;
       p.vx = 0;
     }
@@ -10293,12 +10332,13 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           door.y = spec.y;
           door.zIndex = 8;
           eng.entityLayer.addChild(door);
+          // #1008: the roof hatch, when the owner's house is flat-roofed and this is its top floor; #1081: any
+          // one-floor house's (drawn with the room, before the yard).
+          const hatchX = houseHatchRoomX(v.house, { floor: 0, floors: 1 + v.floors.upper.length, decorState: v.decor });
+          const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: x0 + hatchX, groundY: GROUND_Y });
           // G1018: for a viewer who may act in it (the site's answer says so: backYardLive), its rocks, nodes
           // and Patches are yard-verbs-mp-feature's, to use, drawn once there; anyone who only looks gets stills.
           const gardens = drawVisitorYard(eng, yard, BACK_YARD_GROUND_Y, homeStreetLayout(yard).houseX, { live: view.backYardLive === true, drawn: opts.drawn });
-          // #1008: the roof hatch, when the owner's house is flat-roofed and this is its top floor.
-          const hatchX = houseHatchRoomX(v.house, { floor: 0, floors: 1 + v.floors.upper.length, decorState: v.decor });
-          const hatch = hatchX == null ? null : drawRoofHatch(eng, { x: x0 + hatchX, groundY: GROUND_Y });
           return { door, doors, gardens, pieces, hatch, roomX: x0 };
         },
       };
@@ -12038,6 +12078,21 @@ function houseRoofHatch(engine) {
   engine.register({ classId: HOUSE_HATCH_CLASS, featureId: HOMES_FEATURE_ID, label: ROOF_HATCH_TEXT.label, subtitle: ROOF_HATCH_TEXT.house, sprite, state: {} });
 }
 
+/**
+ * #1081: through a one-floor house's hatch onto its own roof, straight over the hatch, in the same room (the yard
+ * is under its left end; online the place is the same, so everyone in the house sees you up there). False when
+ * the room stands no roof. Shared with the visitor's hatch (neighbours-mp-feature.js).
+ */
+export function climbOntoHouseRoof(engine, hatchX) {
+  const at = interiorRoofExit(engine.platforms, hatchX);
+  const p = engine.player;
+  if (!at || !p) return false;
+  Object.assign(p, { x: at.x, y: at.y, vx: 0, vy: 0, onGround: true });
+  engine.playSound?.('DOOR_OPEN', { volume: 0.35 });
+  engine.setData?.('roofHatchOut', `${at.x},${at.y}`);
+  return true;
+}
+
 /** Through the house's hatch: onto its roof on your home street, placed there before the street is drawn. */
 async function climbOutOfHouse(engine) {
   const at = roofHatchExit(houseLines(shownOwnHouse(engine), homeStreetLayout(cult).houseX, STREET_GROUND_Y), 0.5);
@@ -12777,7 +12832,9 @@ export const homesFeature = {
     }
     if (target?.classId === DOOR_CLASS) return runDoorVerb(target, verbId, engine);
     if (target?.classId === HOUSE_HATCH_CLASS && verbId === 'roof') {
-      climbOutOfHouse(engine);
+      // #1081: a one-floor house's own roof; a flat lot house's hatch keeps its street roof (as on live).
+      const inside = houseHatchLeadsInside(shownOwnHouse(engine), floorCount(floors));
+      if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) climbOutOfHouse(engine);
       return true;
     }
     if (target?.classId === 'magic_rock' && (ROCK_VERB_IDS.includes(verbId) || verbId === 'talk_to')) {

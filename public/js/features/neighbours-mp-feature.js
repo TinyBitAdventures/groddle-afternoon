@@ -121,8 +121,8 @@ import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '..
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
 import { butlerApi } from './butler-feature.js?v=01f4e965';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=2626a3d7';
-import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor } from '../roof-hatch.js?v=0cd338e0';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE } from './homes-feature.js?v=a72fe3ca';
+import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=0cd338e0';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=a72fe3ca';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=77b19b7b';
@@ -2566,7 +2566,13 @@ function createSession(engine, client) {
       else if (verbId === 'enter_tower') enterTower();
       else if (verbId === 'leave_tower') leaveTower();
       else if (verbId === 'tower_roof') roofOut('tower');
-      else if (verbId === 'house_roof') roofOut('house');
+      // #1081: a one-floor house's hatch climbs onto its own roof, in this room; else onto its roof on the street.
+      else if (verbId === 'house_roof') {
+        // A flat lot house's hatch keeps its street roof (as on live).
+        const vh = visitorHomeState(visit?.view);
+        const inside = houseHatchLeadsInside(vh.house, 1 + (vh.floors?.upper?.length || 0));
+        if (!(inside && climbOntoHouseRoof(engine, Number(target.sprite?.x)))) roofOut('house');
+      }
       else if (verbId === 'construct' && target.classId === CLASS_BENCH) helpBuild(target);
       else if (verbId === 'enter') goInside();
       else if (verbId === 'knock') knock();

@@ -44,11 +44,11 @@ describe('which homes have a hatch', () => {
     assert.equal(towerNeedsHatch({ ...tower('adobe', 1, 9), built: false }), false);
   });
 
-  it('every flat-roofed house style, whatever its floors; no pitched one', () => {
+  it('every flat-roofed house style, whatever its floors; a pitched one only with one floor (#1081)', () => {
     for (const sprite of Object.keys(QUARTER_HOUSES)) {
       const flat = Object.hasOwn(LOT_HOUSE_ROOFS, sprite);
       assert.equal(houseHasFlatRoof(lot(sprite)), flat, sprite);
-      for (const floors of [1, 2, 3]) assert.equal(houseHatchX({ house: lot(sprite), floor: floors - 1, floors, width: 1050 }) != null, flat, `${sprite} ${floors}`);
+      for (const floors of [1, 2, 3]) assert.equal(houseHatchX({ house: lot(sprite), floor: floors - 1, floors, width: 1050 }) != null, flat || floors === 1, `${sprite} ${floors}`);
     }
     assert.equal(houseHasFlatRoof({ chassis: 'cottage' }), false);
   });

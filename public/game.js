@@ -3268,6 +3268,12 @@ function buildSceneEdgeMirror(width, builds) {
 }
 
 /** #854: how far left of 0 the scene reaches (bgLayer.worldLeft: an apartment's open air), else 0. */
+/** #1081: how far over its top (world y 0) a scene stands feet (bgLayer.worldTop: a one-floor house's roof), else 0. */
+function sceneWorldTop() {
+  const top = Number(bgLayer?.worldTop);
+  return Number.isFinite(top) && top < 0 ? top : 0;
+}
+
 function sceneWorldLeft() {
   const left = Number(bgLayer?.worldLeft);
   return Number.isFinite(left) && left < 0 ? left : 0;
@@ -20258,6 +20264,7 @@ function avatarStepOptions(dt = 1) {
     barriers: barriersScreen(currentStreet),
     worldW: WORLD_W,
     worldH: streetWorldH(),
+    worldT: sceneWorldTop(),
     // The avatar's collision height (80 px) shrinks with a street's pc_scale.
     bodyScale: features.query('avatarBodyScale', engine) ?? 1,
     // Puzzle streets with reversible gravity run their own ceilings (features/puzzles-feature.js).
@@ -20313,6 +20320,8 @@ function physics(dt) {
       worldL: sceneWorldLeft(),
       // The street's top and bottom (AvatarPhysicsHandler.as setAndBoundPositionOnSelf; report #194).
       worldH: streetWorldH(),
+      // #1081: a one-floor house's roof stands feet over the scene's top.
+      worldT: sceneWorldTop(),
       // The avatar's collision height (80 px) shrinks with a street's pc_scale.
       bodyScale: features.query('avatarBodyScale', engine) ?? 1,
       // Puzzle streets with reversible gravity run their own ceilings (features/puzzles-feature.js).

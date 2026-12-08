@@ -90,12 +90,46 @@ export function houseHasFlatRoof(house) {
 }
 
 /**
- * PURE: the hatch's x in a house room `width` px wide (room px), or null: only under a flat roof, only on the
- * top floor (`floor` === `floors` - 1: a one-floor house's ground floor), nearest the room's middle, `clear`
- * px from everything in `avoidX` (its Doors, its front door, its ceiling pieces) and `endGap` from the ends.
+ * PURE (#1081, ours, inventions house-roof-walk; Austin 2026-12-08: "One-floor houses first, every style; hatch
+ * on the top floor; visitors as on any floor"): true when a house of `floors` floors stands a roof line in its
+ * own top floor (home-wallpaper.js roofY): a one-floor house, every style. Its hatch climbs out onto that roof
+ * (interiorRoofExit) unless the house is flat-roofed (houseHatchLeadsInside); a flat house's goes to the street.
+ */
+export function houseHasRoofWalk(floors) {
+  return Math.floor(Number(floors) || 1) === 1;
+}
+
+/**
+ * PURE (#1081): true when the hatch of a house (`house`, `floors` floors) climbs onto its own interior roof:
+ * a one-floor house that is not flat-roofed. A flat lot house's hatch (the Alakol and small meadow houses) keeps
+ * leading to its roof on the home street, as on live (players come for its shooting-star view; #1008).
+ */
+export function houseHatchLeadsInside(house, floors) {
+  return houseHasRoofWalk(floors) && !houseHasFlatRoof(house);
+}
+
+/**
+ * PURE (#1081): where the hatch at world x `hatchX` stands you on the room's own roof among `lines` (the scene's,
+ * the roof marked `roof: true`): straight over the hatch (roofHatchExit at that share of the line), or null when
+ * the room stands no roof (a two- or three-floor house's top floor: its hatch leads to the street).
+ */
+export function interiorRoofExit(lines, hatchX) {
+  const roofs = (lines || []).filter((l) => l?.roof === true);
+  if (!roofs.length) return null;
+  const line = roofs.reduce((a, b) => (Math.max(b.y1, b.y2) > Math.max(a.y1, a.y2) ? b : a));
+  const lo = Math.min(line.x1, line.x2) + ROOF_HATCH.edge;
+  const hi = Math.max(line.x1, line.x2) - ROOF_HATCH.edge;
+  const share = hi > lo && Number.isFinite(hatchX) ? (hatchX - lo) / (hi - lo) : 0.5;
+  return roofHatchExit([line], share);
+}
+
+/**
+ * PURE: the hatch's x in a house room `width` px wide (room px), or null: only in a one-floor house (#1081, any
+ * style) or under a flat roof, only on the top floor (`floor` === `floors` - 1: a one-floor house's ground floor),
+ * nearest the room's middle, `clear` px from everything in `avoidX` (its Doors, its front door, its ceiling pieces) and `endGap` from the ends.
  */
 export function houseHatchX({ house = null, floor = 0, floors = 1, width = 1050, avoidX = [] } = {}) {
-  if (!houseHasFlatRoof(house) || floor !== floors - 1) return null;
+  if (floor !== floors - 1 || !(houseHasRoofWalk(floors) || houseHasFlatRoof(house))) return null;
   const lo = ROOF_HATCH.endGap;
   const hi = width - ROOF_HATCH.endGap;
   if (hi < lo) return null;

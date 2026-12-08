@@ -401,15 +401,16 @@ export function avatarGround(platforms, px, py, vy, { street = null, fallback = 
  *
  * @param {{ x:number, y:number, vx:number, vy:number, onGround?:boolean }} body
  * @param {{ dt?:number, buff?:object, platforms:object[], barriers?:object[], worldW:number,
- *   worldL?:number, worldH?:number, bodyScale?:number, ceilings?:boolean, ground:(x:number, y:number, vy:number) => number }} ctx
+ *   worldL?:number, worldT?:number, worldH?:number, bodyScale?:number, ceilings?:boolean, ground:(x:number, y:number, vy:number) => number }} ctx
  *   `platforms` are screen-space lines (platformsScreen); `ground` is the floor resolve
  *   (avatarGround over the same lines); `ceilings` false when a feature owns the street's ceilings;
  *   `worldH` the street's height (bounds b - t): when given, the avatar stays between its top and
- *   bottom (streetTopBottom). `hold` (#1019): a gut street's head under its ceilings, which the
+ *   bottom (streetTopBottom); `worldT` (#1081) a scene whose feet may stand over its top (a one-floor house's
+ *   roof, y < 0): the feet stop there instead of at 0. `hold` (#1019): a gut street's head under its ceilings, which the
  *   street's feature owns (`ceilings` false): { ceilings, height, state } (puzzles-feature gutHold,
  *   the reach graph's flipArc), in either gravity.
  */
-export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldH = 0, bodyScale = 1, ceilings = true, ground, hold = null }) {
+export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barriers = [], worldW, worldL = 0, worldT = 0, worldH = 0, bodyScale = 1, ceilings = true, ground, hold = null }) {
   // On the floor before this frame's move (a jump in handleInput already left it).
   const wasGrounded = body.onGround === true;
   // #1019: gravity turned over on a gut street. The steep sides meet the top the ceilings hold
@@ -505,7 +506,7 @@ export function stepAvatar(body, { dt = 1, buff = NORMAL_BUFF, platforms, barrie
     body.vy = 0;
     body.onGround = wasGrounded;
   }
-  if (worldH > 0) streetTopBottom(body, { worldH, floor, gravity: buff.gravity ?? 1, headReach: head.reach });
+  if (worldH > 0) streetTopBottom(body, { worldH, floor, gravity: buff.gravity ?? 1, headReach: head.reach, worldT });
   if (hold) holdHead(body, hold, platforms, prevX, prevY, sideHead, Boolean(flip), headSkip);
   return body;
 }
@@ -597,10 +598,12 @@ function floorCrossed(platforms, x, y0, y1) {
  * Space can flip it back down. Feet never go below the bottom unless a line there holds them
  * lower (Tumble Rd 4's floor sits 34 px under its b). Mutates `body`.
  * @param {{ x:number, y:number, vy:number, onGround?:boolean }} body
- * @param {{ worldH:number, floor?:number, gravity?:number, headReach?:number }} bounds
+ * `worldT` (#1081): a scene that stands feet over its top (a one-floor house's roof) stops them that far up (< 0).
+ * @param {{ worldH:number, floor?:number, gravity?:number, headReach?:number, worldT?:number }} bounds
  */
-export function streetTopBottom(body, { worldH, floor = -Infinity, gravity = 1, headReach = 0 }) {
-  const top = gravity < 0 ? Math.max(0, headReach) : 0;
+export function streetTopBottom(body, { worldH, floor = -Infinity, gravity = 1, headReach = 0, worldT = 0 }) {
+  const t = Number.isFinite(worldT) && worldT < 0 ? worldT : 0;
+  const top = gravity < 0 ? Math.max(0, headReach) + t : t;
   if (body.y < top) {
     body.y = top;
     if (body.vy < 0) body.vy = 0;

@@ -47,8 +47,8 @@ const cubeBox = (x, y) => ({ left: x - 16, right: x + 16, top: y - 32, bottom: y
 describe('#728: a stack under the house floor', () => {
   it('the yard is 60 px under the floor, and the floor is the only line in the room under its ceiling', () => {
     assert.equal(BACK_YARD_GROUND_Y, INTERIOR.floorY + 60);
-    // #762: over it, the room's shell: the ceiling and the attic's floor.
-    assert.deepEqual(lines.map((p) => p.id), ['home-yard', 'home-yard-ramp', 'home-floor', 'home-ceiling', 'home-attic-floor']);
+    // #762: over it, the room's shell: the ceiling and the attic's floor; #1081: a one-floor house's roof.
+    assert.deepEqual(lines.map((p) => p.id), ['home-yard', 'home-yard-ramp', 'home-floor', 'home-ceiling', 'home-attic-floor', 'home-roof']);
     assert.ok(lines.filter((p) => p.shell).every((p) => p.y1 < INTERIOR.floorY - 400));
   });
 
