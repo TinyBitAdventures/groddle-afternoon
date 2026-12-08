@@ -25,8 +25,8 @@
  * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant).
  */
 
-import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, emblemIcon, giantName, hasPerk, shrineRows, shrineView } from '../group-hall-shrine.js?v=b90a1340';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=509b6a93';
+import { HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, emblemIcon, giantName, hasPerk, shrineRows, shrineView } from '../group-hall-shrine.js?v=61622dbb';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=a5a2d7d3';
 import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=7b2a578a';
 import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=5c60ef07';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=ef530fb6';
@@ -48,6 +48,7 @@ let last = '';
 let bound = null;
 let site = null;
 let autoplayed = false;
+let asked = new Map(); // hall job -> when Menu > Groups last asked the site for its shrine
 
 const demoOn = (engine) => Boolean(hallDemo()) && engine?.mode !== 'multiplayer';
 const online = (engine) => engine?.mode === 'multiplayer';
@@ -427,6 +428,9 @@ function groupSection(args, engine) {
   const have = views.get(job);
   if (have) fill(have);
   else box.append(el('p', { 'data-shrine-row': 'loading' }, '...'));
+  // The Groups window draws its rows again on every refresh: ask the site at most every 15 s a hall.
+  if (have && Date.now() - (asked.get(job) || 0) < 15_000) return [box];
+  asked.set(job, Date.now());
   (async () => {
     let view = null;
     if (demoOn(engine)) view = keep(engine, job, hallShrineDemoView());
@@ -550,6 +554,7 @@ export const groupHallShrineFeature = {
     bound = null;
     site = null;
     autoplayed = false;
+    asked = new Map();
     closeStorageWindow();
   },
 };
