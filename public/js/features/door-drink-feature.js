@@ -59,6 +59,7 @@ import {
 import { NO_REALTIME_STATES, answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
 import { standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
+import { sharedStreet } from '../shared-street.js?v=1d09f273';
 
 export const DOOR_DRINK_FEATURE_ID = 'door-drink';
 const NARAKA_HUB_ID = '40';
@@ -296,7 +297,8 @@ function pourShared(engine, spot) {
   const tag = `d${tagSeq}`;
   pending = { tag, id: `pending-${tag}`, tsid: engine.streetTsid, x: Math.round(spot.x), y: Math.round(spot.y), before: group.bottleUses, at: Date.now(), answered: false, rolledBack: false };
   group.bottleUses = Math.max(0, group.bottleUses - 1);
-  c.send('portal_pour', { street: engine.streetTsid, x: pending.x, y: pending.y, tag });
+  // R31: the street the server knows you on; inside an instance it is not the page's template street.
+  c.send('portal_pour', { street: sharedStreet(engine), x: pending.x, y: pending.y, tag });
   say(engine, DOOR_DRINK_COPY.poured);
   syncDoors(engine);
   engine.refreshPack?.();

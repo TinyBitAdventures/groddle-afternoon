@@ -34,6 +34,7 @@ import {
   soloKeyStep,
 } from '../door-key-spawns.js?v=8e6b40bb';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
+import { sharedStreet } from '../shared-street.js?v=1d09f273';
 
 export const DOOR_KEYS_FEATURE_ID = 'door-keys';
 const TICK_MS = 400;
@@ -74,6 +75,16 @@ function openStreet(engine) {
   if (engine.transientInstance?.()) return '';
   if (engine.homeContext?.().inHome) return '';
   return String(engine.streetTsid);
+}
+
+/**
+ * Online, the open street only while the server knows you on it too (R31): on a street a game holds
+ * as its own instance (a Hog Haul's RACE_<match> on its home street) the server has no spots, and a
+ * take named for the page's street would be refused.
+ */
+function onlineOpenStreet(engine) {
+  const street = openStreet(engine);
+  return street && street === sharedStreet(engine) ? street : '';
 }
 
 function respawnMs(engine) {
@@ -362,7 +373,7 @@ export const doorKeysFeature = {
   /** game.js refreshDroppedWorldItems (collected): this street's shared keys, multiplayer only. */
   sharedDroppedStacks(tsid, engine) {
     if (!multiplayer(engine) || !client) return null;
-    const street = openStreet(engine);
+    const street = onlineOpenStreet(engine);
     if (!street || String(tsid || '') !== street) return null;
     const out = sharedKeyStacks(street);
     return out.length ? out : null;
@@ -372,7 +383,7 @@ export const doorKeysFeature = {
   sharedPickup(target, engine) {
     const i = keySpotIndex(target?.state?.id || target?.worldItemId);
     if (i < 0 || !multiplayer(engine)) return null;
-    const street = openStreet(engine);
+    const street = onlineOpenStreet(engine);
     if (!client || !spotOf(street, i)) return null;
     if (client.state !== 'online') {
       engine.toast?.(KEY_TEXT.offline, 2400);

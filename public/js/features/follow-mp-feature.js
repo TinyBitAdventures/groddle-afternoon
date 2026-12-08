@@ -75,6 +75,7 @@ import {
   trailingX,
 } from '../follow-mp.js?v=d1ab910c';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { sharedStreet } from '../shared-street.js?v=1d09f273';
 
 export const FOLLOW_MP_FEATURE_ID = 'follow-mp';
 
@@ -390,8 +391,10 @@ function createSession(engine, client) {
     },
     /** game.js teleportation: the leader's own teleport landed (teleportation_self:<kind>). */
     teleported(kind) {
-      if (!followers.length || !engine.streetTsid) return;
-      client.send('follow_teleport', { street: String(engine.streetTsid), kind });
+      // R31: the street the server knows you on ('' in a place of your own: followers stay behind).
+      const street = sharedStreet(engine);
+      if (!followers.length || !street) return;
+      client.send('follow_teleport', { street, kind });
     },
     tick() {
       if (!pill?.isConnected) publish();

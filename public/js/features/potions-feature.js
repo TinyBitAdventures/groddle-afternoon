@@ -157,6 +157,7 @@ import { copyChargesLeft, copyFromLedger, keepsCopies, spendCopyCharge, verbCopy
 import { copyTag, migrateClassTag, migrateClassValue, setCopyTag, toolCopies } from '../tools.js?v=ddaa9618';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
 import { answerWaitMs, offlineLine, sharedOffline } from '../online-request.js?v=5fa7a635';
+import { sharedStreet } from '../shared-street.js?v=1d09f273';
 
 export const POTIONS_FEATURE_ID = 'potions';
 const LOVE = 'feeling_called_love';
@@ -232,8 +233,9 @@ function attachMp(engine, c) {
   mpc = c;
   c.on?.('msg:potion_poured', (m) => onPoured(engine, m));
   c.on?.('msg:potion_item', (m) => {
-    // A frame from the street just left (it names its street) is not this one's.
-    if (!m?.street || m.street === engine.streetTsid) onStreetItem(engine, m?.item, false);
+    // A frame from the street just left (it names its street) is not this one's. R31: the street the
+    // server knows (a Party Space's PARTY_<id>), not the page's template street.
+    if (!m?.street || m.street === sharedStreet(engine)) onStreetItem(engine, m?.item, false);
   });
   c.on?.('msg:potion_state', (m) => onPotionState(engine, m));
   c.on?.('msg:potion_gone', (m) => onPotionGone(engine, m));
@@ -250,16 +252,20 @@ const myId = () => Number(mpc?.me?.id) || 0;
 /**
  * The pour of a street potion online: asks the server and returns { ok, asked } (the bottle is spent
  * on its go-ahead, onPoured); { ok: false, msg } while the street cannot be reached; null where the
- * pour is this page's own (solo, no realtime on the site).
+ * pour is this page's own (solo, no realtime on the site, a place of your own nobody shares).
+ * R31: the street named is the one the server knows you on (sharedStreet: PARTY_<id> in a Party
+ * Space or the birthday room), never the page's template street, which the server refuses.
  */
 function askStreetPour(engine, classTsid, extra = {}) {
   const c = ensureMp(engine);
   if (!c) return null;
+  const street = sharedStreet(engine);
+  if (!street) return null;
   if (c.state !== 'online') return sharedOffline(c) ? { ok: false, msg: offlineLine(c) } : null;
   const copy = keepsCopies(engine, classTsid) ? verbCopy(engine, classTsid, picked) : null;
   const k = copy != null && copy >= 0 ? copy : null;
   pourAsk = { classTsid, copy: k, at: now(), tsid: engine.streetTsid };
-  c.send('potion_pour', { cls: classTsid, street: engine.streetTsid, ...(k != null ? { k } : {}), ...extra });
+  c.send('potion_pour', { cls: classTsid, street, ...(k != null ? { k } : {}), ...extra });
   return { ok: true, asked: true };
 }
 
@@ -348,7 +354,7 @@ function onStreetItem(engine, it, mine) {
 
 /** Arriving on a street: what is poured there now, who has a letter, who is big or small. */
 function onPotionState(engine, m) {
-  if (!engine || !m || m.street !== engine.streetTsid) return;
+  if (!engine || !m || m.street !== sharedStreet(engine)) return;
   const keep = new Set((Array.isArray(m.items) ? m.items : []).map((it) => Number(it?.id)));
   for (const i of items.filter((i) => i.sid && !keep.has(i.sid))) dropShared(i.sid);
   for (const it of Array.isArray(m.items) ? m.items : []) onStreetItem(engine, it, false);
@@ -375,7 +381,7 @@ function dropShared(sid) {
 
 /** apiDelete / destroy on the server: off the street for everyone at once. */
 function onPotionGone(engine, m) {
-  if (!engine || (m?.street && m.street !== engine.streetTsid)) return;
+  if (!engine || (m?.street && m.street !== sharedStreet(engine))) return;
   dropShared(Number(m?.id));
   publish(engine);
 }

@@ -20,7 +20,7 @@ import {
   spiceSpotIndex,
   spiceStacksOn,
 } from '../public/js/spice-stacks.js?v=199531e2';
-import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=430bc10b';
+import { resetSpiceStacksForTest, sharedSpiceStacks, spiceStacksFeature } from '../public/js/features/spice-stacks-feature.js?v=e808a8a3';
 import { GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { PARTY_SPACES } from '../public/js/party-spaces.js?v=71f3d8f0';
 import { SPICE_CLASSES } from '../public/js/pack-slots-data.js?v=800f664c';
