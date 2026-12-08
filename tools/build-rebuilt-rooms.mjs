@@ -22,7 +22,7 @@
  * 1100 block on Whipping Cross Crossing, 1200 block on Herring Bone Hatch, and the QUARTER
  * signpost on Marylpole Mount that leads to each; Mien Evoke Quarter, 1100 block, composed from
  * Mien Evoke (composeBlockBase), and the QUARTER signpost on Mien Evoke; Isalan Interval Quarter's
- * 1100 and 1200 blocks, composed from Isalan Interval, each block's signpost with an arm to the other (block.links).
+ * 1100, 1200 and 1300 blocks, composed from Isalan Interval, each block's signpost with an arm to each other block (block.links).
  * Also the built Group Halls (public/js/group-hall-street.js, G1312): Archimedes Acres's (job 692,
  * laid on Fanfoot Flare) and Doon Way's (job 697, laid on Verdant Green), each with one signpost
  * back to its lot street (the lot is the way in), and each hall's Community Machine Room behind its

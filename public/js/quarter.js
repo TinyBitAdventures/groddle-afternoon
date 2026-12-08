@@ -222,6 +222,11 @@ function apartmentQuarter({ id, tower }) {
  *   house, as the 1100 block's, leads back to Isalan Interval and to the 1100 block, and the 1100 block's signpost gains an arm to
  *   here (`links`: the other blocks its signpost has an arm to; locations/quarter.js set_quarter_signposts
  *   58-87 made every signpost on a block a quarter signpost, the way to its other blocks).
+ * - 1300 (Austin 2026-12-08: "Yes I'd like another block added to Isalan Interval Quarter for the next release
+ *   (7 new properties)."): the 1100 block's composition once more, laid as the 1200 block is (seven lots 756 px
+ *   apart, its signpost between the third and the fourth house), in another order of the five Alakol houses.
+ *   Every block's signpost has an arm to each of the quarter's other blocks, as set_quarter_signposts made
+ *   every one a quarter signpost; the 1100 and 1200 blocks' lots and posts stay where they stand.
  */
 export const QUARTERS = Object.freeze([
   Object.freeze({
@@ -321,8 +326,8 @@ export const QUARTERS = Object.freeze([
         }),
         // The picture's signpost, between the third house and the fourth (43 hundredths along).
         signX: -444,
-        // An arm on it to the 1200 block (2026-12-07).
-        links: Object.freeze(['GQRII1200BLOCK1']),
+        // An arm on it to the 1200 block (2026-12-07) and the 1300 block (2026-12-08).
+        links: Object.freeze(['GQRII1200BLOCK1', 'GQRII1300BLOCK1']),
       }),
       Object.freeze({
         tsid: 'GQRII1200BLOCK1',
@@ -349,9 +354,37 @@ export const QUARTERS = Object.freeze([
           houses: Object.freeze(['door_asset_alakol_3', 'door_asset_alakol_1', 'door_asset_alakol_4', 'door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_4']),
         }),
         // Its signpost between the third house and the fourth, as the 1100 block's: back to Isalan Interval,
-        // and an arm to the 1100 block.
+        // and an arm to the 1100 block (and since 2026-12-08 the 1300 block).
         signX: -378,
-        links: Object.freeze(['GQRII1100BLOCK1']),
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1300BLOCK1']),
+      }),
+      Object.freeze({
+        tsid: 'GQRII1300BLOCK1',
+        quarter: 'II',
+        x: 1,
+        y: 3,
+        // Seven more lots (Austin 2026-12-08: "7 new properties"), laid as the 1200 block's: 756 px apart, 1008
+        // across the signpost between the third and the fourth, numbered by their place along the block in hundredths.
+        nums: Object.freeze([10, 23, 35, 52, 65, 77, 90]),
+        lotXs: Object.freeze([-2394, -1638, -882, 126, 882, 1638, 2394]),
+        compose: Object.freeze({
+          base: 'GCR137T2HK123RR',
+          width: 6000,
+          floorY: -100,
+          cutX: 0,
+          houseSet: 'alakol',
+          drop: Object.freeze(['penaltybox_cell_background', 'penaltybox_platform_left', 'heights_bandaid_2', 'heights_mound_3', 'heights_topper_2', 'heights_topper_stone_1', 'heights_face_rock_2', 'tree_dead_1', 'tree_dead_2']),
+          dropIn: Object.freeze({ middleplus: Object.freeze(['heights_mound_2', 'heights_mound_3', 'heights_bandaid_1', 'heights_bandaid_2', 'crosssection_heights_underside', 'groddle_shadow_spot_1']) }),
+          ground: Object.freeze([]),
+          band: Object.freeze([]),
+          // All five Alakol houses, two of them twice, in an order neither the 1100 nor the 1200 block has,
+          // the large one never beside itself.
+          houses: Object.freeze(['door_asset_alakol_2', 'door_asset_alakol_5', 'door_asset_alakol_1', 'door_asset_alakol_3', 'door_asset_alakol_4', 'door_asset_alakol_1', 'door_asset_alakol_3']),
+        }),
+        // Its signpost between the third house and the fourth, as the other blocks': back to Isalan Interval,
+        // and an arm to each of the 1100 and 1200 blocks.
+        signX: -378,
+        links: Object.freeze(['GQRII1100BLOCK1', 'GQRII1200BLOCK1']),
       }),
     ]),
   }),
@@ -958,7 +991,7 @@ export function quarterStreet(template, { parentArrive, block = QUARTER_BLOCKS[0
         ? `groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and ${q.hubName}'s quarter templates (inc_data_pols_prod.js) are among the 54 of 55 lost.`
         : 'groups/quarter.js and locations/quarter.js: quarter blocks were cloned from templates at run time; none was archived, and 54 of the 55 templates are lost.',
       geometry: alakol
-        ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street, as the Glitchen wiki's picture of ${q.name} shows its block${twin ? ', the same as the 1100 block' : ''}: its sky gradient, hills, trees, filters and ground decos, the cave at its left end, the rock face at its right end and its fallen logs (${template.composed.dropped.join(', ')}; before the middleground ${Object.values(template.composed.droppedIn || {}).flat().join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, ${twin ? `a stretch of each layer repeated to make it ${W} px wide for ten lots` : `${W} px wide as it is`} (ours).`
+        ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street, as the Glitchen wiki's picture of ${q.name} shows its block${twin ? ', the same as the 1100 block' : ''}: its sky gradient, hills, trees, filters and ground decos, the cave at its left end, the rock face at its right end and its fallen logs (${template.composed.dropped.join(', ')}; before the middleground ${Object.values(template.composed.droppedIn || {}).flat().join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, ${wide} (ours).`
         : composed
         ? `${template.label} (hub ${template.hubId}, ${q.hubName}), the parent street: its sky gradient, hills, pines, filters and ground decos, its raised dirt mounds (${template.composed.dropped.join(', ')}) left out and the rest set on one flat floor at y ${template.composed.floorY}, a stretch of each layer repeated to make it ${W} px wide (ours).`
         : `${template.label} (hub 28), an archived meadow street of ${n} numbered house lots: its sky, hills, trees and ${flat ? 'flat' : 'rolling'} ground as they are.`,
