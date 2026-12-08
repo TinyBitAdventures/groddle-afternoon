@@ -41,7 +41,7 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 0,
+    "unreleased": 1,
     "fixed": 984,
     "lost": 5,
     "purpose": 18,
@@ -540,6 +540,12 @@
           "id": "G1360",
           "text": "Some streets still end where their art ends: on a wide screen, or with the Social drawer open, the view past their right end shows only a short strip. 1,363 streets now carry on in their own art; 59 more need work by hand before they do, and 65 have nothing of their own to carry on.",
           "state": "known"
+        },
+        {
+          "id": "F498",
+          "text": "In the gut, a low overhang's open end could hold you stuck against the rock instead of letting you round the corner.",
+          "report": 1087,
+          "state": "unreleased"
         },
         {
           "id": "G678",

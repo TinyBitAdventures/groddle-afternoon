@@ -9941,6 +9941,16 @@
       "commits": [
         "game:da0c6ea4e1a"
       ]
+    },
+    {
+      "id": "F498",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "In the gut, a low overhang's open end could hold you stuck against the rock instead of letting you round the corner.",
+      "report": 1087,
+      "commits": [
+        "game:b38c948951b"
+      ]
     }
   ]
 }
