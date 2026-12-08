@@ -41,7 +41,7 @@
   "counts": {
     "fixing": 3,
     "known": 29,
-    "unreleased": 1,
+    "unreleased": 2,
     "fixed": 984,
     "lost": 5,
     "purpose": 18,
@@ -4583,6 +4583,12 @@
           "id": "G1342",
           "text": "A bag you drop and pick up again comes back with its things packed together, not in the slots you left them in.",
           "state": "known"
+        },
+        {
+          "id": "F499",
+          "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
+          "report": 1086,
+          "state": "unreleased"
         },
         {
           "id": "F68",

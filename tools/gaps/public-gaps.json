@@ -9951,6 +9951,18 @@
       "commits": [
         "game:b38c948951b"
       ]
+    },
+    {
+      "id": "F499",
+      "area": "Pack",
+      "show": "fixing",
+      "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
+      "report": 1086,
+      "commits": [
+        "game:525bf60ff98",
+        "game:373fde7cdda",
+        "game:16120cc439f"
+      ]
     }
   ]
 }
