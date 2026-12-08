@@ -256,7 +256,7 @@ describe('home map: the wiring', () => {
   });
 
   it('the snapshot gets the street\'s size, the window\'s width and its entities (a live scene\'s; R51: a real street\'s own)', () => {
-    assert.match(feature, /snapshotStreetView\(engine\.PIXI, engine\.renderer, engine\.streetView, size, \{\n    W: geom\?\.W,\n    H: geom\?\.H,\n    viewW: engine\.viewWidth,\n    entities: snapshotEntities\(engine\),/);
+    assert.match(feature, /snapshotStreetView\(engine\.PIXI, engine\.renderer, engine\.streetView, size, \{\n    W: geom\?\.W,\n    H: geom\?\.H,\n    x0: geom\?\.x0,\n    viewW: engine\.viewWidth,\n    entities: snapshotEntities\(engine\),/);
     assert.match(feature, /return isLiveScene\(engine\.streetView\) \? sceneEntities\(engine\) : streetEntities\(engine\);/);
   });
 

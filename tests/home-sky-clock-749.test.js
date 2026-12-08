@@ -172,7 +172,9 @@ describe('#749 at home: the game hands the home scenes to the clock sky', () => 
     assert.match(inside, /root\.setSkyLook = land\.setSkyLook;/);
   });
   it('your home and a visited one (enterScene) carry the place and the sky onto the street', () => {
-    const home = game.slice(game.indexOf('async function renderHomeScene('), game.indexOf('async function renderHomeScene(') + 4000);
+    // The whole function (a fixed length broke when treeyard's yard floor and map edge grew it).
+    const start = game.indexOf('async function renderHomeScene(');
+    const home = game.slice(start, game.indexOf('\n}\n', start));
     assert.match(home, /\.\.\.homeSkyFields\(bgLayer\),/);
     assert.match(home, /applySkyClock\(\);/);
     // The whole method, to the engine's next one (a fixed length broke when enterScene grew).

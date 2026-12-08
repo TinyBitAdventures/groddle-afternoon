@@ -103,7 +103,8 @@ describe('climbing out', () => {
     assert.match(game, /const at = Number\.isFinite\(opts\.spawnY\) && Number\.isFinite\(opts\.spawnX\) \? \{ spawnY: opts\.spawnY, arrive: 'exact' \} : \{\};\n\s+const load = \(\) => renderHomeScene\(homeState\.room, \{ spawnX: opts\.spawnX, \.\.\.at \}\);/);
     // ...which stands the avatar there before it sets the camera from the avatar and draws.
     const body = game.slice(game.indexOf('async function renderHomeScene('));
-    const placed = body.indexOf('player.y = Number.isFinite(opts.spawnY) ? opts.spawnY : GROUND_Y;');
+    // A hatch's spawnY comes first; treeyard's scene floor (the treehouse's yard) only when there is none.
+    const placed = body.indexOf('player.y = Number.isFinite(opts.spawnY) ? opts.spawnY : Number.isFinite(sceneY) ? sceneY : GROUND_Y;');
     assert.ok(placed > 0 && placed < body.indexOf('camY = cameraTargetY(player?.y'), 'placed, then the camera');
     for (const f of ['public/js/features/home-tower-feature.js', 'public/js/features/homes-feature.js']) {
       assert.match(read(f), /engine\.enter\(HOME_STREET_TSID, \{ pol: \{ type: 'exterior' \}, spawnX: at\.x, spawnY: at\.y \}\)/, f);
