@@ -56,7 +56,7 @@ export async function gutFeatures() {
   if (typeof globalThis.window === 'undefined') globalThis.window = new EventTarget();
   // flipGravity's 300 ms gap reads performance.now(): the sweep's own clock.
   Object.defineProperty(globalThis.performance, 'now', { value: () => simMs, configurable: true, writable: true });
-  const { puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=1d8422a4');
+  const { puzzlesFeature: puzzles } = await import('../public/js/features/puzzles-feature.js?v=c578786e');
   const { locationEventsFeature: events, locationEventsApi: api } = await import('../public/js/features/location-events-feature.js?v=e11da100');
   const { applyStreetIndex } = await import('../public/js/street-loader.js?v=9319d081');
   applyStreetIndex(JSON.parse(readFileSync(join(PUB, 'assets/streets/index.json'), 'utf8')));

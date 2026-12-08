@@ -16,7 +16,7 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { join } from 'node:path';
 import { cameraLookWorldHeight } from '../public/js/movement.js?v=aed0c7e6';
-import { frameBottomInset } from '../public/js/features/camera-mode-feature.js?v=b1b24038';
+import { frameBottomInset } from '../public/js/features/camera-mode-feature.js?v=40afad6f';
 
 const root = join(import.meta.dirname, '..');
 let chromium = null;

@@ -44,7 +44,7 @@
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { loseMood } from '../metabolics.js?v=48f784bf';
 import { JUJU_CAMP_FILES } from '../juju-camp-art.js?v=4aa81c05';
-import { standOnFeet } from '../sprite-feet.js?v=7cbcf885';
+import { standOnFeet } from '../sprite-feet.js?v=073b9618';
 import { roomMemoryKey } from '../quest-instance.js?v=54b8cdeb';
 
 const Q1 = 'help_juju_bandits';

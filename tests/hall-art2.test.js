@@ -16,7 +16,7 @@ import { join } from 'node:path';
 
 import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall } from '../public/js/group-hall-upgrades.js?v=19130d8e';
 import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage } from '../public/js/group-hall-lot.js?v=2b09fa25';
-import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=b273caf4';
+import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=c438fb2a';
 import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=b5c7b256';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=0db57266';
 

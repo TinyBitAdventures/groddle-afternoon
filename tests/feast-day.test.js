@@ -53,7 +53,7 @@ const {
   thanksgivingDay,
 } = await import('../public/js/feast-day.js?v=6e89b047');
 const { HARVEST_DISHES, createTableState, layOffering, packAway, TABLE_STREET } = await import('../public/js/pot-luck-feast.js?v=971888be');
-const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=204f8a1c');
+const { feastDayFeature } = await import('../public/js/features/feast-day-feature.js?v=e8d88bc3');
 
 const at = (y, m, d, h = 12) => Date.UTC(y, m - 1, d, h + 8); // Pacific standard time
 const fixed = (v) => () => v;
