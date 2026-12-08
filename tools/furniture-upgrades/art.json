@@ -1426,13 +1426,13 @@
   "sha": "0ba206ba1f29c084",
   "foot": 0,
   "cx": 0,
+  "bitmaps": 1,
   "lit": {
    "w": 97,
    "h": 176,
    "x": -8,
    "y": 0
-  },
-  "bitmaps": 1
+  }
  },
  "furniture_ceilinglamp/661": {
   "w": 83,
@@ -2832,13 +2832,13 @@
   "sha": "cbc4ac2a1ebdb26d",
   "foot": 0,
   "cx": 2,
+  "bitmaps": 1,
   "lit": {
    "w": 149,
    "h": 198,
    "x": 0,
    "y": 0
-  },
-  "bitmaps": 1
+  }
  },
  "furniture_floorlamp/278": {
   "w": 82,
@@ -2942,13 +2942,13 @@
   "sha": "c33623ff350266b7",
   "foot": 0,
   "cx": 0,
+  "bitmaps": 1,
   "lit": {
    "w": 114,
    "h": 130,
    "x": -5,
    "y": 0
-  },
-  "bitmaps": 1
+  }
  },
  "furniture_floorlamp/639": {
   "w": 146,
@@ -2956,13 +2956,13 @@
   "sha": "98317aff539144a9",
   "foot": 0,
   "cx": 0,
+  "bitmaps": 1,
   "lit": {
    "w": 146,
    "h": 182,
    "x": 0,
    "y": 0
-  },
-  "bitmaps": 1
+  }
  },
  "furniture_floorlamp/659": {
   "w": 76,
@@ -2983,13 +2983,13 @@
   "sha": "f7bae8736f837b43",
   "foot": 0,
   "cx": 0,
+  "bitmaps": 1,
   "lit": {
    "w": 103,
    "h": 307,
    "x": -21,
    "y": -125
-  },
-  "bitmaps": 1
+  }
  },
  "furniture_floorlamp/91": {
   "w": 59,
