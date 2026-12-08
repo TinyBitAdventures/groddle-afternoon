@@ -50,7 +50,7 @@ import {
 } from '../public/js/street-furniture.js?v=a234ff76';
 import { REMAKE_NOTE_BYLINE, REMAKE_NOTE_MARKER, isRemakeNote, normalizeNote as normalizeNoteRow } from '../public/js/street-furniture.js?v=a234ff76';
 import { streetFurnitureFeature } from '../public/js/features/street-furniture-feature.js?v=958a83d6';
-import { FEATURES } from '../public/js/features/index.js?v=cbfd0e3a';
+import { FEATURES } from '../public/js/features/index.js?v=5b33e373';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { setWildlifeCatalog } from '../public/js/wildlife.js?v=352e8bfa';
 

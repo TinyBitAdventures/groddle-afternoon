@@ -244,8 +244,14 @@ const CSS = `
 .hx-card-plate { display: flex; align-items: center; justify-content: center; padding: 0 var(--sp-3); font-weight: 800; font-size: var(--fs-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hx-card-plate.is-title { font-weight: 600; font-size: var(--fs-xs); }
 .hx-card-since { display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; font-size: var(--fs-xs); line-height: 1.1; opacity: 0.8; }
-.hx-strip { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-2) 0; }
+/* hallux #4: the group's row gains a full-width strip under its name (the window's own buttons, wrapping). */
+.sw-row > .hx-strip { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin: 0 0 var(--sp-2); padding: var(--sp-3) var(--sp-5); border-radius: var(--radius-lg); background: var(--surface-raised); border: 1px solid var(--border); font-size: var(--fs-sm); }
+.hx-strip .hx-strip-balance { flex: 1 1 auto; min-width: 0; font-weight: 700; color: var(--text); }
+.hx-strip .hx-strip-btns { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.hx-strip .sw-btn { height: 28px; padding: 0 var(--sp-5); font-size: var(--fs-sm); }
 .hx-strip ul { list-style: none; margin: 0; padding: 0; width: 100%; color: var(--text-muted); font-weight: 500; }
+:root.touch-phone .sw-row > .hx-strip { grid-column: 1 / -1; }
+:root[data-ui="classic"] .sw-row > .hx-strip { grid-column: 1 / -1; border-radius: 0; background: var(--c-classic-well); border-color: var(--c-classic-rule); color: var(--c-classic-text); }
 .hx-chat-crest { display: inline-flex; align-items: center; justify-content: center; background: transparent; }
 .sw-tile.hx-tile { background: transparent; display: inline-flex; align-items: center; justify-content: center; }
 `;
@@ -939,13 +945,21 @@ export const hallExtrasFeature = {
     const strip = el('div', { class: 'hx-strip', 'data-hx-strip': String(gid) });
     const cn = crests.get(gid) ? crestNode(crests.get(gid), 30, v.group?.name) : null;
     if (cn) strip.append(cn);
-    if (v.bank) strip.append(el('b', { 'data-hx-strip-balance': String(v.bank.balance) }, `${T.bank}: ${T.balance(v.bank.balance)}`));
-    strip.append(
-      btn(T.bank, { 'data-hx-open-bank': String(gid) }, () => openGroupWindow(engine, gid, 'bank')),
-      btn(T.hopper, { 'data-hx-open-hopper': String(gid) }, () => openGroupWindow(engine, gid, 'hopper')),
-      btn(T.crest, { 'data-hx-open-crest': String(gid) }, () => openGroupWindow(engine, gid, 'crest')),
-      btn(T.card, { 'data-hx-open-card': String(gid) }, () => openGroupWindow(engine, gid, 'card')),
+    if (v.bank) strip.append(el('b', { class: 'hx-strip-balance', 'data-hx-strip-balance': String(v.bank.balance) }, `${T.bank}: ${T.balance(v.bank.balance)}`));
+    // hallux #4: the window's own buttons; the hopper only once the group owns a hall (it stands in the hall).
+    const sw = (label, attrs, run) => {
+      const b = btn(label, attrs, run);
+      b.className = 'sw-btn is-quiet';
+      return b;
+    };
+    const row = el('div', { class: 'hx-strip-btns' });
+    row.append(sw(T.bank, { 'data-hx-open-bank': String(gid) }, () => openGroupWindow(engine, gid, 'bank')));
+    if (group.hall) row.append(sw(T.hopper, { 'data-hx-open-hopper': String(gid) }, () => openGroupWindow(engine, gid, 'hopper')));
+    row.append(
+      sw(T.crest, { 'data-hx-open-crest': String(gid) }, () => openGroupWindow(engine, gid, 'crest')),
+      sw(T.card, { 'data-hx-open-card': String(gid) }, () => openGroupWindow(engine, gid, 'card')),
     );
+    strip.append(row);
     if (v.bank?.log?.length) {
       const ul = el('ul');
       for (const l of v.bank.log.slice(0, 3)) ul.append(el('li', {}, T.line(l)));
