@@ -41,7 +41,8 @@ FLA_MATCH = 0.04    # mean absolute difference (0..1, RGB) for the FLA's lossles
 # ---------------------------------------------------------------------------
 
 def swf_body(path):
-    d = open(path, 'rb').read()
+    with open(path, 'rb') as f:
+        d = f.read()
     sig, ver = d[:3], d[3]
     if sig == b'FWS':
         return d[8:], ver
@@ -498,7 +499,8 @@ def _strip_inner_eoi_soi(img):
 
 def _fla_entries(path):
     """{name: bytes} from an XFL-in-zip FLA, read from the local headers (many glitch-items FLAs have no central directory)."""
-    d = open(path, 'rb').read()
+    with open(path, 'rb') as f:
+        d = f.read()
     if d[:4] != b'PK\x03\x04':
         return {}
     out, p = {}, 0
@@ -648,7 +650,7 @@ def uniform(swf, bid):
     if b['w'] * b['h'] > 64:
         return False
     try:
-        return len(set(decode(swf, bid).getdata())) == 1
+        return decode(swf, bid).getcolors(1) is not None
     except Exception:
         return False
 
@@ -679,7 +681,7 @@ def prepare(path, out, zoom=3, sprite=None, origin=None):
     sizes = plan(path, zoom, sprite, swf)
     body = swf['body']
     if not sizes:
-        open(out, 'wb').write(b'FWS' + bytes([swf['ver']]) + struct.pack('<I', len(body) + 8) + body)
+        _write(out, body, swf['ver'])
         return []
     flas = None
     if any(swf['bitmaps'][bid]['lossy'] for bid in sizes):
@@ -724,8 +726,13 @@ def prepare(path, out, zoom=3, sprite=None, origin=None):
         p = end
     parts.append(body[p:])
     new = b''.join(parts)
-    open(out, 'wb').write(b'FWS' + bytes([swf['ver']]) + struct.pack('<I', len(new) + 8) + new)
+    _write(out, new, swf['ver'])
     return done
+
+
+def _write(out, body, ver):
+    with open(out, 'wb') as f:
+        f.write(b'FWS' + bytes([ver]) + struct.pack('<I', len(body) + 8) + body)
 
 
 def fingerprint(rows):
