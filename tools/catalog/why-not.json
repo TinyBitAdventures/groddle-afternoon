@@ -3,7 +3,7 @@
   "reasons": {
     "unfinished": {
       "label": "Unfinished in Glitch",
-      "count": 118
+      "count": 117
     },
     "retired": {
       "label": "Retired in Glitch",
@@ -239,7 +239,6 @@
     "physics": {"reason":"not_item","inventory":"excluded","evidence":"base class of 3 item files (judged through them)"},
     "physics_box": {"reason":"not_item","inventory":"excluded","evidence":"items/physics_box.js:7 is_hidden = true (\"Adjusts the physics of a player when triggered (by an event).\r\n\r\nAdjustments are percentag\")"},
     "pile_of_currants": {"reason":"online","inventory":"multiplayer","evidence":"tools/inventory/overrides.json item:pile_of_currants: multiplayer (game 0d37f882, server 7db54b1, site 7884001): a visitor buys furniture the owner put up for sale (homes_street.go furn_buy, site LedgerFurniture.php at the site's price, through the ledger); the currants wait in a pile where the piece stood, for the owner, and collect pays them out (pile_of_currants.js)"},
-    "portal": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"Hyperspacetime Portal Door: none of the 2,846 archived street files places one and no GSJS code creates one (only catalog.js lists it). The auto match was the party teleporter's 'portal' phase name in party-spaces-feature.js, a different thing (G147)"},
     "potion_alphabet_sauce": {"reason":"retired","inventory":"excluded","evidence":"retired: its only recipe (catalog_recipes.js 320, Cauldron) is learnt 3, left out of the client catalog (main.js:781)"},
     "potion_avatar_mixup": {"reason":"retired","inventory":"excluded","evidence":"retired: Phreaky Philter's only recipe (catalog_recipes.js 307, Cauldron) is learnt 3, left out of the client catalog (main.js:781)"},
     "potion_draught_of_giant_amicability": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/potion_draught_of_giant_amicability.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},

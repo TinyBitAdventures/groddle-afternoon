@@ -126,6 +126,13 @@ const HANDOUTS = [
     mark: "has(ctx.learned, 'teleportation_4')",
     text: (h) => `Written where you stand, on ${h.name('paper')} with a working ${h.name('quill')}, once you know ${h.skill('teleportation_4')} and ${h.skill('penmanship_1')}: it takes you back there.`,
   },
+  {
+    // #1082: a street object, not carried (portal.js tags no_trade, no pick up): the page says how one appears.
+    items: ['portal'],
+    site: 'js/features/door-drink-feature.js',
+    mark: 'addPortal(group,',
+    text: (h) => `It appears where someone pours ${h.a('potion_chris')} ${h.name('potion_chris')}, and it can't be picked up. All doors share one chain: the newest leads to the door poured before it, and every older door leads to the newest.`,
+  },
   // A collection badge's trophy (achievements/collection_*.js onComplete; js/collection-trophies.js): it goes
   // to furniture storage when the badge is earned (js/home-trophies.js giveTrophy).
   ...Object.entries(COLLECTION_TROPHIES).map(([badge, { trophy }]) => ({
