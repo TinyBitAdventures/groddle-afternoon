@@ -17,7 +17,8 @@
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room) | library
  *   (the hall street at the Bookcase and charter wall). A build stage always starts at the lot.
- * - &hallrole=admin (default: the founder) | officer | member.
+ * - &hallrole=admin (default: the founder) | officer | member | visitor (not in the group: an open house
+ *   on, the way anyone sees the hall then).
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
@@ -50,8 +51,9 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   if (!q.has('halldemo')) return null;
   const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, 'lot');
-  const role = one(q.get('hallrole'), ['admin', 'officer', 'member'], 'admin');
-  return Object.freeze({ stage, start, role, open: q.get('hallopen') === '1', at: STARTS[start] });
+  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'visitor'], 'admin');
+  const visitor = asked === 'visitor';
+  return Object.freeze({ stage, start, role: visitor ? 'member' : asked, visitor, open: visitor || q.get('hallopen') === '1', at: STARTS[start] });
 }
 
 let config = hallDemoFrom();
@@ -127,6 +129,7 @@ const clone = (v) => JSON.parse(JSON.stringify(v));
 /** The site's group list row for the demo's group (groups-feature myGroupList). */
 export function hallDemoGroups() {
   if (!config) return null;
+  if (config.visitor) return [];
   const me = myRow();
   return [{ id: HALL_DEMO_GROUP.id, name: HALL_DEMO_GROUP.name, role: me.role, decorate: decorates(), hall: config.stage === 'build' ? null : { job: HALL_DEMO_JOB }, members: W().members.map((m) => ({ ...m })) }];
 }
@@ -148,10 +151,10 @@ function hallAnswer() {
   return {
     group: { ...HALL_DEMO_GROUP },
     job: HALL_DEMO_JOB,
-    member: true,
-    role: me.role,
-    decorate: decorates(),
-    lead: lead(),
+    member: !config?.visitor,
+    role: config?.visitor ? null : me.role,
+    decorate: !config?.visitor && decorates(),
+    lead: !config?.visitor && lead(),
     rev: w.rev,
     decor: clone(w.decor),
     cabinet: clone(w.cabinet),

@@ -48,8 +48,8 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=9dcb853b';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=97065c79';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { floorYAt } from '../group-hall-lot.js?v=daaddb9c';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=ef2d73e8';
+import { floorYAt } from '../group-hall-lot.js?v=cc8e6547';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=a1473c58';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -75,12 +75,11 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=b423ac5c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=b6d83848';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=38398f2d';
-import { hallRoomScene } from './homes-feature.js?v=5012634a';
-import { drawTowerExit } from './home-tower-feature.js?v=1888d6c8';
-import { enterHall } from './group-hall-street-feature.js?v=1faa5834';
+} from '../group-hall-social.js?v=3f5f10fe';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bb0c356b';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=82a7a285';
+import { hallRoomScene } from './homes-feature.js?v=4f9f3ebd';
+import { enterHall } from './group-hall-street-feature.js?v=f6aa4e9f';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -481,7 +480,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
   if (!room) return;
   const hall = HALL_STREET_JOBS[room.job];
   const built = hallRoomScene(engine, room.decor);
-  const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : HALL_ROOM.arriveX;
+  // In by the door, in front of it, as you come into a house (its spawn: the door's x less 80).
+  const spawnX = Number.isFinite(x) ? Math.max(60, Math.min(built.width - 60, x)) : built.doorX - HALL_ROOM.inFront;
   engine.enterScene({
     tsid: hallRoomTsid(room.job),
     label: HALL_TEXT.roomName(room.name),
@@ -497,7 +497,8 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     keepWindows: quiet,
   });
   const spots = built.populate(engine);
-  const exit = drawTowerExit(engine, { doorX: HALL_ROOM.exitX, groundY: built.groundY });
+  // The way out is a house's door on the right end wall (homes-feature hallRoomScene): one verb, Leave.
+  const exit = spots.door;
   room.targets = {
     exit: engine.register?.({ classId: CLASS_EXIT, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.leave, subtitle: HALL_TEXT.leaveTip, sprite: exit, state: { job: room.job } }),
     cabinet: spawnCabinet(engine, built.groundY),
@@ -1149,7 +1150,7 @@ function runHallDemo(engine) {
   }
   if (!machineRoomJob(engine.streetTsid)) return;
   hallDemoDone = true;
-  enterRoom(engine, hallDemo() ? '692' : '', { x: HALL_ROOM.arriveX });
+  enterRoom(engine, hallDemo() ? '692' : '');
 }
 
 /** The bar as a member would see it on the street (demo only: solo has no group list). */
@@ -1270,7 +1271,7 @@ export const groupHallSocialFeature = {
     if (verbId !== ARCH_VERB || target?.classId !== 'street_door') return null;
     const job = hallSocialJob(machineRoomJob(engine?.streetTsid));
     if (!job) return null;
-    enterRoom(engine, job, { x: HALL_ROOM.arriveX });
+    enterRoom(engine, job);
     return true;
   },
 
@@ -1418,7 +1419,7 @@ function hallDemoQA(engine) {
     },
     enterHall: () => enterHall(engine, '692'),
     machineRoom: () => engine.enter?.(machineRoomTsid('692'), { spawnX: ARCH_RETURN.x - 300, spawnY: ARCH_RETURN.y }),
-    hallRoom: () => enterRoom(engine, '692', { x: HALL_ROOM.arriveX }),
+    hallRoom: () => enterRoom(engine, '692'),
     lot: () => engine.enter?.(HALL_STREET_JOBS[692].lot, { spawnX: HALL_STREET_JOBS[692].lotOut.x, spawnY: HALL_STREET_JOBS[692].lotOut.y, bypassFeatureGates: true }),
     /** Screenshots: a piece of furniture in the pack, to place in the room (the demo itself gives nothing). */
     give(cls, n = 1) {

@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=daaddb9c';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=cc8e6547';
 
 // The group hall work is on (stage 1, Austin 2026-12-07); the tests say so in case a kill switch is thrown.
 setHallFeatures(true);
@@ -292,5 +292,22 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.afterCab[CY].items.apple, 3);
     assert.equal(r.cabinetView.di, null);
     assert.equal(r.cabFull.body.why, 'full');
+  });
+
+  it('a member who leaves gets their unsold stock and takings back by mail, and their box is free again', () => {
+    assert.equal(r.stockBeforeLeave.body.status, 'settled');
+    assert.equal(r.leaveBea.status, 200);
+    assert.deepEqual(r.leaveBea.body.shop, { items: { apple: 3 }, currants: 40 });
+    const mail = r.leaveMail.map((m) => [m.class_tsid, Number(m.count), Number(m.currants), m.status]);
+    assert.deepEqual(mail, [['', 0, 40, 'sent'], ['apple', 3, 0, 'sent']], 'a letter of apples and one of currants, from the Post');
+    assert.ok(r.leaveMail.every((m) => Number(m.from_id) === 0 && Number(m.to_id) === BEA));
+    assert.match(r.leaveMail[0].text, /You left the group/);
+    assert.deepEqual(r.leaveBox, { uid: 2, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false }, 'the box is free');
+    assert.equal(r.leaveNotes.length, 1, 'one line in the hall\'s activity');
+    assert.equal(r.leaveNotes[0].text, "Zz Bea left the group, and what they had in the hall's shop went back to them by mail.");
+    assert.equal(r.leaveNotes[0].kind, 'shop');
+    assert.deepEqual(r.leaveOps.map((o) => [Number(o.actor_id), Number(o.n), Number(o.total)]), [[BEA, 3, 40]]);
+    assert.equal(r.leaveCy.status, 200);
+    assert.equal(r.leaveCy.body.shop, undefined, 'nothing in the shop: nothing sent');
   });
 });

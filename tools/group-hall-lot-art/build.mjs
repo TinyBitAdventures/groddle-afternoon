@@ -32,7 +32,7 @@ import { fileURLToPath } from 'node:url';
 import { ffdec as runFfdec } from '../ffdec.mjs'; // the tools' one FFDec, Java and render setting (tools/ffdec.json)
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
 import { imageSize } from '../image-size.mjs';
-import { LOT_ART } from '../../public/js/group-hall-lot.js?v=daaddb9c';
+import { LOT_ART } from '../../public/js/group-hall-lot.js?v=cc8e6547';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SWF = join(os.homedir(), 'Documents/glitch-audit/glitch-items/misc/group_hall_lot_marker/group_hall_lot_marker.swf');

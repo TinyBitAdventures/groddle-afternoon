@@ -14,8 +14,9 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=169d84d9';
-import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, LOT_TEXT, floorYAt, lotFit, lotHeadline, lotJobIds, lotVerb } from '../public/js/group-hall-lot.js?v=daaddb9c';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=9d346753';
+import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotFit, lotHeadline, lotJobIds, lotShopSpan, lotVerb } from '../public/js/group-hall-lot.js?v=cc8e6547';
+import { shopBoxXs } from '../public/js/group-hall-social.js?v=3f5f10fe';
 import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=fe330225';
 import { imageSize } from '../tools/image-size.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -113,6 +114,28 @@ describe('the words and the streets', () => {
     const floor = [{ x1: 0, y1: 900, x2: 2000, y2: 940 }, { x1: 0, y1: 500, x2: 2000, y2: 500 }];
     assert.equal(floorYAt(floor, 1000, 910), 920);
     assert.equal(floorYAt(floor, 3000, 910), 910);
+  });
+
+  it("keeps the shop's boxes and the sign out of a Street Spirit's walk (hall stage 1, 2026-12-07)", () => {
+    // The boxes (group-hall-social shopBoxXs, 60 px wide each) stand inside lotShopSpan either way.
+    for (const side of [1, -1]) {
+      const sign = 1000 + side * LOT_SIGN_X;
+      const span = lotShopSpan(1000, side);
+      for (const bx of shopBoxXs({ x: sign - side * 60 }, side)) assert.ok(bx - 30 >= span.l - 1 && bx + 30 <= span.r + 1, `${side}: ${bx}`);
+      assert.equal(Math.round(span.r - span.l), LOT_SHOP_SPAN.to - LOT_SHOP_SPAN.from);
+    }
+    // Archimedes Acres: the Animal Goods Vendor paces 3507..3707 (its box 3454..3760) over the first box.
+    const walk = { l: 3454, r: 3760, t: 785, b: 952 };
+    const at = { x: 3610, y: 914, room: 2000 };
+    assert.deepEqual(lotFit(at, {}), { x: 3610, side: 1 }, 'with no walk given, as before');
+    const fit = lotFit(at, {}, [walk]);
+    const span = lotShopSpan(fit.x, fit.side);
+    assert.ok(span.r <= walk.l - LOT_WALK_GAP || span.l >= walk.r + LOT_WALK_GAP, `boxes clear: ${JSON.stringify(fit)}`);
+    const sx = fit.x + fit.side * LOT_SIGN_X;
+    assert.ok(sx + LOT_ART.sign.w / 2 <= walk.l || sx - LOT_ART.sign.w / 2 >= walk.r, 'the sign clear');
+    // A walk on a floor above covers nothing; no room to slide: the sign alone decides.
+    assert.deepEqual(lotFit(at, {}, [{ ...walk, t: 300, b: 500 }]), { x: 3610, side: 1 });
+    assert.deepEqual(lotFit({ ...at, room: 621 }, {}, [walk]), { x: 3610, side: 1 });
   });
 });
 

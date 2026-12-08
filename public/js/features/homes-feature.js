@@ -255,7 +255,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=169d84d9';
+import { projectApi } from './street-jobs-feature.js?v=9d346753';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=1888d6c8';
@@ -356,7 +356,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=325d1ff0';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=e920deaa';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=dbc9072d';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -9873,12 +9873,16 @@ export function hallRoomScene(engine, hallDecor = {}) {
     const background = interiorBackground(shim, {});
     const width = interiorWidth(room);
     const furniture = renderOrder(room).map((item) => ({ ...item }));
+    // The way out is a house's own (spawnInteriorTargets): the room's door spec, else
+    // door_asset_entry_basic on the right end wall, 84 px in (inc_homes.js door_pos).
+    const spec = background.room?.door || { piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y + 18, w: 75, h: 236 };
     return {
       width,
       height: background.worldH,
       groundY: GROUND_Y,
       background,
       platforms: background.platformsScreen,
+      doorX: spec.x,
       populate(eng) {
         const { PIXI } = eng;
         const layers = addFurnitureLayers(eng, 0);
@@ -9889,7 +9893,15 @@ export function hallRoomScene(engine, hallDecor = {}) {
           furnitureHolder(layers, item).addChild(box);
           pieces.push({ item, box });
         });
-        return { pieces };
+        const door = new PIXI.Sprite(textureFromUrl(pieceUrl(spec.piece, wantsHiresPieces(eng))));
+        anchorBottomCentre(door, 'deco');
+        door.width = spec.w;
+        door.height = spec.h;
+        door.x = spec.x;
+        door.y = spec.y;
+        door.zIndex = 8;
+        eng.entityLayer.addChild(door);
+        return { pieces, door };
       },
     };
   });

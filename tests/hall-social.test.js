@@ -40,13 +40,13 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../public/js/group-hall-social.js?v=b423ac5c';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=daaddb9c';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ef2d73e8';
-import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=8717a378';
-import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=1faa5834';
-import { normalizeGroup } from '../public/js/groups.js?v=d9da2628';
-import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=7f8e5b6d';
+} from '../public/js/group-hall-social.js?v=3f5f10fe';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=cc8e6547';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=a1473c58';
+import { groupHallSocialFeature as F, hallSocialState, resetHallSocial } from '../public/js/features/group-hall-social-feature.js?v=a21c1675';
+import { hallEntryFor } from '../public/js/features/group-hall-street-feature.js?v=f6aa4e9f';
+import { normalizeGroup } from '../public/js/groups.js?v=2bff1284';
+import { COMMAND_HELP, slashPlan } from '../public/js/slash-commands.js?v=e1a67e78';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 // The group hall work is on since stage 1 (js/group-hall-lot.js HALL_FEATURES, Austin 2026-12-07).
@@ -303,5 +303,19 @@ describe('the three repos agree', () => {
     // hallClubPrefix since landing with hall1203 (its hallRoomPrefix names the machine room).
     assert.equal(src.match(/hallClubPrefix\s*=\s*"([^"]+)"/)[1], 'HALLCLUB_');
     assert.equal(Number(src.match(/hallBoxesMax\s*=\s*(\d+)/)[1]), SHOP_BOXES);
+  });
+});
+
+describe("the hall room's way out (Austin 2026-12-07: \"This door looks funky.\")", () => {
+  it("is a house's own door on the right end wall, with one verb, Leave, back to the machine room", () => {
+    const feature = readFileSync(new URL('../public/js/features/group-hall-social-feature.js', import.meta.url), 'utf8');
+    const homes = readFileSync(new URL('../public/js/features/homes-feature.js', import.meta.url), 'utf8');
+    assert.doesNotMatch(feature, /drawTowerExit/, 'not the flat Tower door on the slanted left wall');
+    assert.match(feature, /const exit = spots\.door;/);
+    assert.match(feature, /built\.doorX - HALL_ROOM\.inFront/, 'in by the door, in front of it, as in a house');
+    const scene = homes.slice(homes.indexOf('export function hallRoomScene'), homes.indexOf('export function visitorHomeScene'));
+    assert.match(scene, /background\.room\?\.door \|\| \{ piece: 'door_asset_entry_basic', x: width - 84, y: GROUND_Y \+ 18, w: 75, h: 236 \}/, "a house interior's door spec (spawnInteriorTargets)");
+    const verbs = F.verbsFor({ classId: 'group_hall_room_exit', state: { job: '692' } }, {});
+    assert.deepEqual(verbs.map((v) => [v.id, v.label]), [['hall_room_leave', 'Leave']]);
   });
 });

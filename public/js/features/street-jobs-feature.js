@@ -54,7 +54,8 @@ import { priceText } from '../price.js?v=35cd2331';
 import { pluralize } from '../words.js?v=274023af';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, packStamp, removeItem } from '../inventory.js?v=a765eb41';
 import { canUseTool, useToolCondition, workStepCost } from '../tools.js?v=ddaa9618';
-import { ecologyForStreet } from '../street-ecology.js?v=c4c9b770';
+import { ecologyForStreet, vendorPaceBlock } from '../street-ecology.js?v=c4c9b770';
+import { floorRun } from '../street-spirits.js?v=bf97f044';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { signArmWidth } from '../street-render.js?v=8901d83b';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
@@ -152,17 +153,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=823387c0';
+} from '../street-jobs-mp.js?v=e64ee09a';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=d9da2628';
+import { normalizeGroups } from '../groups.js?v=2bff1284';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=daaddb9c';
-import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=82fe218b';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=38398f2d';
-import { hallStreetOf } from '../group-hall-street.js?v=ef2d73e8';
-import { enterHall, enterVerb } from './group-hall-street-feature.js?v=1faa5834';
+import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotFit, lotHeadline, lotJobIds, lotOwner, lotVerb, ownedVerb, hallStreetOpen } from '../group-hall-lot.js?v=cc8e6547';
+import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=562d58d5';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=82a7a285';
+import { hallStreetOf } from '../group-hall-street.js?v=a1473c58';
+import { enterHall, enterVerb } from './group-hall-street-feature.js?v=f6aa4e9f';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=d76a3c2c';
@@ -828,10 +829,22 @@ function syncLot(engine) {
   const owner = head ? null : lotOwnerHere(engine);
   const want = head || owner;
   if (lot && want && (lot.owner || '') === (owner?.group || '')) return head;
-  const at = lot?.at || engine.placement(LOT_PLACEMENT.key)[0] || { x: engine.player.x + 360, y: engine.player.y };
+  const at = lot?.at || engine.placement(LOT_PLACEMENT.key)[0] || besidePlayer(engine);
   clearLot(engine);
   if (want) spawnLot(engine, at, want, owner);
   return head;
+}
+
+/**
+ * Where the lot goes when the plan has no spot for it (the solo hall demo): 360 px right of the
+ * player, with its floor's free room both ways measured (floorRun) so lotFit can slide it as it
+ * slides a planned one.
+ */
+function besidePlayer(engine) {
+  const x = engine.player.x + 360;
+  const y = floorYAt(engine.platforms, x, engine.player.y);
+  const run = floorRun(engine.platforms, x, y, LOT_ART.plot.w + 400);
+  return { x, y, room: 2 * Math.max(0, Math.min(x - run.left, run.right - x)) };
 }
 
 function spawnLot(engine, at, head, owner = null) {
@@ -840,7 +853,10 @@ function spawnLot(engine, at, head, owner = null) {
   // The sign clear of the shrine, trees and the rest (lotFit): slid along its floor, or facing the other way.
   const planned = {};
   for (const key of Object.keys(LOT_SIGN_BLOCKERS)) planned[key] = engine.placement(key);
-  const fit = lotFit(at, planned);
+  // Hall stage 1: the shop's boxes clear of a pacing Street Spirit's whole walk (vendorPaceBlock).
+  const walkOpts = { hubId: streetMeta(engine.streetTsid).hubId || null, worldW: Number(engine.worldW) || Infinity };
+  const walks = (planned.vendor || []).map((v) => vendorPaceBlock(engine.platforms, v, walkOpts)).filter(Boolean);
+  const fit = lotFit(at, planned, walks);
   const side = fit.side;
   const point = { x: fit.x, y: fit.x === at.x ? at.y : floorYAt(engine.platforms, fit.x, at.y) };
   // The plot: in_background (group_hall_lot_marker.js 134), behind everyone in the line along the rope.

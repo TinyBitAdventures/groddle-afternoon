@@ -32,6 +32,7 @@ use Groddle\Minn\Characters;
 use Groddle\Minn\Economy;
 use Groddle\Minn\Groups;
 use Groddle\Minn\HallSocial;
+use Groddle\Minn\LedgerMail;
 use Groddle\Minn\Ledger;
 use Groddle\Minn\LedgerHall;
 use Groddle\Minn\ServiceCall;
@@ -346,6 +347,18 @@ try {
     $full = array_fill(0, 32, ['classTsid' => 'plum', 'count' => 100]);
     $db->execute('UPDATE ' . $db->table(HallSocial::TABLE) . ' SET cabinet = ? WHERE group_id = ?', [json_encode($full), $sun]);
     $out['cabFull'] = $cab(ADA, 'put', 'apple', 1);
+
+    // == A member leaves: their unsold stock and takings come back by mail, their boxes free ==
+    $out['stockBeforeLeave'] = $stock(BEA, 2, ['op' => $op('hb'), 'class' => 'apple', 'n' => 3]);
+    $db->execute('UPDATE ' . $db->table(HallSocial::BOXES_TABLE) . ' SET income = 40 WHERE group_id = ? AND uid = 2', [$sun]);
+    $sentBefore = count($calls());
+    $leave = static fn (int $as) => $groupsAs($as, Method::Delete, "/groddle/v1/groups/{$sun}/members", 'leave', [(string) $sun]);
+    $out['leaveBea'] = $leave(BEA);
+    $out['leaveMail'] = $db->rows('SELECT from_id, to_id, class_tsid, count, currants, status, text FROM ' . $db->table(LedgerMail::TABLE) . ' WHERE to_id = ? AND from_id = 0 ORDER BY class_tsid', [BEA]);
+    $out['leaveBox'] = $view(ADA, $sun)['body']['boxes'][1];
+    $out['leaveNotes'] = array_values(array_map(static fn (array $c): array => $c['body'], array_filter(array_slice($calls(), $sentBefore), static fn (array $c): bool => $c['call'] === 'hall_note')));
+    $out['leaveOps'] = $db->rows('SELECT actor_id, kind, n, total FROM ' . $db->table(HallSocial::OPS) . " WHERE kind = 'left'");
+    $out['leaveCy'] = $leave(CY);
 } catch (Throwable $e) {
     $out['error'] = get_class($e) . ': ' . $e->getMessage() . ' @' . $e->getFile() . ':' . $e->getLine();
 } finally {

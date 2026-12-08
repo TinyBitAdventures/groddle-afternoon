@@ -49,7 +49,7 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { OWNED_TEXT } from './group-hall-lot.js?v=daaddb9c';
+import { OWNED_TEXT } from './group-hall-lot.js?v=cc8e6547';
 
 /** Archimedes Acres's hall's template street (CC0 geometry and decos). */
 export const HALL_TEMPLATE_TSID = 'GCR10M2FUJK177P';

@@ -66,19 +66,64 @@ function signClear(x, y, side, planned) {
 }
 
 /**
+ * Where a built hall's shop boxes stand, along the rope from the sign (group-hall-social.js
+ * shopBoxXs: the first 130 px in, 80 px apart, four of them, each 60 px wide): px from the sign's
+ * centre, and how tall a box stands.
+ */
+export const LOT_SHOP_SPAN = Object.freeze({ from: 100, to: 400, h: 80 });
+/** Room left between a walk and a box or the sign (a spirit's leaves reach past its body's 106 px). */
+export const LOT_WALK_GAP = 30;
+
+/** The shop's stretch (l..r) when the lot stands at x facing `side`. */
+export function lotShopSpan(x, side) {
+  const sx = x + side * LOT_SIGN_X;
+  const a = sx + side * LOT_SHOP_SPAN.from;
+  const b = sx + side * LOT_SHOP_SPAN.to;
+  return { l: Math.min(a, b), r: Math.max(a, b) };
+}
+
+/**
+ * Are the shop's boxes and the sign clear when the lot stands at x facing `side`: of every walk in `walks` (a
+ * pacing Street Spirit's whole walk, street-ecology.js vendorPaceBlock { l, r, t, b }: the Animal
+ * Goods Vendor paced over the first box on Archimedes Acres, hall stage 1 review 2026-12-07) and,
+ * with `planned`, of the planned things drawn in front of them (LOT_SIGN_BLOCKERS)?
+ */
+function shopClear(x, y, side, walks, planned = null) {
+  // The sign, what you click, is kept out of a walk too.
+  const sx = x + side * LOT_SIGN_X;
+  const half = LOT_ART.sign.w / 2;
+  const g = LOT_WALK_GAP;
+  if (walks.some((w) => w.l - g < sx + half && w.r + g > sx - half && w.t < y && w.b > y - LOT_ART.sign.h)) return false;
+  const { l, r } = lotShopSpan(x, side);
+  if (walks.some((w) => w.l - g < r && w.r + g > l && w.t < y && w.b > y - LOT_SHOP_SPAN.h)) return false;
+  if (!planned) return true;
+  return !Object.entries(LOT_SIGN_BLOCKERS).some(([key, w]) =>
+    (planned[key] || []).some((b) => b.x + w > l && b.x - w < r && Math.abs(b.y - y) < 90));
+}
+
+/**
  * Where the lot stands and which way it faces. The lot goes in last (the placement plan's feature
  * groups follow the shared layout), so it takes the room that is left, and the plan only spaces
  * points: the sign, what you click, can land behind the shrine or a tree. So the lot slides along
  * its floor run (the plan point's `room`: that much floor is free on both sides) to the nearest x
  * where the sign is clear, as drawn (the sign at the left end) or, failing that, with the rope
- * mirrored and the sign at the right end (the sign's own art is never mirrored).
- * `planned`: { key: [{ x, y }] } from engine.placement. Returns { x, side }.
+ * mirrored and the sign at the right end (the sign's own art is never mirrored). The shop's boxes
+ * want the same room: the nearest x where they are clear of `walks` and of the planned things
+ * too, else clear of the walks, else only the sign.
+ * `planned`: { key: [{ x, y }] } from engine.placement; `walks`: vendorPaceBlock boxes. Returns { x, side }.
  */
-export function lotFit(point, planned = {}) {
+export function lotFit(point, planned = {}, walks = []) {
   const slack = Math.max(0, Math.min(400, ((Number(point.room) || 0) - LOT_ART.plot.w) / 2));
-  for (let step = 0; step <= slack; step += 10) {
-    for (const dx of step ? [step, -step] : [0]) {
-      for (const side of [1, -1]) if (signClear(point.x + dx, point.y, side, planned)) return { x: point.x + dx, side };
+  const tiers = [
+    (x, side) => shopClear(x, point.y, side, walks, planned),
+    (x, side) => shopClear(x, point.y, side, walks),
+    () => true,
+  ];
+  for (const ok of tiers) {
+    for (let step = 0; step <= slack; step += 10) {
+      for (const dx of step ? [step, -step] : [0]) {
+        for (const side of [1, -1]) if (signClear(point.x + dx, point.y, side, planned) && ok(point.x + dx, side)) return { x: point.x + dx, side };
+      }
     }
   }
   return { x: point.x, side: 1 };

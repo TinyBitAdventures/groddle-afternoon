@@ -23,10 +23,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=169d84d9';
-import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb } from '../public/js/group-hall-lot.js?v=daaddb9c';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=823387c0';
-import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=d9da2628';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=9d346753';
+import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb } from '../public/js/group-hall-lot.js?v=cc8e6547';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=e64ee09a';
+import { hallOf, normalizeGroup, normalizeGroups } from '../public/js/groups.js?v=2bff1284';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';

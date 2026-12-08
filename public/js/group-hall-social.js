@@ -31,8 +31,8 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=ef2d73e8';
-import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=daaddb9c';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=a1473c58';
+import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=cc8e6547';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
@@ -86,8 +86,12 @@ export function hallStore(decor) {
     .sort((a, b) => a.cls.localeCompare(b.cls));
 }
 
-/** The room: where the cabinet stands and where you come in (room x; its exit door is the Tower's, back to the machine room). */
-export const HALL_ROOM = Object.freeze({ exitX: 120, arriveX: 210, cabinetX: 360 });
+/**
+ * The room: where the cabinet stands (room x), where a piece goes when no one stands there
+ * (arriveX), and how far in front of the way out you come in. The way out is a house's own door on
+ * the right end wall (homes-feature hallRoomScene), back to the machine room.
+ */
+export const HALL_ROOM = Object.freeze({ arriveX: 210, cabinetX: 360, inFront: 80 });
 
 /**
  * The machine room's arched door (js/group-hall-room.js HALL_ROOM_EXIT_ID, the Meadow room's one door)
