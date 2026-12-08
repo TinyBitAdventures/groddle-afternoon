@@ -13,7 +13,7 @@
 import { ITEM_INFO_TEXT } from '../item-info.js?v=a7a5f84f';
 import { TROPHY_DECOR, badgeOfTrophy, isTrophyDecor } from '../home-trophies.js?v=956b9429';
 import { furnitureSize } from '../home-decor.js?v=f5d9986d';
-import { homesFeature } from './homes-feature.js?v=41dfe7ad';
+import { homesFeature } from './homes-feature.js?v=d6528803';
 
 export const TROPHY_INFO_ID = 'trophy-info';
 export const CLASS_TROPHY = 'home_trophy';

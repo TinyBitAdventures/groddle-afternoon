@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 import { END_SEAM, roomPieces } from '../public/js/home-wallpaper.js?v=efeff56a';
 import { WALLPAPER_MAPS } from '../public/js/home-wallpaper-art.js?v=129c514f';
-import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=8d56c689';
+import { DOCK_GAP, DOCK_W, dockedPickerSpot } from '../public/js/furniture-upgrade-picker.js?v=2a79624e';
 import { filterSwatches, swatchFilters } from '../public/js/ui/home-builder.js?v=148e2286';
 import { listTextures } from '../public/js/home-decor.js?v=f5d9986d';
 import { salePlacementKey } from '../public/js/home-street-mp.js?v=900aeb1f';
