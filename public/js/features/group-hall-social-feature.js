@@ -1277,8 +1277,11 @@ function renderBarDemo(engine, job, owner) {
 /* The feature                                                         */
 /* ------------------------------------------------------------------ */
 
-/** hallux: the machine room whose bonus was last said (cleared once you leave the hall's rooms). */
-let machineBonusSaid = '';
+/**
+ * hallux: the machine rooms whose bonus was said this session. Re-walk: said on each visit, its toast
+ * rode on into the hall room (the way through) over the Decorate window, so it is said once a session.
+ */
+const machineBonusSaid = new Set();
 
 export const groupHallSocialFeature = {
   id: GROUP_HALL_SOCIAL_FEATURE_ID,
@@ -1293,11 +1296,11 @@ export const groupHallSocialFeature = {
       closeDecorate();
     }
     // hallux: the machine room's "+5% bonus" sign in words, once a visit.
-    if (machineRoomJob(tsid) && machineBonusSaid !== tsid) {
-      machineBonusSaid = tsid;
+    if (machineRoomJob(tsid) && !machineBonusSaid.has(tsid)) {
+      machineBonusSaid.add(tsid);
       engine.pushActivity?.(HALL_TEXT.machineBonus);
-      say(engine, HALL_TEXT.machineBonus, 5200);
-    } else if (!machineRoomJob(tsid) && !hallRoomJob(tsid)) machineBonusSaid = '';
+      say(engine, HALL_TEXT.machineBonus, 3600);
+    }
     // The hall demo (js/hall-demo.js): its open house, as the server tells a new socket.
     if (demoPage(engine)) for (const o of hallDemoOpen()) openHalls.set(o.job, o);
     renderBar(engine);

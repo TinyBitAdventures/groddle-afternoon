@@ -134,6 +134,8 @@ describe('the hall\'s hints and confirms', async () => {
     assert.match(feature, /sub: `\$\{HALL_TEXT\.cabinetSub\(room\.name\)\}\. \$\{HALL_TEXT\.cabinetHow\}`/);
     assert.match(feature, /data-hall-decorate-not/);
     assert.match(HALL_TEXT.machineBonus, /Fuel Cell or an Urth Block/);
+    // Re-walk: once a session, so its toast does not ride into the hall room over the Decorate window.
+    assert.match(feature, /if \(machineRoomJob\(tsid\) && !machineBonusSaid\.has\(tsid\)\) \{\n\s*machineBonusSaid\.add\(tsid\);/);
     assert.doesNotMatch(HALL_TEXT.decorateNone, /^No furniture in your pack\. Take some out of your house's Furniture tab first\.$/);
   });
   it('the bookcase says where binding happens; the request says its reward and when it ends', () => {
@@ -204,7 +206,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=44d89e93');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=9f52ff78');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=65c04601');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };
