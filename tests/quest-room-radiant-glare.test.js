@@ -27,7 +27,7 @@ import {
   tierSurfaces,
   walkable,
 } from '../public/js/quest-rooms/radiant-glare.js?v=4ec4c854';
-import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
+import { QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const gsjs = (file) => readFileSync(join(root, '../glitch-GameServerJS/quests', file), 'utf8');

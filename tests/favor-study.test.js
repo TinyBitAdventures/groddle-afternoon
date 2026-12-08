@@ -40,7 +40,7 @@ import {
 } from '../public/js/shrines.js?v=5f45c5a1';
 import { emblemUnlockSkillFor } from '../public/js/skill-tree.js?v=94dde46d';
 import { studyGiantsLine } from '../public/js/skills-panel.js?v=4f6db789';
-import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=e171cecb';
+import { EMITTED_EVENTS, routeQuestEvent, acceptOffer, requirementRoute } from '../public/js/quest-offers.js?v=6befc614';
 import { createQuestState } from '../public/js/quests.js?v=56ede532';
 import { getQuestCatalog } from '../public/js/content-catalogs.js?v=ae71135a';
 import { normalizeShrineState } from '../public/js/shrines.js?v=5f45c5a1';

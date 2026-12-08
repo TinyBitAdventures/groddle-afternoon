@@ -33,7 +33,7 @@ import {
   room,
   watching,
 } from '../public/js/quest-rooms/being-watched.js?v=5f6fb54b';
-import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
+import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(homedir(), 'Documents/glitch-audit/glitch-GameServerJS');

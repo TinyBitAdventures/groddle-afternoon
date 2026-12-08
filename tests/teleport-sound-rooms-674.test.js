@@ -21,7 +21,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tripSound } from '../public/js/street-trip.js?v=4ec34cee';
-import { QUEST_HUB_LOST, QUEST_ROOMS, ROOM_HUBS, ROOM_STREETS, roomHub } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
+import { QUEST_HUB_LOST, QUEST_ROOMS, ROOM_HUBS, ROOM_STREETS, roomHub } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

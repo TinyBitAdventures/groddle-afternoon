@@ -28,7 +28,7 @@ import { urDate } from '../public/js/seasons.js?v=7f2fd51a';
 import { newUrMidnights, newUrMoment, urMidnightOf } from '../public/js/new-ur.js?v=aee72b91';
 import { listMailboxMessages, unreadMailCount } from '../public/js/mailbox.js?v=d04b8238';
 import { isPooped, lowEnergyNow, normalizeHellState, shouldWarnLowEnergy } from '../public/js/hell.js?v=542c0e6f';
-import { ROOM_STREETS, roomForStreet } from '../public/js/quest-rooms/catalog.js?v=656c5dae';
+import { ROOM_STREETS, roomForStreet } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
 import { ITEM_CATALOG, ensureItem, itemCatalogClasses } from '../public/js/inventory.js?v=a765eb41';
 import { appliedUpgrade } from '../public/js/street-jobs.js?v=e1a110d6';
 
