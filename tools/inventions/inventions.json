@@ -645,6 +645,25 @@
    "rows": []
   },
   {
+   "id": "route-from-sealed-street",
+   "title": "A destination set on a street no road leaves (Axis Denyde, Umbra, the colour-puzzle streets) is kept and routed once you leave",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/map-routes.js",
+     "symbol": "sealedStart"
+    },
+    {
+     "file": "public/js/street-graph.js",
+     "symbol": "roadsOut"
+    }
+   ],
+   "why": "Glitch refused: buildPath from a street with no edges found no path and said \"Path not found\" (players/player.js 2545-2547), the hub map's \"I can't tell you how to get there from here\" (InteractionMenuController.as 440). Report #1088: the #1018 refusal, meant for a sealed destination, also refused a sealed start, where you leave only by teleport. Ours keeps the destination, as from an instance (\"Return to world for directions\"), and the next street routes it.",
+   "ruling": "Austin 2026-12-08 (#1088): keep the route and start it once you leave",
+   "rows": []
+  },
+  {
    "id": "teleporter-stand-ins",
    "title": "Stand-in teleporters for lost ones (Level 3 West pit, ladder-top and buried signposts)",
    "kind": "placement",

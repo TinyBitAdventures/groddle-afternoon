@@ -1406,6 +1406,7 @@
   },
   "public/js/map-routes.js": {
     "ours: #839 (ours): a station's place with its region after it": "subway-station-regions",
+    "ours: // #1088 (ours, Austin 2026-12-08; Glitch refused here too):": "route-from-sealed-street",
     "remake-own: * PURE (#104, a remake addition: GpsUI.as showed only To and Next): the Map's": "map-route-line",
     "remake-own: * The remake's own (R24): only the subway gets there, and the gate": "subway-ride-cost",
     "remake-own: * the subway (a remake addition, subwayRides): the path holds the two surface": "subway-route-card",
