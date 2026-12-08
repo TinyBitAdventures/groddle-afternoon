@@ -49,6 +49,9 @@ export const PICTURE_TEXT = Object.freeze({
   dropHere: 'Drop the pictures to add them',
   sentWithout: 'Thanks! Your message was sent, without the pictures.',
   replyWithout: 'Reply sent, without the pictures.',
+  // R75: after a refusal on the desktop Reports window, where the pictures wait for another try.
+  waitingNew: (n) => (n === 1 ? 'Your picture is still waiting in Write to us.' : 'Your pictures are still waiting in Write to us.'),
+  waitingReply: (n) => (n === 1 ? 'Your picture is still waiting under the reply box.' : 'Your pictures are still waiting under the reply box.'),
   counter: (n, of) => `${n} of ${of}`,
   prev: 'Previous picture (Left arrow)',
   next: 'Next picture (Right arrow)',

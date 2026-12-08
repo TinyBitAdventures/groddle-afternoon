@@ -28,7 +28,7 @@
  */
 
 import { REPORT_PICTURE, base64Size } from '../reports.js?v=f9d5ae14';
-import { pictureAttempts } from '../report-pictures.js?v=df30f8ab';
+import { pictureAttempts } from '../report-pictures.js?v=e9ba1033';
 
 export const MARKS = Object.freeze({
   /** The most rings one picture takes. */

@@ -72,7 +72,7 @@ import {
   radioSeekSec,
   startEvent,
   warningText,
-} from '../birthday-party.js?v=4602ce6a';
+} from '../birthday-party.js?v=2505079e';
 
 export const BDAY_FEATURE_ID = 'birthday-party';
 const HOLD = 'birthday';

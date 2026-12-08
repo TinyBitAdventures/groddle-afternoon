@@ -33,7 +33,7 @@ import {
   startEvent,
   warningText,
   warningsFor,
-} from '../public/js/birthday-party.js?v=4602ce6a';
+} from '../public/js/birthday-party.js?v=2505079e';
 import { INTERROGATION_BOUNDS, INTERROGATION_FLOOR_Y } from '../public/js/interrogation-room.js?v=f621c3b9';
 
 const T0 = 1_800_000_000_000;
@@ -140,7 +140,7 @@ test('birthday: the room is the Interrogation room\'s shell, closed, its own tsi
   assert.equal(s.doors.length, 0);
   assert.equal(BDAY_ARRIVE.y, INTERROGATION_FLOOR_Y);
   const decos = s.layers.flatMap((l) => l.decos.map((d) => d.sprite));
-  for (const name of ['k04_table_03', 'k04_candle_01', 'k04_candlestick_01', 'apartment_hall_lightbulb', 'hanging_lightbulb', 'groddle_sign_blank_plank', 'door_asset_bureaucratic_hall_int']) assert.ok(decos.includes(name), name);
+  for (const name of ['k04_table_03', 'k04_candle_01', 'k04_candlestick_01', 'hanging_lightbulb', 'groddle_sign_blank_plank', 'door_asset_bureaucratic_hall_int']) assert.ok(decos.includes(name), name);
   const banner = s.layers.find((l) => l.name === 'middleground').decos.find((d) => d.id === 'deco_bday_banner');
   assert.equal(banner.signText, '');
   const file = JSON.parse(readFileSync(new URL(`../public/assets/streets/${BDAY_TSID}.json`, import.meta.url), 'utf8'));
@@ -156,6 +156,9 @@ test('birthday: the room is the Interrogation room\'s shell, closed, its own tsi
   // The radio stands on the table's left end, the gifts clear of it.
   assert.ok(BDAY_RADIO_SPOT.x > -245 && BDAY_RADIO_SPOT.x < BDAY_CAKE_SPOT.x - BDAY_CAKE_ART.w);
   for (const spot of giftSpots(12)) assert.ok(spot.x - BDAY_RADIO_SPOT.x > 40, `gift at ${spot.x}`);
+  // The party room's lightbulb: every deco's middle stands between the walls (its cord bulb hung past the left one).
+  for (const d of s.layers.find((l) => l.name === 'middleground').decos) assert.ok(d.x > s.barriers[0].x && d.x < s.barriers[1].x, `${d.sprite} at ${d.x}`);
+  assert.ok(!decos.includes('apartment_hall_lightbulb'), 'the long-cord bulb is gone: no spot under the camera reads');
 });
 
 test('birthday cake: one slice each, cut for everyone, never fewer than 12, shrinking in 6 stages', () => {
