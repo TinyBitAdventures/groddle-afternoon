@@ -22,11 +22,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 
 import { shownHouse } from '../public/js/home-house.js?v=45b5462b';
-import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=696c5dfa';
-import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=0a6828f8';
+import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=0eb918fc';
+import { lotHouseOf, normalizeLots } from '../public/js/quarter.js?v=599b98cc';
 import { withLooks } from '../public/js/quarter-lot-look.js?v=86265397';
 import { housePickerModel } from '../public/js/ui/house-picker.js?v=918cfad5';
-import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=404cd120';
+import { drawnHouse, quarterFeature, quarterHouseCard, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=fcfe200c';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
