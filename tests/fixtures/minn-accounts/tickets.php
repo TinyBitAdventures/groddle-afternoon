@@ -145,9 +145,9 @@ echo json_encode([
         'limits' => ['maxBytes' => ReportPicture::MAX_BYTES, 'maxW' => ReportPicture::MAX_W, 'maxH' => ReportPicture::MAX_H],
     ],
     // G791 (#216, #281): a reply's picture, where it is shown and how each message carries it;
-    // reportpics (Austin 2026-11-15): up to four a message, each at /<ticket>/<message>/<n>.
+    // reportpics (Austin 2026-11-15): several a message, each at /<ticket>/<message>/<n>; 30 since 2026-12-07 (picsfree).
     'replyPictures' => (static function () use ($good, $png, $refusal): array {
-        $rows = [['message_id' => 9, 'position' => 0, 'width' => 640, 'height' => 360], ['message_id' => 9, 'position' => 1, 'width' => 300, 'height' => 200], ['message_id' => 8, 'position' => 0, 'width' => 64, 'height' => 64], ['message_id' => 9, 'position' => 7, 'width' => 1, 'height' => 1]];
+        $rows = [['message_id' => 9, 'position' => 0, 'width' => 640, 'height' => 360], ['message_id' => 9, 'position' => 1, 'width' => 300, 'height' => 200], ['message_id' => 8, 'position' => 0, 'width' => 64, 'height' => 64], ['message_id' => 9, 'position' => 29, 'width' => 64, 'height' => 64], ['message_id' => 9, 'position' => 30, 'width' => 1, 'height' => 1]];
         $byMessage = TicketStore::picturesOut(3, $rows);
         $msgs = [
             ['id' => 8, 'author_role' => 'player', 'body' => 'Pigs float', 'created_at' => '2026-11-15 10:00:00', 'edited_at' => null],
@@ -171,18 +171,31 @@ echo json_encode([
             'adminOut' => TicketStore::messagesOut([$msgs[1]], [], $byMessage),
             'limits' => ['perWindow' => \Groddle\Minn\Tickets::PICTURES_PER_WINDOW, 'perDay' => \Groddle\Minn\Tickets::PICTURES_PER_DAY, 'perMessage' => ReportPicture::MAX_PER_MESSAGE],
             'fit' => [
-                'room' => \Groddle\Minn\Tickets::picturesFit(4, 16, 0),
-                'windowFull' => \Groddle\Minn\Tickets::picturesFit(4, 17, 17),
-                'dayFull' => \Groddle\Minn\Tickets::picturesFit(1, 0, 60),
-                'dayEdge' => \Groddle\Minn\Tickets::picturesFit(3, 0, 57),
+                'room' => \Groddle\Minn\Tickets::picturesFit(30, 30, 30),
+                // 30 full-size pictures (9 MB), with 30 more already sent in the ten minutes.
+                'thirtyFull' => \Groddle\Minn\Tickets::picturesFit(30, 30, 30, 30 * ReportPicture::MAX_BYTES, 30 * ReportPicture::MAX_BYTES, 30 * ReportPicture::MAX_BYTES),
+                'windowFull' => \Groddle\Minn\Tickets::picturesFit(30, 31, 31),
+                'dayFull' => \Groddle\Minn\Tickets::picturesFit(1, 0, 200),
+                'dayEdge' => \Groddle\Minn\Tickets::picturesFit(3, 0, 197),
+                'bytesWindowFull' => \Groddle\Minn\Tickets::picturesFit(1, 0, 0, ReportPicture::MAX_BYTES, \Groddle\Minn\Tickets::PICTURE_BYTES_PER_WINDOW - 100, 0),
+                'bytesDayFull' => \Groddle\Minn\Tickets::picturesFit(1, 0, 0, ReportPicture::MAX_BYTES, 0, \Groddle\Minn\Tickets::PICTURE_BYTES_PER_DAY - 100),
             ],
+            // More pictures for a message: only within APPEND_SECONDS of it (the table's UTC stamp).
+            'adding' => [
+                'fresh' => \Groddle\Minn\Tickets::stillAdding(TicketStore::stamp(1_800_000_000 - 30), 1_800_000_000),
+                'edge' => \Groddle\Minn\Tickets::stillAdding(TicketStore::stamp(1_800_000_000 - ReportPicture::APPEND_SECONDS), 1_800_000_000),
+                'late' => \Groddle\Minn\Tickets::stillAdding(TicketStore::stamp(1_800_000_000 - ReportPicture::APPEND_SECONDS - 1), 1_800_000_000),
+                'empty' => \Groddle\Minn\Tickets::stillAdding('', 1_800_000_000),
+            ],
+            // One request at most PER_REQUEST full-size pictures as base64, under the live PHP's 8 MB (PlayerMaps keeps 7 MB).
+            'send' => ['perMessage' => ReportPicture::MAX_PER_MESSAGE, 'perRequest' => ReportPicture::PER_REQUEST, 'perRequestBody' => ReportPicture::PER_REQUEST * (intdiv(ReportPicture::MAX_BYTES * 4, 3) + 8) + 40_000 < \Groddle\Minn\PlayerMaps::MAX_ART_BODY],
             'body' => [
                 'none' => $many([]),
                 'one' => $many(['picture' => $b64]),
                 'list' => $many(['pictures' => [$b64, 'data:image/jpeg;base64,' . $b64, '']]),
                 'listWins' => $many(['pictures' => [$b64, $b64], 'picture' => $b64]),
-                'four' => $many(['pictures' => array_fill(0, 4, $b64)]),
-                'five' => $many(['pictures' => array_fill(0, 5, $b64)]),
+                'sixteen' => $many(['pictures' => array_fill(0, 16, $b64)]),
+                'seventeen' => $many(['pictures' => array_fill(0, 17, $b64)]),
                 'notList' => $many(['pictures' => ['a' => $b64]]),
                 'oneBad' => $many(['pictures' => [$b64, base64_encode($png)]]),
             ],

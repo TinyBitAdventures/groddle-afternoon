@@ -23,7 +23,7 @@
  * G791 (#216, #281): a reply takes a photo too (Add a photo under the reply box, the same
  * picker and size as a new report's), and each message shows the picture it carries.
  *
- * Several pictures (Austin 2026-11-15): a new report and a reply take up to four from the photo
+ * Several pictures (Austin 2026-11-15): a new report and a reply take up to 30 (2026-12-07) from the photo
  * picker (several at once, any picture the phone's browser opens, each made into the report's
  * JPEG by js/report-pictures.js), shown as thumbnails with an x each; a thumbnail, and each picture
  * in a thread, opens the pictures over the page (js/ui/picture-lightbox.js: swipe or the arrows
@@ -38,9 +38,9 @@
 import { createMinnAccountCore } from '../minn-account-core.js?v=a0910610';
 import { mountAccountForms, resetLinkFrom, verifyLinkFrom } from '../account-forms.js?v=683e1475';
 import { gateFor, quietSession, suspendedNow } from '../online-session.js?v=6f1348c8';
-import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=f9d5ae14';
-import { PICTURE_TEXT, REPORT_PICTURES, convertPicture, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=e9ba1033';
-import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=4d778df9';
+import { REPORT_MAX, REPORT_TEXT, STATUS_WORDS, canEditFirst, createReportsApi, messagePictures, numberedLine, pictureRefused, pictureSrc, refusalWords, reportFromHash, reportNumber, unreadCount, whenWords } from '../reports.js?v=b405ffe7';
+import { PICTURE_TEXT, REPORT_PICTURES, convertPicture, refusalWords as pictureRefusal, roomFor, takeForRoom } from '../report-pictures.js?v=e550d6e6';
+import { DEVICE_KEY, PHONE_TEXT as T, PLAY_ONCE_HASH, PLAY_ONCE_KEY, PLAYING_KEY, POLL_MS, createPresenceApi, friendsView, fullGameHref, itemNamesFrom, itemWords, mailRows, mailboxFromSave, mergePlayerMail, phoneContext, phoneDevice, takenMailIds, unreadLetters } from './companion-data.js?v=9e557d33';
 
 const doc = globalThis.document;
 // #653: the iOS Home Screen app (navigator.standalone is iOS only) clears the status bar's fade (phone.css --safe-t).
@@ -465,7 +465,7 @@ function drawThread(answer, status = '') {
       edit.addEventListener('click', () => editFirst(t, m, li, body, edit));
       head.append(edit);
     }
-    // The report's own picture under the report, then each message's own (G791; up to four), as
+    // The report's own picture under the report, then each message's own (G791; up to 30), as
     // thumbnails that open the message's pictures over the page.
     const own = messagePictures(m).map((p) => ({ src: pictureSrc(p), width: Number(p.width) || 0, height: Number(p.height) || 0, alt: i === 0 ? REPORT_TEXT.reportPictureAlt : REPORT_TEXT.replyPictureAlt }));
     if (i === 0 && pic) own.unshift({ src: pic, width: Number(answer.picture.width) || 0, height: Number(answer.picture.height) || 0, alt: REPORT_TEXT.pictureAlt });
@@ -515,7 +515,8 @@ function drawThread(answer, status = '') {
       let answer;
       let words = REPORT_TEXT.replySent;
       try {
-        answer = await reports.reply(t.id, text, url);
+        answer = await reports.reply(t.id, text, url, null, { onPictures: going(msg) });
+        words = partWords(answer, urls.length) || words;
       } catch (err) {
         // A refused picture never costs the words.
         if (!url || !pictureRefused(err)) throw err;
@@ -597,10 +598,10 @@ function linkMessages(list, bodies) {
 }
 /** The pictures over the page (js/ui/picture-lightbox.js, plain DOM), loaded at the first tap on a picture. */
 let lightboxModule = null;
-const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=150fefad').catch((err) => { lightboxModule = null; throw err; }));
+const loadLightbox = () => (lightboxModule ||= import('../ui/picture-lightbox.js?v=45cab02e').catch((err) => { lightboxModule = null; throw err; }));
 /** G808: the rings module, loaded with the lightbox at the first tap on a photo about to go. */
 let marksModule = null;
-const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=9eccc7d9').catch((err) => { marksModule = null; throw err; }));
+const loadMarks = () => (marksModule ||= import('../ui/picture-marks.js?v=a045e157').catch((err) => { marksModule = null; throw err; }));
 
 /**
  * A picture link that opens `gallery` (each { src, width, height, alt }) at `index` over the page on
@@ -619,7 +620,7 @@ function pictureOpener(a, gallery, index, prepare = null) {
 }
 
 /**
- * A photo picker (Add photos, several at once, up to four; thumbnails each with an x, each opening
+ * A photo picker (Add photos, several at once, up to REPORT_PICTURES.max; thumbnails each with an x, each opening
  * the photos over the page): what a new report and a reply take. Each photo is read into the
  * report's JPEG (js/report-pictures.js convertPicture: any picture the browser opens, never the
  * file's own bytes); one that cannot be read is named in the line under the form.
@@ -696,6 +697,13 @@ function photoPicker(id, msg) {
   };
 }
 
+/** 2026-12-07: the words when a long send went with only some of its pictures, else ''. */
+const going = (msg) => (n, of) => { msg.textContent = PICTURE_TEXT.sending(n, of); };
+function partWords(a, of) {
+  const left = a?.picturesLeft?.length || 0;
+  return left ? `${PICTURE_TEXT.someLeft(of - left, of)} ${a.pictureError?.data?.message || ''}`.trim() : '';
+}
+
 function newReport() {
   const panel = panels.reports;
   panel.dataset.view = 'new';
@@ -723,7 +731,8 @@ function newReport() {
     let sent;
     let words = REPORT_TEXT.sent;
     try {
-      sent = await reports.create(text, context, photo);
+      sent = await reports.create(text, context, photo, { onPictures: going(msg) });
+      words = partWords(sent, urls.length) || words;
     } catch (err) {
       if (photo && pictureRefused(err)) {
         try {

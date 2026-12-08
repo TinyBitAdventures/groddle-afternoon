@@ -18,7 +18,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import vm from 'node:vm';
 import { sitePath, skipWithoutSite } from '../tools/repos.mjs';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d71db200';
-import { REPORT_PICTURE } from '../public/js/reports.js?v=f9d5ae14';
+import { REPORT_PICTURE } from '../public/js/reports.js?v=b405ffe7';
 import {
   DEVICE_KEY,
   PHONE_TEXT,
@@ -41,7 +41,7 @@ import {
   takenMailIds,
   unreadLetters,
   whereWords,
-} from '../public/js/phone/companion-data.js?v=4d778df9';
+} from '../public/js/phone/companion-data.js?v=9e557d33';
 import { PHP } from './php.js';
 
 const pub = join(import.meta.dirname, '..', 'public');
@@ -282,10 +282,13 @@ describe('play/phone/ (the companion page)', () => {
   // 287 KB from 283 (2026-12-07, R70, econ1206): js/mailbox.js refuses in a letter the classes the remake never
   // hands out or has retired (two class lists, about 4.6 KB), and js/reports.js keeps a message's device line (about
   // 0.2 KB); the page stood 3.8 KB over 283.
-  it('stays small: everything it loads before a panel opens is under 287 KB', () => {
+  // 291 KB from 287 (2026-12-07, picsfree): up to 30 pictures a message, a long list sent in several requests
+  // (js/reports.js sendRest and pictureBatches, the companion's progress line) and the scrolling thumbnail grid in
+  // phone.css (about 3.3 KB; the page stood 0.1 KB under 287).
+  it('stays small: everything it loads before a panel opens is under 291 KB', () => {
     const files = ['play/phone/index.html', 'play/phone/phone.css', 'site/theme.js', 'site/site-nav.css', 'favicon.svg', ...eager];
     const bytes = files.reduce((n, f) => n + statSync(join(pub, f)).size, 0);
-    assert.ok(bytes < 287 * 1024, `${bytes} bytes`);
+    assert.ok(bytes < 291 * 1024, `${bytes} bytes`);
   });
 
   it('signs in with the game\'s own forms and the /play/online/ gate\'s session check', () => {

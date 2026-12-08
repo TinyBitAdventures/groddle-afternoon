@@ -16,7 +16,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { SITE_DIR, sitePath, skipWithoutSite } from '../tools/repos.mjs';
-import { createReportsApi } from '../public/js/reports.js?v=f9d5ae14';
+import { createReportsApi } from '../public/js/reports.js?v=b405ffe7';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -42,7 +42,8 @@ describe('the game sends its context with each reply', () => {
   it('the Reports sheet sends context() with the reply, and again when it resends without the pictures', () => {
     const sheet = read('public/js/ui/reports-sheet.js');
     assert.match(sheet, /try \{ ctx = context\(\); \} catch \{ ctx = null; \}/);
-    assert.match(sheet, /api\.reply\(ticket\.id, message\.slice\(0, REPORT_MAX\), pic, ctx\)/);
+    // 2026-12-07 (picsfree): the progress line while a long list goes in several requests rides along.
+    assert.match(sheet, /api\.reply\(ticket\.id, message\.slice\(0, REPORT_MAX\), pic, ctx, \{ onPictures: /);
     assert.match(sheet, /api\.reply\(ticket\.id, message\.slice\(0, REPORT_MAX\), null, ctx\)/);
   });
 });

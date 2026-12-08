@@ -71,7 +71,7 @@
  * was with the picture. The bar is never in the picture (REPORT_LEAVE_OUT).
  * The client had no such key (GameHeaderUI.as 47-69, a button); Shift+R was free.
  *
- * Several pictures, any kind (Austin 2026-11-15): a message carries up to four, the game's own
+ * Several pictures, any kind (Austin 2026-11-15): a message carries up to 30 (four until 2026-12-07), the game's own
  * picture among them; the rest are added by Take a picture or Shift+R (one each), the file picker,
  * a drop or a paste (js/report-pictures.js reads each into the same JPEG; js/ui/reports-sheet.js
  * shows them as thumbnails). A picture taken with four already waiting is not kept; the toast says so.
@@ -82,9 +82,9 @@
  * window.groddleBugReport.open('list'|'new'), .openTicket(id), .refresh() in multiplayer.
  */
 
-import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=f9d5ae14';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=01386edf';
-import { PICTURE_TEXT } from '../report-pictures.js?v=e9ba1033';
+import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=b405ffe7';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=6fd4cf9b';
+import { PICTURE_TEXT } from '../report-pictures.js?v=e550d6e6';
 import { canvasTransparent } from '../render-probe.js?v=ac2e88d2';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
 import { imageFailureLine } from '../textures.js?v=ea404052';
@@ -1090,7 +1090,8 @@ const STYLE = `
 [data-ui="modern"] #bug-report-panel .reports-status.is-error { color: var(--text-danger); white-space: normal; }
 /* Several pictures a message (Austin 2026-11-15): a row of thumbnails under the box, each opening the
    pictures over the game, each with its x; the window lit while pictures are dragged over it. */
-#bug-report-panel .reports-tray { list-style: none; margin: 0; padding: var(--space-1) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+/* 2026-12-07: up to 30 a message, so the tray is a grid that scrolls past about two rows; its padding keeps each x inside it. */
+#bug-report-panel .reports-tray { list-style: none; margin: 0; padding: var(--space-2) var(--space-2) var(--space-1) 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, max-content)); align-items: center; gap: var(--space-3); max-height: 216px; overflow-y: auto; overscroll-behavior: contain; }
 #bug-report-panel .reports-tray[hidden], #bug-report-panel .reports-thumb[hidden] { display: none; }
 #bug-report-panel .reports-thumb { position: relative; flex: none; display: block; }
 #bug-report-panel .reports-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
@@ -1210,6 +1211,7 @@ const STYLE = `
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-picture-thumb img { width: auto; max-width: 100%; max-height: 96px; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray .reports-picture-thumb { max-width: none; }
 :root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray .reports-picture-thumb img { max-width: 88px; max-height: 60px; }
+:root.touch-phone[data-ui="modern"] #bug-report-panel .reports-tray { grid-template-columns: repeat(auto-fill, minmax(88px, max-content)); max-height: 160px; }
 `;
 
 function el(tag, attrs = {}, text = '') {
