@@ -10,16 +10,17 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, FUEL, crestSvg, crestSymbolUrl, hallExtrasFromPage, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, mayWithdraw,
   normalizeCrest, parseAmount, cleanWhy, setHallExtras, splitByWeight,
-} from '../public/js/hall-extras.js?v=39c77fd1';
-import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=3dd06a5e';
-import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=99e33b14';
-import { FEATURES } from '../public/js/features/index.js?v=ca96bced';
+} from '../public/js/hall-extras.js?v=a6bf252b';
+import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=2cbf8d75';
+import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=a9b871b9';
+import { FEATURES } from '../public/js/features/index.js?v=3595b707';
 import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=12021496';
 import { RECIPE_CATALOG } from '../public/js/making.js?v=23152d32';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=7c4f1f53';
+import { sinceText } from '../public/js/features/hall-extras-feature.js?v=b2182fe8';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=4dc0cb56';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -197,5 +198,14 @@ describe('hallident: the demo stand-in', () => {
     await assert.rejects(site.crest(1, { shape: 'banner', symbol: 'heart', field: 'teal', charge: 'cream' }));
     assert.equal(hallDemo().extras, 'crest');
     setHallDemo(null);
+  });
+});
+
+describe('the ID card says since when you are a member', () => {
+  it('reads the site\'s ISO join time (SaveShape::time), and ms', () => {
+    assert.equal(sinceText('2026-12-08T10:00:00Z'), 'December 8, 2026');
+    assert.equal(sinceText(Date.UTC(2026, 11, 8, 10)), 'December 8, 2026');
+    assert.equal(sinceText(null), '');
+    assert.equal(sinceText('not a time'), '');
   });
 });

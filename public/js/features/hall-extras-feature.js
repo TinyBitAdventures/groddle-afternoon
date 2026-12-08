@@ -18,9 +18,9 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=39c77fd1';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=3dd06a5e';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=99e33b14';
+} from '../hall-extras.js?v=a6bf252b';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=a9b871b9';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
@@ -29,8 +29,8 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=6ad1ff10';
-import { hallSocialJob } from '../group-hall-social.js?v=7c4f1f53';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=c0ef3e92';
+import { hallSocialJob } from '../group-hall-social.js?v=4dc0cb56';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=2024462f';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
@@ -295,7 +295,11 @@ function crestNode(crest, size, title = '') {
 
 const labelOf = (cls) => (cls === FUEL ? T.fuel : ITEM_CATALOG[cls]?.label || String(cls || '').replace(/_/g, ' '));
 const plural = (cls, n) => (n === 1 ? labelOf(cls) : ITEM_CATALOG[cls]?.namePlural || `${labelOf(cls)}s`);
-const sinceText = (ms) => (Number(ms) > 0 ? new Date(Number(ms)).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '');
+/** The card's "Member since" date: the site sends when the member joined as an ISO time (SaveShape::time), ms also read. */
+export const sinceText = (at) => {
+  const ms = typeof at === 'number' ? at : Date.parse(String(at || ''));
+  return Number.isFinite(ms) && ms > 0 ? new Date(ms).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }) : '';
+};
 
 /* ------------------------------------------------------------------ */
 /* The group's window: bank, hopper, crest, ID card                    */
