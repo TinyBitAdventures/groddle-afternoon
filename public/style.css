@@ -1116,6 +1116,12 @@
 
 * { box-sizing: border-box; }
 
+/* #1075: hidden means gone. An element hidden with the attribute stays hidden whatever display a
+   class or its own style attribute gives it (Esquibeth's narration kept an inline display:flex, so its
+   invisible layer took every click until a reload). A rule that must show a hidden element on purpose
+   says so with a more specific !important (.screen-transition.is-visible[hidden]). */
+[hidden] { display: none !important; }
+
 /* #491: an icon drawn in a fixed box (an <img> with width and height, as the Make rows, the test tube,
    the favor list and the study chip write them) keeps its art's shape inside that box: a Bean or a
    spice was stretched to 22 x 22. :where() keeps it below any rule that sets its own object-fit. */

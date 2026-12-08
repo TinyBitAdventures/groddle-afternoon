@@ -1783,6 +1783,8 @@
     "no-source: booth; their short exchange (marked below, no source": "ours-quest-room-being-watched"
   },
   "public/js/quest-rooms/esquibeth.js": {
+    "glitch-had-none: (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on": "esquibeth-sound-button",
+    "ours: * only the words; ours adds \"Turn sound on\" while sound is off, above": "esquibeth-sound-button",
     "remake-own: * the narration is the remake's own (G310): only the beats (when a": "ours-quest-room-esquibeth"
   },
   "public/js/quest-rooms/falling-room.js": {

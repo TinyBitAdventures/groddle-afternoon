@@ -785,6 +785,18 @@ function buildHollow(ctx) {
 let overlayEl = null;
 let lineEl = null;
 let lineTimer = 0;
+let soundEl = null;
+
+/**
+ * #1075: the narration layer covers the whole view (z 86) and takes clicks, so hiding it must take it
+ * away whatever its style says: its display goes with the hidden attribute (an inline display:flex
+ * beat [hidden], and the invisible layer ate every click, menus, chat, Leave, until a reload).
+ */
+function showVog(on) {
+  if (!overlayEl) return;
+  overlayEl.hidden = !on;
+  overlayEl.style.display = on ? 'flex' : 'none';
+}
 
 function hudHost() {
   return document.getElementById('rook-woods-hud')?.parentElement || document.getElementById('game-root') || document.body;
@@ -798,13 +810,13 @@ export function narrate(ctx, text, { width = 800 } = {}) {
     overlayEl = document.createElement('div');
     overlayEl.className = 'esq-vog';
     overlayEl.setAttribute('role', 'dialog');
-    overlayEl.style.cssText = 'position:absolute;inset:0;z-index:86;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-align:center;padding:0 16px;background:radial-gradient(ellipse at center,rgba(20,14,30,.55),rgba(20,14,30,.25) 70%);transition:opacity .45s;opacity:0';
+    overlayEl.style.cssText = 'position:absolute;inset:0;z-index:86;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer;text-align:center;padding:0 16px;background:radial-gradient(ellipse at center,rgba(20,14,30,.55),rgba(20,14,30,.25) 70%);transition:opacity .45s;opacity:0';
     hudHost().appendChild(overlayEl);
   }
   overlayEl.innerHTML = `<p style="margin:0;max-width:${Math.min(width, 800)}px;font:900 clamp(1.2rem,3.2vw,1.85rem)/1.2 Nunito,'Trebuchet MS',sans-serif;color:#fff;text-shadow:0 2px 0 #2a2230,0 0 16px rgba(0,0,0,.55);white-space:pre-line"></p>
     <span style="font:800 .8rem Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000">&#9656; Click anywhere&hellip;</span>`;
   overlayEl.querySelector('p').textContent = text;
-  overlayEl.hidden = false;
+  showVog(true);
   const token = (overlayEl.token = (overlayEl.token || 0) + 1);
   requestAnimationFrame(() => { if (overlayEl && overlayEl.token === token && !overlayEl.closing) overlayEl.style.opacity = '1'; });
   overlayEl.closing = false;
@@ -817,7 +829,7 @@ export function narrate(ctx, text, { width = 800 } = {}) {
       window.removeEventListener('keydown', onKey, true);
       overlayEl.closing = true;
       overlayEl.style.opacity = '0';
-      setTimeout(() => { if (overlayEl && overlayEl.token === token) overlayEl.hidden = true; }, 450);
+      setTimeout(() => { if (overlayEl && overlayEl.token === token) showVog(false); }, 450);
       ctx.setData('esqVog', '');
       ctx.data.vogNext = null;
       resolve();
@@ -857,8 +869,68 @@ function bottomLine(ctx, text, ms = 3200, log = true) {
 
 function clearScreenText() {
   clearTimeout(lineTimer);
-  if (overlayEl) overlayEl.hidden = true;
+  showVog(false);
   if (lineEl) lineEl.hidden = true;
+  hideSoundBanner();
+}
+
+/**
+ * Sound is off for the quest: Mute is on, or Effects is at 0 (the Sound popover's own controls,
+ * play/index.html #mute-btn and the Effects name, js/ui/topbar.js installSound).
+ */
+export function soundIsOff(doc = globalThis.document) {
+  const mute = doc?.getElementById?.('mute-btn');
+  const effects = doc?.querySelector?.('[data-sound-toggle="effects"]');
+  return mute?.getAttribute('aria-pressed') === 'true' || effects?.getAttribute('aria-pressed') === 'true';
+}
+
+/** Turns sound back on through those same controls (their handlers save the setting and wake the audio). */
+export function turnSoundOn(doc = globalThis.document) {
+  const mute = doc?.getElementById?.('mute-btn');
+  if (mute?.getAttribute('aria-pressed') === 'true') mute.click();
+  const effects = doc?.querySelector?.('[data-sound-toggle="effects"]');
+  if (effects?.getAttribute('aria-pressed') === 'true') effects.click();
+  return !soundIsOff(doc);
+}
+
+/**
+ * The quest's sound warning (turn_up_sound_overlay, LINES.soundBanner). Glitch had no button on it,
+ * only the words; ours adds "Turn sound on" while sound is off, above the narration (z 87, so the
+ * intro's click-anywhere layer does not cover it). It stays until pressed or the intro ends.
+ * With sound on it is the plain bottom line, as before.
+ */
+function soundBanner(ctx) {
+  ctx.setData('esqSoundButton', '');
+  if (typeof document === 'undefined' || !soundIsOff(document)) {
+    bottomLine(ctx, LINES.soundBanner, 4200, false);
+    return;
+  }
+  if (!soundEl) {
+    soundEl = document.createElement('div');
+    soundEl.className = 'esq-sound';
+    soundEl.setAttribute('role', 'status');
+    soundEl.style.cssText = 'position:absolute;left:50%;bottom:120px;transform:translateX(-50%);z-index:87;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:8px;width:min(560px,calc(100% - 32px));text-align:center';
+    hudHost().appendChild(soundEl);
+  }
+  soundEl.innerHTML = '<p style="margin:0;font:800 .95rem Nunito,sans-serif;color:#fff;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6)"></p>'
+    + '<button type="button" data-esq-sound-on style="pointer-events:auto;padding:5px 16px;font:800 .85rem Nunito,sans-serif;color:#24303a;'
+    + 'border:0;border-radius:999px;background:rgba(255,255,255,.92);box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer">Turn sound on</button>';
+  soundEl.querySelector('p').textContent = LINES.soundBanner;
+  soundEl.querySelector('button').addEventListener('click', (e) => {
+    e.stopPropagation();
+    turnSoundOn(document);
+    ctx.setData('esqSoundButton', 'pressed');
+    hideSoundBanner();
+  }, { once: true });
+  soundEl.hidden = false;
+  soundEl.style.display = 'flex';
+  ctx.setData('esqSoundButton', 'shown');
+}
+
+function hideSoundBanner() {
+  if (!soundEl) return;
+  soundEl.hidden = true;
+  soundEl.style.display = 'none';
 }
 
 /* ------------------------------------------------------------------ */
@@ -1831,13 +1903,14 @@ async function intro(ctx) {
   d.introDone = true;
   d.introRunning = true;
   try {
-    bottomLine(ctx, LINES.soundBanner, 4200, false);
+    soundBanner(ctx);
     ctx.activity(LINES.soundLog);
     await ctx.wait(ctx.fx() ? 2600 : 300);
     for (const line of LINES.intro) {
       if (ctx.stage !== 'waterfall_01') return;
       await narrate(ctx, line);
     }
+    hideSoundBanner();
     // Esquibeth_AppearWalk_Overlay: she appears beside you and walks on ahead.
     const p = ctx.player;
     const spr = makeGhost(ctx, (p?.x || 2900) - 110, p?.y || 640);
@@ -1855,5 +1928,6 @@ async function intro(ctx) {
     await ghostVanish(ctx, spr);
   } finally {
     d.introRunning = false;
+    hideSoundBanner();
   }
 }
