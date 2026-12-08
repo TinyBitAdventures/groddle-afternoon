@@ -167,7 +167,7 @@ import { profilesFeature } from './profiles-feature.js?v=75a9d8b5'; FEATURES.pus
 import { neighboursMpFeature } from './neighbours-mp-feature.js?v=68ed2254'; FEATURES.push(neighboursMpFeature);
 import { questsMpFeature } from './quests-mp-feature.js?v=c3eb1dcb'; FEATURES.push(questsMpFeature);
 import { peatQuestMpFeature } from './peat-quest-mp-feature.js?v=7089d011'; FEATURES.push(peatQuestMpFeature);
-import { groupsFeature } from './groups-feature.js?v=ea3323e8'; FEATURES.push(groupsFeature);
+import { groupsFeature } from './groups-feature.js?v=92fecd3b'; FEATURES.push(groupsFeature);
 import { giftsFeature } from './gifts-feature.js?v=d4c66e65'; FEATURES.push(giftsFeature);
 import { auctionsFeature } from './auctions-feature.js?v=3b869694'; FEATURES.push(auctionsFeature);
 import { playerMailFeature } from './player-mail-feature.js?v=0ad0fd25'; FEATURES.push(playerMailFeature);
@@ -231,7 +231,9 @@ import { hallGatedFeature } from '../group-hall-lot.js?v=f1e14b79';
 // Lane hallsocial1203: a group hall's room to decorate together, its cabinet, its members' shop, the open house and Go to my hall (ours).
 import { groupHallSocialFeature } from './group-hall-social-feature.js?v=ac518441'; FEATURES.push(hallGatedFeature(groupHallSocialFeature));
 // Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's Bookcase and charter wall.
-import { hallBooksFeature } from './hall-books-feature.js?v=9715b884'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+import { hallBooksFeature } from './hall-books-feature.js?v=7c18de01'; FEATURES.push(hallGatedFeature(hallBooksFeature));
+// Lane hallgoals (ours): a group hall's weekly Giant's Request board and its mystery seed (off unless the goals are on too).
+import { hallGoalsFeature } from './hall-goals-feature.js?v=ee488cb0'; FEATURES.push(hallGatedFeature(hallGoalsFeature));
 // Community maps (phase A): a player's own map plays sealed (its own streets only), no quests, no Rook.
 import { communityMapFeature } from './community-map-feature.js?v=6713dc8a'; FEATURES.push(communityMapFeature);
 // G683: the Moving Box (ready: nothing packs one yet), shown and unpacked in your house.

@@ -633,6 +633,14 @@
     "ours: and charter wall (lane hallbooks1203, idea I270; ours,": "hall-books",
     "stand-in: An account-shaped stand-in kept in this page (QA only; tests pass their own": "hall-books"
   },
+  "public/js/features/hall-goals-feature.js": {
+    "invented: stage 2B (lane hallgoals, 2026-12-08; ours, inventions hall-giants-request": "hall-giants-request",
+    "made-up: * QA (solo, the hall demo, a made-up server in this": "hall-giants-request",
+    "made-up: QA: a made-up server in this page (the hall": "hall-giants-request",
+    "made-up: demo = null; // QA: the made-up": "hall-giants-request",
+    "ours: goals, stage 2B (lane hallgoals, 2026-12-08; ours, inventions hall-giants-request": "hall-giants-request",
+    "stand-in: A realtime client stand-in for the hall demo: the goals of its group, as": "hall-giants-request"
+  },
   "public/js/features/hell-feature.js": {
     "invented: // invented \"Naraka\" / \"Energy\" kickers and a title": "invented-prompt-kickers"
   },
@@ -721,6 +729,7 @@
     "ours: Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka": "naraka-ledge-drinks",
     "ours: G1245 (#661, ours): the Vine Radio on a home street, its Choose": "ours-vine-radio",
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
+    "ours: Lane hallgoals (ours): a group hall's weekly Giant's Request board": "hall-giants-request",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
@@ -1154,6 +1163,12 @@
   "public/js/hall-demo.js": {
     "stand-in: * online code against the stand-ins (hallLive, hallClient, hallSite). Nothing here": "group-hall-solo-demo",
     "stand-in: A realtime client stand-in: always online, answering the hall's own frames.": "group-hall-solo-demo"
+  },
+  "public/js/hall-goals.js": {
+    "invented: * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The": "hall-giants-request",
+    "ours: * The pool (ours): 19 requests, one or two per Giant, in that": "hall-giants-request",
+    "ours: * the floor; the feature finds the walk line). Ours: the board beside the charter wall, the seed": "hall-giants-request",
+    "ours: things a group does together at its hall. Ours, all of it: Glitch's groups had no": "hall-giants-request"
   },
   "public/js/halls-mp.js": {
     "ours: * players meet there. Ours: a line when every bureaucrat is busy (the": "ours-halls",

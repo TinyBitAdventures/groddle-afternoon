@@ -1212,6 +1212,9 @@ function createSession(engine, client) {
       }
       box.append(chips);
       if (g.hall) box.append(el('p', { 'data-group-hall': g.hall.job }, hallStreetOpen(g.hall.job) ? OWNED_TEXT.detailsOpen(g.hall.street) : OWNED_TEXT.details(g.hall.street)));
+      // Lane hallgoals: this week's Giant's Request and the mystery seed (features/hall-goals-feature.js).
+      const goals = g.hall ? engine.query?.('groupHallExtras', { group: g }, engine) : null;
+      if (Array.isArray(goals)) box.append(...goals);
     }
     if (inviting === g.id) {
       const picks = el('div', { class: 'grp-picks' });

@@ -171,6 +171,8 @@ export function charterRows(data = {}) {
     upgrades: (Array.isArray(data.upgrades) ? data.upgrades : []).filter((u) => u?.label).map((u) => HALL_BOOKS_TEXT.upgrade(String(u.label), charterDate(u.at))),
     members,
     admin: data.admin === true,
+    // Lane hallgoals: the Giant's Requests fulfilled (the site's HallGoals; '' while they are off).
+    requests: Number.isFinite(Number(data.requests)) && data.requests !== null && data.requests !== undefined ? `Giant's Requests fulfilled: ${Math.max(0, Math.floor(Number(data.requests)))}` : '',
   };
 }
 
