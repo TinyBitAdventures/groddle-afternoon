@@ -764,7 +764,7 @@
 {"s":"items","id":"play_cube","n":"Play Cube","st":"source","ic":"assets/sprites/icons/play_cube.webp","h":"encyclopedia/items/play_cube/"},
 {"s":"items","id":"plop","n":"Piggy Plop","st":"source","ic":"assets/sprites/icons/plop.webp","h":"encyclopedia/items/plop/"},
 {"s":"items","id":"plum","n":"Plum","st":"source","ic":"assets/sprites/icons/plum.webp","h":"encyclopedia/items/plum/"},
-{"s":"items","id":"portal","n":"Hyperspacetime Portal Door","st":"source","ic":"assets/sprites/icons/portal.webp","h":"encyclopedia/items/portal/"},
+{"s":"items","id":"portal","n":"Hyperspacetime Portal Door","st":"unbuilt_original","ic":"assets/sprites/icons/portal.webp","h":"encyclopedia/items/portal/"},
 {"s":"items","id":"potato","n":"Potato","st":"source","ic":"assets/sprites/icons/potato.webp","h":"encyclopedia/items/potato/"},
 {"s":"items","id":"potato_patty","n":"Potato Patty","st":"source","ic":"assets/sprites/icons/potato_patty.webp","h":"encyclopedia/items/potato_patty/"},
 {"s":"items","id":"potcorn","n":"Potcorn","st":"source","ic":"assets/sprites/icons/potcorn.webp","h":"encyclopedia/items/potcorn/"},
