@@ -2936,7 +2936,7 @@
       "encyclopedia/items/data.json": "4ef8f74d",
       "encyclopedia/items/facts.json": "ac25ed42",
       "encyclopedia/search.json": "d4ed9d1e",
-      "group-halls/data.json": "e8770f0a",
+      "group-halls/data.json": "d914c84d",
       "group-halls/img/art/group_hall_clubhouse_placeholder_bea1.webp": "f610c70d",
       "group-halls/img/art/group_hall_mansion_placeholder_bea1.webp": "0ca08fc6",
       "group-halls/img/art/group_hall_shack_placeholder_bea1.webp": "ed464b75",
