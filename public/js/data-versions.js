@@ -2247,7 +2247,7 @@
       "landing/phone-street.webp": "6291b652",
       "play/whats-new-all.json": "d045c5d7",
       "play/whats-new.json": "539c5e24",
-      "restoration/gaps.json": "d0b851a0",
+      "restoration/gaps.json": "8cac5445",
       "restoration/made.json": "0e6de8df",
     },
   };

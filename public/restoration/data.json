@@ -2808,9 +2808,49 @@
   "deployed": "2026-12-07"
  },
  "git": {
-  "commits": 5736,
+  "commits": 5752,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "A head pressed under an open overhang end rounds the corner instead of sticking (#1087)"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "A visitor's Pick up on someone else's wrapped Gift Box says only the one who set it down can"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The phone page loads its photo tools with the Reports panel, not with the page"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The game picture's hint stays right when 30 pictures tick it off"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The phone page no longer loads the Reports window's waiting-picture words"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "30 maps added to a new report all go, and the tray shows a row and a half"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "fix",
+    "text": "The party cake, its slices and the party radio stand on their measured feet"
+   },
+   {
+    "date": "2026-12-07",
+    "kind": "improve",
+    "text": "A report or reply carries up to 30 pictures"
+   },
    {
     "date": "2026-12-07",
     "kind": "fix",
@@ -2890,29 +2930,9 @@
     "date": "2026-12-07",
     "kind": "fix",
     "text": "The birthday party room carries a physics delta and its own place in the street hub check"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The birthday party reads whether a trip in or out worked"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Homes and streets keep their colours when WebGL is off"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Birthday party room in the street checks: a reconstruction's source, its table's middleground placement an accepted STY-005, style profiles, calibration and the loading-card skip list rebuilt"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The treehouse no longer shows the house's sale boxes, Note Poles and piles"
    }
   ]
  },
- "tests": 2077,
- "generatedAt": "2026-12-07"
+ "tests": 2078,
+ "generatedAt": "2026-12-08"
 }
