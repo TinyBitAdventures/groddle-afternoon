@@ -3648,7 +3648,7 @@
   cursor: pointer;
 }
 :root[data-ui="classic"] #bug-report-panel .reports-thumb-remove:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
-:root[data-ui="classic"] #bug-report-panel .reports-tray { margin-top: calc(4 * var(--cu)); gap: calc(12 * var(--cu)); grid-template-columns: repeat(auto-fill, minmax(calc(120 * var(--cu)), max-content)); max-height: calc(216 * var(--cu)); }
+:root[data-ui="classic"] #bug-report-panel .reports-tray { margin-top: calc(4 * var(--cu)); gap: calc(12 * var(--cu)); grid-template-columns: repeat(auto-fill, minmax(calc(120 * var(--cu)), max-content)); max-height: calc(148 * var(--cu)); }
 :root[data-ui="classic"] #bug-report-panel .reports-msg-pictures { display: flex; flex-wrap: wrap; gap: calc(6 * var(--cu)); margin-top: calc(6 * var(--cu)); }
 :root[data-ui="classic"] #bug-report-panel .reports-msg-pictures .reports-picture { margin-top: 0; }
 :root[data-ui="classic"] #bug-report-panel .reports-msg-pictures[data-count]:not([data-count="1"]) .reports-picture img { max-height: calc(96 * var(--cu)); }

@@ -650,8 +650,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
   function drawHeld() {
     panel.dataset.held = String(held.length);
     panel.dataset.reading = String(reading);
-    // A new report's own picture and a full tray waiting: the ones the player chose go (ticked off).
-    if (view === 'new' && picBox.checked && held.length >= REPORT_PICTURES.max) {
+    // A new report's own picture and a full tray waiting (or being read): the ones the player chose go (ticked off).
+    if (view === 'new' && picBox.checked && held.length + reading >= REPORT_PICTURES.max) {
       picBox.checked = false;
       drawPicture();
     }
@@ -756,7 +756,8 @@ export function mountReportsSheet({ doc = globalThis.document, host, api, contex
     if (!list.length || state === 'closed') return readingJob;
     if (view === 'list') open('new');
     if (state === 'sending') return readingJob;
-    const { take, over } = takeForRoom(list, room());
+    // 2026-12-07: the player's own pictures before the game's: 30 added to a new report untick its own picture.
+    const { take, over } = takeForRoom(list, roomFor(held.length + reading));
     const notes = over ? [take.length ? P.leftOut(over) : P.full] : [];
     if (!take.length) { say(notes.join(' '), true); return readingJob; }
     reading += take.length;

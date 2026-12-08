@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { canvasTransparent, configureReadback, ensureDepthStencil, pixelsTransparent, probeRenderTexture, renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
 import { snapshotEmpty, snapshotStreetView } from '../public/js/ui/street-minimap.js?v=80a998b6';
 import { SKIRT_DEEP_SHADE, shadeColour, skirtFadeColour } from '../public/js/street-render.js?v=45d06615';
-import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=c3e14652';
+import { captureFrame, reportContext } from '../public/js/features/bug-report-feature.js?v=0e808a68';
 
 const PUBLIC = join(import.meta.dirname, '..', 'public');
 const read = (p) => readFileSync(join(PUBLIC, p), 'utf8');
