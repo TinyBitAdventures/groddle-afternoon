@@ -32,7 +32,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=85230277';
+} from '../public/js/street-jobs-mp.js?v=56b2b2aa';
 import {
   isJobBuilt,
   jobStatus,
@@ -245,8 +245,9 @@ describe('the feature keeps solo as it was', () => {
     assert.match(feature, /const shared = \(jobId\) => mpMode && Boolean\(catalog\) && isSharedJob\(catalog, jobId\);/);
     assert.match(feature, /mpMode = engine\?\.mode === 'multiplayer';/);
     assert.match(feature, /function doGive\(engine, jobId, classId, n, rid = ''\) \{\n  if \(shared\(jobId\)\) return mpGive/);
-    assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return false;/);
-    assert.match(feature, /if \(check\.canHire && !shared\(jobId\)\)/);
+    // hallrules: a shared hall's work is hired on the server; other shared projects still offer no hire.
+    assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return isHall\(jobId\) \? mpHire\(engine, jobId, rid\) : false;/);
+    assert.match(feature, /if \(check\.canHire && \(!shared\(jobId\) \|\| isHall\(jobId\)\)\)/);
     assert.match(feature, /if \(shared\(jobId\)\) return;\n  if \(!phaseIsComplete/);
     // Solo saves what it always did (the hall demo, js/hall-demo.js, leaves its own hall rows out).
     assert.match(feature, /if \(mpMode\) return catalog \? sharedSlice\(state, catalog, mpLists\) : \{ \.\.\.state, \.\.\.mpLists \};\n/);
@@ -291,7 +292,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=85230277');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=56b2b2aa');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

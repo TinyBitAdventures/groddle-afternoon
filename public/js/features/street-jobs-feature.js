@@ -151,6 +151,7 @@ import {
   localTime,
   markContributed,
   migrateToShared,
+  mpHireQuote,
   phaseShare,
   remember,
   rewardParts,
@@ -160,7 +161,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=85230277';
+} from '../street-jobs-mp.js?v=56b2b2aa';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=4f932938';
@@ -245,6 +246,8 @@ const waitingWorld = () => mpMode && !worldKnown;
 const mpChoice = {};
 /** Is this project the server's (multiplayer, a street's build or upgrade)? */
 const shared = (jobId) => mpMode && Boolean(catalog) && isSharedJob(catalog, jobId);
+/** A group hall's project (hallrules: its tool work may be hired out online). */
+const isHall = (jobId) => jobDef(catalog, jobId)?.kind === 'hall';
 /**
  * HOMES3: a home restoration's id on the realtime server (projectApi.register
  * job.wire, projects.go kind "restore") and the id it has here: the owner's
@@ -2447,8 +2450,9 @@ function renderPanel(engine) {
           acts.append(picker);
           // JobDetailsUI.as 165-167: "But! <the reason>" when you can't do this work.
           if (!check.ok) text.append(el('small', { class: 'sj-but', dataset: { sjBut: r.id } }, `But! ${check.msg}`));
-          if (check.canHire && !shared(jobId)) {
-            const quote = hireQuote(state, catalog, jobId, r.id);
+          // hallrules (Austin 2026-12-08): a shared hall's work may be hired out too, on the server (ours: inventions hall-hire-online).
+          if (check.canHire && (!shared(jobId) || isHall(jobId))) {
+            const quote = shared(jobId) ? mpHireQuote(r, state.jobs[jobId]?.held?.[r.id]) : hireQuote(state, catalog, jobId, r.id);
             const h = el('button', { type: 'button', dataset: { sjAct: 'hire' } }, `Hire a hand · ${priceText(quote.cost)}`);
             h.title = `${check.msg} A neighbour who has it does the rest for its base cost.`;
             if ((engine.pc.currants || 0) < quote.cost) markOff(h, JOB_ASK_TEXT.whyHire(quote.cost));
@@ -2761,7 +2765,7 @@ function doCurrants(engine, jobId, n, rid = '') {
 }
 
 function doHire(engine, jobId, rid) {
-  if (shared(jobId)) return false;
+  if (shared(jobId)) return isHall(jobId) ? mpHire(engine, jobId, rid) : false;
   const res = hireWork(state, catalog, jobId, rid, workCtx(engine));
   if (!res.ok) return engine.toast(res.msg), false;
   engine.pushActivity(`You hired a hand for ${res.units} units of work (${res.cost.toLocaleString()} currants).`);
@@ -3101,7 +3105,7 @@ function createMp(engine, client) {
       // quest.js 1434: a restoration (type 5) adds no job_contributions.
       const rec = countsForBadges(jobDef(catalog, jobId)) ? markContributed(state, jobId, String(msg.cls || '')) : { newPhase: false };
       creditPhase(engine, rec);
-      engine.pushActivity(c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
+      engine.pushActivity(msg.hire === true ? HALL_TEXT.hired(n0(msg.units), n0(msg.currants)) : c ? `You contributed ${n0(n)} ${itemLabel(c, n0(n))}.` : `You contributed ${n0(msg.currants).toLocaleString()} currants.`);
     }
     if (c) engine.playSound('ITEM_GIVE', { volume: 0.55 });
     lastResult = `${jobId}:given:${c || 'currants'}`;
@@ -3270,6 +3274,40 @@ function mpGive(engine, jobId, what) {
     publish(engine);
   };
   giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_give', payload), still: () => s.giving === giving, unsaved }).then((sent) => {
+    if (sent || s.giving !== giving) return;
+    s.giving = null;
+    engine.toast(MP_TEXT.offline);
+    renderPanel(engine);
+    publish(engine);
+  });
+  return true;
+}
+
+/**
+ * Hire a hand for a group hall's tool work (hallrules): ours, not Glitch's (inventions hall-hire-online,
+ * the solo stand-in of solo-stand-ins taken online for halls). The server credits the units and the
+ * ledger takes the currants, at most the quote shown (groddle-afternoon-server group_hall_hire.go).
+ */
+function mpHire(engine, jobId, rid) {
+  const s = ensureMp(engine);
+  if (!s) return engine.toast(MP_TEXT.offline), false;
+  if (s.giving) return engine.toast(MP_TEXT.counting), false;
+  const req = phaseRequirements(state, catalog, jobId).find((r) => r.id === rid);
+  const quote = mpHireQuote(req, state.jobs[jobId]?.held?.[rid]);
+  if (!quote.ok) return engine.toast('Nothing here needs that right now.'), false;
+  if (n0(engine.pc.currants) < quote.cost) return engine.toast(JOB_ASK_TEXT.whyHire(quote.cost)), false;
+  const giving = { job: jobId, req: rid, at: Date.now() };
+  s.giving = giving;
+  s.note = null;
+  renderPanel(engine);
+  publish(engine);
+  const unsaved = () => {
+    s.giving = null;
+    engine.toast(MP_TEXT.unsaved);
+    renderPanel(engine);
+    publish(engine);
+  };
+  giveAfterSave({ persist: () => persist(engine), send: () => s.client.send('project_hire', { job: wireOf(jobId), req: rid, max: quote.cost }), still: () => s.giving === giving, unsaved }).then((sent) => {
     if (sent || s.giving !== giving) return;
     s.giving = null;
     engine.toast(MP_TEXT.offline);
