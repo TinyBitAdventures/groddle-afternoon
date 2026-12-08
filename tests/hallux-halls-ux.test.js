@@ -81,7 +81,7 @@ describe('#5 the claim window: what you get, the clock, phase 2 and the skills',
 });
 
 describe('#7 finishing, and the build\'s words', async () => {
-  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=4024033a');
+  const { HALL_TEXT: SOCIAL } = await import('../public/js/group-hall-social.js?v=2cb5fe73');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=f062b869');
   const { stepCountsText } = await import('../public/js/street-jobs.js?v=6f50b45c');
   it('members get "Your hall is built!" with Go in now; leaders a What next list', () => {
@@ -121,7 +121,7 @@ describe('arriving on a hall street names its group', async () => {
 });
 
 describe('the hall\'s hints and confirms', async () => {
-  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=4024033a');
+  const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=2cb5fe73');
   const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=5ce47057').catch(() => ({}));
   const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=ba202abf');
   const feature = src('js/features/group-hall-social-feature.js');
@@ -141,5 +141,24 @@ describe('the hall\'s hints and confirms', async () => {
     assert.match(HALL_GOALS_TEXT.reward('pot'), /^Fulfil it and everyone who helped gets favor with Pot/);
     assert.match(HALL_GOALS_TEXT.ends('in 8 hours'), /^This week's request ends in 8 hours/);
     void HALL_BOOKS_TEXT;
+  });
+});
+
+describe('the members\' shop keeps to what Glitch could sell', async () => {
+  const { shopRefuses, HALL_TEXT } = await import('../public/js/group-hall-social.js?v=2cb5fe73');
+  const feature = src('js/features/group-hall-social-feature.js');
+  it('refuses trophies and no_vendor classes (the Emblem of Cosma), takes a plum or a trophy piece', () => {
+    assert.equal(shopRefuses('emblem_cosma'), HALL_TEXT.shopNoSale);
+    assert.equal(shopRefuses('million_currant_trophy'), HALL_TEXT.shopNoTrophy);
+    assert.equal(shopRefuses('trophy_bubble'), HALL_TEXT.shopNoTrophy);
+    assert.equal(shopRefuses('plum'), '');
+    assert.equal(shopRefuses('trophy_street_creator_dirt_piece1'), '');
+    assert.match(feature, /!isFurniture\(cls\) && !shopRefuses\(cls\)/);
+  });
+  it('an empty box offers no Buy, and the first box carries the shop\'s sign', () => {
+    assert.match(feature, /label: HALL_TEXT\.shopEmptyVerb, enabled: false/);
+    assert.doesNotMatch(feature, /id: 'hall_none', label: HALL_TEXT\.buy/);
+    assert.equal(HALL_TEXT.shopSign('Walk Club'), "Walk Club's shop");
+    assert.match(feature, /label = 'group-hall-shop-sign'/);
   });
 });

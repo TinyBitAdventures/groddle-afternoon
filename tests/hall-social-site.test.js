@@ -212,6 +212,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.stockMember.body.status, 'settled');
     assert.equal(r.stockTool.body.why, 'tool');
     assert.equal(r.stockFurniture.body.why, 'cant');
+    assert.equal(r.stockEmblem.body.why, 'no_sale', 'GSJS sells no no_vendor class (inc_stores.js:497)');
     assert.equal(r.stockShort.body.why, 'short');
     assert.deepEqual([r.stock.body.n, r.stock.body.stock], [10, 10]);
     assert.equal(r.stockAgain.body.again, true);

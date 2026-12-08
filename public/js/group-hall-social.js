@@ -34,6 +34,8 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=9957ac72';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=2b09fa25';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
+import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
+import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
 /** The hall's room: its realtime street id and its job. */
 export const HALL_ROOM_PREFIX = 'HALLCLUB_';
@@ -231,6 +233,19 @@ export function shopBoxVerbs(box, { decorate = false, online = true } = {}) {
   return verbs;
 }
 
+/**
+ * hallux: what a hall's shop box will not sell, by GSJS's rules: a trophy (bag_furniture_sdb.js:631
+ * canContain refuses is_trophy) and a no_vendor class, the Giants' emblems and icons among them
+ * (inc_stores.js:497 "You can't sell that kind of thing."). '' when it may go in, else the words why.
+ */
+export function shopRefuses(cls) {
+  const c = String(cls || '');
+  if (!c) return '';
+  if (isTrophyDecor(c) || /^trophy_(?!.*_piece\d+$)/.test(c) || /_trophy$/.test(c)) return HALL_TEXT.shopNoTrophy;
+  if (NO_VENDOR_ITEMS.has(c)) return HALL_TEXT.shopNoSale;
+  return '';
+}
+
 /** The box's line under its name: what it sells and whose it is. */
 export function shopBoxLine(box) {
   const b = normalizeBox(box);
@@ -343,6 +358,14 @@ export const HALL_TEXT = Object.freeze({
   shopBox: 'Hall Shop',
   shopBoxSub: (group) => `${String(group || '').trim() || 'A group'}'s shop`,
   shopEmpty: 'Nothing for sale here yet.',
+  // hallux: an empty box offers no Buy, only this (disabled) line.
+  shopEmptyVerb: 'Nothing for sale yet',
+  shopNoTrophy: "Trophies can't be sold, so they stay out of the shop.",
+  shopNoSale: "That can't be sold, so it stays out of the shop.",
+  shopNothing: 'Nothing in your pack can go in this box. Tools, furniture, trophies and things that can\'t be sold stay out.',
+  // hallux: the sign by the shop boxes, tying them to the hall.
+  shopSign: (group) => `${String(group || '').trim() || 'The group'}'s shop`,
+  shopSignSub: 'Members stock these boxes; anyone may buy.',
   buy: 'Buy',
   buyTip: (price) => `${Number(price).toLocaleString()} currants each`,
   stock: 'Stock',

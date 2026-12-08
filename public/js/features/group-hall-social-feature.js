@@ -76,7 +76,9 @@ import {
   shopBoxLine,
   shopBoxVerbs,
   shopBoxXs,
-} from '../group-hall-social.js?v=4024033a';
+  shopRefuses,
+} from '../group-hall-social.js?v=2cb5fe73';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=aaaa30a1';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
 import { hallRoomScene } from './homes-feature.js?v=a7016006';
@@ -958,6 +960,14 @@ function drawShop(engine) {
       spr.height = art.h;
     } else spr.scale.set(0.5);
     box.addChild(spr);
+    // hallux: the first box carries the shop's sign, so the row reads as the hall's shop from afar.
+    if (uid === 1) {
+      const sign = new engine.PIXI.Text({ text: `${HALL_TEXT.shopSign(shop.name)}\n${HALL_TEXT.shopSignSub}`, style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0xfff6e0, align: 'center', stroke: { color: 0x3a2410, width: 4 } } });
+      sign.anchor.set(0.5, 1);
+      sign.y = -(art.h || 90) - 10;
+      sign.label = 'group-hall-shop-sign';
+      box.addChild(sign);
+    }
     if (b.cls) {
       // Inside the glass, as a house's box shows what it holds (homes-feature SDB_ITEM_DY and SDB_BASE_FOOT, 34 px).
       const icon = new engine.PIXI.Sprite(textureFromUrl(iconOf(b.cls)));
@@ -1042,11 +1052,11 @@ async function shopAct(engine, uid, verb) {
   if (verb === 'hall_buy') return buyFrom(engine, uid);
   if (verb === 'hall_stock') {
     const items = Object.entries(engine.inv || {})
-      .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !isTool(cls) && !isFurniture(cls) && (!b.cls || cls === b.cls))
+      .filter(([cls, n]) => n > 0 && ITEM_CATALOG[cls] && !isTool(cls) && !isFurniture(cls) && !shopRefuses(cls) && (!b.cls || cls === b.cls))
       .map(([cls, n]) => ({ cls, label: labelOf(cls), icon: iconOf(cls), count: n }))
       .sort((p, q) => p.label.localeCompare(q.label));
     if (!items.length) {
-      say(engine, STORAGE_TEXT.nothingFits || "You don't have anything that fits in this box.");
+      say(engine, HALL_TEXT.shopNothing);
       return false;
     }
     const stock = (cls) => openCountDialog({
@@ -1347,7 +1357,8 @@ export const groupHallSocialFeature = {
     if (target.classId === CLASS_BOX) {
       const b = shopBox(target.state?.uid);
       const verbs = shopBoxVerbs(b, { decorate: shop?.decorate === true, online: on }).map((v) => ({ ...v, durationMs: 0 }));
-      return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.buy, enabled: false, reason: HALL_TEXT.shopEmpty, tooltip: HALL_TEXT.shopEmpty, durationMs: 0 }];
+      // hallux: an empty box offers no Buy, only its (disabled) "Nothing for sale yet".
+      return verbs.length ? verbs : [{ id: 'hall_none', label: HALL_TEXT.shopEmptyVerb, enabled: false, reason: HALL_TEXT.shopEmpty, tooltip: HALL_TEXT.shopEmpty, durationMs: 0 }];
     }
     return null;
   },
