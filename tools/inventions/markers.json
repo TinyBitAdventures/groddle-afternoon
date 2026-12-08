@@ -2770,6 +2770,20 @@
   "tools/garden-art/build.mjs": {
     "stand-in: the drawn plot dishes and wooden bed (G316 stand-ins) and the root-frame": "drawn-garden-plots"
   },
+  "tools/group-halls-page/build-data.mjs": {
+    "invented: Map(JSON.parse(readFileSync(join(root, 'tools', 'inventions', 'inventions.json'), 'utf8')).entries.map((e)": "group-halls-page",
+    "invented: Speck's (with its source) and what is ours (its inventions entry).": "group-halls-page",
+    "invented: return { label, invention: id": "group-halls-page",
+    "invented: throw new Error(`step ${s.id}: no inventions entry": "group-halls-page",
+    "ours: * Speck's own placeholders beside ours (js/group-hall-lot.js,": "group-halls-page",
+    "ours: is Tiny Speck's (with its source) and what is ours (its inventions entry).": "group-halls-page",
+    "stand-in: skill for, at its base cost in currants', 'solo-stand-ins'],": "group-halls-page",
+    "stand-in: skill for, at its base cost in currants', 'solo-stand-ins']],": "group-halls-page"
+  },
+  "tools/group-halls-page/pictures.mjs": {
+    "no-source: * shot it came from. A slot with no source left is a marked placeholder on the page until": "group-halls-page",
+    "no-source: console.log(`${slot.slot}: no source yet": "group-halls-page"
+  },
   "tools/hearth-ledges/build.mjs": {
     "invented: the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface",
     "ours: * beside the firebox fell to the floor. Ours (tools/inventions/inventions.json": "hearth-ledge-surface"

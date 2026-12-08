@@ -1,0 +1,90 @@
+{
+ "hero": {
+  "from": "own",
+  "shot": "hero"
+ },
+ "group": {
+  "from": "walk2",
+  "shot": "09-group-card-extras"
+ },
+ "lot": {
+  "from": "walk2",
+  "shot": "17-lot-verb-menu"
+ },
+ "claim": {
+  "from": "walk2",
+  "shot": "18-claim-window"
+ },
+ "work": {
+  "from": "walk2",
+  "shot": "23-work-rows-open"
+ },
+ "phase1-done": {
+  "from": "walk",
+  "shot": "28-phase-one-done-b"
+ },
+ "phase2": {
+  "from": "walk",
+  "shot": "30-phase-two-waiting"
+ },
+ "built": {
+  "from": "art",
+  "shot": "art1314/lot-forest-shack-built"
+ },
+ "hall-street": {
+  "from": "art",
+  "shot": "art1314/forest-doonway-level0"
+ },
+ "charter": {
+  "from": "walk",
+  "shot": "42-charter-window"
+ },
+ "request": {
+  "from": "walk",
+  "shot": "43-request-board"
+ },
+ "machine-room": {
+  "from": "walk",
+  "shot": "47-machine-room"
+ },
+ "hall-room": {
+  "from": "own",
+  "shot": "hall-room"
+ },
+ "decorate": {
+  "from": "walk",
+  "shot": "53-placed-hall-table"
+ },
+ "clubhouse": {
+  "from": "art",
+  "shot": "art1314/forest-doonway-level1"
+ },
+ "mansion": {
+  "from": "art",
+  "shot": "art1314/forest-doonway-level2"
+ },
+ "garden": {
+  "from": "own",
+  "shot": "garden"
+ },
+ "rocks": {
+  "from": "own",
+  "shot": "rocks"
+ },
+ "open-house": {
+  "from": "walk",
+  "shot": "61-visitor-open-house-card"
+ },
+ "crest": {
+  "from": "own",
+  "shot": "crest"
+ },
+ "id-card": {
+  "from": "own",
+  "shot": "id-card"
+ },
+ "shrine": {
+  "from": "own",
+  "shot": "shrine"
+ }
+}
