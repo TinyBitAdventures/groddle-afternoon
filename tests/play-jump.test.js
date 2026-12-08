@@ -8,15 +8,15 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { PLAY_JUMP, playJumpFixed, setPlayJump } from '../public/js/builder/play-jump.js?v=a55134ee';
-import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=b2b1d432';
-import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=ddafc9df';
-import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=69522865';
+import { imaginationFeature } from '../public/js/features/imagination-feature.js?v=b265d9c0';
+import { plainApex, LEDGE_RISE } from '../public/js/builder/validate.js?v=4d117f29';
+import { REACH_LIMITS, streetBuff } from '../public/js/builder/reach-graph.js?v=a9016f17';
 import { startDraftPlay } from '../public/js/builder/draft-play.js?v=eb19fd29';
 import { setCommunityMap } from '../public/js/community-map.js?v=b19fffb9';
 import { clearStreetCache, clearStreetIndex } from '../public/js/street-loader.js?v=9319d081';
 import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=c4c9b770';
 import { communityMapZone, playBundle, MAP_DRAFT_ID } from './fixtures/builder/community-map.mjs';
-import { jumpApex } from '../public/js/avatar-step.js?v=5fbdc22b';
+import { jumpApex } from '../public/js/avatar-step.js?v=9aa3d200';
 
 describe('the community maps\' fixed jump (Austin 2026-11-29)', () => {
   const engine = (owned) => ({

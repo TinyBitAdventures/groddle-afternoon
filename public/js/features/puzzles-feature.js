@@ -72,7 +72,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { locationEventsApi } from './location-events-feature.js?v=175a66cf';
+import { locationEventsApi } from './location-events-feature.js?v=a1867d87';
 import { TOUCH_JUMP_EVENT, isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import {
@@ -102,7 +102,7 @@ import { isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.j
 import { partySpaceForStreet } from '../party-spaces.js?v=71f3d8f0';
 import { anchorBottomCentre } from '../sprite-feet.js?v=f24eba07';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=331f2db5';
+import { GRAVITY_FLIP_GAP_MS, gutBodyHeight, gutCeilingIds } from '../gut-gravity.js?v=a4f3939b';
 
 export const PUZZLES_FEATURE_ID = 'puzzles';
 export const LIGHT_BEAM_CLASS = 'light_beam';
