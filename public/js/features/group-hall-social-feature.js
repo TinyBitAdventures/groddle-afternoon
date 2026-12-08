@@ -996,7 +996,10 @@ function buyFrom(engine, uid) {
   const b = shopBox(uid);
   const c = clientOf(engine);
   if (!b?.selling || !c) return false;
-  openStoreDialog({
+  // hallux re-walk: the window keeps its "N for sale" with the box's stock after each buy (sdbBought).
+  const win = { uid: b.uid, handle: null };
+  storeWin = win;
+  win.handle = openStoreDialog({
     title: HALL_TEXT.shopBox,
     sub: HALL_TEXT.shopBoxSub(shop.name),
     item: { label: labelOf(b.cls), plural: pluralOf(b.cls), icon: iconOf(b.cls), cost: b.price, count: b.stock },
@@ -1009,9 +1012,13 @@ function buyFrom(engine, uid) {
       c.send('hall_sdb_buy', { group: shop.group, uid: b.uid, op, count: n, price: b.price });
       setTimeout(() => { if (waiting.has(op)) { waiting.delete(op); resolve(HALL_TEXT.offline); } }, 15000);
     }),
+    onClose: () => { if (storeWin === win) storeWin = null; },
   });
   return true;
 }
+
+/** hallux: the members' shop window open on a box ({ uid, handle }), or null. */
+let storeWin = null;
 
 function sdbBought(engine, msg) {
   const op = String(msg?.op || '');
@@ -1035,6 +1042,7 @@ function sdbBought(engine, msg) {
     b.stock = Math.max(0, Number(msg.stock) || 0);
     b.selling = Boolean(b.stock && b.price);
     drawShop(engine);
+    if (storeWin && storeWin.uid === b.uid) storeWin.handle?.update?.({ count: b.stock });
   }
   last = `buy:${cls}:${n}`;
   publish(engine);

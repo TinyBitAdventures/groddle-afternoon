@@ -204,7 +204,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=51cb3ef1');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=44d89e93');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=65c04601');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };
@@ -263,5 +263,14 @@ describe('the lot opens between phases (re-walk)', async () => {
     assert.equal(lotVerb({ status: 'active' }).enabled, true);
     assert.equal(lotVerb({ status: 'done' }).enabled, false);
     assert.equal(lotVerb(null).enabled, false);
+  });
+});
+
+describe('the shop window keeps its count after a buy (re-walk)', () => {
+  it('sdbBought updates the open window with the box\'s stock', () => {
+    const f = src('js/features/group-hall-social-feature.js');
+    assert.match(f, /const win = \{ uid: b\.uid, handle: null \};\n\s*storeWin = win;\n\s*win\.handle = openStoreDialog\(\{/);
+    assert.match(f, /onClose: \(\) => \{ if \(storeWin === win\) storeWin = null; \},/);
+    assert.match(f, /if \(storeWin && storeWin\.uid === b\.uid\) storeWin\.handle\?\.update\?\.\(\{ count: b\.stock \}\);/);
   });
 });
