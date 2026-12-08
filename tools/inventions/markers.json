@@ -1924,6 +1924,10 @@
   "public/js/quest-rooms/gwendolyn.js": {
     "ours: // G318: remake objective lines, ours: the chain's quests have no requirements to": "ours-quest-room-gwendolyn"
   },
+  "public/js/quest-rooms/mental-block.js": {
+    "ours: * #1100 Climb out (ours; Austin 2026-12-08). In the footage a station's": "mental-block-climb-out",
+    "ours: * Ours (#1100, Austin 2026-12-08, \"Add Climb out\"): the": "mental-block-climb-out"
+  },
   "public/js/quest-rooms/penalty.js": {
     "ours: cost }): the night vendor on Haqiq Cedony adds ours": "stoot-doll-rare-vendor"
   },

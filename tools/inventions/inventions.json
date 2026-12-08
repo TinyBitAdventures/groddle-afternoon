@@ -10998,6 +10998,21 @@
    "rows": []
   },
   {
+   "id": "mental-block-climb-out",
+   "title": "Mental Block: Climb out of a pocket the blocks leave, back to the station's start with the blocks kept",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/quest-rooms/mental-block.js",
+     "symbol": "pocketAt, climbOut, checkPocket, CLIMB_OUT_TEXT"
+    }
+   ],
+   "why": "A solved station can leave a gap on the shelf the avatar can't leave (Mental Block station 3: x 4136-4360 between the 2-blue column and the pedestal; Mental Block 2: three more). A missed step jump landed you there, and the only way out was Reset on a block (ours), which wipes the station's blocks. The level template's scripts are lost; the footage shows only the corridor's Reset button, out of reach from a pocket, and the source's \"Are you stuck?\" prompt leaves the level. Ours: after a moment in such a pocket a prompt offers Climb out (and a block's verbs list it first), which puts you at the start of the station with the blocks where they are. Reset stays the fresh start.",
+   "ruling": "Austin 2026-12-08 (#1100): \"Add Climb out\"",
+   "rows": []
+  },
+  {
    "id": "arrival-line-follows-clock",
    "title": "The Activity line a load leaves follows the Groddle clock and the place: \"A new morning|afternoon|evening|night begins in|on <place>\"",
    "kind": "content",
