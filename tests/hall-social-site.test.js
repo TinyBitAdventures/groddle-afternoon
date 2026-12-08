@@ -122,7 +122,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(v.di.body.decor, null);
     assert.equal(v.di.body.cabinet, null);
     assert.equal(v.di.body.boxes[0].income, undefined, 'takings are the stocker\'s');
-    assert.deepEqual(v.di.body.boxes[0], { uid: 1, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false });
+    assert.deepEqual(v.di.body.boxes[0], { uid: 1, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' });
     // quest.js 1849-1854: a private group's hall is "A Private Group" to anyone outside it.
     assert.equal(v.diPrivate.body.group.name, 'A Private Group');
     for (const k of ['far', 'none', 'missing']) assert.equal(v[k].code, 'groddle_hall_none', k);
@@ -224,14 +224,14 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.equal(r.priceMember.code, 'groddle_hall_box_theirs');
     assert.equal(r.priceTheirs.code, 'groddle_hall_box_theirs');
     assert.equal(r.priceFree.code, 'groddle_hall_decorate', 'a free box: decorators only');
-    assert.deepEqual(r.viewShopDi[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true, stocker: { id: CY, name: 'Zz Cy' }, mine: false });
-    assert.deepEqual(r.viewShopCy[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true, stocker: { id: CY, name: 'Zz Cy' }, mine: true, income: 0 });
+    assert.deepEqual(r.viewShopDi[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true, stocker: { id: CY, name: 'Zz Cy' }, mine: false, pays: 'stocker' });
+    assert.deepEqual(r.viewShopCy[0], { uid: 1, class: 'plum', stock: 1, price: 12, selling: true, stocker: { id: CY, name: 'Zz Cy' }, mine: true, income: 0, pays: 'stocker' });
     assert.equal(r.collectMember.status, 403);
     assert.equal(r.collectTheirs.code, 'groddle_hall_box_theirs');
     assert.deepEqual([r.collect.body.status, r.collect.body.currants], ['collected', 12]);
     assert.equal(r.collectAgain.body.again, true);
     assert.equal(r.collectNothing.code, 'groddle_box_nothing');
-    assert.deepEqual(r.boxFreed, { uid: 1, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false }, 'sold out and collected: free again');
+    assert.deepEqual(r.boxFreed, { uid: 1, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' }, 'sold out and collected: free again');
     assert.equal(r.takeTheirs.body.why, 'theirs');
     assert.equal(r.take.body.n, 4);
     assert.equal(r.take.body.stock, 0);
@@ -302,7 +302,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     assert.deepEqual(mail, [['', 0, 40, 'sent'], ['apple', 3, 0, 'sent']], 'a letter of apples and one of currants, from the Post');
     assert.ok(r.leaveMail.every((m) => Number(m.from_id) === 0 && Number(m.to_id) === BEA));
     assert.match(r.leaveMail[0].text, /You left the group/);
-    assert.deepEqual(r.leaveBox, { uid: 2, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false }, 'the box is free');
+    assert.deepEqual(r.leaveBox, { uid: 2, class: '', stock: 0, price: 0, selling: false, stocker: null, mine: false, pays: 'stocker' }, 'the box is free');
     assert.equal(r.leaveNotes.length, 1, 'one line in the hall\'s activity');
     assert.equal(r.leaveNotes[0].text, "Zz Bea left the group, and what they had in the hall's shop went back to them by mail.");
     assert.equal(r.leaveNotes[0].kind, 'shop');

@@ -23,10 +23,8 @@ $mode = $argv[6] ?? 'all';
 define('ABSPATH', sys_get_temp_dir() . '/');
 define('MINN_ENGINE_DIR', $engine);
 define('GRODDLE_HALL_FEATURES', true);
-if (getenv('HALL_EXTRAS_OFF') !== '1') {
-    // Stage 3's switch, off by default (Austin: in development with previews).
-    define('GRODDLE_HALL_EXTRAS', true);
-}
+// Stage 3's switch, on by default since v0.100.0; HALL_EXTRAS_OFF=1 throws the kill switch (define false).
+define('GRODDLE_HALL_EXTRAS', getenv('HALL_EXTRAS_OFF') !== '1');
 define('GRODDLE_REALTIME_SECRET', 'hall-extras-test-secret-hall-extras-test-secret');
 require $engine . '/src/Minn/Autoloader.php';
 Minn\Autoloader::register();
@@ -200,7 +198,7 @@ if ($mode === 'drop') {
 }
 
 if ($mode === 'off') {
-    // Run with HALL_EXTRAS_OFF=1: stage 3 is off, as it is for players until Austin says.
+    // Run with HALL_EXTRAS_OFF=1: stage 3 is off, as wp-config's kill switch leaves it.
     $name = 'test_groddle_hallext_' . bin2hex(random_bytes(4));
     $root->query("CREATE DATABASE `{$name}`");
     $out = [];

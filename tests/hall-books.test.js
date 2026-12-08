@@ -569,9 +569,11 @@ describe('the site keeps the Bookcase and the charter (HallLibrary.php, a throwa
       { id: 'garden', label: 'Community Garden', at: '2026-11-28T09:00:00Z' },
       { id: 'mining', label: 'Mining Area', at: '2026-11-30T15:45:00Z' },
     ], 'oldest first; one finished before this hall was built and an unknown one are left out');
-    assert.equal(r.charterAsked.length, 1);
-    assert.match(r.charterAsked[0].url, /[?&]call=hall_upgrades\b/);
-    assert.deepEqual(r.charterAsked[0].body, { job: '692' });
+    // The charter asks the server for the upgrades once (and, with the hall goals on since v0.100.0, for the fulfilled requests).
+    const upgradesAsked = r.charterAsked.filter((o) => /[?&]call=hall_upgrades\b/.test(o.url));
+    assert.equal(upgradesAsked.length, 1);
+    assert.deepEqual(upgradesAsked[0].body, { job: '692' });
+    assert.ok(r.charterAsked.every((o) => /[?&]call=hall_(upgrades|goals)\b/.test(o.url)), JSON.stringify(r.charterAsked.map((o) => o.url)));
     const rows = charterRows(r.charterUpgrades.body);
     assert.deepEqual(rows.upgrades, ['Community Garden, finished on 28 November 2026', 'Mining Area, finished on 30 November 2026']);
   });

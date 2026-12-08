@@ -173,7 +173,7 @@ describe("hall goals: the realtime server's table", { skip: !HAS_SERVER && 'no s
   it('data/hall-goals.json is the game rules (node tools/build-realtime-hall-goals.mjs)', () => {
     assert.equal(readFileSync(serverPath('data/hall-goals.json'), 'utf8'), hallGoalsJson());
     const go = readFileSync(serverPath('hall_goals.go'), 'utf8');
-    assert.match(go, /os\.Getenv\("GRODDLE_HALL_GOALS"\) == "1"/);
+    assert.match(go, /var hallGoalsOn = hallSwitch\("GRODDLE_HALL_GOALS"\)/);
     assert.match(go, /hallGoalsWhySpend\s+= "hall_request"/);
     assert.match(go, /hallGoalsWhyCredit = "hall_goal"/);
   });

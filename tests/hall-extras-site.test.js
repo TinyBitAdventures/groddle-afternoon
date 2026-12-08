@@ -78,8 +78,8 @@ describe('hallident: the site and the game agree on the crest and the rule', { s
   it('the hopper rule is said the same way', () => {
     assert.ok(php.includes(`POOL_RULE = "${POOL_RULE}"`));
   });
-  it('the switch is off unless wp-config turns it on', () => {
-    assert.match(php, /defined\('GRODDLE_HALL_EXTRAS'\) && constant\('GRODDLE_HALL_EXTRAS'\) === true/);
+  it('the switch is on unless wp-config turns it off (released in v0.100.0)', () => {
+    assert.match(php, /!defined\('GRODDLE_HALL_EXTRAS'\) \|\| constant\('GRODDLE_HALL_EXTRAS'\) !== false/);
   });
   it('the new tables and the box column are declared', () => {
     const m = JSON.parse(readFileSync(join(SITE_DIR, 'minn.json'), 'utf8'));
@@ -88,7 +88,7 @@ describe('hallident: the site and the game agree on the crest and the rule', { s
   });
 });
 
-describe('hallident: off by default', { skip: skipDb }, () => {
+describe('hallident: off with the kill switch', { skip: skipDb }, () => {
   it('routes are missing and a box set to the bank still pays its stocker', () => {
     const r = run(['off'], { HALL_EXTRAS_OFF: '1' });
     assert.equal(r.error, undefined, r.error);
