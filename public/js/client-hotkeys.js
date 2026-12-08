@@ -16,7 +16,7 @@
  * answers, so it never names a key that does nothing here.
  */
 
-import { commandHelp } from './slash-commands.js?v=8d2a00e6';
+import { commandHelp } from './slash-commands.js?v=4be6ac69';
 import { sitePageTip } from './site-pages.js?v=9b3049cf';
 
 /**

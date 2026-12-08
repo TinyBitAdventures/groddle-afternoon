@@ -42,15 +42,15 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=f3493fc5';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=c5cc4d92';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=51c5c1e6';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=a61b048c';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=637c7ad8';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=7cee93e6';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=b8f7b055';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=560f1371';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../group-hall-upgrades.js?v=a61b048c';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=1b1aea58';
+import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../group-hall-upgrades.js?v=560f1371';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=c3a70865';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -293,7 +293,8 @@ export const groupHallStreetFeature = {
     if (!job) return hallRoomEcology(street?.tsid);
     const level = hallLevelOf(engine, job);
     planned = { tsid: street.tsid, level };
-    return hallStreetEcology(street.tsid, hallUpgradeCounts(level));
+    // Stage 2A: the group's shrine to its Giant (features/group-hall-shrine-feature.js), once it has one.
+    return hallStreetEcology(street.tsid, hallUpgradeCounts(level), engine?.query?.('hallShrinePlace', job, street, engine) || null);
   },
 
   /** The hall's name from its group (the server's row); "A Group Hall" until it is known. */

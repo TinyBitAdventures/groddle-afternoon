@@ -49,7 +49,7 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=51c5c1e6';
+import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=b8f7b055';
 import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=5ae2af78';
 import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=2c8492ef';
 
@@ -290,9 +290,10 @@ export function hallEntry({ mp = false, online = false, owner = null, myGroups =
 
 /**
  * No ecology row survives for a hall street: nothing grows or lives there until the group builds it
- * up (`counts`, js/group-hall-upgrades.js hallUpgradeCounts: a garden bed, then rocks).
+ * up (`counts`, js/group-hall-upgrades.js hallUpgradeCounts: a garden bed, then rocks). `shrine`
+ * ({ giantId, shrineSpot }, features/group-hall-shrine-feature.js): the group's shrine, once it has a Giant.
  */
-export function hallStreetEcology(tsid, counts = {}) {
+export function hallStreetEcology(tsid, counts = {}, shrine = null) {
   const job = hallStreetJob(tsid);
   if (!job) return null;
   const pins = hallUpgradePins(job);
@@ -306,6 +307,8 @@ export function hallStreetEcology(tsid, counts = {}) {
     // A template hall's places for its upgrades (js/group-hall-template.js): the bed and the rocks stand there, not where the planner would put them.
     ...(pins && counts?.garden ? { gardenBeds: pins.gardenBeds } : {}),
     ...(pins && rocks ? { rockSpots: pins.rockSpots } : {}),
+    // The group's shrine (stage 2A, js/group-hall-shrine.js): its Giant and its spot, once the members chose one.
+    ...(shrine?.giantId ? { giantId: shrine.giantId, shrineSpot: shrine.shrineSpot } : {}),
   };
 }
 

@@ -20,7 +20,7 @@
  *   hall-identity-2026-12-08) draws the real shields, 12 symbols and the card's frame. No mascot.
  */
 
-import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=f3119084';
+import { MACHINE_LABELS, MACHINE_SKILLS } from './machine-rooms.js?v=17cb9ea1';
 
 /* ------------------------------------------------------------------ */
 /* The switch                                                          */

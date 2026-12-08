@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=51c5c1e6';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=b8f7b055';
 
 // The group hall work is on (stage 1, Austin 2026-12-07); the tests say so in case a kill switch is thrown.
 setHallFeatures(true);

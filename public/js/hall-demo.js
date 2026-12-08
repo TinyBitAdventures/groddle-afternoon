@@ -16,7 +16,8 @@
  * - &hallopen=1: an open house on (42 minutes left).
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room) | library
- *   (the hall street at the Bookcase and charter wall). A build stage always starts at the lot.
+ *   (the hall street at the Bookcase and charter wall) | shrine (beside the group's shrine; its states
+ *   &hallshrine=, js/hall-shrine-demo.js). A build stage always starts at the lot.
  * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
  *   (not in the group, an open house on: the way anyone sees the hall then).
  * - Stage 3 (lane hallident, js/hall-extras-demo.js): ?halldemo=bank (the hall room, by the vault) |
@@ -29,7 +30,7 @@ import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
 export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
 export const HALL_DEMO_STAGES = Object.freeze(['built', 'build', 'garden', 'clubhouse', 'mining', 'mansion']);
-export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room', 'library']);
+export const HALL_DEMO_STARTS = Object.freeze(['lot', 'street', 'machine', 'room', 'library', 'shrine']);
 /** Stage 3's demo states (lane hallident) and where each starts. */
 export const HALL_DEMO_EXTRAS = Object.freeze({ bank: 'room', pool: 'machine', crest: 'lot' });
 
@@ -40,6 +41,8 @@ const STARTS = Object.freeze({
   machine: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
   room: { tsid: 'GHALLROOM00692', x: 1222, y: 550 },
   library: { tsid: 'GA51318ODPB2UF7', x: 2240, y: 745 },
+  // Beside the group's shrine (js/group-hall-shrine.js HALL_SHRINE_SPOTS 692, world x 1300; lane hallshrine).
+  shrine: { tsid: 'GA51318ODPB2UF7', x: 4130, y: 950 },
 });
 
 const one = (v, list, dflt) => (list.includes(String(v || '')) ? String(v) : dflt);

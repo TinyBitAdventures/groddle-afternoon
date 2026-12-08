@@ -56,7 +56,12 @@
         "🐛 FIX: A hall crest finds its group from the hall's row, and the group window sits over the street's notices",
         "📦 NEW: A group hall's weekly Giant's Request board and its mystery seed, behind their own switch (off by default)",
         "📦 NEW: The group halls' weekly Giant's Requests and mystery seeds, kept by the server (GRODDLE_HALL_GOALS=1, off by default)",
-        "📦 NEW: The group page's hall goals, the charter's requests fulfilled, and the ledger's hall_request spend and hall_goal mail (option groddle_hall_goals, off by default)"
+        "📦 NEW: The group page's hall goals, the charter's requests fulfilled, and the ledger's hall_request spend and hall_goal mail (option groddle_hall_goals, off by default)",
+        "📦 NEW: A group hall's shrine: the members vote for the group's Giant, a shrine to it on the hall's street, donations add group favor, four small perks, and ?halldemo=&hallshrine= states",
+        "📦 NEW: A group hall's shrine: the members vote for the group's Giant, donations there add group favor, and four small perks unlock behind the hall work",
+        "📦 NEW: The group shrine's routes: members read it and vote, the founder and officers open a vote, behind the hall work",
+        "👌 IMPROVE: The group shrine's window fits its rows, says the next perk, and the Giant's emblem stands on top of the hall's sign",
+        "🐛 FIX: Online, the group shrine asks the server once the socket is up, since the hall work turns on with its hello, and local pages get a groddleHallShrine inspector"
       ]
     }
   ]

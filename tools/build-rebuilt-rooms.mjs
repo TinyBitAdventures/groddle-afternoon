@@ -118,8 +118,8 @@ import {
   quarterSignpost,
   quarterStreet,
 } from '../public/js/quarter.js?v=0a6828f8';
-import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=f3493fc5';
-import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=c5cc4d92';
+import { HALL_STREET_JOBS, groupHallIndexEntry, groupHallStreet } from '../public/js/group-hall-street.js?v=637c7ad8';
+import { HALL_ROOM_ARRIVE, HALL_ROOM_TEMPLATE_TSID, HUT_DOOR, HUT_DOOR_STEP, hallRoomIndexEntry, hallRoomStreet, hutDoor } from '../public/js/group-hall-room.js?v=7cee93e6';
 import { composeTemplateStreet, walkY } from '../public/js/group-hall-template.js?v=5ae2af78';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

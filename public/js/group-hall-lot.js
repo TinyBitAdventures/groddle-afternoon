@@ -261,13 +261,13 @@ export const hallStreetName = (jobId) => HALL_STREETS[String(jobId || '')]?.name
  * (692) is the only one open and its hut's door stays shut.
  *
  * It turns on only where someone asks: solo, a hall demo (?halldemo=, js/hall-demo.js), a hall QA
- * route (HALL_QA_PARAMS) or &halls=1 (&halls=0 keeps it off); online, only when the realtime
+ * route (HALL_QA_PARAMS, lane hallstreets' hallwalk too) or &halls=1 (&halls=0 keeps it off); online, only when the realtime
  * server's hello says `halls: true` (its own switch, GRODDLE_HALL_FEATURES=1 in its environment,
  * hall_features.go; the site's is src/HallFeatures.php, GRODDLE_HALL_FEATURES defined true), which
  * is how groddle.localhost tests it online. A streetdemo alone never does. Tests turn it either way
  * with setHallFeatures.
  */
-export const HALL_QA_PARAMS = Object.freeze(['halldemo', 'hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo']);
+export const HALL_QA_PARAMS = Object.freeze(['halldemo', 'hallleveldemo', 'hallsocialdemo', 'hallbooksdemo', 'machineroomdemo', 'hallwalk']);
 
 /** Whether this page starts with the hall work on: solo QA only (online waits for the server's hello). */
 export function hallFeaturesFromPage(scope = globalThis) {

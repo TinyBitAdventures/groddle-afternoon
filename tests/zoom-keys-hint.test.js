@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ZOOM_KEYS_HINT, createWorldZoom, nextZoom, zoomKeyAction, zoomKeyToast } from '../public/js/world-zoom.js?v=917f486e';
 import { zoomSlider } from '../public/js/ui/topbar.js?v=feccb9f4';
-import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=59e250cc';
+import { hotkeySections, hotkeyText } from '../public/js/client-hotkeys.js?v=17d010b5';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(root, 'public', rel), 'utf8');

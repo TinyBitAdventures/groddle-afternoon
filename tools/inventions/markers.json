@@ -606,6 +606,11 @@
     "ours: land; nobody coming is the familiar's apology (ours:": "self-sufficient-greeters",
     "ours: up (what the source gave, and the welcome note; ours: once a real day), mute": "self-sufficient-greeters"
   },
+  "public/js/features/group-hall-shrine-feature.js": {
+    "invented: 2A of the group halls, lane hallshrine; ours, invention": "hall-shrine",
+    "ours: (stage 2A of the group halls, lane hallshrine; ours, invention": "hall-shrine",
+    "stand-in: The site's routes, or the demo's stand-in.": "hall-shrine"
+  },
   "public/js/features/group-hall-social-feature.js": {
     "invented: * js/group-hall-social.js, the inventions entry group-hall-social). Multiplayer only, as": "group-hall-social",
     "stand-in: ?halldemo=) runs all of this against its stand-ins for": "group-hall-solo-demo",
@@ -735,6 +740,7 @@
     "ours: Lane hallbooks1203 (ours): Books bound from notes, and a Group Hall's": "hall-books",
     "ours: Lane hallgoals (ours): a group hall's weekly Giant's Request board": "hall-giants-request",
     "ours: Lane hallident (ours): a group's bank and vault, the hall's shared": "group-hall-bank",
+    "ours: Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members": "hall-shrine",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
@@ -757,6 +763,9 @@
   },
   "public/js/features/location-events-feature.js": {
     "stand-in: sound-key catalog plays recovered files or synth stand-ins;": "synth-stand-in-sounds"
+  },
+  "public/js/features/machine-rooms-feature.js": {
+    "ours: shrine has the bonus perk (lane hallshrine, ours:": "hall-shrine"
   },
   "public/js/features/mail-courier-feature.js": {
     "reimagined: * arms, clear of every fixture there (reimagined placement;": "ours-mail-courier",
@@ -1133,6 +1142,9 @@
     "ours: * Ours (inventions:": "group-hall-machine-room",
     "remake-own: * - The board starts empty (no notice of the remake's own is pinned": "group-hall-machine-room"
   },
+  "public/js/group-hall-shrine.js": {
+    "ours: (stage 2A of the group halls, lane hallshrine; ours: Glitch kept no": "hall-shrine"
+  },
   "public/js/group-hall-social.js": {
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",
     "ours: (Administrator, Member); Officer is ours.": "group-hall-social",
@@ -1204,6 +1216,10 @@
     "ours: * The pool (ours): 19 requests, one or two per Giant, in that": "hall-giants-request",
     "ours: * the floor; the feature finds the walk line). Ours: the board beside the charter wall, the seed": "hall-giants-request",
     "ours: things a group does together at its hall. Ours, all of it: Glitch's groups had no": "hall-giants-request"
+  },
+  "public/js/hall-shrine-demo.js": {
+    "stand-in: The stand-in for the site's routes and the server's messages.": "hall-shrine",
+    "stand-in: solo hall demo (js/hall-demo.js, ?halldemo=): a stand-in for the": "hall-shrine"
   },
   "public/js/halls-mp.js": {
     "ours: * players meet there. Ours: a line when every bureaucrat is busy (the": "ours-halls",

@@ -33,10 +33,10 @@ import {
   tabCommand,
   tabOrder,
   writeMemory,
-} from '../public/js/groups.js?v=f1784c7c';
+} from '../public/js/groups.js?v=f464d733';
 import { createMinnAccount } from '../public/js/minn-account.js?v=d71db200';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=6e1708f2';
-import { FEATURES } from '../public/js/features/index.js?v=f57896b2';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=a145a37f';
+import { FEATURES } from '../public/js/features/index.js?v=b6a4332a';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
