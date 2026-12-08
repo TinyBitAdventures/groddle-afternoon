@@ -612,6 +612,8 @@
     "stand-in: or the solo hall demo (js/hall-demo.js): its stand-ins answer for the site and the": "group-hall-solo-demo"
   },
   "public/js/features/group-hall-street-feature.js": {
+    "invented: * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's hall pack": "group-hall-interior-art",
+    "ours: * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
     "ours: * ours): a Community Garden's bed, then a Mining Area's": "group-hall-upgrades",
     "ours: Community Machine Room (js/group-hall-room.js, ours), behind the hut's door: the same": "group-hall-machine-room",
     "ours: group (js/group-hall-upgrades.js HALL_BUILDINGS, ours).": "group-hall-buildings"
@@ -630,6 +632,7 @@
     "made-up: * QA (solo, the street only, a made-up bookcase in this": "hall-books",
     "made-up: QA: a made-up bookcase in this page (solo,": "hall-books",
     "made-up: demo = null; // QA: a made-up bookcase in this page": "hall-books",
+    "ours: // The charter wall: the hall's charter (ours), the group's name on its": "group-hall-interior-art",
     "ours: and charter wall (lane hallbooks1203, idea I270; ours,": "hall-books",
     "stand-in: An account-shaped stand-in kept in this page (QA only; tests pass their own": "hall-books"
   },
@@ -701,6 +704,7 @@
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
+    "ours: // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never": "group-hall-interior-art",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
@@ -959,6 +963,7 @@
     "ours: // #833 follow-up (ours, inventions project-ask-make): the Make window's": "project-ask-make",
     "ours: // A hall's upgrade (js/group-hall-upgrades.js, ours): no script, no road; the hall street is": "group-hall-upgrades",
     "ours: // Chat 12-04 (ours, inventions project-phase-ency): the page of the": "project-phase-ency",
+    "ours: // The hall's name sign on its posts (ours, Grok Bot's hall pack): the @3x file draws at": "group-hall-interior-art",
     "ours: A cancelled Tower floor's refund line (ours, project_refund).": "tower-floor-cancel",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
@@ -1098,11 +1103,19 @@
     "ours: * Ours (inventions: ground-note-report): Report (a": "ground-note-report"
   },
   "public/js/group-hall-books.js": {
+    "invented: * The charter (ours, inventions group-hall-interior-art: Grok Bot's hall": "group-hall-interior-art",
     "invented: their members' publications. All of it is ours (inventions: hall-books, hall-charter): Glitch's": "hall-charter",
+    "ours: * The charter (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
     "ours: * their members' publications. All of it is ours (inventions: hall-books, hall-charter): Glitch's": "hall-charter"
   },
+  "public/js/group-hall-furniture.js": {
+    "invented: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces drawn for": "group-hall-interior-art",
+    "ours: * The Group Hall's own furniture (ours, inventions group-hall-interior-art): six pieces": "group-hall-interior-art"
+  },
   "public/js/group-hall-lot.js": {
+    "invented: * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's hall pack,": "group-hall-interior-art",
     "invented: * art, so the building is ours, inventions group-hall-lot-building): the hall's own": "group-hall-lot-building",
+    "ours: * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
     "ours: * art, so the building is ours, inventions group-hall-lot-building): the hall's": "group-hall-lot-building",
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"
   },
@@ -1140,10 +1153,16 @@
     "invented: * Ours (inventions:": "group-hall-street-templates",
     "ours: * Ours (inventions:": "group-hall-street-templates"
   },
+  "public/js/group-hall-style.js": {
+    "invented: * The Group Hall room's own look (ours, inventions group-hall-interior-art): a plaster wall": "group-hall-interior-art",
+    "ours: * The Group Hall room's own look (ours, inventions group-hall-interior-art): a plaster": "group-hall-interior-art"
+  },
   "public/js/group-hall-upgrades.js": {
     "invented: (reference for the shape; all of this is ours: inventions": "group-hall-upgrades",
+    "invented: and the members-only plaque beside it (ours, inventions": "group-hall-interior-art",
     "ours: * The projects (ours): each is one phase of the job classes Tiny": "group-hall-upgrades",
     "ours: * the project takes nothing. Words ours.": "group-hall-upgrades",
+    "ours: door and the members-only plaque beside it (ours,": "group-hall-interior-art",
     "ours: grows with the group (Austin 2026-12-02, ours)": "group-hall-buildings",
     "ours: said (reference for the shape; all of this is ours: inventions": "group-hall-upgrades"
   },

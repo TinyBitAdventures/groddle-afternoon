@@ -10,11 +10,14 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, FUEL, crestSvg, hallExtrasFromPage, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, mayWithdraw,
   normalizeCrest, parseAmount, cleanWhy, setHallExtras, splitByWeight,
-} from '../public/js/hall-extras.js?v=4f7e7ac3';
-import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=6c6eb83b';
-import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=670b759d';
-import { FEATURES } from '../public/js/features/index.js?v=dad0c85f';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=94d078e5';
+} from '../public/js/hall-extras.js?v=e74f57e0';
+import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=1b1aea58';
+import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=cfda62c8';
+import { FEATURES } from '../public/js/features/index.js?v=352e0d4e';
+import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=c49444db';
+import { RECIPE_CATALOG } from '../public/js/making.js?v=b8999dcc';
+import { readFileSync } from 'node:fs';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=04e2f11a';
 
 const RECIPES = {
   board: { id: '1', name: 'Board', tool: 'woodworker', toolWear: 1, taskLimit: 40, inputs: [{ classTsid: 'plank', qty: 4 }], outputs: [{ classTsid: 'board', qty: 1 }] },
@@ -100,6 +103,13 @@ describe('hallident: the bank and the hopper rules', () => {
     assert.deepEqual(splitByWeight(0, { a: 1 }), {});
     const s = splitByWeight(7, { a: 3, b: 5, c: 2 });
     assert.equal(Object.values(s).reduce((x, y) => x + y, 0), 7);
+  });
+
+  it("never takes the hall's own furniture (the room's starter set, no_trade): only the machines' inputs and Fuel Cells", () => {
+    const all = JSON.parse(readFileSync(new URL('../public/assets/content/recipes.json', import.meta.url), 'utf8'));
+    const takes = hopperClasses(hopperRecipes(all.recipes || all || RECIPE_CATALOG));
+    for (const c of Object.keys(HALL_FURNITURE_KIT)) assert.ok(!takes.includes(c), c);
+    assert.ok(takes.includes('plank') && takes.includes('fuel_cell'));
   });
 
   it("takes the four machines' inputs and Fuel Cells, and knows what it can make", () => {

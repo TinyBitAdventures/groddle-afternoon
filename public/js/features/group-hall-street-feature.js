@@ -24,14 +24,14 @@
  *   features/machine-rooms-feature.js's and the shared boards' (features/boards-mp-feature.js).
  * - Only a hall in OPEN_HALL_STREETS (js/group-hall-lot.js) lets anyone in, its room too (Austin
  *   2026-12-02: a hall not ready stays shut).
- * - With the hall work off (js/group-hall-lot.js HALL_FEATURES; on since stage 1, Austin 2026-12-07;
- *   the realtime server's hello turns it off when its kill switch is on) the street is as live
+ * - With the hall work off (js/group-hall-lot.js HALL_FEATURES: held back, Austin 2026-12-08; online
+ *   only the realtime server's hello turns it on, solo the hall demo or &halls=1) the street is as live
  *   v0.90.0 drew it: the hut with its door shut (no door into the room), never built up, and the
  *   room refuses everyone.
  *
  * QA (solo, the street only): ?autostart=1&questoffer=off&streetdemo=GA51318ODPB2UF7&streetx=2600&streety=745
  * (&hallleveldemo=1 the Community Garden built, =2 the Mining Area too; &halls=0 as v0.90.0 drew it,
- * the kill switch's look); the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1
+ * the look with the hall work off); the room: &streetdemo=GHALLROOM00692 (&machineroomdemo=fuelmaker&machineroomautoplay=1
  * runs a job). With &halls=0, Doon Way's street (GA947SLPDPB22IF) and the rooms refuse a streetdemo.
  * The whole hall as a group's founder sees it, solo: ?halldemo= (js/hall-demo.js).
  * Walk them all (lane hallstreets): ?autostart=1&questoffer=off&hallwalk=1 starts on the first hall
@@ -42,11 +42,15 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=83dc51c5';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=d4454b66';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=98adfcfa';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=efbb0c07';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=6c6eb83b';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=5bcfe9db';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=2eeec08a';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=f3d14947';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=1801bc2b';
+import { textureFromUrl } from '../textures.js?v=ea404052';
+import { itemZ } from '../item-bands.js?v=66a98f62';
+import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
+import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../group-hall-upgrades.js?v=1801bc2b';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=1b1aea58';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -58,6 +62,7 @@ let toLot = null; // { job, until }: stand at the lot once it is placed (after l
 let bound = null; // the realtime client the handlers are on
 let retry = false; // one join refused before the groups list came: join again when it does
 let planned = null; // { tsid, level }: the hall street as planned, by how far its group had built it up
+let signs = null; // { job, root, name, plate, plaque, open }: the group's board over the hall's door, and its plaque
 
 // Online, or the solo hall demo (js/hall-demo.js), which stands in for the server and the site.
 const mp = (engine) => hallLive(engine);
@@ -201,6 +206,81 @@ function bind(engine) {
   });
 }
 
+/**
+ * The hall's door, named and marked (ours, inventions group-hall-interior-art: Grok Bot's hall pack D2
+ * and E, CC0 1.0): the group's name on a board hung over the door, and the members-only plaque beside
+ * it, its padlock shut, open while the hall has an open house. The door is the hut's (level 0) or, once
+ * the hall is built up, the clubhouse's or the mansion's own (js/group-hall-upgrades.js HALL_DOOR_SIGNS).
+ */
+function clearSigns(engine) {
+  if (!signs) return;
+  if (!signs.root.destroyed) signs.root.destroy({ children: true });
+  signs = null;
+  engine?.setData?.('groupHallDoorSigns', '');
+}
+
+function groupName(engine, job) {
+  return String(engine.query?.('groupHallOwner', job)?.group?.name || '');
+}
+
+function openHouse(engine, job) {
+  return Number(engine.query?.('hallOpenMinutes', job) || 0) > 0;
+}
+
+function spawnSigns(engine, street, job) {
+  const { PIXI } = engine;
+  const door = (street?.doors || []).find((d) => d.id === 'door_group_hall_room');
+  if (!PIXI || !engine.entityLayer || !door) return;
+  const spot = HALL_DOOR_SIGNS[hallLevelOf(engine, job)] || HALL_DOOR_SIGNS[0];
+  // The door's foot and middle: the hut's door is its own; a building's is in its art (spot.dx).
+  const x = door.x + spot.dx;
+  const foot = door.y - (spot.lift || 0);
+  const root = new PIXI.Container();
+  root.label = 'group-hall-door-signs';
+  root.zIndex = itemZ('furniture_bookcase');
+  const board = new PIXI.Container();
+  board.label = 'group-hall-door-board';
+  const art = new PIXI.Sprite(textureFromUrl(HALL_DOOR_BOARD.url));
+  art.x = -HALL_DOOR_BOARD.w / 2;
+  board.addChild(art);
+  const t = HALL_DOOR_BOARD.text;
+  const plate = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x4a2e14, align: 'center', padding: 2 } });
+  plate.resolution = 3;
+  plate.anchor?.set(0.5, 0.5);
+  plate.x = -HALL_DOOR_BOARD.w / 2 + t.x + t.w / 2;
+  plate.y = t.y + t.h / 2;
+  plate.label = 'group-hall-door-name';
+  board.addChild(plate);
+  board.x = x;
+  board.y = foot - spot.boardTop;
+  const plaque = new PIXI.Sprite(textureFromUrl(HALL_PLAQUE.locked));
+  plaque.label = 'group-hall-door-plaque';
+  plaque.x = x + spot.plaque.dx - HALL_PLAQUE.nail.x;
+  plaque.y = foot - spot.plaque.h;
+  root.addChild(board, plaque);
+  engine.entityLayer.addChild(root);
+  signs = { job, root, board, plate, plaque, name: null, open: null };
+  syncSigns(engine);
+}
+
+/** The board's name and the plaque's padlock, as the hall's row and its open house say now. */
+function syncSigns(engine) {
+  if (!signs || signs.root.destroyed) return;
+  const name = groupName(engine, signs.job);
+  if (name !== signs.name) {
+    signs.name = name;
+    signs.plate.text = name;
+    if (signs.plate.style) signs.plate.style.fontSize = name.length > 18 ? 10 : name.length > 13 ? 11 : 13;
+    signs.board.visible = Boolean(name);
+  }
+  const open = openHouse(engine, signs.job);
+  if (open !== signs.open) {
+    signs.open = open;
+    signs.plaque.texture = textureFromUrl(open ? HALL_PLAQUE.open : HALL_PLAQUE.locked);
+  }
+  engine.setData?.('groupHallDoorSigns', `${signs.name ? 'named' : 'blank'}:${signs.open ? 'open' : 'locked'}`);
+}
+
 export const groupHallStreetFeature = {
   id: GROUP_HALL_STREET_FEATURE_ID,
 
@@ -258,6 +338,9 @@ export const groupHallStreetFeature = {
   },
 
   onStreetEnter(street, engine) {
+    clearSigns(engine);
+    const streetJob = hallStreetJob(street?.tsid);
+    if (streetJob && hallFeatures() && !engine.transientInstance?.()) spawnSigns(engine, street, streetJob);
     const job = hallPlaceJob(street?.tsid);
     if (job) {
       last = `${hallRoomJob(street?.tsid) ? 'room' : 'entered'}:${job}`;
@@ -268,8 +351,13 @@ export const groupHallStreetFeature = {
     hallWalk(engine);
   },
 
+  onStreetClear(engine) {
+    clearSigns(engine);
+  },
+
   onTick(dtMs, now, engine) {
     if (mp(engine)) bind(engine);
+    if (signs) syncSigns(engine);
     replanIfBuiltUp(engine);
     if (!toLot) return;
     if (Date.now() > toLot.until) {
@@ -329,6 +417,7 @@ function hallWalk(engine) {
 
 /** Tests: reset the module's state. */
 export function resetGroupHallStreet() {
+  signs = null;
   last = '';
   planned = null;
   toLot = null;

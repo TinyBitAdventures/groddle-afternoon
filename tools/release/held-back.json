@@ -43,7 +43,15 @@
         "🐛 FIX: An upgrade an officer already started counts as started",
         "📦 NEW: A member who leaves a group gets their hall shop stock and takings back by mail, and their boxes free up",
         "👌 IMPROVE: The group hall routes stay shut unless GRODDLE_HALL_FEATURES is defined true",
-        "📦 NEW: A new group hall's room keeps one of each piece of hall furniture"
+        "📦 NEW: A new group hall's room keeps one of each piece of hall furniture",
+        "📦 NEW: Every Group Hall has its own street: the other eight laid from two Meadow and two Forest templates, each with room for the hall to grow, its Community Garden and its Mining Area",
+        "🐛 FIX: The template halls' streets carry no tree door to the hall's room; the hut's arch door will lead there (lane hallon), and the way out of the room lands by the signpost",
+        "📦 NEW: A group's bank and vault, the hall's shared hopper, the crest and the member's ID card (stage 3, off by default)",
+        "🐛 FIX: The crest on a hall's sign stays when the street's other features start after the sign is drawn",
+        "📦 NEW: The eight template halls' streets are held with the hall work off, and their rooms, gardens and rocks are in the data",
+        "📦 NEW: The site's hall_extra call tells a group's members about its bank, hopper and crest (off by default)",
+        "📦 NEW: All ten Group Halls have a street (HallSocial::STREETS)",
+        "📦 NEW: A group's bank, the hall's shared hopper and the group's crest, behind their own switch (off)"
       ]
     }
   ]
