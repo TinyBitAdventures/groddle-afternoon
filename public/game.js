@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=eba54800';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=06f9c90e';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f9098676';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -160,7 +160,7 @@ import {
 } from './js/legalize-it.js?v=8feb6174';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=e012138a';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=6fb5c2aa';
-import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=60883263';
+import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=0922fd54';
 import { WINTER_WALK_BOUNDS, WINTER_WALK_PASSAGE } from './js/winter-walk-streets.js?v=86d97f14';
 import {
   WINTER_HAVEN_STREET_ID,
@@ -731,7 +731,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=b8999dcc';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=6f41954a';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=1ca6c01b';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -802,10 +802,10 @@ import {
   resolveIndexTsid,
 } from './js/street-loader.js?v=9319d081';
 import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
-import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=da5e5153';
+import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f5ed4c55';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=fdf2a68f';
+import { bootHouseFile } from './js/house-file-loader.js?v=7c4720a3';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -827,8 +827,8 @@ import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from '
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=f3a78d1a';
 import { tripStartSpot } from './js/trip-save.js?v=40f51ca3';
-import { hallHeldStreet } from './js/group-hall-lot.js?v=f1e14b79';
-import { hallDemo } from './js/hall-demo.js?v=82a7a285';
+import { hallHeldStreet } from './js/group-hall-lot.js?v=51c5c1e6';
+import { hallDemo } from './js/hall-demo.js?v=104346a3';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -844,7 +844,7 @@ import {
   signpostGlowFilters,
   signpostGlowParts,
   sceneEdgeObjects,
-} from './js/street-render.js?v=8901d83b';
+} from './js/street-render.js?v=ca936063';
 import {
   GAME_DAY_MS,
   GAME_EPOCH_MS,
@@ -1213,9 +1213,9 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=022dcf03';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=bb95a420';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=13492051';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=84fe9b0d';
-import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=ac4dd551';
+import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=75e2340b';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
 import { createAudioBuses, fadeGain } from './js/audio-buses.js?v=af167b54';
 import { applyAudioSession, streetMusicWanted } from './js/other-music.js?v=f58af5e6';
@@ -1252,14 +1252,14 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=b2c5ce8d';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=61e268bb';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=59e250cc';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=73f2511f';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e89eaa40';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1271,12 +1271,12 @@ import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendere
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=dfad67c8';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=fd72d475';
 import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
 import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, homePipShown, homePipWordsShown, homeStackMark } from './js/home-stack-marks.js?v=67b44287';
-import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=ccf70b49';
+import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=67067d7a';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=c73237b5';
 import { setLazySheets } from './js/sprite-sheets.js?v=68263bd4';
@@ -41070,7 +41070,7 @@ async function main() {
   // EDGE REVIEW (js/edge-review-qa.js, lane edgeview): ?edgereview=1, a solo practice copy that walks
   // every street's ends with the Social drawer open (js/practice-mode.js fills in the rest of the link).
   if (isSolo() && new URLSearchParams(location.search).has('edgereview')) {
-    import('./js/edge-review-qa.js?v=703e90c0').then((m) => m.runEdgeReview({
+    import('./js/edge-review-qa.js?v=0d4e40bd').then((m) => m.runEdgeReview({
       engine,
       travel: (tsid, opts) => enterStreetWithTransition(tsid, opts),
       streetData: (tsid) => loadStreetData(tsid),

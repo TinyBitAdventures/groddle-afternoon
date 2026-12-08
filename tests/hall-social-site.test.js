@@ -19,7 +19,7 @@ import { join } from 'node:path';
 
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
-import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=f1e14b79';
+import { OPEN_HALL_STREETS, setHallFeatures } from '../public/js/group-hall-lot.js?v=51c5c1e6';
 
 // The group hall work is on (stage 1, Austin 2026-12-07); the tests say so in case a kill switch is thrown.
 setHallFeatures(true);
@@ -113,7 +113,7 @@ describe('hallsocial1203: group roles and a hall\'s room, cabinet, shop and open
     const v = r.viewBefore;
     assert.equal(v.ada.body.job, '692');
     assert.equal(v.ada.body.member, true);
-    assert.deepEqual(v.ada.body.decor, { placed: [] });
+    assert.deepEqual(v.ada.body.decor, { placed: [], storage: { hall_furniture_banner: 1, hall_furniture_bench: 1, hall_furniture_coat_stand: 1, hall_furniture_lectern: 1, hall_furniture_plinth: 1, hall_furniture_table: 1 } }, 'a new hall room keeps one of each piece of hall furniture');
     assert.equal(v.ada.body.cabinet.length, 32);
     assert.equal(v.ada.body.boxes.length, 4);
     assert.equal(v.bea.body.decorate, false);

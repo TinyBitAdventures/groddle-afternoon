@@ -27,10 +27,10 @@ import {
   hallLabel,
   hallStreetEcology,
   hallStreetJob,
-} from '../public/js/group-hall-street.js?v=9d9f1515';
-import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=f1e14b79';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5c1988f7';
-import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=20a552b5';
+} from '../public/js/group-hall-street.js?v=f4a6d174';
+import { OPEN_HALL_STREETS, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=51c5c1e6';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=de6edd63';
+import { enterHall, enterVerb, groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=70678e02';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
 

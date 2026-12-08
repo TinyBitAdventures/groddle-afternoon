@@ -14,7 +14,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { createRealtimeClient } from '../public/js/realtime-client.js?v=e0185e1f';
+import { createRealtimeClient } from '../public/js/realtime-client.js?v=834ed857';
 import { ENDED_STATES, NO_REALTIME_STATES, OFFLINE_LINE, RECONNECTING_LINE, offlineLine, sharedOffline, waitLine } from '../public/js/online-request.js?v=5fa7a635';
 import { COPY } from '../public/js/street-objects.js?v=7d7fc2f7';
 import { LOCAL_STATES } from '../public/js/shared-quoins.js?v=393445d8';

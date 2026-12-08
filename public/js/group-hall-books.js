@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART } from './books.js?v=a21a6266';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=9d9f1515';
-import { hallStreetOpen } from './group-hall-lot.js?v=f1e14b79';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=f4a6d174';
+import { hallStreetOpen } from './group-hall-lot.js?v=51c5c1e6';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';
@@ -44,8 +44,22 @@ export const BOOKCASE_SHELVES = Object.freeze([
 /** A shelved Book as drawn on a shelf: the Book's icon stood on its board, this wide. */
 export const SHELF_BOOK_W = 22;
 
-/** Tiny Speck's wide blank sign (the sign_blank_wide_g1 deco, 436 x 290, drawn at half: its 2x art). */
-export const CHARTER_ART = Object.freeze({ url: 'assets/decos/groddle/sign_blank_wide_g1@1.5x.webp', w: 218, h: 145, scale: 0.5, board: Object.freeze({ x: -100, y: -140, w: 200, h: 78 }) });
+/**
+ * The charter (ours, inventions group-hall-interior-art: Grok Bot's hall interior pack, 2026-12-07,
+ * CC0 1.0, made for Groddle; tools/hall-art/build.py): a parchment in a carved frame on two short
+ * legs, its title plate empty for the group's name. Its foot's middle at the origin; `board` the
+ * plate's flat part between its nails (tools/hall-art/built.json hall_charter text, 1x px). Before
+ * it, Tiny Speck's wide blank sign stood in (sign_blank_wide_g1).
+ */
+export const CHARTER_ART = Object.freeze({ url: 'assets/sprites/made/group-hall/hall_charter@3x.webp', w: 193, h: 260, scale: 1, board: Object.freeze({ x: -60, y: -238, w: 121, h: 30 }) });
+
+/** The charter plate's lettering for a group's name: one line while it fits, smaller and on two past that. */
+export function charterPlateStyle(name) {
+  const n = String(name || '').length;
+  if (n <= 14) return { fontSize: 13, wrap: false };
+  if (n <= 20) return { fontSize: 11, wrap: false };
+  return { fontSize: 10, wrap: true };
+}
 
 /** A member's title: one short line (groddle-afternoon-site HallLibrary::MEMBER_TITLE). */
 export const CHARTER_TITLE_MAX = 24;

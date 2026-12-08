@@ -123,8 +123,8 @@ import {
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=460886f9';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { pieceUrl } from '../home-wallpaper.js?v=efeff56a';
-import { wantsHiresDecos } from '../deco-hires.js?v=ac4dd551';
+import { pieceUrl } from '../home-wallpaper.js?v=b48cdeb7';
+import { wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';

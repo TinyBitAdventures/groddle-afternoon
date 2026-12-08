@@ -49,9 +49,9 @@
  * - Nothing grows or lives here yet (no ecology row survives for any hall street).
  */
 
-import { HALL_STREETS, OWNED_TEXT } from './group-hall-lot.js?v=f1e14b79';
-import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=5ae2af78';
 import { HALL_TEMPLATE_LAYOUTS } from './group-hall-template-layouts.js?v=2c8492ef';
+import { HALL_GARDEN_BED, HALL_GROUND, composeTemplateStreet, hallTemplateOf } from './group-hall-template.js?v=5ae2af78';
+import { OWNED_TEXT, HALL_STREETS } from './group-hall-lot.js?v=51c5c1e6';
 
 /** Archimedes Acres's hall's template street (CC0 geometry and decos). */
 export const HALL_TEMPLATE_TSID = 'GCR10M2FUJK177P';
@@ -248,6 +248,8 @@ export const HALL_STREET_TEXT = Object.freeze({
   checking: 'Checking your groups. Try again in a moment.', // ours
   enter: 'enter', // ours (Glitch: the hall's signpost on the lot street)
   enterTip: (group) => `Go into ${OWNED_TEXT.name(group)}`,
+  /** A finished hall's door while its group has it open to everyone (ours: inventions group-hall-lot-building). */
+  openHouse: (minutes) => `Open house: anyone can go in for ${minutes} more minute${minutes === 1 ? '' : 's'}`,
   /** The street before its group is known (a reload, a slow answer). */
   unnamed: 'A Group Hall', // ours
 });

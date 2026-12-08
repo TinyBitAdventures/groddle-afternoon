@@ -28,17 +28,17 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=ddaa9618';
 import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=a234ff76';
-import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=c09ac53e';
+import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=39c29608';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload } from '../books.js?v=a21a6266';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=54f5d960';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=88ac1a36';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=e37b0a80';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=6f53ffd0';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
 import { textureFromUrl } from '../textures.js?v=ea404052';
-import { floorYAt } from '../group-hall-lot.js?v=f1e14b79';
+import { floorYAt } from '../group-hall-lot.js?v=51c5c1e6';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=82a7a285';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=104346a3';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
 
@@ -394,7 +394,7 @@ function spawnPieces(engine, job, street) {
   bookcase.zIndex = itemZ('furniture_bookcase');
   bookcase._worldHitW = BOOKCASE_ART.w;
   bookcase._worldHitH = BOOKCASE_ART.h;
-  // The charter wall: Tiny Speck's wide blank sign, the group's name on its board.
+  // The charter wall: the hall's charter (ours), the group's name on its plate.
   const c = at(place.charter);
   const charter = new PIXI.Container();
   charter.label = 'hall-charter-wall';
@@ -403,7 +403,7 @@ function spawnPieces(engine, job, street) {
   sign.x = -CHARTER_ART.w / 2;
   sign.y = -CHARTER_ART.h;
   const board = CHARTER_ART.board;
-  const plate = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x4a2e14, align: 'center', wordWrap: true, wordWrapWidth: board.w - 16, padding: 2 } });
+  const plate = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 13, fontWeight: '700', fill: 0x4a2e14, align: 'center', wordWrap: false, wordWrapWidth: board.w - 6, lineHeight: 12, padding: 2 } });
   plate.resolution = 3;
   plate.anchor?.set(0.5, 0.5);
   plate.x = board.x + board.w / 2;
@@ -432,7 +432,13 @@ function nameCharter(engine) {
   const name = demo ? demo.groupName : charterName(engine, pieces.job);
   if (name === ch.name) return;
   ch.name = name;
-  ch.plate.text = name ? `${name}\n${HALL_BOOKS_TEXT.charter}` : HALL_BOOKS_TEXT.charter;
+  // The parchment says what it is; its plate carries the group's name.
+  const look = charterPlateStyle(name || HALL_BOOKS_TEXT.charter);
+  if (ch.plate.style) {
+    ch.plate.style.fontSize = look.fontSize;
+    ch.plate.style.wordWrap = look.wrap;
+  }
+  ch.plate.text = name || HALL_BOOKS_TEXT.charter;
   if (ch.target) ch.target.subtitle = name ? HALL_BOOKS_TEXT.charterSub(name) : '';
 }
 

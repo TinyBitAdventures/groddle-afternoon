@@ -17,8 +17,8 @@
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room) | library
  *   (the hall street at the Bookcase and charter wall). A build stage always starts at the lot.
- * - &hallrole=admin (default: the founder) | officer | member | visitor (not in the group: an open house
- *   on, the way anyone sees the hall then).
+ * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
+ *   (not in the group, an open house on: the way anyone sees the hall then).
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
@@ -51,9 +51,9 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   if (!q.has('halldemo')) return null;
   const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, 'lot');
-  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'visitor'], 'admin');
-  const visitor = asked === 'visitor';
-  return Object.freeze({ stage, start, role: visitor ? 'member' : asked, visitor, open: visitor || q.get('hallopen') === '1', at: STARTS[start] });
+  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
+  const visitor = asked === 'visitor' || asked === 'outsider';
+  return Object.freeze({ stage, start, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: STARTS[start] });
 }
 
 let config = hallDemoFrom();
@@ -95,16 +95,21 @@ function freshWorld() {
   const now = Date.now();
   return {
     rev: 3,
+    // The hall's own look and furniture (js/group-hall-style.js, js/group-hall-furniture.js), with a
+    // rug and a chair from the members' homes.
     decor: {
       placed: [
-        { id: 1, classTsid: 'furniture_rug', x: 700, y: 620 },
-        { id: 2, classTsid: 'furniture_chair', x: 640, y: 620, facingRight: false },
-        { id: 3, classTsid: 'furniture_bookcase', x: 980, y: 620 },
-        { id: 4, classTsid: 'furniture_table', x: 1250, y: 620 },
+        { id: 1, classTsid: 'hall_furniture_banner', x: 190, y: 620 },
+        { id: 2, classTsid: 'hall_furniture_lectern', x: 360, y: 620 },
+        { id: 3, classTsid: 'furniture_rug', x: 660, y: 620 },
+        { id: 4, classTsid: 'hall_furniture_table', x: 660, y: 620 },
+        { id: 5, classTsid: 'furniture_chair', x: 480, y: 620 },
+        { id: 6, classTsid: 'hall_furniture_bench', x: 930, y: 620 },
+        { id: 7, classTsid: 'hall_furniture_plinth', x: 1120, y: 620 },
+        { id: 8, classTsid: 'hall_furniture_coat_stand', x: 1290, y: 620 },
       ],
-      nextId: 5,
-      wall: 'creamy_stripes',
-      floor: 'woodpanel',
+      nextId: 9,
+      place: 'hall',
       storage: { furniture_chair: 2 },
     },
     cabinet: [{ classTsid: 'cherry', count: 12 }, { classTsid: 'plank', count: 30 }, { classTsid: 'meat', count: 8 }],
