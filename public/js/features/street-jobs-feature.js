@@ -160,7 +160,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=3535bae5';
+} from '../street-jobs-mp.js?v=e4890665';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=871962c8';
@@ -1111,6 +1111,17 @@ function openLot(engine) {
  */
 function tickLot(engine, now) {
   if (lotGen !== generation || !lotStreet) return;
+  // hallux idea: a built hall's sign says how long its open house has left.
+  if (lot?.owner && lot.target) {
+    const left = Number(engine.query?.('hallOpenMinutes', lot.jobId)) || 0;
+    const base = hallStreetOpen(lot.jobId) ? HALL_TEXT.openStreet : OWNED_TEXT.closed;
+    const subtitle = left > 0 ? `${base} · ${HALL_TEXT.openHouseLeft(left)}` : base;
+    if (lot.target.subtitle !== subtitle) {
+      lot.target.subtitle = subtitle;
+      if (lot.signTarget) lot.signTarget.subtitle = subtitle;
+      engine.setData?.('streetJobLotOpen', String(left));
+    }
+  }
   const head = syncLot(engine);
   if (!lot || !head) return;
   lot.jobId = head.jobId;

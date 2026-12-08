@@ -77,11 +77,11 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
-} from '../group-hall-social.js?v=2cb5fe73';
+} from '../group-hall-social.js?v=07ebd24d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=aaaa30a1';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=fceeceeb';
+import { hallRoomScene } from './homes-feature.js?v=e13bc9ac';
 import { enterHall } from './group-hall-street-feature.js?v=3dfabb4d';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -1451,6 +1451,15 @@ export const groupHallSocialFeature = {
   },
 
   /** Minutes left of hall `job`'s open house (0 when it is shut): the lot's door says so (street-jobs-feature). */
+  /**
+   * hallux: a quest offer (Play by Mail's "New Quest" card) waits while a hall window or card is open, so it
+   * never lands over the cabinet, the decorate window, a shop dialog, the group window or a hall card.
+   */
+  holdQuestOffers() {
+    if (typeof document === 'undefined') return false;
+    return [...document.querySelectorAll('.hx-win, .hall-deco, .hall-card, .hst-win')].some((n) => n.getClientRects().length > 0);
+  },
+
   /** hallux: the name of the group whose hall `job` is open to everyone now ('' when it is not). */
   hallOpenName(job) {
     return openHalls.get(String(job || ''))?.name || null;

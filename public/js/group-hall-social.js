@@ -34,6 +34,7 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=9957ac72';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=2b09fa25';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
+import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=3a5f6d3a';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 
@@ -76,7 +77,20 @@ export const HALL_ROOM_SEED = Object.freeze({ layout: 'house', wallSegments: 10,
  */
 export function hallRoomDecor(raw) {
   const d = raw && typeof raw === 'object' && !Array.isArray(raw) ? { ...raw } : {};
-  return { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
+  const out = { ...HALL_ROOM_SEED, storage: { ...HALL_ROOM_SEED.storage }, ...d, layout: 'house', starterKit: true, place: 'hall' };
+  // hallux: a room nobody has decorated yet stands its six pieces out, not in storage (the store keeps them all).
+  return Array.isArray(d.placed) ? out : hallRoomStarter(out);
+}
+
+/** hallux: the seed with every kit piece in storage placed along the floor, past the door and the cabinet. */
+export function hallRoomStarter(seed) {
+  const s = createHomeDecorState(seed);
+  const kit = Object.keys(HALL_FURNITURE_KIT).filter((c) => (s.storage[c] || 0) > 0);
+  const w = interiorWidth(s);
+  const from = HALL_ROOM.cabinetX + 200;
+  const step = kit.length > 1 ? (w - 200 - from) / (kit.length - 1) : 0;
+  kit.forEach((c, i) => placeFurniture(s, {}, c, { x: Math.round(from + i * step) }));
+  return s;
 }
 
 /** What the room's decor sends the site: the whole room, its store with it (the site checks nothing leaves the hall). */
