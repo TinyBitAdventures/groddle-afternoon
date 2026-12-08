@@ -42,11 +42,11 @@
  * lot:<job> | built:<job>), groupHallLevel (how far the hall street's group has built it up).
  */
 
-import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=d02945e3';
-import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=cc8566d2';
-import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=f53010fb';
-import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=00343160';
-import { hallDemo, hallDemoClient, hallDemoLevel, hallLive } from '../hall-demo.js?v=e841cd47';
+import { HALL_STREET_JOBS, HALL_STREET_TEXT, hallEntry, hallLabel, hallStreetEcology, hallStreetJob, hallStreetOf } from '../group-hall-street.js?v=83dc51c5';
+import { hallRoomEcology, hallRoomJob } from '../group-hall-room.js?v=d4454b66';
+import { hallFeatures, hallStreetOpen, setHallFeatures } from '../group-hall-lot.js?v=98adfcfa';
+import { hallStreetAt, hallUpgradeCounts } from '../group-hall-upgrades.js?v=efbb0c07';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoLevel, hallLive } from '../hall-demo.js?v=6c6eb83b';
 
 export const GROUP_HALL_STREET_FEATURE_ID = 'group-hall-street';
 
@@ -105,7 +105,8 @@ export function hallEntryFor(engine, job) {
     mp: mp(engine),
     online: c?.state === 'online',
     owner: engine.query?.('groupHallOwner', job) || null,
-    myGroups: engine.query?.('myGroupIds', engine) ?? null,
+    // The solo hall demo's group list stands in for the site's (js/hall-demo.js hallDemoGroups).
+    myGroups: hallDemo() && engine?.mode !== 'multiplayer' ? (hallDemoGroups() || []).map((g) => g.id) : engine.query?.('myGroupIds', engine) ?? null,
     open: hallStreetOpen(job),
   });
   // Lane hallsocial1203: while the hall is open to everyone (features/group-hall-social-feature.js), anyone may go in.
@@ -162,10 +163,10 @@ function bind(engine) {
   const c = client(engine);
   if (!c || bound === c) return;
   bound = c;
-  // The server's kill switch (hall_features.go GRODDLE_HALL_FEATURES=0): its hello says halls false.
+  // The server's switch (hall_features.go, GRODDLE_HALL_FEATURES=1): only a hello saying halls true turns it on.
   c.on('hello', (me) => {
-    if (hallFeatures() === (me?.halls !== false)) return;
-    setHallFeatures(me?.halls !== false);
+    if (hallFeatures() === (me?.halls === true)) return;
+    setHallFeatures(me?.halls === true);
     publish(engine);
   });
   c.on('error', ({ code, message }) => {

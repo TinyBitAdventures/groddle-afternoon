@@ -10,11 +10,11 @@ import { beforeEach, describe, it } from 'node:test';
 import {
   CREST_COLOURS, CREST_SHAPES, CREST_SYMBOLS, FUEL, crestSvg, hallExtrasFromPage, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, mayWithdraw,
   normalizeCrest, parseAmount, cleanWhy, setHallExtras, splitByWeight,
-} from '../public/js/hall-extras.js?v=215c32c7';
-import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=e841cd47';
-import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=48298380';
-import { FEATURES } from '../public/js/features/index.js?v=4f370070';
-import { normalizeBox } from '../public/js/group-hall-social.js?v=3a237db6';
+} from '../public/js/hall-extras.js?v=4f7e7ac3';
+import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=6c6eb83b';
+import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=670b759d';
+import { FEATURES } from '../public/js/features/index.js?v=dad0c85f';
+import { normalizeBox } from '../public/js/group-hall-social.js?v=94d078e5';
 
 const RECIPES = {
   board: { id: '1', name: 'Board', tool: 'woodworker', toolWear: 1, taskLimit: 40, inputs: [{ classTsid: 'plank', qty: 4 }], outputs: [{ classTsid: 'board', qty: 1 }] },

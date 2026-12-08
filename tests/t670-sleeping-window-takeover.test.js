@@ -11,9 +11,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=ac1fd3cb';
+import { QUIET_MS, SLEPT_MS, bindPageLifecycle, createRealtimeClient } from '../public/js/realtime-client.js?v=6b8e817f';
 import { ENDED_STATES } from '../public/js/online-request.js?v=5fa7a635';
-import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=c3afd90a';
+import { ASLEEP_TEXT, statusText } from '../public/js/features/realtime-feature.js?v=76e624ce';
 import { SAVE_ALERT_COPY, saveAlertFor } from '../public/js/online-boot.js?v=873ce6fe';
 import { SAVE_CHOICE_EVENT, createMultiplayerSaveStore } from '../public/js/save-store.js?v=ca8ff928';
 

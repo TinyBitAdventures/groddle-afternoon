@@ -14,9 +14,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=f97fe22d';
-import { LOT_ART, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotFit, lotHeadline, lotJobIds, lotShopSpan, lotVerb } from '../public/js/group-hall-lot.js?v=f53010fb';
-import { shopBoxXs } from '../public/js/group-hall-social.js?v=3a237db6';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=e928c176';
+import { LOT_ART, LOT_BUILDINGS, LOT_BUILDING_W, LOT_CLASS, LOT_PLACEMENT, LOT_SHOP_SPAN, LOT_SIGN_X, LOT_WALK_GAP, LOT_TEXT, floorYAt, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotShopSpan, lotShopXs, lotVerb } from '../public/js/group-hall-lot.js?v=98adfcfa';
+import { shopBoxXs } from '../public/js/group-hall-social.js?v=94d078e5';
+import { HALL_BUILDINGS } from '../public/js/group-hall-upgrades.js?v=efbb0c07';
 import { batterflyPlacementGroups } from '../public/js/features/animal-husbandry-feature.js?v=b3384f72';
 import { imageSize } from '../tools/image-size.mjs';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -136,6 +137,49 @@ describe('the words and the streets', () => {
     // A walk on a floor above covers nothing; no room to slide: the sign alone decides.
     assert.deepEqual(lotFit(at, {}, [{ ...walk, t: 300, b: 500 }]), { x: 3610, side: 1 });
     assert.deepEqual(lotFit({ ...at, room: 621 }, {}, [walk]), { x: 3610, side: 1 });
+  });
+});
+
+describe("a finished hall's lot: its building (Austin 2026-12-07, \"shouldn't it look like a building to enter?\")", () => {
+  it("is Tiny Speck's shack, clubhouse or mansion by the hall's level, the hall street's own art from the clubhouse on, at most LOT_BUILDING_W wide", () => {
+    assert.deepEqual([0, 1, 2].map((l) => lotBuilding(l).name), ['shack', 'clubhouse', 'mansion']);
+    for (const level of [1, 2]) {
+      const { sprite, w, h, foot } = LOT_BUILDINGS[level];
+      assert.deepEqual({ sprite, w, h, foot }, { sprite: HALL_BUILDINGS[level].sprite, w: HALL_BUILDINGS[level].w, h: HALL_BUILDINGS[level].h, foot: HALL_BUILDINGS[level].foot });
+    }
+    const manifest = new Set(JSON.parse(readFileSync(new URL('../public/assets/decos/manifest.json', import.meta.url), 'utf8')));
+    for (const b of Object.values(LOT_BUILDINGS)) assert.ok(manifest.has(b.sprite), b.sprite);
+    for (const level of [0, 1, 2]) {
+      const b = lotBuilding(level);
+      assert.ok(b.pw <= LOT_BUILDING_W && Math.abs(b.pw / b.ph - b.w / b.h) < 0.01, `${b.name} keeps its shape`);
+    }
+    assert.equal(lotBuilding(9).name, 'mansion');
+  });
+
+  it('puts the sign at one end and the four boxes past the other, clear of the building', () => {
+    for (const level of [0, 1, 2]) {
+      const layout = lotLayout(lotBuilding(level));
+      assert.ok(layout.sign.x + layout.sign.w / 2 < layout.building.l, 'the sign before the building');
+      assert.ok(layout.shop.l > layout.building.r, 'the boxes past it');
+      for (const side of [1, -1]) {
+        const xs = lotShopXs(1000, side, layout);
+        const b = { l: 1000 + Math.min(side * layout.building.l, side * layout.building.r), r: 1000 + Math.max(side * layout.building.l, side * layout.building.r) };
+        assert.equal(xs.length, 4);
+        for (const x of xs) assert.ok(x - 30 >= b.r || x + 30 <= b.l, `${level} ${side}: box at ${x} clear of ${JSON.stringify(b)}`);
+      }
+    }
+  });
+
+  it("keeps the building, its sign and its boxes out of a Street Spirit's walk", () => {
+    const layout = lotLayout(lotBuilding(2));
+    const walk = { l: 3454, r: 3760, t: 785, b: 952 };
+    const fit = lotFit({ x: 3610, y: 914, room: 4000 }, {}, [walk], layout);
+    const pieces = [
+      [layout.sign.x - layout.sign.w / 2, layout.sign.x + layout.sign.w / 2],
+      [layout.building.l, layout.building.r],
+      [layout.shop.l, layout.shop.r],
+    ].map(([l, r]) => [fit.x + Math.min(fit.side * l, fit.side * r), fit.x + Math.max(fit.side * l, fit.side * r)]);
+    for (const [l, r] of pieces) assert.ok(r <= walk.l || l >= walk.r, `${l}..${r} clear of the walk (${JSON.stringify(fit)})`);
   });
 });
 

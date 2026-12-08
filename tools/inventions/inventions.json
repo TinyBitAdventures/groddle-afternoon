@@ -7375,47 +7375,6 @@
    ]
   },
   {
-   "id": "group-hall-street-templates",
-   "title": "Group Hall street templates (G1312, lane hallstreets): the other eight halls' streets laid from two Meadow and two Forest templates of ours (Buckward Vale, Nightshade Woods, Burnabee, Upper Valley Heights), mirrored for neighbours, under each lot's own sky, with room kept for the building, the Community Garden, the Mining Area, the charter wall and the Bookcase; the &hallwalk QA walk",
-   "kind": "content",
-   "status": "proposed",
-   "where": [
-    {
-     "file": "public/js/group-hall-template.js",
-     "symbol": "HALL_TEMPLATES"
-    },
-    {
-     "file": "public/js/group-hall-template.js",
-     "symbol": "HALL_TEMPLATE_HALLS"
-    },
-    {
-     "file": "public/js/group-hall-template.js",
-     "symbol": "composeTemplateStreet"
-    },
-    {
-     "file": "public/js/group-hall-street.js",
-     "symbol": "templateLayout"
-    },
-    {
-     "file": "public/js/group-hall-street.js",
-     "symbol": "hallUpgradePins"
-    },
-    {
-     "file": "public/js/features/group-hall-street-feature.js",
-     "symbol": "hallWalkStep"
-    }
-   ],
-   "why": "Glitch laid each group hall from a group template (Group Meadows 1/2 LIFDBASTSAA2AIU and LA5H0CNSTAA2G64, Group Forest 1/2 LA9IKALC0BA2VJP and LA92HU6EPAA25JL); none of those templates and none of the ten hall streets survive. Ours: four archived streets of the halls' own hubs stand in for them, picked for a flat run wide enough for the mansion with no ledge over it and flat runs for a garden bed and four rocks; what stands up in those places is left out, the lot street's sky and far layers go behind, two halls on one template are laid mirrored, and the garden bed and the rocks are pinned where the template keeps room. Every deco is Tiny Speck's; there is no tree door to the hall's room (lane hallon enters it through the hut's arch door).",
-   "rows": [
-    "G1312",
-    "G331"
-   ],
-   "rulingHints": [
-    "Austin 2026-12-07 (lane hallstreets brief): a street for each of the eight halls without one, in the spirit of Group Meadows 1/2 and Group Forest 1/2, two variants a kind, Tiny Speck art only, held behind HALL_FEATURES as Doon Way's is"
-   ],
-   "noCompare": "Streets laid from archived streets; the screenshots are with the lane's report."
-  },
-  {
    "id": "group-hall-machine-room",
    "title": "A Group Hall's hut door opens on the group's own Community Machine Room: the Meadow room's geometry, machines (Woodworker, two Blockmakers, Fuelmaker, Metal Machine) and Altar bonus, and a Notice Board, for its members only",
    "kind": "content",
@@ -12051,6 +12010,80 @@
    "why": "The solo preview (&qa=birthday) shows four named stand-in avatars and the honoree so the room can be judged alone; never online or in a server's event, where only real players appear (tests/birthday-party-mp.test.js).",
    "ruling": "Austin 2026-12-07 (bdayparty lane): asked for a birthday party room an administrator runs for a player, then: capture every player online and anyone who signs in (not the tutorial), leave any time with no way back, everyone returned at the end; then 10 minutes by default with 5, 15 or 30 from the console; then 'In the real event I'd like just people'",
    "rows": []
+  },
+  {
+   "id": "group-hall-lot-building",
+   "title": "A finished Group Hall's lot shows the hall's building as it stands now (the shack, then the clubhouse, then the mansion), the group's name on a sign beside it and the members' shop boxes past it; the building is the door into the hall's street",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "LOT_BUILDINGS"
+    },
+    {
+     "file": "public/js/group-hall-lot.js",
+     "symbol": "lotLayout"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "spawnBuiltLot"
+    },
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "HALL_STREET_TEXT"
+    }
+   ],
+   "why": "Glitch hid the lot's marker once a hall was finished (quest.js 1831-1863) and opened the hall's street from there; the archive has no outside art for a finished hall. The building is Tiny Speck's group hall placeholders (bldg_ext_apt.swf, CC0); putting it on the lot, which one goes with which level, the name sign (groddle1.swf sign_blank_wide_g1), the door, the open-house line and where the shop boxes stand are ours. No forest art exists, so Doon Way's lot shows the same meadow buildings.",
+   "rows": [
+    "G1312",
+    "G1301"
+   ],
+   "compare": "made",
+   "rulingHints": [
+    "Austin 2026-12-07: \"shows the group house like a project. Shouldn't it look like a building to enter?\": the finished hall's lot shows its building, with the group's name and a door; the project look stays while it is being built"
+   ]
+  },
+  {
+   "id": "group-hall-street-templates",
+   "title": "Group Hall street templates (G1312, lane hallstreets): the other eight halls' streets laid from two Meadow and two Forest templates of ours (Buckward Vale, Nightshade Woods, Burnabee, Upper Valley Heights), mirrored for neighbours, under each lot's own sky, with room kept for the building, the Community Garden, the Mining Area, the charter wall and the Bookcase; the &hallwalk QA walk",
+   "kind": "content",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-template.js",
+     "symbol": "HALL_TEMPLATES"
+    },
+    {
+     "file": "public/js/group-hall-template.js",
+     "symbol": "HALL_TEMPLATE_HALLS"
+    },
+    {
+     "file": "public/js/group-hall-template.js",
+     "symbol": "composeTemplateStreet"
+    },
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "templateLayout"
+    },
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "hallUpgradePins"
+    },
+    {
+     "file": "public/js/features/group-hall-street-feature.js",
+     "symbol": "hallWalkStep"
+    }
+   ],
+   "why": "Glitch laid each group hall from a group template (Group Meadows 1/2 LIFDBASTSAA2AIU and LA5H0CNSTAA2G64, Group Forest 1/2 LA9IKALC0BA2VJP and LA92HU6EPAA25JL); none of those templates and none of the ten hall streets survive. Ours: four archived streets of the halls' own hubs stand in for them, picked for a flat run wide enough for the mansion with no ledge over it and flat runs for a garden bed and four rocks; what stands up in those places is left out, the lot street's sky and far layers go behind, two halls on one template are laid mirrored, and the garden bed and the rocks are pinned where the template keeps room. Every deco is Tiny Speck's; there is no tree door to the hall's room (lane hallon enters it through the hut's arch door).",
+   "rows": [
+    "G1312",
+    "G331"
+   ],
+   "rulingHints": [
+    "Austin 2026-12-07 (lane hallstreets brief): a street for each of the eight halls without one, in the spirit of Group Meadows 1/2 and Group Forest 1/2, two variants a kind, Tiny Speck art only, held behind HALL_FEATURES as Doon Way's is"
+   ],
+   "noCompare": "Streets laid from archived streets; the screenshots are with the lane's report."
   },
   {
    "id": "group-hall-bank",

@@ -29,7 +29,7 @@ import { mountSocialDrawer } from '../public/js/ui/social-drawer.js?v=e974d4e5';
 import { createNotifier } from '../public/js/notify.js?v=c9d79ec5';
 import { chatReactionsFeature } from '../public/js/features/chat-reactions-feature.js?v=e80233f8';
 import { drawerLine, normalLine } from '../public/js/player-im.js?v=1e5eaa31';
-import { chatLine } from '../public/js/groups.js?v=3f84fa10';
+import { chatLine } from '../public/js/groups.js?v=becac1b8';
 import { FakeEl, FakeText, memoryStore, page } from './social-fake-dom.js';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { reactionsJson, serverReactionsFile } from '../tools/build-reactions.mjs';

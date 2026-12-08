@@ -25,10 +25,14 @@ import {
   hallDemoSite,
   hallLive,
   setHallDemo,
-} from '../public/js/hall-demo.js?v=e841cd47';
-import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=fe7b0991';
-import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=00343160';
+} from '../public/js/hall-demo.js?v=6c6eb83b';
+import { mergeHalls, rowFromServer } from '../public/js/street-jobs-mp.js?v=aa7893cf';
+import { hallUpgradeBegun } from '../public/js/group-hall-upgrades.js?v=efbb0c07';
 import { oneClickChoice } from '../public/js/world-context-menu.js?v=347092d0';
+import { setHallFeatures } from '../public/js/group-hall-lot.js?v=98adfcfa';
+
+// The hall demo turns the held-back hall work on in its page (js/group-hall-lot.js HALL_QA_PARAMS); so do these tests.
+setHallFeatures(true);
 
 const catalog = () => {
   const c = JSON.parse(readFileSync(new URL('../public/assets/content/street-jobs.json', import.meta.url), 'utf8'));
@@ -47,6 +51,8 @@ describe('the link (js/hall-demo.js hallDemoFrom)', () => {
     // Someone outside the group, in an open house (the door check, 2026-12-07).
     const v = hallDemoFrom('?halldemo=clubhouse&hallrole=visitor', 'solo');
     assert.deepEqual([v.visitor, v.open, v.role], [true, true, 'member']);
+    const o = hallDemoFrom('?halldemo=built&hallrole=outsider', 'solo');
+    assert.deepEqual([o.visitor, o.open], [true, false], 'outside the group, no open house');
     assert.equal(hallDemoFrom('?halldemo=build&hallstart=room', 'solo').start, 'lot');
     assert.deepEqual(['built', 'build', 'garden', 'clubhouse', 'mining', 'mansion'].map((s) => hallDemoLevel(s)), [0, 0, 0, 1, 1, 2]);
   });

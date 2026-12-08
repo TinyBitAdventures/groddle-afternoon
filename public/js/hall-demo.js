@@ -17,8 +17,8 @@
  * - &hallstart=lot (default: Archimedes Acres, at the lot and the members' shop) | street (the hall's
  *   street, by its signpost) | machine (the Community Machine Room) | room (the hall room) | library
  *   (the hall street at the Bookcase and charter wall). A build stage always starts at the lot.
- * - &hallrole=admin (default: the founder) | officer | member | visitor (not in the group: an open house
- *   on, the way anyone sees the hall then).
+ * - &hallrole=admin (default: the founder) | officer | member | outsider (not in the group) | visitor
+ *   (not in the group, an open house on: the way anyone sees the hall then).
  * - Stage 3 (lane hallident, js/hall-extras-demo.js): ?halldemo=bank (the hall room, by the vault) |
  *   pool (the machine room, by the hopper) | crest (the lot, the crest on the sign and its picker): the
  *   hall built, stage 3 on; &hallstart= still moves you.
@@ -58,9 +58,9 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const extras = Object.hasOwn(HALL_DEMO_EXTRAS, String(q.get('halldemo') || '')) ? String(q.get('halldemo')) : q.get('hallextras') === '1' ? 'on' : '';
   const stage = one(q.get('halldemo'), HALL_DEMO_STAGES, 'built');
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, HALL_DEMO_EXTRAS[extras] || 'lot');
-  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'visitor'], 'admin');
-  const visitor = asked === 'visitor';
-  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: visitor || q.get('hallopen') === '1', at: STARTS[start] });
+  const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
+  const visitor = asked === 'visitor' || asked === 'outsider';
+  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: STARTS[start] });
 }
 
 let config = hallDemoFrom();

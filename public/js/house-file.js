@@ -91,7 +91,7 @@ import {
 } from './home-decor.js?v=4c49fc88';
 import { cleanUpgradeId } from './furniture-upgrades.js?v=60575d2a';
 import { CABINETS, SDB_CLASS, SDB_COUNT_MAX, isCabinetClass, normalizeContents } from './home-storage.js?v=f1f01e3d';
-import { MACHINE_LABELS } from './machine-rooms.js?v=22065a13';
+import { MACHINE_LABELS } from './machine-rooms.js?v=ca619d95';
 import { stackMaxOf } from './pack-slots.js?v=9dcb853b';
 import { caseCapRefusal } from './trophy-case-styles.js?v=f5e5271e';
 
