@@ -50,7 +50,8 @@
         "📦 NEW: A group hall's shrine: the members vote for the group's Giant, donations there add group favor, and four small perks unlock behind the hall work",
         "📦 NEW: The eight template halls' streets are held with the hall work off, and their rooms, gardens and rocks are in the data",
         "📦 NEW: The group shrine's routes: members read it and vote, the founder and officers open a vote, behind the hall work",
-        "📦 NEW: All ten Group Halls have a street (HallSocial::STREETS)"
+        "📦 NEW: All ten Group Halls have a street (HallSocial::STREETS)",
+        "👌 IMPROVE: The group shrine's window fits its rows, says the next perk, and the Giant's emblem stands on top of the hall's sign"
       ]
     }
   ]
