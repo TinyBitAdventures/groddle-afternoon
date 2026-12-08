@@ -2,7 +2,7 @@
 """
 The group halls' buildings and identity art (ours), cut from Grok Bot's 2026-12-08 drops: job 13
 (research/art-briefs/hall-buildings-2026-12-08/drop/: A the Forest shack, B the Forest clubhouse, C the
-Forest mansion, D the three build stages, E the thought icon, two choices) and job 14
+Forest mansion, D the three build stages; its E, the thought icon, is not used: see icons()) and job 14
 (research/art-briefs/hall-identity-2026-12-08/drop/: A the shrine dais, B the vault closed and open, C the
 ID card frame, D three crest shields, E twelve crest symbols, F the mascot in three poses), job 15
 (research/art-briefs/hall-forest-frame-stage-2026-12-08/drop/: A the Forest build's stage 3 as a timber
@@ -60,7 +60,6 @@ BUILT = os.path.join(HERE, 'built.json')
 DROPS = {
     'j13/A-shack.png': (J13, 'A-shack.png'), 'j13/B-clubhouse.png': (J13, 'B-clubhouse.png'),
     'j13/C-mansion.png': (J13, 'C-mansion.png'), 'j13/D-stages.png': (J13, 'D-stages.png'),
-    'j13/E-icon.png': (J13, 'E-icon.png'),
     'j14/A-shrine-dais.png': (J14, 'A-shrine-dais.png'), 'j14/B-vault.png': (J14, 'B-vault.png'),
     'j14/C-id-card.png': (J14, 'C-id-card.png'), 'j14/D-shields.png': (J14, 'D-shields.png'),
     'j14/E-symbols.png': (J14, 'E-symbols.png'), 'j14/F-mascot.png': (J14, 'F-mascot.png'),
@@ -284,16 +283,26 @@ def meadow_stages():
     return out
 
 
+# The thought icon's two choices are Tiny Speck's own CC0 art, fitted, until Grok Bot redraws them
+# (Austin 2026-12-08: job 13's E took a 2011 video frame as a reference, so it does not ship): the orb is
+# the blue_bubble pack icon, the dome the Community Machine Room hut a hall's build becomes.
+ICON_STANDINS = {
+    'orb': os.path.join(PUB, 'assets/sprites/icons/blue_bubble@3x.webp'),
+    'dome': os.path.join(PUB, 'assets/decos/groddle/community_machine_room_ext@1.5x.webp'),
+}
+
+
 def icons():
-    im = load('j13/E-icon.png')
     out = {}
-    for (img, _), name in zip(col_pieces(im, 2), ('orb', 'dome')):
+    for name, path in ICON_STANDINS.items():
+        img = Image.open(path).convert('RGBA')
+        img = img.crop(img.getbbox())
         k = fit_scale(ICON_BOX, img.width, img.height)
         sets, size, _ = canvas_set([img], k, (1, 3))
         c = {n: Image.new('RGBA', (ICON_BOX[0] * n, ICON_BOX[1] * n), (0, 0, 0, 0)) for n in (1, 3)}
         for n in (1, 3):
             c[n].paste(sets[n][0], ((ICON_BOX[0] - size[0]) // 2 * n, (ICON_BOX[1] - size[1]) // 2 * n))
-        out[f'hall_icon_{name}'] = (c, ICON_BOX, {})
+        out[f'hall_icon_{name}'] = (c, ICON_BOX, {'standIn': os.path.relpath(path, PUB)})
     return out
 
 
@@ -443,6 +452,9 @@ def inputs():
     for key, (d, f) in sorted(DROPS.items()):
         with open(os.path.join(d, f), 'rb') as fh:
             out[key] = sha(fh.read())
+    for name, path in sorted(ICON_STANDINS.items()):
+        with open(path, 'rb') as fh:
+            out[f'standin/{name}'] = sha(fh.read())
     with open(__file__, 'rb') as fh:
         out['tool'] = sha(fh.read())
     return out

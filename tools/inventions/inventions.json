@@ -12766,14 +12766,15 @@
      "symbol": "lotStageUrls"
     }
    ],
-   "why": "Tiny Speck drew the empty lot and the finished hall but nothing between, and a hall's build bubble showed the tool. The stages and the icon are Grok Bot's job 13 D and E (research/art-briefs/hall-buildings-2026-12-08), the Forest's stage 3 job 15's timber frame (research/art-briefs/hall-forest-frame-stage-2026-12-08: job 13's stone walls under a tarp read as the finished stone hut) and the Meadow's three job 17 D (research/art-briefs/hall-meadow-buildings-2026-12-08), all CC0 1.0, made for Groddle; the orb follows the 2011 beta video (GlitchAddict, \"New Group Halls ~ Beta ~\"), the dome the plan's note, both kept until Austin picks (?hallicon=orb|dome).",
+   "why": "Tiny Speck drew the empty lot and the finished hall but nothing between, and a hall's build bubble showed the tool. The stages are Grok Bot's job 13 D (research/art-briefs/hall-buildings-2026-12-08), the Forest's stage 3 job 15's timber frame (research/art-briefs/hall-forest-frame-stage-2026-12-08: job 13's stone walls under a tarp read as the finished stone hut) and the Meadow's three job 17 D (research/art-briefs/hall-meadow-buildings-2026-12-08), all CC0 1.0, made for Groddle; the orb follows the 2011 beta video (GlitchAddict, \"New Group Halls ~ Beta ~\"), the dome the plan's note, both kept until Austin picks (?hallicon=orb|dome). Job 13 E took a video frame as a reference, so until Grok Bot redraws them the two icons are Tiny Speck's own CC0 art fitted to the box: the blue_bubble icon and the Community Machine Room hut (tools/hall-art2/build.py ICON_STANDINS).",
    "rows": [
     "G1312"
    ],
    "compare": "made",
    "rulingHints": [
     "Austin 2026-12-08 (lane hallart): wired behind the hall flags, off by default; the dome icon by default",
-    "Austin 2026-12-08 (lane hallart2): jobs 15 and 17 approved going in; the Forest's stage 3 is job 15's frame, a Meadow lot shows job 17's stages"
+    "Austin 2026-12-08 (lane hallart2): jobs 15 and 17 approved going in; the Forest's stage 3 is job 15's frame, a Meadow lot shows job 17's stages",
+    "Austin 2026-12-08 (Group Halls page): the orb and dome are redrawn without the YouTube frame; Tiny Speck CC0 art fills in for v0.100.0"
    ]
   },
   {

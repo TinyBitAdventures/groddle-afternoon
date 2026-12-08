@@ -61,9 +61,16 @@ describe('hallart: the cut', () => {
     for (const name of Object.keys(built.pieces)) {
       const e = prov[name];
       assert.ok(e, `${name} in tools/provenance/made-sprites.json`);
-      assert.equal(e.licence, 'ai-generated');
       assert.equal(e.experiment, true, `${name} stays off the Made for Groddle section until kept`);
-      assert.match(e.tool, /GPT Image 2\.6 Sunburst via T3 Canvas/);
+      if (built.pieces[name].anchors?.standIn) {
+        // The thought icon's two choices (Austin 2026-12-08): Tiny Speck's own CC0 art, fitted, until Grok Bot redraws them.
+        assert.equal(e.licence, 'own-work-CC0', name);
+        assert.equal(e.standIn, true, name);
+        assert.ok(e.inputs.every((i) => /^(sprite:|deco:)/.test(i) && i.includes(built.pieces[name].anchors.standIn)), name);
+      } else {
+        assert.equal(e.licence, 'ai-generated');
+        assert.match(e.tool, /GPT Image 2\.6 Sunburst via T3 Canvas/);
+      }
       for (const [file, sha] of [[e.file, e.sha256], [e.file1, e.sha256_1]]) {
         if (!file) continue;
         assert.ok(built.pieces[name].files.includes(file.replace(/^public\//, '')), file);

@@ -373,11 +373,14 @@
     "remake-own: * remake's own rule, kept by Austin 2026-11-18 (G1001, #487;": "collection-count-on-arrival"
   },
   "public/js/collision-teleporters.js": {
+    "ours: (world 360, -117), clear of the caveIn box. Ours: the box": "teleporter-stand-ins",
+    "ours: * #1099 exit check found it does not. Ours, as Level 3 West's pit (js/cave-pit.js, G527):": "teleporter-stand-ins",
     "ours: * Ours: the Snowed In to Harrisa Hara leg (the pair's": "vortex-back-door-teleporters",
     "ours: * Ours: the box and the landing. The box covers the": "koulato-wormhole-landing",
     "stand-in: 'The Great Hole to Ix', 1, 'stand-in', 'the hole between its one-way walls (x -2752,": "teleporter-stand-ins",
     "stand-in: * - 'stand-in': a signpost the source left beside it carries": "teleporter-stand-ins",
-    "stand-in: 3 West', 1, 'wired', 'js/cave-pit.js: our own stand-in, each end of the pit back up": "teleporter-stand-ins",
+    "stand-in: 3 West', 1, 'wired', 'js/cave-pit.js: our own stand-in, each end of the pit back up (G527)',": "teleporter-stand-ins",
+    "stand-in: Five', 1, 'here', 'WIRED_TELEPORTERS: our stand-in, the shaft past the left wall back up to the": "teleporter-stand-ins",
     "stand-in: row('GM4115NJ46G8M', 'Groddle Ladder', 2, 'stand-in', 'js/ladder-top-signposts.js: the spine": "teleporter-stand-ins",
     "stand-in: row('GUV174V0QUB3JT4', 'Ambu Jal', 1, 'stand-in', 'the buried Indri Slope post (y 75,": "teleporter-stand-ins"
   },
@@ -672,13 +675,13 @@
   },
   "public/js/features/hidden-floors-feature.js": {
     "ours: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins",
+    "stand-in: (#1099) and Corridor Five's shaft back up (our stand-in).": "teleporter-stand-ins",
     "stand-in: * West's pit (js/cave-pit.js, G527): our own stand-in for its lost": "teleporter-stand-ins"
   },
   "public/js/features/home-storage-feature.js": {
     "invented: as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements",
     "ours: // #870 (ours): a bag in your own cabinet can be looked into;": "bag-look-inside",
-    "ours: 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements",
-    "ours: canContain. #1073: a wrapped Gift Box stays out (ours:": "ours-home-storage"
+    "ours: 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions": "sdb-elements"
   },
   "public/js/features/home-street-mp-feature.js": {
     "invented: * #1024 (ours, Austin 2026-12-05; inventions friend-apartment-door): the apartment the owner": "friend-apartment-door",
@@ -712,8 +715,8 @@
     "invented: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the ceiling of": "roof-hatch",
     "invented: * setWall -> stopStamping); inventions entry": "decorate-swatch-stays-picked",
     "invented: // #1044 (ours, inventions day-night-skies): the balcony's sky follows the": "day-night-skies",
-    "invented: Glitch's element_base canDrop refused them; inventions": "sdb-elements",
     "invented: // #1081 (ours, inventions house-roof-walk): a one-floor house's roof": "house-roof-walk",
+    "invented: Glitch's element_base canDrop refused them; inventions": "sdb-elements",
     "invented: balcony (home-cultivation.js BALCONY_BED; inventions: apartment-balcony): what": "apartment-balcony",
     "invented: room (features/group-hall-social-feature.js, inventions group-hall-social): a room": "group-hall-social",
     "ours: * #1008 (Austin 2026-12-05; ours, inventions roof-hatch): the small hatch in the": "roof-hatch",
@@ -735,8 +738,8 @@
     "ours: // Ours (#743, Austin's ruling 2026-11-26): a toggle,": "furniture-store-tray-toggle",
     "ours: // Report 153: the Mail Dispatcher (our own addition to the street) can be put": "ours-homes",
     "ours: // Slice 3: its String of Lights (ours, pack 1's D icon), never traded": "glitchmas-tree-string-of-lights",
-    "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: // The Group Hall's own furniture (ours, js/group-hall-furniture.js): the hall's, never": "group-hall-interior-art",
+    "ours: // in, as before v0.98.0 (ours: Glitch's element_base canDrop refused them;": "sdb-elements",
     "ours: 2026-12-01, #854; js/apartment-style.js): ours, Glitch's apartments had no Decorate at": "apartment-room-styles",
     "ours: Cultivation Mode's words on the balcony (ours: Glitch's apartments had no Cultivate).": "apartment-balcony",
     "ours: The remove prompt's own words (ours).": "patch-remove-tree-warning",
@@ -1117,6 +1120,7 @@
     "ours: 'Put something in the Gift Box first.', // ours": "remake-copy",
     "ours: 'There is nobody here to give it to.', // ours": "remake-copy",
     "ours: 'Wait until your Gift Box has been given.', // ours (#1073): a box being given can't go down": "remake-copy",
+    "ours: Gift Boxes. Give or unwrap some first.', // ours": "remake-copy",
     "ours: boxFull: 'A Gift Box holds three stacks.', // ours (capacity": "remake-copy",
     "ours: hold this class (canContain)? Notes stay out (ours: a note's writing is given on its own).": "ours-gifts"
   },
@@ -1157,12 +1161,12 @@
   "public/js/group-hall-lot.js": {
     "invented: * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13 D,": "hall-build-stages",
     "invented: * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's hall pack,": "group-hall-interior-art",
-    "invented: * The hall build's thought icon (ours, inventions hall-build-stages: Grok Bot's job 13 E, CC0": "hall-build-stages",
+    "invented: * The hall build's thought icon (ours, inventions hall-build-stages, CC0 1.0,": "hall-build-stages",
     "invented: * The hall's mascot (ours, inventions hall-mascot: Grok Bot's job 14 F, CC0 1.0,": "hall-mascot",
     "invented: * art, so the building is ours, inventions group-hall-lot-building): the hall's own": "group-hall-lot-building",
     "ours: * The build stages on the lot (ours, inventions hall-build-stages: Grok Bot's job 13": "hall-build-stages",
     "ours: * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's": "group-hall-interior-art",
-    "ours: * The hall build's thought icon (ours, inventions hall-build-stages: Grok Bot's job 13": "hall-build-stages",
+    "ours: * The hall build's thought icon (ours, inventions hall-build-stages, CC0 1.0,": "hall-build-stages",
     "ours: * The hall's mascot (ours, inventions hall-mascot: Grok Bot's job 14 F,": "hall-mascot",
     "ours: * art, so the building is ours, inventions group-hall-lot-building): the hall's": "group-hall-lot-building",
     "ours: G1301: the words for a finished hall (ours: Glitch opened its street, which the archive": "group-hall-owned"
@@ -2858,6 +2862,9 @@
   },
   "tools/streetmusic/build-data.mjs": {
     "stand-in: * theme that is no place (the Musicblocks set, a stand-in, a single": "ours-tools-streetmusic"
+  },
+  "tools/swf-bitmaps/bitmaps.py": {
+    "invented: the JPEG blocks. No art is invented: the picture is Tiny Speck's own pixels,": "not-an-invention"
   },
   "tools/world-art/render.py": {
     "ours: G982 (ours): the keepsake Pot's Cornucopia, Tiny Speck's": "pot-luck-cornucopia"

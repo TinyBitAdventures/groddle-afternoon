@@ -83,11 +83,12 @@ export function lotStage(progress) {
 }
 
 /**
- * The hall build's thought icon (ours, inventions hall-build-stages: Grok Bot's job 13 E, CC0 1.0,
- * tools/hall-art2/build.py): what each player working a hall's build thinks of, in the work bubble over
- * them and on the build window. The 2011 video (GlitchAddict, "New Group Halls ~ Beta ~") shows a pale
- * blue orb; the plan's note said a domed hall. Both are drawn until Austin picks: ?hallicon=orb|dome,
- * the dome by default. 40 x 40 at 1x.
+ * The hall build's thought icon (ours, inventions hall-build-stages, CC0 1.0, tools/hall-art2/build.py):
+ * what each player working a hall's build thinks of, in the work bubble over them and on the build
+ * window. The 2011 video (GlitchAddict, "New Group Halls ~ Beta ~") shows a pale blue orb; the plan's
+ * note said a domed hall. Until Grok Bot redraws both (Austin 2026-12-08), they are Tiny Speck's own
+ * art fitted to the box: the orb its blue_bubble icon, the dome the Community Machine Room hut.
+ * ?hallicon=orb|dome, the dome by default. 40 x 40 at 1x.
  */
 export const HALL_ICONS = Object.freeze({
   orb: 'assets/sprites/made/group-hall/hall_icon_orb@3x.webp',
