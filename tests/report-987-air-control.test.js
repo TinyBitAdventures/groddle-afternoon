@@ -23,7 +23,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as step from '../public/js/avatar-step.js?v=1f6c1b45';
+import * as step from '../public/js/avatar-step.js?v=18c2550e';
 import { BEAM_ME_DOWN as S, beamAt, beamPhysics } from '../public/js/puzzle-scenes.js?v=5bb118a5';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

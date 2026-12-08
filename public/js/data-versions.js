@@ -2225,7 +2225,7 @@
       "encyclopedia/facts/streets.json": "f1160d11",
       "encyclopedia/items/data.json": "c7caddf9",
       "encyclopedia/items/facts.json": "2bf2f934",
-      "encyclopedia/search.json": "d4ed9d1e",
+      "encyclopedia/search.json": "c5ab7b63",
       "landing/card-music.webp": "1cd145d8",
       "landing/full/card-music.webp": "b66ee7a0",
       "landing/full/hero.webp": "abaae2d6",

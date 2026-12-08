@@ -21,13 +21,13 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
-import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=4f1ac29b';
+import { createHomeDecorState, furnitureSize, listPlaceable, snapPlacement } from '../public/js/home-decor.js?v=d5ee5ece';
 import { casePut, caseTake, grantFurnishings, privateTrophies } from '../public/js/old-house-storage.js?v=f0863f8c';
 import { apartmentDecorSeed } from '../public/js/apartment.js?v=d7dd386c';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=a72fe3ca';
-import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=05f54007';
-import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=2fb5495a';
-import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=644729b6';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=a545c127';
+import { collectionTrophiesFeature as collection } from '../public/js/features/collection-trophies-feature.js?v=696dafc2';
+import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
+import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=0b5f3fc1';
 import { SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 

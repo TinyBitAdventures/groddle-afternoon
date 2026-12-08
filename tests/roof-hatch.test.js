@@ -9,12 +9,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { describe, it } from 'node:test';
-import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=0cd338e0';
+import { REACH_SPARE, ROOF_HATCH, TRIPLE_JUMP_RISE, houseHasFlatRoof, houseHatchX, roofHatchExit, towerHatchX, towerNeedsHatch, towerTopRise } from '../public/js/roof-hatch.js?v=322de975';
 import { TOWER_FLAT_TOPS, towerRoofLines } from '../public/js/home-tower.js?v=8c76460f';
 import { LOT_HOUSE_CHASSIS, LOT_HOUSE_ROOFS, QUARTER_HOUSES } from '../public/js/lot-houses.js?v=4554588b';
 import { houseLines } from '../public/js/home-house.js?v=6f711252';
-import { runArc } from '../public/js/builder/reach-graph.js?v=9f483c27';
-import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=1f6c1b45';
+import { runArc } from '../public/js/builder/reach-graph.js?v=77749cb6';
+import { NORMAL_BUFF, JUMP_SPEED } from '../public/js/avatar-step.js?v=18c2550e';
 import { UNREACHED_JUMP } from '../tools/ecology/build-unreached-floors.mjs';
 
 const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');

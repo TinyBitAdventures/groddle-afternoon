@@ -32,7 +32,7 @@
  */
 
 import { createPlot, performPlotVerb, plotArtPath, plotVerbs, soilResponse } from '../patches.js?v=e8a3f448';
-import { getQuestCatalog } from '../content-catalogs.js?v=2fb5495a';
+import { getQuestCatalog } from '../content-catalogs.js?v=ae71135a';
 import { runOutcome } from '../autoplay-log.js?v=55bb4823';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { ensureItem } from '../inventory.js?v=a765eb41';

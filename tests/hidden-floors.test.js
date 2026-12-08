@@ -49,12 +49,12 @@ import {
   inTeleporter,
   jumpApex,
   teleportersOn,
-} from '../public/js/hidden-floors.js?v=c4d9a3c2';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=ff497fe1';
-import { FEATURES } from '../public/js/features/index.js?v=1bed9165';
+} from '../public/js/hidden-floors.js?v=c5e6abda';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=7f404520';
+import { FEATURES } from '../public/js/features/index.js?v=d2b741de';
 import { rawTripleJumpMultiplier, scaledTripleJumpMultiplier } from '../public/js/movement.js?v=aed0c7e6';
-import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=1f6c1b45';
-import { buffPhysics } from '../public/js/buffs.js?v=02056178';
+import { GRAVITY, JUMP_SPEED, WALK_MAX } from '../public/js/avatar-step.js?v=18c2550e';
+import { buffPhysics } from '../public/js/buffs.js?v=03fbf376';
 
 /** Spinach's High Jumper buff, running (buffs.js buffPhysics). */
 const SPINACH_ON = { active: { high_jumper: { classTsid: 'high_jumper', appliedAt: 0, expiresAt: 7000 } } };

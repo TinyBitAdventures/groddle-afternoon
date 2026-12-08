@@ -41,7 +41,7 @@ import {
   flats,
 } from '../public/js/tower-challenge-rooms.js?v=01f1c620';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
-import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=1f6c1b45';
+import { GRAVITY, JUMP_SPEED, TERMINAL_VY, WALK_MAX, jumpApex } from '../public/js/avatar-step.js?v=18c2550e';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streets = join(spike, 'public/assets/streets');

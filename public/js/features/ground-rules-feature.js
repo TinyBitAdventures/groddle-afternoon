@@ -7,7 +7,7 @@
  */
 
 import { CONCH_QUEST } from '../conch.js?v=846ffad2';
-import { conchDropRule, conchOpenFor, greyPickup, groundPickupRule } from '../ground-rules.js?v=a20a8bea';
+import { conchDropRule, conchOpenFor, greyPickup, groundPickupRule } from '../ground-rules.js?v=12390fc7';
 
 export const GROUND_RULES_FEATURE_ID = 'ground-rules';
 

@@ -15,7 +15,7 @@ import vm from 'node:vm';
 import { createInventory, countItem, ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
 import { STORE_CATALOG } from '../public/js/store-catalog.js?v=77427d57';
 import { VENDOR_PROFILES, vendorBuy } from '../public/js/vendor.js?v=11a5569a';
-import { rareStoreProfile, ensureRareItems } from '../public/js/quest-rooms/penalty.js?v=b5a5cd5a';
+import { rareStoreProfile, ensureRareItems } from '../public/js/quest-rooms/penalty.js?v=a6ddcf4e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
