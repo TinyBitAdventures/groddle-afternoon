@@ -12222,6 +12222,64 @@
    "rulingHints": [
     "Austin 2026-12-08: stage 3 (lane hallident): build it behind its own switch, off by default, in development with previews"
    ]
+  },
+  {
+   "id": "hall-giants-request",
+   "title": "A group hall's weekly Giant's Request: one shared goal a game week (bring N of a thing, or do N of a verb), sized by the group's active members, shown on a board on the hall street; every contributor rewarded with favor, mood and a few things by mail; the charter counts the requests fulfilled",
+   "kind": "feature",
+   "status": "proposed",
+   "items": [],
+   "where": [
+    {
+     "file": "public/js/hall-goals.js",
+     "symbol": "REQUEST_POOL"
+    },
+    {
+     "file": "public/js/hall-goals.js",
+     "symbol": "pickRequest"
+    },
+    {
+     "file": "public/js/features/hall-goals-feature.js",
+     "symbol": "hallGoalsFeature"
+    },
+    {
+     "file": "public/js/features/index.js",
+     "symbol": "hallGoalsFeature"
+    },
+    {
+     "file": "public/js/group-hall-books.js",
+     "symbol": "charterRows"
+    },
+    {
+     "file": "tools/build-realtime-hall-goals.mjs",
+     "symbol": "hallGoalsTable"
+    }
+   ],
+   "why": "Glitch's groups had no weekly goal at their hall; the model is its week-long world feats and street projects (GameServerJS groups/feat.js, quests/job_*.js): one counter the server keeps, everyone's part in it, a reward to everyone who put something in. Stage 2 of the group halls (Austin's plan, 2026-12-08) asked for something recurring a group does together. The pool is ours: 19 requests, one or two per Giant in that Giant's line of work, no money anywhere; the Giant is the group's chosen one when it has one (lane hallshrine).",
+   "rows": []
+  },
+  {
+   "id": "hall-mystery-seed",
+   "title": "A group hall's mystery seed: planted once a week beside a built Community Garden, tended (water, fertilize, sing to it) by at least two members a stage over four stages, its kind a mystery until it is ready; the harvest shared by every member who tended it",
+   "kind": "feature",
+   "status": "proposed",
+   "items": [],
+   "where": [
+    {
+     "file": "public/js/hall-goals.js",
+     "symbol": "SEED_KINDS"
+    },
+    {
+     "file": "public/js/hall-goals.js",
+     "symbol": "stageTended"
+    },
+    {
+     "file": "public/js/features/hall-goals-feature.js",
+     "symbol": "hallGoalsFeature"
+    }
+   ],
+   "why": "Glitch had no seed a group grew together; a trant grew by one player's tending (items/trant.js). Stage 2 of the group halls asked for a shared thing that needs several members over a few days. Its art is Tiny Speck's own (the seedling patch, the trant clips, CC0); the fruit is the six trants' own.",
+   "rows": []
   }
  ]
 }

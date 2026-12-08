@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=eba54800';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=70d32ca8';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=f57896b2';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -731,7 +731,7 @@ import {
   recipeToolChosen,
   pluralizeItem,
 } from './js/making.js?v=b8999dcc';
-import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=095c2450';
+import { MAKE_FUEL_TIP, makeFuelView } from './js/home-machines.js?v=7f8fefb0';
 import { backToLabel, backToMakingLabel, clampMakeCount, haveLine, ingredientAction, ingredientNeed, ingredientRecipes, makeAtATimeLine, makeCountAtLimit, makeCountCap, makeCountFits, makeHowManyLine, makeTooManyLine, makingForLine, pickIngredientRecipe, pluralName } from './js/make-ingredients.js?v=e7dd5d0d';
 import { VENDOR_FINDER_TEXT } from './js/vendor-finder.js?v=4a20e1e5';
 import { outputIconsHtml, outputsPhrase, productHaveRows, recipeOutputRows } from './js/ui/recipe-outputs.js?v=610c067f';
@@ -805,7 +805,7 @@ import { loadStreetExt } from './js/street-ext.js?v=1da62dd4';
 import { showDraftBanner, startDraftPlay } from './js/builder/draft-play.js?v=f5ed4c55';
 import { communityMap } from './js/community-map.js?v=b19fffb9';
 import { MAP_VIEW_COPY, mapViewMinute, mountMapViewPanel } from './js/map-view-panel.js?v=4553c88f';
-import { bootHouseFile } from './js/house-file-loader.js?v=4ecb1180';
+import { bootHouseFile } from './js/house-file-loader.js?v=9f10e4c9';
 import {
   ladderTopDeck,
   groundBeneath,
@@ -827,7 +827,7 @@ import { climberAtLadderTop, ladderTopSignpostFor, walkUpSignpostStreet } from '
 import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=f3a78d1a';
 import { tripStartSpot } from './js/trip-save.js?v=40f51ca3';
-import { hallHeldStreet } from './js/group-hall-lot.js?v=f3d14947';
+import { hallHeldStreet } from './js/group-hall-lot.js?v=51c5c1e6';
 import { hallDemo } from './js/hall-demo.js?v=1b1aea58';
 import {
   buildStreetView,
@@ -1213,7 +1213,7 @@ import { MOOD_DECAY_TEXT } from './js/mood-decay.js?v=49175993';
 import { installHiresIcons } from './js/icon-hires.js?v=022dcf03';
 import { IT_TAKES_TWO_HINT, IT_TAKES_TWO_QUEST } from './js/help-dig.js?v=7a854b00';
 import { MEDITATE_TOGETHER_HINT, MEDITATE_TOGETHER_QUEST } from './js/quests-mp.js?v=e697cec3';
-import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=b02872ba';
+import { PIT_STOP_HINT, PIT_STOP_QUEST } from './js/machine-rooms.js?v=f3119084';
 import { SEEKER_SHINY_HINT, SEEKER_SHINY_QUEST } from './js/item-transforms.js?v=84fe9b0d';
 import { installHiresDecos, maxTextureSizeOf } from './js/deco-hires.js?v=75e2340b';
 import { loadAudioLevels, loadMutedPreference, loadOtherMusic, saveAudioLevel, saveMutedPreference, saveOtherMusic } from './js/audio-pref.js?v=683f27c8';
@@ -1252,14 +1252,14 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=b2c5ce8d';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=38468706';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=59e250cc';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=e64632f6';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=a7a5f84f';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=c25a0365';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=93368aaf';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';

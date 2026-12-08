@@ -53,7 +53,10 @@
         "📦 NEW: All ten Group Halls have a street (HallSocial::STREETS)",
         "📦 NEW: A group's bank, the hall's shared hopper and the group's crest, behind their own switch (off)",
         "🐛 FIX: A built group hall's name sign carries the group's crest too",
-        "🐛 FIX: A hall crest finds its group from the hall's row, and the group window sits over the street's notices"
+        "🐛 FIX: A hall crest finds its group from the hall's row, and the group window sits over the street's notices",
+        "📦 NEW: A group hall's weekly Giant's Request board and its mystery seed, behind their own switch (off by default)",
+        "📦 NEW: The group halls' weekly Giant's Requests and mystery seeds, kept by the server (GRODDLE_HALL_GOALS=1, off by default)",
+        "📦 NEW: The group page's hall goals, the charter's requests fulfilled, and the ledger's hall_request spend and hall_goal mail (option groddle_hall_goals, off by default)"
       ]
     }
   ]

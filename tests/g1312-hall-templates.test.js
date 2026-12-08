@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=5ae2af78';
-import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=5bcfe9db';
-import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=1801bc2b';
-import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=f3d14947';
-import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=90e29ba2';
+import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=f3493fc5';
+import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=a61b048c';
+import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=51c5c1e6';
+import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=05429544';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=5e45542d';
 
@@ -152,8 +152,10 @@ for (const job of JOBS) {
       assert.deepEqual(pop.starterRockSpots, pins.rockSpots);
     });
 
-    it('no tree door to the hall\'s room (lane hallon goes in through the machine room\'s arch door)', () => {
+    it('no tree door to the hall\'s room: members go in through the machine room\'s arch door (lane hallon)', () => {
       assert.equal(mg.decos.some((d) => d.id === 'deco_group_hall_club_tree'), false);
+      const room = JSON.parse(readFileSync(join(root, `public/assets/streets/GHALLROOM${job.padStart(5, '0')}.json`), 'utf8'));
+      assert.ok(room.doors?.length, `hall ${job}'s machine room has its door`);
     });
 
     it('only Tiny Speck\'s art: every deco is in the CC0 deco manifest', () => {

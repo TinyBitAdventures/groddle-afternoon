@@ -323,16 +323,13 @@ export function hallGatedFeature(feature) {
 }
 
 /**
- * The hall streets the hall work added (Doon Way's, lane doon1202; the eight laid from a template,
- * lane hallstreets: js/group-hall-street.js HALL_STREET_JOBS), without their G or L.
+ * A members' place the hall work added: Doon Way's hall street (lane doon1202), the eight laid from a
+ * template (lane hallstreets: js/group-hall-street.js HALL_STREET_JOBS), the machine rooms and the hall
+ * rooms. The public encyclopedia leaves them out (Austin 2026-12-07: hall rooms stay out of it);
+ * Archimedes Acres's hall street kept its page from before the hall work.
  */
 const HELD_HALL_STREETS = Object.freeze(['A947SLPDPB22IF', 'IF3E4IKDPB2SCK', 'IF3J2MNDPB26MK', 'IF3LGVODPB29DT', 'A51072NDPB2RPN', 'A9499BQDPB2P0S', 'A94CFMRDPB2VIC', 'A94E8ASDPB203T', 'A94AT3RDPB2U91']);
 
-/**
- * A members' place the hall work added: those hall streets, the machine rooms and the hall rooms.
- * The public encyclopedia leaves them out (Austin 2026-12-07: hall rooms stay out of it); Archimedes
- * Acres's hall street kept its page from before the hall work.
- */
 export function hallUnlisted(tsid) {
   const t = String(tsid || '').toUpperCase();
   return (/^[GL]/.test(t) && HELD_HALL_STREETS.includes(t.slice(1))) || /^[GL]HALLROOM\d+$/.test(t) || /^HALLCLUB_\d+$/.test(t);

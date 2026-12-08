@@ -11,7 +11,7 @@
  */
 
 import { HALL_DEMO_GROUP, HALL_DEMO_JOB, hallDemo, setHallDemoTakings } from './hall-demo.js?v=1b1aea58';
-import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=e74f57e0';
+import { FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE, cleanWhy, hopperRecipes, normalizeCrest, splitByWeight } from './hall-extras.js?v=f22c390a';
 
 const ME = Object.freeze({ id: 1, name: 'You' });
 const NAMES = Object.freeze({ 1: 'You', 2: 'Mabbie Grendel', 3: 'Tinker Pot', 4: 'Ollo Fennel' });

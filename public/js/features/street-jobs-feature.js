@@ -153,17 +153,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=bf5c3181';
+} from '../street-jobs-mp.js?v=71eb73ec';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=d71db200';
-import { normalizeGroups } from '../groups.js?v=ac0322b6';
+import { normalizeGroups } from '../groups.js?v=f1784c7c';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=b3c85c83';
-import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=f3d14947';
-import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=1801bc2b';
+import { LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, floorYAt, hallStreetName, lotBuilding, lotFit, lotHeadline, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=51c5c1e6';
+import { HALL_UPGRADE_TEXT, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=a61b048c';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=1b1aea58';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=5bcfe9db';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=90e29ba2';
+import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=f3493fc5';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=05429544';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';

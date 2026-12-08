@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE_DIR, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 import { projectTable } from '../tools/build-realtime-projects.mjs';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=f3493fc5';
 import {
   APPLIED_KEEP,
   applyWorld,
@@ -31,7 +32,7 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../public/js/street-jobs-mp.js?v=bf5c3181';
+} from '../public/js/street-jobs-mp.js?v=71eb73ec';
 import {
   isJobBuilt,
   jobStatus,
@@ -64,7 +65,8 @@ describe('the server table (tools/build-realtime-projects.mjs)', () => {
     const halls = Object.keys(catalog.halls?.jobs || {}).length;
     // + each built hall's two upgrades (js/group-hall-upgrades.js, kind 'hallup': tests/g1312-hall-upgrades.test.js).
     const hallups = Object.values(t.jobs).filter((j) => j.kind === 'hallup').length;
-    assert.equal(hallups, 4);
+    // Two for each hall street (lane hallstreets: Archimedes Acres, Doon Way and the eight laid from a template).
+    assert.equal(hallups, 2 * Object.keys(HALL_STREET_JOBS).length);
     assert.equal(Object.keys(t.jobs).length, kinds + halls + hallups);
     assert.ok(Object.values(t.jobs).every((j) => j.kind === 'street' || j.kind === 'upgrade' || j.kind === 'hall' || j.kind === 'hallup'));
     const job = t.jobs[JOB];
@@ -289,7 +291,7 @@ describe('the site ledger counts project records (src/LedgerMath.php)', () => {
 
 describe('ticket 190: the final card of a shared project names your share', () => {
   it('contributedKey is the key markContributed records', async () => {
-    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=bf5c3181');
+    const { contributedKey } = await import('../public/js/street-jobs-mp.js?v=71eb73ec');
     const state = { phasesContributed: [] };
     markContributed(state, 'job-g-123', 'job_street_baq_12');
     assert.deepEqual(state.phasesContributed, [contributedKey('job-g-123', 'job_street_baq_12')]);

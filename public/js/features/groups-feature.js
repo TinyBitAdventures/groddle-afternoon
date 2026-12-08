@@ -108,8 +108,8 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=ac0322b6';
-import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=f3d14947';
+} from '../groups.js?v=f1784c7c';
+import { OWNED_TEXT, hallStreetOpen } from '../group-hall-lot.js?v=51c5c1e6';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
 import { DELETE_TEXT, deletableChannel, lineLidOf, mayDelete } from '../chat-delete.js?v=6263fc0c';
@@ -1218,6 +1218,9 @@ function createSession(engine, client) {
       }
       box.append(chips);
       if (g.hall) box.append(el('p', { 'data-group-hall': g.hall.job }, hallStreetOpen(g.hall.job) ? OWNED_TEXT.detailsOpen(g.hall.street) : OWNED_TEXT.details(g.hall.street)));
+      // Lane hallgoals: this week's Giant's Request and the mystery seed (features/hall-goals-feature.js).
+      const goals = g.hall ? engine.query?.('groupHallExtras', { group: g }, engine) : null;
+      if (Array.isArray(goals)) box.append(...goals);
     }
     if (inviting === g.id) {
       const picks = el('div', { class: 'grp-picks' });

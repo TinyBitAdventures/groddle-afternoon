@@ -9,7 +9,7 @@
 import { mountNoteView, openNoteView, openReportView, closeNoteView } from './note-view.js?v=e6c257ae';
 import { markOff } from './ui/why-off.js?v=98613a13';
 import { BOOK_LIMITS, BOOK_TEXT } from './books.js?v=a21a6266';
-import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=43235796';
+import { CHARTER_TITLE_MAX, HALL_BOOKS_TEXT } from './group-hall-books.js?v=be6336f1';
 
 export { closeNoteView as closeBookView, openReportView as openBookReport };
 
@@ -231,6 +231,7 @@ export function openCharterView(opts = {}) {
   const c = card(HALL_BOOKS_TEXT.charter, r.name || HALL_BOOKS_TEXT.charter, { wide: true, extra: 'charter-card' });
   if (r.founded) c.appendChild(el('div', { className: 'charter-line' }, r.founded));
   if (r.built) c.appendChild(el('div', { className: 'charter-line' }, r.built));
+  if (r.requests) c.appendChild(el('div', { className: 'charter-line', 'data-charter-requests': '' }, r.requests));
   if (opts.note) c.appendChild(el('div', { className: 'note-reason', role: 'status' }, opts.note));
   c.appendChild(el('h3', {}, HALL_BOOKS_TEXT.upgradesHead));
   if (r.upgrades.length) {

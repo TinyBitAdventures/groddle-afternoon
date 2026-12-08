@@ -22,8 +22,8 @@
  */
 
 import { BOOK_ART } from './books.js?v=a21a6266';
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=5bcfe9db';
-import { hallStreetOpen } from './group-hall-lot.js?v=f3d14947';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=f3493fc5';
+import { hallStreetOpen } from './group-hall-lot.js?v=51c5c1e6';
 
 export const BOOKCASE_CLASS = 'hall_bookcase';
 export const CHARTER_CLASS = 'hall_charter_wall';
@@ -185,6 +185,8 @@ export function charterRows(data = {}) {
     upgrades: (Array.isArray(data.upgrades) ? data.upgrades : []).filter((u) => u?.label).map((u) => HALL_BOOKS_TEXT.upgrade(String(u.label), charterDate(u.at))),
     members,
     admin: data.admin === true,
+    // Lane hallgoals: the Giant's Requests fulfilled (the site's HallGoals; '' while they are off).
+    requests: Number.isFinite(Number(data.requests)) && data.requests !== null && data.requests !== undefined ? `Giant's Requests fulfilled: ${Math.max(0, Math.floor(Number(data.requests)))}` : '',
   };
 }
 

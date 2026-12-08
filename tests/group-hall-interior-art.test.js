@@ -11,12 +11,12 @@ import { join } from 'node:path';
 
 import { HALL_PIECE_SEGMENTS, HALL_STYLE, hallPieceIndex, hallSwatchUrl, isHallPiece } from '../public/js/group-hall-style.js?v=798c4517';
 import { HALL_FURNITURE_CLASSES, HALL_FURNITURE_DECOR, HALL_FURNITURE_KIT, hallFurnitureItem, isHallFurniture } from '../public/js/group-hall-furniture.js?v=c49444db';
-import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=04e2f11a';
+import { HALL_ROOM_SEED, hallRoomDecor } from '../public/js/group-hall-social.js?v=b8b260f0';
 import { furnitureDef, listPlaceable, listTextures, normalizeHomeDecorState, setHomeTexture } from '../public/js/home-decor.js?v=e8eccc5c';
 import { pieceUrl, roomPieces } from '../public/js/home-wallpaper.js?v=b48cdeb7';
-import { CHARTER_ART } from '../public/js/group-hall-books.js?v=43235796';
-import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=f3d14947';
-import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../public/js/group-hall-upgrades.js?v=1801bc2b';
+import { CHARTER_ART } from '../public/js/group-hall-books.js?v=be6336f1';
+import { LOT_NAME_SIGN } from '../public/js/group-hall-lot.js?v=51c5c1e6';
+import { HALL_DOOR_BOARD, HALL_DOOR_SIGNS, HALL_PLAQUE } from '../public/js/group-hall-upgrades.js?v=a61b048c';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');
