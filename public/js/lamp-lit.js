@@ -12,6 +12,12 @@
 
 import { textureFromUrl } from './textures.js?v=ea404052';
 
+let litOn = true;
+/** QA (#1060, &lampunlit=1): draw placed lamps unlit, as before, to compare. */
+export function setLampLit(on) {
+  litOn = Boolean(on);
+}
+
 /** The lit frame's anchor (0-1) on one axis: the unlit art's anchor point, `off` px past the lit frame's edge. PURE. */
 export function litAnchor(anchor, size, off, litSize) {
   return (anchor * size - off) / litSize;
@@ -24,12 +30,15 @@ export function litAnchor(anchor, size, off, litSize) {
  */
 export function attachLitFrame(PIXI, box, spr, art) {
   const lit = art?.lit;
-  if (!lit?.path || !(lit.w > 0) || !(lit.h > 0) || !(art.w > 0) || !(art.h > 0)) return null;
+  if (!litOn || !lit?.path || !(lit.w > 0) || !(lit.h > 0) || !(art.w > 0) || !(art.h > 0)) return null;
   const glow = new PIXI.Sprite(textureFromUrl(lit.path));
   glow.label = 'lamp-lit';
   glow.eventMode = 'none';
-  glow.anchor.set(litAnchor(spr.anchor.x, art.w, lit.x, lit.w), litAnchor(spr.anchor.y, art.h, lit.y, lit.h));
-  glow.scale.copyFrom(spr.scale);
+  // The unlit sprite is drawn `k` times its picture for a lamp placed larger than its iconic picture
+  // (lit.scale: the Rook Claw Ceiling Lamp); the lit frame is already at that size.
+  const k = Number(lit.scale) > 0 ? Number(lit.scale) : 1;
+  glow.anchor.set(litAnchor(spr.anchor.x, art.w * k, lit.x, lit.w), litAnchor(spr.anchor.y, art.h * k, lit.y, lit.h));
+  glow.scale.set(spr.scale.x / k, spr.scale.y / k);
   glow.x = spr.x;
   glow.y = spr.y;
   box.addChildAt(glow, box.getChildIndex(spr) + 1);

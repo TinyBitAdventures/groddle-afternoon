@@ -39,7 +39,7 @@
  *   recovered frame.
  */
 
-import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=efe17df7';
+import { FURNITURE_UPGRADES as CATALOG_UPGRADES } from './furniture-upgrades-data.js?v=2441a970';
 import { TROPHY_CASE_UPGRADES } from './trophy-case-styles.js?v=f5e5271e';
 
 /**

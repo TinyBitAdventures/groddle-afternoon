@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=fae97aef';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=ddaa9618';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=05e40f8c';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=a6682e9e';
 import { ELEMENT_CLASSES } from '../pack-slots-data.js?v=800f664c';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=0cd392dd';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
@@ -169,14 +169,14 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=f5d9986d';
+} from '../home-decor.js?v=f7460b21';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f0863f8c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
 import { FALL_ARRIVE_ABOVE, cutFloorLines, FALL_THROUGH, fallCheck, fallCut, fallDone, floorHoles, landingX } from '../home-floor-holes.js?v=3d768959';
-import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=ab9d45d8';
+import { applyBonusUpgrade, applyUpgrade, bonusUpgradeLine, currantsText, hasUpgrades, pieceLabel, rollBonusUpgrade, upgradeRow, upgradeVerb, UPGRADE_TEXT } from '../furniture-upgrades.js?v=3eb16e09';
 import { LONG_PRESS_MS, LONG_PRESS_SLOP, ECHO_MS, createContextMenu } from '../ui/context-menu.js?v=4fc8bdbd';
-import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=8d56c689';
+import { DOCK_GAP, DOCK_W, chooseUpgrade, closeUpgradePicker, openUpgradePicker, placeUpgradePicker, saveUpgrade, upgradePickerOpen, upgradePickerState } from '../furniture-upgrade-picker.js?v=ceff0deb';
 import {
   BUILDER_TEXT,
   DRAG_DIST,
@@ -255,7 +255,7 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=8de41031';
+import { projectApi } from './street-jobs-feature.js?v=d044bf12';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=e33a8a07';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX } from '../roof-hatch.js?v=460886f9';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=12ca7aab';
@@ -287,7 +287,7 @@ import {
   yardStyleFor,
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
-import { attachLitFrame } from '../lamp-lit.js?v=a302d658';
+import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=5b48cbc1';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=29e877bb';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=b6f53ddd';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
@@ -349,7 +349,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=f8709327';
+} from '../home-floors.js?v=0ee21822';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=f24eba07';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -359,7 +359,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=8ac10710';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=918cfad5';
 import { YARD_WALL_DX } from '../yard-wander.js?v=325d1ff0';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=35d88248';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=ec77cebd';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
@@ -3671,10 +3671,20 @@ export const LAMP_DEMO = Object.freeze([
   ['furniture_walllamp', '145', 640, 430],
 ]);
 
+/** #1060 QA: `&homelampdemo=ceiling`, four ceiling lamps lit (the Rook Claw at its placed size); `&lampunlit=1` draws them unlit to compare. */
+export const LAMP_DEMO_CEILING = Object.freeze([
+  ['furniture_ceilinglamp', '84'],
+  ['furniture_ceilinglamp', '596', 430],
+  ['furniture_ceilinglamp', '661', 640],
+  ['furniture_ceilinglamp', '86', 860],
+]);
+
 function furnishLampDemo(engine) {
+  setLampLit(engine.param?.('lampunlit') !== '1');
+  const list = engine.param?.('homelampdemo') === 'ceiling' ? LAMP_DEMO_CEILING : LAMP_DEMO;
   globalThis.groddleLampLit = () => [...(scene?.furnitureViews?.values() || [])].filter((box) => box.lit && !box.lit.destroyed).map((box) => box.lit.texture?.label || box.lit.texture?.source?.label || 'lit');
   if (!decor.placed.some((row) => pieceArt(row.classTsid, row.upgradeId)?.lit)) {
-    for (const [classTsid, upgradeId, x, y] of LAMP_DEMO) {
+    for (const [classTsid, upgradeId, x, y] of list) {
       let row = x == null ? decor.placed.find((r) => r.classTsid === classTsid && !r.upgradeId) : null;
       if (!row) {
         decor.storage[classTsid] = (decor.storage[classTsid] || 0) + 1;

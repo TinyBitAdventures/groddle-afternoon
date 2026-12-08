@@ -55,7 +55,7 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=021ff424';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=ab9d45d8';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3eb16e09';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=1994500f';
 import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=f1f01e3d';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=ddaa9618';
@@ -228,14 +228,29 @@ export function furnitureSize(classTsid, upgradeId = '') {
   const def = furnitureDef(classTsid);
   if (!def) return { w: 0, h: 0 };
   const art = upgradeArt(classTsid, upgradeId);
-  if (art) return { w: art.w, h: art.h };
+  if (art) {
+    // #1060: the Rook Claw Ceiling Lamp's art is its half-size iconic picture, drawn at Glitch's placed size.
+    const k = placedScale(art);
+    return k === 1 ? { w: art.w, h: art.h } : { w: Math.round(art.w * k), h: Math.round(art.h * k) };
+  }
   const s = furnitureScale(classTsid);
   return { w: Math.round(def.art.w * s), h: Math.round(def.art.h * s) };
 }
 
-/** Display scale of a piece: upgrade frames are drawn 1:1. */
+/**
+ * How much larger a room draws an upgrade's art than the picture: 1, but for a lamp whose iconic
+ * picture is smaller than Glitch placed it (art.lit.scale, tools/furniture-upgrades/render.py: the
+ * Rook Claw Ceiling Lamp, 1.92). PURE.
+ */
+export function placedScale(art) {
+  const k = Number(art?.lit?.scale);
+  return Number.isFinite(k) && k > 0 ? k : 1;
+}
+
+/** Display scale of a piece: upgrade frames are drawn 1:1 (a lamp's at its placed scale, placedScale). */
 export function pieceScale(classTsid, upgradeId = '') {
-  return upgradeArt(classTsid, upgradeId) ? 1 : furnitureScale(classTsid);
+  const art = upgradeArt(classTsid, upgradeId);
+  return art ? placedScale(art) : furnitureScale(classTsid);
 }
 
 /** The art a piece draws: { path, w, h } of its upgrade, else the class frame. */

@@ -10,8 +10,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { readImage } from '../tools/builder/art-image.mjs';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=efe17df7';
-import { furnitureSize, pieceArt } from '../public/js/home-decor.js?v=f5d9986d';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
+import { furnitureSize, pieceArt, pieceScale, placedScale } from '../public/js/home-decor.js?v=f7460b21';
 import { pickFront } from '../public/js/pick.js?v=2976c8ab';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -31,8 +31,8 @@ const TWO_FRAME_LAMPS = [
   'furniture_walllamp/144', 'furniture_walllamp/145', 'furniture_walllamp/146', 'furniture_walllamp/542',
   'furniture_walllamp/600', 'furniture_walllamp/601',
 ];
-/** The Rook Claw Ceiling Lamp's iconic frame is the lamp at about half its placed size: no lit frame lies on it. */
-const NO_LIT = new Set(['furniture_ceilinglamp/661']);
+/** The Rook Claw Ceiling Lamp's iconic frame is the lamp at about half its placed size: a room draws it larger. */
+const ROOK_CLAW = 'furniture_ceilinglamp/661';
 
 const artOf = (key) => {
   const [cls, id] = key.split('/');
@@ -49,18 +49,28 @@ function body(path) {
   return { img, px };
 }
 
+/** A body k times larger (nearest px), as a room draws the unlit art at its placed scale. */
+function scaled(b, k) {
+  const px = new Set();
+  const W = Math.round(b.img.w * k);
+  const H = Math.round(b.img.h * k);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (b.px.has(Math.floor(x / k) + Math.floor(y / k) * 100000)) px.add(x + y * 100000);
+  return { img: { w: W, h: H }, px };
+}
+
 describe('#1060: placed lamps show lit', () => {
-  it('all 33 two-frame lamps have a lit frame but the Rook Claw (its iconic picture is half its placed size)', () => {
+  it('all 33 two-frame lamps have a lit frame', () => {
     assert.equal(TWO_FRAME_LAMPS.length, 33);
-    assert.deepEqual(litKeys().sort(), TWO_FRAME_LAMPS.filter((k) => !NO_LIT.has(k)).sort());
-    for (const key of TWO_FRAME_LAMPS.filter((k) => !NO_LIT.has(k))) {
+    assert.deepEqual(litKeys().sort(), [...TWO_FRAME_LAMPS].sort());
+    for (const key of TWO_FRAME_LAMPS) {
       const a = artOf(key);
       assert.ok(existsSync(join(PUBLIC, a.lit.path)), a.lit.path);
       assert.equal(a.lit.path, a.path.replace('@3x.webp', '-lit@3x.webp'));
       // On the unlit art's whole-px grid, at least its size (a faint edge of the iconic picture, such as
       // the 491's ceiling shadow, may lie outside: the sweep below holds the body).
       assert.ok([a.lit.x, a.lit.y, a.lit.w, a.lit.h].every(Number.isInteger), key);
-      assert.ok(a.lit.w * a.lit.h >= a.w * a.h * 0.8, `${key} ${JSON.stringify(a.lit)} over ${a.w}x${a.h}`);
+      const k = placedScale(a);
+      assert.ok(a.lit.w * a.lit.h >= a.w * a.h * k * k * 0.8, `${key} ${JSON.stringify(a.lit)} over ${a.w}x${a.h}`);
     }
   });
 
@@ -68,7 +78,9 @@ describe('#1060: placed lamps show lit', () => {
     const REACH = 9; // 3x px searched each way
     for (const key of litKeys()) {
       const a = artOf(key);
-      const u = body(a.path);
+      const k = placedScale(a);
+      // A lamp drawn larger than its picture (the Rook Claw): its unlit body resampled k times larger.
+      const u = k === 1 ? body(a.path) : scaled(body(a.path), k);
       const l = body(a.lit.path);
       // The unlit art's 3x px (x, y) is the lit art's (x - 3 lit.x, y - 3 lit.y); find the shift that lays them best.
       const ox = -3 * a.lit.x;
@@ -90,7 +102,8 @@ describe('#1060: placed lamps show lit', () => {
       assert.ok(best.iou >= 0.9, `${key}: lit and unlit bodies share ${best.iou.toFixed(2)}`);
       // The base: the body's lowest row, in the same place to 1 px.
       const low = (b) => Math.max(...[...b.px].map((p) => Math.floor(p / 100000)));
-      assert.ok(Math.abs(low(l) - (low(u) + oy)) <= 3, `${key}: base ${low(l)} against ${low(u) + oy}`);
+      const base = low(u) + oy;
+      assert.ok(Math.abs(low(l) - base) <= 3, `${key}: base ${low(l)} against ${base}`);
     }
   });
 
@@ -98,8 +111,15 @@ describe('#1060: placed lamps show lit', () => {
     for (const key of litKeys()) {
       const [cls, id] = key.split('/');
       const a = artOf(key);
-      assert.deepEqual(furnitureSize(cls, id), { w: a.w, h: a.h }, key);
+      const k = placedScale(a);
+      assert.deepEqual(furnitureSize(cls, id), { w: Math.round(a.w * k), h: Math.round(a.h * k) }, key);
+      assert.equal(pieceScale(cls, id), k, key);
     }
+    // The Rook Claw is placed at Glitch's size, about twice its picture: 159 x 121, not 83 x 63.
+    const rook = artOf(ROOK_CLAW);
+    assert.ok(rook.lit.scale > 1.85 && rook.lit.scale < 2, String(rook.lit.scale));
+    assert.deepEqual(furnitureSize('furniture_ceilinglamp', '661'), { w: 159, h: 121 });
+    for (const key of litKeys().filter((k) => k !== ROOK_CLAW)) assert.equal(placedScale(artOf(key)), 1, key);
     const homes = read('js/features/homes-feature.js');
     assert.match(homes, /const b = furnitureBounds\(item\);/);
     assert.match(homes, /views\?\.get\(item\.id\)\?\.art \|\| null\)/);
@@ -123,7 +143,7 @@ describe('#1060: placed lamps show lit', () => {
       const [cls, id] = key.split('/');
       assert.doesNotMatch(pieceArt(cls, id).path, /-lit@/);
     }
-    // Only the room's lamp module draws art.lit.
+    // Only the room's lamp module draws art.lit (js/home-decor.js reads its scale, the room's size).
     const users = [];
     const walk = (dir) => {
       for (const e of readdirSync(join(PUBLIC, dir), { withFileTypes: true })) {
@@ -133,7 +153,8 @@ describe('#1060: placed lamps show lit', () => {
       }
     };
     walk('js');
-    assert.deepEqual(users, ['js/lamp-lit.js']);
+    assert.deepEqual(users, ['js/home-decor.js', 'js/lamp-lit.js']);
+    assert.doesNotMatch(read('js/home-decor.js').replace(/art\??\.lit\??\.scale/g, ''), /\bart\??\.lit\b/, 'home-decor reads only the scale');
     for (const cls of ['furniture_floorlamp', 'furniture_ceilinglamp', 'furniture_walllamp', 'furniture_tablelamp']) {
       assert.doesNotMatch(read(`encyclopedia/items/${cls}/index.html`), /-lit@3x/);
     }
@@ -161,22 +182,24 @@ describe('#1060: js/lamp-lit.js in a room', () => {
       }
       get src() { return this._src; }
     };
-    L = await import('../public/js/lamp-lit.js?v=a302d658');
+    L = await import('../public/js/lamp-lit.js?v=5b48cbc1');
   });
 
-  /** Where a point of the lamp (unlit art px u, v) lands in the box, through a sprite of size w x h with its lit offset. */
-  const land = (s, w, h, u, v, off = { x: 0, y: 0 }) => ({
-    x: s.x + s.scale.x * (u - off.x - s.anchor.x * w),
-    y: s.y + s.scale.y * (v - off.y - s.anchor.y * h),
+  /** Where a point of the lamp (unlit picture px u, v, k times larger in the lit frame) lands in the box, through a sprite of size w x h with its lit offset. */
+  const land = (s, w, h, u, v, off = { x: 0, y: 0 }, k = 1) => ({
+    x: s.x + s.scale.x * (u * k - off.x - s.anchor.x * w),
+    y: s.y + s.scale.y * (v * k - off.y - s.anchor.y * h),
   });
 
-  for (const [key, slot, flip] of [['furniture_floorlamp/83', 'floor', false], ['furniture_floorlamp/597', 'floor', true], ['furniture_ceilinglamp/596', 'ceiling', true], ['furniture_walllamp/542', 'wall', false]]) {
+  for (const [key, slot, flip] of [['furniture_floorlamp/83', 'floor', false], ['furniture_floorlamp/597', 'floor', true], ['furniture_ceilinglamp/596', 'ceiling', true], ['furniture_walllamp/542', 'wall', false], ['furniture_ceilinglamp/661', 'ceiling', false], ['furniture_ceilinglamp/661', 'ceiling', true]]) {
     it(`${key}${flip ? ' (flipped)' : ''}: the lit frame lies on the unlit art's points, the unlit sprite stays box.art`, () => {
       const art = artOf(key);
       const box = new PIXI.Container();
       const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
       spr.anchor.set(0.5, slot === 'ceiling' ? 0 : 1);
-      spr.scale.set(flip ? -1 : 1, 1);
+      // As furnitureView scales it (pieceScale: the Rook Claw drawn at its placed size).
+      const k = placedScale(art);
+      spr.scale.set((flip ? -1 : 1) * k, k);
       box.addChild(spr);
       box.art = spr;
       const glow = L.attachLitFrame(PIXI, box, spr, art);
@@ -187,8 +210,8 @@ describe('#1060: js/lamp-lit.js in a room', () => {
       assert.equal(box.getChildIndex(glow), box.getChildIndex(spr) + 1);
       for (const [u, v] of [[0, 0], [art.w, art.h], [art.w / 2, art.h], [art.w / 3, 7]]) {
         const a = land(spr, art.w, art.h, u, v);
-        const b = land(glow, art.lit.w, art.lit.h, u, v, art.lit);
-        assert.ok(Math.abs(a.x - b.x) < 1e-9 && Math.abs(a.y - b.y) < 1e-9, `${key} (${u},${v}): ${JSON.stringify(a)} vs ${JSON.stringify(b)}`);
+        const b = land(glow, art.lit.w, art.lit.h, u, v, art.lit, k);
+        assert.ok(Math.abs(a.x - b.x) < 1e-6 && Math.abs(a.y - b.y) < 1e-6, `${key} (${u},${v}): ${JSON.stringify(a)} vs ${JSON.stringify(b)}`);
       }
     });
   }
@@ -196,7 +219,7 @@ describe('#1060: js/lamp-lit.js in a room', () => {
   it('a style with no lit frame draws as before; lit shows whatever the motion setting (a still, no motion check)', () => {
     const box = new PIXI.Container();
     const spr = box.addChild(new PIXI.Sprite(PIXI.Texture.EMPTY));
-    assert.equal(L.attachLitFrame(PIXI, box, spr, artOf('furniture_ceilinglamp/661')), null);
+    assert.equal(L.attachLitFrame(PIXI, box, spr, artOf('furniture_floorlamp/355')), null);
     assert.equal(spr.renderable, true);
     assert.equal(box.children.length, 1);
     assert.doesNotMatch(read('js/lamp-lit.js'), /reducedMotion|liteMemory|furnitureAnimAllowed|matchMedia/);

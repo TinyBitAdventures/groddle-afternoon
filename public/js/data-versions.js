@@ -865,6 +865,7 @@
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/595-lit@3x.webp": "53528d8f",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/596-lit@3x.webp": "cfc97b48",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/637-lit@3x.webp": "4f55a8ef",
+      "assets/sprites/furniture/upgrades/furniture_ceilinglamp/661-lit@3x.webp": "1ff5c336",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/84-lit@3x.webp": "7398909f",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/85-lit@3x.webp": "80ac78eb",
       "assets/sprites/furniture/upgrades/furniture_ceilinglamp/86-lit@3x.webp": "eae992de",

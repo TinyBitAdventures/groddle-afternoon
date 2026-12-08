@@ -227,7 +227,7 @@ export async function build() {
         // G448: rendered at 3x (tools/furniture-upgrades/render.py ZOOM).
         row.art = { path: `${ART_DIR}/${cls}/${id}@3x.webp`, w: a.w, h: a.h, ...(Number.isFinite(a.foot) ? { foot: a.foot } : {}), ...(Number.isFinite(a.top) ? { top: a.top } : {}) };
         // #1060 (Austin 2026-12-08): a two-frame lamp's lit placed frame, laid on the unlit art's body.
-        if (a.lit) row.art.lit = { path: `${ART_DIR}/${cls}/${id}-lit@3x.webp`, w: a.lit.w, h: a.lit.h, x: a.lit.x, y: a.lit.y };
+        if (a.lit) row.art.lit = { path: `${ART_DIR}/${cls}/${id}-lit@3x.webp`, w: a.lit.w, h: a.lit.h, x: a.lit.x, y: a.lit.y, ...(a.lit.scale ? { scale: a.lit.scale } : {}) };
         if (door) {
           const roles = Object.keys(DOOR_ROLES).filter(Boolean);
           if (roles.every((role) => art[`${key}_${role}`])) {
@@ -272,7 +272,8 @@ function render({ classes, counts, missingArt, leftOut }) {
  *   sits above that point, tools/furniture-upgrades/render.py --feet; top, on a
  *   piece things rest on: its visible top over the middle, px from the art's top
  *   edge, tools/furniture-upgrades/tops.mjs; lit, on a two-frame lamp: its lit placed
- *   frame { path, w, h, x, y }, x and y its top-left from the art's top-left, which a room draws in
+ *   frame { path, w, h, x, y[, scale] }, x and y its top-left from the art's top-left (scale: how much
+ *   larger a room draws the art, the Rook Claw Ceiling Lamp's half-size iconic picture), which a room draws in
  *   place of the art while the pack, the shop and the encyclopedia keep the unlit picture). A Door style's row.doorArt is its
  *   art per role ({ up, up_job, down }, cropped alike; row.art is up_job).
  */

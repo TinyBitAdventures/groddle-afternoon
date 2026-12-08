@@ -15,11 +15,11 @@ import { join } from 'node:path';
 
 import { surfaceFrom, surfaceTop } from '../tools/furniture-upgrades/build.mjs';
 import { FURNITURE_CATALOG } from '../public/js/homes-catalog.js?v=021ff424';
-import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=efe17df7';
+import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 import { FURNITURE_PLATS } from '../public/js/furniture-plats-data.js?v=1994500f';
 import {
   INTERIOR, createHomeDecorState, extraSurfaceLines, placeFurniture, restLines, settleStacks, stackSurfaceAt, surfaceHeight,
-} from '../public/js/home-decor.js?v=f5d9986d';
+} from '../public/js/home-decor.js?v=f7460b21';
 
 const GSJS = join(process.env.HOME || '', 'Documents/glitch-audit/glitch-GameServerJS');
 const FLOOR = INTERIOR.floorY;
