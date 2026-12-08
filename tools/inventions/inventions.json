@@ -11961,6 +11961,29 @@
    "why": "The solo preview (&qa=birthday) shows four named stand-in avatars and the honoree so the room can be judged alone; never online or in a server's event, where only real players appear (tests/birthday-party-mp.test.js).",
    "ruling": "Austin 2026-12-07 (bdayparty lane): asked for a birthday party room an administrator runs for a player, then: capture every player online and anyone who signs in (not the tutorial), leave any time with no way back, everyone returned at the end; then 10 minutes by default with 5, 15 or 30 from the console; then 'In the real event I'd like just people'",
    "rows": []
+  },
+  {
+   "id": "stuck-press-noted",
+   "title": "Online, I'm stuck and /stuck also note where you got stuck for the team: \"Moved you back. We've noted where you got stuck.\"",
+   "kind": "behaviour",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/stuck-report.js",
+     "symbol": "prepareStuckNote"
+    },
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "STUCK_TEXT"
+    },
+    {
+     "file": "public/js/features/slash-commands-feature.js",
+     "symbol": "stuckNote"
+    }
+   ],
+   "why": "Glitch had no /stuck and no stuck log: a stuck player asked a guide. Report #1087 expected the button to tell us; it was client only. Ours: before the move the game takes the place, a small picture without other players or chat, and what it knew (build, screen, gravity, trail, the line under the feet), sends it after the move to the site's stuck list (no ticket, 10 a day a player, the console's Stuck tab), and says one line. Solo sends nothing.",
+   "ruling": "Austin 2026-12-08 (I390, bandits #1087)",
+   "rows": []
   }
  ]
 }

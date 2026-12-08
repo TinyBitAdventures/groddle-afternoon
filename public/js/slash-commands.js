@@ -84,6 +84,8 @@ export const SLASH_TEXT = Object.freeze({
 export const STUCK_TEXT = Object.freeze({
   done: "You're back where you arrived on this street.",
   doneHome: "You're back at the door.",
+  /** I390: online, once the site kept the press (js/stuck-report.js), in place of the move's own line. */
+  noted: "Moved you back. We've noted where you got stuck.",
   /** In a quest room: out, back where you came in (quest-instances-feature questRoomLeave). */
   doneQuestRoom: "You're out of the quest room, back where you came in. An unfinished quest ends when you leave its room.",
   doneQuestRoomSolved: "You're out of the quest room, back where you came in.",
