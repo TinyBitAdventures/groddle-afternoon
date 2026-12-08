@@ -38229,6 +38229,12 @@ async function main() {
     );
     pc.imaginationUpgrades.push(jumpDemoProfile.id);
   }
+  // #1083 QA: &walkdemo=1-4 owns the Walk Speed cards up to that one (III x1.21, IV x1.28), where
+  // the QA handles are allowed (js/qa-gate.js: solo, or online on a local host).
+  const walkDemo = Math.trunc(Number(bootParams.get('walkdemo')));
+  if (walkDemo >= 1 && walkDemo <= 4 && qaHandlesAllowed()) {
+    for (let n = 1; n <= walkDemo; n += 1) if (!pc.imaginationUpgrades.includes(`walk_speed_${n}`)) pc.imaginationUpgrades.push(`walk_speed_${n}`);
+  }
   // Deterministic progression QA: the next 5 iMG crosses into level 6.
   if (bootParams.has('leveldemo')) {
     pc.xp = 6080;
