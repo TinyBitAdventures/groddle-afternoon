@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=81c5086a';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=6081cc88';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=722cb804';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=bf97f044';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -108,6 +108,7 @@ import {
 import { KIDS_ROOM_W, buildKidsRoomScene } from './js/kids-room-scene.js?v=1bd1abd6';
 import {
   AXIS_DENYDE_STREET_ID,
+  AXIS_DENYDE_ARRIVAL,
   CAVE_IN_BOX_ID,
   CAVE_IN_STREET_ID,
   HOGTIED_JONES_ID,
@@ -120,7 +121,8 @@ import {
   pickupIlmenskieJones,
   releaseIlmenskieJones,
   rememberIlmenskieSource,
-} from './js/ilmenskie-quest.js?v=433ca65b';
+} from './js/ilmenskie-quest.js?v=e7220e60';
+import { collisionTeleportersOn } from './js/collision-teleporters.js?v=819f4e46';
 import {
   LEGALIZE_ALLEY_EXIT_PROMPT_MS,
   LEGALIZE_BACK_ALLEY_BEATS,
@@ -28353,7 +28355,9 @@ function updateParadiseFlight(dt) {
 }
 
 function updateIlmenskieAutoplay() {
-  if (new URLSearchParams(location.search).get('jonesautoplay') !== '1') return;
+  // jonesautoplay=1 leaves by Map; =pit drops into the EXIT pit instead (#1099), its teleporter's way out.
+  const autoMode = new URLSearchParams(location.search).get('jonesautoplay');
+  if (autoMode !== '1' && autoMode !== 'pit') return;
   if (!questState.active?.[ILMENSKIE_QUEST_ID] || ilmenskieAutoBusy) return;
   const now = Date.now();
   if (now < ilmenskieAutoNextAt) return;
@@ -28377,6 +28381,12 @@ function updateIlmenskieAutoplay() {
   }
   if (currentStreetTsid === AXIS_DENYDE_STREET_ID && rescue.metJones && !rescue.pickedUpJones && ilmenskieTarget) {
     handleIlmenskieTarget(ilmenskieTarget, 'pickup');
+    return;
+  }
+  if (currentStreetTsid === AXIS_DENYDE_STREET_ID && rescue.pickedUpJones && autoMode === 'pit') {
+    const pit = collisionTeleportersOn(AXIS_DENYDE_STREET_ID)[0]?.box;
+    if (pit && player) Object.assign(player, { x: pit.x, y: pit.y - pit.h - 100, vx: 0, vy: 0, onGround: false });
+    ilmenskieAutoNextAt = now + 3000;
     return;
   }
   if (currentStreetTsid === AXIS_DENYDE_STREET_ID && rescue.pickedUpJones) {
@@ -28542,8 +28552,8 @@ async function teleportToAxisDenyde() {
   closeVerbMenu();
   pushActivity('Teleporting through the sealed entrance to Axis Denyde…');
   await enterStreetWithTransition(AXIS_DENYDE_STREET_ID, {
-    spawnX: 2240,
-    spawnY: 330,
+    spawnX: AXIS_DENYDE_ARRIVAL.x,
+    spawnY: AXIS_DENYDE_ARRIVAL.y,
     quiet: true,
   });
   savePlayerLocation(rescue.sourceLocation);
@@ -28567,16 +28577,34 @@ async function teleportFromAxisDenyde() {
     spawnY: destination.y,
     quiet: true,
   });
+  // The quest's side of leaving is ilmenskieLeftCavern's (enterStreet), as for the EXIT pit.
   savePlayerLocation(destination);
   savePlayerState();
+  return currentStreetTsid !== AXIS_DENYDE_STREET_ID;
+}
+
+/**
+ * #1099: out of Axis Denyde by any road: the Map's way out (teleportFromAxisDenyde) or the EXIT
+ * pit's Collision-triggered Teleporter to Intate Treats (js/collision-teleporters.js, run by
+ * features/hidden-floors-feature.js). Jones stays in the pack and the story as it was (Release
+ * works anywhere but the cavern, hogtied_piggy_explorer.js 42); the cavern's Jones goes, the
+ * objective and the canvas move on, and the player state is saved. Called from enterStreet.
+ */
+function ilmenskieLeftCavern() {
+  if (!questState.active?.[ILMENSKIE_QUEST_ID]) return;
+  const rescue = ilmenskieStory();
+  ilmenskieTarget = null;
   if (app?.canvas) {
     app.canvas.dataset.ilmenskiePhase = rescue.phase;
     app.canvas.dataset.ilmenskieObjective = ilmenskieObjective(rescue, currentStreetTsid);
+    app.canvas.dataset.ilmenskieLeft = currentStreetTsid;
   }
-  toast('You escaped the Sealed Cavern. Release Jones from your pack.', 4200);
-  pushActivity('You teleported out of Axis Denyde with Ilmenskie Jones.');
+  if (rescue.pickedUpJones && !rescue.releasedJones) {
+    toast('You escaped the Sealed Cavern. Release Jones from your pack.', 4200);
+    pushActivity('You got out of Axis Denyde with Ilmenskie Jones.');
+  }
+  savePlayerState();
   updateHud();
-  return true;
 }
 
 function releasePackedIlmenskieJones() {
@@ -30177,6 +30205,8 @@ async function enterStreet(tsid, opts = {}) {
     if (startSpot) savePlayerLocation(startSpot);
   }
   features.prepareStreet(data, engine);
+  // #1099: the street left behind, for the ways out of a quest room (ilmenskieLeftCavern).
+  const leftTsid = currentStreetTsid;
   currentStreet = data;
   streetArriving = true;
   currentStreetTsid = data.tsid;
@@ -30463,6 +30493,7 @@ async function enterStreet(tsid, opts = {}) {
   spawnPhantomQuestEncounter();
   spawnIlmenskieJones();
   features.streetEnter(data, engine, opts);
+  if (leftTsid === AXIS_DENYDE_STREET_ID && data.tsid !== AXIS_DENYDE_STREET_ID) ilmenskieLeftCavern();
   prefetchNextStrips(currentStreet);
   mapTrail = noteMapTrail(mapTrail, { tsid: data.tsid, hubId: data.hubId });
   if (firstVisit) emitGameEvent(`street_first_visit:${data.tsid}`);

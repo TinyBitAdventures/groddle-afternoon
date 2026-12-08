@@ -1,6 +1,8 @@
 export const ILMENSKIE_QUEST_ID = 'teleportation_rescue_pig';
 export const AXIS_DENYDE_STREET_ID = 'GHFIV4V8J6J2I7U';
 export const HOGTIED_JONES_ID = 'hogtied_piggy_explorer';
+/** Where the Map's teleport puts you in Axis Denyde (screen space; world 240, -670, by Jones at 444, -670). */
+export const AXIS_DENYDE_ARRIVAL = Object.freeze({ x: 2240, y: 330 });
 /** G1168: the walk-in box on Intate Treats, by the rocks that block the way in. */
 export const CAVE_IN_STREET_ID = 'GHFR6PV2Q2D24KJ';
 export const CAVE_IN_BOX_ID = 'caveIn';

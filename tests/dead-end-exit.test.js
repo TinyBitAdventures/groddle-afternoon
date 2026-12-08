@@ -18,7 +18,7 @@ import { STRAY_FALLBACK_TSID, streetsReachingUr } from '../public/js/quest-insta
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
 import { FIRST_SKILLS } from '../public/js/newxp.js?v=28a822e8';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../public/js/puzzle-triggers.js?v=cbd88d94';
-import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=7f404520';
+import { hiddenFloorsFeature } from '../public/js/features/hidden-floors-feature.js?v=32f6d98c';
 import { midTowerFeature } from '../public/js/features/mid-tower-feature.js?v=cbbbf248';
 import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=ac20507c';
 import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=2cc53985';

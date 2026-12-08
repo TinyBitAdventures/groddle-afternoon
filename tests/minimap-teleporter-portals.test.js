@@ -20,7 +20,7 @@ import { NARAKA_TELEPORTERS } from '../public/js/hell.js?v=542c0e6f';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { CAVE_PIT_TELEPORTERS } from '../public/js/cave-pit.js?v=85aad63f';
 import { SEAM_TELEPORTERS } from '../public/js/seam-teleporters.js?v=09d11340';
-import { WIRED_TELEPORTERS, AINT_THAT_DRY_TSID, CHITI_TIGA_TSID } from '../public/js/collision-teleporters.js?v=e57be0e9';
+import { WIRED_TELEPORTERS, AINT_THAT_DRY_TSID, CHITI_TIGA_TSID } from '../public/js/collision-teleporters.js?v=819f4e46';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
@@ -98,12 +98,14 @@ describe('walk-in teleporters as portal buttons on the street map (#645)', () =>
     assert.equal(hiddenFloorsFeature.minimapTeleporters(streetJson('GA5AAB0VNKR2VRN'), fakeEngine()), null);
   });
 
-  it('no button for a secret or a jump puzzle: the ways into the hidden floors, Koulato\'s hidden ladder; 17 of the 21 shown', () => {
+  it('no button for a secret or a jump puzzle: the ways into the hidden floors, Koulato\'s hidden ladder; 19 of the 23 shown', () => {
     const shown = ALL.filter((t) => mapShowsTeleporter(streetJson(t.from), t)).map((t) => t.id);
     const hidden = ALL.map((t) => t.id).filter((id) => !shown.includes(id));
     assert.deepEqual(hidden.sort(), ['goorsh_to_lost', 'ilmenskie_to_missing', 'koulato_cluster_to_ruta_asuncion', 'odena_to_forgotten']);
-    assert.equal(ALL.length, 21);
-    assert.equal(shown.length, 17);
+    assert.equal(ALL.length, 23);
+    assert.equal(shown.length, 19);
+    // #1099: Axis Denyde's EXIT pit has no line under it: the street's bottom is its floor, and it is a way out.
+    assert.ok(shown.includes('axis_denyde_exit_to_intate_treats'));
     for (const id of ['aint_that_dry_to_chiti_tiga', 'chiti_tiga_to_aint_that_dry', 'harrisa_hara_to_snowed_in', 'snowed_in_to_harrisa_hara', 'northwest_to_wintry']) assert.ok(shown.includes(id), id);
     // Every button stands within a plain jump of the floor under it; Odena Odes' pocket is far over it.
     for (const t of ALL.filter((r) => shown.includes(r.id))) assert.ok(teleporterFloorGap(streetJson(t.from), t) <= PLAIN_JUMP_APEX, t.id);
