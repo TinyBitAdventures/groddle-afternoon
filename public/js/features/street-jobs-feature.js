@@ -4625,15 +4625,15 @@ export const projectApi = {
    * (home_restored): the owner's hook puts the item back, once. True when a
    * registered project took it.
    */
-  restored(engine, wire, { end = '' } = {}) {
+  restored(engine, wire, { end = '', byMe = false } = {}) {
     const jobId = this.localFor(wire);
     const hooks = jobId ? external.get(jobId) : null;
     if (!hooks?.onDone) return false;
     finishedHere.add(jobId);
     try {
-      // Finished while the owner was away: someone else's contribution finished it.
       // #883: `end`, the item the realtime server chose (the site wrote the same one for every visitor).
-      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null, byMe: false, end });
+      // #860: byMe when the server names me as the one who finished it, else someone else's contribution did.
+      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null, byMe: byMe === true, end });
     } catch (err) {
       console.warn('restored onDone', err);
     }

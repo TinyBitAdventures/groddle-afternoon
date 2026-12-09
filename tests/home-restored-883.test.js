@@ -47,10 +47,10 @@ describe('#883 the owner\'s game restores with the end item the server chose', (
   });
 
   it('home_restored hands its end to the project\'s hook, and the hook to finishRestore', () => {
-    assert.match(read('public/js/features/home-street-mp-feature.js'), /projectApi\.restored\(engine, String\(msg\.job \|\| ''\), \{ end: typeof msg\.end === 'string' \? msg\.end : '' \}\)/);
+    assert.match(read('public/js/features/home-street-mp-feature.js'), /projectApi\.restored\(engine, String\(msg\.job \|\| ''\), \{ end: typeof msg\.end === 'string' \? msg\.end : '', byMe \}\)/);
     const jobs = read('public/js/features/street-jobs-feature.js');
-    assert.match(jobs, /restored\(engine, wire, \{ end = '' \} = \{\}\) \{/);
-    assert.match(jobs, /byMe: false, end \}\);/);
+    assert.match(jobs, /restored\(engine, wire, \{ end = '', byMe = false \} = \{\}\) \{/);
+    assert.match(jobs, /byMe: byMe === true, end \}\);/);
     const homes = read('public/js/features/homes-feature.js');
     assert.match(homes, /finishRestore\(eng, item\.id, jobId, st, \{ byMe: info\?\.byMe !== false, endClass: info\?\.end \}\)/);
     assert.match(homes, /restoreCultivation\(st, id, \{ now: Date\.now\(\), byMe, timesBest, endClass \}\)/);
