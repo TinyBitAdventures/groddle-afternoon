@@ -1248,7 +1248,7 @@
   },
   "public/js/hall-extras.js": {
     "invented: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
-    "ours: * - The crest and the ID card are ours (flask's idea). Their art is Grok Bot's job 14": "group-crest",
+    "ours: * - The crest and the ID card are ours (a player's idea). Their art is Grok Bot's job": "group-crest",
     "ours: * - The hopper is ours (Friendly's idea): Glitch's machines made for": "group-hall-bank",
     "ours: * What is Glitch's and what is ours (inventions: group-hall-bank, group-hall-hopper,": "group-hall-bank",
     "ours: member reads and the shop paying into it are ours.": "group-hall-bank"

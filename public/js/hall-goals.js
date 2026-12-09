@@ -1,5 +1,5 @@
 /**
- * Group hall goals, stage 2B (lane hallgoals, 2026-12-08; ideas from compostghost and Friendly): two
+ * Group hall goals, stage 2B (lane hallgoals, 2026-12-08; players' ideas): two
  * recurring things a group does together at its hall. Ours, all of it: Glitch's groups had no weekly
  * goal and no shared seed (inventions: hall-giants-request, hall-mystery-seed). The model is Glitch's
  * week-long world feats and street projects (GameServerJS groups/feat.js, quests/job_*.js): one

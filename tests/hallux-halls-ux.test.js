@@ -124,7 +124,7 @@ describe('arriving on a hall street names its group', async () => {
 describe('the hall\'s hints and confirms', async () => {
   const { HALL_TEXT } = await import('../public/js/group-hall-social.js?v=4dc0cb56');
   const { HALL_BOOKS_TEXT } = await import('../public/js/group-hall-books.js?v=ef77f485').catch(() => ({}));
-  const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=b85c8a69');
+  const { HALL_GOALS_TEXT } = await import('../public/js/hall-goals.js?v=71924ed9');
   const feature = src('js/features/group-hall-social-feature.js');
   it('the open house asks first, and says Global chat is told', () => {
     assert.match(HALL_TEXT.openConfirm, /Global chat will be told/);

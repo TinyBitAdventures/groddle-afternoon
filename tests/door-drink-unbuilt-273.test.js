@@ -1,5 +1,5 @@
 /**
- * I273 (#845, mr granberry; Austin 2026-12-07): a Door Drink's door never leads to a street still
+ * I273 (#845; Austin 2026-12-07): a Door Drink's door never leads to a street still
  * being built. Glitch's way (items/portal.js initPortal 101-107): a door poured on a street locked by
  * a street project (locations/inc_jobs.js jobs_is_street_locked 723-735) never joins the portal
  * chain, so no other door leads to it and the next pour links to the last door on a built street.

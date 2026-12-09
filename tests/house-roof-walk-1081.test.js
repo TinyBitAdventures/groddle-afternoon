@@ -1,5 +1,5 @@
 /**
- * Report #1081 (compostghost; I367), Austin 2026-12-08: "One-floor houses first, every style; hatch on the top
+ * Report #1081 (I367), Austin 2026-12-08: "One-floor houses first, every style; hatch on the top
  * floor; visitors as on any floor" (ours, inventions house-roof-walk). In 2012 Glitch's house interior stood no
  * line over the top floor (inc_homes.js 507-513: the location's top cut through the attic) and the outer wall ran
  * past the attic (627-633). Here a one-floor house stands a roof line along the attic's flat top frame, the

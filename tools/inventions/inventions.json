@@ -11223,7 +11223,7 @@
     }
    ],
    "why": "Glitch's 2012 house interiors had no line above the top floor: the location's top bound cut through the attic (inc_homes.js 507-513 counts attic_h_visible, 65 of its 208 px), so the roof was never on screen, and the left outer wall ran up past the attic (627-633). The 2011 Alakol POL houses had balconies and a roof terrace in their own one-location template (players partied on them, #1081), which our separate-floor interiors do not have. Ours: in a one-floor house of any style (the interior frame is the same for all), a roof line 4 px into the attic art's flat top frame (y -16 over a 620 floor), solid from the top, marked roof: true, so stargazing and the jump-off watch work as on a flat lot house's roof; the camera may rise 300 px over the scene's top (plus the phone's top bar); the timber past the right end stops at the attic's top, so the yard's sky shows over the roof; the outer wall stops at the roof line, so walking off the roof's left end falls into the back yard (the attic stays sealed, I229); the right end is the world's edge. The roof top (2026-12-08, Grok Bot's job 16, CC0 1.0, tools/provenance/made-sprites.json house_roof_*): each house style's own (the house its street shows; the Cottage's thatch and stone chimney, the Frog House's icing and cupcake, and so on for all ten) drawn as a left end, a middle repeated and a right end over the attic, its beam's foot over the attic's top rail and its flat top 73 px over that; the roof line runs 3 px into the flat top (49 px over the attic art's top, 50 px higher than the frame's) and the camera rises that much more; the closing feature at the right end (chimney, cupcake, finial...) is a wall from the roof up past any jump, so the walk ends at its face. A Quarter lot's house has no roof top of its own and keeps the beam frame and its line. The way up is the roof hatch (roof-hatch), straight onto the roof over it, owner and visitors alike, except in a flat lot house, whose hatch keeps its street roof as on live (the interior roof is there, with no hatch to it) (anyone let in, as every floor, G1313); online the roof is the room's own place, so everyone in the house sees who is up there. Two- and three-floor houses keep their top floors as they were (no yard under them; a fall would need a hand-over).",
-   "ruling": "Austin 2026-12-08 (#1081, compostghost; I367): \"One-floor houses first, every style; hatch on the top floor; visitors as on any floor\". Coordinator 2026-12-08 (relayed): flat lot houses keep their hatch to the street roof, exactly as on live. Austin 2026-12-08: Grok Bot's roof tops (job 16) approved to wire in.",
+   "ruling": "Austin 2026-12-08 (#1081, I367): \"One-floor houses first, every style; hatch on the top floor; visitors as on any floor\". Coordinator 2026-12-08 (relayed): flat lot houses keep their hatch to the street roof, exactly as on live. Austin 2026-12-08: Grok Bot's roof tops (job 16) approved to wire in.",
    "rows": []
   },
   {
@@ -12675,7 +12675,7 @@
      "symbol": "hallExtrasDemoSite"
     }
    ],
-   "why": "Glitch had an organization balance (GameServerJS groups/organization.js 40-110: get_balance, make_deposit, make_withdrawal, a transaction_history of who, when and how much) but no group bank. Who may withdraw, the reason, the ledger every member reads, the refusal past the balance (Glitch clamped), the shop paying in and the vault are ours (compostghost's idea, the halls plan page).",
+   "why": "Glitch had an organization balance (GameServerJS groups/organization.js 40-110: get_balance, make_deposit, make_withdrawal, a transaction_history of who, when and how much) but no group bank. Who may withdraw, the reason, the ledger every member reads, the refusal past the balance (Glitch clamped), the shop paying in and the vault are ours (a player's idea, the halls plan page).",
    "rows": [
     "G331"
    ],
@@ -12738,7 +12738,7 @@
      "file": "tools/hall-art2/build.py"
     }
    ],
-   "why": "Glitch's groups had no emblem or card (flask's idea). The shields, the twelve symbols and the card's frame are Grok Bot's job 14 (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-08; research/art-briefs/hall-identity-2026-12-08), CC0 1.0, made for Groddle; the game tints each shield's face and rim in the crest's two colours. A crest kept with the earlier placeholder keys (a kite outline, a Giant's shrine symbol) reads as the shield with no symbol.",
+   "why": "Glitch's groups had no emblem or card (a player's idea). The shields, the twelve symbols and the card's frame are Grok Bot's job 14 (GPT Image 2.6 Sunburst via T3 Canvas, 2026-12-08; research/art-briefs/hall-identity-2026-12-08), CC0 1.0, made for Groddle; the game tints each shield's face and rim in the crest's two colours. A crest kept with the earlier placeholder keys (a kite outline, a Giant's shrine symbol) reads as the shield with no symbol.",
    "rows": [
     "G331"
    ],

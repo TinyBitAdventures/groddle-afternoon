@@ -1,6 +1,6 @@
 /**
- * Group halls stage 3 (lane hallident, Austin 2026-12-08; ideas from compostghost, Friendly I346 and
- * flask): a group's bank, the machine room's shared hopper, the crest and the member's ID card. Pure
+ * Group halls stage 3 (lane hallident, Austin 2026-12-08; players' ideas, I346 among
+ * them): a group's bank, the machine room's shared hopper, the crest and the member's ID card. Pure
  * data, rules and words (no Pixi); features/hall-extras-feature.js draws them, the site keeps them
  * (groddle-afternoon-site src/HallExtras.php, which tests compare with this file).
  *
@@ -14,7 +14,7 @@
  *   make_deposit, make_withdrawal and a transaction_history of who, when, how much). Who may withdraw,
  *   the reason, the ledger every member reads and the shop paying into it are ours.
  * - The hopper is ours (Friendly's idea): Glitch's machines made for one player at a time.
- * - The crest and the ID card are ours (flask's idea). Their art is Grok Bot's job 14 (research/art-briefs/
+ * - The crest and the ID card are ours (a player's idea). Their art is Grok Bot's job 14 (research/art-briefs/
  *   hall-identity-2026-12-08, CC0 1.0, tools/hall-art2/build.py): three shields, each a pale face and a
  *   darker rim the game tints in the group's two colours, twelve full-colour symbols, and the card's
  *   frame. The mascot (job 14 F) is not here: it shows only with ?hallmascot=1 (features/group-hall-social-feature.js).
