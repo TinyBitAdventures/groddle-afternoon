@@ -2814,9 +2814,14 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6102,
+  "commits": 6105,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The Encyclopedia's world and region maps load the data map and URL hook first"
+   },
    {
     "date": "2026-12-09",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-12-09",
     "kind": "improve",
     "text": "The group shrine's dais has a taller, narrower arch over the shrine"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Homes at night darken only inside, not the sky over the roof"
    }
   ]
  },
