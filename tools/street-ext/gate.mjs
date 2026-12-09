@@ -26,16 +26,22 @@ import { BUILDER_VERSION, GATE_PATH, availableDecos, extensionFile, fileHash, re
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** The screens the gate needs (tools/edge-sweep/sweep.mjs SCREENS). */
-export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone', 'rail']);
+export const GATE_SCREENS = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone', 'rail', 'rail-1440']);
 /**
  * RAIL (v0.94, #993): the screens every sweep root has. `rail` came later: a root that swept it
  * (an after-rail run) is gated on it too; an earlier root's records stand on the four.
  */
 export const GATE_SCREENS_BEFORE_RAIL = Object.freeze(['austin', 'fhd-wide', 'qhd-original', 'phone']);
+/** RAIL 1440 (#1114): the screens added after the four, each gated where a root swept it (an after-<screen> run). */
+export const GATE_SCREENS_LATER = Object.freeze(['rail', 'rail-1440']);
+/** PURE: the screens a root or a record is gated on: the four, and each later screen `has` says it swept. */
+export function gatedScreens(has) {
+  return [...GATE_SCREENS_BEFORE_RAIL, ...GATE_SCREENS_LATER.filter((sc) => has(sc))];
+}
 /** The classes the gate weighs (a step at the join is part of seam). */
 export const GATE_CLASSES = Object.freeze(['streaks', 'flat', 'seam', 'doubles', 'bare', 'foreign', 'slab']);
 /** Each gate screen's view width in CSS px (tools/edge-sweep/sweep.mjs SCREENS). */
-export const GATE_SCREEN_W = Object.freeze({ austin: 1000, 'fhd-wide': 1920, 'qhd-original': 2560, phone: 874, rail: 1912 });
+export const GATE_SCREEN_W = Object.freeze({ austin: 1000, 'fhd-wide': 1920, 'qhd-original': 2560, phone: 874, rail: 1912, 'rail-1440': 1440 });
 
 /**
  * PURE: one street's verdict from its scores per screen ({ before, after } sweep records): the
@@ -94,8 +100,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const p = join(root, `${which}-${sc}`, 'scores.json');
     return existsSync(p) ? JSON.parse(readFileSync(p, 'utf8')) : {};
   };
-  // RAIL: a root without an after-rail run predates the rail screen and is gated on the four.
-  const gated = existsSync(join(root, 'after-rail')) ? GATE_SCREENS : GATE_SCREENS_BEFORE_RAIL;
+  // RAIL: a root is gated on the four, and on each later screen it has an after run for (rail, rail-1440).
+  const gated = gatedScreens((sc) => existsSync(join(root, `after-${sc}`)));
   const runs = Object.fromEntries(gated.map((sc) => [sc, { before: load('before', sc), after: load('after', sc) }]));
   const known = JSON.parse(readFileSync(join(ROOT, 'tools/edge-sweep/known.json'), 'utf8'));
   let tsids = [...new Set(gated.flatMap((sc) => Object.keys(runs[sc].after)))];

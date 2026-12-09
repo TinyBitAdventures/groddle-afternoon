@@ -5,8 +5,8 @@
  * that reaches back over the end, cut straight by the extension's clip where the end's own art is
  * open (a pale grass slab on the savanna's front layer, rock pillars, Seeyam Far's cliff faces).
  * The builder's REPAIR rules (STRADDLE) leave such copies out; these streets were not on its list.
- * Each street below is now built with the REPAIR rules (repair.json), was swept before and after at all
- * five gate screens and passed, and shows less straight edge at the end at the rail screen by eye.
+ * Each street below is now built with the REPAIR rules (repair.json), was swept before and after at every
+ * gate screen (both rail screens too) and passed, and shows less straight edge at the end beside the rail by eye.
  * Run: node --test tests/street-ext-rail-audit.test.js
  */
 import { describe, it } from 'node:test';
@@ -21,7 +21,6 @@ const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 
 /** Batch 1 (rail audit): street, name. */
 export const RAIL_AUDIT_FIXED = Object.freeze({
-  GA5132LA0J526JJ: 'Boor Bane A',
   GA5134PC0J52VC3: "Rube's Way 5",
   GA513S9U0J52SKD: 'Boor Bane F',
   GA5GILERBSB25H2: 'Diami Quarry',

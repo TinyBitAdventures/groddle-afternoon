@@ -20,6 +20,7 @@
  *       Original), phone (874 x 402 sideways at DPR 3, the phone layout); each with the Social drawer
  *       open. rail (v0.94, #993 and #940: both showed only with the drawer folded to its rail, which
  *       leaves ~41 world px past the end): 1912 x 914 at DPR 1.7, Wide, the drawer as the rail.
+ *       rail-1440 (#1114): 1440 x 900 at DPR 2, Wide, the drawer as the rail (a common laptop).
  *       --streets-file=<file> reads the street list (commas or lines). --port=<n> serves on it.
  *       --wait-ms=<n>: how long a street may take to come to rest at its end (default 8000; a slow street's own run).
  *
@@ -125,6 +126,8 @@ export const SCREENS = {
   },
   // The Social drawer folded to its rail (#993's 1912 x 914 screen; #940 at 1687 x 967 has the same reserve).
   rail: { viewport: { width: 1912, height: 914 }, deviceScaleFactor: 1.7, zoom: 0, drawer: 'rail' },
+  // RAIL 1440 (#1114, Seeyam Far's seam beside the rail): a common laptop screen, the drawer as its rail.
+  'rail-1440': { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, zoom: 0, drawer: 'rail' },
   // SLAB (lane ext9): full-width screens, Wide (it shows the most world past an end), the drawer open.
   // ultra is #1042's 3440 x 1323 (Switchback, an M2 Max); qhd-wide is 2560 x 1310 in Wide.
   'qhd-wide': { viewport: { width: 2560, height: 1310 }, deviceScaleFactor: 1, zoom: 0 },

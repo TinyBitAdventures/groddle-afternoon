@@ -20,7 +20,7 @@ import {
   usableStreetExt,
 } from '../public/js/street-ext.js?v=1da62dd4';
 import { OBJECT_NAME, TREE_NAME, backstopLine, buildExtension, chooseShift, decoBox, decoKind, extensionFile, fileHash, isLedge, joinLift, layerJoinLift, readGate, shipsExtension } from '../tools/street-ext/build.mjs';
-import { GATE_SCREENS, GATE_SCREENS_BEFORE_RAIL, verdict } from '../tools/street-ext/gate.mjs';
+import { GATE_SCREENS, GATE_SCREENS_BEFORE_RAIL, gatedScreens, verdict } from '../tools/street-ext/gate.mjs';
 import { FOREIGN_MIN, STEP_OK_MAX, edgeDefects, knownFor } from '../tools/edge-sweep/score.mjs';
 import { edgeMirrorGroundY } from '../public/js/street-render.js?v=c4142be4';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
@@ -404,8 +404,8 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
       const g = gate.streets[tsid];
       assert.ok(g && g.pass, `${tsid}: shipped without a pass`);
       assert.equal(g.file, fileHash(readFileSync(join(EXT_DIR, `${tsid}.json`), 'utf8')), `${tsid}: shipped file is not the one swept`);
-      // RAIL (v0.94): a record swept at the rail screen was gated on it; one from before stands on the four.
-      for (const sc of g.screens.rail ? GATE_SCREENS : GATE_SCREENS_BEFORE_RAIL) {
+      // RAIL (v0.94; rail-1440, #1114): a record is gated on each later screen its root swept; one from before stands on the four.
+      for (const sc of gatedScreens((s) => s in g.screens)) {
         const r = g.screens[sc];
         assert.ok(r && !r.missing, `${tsid}: not swept at ${sc}`);
         // SMALL STEP, OLD COMPANY (lane ext6): a small step the gate let by is marked smallStep.
@@ -480,6 +480,17 @@ describe('the gate (Austin 2026-12-03, v0.92.0: only extensions that passed the 
     assert.equal(verdict(per, {}, '', GATE_SCREENS_BEFORE_RAIL).pass, true, 'a root swept before the rail stands on the four');
     delete per.rail;
     assert.equal(verdict(per).pass, false, 'a root with the rail needs every street swept at it');
+  });
+
+  it('gates a laptop rail screen too (#1114: Seeyam Far\'s seam showed at 1440 x 900 and 1687 x 967 with the drawer as its rail)', () => {
+    assert.ok(GATE_SCREENS.includes('rail-1440'));
+    assert.match(readFileSync(join(root, 'tools/edge-sweep/sweep.mjs'), 'utf8'), /'rail-1440': \{ viewport: \{ width: 1440, height: 900 \}, deviceScaleFactor: 2, zoom: 0, drawer: 'rail' \}/);
+    const rec = (classes) => ({ score: { rows: 100, streaks: 0, flat: 0, seam: classes.includes('seam') ? 70 : 0, step: 0, doubles: 0, bare: 0 } });
+    const per = Object.fromEntries(GATE_SCREENS.map((sc) => [sc, { before: rec([]), after: rec([]) }]));
+    per['rail-1440'].after = rec(['seam']);
+    assert.deepEqual(verdict(per).fails, ['rail-1440:seam'], 'new at the laptop rail alone fails');
+    assert.deepEqual(gatedScreens((sc) => sc === 'rail'), [...GATE_SCREENS_BEFORE_RAIL, 'rail'], 'a root swept before it stands on the screens it had');
+    assert.deepEqual(gatedScreens(() => true), [...GATE_SCREENS]);
   });
 
   it('passes a small step beside a class the old edge already had (lane ext6: Brinlow Vale, Welldale)', () => {
