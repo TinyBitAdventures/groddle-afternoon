@@ -69,7 +69,7 @@
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=a765eb41';
 import { setToolRemaining, toolCopies } from '../tools.js?v=8e4a8635';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { hiresSpriteUrl } from '../sprite-hires.js?v=9b63d6bf';
+import { hiresSpriteUrl } from '../sprite-hires.js?v=7565e029';
 import { rollResourceNodeDrop } from './drops-feature.js?v=6db6da5d';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
@@ -111,18 +111,18 @@ import {
   tickResourceNode,
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=bcc18c95';
-import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
+import { frameTexture as sheetFrameTexture, loadKeptTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=6850f108';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=cb5608e4';
-import { OVERLAY_USES, playOverlay } from '../overlays.js?v=0bde37a6';
-import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=c73237b5';
-import { playItemOverlay } from '../item-overlay.js?v=69b90846';
+import { OVERLAY_USES, playOverlay } from '../overlays.js?v=d98aabac';
+import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=1e4b3984';
+import { playItemOverlay } from '../item-overlay.js?v=a48ecc70';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
-import { vpSequence } from '../quest-rooms/vp-overlay.js?v=cc7b3743';
+import { vpSequence } from '../quest-rooms/vp-overlay.js?v=fe67cb0e';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { salmonSwimAt } from '../street-creatures.js?v=9663fd7b';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
+import { anchorBottomCentre } from '../sprite-feet.js?v=a90f77cf';
 
 export const RESOURCE_FEATURE_ID = 'resource-nodes';
 export const RESOURCE_GROUP_PREFIX = 'resource:';
@@ -590,19 +590,51 @@ function scanBounds(source, def) {
   }
 }
 
+/** R77: path -> what waits on a sheet that failed, run when it lands later (resourceNodeStill's fill). */
+const lateFills = new Map();
+/** R77: the sheets whose late landing is already being listened for (one listener a sheet). */
+const lateWatched = new Set();
+
+function takeSheet(def, texture) {
+  if (sheets.has(def.path)) return sheets.get(def.path);
+  const base = texture.source;
+  const entry = { base, bounds: scanBounds(base.resource, def) };
+  sheets.set(def.path, entry);
+  return entry;
+}
+
+/**
+ * R77 (#1111): a sheet that failed lands later (its own retry, or another ask filling it in place):
+ * it is taken in, and every node on the street drawn from it is drawn again, so a peat bog is no
+ * longer an empty sprite with a working menu.
+ */
+function sheetLanded(engine, def, texture) {
+  lateWatched.delete(def.path);
+  const entry = takeSheet(def, texture);
+  sheetLoads.set(def.path, Promise.resolve(entry));
+  for (const entity of [...entities]) {
+    if (sheetsNeeded(entity.node).some((d) => d.path === def.path)) refreshEntity(engine, entity);
+  }
+  const fills = lateFills.get(def.path);
+  lateFills.delete(def.path);
+  for (const fill of fills || []) fill();
+}
+
 function ensureSheet(engine, def) {
   if (sheets.has(def.path)) return Promise.resolve(sheets.get(def.path));
   if (!sheetLoads.has(def.path)) {
+    const watch = !lateWatched.has(def.path);
+    if (watch) lateWatched.add(def.path);
     sheetLoads.set(
       def.path,
-      loadTexture(hiresSpriteUrl(def.path) || def.path, { raw: true })
+      // R77 (#1111): a failed load is not kept as final: the next ask asks again, the source retries by
+      // itself, and sheetLanded draws the nodes when it lands.
+      loadKeptTexture(hiresSpriteUrl(def.path) || def.path, { raw: true }, watch ? (texture) => sheetLanded(engine, def, texture) : null)
         .then((texture) => {
-          const base = texture.source;
-          const entry = { base, bounds: scanBounds(base.resource, def) };
-          sheets.set(def.path, entry);
-          return entry;
+          if (texture) return takeSheet(def, texture);
+          sheetLoads.delete(def.path);
+          return null;
         })
-        .catch(() => null)
     );
   }
   return sheetLoads.get(def.path);
@@ -924,8 +956,14 @@ export function resourceNodeStill(engine, { classTsid, x, y, key = '' } = {}) {
     holder.texture = texture;
     holder.anchor.set(0.5, footAnchor(frame.sheet, frame.frameIndex));
   };
+  // R77: a sheet that failed fills the still when it lands later.
+  const fillOrWait = () => {
+    if (sheets.has(frame.sheet.path)) return fill();
+    if (!lateFills.has(frame.sheet.path)) lateFills.set(frame.sheet.path, new Set());
+    lateFills.get(frame.sheet.path).add(fill);
+  };
   if (sheets.has(frame.sheet.path)) fill();
-  else Promise.resolve().then(() => ensureSheet(engine, frame.sheet)).then(fill, () => {});
+  else Promise.resolve().then(() => ensureSheet(engine, frame.sheet)).then(fillOrWait, () => {});
   return holder;
 }
 
@@ -1281,7 +1319,7 @@ function refreshEntity(engine, entity) {
   const missing = sheetsNeeded(entity.node).filter((def) => !sheets.has(def.path));
   if (missing.length) {
     Promise.all(missing.map((def) => ensureSheet(engine, def))).then(() => {
-      // A sheet that failed to load is not asked for again in a loop.
+      // A sheet that failed to load is not asked for again in a loop: R77's sheetLanded draws it when it lands.
       if (!missing.every((def) => sheets.has(def.path))) return;
       if (myGeneration === generation && entities.includes(entity)) refreshEntity(engine, entity);
     });

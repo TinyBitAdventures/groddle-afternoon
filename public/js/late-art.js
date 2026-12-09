@@ -6,7 +6,8 @@
  * the street they had left (#818: the GPS arrow walk bounced; #819: a Map teleport did the same).
  * Glitch's client drew the location and let an item's art arrive when it came (an item's view
  * loads its own swf: LocationRenderer adds the view at once). Trees, Paradise's decos and the
- * Irrigator already treat their art this way here (`loadTexture(...).catch(() => null)`).
+ * Irrigator already treat their art this way here (`loadTexture(...).catch(() => null)`; a sheet kept
+ * in a module's own cache uses js/textures.js loadKeptTexture, R77, so the failure is not kept).
  *
  * - settledWithin(promise, ms): waits a short while for art that is nearly in, so a street whose art
  *   is quick is built in the same order as ever; never rejects.

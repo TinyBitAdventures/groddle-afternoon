@@ -41,8 +41,8 @@ import { announceCharacterChanged, characterHeaders, characterOf, isCharacterCha
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
 import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=02ecfe25';
-import { textureFromUrl } from '../textures.js?v=ea404052';
-import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
+import { textureFromUrl } from '../textures.js?v=6850f108';
+import { anchorBottomCentre } from '../sprite-feet.js?v=a90f77cf';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=b05b3b5e';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
@@ -81,8 +81,8 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bee2b762';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=19fc7794';
-import { enterHall } from './group-hall-street-feature.js?v=4f1071c6';
+import { hallRoomScene } from './homes-feature.js?v=43b67828';
+import { enterHall } from './group-hall-street-feature.js?v=3783bdda';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

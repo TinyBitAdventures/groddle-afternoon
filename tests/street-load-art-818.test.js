@@ -19,7 +19,7 @@ import { join } from 'node:path';
 import { loadStreetArrivals } from '../public/js/street-arrival.js?v=6132a345';
 import { LoadTimeout } from '../public/js/load-retry.js?v=477aa7a7';
 import { loadStreetExt, resetStreetExtIndex, STREET_EXT_WAIT_MS } from '../public/js/street-ext.js?v=1da62dd4';
-import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=3c385ba1';
+import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=7bbbeb5f';
 
 const root = join(import.meta.dirname, '..');
 let firefox = null;

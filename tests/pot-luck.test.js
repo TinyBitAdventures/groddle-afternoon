@@ -11,7 +11,7 @@ import { existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { imageSize } from '../tools/image-size.mjs';
-import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
+import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=7565e029';
 import { HIRES_ICONS } from '../public/js/icon-hires.js?v=022dcf03';
 import { PACKED_SHEETS } from '../public/js/packed-sheets-data.js?v=192c6f15';
 import { SEASONS, SEASONAL_STOCK, SEASONAL_ITEMS, activeSeasons, calendarSeasons, daysLeft, parseSeasonDate, potLuckWindow, seasonalConversions, seasonalSources } from '../public/js/seasons.js?v=7f2fd51a';
@@ -30,7 +30,7 @@ import {
 } from '../public/js/pot-luck.js?v=e704c060';
 import { applyCreatureState } from '../public/js/street-creatures.js?v=9663fd7b';
 import { dropFor } from '../public/js/world-drop.js?v=1e5a6cfc';
-import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=b47888f8';
+import { potLuckFeature } from '../public/js/features/pot-luck-feature.js?v=9743fe72';
 import { problems } from '../tools/pot-luck-art/build.mjs';
 
 const pub = join(dirname(fileURLToPath(import.meta.url)), '..', 'public');

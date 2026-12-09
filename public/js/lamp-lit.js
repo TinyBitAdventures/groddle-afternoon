@@ -10,7 +10,7 @@
  * on phones and under reduced motion too.
  */
 
-import { textureFromUrl } from './textures.js?v=ea404052';
+import { textureFromUrl } from './textures.js?v=6850f108';
 
 let litOn = true;
 /** QA (#1060, &lampunlit=1): draw placed lamps unlit, as before, to compare. */

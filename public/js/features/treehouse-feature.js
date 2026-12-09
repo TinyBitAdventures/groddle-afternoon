@@ -35,12 +35,12 @@
  * window.groddleTreehouse { buy(lot), sell(), listing(), refresh(), name(show), soloName(name) } on a local host.
  */
 
-import { loadDecoManifest } from '../street-render.js?v=c4142be4';
-import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=b0cb7f8c';
+import { loadDecoManifest } from '../street-render.js?v=8a8a5ed9';
+import { DOOR_Z, buildDoorSprite } from '../door-view.js?v=56788797';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=dff9b5e9';
+import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=49e783f4';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
 import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=9f1f801a';
 import {

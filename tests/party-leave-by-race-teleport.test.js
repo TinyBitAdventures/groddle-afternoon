@@ -22,8 +22,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { PARTY_SPACES, startParty } from '../public/js/party-spaces.js?v=71f3d8f0';
-import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=032bb6e7';
-import { racesFeature } from '../public/js/features/races-feature.js?v=26335318';
+import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=9b360b91';
+import { racesFeature } from '../public/js/features/races-feature.js?v=8098f14d';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

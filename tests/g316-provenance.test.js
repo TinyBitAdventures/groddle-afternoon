@@ -275,7 +275,7 @@ describe('loading-card strips are our own renders (G316)', () => {
 
 describe('sprites, decos and garden art (G316)', () => {
   it('every 3x sprite file exists; the butterfly sheets render the CC0 glitch-items SWF', async () => {
-    const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=9b63d6bf');
+    const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=7565e029');
     for (const [lo, hi] of HIRES_SPRITES) {
       assert.ok(existsSync(join(pub, lo.split('?')[0])), lo);
       assert.ok(existsSync(join(pub, hi)), hi);
@@ -294,7 +294,7 @@ describe('sprites, decos and garden art (G316)', () => {
   it('every manifest deco has its file; renamed twins draw their CC0 SWF render', async () => {
     const names = JSON.parse(readFileSync(join(pub, 'assets/decos/manifest.json'), 'utf8'));
     for (const n of names) assert.ok(existsSync(join(pub, 'assets/decos/groddle', `${n}.webp`)), n);
-    const { DECO_TWINS } = await import('../public/js/street-render.js?v=c4142be4');
+    const { DECO_TWINS } = await import('../public/js/street-render.js?v=8a8a5ed9');
     // A twin is a library deco, or a made deco standing in for a lost class (made-decos.json standsFor).
     const made = JSON.parse(readFileSync(join(root, 'tools/provenance/made-decos.json'), 'utf8')).art;
     for (const [alias, twin] of Object.entries(DECO_TWINS)) {

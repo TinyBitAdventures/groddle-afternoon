@@ -146,7 +146,7 @@ describe('animitems: the Hyperspacetime Portal Door turns its rays while shut', 
       }
       get src() { return this._src; }
     };
-    T = await import('../public/js/textures.js?v=ea404052');
+    T = await import('../public/js/textures.js?v=6850f108');
     I = await import(`../public/js/item-anim.js?v=${ITEM_ANIM_KEY}`);
     C = await import('../public/js/furniture-anim-core.js?v=eba4657f');
   });
