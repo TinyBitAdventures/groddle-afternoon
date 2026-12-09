@@ -3218,10 +3218,6 @@
     {
      "label": "Everything given comes back by mail if the clock runs out",
      "invention": "group-hall-clock-refund"
-    },
-    {
-     "label": "Hiring tool work nobody in the group has the skill for, at its base cost in currants",
-     "invention": "solo-stand-ins"
     }
    ]
   },
@@ -3233,12 +3229,7 @@
      "source": "quests/job_*.js"
     }
    ],
-   "ours": [
-    {
-     "label": "Hiring tool work nobody in the group has the skill for, at its base cost in currants",
-     "invention": "solo-stand-ins"
-    }
-   ]
+   "ours": []
   },
   {
    "id": "built",

@@ -76,7 +76,6 @@ export const STEPS = [
     ours: [
       ['Three build stages on the lot, and the hall\'s own thought icon', 'hall-build-stages'],
       ['Everything given comes back by mail if the clock runs out', 'group-hall-clock-refund'],
-      ['Hiring tool work nobody in the group has the skill for, at its base cost in currants', 'solo-stand-ins'],
     ],
   },
   {
@@ -84,7 +83,7 @@ export const STEPS = [
     glitch: [
       ['The second phase, its wait and what it asks for', 'quests/job_*.js'],
     ],
-    ours: [['Hiring tool work nobody in the group has the skill for, at its base cost in currants', 'solo-stand-ins']],
+    ours: [],
   },
   {
     id: 'built',

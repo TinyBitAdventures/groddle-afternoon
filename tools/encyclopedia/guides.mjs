@@ -44,7 +44,7 @@ import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/
 import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=161a0f8e';
 import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=f5203055';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=cad8dba4';
-import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=d37fee91';
+import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=e3cc0ed4';
 import { soloNeed } from '../../public/js/street-jobs.js?v=64a90119';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');

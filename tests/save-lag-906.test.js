@@ -383,7 +383,7 @@ describe('#906/#904: waits for the save are bounded', () => {
 
   it('the board passes unsaved for both the give and a hall claim (features/street-jobs-feature.js)', () => {
     const feature = readFileSync(new URL('../public/js/features/street-jobs-feature.js', import.meta.url), 'utf8');
-    // The give and the claim, and any other send behind a save (hallrules' Hire a hand), each tell the player.
+    // The give and the claim, and any other send behind a save, each tell the player.
     const guarded = feature.match(/still: \(\) => s\.(giving === giving|claiming === claiming), unsaved \}\)/g) || [];
     assert.ok(guarded.length >= 2, String(guarded.length));
     assert.match(feature, /send: \(\) => s\.client\.send\('project_give', payload\), still: \(\) => s\.giving === giving, unsaved \}\)/);

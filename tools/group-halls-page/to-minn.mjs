@@ -73,7 +73,7 @@ const bandBody = {
   ],
   build: () => [
     p('', 'The first phase has two kinds of rows: things to give and tool work. Anyone on the street can give things, even people outside the group. Tool work needs the right tool and a skill, so share it around. Things that cost more count for more of the total.'),
-    p('', 'Tool work nobody in the group has the skill for can be hired, for its base cost in currants. This is new in Groddle.'),
+    p('', 'Nobody can be paid to do tool work. Someone who knows the skill has to do it, so plan which member learns which skill.'),
     p('', 'The first phase has a clock. If it runs out, the lot resets, and everyone who gave gets their things and currants back by mail, the currants of the claim included. Gather things before you claim all the same.'),
     p('', 'The lot shows the work as it goes: stakes and stacked materials, then half walls and a scaffold, then a timber frame. Each region has its own.'),
     data({ part: 'stages' }),
@@ -84,7 +84,7 @@ const bandBody = {
     origins('phase1'),
   ],
   finish: () => [
-    p('', 'The second phase opens a few minutes after the first and has no clock, so the group can take its time. On most lots it asks for cooked dishes and kitchen work. Tool work nobody in the group has the skill for can be hired here too, for its base cost in currants.'),
+    p('', 'The second phase opens a few minutes after the first and has no clock, so the group can take its time. On most lots it asks for cooked dishes and kitchen work. Its tool work needs the skills it names, the same as phase 1.'),
     data({ part: 'phase', lot: '694', phase: 2 }),
     fig('phase2', 'Phase 2 on Addingfoot Trip: dishes to cook and bring.'),
     origins('phase2'),
@@ -141,7 +141,7 @@ const bandBody = {
   start: () => [
     steps([
       'Make or join a group: Menu, then Groups.',
-      'Pick a lot from the list above, and gather what its first phase asks for. Learn the skills its tool work needs, or plan to hire a hand for them.',
+      'Pick a lot from the list above, and gather what its first phase asks for. Make sure someone in your group knows the skills its tool work needs.',
       'Go to the lot, talk to the sign and claim it for your group.',
       'Finish phase 1 before the clock runs out, then phase 2 at your own pace.',
       'Go in, decorate, and start the garden.',

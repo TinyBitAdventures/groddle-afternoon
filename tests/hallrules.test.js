@@ -1,14 +1,13 @@
 /**
  * Lane hallrules (Austin 2026-12-08), the Group Halls' rules for v0.100.0:
- *   1. Hire a hand for a hall's tool work online (both phases): the server credits the units and the
- *      ledger takes the base cost in currants (groddle-afternoon-server group_hall_hire.go). Ours, not
- *      Glitch's (inventions hall-hire-online).
- *   2. Phase 1 running out mails everything back, the claim's currants too, once (LedgerHall expire).
- *   3. A hall whose group has no members left says so for 7 days, then frees its lot, and what is in it
+ *   1. Phase 1 running out mails everything back, the claim's currants too, once (LedgerHall expire).
+ *   2. A hall whose group has no members left says so for 7 days, then frees its lot, and what is in it
  *      goes to the last member by mail (Groups::hallAfterGroupEnds, LedgerHall release).
  * The two-player runs of each, with a clock that moves, are the server's (group_hall_rules_test.go);
- * here are the game's words and wiring, and the site's side on a throwaway MariaDB database
- * (tests/fixtures/hall-rules/hall-rules.php, test_groddle_hallrules_<hex>, dropped at the end).
+ * Tool work needs a member with the skill: no Hire a hand for a hall (Glitch had none for street or
+ * hall projects; Austin 2026-12-08 left it out). Here are the game's words and wiring, and the site's
+ * side on a throwaway MariaDB database (tests/fixtures/hall-rules/hall-rules.php,
+ * test_groddle_hallrules_<hex>, dropped at the end).
  *
  * Run: GRODDLE_SITE_DIR=<site> GRODDLE_SERVER_DIR=<server> node --test tests/hallrules.test.js
  */
@@ -22,43 +21,19 @@ import { join } from 'node:path';
 import { GAME_DIR, HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
 import { OWNED_TEXT, lotOwner, orphanDays, ownerLabel, setHallFeatures } from '../public/js/group-hall-lot.js?v=cad8dba4';
-import { HALL_CLAIM_TEXT, HALL_TEXT, hallFromServer, mergeHalls, mpHireQuote } from '../public/js/street-jobs-mp.js?v=d37fee91';
+import { HALL_CLAIM_TEXT, hallFromServer, mergeHalls } from '../public/js/street-jobs-mp.js?v=e3cc0ed4';
 import { GROUP_TEXT } from '../public/js/groups.js?v=e8d6c6d8';
-import { normalizeStreetJobState, phaseRequirements } from '../public/js/street-jobs.js?v=64a90119';
 
 setHallFeatures(true);
 
 const feature = readFileSync(join(GAME_DIR, 'public/js/features/street-jobs-feature.js'), 'utf8');
 const getStreetJobCatalog = () => JSON.parse(readFileSync(join(GAME_DIR, 'public/assets/content/street-jobs.json'), 'utf8'));
 
-describe('hallrules: hire a hand online for a hall', () => {
-  it('quotes what is left of a work step, less what is being counted, at its base cost', () => {
-    const req = { id: 'r1024', type: 'work', need: 2, got: 0, baseCost: 14, done: false };
-    assert.deepEqual(mpHireQuote(req), { ok: true, req, units: 2, cost: 28 });
-    assert.deepEqual(mpHireQuote(req, 1), { ok: true, req, units: 1, cost: 14 });
-    assert.equal(mpHireQuote(req, 2).ok, false, 'all of it being counted');
-    assert.equal(mpHireQuote({ ...req, done: true }).ok, false);
-    assert.equal(mpHireQuote({ ...req, type: 'item' }).ok, false);
-    assert.equal(mpHireQuote(null).ok, false);
-  });
-
-  it('quotes the hall\'s own steps in both phases as the server prices them (Need x Cost)', () => {
-    const cat = getStreetJobCatalog();
-    mergeHalls(cat);
-    const state = normalizeStreetJobState({});
-    for (const phase of [0, 1]) {
-      const work = phaseRequirements(state, cat, '694', phase).filter((r) => r.type === 'work');
-      assert.ok(work.length, `phase ${phase + 1} has tool work`);
-      for (const r of work) assert.equal(mpHireQuote(r).cost, r.need * r.baseCost, r.id);
-    }
-  });
-
-  it('the board offers it on a shared hall only, sends project_hire with the quote as its most, and says so', () => {
-    assert.match(feature, /const isHall = \(jobId\) => jobDef\(catalog, jobId\)\?\.kind === 'hall';/);
-    assert.match(feature, /if \(check\.canHire && \(!shared\(jobId\) \|\| isHall\(jobId\)\)\)/);
-    assert.match(feature, /s\.client\.send\('project_hire', \{ job: wireOf\(jobId\), req: rid, max: quote\.cost \}\)/);
-    assert.match(feature, /msg\.hire === true \? HALL_TEXT\.hired\(n0\(msg\.units\), n0\(msg\.currants\)\)/);
-    assert.equal(HALL_TEXT.hired(2, 1400), 'You hired a hand for 2 units of work (1,400 currants).');
+describe('hallrules: tool work needs a member with the skill', () => {
+  it('a shared project, a hall too, offers no Hire a hand and sends no hire', () => {
+    assert.match(feature, /if \(check\.canHire && !shared\(jobId\)\)/);
+    assert.match(feature, /function doHire\(engine, jobId, rid\) \{\n  if \(shared\(jobId\)\) return false;/);
+    assert.doesNotMatch(feature, /project_hire|mpHire|isHall\(/);
   });
 });
 
@@ -100,7 +75,7 @@ describe('hallrules: a hall with no members', () => {
   it('the last member\'s confirm says what happens, without an em-dash', () => {
     const text = GROUP_TEXT.leaveLastConfirm('Walk Club', { hall: { street: 'Gregarious Grange' } });
     assert.equal(text, 'Leave Walk Club? You are its last member, so the group ends. Its Group Hall on Gregarious Grange will say it has no members for 7 days, then its lot is free for a new claim. Anything left in the hall comes to you by mail then.');
-    for (const s of [text, OWNED_TEXT.orphan, OWNED_TEXT.orphanFrees(2), HALL_CLAIM_TEXT.clock(180, 2), HALL_TEXT.hired(1, 1)]) assert.ok(!s.includes('—'), s);
+    for (const s of [text, OWNED_TEXT.orphan, OWNED_TEXT.orphanFrees(2), HALL_CLAIM_TEXT.clock(180, 2)]) assert.ok(!s.includes('—'), s);
   });
 });
 
@@ -112,10 +87,9 @@ describe('hallrules: the server keeps the rules', { skip: !HAS_SERVER && 'no ser
     const tests = readFileSync(join(SERVER_DIR, 'group_hall_rules_test.go'), 'utf8');
     for (const t of ['TestHallClaimRunsOutMailsEveryoneTheirThingsOnce', 'TestHallWithNoMembersIsFreedAfterSevenDays']) assert.match(tests, new RegExp(`func ${t}\\(`));
   });
-  it('hire is there, in its own file, with its two-player tests', () => {
-    assert.match(readFileSync(join(SERVER_DIR, 'projects.go'), 'utf8'), /r\.Handle\("project_hire", m\.hire\)/);
-    const tests = readFileSync(join(SERVER_DIR, 'group_hall_hire_test.go'), 'utf8');
-    for (const t of ['TestHallHireAHandBetweenTwoPlayers', 'TestHallHireInTheSecondPhase']) assert.match(tests, new RegExp(`func ${t}\\(`));
+  it('takes no hire for a hall', () => {
+    assert.doesNotMatch(readFileSync(join(SERVER_DIR, 'projects.go'), 'utf8'), /project_hire/);
+    assert.equal(existsSync(join(SERVER_DIR, 'group_hall_hire.go')), false);
   });
 });
 

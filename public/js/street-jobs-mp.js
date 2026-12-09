@@ -131,8 +131,6 @@ export const HALL_TEXT = Object.freeze({
   awardDone: 'Group Hall Built!',
   // hallux #6: the claim's last half hour, on the lot for everyone (ours).
   minutesLeft: (m) => `${m} minute${m === 1 ? '' : 's'} left!`,
-  // hallrules: a hired hand's line, as the solo board's (doHire). Ours (inventions hall-hire-online).
-  hired: (units, cost) => `You hired a hand for ${units} units of work (${Number(cost).toLocaleString('en-US')} currants).`,
 });
 
 /**
@@ -315,16 +313,6 @@ export function hallFromServer(h, offset = 0) {
   };
 }
 
-/**
- * Hire a hand online (hallrules; ours, inventions hall-hire-online; groddle-afternoon-server
- * group_hall_hire.go): the units left of a hall's work step, less any being counted, at its base cost a
- * unit (street-jobs.js hireQuote's rule).
- */
-export function mpHireQuote(req, held = 0) {
-  if (!req || req.type !== 'work' || req.done) return { ok: false, units: 0, cost: 0 };
-  const units = Math.max(0, whole(req.need) - whole(req.got) - whole(held));
-  return { ok: units > 0, req, units, cost: units * whole(req.baseCost) };
-}
 
 /** "2 hours 5 minutes left to finish this phase" (JobDialog.as showTimerAndTitle). */
 export function hallClock(hall, now = Date.now()) {

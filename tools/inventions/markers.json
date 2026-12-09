@@ -997,8 +997,6 @@
     "invented: * #833 follow-up (ours, inventions project-ask-make): an item ask's Make: this": "project-ask-make",
     "invented: // #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
     "invented: // Chat 12-04 (ours, inventions project-phase-ency): the page of the class this": "project-phase-ency",
-    "invented: tool work (hallrules): ours, not Glitch's (inventions": "hall-hire-online",
-    "invented: work may be hired out too, on the server (ours: inventions": "hall-hire-online",
     "no-source: a gem ask still open (the remake's own line; no source).": "gem-hints",
     "ours: (three confetti bursts, new-ur-party.js's bits). Ours: Glitch's phase was": "group-hall-ux-hallux",
     "ours: * #833 follow-up (ours, inventions project-ask-make): an item ask's": "project-ask-make",
@@ -1011,12 +1009,9 @@
     "ours: A cancelled Tower floor's refund line (ours, project_refund).": "tower-floor-cancel",
     "ours: A hall upgrade's completion line (ours).": "group-hall-upgrades",
     "ours: `resting`: the spirit's rest countdown (ours).": "street-spirit-rest-countdown",
-    "ours: a hand for a group hall's tool work (hallrules): ours, not Glitch's (inventions": "hall-hire-online",
-    "ours: hall's work may be hired out too, on the server (ours: inventions": "hall-hire-online",
     "ours: street's (game.js clears it); only its bubble is ours.": "ours-street-jobs",
     "ours: the sign, in the world's nameplate lettering (ours:": "group-hall-owned",
     "remake-own: gems are found, under a gem ask still open (the remake's own line; no": "gem-hints",
-    "stand-in: * the solo stand-in of solo-stand-ins taken online for halls). The": "hall-hire-online",
     "stand-in: // G1140: a stand-in's \"Ex Lane is back in N min\" counts down the": "featured-project",
     "stand-in: once (the first sync only shows it); G1140: a stand-in for": "featured-project"
   },
@@ -2239,12 +2234,9 @@
     "ours: on the board, linked to its own class page (ours, inventions": "project-phase-ency"
   },
   "public/js/street-jobs-mp.js": {
-    "invented: * Hire a hand online (hallrules; ours, inventions hall-hire-online;": "hall-hire-online",
-    "invented: hand's line, as the solo board's (doHire). Ours (inventions": "hall-hire-online",
     "ours: 'Its street will open in a later update.', // ours": "group-hall-owned",
     "ours: 'Opens once a group claims this project.', // ours": "remake-copy",
     "ours: (js/group-hall-upgrades.js, kind 'hallup', ours).": "group-hall-upgrades",
-    "ours: * Hire a hand online (hallrules; ours, inventions hall-hire-online;": "hall-hire-online",
     "ours: * knows it. Ours.": "group-hall-ux-hallux",
     "ours: // #502: no answer before the wait ran out (ours).": "project-refusal-words",
     "ours: // hallux #9: the lot while a group builds it (ours): the bubble and the sign name the": "group-hall-ux-hallux",
@@ -2255,7 +2247,6 @@
     "ours: a group: make or join one in Menu, Groups.', // ours (JobIntroUI.as:410-413 needs": "remake-copy",
     "ours: claim's last half hour, on the lot for everyone (ours).": "group-hall-ux-hallux",
     "ours: currants to claim the project.`, // ours": "remake-copy",
-    "ours: hired hand's line, as the solo board's (doHire). Ours (inventions": "hall-hire-online",
     "ours: is built (group-hall-lot.js hallStreetOpen). Ours.": "group-hall-street-layout",
     "ours: is claiming this project right now.', // ours (the server's": "remake-copy",
     "ours: pickGroup: 'For which group?', // ours": "remake-copy",
@@ -2776,9 +2767,7 @@
     "invented: return { label, invention: id": "group-halls-page",
     "invented: throw new Error(`step ${s.id}: no inventions entry": "group-halls-page",
     "ours: * Speck's own placeholders beside ours (js/group-hall-lot.js,": "group-halls-page",
-    "ours: is Tiny Speck's (with its source) and what is ours (its inventions entry).": "group-halls-page",
-    "stand-in: skill for, at its base cost in currants', 'solo-stand-ins'],": "group-halls-page",
-    "stand-in: skill for, at its base cost in currants', 'solo-stand-ins']],": "group-halls-page"
+    "ours: is Tiny Speck's (with its source) and what is ours (its inventions entry).": "group-halls-page"
   },
   "tools/group-halls-page/pictures.mjs": {
     "no-source: * shot it came from. A slot with no source left is a marked placeholder on the page until": "group-halls-page",
