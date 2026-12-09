@@ -62,22 +62,22 @@ import { RECIPE_CATALOG, isRecipeCatalogReady, setRecipeCatalog } from '../makin
 import { furnitureDef, furnitureScale, furnitureSize, pieceArt } from '../home-decor.js?v=02ecfe25';
 import { isStorageClass, storageHasContents } from '../home-storage.js?v=b05b3b5e';
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=9b193192';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=421bd133';
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c4142be4';
-import { addQuarterArm } from './quarter-feature.js?v=408156db';
+import { addQuarterArm } from './quarter-feature.js?v=e835b9f0';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=e95b5cdd';
 import { towerMark } from '../apartment-tower-look.js?v=fa8639ab';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=1457041f';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=6b8ece9b';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=085a57d1';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=9b9e7626';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=f32b6902';
 import { projectApi } from './street-jobs-feature.js?v=fec14bb5';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=178418c8';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=027110a9';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,

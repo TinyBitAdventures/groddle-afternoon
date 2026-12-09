@@ -11,7 +11,7 @@ import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { applyStockAct } from '../public/js/yard-stock-mp.js?v=89cc2c57';
+import { applyStockAct } from '../public/js/yard-stock-mp.js?v=dba9bd09';
 import { RESTORE_RETRIES, RESTORE_RETRY_MS, missingRestoreWires, restoreWireId } from '../public/js/home-street-mp.js?v=51b7d224';
 
 const root = join(import.meta.dirname, '..');

@@ -38,7 +38,7 @@ import { addItem, countItem, createInventory } from '../public/js/inventory.js?v
 import { bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { applyAchievementProgress, createAchievementState } from '../public/js/achievements.js?v=f00bd459';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
-import { FEATURES } from '../public/js/features/index.js?v=cfc94187';
+import { FEATURES } from '../public/js/features/index.js?v=e13e7e73';
 import { cubimalRaceFeature, CUBIMAL_RACE_FEATURE_ID } from '../public/js/features/cubimal-race-feature.js?v=b63b51cd';
 import { holdKeepsBusy } from '../public/js/instance-holds.js?v=c85f8453';
 import { FIRST_DRAW_SPRITES, HIRES_SPRITES } from '../public/js/sprite-hires.js?v=e73fdc81';

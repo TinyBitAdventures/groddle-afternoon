@@ -2419,6 +2419,8 @@
   "public/js/treehouse.js": {
     "glitch-had-none: * Glitch never let an owner change one: a lot's style was set": "treehouse-change-style",
     "guess: /** Behind the room (guessed pieces, as the render): the sky and the trunk": "treehouse-room",
+    "invented: * #1060 (Austin 2026-12-09, idea I395; ours, inventions treehouse-back-gate): the Back Gate at the": "treehouse-back-gate",
+    "invented: * - The Back Gate (#1060, inventions treehouse-back-gate): a signpost at the yard's": "treehouse-back-gate",
     "invented: * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, laid out": "treehouse-yard",
     "invented: * Ours (inventions treehouse-yard): its layout measured off the": "treehouse-yard",
     "invented: * Ours, following Doon Way's (inventions treehouse-quarter-street): the names (\"<Street>": "treehouse-quarter-street",
@@ -2426,6 +2428,7 @@
     "invented: * inventions treehouse-back-ledge): no wall at the left. Past": "treehouse-back-ledge",
     "invented: * treehouse?\"; ours, inventions treehouse-room). The art is cut flat at its top": "treehouse-room",
     "invented: to pick one of the different styles?\"; ours, inventions": "treehouse-change-style",
+    "ours: * #1060 (Austin 2026-12-09, idea I395; ours, inventions treehouse-back-gate): the Back Gate": "treehouse-back-gate",
     "ours: * Ours (inventions treehouse-yard): its layout measured": "treehouse-yard",
     "ours: * Ours, following Doon Way's (inventions": "treehouse-quarter-street",
     "ours: * The picks' names (ours, from the art: what each one's roof or door": "treehouse-change-style",

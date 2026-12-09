@@ -20,6 +20,7 @@ import {
   MP_ACTS,
   MP_GOAL_PLAYERS_MAX,
   MP_ORDER,
+  MP_SHARE,
   MP_PACE,
   RUN_MS,
   appliedFrom,
@@ -38,10 +39,10 @@ import {
   runAt,
   runFromServer,
   youLine,
-} from '../public/js/feats-mp.js?v=f4399061';
+} from '../public/js/feats-mp.js?v=1c69f49e';
 import { FEAT_BY_ID, WIRED_FEATS, vogTextFor } from '../public/js/solo-feats.js?v=60dae717';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from '../public/js/game-day.js?v=1d62b128';
-import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=83eefcd8';
+import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=3dc1b3c0';
 import { HAS_PHP, PHP } from './php.js';
 
 const root = join(import.meta.dirname, '..');
@@ -65,7 +66,7 @@ describe('the server table (tools/build-realtime-feats.mjs)', () => {
       assert.equal(row.goal, f.goal * 3, id);
       assert.equal(row.bonus, row.goal * 2, id);
       assert.equal(row.super, row.goal * 3, id);
-      assert.equal(row.share, f.goal, `${id}: one sitting is a player's share (G656)`);
+      assert.equal(row.share, MP_SHARE[id] ?? f.goal, `${id}: one sitting is a player's share (G656), or its own (MP_SHARE)`);
       assert.ok(row.pace.n > 0 && row.pace.everyMs > 0 && row.pace.burst > 0, id);
       assert.equal(row.title, f.title);
     }
@@ -89,6 +90,16 @@ describe('the server table (tools/build-realtime-feats.mjs)', () => {
     assert.deepEqual(mpGoalsFor('animal_love', 2), { goal: 150, bonus: 300, super: 450 }); // the floor
     assert.deepEqual(mpGoalsFor('animal_love', 4), { goal: 200, bonus: 400, super: 600 });
     assert.equal(mpGoalsFor('animal_love', 9999).goal, 50 * MP_GOAL_PLAYERS_MAX);
+  });
+
+  it('Questing and Contesting asks 4 quests per active player (Austin 2026-12-09), its table and solo goals unchanged', () => {
+    assert.equal(mpShare('reminscequests'), 4);
+    assert.equal(FEAT_BY_ID.reminscequests.goal, 5, 'the solo personal goal stays 5');
+    assert.deepEqual(mpGoals('reminscequests'), { goal: 15, bonus: 30, super: 45 }, 'the table, the floor, stays');
+    assert.deepEqual(mpGoalsFor('reminscequests', 3), { goal: 15, bonus: 30, super: 45 }, '3 x 4 = 12: the floor');
+    assert.deepEqual(mpGoalsFor('reminscequests', 10), { goal: 40, bonus: 80, super: 120 });
+    assert.equal(featTable().feats.reminscequests.share, 4, "the server's table");
+    for (const id of MP_ORDER.filter((f) => f !== 'reminscequests')) assert.equal(mpShare(id), FEAT_BY_ID[id].goal, `${id}: one sitting`);
   });
 
   it('cites a pace for every wired Feat and acts only where the source fixes the amount', () => {

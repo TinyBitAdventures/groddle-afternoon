@@ -115,19 +115,19 @@ import { runStreetTransition } from '../screen-fx.js?v=25d6c68a';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { ITEM_CATALOG, addItem, countItem, listPackItemSlots, removeItem } from '../inventory.js?v=a765eb41';
 import { copyPicks, leavingWire, markLeaving, receiveWire, takeCopies } from '../copy-picks.js?v=fddb0668';
-import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=9b193192';
+import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=421bd133';
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=27bb1284';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=65d1b5a7';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=885bdfca';
+import { butlerApi } from './butler-feature.js?v=accc1e79';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=9b9e7626';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=758d7389';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=6b8ece9b';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=085a57d1';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=7f44793a';
 import { APARTMENT_ROOM_TEXT, APARTMENT_TSID } from '../apartment.js?v=895046b7';
-import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=aa7b9d4e';
+import { TREEHOUSE_TEXT, TREEHOUSE_TSID } from '../treehouse.js?v=179478d6';
 import { HIDDEN_OWNER } from '../quarter-lot-look.js?v=86265397';
 import { streetStyleFor } from '../home-styles.js?v=aff8ab1c';
 import { visitGardenPlots, visitSceneKey } from '../home-live.js?v=ea5b9cc6';
@@ -235,6 +235,8 @@ const CLASS_HOUSE_HATCH = 'mp_home_house_hatch';
 const CLASS_APT_EXIT = 'mp_home_apartment_door';
 /** The door out of someone's treehouse, back onto its porch (js/treehouse.js). */
 const CLASS_TREE_EXIT = 'mp_home_treehouse_door';
+/** #1060: the treehouse yard's Back Gate (homes-feature treehouseGateSprite): back onto the porch, as its door. */
+const CLASS_TREE_GATE = 'mp_home_treehouse_gate';
 /** R5 (G1313): a Door between the visited house's floors (furniture_door.js: no verb asks who you are). */
 const CLASS_STAIRS = 'mp_home_floor_door';
 /** G795: the Workbench on the floor under construction (tower_expander). */
@@ -639,6 +641,7 @@ function createSession(engine, client) {
     } else if (room === 'treehouse') {
       // The owner's treehouse (js/treehouse.js): its door back onto the porch the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_TREE_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TREEHOUSE_TEXT.doorLabel, subtitle: TREEHOUSE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
+      if (spots.gate) t.gate = engine.register({ classId: CLASS_TREE_GATE, featureId: NEIGHBOURS_MP_FEATURE_ID, label: TREEHOUSE_TEXT.gateLabel, subtitle: TREEHOUSE_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.gate, state: { owner: visit.owner } });
     } else if (room === 'apartment') {
       // The owner's apartment (js/apartment.js): its door back to the hall the visit came from.
       if (spots.exit) t.exit = engine.register({ classId: CLASS_APT_EXIT, featureId: NEIGHBOURS_MP_FEATURE_ID, label: APARTMENT_ROOM_TEXT.doorLabel, subtitle: APARTMENT_ROOM_TEXT.leaveTip(labelOf(visit.returnTo)), sprite: spots.exit, state: { owner: visit.owner } });
@@ -2562,7 +2565,7 @@ function createSession(engine, client) {
       }
       if (target.classId === CLASS_TOWER) return [{ id: 'enter_tower', label: 'enter', tooltip: `Go inside ${target.label}`, enabled: true, reason: '' }];
       if (target.classId === CLASS_APT_EXIT) return [{ id: 'go_back', label: APARTMENT_ROOM_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
-      if (target.classId === CLASS_TREE_EXIT) return [{ id: 'go_back', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
+      if (target.classId === CLASS_TREE_EXIT || target.classId === CLASS_TREE_GATE) return [{ id: 'go_back', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_HATCH) return [{ id: 'tower_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.tower, enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_HOUSE_HATCH) return [{ id: 'house_roof', label: ROOF_HATCH_TEXT.verb, tooltip: ROOF_HATCH_TEXT.house, enabled: true, reason: '', primary: true }];
       if (target.classId === CLASS_TOWER_EXIT) return [{ id: 'leave_tower', label: 'leave tower', tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];

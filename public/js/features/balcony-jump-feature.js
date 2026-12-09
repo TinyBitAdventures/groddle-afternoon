@@ -19,8 +19,8 @@
  * which allows player to walk/jump out of the tree"; ours, inventions treehouse-back-ledge): since lane
  * treeyard (Austin 2026-12-07) the ledge is the landing over the treehouse's own garden yard
  * (js/treehouse.js TREEHOUSE.yard), one place with the room, and off it you simply fall to the yard's
- * floor (Austin 2026-12-07: "a plain jump"): nothing of this feature's runs there; the front door is the
- * only way back to the street.
+ * floor (Austin 2026-12-07: "a plain jump"): nothing of this feature's runs there; the way back to the
+ * street is the front door or the yard's Back Gate (#1060).
  * QA: canvas data balconyJump (falling-air | out | falling | dropping | landed | refused:<why>) and
  * balconyJumpTo ("<tsid>:<x>,<y>"); &balconyjumpdemo=1 inside an apartment (&homedemo=interior&homeapt=1)
  * stands you on the ledge's outer end and steps you off it.

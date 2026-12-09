@@ -44,7 +44,7 @@ import {
 } from '../public/js/animal-husbandry.js?v=010be306';
 import { animalHusbandryFeature } from '../public/js/features/animal-husbandry-feature.js?v=26115455';
 import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=7af2de12';
-import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=5e101d06';
+import { bareBackYardAnswer, normalizeYardView } from '../public/js/yard-verbs-mp.js?v=542c9568';
 import { yardFixtureRows } from '../public/js/yard-fixtures-mp.js?v=779efe3d';
 import { HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';

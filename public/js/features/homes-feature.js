@@ -246,7 +246,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=9b193192';
+} from '../home-cultivation.js?v=421bd133';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -366,15 +366,17 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
 import { YARD_WALL_DX } from '../yard-wander.js?v=33d41036';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=66cacc94';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=363c4612';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=895046b7';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=af5d35c2';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=aa7b9d4e';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=179478d6';
 
 export const HOMES_FEATURE_ID = 'homes';
+/** #1060: the treehouse yard's Back Gate (treehouseGateSprite). */
+export const TREEHOUSE_GATE_CLASS = 'treehouse_back_gate';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
 /** The house (and its back yard); js/homes.js HOME_INTERIOR_TSID. */
 const HOME_INTERIOR_TSID = 'RH_HOME_INT';
@@ -10424,10 +10426,13 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           });
           const exit = treehouseDoorSprite(eng);
           eng.entityLayer.addChild(exit);
+          // #1060: the yard's Back Gate, a visitor's way out too (neighbours-mp-feature: back onto the porch).
+          const gate = treehouseGateSprite(eng);
+          eng.entityLayer.addChild(gate);
           // Lane treeyard: the yard as the owner keeps it: its garden tended with the house's key (neighbours-mp mayTendYard 'tree').
           // Austin 2026-12-07: a visitor sees its garden and Patches and what grows in them, as a house's back yard.
           const gardens = drawVisitorYard(eng, v.treeYard, treehouseYard().floorY, 0, { drawn: opts.drawn, plots: v.treePlots });
-          return { exit, gardens, pieces, roomX: T.x0 };
+          return { exit, gate, gardens, pieces, roomX: T.x0 };
         },
       };
     });
@@ -11591,6 +11596,26 @@ function treehouseDoorSprite(engine) {
 }
 
 /**
+ * #1060: the Back Gate at the yard's far end (js/treehouse.js treehouseBackGate): a street signpost whose one arm
+ * reads Back Gate and points out to the left (makeHomeSignpost's, Tiny Speck's post and arm), the stake-and-rail
+ * fence of The Next Step behind it. The container's origin is the post's foot; the owner's and a visitor's scene
+ * both draw it, and Enter on it leaves as the front door does.
+ */
+export function treehouseGateSprite(engine) {
+  const { PIXI } = engine;
+  const G = treehouseBackGate();
+  const gate = oneArmSignpost(PIXI, TREEHOUSE_TEXT.gateLabel, { left: true });
+  // The fence behind the post (the post's own container, so its arm stays a board: game.js takeSceneArm).
+  const F = G.fence;
+  const fence = decoSprite(PIXI, { s: F.s, w: F.w, h: F.h, scale: F.scale }, F.x - G.x, 0);
+  fence.label = 'treehouse-gate-fence';
+  gate.addChildAt(fence, 0);
+  for (const board of gate.signBoards || []) board.tip = TREEHOUSE_TEXT.gateLabel;
+  Object.assign(gate, { x: G.x, y: G.y + 2, zIndex: 20, label: 'treehouse-back-gate', _worldHitW: WAY_OUT_HIT.w, _worldHitH: WAY_OUT_HIT.h, _promptLift: SIGN_PROMPT_LIFT });
+  return gate;
+}
+
+/**
  * Your treehouse (js/treehouse.js): the round log room behind your treehouse's door, its furniture yours
  * (the house's storage), Decorate's Pack and Furniture tabs; no swatches, no Expand, no Cultivate, no
  * mailbox; its door back to the street you came from (the home's way back, homeState.returnLocation).
@@ -11659,8 +11684,19 @@ function treehouseScene(engine) {
         sprite: backBox,
         state: { room: 'treehouse' },
       });
+      // #1060: the Back Gate at the yard's far end: Leave, as the front door (your lot's porch).
+      const gateSprite = treehouseGateSprite(engine);
+      engine.entityLayer.addChild(gateSprite);
+      const gate = engine.register({
+        classId: TREEHOUSE_GATE_CLASS,
+        featureId: HOMES_FEATURE_ID,
+        label: TREEHOUSE_TEXT.gateLabel,
+        subtitle: TREEHOUSE_TEXT.leaveTip(treeAt?.label || 'the forest'),
+        sprite: gateSprite,
+        state: { room: 'treehouse' },
+      });
       rockTarget = null;
-      return { door: target, backDoor };
+      return { door: target, backDoor, gate };
     },
     enter() {
       const layers = addFurnitureLayers(engine, T.x0);
@@ -13021,7 +13057,7 @@ export const homesFeature = {
     if (target?.classId === 'treehouse_back_door') {
       return [{ id: 'treehouse_back', label: TREEHOUSE_TEXT.backVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
-    if (target?.classId === 'treehouse_room_door') {
+    if (target?.classId === 'treehouse_room_door' || target?.classId === TREEHOUSE_GATE_CLASS) {
       return [{ id: 'treehouse_leave', label: TREEHOUSE_TEXT.leaveVerb, tooltip: target.subtitle || '', enabled: true, reason: '', primary: true, durationMs: 0 }];
     }
     if (target?.classId === 'magic_rock') return magicRockVerbs(target, engine);
@@ -13043,8 +13079,8 @@ export const homesFeature = {
       engine.setData?.('homeTreehouseBack', 'out');
       return true;
     }
-    if (target?.classId === 'treehouse_room_door' && verbId === 'treehouse_leave') {
-      // The home's way back is the street at your treehouse's door (teleportHome's source).
+    if ((target?.classId === 'treehouse_room_door' || target?.classId === TREEHOUSE_GATE_CLASS) && verbId === 'treehouse_leave') {
+      // The home's way back is the street at your treehouse's door (teleportHome's source); #1060 the Back Gate's too.
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.homeTravel?.('return');
       return true;
