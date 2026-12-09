@@ -20,7 +20,7 @@ import {
   canSnap, cleanCaption, isSnapStreet, isSnapUrl, snapAuthor, snapPlace, snapStreet, takePictureState, withCamera,
 } from '../public/js/snaps.js?v=1b4695d7';
 import { snapsFeature } from '../public/js/features/snaps-feature.js?v=aa180b85';
-import { FEATURES } from '../public/js/features/index.js?v=d9db6414';
+import { FEATURES } from '../public/js/features/index.js?v=b01e0cca';
 import { HAS_SITE, SITE_DIR, skipWithoutSite } from '../tools/repos.mjs';
 import { PHP, phpSkip } from './php.js';
 

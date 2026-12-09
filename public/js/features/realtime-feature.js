@@ -202,6 +202,28 @@ export function emoteCommand(text) {
   return EMOTES.includes(e) ? e : null;
 }
 
+/**
+ * Lane tphard (groddle-afternoon-server streetgate.go): the server refused the street this game asked
+ * to stand on with others (a street a normal game never shares), "street_unavailable" with Glitch's
+ * "Your teleportation target is unavailable." (players/inc_teleportation.js 228). The player goes
+ * back to the street the server last had them on, as the home and hall refusals send a visitor back
+ * (neighbours-mp-feature goBack); a game that never had one goes to the starter street. Only once per
+ * street asked for, so a refusal never bounces back and forth. Returns where it sent them, or ''.
+ */
+export function streetRefused(engine, client, message = '', seen = new Set()) {
+  const asked = String(client?.wanted || '');
+  if (!asked || seen.has(asked)) return '';
+  seen.add(asked);
+  const was = String(client?.street || '');
+  const back = was && was !== asked && engine.streetExists?.(was) ? was : STREET_INDEX.default;
+  const text = message || 'Your teleportation target is unavailable.';
+  engine.toast?.(text, 4200);
+  engine.pushActivity?.(text);
+  if (!back || back === asked) return '';
+  Promise.resolve(engine.enter?.(back, { quiet: true, bypassFeatureGates: true })).catch((err) => console.warn('[realtime] back from a refused street', err));
+  return back;
+}
+
 /** Where the player's Glitch stands, as the server takes it. */
 export function poseOf(player) {
   const anim = player?.glitchState || 'stand';
@@ -733,6 +755,9 @@ function createSession(engine) {
     r.emoteUntil = Date.now() + EMOTION_MS;
     r.st = null;
   });
+  // Lane tphard: the streets the server refused since the last one it took (streetRefused).
+  const refusedStreets = new Set();
+  client.on('roster', () => refusedStreets.clear());
   client.on('error', ({ code, message }) => {
     if (code === 'slow_down') {
       engine.toast?.(message || 'Slow down a little.', 2400);
@@ -740,6 +765,8 @@ function createSession(engine) {
     } else if (code === 'suspended') {
       setCone(true);
       suspendedNote(message);
+    } else if (code === 'street_unavailable') {
+      if (streetRefused(engine, client, message, refusedStreets)) addLog({ note: true, text: message });
     } else console.warn('[realtime]', code, message);
   });
 

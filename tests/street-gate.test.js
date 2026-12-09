@@ -1,0 +1,80 @@
+/**
+ * Lane tphard (Austin 2026-12-09: "Players shouldn't be able to use the teleport command to teleport
+ * where the game wouldn't normally let them. The one exception being administrators."): the realtime
+ * server takes a join only to a street the game shares (groddle-afternoon-server streetgate.go), from
+ * data/streets.json, which tools/build-realtime-streets.mjs writes from the game's own street index
+ * and the places it never shares. A refused join ("street_unavailable") takes the player back to the
+ * street the server last had them on (features/realtime-feature.js streetRefused).
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
+import { refusedCounts, streetsData } from '../tools/build-realtime-streets.mjs';
+import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
+import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=ac7e4282';
+import { STREET_INDEX } from '../public/js/street-loader.js?v=9319d081';
+
+const root = join(import.meta.dirname, '..');
+
+describe('the streets the realtime server lets a game stand on (streetgate.go)', () => {
+  const data = streetsData();
+
+  it("holds the game's whole street index, and refuses only the places the game never shares", () => {
+    const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
+    assert.equal(data.streets.length, Object.keys(index.streets).length);
+    assert.deepEqual(refusedCounts(data), { template: 41, quest: 5, held: 0 });
+    for (const t of PRIVATE_STREETS) assert.equal(data.refused[t], 'template', t);
+    for (const list of Object.values(ROOM_STREETS)) for (const t of list) assert.equal(data.refused[t], 'quest', t);
+    assert.equal(data.refused.GHFQOLEIHN63P27, 'template', 'a Paradise course is held as an instance');
+    // Never refused: the starter street, a street still being built (Middle Arbor), a hall street, a
+    // quarter block; the Party Space templates are the server's own rule (a party with its space running).
+    for (const t of ['GLI2V0UN7RD1T2J', 'GCR101UN0NJ1QPQ', 'GA947SLPDPB22IF', 'GHALLROOM00692', 'GQRMM1100BLOCK1', 'GDOBUP8IR8E2IPH']) {
+      assert.ok(data.streets.includes(t), t);
+      assert.equal(data.refused[t], undefined, t);
+    }
+  });
+
+  it('is current in the realtime server repo', { skip: skipWithoutServer }, () => {
+    assert.equal(readFileSync(serverPath('data', 'streets.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-streets.mjs');
+    assert.match(readFileSync(serverPath('streetgate.go'), 'utf8'), /\/\/go:embed data\/streets\.json/);
+  });
+});
+
+describe('a refused street takes you back (features/realtime-feature.js streetRefused)', () => {
+  const fakeEngine = (known) => {
+    const log = { entered: [], toasts: [], activity: [] };
+    return {
+      log,
+      streetExists: (t) => known.includes(t),
+      enter(tsid, opts) { log.entered.push([tsid, opts]); return Promise.resolve(); },
+      toast(t) { log.toasts.push(t); },
+      pushActivity(t) { log.activity.push(t); },
+    };
+  };
+
+  it('to the street the server last had you on, with the words, once per street asked for', () => {
+    const engine = fakeEngine(['GLI3272LOTD1B1F']);
+    const client = { wanted: 'GA93VBH3H3D38HF', street: 'GLI3272LOTD1B1F' };
+    const seen = new Set();
+    assert.equal(streetRefused(engine, client, 'Your teleportation target is unavailable.', seen), 'GLI3272LOTD1B1F');
+    assert.deepEqual(engine.log.entered, [['GLI3272LOTD1B1F', { quiet: true, bypassFeatureGates: true }]]);
+    assert.deepEqual(engine.log.toasts, ['Your teleportation target is unavailable.']);
+    assert.equal(streetRefused(engine, client, '', seen), '', 'no bounce back and forth');
+    assert.equal(engine.log.entered.length, 1);
+  });
+
+  it('to the starter street when the server had you on none the game knows', () => {
+    const engine = fakeEngine([]);
+    assert.equal(streetRefused(engine, { wanted: 'GIFII3UBRFB3KBE', street: '' }), STREET_INDEX.default);
+    assert.equal(streetRefused(engine, { wanted: 'GA93VBH3H3D38HF', street: 'HOME_5' }), STREET_INDEX.default);
+    assert.equal(streetRefused(engine, { wanted: '', street: '' }), '', 'nothing asked, nothing done');
+  });
+
+  it("is the game's answer to the server's street_unavailable", () => {
+    const src = readFileSync(join(root, 'public/js/features/realtime-feature.js'), 'utf8');
+    assert.match(src, /code === 'street_unavailable'\) \{\n\s+if \(streetRefused\(engine, client, message, refusedStreets\)\)/);
+  });
+});
