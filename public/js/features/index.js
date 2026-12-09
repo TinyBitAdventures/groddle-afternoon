@@ -281,6 +281,8 @@ import { meteorShowerFeature } from './meteor-shower-feature.js?v=b82afd7f'; FEA
 import { rooftopFeature } from './rooftop-feature.js?v=d8c56c26'; FEATURES.push(rooftopFeature);
 // #949: the Extremely Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's word.
 import { rareVendorFeature } from './rare-vendor-feature.js?v=c2fef6fd'; FEATURES.push(rareVendorFeature);
+// Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.
+import { rareStockFeature } from './rare-stock-feature.js?v=8185f798'; FEATURES.push(rareStockFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=05965249'; FEATURES.push(streetObjectsFeature);
 import { realtimeFeature } from './realtime-feature.js?v=1de7795e'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=95876ab7'; FEATURES.push(accountBackupFeature);

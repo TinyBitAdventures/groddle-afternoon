@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=377221f0';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=871fe801';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a87ae6f1';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1022,6 +1022,7 @@ import {
   playMusicblock,
   starterMusicblocks,
 } from './js/musicblocks.js?v=4f108ab2';
+import { RARE_STOCK_TEXT, isRareStock, rareStockLine } from './js/rare-stock.js?v=e33d3e71';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -3777,6 +3778,8 @@ let activeVendor = VENDOR_PROFILES.groceries;
 let vendorSelected = null;
 /** @type {number} */
 let vendorQty = 1;
+/** A counted row's take is out (js/rare-stock.js): a second press waits for it. */
+let vendorStockAsking = false;
 /** @type {string|null} pack item currently being dragged toward the vendor */
 let vendorDragTsid = null;
 /** The tool copy being dragged to the vendor (ticket 43), else null. */
@@ -17790,6 +17793,10 @@ const engine = {
   /** Close the shared vendor panel (#743: the Furniture Store button is a toggle). */
   closeShop() {
     if (isVendorOpen()) closeVendor();
+  },
+  /** Draw the open store again (a count a feature keeps changed: rare-stock-feature). */
+  refreshShop() {
+    if (isVendorOpen()) renderVendorList();
   },
   _shopReturn: null,
   /**
@@ -36678,8 +36685,10 @@ function renderVendorList() {
       : quote.label;
     const unit = isBuy ? vendorBuyUnitPrice(offer, pc.imaginationUpgrades) : quote.unitPrice;
     const have = isBuy ? countItem(inv, vendorSelected) : quote.have;
+    // A counted row (the rare vendor's 99 Imitation Grichmas Yetis, js/rare-stock.js): how many are left.
+    const stock = isBuy ? features.query('vendorStock', vendorSelected, engine) : null;
     const maxQ = isBuy
-      ? vendorBuyMax(unit, pc.currants, features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine))
+      ? Math.max(1, Math.min(stock ? stock.left : Infinity, vendorBuyMax(unit, pc.currants, features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine))))
       : Math.max(1, quote.maxQty ?? have);
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
     // #1027: the pack slots a buy of n fills (said on the Buy button when more than one).
@@ -36697,7 +36706,8 @@ function renderVendorList() {
       <div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}" alt=""/></div>
       <div class="vendor-detail-body">
         <h3>${label}</h3>${isBuy ? `
-        ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}
+        ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}${stock ? `
+        <p class="vendor-stock">${rareStockLine(stock)}</p>` : ''}
         <p>${
           isBuy
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
@@ -36805,14 +36815,51 @@ function renderVendorList() {
     } else if (opening) openCountField(detail.querySelector('[data-vq-val]'), detail.querySelector('[data-v-go]'));
     else if (vendorPop) detail.querySelector('[data-v-go]')?.focus({ preventScroll: true });
     if (vendorPop) placeVendorPop(list, detail);
-    detail.querySelector('[data-v-go]')?.addEventListener('click', () => {
+    detail.querySelector('[data-v-go]')?.addEventListener('click', async () => {
+      if (vendorStockAsking) return;
       // G152 (inc_stores.js:168-196): buy only what fits; none fitting is refused, the rest isn't charged.
       const fit = isBuy ? features.query('packRoom', vendorSelected, vendorQty, engine) : null;
-      const r = isBuy && fit === 0
-        ? { ok: false, reason: 'pack_full', msgs: [PACK_COPY.buyNone] }
-        : isBuy
-          ? vendorBuy(pc, inv, activeVendor.offers, vendorSelected, fit != null && fit < vendorQty ? fit : vendorQty)
-          : sellToVendor(vendorSelected, vendorQty);
+      const want = fit != null && fit < vendorQty ? fit : vendorQty;
+      let r = null;
+      // A counted row (js/rare-stock.js: 99 Imitation Grichmas Yetis, online the world's count): the
+      // count says yes first and only what it gave is bought (inc_stores.js getStoreItems 520-541).
+      // One you can't afford or fit is refused below as any buy is, without asking.
+      if (isBuy && fit !== 0 && isRareStock(vendorSelected) && unit * want <= (pc.currants || 0)) {
+        const cls = vendorSelected;
+        const offers = activeVendor.offers;
+        vendorStockAsking = true;
+        let took;
+        try {
+          took = await features.query('vendorStockTake', cls, want, engine);
+        } finally {
+          vendorStockAsking = false;
+        }
+        if (!took?.ok) r = { ok: false, reason: 'stock', msgs: [took?.text || RARE_STOCK_TEXT.gone] };
+        else {
+          r = vendorBuy(pc, inv, offers, cls, took.n);
+          if (!r.ok) features.query('vendorStockGiveBack', cls, took.n, engine);
+        }
+        if (!isVendorOpen() || vendorSelected !== cls) {
+          // The store closed (or another item was picked) while the count was asked: say it, no more.
+          toast(r.msgs[0]);
+          pushActivity(r.msgs[0]);
+          if (r.ok) {
+            playSound('PURCHASE_ITEM', { volume: 0.55 });
+            emitGameEvent(`vendor_bought:${cls}`, r.qty);
+            announceAchievementUpdates(purchaseAchievementUpdates(achieveState, r.cost, pc));
+            updateHud();
+          }
+          if (isVendorOpen()) renderVendorList();
+          return;
+        }
+      }
+      if (!r) {
+        r = isBuy && fit === 0
+          ? { ok: false, reason: 'pack_full', msgs: [PACK_COPY.buyNone] }
+          : isBuy
+            ? vendorBuy(pc, inv, activeVendor.offers, vendorSelected, want)
+            : sellToVendor(vendorSelected, vendorQty);
+      }
       if (isBuy && r.ok && fit != null && fit < vendorQty) r.msgs[0] += PACK_COPY.buyPartial(vendorQty - fit);
       // G862 (#420): on a phone the toast waits behind the side sheet (js/notify-view.js noRoomBeside) until
       // the shop closes, so a refusal is said in the count pop too, until the count or the item changes.
@@ -36954,6 +37001,7 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
     most = vendorBuyMax(unit, pc.currants, features.query('packRoom', cls, VENDOR_MAX_BUY, engine));
     // vendor.js vendorBuy's own refusal.
     if (unit > (pc.currants || 0)) reason = "Sorry, you can't afford that."; // inc_stores.js 161, as vendorBuy says it
+    if (features.query('vendorStock', cls, engine)?.left === 0) reason = RARE_STOCK_TEXT.allOut; // StoreBuyUI.as 595
   } else {
     vendorSellBag = '';
     const quote = createVendorSellQuote(inv, activeVendor.offers, cls, 1, pc.imaginationUpgrades, vendorSellOpts());
@@ -37020,10 +37068,13 @@ function drawVendorTiles(list) {
       tile.setAttribute('role', 'listitem');
       tile.title = row.label;
       tile.dataset.vendorItem = row.classTsid;
-      markVendorTile(tile, `${row.label}, ${row.price} currants`);
+      // A counted row none are left of (StoreDialog.as 374-377: "all out!" for its price).
+      const allOut = features.query('vendorStock', row.classTsid, engine)?.left === 0;
+      markVendorTile(tile, `${row.label}, ${allOut ? RARE_STOCK_TEXT.shelf : `${row.price} currants`}`);
+      if (allOut) tile.classList.add('is-all-out');
       tile.innerHTML = `
         <img src="${itemIconUrl(row.classTsid)}" alt="" />
-        <span class="tile-price">${priceText(row.price)}</span>
+        <span class="tile-price">${allOut ? RARE_STOCK_TEXT.shelf : priceText(row.price)}</span>
         <span class="tile-label">${row.label}</span>`;
       tile.addEventListener('click', () => {
         vendorSelected = row.classTsid;
