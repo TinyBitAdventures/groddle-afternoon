@@ -305,6 +305,13 @@ function travelBlock(ctx) {
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
  *   { command, silent: true }        the source returns without a word
  */
+/**
+ * #865 / #1108: your apartment and your treehouse are places of their own, not home (js/homes.js homePlaceOf):
+ * from them /home, /house and /tower go home first, as from anywhere out in the world.
+ */
+const PLACES_NOT_HOME = new Set(['apartment', 'treehouse']);
+const awayFromHome = (home) => !home.inHome || PLACES_NOT_HOME.has(home.place);
+
 export function slashPlan(text, ctx = {}) {
   const command = slashWords(text)[0];
   const home = ctx.home || {};
@@ -321,8 +328,8 @@ export function slashPlan(text, ctx = {}) {
       if (!home.owned) return { command, travel: ['teleport'] };
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
-      // #865: your apartment is not home: /home and /house go home from it (it stays the way back).
-      if (!home.inHome || home.place === 'apartment') return { command, travel: [inside ? 'teleport-inside' : 'teleport'] };
+      // #865: your apartment is not home: /home and /house go home from it (it stays the way back); #1108 your treehouse too.
+      if (awayFromHome(home)) return { command, travel: [inside ? 'teleport-inside' : 'teleport'] };
       // At home already: the source teleports to the landing spot again; the remake moves between rooms.
       if (inside) {
         if (ctx.onTowerFloor) return { command, travel: ['house-from-tower'] };
@@ -334,7 +341,7 @@ export function slashPlan(text, ctx = {}) {
       if (!ctx.towerBuilt) return { command, say: SLASH_TEXT.noTower };
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
-      return { command, travel: home.inHome && home.place !== 'apartment' ? ['tower'] : ['teleport', 'tower'] };
+      return { command, travel: awayFromHome(home) ? ['teleport', 'tower'] : ['tower'] };
     }
     case '/apartment': {
       // #865: ctx.apartment, the apartment you hold (the shortcut's answer), else none.
