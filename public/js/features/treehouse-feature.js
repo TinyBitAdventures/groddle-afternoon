@@ -61,7 +61,7 @@ import {
   treehouseQaAsk,
   treehouseSliceSave,
 } from '../treehouse.js?v=a8a4fe95';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, lotDoorSpot, lotStyled, quarterLot } from '../treehouse-quarter.js?v=a40aa131';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=43e3ec75';
 import { GAZETTE_TEXT } from '../gazette.js?v=f5203055';
 import { heldKey, isListed, listingDay, normalizeListing, treehouseListing } from '../treehouse-listing.js?v=161a0f8e';
 
@@ -399,10 +399,40 @@ function styleLot(engine, l, s, B) {
   else walls.push(wall);
 }
 
+/**
+ * Lane treestyle: the style a lot is drawn as (treehouse-quarter lotStyled): the one its owner picked (yours from the
+ * slice, another's from the site's row), else the lot's own.
+ */
+function lotLook(engine, street, l) {
+  const who = ownerOf(engine, street, l.lot);
+  return lotStyled(l, who === 'mine' ? slice.held?.style : who ? who.treeStyle : '');
+}
+
+/**
+ * #1107: the block's treehouse roof lines (treehouse-quarter treehouseRoofLines, screen px) in the street's lines
+ * (engine.platforms), replaced on every draw: a lot drawn as the Plank Roof stands one on its slab, any other style
+ * none, so a restyle (yours, or an owner's the site reports) brings it or takes it away. Set before the lots' pictures
+ * load, from the same look they draw (lotLook), so what a player sees holds them.
+ */
+function setRoofLines(engine, street) {
+  const plats = engine.platforms;
+  if (!Array.isArray(plats)) return;
+  for (let i = plats.length - 1; i >= 0; i -= 1) {
+    if (String(plats[i]?.id || '').startsWith(TREEHOUSE_ROOF_LINE_PREFIX)) plats.splice(i, 1);
+  }
+  const B = street?.bounds;
+  if (!street?.treehouses || !treehouseBlockOf(street.tsid) || !B) return engine.setData?.('treehouseRoofs', '');
+  const lines = street.treehouses.lots.flatMap((l) => treehouseRoofLines(lotLook(engine, street, l), { dx: -B.l, dy: -B.t }));
+  plats.push(...lines);
+  // QA: the roofs standing, "<lot>:<x1>-<x2>@<y>" in street px (canvas data treehouseRoofs).
+  engine.setData?.('treehouseRoofs', lines.map((ln) => `${ln.id.slice(TREEHOUSE_ROOF_LINE_PREFIX.length).split('-')[0]}:${ln.x1 + B.l}-${ln.x2 + B.l}@${ln.y1 + B.t}`).join(','));
+}
+
 /** The block's lots: yours, someone's, for sale (its board), or empty (online before the listing comes). */
 async function drawLots(street, engine) {
   const mine = ++generation;
   clearViews(engine);
+  if (engine.street === street) setRoofLines(engine, street);
   if (!street?.treehouses || !treehouseBlockOf(street.tsid) || !street.bounds) return publish(engine);
   streets.set(treehouseBlockOf(street.tsid).tsid, street);
   const available = await loadDecoManifest();
@@ -414,8 +444,7 @@ async function drawLots(street, engine) {
     const owned = who === 'mine';
     const other = Boolean(who && who !== 'mine');
     const sale = !who && isListed(L, street.tsid, l.lot);
-    // Lane treestyle: the style its owner picked (yours from the slice, another's from the site's row), else the lot's own.
-    const s = lotStyled(l, owned ? slice.held?.style : other ? who.treeStyle : '');
+    const s = lotLook(engine, street, l);
     styleLot(engine, l, s, B);
     const door = { sprite: s.sprite, x: Math.round(s.x - B.l), y: Math.round(s.y - B.t), w: s.w, h: s.h, for_sale: sale };
     const { sprite } = buildDoorSprite(engine.PIXI, door, available);

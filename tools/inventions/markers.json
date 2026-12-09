@@ -2407,7 +2407,10 @@
   },
   "public/js/treehouse-quarter.js": {
     "glitch-had-none: * to the forest floor (Glitch had no fall damage). Its one signpost leads back to": "treehouse-porch-drop",
+    "glitch-had-none: Roof only\"; ours, inventions flat-roof-lines): Glitch had no walkable treehouse roofs. Only the Plank": "flat-roof-lines",
+    "invented: * \"Plank Roof only\"; ours, inventions flat-roof-lines): Glitch had no walkable": "flat-roof-lines",
     "invented: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street",
+    "ours: * \"Plank Roof only\"; ours, inventions flat-roof-lines): Glitch had no": "flat-roof-lines",
     "ours: * A block's signposts (ours; Austin 2026-12-07, the blocks in a row 1100,": "treehouse-quarter-street",
     "ours: * Ours (inventions: treehouse-quarter-street,": "treehouse-quarter-street"
   },

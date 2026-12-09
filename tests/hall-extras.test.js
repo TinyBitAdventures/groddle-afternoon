@@ -13,7 +13,7 @@ import {
 } from '../public/js/hall-extras.js?v=c774f1f0';
 import { HALL_DEMO_EXTRAS, hallDemo, setHallDemo } from '../public/js/hall-demo.js?v=b59b4dc0';
 import { hallExtrasDemoSite, resetHallExtrasDemo } from '../public/js/hall-extras-demo.js?v=afb6d6ac';
-import { FEATURES } from '../public/js/features/index.js?v=da477ab5';
+import { FEATURES } from '../public/js/features/index.js?v=7f0eedaa';
 import { HALL_FURNITURE_KIT } from '../public/js/group-hall-furniture.js?v=12021496';
 import { RECIPE_CATALOG } from '../public/js/making.js?v=23152d32';
 import { existsSync, readFileSync } from 'node:fs';
