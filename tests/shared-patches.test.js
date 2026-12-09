@@ -33,11 +33,11 @@ import {
   sharedPatchesOn,
   soilRolls,
   stripSharedPlots,
-} from '../public/js/shared-patches.js?v=8cabc29d';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=04eb6b1a';
-import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=54e6f960';
-import { FEATURES } from '../public/js/features/index.js?v=71ba81e4';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a6cd06fe';
+} from '../public/js/shared-patches.js?v=23a6a0b9';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=85c31392';
+import { patchesFeature, soilSpawnPlan } from '../public/js/features/patches-feature.js?v=b3c99bac';
+import { FEATURES } from '../public/js/features/index.js?v=8d673f2b';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=7843f644';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

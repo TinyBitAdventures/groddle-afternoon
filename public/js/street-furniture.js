@@ -1,4 +1,4 @@
-import { isItemFloor, platformYAt, worldToScreen } from './street-model.js?v=b305b14d';
+import { isItemFloor, platformsScreen, platformYAt, worldToScreen } from './street-model.js?v=b305b14d';
 import { filterText } from './word-filter.js?v=9a7a7ebb';
 import { MAILBOX_SPOTS } from './node-spots-data.js?v=97d4281c';
 import { STONE_SPOTS } from './stone-spots-data.js?v=3373caf6';
@@ -83,6 +83,8 @@ export const BOARD_ART = Object.freeze({ w: 212, h: 147, path: (count) => `${DIR
 
 export const MAILBOX_ALL_DONE_MS = 2000;
 export const MAILBOX_HITBOX = 200;
+/** Half a Mailbox's art across (MAILBOX_SHEETS 97 px), the width it steps off a door by. */
+export const MAILBOX_HALF = 50;
 
 export const NOTE_ITEM = Object.freeze({
   classTsid: NOTE_CLASS,
@@ -251,6 +253,63 @@ export function clearOfDoors(point, halfWidth, doors = [], platforms = [], world
 }
 
 /**
+ * Austin 2026-12-09 ("Mailbox is too close to the sign", Fairgower Lane GCR103UREMK11MT): the street
+ * Mailbox stood in front of the Fairgower Lane Treehouses QUARTER signpost, under its board. Every
+ * QUARTER signpost is ours (G1186: Marylpole Mount, Mien Evoke, Isalan Interval; the treehouse
+ * quarters: Doon Way, Pasha's Place, Fairgower Lane, Tii Street), stood on a street whose Mailboxes
+ * and Visiting Stones the 2012 snaps place (measuredMailboxes, measuredStones), and those spots were
+ * never checked against a signpost: Fairgower's snapped mailbox (2478.5) is 79 px right of the post
+ * (parentSignX -600, screen 2400). A signpost's art is the post and its arms, 150 px about the post
+ * (its `w`, as streetReservedSpots always reserved it), and a QUARTER board hangs right of the post
+ * (street-render.js addQuarterBoard: an arm 2 px over, at most 150 + 2 x 8 px of label padding wide,
+ * at the signpost's 0.8 scale): QUARTER_BOARD_RIGHT.
+ */
+export const QUARTER_BOARD_RIGHT = 135;
+
+/** PURE: a signpost's art across the street ({ l, r }, screen x), from its foot's screen `x`. */
+export function signpostSpan(signpost, x) {
+  const half = (Number(signpost?.w) > 0 ? Number(signpost.w) : 150) / 2;
+  return { l: x - half, r: x + (signpost?.quarter ? Math.max(half, QUARTER_BOARD_RIGHT) : half) };
+}
+
+/**
+ * PURE: a street's QUARTER signposts as door-like obstacles for clearOfDoors ({ x, y, w }, screen
+ * space: the middle of the art's span, its foot, the span's width). Only the QUARTER ones: Glitch's
+ * own signposts stood with its hand-set furniture (none of the snaps' mailboxes or stones is in
+ * front of one), and the planner already keeps planned furniture clear of them (streetReservedSpots).
+ */
+export function signpostObstacles(street) {
+  const b = street?.bounds;
+  if (!b) return [];
+  return (street.signposts || [])
+    .filter((s) => s?.quarter && Number.isFinite(s?.x) && Number.isFinite(s?.y))
+    .map((s) => {
+      const { x, y } = worldToScreen(street, s.x, s.y);
+      const span = signpostSpan(s, x);
+      return { x: (span.l + span.r) / 2, y, w: span.r - span.l, signpost: s.id };
+    });
+}
+
+/**
+ * PURE: spots set by hand (the snaps' mailboxes and stones, { x, y, ... } screen space) stepped off
+ * the street's QUARTER signposts the way a planned spot steps off a door (clearOfDoors, `half` the art's
+ * half width), each keeping its other fields; a spot clear of every signpost stays exactly where it is.
+ */
+export function offSignposts(spots, half, street) {
+  if (!spots?.length || !Array.isArray(street?.platforms)) return spots;
+  const posts = signpostObstacles(street);
+  if (!posts.length) return spots;
+  let platforms = null;
+  return spots.map((spot) => {
+    const near = posts.some((d) => Math.abs(d.y - spot.y) <= 60 && Math.abs(d.x - spot.x) < d.w / 2 + half + DOOR_CLEARANCE);
+    if (!near) return spot;
+    platforms ||= platformsScreen(street);
+    const at = clearOfDoors(spot, half, posts, platforms, street.bounds.r - street.bounds.l);
+    return { ...spot, x: at.x, y: at.y };
+  });
+}
+
+/**
  * The placements audit (2026-11-12): Glitch set its street mailboxes by hand (npc_mailbox.js
  * obey_physics false), and 42% of the ones the planner put on snapped streets stood at a height
  * where the street had none (Saani Shim's against the rock face, Glitch's on the flat floor to its
@@ -274,12 +333,19 @@ export function measuredMailboxes(tsid) {
 }
 
 /**
- * PURE: the street's mailboxes the snaps show, at most the row's count ({ x, y, facing, fixed: true }).
+ * PURE: the street's mailboxes the snaps show, at most the row's count ({ x, y, facing, fixed: true }),
+ * stepped off its QUARTER signposts when given the `street` (streetMailboxes; a tsid alone: as measured).
  * street-ecology.js streetReservedSpots keeps every planned thing clear of them (the same on every
  * page and in the server's layout), and only the rest are planned.
  */
-export function rowMailboxes(row, tsid) {
-  return (measuredMailboxes(tsid) || []).slice(0, whole(row?.[MAILBOX_CLASS])).map((m) => ({ ...m, fixed: true }));
+export function rowMailboxes(row, street) {
+  const spots = street && typeof street === 'object' ? streetMailboxes(street) : measuredMailboxes(street);
+  return (spots || []).slice(0, whole(row?.[MAILBOX_CLASS])).map((m) => ({ ...m, fixed: true }));
+}
+
+/** PURE: the street's measured mailboxes (measuredMailboxes) stepped off its QUARTER signposts (offSignposts), or null. */
+export function streetMailboxes(street) {
+  return offSignposts(measuredMailboxes(street?.tsid), MAILBOX_HALF, street);
 }
 
 /**
@@ -310,9 +376,14 @@ export function measuredStones(tsid) {
  * the row has a stone and no fixed spot of its own. Every archived stone street has one stone.
  */
 export function stoneSpotRow(row, street) {
-  const spots = measuredStones(street?.tsid);
+  const spots = streetStones(street);
   if (!row || !spots || !whole(row[STONE_CLASS]) || row.at?.[STONE_CLASS]) return row;
   return { ...row, at: { ...(row.at || {}), [STONE_CLASS]: spots.slice(0, whole(row[STONE_CLASS])) } };
+}
+
+/** PURE: the street's measured Visiting Stones (measuredStones) stepped off its QUARTER signposts (offSignposts), or null. */
+export function streetStones(street) {
+  return offSignposts(measuredStones(street?.tsid), STONE_ART.w / 2, street);
 }
 
 /** How near the dead end (px) a planned Visiting Stone stands (G853: the measured ones' median is 356). */
@@ -348,12 +419,34 @@ export function furniturePlacementGroups(row, tsid = '', street = null) {
   for (const [classTsid, group] of Object.entries(FURNITURE_GROUPS)) {
     if (fixedFurniturePoints(row, classTsid)) continue;
     let count = Math.min(PLANNER_GROUP_MAX, whole(row[classTsid]));
-    if (classTsid === MAILBOX_CLASS) count -= rowMailboxes(row, tsid).length;
+    if (classTsid === MAILBOX_CLASS) count -= rowMailboxes(row, street || tsid).length;
     if (count <= 0) continue;
     const zone = classTsid === STONE_CLASS ? stoneDeadEndZone(street) : null;
     out.push({ key: group.key, count, clearance: group.clearance, ...(zone ? { zone } : {}) });
   }
   return out;
+}
+
+/**
+ * PURE: where a street's Mailboxes, Visiting Stones and Notice Boards stand (screen space, on their
+ * feet), as street-furniture-feature.js spawnStreet builds them: a row's fixed spots as they are, the
+ * mailboxes the snaps show (rowMailboxes, `facing` kept, off the QUARTER signposts), and the planner's
+ * points (`planned(key)`) stepped off the street's doors, planned `trees` and QUARTER signposts (clearOfDoors, on
+ * screen `platforms`).
+ * Returns { mailboxes, stones, boards }.
+ */
+export function streetFurnitureSpots(row, street, { planned = () => [], trees = [], platforms = [], worldW = Infinity, tsid = '' } = {}) {
+  const at = (classTsid) => fixedFurniturePoints(row, classTsid) || planned(FURNITURE_GROUPS[classTsid].key) || [];
+  const obstacles = [...(street?.doors || []), ...treeObstacles(trees), ...signpostObstacles(street)];
+  const clear = (classTsid, half) => fixedFurniturePoints(row, classTsid)
+    ? at(classTsid)
+    : at(classTsid).map((p) => clearOfDoors(p, half, obstacles, platforms, worldW));
+  const shown = fixedFurniturePoints(row, MAILBOX_CLASS) ? [] : rowMailboxes(row, street?.tsid ? street : tsid);
+  return {
+    mailboxes: [...shown, ...clear(MAILBOX_CLASS, MAILBOX_HALF)],
+    stones: clear(STONE_CLASS, STONE_ART.w / 2),
+    boards: clear(BOARD_CLASS, BOARD_ART.w / 2),
+  };
 }
 
 /**

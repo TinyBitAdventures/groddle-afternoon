@@ -68,16 +68,16 @@ import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c4142be4';
-import { addQuarterArm } from './quarter-feature.js?v=f5c497f7';
+import { addQuarterArm } from './quarter-feature.js?v=38c53531';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=599b98cc';
 import { towerMark } from '../apartment-tower-look.js?v=fa8639ab';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
-import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ab5c609b';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=fec15d8c';
+import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=0299b6eb';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=7e3d107b';
 import { BENCH_ART, towerApi } from './home-tower-feature.js?v=5a1b52da';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=f32b6902';
-import { projectApi } from './street-jobs-feature.js?v=ae0da0cf';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=5fdc429f';
+import { projectApi } from './street-jobs-feature.js?v=4a276e34';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=15066c41';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -116,7 +116,7 @@ import {
   saleVerbs,
   signpostArms,
   signpostCandidates,
-} from '../home-street-mp.js?v=b616a4f4';
+} from '../home-street-mp.js?v=1cb3805c';
 import { standOnFeet } from '../sprite-feet.js?v=8f65d2d3';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';

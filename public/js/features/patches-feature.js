@@ -49,7 +49,7 @@
 
 import { ensureItem } from '../inventory.js?v=a765eb41';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=a6cd06fe';
+import { SOIL_FOOTPRINT, SOIL_STEADY_FLOOR, getStreetEcologyCatalog, streetEcologyAliases } from '../street-ecology.js?v=7843f644';
 import { trantStatusLabel } from '../trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantLook } from '../trant-looks.js?v=a3c5d55d';
 import { standOnFeet } from '../sprite-feet.js?v=8f65d2d3';
@@ -79,7 +79,7 @@ import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../t
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=8e4a8635';
 import { effectTokens } from '../notify.js?v=c9d79ec5';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=8cabc29d';
+import { plotSignature, replayRng } from '../shared-patches.js?v=23a6a0b9';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 

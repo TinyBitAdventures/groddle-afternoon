@@ -2207,6 +2207,7 @@
     "invented: with no row gets nothing (Austin 2026-10-30): no invented": "guessed-street-animals",
     "no-source: * - INTERIOR_STREETS: the few interiors no source field marks, each with": "ours-street-ecology",
     "no-source: the street drop that drew a block here is gone (no source); the planner keeps the": "ours-street-ecology",
+    "ours: // in front of a signpost of ours steps off it first (streetMailboxes, Austin": "treehouse-quarter-street",
     "remake-own: #394: Hechey Track's five starter rocks are the remake's own (its archived row names": "starter-street-extras",
     "remake-own: // The starter's onboarding trees are the remake's own: they are": "starter-street-extras",
     "remake-own: The planner put Hechey Track's herb bed (the remake's own: the street had": "starter-street-extras"
@@ -2222,6 +2223,7 @@
     "no-source: // Gregarious Towers (no source: three, as": "ours-street-furniture",
     "no-source: // Meadow Community Machine Room (no source: three, as": "ours-street-furniture",
     "ours: * Neutral notices for the boards, plainly ours (G175). The words": "ours-street-furniture",
+    "ours: * QUARTER signpost is ours (G1186: Marylpole Mount, Mien Evoke, Isalan": "treehouse-quarter-street",
     "ours: carried from before a rewording still counts as ours; the": "ours-street-furniture",
     "ours: reworded since (old text -> the text shown now): our own": "ours-street-furniture",
     "remake-own: // The word filter (the remake's own addition, js/word-filter.js): written with a bad": "word-filter"

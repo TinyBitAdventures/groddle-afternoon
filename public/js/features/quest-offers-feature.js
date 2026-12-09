@@ -123,7 +123,7 @@ import { parseQuestConversation, questUnlockNotices } from '../quests.js?v=56ede
 import { questRequirementText, renderQuestText, withQuestMarkup } from '../quest-text.js?v=92213536';
 import { addItem, removeItem, countItem } from '../inventory.js?v=a765eb41';
 import { getQuestCatalog } from '../content-catalogs.js?v=ae71135a';
-import { ecologyForStreet } from '../street-ecology.js?v=a6cd06fe';
+import { ecologyForStreet } from '../street-ecology.js?v=7843f644';
 import { markOff } from '../ui/why-off.js?v=98613a13';
 
 const OFFER_CHECK_MS = 30_000;
