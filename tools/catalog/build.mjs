@@ -70,6 +70,8 @@ import { isAnimated, previewFigure } from './anim-preview.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { nearWords } from '../encyclopedia/stores.mjs';
+import { plannerData, plannerJson } from './planner.mjs';
+import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=98efb4f4';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=63a2b371';
 
@@ -879,9 +881,13 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   const vendorIcons = Object.fromEntries(data.vendors.map((v) => [v.key, vendorIcon(v.key, ency, storeIconUrl)]).filter(([, src]) => src));
   files[`${OUT}/index.html`] = indexPage(data, vendorIcons, newItems.length);
   for (const e of entries) e.hero = heroFor(e.it.id, e.icon);
+  // "What do I need?": the recipe planner's data (tools/catalog/planner.mjs), for the item pages and the planner page.
+  const pageOfItem = (id) => (inCatalog.has(id) ? id : inCatalog.has(folds.get(id)) ? folds.get(id) : null);
+  const planner = plannerData({ recipes: content('recipes.json'), entries, names, pageOf: pageOfItem, remake, costs, ency });
+  files[`${OUT}/planner.json`] = plannerJson(planner);
   entries.forEach((e, i) => {
     files[`${OUT}/${e.it.id}/index.html`] = itemPage(e, {
-      prev: entries[i - 1], next: entries[i + 1], remake, inCatalog, names, musicCards, quests, total: entries.length, index: i, ency, costs, usesFor, questStatus,
+      prev: entries[i - 1], next: entries[i + 1], remake, inCatalog, names, musicCards, quests, total: entries.length, index: i, ency, costs, usesFor, questStatus, planner,
       madeFrom: newItems.filter((n) => n.basedOn === e.it.id),
     });
   });
@@ -894,7 +900,9 @@ export async function buildCatalog({ inventory = readInventory(), evidence = rea
   }
   files[`${OUT}/${NEW_LIST_DIR}/index.html`] = newListPage(newItems);
   // #668: each item page's facts for the encyclopedia's search (its Items file, search.json `facts`).
-  files[`${OUT}/facts.json`] = factsFile(dropBoilerplate(new Map(entries.map((e) => [e.it.id, pageFacts(files[`${OUT}/${e.it.id}/index.html`])]))));
+  // The plan for one is the recipes again, down to the raw things: its words stay out of the facts (planner.mjs).
+  const withoutPlan = (html) => html.replace(/<div class="pl-box"[\s\S]*?<!-- \/pl-box -->/, '');
+  files[`${OUT}/facts.json`] = factsFile(dropBoilerplate(new Map(entries.map((e) => [e.it.id, pageFacts(withoutPlan(files[`${OUT}/${e.it.id}/index.html`]))]))));
   // Each page's icons and art carry their content keys (tools/data-versions/build.mjs keyAssetUrls).
   const keys = committedMap();
   for (const path of Object.keys(files)) if (path.endsWith('.html')) files[path] = keyAssetUrls(files[path], path, keys);
@@ -1115,6 +1123,22 @@ ${data.vendors.map((v) => `              <option value="${esc(v.key)}"${vendorIc
 }
 
 export const PLANNER_CSS = 'encyclopedia/planner.css';
+export const PLANNER_JS = 'encyclopedia/planner.js';
+
+/**
+ * An item page's "What do I need?" (players in Global, 12-09): the plan for one, drawn at build time
+ * by the planner's own code (encyclopedia/planner-core.js), which encyclopedia/planner.js redraws
+ * for any number and the player's buy or make choices. Without the script the plan for one stays.
+ */
+export function plannerBox(id, planner, p) {
+  const res = planFor(planner, [{ id, n: 1 }]);
+  const one = planner.items[id];
+  return `<div class="pl-box" id="plan" data-planner="${esc(id)}" data-base="${esc(p)}" data-data="${esc(p)}encyclopedia/items/planner.json">
+            <h3 class="pl-title">What do I need?</h3>
+            <p class="pl-lead">Everything ${esc(article(one.n))} ${esc(one.n)} takes, step by step, down to what you buy or gather. <a class="pl-open" href="${esc(p)}encyclopedia/recipes/planner/?make=${esc(id)}&amp;n=1">Plan more than one</a></p>
+            <div class="pl-out">${planHtml(planner, res, { base: p })}</div>
+          </div><!-- /pl-box -->`;
+}
 
 function itemPage(e, ctx) {
   const { it } = e;
@@ -1172,7 +1196,8 @@ function itemPage(e, ctx) {
   // The card opens the store's own page (what it sells, every street with one), else its keeper's.
   const storeKey = (v) => (ency.entries.has(`stores:${v}`) ? `stores:${v}` : ency.stores.get(v) || `vendor:${v}`);
   const vendorCards = uniq(sold.map((w) => P.vendorCard(storeKey(w.vendor), { label: w.label, price: w.price, sell: sells ? costs.sellAt(it.id, w.vendor) : 0, where: standsAt(w.vendor) })));
-
+  // "What do I need?" (tools/catalog/planner.mjs, encyclopedia/planner-core.js): one of it, down to what you buy or gather.
+  const planBox = ctx.planner && ctx.planner.items[it.id]?.r?.length && e.status === 'source' ? plannerBox(it.id, ctx.planner, p) : '';
   // Each recipe with every skill it needs, its energy and its time (tools/catalog/costs.mjs).
   const skillWord = (id) => esc(ency.entries.get(`skills:${id}`)?.name || remake.skillName(id));
   const costChips = (c) => [
@@ -1291,7 +1316,7 @@ function itemPage(e, ctx) {
           <h3>How to get it</h3>
 ${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          ${P.vendors(vendorCards).replace('class="ency-vendors"', 'class="ency-vendors ency-vendors-where"')}\n` : ''}${recipeRows.length ? `${vendorCards.length ? '          <h4 class="cat-sub-h">Made</h4>\n' : ''}          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
             ${ways.join('\n            ')}
-          </ul>\n` : ''}${usesHtml.length || useTiles ? `          <h3 class="cat-for">What it is for</h3>
+          </ul>\n` : ''}${planBox ? `          ${planBox}\n` : ''}${usesHtml.length || useTiles ? `          <h3 class="cat-for">What it is for</h3>
 ${usesHtml.length ? `          <ul class="cat-list">
             ${usesHtml.join('\n            ')}
           </ul>\n` : ''}${useTiles ? `          ${useTiles}\n` : ''}` : ''}${styles ? `          ${styles}\n` : ''}${isMusic ? `          <p class="cat-music"><a href="${musicHref}">Hear it on the Musicblocks page</a></p>\n` : ''}`
@@ -1431,8 +1456,8 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
     body,
     // I394, #1060: a page with a preview, an animated style or a lit lamp style plays them (encyclopedia/items/anim-preview.js).
     ...(preview || hasAnimatedStyle(it.id) || (e.status === 'source' && hasLitStyle(it.id)) ? { script: '../anim-preview.js', scriptKey: `${OUT}/anim-preview.js`, css: ANIM_CSS } : {}),
-    // The Sold by streets (encyclopedia/planner.css).
-    more: { css: vendorCards.length ? [PLANNER_CSS] : [] },
+    // The Sold by streets and "What do I need?" (encyclopedia/planner.css, planner.js).
+    more: { css: vendorCards.length || planBox ? [PLANNER_CSS] : [], modules: planBox ? [PLANNER_JS] : [] },
   });
 }
 

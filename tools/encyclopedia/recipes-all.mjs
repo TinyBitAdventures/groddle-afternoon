@@ -1,14 +1,17 @@
 /**
- * Every recipe A to Z by what it makes (players in Global, 12-08: a new player could not find how
- * to make a Lemburger without first knowing which tool makes it).
+ * Every recipe A to Z by what it makes, and the recipe planner's page (players in Global, 12-08 and
+ * 12-09: a new player could not find how to make a Lemburger without first knowing which tool makes
+ * it, and wanted to know how much of everything a learning quest's recipes take).
  *
  *   /encyclopedia/recipes/all/       every recipe by its result, with filters (text, tool, skill, kind)
+ *   /encyclopedia/recipes/planner/   "What do I need?" for any item and number (encyclopedia/planner.js)
  *
- * Each recipe also gets a search entry (`s: 'recipe'`), so "lemburger recipe" finds it.
+ * Each recipe also gets a search entry (`s: 'recipe'`), so "lemburger recipe" finds it, and the
+ * learning quests that ask you to make things link the planner with their list.
  *
  * Sources: assets/content/recipes.json (Tiny Speck's catalog_recipes.js), making-items.json (food or
  * drink), js/making.js MAKING_TOOL_SKILLS (cooking tools), tools/catalog/costs.mjs (each recipe's
- * skills, energy and time, as the item pages give them).
+ * skills, energy and time, as the item pages give them), quests.json (the make steps).
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -20,6 +23,7 @@ const ROOT = join(import.meta.dirname, '..', '..');
 const content = (name) => JSON.parse(readFileSync(join(ROOT, 'public', 'assets', 'content', name), 'utf8'));
 
 export const ALL_PATH = 'encyclopedia/recipes/all/';
+export const PLANNER_PATH = 'encyclopedia/recipes/planner/';
 
 /** The kinds the A to Z list filters by (our grouping). */
 export const KINDS = [
@@ -93,7 +97,7 @@ export function allPage(rows, d, P, p) {
     return `<li class="rz-row" id="${esc(row.key)}" data-text="${esc(text)}" data-tool="${esc(r.tool || '')}" data-skills="${esc(c.skills.join(' '))}" data-kind="${row.kind}">
           <span class="rz-pic">${icon ? P.img(icon, 'rz-ic', 44) : '<span class="ency-ic cat-ph" aria-hidden="true"></span>'}</span>
           <p class="rz-name">${name}${r.name !== row.name ? ` <span class="ency-sep">(</span><span class="pl-from">${esc(r.name)}</span><span class="ency-sep">)</span>` : ''}</p>
-          <p class="rz-ins">From ${ins || 'nothing'}${makes.length ? `; makes ${esc(makes.join(', '))}` : ''}.</p>
+          <p class="rz-ins">From ${ins || 'nothing'}${makes.length ? `; makes ${esc(makes.join(', '))}` : ''}. <a class="rz-plan" href="${p}${PLANNER_PATH}?make=${esc(row.out)}&amp;n=1">What do I need?</a></p>
           <p class="rz-meta">${meta.join(' ')}</p>
         </li>`;
   });
@@ -104,6 +108,7 @@ export function allPage(rows, d, P, p) {
       <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Tools and recipes</a> · A to Z</p>
       <h1>Every recipe, A to Z</h1>
       <p class="lead">All ${fmt(rows.length)} recipes by what they make: what goes in, the tool, the skill it needs, the energy and the time. Not sure which tool makes something? Look it up here.</p>
+      <p class="cat-score ency-more"><a href="../planner/">What do I need?</a> plans any of them, down to what to buy and where.</p>
     </div>
   </header>
 
@@ -119,6 +124,54 @@ export function allPage(rows, d, P, p) {
       <ol class="rz-list">
         ${li.join('\n        ')}
       </ol>
+    </div>
+  </main>
+`;
+}
+
+/** The learning quests that ask you to make things: [{ id, title, make: [{ id, n }] }]. */
+export function makeQuests(d) {
+  const quests = content('quests.json');
+  return Object.entries(quests).map(([id, q]) => ({
+    id, title: String(q.title || id).trim(),
+    make: (q.requirements || []).filter((r) => r.type === 'make' && r.outputClass && d.items.has(r.outputClass)).map((r) => ({ id: r.outputClass, n: Number(r.num) || 1 })),
+  })).filter((q) => q.make.length && d.entries.has(`quests:${q.id}`));
+}
+
+/** A planner address for a list of things to make (one: ?make=x&n=5; more: ?make=a:7,b:11). */
+export const planHref = (make) => (make.length === 1 ? `?make=${make[0].id}&amp;n=${make[0].n}` : `?make=${make.map((m) => `${m.id}:${m.n}`).join(',')}`);
+
+/** The planner page's body: the form, the plan the script draws, and the learning quests' lists. */
+export function plannerPage(rows, d, P, p) {
+  const craftable = [...new Map(rows.filter((x) => d.items.has(x.out)).map((x) => [x.out, x.name])).entries()].sort((a, b) => a[1].localeCompare(b[1], 'en', { sensitivity: 'base' }));
+  const quests = makeQuests(d).filter((q) => d.entries.get(`quests:${q.id}`)).sort((a, b) => a.title.localeCompare(b.title, 'en', { sensitivity: 'base' }));
+  const questRows = quests.map((q) => `<li><a href="${planHref(q.make)}">${esc(q.title)}</a> <span class="pl-from">${esc(q.make.map((m) => `${fmt(m.n)} ${m.n === 1 ? d.items.get(m.id).name : d.items.get(m.id).plural || d.items.get(m.id).name}`).join(', '))}</span></li>`);
+  return `
+  <header class="masthead note-head cat-head">
+    <div class="wrap">
+      <p class="kicker"><a href="../../">Groddle Encyclopedia</a> · <a href="../">Tools and recipes</a> · Planner</p>
+      <h1>What do I need?</h1>
+      <p class="lead">Pick something to make and how many. The planner works out every step down to what you buy or gather, the tools and skills, the energy and time, and a shopping list with which vendors sell what.</p>
+    </div>
+  </header>
+
+  <main class="band cat-main">
+    <div class="wrap">
+      <div class="pl-box pl-page" data-planner-page data-base="${esc(p)}" data-data="${esc(p)}encyclopedia/items/planner.json">
+        <form class="pl-form" action="./" method="get">
+          <label class="pl-grow">Make<select name="make">${craftable.map(([id, name]) => `<option value="${esc(id)}">${esc(name)}</option>`).join('')}</select></label>
+          <label>How many?<input type="number" name="n" min="1" max="9999" value="1" inputmode="numeric" /></label>
+          <button type="submit">Plan it</button>
+        </form>
+        <noscript><p class="pl-none">The planner needs JavaScript. Each item’s page shows what one takes: find it in <a href="../all/">every recipe, A to Z</a>.</p></noscript>
+        <h2 class="pl-title" hidden></h2>
+        <div class="pl-out" aria-live="polite"></div>
+      </div>
+      <h2>Learning quests</h2>
+      <p class="ency-lead-small">The quests that ask you to make things, each planned with the numbers it asks for.</p>
+      <ul class="cat-list pl-quests">
+        ${questRows.join('\n        ')}
+      </ul>
     </div>
   </main>
 `;

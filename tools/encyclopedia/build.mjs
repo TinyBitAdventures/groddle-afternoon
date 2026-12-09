@@ -49,7 +49,7 @@ import { whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
-import { ALL_PATH, allPage, recipeRows, recipeSearch } from './recipes-all.mjs';
+import { ALL_PATH, PLANNER_PATH, allPage, planHref, plannerPage, recipeRows, recipeSearch } from './recipes-all.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=b881e5cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -285,13 +285,14 @@ export async function buildEncyclopedia(data = null) {
     else put(`${OUT}/${sec.key}/index.html`, sectionIndex(sec, list, info, d.nameOf));
   }
 
-  // Players in Global (12-08): every recipe A to Z by what it makes (recipes-all.mjs).
+  // Players in Global (12-08, 12-09): every recipe A to Z by what it makes, and "What do I need?" (recipes-all.mjs).
   const recipeList = await recipeRows(d);
   {
     const p = '../../../';
     const P = makeParts(p, info, d.nameOf);
     const css = `encyclopedia/planner.css?v=${moduleKeyOf('encyclopedia/planner.css', root)}`;
     put(`${ALL_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'Every recipe, A to Z · Groddle Encyclopedia', description: `All ${recipeList.length} recipes in the Groddle Afternoon remake by what they make, with the tool, skill, energy and time of each.`, body: allPage(recipeList, d, P, p), css, module: 'encyclopedia/planner.js' }));
+    put(`${PLANNER_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'What do I need? · Groddle Encyclopedia', description: 'Plan any recipe in the Groddle Afternoon remake: every step, the tools and skills, and a shopping list of what to buy and where.', body: plannerPage(recipeList, d, P, p), css, module: 'encyclopedia/planner.js' }));
   }
 
   // G917 (#445): the Subway System map (subway.mjs), drawn here as the game draws it.
@@ -570,10 +571,13 @@ function questPage(e, P, { linkFor, backOf, uniqBy, info, d, kit }) {
 
   const solo = q.soloReason && SOLO_REASON[q.soloReason] ? `<p>${esc(SOLO_REASON[q.soloReason])}</p>` : '';
   const kinds = [q.isRepeatable && 'repeatable', q.isMultiplayer && 'with other players', q.timer && 'timed'].filter(Boolean);
+  // Players in Global (12-09): a quest that asks you to make things links the planner with its numbers (recipes-all.mjs).
+  const makes = playable ? (q.requirements || []).filter((r) => r.type === 'make' && r.outputClass && d.items.has(r.outputClass)).map((r) => ({ id: r.outputClass, n: Number(r.num) || 1 })) : [];
+  const planLink = makes.length ? `\n        <p class="ency-lead-small ency-plan-link"><a href="${kit.p}${PLANNER_PATH}${planHref(makes)}">What do I need?</a> Plan the ingredients for ${makes.length === 1 ? 'this make' : 'these makes'}, with where to buy them.</p>` : '';
   const howTitle = !u || playable ? 'How to get this quest' : e.status === 'unbuilt_original' ? 'Who would give it' : 'How it was given';
   return `${entryHead(e, P, { subline: kinds.length ? esc(`Quest · ${kinds.join(' · ')}`) : 'Quest' })}
   <main>${u && !playable ? unshippedBand(e, P, info, kit.p) : ''}${band('how-h', howTitle, `<ul class="cat-list">${how.map((h) => `<li>${h}</li>`).join('')}</ul>\n        ${P.tiles(howTiles)}`)}
-${band('steps-h', 'Steps', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${where.length ? `\n        ${sub('Where to go', `<ul class="cat-list">${where.map((w) => `<li>${w}</li>`).join('')}</ul>${P.tiles(whereTiles)}`)}` : ''}`, { alt: true, lead: 'Each step in Tiny Speck’s words, with what it needs.' })}
+${band('steps-h', 'Steps', `<ol class="ency-steps">${steps.join('\n          ')}</ol>${planLink}${where.length ? `\n        ${sub('Where to go', `<ul class="cat-list">${where.map((w) => `<li>${w}</li>`).join('')}</ul>${P.tiles(whereTiles)}`)}` : ''}`, { alt: true, lead: 'Each step in Tiny Speck’s words, with what it needs.' })}
 ${band('rewards-h', 'Rewards', `${P.chips(rewards)}${P.tiles(rewardTiles)}` || '', {})}
 ${band('rel-h', 'Linked to this quest', [sub('Comes next', P.tiles(leads)), sub('Things it involves', P.tiles(involved)), sub('Sounds', P.tiles(soundTiles(e.key, P, backOf, uniqBy)))].filter(Boolean).join('\n        '), { alt: true })}
 ${band('words-h', 'In Tiny Speck’s words', `${words}\n        <p class="cat-source">From Tiny Speck’s game code.</p>`)}
@@ -1021,7 +1025,7 @@ function sectionIndex(sec, list, info, nameOf) {
       <h1>${esc(sec.label)}</h1>
       <p class="lead">${esc(sec.blurb)}</p>
       <p class="cat-score"><strong>${fmt(inCount)}</strong> of ${fmt(list.length)}${sec.noun ? ` ${esc(sec.noun)}` : ''} are in the remake.${sec.scoreMore ? ` ${sec.scoreMore(list)}` : ''}</p>
-${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <p class="cat-score ency-more">Looking for one thing? <a href="all/">Every recipe, A to Z by what it makes</a></p>\n' : ''}    </div>
+${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <p class="cat-score ency-more">Looking for one thing? <a href="all/">Every recipe, A to Z by what it makes</a> · <a href="planner/">What do I need? The recipe planner</a></p>\n' : ''}    </div>
   </header>
 
   <main class="band cat-main">
@@ -1100,7 +1104,7 @@ function homePage(bySection, items, info, nameOf, stations = 0) {
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'planner.js', 'planner.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'planner.js', 'planner-core.js', 'planner.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 
