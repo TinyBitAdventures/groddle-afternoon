@@ -293,7 +293,7 @@ import {
 } from '../home-styles.js?v=aff8ab1c';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
 import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=5b48cbc1';
-import { markHomeLight } from '../home-night.js?v=4f59c432';
+import { markHomeLight } from '../home-night.js?v=e32a7289';
 import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=55091e95';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
@@ -10899,6 +10899,9 @@ function apartmentBackground(engine, state) {
   root.houseX = A.x0;
   // #1044: the balcony is out of doors, the room from houseX on indoors (js/sky-clock.js HOME_PLACES).
   root.homePlace = 'balcony';
+  // Homes at night (js/home-night.js homeNightScope): the room from houseX on, the tower's timber over it
+  // too (no sky there), down to the room's foot: the tower's wall under it is out in the open air.
+  root.nightInside = { area: { l: A.x0, b: A.height } };
   root.skyGradient = { top: hex6(A.sky.top), bottom: hex6(A.sky.bottom), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
@@ -11449,6 +11452,10 @@ function treehouseBackground(engine, state) {
   // #1044 (lane treehome1206): the back ledge is out of doors, the room from its back wall on indoors.
   root.homePlace = 'balcony';
   root.outsideX = T.back.wallX;
+  // Homes at night (js/home-night.js homeNightScope): the dark is the round room's own outline (the art, its
+  // right edge drawn on, the round wall and the logs over it), never the sky round it, the ledge or the
+  // trunk and yard under it.
+  root.nightInside = { area: { l: art.x, t: roof.top, b: T.artTop + T.artH }, shapes: [art, ...root.edges, roof] };
   root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.forest.haze), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;
@@ -11517,6 +11524,8 @@ function treehouseRoofView(PIXI, art) {
   }
   const clip = new PIXI.Graphics().poly(shape).fill(0xffffff);
   clip.label = 'treehouse-roof-wall-clip';
+  // Homes at night (js/home-night.js drawShapes): the round wall's outline is this polygon.
+  clip.nightPoly = shape;
   wall.addChild(clip);
   wall.mask = clip;
   const W = R.wall;
@@ -11559,6 +11568,8 @@ function treehouseRoofView(PIXI, art) {
     const tex = textureFromUrl(log.url, { raw: true, width: log.w * 3, height: log.h * 3, resolution: 3 });
     const end = new PIXI.Sprite(tex);
     end.label = 'treehouse-roof-log';
+    // Homes at night (js/home-night.js drawShapes): a log end's outline is the round in its box.
+    end.nightRound = true;
     end.anchor?.set?.(0.5);
     end.x = log.x;
     end.y = log.y;

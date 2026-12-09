@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8d6c1f77';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=a604b985';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=42eb7e90';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -957,7 +957,7 @@ import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
-import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=4f59c432';
+import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=e32a7289';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=a7b2b418';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
@@ -1265,7 +1265,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=ff4e509b';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=e0e61cb1';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -4430,8 +4430,10 @@ function tickAtmosphere() {
  * HOMES AT NIGHT (ours, js/home-night.js; behind its flag, off by default): a home's rooms darken with
  * Ur's clock and their lamps light them. With the flag off this does nothing at all: no layer is made.
  * Online and solo alike: localStorage['groddle.homeNight'] = 'on'; solo QA `?homenight=1`. NIGHT TINT
- * off turns it off with the world tint. In a room the dark takes the Dametime atmosphere's place
- * (shapeAtmosphere), so a lamp is not under two washes.
+ * off turns it off with the world tint. Only the room's inside darkens (homeNightScope's area: never the
+ * sky over the roof, the yard or a balcony); its light map takes the Dametime atmosphere's place over the
+ * scene (shapeAtmosphere) and paints the open air in the atmosphere's own colour, so a lamp is not under
+ * two washes and the sky keeps the world's night with no seam.
  */
 const homeNight = createHomeNightFlag();
 enableHomeNight(homeNight.get());
@@ -4443,16 +4445,36 @@ const HOME_NIGHT_LITE_QA = homeNightParams.get('homenightlite') === '1';
 const HOME_NIGHT_NO_LIGHTS_QA = homeNightParams.get('homenightlights') === '0';
 const HOME_NIGHT_REDUCED_QA = homeNightParams.get('homenightreduced') === '1';
 const homeNightMotion = (() => { try { return globalThis.matchMedia?.('(prefers-reduced-motion: reduce)') || null; } catch { return null; } })();
-let atmosphereEdge = null;
+let atmosphereHole = '';
 
-/** The Dametime atmosphere covers the world left of `edge` only (null: everywhere; -Infinity: nowhere). */
-function shapeAtmosphere(edge) {
-  if (!atmosphere || atmosphere.destroyed || atmosphereEdge === edge) return;
-  atmosphereEdge = edge;
+/**
+ * The Dametime atmosphere covers the world but `hole` ({ x, y, w, h }: what the home-night light map
+ * covers, which paints the atmosphere's colour itself outside the room); null: everywhere.
+ */
+function shapeAtmosphere(hole) {
+  const key = hole ? `${hole.x},${hole.y},${hole.w},${hole.h}` : '';
+  if (!atmosphere || atmosphere.destroyed || atmosphereHole === key) return;
+  atmosphereHole = key;
   atmosphere.clear();
-  if (edge === null) atmosphere.rect(-1e5, -1e5, 2e5, 2e5).fill(0xffffff);
-  else if (Number.isFinite(edge)) atmosphere.rect(-1e5, -1e5, 1e5 + edge, 2e5).fill(0xffffff);
-  else atmosphere.rect(0, 0, 0, 0).fill(0xffffff);
+  if (!hole) {
+    atmosphere.rect(-1e5, -1e5, 2e5, 2e5).fill(0xffffff);
+    return;
+  }
+  // Four bands round the hole, their inner edges on the map's own edges (exact corners, no seam).
+  const { x, y } = hole;
+  const r = hole.x + hole.w;
+  const b = hole.y + hole.h;
+  const band = (x0, y0, x1, y1) => atmosphere.poly([x0, y0, x1, y0, x1, y1, x0, y1]).fill(0xffffff);
+  band(-1e5, -1e5, 1e5, y);
+  band(-1e5, b, 1e5, 1e5);
+  band(-1e5, y, x, b);
+  band(r, y, 1e5, b);
+}
+
+/** The Dametime atmosphere as it washes the world now (tickAtmosphere's colour and strength). */
+function homeNightOutside() {
+  const now = atmosphereAt(performance.now());
+  return { color: now.color.map((c) => clamp(Math.round(c), 0, 255)), opacity: atmosphere?.visible === false ? 0 : now.opacity };
 }
 
 function tickHomeNight() {
@@ -4463,13 +4485,17 @@ function tickHomeNight() {
     homeNightClock.at = t;
     homeNightClock.hour = daylightState(dametimeDisplayNow()).hour;
   }
-  const scope = state.started && nightTintOn() ? homeNightScope(currentStreet, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX }) : null;
+  const scope = state.started && nightTintOn()
+    ? homeNightScope(currentStreet, { houseX: bgLayer?.houseX, outsideX: bgLayer?.outsideX, houseY: bgLayer?.house?.y, room: bgLayer?.room, inside: bgLayer?.nightInside })
+    : null;
   const b = currentStreet?.bounds || { l: 0, r: WORLD_W, t: 0, b: GROUND_Y };
   const avatars = scope ? [{ x: player?.x || 0, y: player?.y || 0 }, ...(features.query('minimapPlayers', engine) || [])] : [];
   const st = homeNightView.update({
     active: Boolean(scope),
     hour: homeNightClock.hour,
-    edge: scope?.edge,
+    scope,
+    reach: { x: (app.renderer?.screen?.width || 0) / (world.scale?.x || 1), y: (app.renderer?.screen?.height || 0) / (world.scale?.y || 1) },
+    outside: homeNightOutside(),
     bounds: { l: b.l, r: b.r, t: b.t - (Number(bgLayer?.cameraTopReach) || 0), b: b.b },
     avatars,
     lite: LITE_MEMORY || HOME_NIGHT_LITE_QA,
@@ -4477,7 +4503,7 @@ function tickHomeNight() {
     textRoots: [entityLayer],
     noLights: HOME_NIGHT_NO_LIGHTS_QA,
   });
-  shapeAtmosphere(st.active ? scope.edge : null);
+  shapeAtmosphere(st.active ? st.rect : null);
   setCanvasData('homeNight', st.active ? `on ${st.level} ${st.lights}${st.lite ? ' lite' : ''}` : 'off');
 }
 /** QA: the flag and the view's state; `page` gives each light's point in page px (tests measure pixels there). */
@@ -4489,7 +4515,10 @@ globalThis.groddleHomeNight = () => {
     const g = world ? world.toGlobal(p) : p;
     return { ...p, px: Math.round((rect?.left || 0) + g.x * k), py: Math.round((rect?.top || 0) + g.y * k) };
   });
-  return { flag: homeNight.get(), ...st, points: page };
+  // The room's top-left corner in page px too (where the dark starts: the house's wall and its roof line).
+  const corner = st.area && Number.isFinite(st.area.l) && Number.isFinite(st.area.t) && world ? world.toGlobal({ x: st.area.l, y: st.area.t }) : null;
+  const areaPage = corner ? { l: Math.round((rect?.left || 0) + corner.x * k), t: Math.round((rect?.top || 0) + corner.y * k), k: world.scale.x * k } : null;
+  return { flag: homeNight.get(), ...st, points: page, areaPage };
 };
 
 /**
