@@ -79,7 +79,7 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
-import { createMinnAccount } from '../minn-account.js?v=44668dfa';
+import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { drawListFor, loadCatalog, paintItems, prepareLook } from '../avatar-compositor.js?v=51413a53';
 import { drawListBounds } from '../avatar-rig.js?v=b67f0da8';
 import { lookKey, resolveLook } from '../avatar-looks.js?v=5a28384d';

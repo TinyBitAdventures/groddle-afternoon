@@ -18,7 +18,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { MP_PARTY_TEXT, MP_SPACE_STREET_RE, kickVerb, mpActivationBlock, normalizeSpace, partyFromSpace } from '../public/js/party-spaces-mp.js?v=d41c5cb9';
 import { PARTY_PACKS, PARTY_SPACES, PARTY_TEXT, normalizePartyRecord } from '../public/js/party-spaces.js?v=71f3d8f0';
 import { partySpacesFeature } from '../public/js/features/party-spaces-feature.js?v=89f7d981';
-import { sharedStreet } from '../public/js/features/realtime-feature.js?v=1de7795e';
+import { sharedStreet } from '../public/js/features/realtime-feature.js?v=19789fed';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath, sitePath } from '../tools/repos.mjs';
 import { HAS_PHP, PHP } from './php.js';
 
