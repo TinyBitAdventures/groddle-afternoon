@@ -13,18 +13,27 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SEAM_NEAR, decoBox, fileHash, readGate, readRepair, spriteAlpha, straddleKeep } from '../tools/street-ext/build.mjs';
+import { SEAM_NEAR, decoBox, fileHash, readGate, readRepair, readSeam, spriteAlpha, straddleKeep } from '../tools/street-ext/build.mjs';
 import { GATE_SCREENS } from '../tools/street-ext/gate.mjs';
 
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 
-/** Batch 1 (rail audit): street, name. */
+/** Batches 1 and 3 (rail audit): street, name. */
 export const RAIL_AUDIT_FIXED = Object.freeze({
   GA5134PC0J52VC3: "Rube's Way 5",
   GA513S9U0J52SKD: 'Boor Bane F',
   GA5GILERBSB25H2: 'Diami Quarry',
   GA5J0NEMIMB2OQ0: 'Tachyl Grit',
+  // Batch 3: bushes and rock faces on the middleground cut at the end.
+  GCR10157DMK1L0G: 'Addingfoot Trip',
+  GCR101UN0NJ1QPQ: 'Middle Arbor',
+  GA9DNG6KMHP2AKF: 'Zatar Matar',
+  GA9LU1276F92KDP: 'Yuca Litt',
+  GA9G6MA4P6923PH: 'Canary Send',
+  GCR10S7GVKJ1ABI: 'Verdant Green',
+  GA9IUTR8JJN28MF: 'Bobo Mondo',
+  GCR29V8S4Q12IF4: 'Yan Jaggery',
 });
 
 /** The copies the builder's STRADDLE reader (with NEAR STRADDLE) would leave out of a shipped extension. */
@@ -49,7 +58,7 @@ function wallsIn(tsid) {
   return walls;
 }
 
-describe('rail audit batch 1: no copy cut straight at the end', () => {
+describe('rail audit batches 1 and 3: no copy cut straight at the end', () => {
   const index = json('public/assets/street-ext/index.json').streets;
   const gate = readGate().streets;
   const listed = readRepair();
@@ -63,6 +72,87 @@ describe('rail audit batch 1: no copy cut straight at the end', () => {
       assert.equal(g.file, fileHash(text), 'the gate swept this very file');
       assert.equal(g.pass, true);
       for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+    });
+  }
+});
+
+/**
+ * Batch 2 (rail audit): with the cut copies left out, the backstop stood as a slab past the end
+ * (the gate's slab class at austin and fhd-wide), so these ship the repair build by hand with no
+ * backstop, as Seeyam Far does (#1114).
+ */
+export const RAIL_AUDIT_HAND = Object.freeze({
+  GA53D0DJQMB2B4S: 'Meion Nsut',
+  GA5IUQRKIMB2SGF: 'Larvik Skarn',
+  // Batch 4: a blurred shadow box cut at the end.
+  GA9RKS1O05F33Q1: 'Mental Space',
+});
+
+describe('rail audit batch 2: no copy cut straight at the end, and no backstop slab', () => {
+  const index = json('public/assets/street-ext/index.json').streets;
+  const gate = readGate().streets;
+  for (const [tsid, name] of Object.entries(RAIL_AUDIT_HAND)) {
+    it(`${name} (${tsid})`, () => {
+      assert.equal(index[tsid], 1, 'ships its extension');
+      const hand = json(`tools/street-ext/hand/${tsid}.json`);
+      assert.equal(hand.made, 'hand');
+      assert.equal(hand.repair, 1, 'the repair build');
+      const ext = json(`public/assets/street-ext/${tsid}.json`);
+      assert.deepEqual(ext.right.backstop, [], 'no backstop');
+      assert.deepEqual(wallsIn(tsid), [], 'copies cut straight at the end where the end is open');
+      const g = gate[tsid];
+      const text = readFileSync(join(root, 'public/assets/street-ext', `${tsid}.json`), 'utf8');
+      assert.equal(g.file, fileHash(text), 'the gate swept this very file');
+      assert.equal(g.pass, true);
+      for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+    });
+  }
+});
+
+/** The gate swept the shipped file at every screen, both rail screens too, and it passed. */
+function assertGated(tsid) {
+  const g = readGate().streets[tsid];
+  const text = readFileSync(join(root, 'public/assets/street-ext', `${tsid}.json`), 'utf8');
+  assert.equal(g.file, fileHash(text), 'the gate swept this very file');
+  assert.equal(g.pass, true);
+  for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+}
+
+/** Copies of `sprite` on the walking layers that start before the layer's end (cut straight at it). */
+function cutCopies(tsid, sprite) {
+  const street = json(`public/assets/streets/${tsid}.json`);
+  const ext = json(`public/assets/street-ext/${tsid}.json`);
+  const cut = [];
+  for (const [id, list] of Object.entries(ext.right.layers)) {
+    if (id === 'middleground') continue;
+    const layer = street.layers.find((l) => l.id === id);
+    for (const d of list) if (d.sprite === sprite && decoBox(d, { x: d.x, y: d.y }).x0 < layer.w) cut.push(`${id}@${d.x},${d.y}`);
+  }
+  return cut;
+}
+
+describe('rail audit batch 5', () => {
+  const index = json('public/assets/street-ext/index.json').streets;
+  it('Boor Bane A (GA5132LA0J526JJ): no plank copy cut straight at the end (hand)', () => {
+    assert.equal(index.GA5132LA0J526JJ, 1);
+    assert.equal(json('tools/street-ext/hand/GA5132LA0J526JJ.json').made, 'hand');
+    assert.deepEqual(cutCopies('GA5132LA0J526JJ', 'stalagmite_base_3'), []);
+    assertGated('GA5132LA0J526JJ');
+  });
+  for (const [tsid, name] of Object.entries({ GA9IROT9NAO2D0T: 'Vatch Val', GA9RM4IT05F3B4M: 'Savanna Sunset' })) {
+    it(`${name} (${tsid}): no backstop block past the end (hand)`, () => {
+      assert.equal(index[tsid], 1);
+      assert.equal(json(`tools/street-ext/hand/${tsid}.json`).made, 'hand');
+      assert.deepEqual(json(`public/assets/street-ext/${tsid}.json`).right.backstop, []);
+      assertGated(tsid);
+    });
+  }
+  for (const [tsid, name] of Object.entries({ GA51B2OQAK623EF: 'Murrukku Meander', GA5OO9PJC8T26KE: 'Bossam Preserve' })) {
+    it(`${name} (${tsid}): built with the SEAM rules`, () => {
+      assert.equal(index[tsid], 1);
+      assert.ok(readSeam().has(tsid));
+      assert.equal(json(`public/assets/street-ext/${tsid}.json`).seam, 1);
+      assertGated(tsid);
     });
   }
 });
