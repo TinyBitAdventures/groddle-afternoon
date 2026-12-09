@@ -166,7 +166,7 @@ import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=e8d6c6d8';
 import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
-import { HALL_ICON_SIZE, LOT_ART, LOT_BUILDING_SINK, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=cad8dba4';
+import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=cad8dba4';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=ed4d866e';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
 import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=ed3f2548';
@@ -920,7 +920,7 @@ function spawnBuiltLot(engine, at, owner, level) {
   const point = { x: fit.x, y: Number.isFinite(fit.y) ? fit.y : at.y };
   const hires = wantsHiresDecos(engine.resolution || 1);
   const deco = (name) => textureFromUrl(decoUrl(`assets/decos/groddle/${name}.png`, { hires }));
-  // The building: behind everyone, as the plot was (in_background), its floor line on the lot's.
+  // The building: behind everyone, as the plot was (in_background), its floor line behind the lot's (LOT_BUILDING_SETBACK).
   const house = new PIXI.Container();
   house.label = 'group-hall-lot-building';
   house.x = point.x;
@@ -935,7 +935,7 @@ function spawnBuiltLot(engine, at, owner, level) {
   size();
   if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, size);
   art.x = -building.pw / 2;
-  art.y = -building.ph + Math.round((building.foot + LOT_BUILDING_SINK) * building.scale);
+  art.y = lotBuildingTop(building);
   house.addChild(art);
   // hallfit: a building with its own name board (the Forest and Meadow shacks' plank over the door) carries the
   // group's name there, in the world's nameplate lettering.
@@ -958,7 +958,7 @@ function spawnBuiltLot(engine, at, owner, level) {
     house.addChild(plate);
   }
   house._worldHitW = building.pw;
-  house._worldHitH = building.ph;
+  house._worldHitH = Math.max(building.ph, -lotBuildingTop(building));
   // The group's name on its sign, at the building's far end from the boxes.
   const sign = new PIXI.Container();
   sign.label = 'group-hall-lot-sign';

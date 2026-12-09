@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallStreetAt, isForestHall, MEADOW_HALL_BUILDINGS, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=ed4d866e';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, HALL_SETBACK, hallBuildingFor, hallStreetAt, isForestHall, MEADOW_HALL_BUILDINGS, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=ed4d866e';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=ed3f2548';
 import { hallRoomTsid } from '../public/js/group-hall-room.js?v=c0ef3e92';
 import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=e102bce1';
@@ -64,8 +64,8 @@ describe("the hall building at each level", () => {
         const x = b.src ? hut.x + HALL_ENTRY_DX - b.door : hut.x;
         assert.deepEqual([door.src || door.sprite, door.w, door.h, door.x], [b.src || b.sprite, b.w, b.h, x - s0.bounds.l]);
         assert.equal(s.hallBuildingArt, b.art || 'placeholder');
-        // Its floor line (the porch step, the hedge bed) 6 px into the ground.
-        assert.ok(Math.abs(door.y - b.foot - 6 - floor) <= 12, `${b.name} at ${door.y}, the walk at ${floor}`);
+        // Its floor line (the porch step, the hedge bed) HALL_SETBACK behind the walk.
+        assert.ok(Math.abs(door.y - b.foot + HALL_SETBACK - floor) <= 12, `${b.name} at ${door.y}, the walk at ${floor}`);
         assert.equal(doorDestination(door, { current: hall.tsid, siblings: s.doors }).street, hallRoomTsid(job));
         assert.equal(s.hallBuilding, b.name);
       }

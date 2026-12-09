@@ -169,8 +169,22 @@ export const LOT_BUILDINGS = Object.freeze({
   2: Object.freeze({ sprite: 'group_hall_mansion_placeholder_bea1', w: 733, h: 700, foot: 6, door: -98, name: 'mansion' }),
 });
 export const LOT_BUILDING_W = 600;
-/** The art sinks this far into the ground, as the hall street's buildings do (group-hall-upgrades SINK). */
-export const LOT_BUILDING_SINK = 6;
+/**
+ * How far behind the walk line a building's own floor line (`foot`) stands (Austin 2026-12-08, the
+ * Addingfoot Trip party picture: "the players are too high above the ground, which makes them look
+ * floating"). Tiny Speck stood a building's drawn base behind the walk line, so the path shows between
+ * a player's feet and the wall: the POL house doors on Pitchen Lilliputt (door_asset_house_*) 16 to 45
+ * px, the house fronts on Oppidan Avenue 21 to 23, the Community Machine Room hut on Otterlane, Canary
+ * Send and Middle Valley Clearing 20 to 34. Until this the art sank 6 px into the ground (foot + 6), so
+ * the wall's foot was under the players' feet and they stood above it. The hall street's buildings
+ * stand back as far (group-hall-upgrades HALL_SETBACK).
+ */
+export const LOT_BUILDING_SETBACK = 24;
+
+/** PURE: the building's art top from the lot's floor line (px, up negative): its foot LOT_BUILDING_SETBACK behind the walk. */
+export function lotBuildingTop(building) {
+  return -building.ph + Math.round(((Number(building.foot) || 0) - LOT_BUILDING_SETBACK) * (Number(building.scale) || 1));
+}
 /**
  * The building's name sign (ours, inventions group-hall-interior-art: Grok Bot's hall pack, D1, CC0 1.0,
  * tools/hall-art/build.py): a carved board hung from a log beam on two posts, the group's name in `text`
@@ -224,7 +238,8 @@ export function lotLayout(building = null) {
   return {
     sign: { x: -half - LOT_NAME_SIGN.gap - LOT_NAME_SIGN.w / 2, w: LOT_NAME_SIGN.w, h: LOT_NAME_SIGN.h },
     shop: { l: shopL, r: shopL + (LOT_SHOP_SPAN.to - LOT_SHOP_SPAN.from) },
-    building: { l: -half, r: half, h: building.ph },
+    // The art as drawn, standing back from the floor (lotBuildingTop), so lotFit keeps that clear too.
+    building: { l: -half, r: half, h: Math.max(building.ph, -lotBuildingTop(building)) },
   };
 }
 

@@ -147,13 +147,18 @@ export const hallUpgradeOption = (level) => HALL_UPGRADES.find((u) => u.level ==
  * house's art is its door (door_asset_house_*). The shack is left out: the hut stands for the start.
  * The Organization levels' member caps (11, 25, 80) are not used: a hall holds any number of members.
  * w and h are the placed size (the 2x PNG's half); foot is how far above the art's bottom its floor
- * line is (the clubhouse's porch step, the mansion's hedge bed), so it stands 6 px into the ground.
+ * line is (the clubhouse's porch step, the mansion's hedge bed), which stands HALL_SETBACK behind the walk.
  */
 export const HALL_BUILDINGS = Object.freeze({
   1: Object.freeze({ sprite: 'group_hall_clubhouse_placeholder_bea1', w: 654, h: 498, foot: 30, name: 'clubhouse' }),
   2: Object.freeze({ sprite: 'group_hall_mansion_placeholder_bea1', w: 733, h: 700, foot: 6, name: 'mansion' }),
 });
-const SINK = 6;
+/**
+ * How far behind the walk line a building's floor line stands, as the lot's (group-hall-lot
+ * LOT_BUILDING_SETBACK, where Tiny Speck's measures are): the path shows between a player's feet and
+ * the wall. It stood 6 px into the ground before, the wall's foot under the players' feet.
+ */
+export const HALL_SETBACK = 24;
 
 /**
  * The Forest halls' own buildings (ours, inventions hall-forest-buildings: Grok Bot's job 13, research/
@@ -282,7 +287,7 @@ export function hallStreetAt(street, level) {
     if (d.id !== 'door_group_hall_room') return d;
     const { sprite, src, ...rest } = d;
     const art = building.src ? { src: building.src } : { sprite: building.sprite };
-    return { ...rest, ...art, x: x - street.bounds.l, y: floorY + building.foot + SINK - street.bounds.t, w: building.w, h: building.h };
+    return { ...rest, ...art, x: x - street.bounds.l, y: floorY + building.foot - HALL_SETBACK - street.bounds.t, w: building.w, h: building.h };
   });
   if (street.stats) Object.assign(street.stats, { platformCount: street.platforms.length, ladderCount: street.ladders.length, decoCount: street.layers.reduce((n, l) => n + (l.decos?.length || 0), 0) });
   street.hallBuilding = building.name;
