@@ -246,7 +246,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=421bd133';
+} from '../home-cultivation.js?v=09012071';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -366,13 +366,13 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
 import { YARD_WALL_DX } from '../yard-wander.js?v=33d41036';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=32f19b42';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=6875b829';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=895046b7';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=af5d35c2';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=179478d6';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseBackGate, treehouseNightBottom, TREEHOUSE_GROUND_FOOT_DY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=52388174';
 
 export const HOMES_FEATURE_ID = 'homes';
 /** #1060: the treehouse yard's Back Gate (treehouseGateSprite). */
@@ -11337,7 +11337,7 @@ function treehouseBackground(engine, state) {
   // Lane treeq: the forest floor in front of the room's underside: the room stands on the ground.
   if (groundHouse) {
     const foot = new PIXI.Graphics();
-    foot.rect(0, INTERIOR.floorY + 24, T.sky.x1, skyY1 - INTERIOR.floorY - 24).fill(0xffffff);
+    foot.rect(0, INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY, T.sky.x1, skyY1 - INTERIOR.floorY - TREEHOUSE_GROUND_FOOT_DY).fill(0xffffff);
     foot.label = 'treehouse-ground-foot';
     foot.zIndex = 0.2;
     foot.tint = Y.ground;
@@ -11454,8 +11454,8 @@ function treehouseBackground(engine, state) {
   root.outsideX = T.back.wallX;
   // Homes at night (js/home-night.js homeNightScope): the dark is the round room's own outline (the art, its
   // right edge drawn on, the round wall and the logs over it), never the sky round it, the ledge or the
-  // trunk and yard under it.
-  root.nightInside = { area: { l: art.x, t: roof.top, b: T.artTop + T.artH }, shapes: [art, ...root.edges, roof] };
+  // trunk and yard under it. A Ground one's dark stops at the forest floor in front of its underside (integ1210).
+  root.nightInside = { area: { l: art.x, t: roof.top, b: treehouseNightBottom(INTERIOR.floorY, groundHouse) }, shapes: [art, ...root.edges, roof] };
   root.skyGradient = { top: hex6(T.sky.top), bottom: hex6(T.forest.haze), ownStars: false };
   root.setSkyLook = clockSky.setSkyLook;
   root.skyLookNow = clockSky.skyLookNow;

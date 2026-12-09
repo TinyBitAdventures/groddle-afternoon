@@ -126,4 +126,26 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     assert.ok(Math.abs(skyYard - skyHouse) < 6, `the sky over the house ${skyHouse.toFixed(1)} is the yard's ${skyYard.toFixed(1)}`);
     assert.ok(inside < skyHouse - 8, `the room under the roof ${inside.toFixed(1)} is darker than the sky ${skyHouse.toFixed(1)}`);
   });
+
+  it('a Ground treehouse (lane treeq) at night: the forest floor in front of the room\'s underside is the yard\'s, the room dark, no lift in the yard', { timeout: 20_000 }, async () => {
+    // integ1210: the dark took the hanging treehouse's outline down to the art's foot, over the ground in front of
+    // a Ground treehouse's underside: a dark slab with a hard left edge under its floor.
+    await h.page.goto(h.url('timedemo=night&homenight=1').replace('homedemo=decorate&homeanimdemo=1&homelampdemo=1&', 'qa=treehouse-ground-inside&'));
+    await h.page.waitForFunction(() => /^on /.test(document.querySelector('canvas')?.dataset.homeNight || ''), null, { timeout: 15_000 });
+    await h.page.keyboard.press('Escape');
+    await h.page.evaluate(() => window.groddleQA.placeAvatar(-120, 560));
+    await h.page.waitForTimeout(2500);
+    const hn = await h.page.evaluate(() => globalThis.groddleHomeNight());
+    assert.equal(hn.lifts, 0, 'no lift in the yard');
+    const a = hn.areaPage;
+    const at = (x, y) => ({ x: Math.round(a.l + (x - hn.area.l) * a.k), y: Math.round(a.t + (y - hn.area.t) * a.k), w: 30, h: 16 });
+    // 50 px under the room's floor (620): the forest floor, in front of the room (x 200) and in the yard (x -150).
+    const under = at(200, 670);
+    const yard = at(-150, 670);
+    const room = at(300, 400);
+    for (const b of [under, yard, room]) assert.ok(b.x > 0 && b.y > 0 && b.x + b.w < 1280 && b.y + b.h < 720, `on the page: ${JSON.stringify(b)}`);
+    const [lUnder, lYard, lRoom] = await lumas([under, yard, room]);
+    assert.ok(Math.abs(lUnder - lYard) < 6, `the ground in front of the room ${lUnder.toFixed(1)} is the yard's ${lYard.toFixed(1)}`);
+    assert.ok(lRoom < lYard - 8 || lRoom < 25, `the room ${lRoom.toFixed(1)} is dark`);
+  });
 });

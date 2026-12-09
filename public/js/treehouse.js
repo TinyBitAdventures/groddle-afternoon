@@ -631,6 +631,18 @@ export function setTreehouseGround(on) {
 /** Lane treeq: the treehouse shown now is a Ground one? */
 export const treehouseGroundHere = () => groundHere;
 
+/** Lane treeq: a Ground treehouse's forest floor starts this far under the room's floor, in front of the room's underside. */
+export const TREEHOUSE_GROUND_FOOT_DY = 24;
+
+/**
+ * Homes at night (js/home-night.js homeNightScope): the bottom of the treehouse room's dark in world px, for a room
+ * whose floor is `floorY`. Hanging: the art's foot (the trunk and yard under it stay out by the outline). Ground:
+ * the forest floor's top, which stands in front of the room's underside and is the yard's open air. PURE.
+ */
+export function treehouseNightBottom(floorY, ground = groundHere) {
+  return ground ? floorY + TREEHOUSE_GROUND_FOOT_DY : TREEHOUSE.artTop + TREEHOUSE.artH;
+}
+
 /** Lane treeq: the yard of the treehouse shown now (or of a Ground one, `ground`): TREEHOUSE.yard or TREEHOUSE_GROUND_YARD. */
 export function treehouseYard(ground = groundHere) {
   return ground ? TREEHOUSE_GROUND_YARD : TREEHOUSE.yard;

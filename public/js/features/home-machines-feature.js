@@ -112,7 +112,7 @@ import {
   isStandRow,
   partWhy,
   partDropMachine,
-} from '../home-machines.js?v=32f19b42';
+} from '../home-machines.js?v=6875b829';
 import { CALL_PLAYER_LINES, MACHINE_HITBOX, MACHINE_SKILLS, PIT_STOP_NOT_COUNTED, PIT_STOP_QUEST, collectLine, machineJobMs, machineMadeLine, refuelCount, runningSoundKey, takeJobIngredients } from '../machine-rooms.js?v=c8ad548d';
 import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBLE_MS, LOW_FUEL_LINE, isLowFuel, machineFrame, machineFrameRect, machineSheetDef, roomMachineState } from '../machine-art.js?v=2f1b15c3';
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=ebca594e';
@@ -121,14 +121,14 @@ import { receiveToolCopy, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { markLeaving, takeCopies } from '../copy-picks.js?v=31360d89';
 import { RECIPE_CATALOG } from '../making.js?v=23152d32';
 import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
-import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=421bd133';
+import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=09012071';
 import { lookOf, poseOf } from './realtime-feature.js?v=035d3531';
 import { insideQuery, readVisitScene } from '../neighbours-mp.js?v=8c61cfdc';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createSheetLoader } from '../sprite-sheets.js?v=19aaacdb';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=8ba69345';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=7ceff205';
 import { payAltarBonus } from './machine-rooms-feature.js?v=e7ce18a8';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';

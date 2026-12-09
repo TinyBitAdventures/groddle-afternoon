@@ -24,7 +24,7 @@ import vm from 'node:vm';
 import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=e32a7289';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=32e7b62b';
 import { INTERIOR } from '../public/js/home-decor.js?v=19a12939';
-import { TREEHOUSE, treehouseRoof } from '../public/js/treehouse.js?v=179478d6';
+import { TREEHOUSE, TREEHOUSE_GROUND_FOOT_DY, treehouseNightBottom, treehouseRoof } from '../public/js/treehouse.js?v=52388174';
 import { APARTMENT } from '../public/js/apartment.js?v=895046b7';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -104,7 +104,8 @@ describe('homes at night: only the inside of a room darkens', () => {
     const R = treehouseRoof();
     const homes = read('public/js/features/homes-feature.js');
     // The scene says where its inside is (homes-feature treehouseScene), from its own geometry.
-    assert.match(homes, /root\.nightInside = \{ area: \{ l: art\.x, t: roof\.top, b: T\.artTop \+ T\.artH \}, shapes: \[art, \.\.\.root\.edges, roof\] \};/);
+    assert.match(homes, /root\.nightInside = \{ area: \{ l: art\.x, t: roof\.top, b: treehouseNightBottom\(INTERIOR\.floorY, groundHouse\) \}, shapes: \[art, \.\.\.root\.edges, roof\] \};/);
+    assert.equal(treehouseNightBottom(INTERIOR.floorY, false), T.artTop + T.artH, 'hanging: down to the art\'s foot');
     assert.match(homes, /clip\.nightPoly = shape;/, 'the round wall over the art is drawn by its own polygon');
     const shapes = [{ label: 'art' }];
     const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: T.x0, outsideX: T.back.wallX, room: roomPieces(HOUSE, { floorY: INTERIOR.floorY }), inside: { area: { t: R.top, b: T.artTop + T.artH }, shapes } });
@@ -115,6 +116,18 @@ describe('homes at night: only the inside of a room darkens', () => {
     assert.equal(homeNightInside(scope, T.back.wallX - 20, INTERIOR.floorY), false, 'on the ledge: no lift');
     assert.equal(homeNightInside(scope, 300, T.yard.floorY), false, 'in the yard under the room: no lift');
     assert.equal(homeNightInside(scope, T.x0 + 200, INTERIOR.floorY), true, 'in the room: the lift');
+  });
+
+  it('a Ground treehouse (lane treeq): the dark stops at the forest floor in front of the room\'s underside', () => {
+    const R = treehouseRoof();
+    const homes = read('public/js/features/homes-feature.js');
+    // The forest floor drawn in front of the underside (treehouse-ground-foot) starts where the dark stops.
+    assert.match(homes, /foot\.rect\(0, INTERIOR\.floorY \+ TREEHOUSE_GROUND_FOOT_DY,/);
+    const b = treehouseNightBottom(INTERIOR.floorY, true);
+    assert.equal(b, INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY);
+    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: TREEHOUSE.x0, outsideX: TREEHOUSE.back.wallX, inside: { area: { l: 0, t: R.top, b }, shapes: [{ label: 'art' }] } });
+    assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, INTERIOR.floorY), true, 'in the room: the lift');
+    assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, INTERIOR.floorY + 50), false, 'on the forest floor in front of the room');
   });
 
   it('the apartment past its balcony: from the room on, down to its foot (the tower\'s wall under it is open air)', () => {
