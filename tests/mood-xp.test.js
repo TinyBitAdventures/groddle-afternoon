@@ -17,8 +17,8 @@ import {
 import { collectQuoin, createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
 import { applyVerbReward, getVerbReward } from '../public/js/verb-rewards.js?v=42171963';
 import { applyDropResult } from '../public/js/drop-tables.js?v=1ed0b596';
-import { quoteShrineDonation } from '../public/js/shrines.js?v=5f45c5a1';
-import { applyRewards } from '../public/js/quests.js?v=56ede532';
+import { quoteShrineDonation } from '../public/js/shrines.js?v=bd85b9bf';
+import { applyRewards } from '../public/js/quests.js?v=28ea3a78';
 import { bemoanSnoCone, eatSnoCone } from '../public/js/sno-cones.js?v=ee56fdb9';
 
 const GSJS = join(import.meta.dirname, '../../glitch-GameServerJS');

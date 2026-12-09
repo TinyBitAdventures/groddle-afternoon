@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { SHROOM_CAP_ART, inEventBox, shroomCapBox } from '../public/js/location-events.js?v=38d93b15';
-import { NORMAL_BUFF, avatarGround, coastX, stepAvatar } from '../public/js/avatar-step.js?v=18c2550e';
+import { NORMAL_BUFF, avatarGround, coastX, stepAvatar } from '../public/js/avatar-step.js?v=c5731e93';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 
 const root = join(import.meta.dirname, '..');

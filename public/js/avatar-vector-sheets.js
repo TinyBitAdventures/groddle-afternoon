@@ -20,6 +20,9 @@ export const VECTOR_AVATAR = Object.freeze({
     idle2: Object.freeze({"file":"idle2.webp","cells":57,"fw":77,"fh":144,"cols":15,"rows":4,"feetY":140,"midX":38}),
     idle3: Object.freeze({"file":"idle3.webp","cells":50,"fw":94,"fh":142,"cols":13,"rows":4,"feetY":138,"midX":38}),
     idleSleepy: Object.freeze({"file":"idleSleepy.webp","cells":42,"fw":94,"fh":140,"cols":14,"rows":3,"feetY":136,"midX":36}),
+    sit: Object.freeze({"file":"sit.webp","cells":10,"fw":91,"fh":132,"cols":10,"rows":1,"feetY":113,"midX":55}),
+    lie: Object.freeze({"file":"lie.webp","cells":6,"fw":137,"fh":92,"cols":6,"rows":1,"feetY":87,"midX":56}),
+    nap: Object.freeze({"file":"nap.webp","cells":2,"fw":122,"fh":120,"cols":2,"rows":1,"feetY":87,"midX":55}),
   }),
   scale: 1,
   facesRight: true,
@@ -38,4 +41,7 @@ export const VECTOR_AVATAR_HIRES = Object.freeze({
   "assets/sprites/avatar/vector/idle2.webp": "assets/sprites/avatar/vector/idle2@3x.webp",
   "assets/sprites/avatar/vector/idle3.webp": "assets/sprites/avatar/vector/idle3@3x.webp",
   "assets/sprites/avatar/vector/idleSleepy.webp": "assets/sprites/avatar/vector/idleSleepy@3x.webp",
+  "assets/sprites/avatar/vector/sit.webp": "assets/sprites/avatar/vector/sit@3x.webp",
+  "assets/sprites/avatar/vector/lie.webp": "assets/sprites/avatar/vector/lie@3x.webp",
+  "assets/sprites/avatar/vector/nap.webp": "assets/sprites/avatar/vector/nap@3x.webp",
 });

@@ -20,8 +20,8 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { streetWorld } from '../public/js/builder/reach-graph.js?v=77749cb6';
-import { EDGE_MARGIN, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=18c2550e';
+import { streetWorld } from '../public/js/builder/reach-graph.js?v=ded24100';
+import { EDGE_MARGIN, steerBody, stepAvatar } from '../public/js/avatar-step.js?v=c5731e93';
 import { ceilingYAt } from '../public/js/gut-gravity.js?v=a4f3939b';
 
 const PUB = join(import.meta.dirname, '..', 'public');

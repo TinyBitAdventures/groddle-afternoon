@@ -41,9 +41,12 @@ import { buildRig, flattenPart, morphOfShapeId, nodeContent, shapeIds } from './
 import { mergeContainers, readAvatarFla, validateAgainstSwf } from './xfl.mjs';
 import { loadGsjsAvatarData, loadHatHairMap } from './gsjs.mjs';
 import { ARTICLE_LABELS } from './labels.mjs';
-import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=b67f0da8';
-import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=fb921bf4';
-import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=5a28384d';
+import { ARTICLE_CONTAINERS, SLOT_PARTS } from '../../public/js/avatar-rig.js?v=4bcbfc6e';
+import { CORE_FRAMES, IDLE_FRAMES } from '../../public/js/avatar-anims.js?v=95eed243';
+
+/** The pose sheets (ours) have no Glitch reference sheet to score against. */
+const POSE_SCORE_KIND = 'ours: posed from the rig (js/avatar-poses.js), no reference';
+import { COLOR_FIELDS, expandCatalog, resolveLook } from '../../public/js/avatar-looks.js?v=211a3e0f';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(HERE, '../..');
@@ -585,10 +588,12 @@ function saveSheet(stem, dataUrl) {
   return png;
 }
 
-async function render() {
+async function render({ only = null } = {}) {
   const catalog = expandCatalog(JSON.parse(readFileSync(join(OUT, 'catalog.json'), 'utf8')));
   const look = resolveLook(catalog.defaultLook, catalog);
-  const result = await withPage((page) => page.evaluate(async (l) => window.renderLook(l, [1, 3]), look));
+  const result = await withPage((page) => page.evaluate(async ([l, o]) => window.renderLook(l, [1, 3], o), [look, only]));
+  // --sheets a,b: just those sheets, the others' files and defs kept as they are (no new score).
+  if (only) return renderOnly(result);
   rmSync(SHEETS_OUT, { recursive: true, force: true });
   const defs = {};
   for (const [name, r] of Object.entries(result)) {
@@ -604,6 +609,41 @@ async function render() {
   const report = await score();
   if (!report.pass) throw new Error('composed poses do not match the 62d8dab1 reference (tools/avatar-compositor/score.json)');
   await registerHires(defs, report);
+  return defs;
+}
+
+/**
+ * Some sheets only (render --sheets sit,lie,nap): write their files, keep every other sheet's
+ * file and def from the current module, and list the new ones for 3x. The pose sheets (ours,
+ * js/avatar-poses.js) have no reference sheet to score against.
+ */
+async function renderOnly(result) {
+  const { VECTOR_AVATAR, VECTOR_AVATAR_HIRES } = await import(`../../public/js/avatar-vector-sheets.js?t=${Date.now()}`);
+  const dir = relative(PUBLIC, SHEETS_OUT);
+  const defs = {};
+  for (const [name, d] of Object.entries(VECTOR_AVATAR.sheets)) defs[name] = { ...d, hires: basename(VECTOR_AVATAR_HIRES[`${dir}/${d.file}`] || '') };
+  for (const [name, r] of Object.entries(result)) {
+    for (const f of readdirSync(SHEETS_OUT)) if (f.startsWith(`${name}.`) || f.startsWith(`${name}@3x.`)) rmSync(join(SHEETS_OUT, f));
+    const f1 = saveSheet(join(SHEETS_OUT, name), r[1]);
+    const f3 = saveSheet(join(SHEETS_OUT, `${name}@3x`), r[3]);
+    defs[name] = { ...r.def, file: basename(f1), hires: basename(f3) };
+    const mb = (r.def.cols * r.def.fw * 3 * r.def.rows * r.def.fh * 3 * 4) / 2 ** 20;
+    console.log(`  ${name}: ${r.def.cells} cells ${r.def.fw}x${r.def.fh} in ${r.def.cols}x${r.def.rows}, 1x ${statSync(f1).size} B, 3x ${statSync(f3).size} B (${mb.toFixed(2)} MB decoded at 3x)`);
+  }
+  writeSheetsModule(defs);
+  const resultsFile = join(ROOT, 'tools/vector-sprites/results.json');
+  const results = existsSync(resultsFile) ? JSON.parse(readFileSync(resultsFile, 'utf8')) : {};
+  for (const name of Object.keys(result)) {
+    const d = defs[name];
+    results[`${dir}/${d.file}`] = {
+      animal: 'avatar-vector', character: 'avatar-vector', source: 'tools/avatar-compositor', status: 'ok',
+      hires: `${dir}/${d.hires}`, bytes: statSync(join(SHEETS_OUT, d.hires)).size, cells: d.cells, fw: d.fw, fh: d.fh,
+      firstDraw: true, sheet: name, reference: false, scoreKind: POSE_SCORE_KIND,
+    };
+  }
+  writeFileSync(resultsFile, `${JSON.stringify(results, null, 1)}\n`);
+  const { writeModule } = await import('../vector-sprites/build.mjs');
+  writeModule(results);
   return defs;
 }
 
@@ -651,6 +691,15 @@ async function registerHires(defs, report) {
   const dir = relative(PUBLIC, SHEETS_OUT);
   for (const [k, r] of Object.entries(results)) if (r.source === 'tools/avatar-compositor') delete results[k];
   for (const [name, d] of Object.entries(defs)) {
+    if (!report.sheets[name]) {
+      // Ours (sit, lie, nap): no Glitch sheet to score against.
+      results[`${dir}/${d.file}`] = {
+        animal: 'avatar-vector', character: 'avatar-vector', source: 'tools/avatar-compositor', status: 'ok',
+        hires: `${dir}/${d.hires}`, bytes: statSync(join(SHEETS_OUT, d.hires)).size, cells: d.cells, fw: d.fw, fh: d.fh,
+        firstDraw: true, sheet: name, reference: false, scoreKind: POSE_SCORE_KIND,
+      };
+      continue;
+    }
     results[`${dir}/${d.file}`] = {
       animal: 'avatar-vector',
       character: 'avatar-vector',
@@ -682,7 +731,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     // --only type/name[,type/name...]: rebuild just those articles (data).
     const only = opt('only', null);
     if (cmd === 'data' || cmd === 'all') buildData({ only: only ? new Set(only.split(',').map((s) => s.trim()).filter(Boolean)) : null });
-    if (cmd === 'render' || cmd === 'all') await render();
+    const sheets = opt('sheets', null);
+    if (cmd === 'render' || cmd === 'all') await render({ only: cmd === 'render' && sheets ? sheets.split(',').map((x) => x.trim()).filter(Boolean) : null });
     if (cmd === 'score') {
       const { score } = await import('./score.mjs');
       await score();

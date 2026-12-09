@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadFla } from '../overlay-art/xfl-svg.mjs';
-import { applyCM, colorMatrixFor } from '../../public/js/avatar-rig.js?v=b67f0da8';
+import { applyCM, colorMatrixFor } from '../../public/js/avatar-rig.js?v=4bcbfc6e';
 
 export const COSTUMES = Object.freeze(['turkey_tailfan', 'rooster_plume', 'party_hat']);
 

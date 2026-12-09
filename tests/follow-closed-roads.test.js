@@ -10,8 +10,8 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=88ef5a27';
-import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=57bda95a';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=95561c84';
+import { followMpFeature } from '../public/js/features/follow-mp-feature.js?v=ab740d5f';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');

@@ -24,7 +24,7 @@
  * come from engine.glitchIdleSheet / engine.dropGlitchIdleSheet.
  */
 
-import { idleSheetFor } from './avatar-anims.js?v=fb921bf4';
+import { POSE_SHEETS, idleSheetFor } from './avatar-anims.js?v=95eed243';
 
 /** Other looks that get idle sheets at once (each holds idle4, about 19 MB at 3x). */
 export const REMOTE_IDLE_LOOKS = 3;
@@ -33,7 +33,8 @@ export const REMOTE_IDLE_LOOKS_PHONE = 1;
 /** A player stands this long before their idle4 loads (game.js IDLE_TIMING.standPreloadMs). */
 export const REMOTE_IDLE_STAND_MS = 2000;
 /** The sheets a look gives back as soon as no one in it plays them. */
-const PASSING_SHEETS = Object.freeze(['idle1', 'idle2', 'idle3', 'idleSleepy']);
+// Ours: the pose sheets (a player sitting, lying down or napping) come and go the same way.
+const PASSING_SHEETS = Object.freeze(['idle1', 'idle2', 'idle3', 'idleSleepy', ...POSE_SHEETS]);
 const RANDOM_SHEETS = Object.freeze(['idle1', 'idle2', 'idle3']);
 
 /** PURE: how many other looks idle on this device. */

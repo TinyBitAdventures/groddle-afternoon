@@ -354,8 +354,13 @@ const shapeItems = (items) => items.flatMap((it) => (it.bm ? shapeItems(it.items
  * articles: Map<name, data>, colors: { skin, hair: { color_1, color_10 } },
  * face } with colour matrices precomputed (lookMatrices).
  */
-export function frameDrawList(rig, look, frameIndex) {
-  const rows = rig.table[frameIndex];
+export function frameDrawList(rig, look, frameIndex, opts = null) {
+  // opts (js/avatar-poses.js, a posed frame): its own rows and containers, the eyes from another
+  // frame (eyeIndex), and long garments drawn in bands (bands: container -> [{ rect, M }]).
+  const rows = opts?.rows || rig.table[frameIndex];
+  const conts = opts?.containers || rig.containers?.[frameIndex];
+  const eyeIndex = opts?.eyeIndex ?? frameIndex;
+  const bands = opts?.bands || null;
   const out = [];
   const { assign, articles, matrices } = look;
   const face = faceOf(look.face);
@@ -371,7 +376,8 @@ export function frameDrawList(rig, look, frameIndex) {
     const data = articles.get(entry.article.name);
     const part = data?.parts?.[entry.part];
     if (!part) return [];
-    const v = part.variants[part.frames === 0 ? 0 : part.frames[frameIndex]] || [];
+    const fi = eyeIndex !== frameIndex && (entry.part === 'sideEyeClose' || entry.part === 'sideEyeOffside') ? eyeIndex : frameIndex;
+    const v = part.variants[part.frames === 0 ? 0 : part.frames[fi]] || [];
     const colors = matrices.articles.get(entry.article.name);
     const src = entry.article.name;
     const walk = (ops) => {
@@ -424,7 +430,7 @@ export function frameDrawList(rig, look, frameIndex) {
         backPantsLowerLeftContainer_mc: 'backLegLowerLeftNakedContainer_mc',
         backPantsLowerRightContainer_mc: 'backLegLowerRightNakedContainer_mc',
       }[container];
-      const leg = legFor && rig.containers?.[frameIndex]?.[legFor];
+      const leg = legFor && conts?.[legFor];
       if (leg) return [{ rect: [-7, -10, 14, 14], m: leg }];
     }
     return null;
@@ -440,6 +446,17 @@ export function frameDrawList(rig, look, frameIndex) {
     if (!row.slot || assign.hidden.has(row.slot)) continue;
     const entries = assign.map.get(row.slot);
     if (!entries) continue;
+    const band = bands?.[row.slot];
+    if (band && row.m0) {
+      // A long garment over thighs swung forward: its lap, knee and hem each follow their bone.
+      for (const b of band) {
+        const items = [];
+        const m = mulM(b.M, row.m0);
+        for (const e of entries) items.push(...partOps(e, m, e.type === 'ears' ? skin : null).map((it) => (it.clip ? it : { ...it, a: it.a * (row.a ?? 1) })));
+        if (items.length) out.push({ clip: [{ rect: b.rect, m: b.M }], items });
+      }
+      continue;
+    }
     let m = row.m;
     const tweak = faceTweak(row.slot, face);
     if (tweak && row.pm) {

@@ -12,7 +12,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'node:test';
 
-import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=5a28384d';
+import { SWATCH_NEAR, chipBands, colourDistance, colourwaySwatches, expandCatalog, slotColour, swatchBackground } from '../public/js/avatar-looks.js?v=211a3e0f';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const catalog = expandCatalog(JSON.parse(readFileSync(join(root, 'public/assets/avatar/catalog.json'), 'utf8')));

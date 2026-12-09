@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HIRES_SPRITES, SPLIT_SPRITES, hiresSpriteUrl, installHiresSprites, upgradeSource } from '../public/js/sprite-hires.js?v=9b63d6bf';
+import { HIRES_SPRITES, SPLIT_SPRITES, hiresSpriteUrl, installHiresSprites, upgradeSource } from '../public/js/sprite-hires.js?v=e73fdc81';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -74,6 +74,8 @@ describe('3x vector sprite sheets', () => {
   it('every listed sheet matched its OGA frames after the 3:1 downscale', () => {
     for (const [path, r] of Object.entries(results)) {
       if (r.status !== 'ok') continue;
+      // Ours (the sit, lie and nap sheets, js/avatar-poses.js): no Glitch sheet to match.
+      if (r.reference === false) continue;
       // A clip only an authoring file keeps (tools/vector-sprites/fla-labels.mjs, G605) has no OGA cells:
       // its placement was scored on a reference label the OGA sheets do have (fla-labels-results.json).
       if (r.source === 'fla') {

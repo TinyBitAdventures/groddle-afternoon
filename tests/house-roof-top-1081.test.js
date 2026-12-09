@@ -31,7 +31,7 @@ const pixi = new Proxy({ Container: Display, Graphics: Display, Sprite: Display,
 globalThis.PIXI = pixi;
 globalThis.Image ??= class { set src(_) {} };
 
-const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=19fc7794');
+const { HOUSE_ROOF_CAMERA_REACH, houseBarriers, housePlatforms, houseRoofCameraReach, houseRoofWalkTop, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=247a5b5d');
 const { INTERIOR, createHomeDecorState } = await import('../public/js/home-decor.js?v=02ecfe25');
 const { roomPieces, pieceUrl, HOUSE_ROOF_INSET, LAYERS } = await import('../public/js/home-wallpaper.js?v=32e7b62b');
 const { ROOF_TOP, ROOF_TOP_STYLES, isRoofTopPiece, roofTopRows, roofTopStyle, roofTopUrl } = await import('../public/js/house-roof-top.js?v=f4dee98d');
@@ -40,7 +40,7 @@ const { HOUSE_STYLE_IDS } = await import('../public/js/home-house.js?v=6f711252'
 const { LOT_HOUSE_CHASSIS, QUARTER_HOUSES } = await import('../public/js/lot-houses.js?v=4554588b');
 const { houseHatchX, interiorRoofExit } = await import('../public/js/roof-hatch.js?v=758d7389');
 const { roofJumpStep } = await import('../public/js/rooftop.js?v=b0bc8663');
-const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=18c2550e');
+const { NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await import('../public/js/avatar-step.js?v=c5731e93');
 const { barriersScreen } = await import('../public/js/street-model.js?v=b305b14d');
 
 const root = join(import.meta.dirname, '..');

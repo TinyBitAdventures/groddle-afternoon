@@ -128,7 +128,7 @@ import {
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=01046a61';
 import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=5ed103d4';
 import * as kit from '../quest-rooms/kit.js?v=dd234bca';
-import { locationEventsApi } from './location-events-feature.js?v=e11da100';
+import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
 import {
   acceptOffer,
   ensureQuestOfferState,
@@ -139,10 +139,10 @@ import {
   questMoveNote,
   releaseFailedQuest,
   turnInQuest,
-} from '../quest-offers.js?v=cb5608e4';
-import { holdChainOffer } from '../chain-offers.js?v=761d40c1';
-import { parseQuestConversation } from '../quests.js?v=56ede532';
-import { getQuestCatalog } from '../content-catalogs.js?v=ae71135a';
+} from '../quest-offers.js?v=7f2d4062';
+import { holdChainOffer } from '../chain-offers.js?v=6d930c0a';
+import { parseQuestConversation } from '../quests.js?v=28ea3a78';
+import { getQuestCatalog } from '../content-catalogs.js?v=27c8c590';
 import { addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { runStreetTransition } from '../screen-fx.js?v=25d6c68a';
 import { tripSound } from '../street-trip.js?v=4ec34cee';
@@ -152,9 +152,9 @@ import { applyFamiliarLook, familiarLook } from '../familiar.js?v=5ef4240b';
 import { placeDialogueBySpeaker } from '../speaker-card.js?v=1a7abb4a';
 import { collectQuoin, QUOIN_SHEET, QUOIN_TYPES } from '../quoins.js?v=d7c4e3ec';
 import { sourceFromUrl } from '../textures.js?v=ea404052';
-import { FIRST_SKILLS } from '../newxp.js?v=28a822e8';
+import { FIRST_SKILLS } from '../newxp.js?v=5e779231';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS } from '../puzzle-triggers.js?v=cbd88d94';
-import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=18c2550e';
+import { REMAKE_ROOM_PHYSICS } from '../avatar-step.js?v=c5731e93';
 import { playRoomAutoplay } from '../autoplay-log.js?v=55bb4823';
 
 let quoinFrames = null;
@@ -217,7 +217,7 @@ const ROOM_MODULES = {
   top_of_tree: () => import('../quest-rooms/top-of-tree.js?v=a9458e4e'),
   color_unblocking: () => import('../quest-rooms/color-unblocking.js?v=901f1038'),
   vision_quest: () => import('../quest-rooms/vision-quest.js?v=817430ed'),
-  kids_room: () => import('../quest-rooms/kids-room.js?v=7c878248'),
+  kids_room: () => import('../quest-rooms/kids-room.js?v=0f5c6958'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=d512c394'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=b9af2545'),
   juju_camp: () => import('../quest-rooms/juju-camp.js?v=0bcd6014'),
@@ -226,13 +226,13 @@ const ROOM_MODULES = {
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=0dc4340c'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=d6d92543'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=f83748bf'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=7be37a0d'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=a3f8ddde'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=ba2ba52d'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=501cd9ba'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=c4731ea1'),
-  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=b7a2c668'),
+  gwendolyn: () => import('../quest-rooms/gwendolyn.js?v=42cc0f63'),
   mental_block: () => import('../quest-rooms/mental-block.js?v=54ddc317'),
-  penalty: () => import('../quest-rooms/penalty.js?v=6204a5ed'),
+  penalty: () => import('../quest-rooms/penalty.js?v=87c7c0d0'),
   esquibeth: () => import('../quest-rooms/esquibeth.js?v=f373b908'),
   ez_cookin: () => import('../quest-rooms/ez-cookin.js?v=7a320923'),
   soil_appreciation: () => import('../quest-rooms/soil-appreciation.js?v=a91799be'),
