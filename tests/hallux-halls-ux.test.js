@@ -209,7 +209,7 @@ describe('an invitation waits for an answer', async () => {
 });
 
 describe('hall windows hold the New Quest card, and the lot\'s sign says the open house\'s time', async () => {
-  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=ff3b4e6d');
+  const { groupHallSocialFeature: F } = await import('../public/js/features/group-hall-social-feature.js?v=d987f5e5');
   const { HALL_TEXT } = await import('../public/js/street-jobs-mp.js?v=99f3a468');
   it('holds while a hall window shows', () => {
     const shown = { getClientRects: () => [1] };

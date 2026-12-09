@@ -260,6 +260,8 @@ const CSS = `
   background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 700 var(--fs-sm) var(--font-ui); max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
 html.touch-phone .hall-bar { top: calc(var(--safe-t, 0px) + 88px); padding: var(--sp-1) var(--sp-3); gap: var(--sp-2); }
 .hall-bar[hidden] { display: none; }
+/* The hall bar steps aside while a window is open (the cabinet, Decorate, People): it sat half over their tops (1660x891) or half under (1440x727). */
+body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: hidden; }
 .hall-bar b { font-weight: 800; }
 .hall-bar .hall-open { color: var(--status-good); }
 .hall-bar button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-3); font: inherit; cursor: pointer; }
