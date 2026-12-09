@@ -77,7 +77,7 @@ import { hellFeature } from './hell-feature.js?v=bb37b5bb';
 import { locationEventsApi } from './location-events-feature.js?v=e11da100';
 import { towerApi } from './home-tower-feature.js?v=5a1b52da';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
-import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=68616040';
+import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=de246b62';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';
 import { minnUrls } from '../minn-account.js?v=44668dfa';
 import { readVisitScene } from '../neighbours-mp.js?v=58d8c119';
@@ -147,6 +147,8 @@ export function slashContext(engine) {
     onTowerFloor: home.inHome === true && home.room === 'interior' && towerApi.currentFloor?.() != null,
     // #865: /apartment's (features/quarter-feature.js apartmentShortcut: the apartment you hold).
     apartment: engine.query?.('apartmentShortcut', engine) != null,
+    // /treehouse's (features/treehouse-feature.js treehouseShortcut: the treehouse you hold).
+    treehouse: engine.query?.('treehouseShortcut', engine) != null,
     dead: hellFeature.isDead?.() === true,
     busy: engine.acting?.() === true,
     instance: engine.transientInstance?.() === true,
@@ -512,6 +514,10 @@ export function runSlashCommand(engine, text, { typed = true } = {}) {
   } else if (plan.apartment) {
     // #865: the apartment shortcut's own trip (its checks, its words).
     const went = engine.query?.('apartmentShortcutGo', engine);
+    last = `${plan.command}:${went === true ? 'travelling' : went === false ? 'refused' : 'none'}`;
+  } else if (plan.treehouse) {
+    // The treehouse shortcut's own trip (treehouse-feature treehouseShortcutGo: its checks, its words).
+    const went = engine.query?.('treehouseShortcutGo', engine);
     last = `${plan.command}:${went === true ? 'travelling' : went === false ? 'refused' : 'none'}`;
   } else if (plan.hall) {
     // Lane hallsocial1203: to your group's hall (its checks, its picker, its words).

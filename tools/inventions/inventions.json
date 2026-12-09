@@ -7357,6 +7357,26 @@
    ]
   },
   {
+   "id": "home-places-and-treehouse-command",
+   "title": "/treehouse goes to your treehouse's door, and /home, /house and /tower from the treehouse go home first",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "REMAKE_COMMANDS, SLASH_TEXT, slashPlan"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "treehouseShortcut, treehouseShortcutGo"
+    }
+   ],
+   "why": "Glitch had no treehouse to live in and its chat had no /treehouse (main.js doChatCommand: /home, /house, /tower, /leave). Ours, as /apartment (home-places-and-apartment-command): /treehouse runs the Home window's treehouse shortcut, to your treehouse's door on its block under Teleport home's rules; with no treehouse it says so; inside it, nothing. The treehouse is a place of its own, so /home, /house and /tower from it take the trip home first (#1108).",
+   "ruling": "Austin 2026-12-09 (#1108): \"/home should go to the person's primary home. Maybe add a new /treehouse?\"",
+   "noCompare": "A chat command; Glitch had no treehouse to go to.",
+   "rows": []
+  },
+  {
    "id": "home-places-picker",
    "title": "With a house and an apartment, X then H opens the Home window's places picker from anywhere, quick by keys (the first place focused, Enter, 1 or 2, the arrows)",
    "kind": "UI",

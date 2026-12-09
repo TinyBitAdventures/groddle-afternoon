@@ -63,6 +63,8 @@ export const SLASH_TEXT = Object.freeze({
   noTower: "You don't have a tower!",
   /** #865, ours (home-places-and-apartment-command; noTower's words for /apartment). */
   noApartment: "You don't have an apartment!",
+  /** #1108 follow-up, ours (home-places-and-treehouse-command; noApartment's words for /treehouse). */
+  noTreehouse: "You don't have a treehouse!",
   /** inc_houses.js:903, :923 (the player is in a skill quest instance). */
   finishQuest: "Just finish the quest first! It's easy!",
   /**
@@ -137,6 +139,13 @@ export const REMAKE_COMMANDS = Object.freeze({
    */
   '/apartment': "To your apartment's door, if you have one.",
   /**
+   * #1108 follow-up (Austin 2026-12-09: "/home should go to the person's primary home. Maybe add a new
+   * /treehouse?"): to your treehouse's door on its block, the Home window's and the Map's treehouse shortcut
+   * (features/treehouse-feature.js treehouseShortcutGo, under Teleport home's rules; inventions
+   * home-places-and-treehouse-command). Glitch had no treehouse to go to.
+   */
+  '/treehouse': "To your treehouse's door, if you have one.",
+  /**
    * Lane hallsocial1203 (Austin 2026-12-02, inventions group-hall-social): to your group's hall, with
    * a picker when you are in several groups with halls; the halls open to everyone are listed too
    * (features/group-hall-social-feature.js hallGo, Teleport home's rules). Glitch planned a group
@@ -169,6 +178,7 @@ export const COMMAND_HELP = Object.freeze([
   Object.freeze(['/house', 'Go inside your house']),
   Object.freeze(['/tower', 'Go to your tower, once it is built']),
   Object.freeze(['/apartment', "Go to your apartment's door, if you have one"]),
+  Object.freeze(['/treehouse', "Go to your treehouse's door, if you have one"]),
   Object.freeze(['/leave', 'Leave your home and go back to where you were in Ur']),
   Object.freeze(['/stuck', 'Go back to where you arrived on this street (once every 5 minutes)']),
   Object.freeze(['/who', 'See who is here with you']),
@@ -287,7 +297,7 @@ function travelBlock(ctx) {
 
 /**
  * What one slash line does. `ctx` is the remake's state:
- *   { who: string[], home: { owned, inHome, room, place }, onTowerFloor, towerBuilt, apartment,
+ *   { who: string[], home: { owned, inHome, room, place }, onTowerFloor, towerBuilt, apartment, treehouse,
  *     dead, busy, instance, butlerOwned }
  * #827: ctx.homeTrip, Teleport home's refusal ({ reason, msg } or null); ctx.quest, a quest's place
  * here; ctx.homeVisit, another player's home.
@@ -300,6 +310,7 @@ function travelBlock(ctx) {
  *                                    'house-from-tower' | 'tower'
  *   { command, butler: true }        the Butler IMs you
  *   { command, apartment: true }     #865: to your apartment's door (the apartment shortcut)
+ *   { command, treehouse: true }     to your treehouse's door (the treehouse shortcut)
  *   { command, hall: true }          lane hallsocial1203: to your group's hall (features/group-hall-social-feature.js hallGo)
  *   { command, stuck: 'arrival' | 'home-door' | 'tower-door' | 'quest-room' }  /stuck's move
  * ctx.questRoom: the quest room you are in ({ title, solved }), else null.
@@ -350,6 +361,14 @@ export function slashPlan(text, ctx = {}) {
       const block = travelBlock(ctx);
       if (block) return { command, say: block };
       return { command, apartment: true };
+    }
+    case '/treehouse': {
+      // ctx.treehouse, the treehouse you hold (treehouse-feature treehouseShortcut), else none.
+      if (!ctx.treehouse) return { command, say: SLASH_TEXT.noTreehouse };
+      if (home.place === 'treehouse') return { command, silent: true };
+      const block = travelBlock(ctx);
+      if (block) return { command, say: block };
+      return { command, treehouse: true };
     }
     case '/hall': {
       // Held back with the hall work (js/group-hall-lot.js HALL_FEATURES): unknown, as on live v0.90.0.
