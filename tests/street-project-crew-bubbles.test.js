@@ -164,7 +164,7 @@ describe('street project work: the other workers\' tool bubbles (gap 2)', () => 
     let sprites = crewSprites();
     assert.equal(sprites.length, 1, 'one bubble');
     assert.equal(sprites[0].x, 300);
-    assert.equal(sprites[0].y, 820 - 186, 'over the name plate');
+    assert.equal(sprites[0].y, 820 - 172, 'its point just over the name plate (job-work-fx JOB_WORK_REMOTE_BUBBLE_DY, #1119)');
     ada.x = 340;
     streetJobsFeature.onTick(16, Date.now(), engine);
     assert.equal(crewSprites()[0].x, 340, 'it follows the avatar');
