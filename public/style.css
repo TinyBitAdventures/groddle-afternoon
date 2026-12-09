@@ -8154,12 +8154,18 @@ header.top-bar + .sub { display: none; }
   font-size: var(--fs-lg);
   text-shadow: 0 1px 0 color-mix(in srgb, var(--c-white) 30%, transparent);
 }
+/* #1113: a square centred on the glow's point (50% 45%), the burst at its middle, so it turns about that
+   point; 180vmax across, so its inscribed circle reaches every corner of any screen at any turn. */
 .award-rays {
   position: absolute;
-  inset: -20%;
+  left: 50%;
+  top: 45%;
+  width: 180vmax;
+  height: 180vmax;
+  margin: -90vmax 0 0 -90vmax;
   background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--c-yellow-98) 35%, transparent), transparent 42%),
-    repeating-conic-gradient(from 0deg at 50% 45%,
+    radial-gradient(circle 36vmax at 50% 50%, color-mix(in srgb, var(--c-yellow-98) 35%, transparent), transparent),
+    repeating-conic-gradient(from 0deg at 50% 50%,
       color-mix(in srgb, var(--c-cream-99b) 14%, transparent) 0deg 8deg,
       transparent 8deg 16deg);
   animation: awardSpin 18s linear infinite;
@@ -8475,10 +8481,16 @@ header.top-bar + .sub { display: none; }
   from { transform: scale(0.4); opacity: 0; }
   to { transform: scale(1); opacity: 1; }
 }
+/* #1113: pinned to the sun's point (NewDayView.as 199-205): a square centred where the sun is (50% 38%),
+   the burst at its middle, so it turns about the sun; 180vmax across, so the corners are never bare. */
 .new-day-rays {
   position: absolute;
-  inset: -30%;
-  background: repeating-conic-gradient(from 0deg at 50% 42%,
+  left: 50%;
+  top: 38%;
+  width: 180vmax;
+  height: 180vmax;
+  margin: -90vmax 0 0 -90vmax;
+  background: repeating-conic-gradient(from 0deg at 50% 50%,
     color-mix(in srgb, var(--c-yellow-98) 18%, transparent) 0deg 10deg,
     transparent 10deg 20deg);
   animation: awardSpin 28s linear infinite;
@@ -12885,6 +12897,14 @@ html.stage-pinned[data-ui="modern"] header.top-bar { left: calc(var(--sp-5) + va
   mask: radial-gradient(circle, var(--c-black) 35%, transparent 70%);
   animation: awardSpin 14s linear infinite;
   pointer-events: none;
+}
+/* #1113: rays stand still under reduced motion (the New Day, the Award screen, Hog Haul's result, the moment
+   badge); after every awardSpin rule, so it wins. */
+@media (prefers-reduced-motion: reduce) {
+  .award-rays,
+  .new-day-rays,
+  .hog-haul-result-rays,
+  [data-ui="modern"] .award-screen .award-badge::before { animation: none; }
 }
 [data-ui="modern"] .award-screen .award-badge img,
 [data-ui="modern"] .award-screen[data-paged="true"] .award-badge img {

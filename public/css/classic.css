@@ -477,6 +477,10 @@
   background: url("../assets/classic/player_face_rays.webp?v=5630c2d6") 0 0 / calc(981 * var(--cu)) calc(1090 * var(--cu)) no-repeat;
   animation: classic-rays-x 0.375s steps(9) infinite, classic-rays-y 3.75s steps(10) infinite;
 }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-ui="classic"] .top-bar .meta-pill.mood[data-classic-mood="sun"]::before,
+  :root[data-ui="classic"] .top-bar .meta-pill.mood[data-classic-mood="glow"]::before { animation: none; }
+}
 @keyframes classic-rays-x { to { background-position-x: calc(-981 * var(--cu)); } }
 @keyframes classic-rays-y { to { background-position-y: calc(-1090 * var(--cu)); } }
 /* Under 20%: rain over the face (avatar_rain.swf, 10 frames). */
