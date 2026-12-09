@@ -28,8 +28,8 @@
   "shot": "30-phase-two-waiting"
  },
  "party": {
-  "from": "walk2",
-  "shot": "33-finished-a"
+  "from": "own",
+  "shot": "party"
  },
  "built": {
   "from": "art",
@@ -80,8 +80,8 @@
   "shot": "61-visitor-open-house-card"
  },
  "shop": {
-  "from": "walk2",
-  "shot": "69b-visitor-buy-menu"
+  "from": "own",
+  "shot": "shop"
  },
  "crest": {
   "from": "own",

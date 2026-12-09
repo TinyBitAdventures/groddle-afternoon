@@ -3481,9 +3481,9 @@
    ]
   },
   "party": {
-   "alt": "The moment a hall is finished: the party on the lot and the members' card to go in.",
-   "from": "walk2",
-   "shot": "33-finished-a",
+   "alt": "The moment a hall is finished: confetti over the new hall with two members and a visitor in front, and a note to everyone on the street whose hall it is.",
+   "from": "own",
+   "shot": "party",
    "files": [
     {
      "url": "/group-halls/img/party-640.webp",
@@ -3702,9 +3702,9 @@
    ]
   },
   "shop": {
-   "alt": "The members' shop boxes by the hall, stocked for visitors to buy.",
-   "from": "walk2",
-   "shot": "69b-visitor-buy-menu",
+   "alt": "The members' shop boxes by the hall, stocked with planks, earth, dullite and hard bubbles, and a visitor's Buy menu on the planks.",
+   "from": "own",
+   "shot": "shop",
    "files": [
     {
      "url": "/group-halls/img/shop-640.webp",

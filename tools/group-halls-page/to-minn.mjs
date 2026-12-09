@@ -91,7 +91,7 @@ const bandBody = {
   ],
   built: () => [
     p('', 'When the last thing goes in, the hall stands on the lot with the group’s name on its sign, there is a small party, and every member gets a card to go straight in. Forest halls and Meadow halls each have their own buildings.'),
-    fig('party', 'The hall is finished: the party and the members’ card.'),
+    fig('party', 'The hall is finished: a party over the lot.'),
     fig('built', 'A finished Forest hall, the group’s name on the sign beside it.'),
     origins('built'),
   ],

@@ -12,13 +12,16 @@
  * - walk:<name>   the first walkthrough (<from>/walk/shots/<name>.png), used only where that step
  *                 already looked right;
  * - art:<path>    the hall art lanes' review shots of the solo hall demo (<from>/<path>.png);
- * - own:<name>    this page's own captures of the solo hall demo (<own>/<name>.png).
+ * - own:<name>    this page's own captures (<own>/<name>.png): the solo hall demo's, and the party and
+ *                 shop from a third walk on the hire-free integ1209 build, with plainly named test players
+ *                 and no cards over the scene.
  *
  *   node tools/group-halls-page/pictures.mjs --from=<halls scratch folder> [--own=<folder>] [--only=slot,slot]
  *   node tools/group-halls-page/pictures.mjs --art   (the page copies of the game's stage and building art)
  *   then node tools/group-halls-page/build-data.mjs
  *
- * Players in the walkthroughs are test players (Zz ...), the demo's group is the Zebra Club.
+ * Players in the walkthroughs are test players (Zz ...; the third walk's are Fern Willow, Bram Ashby and
+ * Cato Reed in the Mossy Hollow Club), the demo's group is the Zebra Club.
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -40,7 +43,7 @@ export const SLOTS = [
   { slot: 'work', alt: 'The first phase\'s window: who claimed it and the time left, items to give, and tool work that needs a skill.', sources: [{ walk2: '23-work-rows-open' }, { walk: '23-work-rows-open' }] },
   { slot: 'phase1-done', alt: 'The first phase is done: Build a Group-owned Location, phase 1 of 2, with each helper\'s share of the work.', sources: [{ walk2: '28-phase-one-done-b' }, { walk: '28-phase-one-done-b' }] },
   { slot: 'phase2', alt: 'The second phase\'s window: cooked dishes to give and kitchen-tool work.', sources: [{ walk2: '30-phase-two-waiting' }, { walk: '30-phase-two-waiting' }] },
-  { slot: 'party', alt: 'The moment a hall is finished: the party on the lot and the members\' card to go in.', sources: [{ walk2: '33-finished-a' }, { walk2: '32-finished-b' }] },
+  { slot: 'party', alt: 'The moment a hall is finished: confetti over the new hall with two members and a visitor in front, and a note to everyone on the street whose hall it is.', sources: [{ own: 'party' }] },
   { slot: 'built', alt: 'A finished Forest group hall on its lot: a log and stone shack with the Zebra Club on the sign beside it.', sources: [{ art: 'art1314/lot-forest-shack-built' }] },
   { slot: 'hall-street', alt: 'A Forest hall street: the Community Machine Room hut with its ladder, and the Bookcase.', sources: [{ art: 'art1314/forest-doonway-level0' }] },
   { slot: 'charter', alt: 'The charter wall: the group\'s founder, the day the hall was built, its upgrades and every member with a title.', sources: [{ walk2: '42-charter-window' }, { walk: '42-charter-window' }] },
@@ -53,7 +56,7 @@ export const SLOTS = [
   { slot: 'garden', alt: 'The Community Garden on a hall street: a crop bed the members tend together.', sources: [{ walk2: '54-hall-garden' }, { own: 'garden' }] },
   { slot: 'rocks', alt: 'The Mining Area on a hall street: four rocks for the members to mine.', sources: [{ walk2: '55-hall-rocks' }, { own: 'rocks' }] },
   { slot: 'open-house', alt: 'An open house card on another player\'s screen: the hall is open, come visit, with Not now and Go there.', sources: [{ walk2: '61-visitor-open-house-card' }, { walk: '61-visitor-open-house-card' }] },
-  { slot: 'shop', alt: 'The members\' shop boxes by the hall, stocked for visitors to buy.', sources: [{ walk2: '64-shop-boxes' }, { walk2: '68-visitor-shop-box' }, { walk2: '69b-visitor-buy-menu' }] },
+  { slot: 'shop', alt: 'The members\' shop boxes by the hall, stocked with planks, earth, dullite and hard bubbles, and a visitor\'s Buy menu on the planks.', sources: [{ own: 'shop' }] },
   { slot: 'crest', alt: 'The crest picker: a shield, a scallop or a pennant, twelve symbols and the crest\'s colours.', sources: [{ own: 'crest' }, { art: 'art1314/room-crest-picker' }] },
   { slot: 'id-card', alt: 'A member\'s group ID card with the group\'s crest.', sources: [{ walk2: '74-desk-id-card', crop: [412, 138, 452, 300] }, { own: 'id-card' }, { art: 'art1314/room-id-card' }] },
   { slot: 'shrine', alt: 'The group\'s shrine on its hall street, on a stone dais under an arch with the crest in its medallion.', sources: [{ own: 'shrine' }, { art: 'art1314/shrine-dais-crest' }] },
