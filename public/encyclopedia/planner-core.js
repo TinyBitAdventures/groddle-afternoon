@@ -6,7 +6,7 @@
  *
  * The data is encyclopedia/items/planner.json, written by tools/catalog/planner.mjs from the game's
  * own tables (recipes.json, STORE_CATALOG, the harvests the item pages list, the streets):
- *   items[id]    { n, pl, ic: [src, w, h], h, s: [[vendor, price]], f: [ways to get it], r: [recipe keys], mk, st }
+ *   items[id]    { n, pl, ic: [src, w, h, [[sharper src, w], ...]?], h, s: [[vendor, price]], f: [ways to get it], r: [recipe keys], mk, st }
  *   recipes[key] { n, t: tool, i: [[id, qty]], o: [[id, qty]], s: [skills], e: energy a make, ms, b: ms a batch, lim }
  *   vendors[key] { n, h, c: streets, near: [[street, region, href]] }
  *   skills[id]   { n, h }
@@ -180,7 +180,11 @@ export function planHtml(data, res, { base = '', toggles = false } = {}) {
     const ic = it(id).ic;
     if (!ic) return `<span class="pl-ic cat-ph" aria-hidden="true"></span>`;
     const k = Math.min(1, size / Math.max(ic[1], ic[2]));
-    return `<img class="pl-ic" src="${esc(base + ic[0])}" alt="" width="${Math.round(ic[1] * k)}" height="${Math.round(ic[2] * k)}" loading="lazy" decoding="async" />`;
+    const w = Math.round(ic[1] * k);
+    // Its sharper files (planner.json ic[3]: the @3x and page art) in a width-described srcset, as the
+    // Encyclopedia's other icons (tools/page-art srcsetAttrs), so a 2x screen draws it sharp.
+    const set = ic[3]?.length ? ` srcset="${[[ic[0], ic[1]], ...ic[3]].map(([src, sw]) => `${esc(base + src)} ${sw}w`).join(', ')}" sizes="${w}px"` : '';
+    return `<img class="pl-ic" src="${esc(base + ic[0])}"${set} alt="" width="${w}" height="${Math.round(ic[2] * k)}" loading="lazy" decoding="async" />`;
   };
   const link = (id, text) => (it(id).h ? `<a href="${esc(base + it(id).h)}">${text}</a>` : text);
   const qty = (id, n) => `<span class="pl-n">${fmt(n)}</span> ${link(id, esc(name(id, n)))}`;

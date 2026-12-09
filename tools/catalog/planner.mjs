@@ -14,6 +14,7 @@
 import { MAKING_TOOL_SKILLS } from '../../public/js/making.js?v=23152d32';
 import { convWords } from '../encyclopedia/made-from.mjs';
 import { pathOf, plainText } from '../encyclopedia/parts.mjs';
+import { sources } from '../page-art/index.mjs';
 
 /** How many other ways to get an item the planner carries (the item page has them all). */
 const WAYS = 2;
@@ -25,6 +26,15 @@ const transmog = (r) => MAKING_TOOL_SKILLS[r.tool]?.makingType === 'transmogrifi
  * { items, recipes, vendors, skills } for planner-core.js.
  * entries: buildCatalog's item entries; pageOf(id): the page an item's link opens (null for none).
  */
+/**
+ * An item's icon for the planner: [1x src, w, h], then its sharper files ([[src, w], ...]: the @3x and the
+ * page art, tools/page-art) when it has any, for planner-core.js's srcset (tests/page-art-sharp.test.js).
+ */
+function iconRow(icon) {
+  const sharper = sources(icon).filter((s) => s.src !== icon.src).map((s) => [s.src, s.w]);
+  return sharper.length ? [icon.src, icon.w, icon.h, sharper] : [icon.src, icon.w, icon.h];
+}
+
 export function plannerData({ recipes, entries, names, pageOf, remake, costs, ency }) {
   const ways = new Map(entries.map((e) => [e.it.id, e.ways]));
   const used = new Set();
@@ -67,7 +77,7 @@ export function plannerData({ recipes, entries, names, pageOf, remake, costs, en
     const page = pageOf(id);
     items[id] = {
       n: nameOf(id), pl: names.get(id)?.plural || nameOf(id),
-      ...(icon ? { ic: [icon.src, icon.w, icon.h] } : {}),
+      ...(icon ? { ic: iconRow(icon) } : {}),
       ...(page ? { h: pathOf(`item:${page}`) } : {}),
       ...(sold.length ? { s: sold } : {}),
       // A party's leftovers only when there is no other way.
