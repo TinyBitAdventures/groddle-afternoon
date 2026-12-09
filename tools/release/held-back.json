@@ -1,4 +1,13 @@
 {
   "about": "Work landed on main but held back from players behind a switch, with the commits that release notes, What's new and the restoration history leave out until it is released (tools/release/notes.mjs heldBack). Remove a feature's row in the release that turns its switch on.",
-  "features": []
+  "features": [
+    {
+      "id": "hall-grand-opening-surprise",
+      "switch": "none: live from v0.101.0 (js/group-hall-social.js HALL_MOMENT_LIVE), kept out of every note as a surprise",
+      "ruling": "Austin 2026-12-09 (via the v0.101.0 coordinator): the grand opening is a surprise, never in release notes, What's new, the GitHub release, the changelog or the restoration history. Keep this row after the release.",
+      "subjects": [
+        "📦 NEW: Group Halls built before the finish moment get a grand opening"
+      ]
+    }
+  ]
 }

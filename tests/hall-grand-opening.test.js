@@ -195,3 +195,15 @@ describe('on the lot street (multiplayer): the grand opening once per member per
     assert.equal(cards().length, 0);
   });
 });
+
+describe('the grand opening is a surprise (Austin 2026-12-09)', () => {
+  it('no release notes, What\'s new or restoration history name it: tools/release/held-back.json keeps its subject out', async () => {
+    const { forNotes, heldBack } = await import('../tools/release/notes.mjs');
+    const subject = '📦 NEW: Group Halls built before the finish moment get a grand opening';
+    assert.equal(heldBack(subject), true);
+    assert.equal(forNotes({ subject }), false);
+    for (const f of ['public/play/whats-new-all.json', 'public/restoration/data.json']) {
+      assert.doesNotMatch(readFileSync(join(import.meta.dirname, '..', f), 'utf8'), /grand opening/i, f);
+    }
+  });
+});
