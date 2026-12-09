@@ -30,7 +30,7 @@ import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { possessive, readVisitScene } from '../neighbours-mp.js?v=58d8c119';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=aa8bd992';
+import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=f00cf9ba';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
 import { homesFeature } from './homes-feature.js?v=247a5b5d';
 
@@ -431,6 +431,14 @@ export const seatsFeature = {
     visit = { owner: Number(info.owner), name: String(info.name || ''), room: String(info.room || ''), floor: Number(info.floor || 0), roomX: Number(info.spots?.roomX) || 0, pieces: info.spots?.pieces || [] };
     drawnKey = '';
     return null;
+  },
+
+  /**
+   * game.js glowHeld (Austin 2026-12-09): while you sit, lie or nap, no seat glows (in reach or
+   * under the pointer), the one you are on nor any other; standing, they glow as before.
+   */
+  glowHeld(target, engine) {
+    return target?.classId === CLASS_SEAT && Boolean(engine?.playerSeat?.());
   },
 
   verbsFor(target, engine) {

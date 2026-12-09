@@ -221,6 +221,11 @@ describe('getting up (game.js)', () => {
     assert.match(game, /if \(seat\.active\) standFromSeat\('walk'\);/);
     assert.match(game, /if \(!keepWindows\) standFromSeat\('travel'\);/);
   });
+  it('asks the features before a glow, in reach and under the pointer, only while seated', () => {
+    assert.match(game, /inReach: inGlowReach\(hoverTarget\) \}\) && !glowHeld\(target\);/);
+    assert.match(game, /\.filter\(\(t\) => rimParts\(t\)\.length > 0 && !glowHeld\(t\)\);/);
+    assert.match(game, /function glowHeld\(target\) \{\s*return seat\.active && features\.held\('glowHeld', target, engine\);/);
+  });
   it('physics waits while seated, and the pose sheets load like the idles', () => {
     assert.match(game, /\} else if \(seat\.active\) \{\s*holdSeated\(dt\);/);
     assert.match(game, /!DEMAND_SHEETS\.includes\(name\)/);
@@ -307,6 +312,22 @@ describe('the seats feature (features/seats-feature.js)', async () => {
     pieces[0].item.x += 40;
     seatsFeature.onTick(16, Date.now(), engine);
     assert.deepEqual(stood, ['moved']);
+    seatsFeature.onStreetClear(engine);
+  });
+
+  it('holds back every seat\'s glow while you sit, lie or nap, and gives it back when you get up (Austin 2026-12-09)', () => {
+    const { engine } = fakeEngine();
+    seatsFeature.homeStorageVisit({ owner: 7, name: 'Host', room: 'interior', floor: 0, spots: { roomX: 0, pieces: [{ item: bed }, { item: sofa }] } }, engine);
+    seatsFeature.onTick(16, Date.now(), engine);
+    const [bedTarget, sofaTarget] = engine.registered;
+    const other = { classId: 'npc_piggy' };
+    assert.equal(seatsFeature.glowHeld(bedTarget, engine), false, 'standing: seats glow');
+    seatsFeature.runVerb(bedTarget, 'seat_lie', engine);
+    assert.equal(seatsFeature.glowHeld(bedTarget, engine), true, 'not the piece you are on');
+    assert.equal(seatsFeature.glowHeld(sofaTarget, engine), true, 'nor a seat nearby');
+    assert.equal(seatsFeature.glowHeld(other, engine), false, 'anything else glows as ever');
+    engine.standPlayer('walk');
+    assert.equal(seatsFeature.glowHeld(sofaTarget, engine), false, 'up again: the glow is back');
     seatsFeature.onStreetClear(engine);
   });
 

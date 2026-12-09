@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=46507066';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=5e078e00';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ba0a1b66';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -10108,7 +10108,8 @@ function inGlowReach(target) {
 function syncHoverRims() {
   const target = hoverTarget;
   if (!target?.sprite || target.sprite.destroyed) return;
-  const want = hoverRimShown({ pointer: hoverByPointer, phone: TOUCH_PHONE, inReach: inGlowReach(hoverTarget) });
+  // Ours (features/seats-feature.js glowHeld): no seat glows while you sit, lie or nap.
+  const want = hoverRimShown({ pointer: hoverByPointer, phone: TOUCH_PHONE, inReach: inGlowReach(hoverTarget) }) && !glowHeld(target);
   const has = Boolean(target._hoverRimOn);
   if (want && (!has || rimsStale(target._hoverGlow, target))) {
     dropRims(target._hoverGlow);
@@ -10235,7 +10236,11 @@ function reachGlowWanted() {
   }
   // Art to trace (#712: a Container's art Sprites too): a garden's bare cells and a bare hit box have none.
   return reachGlowTargets(near, { hover: hoverTarget, climbing: climb.active })
-    .filter((t) => rimParts(t).length > 0);
+    .filter((t) => rimParts(t).length > 0 && !glowHeld(t));
+}
+/** A feature holds this thing's glow back for now (seats-feature: seats while you are seated). */
+function glowHeld(target) {
+  return seat.active && features.held('glowHeld', target, engine);
 }
 function updateReachGlow(now = performance.now()) {
   if (now - reachGlowAt > 150) {
