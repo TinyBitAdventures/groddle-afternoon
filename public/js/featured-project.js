@@ -16,7 +16,7 @@
  * (js/ui/featured-project.js).
  */
 
-import { projectReachable } from './open-roads.js?v=d2548a37';
+import { projectReachable } from './open-roads.js?v=afadbe3d';
 
 export const FEATURED_TEXT = Object.freeze({
   tag: 'Featured',

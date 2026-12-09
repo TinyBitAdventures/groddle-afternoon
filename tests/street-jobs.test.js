@@ -39,8 +39,8 @@ import {
   plainText,
   TROPHY_PIECES,
   planStreetTrophies,
-} from '../public/js/street-jobs.js?v=64a90119';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=dc4aa430';
+} from '../public/js/street-jobs.js?v=e17ec23f';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=09000560';
 import { createAchievementState, applyAchievementProgress } from '../public/js/achievements.js?v=f00bd459';
 import { applyRewards } from '../public/js/quests.js?v=28ea3a78';
 import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/content-catalogs.js?v=27c8c590';

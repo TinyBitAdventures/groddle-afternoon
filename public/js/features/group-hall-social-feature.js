@@ -83,7 +83,7 @@ import {
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=a7a4ad55';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=99c1165e';
-import { hallRoomScene } from './homes-feature.js?v=75dfc6db';
+import { hallRoomScene } from './homes-feature.js?v=9a1169e4';
 import { enterHall } from './group-hall-street-feature.js?v=ef688fae';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
@@ -271,6 +271,8 @@ const CSS = `
   background: var(--surface-card); color: var(--text); box-shadow: var(--shadow-2); font: 700 var(--fs-sm) var(--font-ui); max-width: calc(100vw - 24px); flex-wrap: wrap; justify-content: center; }
 html.touch-phone .hall-bar { top: calc(var(--safe-t, 0px) + 88px); padding: var(--sp-1) var(--sp-3); gap: var(--sp-2); }
 .hall-bar[hidden] { display: none; }
+/* The hall bar steps aside while a window is open (the cabinet, Decorate, People): it sat half over their tops (1660x891) or half under (1440x727). */
+body:has(.hst-win, .hall-deco, .sw-shade:not([hidden])) .hall-bar { visibility: hidden; }
 .hall-bar b { font-weight: 800; }
 .hall-bar .hall-open { color: var(--status-good); }
 .hall-bar button { border: 1px solid var(--border); background: var(--surface-parchment); color: var(--text); border-radius: var(--radius-md); padding: var(--sp-1) var(--sp-3); font: inherit; cursor: pointer; }
@@ -1490,6 +1492,17 @@ export const groupHallSocialFeature = {
     if (!job) return null;
     const hall = HALL_STREET_JOBS[job];
     return { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y };
+  },
+
+  /**
+   * realtime-feature sharedStreet (#1127): the hall's room is a scene, so without this the realtime server
+   * was told no street there. It is HALLCLUB_<job> to the server (group_hall_social.go roomGate), where
+   * members see each other, the cabinet moves are allowed and the room's decor and open house reach them.
+   */
+  realtimeStreet(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    const job = hallRoomJob(engine.streetTsid);
+    return job ? hallRoomTsid(job) : null;
   },
 
   /** group-hall-street-feature: anyone may go into a hall while it is open. */

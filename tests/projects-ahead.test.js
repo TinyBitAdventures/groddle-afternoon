@@ -11,10 +11,10 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=64a90119';
-import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=01046a61';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, streetProjectId } from '../public/js/projects-tracker.js?v=7b660e21';
-import { buildProjectsPanel, renderAhead, renderProjects } from '../public/js/ui/projects-sheet.js?v=5a733811';
+import { closedStreets, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e17ec23f';
+import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=29cc87ae';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, streetProjectId } from '../public/js/projects-tracker.js?v=36bdd652';
+import { buildProjectsPanel, renderAhead, renderProjects } from '../public/js/ui/projects-sheet.js?v=8dab8f86';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, p), 'utf8');

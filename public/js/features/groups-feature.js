@@ -108,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=4051253d';
+} from '../groups.js?v=ab7cc431';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=f40bc957';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -155,6 +155,7 @@ const STYLE = `
 .grp-lines li.is-note { color: var(--text-muted); font-style: italic; }
 .grp-panel .grp-edit { display: grid; gap: var(--sp-2); }
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
+.grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
 .grp-panel .grp-none { margin: 0; font-style: italic; }
 `;
 
@@ -224,6 +225,7 @@ function createSession(engine, client) {
   const people = new Map();
   /** group id: the invite picker is open. */
   let inviting = 0;
+  let revealInvite = 0;
   /** The edit form open under one of the administrator's groups: { id, name, description } (the words typed so far). */
   let editing = null;
 
@@ -1239,6 +1241,8 @@ function createSession(engine, client) {
       if (Array.isArray(hallExtras)) box.append(...hallExtras);
     }
     if (inviting === g.id) {
+      // #1128: the chips say what they are for (a plain line, as the member count above them).
+      box.append(el('p', { class: 'grp-picks-head', 'data-group-invite-head': '' }, GROUP_TEXT.inviteWho));
       const picks = el('div', { class: 'grp-picks' });
       const candidates = invitable(g);
       if (!candidates.length) picks.append(el('span', { class: 'grp-none' }, 'Add buddies, or stand near other players, to invite them.'));
@@ -1255,8 +1259,22 @@ function createSession(engine, client) {
 
   function toggleInvite(g) {
     inviting = inviting === g.id ? 0 : g.id;
+    revealInvite = inviting;
     if (inviting && !people.has(g.id)) showPeople(g);
     else render();
+  }
+
+  /**
+   * #1128: the picker opens at the end of the group's expanded row, often below the window's fold, so
+   * Invite seemed to do nothing. Once it is drawn it scrolls into view and its first name takes the focus.
+   */
+  function showInvitePicker() {
+    const box = body.querySelector?.(`[data-group-expand="${revealInvite}"]`);
+    const picks = box?.querySelector?.('.grp-picks');
+    if (!picks) return;
+    revealInvite = 0;
+    picks.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+    picks.querySelector?.('[data-group-invite-pick]')?.focus?.({ preventScroll: true });
   }
 
   function toggleEdit(g) {
@@ -1291,6 +1309,7 @@ function createSession(engine, client) {
     const keep = body.scrollTop;
     body.replaceChildren(...panelNodes());
     body.scrollTop = keep;
+    if (revealInvite) showInvitePicker();
     pw.say('groups', note, noteTone);
   }
 
