@@ -37,6 +37,10 @@
  *   accept your summons." (718-725). A Yes that cannot go through: "Oops.
  *   Something happened with that teleport." (614).
  *
+ * - The server takes Teleportation V and the day's two from the save, not from this game (lane
+ *   tphard): each summons carries the site's token over the save's rank (minn-account
+ *   teleportation(), groddle/v1/teleportation), fetched when the one held is old or names another rank.
+ *
  * - Greeters (main.js 3661, 3876-3883): a greeter in a greeting location gets Summon <name> on
  *   another online greeter, free and without Teleportation V (greeters-feature greeterSummon); the
  *   server checks it again and its summon_pay says "greeter":true, so nothing is paid.
@@ -58,11 +62,17 @@ import {
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { homeStreetName, houseName, readHomeStreet } from '../neighbours-mp.js?v=1457041f';
 import { UNNAMED_PLAYER } from '../player-names.js?v=f9b78094';
+import { createMinnAccount } from '../minn-account.js?v=66413d58';
 
 export const SUMMON_MP_FEATURE_ID = 'summon-mp';
 
 let session = null;
 let guard = false;
+/** The site's account calls (tests swap it: summonMpFeature._account). */
+let makeAccount = () => createMinnAccount({ baseUri: globalThis.document?.baseURI || 'http://localhost/', nonce: globalThis.GRODDLE_MP_BOOT?.nonce || '' });
+
+/** A token this old is fetched again before a summons (the site's last 900 s). */
+const PROOF_FRESH_MS = 5 * 60_000;
 
 function isMp(engine) {
   return engine?.mode === 'multiplayer' && Boolean(engine.query?.('realtimeClient'));
@@ -108,6 +118,32 @@ function createSession(engine, client) {
     last = text;
     engine.prompt?.({ text, choices: [{ label: SUMMON_TEXT.ok, value: 'ok' }], timeout: seconds });
     publish();
+  }
+
+  /** The site's token over the save's Teleportation rank ({ token, rank, at }), for the server. */
+  let account = null;
+  let proof = null;
+  let fetching = null;
+  function freshProof(rank) {
+    if (proof && Date.now() - proof.at < PROOF_FRESH_MS && proof.rank === rank) return Promise.resolve(proof);
+    if (fetching) return fetching;
+    account ??= makeAccount();
+    fetching = Promise.resolve()
+      .then(() => account.teleportation())
+      .then((r) => {
+        proof = r?.watch?.token ? { token: String(r.watch.token), rank: Number(r.rank) || 0, at: Date.now() } : null;
+        return proof;
+      })
+      .catch(() => proof)
+      .finally(() => { fetching = null; });
+    return fetching;
+  }
+
+  /** Summon id: with the site's token (the server refuses one without it when it can't vouch for the skill). */
+  function sendSummon(id, rank) {
+    freshProof(rank).then((p) => {
+      if (!client.send('summon', p?.token ? { id, token: p.token } : { id })) line(SUMMON_TEXT.offline, 3400);
+    });
   }
 
   function closeWaiting() {
@@ -162,7 +198,7 @@ function createSession(engine, client) {
       choices: [{ label: SUMMON_TEXT.sure, value: 'yes' }, { label: SUMMON_TEXT.never, value: 'no' }],
       onChoice: (v) => {
         if (v !== 'yes') return;
-        if (!client.send('summon', { id })) line(SUMMON_TEXT.offline, 3400);
+        sendSummon(id, c.rank || 0);
       },
     });
     return true;
@@ -329,6 +365,11 @@ function ensure(engine) {
 
 export const summonMpFeature = {
   id: SUMMON_MP_FEATURE_ID,
+
+  /** Tests: the site's account calls a session makes (make() -> { teleportation() }). */
+  _account(make) {
+    makeAccount = make;
+  },
 
   onTick(dtMs, now, engine) {
     if (engine.mode !== 'multiplayer' || !engine.started) return;

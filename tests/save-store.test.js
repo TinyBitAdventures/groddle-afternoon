@@ -41,10 +41,10 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=3dc1b3c0';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=a48eeedd';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=3a9e243a';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=a8d4a1fd';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=309fcece';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=8ebf3a0f';
-import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=446a243e';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=fcfb1d2e';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=207f06da';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=87633521';
+import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=e3cba5b5';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
 import { STORAGE_KEY as APPEARANCE_KEY, APPEARANCE_PRESETS, appearanceToJson, loadAppearance, saveAppearance } from '../public/js/character-builder.js?v=fbb16daf';

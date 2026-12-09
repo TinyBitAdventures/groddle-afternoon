@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { HAS_SITE, sitePath } from '../tools/repos.mjs';
 
 import {
   SUMMONS_PER_DAY,
@@ -26,7 +27,7 @@ import {
 import { SUMMON_TEXT, SUMMON_VERB, askedText, summonRefusal, summonVerb } from '../public/js/summon-mp.js?v=7f607935';
 import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=1457041f';
 import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=b094428d';
-import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=435f1cc8';
+import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=f40ea5f7';
 import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=3338a970';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -188,6 +189,16 @@ function fakeEngine(client, over = {}) {
   return engine;
 }
 
+/** The site's groddle/v1/teleportation (minn-account teleportation()): the save's rank, signed. */
+const teleportationCalls = [];
+summonMpFeature._account(() => ({
+  async teleportation() {
+    teleportationCalls.push(Date.now());
+    return { rank: 5, watch: { token: `tp5.${teleportationCalls.length}`, expiresIn: 900 } };
+  },
+}));
+const settle = () => new Promise((r) => setTimeout(r, 0));
+
 describe('Summons: the world side', () => {
   const client = fakeClient();
   const engine = fakeEngine(client);
@@ -201,7 +212,7 @@ describe('Summons: the world side', () => {
     assert.equal(globalThis.groddleSummonMp, undefined);
   });
 
-  it('adds Summon <name> to another player and asks before sending', () => {
+  it('adds Summon <name> to another player and asks before sending', async () => {
     teleportationFeature.restore({});
     summonMpFeature.onTick(16, NOW, engine);
     const verbs = summonMpFeature.verbOverride(bo, engine);
@@ -216,7 +227,11 @@ describe('Summons: the world side', () => {
     assert.equal(client.sent.length, 0);
     summonMpFeature.runVerbOverride(bo, SUMMON_VERB);
     last().onChoice('yes');
-    assert.deepEqual(client.sent.pop(), ['summon', { id: 2 }]);
+    await settle();
+    // Lane tphard: the summons carries the site's token over the save's Teleportation V (summon.go
+    // takes the skill and the day's two from it, not from this game).
+    assert.deepEqual(client.sent.pop(), ['summon', { id: 2, token: 'tp5.1' }]);
+    assert.equal(teleportationCalls.length, 1);
   });
 
   it('waits, and while waiting Summon is one at a time', () => {
@@ -428,5 +443,15 @@ describe('G668: summons and homes (inc_teleportation.js 799-806)', () => {
     // An upper floor of your house is shared with nobody.
     assert.equal(summonHomePlace({ street: '', me: 7, inHome: true }), 'here');
     assert.equal(summonHomePlace({ street: '', me: 7 }), null);
+  });
+});
+
+describe("Summons: the site's Teleportation token (lane tphard)", () => {
+  it('Teleportation.php signs the save\'s rank for the server, and the game asks for it', { skip: HAS_SITE ? false : 'needs the site repo' }, () => {
+    const php = readFileSync(sitePath('src/Teleportation.php'), 'utf8');
+    assert.match(php, /#\[Route\(Method::Get, '\/groddle\/v1\/teleportation', policy: new Policy\(Access::SignedIn\)\)\]/);
+    assert.match(php, /'k' => 'teleportation', 'sub' => \$me, 'r' => \$rank/);
+    assert.match(readFileSync(sitePath('src/Extension.php'), 'utf8'), /new Teleportation\(\$minn\)/);
+    assert.match(readFileSync(join(ROOT, 'public/js/minn-account.js'), 'utf8'), /async teleportation\(\) \{\n      return buddyCall\('Checking your Teleportation', 'teleportation'\);/);
   });
 });

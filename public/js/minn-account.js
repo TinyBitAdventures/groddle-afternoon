@@ -348,6 +348,14 @@ export function createMinnAccount(opts = {}) {
     },
 
     /**
+     * Summons (lane tphard, groddle-afternoon-site/src/Teleportation.php): { rank, watch: { token,
+     * expiresIn } }, the Teleportation rank the save holds, signed for the realtime server (summon.go).
+     */
+    async teleportation() {
+      return buddyCall('Checking your Teleportation', 'teleportation');
+    },
+
+    /**
      * Gifts between players (register G332, groddle-afternoon-site/src/LedgerGift.php):
      * { gifts: [{ op, side: gave|got, with: { id, name }, items, box, note, ref?, at }] },
      * the gives the site settled that this save has not applied yet.
