@@ -50,6 +50,8 @@ const { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } = await i
 const { lotHouseHasRoof } = await import('../public/js/lot-houses.js?v=4554588b');
 
 const STREETS = TREEHOUSE_BLOCKS.map((b) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${b.tsid}.json`), 'utf8')));
+// Lane treeq: Tii Street's lots are Ground treehouses (gf07-gf09), which hang from no trunk and are never drawn as the Plank Roof.
+const hanging = (l) => !l.ground;
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const porchLines = (street, lot) => street.platforms.filter((p) => String(p.id).startsWith(`plat_treehouse_${lot}_`));
 const yOn = (line, x) => line.y1 + ((x - line.x1) / (line.x2 - line.x1)) * (line.y2 - line.y1);
@@ -61,11 +63,12 @@ const HIGH_JUMPER_III = 1.11;
 const STEP_OFF = 4;
 
 /** Run the avatar for 4 s from `body` on `lines` (world px), steering `dir` for the first `steer` frames. */
-function run(lines, body, { dir = 0, steer = 0 } = {}) {
+function run(lines, body, { dir = 0, steer = 0, bounds = null } = {}) {
   const groundAt = (bx, by, vy) => avatarGround(lines, bx, by, vy, { fallback: 0 });
   for (let i = 0; i < 240; i += 1) {
     steerBody(body, i < steer ? dir : 0, NORMAL_BUFF);
-    stepAvatar(body, { platforms: lines, worldW: 8000, worldL: -8000, ground: groundAt });
+    // `bounds`: the street's ends hold you, as in the game (lane treeq: Pasha's Place's last lot is near its right end).
+    stepAvatar(body, { platforms: lines, worldW: bounds ? bounds.r : 8000, worldL: bounds ? bounds.l : -8000, ground: groundAt });
   }
   return body;
 }
@@ -89,7 +92,7 @@ describe('Plank Roof only (Austin 2026-12-08), read off the art', () => {
     assert.equal(lotHouseHasRoof('door_asset_treehouse_02'), false);
     for (const street of STREETS) {
       for (const l of street.treehouses.lots) {
-        for (const style of TREEHOUSE_PICKS) assert.equal(treehouseRoofLines(lotStyled(l, style)).length, style === 'gf02' ? 1 : 0, `${l.lot} as ${style}`);
+        for (const style of TREEHOUSE_PICKS) assert.equal(treehouseRoofLines(lotStyled(l, style)).length, style === 'gf02' && hanging(l) ? 1 : 0, `${street.tsid} ${l.lot} as ${style}`);
       }
     }
   });
@@ -98,7 +101,7 @@ describe('Plank Roof only (Austin 2026-12-08), read off the art', () => {
     assert.deepEqual(TREEHOUSE_ROOFS.gf02.map((r) => [...r]), [[0.045, 0.885, 0.064]]);
     const st = TREEHOUSE_STYLES.gf02;
     for (const street of STREETS) {
-      for (const l of street.treehouses.lots) {
+      for (const l of street.treehouses.lots.filter(hanging)) {
         const s = lotStyled(l, 'gf02');
         const [line] = treehouseRoofLines(s);
         assert.equal(line.id, `${TREEHOUSE_ROOF_LINE_PREFIX}${l.lot}-0`);
@@ -128,7 +131,7 @@ describe('Plank Roof only (Austin 2026-12-08), read off the art', () => {
 });
 
 describe('getting up and down, as a flat lot house\'s roof (r1008)', () => {
-  const cases = STREETS.flatMap((street) => street.treehouses.lots.map((l) => [street, l]));
+  const cases = STREETS.flatMap((street) => street.treehouses.lots.filter(hanging).map((l) => [street, l]));
 
   it('every lot drawn as the Plank Roof: from the porch at its door a plain jump (High Jumper III) lands back on the porch; a Baby Triple Jump at its best lands on the roof', () => {
     for (const [street, l] of cases) {
@@ -145,7 +148,6 @@ describe('getting up and down, as a flat lot house\'s roof (r1008)', () => {
   });
 
   it('edging off either end of the roof drops onto the porch; walking off at speed sails past it to the forest floor (no fall damage; the vine back up)', () => {
-    const floorUnder = (street, x) => Math.max(...street.platforms.filter((p) => !String(p.id).startsWith('plat_treehouse_') && x >= Math.min(p.x1, p.x2) && x <= Math.max(p.x1, p.x2)).map((p) => yOn(p, x)));
     for (const [street, l] of cases) {
       const [roof] = treehouseRoofLines(lotStyled(l, 'gf02'));
       const lines = [...street.platforms, roof];
@@ -154,8 +156,11 @@ describe('getting up and down, as a flat lot house\'s roof (r1008)', () => {
         const step = run(lines, { x: dir < 0 ? roof.x1 + 6 : roof.x2 - 6, y: roof.y1, vx: 0, vy: 0, onGround: true }, { dir, steer: STEP_OFF });
         const y = porchY(street, l.lot, step.x);
         assert.ok(step.onGround && y != null && Math.abs(step.y - y) <= 2, `${l.lot} edging off the ${end} end: on the porch (${step.x}, ${step.y})`);
-        const ran = run(lines, { x: dir < 0 ? roof.x1 + 20 : roof.x2 - 20, y: roof.y1, vx: 0, vy: 0, onGround: true }, { dir, steer: 60 });
-        assert.ok(ran.onGround && Math.abs(ran.y - floorUnder(street, ran.x)) <= 2, `${l.lot} walking off the ${end} end: on the forest floor (${ran.x}, ${ran.y})`);
+        const ran = run(lines, { x: dir < 0 ? roof.x1 + 20 : roof.x2 - 20, y: roof.y1, vx: 0, vy: 0, onGround: true }, { dir, steer: 60, bounds: street.bounds });
+        // Lane treeq: Pasha's Place's own ledges (and lot 1115's porch under 1105's right end) catch you before the forest floor does.
+        const under = street.platforms.filter((p) => !String(p.id).startsWith(`plat_treehouse_${l.lot}_`) && ran.x >= Math.min(p.x1, p.x2) && ran.x <= Math.max(p.x1, p.x2)).map((p) => yOn(p, ran.x));
+        assert.ok(ran.onGround && under.some((y) => Math.abs(ran.y - y) <= 2) && ran.y > roof.y1, `${street.tsid} ${l.lot} walking off the ${end} end: down on a street line below the roof (${ran.x}, ${ran.y})`);
+        assert.ok(porchY(street, l.lot, ran.x) == null, `${l.lot} walking off the ${end} end: past its own porch`);
       }
     }
   });
@@ -276,7 +281,8 @@ describe('solo: your own treehouse', () => {
       treehouseFeature.restore(undefined, e);
       treehouseFeature.onStreetEnter(street, e);
       const got = Object.fromEntries(e.platforms.filter((p) => String(p.id).startsWith(TREEHOUSE_ROOF_LINE_PREFIX)).map((p) => [Number(p.id.split('-')[2]), { x1: p.x1 + street.bounds.l, x2: p.x2 + street.bounds.l, y: p.y1 + street.bounds.t, roof: p.roof }]));
-      assert.ok(Object.keys(got).length >= 1, street.tsid);
+      // A block of Ground treehouses (Tii Street) has no Plank Roof, so no roof line.
+      if (street.treehouses.lots.some(hanging)) assert.ok(Object.keys(got).length >= 1, street.tsid);
       assert.deepEqual(got, builtGf02(street), street.tsid);
     }
   });
