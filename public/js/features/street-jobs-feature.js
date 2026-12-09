@@ -161,17 +161,17 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=99f3a468';
+} from '../street-jobs-mp.js?v=d032c531';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=ad5dcfd6';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=45763e4c';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1b3b62e8';
-import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=31d898e8';
+import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=acdf1b7c';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
-import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=36fdf926';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=4f1071c6';
+import { HALL_STREET_TEXT, hallStreetOf, memberHallGroup } from '../group-hall-street.js?v=cd5f1a2e';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=14847bdc';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=763d2243';
@@ -834,10 +834,17 @@ function lotHead(engine) {
   return lotHeadline(streetJobs(state, catalog, engine.streetTsid, Date.now(), opts()), catalog);
 }
 
+/** #1129: a hall's group as you read it: your own group by its name, anyone else's as the server names it. */
+function hallGroupFor(group, engine = engineRef) {
+  return memberHallGroup(group, engine?.query?.('myGroupList', engine));
+}
+
 /** G1301: the finished hall a group owns here ({ jobId, group }), or null. */
 function lotOwnerHere(engine) {
   if ((!mpMode && !hallDemo()) || demo || !catalog) return null;
-  return lotOwner(streetJobs(state, catalog, engine.streetTsid, Date.now(), opts()), catalog, state.jobs);
+  const owner = lotOwner(streetJobs(state, catalog, engine.streetTsid, Date.now(), opts()), catalog, state.jobs);
+  const shown = owner && !owner.orphan ? hallGroupFor(state.jobs?.[owner.jobId]?.hall?.group, engine)?.name : '';
+  return shown ? { ...owner, group: shown } : owner;
 }
 
 /**
@@ -1155,7 +1162,8 @@ function tickLot(engine, now) {
   const v = lotClaimView(indicatorView(head, now), hall, hall?.claimed ? buildProgress(engine, head.jobId) : 0, now);
   lot.indicator.update(v, now);
   lot.bubble = v ? v.main.join(' ') : '';
-  const label = hall?.claimed && !hall.owned && hall.group?.name ? HALL_TEXT.buildingName(hall.group.name) : LOT_TEXT.label;
+  const claimer = hall?.claimed && !hall.owned ? hallGroupFor(hall.group, engine)?.name : '';
+  const label = claimer ? HALL_TEXT.buildingName(claimer) : LOT_TEXT.label;
   if (lot.target && lot.target.label !== label) {
     lot.target.label = label;
     engine.setData?.('streetJobLotLabel', label);
@@ -1688,7 +1696,7 @@ function finishJob(engine, jobId, out, solo) {
  * dialog reaches only the final phase's contributors (project_reward).
  */
 function finishHall(engine, jobId, job, contributions, note) {
-  const group = state.jobs[jobId]?.hall?.group?.name || 'its group';
+  const group = hallGroupFor(state.jobs[jobId]?.hall?.group, engine)?.name || 'its group';
   return {
     title: job.title,
     steps: [
@@ -2484,7 +2492,7 @@ function renderPanel(engine) {
     // The Leaderboard below names the contributors (items/include/jobs.js getJobLeaderboard).
     statusLine.textContent = `${MP_TEXT.note}${row.top?.length ? '' : ' Nobody has put anything in yet.'}${work ? ` Working: ${work.units} units so far.` : ''}`;
   }
-  if (job.kind === 'hall' && status.status === 'done') statusLine.textContent = `${HALL_TEXT.owned(hall?.group?.name || 'A group')} ${hallStreetOpen(jobId) ? HALL_TEXT.openStreet : HALL_TEXT.noStreet}`;
+  if (job.kind === 'hall' && status.status === 'done') statusLine.textContent = `${HALL_TEXT.owned(hallGroupFor(hall?.group, engine)?.name || 'A group')} ${hallStreetOpen(jobId) ? HALL_TEXT.openStreet : HALL_TEXT.noStreet}`;
   else if (unbegun) statusLine.textContent = HALL_UPGRADE_TEXT.locked;
   else if (unclaimed) statusLine.textContent = job.kind === 'hall' ? '' : MP_TEXT.note;
   // hallux: a hall's status line is not the street projects' developer note on amounts.
@@ -2575,11 +2583,11 @@ function renderHall(engine, box, jobId, job, hall, status) {
   const claim = hall?.claim || 0;
   const minutes = hall?.minutes || job.duration || 0;
   if (status.status === 'done') {
-    box.append(el('p', {}, HALL_TEXT.owned(hall?.group?.name || 'A group')));
+    box.append(el('p', {}, HALL_TEXT.owned(hallGroupFor(hall?.group, engine)?.name || 'A group')));
     return;
   }
   if (hall?.claimed) {
-    box.append(el('p', {}, `${HALL_TEXT.claimedBy(hall.group?.name || 'a group')}${hall.by?.name ? ` (${hall.by.name})` : ''}.`));
+    box.append(el('p', {}, `${HALL_TEXT.claimedBy(hallGroupFor(hall.group, engine)?.name || 'a group')}${hall.by?.name ? ` (${hall.by.name})` : ''}.`));
     // hallux: someone outside the group can look the group up (Groups, Find).
     const mine = (engine.query?.('myGroupIds', engine) || []).map(Number);
     if (hall.group?.name && hall.group?.id && !mine.includes(Number(hall.group.id))) {
@@ -4497,7 +4505,9 @@ export const streetJobsFeature = {
   /** G1312: a group hall's row from the server ({ owned, group: { id, name } }), or null (features/group-hall-street-feature.js). */
   groupHallOwner(jobId) {
     const hall = state.jobs?.[String(jobId || '')]?.hall;
-    return hall?.owned && hall.group ? { owned: true, group: { id: hall.group.id, name: hall.group.name } } : null;
+    // #1129: a member reads their own private group's name (hallGroupFor); everyone else the server's word.
+    const group = hall?.owned && hall.group ? hallGroupFor(hall.group) : null;
+    return group ? { owned: true, group: { id: group.id, name: group.name } } : null;
   },
 
   /** How far the group has built hall `jobId` up (js/group-hall-upgrades.js hallLevel): 0, 1 or 2. */

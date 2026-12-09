@@ -50,7 +50,7 @@ import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, op
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=1b3b62e8';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=36fdf926';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=cd5f1a2e';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -77,12 +77,12 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
-} from '../group-hall-social.js?v=379ba480';
+} from '../group-hall-social.js?v=30a35e55';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bee2b762';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=685d63b6';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=65e5769e';
-import { enterHall } from './group-hall-street-feature.js?v=4f1071c6';
+import { hallRoomScene } from './homes-feature.js?v=372de592';
+import { enterHall } from './group-hall-street-feature.js?v=14847bdc';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -430,7 +430,7 @@ function showBuiltCard(engine, { job, group } = {}) {
   card?.remove();
   card = el('div', { class: 'hall-card is-built', role: 'status', 'data-hall-card': String(job), 'data-hall-built': String(job) });
   card.append(el('b', { class: 'hall-card-kicker' }, HALL_TEXT.builtKicker));
-  card.append(el('p', {}, HALL_TEXT.builtLine(group.name || mine.name, HALL_STREETS[String(job)]?.name || '')));
+  card.append(el('p', {}, HALL_TEXT.builtLine(mine.name || group.name, HALL_STREETS[String(job)]?.name || '')));
   if (mayLead(mine.role)) {
     const ul = el('ul', { 'data-hall-next': '' });
     for (const line of HALL_TEXT.next) ul.append(el('li', {}, line));

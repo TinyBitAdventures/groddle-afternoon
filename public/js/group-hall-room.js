@@ -33,7 +33,7 @@
  * - The board starts empty (no notice of the remake's own is pinned there).
  */
 
-import { HALL_STREET_JOBS } from './group-hall-street.js?v=36fdf926';
+import { HALL_STREET_JOBS } from './group-hall-street.js?v=cd5f1a2e';
 
 /** The room every community machine room shares (the Meadow room's archived geometry). */
 export const HALL_ROOM_TEMPLATE_TSID = 'GCR101Q98A12EHH';

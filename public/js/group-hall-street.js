@@ -256,6 +256,18 @@ export const HALL_STREET_TEXT = Object.freeze({
   unnamed: 'A Group Hall', // ours
 });
 
+/**
+ * #1129: a hall's group ({ id, name }, the server's row) as this player reads it. The server names a private
+ * group's hall "A Private Group" (quest.js 1850, group_halls.go shown) for everyone, as Glitch did; a member
+ * of that group knows its name already (their group list from the site, `mine`: [{ id, name }]) and reads it.
+ * Anyone outside keeps the server's word.
+ */
+export function memberHallGroup(group, mine) {
+  if (!group || !Array.isArray(mine)) return group || null;
+  const own = mine.find((g) => Number(g?.id) === Number(group.id) && String(g?.name || '').trim());
+  return own ? { ...group, name: String(own.name).trim() } : group;
+}
+
 /** The hall's name: "<group>'s Group Hall" ("A Private Group's Group Hall" for a private group). */
 export const hallLabel = (group) => (String(group || '').trim() ? OWNED_TEXT.name(String(group).trim()) : HALL_STREET_TEXT.unnamed);
 

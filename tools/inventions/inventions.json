@@ -12616,6 +12616,26 @@
    ]
   },
   {
+   "id": "group-hall-member-name",
+   "title": "A private group's members read their group's own name on its hall (the lot's nameplate, the hall street, its labels and the projects window); everyone else still reads \"A Private Group\"",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/group-hall-street.js",
+     "symbol": "memberHallGroup"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "hallGroupFor"
+    }
+   ],
+   "why": "Glitch named a private group's hall location \"A Private Group\" for everyone, members included (quest.js 1849-1854); the realtime server keeps that word for all (group_halls.go hallGroup.shown). Players asked to see their own hall's name (#1129, Austin 2026-12-09): the game swaps in the name from the member's own group list, so nothing new leaves the server and outsiders are unchanged.",
+   "rows": [
+    "G1312"
+   ]
+  },
+  {
    "id": "group-hall-street-templates",
    "title": "Group Hall street templates (G1312, lane hallstreets): the other eight halls' streets laid from two Meadow and two Forest templates of ours (Buckward Vale, Nightshade Woods, Burnabee, Upper Valley Heights), mirrored for neighbours, under each lot's own sky, with room kept for the building, the Community Garden, the Mining Area, the charter wall and the Bookcase; the &hallwalk QA walk",
    "kind": "content",

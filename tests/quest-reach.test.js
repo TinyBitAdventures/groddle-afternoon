@@ -22,13 +22,13 @@ import { loadContentCatalogsFromDir, resetContentCatalogs, getQuestCatalog } fro
 import { createQuestState } from '../public/js/quests.js?v=56ede532';
 import { acceptOffer, pendingQuestOffers, setQuestHeldCheck } from '../public/js/quest-offers.js?v=cb5608e4';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../public/js/street-jobs.js?v=e17ec23f';
-import { applyWorld } from '../public/js/street-jobs-mp.js?v=99f3a468';
+import { applyWorld } from '../public/js/street-jobs-mp.js?v=d032c531';
 import { routeGraph } from '../public/js/map-routes.js?v=37b06f17';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=051b51db';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=29cc87ae';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=6026d79a';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=f94353a9';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
