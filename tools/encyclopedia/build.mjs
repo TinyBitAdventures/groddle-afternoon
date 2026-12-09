@@ -40,6 +40,7 @@ import { convWords, madeFromChain } from './made-from.mjs';
 import { otherWays } from '../catalog/build.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=63a2b371';
 import { subwayPage } from './subway.mjs';
+import { MAP_PATH, MAP_TEXT, mapPages, regionMapFromEntry } from './map.mjs';
 import { LISTS_PATH, listEntry, listPage, listsIndex, streetLists } from './street-lists.mjs';
 import { dropBoilerplate, factsFile, factsPath, pageFacts } from './search-facts.mjs';
 import { HOW_PATH, HOW_TITLE, checkGuides, guideEntries, guideFacts, howLinks } from './guides.mjs';
@@ -288,6 +289,10 @@ export async function buildEncyclopedia(data = null) {
   const subway = await subwayPage({ d, P: makeParts('../../', info, d.nameOf), p: '../../', info });
   put(`${OUT}/subway/index.html`, shell({ p: '../../', title: subway.title, description: subway.description, body: subway.body, css: 'encyclopedia/streets.css' }));
 
+  // I400: the World map and each region's map (map.mjs), drawn here as the game's Map draws them.
+  const worldMap = await mapPages({ d, info, shell, entrySearch });
+  for (const [path, text] of Object.entries(worldMap.files)) put(path.replace(/^encyclopedia/, OUT), text);
+
   // #668: the "Streets with…" lists and the page of them all.
   {
     const p = '../../../../';
@@ -317,6 +322,8 @@ export async function buildEncyclopedia(data = null) {
     // Chat 12-04: a project phase carries its names on the project board (b, feats.mjs), so the board's words find it.
     ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
+    // I400: the World map, found by its own words.
+    { s: 'lists', id: 'map', n: MAP_TEXT.title, g: 'map of the world regions streets where is', st: 'source', ic: '', h: MAP_PATH, c: worldMap.count },
     ...lists.map(listEntry),
   ];
   // #668: each page's facts, a file per section (search-facts.mjs; the Items section's is the catalog's own).
@@ -339,7 +346,7 @@ export async function buildEncyclopedia(data = null) {
   // A folded page keeps its old address, which forwards to the page it shares.
   for (const [key, to] of movedPageKeys(d)) put(`${OUT}/${key.replace(':', '/')}/index.html`, movedPage(entries.get(to).name, `../../${to.replace(':', '/')}/`));
   put(`${OUT}/search.json`, `${JSON.stringify({ sections: sectionKeys, statuses: Object.fromEntries(Object.entries(STATUS).map(([k, v]) => [k, v.label])), inRemake: Object.keys(STATUS).filter(inRemake), facts: factFiles, entries: search, folded }).replace(/\{"s":/g, '\n{"s":')}\n`);
-  put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count));
+  put(`${OUT}/index.html`, homePage(bySection, items, info, d.nameOf, subway.count, worldMap.count));
 
   const keys = committedMap();
   for (const path of Object.keys(files)) if (path.endsWith('.html')) files[path] = keyAssetUrls(files[path], path, keys);
@@ -693,13 +700,16 @@ function placePage(e, P, { info, d, backOf, uniqBy }) {
       const it = k ? info(k) : null;
       if (it) chips.push(P.chip(`${esc(it.name)}${n > 1 ? ` <b>${fmt(n)}</b>` : ''}`, { pic: it.icon, link: P.href(k) }));
     }
-    return `<li id="${esc(st.tsid)}" class="ency-street"><p class="ency-street-name"><span class="dot st-${st.inRemake ? 'source' : 'missing'}" aria-hidden="true"></span>${regionStreetName(st, P, d)}${st.inRemake ? '' : ' <span class="cat-muted">(not in the remake yet)</span>'}</p>${P.chips(chips)}</li>`;
+    // I400: a street with a page links its spot on the region's map.
+    const k = d.streetKeyOf?.(st.tsid);
+    const onMap = k ? ` · <a class="ency-on-map" href="${regionMapFromEntry(d.entries.get(k).street.place.slice('places:'.length), d.entries.get(k).id)}">On the map</a>` : '';
+    return `<li id="${esc(st.tsid)}" class="ency-street"><p class="ency-street-name"><span class="dot st-${st.inRemake ? 'source' : 'missing'}" aria-hidden="true"></span>${regionStreetName(st, P, d)}${st.inRemake ? '' : ' <span class="cat-muted">(not in the remake yet)</span>'}${onMap}</p>${P.chips(chips)}</li>`;
   });
   const inCount = e.streets.filter((x) => x.inRemake).length;
   return `${entryHead(e, P, { subline: esc(`Region on the map · ${fmt(e.streets.length)} streets, ${fmt(inCount)} in the remake`) })}
   <main>
 ${band('who-h', 'Who and what lives here', [P.tiles(who), sub('Trees, rocks and more', P.tiles(things))].filter(Boolean).join('\n        '), { lead: 'Counts from the streets’ own files.' })}
-${band('streets-h', 'Streets', `<ul class="ency-streets">${streets.join('\n          ')}</ul>${regionMoreStreets(e, P, d)}`, { alt: true, lead: 'As the 2012 map named them, with each street’s vendor, shrine, animals, trees, rocks and music of its own. A street’s name opens its own page.' })}
+${band('streets-h', 'Streets', `<ul class="ency-streets">${streets.join('\n          ')}</ul>${regionMoreStreets(e, P, d)}`, { alt: true, lead: `As the 2012 map named them, with each street’s vendor, shrine, animals, trees, rocks and music of its own. A street’s name opens its own page. <a class="ency-on-map" href="${regionMapFromEntry(e.id)}">The map of ${esc(e.name)}</a> draws them all.` })}
 ${band('music-h', 'Music and sounds', [sub('Region music', P.tiles(soundTiles(e.key, P, backOf, uniqBy, (b) => b.rel === 'region-music'))), sub('Street music', P.tiles(soundTiles(e.key, P, backOf, uniqBy, (b) => b.rel === 'street-music'))), sub('Sounds on its streets', P.tiles(soundTiles(e.key, P, backOf, uniqBy, (b) => b.rel === 'plays-in')))].filter(Boolean).join('\n        '), { lead: 'The music the remake plays here, and the sounds of its streets.' })}
 ${remakeBand(e)}
   </main>`;
@@ -1035,7 +1045,7 @@ ${groups.map((g) => { const pic = list.find((e) => e.group === g && e.icon)?.ico
   return shell({ p, title: `${sec.label} · Groddle Encyclopedia`, description: `${sec.blurb} ${inCount} of ${list.length}${sec.noun ? ` ${sec.noun}` : ''} are in the Groddle Afternoon remake.`, body, script: true, css: sec.css });
 }
 
-function homePage(bySection, items, info, nameOf, stations = 0) {
+function homePage(bySection, items, info, nameOf, stations = 0, regions = 0) {
   const p = '../';
   const P = makeParts(p, info, nameOf);
   const itemsIn = [...items.values()].filter((i) => inRemake(i.status)).length;
@@ -1076,6 +1086,7 @@ function homePage(bySection, items, info, nameOf, stations = 0) {
         </ul>
       </section>
       <div class="ency-more-ways">
+        <p class="ency-lead-small ency-subway-link ency-map-link">Where is it? <a href="map/">The world map</a> shows Tiny Speck’s painted chart of Ur and all ${fmt(regions)} regions the remake has, with every street on its region’s map.</p>
         <p class="ency-lead-small ency-subway-link">Looking for a street? <a href="streets/with/">Streets with…</a> lists every street with a community garden, a shrine, each kind of vendor, a subway station, or each rock, tree and animal.</p>
         <p class="ency-lead-small ency-subway-link">Riding the subway? <a href="subway/">The subway map</a> shows its ${fmt(stations)} stations, both lines and the street each one comes up on.</p>
       </div>
@@ -1087,7 +1098,7 @@ function homePage(bySection, items, info, nameOf, stations = 0) {
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'map.js', 'map.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 
