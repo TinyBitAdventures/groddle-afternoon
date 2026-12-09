@@ -246,7 +246,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=e2ab36b2';
+} from '../home-cultivation.js?v=89c2aa43';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -365,13 +365,13 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
 import { YARD_WALL_DX } from '../yard-wander.js?v=4ebb8f5a';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=28afda7e';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=0c6b0b14';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
 import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=d7dd386c';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=af5d35c2';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=b1dfc403';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=a11728f3';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';

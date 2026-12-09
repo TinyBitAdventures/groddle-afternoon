@@ -229,6 +229,9 @@ const MORE_QUARTERS = Object.freeze([
     label: 'Fairgower Lane Treehouses',
     parent: 'GCR103UREMK11MT',
     parentLabel: 'Fairgower Lane',
+    // Austin 2026-12-09: Fairgower Lane is street project 43 (closed in a fresh world until built; the block's
+    // `quarter.project`, so pages that cannot ask the world, as the site's Homes page, can say so).
+    parentProject: '43',
     parentSignX: -600,
     styleStart: 3,
     slotX: WIDE_SLOTS,
@@ -315,6 +318,20 @@ export function treehouseQuarterOf(tsid) {
 export function treehouseQuarterFrom(tsid) {
   const body = tsidBody(tsid);
   return body ? TREEHOUSE_QUARTERS.find((q) => tsidBody(q.parent) === body) || null : null;
+}
+
+/**
+ * Austin 2026-12-09 ("Fairgower Lane can start closed, then be unlocked after a street project (like live)"):
+ * Fairgower Lane is street project 43 (offered on GLI2V30ECRD1GAU), closed in a fresh world until it is built
+ * (js/open-roads.js: Glitch locked a street with a street-building project not done for the whole world,
+ * locations/inc_jobs.js jobs_modify_connections). A treehouse quarter is reached by its parent street's QUARTER
+ * signpost, so while that street is closed for everyone its quarter is closed too: no lot listed, none in the
+ * Groddle Gazette, no way onto its block. `locked(tsid)` is the world rule (street-jobs-feature streetLocked:
+ * true, or null for no opinion). The quarters closed now, in order. PURE.
+ */
+export function closedTreehouseQuarters(locked) {
+  if (typeof locked !== 'function') return [];
+  return TREEHOUSE_QUARTERS.filter((q) => locked(q.parent) === true);
 }
 
 /** A lot of a block ({ lot, x, style }), or null. PURE. */
@@ -746,6 +763,8 @@ export const TREEHOUSE_FURNISHED_AT = Object.freeze({ bag_cabinet_treehouse_3_3:
 /** The words (ours). */
 export const TREEHOUSE_TEXT = Object.freeze({
   label: 'Your Treehouse',
+  /** A quarter whose parent street is still a street project (closedTreehouseQuarters). */
+  closedRoad: (q) => `The road to ${q.parentLabel} is still under construction, so ${q.label} are not open yet. They open when the road is built.`,
   houseName: 'Treehouse',
   /** Lane treehome1206 (three homes): the Home window's and the Map's treehouse card. */
   yourTreehouse: 'Your treehouse',

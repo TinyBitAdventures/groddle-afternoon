@@ -43,15 +43,15 @@ globalThis.fetch = async (url) => {
 const {
   TREEHOUSE_QUARTERS, TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_PICKS, TREEHOUSE_GROUND_PICKS,
   isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseBlockOf, treehouseLotName, treehouseQuarterOf, treehouseQuarterFrom, treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=b1dfc403');
-const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=9bc6f9fe');
+} = await import('../public/js/treehouse.js?v=a11728f3');
+const { GROUND_ART, GROUND_ROOTS, floorYAt, lotDoorSpot, lotStyled } = await import('../public/js/treehouse-quarter.js?v=991c9b71');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=8c5aedaa');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=db7781f3');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=3cd1bba4');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, heldKey, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=b5c51d82');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=9319d081');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
-const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=174f3046');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=0d11092d');
+const { blockMapStreet, mapSearchStreets, pickMapSpot } = await import('../public/js/map-graph.js?v=f509537b');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=7d1c5f76');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
 const { execFileSync } = await import('node:child_process');
 
@@ -345,7 +345,8 @@ describe('buying a lot in a new quarter, solo and online; an existing Doon Way o
   it("the realtime server's data holds the new blocks (kind treehouse, seven lots) and its quarter tests do too", { skip: !HAS_SERVER && 'no groddle-afternoon-server clone beside the game' }, () => {
     const q = JSON.parse(readFileSync(serverPath('data/quarters.json'), 'utf8')).streets;
     for (const [id, label] of NEW) {
-      assert.deepEqual(q[`GTR${id}1100BLOCK1`], { label: `${label}, 1100 block`, kind: 'treehouse', lots: [1105, 1115, 1125, 1135, 1145, 1155, 1165] });
+      const parent = quarterOf(id);
+      assert.deepEqual(q[`GTR${id}1100BLOCK1`], { label: `${label}, 1100 block`, kind: 'treehouse', lots: [1105, 1115, 1125, 1135, 1145, 1155, 1165], parent: parent.parent, parentLabel: parent.parentLabel, quarterLabel: label });
     }
     const go = readFileSync(serverPath('quarter_treehouse_quarters_test.go'), 'utf8');
     assert.match(go, /TestALotInANewQuarterSellsOnlineAndDoonWaysOwnersKeepTheirs/);

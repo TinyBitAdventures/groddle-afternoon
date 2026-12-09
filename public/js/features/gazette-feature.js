@@ -28,9 +28,9 @@ import { textureFromUrl } from '../textures.js?v=ea404052';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=db7781f3';
-import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=b1dfc403';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=76ffcba7';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=b5c51d82';
+import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=a11728f3';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=bccc23de';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -146,7 +146,12 @@ function listingFor(engine, today) {
     engine.query?.('treehouseAskListing', engine);
     return null;
   }
-  return treehouseListing({ day: today });
+  return treehouseListing({ day: today, closed: closedFor(engine) });
+}
+
+/** The treehouse quarters closed now (features/treehouse-feature.js: a parent street still being built). */
+function closedFor(engine) {
+  return engine.query?.('treehouseClosedQuarters', engine) || [];
 }
 
 function readCopy(engine, copy = null, now = Date.now()) {
@@ -156,7 +161,7 @@ function readCopy(engine, copy = null, now = Date.now()) {
   const today = gazetteDay(now);
   const day = days[at] ?? days[days.length - 1];
   const open = (listing) => {
-    const page = gazettePage({ day: day ?? -1, today, listing, now });
+    const page = gazettePage({ day: day ?? -1, today, listing, now, closed: closedFor(engine) });
     openNoteView({ kicker: GAZETTE_TEXT.kicker, title: page.title, body: page.body, editable: false });
   };
   const listing = listingFor(engine, today);

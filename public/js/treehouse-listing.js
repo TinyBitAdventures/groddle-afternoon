@@ -13,7 +13,7 @@
  * The frame keeps the daily pick's shape ({ day, listed, sold, endsIn }) so older clients read it unchanged.
  */
 
-import { TREEHOUSE_LOTS } from './treehouse.js?v=b1dfc403';
+import { TREEHOUSE_LOTS, treehouseQuarterOf } from './treehouse.js?v=a11728f3';
 
 /** js/game-day.js GAME_EPOCH_MS and GAME_DAY_MS (the realtime server's objects.go gameEpochMs, gameDayMs). */
 export const LISTING_EPOCH_MS = 1_238_562_000_000;
@@ -47,14 +47,17 @@ const byStreetLot = (a, b) => (a.street < b.street ? -1 : a.street > b.street ? 
  * was bought on (any value but a number of today counts as held from before), or use heldKey(). `lots`: every
  * treehouse lot ({ street, lot }). Returns { day, listed: [{ street, lot }], sold: [{ street, lot }], endsAt }:
  * listed every lot nobody holds, sold every lot bought on `day`, both by street then lot. `seed` is accepted and
- * unused (the daily pick's). PURE.
+ * unused (the daily pick's). `closed`: quarters whose lots are not offered (closedTreehouseQuarters: the road to
+ * their parent street is still a street project, Austin 2026-12-09). PURE.
  */
-export function treehouseListing({ day, held = new Map(), lots = TREEHOUSE_LOTS } = {}) {
+export function treehouseListing({ day, held = new Map(), lots = TREEHOUSE_LOTS, closed = [] } = {}) {
+  const shut = new Set((closed || []).map((q) => q?.id));
   const get = (s, l) => (held instanceof Map ? held.get(key(s, l)) : held?.[key(s, l)]);
   const has = (s, l) => (held instanceof Map ? held.has(key(s, l)) : Object.hasOwn(held || {}, key(s, l)));
   const listed = [];
   const sold = [];
   for (const l of [...lots].sort(byStreetLot)) {
+    if (shut.size && shut.has(treehouseQuarterOf(l.street)?.id)) continue;
     if (!has(l.street, l.lot)) listed.push({ street: l.street, lot: l.lot });
     else if (get(l.street, l.lot) === day) sold.push({ street: l.street, lot: l.lot });
   }
@@ -63,6 +66,17 @@ export function treehouseListing({ day, held = new Map(), lots = TREEHOUSE_LOTS 
 
 /** The key treehouseListing's `held` uses for a lot. PURE. */
 export const heldKey = key;
+
+/**
+ * A listing without the lots of `closed` quarters (closedTreehouseQuarters: a parent street still a street
+ * project, Austin 2026-12-09), as the realtime server's arrives; the listing itself when none is closed. PURE.
+ */
+export function openListing(listing, closed = []) {
+  const shut = new Set((closed || []).map((q) => q?.id));
+  if (!listing || !shut.size) return listing;
+  const keep = (rows) => (rows || []).filter((r) => !shut.has(treehouseQuarterOf(r.street)?.id));
+  return { ...listing, listed: keep(listing.listed), sold: keep(listing.sold) };
+}
 
 /** Whether a lot is for sale in a listing (listed and not sold). PURE. */
 export function isListed(listing, street, lot) {

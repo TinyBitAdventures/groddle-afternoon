@@ -40,9 +40,9 @@ import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=5f45c5a1';
 import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=599b98cc';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=b1dfc403';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=db7781f3';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=76ffcba7';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=a11728f3';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=b5c51d82';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=bccc23de';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=1b3b62e8';
 import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=336504d2';
 import { soloNeed } from '../../public/js/street-jobs.js?v=64a90119';
@@ -462,6 +462,7 @@ export const GUIDES = [
       { h: 'Good to know', list: [
         'Doon Way Treehouses has 3 blocks of 7 lots, in a row: a signpost at the end of each block leads on to the next. The other three quarters have one block of 7 lots each. Every lot nobody holds is for sale.',
         'Tii Street\'s treehouses stand on the forest floor; the others hang up in the pines.',
+        'Fairgower Lane is a street project: until it is built, the road there is closed, and so is Fairgower Lane Treehouses. The Groddle Gazette lists their lots once the road opens.',
         'Without a copy, the board tells you which region today\'s copy blew into.',
         'Any copy will do, whatever day it was printed. Buying uses up one copy, your oldest.',
         'You can have one treehouse. Sell it back from its door for 80% of what you paid.',
@@ -479,6 +480,8 @@ export const GUIDES = [
       { say: 'The other three quarters have one block of 7 lots each', ok: () => TREEHOUSE_QUARTERS.length === 4 && TREEHOUSE_QUARTERS.slice(1).every((q) => q.blocks.length === 1) },
       { say: "Tii Street's treehouses stand on the forest floor", ok: () => TREEHOUSE_QUARTERS.map((q) => q.layout).join(' ') === 'hanging hanging hanging ground' && TREEHOUSE_QUARTERS[3].parentLabel === 'Tii Street' },
       ...TREEHOUSE_QUARTERS.slice(1).map((q) => ({ say: q.label, ok: () => q.blocks[0].label === `${q.label}, 1100 block` })),
+      // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road.
+      { say: 'Fairgower Lane is a street project', ok: () => TREEHOUSE_QUARTERS[2].parentLabel === 'Fairgower Lane' && says('js/features/treehouse-feature.js', "closedTreehouseQuarters((tsid) => engine?.query?.('streetLocked', tsid))") && says('js/gazette.js', 'TREEHOUSE_TEXT.closedRoad(q)') },
       { say: 'Every lot nobody holds is for sale', ok: () => treehouseListing({ day: 1 }).listed.length === TREEHOUSE_LOTS.length },
       { say: 'a signpost at the end of each block leads on to the next', ok: () => says('js/treehouse-quarter.js', "id: 'signpost_treehouses_next'") },
       { say: 'Buying uses up one copy, your oldest', ok: () => says('js/features/gazette-feature.js', 'gazetteUseForPurchase(engine) {') && says('js/features/treehouse-feature.js', "engine.query?.('gazetteUseForPurchase', engine)") },
