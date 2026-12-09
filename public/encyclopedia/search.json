@@ -736,7 +736,7 @@
 {"s":"items","id":"party_pack_taster_winter_wingding","n":"Winter Wingding Party Pack Taster","st":"source","ic":"assets/sprites/icons/party_pack_taster_winter_wingding.webp","h":"encyclopedia/items/party_pack_taster_winter_wingding/"},
 {"s":"items","id":"party_pack_toxic_moon","n":"Toxic Moon Party Pack","st":"source","ic":"assets/sprites/icons/party_pack_toxic_moon.webp","h":"encyclopedia/items/party_pack_toxic_moon/"},
 {"s":"items","id":"party_pack_val_holla","n":"Val Holla Party Pack","st":"source","ic":"assets/sprites/icons/party_pack_val_holla.webp","h":"encyclopedia/items/party_pack_val_holla/"},
-{"s":"items","id":"party_pack_winter_wingding","n":"Winter Wingding Party Pack","st":"unbuilt_original","ic":"assets/sprites/icons/party_pack_winter_wingding.webp","h":"encyclopedia/items/party_pack_winter_wingding/"},
+{"s":"items","id":"party_pack_winter_wingding","n":"Winter Wingding Party Pack","st":"source","ic":"assets/sprites/icons/party_pack_winter_wingding.webp","h":"encyclopedia/items/party_pack_winter_wingding/"},
 {"s":"items","id":"patch","n":"Patch","st":"source","ic":"assets/sprites/icons/patch.webp","h":"encyclopedia/items/patch/"},
 {"s":"items","id":"patch_dark","n":"Dark Patch","st":"source","ic":"assets/sprites/icons/patch_dark.webp","h":"encyclopedia/items/patch_dark/"},
 {"s":"items","id":"patch_seedling","n":"Seedling","st":"source","ic":"assets/sprites/icons/patch_seedling.webp","h":"encyclopedia/items/patch_seedling/"},

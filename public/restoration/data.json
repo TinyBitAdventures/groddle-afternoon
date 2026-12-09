@@ -2624,7 +2624,7 @@
     "facts": [
      {
       "label": "Shop",
-      "text": "The Toy Vendor sells Glitchmas Crackers (550 currants) and Glitchmas Cards (220 currants). Pull a cracker with a nearby critter’s help for a joke or a fun fact; sign a card and mail it.",
+      "text": "The Toy Vendor sells Glitchmas Crackers (550 currants), Glitchmas Cards (220 currants) and Winter Wingding Party Packs (1000 currants). Pull a cracker with a nearby critter’s help for a joke or a fun fact; sign a card and mail it.",
       "items": [
        {
         "id": "glitchmas_cracker",
@@ -2637,6 +2637,12 @@
         "name": "Glitchmas Card",
         "icon": "/assets/sprites/icons/glitchmas_card.webp",
         "icon3x": "/assets/sprites/icons/glitchmas_card@3x.webp"
+       },
+       {
+        "id": "party_pack_winter_wingding",
+        "name": "party_pack_winter_wingding",
+        "icon": "/assets/sprites/icons/party_pack_winter_wingding.webp",
+        "icon3x": "/assets/sprites/icons/party_pack_winter_wingding@3x.webp"
        }
       ]
      },
@@ -2808,131 +2814,131 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 5998,
+  "commits": 6060,
   "since": "2026-10-19",
   "recent": [
    {
     "date": "2026-12-09",
-    "kind": "fix",
-    "text": "C in Vision Quest opens its viewfinder without a Camera Mode refusal"
+    "kind": "new",
+    "text": "Homes darken at night and their lamps light them"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The New Day screen shows after a day you finished a collection"
+    "text": "Homes at night leave the forest floor in front of a Ground treehouse alone"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "Le Voyage Violet's entry at home does not count home as busy"
+    "text": "Homes at night darken only inside, not the sky over the roof"
    },
    {
     "date": "2026-12-09",
     "kind": "fix",
-    "text": "The brain's wider window also finds icons whose address carries a version"
+    "text": "Seeyam Far's right end has no seam"
    },
    {
     "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The New Day rays turn about the sun and fill the screen, and stand still under reduced motion"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Camera Mode and Snaps work in street quest rooms, and a refused C says why"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Street project work shows its tool in a thought bubble, as Glitch did"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The Snap card fits an upright phone, its buttons on screen"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The whole brain shows on skill icons with no picture of their own"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The GPS arrow turns the short way when the way lies straight left"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Cebarkul's Tool Vendor turns back before the hollow log instead of walking through it"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Le Voyage Violet starts from your home and brings you back to it"
-   },
-   {
-    "date": "2026-12-08",
     "kind": "improve",
-    "text": "The Group Halls page's party picture with the hall set back"
+    "text": "Dirt Piles, Peat Bogs, barnacles and other nodes with a count can be inspected, as rocks can"
    },
    {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "Only 99 Imitation Grichmas Yetis, counted for the whole world"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "Cabinets hold every quest item, as Glitch's did"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "The Toy Vendor sells the full Winter Wingding Party Pack during Glitchmas"
+   },
+   {
+    "date": "2026-12-09",
     "kind": "fix",
-    "text": "A Group Hall's building stands 24 px behind the walk line, so players in front of it stand on the path instead of floating"
+    "text": "The Glitchmas Tree board's label reads in full beside the Hardware Vendor"
    },
    {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A street the server refuses takes you back where you were"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A summons carries the site's word on your Teleportation V"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A Rook attack keeps you from every teleport, not only a summons"
+   },
+   {
+    "date": "2026-12-09",
     "kind": "improve",
-    "text": "Cleaner party and shop pictures on the Group Halls page"
+    "text": "Questing and Contesting asks 4 quests per active player, not 5"
    },
    {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Mien Evoke Quarter and Isalan Interval Quarter stay closed until their roads are built, like Fairgower Lane Treehouses"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "A Back Gate at the far end of the treehouse yard"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A summons can no longer pull you onto a street still being built"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The Camera's Go there! no longer takes you onto a street still being built"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "A Chat commands guide in the Encyclopedia, linked from /help and the hold-? sheet"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Fairgower Lane Treehouses stay closed with Fairgower Lane's road until its street project is built"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Fairgower Lane's Mailbox no longer stands in front of the Treehouses QUARTER signpost"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The Classic Menu's groups, currants and Settings are styled like the rest of Classic"
+   },
+   {
+    "date": "2026-12-09",
     "kind": "improve",
-    "text": "Group Halls tool work needs a member with the skill (no Hire a hand)"
+    "text": "Seats stop glowing while you sit, lie or nap"
    },
    {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "kind": "fix",
-    "text": "The wrapped Gift Boxes read the floor through js/ground-stacks.js (R50)"
+    "text": "Lying down or napping on a bed puts your head on the pillow"
    },
    {
-    "date": "2026-12-08",
-    "kind": "improve",
-    "text": "The Group Halls page's party, shop and ID card pictures come from the second walkthrough"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "The group ID card says since when you are a member"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "The hall shop's sign anchors as text through anchorBottomCentre"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "The group's ID card, bank, hopper and crest windows open over the People window"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "improve",
-    "text": "The machine room's bonus is said once a session"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "The members' shop window counts down as you buy"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "A new hall room stands its six pieces out online too"
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "/treehouse takes you to your treehouse's door"
    }
   ]
  },
- "tests": 2158,
+ "tests": 2164,
  "generatedAt": "2026-12-09"
 }

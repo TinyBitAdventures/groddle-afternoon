@@ -13075,7 +13075,7 @@
   },
   {
    "id": "homes-at-night",
-   "title": "Homes at night: a home's rooms darken with Ur's clock (eased dusk and dawn, warm then cool) and their lamps, fires, firefly jars, LCD screens, fish tanks and Disco Ball light them in their own colours; windows show the night sky and let moonlight in (behind the homenight flag, off)",
+   "title": "Homes at night: a home's rooms darken with Ur's clock (eased dusk and dawn, warm then cool) and their lamps, fires, firefly jars, LCD screens, fish tanks and Disco Ball light them in their own colours; windows show the night sky and let moonlight in (on since v0.101.0; only the room's inside darkens)",
    "kind": "visual",
    "status": "kept",
    "where": [
