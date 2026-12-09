@@ -222,7 +222,11 @@ export function streetRefused(engine, client, message = '', seen = new Set()) {
   engine.toast?.(text, 4200);
   engine.pushActivity?.(text);
   if (!back || back === asked) return '';
-  Promise.resolve(engine.enter?.(back, { quiet: true, bypassFeatureGates: true })).catch((err) => console.warn('[realtime] back from a refused street', err));
+  // R46: a false answer means the trip back failed and engine.enter already told the player why.
+  const goBack = async () => {
+    if ((await engine.enter?.(back, { quiet: true, bypassFeatureGates: true })) === false) console.warn('[realtime] the way back from a refused street failed', back);
+  };
+  goBack().catch((err) => console.warn('[realtime] back from a refused street', err));
   return back;
 }
 
