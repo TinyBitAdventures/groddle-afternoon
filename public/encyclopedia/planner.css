@@ -19,7 +19,7 @@
 .pl-lead a, .pl-plan a { color: var(--moss); font-weight: 700; }
 .pl-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 0 0 12px; }
 .pl-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
-.pl-form input { font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; min-height: 40px; box-sizing: border-box; }
+.pl-form input, .pl-form select { font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; min-height: 40px; box-sizing: border-box; }
 .pl-form input[type="number"] { width: 6.5em; }
 .pl-form input[type="search"], .pl-form input[list] { width: min(22em, 100%); }
 .pl-form label.pl-grow { flex: 1 1 14em; }
