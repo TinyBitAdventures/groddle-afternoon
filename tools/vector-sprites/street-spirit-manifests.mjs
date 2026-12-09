@@ -36,7 +36,7 @@ import {
   portraitSheet,
   spiritCrySheet,
   spiritSheet,
-} from '../../public/js/street-spirits.js?v=bf97f044';
+} from '../../public/js/street-spirits.js?v=63a2b371';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 

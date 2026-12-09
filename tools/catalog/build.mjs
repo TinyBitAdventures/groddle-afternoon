@@ -70,7 +70,7 @@ import { isAnimated, previewFigure } from './anim-preview.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
-import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=bf97f044';
+import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=63a2b371';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');

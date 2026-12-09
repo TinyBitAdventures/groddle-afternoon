@@ -14,12 +14,12 @@ import {
   rareVendorNight,
   readRareVendorFrame,
 } from '../public/js/rare-vendor.js?v=21bef582';
-import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=036a8809';
-import { FEATURES } from '../public/js/features/index.js?v=97cb70e8';
+import { rareVendorFeature } from '../public/js/features/rare-vendor-feature.js?v=c2fef6fd';
+import { FEATURES } from '../public/js/features/index.js?v=1e40871b';
 import { RARE_STORE } from '../public/js/quest-rooms/penalty.js?v=6204a5ed';
 import { daylightState, timestampForGameHour, GAME_HOUR_MS, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
-import { landingY } from '../public/js/walk-surface.js?v=fae97aef';
+import { landingY } from '../public/js/walk-surface.js?v=f19a4a70';
 
 const root = join(import.meta.dirname, '..');
 const at = (hour, minute = 0) => timestampForGameHour(Date.UTC(2026, 11, 4, 12), hour, minute);

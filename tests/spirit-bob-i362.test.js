@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as spirits from '../public/js/street-spirits.js?v=bf97f044';
+import * as spirits from '../public/js/street-spirits.js?v=63a2b371';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const feature = readFileSync(join(root, 'public/js/features/street-spirits-feature.js'), 'utf8');
