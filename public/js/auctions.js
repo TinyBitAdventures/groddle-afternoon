@@ -27,7 +27,7 @@
  *    while you were away are announced once (800-806).
  */
 
-import { formatStack } from './gifts.js?v=26a7e28e';
+import { formatStack } from './gifts.js?v=cda8dda2';
 import { cleanCopyTag } from './tools.js?v=8e4a8635';
 import { noteArrivedWords } from './copy-tags.js?v=93c2fa98';
 import { groundNoteReportable } from './ground-notes.js?v=8aded880';

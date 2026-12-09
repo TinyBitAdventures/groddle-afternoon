@@ -13218,6 +13218,54 @@
    ],
    "why": "Glitch had no nap. Austin picked a little mood back for napping (brief 2026-12-09); the rate and cap are a proposal for his ruling.",
    "rows": []
+  },
+  {
+   "id": "cabinet-quest-item-hold",
+   "title": "A cabinet takes every quest item, but says \"<quest> needs the <item> in your pack.\" while a quest of it may still want it from the pack",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/keepsakes.js",
+     "symbol": "QUEST_ITEM_HOLDS"
+    },
+    {
+     "file": "public/js/keepsakes.js",
+     "symbol": "questHoldReason"
+    },
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "cabinetRefusal"
+    }
+   ],
+   "why": "Austin 2026-12-09: cabinets hold every quest item, as Glitch's did (bag_furniture_cabinet.js canContain 437-444 and every bag_cabinet_*: contraband by class, elements, trophies, untakeable, no_bag; no quest-item test). Glitch's quests looked in the pack only (inc_items.js items_has, bag.js countItemClass 615-640), so a quest item put away waited there. Here the Juju quests read the pack to decide what Grandma does next (juju-camp.js enter, start, bumpGrandma: a stored Trowel or Paperweight would bring the items again or end Part II without it), so the Juju Trowel, Secret Juju Hint and Ancestral Paperweight stay out while Carry That Weight or Part II is under way, put off or offered, and the small shiny object while Seeker of the Shiny or De-Embiggenify II is under way. Contraband stays out always (Glitch). After the quest each goes in.",
+   "rows": []
+  },
+  {
+   "id": "inspect-counts",
+   "title": "Inspect on rocks and on every resource node with a count: \"Dirt Pile: 10 digs left. Yields Lump of Earth.\"",
+   "kind": "UI",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/content.js",
+     "symbol": "getVerbsFor"
+    },
+    {
+     "file": "public/content.js",
+     "symbol": "runVerb"
+    },
+    {
+     "file": "public/js/resource-nodes.js",
+     "symbol": "resourceNodeInspectLine"
+    },
+    {
+     "file": "public/js/features/resource-nodes-feature.js",
+     "symbol": "inspectVerb"
+    }
+   ],
+   "why": "A rock's Inspect (verb id talk_to, label inspect: \"Metal Rock: 42 chunks left. Yields Chunk of Metal Rock.\") was ours and unregistered (#1101 trace). Glitch's rocks, Peat and barnacles had only a talk_to, shown while a conversation was offered (mineable_rock and peat_base verbs.talk_to, mortar_barnacle.js 109-150: conditions state null otherwise), so the count was only in the hover and the art. #1101 (2026-12-09): \"it's interesting that rocks have an inspect action and dirt piles don't\"; Austin asked for the same Inspect on Dirt Piles, Peat Bogs, barnacles and every node with a count (Ice Nubbins, Jellisacs, Paper Trees), in the rock's words, last on the menu so Enter still works the node. It is the player's own online (no server verb). Fireflies, Salmon, the Sloth and Dust Traps have no count and no Inspect.",
+   "rows": []
   }
  ]
 }

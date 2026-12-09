@@ -42,13 +42,14 @@
  */
 
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
+import { questHoldReason } from '../keepsakes.js?v=371479f9';
 import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=02ecfe25';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=19a12939';
 import { copyNote } from '../copy-picks.js?v=31360d89';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=dd3908a4';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=2d98993a';
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
@@ -57,8 +58,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=c602895c';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9a658c3c';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=1457041f';
-import { homesFeature } from './homes-feature.js?v=86584cbe';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=8c61cfdc';
+import { homesFeature } from './homes-feature.js?v=ecd0f1a3';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -93,7 +94,7 @@ import {
   setSdbPrice,
   slotsUsed,
   takeDisplayStack,
-} from '../home-storage.js?v=b05b3b5e';
+} from '../home-storage.js?v=b591a731';
 import {
   CASE_ICON,
   OLD_STORAGE_TEXT,
@@ -123,7 +124,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=26a7e28e';
+import { GIFT_WRAPPED } from '../gifts.js?v=cda8dda2';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -173,10 +174,11 @@ const stackmax = (cls) => stackMaxOf(cls, ITEM_CATALOG);
  */
 export function metaOf(cls, engine = engineRef) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  // #1106: a quest's reward kept for good (the Ancestral Paperweight once Carry That Weight II is done) goes
-  // in a cabinet, as Glitch's did: bag_furniture_cabinet.js canContain 437-444 refuses no quest-item.
-  const blocked = (tags.includes('quest-item') || tags.includes('no_drop')) && !displayQuestReward(cls, engine?.questState?.completed);
-  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked, noBag: NO_BAG_CLASSES.has(cls) };
+  // Glitch's cabinet took its quest items (bag_furniture_cabinet.js canContain 437-444 has no quest-item
+  // test; #1106 the Ancestral Paperweight, then every one): `held` says so while a quest may still want
+  // one from the pack (js/keepsakes.js QUEST_ITEM_HOLDS). `questItem` keeps the display box's rule.
+  const held = questHoldReason(cls, engine?.questState, ITEM_CATALOG[cls]?.label || '');
+  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('no_drop'), questItem: tags.includes('quest-item'), held, noBag: NO_BAG_CLASSES.has(cls) };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
 /**
@@ -184,7 +186,10 @@ const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
  * no_drop), unless it is a quest's reward and that quest is done (#996, the Ancestral Paperweight).
  * #1091 (Austin 2026-12-08): elements go in, as before v0.98.0 (ours: Glitch refused them; inventions sdb-elements).
  */
-const displayBlocked = (engine, cls) => metaOf(cls).blocked && !displayQuestReward(cls, engine?.questState?.completed);
+const displayBlocked = (engine, cls) => {
+  const meta = metaOf(cls, engine);
+  return (meta.blocked || meta.questItem) && !displayQuestReward(cls, engine?.questState?.completed);
+};
 
 /** What displayRefusal needs to know of `n` copies of a class from the pack. */
 const boxMeta = (engine, cls, n = 1) => ({ bag: isBagClass(cls), blocked: displayBlocked(engine, cls), loses: boxLoses(engine, cls, n) });

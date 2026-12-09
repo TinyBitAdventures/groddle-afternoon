@@ -13,7 +13,7 @@
  * Street benches and sitting on the ground are a second pass: SEAT_CLASSES is keyed by class, and
  * a street bench (or the ground) can give a seatFor-shaped seat of its own.
  */
-import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=02ecfe25';
+import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=19a12939';
 import { POSE_STATES } from './avatar-anims.js?v=95eed243';
 
 /** The verbs each seat class offers, and the pose each takes. */

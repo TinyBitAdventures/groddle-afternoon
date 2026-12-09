@@ -38,13 +38,13 @@ import { createPlayerSave, restorePlayerSave } from '../public/js/player-save.js
 import { layoutPack, unitPlaces } from '../public/js/pack-slots.js?v=be7cf866';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=7e5bf23c';
 import { VENDOR_PROFILES, vendorBuy, vendorSell } from '../public/js/vendor.js?v=ad76225f';
-import { ensureResourceItems } from '../public/js/resource-nodes.js?v=bcc18c95';
+import { ensureResourceItems } from '../public/js/resource-nodes.js?v=04608277';
 import {
   fireflyJarCounts,
   fireflyJarInUse,
   resourceNodesFeature,
   setFireflyJar,
-} from '../public/js/features/resource-nodes-feature.js?v=9a304aaf';
+} from '../public/js/features/resource-nodes-feature.js?v=07dca741';
 import { toolBreakEvents } from '../public/js/quest-offers.js?v=7f2d4062';
 
 const root = join(import.meta.dirname, '..');

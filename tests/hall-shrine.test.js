@@ -27,8 +27,8 @@ import { GIANTS } from '../public/js/shrines.js?v=bd85b9bf';
 import { HALL_LAYOUT, DOON_LAYOUT, HALL_STREET_JOBS, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=36fdf926';
 import { HALL_BOOK_PLACES } from '../public/js/group-hall-books.js?v=c99f4dd9';
 import { OPEN_HALL_STREETS, floorYAt, setHallFeatures } from '../public/js/group-hall-lot.js?v=1b3b62e8';
-import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=f7dc1814';
-import { FEATURES } from '../public/js/features/index.js?v=2b7baed4';
+import { groupHallShrineFeature as feature, shrinePlace } from '../public/js/features/group-hall-shrine-feature.js?v=d2321c5a';
+import { FEATURES } from '../public/js/features/index.js?v=a604b985';
 import { fakePixi } from './fake-scene.js';
 import { GAME_DIR, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';
 

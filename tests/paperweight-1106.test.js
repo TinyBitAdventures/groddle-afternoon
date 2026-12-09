@@ -11,13 +11,13 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/js/features/index.js?v=2b7baed4'; // the item catalog
+import '../public/js/features/index.js?v=a604b985'; // the item catalog
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
-import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=17f70eb4';
-import { metaOf } from '../public/js/features/home-storage-feature.js?v=207f06da';
-import { cabinetRefusal } from '../public/js/home-storage.js?v=b05b3b5e';
+import { questInstancesFeature as feat } from '../public/js/features/quest-instances-feature.js?v=96260acc';
+import { metaOf } from '../public/js/features/home-storage-feature.js?v=7452d276';
+import { cabinetRefusal } from '../public/js/home-storage.js?v=b591a731';
 import { HUNT_KEY, ITEMS as JUJU_ITEMS } from '../public/js/quest-rooms/juju-camp.js?v=419e59c2';
-import { keepsakeReason } from '../public/js/keepsakes.js?v=6c4bf004';
+import { keepsakeReason } from '../public/js/keepsakes.js?v=371479f9';
 
 const PW = 'juju_paperweight';
 const Q1 = 'help_juju_bandits';
@@ -85,7 +85,8 @@ describe('#1106: a cabinet takes the reward Paperweight (bag_furniture_cabinet.j
     assert.equal(cabinetRefusal(PW, metaOf(PW, engine)), null);
     const during = { questState: { active: { [Q2]: {} }, completed: [Q1] } };
     assert.ok(cabinetRefusal(PW, metaOf(PW, during)), 'the copy Grandma wants back stays in the pack');
-    assert.ok(cabinetRefusal('juju_trowel', metaOf('juju_trowel', engine)), 'other quest items unchanged');
+    // Every quest item since (tests/cabinet-quest-items.test.js): the Trowel too, once no quest wants it.
+    assert.equal(cabinetRefusal('juju_trowel', metaOf('juju_trowel', engine)), null);
   });
 
   it('its refusal words say so', () => {

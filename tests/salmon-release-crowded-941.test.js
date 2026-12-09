@@ -10,8 +10,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import * as rules from '../public/js/resource-nodes.js?v=bcc18c95';
-import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=9a304aaf';
+import * as rules from '../public/js/resource-nodes.js?v=04608277';
+import { resourceNodesFeature } from '../public/js/features/resource-nodes-feature.js?v=07dca741';
 import { bagsFeature } from '../public/js/features/bags-feature.js?v=7e5bf23c';
 
 const { SALMON_RELEASE, createResourceNode, salmonReleaseConditions, swimmingSalmonCount } = rules;
