@@ -13,7 +13,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildHubMapView } from '../public/js/map-graph.js?v=168e0447';
+import { buildHubMapView } from '../public/js/map-graph.js?v=de1b2ca4';
 import { ecologyForStreet, populationForStreet, setStreetEcologyCatalog, shrineStreetsFor } from '../public/js/street-ecology.js?v=f6070c58';
 import { upgradeEcologyEntry } from '../public/js/street-jobs.js?v=64a90119';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
