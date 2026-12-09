@@ -78,7 +78,7 @@ import {
   seedFitsGarden,
   sowPlot,
   wetPlot,
-} from '../garden.js?v=27bb1284';
+} from '../garden.js?v=86743fbf';
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=8e4a8635';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';

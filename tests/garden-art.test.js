@@ -14,7 +14,7 @@ import { GARDEN_ART } from '../public/js/garden-art.js?v=d90f3721';
 import { bedPieces, GARDEN_SCALE, gardenHalfWidth, gardenLayout, gardenMetrics, gardenStyle, plotOrigin, plotPieces, PLOT_H, PLOT_W } from '../public/js/garden-view.js?v=2fbeb9cc';
 import { createCultivationState, cultivateDemoYard, cultivationDef, dispatcherRx, footprint, groundFixtures, homeStreetLayout, normalizeCultivationState, placementCheck, SIGNPOST_POST_HALF } from '../public/js/home-cultivation.js?v=c17e1238';
 import { DISPATCHER_HALF } from '../public/js/home-street-fixtures.js?v=db14c1f3';
-import { SEED_CATALOG } from '../public/js/garden.js?v=27bb1284';
+import { SEED_CATALOG } from '../public/js/garden.js?v=86743fbf';
 import { HIRES_SPRITES, FIRST_DRAW_SPRITES } from '../public/js/sprite-hires.js?v=9b63d6bf';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

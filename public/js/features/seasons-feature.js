@@ -37,8 +37,8 @@
 
 import { addItem, countItem, ensureItem, removeItem, registerItemUse, ITEM_CATALOG } from '../inventory.js?v=a765eb41';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=27bb1284';
-import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=27bb1284';
+import { SEASONAL_SEEDS, seedInSeason, seedSeasonLine, seedSeasons, setSeasonalSeedCheck as setGardenSeasonGate } from '../garden.js?v=86743fbf';
+import { setSeasonalSeedCheck as setMasterGardenSeasonGate } from '../garden.js?v=86743fbf';
 import { setSeasonalRecipeCheck } from '../making.js?v=23152d32';
 import { getToolCondition, copyForVerb, copyTag, migrateClassTag, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
@@ -138,7 +138,7 @@ import {
   teachPhrase,
   yetiMailDue,
   yetiQuote,
-} from '../seasons.js?v=7f2fd51a';
+} from '../seasons.js?v=3d9220d4';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { playOverlay } from '../overlays.js?v=0bde37a6';
 import { itemZ } from '../item-bands.js?v=66a98f62';
@@ -1354,12 +1354,19 @@ export const seasonsFeature = {
     for (const [id, stores] of Object.entries(SEASONAL_STOCK)) {
       if (!isOn(id)) continue;
       for (const o of stores[profile.key] || []) {
-        extra.push({ classTsid: o.classTsid, label: o.label, buyPrice: o.cost, sellPrice: Math.max(1, Math.floor(o.cost * 0.66)) });
+        extra.push({ classTsid: o.classTsid, label: o.label, buyPrice: o.cost, sellPrice: Math.max(1, Math.floor(o.cost * 0.66)), after: o.after });
       }
     }
     const offers = profile.offers.filter((o) => !SEASONAL_ITEMS[o.classTsid] || isOn(SEASONAL_ITEMS[o.classTsid]));
     const have = new Set(offers.map((o) => o.classTsid));
-    for (const o of extra) if (!have.has(o.classTsid)) offers.push(o);
+    for (const { after, ...o } of extra) {
+      if (have.has(o.classTsid)) continue;
+      // A row with `after` sits on the shelf beside that row (the Winter Wingding pack by the full packs).
+      const at = after ? offers.findIndex((x) => x.classTsid === after) : -1;
+      if (at >= 0) offers.splice(at + 1, 0, o);
+      else offers.push(o);
+      have.add(o.classTsid);
+    }
     if (offers.length === profile.offers.length && !extra.length) return null;
     return { ...profile, offers };
   },
@@ -1725,6 +1732,7 @@ export const seasonsFeature = {
   _reset() {
     state = createSeasonState();
     season = { ids: [], primary: null, via: 'none' };
+    lastCheck = 0;
     decor = [];
     carving = null;
     cracker = null;

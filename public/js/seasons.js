@@ -537,6 +537,10 @@ export const SEASONAL_STOCK = Object.freeze({
     toys: Object.freeze([
       Object.freeze({ classTsid: 'glitchmas_cracker', label: 'Glitchmas Cracker', cost: 550 }),
       Object.freeze({ classTsid: 'glitchmas_card', label: 'Glitchmas Card', cost: 220 }),
+      // Austin 2026-12-09 (ours, inventions winter-wingding-pack-sale): the full Winter Wingding Party
+      // Pack, which no Glitch store sold (catalog_stores.js has no row for it), at its base_cost
+      // (items/party_pack_winter_wingding.js 16), shelved beside the Toy Vendor's other full packs.
+      Object.freeze({ classTsid: 'party_pack_winter_wingding', label: 'Winter Wingding Party Pack', cost: 1000, after: 'party_pack_mazzala_gala' }),
     ]),
   }),
   // G982: ours, the chicken costumes (js/pot-luck.js).

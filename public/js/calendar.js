@@ -32,10 +32,10 @@
  */
 
 import { dametimeParts } from './game-day.js?v=1d62b128';
-import { PI_DAY, REAL_WINDOWS, SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=7f2fd51a';
+import { PI_DAY, REAL_WINDOWS, SEASONS, SEASON_TIME_ZONE, potLuckWindow, urDate } from './seasons.js?v=3d9220d4';
 import { MP_ORDER, RUN_EPOCH_MS, RUN_MS, runAt } from './feats-mp.js?v=f4399061';
 import { FEAT_BY_ID } from './solo-feats.js?v=60dae717';
-import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=aee72b91';
+import { EVE as NEW_UR_EVE, NEW_UR_TEXT, newUrMidnights } from './new-ur.js?v=f3abcc71';
 
 export const CALENDAR_TEXT = Object.freeze({
   title: 'Calendar',

@@ -33,7 +33,7 @@ import {
   stackAvailable,
   startParty,
   teleporterPhase,
-} from '../public/js/party-spaces.js?v=71f3d8f0';
+} from '../public/js/party-spaces.js?v=3d12825f';
 import { OWNED_STREETS } from '../public/js/location-events.js?v=38d93b15';
 import { populationForStreet } from '../public/js/street-ecology.js?v=f6070c58';
 
@@ -56,12 +56,13 @@ describe('party packs (items/party_pack*.js, catalog_stores.js store 19)', () =>
     assert.equal(PARTY_TASTER_SECONDS, 600);
   });
 
-  it('prices the seven stocked themes at 1100c / 220c and leaves Winter Wingding unsold', () => {
+  it('prices the seven stocked themes at 1100c / 220c and the Glitchmas-only Winter Wingding pack at 1000c', () => {
     const sold = PARTY_PACK_CLASSES.filter((c) => PARTY_PACKS[c].storePrice);
-    assert.equal(sold.length, 14);
+    assert.equal(sold.length, 15);
     assert.equal(PARTY_PACKS.party_pack_val_holla.storePrice, 1100);
     assert.equal(PARTY_PACKS.party_pack_taster_aquarius.storePrice, 220);
-    assert.equal(PARTY_PACKS.party_pack_winter_wingding.storePrice, null);
+    assert.equal(PARTY_PACKS.party_pack_winter_wingding.storePrice, 1000);
+    assert.equal(PARTY_PACKS.party_pack_taster_winter_wingding.storePrice, null);
     assert.equal(PARTY_PACKS.party_pack_mazzala_gala.baseCost, 1000);
     assert.equal(PARTY_PACKS.party_pack_taster_mazzala_gala.baseCost, 200);
     assert.deepEqual([...PARTY_STORE_THEMES].sort(), ['aquarius', 'mazzala', 'moon', 'nylon', 'pitchen', 'rainbow', 'val_holla']);
@@ -239,8 +240,8 @@ describe('party lifecycle (groups/party.js, party_atm.js)', () => {
 });
 
 describe('party spaces feature wiring', async () => {
-  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=032bb6e7');
-  const { FEATURES } = await import('../public/js/features/index.js?v=ce427b58');
+  const { partySpacesFeature } = await import('../public/js/features/party-spaces-feature.js?v=d72ee791');
+  const { FEATURES } = await import('../public/js/features/index.js?v=871fe801');
 
   it('is registered with the feature host', () => {
     assert.ok(FEATURES.some((f) => f.id === partySpacesFeature.id));

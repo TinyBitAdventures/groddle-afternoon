@@ -297,6 +297,9 @@ export const PARTY_PACKS = Object.freeze(Object.fromEntries(
     const space = PARTY_SPACES[template];
     const sold = template !== 'glitchmas';
     return [false, true].map((taster) => {
+      // Austin 2026-12-09: the Toy Vendor sells the full Winter Wingding pack during Glitchmas only, at
+      // its base_cost (js/seasons.js SEASONAL_STOCK.glitchmas); its taster stays the cracker's.
+      const price = sold ? (taster ? PARTY_TASTER_STORE_PRICE : PARTY_FULL_STORE_PRICE) : taster ? null : PARTY_FULL_BASE_COST;
       const classTsid = taster ? `party_pack_taster_${slug}` : `party_pack_${slug}`;
       return [classTsid, Object.freeze({
         classTsid,
@@ -305,7 +308,7 @@ export const PARTY_PACKS = Object.freeze(Object.fromEntries(
         label: `${space.label} Party Pack${taster ? ' Taster' : ''}`,
         desc: PACK_DESCRIPTIONS[template],
         baseCost: taster ? PARTY_TASTER_BASE_COST : PARTY_FULL_BASE_COST,
-        storePrice: sold ? (taster ? PARTY_TASTER_STORE_PRICE : PARTY_FULL_STORE_PRICE) : null,
+        storePrice: price,
         durationSeconds: taster ? PARTY_TASTER_SECONDS : PARTY_FULL_SECONDS,
       })];
     });
