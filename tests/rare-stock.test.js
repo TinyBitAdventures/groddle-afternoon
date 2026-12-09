@@ -13,7 +13,7 @@ import { join } from 'node:path';
 import vm from 'node:vm';
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, rareStockLine, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../public/js/rare-stock.js?v=e33d3e71';
 import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=8185f798';
-import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=ec53fb7c';
+import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=bd288df2';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=21bef582';
 import { vendorBuy } from '../public/js/vendor.js?v=39e37cbc';
 import { createInventory, countItem } from '../public/js/inventory.js?v=a765eb41';

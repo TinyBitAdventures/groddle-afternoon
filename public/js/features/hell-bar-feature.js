@@ -50,7 +50,7 @@ import {
   pickBartenderLine,
   talkStateFor,
 } from '../hell-bar.js?v=f9e9a024';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=39338013';
 
 export const HELL_BAR_FEATURE_ID = 'hell-bar';
 const CLASS = 'hell_bartender';

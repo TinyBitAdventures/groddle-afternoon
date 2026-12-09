@@ -14,7 +14,7 @@ import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
 import { refusedCounts, streetsData } from '../tools/build-realtime-streets.mjs';
 import { PRIVATE_STREETS } from '../public/js/private-streets.js?v=e0a38930';
 import { ROOM_STREETS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
-import { streetRefused } from '../public/js/features/realtime-feature.js?v=035d3531';
+import { streetRefused } from '../public/js/features/realtime-feature.js?v=20c9afdb';
 import { STREET_INDEX } from '../public/js/street-loader.js?v=9319d081';
 
 const root = join(import.meta.dirname, '..');

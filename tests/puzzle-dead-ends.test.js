@@ -14,8 +14,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { STRAY_FALLBACK_TSID, strayWayOut, streetsReachingUr } from '../public/js/quest-instance.js?v=54b8cdeb';
 import { COLOUR_LEVEL_STREETS, NO_EXIT_PUZZLE_STREETS, PUZZLE_LEAVE_TEXT } from '../public/js/puzzle-triggers.js?v=cbd88d94';
-import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=7a86b8f4';
-import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=cd97deb5';
+import { questInstancesFeature as qi } from '../public/js/features/quest-instances-feature.js?v=f8d14f5c';
+import { puzzlesFeature as pz } from '../public/js/features/puzzles-feature.js?v=0dd96091';
 import { STUCK_TEXT, slashPlan } from '../public/js/slash-commands.js?v=34a80097';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

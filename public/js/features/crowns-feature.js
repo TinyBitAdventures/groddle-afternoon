@@ -60,7 +60,7 @@ import {
   tickCrowns,
 } from '../game-of-crowns.js?v=44ed32e6';
 import { RACE_RIVALS } from '../races.js?v=ab22a079';
-import { mayhemHoldsArena } from './mayhem-feature.js?v=a48eeedd';
+import { mayhemHoldsArena } from './mayhem-feature.js?v=091a51f7';
 import { wallsScreen } from '../street-model.js?v=b305b14d';
 import { NAV_AVATAR_JUMP_SCALE, navStepMs, navStepPoint } from '../nav-graph.js?v=1b4ad0b8';
 import { addItem, countItem, removeItem } from '../inventory.js?v=a765eb41';
@@ -81,7 +81,7 @@ import {
   normalizeCrownsReward,
   normalizeCrownsState,
 } from '../crowns-mp.js?v=ab077bca';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=39338013';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { challengeGot, withJoinedCount } from '../challenge-count.js?v=63d6cd37';
 

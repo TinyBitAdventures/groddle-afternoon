@@ -2814,9 +2814,14 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6060,
+  "commits": 6065,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "improve",
+    "text": "The Painting's portrait is redrawn sharp"
+   },
    {
     "date": "2026-12-09",
     "kind": "new",
@@ -2829,8 +2834,18 @@
    },
    {
     "date": "2026-12-09",
+    "kind": "improve",
+    "text": "The group shrine's dais has a taller, narrower arch over the shrine"
+   },
+   {
+    "date": "2026-12-09",
     "kind": "fix",
     "text": "Homes at night darken only inside, not the sky over the roof"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "improve",
+    "text": "The hall build's thought icons are redrawn: a glass orb and a little domed hall"
    },
    {
     "date": "2026-12-09",
@@ -2921,21 +2936,6 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "The Classic Menu's groups, currants and Settings are styled like the rest of Classic"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "Seats stop glowing while you sit, lie or nap"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Lying down or napping on a bed puts your head on the pillow"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "/treehouse takes you to your treehouse's door"
    }
   ]
  },

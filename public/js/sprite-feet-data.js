@@ -2061,7 +2061,6 @@ export const SPRITE_FEET = Object.freeze({
   "assets/sprites/made/group-hall/crest_symbol_heart.webp": [40,40,20,38],
   "assets/sprites/made/group-hall/crest_symbol_star.webp": [40,40,20,39],
   "assets/sprites/made/group-hall/crest_symbol_teapot.webp": [40,40,20,36],
-  "assets/sprites/made/group-hall/hall_icon_dome.webp": [40,40,20,33],
   "assets/sprites/made/house-roof/firebog_left@2x.webp": [199,169,99.5,168],
   "assets/sprites/made/house-roof/firebog_left@3x.webp": [199,169,99.5,168],
   "assets/sprites/made/house-roof/firebog_mid@2x.webp": [150,169,75,168],
