@@ -84,7 +84,7 @@ import {
   teleportRank,
   teleportToPoint,
   useScript,
-} from '../teleportation.js?v=36252e84';
+} from '../teleportation.js?v=9a658c3c';
 import { energyMax, forceMetabolic, loseEnergy, topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { HOME_STREET_TSID } from '../homes.js?v=77b19b7b';
 import { readVisitScene } from '../neighbours-mp.js?v=58d8c119';
@@ -153,8 +153,15 @@ function quillWorking(engine) {
   return countItem(engine.inv, QUILL_CLASS) > 0 && canUseTool(engine.toolState, QUILL_CLASS, 1).ok;
 }
 
+/**
+ * can_teleport 288: isRooked() (the player's own Rooked!, items/include/rook.js 9-11, 52-53) or the
+ * Rook Recovery after it. Every jump asks it (jumpCtx), a summons as well (summonCtx).
+ */
+const rooked = (engine) => Boolean(engine.hasBuff?.('rooked') || engine.hasBuff?.('rooked_recovery'));
+
 function jumpCtx(engine) {
   return {
+    rooked: rooked(engine),
     learned: learned(engine),
     now: Date.now(),
     energy: engine.pc.energy,
@@ -183,7 +190,6 @@ function summonCtx(engine, opts = {}) {
     dead: engine.query?.('isDead') === true,
     pooped: Boolean(engine.hasBuff?.('pooped')),
     contraband: Boolean(engine.hasBuff?.('dont_get_caught')),
-    rooked: Boolean(engine.hasBuff?.('rooked_recovery')),
     asking: Boolean(opts.asking),
     place,
     party: Boolean(opts.party),
