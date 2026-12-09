@@ -84,6 +84,8 @@ describe('rail audit batches 1 and 3: no copy cut straight at the end', () => {
 export const RAIL_AUDIT_HAND = Object.freeze({
   GA53D0DJQMB2B4S: 'Meion Nsut',
   GA5IUQRKIMB2SGF: 'Larvik Skarn',
+  // Batch 4: a blurred shadow box cut at the end.
+  GA9RKS1O05F33Q1: 'Mental Space',
 });
 
 describe('rail audit batch 2: no copy cut straight at the end, and no backstop slab', () => {
