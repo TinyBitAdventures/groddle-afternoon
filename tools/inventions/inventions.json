@@ -10517,6 +10517,29 @@
    "rows": []
   },
   {
+   "id": "group-hall-grand-opening",
+   "title": "Group halls: a one-time grand opening (the lot's party and the members' card) for each member of a hall finished before the finish moment existed",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "grandOpeningDue"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "hallGrandOpening"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "grandOpening"
+    }
+   ],
+   "why": "Five halls on live (jobs 689, 691, 692, 694, 697) were finished before game v0.100.0 brought the finish moment (bc3f485ebf7: the party over the lot, \"Your hall is built!\" with Go in now, the administrator's What next list), so their members never saw it. A member of the owning group gets it once on their first visit to the hall's lot street, remembered in their save (a hall's row finished before v0.100.0 went live, HALL_MOMENT_LIVE: no job ids listed); a hall finished since has the real moment, which marks it seen too. Nothing is granted. Glitch had no such moment (group-hall-ux-hallux).",
+   "rows": [],
+   "ruling": "Austin 2026-12-09, approved for lane fix1210b"
+  },
+  {
    "id": "group-hall-solo-demo",
    "title": "The group hall solo demo (?halldemo=): a solo page plays the founder of the Zebra Club with a finished hall, against stand-ins for the site and the realtime server, at each build and upgrade stage, with an open house switch",
    "kind": "behaviour",

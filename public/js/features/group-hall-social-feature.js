@@ -77,12 +77,14 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
-} from '../group-hall-social.js?v=379ba480';
+  cleanOpenings,
+  grandOpeningDue,
+} from '../group-hall-social.js?v=2bd12e62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bee2b762';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=ab56e0a4';
-import { enterHall } from './group-hall-street-feature.js?v=4f1071c6';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=b59b4dc0';
+import { hallRoomScene } from './homes-feature.js?v=3ef08914';
+import { enterHall } from './group-hall-street-feature.js?v=02a47c73';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -122,6 +124,15 @@ let confirming = '';
 let decorWin = null;
 let bar = null;
 let card = null;
+/** The grand opening (ours): the halls whose finish moment this player has seen (job ids, saved). */
+let openings = new Set();
+
+function seeOpening(engine, job) {
+  const id = String(job ?? '');
+  if (!id || openings.has(id)) return;
+  openings = new Set(cleanOpenings([...openings, id]));
+  engine?.save?.();
+}
 
 function publish(engine) {
   const job = hallRoomJob(engine?.streetTsid);
@@ -1435,7 +1446,33 @@ export const groupHallSocialFeature = {
 
   /** hallux #7: street-jobs-feature's project_built for a hall: the members' card (true when shown). */
   hallBuilt(row, engine) {
-    return showBuiltCard(engine, row) || null;
+    if (!showBuiltCard(engine, row)) return null;
+    // The grand opening: a member who saw the real moment never gets it again for this hall.
+    seeOpening(engine, row.job);
+    return true;
+  },
+
+  /**
+   * The grand opening (ours, Austin 2026-12-09): street-jobs-feature asks on a hall's lot street, for its
+   * owned hall ({ job, group, doneAt }). A member whose hall was finished before the moment went live gets
+   * the members' card now, once (remembered in the save); true when shown, and the street plays the party.
+   * Nothing is granted.
+   */
+  hallGrandOpening(row, engine) {
+    if (!grandOpeningDue(row, myGroups(engine), openings)) return null;
+    if (!showBuiltCard(engine, row)) return null;
+    seeOpening(engine, row.job);
+    last = `opening:${row.job}`;
+    publish(engine);
+    return true;
+  },
+
+  save() {
+    return { openings: [...openings] };
+  },
+
+  restore(slice) {
+    openings = new Set(cleanOpenings(slice?.openings));
   },
 
   /** The hall demo's group list (js/hall-demo.js): groups-feature answers only online. */

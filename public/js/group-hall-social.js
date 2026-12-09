@@ -398,3 +398,32 @@ export const HALL_TEXT = Object.freeze({
   bought: (n, label, total) => `You bought ${n} ${label} for ${Number(total).toLocaleString()} currants.`,
   collected: (n) => `You collected ${Number(n).toLocaleString()} currants from the hall's shop.`,
 });
+
+/**
+ * The grand opening (ours, Austin 2026-12-09): the halls finished before the finish moment went live
+ * (game v0.100.0: the lot's party and the members' "Your hall is built!" card, hallux #7) never showed
+ * it, so a member gets it once on the first visit to their hall's lot street. When v0.100.0 went live
+ * (its release, 2026-12-09 02:06 EST): a hall finished since had the real moment.
+ */
+export const HALL_MOMENT_LIVE = Date.UTC(2026, 11, 9, 7, 6, 1);
+
+/** How many hall ids a save keeps for the grand opening (a player is in a few groups). */
+export const OPENINGS_KEEP = 40;
+
+/** PURE: a save's seen grand openings, as hall job ids. */
+export function cleanOpenings(list) {
+  return [...new Set((Array.isArray(list) ? list : []).map((id) => String(id ?? '').trim()).filter((id) => /^[0-9a-z_-]{1,40}$/i.test(id)))].slice(-OPENINGS_KEEP);
+}
+
+/**
+ * PURE: whether hall `job` (finished at `doneAt`, the owner `group`) owes this player its grand opening:
+ * finished before the moment went live, the player in the owning group (`groups`, the site's list), and
+ * not seen yet (`seen`, a Set or list of job ids).
+ */
+export function grandOpeningDue({ job, group, doneAt } = {}, groups = [], seen = [], cutoff = HALL_MOMENT_LIVE) {
+  const id = String(job ?? '').trim();
+  const at = Number(doneAt) || 0;
+  if (!id || !(Number(group?.id) > 0) || at <= 0 || at >= cutoff) return false;
+  if ((seen instanceof Set ? seen : new Set(seen || [])).has(id)) return false;
+  return (groups || []).some((g) => Number(g?.id) === Number(group.id));
+}
