@@ -19,7 +19,7 @@
 
 import { hallPieceIndex, hallPieceUrl, isHallPiece, isHallTexture } from './group-hall-style.js?v=798c4517';
 import { WALLPAPER_MAPS, WALLPAPER_PIECES } from './home-wallpaper-art.js?v=129c514f';
-import { isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
+import { ROOF_TOP, isRoofTopPiece, roofTopRows, roofTopUrl } from './house-roof-top.js?v=f4dee98d';
 
 export const PIECE_DIR = 'assets/homes/wallpaper/';
 export const SEG = 150;
@@ -313,6 +313,15 @@ function housePieces(state, W, leftOpen = false, above = null, roof = null) {
     elevator: null,
     top: attic ? atticBottom - F.atticH : atticBottom - pitch,
     bottom: B + F.basementH,
+    // Homes at night (js/home-night.js homeNightScope; Austin 2026-12-09: "I'd like the roofs to also stay light
+    // as the outdoors"): the room's inside, the attic's included, from under the roof (a roof top's pieces'
+    // foot; with none, the attic art's top rail, the beam a roof top's foot covers, js/house-roof-top.js
+    // ROOF_TOP.rail) or from the floor above's top frame, down to the floor frame's foot (the basement under
+    // it is outside).
+    insideTop: !attic ? atticBottom - pitch
+      : roofTop?.rows.length ? Math.max(atticBottom - F.atticH + ROOF_TOP.rail, ...roofTop.rows.map((r) => r.y + r.h))
+        : atticBottom - F.atticH + ROOF_TOP.rail,
+    insideBottom: B,
     // G1289: the top frame's top (the attic stands on it), where the whole-house picture starts.
     frameTop: atticBottom,
     // G1284: the floor frame's foot and one storey (the wall and a frame), for the stacked whole-house picture.
@@ -433,6 +442,10 @@ function towerPieces(state, W, construction, above = null, cap = false) {
     elevator: { piece: T.elevator, x: T.elevatorX, y: B, w: T.elevatorW, h: T.elevatorH },
     top: upper ? frameTop - pitch : frameTop,
     bottom: B,
+    // Homes at night (js/home-night.js homeNightScope): the room's inside, its top frame (or the floor
+    // above's) down to its floor frame's foot; the dark cap over a top floor stays out.
+    insideTop: upper ? frameTop - pitch : frameTop,
+    insideBottom: B,
     frameTop,
     // #826: the plain dark ceiling over a top floor: from the top frame up as far as a camera reaches.
     ...(cap && !upper ? { cap: { x: 0, w: width, bottom: frameTop } } : {}),

@@ -123,7 +123,7 @@ import {
 import { ROOF_HATCH, ROOF_HATCH_TEXT, roofHatchExit, towerHatchX, towerRoofEntryFloor } from '../roof-hatch.js?v=758d7389';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { denseSprite } from '../sprite-dense.js?v=67101472';
-import { pieceUrl } from '../home-wallpaper.js?v=32e7b62b';
+import { pieceUrl } from '../home-wallpaper.js?v=0404bd77';
 import { wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { WOTD_TEXT } from '../wine-pour.js?v=6daa23a7';
 import { bindCountField, countFromField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneMarkup, syncCountStep } from '../ui/count-chooser.js?v=de434291';

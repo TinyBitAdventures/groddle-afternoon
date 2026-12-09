@@ -64,7 +64,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
 import { listRecipesProducing } from '../making.js?v=23152d32';
 import { GIANTS } from '../shrines.js?v=bd85b9bf';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=694c6bcb';
+import { teleportationFeature } from './teleportation-feature.js?v=a61c4dc4';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -168,9 +168,9 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=f40bc957';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=b713f6d6';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=1dc3cf51';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=99c1165e';
 import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=450b942f';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=b025fc50';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=8b626cf7';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=47a30136';

@@ -25,10 +25,10 @@ import {
   rollTeleportDay,
 } from '../public/js/teleportation.js?v=9a658c3c';
 import { SUMMON_TEXT, SUMMON_VERB, askedText, summonRefusal, summonVerb } from '../public/js/summon-mp.js?v=7f607935';
-import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=04da4f4c';
-import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=92c3b2a4';
-import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=25661fd5';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=694c6bcb';
+import { readHomeStreet, summonHomePlace } from '../public/js/neighbours-mp.js?v=ecf1833c';
+import { BLOCKED_PLAYER_VERBS, FROM_LIST_VERBS, playerMenuRows } from '../public/js/ui/player-menu.js?v=0b0810ed';
+import { summonMpFeature } from '../public/js/features/summon-mp-feature.js?v=ef1dc976';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=a61c4dc4';
 
 const ROOT = join(import.meta.dirname, '..');
 const V = ['teleportation_1', 'teleportation_2', 'teleportation_3', 'teleportation_4', 'teleportation_5'];

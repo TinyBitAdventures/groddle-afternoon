@@ -8,7 +8,8 @@
  *   left out), and beside a lamp it is brighter than the room's darkest unlit spot; the dark draws once
  *   (a handful of paints, not one a frame).
  * - On the house's roof at night the sky over the house is as light as the sky over the yard (no seam), the
- *   room under the roof is darker, and the avatar on the roof has no lift.
+ *   room under the roof is darker, the roof top itself looks as with homes at night off (Austin 2026-12-09:
+ *   "I'd like the roofs to also stay light as the outdoors"), and the avatar on the roof has no lift.
  * Run: node --test tests/home-night-browser.test.js (holds the browser lock under 55 s).
  */
 import assert from 'node:assert/strict';
@@ -134,6 +135,17 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const [skyYard, skyHouse, inside] = await lumas([yard, overHouse, room]);
     assert.ok(Math.abs(skyYard - skyHouse) < 6, `the sky over the house ${skyHouse.toFixed(1)} is the yard's ${skyYard.toFixed(1)}`);
     assert.ok(inside < skyHouse - 8, `the room under the roof ${inside.toFixed(1)} is darker than the sky ${skyHouse.toFixed(1)}`);
+    // Austin 2026-12-09: "I'd like the roofs to also stay light as the outdoors": the roof top over the room
+    // (its beam under the roof line, where the avatar stands) looks as it does with homes at night off.
+    const roofArt = { x: Math.round(a.l + 150 * a.k), y: Math.round(a.t + (p.y + 28 - hn.area.t) * a.k), w: 80, h: 16 };
+    const [roofOn] = await lumas([roofArt]);
+    await open('timedemo=night', false);
+    await h.page.keyboard.press('Escape');
+    await h.page.waitForTimeout(300);
+    await h.page.evaluate(() => window.groddleQA.placeAvatar(Number(document.querySelector('canvas').dataset.homeHouseX) + 420, -140));
+    await h.page.waitForTimeout(2500);
+    const [roofOff] = await lumas([roofArt]);
+    assert.ok(Math.abs(roofOn - roofOff) < 4, `the roof ${roofOn.toFixed(1)} as with homes at night off ${roofOff.toFixed(1)}`);
   });
 
   it('a Ground treehouse (lane treeq) at night: the forest floor in front of the room\'s underside is the yard\'s, the room dark, no lift in the yard', { timeout: 20_000 }, async () => {

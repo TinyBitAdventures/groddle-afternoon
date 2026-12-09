@@ -18,9 +18,10 @@
  * HOW IT DRAWS. A light map: the room's light where no lamp reaches (homeNightAmbient: warm at dusk and
  * dawn, cool blue at night, white by day) with every light added on it ('lighter'), painted on a small
  * canvas (a quarter of the room's size; lite: an eighth) and laid over the room's inside only with a
- * multiply blend (homeNightScope: under the roof line, past the yard's wall, or a room drawn as pictures
- * by their outline; a rim of open air round it in the Dametime atmosphere's own colour, which steps aside
- * for the map: homeNightGrid); the sky, the roof top and the yard keep the world's night. It lies
+ * multiply blend (homeNightScope: under the top frame, over the floor frame's foot, past the yard's wall, or
+ * the treehouse inside its log ring; a rim of open air round it in the Dametime atmosphere's own colour,
+ * which steps aside for the map: homeNightGrid); the sky, the roof, the attic, the treehouse's logs and the
+ * yard keep the world's night. It lies
  * between the room, its avatars and its front layers and the speech bubbles (game.js fxLayer), as the
  * Dametime atmosphere is. The same picture draws on WebGL and on Pixi's Canvas 2D fallback (multiply
  * there is the context's own, js/pixi-fixes.js installCanvasBlendSync). It is painted again only when
@@ -141,10 +142,12 @@ export function homeNightLevel(hour) {
  * (the birthday party and the interrogation room keep their own dark), a home street or any other street.
  *
  * The bounds come from the scene (homes-feature.js). A scene that knows its inside says so (`inside`:
- * { area, shapes }: the apartment, the treehouse). Else the room's shell (`room`, home-wallpaper.js
- * roomPieces, drawn from houseX, houseY): from its left end (in a split scene from the edge) to its right
- * end, from the roof line where the house has one (`roofY`, the roof's walk, js/rooftop.js), else the
- * room's top (a Tower's top frame under its dark cap, the attic's top, the floor above's top), down.
+ * { area, shapes, polys }: the apartment, the treehouse; `polys` outlines in world px, js/treehouse.js
+ * treehouseInside). Else the room's shell (`room`, home-wallpaper.js roomPieces, drawn from houseX, houseY):
+ * from its left end (in a split scene from the edge) to its right end, from the room's inside top
+ * (`insideTop`: its top frame, or the floor above's) down to its floor frame's foot (`insideBottom`). The
+ * house's outside keeps the world's night with the sky (Austin 2026-12-09: "I'd like the roofs to also stay
+ * light as the outdoors"): the roof, the attic under it, the chimney, the basement, a Tower's dark cap.
  */
 export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = null, inside = null } = {}) {
   if (!street || street.ownLight) return null;
@@ -158,14 +161,20 @@ export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = nu
   }
   if (inside?.area) {
     const shapes = (inside.shapes || []).filter(Boolean);
-    return { area: homeNightArea(inside.area), edge, ...(shapes.length ? { shapes } : {}) };
+    const polys = (inside.polys || []).filter((p) => Array.isArray(p) && p.length >= 6);
+    return { area: homeNightArea(inside.area), edge, ...(shapes.length ? { shapes } : {}), ...(polys.length ? { polys } : {}) };
   }
   const x0 = Number.isFinite(houseX) ? houseX : 0;
   const y0 = Number.isFinite(houseY) ? houseY : 0;
-  const top = Number.isFinite(room?.roofY) ? room.roofY : room?.top;
+  const top = Number.isFinite(room?.insideTop) ? room.insideTop : Number.isFinite(room?.roofY) ? room.roofY : room?.top;
   const wide = Number.isFinite(room?.width);
   return {
-    area: homeNightArea({ l: Math.max(edge, wide ? x0 : -Infinity), t: Number.isFinite(top) ? y0 + top : -Infinity, r: wide ? x0 + room.width : Infinity }),
+    area: homeNightArea({
+      l: Math.max(edge, wide ? x0 : -Infinity),
+      t: Number.isFinite(top) ? y0 + top : -Infinity,
+      r: wide ? x0 + room.width : Infinity,
+      b: Number.isFinite(room?.insideBottom) ? y0 + room.insideBottom : Infinity,
+    }),
     edge,
   };
 }
@@ -427,21 +436,22 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   };
 
   /**
-   * The outline of a room drawn as pictures (scope.shapes), on `ctx` in the map's texels: every sprite under
-   * each shape as its picture's alpha (one marked `nightRound`, the treehouse's log ends, as the round in its
-   * box: a vector picture is slow to draw), and a container cut by a mask with a `nightPoly` (the
-   * treehouse's round wall over its art) as that polygon. Returns how many pictures had loaded (a later load paints again).
+   * The outline of a room on `ctx` in the map's texels: an outline in world px (`worldPoly`, from scope.polys)
+   * filled, and every sprite under a shape (scope.shapes) as its picture's alpha. Returns how many outlines and
+   * pictures were drawn (a picture that loads later paints again).
    */
   function drawShapes(ctx, shapes, grid) {
     let drawn = 0;
     const walk = (o) => {
       if (!o || o.destroyed || o.visible === false) return;
-      if (Array.isArray(o.mask?.nightPoly)) {
-        const pts = o.mask.nightPoly;
+      // An outline in world px (scope.polys: the treehouse's room inside its log ring).
+      if (Array.isArray(o.worldPoly)) {
+        const pts = o.worldPoly;
         ctx.setTransform(1, 0, 0, 1, 0, 0);
         ctx.beginPath();
         for (let i = 0; i + 1 < pts.length; i += 2) {
-          const [x, y] = mapPoint(o.mask, pts[i], pts[i + 1], grid);
+          const x = (pts[i] - grid.x.origin) / grid.x.step;
+          const y = (pts[i + 1] - grid.y.origin) / grid.y.step;
           if (i) ctx.lineTo(x, y);
           else ctx.moveTo(x, y);
         }
@@ -453,17 +463,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const tx = o.texture;
       const src = tx?.source;
       const res = src?.resource;
-      if (o.nightRound && typeof o.getLocalBounds === 'function') {
-        const b = o.getLocalBounds();
-        const [x0, y0] = mapPoint(o, b.minX, b.minY, grid);
-        const [x1, y1] = mapPoint(o, b.maxX, b.minY, grid);
-        const [x2, y2] = mapPoint(o, b.minX, b.maxY, grid);
-        ctx.setTransform(x1 - x0, y1 - y0, x2 - x0, y2 - y0, x0, y0);
-        ctx.beginPath();
-        ctx.ellipse(0.5, 0.5, 0.5, 0.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-        drawn++;
-      } else if (tx && tx !== PIXI.Texture.EMPTY && res && src.width > 0 && tx.frame?.width > 0 && typeof o.getLocalBounds === 'function') {
+      if (tx && tx !== PIXI.Texture.EMPTY && res && src.width > 0 && tx.frame?.width > 0 && typeof o.getLocalBounds === 'function') {
         const pic = smallPic(tx);
         if (pic) {
           const b = o.getLocalBounds();
@@ -760,7 +760,8 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     const lite = Boolean(opts.lite);
     const scope = opts.scope || { area: homeNightArea(), edge: -Infinity };
     const area = scope.area || homeNightArea();
-    const shapes = scope.shapes?.length ? scope.shapes : null;
+    const outlines = [...(scope.shapes || []), ...(scope.polys || []).map((worldPoly) => ({ worldPoly }))];
+    const shapes = outlines.length ? outlines : null;
     if (t - checkAt >= CHECK_MS || !st.active) {
       checkAt = t;
       const scale = lite ? LITE_SCALE : SCALE;
