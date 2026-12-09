@@ -2814,9 +2814,14 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6111,
+  "commits": 6115,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The planner's Make list is styled like its How many? box"
+   },
    {
     "date": "2026-12-09",
     "kind": "fix",
@@ -2931,11 +2936,6 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "Roofs keep the outdoor night; only rooms darken"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "A project's Contribute rows keep their text the row's width, with How many under it"
    }
   ]
  },
