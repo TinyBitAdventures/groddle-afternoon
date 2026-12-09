@@ -3,7 +3,7 @@
   "reasons": {
     "unfinished": {
       "label": "Unfinished in Glitch",
-      "count": 117
+      "count": 116
     },
     "retired": {
       "label": "Retired in Glitch",
@@ -232,7 +232,6 @@
     "pareidolic_cosma_toast": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/pareidolic_cosma_toast.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "party_pack": {"reason":"not_item","inventory":"excluded","evidence":"base class of 20 item files (judged through them)"},
     "party_pack_monster_bash": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/party_pack_monster_bash.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
-    "party_pack_winter_wingding": {"reason":"unfinished","inventory":"unbuilt_original","evidence":"items/party_pack_winter_wingding.js: nothing in GSJS or eleven-gsjs names it outside its own file, the item list, catalog_tags and the Craftybot catalog"},
     "pet_rock": {"reason":"not_item","inventory":"excluded","evidence":"items/pet_rock.js:9 is_hidden = true (\"More than just a pet, a pet rock is your pal on the inside. It tells you when new quests a\")"},
     "petrified_rock_large": {"reason":"online","inventory":"multiplayer","evidence":"tools/inventory/overrides.json item:petrified_rock_large: multiplayer (game 2c54a95e, server 6377b5d): the shared Feat (server feats.go end) gives places 1 to 13 a Large Petrified Rock (js/feats-mp.js LARGE_PLACES); js/features/solo-feats-feature.js applyReward puts it in the pack"},
     "petrified_rock_medium": {"reason":"online","inventory":"multiplayer","evidence":"tools/inventory/overrides.json item:petrified_rock_medium: multiplayer (game 2c54a95e, server 6377b5d): the shared Feat (server feats.go end) gives places 14 to 26 a Medium Petrified Rock; cracking a Large one can add a Medium (js/artifacts.js rollCrack)"},
