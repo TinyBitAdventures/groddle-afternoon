@@ -216,6 +216,16 @@ const CLASS_GATE = 'mp_home_gate';
 const CLASS_FRONT = 'mp_home_front_door';
 const CLASS_TOWER = 'mp_home_tower';
 const CLASS_LIFT = 'mp_home_tower_elevator';
+
+/**
+ * PURE: a visitor's Elevator verbs, one ride per stop (home-tower.js elevatorStops), the floor they stand on off.
+ * #1105: the top floor first and the ground floor last, as the owner's Elevator panel lists them (home-tower-feature
+ * renderElevator) and as Glitch's elevator stacked its Lobby under the floors (LocationSelectorDialog.as 474:
+ * exit_bt.y below the button grid).
+ */
+export function liftVerbs(stops = [], floor = 0) {
+  return [...stops].reverse().map((row) => ({ id: `ride:${row.index}`, label: `ride to ${row.label}`, tooltip: 'Go to another floor', enabled: row.index !== floor, reason: row.index === floor ? 'You are here.' : '' }));
+}
 const CLASS_TOWER_EXIT = 'mp_home_tower_exit';
 /** #1009: the top floor's roof hatch (home-tower-feature drawTowerHatch): out onto the Tower's top. */
 const CLASS_TOWER_HATCH = 'mp_home_tower_hatch';
@@ -2558,9 +2568,7 @@ function createSession(engine, client) {
       if (target.classId === CLASS_TOWER_EXIT) return [{ id: 'leave_tower', label: 'leave tower', tooltip: `Back to ${homeStreetName(visit.name)}`, enabled: true, reason: '' }];
       // G795: tower_expander construct, "Construct a new floor" (anyone; the owner alone starts one).
       if (target.classId === CLASS_BENCH) return [{ id: 'construct', label: 'construct', tooltip: 'Construct a new floor', enabled: true, reason: '', primary: true }];
-      if (target.classId === CLASS_LIFT) {
-        return towerStops(visitorHomeState(visit.view).tower).map((row) => ({ id: `ride:${row.index}`, label: `ride to ${row.label}`, tooltip: 'Go to another floor', enabled: row.index !== visit.floor, reason: row.index === visit.floor ? 'You are here.' : '' }));
-      }
+      if (target.classId === CLASS_LIFT) return liftVerbs(towerStops(visitorHomeState(visit.view).tower), visit.floor);
       return [];
     },
     runVerb(target, verbId) {
