@@ -93,6 +93,15 @@ import { readNoteWords } from './street-furniture-feature.js?v=fb08f8c5';
 import { createSocialWindow, swBtn, swChip, swEl, swEmpty, swRow, swSearch, swSection, swSeg } from '../ui/social-window.js?v=2e92b059';
 
 export const AUCTIONS_FEATURE_ID = 'auctions';
+
+/**
+ * #1110: what the Browse list shows (its search, filters, sort and page). The list keeps its scroll while this
+ * stays (an answer redrawn, a buy), and goes back to its top when it changes: More, Newer, a new filter or sort.
+ */
+export function browseView(filters = {}, page = 1) {
+  const f = filters || {};
+  return JSON.stringify([String(f.q || ''), String(f.cat || ''), String(f.c || ''), f.seller ? Number(f.seller.id) || String(f.seller.name || '') : '', String(f.sort || ''), Number(page) || 1]);
+}
 const TABLE_URL = 'assets/content/trade-items.json';
 const SYNC_EVERY_MS = 60000;
 const VIEW_VERB = 'auctions_view';
@@ -165,6 +174,7 @@ function createSession(engine) {
   let open = false;
   const filters = { q: '', cat: '', c: '', seller: null, sort: 'new', page: 1 };
   let results = { auctions: [], total: 0, page: 1, per: 20 };
+  let browseShown = ''; // #1110: browseView of the list as last drawn
   let pick = null; // the Post tab: { c, n, cost, touched, copy?, copies?, r?, t?, note? } (R18: the copy chosen)
   let lowest = null; // { c, each } the lowest active price per one of pick.c
   let busy = false;
@@ -628,7 +638,10 @@ function createSession(engine) {
       nodes.push(pager);
     }
     const body = panels.browse.body;
-    const keep = body.scrollTop;
+    // #1110: another page or filter opens at the top of its list; the same one redrawn keeps its place.
+    const view = browseView(filters, results.page);
+    const keep = view === browseShown ? body.scrollTop : 0;
+    browseShown = view;
     body.replaceChildren(...nodes);
     body.scrollTop = keep;
   }
