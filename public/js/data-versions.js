@@ -3025,7 +3025,7 @@
       "landing/phone-street.webp": "6291b652",
       "play/whats-new-all.json": "bd8e4552",
       "play/whats-new.json": "e457fe9f",
-      "restoration/gaps.json": "870193fe",
+      "restoration/gaps.json": "34655616",
       "restoration/made.json": "0e6de8df",
     },
   };
