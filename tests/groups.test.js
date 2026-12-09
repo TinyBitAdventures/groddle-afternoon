@@ -36,7 +36,7 @@ import {
 } from '../public/js/groups.js?v=8e24d049';
 import { createMinnAccount } from '../public/js/minn-account.js?v=44668dfa';
 import { groupsFeature } from '../public/js/features/groups-feature.js?v=33d83d6b';
-import { FEATURES } from '../public/js/features/index.js?v=5e078e00';
+import { FEATURES } from '../public/js/features/index.js?v=ba0a1b66';
 import { serverPath, sitePath, skipWithoutServer, skipWithoutSite } from '../tools/repos.mjs';
 
 const root = join(import.meta.dirname, '..');

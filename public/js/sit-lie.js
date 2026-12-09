@@ -13,7 +13,7 @@
  * Street benches and sitting on the ground are a second pass: SEAT_CLASSES is keyed by class, and
  * a street bench (or the ground) can give a seatFor-shaped seat of its own.
  */
-import { pieceScale, piecePlatRows } from './home-decor.js?v=02ecfe25';
+import { furnitureSize, pieceScale, piecePlatRows } from './home-decor.js?v=02ecfe25';
 import { POSE_STATES } from './avatar-anims.js?v=95eed243';
 
 /** The verbs each seat class offers, and the pose each takes. */
@@ -51,6 +51,32 @@ const HEAD_INSET = Object.freeze({ share: 0.2, min: 24, max: 46 });
 export const LIE_LENGTH = 104;
 /** Px of line at least, to lie down on. */
 const LIE_MIN = 72;
+/** Px from a lier's head (its middle) to their toes: a bed's pillow keeps this much line on the feet's side. */
+const FEET_REACH = 82;
+
+/**
+ * Where a bed's pillow is (Austin 2026-12-09: lying down or napping puts the head on the pillow,
+ * whichever side you came from). Every bed is drawn front-on with its pillows (or headboard) at the
+ * back in the middle (the 25 bed arts, base and styles; a few have no pillow: listed below), so the
+ * head goes at the art's middle and the body lies toward the art's left, mirrored with the piece.
+ * share: the pillow's middle as a share of the art's width from its left (unflipped); feet: the
+ * side the feet go (-1 left, 1 right, unflipped). PILLOW_STYLES holds a style that differs (none do).
+ */
+export const PILLOW = Object.freeze({ furniture_bed: Object.freeze({ share: 0.5, feet: -1 }) });
+export const PILLOW_STYLES = Object.freeze({});
+/** Bed styles with no pillow or headboard to read: the head goes to the middle all the same. */
+export const NO_PILLOW_BEDS = Object.freeze(['105', '106', '272', '281', '507', '512', '523', '654', '671']);
+
+/** A placed bed's pillow in world px: { x, feet } (feet -1: the body lies to the left), or null for a piece with none. */
+export function pillowFor(row, x0 = 0) {
+  const base = PILLOW[row?.classTsid];
+  if (!base) return null;
+  const p = { ...base, ...(PILLOW_STYLES[`${row.classTsid}:${row.upgradeId || ''}`] || {}) };
+  const dir = row.facingRight === false ? -1 : 1;
+  const w = furnitureSize(row.classTsid, row.upgradeId).w;
+  return { x: x0 + (Number(row.x) || 0) + dir * (p.share - 0.5) * w, feet: dir * p.feet };
+}
+
 /** Px from the head to the body's middle while lying: where a getting-up Glitch stands. */
 const LIE_MIDDLE = 46;
 
@@ -146,8 +172,8 @@ export function lineYAt(lines, x) {
  *   { pose, x, y, facing (1 right, -1 left), side, standX, standY, jumpY, lineLeft, lineRight }
  * x, y: the pose's contact point (the sprite's anchor), y on the seat line. A sitter faces the
  * way a chair faces (its back behind them); on a sofa, a bench or a stool the way they came in.
- * A lier lays their head on the end nearer them, so they face away from it (`side` is the head
- * end: -1 left, 1 right). standX/standY: where they stand again on getting up (by the piece, on the
+ * On a sofa a lier lays their head on the end nearer them; on a bed, on its pillow (pillowFor). They
+ * face away from the head (`side` is the head end: -1 left, 1 right). standX/standY: where they stand again on getting up (by the piece, on the
  * floor they came from); jumpY: the feet just over the seat line, for a jump straight out.
  * null when the piece has no line, the verb is not its, or a lier would not fit.
  */
@@ -165,9 +191,20 @@ export function seatFor(row, verbId, { x0 = 0, fromX = 0, fromY = 0 } = {}) {
     const len = right - left;
     // A short sofa's feet may hang past its line, over the arm (loveseats 26 and 28: 81 px).
     if (len < LIE_MIN) return null;
-    const side = fromX <= mid ? -1 : 1;
     const inset = Math.max(HEAD_INSET.min, Math.min(HEAD_INSET.max, len * HEAD_INSET.share));
-    const x = side < 0 ? left + inset : right - inset;
+    const pillow = pillowFor(row, x0);
+    let side;
+    let x;
+    if (pillow) {
+      // A bed: the head on its pillow whichever side you came from, the feet toward pillow.feet.
+      side = -pillow.feet;
+      const lo = side > 0 ? left + FEET_REACH : left + inset;
+      const hi = side > 0 ? right - inset : right - FEET_REACH;
+      x = lo <= hi ? Math.max(lo, Math.min(hi, pillow.x)) : (side > 0 ? right - inset : left + inset);
+    } else {
+      side = fromX <= mid ? -1 : 1;
+      x = side < 0 ? left + inset : right - inset;
+    }
     // Facing right tips the head back to the left (js/avatar-poses.js): the head end decides it.
     const facing = side < 0 ? 1 : -1;
     const standX = x + facing * LIE_MIDDLE;
