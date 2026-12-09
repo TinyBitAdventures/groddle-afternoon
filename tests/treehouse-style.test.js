@@ -48,10 +48,10 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=a11728f3');
-const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=991c9b71');
-const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=3cd1bba4');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=7d1c5f76');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=aa7b9d4e');
+const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=39eec49a');
+const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=6f04d5f1');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=be2dce3f');
 
 /** Every block's street JSON as built (two or more once more blocks are built: nothing here is the 1100's alone). */
 // Lane treeq: the hanging quarters' blocks (Tii Street's ground block: tests/treehouse-quarters-treeq.test.js).

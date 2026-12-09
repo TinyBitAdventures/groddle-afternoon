@@ -17,7 +17,7 @@ import {
 } from '../public/js/new-player.js?v=f76dcbaf';
 import { createBrowserSaveStore, createMultiplayerSaveStore, createSaveStore } from '../public/js/save-store.js?v=ca8ff928';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
-import { normalizePlayerSnapshot, parsePlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=f8b41f1c';
+import { normalizePlayerSnapshot, parsePlayerSave, restorePlayerSave } from '../public/js/player-save.js?v=b12328ee';
 import { createQuoinState } from '../public/js/quoins.js?v=d7c4e3ec';
 import { createShrineState } from '../public/js/shrines.js?v=5f45c5a1';
 import { PARADISE_COURSES, PARADISE_TICKET_IDS } from '../public/js/paradise-flight.js?v=1efb8b2f';

@@ -39,10 +39,10 @@ import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } 
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=5f45c5a1';
 import { esc } from './parts.mjs';
-import { sellBack } from '../../public/js/quarter.js?v=599b98cc';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=a11728f3';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=b5c51d82';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=bccc23de';
+import { sellBack } from '../../public/js/quarter.js?v=e95b5cdd';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE, TREEHOUSE_QUARTERS } from '../../public/js/treehouse.js?v=aa7b9d4e';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=a1e43d54';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=abcfbeac';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=1b3b62e8';
 import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=336504d2';
 import { soloNeed } from '../../public/js/street-jobs.js?v=64a90119';
@@ -480,8 +480,8 @@ export const GUIDES = [
       { say: 'The other three quarters have one block of 7 lots each', ok: () => TREEHOUSE_QUARTERS.length === 4 && TREEHOUSE_QUARTERS.slice(1).every((q) => q.blocks.length === 1) },
       { say: "Tii Street's treehouses stand on the forest floor", ok: () => TREEHOUSE_QUARTERS.map((q) => q.layout).join(' ') === 'hanging hanging hanging ground' && TREEHOUSE_QUARTERS[3].parentLabel === 'Tii Street' },
       ...TREEHOUSE_QUARTERS.slice(1).map((q) => ({ say: q.label, ok: () => q.blocks[0].label === `${q.label}, 1100 block` })),
-      // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road.
-      { say: 'Fairgower Lane is a street project', ok: () => TREEHOUSE_QUARTERS[2].parentLabel === 'Fairgower Lane' && says('js/features/treehouse-feature.js', "closedTreehouseQuarters((tsid) => engine?.query?.('streetLocked', tsid))") && says('js/gazette.js', 'TREEHOUSE_TEXT.closedRoad(q)') },
+      // Austin 2026-12-09: Fairgower Lane is street project 43; its quarter is closed with its road (js/home-quarter-road.js).
+      { say: 'Fairgower Lane is a street project', ok: () => TREEHOUSE_QUARTERS[2].parentLabel === 'Fairgower Lane' && says('js/features/treehouse-feature.js', "closedHomeQuarters(worldLocked(engine), 'treehouse')") && says('js/gazette.js', 'closedRoadText(q)') },
       { say: 'Every lot nobody holds is for sale', ok: () => treehouseListing({ day: 1 }).listed.length === TREEHOUSE_LOTS.length },
       { say: 'a signpost at the end of each block leads on to the next', ok: () => says('js/treehouse-quarter.js', "id: 'signpost_treehouses_next'") },
       { say: 'Buying uses up one copy, your oldest', ok: () => says('js/features/gazette-feature.js', 'gazetteUseForPurchase(engine) {') && says('js/features/treehouse-feature.js', "engine.query?.('gazetteUseForPurchase', engine)") },

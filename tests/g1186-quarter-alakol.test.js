@@ -37,7 +37,7 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=599b98cc';
+} from '../public/js/quarter.js?v=e95b5cdd';
 import { HOUSE_FURNISHINGS } from '../public/js/old-house-storage.js?v=f0863f8c';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=6f711252';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
@@ -45,7 +45,7 @@ import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85'
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=d2548a37';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=00ef5bed';
+import { drawnHouse, quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b1600e05';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -286,7 +286,7 @@ describe('lots are claimable, one lot per player across every quarter', () => {
 
   it('the realtime server knows the block and its seven lots (data/quarters.json)', () => {
     const data = quartersData();
-    assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Isalan Interval Quarter, 1100 block', kind: 'lot', lots: [1108, 1122, 1134, 1151, 1164, 1179, 1191] });
+    assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Isalan Interval Quarter, 1100 block', kind: 'lot', lots: [1108, 1122, 1134, 1151, 1164, 1179, 1191], parent: 'GCR137T2HK123RR', parentLabel: 'Isalan Interval', quarterLabel: 'Isalan Interval Quarter' });
     if (HAS_SERVER) assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');
   });
 

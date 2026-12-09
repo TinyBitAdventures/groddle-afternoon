@@ -37,14 +37,14 @@ import {
   quarterInfo,
   quarterOfStreet,
   quarterStreet,
-} from '../public/js/quarter.js?v=599b98cc';
+} from '../public/js/quarter.js?v=e95b5cdd';
 import { HOUSE_STYLE_IDS, houseLot } from '../public/js/home-house.js?v=6f711252';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { closedForEveryone, freeWays, openWorld } from '../public/js/open-roads.js?v=d2548a37';
 import { TELEPORTERS } from '../public/js/hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=00ef5bed';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b1600e05';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -302,7 +302,7 @@ describe('lots on the 1200 block are claimable, one lot per player across every 
 
   it('the realtime server knows the block and its seven lots (data/quarters.json): its claims and its shared animals', () => {
     const data = quartersData();
-    assert.deepEqual(data.streets[B2], { label: 'Isalan Interval Quarter, 1200 block', kind: 'lot', lots: LOTS });
+    assert.deepEqual(data.streets[B2], { label: 'Isalan Interval Quarter, 1200 block', kind: 'lot', lots: LOTS, parent: 'GCR137T2HK123RR', parentLabel: 'Isalan Interval', quarterLabel: 'Isalan Interval Quarter' });
     if (HAS_SERVER) assert.equal(readFileSync(serverPath('data', 'quarters.json'), 'utf8'), `${JSON.stringify(data)}\n`, 'run node tools/build-realtime-quarters.mjs');
   });
 });
@@ -352,7 +352,9 @@ describe('in the browser (solo, 1280 x 800): walk the blocks and buy a lot on th
   it('1100 -> 1200 -> 1100 by the signposts, landing on the floor beside the post back; then a lot on the 1200 block bought', { timeout: 300_000 }, async () => {
     const page = h.page;
     const start = armTo(block2, B1).arrive; // beside the 1100 block's signpost
-    await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&questoffer=off&hstip=0&awardautoclose=1&resetgame=1&homedemo=owned&streetdemo=${B1}&streetx=${start.x}&streety=${start.y - 20}`);
+    // openroads=1: Isalan Interval is street project 284; in a fresh world its Quarter is closed with it until built
+    // (js/home-quarter-road.js, 2026-12-09), so this walk opens every road, as on live where 284 is built.
+    await page.goto(`http://127.0.0.1:${h.server.address().port}/play/?autostart=1&questoffer=off&hstip=0&awardautoclose=1&resetgame=1&homedemo=owned&openroads=1&streetdemo=${B1}&streetx=${start.x}&streety=${start.y - 20}`);
     await page.waitForFunction(() => !document.body.classList.contains('is-booting') && window.groddleQA?.snapshot?.()?.street?.tsid, null, { timeout: 90_000 });
     await landed(B1);
     await page.waitForTimeout(1500);

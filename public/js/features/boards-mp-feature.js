@@ -29,7 +29,7 @@ import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import { BOARD_MP_TEXT, BOARD_NOTE_ID, boardFrom, carriedFromBoard, normalizeBoardNote, normalizeMineBoard, pinPayload, sameWords } from '../boards-mp.js?v=33cadfac';
 // The same key as features/index.js: one module instance holds the carried notes and draws the boards.
-import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=0e9d55d1';
+import { carriedNoteList, giveCarriedNote, refreshSharedBoards, takeCarriedNote } from './street-furniture-feature.js?v=af178a96';
 import { noteContent } from '../street-furniture.js?v=21d4fac6';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 

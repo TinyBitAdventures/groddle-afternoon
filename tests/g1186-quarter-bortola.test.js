@@ -40,11 +40,11 @@ import {
   quarterOfStreet,
   quarterSignpost,
   quarterStreet,
-} from '../public/js/quarter.js?v=599b98cc';
+} from '../public/js/quarter.js?v=e95b5cdd';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { addQuarterBoard } from '../public/js/street-render.js?v=c4142be4';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=00ef5bed';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=b1600e05';
 import { quartersData } from '../tools/build-realtime-quarters.mjs';
 import { HAS_SERVER, HAS_SITE, SITE_DIR, serverPath } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
@@ -327,7 +327,7 @@ describe('the home street\'s quarter arm names the quarter the lot is in', () =>
 describe('the second quarter is data: the server and site name no block', () => {
   it('the server\'s data lists Mien Evoke Quarter\'s block from the street JSON', () => {
     const data = quartersData();
-    assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Mien Evoke Quarter, 1100 block', kind: 'lot', lots: blockLots(BLOCK) });
+    assert.deepEqual(data.streets[BLOCK.tsid], { label: 'Mien Evoke Quarter, 1100 block', kind: 'lot', lots: blockLots(BLOCK), parent: 'GHVLCNLR783251B', parentLabel: 'Mien Evoke', quarterLabel: 'Mien Evoke Quarter' });
     // + Doon Way Treehouses' blocks (js/treehouse.js, 2026-12-06, the 1200 and 1300 2026-12-07: kind treehouse, not one of QUARTERS)
     // and the other three treehouse quarters' (lane treeq, 2026-12-08: one block each).
     assert.deepEqual(Object.keys(data.streets), [...QUARTER_BLOCKS.map((b) => b.tsid), 'GTRDW1100BLOCK1', 'GTRDW1200BLOCK1', 'GTRDW1300BLOCK1', 'GTRFL1100BLOCK1', 'GTRPP1100BLOCK1', 'GTRTS1100BLOCK1'].sort());

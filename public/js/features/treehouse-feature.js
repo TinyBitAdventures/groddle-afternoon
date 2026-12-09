@@ -42,7 +42,8 @@ import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { plankDoorLabel, plankWords, treehousePlankView } from '../treehouse-name-plank.js?v=dff9b5e9';
 import { QUARTER_LOT_WORD } from '../quarter-lot-look.js?v=86265397';
-import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=7d1c5f76';
+import { closedHomeQuarterOf, closedHomeQuarters, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=62bceabf';
+import { closeTreehousePicker, openTreehousePicker, refreshTreehousePicker, treehousePickerOpen } from '../ui/treehouse-picker.js?v=be2dce3f';
 import {
   LEGACY_TREEHOUSE_TSID,
   TREEHOUSE_BLOCKS,
@@ -51,7 +52,6 @@ import {
   TREEHOUSE_STYLES,
   TREEHOUSE_STYLE_NAMES,
   TREEHOUSE_TEXT,
-  closedTreehouseQuarters,
   grantTestTreehouse,
   isTreehousePick,
   normalizeTreehouseHeld,
@@ -63,10 +63,10 @@ import {
   treehouseQaAsk,
   treehouseQaSpot,
   treehouseSliceSave,
-} from '../treehouse.js?v=a11728f3';
-import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, lotDoorSpot, lotStyled, quarterLot } from '../treehouse-quarter.js?v=991c9b71';
-import { GAZETTE_TEXT } from '../gazette.js?v=bccc23de';
-import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=b5c51d82';
+} from '../treehouse.js?v=aa7b9d4e';
+import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, lotDoorSpot, lotStyled, quarterLot } from '../treehouse-quarter.js?v=39eec49a';
+import { GAZETTE_TEXT } from '../gazette.js?v=abcfbeac';
+import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=a1e43d54';
 
 export const TREEHOUSE_FEATURE_ID = 'treehouse';
 const DOOR_CLASS = 'treehouse_door';
@@ -149,17 +149,20 @@ function blockStreet(tsid) {
 /* ------------------------------------------------------------------ */
 
 /**
- * The treehouse quarters closed now (Austin 2026-12-09: Fairgower Lane is street project 43): a parent street still
- * being built for everyone (street-jobs-feature streetLocked, the world rule; your own kept roads do not open it).
+ * A treehouse quarter closes with its parent street's project (js/home-quarter-road.js, the Quarters' rule too;
+ * Fairgower Lane is street project 43). `locked` is the world rule, street-jobs-feature streetLocked: your own kept
+ * roads do not open a quarter.
  */
+const worldLocked = (engine) => (tsid) => engine?.query?.('streetLocked', tsid);
+
+/** The treehouse quarters closed now, in order. */
 function closedQuarters(engine) {
-  return closedTreehouseQuarters((tsid) => engine?.query?.('streetLocked', tsid));
+  return closedHomeQuarters(worldLocked(engine), 'treehouse');
 }
 
-/** The closed quarter a block street is in, or null. */
+/** The closed quarter a treehouse block street is in, or null. */
 function closedQuarterOf(engine, tsid) {
-  const q = treehouseQuarterOf(tsid);
-  return q && closedQuarters(engine).some((c) => c.id === q.id) ? q : null;
+  return treehouseBlockOf(tsid) ? closedHomeQuarterOf(tsid, worldLocked(engine)) : null;
 }
 
 /**
@@ -508,7 +511,7 @@ function lotPriceHere(engine, lot) {
 function whyText(why, price, engine = null) {
   const shut = why === 'closed' ? closedQuarterOf(engine, engine?.street?.tsid) : null;
   return {
-    closed: shut ? TREEHOUSE_TEXT.closedRoad(shut) : '',
+    closed: closedRoadText(shut),
     unlisted: TREEHOUSE_TEXT.unlisted,
     paper: GAZETTE_TEXT.needPaper(engine?.query?.('gazetteHint', engine) || ''),
     have: TREEHOUSE_TEXT.hasOther,
@@ -998,10 +1001,8 @@ export const treehouseFeature = {
    * A trip home, and your own treehouse's block, are never refused (ticket 50: nothing cuts you off from home).
    */
   travelGate(tsid, engine, meta = {}) {
-    if (meta?.via === 'home' || !treehouseBlockOf(tsid)) return null;
-    if (slice.held && sameStreet(slice.held.street, tsid)) return null;
-    const q = closedQuarterOf(engine, tsid);
-    return q ? { ok: false, msg: TREEHOUSE_TEXT.closedRoad(q) } : null;
+    if (!treehouseBlockOf(tsid)) return null;
+    return closedQuarterGate(tsid, worldLocked(engine), { via: meta?.via, own: (t) => Boolean(slice.held && sameStreet(slice.held.street, t)) });
   },
 
   /**
@@ -1009,10 +1010,8 @@ export const treehouseFeature = {
    * (street-jobs-feature: which board builds it), or the quarter's.
    */
   streetUnderConstruction(tsid, engine) {
-    const q = treehouseBlockOf(tsid) ? closedQuarterOf(engine, tsid) : null;
-    if (!q) return null;
-    const own = TREEHOUSE_TEXT.closedRoad(q);
-    return engine?.query?.('streetUnderConstruction', q.parent, engine) || { tsid: q.parent, label: q.parentLabel, note: own, road: own, help: own };
+    if (!treehouseBlockOf(tsid)) return null;
+    return closedQuarterLine(tsid, worldLocked(engine), (parent) => engine?.query?.('streetUnderConstruction', parent, engine));
   },
 
   /** features/gazette-feature.js: ask the realtime server for today's listing (online; it answers treehouse_listing). */

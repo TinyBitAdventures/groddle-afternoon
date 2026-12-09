@@ -20,8 +20,9 @@
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=b5c51d82';
-import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=a11728f3';
+import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=a1e43d54';
+import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=aa7b9d4e';
+import { closedRoadText } from './home-quarter-road.js?v=62bceabf';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -138,15 +139,15 @@ export const GAZETTE_TEXT = Object.freeze({
  * A copy's page as text: { title, body } for js/note-view.js. listing: the treehouse listing now ({ listed, sold },
  * js/treehouse-listing.js) or null while it is asked for. Every copy reads alike, whatever day it was printed
  * (Austin 2026-12-07), so `day`, `today` and `now` are kept for callers and unused. `closed`: quarters closed now
- * (closedTreehouseQuarters). PURE.
+ * (js/home-quarter-road.js closedHomeQuarters). PURE.
  */
 export function gazettePage({ listing = null, closed = [] } = {}) {
-  // Austin 2026-12-09: a quarter whose parent street is still a street project (closedTreehouseQuarters) is
+  // Austin 2026-12-09: a quarter whose parent street is still a street project (js/home-quarter-road.js closedHomeQuarters) is
   // not named as a way in, its lots are not printed, and the page says its road is not open yet.
   const shut = new Set((closed || []).map((q) => q?.id));
   const open = TREEHOUSE_QUARTERS.filter((q) => !shut.has(q.id));
   const lines = [GAZETTE_TEXT.leadLine(open)];
-  for (const q of TREEHOUSE_QUARTERS) if (shut.has(q.id)) lines.push(TREEHOUSE_TEXT.closedRoad(q));
+  for (const q of TREEHOUSE_QUARTERS) if (shut.has(q.id)) lines.push(closedRoadText(q));
   if (!listing) lines.push('', GAZETTE_TEXT.checking);
   else {
     // Lane treeq: quarter by quarter (Doon Way's first), then by lot.

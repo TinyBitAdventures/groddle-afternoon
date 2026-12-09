@@ -21,10 +21,10 @@
  * Way's own, beside where the test door stood, leads here.
  */
 
-import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=a11728f3';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_BOARDS_NATIVE_H as BOARDS_NATIVE_H, TREEHOUSE_PORCH_LINE, TREEHOUSE_QUARTER, TREEHOUSE_STYLES, treehouseBlockOf } from './treehouse.js?v=aa7b9d4e';
 
 export { TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS };
-export { TREEHOUSE_QUARTERS } from './treehouse.js?v=a11728f3';
+export { TREEHOUSE_QUARTERS } from './treehouse.js?v=aa7b9d4e';
 
 /**
  * Where each hanging house's door and trunk stand in its own art (fractions of its asset_w x asset_h,
@@ -354,7 +354,6 @@ export function treehouseQuarterStreet(doon, block = TREEHOUSE_BLOCKS[0], quarte
       label: quarter.label,
       block: { x: block.x, y: block.y },
       parent: quarter.parent,
-      ...(quarter.parentProject ? { project: quarter.parentProject } : {}),
       price: quarter.price,
       pol: quarter.pol.uid,
       lots: lots.map((l) => ({ lot: l.lot, style: l.style, sprite: l.sprite, x: l.door.x, y: l.door.y })),

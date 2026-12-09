@@ -33,8 +33,8 @@ import { HOUSE_RADIO_CLASS, SAME_AS_STREET, houseRadioPick, normalizeHouseRadio 
 import { normalizeRadioState, pickOpen, radioPlaylist, radioSubtitle } from '../public/js/vine-radio.js?v=73986513';
 import { setAmbientMusicConfig } from '../public/js/ambient-music.js?v=51b27b38';
 import { createHomeDecorState } from '../public/js/home-decor.js?v=02ecfe25';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=30b98269';
-import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=0c99645c';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=32c82d5f';
+import { radioFeature } from '../public/js/features/vine-radio-feature.js?v=d9c9b0a3';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');
