@@ -1455,6 +1455,17 @@ export const groupHallSocialFeature = {
     return { tsid: hall.lot, x: hall.lotOut.x, y: hall.lotOut.y };
   },
 
+  /**
+   * realtime-feature sharedStreet (#1127): the hall's room is a scene, so without this the realtime server
+   * was told no street there. It is HALLCLUB_<job> to the server (group_hall_social.go roomGate), where
+   * members see each other, the cabinet moves are allowed and the room's decor and open house reach them.
+   */
+  realtimeStreet(engine) {
+    if (engine?.mode !== 'multiplayer') return null;
+    const job = hallRoomJob(engine.streetTsid);
+    return job ? hallRoomTsid(job) : null;
+  },
+
   /** group-hall-street-feature: anyone may go into a hall while it is open. */
   hallOpenHouse(job) {
     const o = openHalls.get(String(job || ''));
