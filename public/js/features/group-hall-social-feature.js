@@ -40,7 +40,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=02ecfe25';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=7f9785f4';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
@@ -77,11 +77,11 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
-} from '../group-hall-social.js?v=379ba480';
+} from '../group-hall-social.js?v=1d0ba242';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bee2b762';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=5355bd3f';
+import { hallRoomScene } from './homes-feature.js?v=4c7381bc';
 import { enterHall } from './group-hall-street-feature.js?v=4f1071c6';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';

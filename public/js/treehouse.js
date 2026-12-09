@@ -446,6 +446,51 @@ export function treehouseRoof() {
 }
 
 /**
+ * PURE: the round room's inside for homes at night (js/home-night.js homeNightScope; Austin 2026-12-09: "I'd
+ * like the roofs to also stay light as the outdoors"), world px: the treehouse's log ring, its roof logs and
+ * the eave's row past the art's right end are its outside and keep the world's night. `polys`, each a flat
+ * [x, y, ...] outline (filled together): the room within the ring (the roof's ellipse, `roof.cx` .. `ry`,
+ * moved in along its normal by a log end's half size, the mean of `roof.ends`), the deck from the art's
+ * left end (x 0, where the plank is cut) to the middle from its walk line (`floorY`) to its underside (`edge.splitY`),
+ * the wall past the art's straight cut from under the eave's logs to the deck's underside, and the room
+ * under the deck past the cut down to the ring's foot. `area` the box round it all (the avatar lift, the
+ * lamps). `steps` points round the ring.
+ */
+export function treehouseInside(floorY = 620, steps = 96) {
+  const T = TREEHOUSE;
+  const R = T.roof;
+  // A log end's file is its box and 1 px each side (treehouseRoof's w, h).
+  const size = (e) => ({ w: e.box[2] - e.box[0] + 2, h: e.box[3] - e.box[1] + 2 });
+  const inset = R.ends.reduce((sum, e) => sum + (size(e).w + size(e).h) / 4, 0) / R.ends.length;
+  const cy = R.cy + T.artTop;
+  const ring = [];
+  for (let i = 0; i < steps; i += 1) {
+    const t = (2 * Math.PI * i) / steps;
+    const c = Math.cos(t);
+    const s = Math.sin(t);
+    const nx = c / R.rx;
+    const ny = -s / R.ry;
+    const n = Math.hypot(nx, ny) || 1;
+    ring.push(Math.round((R.cx + R.rx * c - (inset * nx) / n) * 10) / 10, Math.round((cy - R.ry * s - (inset * ny) / n) * 10) / 10);
+  }
+  const ringTop = Math.round((cy - R.ry + inset) * 10) / 10;
+  const ringFoot = Math.round((cy + R.ry - inset) * 10) / 10;
+  const under = T.artTop + T.edge.splitY;
+  const far = T.artW + T.edge.w;
+  const eaveFoot = T.artTop + R.eave.y + Math.max(...R.ends.map((e) => size(e).h)) / 2;
+  const rect = (l, t, r, b) => [l, t, r, t, r, b, l, b];
+  return {
+    polys: [
+      ring,
+      rect(0, floorY, R.cx, under),
+      rect(R.cx, eaveFoot, far, under),
+      rect(T.artW, under, far, ringFoot),
+    ],
+    area: { l: 0, t: ringTop, r: far, b: Math.max(under, ringFoot) },
+  };
+}
+
+/**
  * The walk lines (screen = world): the deck at the room's floor y, end to end; the landing (the back ledge)
  * out past the round door; the yard's forest floor (lane treeyard) from the forest's edge to the room's trunk.
  * PURE.
