@@ -430,7 +430,7 @@ function clearTree(engine) {
   if (!view) return;
   if (view.board) engine.unregister?.(view.board);
   if (view.look) engine.unregister?.(view.look);
-  for (const c of [view.root, view.glow, view.boardSprite]) if (c && !c.destroyed) c.destroy({ children: true });
+  for (const c of [view.root, view.glow, view.boardSprite, view.labelBox]) if (c && !c.destroyed) c.destroy({ children: true });
   // The night layer's textures are its own (drawn on a canvas): they go with it.
   if (view.night?.box && !view.night.box.destroyed) view.night.box.destroy({ children: true, texture: true, textureSource: true });
   view = null;
@@ -565,18 +565,26 @@ function spawnTree(engine) {
   const label = new PIXI.Text({ text: '', style: { fontFamily: WORLD_FONT_FAMILY, fontSize: 12, fontWeight: '700', fill: 0xfff6e0, align: 'center', lineHeight: 14, stroke: { color: 0x2c4a2c, width: 3 } } });
   anchorBottomCentre(label, 'text');
   label.y = -112;
-  boardSprite.addChild(sign, label);
+  boardSprite.addChild(sign);
   boardSprite.x = x + TREE_AT.boardDx;
   boardSprite.y = groundAt(engine, boardSprite.x, TREE_AT.y - t) + 2;
   boardSprite.zIndex = 3;
   boardSprite._worldHitW = 70;
   boardSprite._worldHitH = 110;
   engine.entityLayer.addChild(boardSprite);
+  // The board's label rides the fx layer, so a street's own vendor or tree beside the board (Groddle Forest
+  // Junction's Hardware Vendor stands just right of it) never cuts it off; it reads in full, as a name does.
+  const labelBox = new PIXI.Container();
+  labelBox.label = 'xmas-board-label';
+  labelBox.x = boardSprite.x;
+  labelBox.y = boardSprite.y;
+  labelBox.addChild(label);
+  fx.addChild(labelBox);
   const board = engine.register({ classId: 'glitchmas_tree_board', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.board, subtitle: TREE_TEXT.title, sprite: boardSprite });
   root._worldHitW = TREE_AT.w * 0.6;
   root._worldHitH = TREE_AT.h;
   const look = engine.register({ classId: 'glitchmas_tree', featureId: GLITCHMAS_TREE_ID, label: TREE_TEXT.tree, subtitle: '', sprite: root, artHeight: TREE_AT.h });
-  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, tops, ornaments, boardSprite, label, board, look, pine, night, starTopY: root.y - starTopHeight(treeArt(artSet)) };
+  view = { root, glow, site, tree, stand, trim, lights, wire, bulbs, star, tops, ornaments, boardSprite, labelBox, label, board, look, pine, night, starTopY: root.y - starTopHeight(treeArt(artSet)) };
   redraw(engine, true);
 }
 
@@ -1064,8 +1072,8 @@ function qaReset(engine) {
   return true;
 }
 
-function qaGo(engine) {
-  if (onTreeStreet(engine)) return true;
+function qaGo(engine, again = false) {
+  if (onTreeStreet(engine) && !again) return true;
   return engine.enter?.(TREE_STREET, { spawnX: TREE_AT.x - (engine.street?.bounds?.l ?? -3000) - 160 });
 }
 
@@ -1133,6 +1141,39 @@ function renderPanel(engine) {
   ].filter(Boolean).join('\n');
 }
 
+/**
+ * QA (tests/glitchmas-board-label.test.js): the board's label on screen, and every street entity drawn over it
+ * (a later sprite in the entity layer's draw order whose box crosses the label's). Groddle Forest Junction's
+ * Hardware Vendor once cut the label's end off.
+ */
+function boardLabelCover(engine) {
+  const label = view?.label;
+  if (!label || label.destroyed) return null;
+  const box = label.getBounds();
+  const order = [];
+  const walk = (c) => {
+    if (!c || c.visible === false || c.renderable === false) return;
+    order.push(c);
+    const kids = [...(c.children || [])];
+    if (c.sortableChildren) kids.sort((a, b) => (a.zIndex || 0) - (b.zIndex || 0));
+    for (const k of kids) walk(k);
+  };
+  walk(engine.entityLayer);
+  const at = order.indexOf(label);
+  const inLabel = (c) => { for (let p = c; p; p = p.parent) if (p === label) return true; return false; };
+  const over = at < 0 ? [] : order.slice(at + 1).filter((c) => !inLabel(c) && !c.children?.length && c.alpha !== 0).filter((c) => {
+    const b = c.getBounds();
+    return b.width > 0 && b.height > 0 && b.x < box.x + box.width && b.x + b.width > box.x && b.y < box.y + box.height && b.y + b.height > box.y;
+  });
+  return {
+    text: label.text,
+    layer: at >= 0 ? 'entity' : 'fx',
+    box: { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.width), h: Math.round(box.height) },
+    screen: { w: engine.renderer?.screen?.width || 0, h: engine.renderer?.screen?.height || 0 },
+    over: over.map((c) => c.label || c.parent?.label || c.constructor?.name || 'sprite'),
+  };
+}
+
 /* -------------------------------------------------------------- feature */
 
 export const glitchmasTreeFeature = {
@@ -1164,6 +1205,8 @@ export const glitchmasTreeFeature = {
       // Slice 3.
       hung: (list) => { if (Array.isArray(list)) { qaHung = true; hung = normalizeHung(list); hungAll = hung.length; sig = ''; redraw(engine); } return hungHere(engine); },
       tag: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; showTag(engine, sp); return tag?.text?.visible ? tag.text.text : ''; },
+      boardLabel: () => boardLabelCover(engine),
+      go: () => qaGo(engine, true),
       point: (i, kind = 'hung') => { const sp = (kind === 'top' ? view?.tops : view?.ornaments)?.[i]; if (!sp) return null; const b = sp.getBounds(); const c = engine.canvas || document.querySelector('canvas'); const r = c?.getBoundingClientRect?.(); const k = r && engine.renderer?.screen?.width ? r.width / engine.renderer.screen.width : 1; return { cx: (b.x + b.width / 2) * k, cy: (b.y + b.height / 2) * k }; },
     });
   },
