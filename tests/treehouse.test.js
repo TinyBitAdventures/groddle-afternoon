@@ -68,25 +68,28 @@ const {
   treehouseLotName,
   treehouseOutside,
   treehouseQaAsk,
+  treehouseQaSpot,
   treehouseSliceSave,
   treehouseWayThere,
-} = await import('../public/js/treehouse.js?v=a8a4fe95');
-const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=77b19b7b');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=fb687d57');
-const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=a6a9ebd7');
-const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=f901fff0');
+  TREEHOUSE_GROUND_YARD,
+  setTreehouseGround,
+} = await import('../public/js/treehouse.js?v=aa7b9d4e');
+const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=7f44793a');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=56677b6a');
+const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=6b8ece9b');
+const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=02ecfe25');
 const { DOOR_SALE_ART } = await import('../public/js/door-sign-art.js?v=3731d873');
-const { groundYAt } = await import('../public/js/quarter.js?v=599b98cc');
+const { groundYAt } = await import('../public/js/quarter.js?v=e95b5cdd');
 
-const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=43e3ec75');
+const { HANG_ART, PORCH_RISE, floorYAt, lotDoorSpot, treehouseQuarterSignpost, treehouseQuarterStreet } = await import('../public/js/treehouse-quarter.js?v=36cda034');
 const { buildTreehouseQuarter } = await import('../tools/build-treehouse-quarter.mjs');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=161a0f8e');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, fnv1a, heldKey, isListed, listingDay, listingDayEnds, normalizeListing, treehouseListing } = await import('../public/js/treehouse-listing.js?v=a1e43d54');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
 const { HAS_SERVER, serverPath } = await import('../tools/repos.mjs');
-const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=80814745');
-const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=6437e7ce');
-const { QUARTERS } = await import('../public/js/quarter.js?v=599b98cc');
+const { balconyJumpFeature, _resetBalconyJump } = await import('../public/js/features/balcony-jump-feature.js?v=8d06541c');
+const { BALCONY_JUMP } = await import('../public/js/balcony-jump.js?v=f12a4049');
+const { QUARTERS } = await import('../public/js/quarter.js?v=e95b5cdd');
 
 const DOON = JSON.parse(readFileSync(join(root, 'public/assets/streets/GLIF37ASJFE1AVQ.json'), 'utf8'));
 const QUARTER = JSON.parse(readFileSync(join(root, 'public/assets/streets', `${TREEHOUSE_BLOCKS[0].tsid}.json`), 'utf8'));
@@ -270,8 +273,10 @@ describe('Doon Way Treehouses: three blocks of seven lots in a row, streets of t
     for (const [f, text] of Object.entries(files)) assert.equal(text, readFileSync(join(root, 'public/assets/streets', f), 'utf8'), f);
     assert.deepEqual(treehouseQuarterStreet({ ...doonCopy(), signposts: DOON.signposts.filter((s) => s.id !== 'signpost_treehouses') }, TREEHOUSE_BLOCKS[0]), QUARTER);
     // Austin 2026-12-06: "Doon Way Treehouses with 7 lots"; 2026-12-07: "Maybe 2 more blocks of 7 each?"
-    assert.deepEqual(TREEHOUSE_BLOCKS.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
-    assert.equal(TREEHOUSE_LOTS.length, 21);
+    assert.deepEqual(TREEHOUSE_QUARTER.blocks.map((b) => [b.tsid, b.x, b.y, b.lots.length]), [['GTRDW1100BLOCK1', 1, 1, 7], ['GTRDW1200BLOCK1', 1, 2, 7], ['GTRDW1300BLOCK1', 1, 3, 7]]);
+    // Lane treeq: Doon Way's three blocks first, then Pasha's Place's, Fairgower Lane's and Tii Street's one each.
+    assert.deepEqual(TREEHOUSE_BLOCKS.slice(0, 3), TREEHOUSE_QUARTER.blocks);
+    assert.equal(TREEHOUSE_LOTS.length, 21 + 3 * 7);
     assert.equal(BLOCK, 'GTRDW1100BLOCK1');
     const index = JSON.parse(readFileSync(join(root, 'public/assets/streets/index.json'), 'utf8'));
     for (const b of TREEHOUSE_BLOCKS) assert.equal(index.streets[b.tsid].file, `assets/streets/${b.tsid}.json`);
@@ -390,7 +395,8 @@ describe('the listing: every treehouse nobody holds is for sale (Austin 2026-12-
 
   it('every free lot listed, any day; one held from before is never listed; one bought today shows as sold', () => {
     const a = treehouseListing({ day: DAY });
-    assert.deepEqual(a.listed, TREEHOUSE_LOTS.map((l) => ({ street: l.street, lot: l.lot })), 'all of them, by street then lot');
+    const byStreet = [...TREEHOUSE_LOTS].sort((x, y) => (x.street < y.street ? -1 : x.street > y.street ? 1 : x.lot - y.lot));
+    assert.deepEqual(a.listed, byStreet.map((l) => ({ street: l.street, lot: l.lot })), 'all of them, by street then lot');
     assert.deepEqual(treehouseListing({ day: DAY + 1 }).listed, a.listed, 'no daily pick');
     assert.deepEqual(a.sold, []);
     assert.equal(a.endsAt, listingDayEnds(DAY));
@@ -400,14 +406,15 @@ describe('the listing: every treehouse nobody holds is for sale (Austin 2026-12-
     assert.equal(isListed(sold, first.street, first.lot), false);
     assert.equal(sold.listed.length, a.listed.length - 1);
     const before = treehouseListing({ day: DAY, held: new Map([[heldKey(first.street, first.lot), DAY - 3]]) });
-    assert.ok(!before.listed.concat(before.sold).some((l) => l.lot === first.lot), 'held from before: neither');
+    assert.ok(!before.listed.concat(before.sold).some((l) => l.street === first.street && l.lot === first.lot), 'held from before: neither');
     // The realtime server's message read back, bad rows dropped.
     const msg = normalizeListing({ day: DAY, listed: [{ street: 'LTRDW1100BLOCK1', lot: 1105 }, { street: 'x', lot: 1 }], sold: [{ street: BLOCK, lot: 1115 }], endsIn: 5000 }, NOW);
     assert.deepEqual(msg, { day: DAY, listed: [{ street: BLOCK, lot: 1105 }], sold: [{ street: BLOCK, lot: 1115 }], endsAt: NOW + 5000 });
   });
 
   it("the realtime server's vector, and its treehouse lots are this game's (data/quarters.json)", { skip: !HAS_SERVER && 'no groddle-afternoon-server clone beside the game' }, () => {
-    const L = treehouseListing({ day: LISTING_VECTOR.day, held: LISTING_VECTOR.held });
+    // The server test's fixture is Doon Way's three blocks (lane treeq: its own data holds all four quarters, below).
+    const L = treehouseListing({ day: LISTING_VECTOR.day, held: LISTING_VECTOR.held, lots: TREEHOUSE_LOTS.filter((l) => l.street.startsWith('GTRDW')) });
     const words = (rows) => rows.map((r) => `${r.street}#${r.lot}`).join(',');
     assert.equal(words(L.listed), LISTING_VECTOR.listed);
     assert.equal(words(L.sold), LISTING_VECTOR.sold);
@@ -646,6 +653,13 @@ describe('QA links (solo only)', () => {
     assert.equal(treehouseQaAsk('treehouse-quarter'), 'quarter');
     assert.equal(treehouseQaAsk('treehouse-clear'), 'clear');
     assert.equal(treehouseQaAsk('roofs'), null);
+    // Lane treeq: the same links for a Ground treehouse (Tii Street's 1115).
+    assert.equal(treehouseQaAsk('treehouse-ground'), 'grant');
+    assert.equal(treehouseQaAsk('treehouse-ground-inside'), 'inside');
+    assert.equal(treehouseQaAsk('treehouse-ground', 'multiplayer'), null);
+    assert.deepEqual(treehouseQaSpot('treehouse-ground-inside'), { street: 'GTRTS1100BLOCK1', lot: 1115, style: 'gf08' });
+    assert.equal(treehouseQaSpot('treehouse-inside'), TREEHOUSE_SPOT);
+    assert.match(expandQaTreehouse('?qa=treehouse-ground-inside', { mode: 'solo' }), /homedemo=owned/);
     for (const q of ['treehouse', 'treehouse-inside', 'treehouse-quarter', 'treehouse-clear']) {
       assert.equal(treehouseQaAsk(q, 'multiplayer'), null, q);
       assert.equal(expandQaTreehouse(`?qa=${q}`, { mode: 'multiplayer' }), `?qa=${q}`);
@@ -856,6 +870,46 @@ describe('the open back (round 3) and the garden yard (lane treeyard): the landi
     assert.equal(treehouseOutside(hx.player), true, 'out on the landing');
     assert.deepEqual(hx.travels, [], 'not a trip: the landing is part of the room');
     assert.deepEqual(homesFeature.verbsFor(t.door, hx).map((v) => v.id), ['treehouse_leave']);
+  });
+
+  it("lane treeq: a Ground treehouse's yard is the same yard at floor level: the round door opens straight onto it", async () => {
+    // Austin 2026-12-08 ("Tii Street on the ground"): a Ground treehouse stands on the forest floor; ours.
+    const G = TREEHOUSE_GROUND_YARD;
+    assert.equal(G.floorY, 620, "the yard's floor at the deck's walk line");
+    assert.deepEqual([G.left, G.garden, G.patches], [Y.left, Y.garden, Y.patches], 'the same yard: its garden and Patches where they were');
+    assert.equal(G.steps, null, 'no steps down a tree');
+    assert.deepEqual(G.pieces.map((p) => [p.s, p.x, p.y - (G.floorY - Y.floorY)]), Y.pieces.map((p) => [p.s, p.x, p.y]), 'every piece raised with it');
+    const lines = treehouseFloorLines(620, true);
+    assert.deepEqual(lines.map((l) => l.id), ['home-floor', 'treehouse-yard-floor'], 'no landing');
+    const yard = lines.find((l) => l.id === 'treehouse-yard-floor');
+    assert.deepEqual([yard.x1, yard.y1, yard.x2, yard.y2], [Y.left, 620, 0, 620], "one floor on into the room's");
+    assert.deepEqual(treehouseYardWalls(620, true).map((w) => w.id), ['treehouse-yard-left'], 'no trunk under the deck');
+    // Your treehouse is a Ground one: the scene, the round door, where you stand out there.
+    assert.equal(await homesFeature.enterTreehouse({ street: 'GTRTS1100BLOCK1', x: -1283, label: 'Tii Street Treehouses' }, homeEngine()), true);
+    const hx = homeEngine();
+    hx.query = (hook) => (hook === 'treehouseHeld' ? { street: 'GTRTS1100BLOCK1', lot: 1115, style: 'gf08' } : null);
+    hx.player = { x: TREEHOUSE.walkLeft, y: 620, vx: 0, vy: 0 };
+    try {
+      const scene = homesFeature.homeScene('interior', hx);
+      assert.equal(scene.background.groundTreehouse, true);
+      assert.deepEqual(scene.background.walls, [], 'no steps to climb');
+      assert.equal(scene.background.ledge.visible, false);
+      assert.equal(scene.background.stepTree.visible, false);
+      assert.equal(scene.background.worldH, G.bottom);
+      assert.equal(scene.spawnYFor(-900), 620, 'out there is the floor');
+      const t = scene.spawnTargets();
+      assert.equal(t.backDoor.subtitle, TREEHOUSE_TEXT.backTipGround);
+      assert.equal(homesFeature.runVerb(t.backDoor, 'treehouse_back', hx), true);
+      assert.deepEqual([hx.player.x, hx.player.y], [B.stepX, 620], 'straight out onto the yard');
+      assert.equal(treehouseInYard({ x: -900, y: 620 }), true);
+      // A hanging treehouse's (Doon Way's) is as it was.
+      const hang = homesFeature.homeScene('interior', homeEngine());
+      assert.equal(hang.background.groundTreehouse, false);
+      assert.equal(hang.background.walls.length, 1);
+      assert.equal(hang.spawnYFor(-900), Y.floorY);
+    } finally {
+      setTreehouseGround(false);
+    }
   });
 
   /** The balcony jump's engine, in your treehouse (features/balcony-jump-feature.js). */

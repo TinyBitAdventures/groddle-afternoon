@@ -27,12 +27,12 @@
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { furnitureDef, furnitureSize, placeFurniture, placedItem, pickUpFurniture, setHomeTexture } from '../home-decor.js?v=02ecfe25';
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
-import { possessive, readVisitScene } from '../neighbours-mp.js?v=86e83f8f';
+import { possessive, readVisitScene } from '../neighbours-mp.js?v=1457041f';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
 import { SIT_LIE_TEXT, hasSeat, napStep, normalizeNapState, seatFor, seatMoved, seatVerbs } from '../sit-lie.js?v=f00cf9ba';
 import { ANIM_FPS, animForState, poseSheetFor } from '../avatar-anims.js?v=95eed243';
-import { homesFeature } from './homes-feature.js?v=a6a9ebd7';
+import { homesFeature } from './homes-feature.js?v=6b8ece9b';
 
 export const SEATS_ID = 'seats';
 const CLASS_SEAT = 'home_seat';

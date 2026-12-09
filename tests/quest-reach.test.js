@@ -28,7 +28,7 @@ import { TELEPORTERS } from '../public/js/hidden-floors.js?v=0fed3ebd';
 import { WINTRY_PORTAL_TELEPORTERS } from '../public/js/wintry-portal.js?v=1437deda';
 import { holdNote, placeIndex, questHold, questPlaceNeeds } from '../public/js/quest-reach.js?v=0429257d';
 import { fewestClosures, reachableStreets, streetGraph } from '../public/js/street-graph.js?v=01046a61';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=49a68941';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=fec14bb5';
 
 const root = join(import.meta.dirname, '..');
 const PUB = join(root, 'public');
@@ -78,7 +78,11 @@ before(async () => {
 describe('which quests wait for a road on a fresh world', () => {
   it('a fresh world reaches 245 streets: every door counts now that Dust Traps give every key (Level 2 West into Oppidan Avenue), Louise Pasture\'s door to its villa (G371), Marylpole Mount\'s QUARTER signpost to both blocks (G1186) and Doon Way\'s signpost to its three treehouse blocks', () => {
     const w = world(freshJobs());
-    assert.equal(w.reach.size, 247);
+    assert.equal(w.reach.size, 249);
+    // Lane treeq (2026-12-08): Pasha's Place and Tii Street Treehouses by their streets' signposts; Fairgower Lane's waits
+    // with Fairgower Lane, a street project's street that stays closed on a fresh world.
+    assert.equal(w.reach.has('GTRPP1100BLOCK1') && w.reach.has('GTRTS1100BLOCK1'), true);
+    assert.equal(w.reach.has('GCR103UREMK11MT') || w.reach.has('GTRFL1100BLOCK1'), false);
     assert.equal(w.reach.has('GTRDW1100BLOCK1'), true, 'Doon Way Treehouses, by Doon Way\'s signpost (treetop1206)');
     assert.equal(w.reach.has('GTRDW1200BLOCK1') && w.reach.has('GTRDW1300BLOCK1'), true, 'its 1200 and 1300 blocks (treemore)');
     assert.equal(w.reach.has('GQRMM1100BLOCK1'), true, 'the Quarter\'s 1100 block, by the QUARTER signpost');

@@ -12,8 +12,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
-import { applyHarvestedToday, gameDayIndex, harvestAnswer, harvestedToday, optimisticHarvest, createStreetCopy, takeObjs } from '../public/js/street-objects.js?v=4854230e';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=28352460';
+import { applyHarvestedToday, gameDayIndex, harvestAnswer, harvestedToday, optimisticHarvest, createStreetCopy, takeObjs } from '../public/js/street-objects.js?v=65c71418';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ebf6c255';
 import { canHarvestTrant, createTrantState, harvestTrant, resolveArborologyPackage } from '../public/js/trants.js?v=cf0fe1a3';
 import { addItem } from '../public/js/inventory.js?v=a765eb41';
 

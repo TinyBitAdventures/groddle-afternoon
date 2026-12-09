@@ -48,13 +48,14 @@ after(() => {
   globalThis.fetch = fetchBefore;
 });
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=a8a4fe95');
-const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=43e3ec75');
-const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=fb687d57');
-const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=9f1f801a');
+const { TREEHOUSE_BLOCKS, TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, isTreehousePick, normalizeTreehouseHeld, normalizeTreehouseSlice, treehouseLot } = await import('../public/js/treehouse.js?v=aa7b9d4e');
+const { HANG_ART, PORCH_DOOR_FOOT, QUARTER_ART, floorYAt, lotStyled, vineSideOf } = await import('../public/js/treehouse-quarter.js?v=36cda034');
+const { treehouseFeature, resetTreehouseForTests, setTreehouseStyle, _treehouseOnline } = await import('../public/js/features/treehouse-feature.js?v=56677b6a');
+const { treehousePickerCards } = await import('../public/js/ui/treehouse-picker.js?v=be2dce3f');
 
 /** Every block's street JSON as built (two or more once more blocks are built: nothing here is the 1100's alone). */
-const STREETS = TREEHOUSE_BLOCKS.map((b) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${b.tsid}.json`), 'utf8')));
+// Lane treeq: the hanging quarters' blocks (Tii Street's ground block: tests/treehouse-quarters-treeq.test.js).
+const STREETS = TREEHOUSE_BLOCKS.map((b) => JSON.parse(readFileSync(join(root, 'public/assets/streets', `${b.tsid}.json`), 'utf8'))).filter((s) => s.treehouses.layout !== 'ground');
 const settle = () => new Promise((r) => setTimeout(r, 0));
 const mg = (street) => street.layers.find((l) => (l.id || l.name) === 'middleground');
 const porchLine = (street, lot) => street.platforms.filter((p) => String(p.id).startsWith(`plat_treehouse_${lot}_`));

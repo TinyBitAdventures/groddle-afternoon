@@ -110,12 +110,12 @@ import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '.
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=8e4a8635';
 import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=dd3908a4';
-import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=07597f37';
+import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b1c3b100';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
 import { isBagClass } from '../pack-slots.js?v=be7cf866';
 import { registerDropTarget } from '../drop-targets.js?v=1d3855c2';
-import { showWorldDropTip } from './world-drop-feature.js?v=eb96302e';
+import { showWorldDropTip } from './world-drop-feature.js?v=b4531cd4';
 import { DRAG_TAKE_SOON_MS, draggedCount, draggedStack, markDragged, takeDragged } from '../drag-stack.js?v=7454fe23';
 import { createCombobox } from '../combobox.js?v=d43209e8';
 import {
@@ -246,7 +246,7 @@ import {
   removeCultivation,
   removeDropTable,
   towerItem,
-} from '../home-cultivation.js?v=c17e1238';
+} from '../home-cultivation.js?v=9b193192';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS, dispatcherAway, fixtureFits, fixtureText, radioOut, savedFixtureRx, signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
@@ -259,17 +259,17 @@ import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=19aaacdb';
 import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=49a68941';
+import { projectApi } from './street-jobs-feature.js?v=fec14bb5';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f32b6902';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=758d7389';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=9b9e7626';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=32e7b62b';
-import { renderHomeLocation } from '../home-shot-render.js?v=59d90032';
+import { renderHomeLocation } from '../home-shot-render.js?v=4c4624d3';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=ac9f646c';
-import { patchesFeature, plotStill } from './patches-feature.js?v=4d13e916';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=9a304aaf';
+import { patchesFeature, plotStill } from './patches-feature.js?v=ce011a4c';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=fe0ea944';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -317,7 +317,7 @@ import {
   ROCK_VERB_IDS,
 } from '../magic-rock-home.js?v=11f070be';
 import { getGameDayKey } from '../game-day.js?v=1d62b128';
-import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=6a6d4192';
+import { HOME_TICKET, HOME_TICKET_CLASS } from '../home-ticket.js?v=7511558f';
 import { pickFront } from '../pick.js?v=2976c8ab';
 import { MIN_GROUND_CLEARANCE, yCamOffsetAnchor } from '../movement.js?v=aed0c7e6';
 import { LANDSCAPE_VIEW_W, landscapeWindow, rowRange, soilTiles } from '../landscape-reach.js?v=2dcc1c8a';
@@ -365,14 +365,14 @@ import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=98d
 import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, houseFitViewH, houseLabel, houseLayoutStyle, houseLot, isLotHouse, lotHouse, normalizeHouse, houseLines, shownHouse } from '../home-house.js?v=6f711252';
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
-import { YARD_WALL_DX } from '../yard-wander.js?v=3f7c2657';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=3d3a0276';
+import { YARD_WALL_DX } from '../yard-wander.js?v=33d41036';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=66cacc94';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';
-import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=d7dd386c';
+import { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentCameraLeft, apartmentDecorSeed, apartmentFloorLines, apartmentLedgeLines, apartmentOutside, normalizeApartmentAt, skyBands } from '../apartment.js?v=895046b7';
 import { APT_DOOR, APT_ROOM, apartmentRoom, aptPieceUrl, aptSwatchUrl } from '../apartment-style.js?v=af5d35c2';
-import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYardWalls } from '../treehouse.js?v=a8a4fe95';
+import { TREEHOUSE, TREEHOUSE_FURNISHED_AT, TREEHOUSE_FURNISHINGS, TREEHOUSE_TEXT, TREEHOUSE_TSID, isGroundTreehouse, setTreehouseGround, treehouseCameraLeft, treehouseDecorSeed, treehouseFloorLines, treehouseLedge, treehouseLedgeY, treehouseRoof, treehouseSteps, treehouseYard, treehouseYardWalls } from '../treehouse.js?v=aa7b9d4e';
 
 export const HOMES_FEATURE_ID = 'homes';
 const HOME_STREET_TSID = 'RH_HOME_EXT';
@@ -912,7 +912,7 @@ function itemDepth(st, item) {
 
 function yardGroundY(state = activeCult()) {
   if (isBalcony(state)) return BALCONY_BED.groundY;
-  if (isTreeYard(state)) return TREEHOUSE.yard.floorY;
+  if (isTreeYard(state)) return treehouseYard().floorY;
   return isBackYard(state) ? BACK_YARD_GROUND_Y : STREET_GROUND_Y;
 }
 
@@ -10396,6 +10396,8 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
   if (room === 'treehouse') {
     // The owner's treehouse (js/treehouse.js, 2026-12-06), as they keep it: display only, its door back to the
     // block's porch, its back ledge open (a fall lands under the lot: features/balcony-jump-feature.js).
+    // Lane treeq: the owner's Ground treehouse (a ground quarter's lot) has its yard at floor level.
+    setTreehouseGround(isGroundTreehouse(view?.treehouse?.style));
     return withOwnersHome({ ...v, decor: v.treehouse }, () => {
       const T = TREEHOUSE;
       const background = treehouseBackground(shim, v.treehouse);
@@ -10424,7 +10426,7 @@ export function visitorHomeScene(engine, view = {}, room = 'street', opts = {}) 
           eng.entityLayer.addChild(exit);
           // Lane treeyard: the yard as the owner keeps it: its garden tended with the house's key (neighbours-mp mayTendYard 'tree').
           // Austin 2026-12-07: a visitor sees its garden and Patches and what grows in them, as a house's back yard.
-          const gardens = drawVisitorYard(eng, v.treeYard, T.yard.floorY, 0, { drawn: opts.drawn, plots: v.treePlots });
+          const gardens = drawVisitorYard(eng, v.treeYard, treehouseYard().floorY, 0, { drawn: opts.drawn, plots: v.treePlots });
           return { exit, gardens, pieces, roomX: T.x0 };
         },
       };
@@ -11255,7 +11257,9 @@ function treehouseBackground(engine, state) {
   // Lane treeyard: out past the open back, the garden yard (TREEHOUSE.yard) under a sky that fades into the
   // far forest's haze, rows of pines going down behind the yard's own trees.
   const FOREST = T.forest;
-  const Y = T.yard;
+  const Y = treehouseYard();
+  // Lane treeq: a Ground treehouse (its yard at floor level): no step tree, no landing, no trunk under the room.
+  const groundHouse = Y.floorLevel === true;
   const skyX0 = Math.min(T.sky.x0, Y.left - 240);
   const skyY1 = Math.max(T.sky.y1, Y.bottom + 200);
   // #1044: the clock's look (three stops) over the same span, or the room's own sky into the haze by day.
@@ -11282,8 +11286,8 @@ function treehouseBackground(engine, state) {
     return piece;
   };
   // Far rows first; a thin veil of the haze over what is drawn before each nearer row, so the far ones fade.
-  const rows = FOREST.pineRows.length;
-  FOREST.pineRows.forEach((row, i) => {
+  const rows = (Y.pineRows || FOREST.pineRows).length;
+  (Y.pineRows || FOREST.pineRows).forEach((row, i) => {
     const z = TREE_SKY_Z.forest + 0.01 * (2 * i + 1);
     if (i) {
       const veil = new PIXI.Graphics();
@@ -11316,17 +11320,34 @@ function treehouseBackground(engine, state) {
     // The far bush rows lie along the floor's top edge, in front of it (they hide its straight line).
     if (p.layer === 'far' && p.s.startsWith('bush_patch')) piece.zIndex = TREE_SKY_Z.trunk - 0.35 + i * 0.0001;
     tinted(piece, p.tint ?? 0xffffff, yardDepth[p.layer]);
+    // Lane treeq: a Ground treehouse's front bushes stand in front of the room's foot (the ground over its underside).
+    if (groundHouse && p.layer === 'front') {
+      piece.zIndex = 0.3 + i * 0.0001;
+      root.addChild(piece);
+    }
   });
+  // Lane treeq: the forest floor in front of the room's underside: the room stands on the ground.
+  if (groundHouse) {
+    const foot = new PIXI.Graphics();
+    foot.rect(0, INTERIOR.floorY + 24, T.sky.x1, skyY1 - INTERIOR.floorY - 24).fill(0xffffff);
+    foot.label = 'treehouse-ground-foot';
+    foot.zIndex = 0.2;
+    foot.tint = Y.ground;
+    tinted(foot, Y.ground, TREE_TRUNK_DEPTH);
+    root.addChild(foot);
+  }
   // The step tree and its steps (TREEHOUSE.yard.steps): the planks down its trunk from the landing.
-  const S = Y.steps;
+  const S = Y.steps || TREEHOUSE.yard.steps;
   const stepTree = decoSprite(PIXI, { s: S.tree.sprite, w: S.tree.w, h: S.tree.h, scale: S.tree.scale }, S.x + Math.round((0.5 - S.tree.trunkX) * S.tree.w * S.tree.scale), S.tree.footY);
   stepTree.label = 'treehouse-step-tree';
   stepTree.zIndex = TREE_SKY_Z.trunk + 0.3;
   tinted(stepTree, 0xffffff, TREE_TRUNK_DEPTH);
+  stepTree.visible = !groundHouse;
   const steps = treehouseSteps(INTERIOR.floorY);
   const planks = steps.planks.map((pl, i) => {
     const plank = decoSprite(PIXI, { s: S.plank.sprite, w: S.plank.w, h: S.plank.h, scale: 1 }, pl.x, pl.y, i % 2 === 1);
     plank.label = 'treehouse-step-plank';
+    plank.visible = !groundHouse;
     plank.zIndex = TREE_SKY_Z.trunk + 0.4 + i * 0.001;
     return tinted(plank, 0xffffff, TREE_TRUNK_DEPTH);
   });
@@ -11334,6 +11355,7 @@ function treehouseBackground(engine, state) {
   const K = T.trunk;
   const trunk = decoSprite(PIXI, { s: K.sprite, w: K.w, h: K.h, scale: 1 }, K.x, K.y);
   trunk.zIndex = TREE_SKY_Z.trunk;
+  trunk.visible = !groundHouse;
   tinted(trunk, 0xffffff, TREE_TRUNK_DEPTH);
   paintSky(null);
   // #1044 (lane treehome1206): the back ledge's sky follows the clock as the apartment's balcony does: the
@@ -11403,6 +11425,7 @@ function treehouseBackground(engine, state) {
   const ledge = decoSprite(PIXI, { s: L.sprite, w: L.w, h: L.h, scale: 1 }, L.x, L.y);
   ledge.zIndex = -1;
   ledge.label = 'treehouse-back-ledge';
+  ledge.visible = !groundHouse;
   root.addChild(ledge);
   root.ledge = ledge;
   // Decorate's marks and the room's furniture are in room x from x0 (home-decor.js placementRoom).
@@ -11442,8 +11465,9 @@ function treehouseBackground(engine, state) {
   };
   // Lane treeyard: one location, as the 2011 render shows it: the camera looks over the yard from anywhere,
   // down to the scene's foot (no more open air past the back).
-  root.worldH = T.yard.bottom;
-  root.worldLeft = T.yard.left;
+  root.worldH = Y.bottom;
+  root.worldLeft = Y.left;
+  root.groundTreehouse = groundHouse;
   root.cameraLeftFor = () => treehouseCameraLeft();
   root.phoneMinViewW = PHONE_HOME_MIN_VIEW_W;
   root.platformsScreen = [
@@ -11452,7 +11476,7 @@ function treehouseBackground(engine, state) {
     ...furniturePlatforms(state, T.x0),
   ];
   // The steps down the step tree (game.js climb walls) and the yard's walls (its ends).
-  root.walls = [steps.wall];
+  root.walls = groundHouse ? [] : [steps.wall];
   root.stepPlanks = planks;
   root.stepTree = stepTree;
   root.yardGround = ground;
@@ -11573,6 +11597,8 @@ function treehouseDoorSprite(engine) {
  */
 function treehouseScene(engine) {
   decor = treehouseDecor();
+  // Lane treeq: your treehouse is a Ground one (a ground quarter's lot): its yard at floor level.
+  const ground = setTreehouseGround(isGroundTreehouse(engine.query?.('treehouseHeld', engine)?.style));
   const background = treehouseBackground(engine, decor);
   const T = TREEHOUSE;
   return {
@@ -11585,11 +11611,12 @@ function treehouseScene(engine) {
     treehouse: true,
     spawnFor(opts = {}) {
       // Lane treeyard: out past the round wall (the landing, the steps, the yard) stays out there.
-      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return opts.spawnX < T.back.wallX ? Math.max(T.yard.left + 40, opts.spawnX) : Math.max(T.walkLeft, Math.min(T.walkRight, opts.spawnX));
+      if (opts.arrive === 'exact' && Number.isFinite(opts.spawnX)) return opts.spawnX < T.back.wallX ? Math.max(treehouseYard().left + 40, opts.spawnX) : Math.max(T.walkLeft, Math.min(T.walkRight, opts.spawnX));
       // QA: ?homex= past the round back wall (T.x0 + homex < back.wallX) stands you out on the ledge (back.stepX), as Enter at its door does;
       // past the landing's end (lane treeyard), down in the yard at that x.
       if (homeX(engine) != null) {
         const wx = T.x0 + homeX(engine);
+        if (ground && wx < T.back.wallX) return Math.max(treehouseYard().left + 40, Math.min(T.back.stepX, wx));
         if (wx < treehouseLedge(INTERIOR.floorY).endX) return Math.max(T.yard.left + 40, Math.min(T.yard.right - 40, wx));
         return wx < T.back.wallX ? T.back.stepX : Math.max(T.walkLeft, Math.min(T.walkRight, wx));
       }
@@ -11598,6 +11625,7 @@ function treehouseScene(engine) {
     /** Lane treeyard: standing past the landing's end is standing in the yard, on its floor. */
     spawnYFor(x, opts = {}) {
       if (Number.isFinite(opts.spawnY)) return opts.spawnY;
+      if (ground) return Number.isFinite(x) && x < T.back.wallX ? treehouseYard().floorY : undefined;
       return Number.isFinite(x) && x < treehouseLedge(INTERIOR.floorY).endX ? T.yard.floorY : undefined;
     },
     spawnTargets() {
@@ -11627,7 +11655,7 @@ function treehouseScene(engine) {
         classId: 'treehouse_back_door',
         featureId: HOMES_FEATURE_ID,
         label: TREEHOUSE_TEXT.backDoorLabel,
-        subtitle: TREEHOUSE_TEXT.backTip,
+        subtitle: ground ? TREEHOUSE_TEXT.backTipGround : TREEHOUSE_TEXT.backTip,
         sprite: backBox,
         state: { room: 'treehouse' },
       });
@@ -13009,7 +13037,8 @@ export const homesFeature = {
     if (target?.classId === 'treehouse_back_door' && verbId === 'treehouse_back') {
       // Out onto the back ledge, just past the round wall (a step off its end is the way down).
       const p = engine.player;
-      if (p) Object.assign(p, { x: TREEHOUSE.back.stepX, y: treehouseLedgeY(TREEHOUSE.back.stepX, GROUND_Y) ?? GROUND_Y, vx: 0, vy: 0, onGround: true });
+      // Lane treeq: a Ground treehouse's round door opens straight onto its yard, at floor level.
+      if (p) Object.assign(p, { x: TREEHOUSE.back.stepX, y: (treehouseYard().floorLevel ? null : treehouseLedgeY(TREEHOUSE.back.stepX, GROUND_Y)) ?? GROUND_Y, vx: 0, vy: 0, onGround: true });
       engine.playSound?.('DOOR_OPEN', { volume: 0.5 });
       engine.setData?.('homeTreehouseBack', 'out');
       return true;

@@ -13635,6 +13635,33 @@
       "platforms": 2,
       "decos": 3,
       "reconstructed": true
+    },
+    "GTRPP1100BLOCK1": {
+      "label": "Pasha's Place Treehouses, 1100 block",
+      "file": "assets/streets/GTRPP1100BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 87,
+      "decos": 203,
+      "reconstructed": true
+    },
+    "GTRFL1100BLOCK1": {
+      "label": "Fairgower Lane Treehouses, 1100 block",
+      "file": "assets/streets/GTRFL1100BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 75,
+      "decos": 253,
+      "reconstructed": true
+    },
+    "GTRTS1100BLOCK1": {
+      "label": "Tii Street Treehouses, 1100 block",
+      "file": "assets/streets/GTRTS1100BLOCK1.json",
+      "hubId": "56",
+      "hubName": "Groddle Forest",
+      "platforms": 12,
+      "decos": 364,
+      "reconstructed": true
     }
   }
 }

@@ -14,7 +14,7 @@
  * one picture is tinted by the light it stands in, as the Snaps show the same piece in six colours.
  */
 
-import { DECO_DIR, deco } from './kit.js?v=dd234bca';
+import { DECO_DIR, deco } from './kit.js?v=a8354fb7';
 import { textureFromUrl } from '../textures.js?v=ea404052';
 
 /** Each piece's name and its size in world units (its 2x file is twice that in pixels). */

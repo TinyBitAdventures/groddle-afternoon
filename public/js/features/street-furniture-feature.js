@@ -77,10 +77,8 @@ import {
   closeMailboxView,
   createMailboxView,
   editNote,
-  clearOfDoors,
-  treeObstacles,
   fixedFurniturePoints,
-  rowMailboxes,
+  streetFurnitureSpots,
   furniturePlacementGroups,
   furnitureFor,
   insideStoneHitbox,
@@ -107,7 +105,7 @@ import {
   streetNoteSeeds,
   takePinnedNote,
   writePaperNote,
-} from '../street-furniture.js?v=a234ff76';
+} from '../street-furniture.js?v=21d4fac6';
 import {
   CHORES,
   NEIGHBOURS,
@@ -129,11 +127,11 @@ import {
 } from '../neighbours.js?v=13f35acd';
 import { buildNeighbourBackground, neighbourLoadingColors, neighbourPlatforms } from './neighbour-scene.js?v=90191062';
 import { closeNoteView, noteViewOpen, openBoardView, openNotePicker, openNoteView, openReportView } from '../note-view.js?v=e6c257ae';
-import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=ab151449';
-import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=06318239';
+import { BOARD_MP_TEXT, boardByline } from '../boards-mp.js?v=33cadfac';
+import { GROUND_NOTE_TEXT, groundNoteReportable } from '../ground-notes.js?v=8aded880';
 import { textureFromUrl } from '../textures.js?v=ea404052';
-import { butlerApi } from './butler-feature.js?v=8d61a302';
-import { neighboursMpApi } from './neighbours-mp-feature.js?v=ef64aefa';
+import { butlerApi } from './butler-feature.js?v=885bdfca';
+import { neighboursMpApi } from './neighbours-mp-feature.js?v=1ddd71b3';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { MAIL_POST_SENDER } from '../mailbox.js?v=d04b8238';
@@ -1536,20 +1534,19 @@ function rowFor(engine, catalog, street) {
 
 function spawnStreet(engine, row) {
   currentRow = row;
-  const groups = FURNITURE_GROUPS;
-  const at = (classTsid) => fixedFurniturePoints(row, classTsid) || engine.placement(groups[classTsid].key) || [];
-  // Planned spots step off the street's doors and trees (fixed spots were put where they are on purpose).
-  const doors = [...(engine.street?.doors || []), ...treeObstacles(engine.placement('trees'))];
-  const worldW = Number(engine.worldW) || Infinity;
-  const clear = (classTsid, half) => fixedFurniturePoints(row, classTsid)
-    ? at(classTsid)
-    : at(classTsid).map((p) => clearOfDoors(p, half, doors, engine.platforms, worldW));
-  // The mailboxes the snaps show stand where they show them, facing their way (street-furniture.js
-  // rowMailboxes); the planner seats the rest.
-  const shown = fixedFurniturePoints(row, MAILBOX_CLASS) ? [] : rowMailboxes(row, engine.street?.tsid || engine.streetTsid);
-  [...shown, ...clear('npc_mailbox', 50)].forEach((p) => buildMailbox(engine, p.x, p.y, p.facing === 2 ? -1 : 1));
-  (clear('visiting_stone', STONE_ART.w / 2)).forEach((p, i) => buildStone(engine, p.x, p.y, i));
-  (clear('bag_notice_board', BOARD_ART.w / 2)).forEach((p, i) => buildBoard(engine, p.x, p.y, i));
+  const at = (classTsid) => fixedFurniturePoints(row, classTsid) || engine.placement(FURNITURE_GROUPS[classTsid].key) || [];
+  // Fixed spots stand where they were put; the snaps' mailboxes face their way; planned spots step
+  // off the street's doors and trees (streetFurnitureSpots).
+  const spots = streetFurnitureSpots(row, engine.street, {
+    planned: (key) => engine.placement(key),
+    trees: engine.placement('trees'),
+    platforms: engine.platforms,
+    worldW: Number(engine.worldW) || Infinity,
+    tsid: engine.streetTsid,
+  });
+  spots.mailboxes.forEach((p) => buildMailbox(engine, p.x, p.y, p.facing === 2 ? -1 : 1));
+  spots.stones.forEach((p, i) => buildStone(engine, p.x, p.y, i));
+  spots.boards.forEach((p, i) => buildBoard(engine, p.x, p.y, i));
   const noteCount = Number(row?.note) || 0;
   if (noteCount) {
     const rows = streetNotes(engine, noteCount);

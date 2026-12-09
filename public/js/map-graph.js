@@ -9,8 +9,8 @@ import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
-import { QUARTER_BLOCKS, quarterOfBlock } from './quarter.js?v=599b98cc';
-import { TREEHOUSE_QUARTER, treehouseBlockOf } from './treehouse.js?v=a8a4fe95';
+import { quarterOfStreet } from './quarter.js?v=e95b5cdd';
+import { treehouseQuarterOf } from './treehouse.js?v=aa7b9d4e';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -107,23 +107,26 @@ export function towerMapStreet(tsid) {
 }
 
 /**
+ * #1109: a treehouse block (js/treehouse.js: Doon Way's, Pasha's Place's, Fairgower Lane's and Tii Street's) or a
+ * Quarter's block (js/quarter.js) is drawn on no region map, as in Glitch, whose quarters were made at run time
+ * and never on a hub map: the Map stands you on the parent street, whose signpost leads to the block, as
+ * Glitch's getMapInfo climbed to the mapParent (locations/location.js getMapInfo). Returns { tsid, hubId } for
+ * a block (either prefix), null for any other street. PURE.
+ */
+export function blockMapStreet(tsid) {
+  const q = treehouseQuarterOf(tsid) || quarterOfStreet(tsid);
+  return q?.parent && q.hubId != null && q.hubId !== '' ? { tsid: q.parent, hubId: String(q.hubId) } : null;
+}
+
+/**
  * #1109: a street drawn on no region map that has a parent street on one: a tower floor (its lobby,
- * towerMapStreet), a Quarter block or a treehouse block (the street its QUARTER signpost stands on).
+ * towerMapStreet), a Quarter block or a treehouse block (blockMapStreet: the street its QUARTER signpost stands on).
  * Glitch's getMapInfo climbed the same way (locations/location.js getMapInfo: mapParent up to the
  * mapLocation; groups/quarter.js: each block's parent is the quarter's street). Returns { tsid, hubId },
  * or null for any other street. PURE.
  */
 export function offMapStreet(tsid) {
-  const tower = towerMapStreet(tsid);
-  if (tower) return tower;
-  const body = String(tsid || '').slice(1);
-  if (!body) return null;
-  if (treehouseBlockOf(tsid)) return { tsid: TREEHOUSE_QUARTER.parent, hubId: String(TREEHOUSE_QUARTER.hubId) };
-  const block = QUARTER_BLOCKS.find((b) => b.tsid.slice(1) === body);
-  const q = block ? quarterOfBlock(block) : null;
-  if (!q?.parent || q.hubId == null) return null;
-  // An apartment lift's floors climb to its tower's lobby (towerMapStreet answered those it knows).
-  return { tsid: q.parent, hubId: String(q.hubId) };
+  return towerMapStreet(tsid) || blockMapStreet(tsid);
 }
 
 /**

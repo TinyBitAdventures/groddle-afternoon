@@ -6,7 +6,7 @@
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
 import { avatarHeadReach, groundBeneath, isItemSolid, isStandable, platformYAt, worldToScreen } from './street-model.js?v=b305b14d';
 import { behindFloor } from './reach.js?v=4a16bf56';
-import { MAILBOX_SHEETS, measuredMailboxes, measuredStones } from './street-furniture.js?v=a234ff76';
+import { MAILBOX_SHEETS, signpostSpan, streetMailboxes, streetStones } from './street-furniture.js?v=21d4fac6';
 import { QUOIN_SPOTS } from './quoin-spots-data.js?v=7c343cbc';
 import { PICTURE_QUOIN_SPOTS } from './quoin-picture-spots-data.js?v=e7a976fa';
 import { nudgedBarnacleSpots } from './barnacle-nudges.js?v=159f11bf';
@@ -1635,7 +1635,12 @@ export function streetReservedSpots(street) {
   (street?.signposts || []).forEach((signpost, index) => {
     if (!Number.isFinite(signpost?.x) || !Number.isFinite(signpost?.y)) return;
     const point = toScreen(signpost.x, signpost.y);
-    out.push({ ...point, key: `signpost:${index}`, clearance: 100, block: box(point.x, point.y, Number(signpost.w) || 100, Number(signpost.h) || 200) });
+    // A QUARTER board hangs right of its post (street-furniture.js signpostSpan, Austin 2026-12-09).
+    const span = signpost.quarter ? signpostSpan(signpost, point.x) : null;
+    const block = span
+      ? { l: span.l, r: span.r, t: point.y - (Number(signpost.h) || 200), b: point.y }
+      : box(point.x, point.y, Number(signpost.w) || 100, Number(signpost.h) || 200);
+    out.push({ ...point, key: `signpost:${index}`, clearance: 100, block });
   });
   for (const door of street?.doors || []) {
     if (!door || door.hidden || !Number.isFinite(door.x) || !Number.isFinite(door.y)) continue;
@@ -1656,13 +1661,14 @@ export function streetReservedSpots(street) {
     });
   }
   // The mailboxes players' 2012 snaps show (street-furniture.js measuredMailboxes, nodes.py): set by
-  // hand where they are, so every planned thing keeps clear of them as of a signpost.
-  (measuredMailboxes(street?.tsid) || []).forEach((m, index) => {
+  // hand where they are, so every planned thing keeps clear of them as of a signpost. One that stood
+  // in front of a signpost of ours steps off it first (streetMailboxes, Austin 2026-12-09).
+  (streetMailboxes(street) || []).forEach((m, index) => {
     out.push({ x: m.x, y: m.y, key: `mailbox:${index}`, clearance: 80, block: box(m.x, m.y, MAILBOX_SHEETS.idle.fw, MAILBOX_SHEETS.idle.fh) });
   });
   // G853: the Visiting Stones the snaps show (street-furniture.js measuredStones), the same: the stone's
   // box as drawn (81 x 124, UNDER_CANOPY_HEIGHTS.furnitureStone) and the planned stone's clearance.
-  (measuredStones(street?.tsid) || []).forEach((m, index) => {
+  (streetStones(street) || []).forEach((m, index) => {
     out.push({ x: m.x, y: m.y, key: `stone:${index}`, clearance: 90, block: box(m.x, m.y, 81, UNDER_CANOPY_HEIGHTS.furnitureStone) });
   });
   out.push(...measuredNodeCovers(street?.tsid));

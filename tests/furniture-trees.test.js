@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { DOOR_CLEARANCE, TREE_OBSTACLE_W, clearOfDoors, treeObstacles } from '../public/js/street-furniture.js?v=a234ff76';
+import { DOOR_CLEARANCE, TREE_OBSTACLE_W, clearOfDoors, treeObstacles } from '../public/js/street-furniture.js?v=21d4fac6';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 
 const tii = JSON.parse(readFileSync(new URL('../public/assets/streets/GLI23TBNDHD19F2.json', import.meta.url), 'utf8'));
@@ -31,6 +31,8 @@ describe('furniture keeps clear of trees', () => {
   });
 
   it('spawnStreet counts the planned trees with the doors', () => {
-    assert.match(src, /const doors = \[\.\.\.\(engine\.street\?\.doors \|\| \[\]\), \.\.\.treeObstacles\(engine\.placement\('trees'\)\)\];/);
+    assert.match(src, /trees: engine\.placement\('trees'\)/);
+    const rules = readFileSync(new URL('../public/js/street-furniture.js', import.meta.url), 'utf8');
+    assert.match(rules, /const obstacles = \[\.\.\.\(street\?\.doors \|\| \[\]\), \.\.\.treeObstacles\(trees\)/);
   });
 });

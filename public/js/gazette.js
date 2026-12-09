@@ -20,8 +20,9 @@
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=161a0f8e';
-import { treehouseLotName } from './treehouse.js?v=a8a4fe95';
+import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=a1e43d54';
+import { TREEHOUSE_QUARTERS, TREEHOUSE_TEXT, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=aa7b9d4e';
+import { closedRoadText } from './home-quarter-road.js?v=62bceabf';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -32,7 +33,7 @@ export const GAZETTE_ITEM = Object.freeze({
   classTsid: GAZETTE_CLASS,
   label: 'Groddle Gazette',
   namePlural: 'Groddle Gazettes',
-  desc: 'The Groddle Gazette: the treehouses for sale on Doon Way. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
+  desc: 'The Groddle Gazette: the treehouses for sale in Groddle Forest. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
   baseCost: 0,
   stackMax: 1,
   sellable: false,
@@ -124,8 +125,9 @@ export const GAZETTE_TEXT = Object.freeze({
   already: 'You already have today\'s Groddle Gazette. One copy a day each.',
   kicker: 'Groddle Gazette',
   title: 'Treehouses for sale',
-  leadLine: 'Doon Way Treehouses, past the signpost on Doon Way. Every treehouse nobody holds is for sale.',
-  lotLine: (lot, sold) => `${treehouseLotName(lot)}: ${sold ? 'sold' : 'for sale'}`,
+  // Lane treeq: every quarter's treehouses, Doon Way's first; Austin 2026-12-09: only the quarters open now.
+  leadLine: (quarters = TREEHOUSE_QUARTERS) => `Groddle Forest's treehouse quarters, past the signposts on ${quarters.map((q) => q.parentLabel).join(', ').replace(/, ([^,]+)$/, ' and $1')}. Every treehouse nobody holds is for sale.`,
+  lotLine: (lot, sold, street = null) => `${treehouseLotName(lot, street)}: ${sold ? 'sold' : 'for sale'}`,
   noLots: 'Every treehouse has an owner right now.',
   checking: 'Checking with the realty office...',
   howLine: 'Bring this copy to a lot with a For Sale board to buy it. The copy goes with the paperwork.',
@@ -136,14 +138,22 @@ export const GAZETTE_TEXT = Object.freeze({
 /**
  * A copy's page as text: { title, body } for js/note-view.js. listing: the treehouse listing now ({ listed, sold },
  * js/treehouse-listing.js) or null while it is asked for. Every copy reads alike, whatever day it was printed
- * (Austin 2026-12-07), so `day`, `today` and `now` are kept for callers and unused. PURE.
+ * (Austin 2026-12-07), so `day`, `today` and `now` are kept for callers and unused. `closed`: quarters closed now
+ * (js/home-quarter-road.js closedHomeQuarters). PURE.
  */
-export function gazettePage({ listing = null } = {}) {
-  const lines = [GAZETTE_TEXT.leadLine];
+export function gazettePage({ listing = null, closed = [] } = {}) {
+  // Austin 2026-12-09: a quarter whose parent street is still a street project (js/home-quarter-road.js closedHomeQuarters) is
+  // not named as a way in, its lots are not printed, and the page says its road is not open yet.
+  const shut = new Set((closed || []).map((q) => q?.id));
+  const open = TREEHOUSE_QUARTERS.filter((q) => !shut.has(q.id));
+  const lines = [GAZETTE_TEXT.leadLine(open)];
+  for (const q of TREEHOUSE_QUARTERS) if (shut.has(q.id)) lines.push(closedRoadText(q));
   if (!listing) lines.push('', GAZETTE_TEXT.checking);
   else {
-    const rows = [...(listing.listed || []).map((r) => ({ ...r, sold: false })), ...(listing.sold || []).map((r) => ({ ...r, sold: true }))].sort((a, b) => a.lot - b.lot);
-    lines.push('', ...(rows.length ? rows.map((r) => GAZETTE_TEXT.lotLine(r.lot, r.sold)) : [GAZETTE_TEXT.noLots]));
+    // Lane treeq: quarter by quarter (Doon Way's first), then by lot.
+    const order = (r) => { const q = treehouseQuarterOf(r.street); return q ? TREEHOUSE_QUARTERS.indexOf(q) : TREEHOUSE_QUARTERS.length; };
+    const rows = [...(listing.listed || []).map((r) => ({ ...r, sold: false })), ...(listing.sold || []).map((r) => ({ ...r, sold: true }))].filter((r) => !shut.has(treehouseQuarterOf(r.street)?.id)).sort((a, b) => order(a) - order(b) || a.lot - b.lot);
+    lines.push('', ...(rows.length ? rows.map((r) => GAZETTE_TEXT.lotLine(r.lot, r.sold, r.street)) : [GAZETTE_TEXT.noLots]));
   }
   lines.push('', GAZETTE_TEXT.howLine);
   return { title: GAZETTE_TEXT.title, body: lines.join('\n') };

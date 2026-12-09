@@ -37,7 +37,7 @@
  *   Realty. A QA link grants one in a solo save and takes it away again; online never.
  */
 
-import { HOME_TREEHOUSE_TSID } from './homes.js?v=77b19b7b';
+import { HOME_TREEHOUSE_TSID } from './homes.js?v=7f44793a';
 
 export const TREEHOUSE_TSID = HOME_TREEHOUSE_TSID;
 
@@ -65,7 +65,17 @@ export const TREEHOUSE_STYLES = Object.freeze({
  */
 export const TREEHOUSE_PICKS = Object.freeze(['gf01', 'gf02', 'gf03', 'gf04', 'gf05', 'gf06']);
 
-/** The picks' names (ours, from the art: what each one's roof or door has). */
+/**
+ * Lane treeq (Austin 2026-12-08: "Tii Street on the ground"): a ground quarter's owners pick among Glitch's three
+ * Ground treehouses (gf07 .. gf09, standing on their own roots); a hanging quarter's keep the six hanging ones.
+ */
+export const TREEHOUSE_GROUND_PICKS = Object.freeze(['gf07', 'gf08', 'gf09']);
+
+/**
+ * The picks' names (ours, from the art: what each one's roof or door has). Lane treeq: the Ground ones by what
+ * stands at the door: Ground 01 two stone steps, Ground 02 two sawn stump rounds, Ground 03 a door of green
+ * leaves over a dirt mound.
+ */
 export const TREEHOUSE_STYLE_NAMES = Object.freeze({
   gf01: 'Twig Nest',
   gf02: 'Plank Roof',
@@ -73,10 +83,19 @@ export const TREEHOUSE_STYLE_NAMES = Object.freeze({
   gf04: 'Mossy Nest',
   gf05: 'Chimney',
   gf06: 'Beehive',
+  gf07: 'Stone Step',
+  gf08: 'Stump Step',
+  gf09: 'Leaf Door',
 });
 
-/** A style an owner may pick? PURE. */
-export const isTreehousePick = (style) => TREEHOUSE_PICKS.includes(style);
+/** A Ground treehouse style (gf07 .. gf09)? PURE. */
+export const isGroundTreehouse = (style) => TREEHOUSE_GROUND_PICKS.includes(style);
+
+/** The styles an owner may pick for a lot whose own style is `own`: the Ground three for a ground lot, else the six hanging. PURE. */
+export const treehousePicksFor = (own) => (isGroundTreehouse(own) ? TREEHOUSE_GROUND_PICKS : TREEHOUSE_PICKS);
+
+/** A style an owner may pick (for a lot whose own style is `own`; without one, a hanging lot's)? PURE. */
+export const isTreehousePick = (style, own = null) => treehousePicksFor(own).includes(style);
 
 /** Glitch's price (inc_data_pols_prod.js "cost": "4000"): kept as a fact, read by nothing yet. */
 export const GLITCH_TREEHOUSE_COST = 4000;
@@ -112,6 +131,18 @@ const LOT_SLOTS = Object.freeze([
 const STYLE_CYCLE = Object.freeze(['gf01', 'gf04', 'gf02', 'gf05', 'gf03', 'gf06']);
 
 /**
+ * Lane treeq: a quarter's layout, a per-quarter setting (`layout`). 'hanging' (every quarter now): the six
+ * hanging treehouses up the pines on branch-board porches, js/treehouse-quarter.js. 'ground' (Austin 2026-12-08:
+ * "Tii Street on the ground"): Glitch's three Ground treehouses gf07 .. gf09 standing on their own roots on the
+ * forest floor, the lots' styles in turn (as the hanging lots' are). Switching a quarter is this one setting and
+ * node tools/build-treehouse-quarter.mjs.
+ */
+export const TREEHOUSE_LAYOUTS = Object.freeze({ hanging: STYLE_CYCLE, ground: Object.freeze(['gf07', 'gf08', 'gf09']) });
+export const TREEHOUSE_LAYOUT_NAMES = Object.freeze(['hanging', 'ground']);
+const layoutOf = (q) => q?.layout || 'hanging';
+const cycleOf = (q) => TREEHOUSE_LAYOUTS[layoutOf(q)] || STYLE_CYCLE;
+
+/**
  * The treehouse quarter (ours; js/treehouse-quarter.js lays it out): Doon Way Treehouses, streets of
  * hanging treehouses up in the pines, entered by a signpost on Doon Way (GLIF37ASJFE1AVQ, Groddle Forest),
  * the street whose quarter Realty listed 65 of the forest's 613 treehouses for sale from on 2011-10-01.
@@ -123,7 +154,7 @@ const STYLE_CYCLE = Object.freeze(['gf01', 'gf04', 'gf02', 'gf05', 'gf03', 'gf06
  * more and node tools/build-treehouse-quarter.mjs (then tools/build-realtime-quarters.mjs). `parentSignX`
  * where Doon Way's signpost to it stands (the open run right of its clearing); `signX` each block's own
  * signpost back (and to the block before), at its left end; `nextSignX` its signpost on to the next block, at its
- * right end. Never on the map (the Groddle Gazette tells the way in words).
+ * right end. `styleStart`: where on STYLE_CYCLE its first block's first lot starts.
  */
 const QUARTER_BASE = Object.freeze({
   id: 'DW',
@@ -139,10 +170,85 @@ const QUARTER_BASE = Object.freeze({
   pol: TREEHOUSE_POL,
   cols: 1,
   rows: 3,
+  styleStart: 0,
+  layout: 'hanging',
 });
 
-/** A block's tsid: GTRDW<x><y>00BLOCK1 (15 letters, as the Quarters' GQRMM1100BLOCK1). */
-export const treehouseBlockTsid = (x, y) => `GTR${QUARTER_BASE.id}${x}${y}00BLOCK1`;
+/**
+ * Lane treeq (Austin 2026-12-08: "open the other three"): Groddle Forest's other three treehouse quarters,
+ * one block each, laid out as Doon Way's are (the same seven lots, porches, styles, price and rules), each
+ * block's street made from its own parent street's sky, layers and forest floor as Doon Way's blocks are from
+ * Doon Way's (js/treehouse-quarter.js treehouseQuarterStreet).
+ * What Glitch's sources say:
+ * - Doon Way, Pasha's Place, Fairgower Lane and Tii Street had the forest's treehouse quarters (Realty
+ *   2011-10-01). Glitch's own page for Fairgower Lane (research/wayback/raw/glitchcom-locations-live/
+ *   pages-2011-10/GCR103UREMK11MT-20111008183056.html) lists "Fairgower Lane Quarter, 1100 block" to "5400
+ *   block" among its landmarks: a 5 x 4 grid, so its first block was the 1100, as here.
+ * - Pasha's Place's QUARTER signpost (a board reading "Pasha's Quarter") stood left of its middle, just past
+ *   the vendor's spot: Kristel Ottis's 2011-09-14 panorama (research/community-2026-11-22/flickr/krist3l/
+ *   6148837557_pasha-s-place.jpg, at 749 of 2046 px) and Tiny Speck's 2011-11 render (research/wayback/raw/
+ *   street-images/groddle-forest/LLI2HVHUM4F16B0_main_1321828123.jpg, gone from the 2012-05 one): x -800.
+ *   The archived street keeps signpost_1, _2 and _4: the quarter's was signpost_3, dropped with the quarters
+ *   (as Doon Way's: its 2011-10 render has a fourth signpost at about x 1520 that the 2012 XML lacks).
+ * - Tii Street's 2011-01 picture (glitchen File:Tii_Street.png, 960 x 160) shows a third signpost in the
+ *   street's middle (x about 0) that the 2012 XML lacks; taken as its quarter's, at x -110 so the street's
+ *   Mailbox (placed by the furniture planner) stands clear of its board.
+ * - No picture of Fairgower Lane from before 2012 shows its signposts, so its signpost stands in the open run
+ *   left of the middle, before the red rocks (ours, as Doon Way's was placed; at x 300 a foreground tree hid it).
+ * Tii Street is a ground quarter (Austin 2026-12-08: "Tii Street on the ground. Keep Doon Way as-is with hanging
+ * trees."): its lots are Glitch's three Ground treehouses on the forest floor, no pines, porches or vines.
+ * Ours, following Doon Way's (inventions treehouse-quarter-street): the names ("<Street> Treehouses": Glitch's
+ * were "<Street> Quarter", and Pasha's Place's "Pasha's Quarter"), one block each, the block's layout, porches
+ * and price. `styleStart`: each starts the hanging styles at a different place, so no two first blocks match.
+ * Pasha's Place is a street of climbing trees round a hill: its block leaves out the trees' branch platforms, ladder
+ * and climbing pieces with its tall trees (`dropSprites`: sprite name prefixes; `floorOnly`: only walk lines within
+ * that many px of the forest floor are kept, so the hill stays), and its seven lots stand off the hill (`slotX`, the
+ * lots' x in place of LOT_SLOTS'), four left of it and three right.
+ */
+/**
+ * Lane treeq (Austin 2026-12-08: "cap them to 7 each"): a one-block quarter's seven lots spread across the street,
+ * 767 px apart from x -2050 (clear of the way-back signpost at -2620) to 2550 (Doon Way's are 700 apart to 2150,
+ * its right end kept for the signpost on to the next block).
+ */
+const WIDE_SLOTS = Object.freeze([-2050, -1283, -517, 250, 1017, 1783, 2550]);
+
+const MORE_QUARTERS = Object.freeze([
+  Object.freeze({
+    id: 'PP',
+    label: "Pasha's Place Treehouses",
+    parent: 'GLI2HVHUM4F16B0',
+    parentLabel: "Pasha's Place",
+    parentSignX: -800,
+    styleStart: 1,
+    dropSprites: Object.freeze(['trunk_ladder_', 'platform_branch_', 'tree_stack_']),
+    floorOnly: 280,
+    slotX: Object.freeze([-2050, -1450, -850, -250, 1350, 1950, 2550]),
+  }),
+  Object.freeze({
+    id: 'FL',
+    label: 'Fairgower Lane Treehouses',
+    parent: 'GCR103UREMK11MT',
+    parentLabel: 'Fairgower Lane',
+    // Austin 2026-12-09: Fairgower Lane is street project 43, so this quarter is closed with its road until it is
+    // built (js/home-quarter-road.js).
+    parentSignX: -600,
+    styleStart: 3,
+    slotX: WIDE_SLOTS,
+  }),
+  Object.freeze({
+    id: 'TS',
+    label: 'Tii Street Treehouses',
+    parent: 'GLI23TBNDHD19F2',
+    parentLabel: 'Tii Street',
+    parentSignX: -110,
+    styleStart: 0,
+    layout: 'ground',
+    slotX: WIDE_SLOTS,
+  }),
+].map((q) => Object.freeze({ hubId: '56', hubName: 'Groddle Forest', layout: 'hanging', signX: -2620, nextSignX: 2620, price: TREEHOUSE_PRICE, pol: TREEHOUSE_POL, cols: 1, rows: 1, ...q })));
+
+/** A block's tsid: GTR<quarter id><x><y>00BLOCK1 (15 letters, as the Quarters' GQRMM1100BLOCK1): GTRDW1100BLOCK1. */
+export const treehouseBlockTsid = (x, y, id = QUARTER_BASE.id) => `GTR${id}${x}${y}00BLOCK1`;
 
 function treehouseBlocks(q) {
   const out = [];
@@ -150,27 +256,40 @@ function treehouseBlocks(q) {
     for (let y = 1; y <= q.rows; y += 1) {
       const i = out.length;
       out.push(Object.freeze({
-        tsid: treehouseBlockTsid(x, y),
+        tsid: treehouseBlockTsid(x, y, q.id),
         quarter: q.id,
         x,
         y,
         index: i,
         label: `${q.label}, ${x}${y}00 block`,
-        lots: Object.freeze(LOT_SLOTS.map((s, j) => Object.freeze({ lot: x * 1000 + y * 100 + s.n, x: s.x, style: STYLE_CYCLE[(j + 2 * i) % STYLE_CYCLE.length] }))),
+        lots: Object.freeze(LOT_SLOTS.map((s, j) => Object.freeze({ lot: x * 1000 + y * 100 + s.n, x: q.slotX?.[j] ?? s.x, style: cycleOf(q)[(j + 2 * i + (q.styleStart || 0)) % cycleOf(q).length] }))),
       }));
     }
   }
   return Object.freeze(out);
 }
 
-export const TREEHOUSE_QUARTER = Object.freeze({ ...QUARTER_BASE, blocks: treehouseBlocks(QUARTER_BASE) });
+/** Every treehouse quarter, Doon Way's first (then Pasha's Place, Fairgower Lane, Tii Street), each with its blocks. */
+export const TREEHOUSE_QUARTERS = Object.freeze([QUARTER_BASE, ...MORE_QUARTERS].map((q) => Object.freeze({ ...q, blocks: treehouseBlocks(q) })));
 
-/** Every treehouse block, in grid order (column by column), and every lot of every block. */
-export const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
+/** Doon Way Treehouses (the first quarter, and the QA's). */
+export const TREEHOUSE_QUARTER = TREEHOUSE_QUARTERS[0];
+
+/** Every treehouse block of every quarter, in quarter order (Doon Way's three first), and every lot of every block. */
+export const TREEHOUSE_BLOCKS = Object.freeze(TREEHOUSE_QUARTERS.flatMap((q) => q.blocks));
 export const TREEHOUSE_LOTS = Object.freeze(TREEHOUSE_BLOCKS.flatMap((b) => b.lots.map((l) => Object.freeze({ street: b.tsid, ...l }))));
 
 /** The QA test treehouse (?qa=treehouse): the 1100 block's third lot, a gf02. */
 export const TREEHOUSE_SPOT = Object.freeze({ street: TREEHOUSE_BLOCKS[0].tsid, lot: 1125, style: 'gf02' });
+
+/**
+ * Lane treeq QA (solo): ?qa=treehouse-ground and -ground-inside grant a Ground treehouse instead, Tii Street's
+ * 1115 (a Stump Step), to see a ground lot's porch and its floor-level yard. PURE.
+ */
+export const TREEHOUSE_GROUND_SPOT = Object.freeze({ street: 'GTRTS1100BLOCK1', lot: 1115, style: 'gf08' });
+export function treehouseQaSpot(qa) {
+  return /^treehouse-ground/.test(String(qa || '')) ? TREEHOUSE_GROUND_SPOT : TREEHOUSE_SPOT;
+}
 
 /** Round 2's one street (solo saves from before the blocks): its lots are the 1100 block's. */
 export const LEGACY_TREEHOUSE_TSID = 'GTRDOONWAYTREES';
@@ -188,13 +307,29 @@ export function treehouseBlockOf(tsid) {
 /** A treehouse block street? PURE. */
 export const isTreehouseBlock = (tsid) => Boolean(treehouseBlockOf(tsid));
 
+/** The quarter a block street is in (lane treeq), or null. PURE. */
+export function treehouseQuarterOf(tsid) {
+  const b = treehouseBlockOf(tsid);
+  return b ? TREEHOUSE_QUARTERS.find((q) => q.id === b.quarter) || null : null;
+}
+
+/** The quarter whose parent street this is (lane treeq: Doon Way, Pasha's Place, Fairgower Lane or Tii Street), or null. PURE. */
+export function treehouseQuarterFrom(tsid) {
+  const body = tsidBody(tsid);
+  return body ? TREEHOUSE_QUARTERS.find((q) => tsidBody(q.parent) === body) || null : null;
+}
+
 /** A lot of a block ({ lot, x, style }), or null. PURE. */
 export function treehouseLot(tsid, lot) {
   return treehouseBlockOf(tsid)?.lots.find((l) => l.lot === Number(lot)) || null;
 }
 
-/** "1125 Doon Way Treehouses" (generate_pol_label's "<x><y>## <Name>"). PURE. */
-export const treehouseLotName = (lot) => `${lot} ${TREEHOUSE_QUARTER.label}`;
+/**
+ * "1125 Doon Way Treehouses" (generate_pol_label's "<x><y>## <Name>"). Lane treeq: every quarter numbers its lots
+ * alike (each first block 1105 .. 1165, as Glitch's quarters did), so `street` (the lot's block) names the quarter;
+ * without one, Doon Way's. PURE.
+ */
+export const treehouseLotName = (lot, street = null) => `${lot} ${(street && treehouseQuarterOf(street)) ? treehouseQuarterOf(street).label : TREEHOUSE_QUARTER.label}`;
 
 const ORDINALS = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const nth = (n) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
@@ -208,9 +343,10 @@ export function treehouseWayThere(tsid, lot) {
   const b = treehouseBlockOf(tsid);
   const j = b ? b.lots.findIndex((l) => l.lot === Number(lot)) : -1;
   if (j < 0) return null;
-  // One block (the 1100) needs no block named.
-  const block = TREEHOUSE_BLOCKS.length > 1 ? `, ${nth(b.index + 1)} block` : '';
-  return `${TREEHOUSE_QUARTER.label}${block}, the ${ORDINALS[j]} tree from the signpost`;
+  // One block (the 1100) needs no block named (lane treeq: counted in its own quarter).
+  const q = treehouseQuarterOf(tsid) || TREEHOUSE_QUARTER;
+  const block = q.blocks.length > 1 ? `, ${nth(b.index + 1)} block` : '';
+  return `${q.label}${block}, the ${ORDINALS[j]} tree from the signpost`;
 }
 
 /** Round 1's test door on Doon Way's forest floor (slice v1): a save holding it moves to the quarter's test lot. */
@@ -446,14 +582,58 @@ export function treehouseRoof() {
 }
 
 /**
+ * Lane treeq (Austin 2026-12-08, Tii Street's Ground treehouses; ours): a Ground treehouse's room stands on the
+ * forest floor, so its yard is the same yard reached at floor level: the round door at the back opens straight
+ * onto it. TREEHOUSE.yard raised by GROUND_YARD_DY (its floor at the deck's walk line, 620, every piece and the
+ * far pine rows with it), no steps down a tree and no landing, no trunk wall under the deck (the yard's floor
+ * runs on into the room's). The garden, the Patches and everything grown in them keep their x.
+ */
+export const GROUND_YARD_DY = 620 - TREEHOUSE.yard.floorY;
+export const TREEHOUSE_GROUND_YARD = Object.freeze({
+  ...TREEHOUSE.yard,
+  floorY: TREEHOUSE.yard.floorY + GROUND_YARD_DY,
+  bottom: TREEHOUSE.yard.bottom + GROUND_YARD_DY,
+  groundTop: TREEHOUSE.yard.groundTop + GROUND_YARD_DY,
+  right: 0,
+  steps: null,
+  floorLevel: true,
+  pieces: Object.freeze(TREEHOUSE.yard.pieces.map((p) => Object.freeze({ ...p, y: p.y + GROUND_YARD_DY }))),
+  pineRows: Object.freeze(TREEHOUSE.forest.pineRows.map((r) => Object.freeze({ ...r, y: r.y + GROUND_YARD_DY }))),
+});
+
+// The treehouse shown now is a Ground one (yours or one you visit; features/homes-feature.js sets it on the way in).
+let groundHere = false;
+
+/** Lane treeq: say whether the treehouse shown now is a Ground one (its style gf07 .. gf09). */
+export function setTreehouseGround(on) {
+  groundHere = on === true;
+  return groundHere;
+}
+
+/** Lane treeq: the treehouse shown now is a Ground one? */
+export const treehouseGroundHere = () => groundHere;
+
+/** Lane treeq: the yard of the treehouse shown now (or of a Ground one, `ground`): TREEHOUSE.yard or TREEHOUSE_GROUND_YARD. */
+export function treehouseYard(ground = groundHere) {
+  return ground ? TREEHOUSE_GROUND_YARD : TREEHOUSE.yard;
+}
+
+/**
  * The walk lines (screen = world): the deck at the room's floor y, end to end; the landing (the back ledge)
  * out past the round door; the yard's forest floor (lane treeyard) from the forest's edge to the room's trunk.
  * PURE.
  */
-export function treehouseFloorLines(floorY = 620) {
+export function treehouseFloorLines(floorY = 620, ground = groundHere) {
   const L = treehouseLedge(floorY);
-  const Y = TREEHOUSE.yard;
+  const Y = treehouseYard(ground);
   const ledge = [];
+  // Lane treeq: a Ground treehouse has no landing: the yard's floor runs on into the room's.
+  if (ground) {
+    return [
+      { id: 'home-floor', x1: 0, y1: floorY, x2: TREEHOUSE.width, y2: floorY, pc_perm: -1 },
+      { id: 'treehouse-yard-floor', x1: Y.left, y1: Y.floorY, x2: 0, y2: Y.floorY, pc_perm: -1, item_perm: -1 },
+    ];
+  }
   // Round 3/4: the back ledge along the branch boards' top, out past the round door; since lane treeyard
   // the landing at the top of the steps (its ragged end open over the yard: off it you fall to the floor).
   for (let i = 1; i < L.line.length; i += 1) {
@@ -486,8 +666,10 @@ export function treehouseSteps(floorY = 620) {
  * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left
  * and the room's trunk at its right (under the deck: the deck walks over it). PURE.
  */
-export function treehouseYardWalls(floorY = 620) {
-  const Y = TREEHOUSE.yard;
+export function treehouseYardWalls(floorY = 620, ground = groundHere) {
+  const Y = treehouseYard(ground);
+  // Lane treeq: a Ground treehouse's yard has the forest's edge only (no trunk under the deck).
+  if (ground) return [{ id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null }];
   return [
     { id: 'treehouse-yard-left', x: Y.left, y: TREEHOUSE.sky.y0, h: Y.floorY - TREEHOUSE.sky.y0, pc_perm: null, item_perm: null },
     { id: 'treehouse-yard-trunk', x: Y.right, y: floorY + 60, h: Y.floorY - floorY - 60, pc_perm: null, item_perm: null },
@@ -496,7 +678,7 @@ export function treehouseYardWalls(floorY = 620) {
 
 /** Lane treeyard: down in the yard (on its floor or below the landing, out past the round wall). PURE: `p` the avatar's { x, y }. */
 export function treehouseInYard(p) {
-  return treehouseOutside(p) && p.y > TREEHOUSE.yard.floorY - 200;
+  return treehouseOutside(p) && p.y > treehouseYard().floorY - 200;
 }
 
 /**
@@ -578,6 +760,8 @@ export const TREEHOUSE_TEXT = Object.freeze({
   backDoorLabel: 'Back door',
   backVerb: 'Step out back',
   backTip: 'Out onto the landing over your yard',
+  /** Lane treeq: a Ground treehouse's round door opens straight onto its yard. */
+  backTipGround: 'Out into your yard',
   /** Lane treeyard: the yard's restore projects (homes-feature registerRestore). */
   yardKicker: 'Your treehouse yard',
   yardPlace: 'in your treehouse yard',
@@ -635,8 +819,10 @@ export const TREEHOUSE_QA = Object.freeze(['treehouse', 'treehouse-inside', 'tre
 export function treehouseQaAsk(qa, mode = 'solo') {
   if (mode === 'multiplayer') return null;
   switch (String(qa || '')) {
-    case 'treehouse': return 'grant';
-    case 'treehouse-inside': return 'inside';
+    case 'treehouse':
+    case 'treehouse-ground': return 'grant';
+    case 'treehouse-inside':
+    case 'treehouse-ground-inside': return 'inside';
     case 'treehouse-furnished': return 'furnished';
     case 'treehouse-quarter':
     case 'treehouse-sale': return 'quarter';
@@ -661,7 +847,8 @@ export function normalizeTreehouseHeld(row) {
   const paid = Math.floor(Number(row.paid));
   const day = Math.floor(Number(row.day));
   // Lane treestyle: `treeStyle` the style its owner picked (none: the lot's own), and `style` the one it draws.
-  const picked = isTreehousePick(row.treeStyle) && row.treeStyle !== spot.style ? row.treeStyle : '';
+  // Lane treeq: a pick of the lot's own kind (a ground lot's from the Ground three, a hanging lot's from the six).
+  const picked = isTreehousePick(row.treeStyle, spot.style) && row.treeStyle !== spot.style ? row.treeStyle : '';
   return {
     street: block.tsid,
     lot,

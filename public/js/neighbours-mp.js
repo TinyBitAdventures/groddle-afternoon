@@ -29,10 +29,10 @@ import { normalizeParcelBox, stackCopy } from './butler.js?v=d131952b';
 import { normalizeVisitGnomes } from './garden-gnome.js?v=cbecebfd';
 import { normalizeVisitIcons } from './giant-icons.js?v=9025334a';
 import { GIFT_WRAPPED } from './gifts.js?v=26a7e28e';
-import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=4a1576dc';
+import { DROP_TEXT, homePlaceOf } from './drops-mp.js?v=30a99768';
 import { housePlace, isHousePlace } from './home-floors.js?v=b8e4a7fc';
-import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=d7dd386c';
-import { blockOf, lotHouseOf } from './quarter.js?v=599b98cc';
+import { APARTMENT_SCENE_SUFFIX, APARTMENT_STREET_PREFIX } from './apartment.js?v=895046b7';
+import { blockOf, lotHouseOf } from './quarter.js?v=e95b5cdd';
 import { isLotHouseSprite } from './lot-houses.js?v=4554588b';
 
 /** The realtime server's street for a player's home street (homes.go). */

@@ -31,13 +31,13 @@ import {
   lotName,
   quarterTextFor,
   refusalText,
-} from '../public/js/quarter.js?v=599b98cc';
+} from '../public/js/quarter.js?v=e95b5cdd';
 import { TOWERS, towerFloorDoorSpots } from '../public/js/tower-floors.js?v=df91afd0';
 import { doorPlateDigits, DOOR_PLATES } from '../public/js/door-plate-art.js?v=5bedd30a';
 import { doorSaleArt } from '../public/js/door-sign-art.js?v=3731d873';
 import { polCardTitle } from '../public/js/screen-fx.js?v=25d6c68a';
-import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=ff5b92ec';
-import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=02d0eac1';
+import { quarterFeature, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=408156db';
+import { towerLoadingMusic } from '../public/js/features/tower-floors-feature.js?v=10829353';
 import { Display, fakePixi } from './fake-scene.js';
 import { signpostArmRows } from '../public/js/world-context-menu.js?v=347092d0';
 import { serverPath, skipWithoutServer } from '../tools/repos.mjs';
@@ -401,7 +401,8 @@ describe('the realtime server checks claims on the floors', () => {
     const data = JSON.parse(readFileSync(serverPath('data', 'quarters.json'), 'utf8')).streets;
     for (const q of QUARTERS.filter((x) => x.style === 'apartment')) {
       // `kind: 'apartment'`: homes.go knows a knock in its hall is at an apartment door too (quarter.heldOn).
-      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, kind: 'apartment', lots: blockLots(b) });
+      // And its parent street (js/home-quarter-road.js, 2026-12-09: a home quarter closes with its parent street's project).
+      for (const b of q.blocks) assert.deepEqual(data[b.tsid], { label: street(b.tsid).label, kind: 'apartment', lots: blockLots(b), parent: q.parent, parentLabel: q.parentLabel, quarterLabel: q.name });
     }
     for (const q of QUARTERS.filter((x) => x.style !== 'apartment')) {
       for (const b of q.blocks) assert.equal(data[b.tsid]?.kind, 'lot', `${b.tsid} is a lot block`);

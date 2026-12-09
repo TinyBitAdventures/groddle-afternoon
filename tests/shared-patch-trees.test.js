@@ -27,18 +27,18 @@ import {
   sharedTreeReady,
   sharedTreeSkill,
   TRANTSFORM_VERB,
-} from '../public/js/shared-patches.js?v=1ca67cd3';
-import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=0e077128';
-import { patchesFeature } from '../public/js/features/patches-feature.js?v=4d13e916';
-import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=4ab9edbf';
-import { potionsFeature } from '../public/js/features/potions-feature.js?v=473a3c86';
-import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=f456e57a';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=28352460';
+} from '../public/js/shared-patches.js?v=22efd08e';
+import { sharedPatchesFeature } from '../public/js/features/shared-patches-feature.js?v=828e617b';
+import { patchesFeature } from '../public/js/features/patches-feature.js?v=ce011a4c';
+import { treeDeathFeature, decorateTreeVerbs } from '../public/js/features/tree-death-feature.js?v=c522dc4b';
+import { potionsFeature } from '../public/js/features/potions-feature.js?v=7fd86767';
+import { powdersFeature, runPowder } from '../public/js/features/powders-feature.js?v=cf2a2aaf';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=ebf6c255';
 import { rookKeyFor } from '../public/js/rook-attack.js?v=edeac86a';
 import { rookedFromServer, syncKeys } from '../public/js/rook-mp.js?v=57f58ecc';
-import { runVerb } from '../public/content.js?v=46507066';
+import { runVerb } from '../public/content.js?v=8d6c1f77';
 import { isPoisoned, POISON_DURATION_MS, TREE_ANTIDOTE, TREE_POISON } from '../public/js/tree-poison.js?v=52a92e3e';
-import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=f6070c58';
+import { getStreetEcologyCatalog, setStreetEcologyCatalog } from '../public/js/street-ecology.js?v=a7802e39';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const OLD_MAIN = 'GM4103L52ID23';

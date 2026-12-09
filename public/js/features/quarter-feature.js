@@ -56,15 +56,16 @@ import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=ea404052';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=62bceabf';
 import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=6f711252';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=a6a9ebd7';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=6b8ece9b';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=c4142be4';
-import { homeStreetLayout } from '../home-cultivation.js?v=c17e1238';
+import { homeStreetLayout } from '../home-cultivation.js?v=9b193192';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=f0863f8c';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=d7dd386c';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=895046b7';
 import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=32ba5a07';
 import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
 import { refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
@@ -115,8 +116,8 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=599b98cc';
-import { isTreehouseBlock } from '../treehouse.js?v=a8a4fe95';
+} from '../quarter.js?v=e95b5cdd';
+import { isTreehouseBlock } from '../treehouse.js?v=aa7b9d4e';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -293,6 +294,29 @@ function holding(engine, kind) {
   return (multiplayer(engine) ? held : slice)[kind] || noHolding();
 }
 
+/**
+ * A Quarter closes with its parent street's project (Austin 2026-12-09; js/home-quarter-road.js, the treehouse
+ * quarters' rule too: Isalan Interval is street project 284, Mien Evoke 300). `locked` is the world rule,
+ * street-jobs-feature streetLocked: your own kept roads do not open a Quarter.
+ */
+const worldLocked = (engine) => (tsid) => engine?.query?.('streetLocked', tsid);
+
+/** The closed Quarter a block street is in (here by default), or null. */
+function closedHere(engine, tsid = engine?.street?.tsid) {
+  return isQuarterTsid(tsid) ? closedHomeQuarterOf(tsid, worldLocked(engine)) : null;
+}
+
+/** A block you hold a home on (a lot or an apartment), either tsid prefix. */
+function ownBlock(engine, tsid) {
+  const here = blockOf(tsid)?.tsid;
+  return Boolean(here) && ['lot', 'apartment'].some((kind) => blockOf(holding(engine, kind).street)?.tsid === here);
+}
+
+/** A refusal's words: a closed block's road (closedRoadText), else quarter.js refusalText. */
+function refusal(why, street, opts) {
+  return why === 'closed' ? closedRoadText(closedHomeQuarterOf(street, () => true)) : refusalText(why, street, opts);
+}
+
 /** Solo: the table is your own home of this block's kind, if it is on this block, with your own house. */
 function soloLots(engine) {
   const out = new Map();
@@ -382,7 +406,8 @@ function lotView(engine, at) {
       art._worldHitH = top;
     }
   } else {
-    const tex = textureFromUrl(lotArt(spot, row, unknown));
+    // A closed block's lots are not for sale (closedHere): no sign.
+    const tex = textureFromUrl(lotArt(spot, row, unknown || Boolean(closedHere(engine))));
     art = new PIXI.Sprite(tex);
     anchorBottomCentre(art, 'deco');
     const mirror = lotMirrored(row);
@@ -427,7 +452,7 @@ function lotView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(spot.lot, engine.street?.tsid),
-    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${ownedLine(engine, row)}` : unknown ? CHECKING_TEXT : QUARTER_TEXT.forSale,
+    subtitle: row ? `${lotWords ? `${lotWords}. ` : ''}${ownedLine(engine, row)}` : unknown ? CHECKING_TEXT : closedHere(engine) ? '' : QUARTER_TEXT.forSale,
     sprite: art,
     quarterLot: spot.lot,
   });
@@ -475,7 +500,7 @@ function apartmentView(engine, at) {
     classId: 'quarter_lot',
     featureId: QUARTER_FEATURE_ID,
     label: lotName(at.lot, engine.street?.tsid),
-    subtitle: row ? ownedLine(engine, row, T) : unknown ? CHECKING_TEXT : T.forSale,
+    subtitle: row ? ownedLine(engine, row, T) : unknown ? CHECKING_TEXT : closedHere(engine) ? '' : T.forSale,
     sprite: hit,
     quarterLot: at.lot,
   });
@@ -716,7 +741,7 @@ function ensureOnline(engine) {
       if (!released) settleHomestead(engine, street);
       refresh(engine, { force: true });
     } else {
-      tell(engine, msg?.text || refusalText(msg?.why, street));
+      tell(engine, msg?.text || refusal(msg?.why, street));
       if (msg?.why === 'taken' || msg?.why === 'have' || msg?.why === 'currants') refresh(engine, { force: true });
     }
   };
@@ -804,7 +829,7 @@ function claimWhy(engine, lot) {
   // The home of this block's kind you hold anywhere (one of each), with its street: 1105 on one quarter is not 1105 on another.
   const h = holding(engine, kindHere(engine));
   const mine = { street: h.street, lot: h.lot };
-  return judgeClaim({ lots, me: myId(engine), lot, mine, street: engine.street?.tsid, hasHome: home.owned === true, all: blockLotNumbers(engine.street), currants: purse(engine), price: lotPrice(engine.street, lot) });
+  return judgeClaim({ lots, me: myId(engine), lot, mine, street: engine.street?.tsid, hasHome: home.owned === true, all: blockLotNumbers(engine.street), currants: purse(engine), price: lotPrice(engine.street, lot), closed: Boolean(closedHere(engine)) });
 }
 
 /** What your home of this block's kind cost: the slice's solo, the site's online. */
@@ -876,7 +901,7 @@ function settleHomestead(engine, street) {
 function claim(engine, lot) {
   const why = claimWhy(engine, lot);
   const price = lotPrice(engine.street, lot);
-  if (why) return tell(engine, refusalText(why, engine.street?.tsid, { price }));
+  if (why) return tell(engine, refusal(why, engine.street?.tsid, { price }));
   const street = engine.street?.tsid;
   if (!multiplayer(engine)) {
     // Solo: the save's purse pays (pols_buyHouse stats_try_remove_currants).
@@ -1395,6 +1420,22 @@ export const quarterFeature = {
    * The lift's menu (game.js openSignpostArmsMenu): an apartment floor's row says how many of its
    * doors are for sale (ours; Glitch's lift listed the floors only, LocationSelectorDialog.as).
    */
+  /**
+   * Austin 2026-12-09: no teleport, follow or signpost onto a closed Quarter's block (js/home-quarter-road.js), as
+   * Glitch refused every way onto a street still being built (players/inc_teleportation.js 219-223). A trip home,
+   * and a block you hold a lot or an apartment on, are never refused.
+   */
+  travelGate(tsid, engine, meta = {}) {
+    if (!isQuarterTsid(tsid)) return null;
+    return closedQuarterGate(tsid, worldLocked(engine), { via: meta?.via, own: (t) => ownBlock(engine, t) });
+  },
+
+  /** The Map's line for a closed Quarter's block: its parent street's own words (street-jobs-feature), or the Quarter's. */
+  streetUnderConstruction(tsid, engine) {
+    if (!isQuarterTsid(tsid)) return null;
+    return closedQuarterLine(tsid, worldLocked(engine), (parent) => engine?.query?.('streetUnderConstruction', parent, engine));
+  },
+
   liftArmNote(tsid, engine) {
     const note = liftFloorNote(freeOnFloor(engine, tsid));
     return note || null;
@@ -1571,7 +1612,7 @@ export const quarterFeature = {
     if (!row) {
       const why = claimWhy(engine, lot);
       const price = lotPrice(engine.street, lot);
-      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusalText(why, engine.street?.tsid, { price }) : '', durationMs: 0 }];
+      return [{ id: 'quarter_claim', label: T.claimVerb, tooltip: T.claimTip(price), enabled: !why && !pending, reason: why ? refusal(why, engine.street?.tsid, { price }) : '', durationMs: 0 }];
     }
     const apartment = isApartmentStreet(engine.street?.tsid);
     if (apartment && row.owner.id === myId(engine)) {

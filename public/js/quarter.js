@@ -625,8 +625,10 @@ const sameTsid = (a, b) => String(a || '').slice(1) === String(b || '').slice(1)
  * ledger online), 'no_home' (the front leads to a home street: none yet), 'newxp' (still in the
  * tutorial). The site (src/Quarter.php judgeClaim) checks the same, in the same order.
  */
-export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = true, tutorial = false, all = QUARTER_ALL_LOTS, currants = Infinity, price = 0 } = {}) {
+export function judgeClaim({ lots, me, lot, mine = 0, street = null, hasHome = true, tutorial = false, all = QUARTER_ALL_LOTS, currants = Infinity, price = 0, closed = false } = {}) {
   if (!isQuarterLot(lot, all)) return 'lot';
+  // Austin 2026-12-09: a block closed with its parent street's project (js/home-quarter-road.js) sells nothing.
+  if (closed) return 'closed';
   const held = lots?.get?.(lot);
   if (held && held.owner?.id !== me) return 'taken';
   if (held) return null; // already yours: asking again answers the same

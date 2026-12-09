@@ -26,12 +26,12 @@ import {
   populationForStreet,
   setStreetEcologyCatalog,
   streetReservedSpots,
-} from '../public/js/street-ecology.js?v=f6070c58';
+} from '../public/js/street-ecology.js?v=a7802e39';
 import { GARDEN_SPOTS } from '../public/js/garden-spots-data.js?v=3c5d4164';
 import { gardenBedWidth, measuredGardenVendor } from '../public/js/garden-beds.js?v=8b7b6b5b';
 import { VENDOR_NPC_ART, VENDOR_PLACEMENT_KEY, vendorNpcList, vendorNpcPlacementGroups, vendorNpcStoreProfile, vendorNpcsFor } from '../public/js/vendor-npcs.js?v=90b0c123';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ad76225f';
-import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=b90da9a4';
+import { VENDOR_REACH } from '../public/js/vendor-walk.js?v=f2cd3c96';
 import { followFloorY } from '../public/js/walk-surface.js?v=f19a4a70';
 import { streetGardenBeds } from '../public/js/garden.js?v=27bb1284';
 import { placementRequests } from '../tools/build-realtime-objects.mjs';
