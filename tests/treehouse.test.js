@@ -9,6 +9,7 @@
  *
  * Run: node --test tests/treehouse.test.js
  */
+import { homeSaleText } from '../public/js/home-sale.js?v=23cc7b9f';
 import assert from 'node:assert/strict';
 import { after, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -75,7 +76,7 @@ const {
   setTreehouseGround,
 } = await import('../public/js/treehouse.js?v=a38503e5');
 const { HOME_PLACE_TEXT, HOME_TREEHOUSE_TSID, homePlaceOf, isHomePlaceTsid } = await import('../public/js/homes.js?v=7f44793a');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=8ef2fb65');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, _treehouseStreetForTests, buyTreehouse, sellTreehouse } = await import('../public/js/features/treehouse-feature.js?v=ec4d9107');
 const { homesFeature, normalizeTreehouseAt } = await import('../public/js/features/homes-feature.js?v=75dfc6db');
 const { expandQaTreehouse } = await import('../public/js/qa-treehouse.js?v=bb256f6a');
 const { placementRoom, INTERIOR, SEGMENT_W } = await import('../public/js/home-decor.js?v=a5d4eaac');
@@ -459,7 +460,8 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
     await settle();
     assert.ok(treehouseFeature.treehouseListing(solo).sold.some((l) => l.lot === lot), 'sold today');
     assert.equal(doorOf(solo, lot).state.owned, true);
-    assert.deepEqual(treehouseFeature.verbsFor(doorOf(solo, lot), solo).map((v) => v.id), ['treehouse_enter', 'treehouse_sell', 'treehouse_name', 'treehouse_style'], 'lane treestyle: Change your treehouse last');
+    assert.deepEqual(treehouseFeature.verbsFor(doorOf(solo, lot), solo).map((v) => v.id), ['treehouse_enter', 'treehouse_name', 'treehouse_style', 'treehouse_sell'], '#1123: Sell last (danger), never next to Enter');
+    assert.equal(treehouseFeature.verbsFor(doorOf(solo, lot), solo).at(-1).danger, true);
   });
 
   it('refused: a second treehouse, too few currants, no home street (every free lot is listed)', async () => {
@@ -489,7 +491,10 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
   it('selling back pays 80% of what it cost and packs the room; a test one brings nothing', async () => {
     const solo = await soloBlock({ held: { street: BLOCK, lot: 1125, paid: 2000, day: DAY - 1 } });
     treehouseFeature.runVerb(doorOf(solo, 1125), 'treehouse_sell', solo);
-    assert.equal(solo.dialogs[0].beats[0].text, 'Sell 1125 Doon Way Treehouses back for 1,600 currants?');
+    // #1123: the question names what goes with it (js/home-sale.js), its Sell red and slow to arm.
+    assert.equal(solo.dialogs[0].beats[0].text, homeSaleText({ kind: 'treehouse', label: '1125 Doon Way Treehouses', back: 1600 }));
+    assert.ok(solo.dialogs[0].beats[0].text.startsWith('Sell 1125 Doon Way Treehouses back for 1,600 currants?<br><br>'));
+    assert.deepEqual([solo.dialogs[0].danger, solo.dialogs[0].primaryLabel, solo.dialogs[0].cancelLabel], [true, 'Sell for 1,600 currants', 'Keep it']);
     assert.equal(solo.pc.currants, 6600);
     assert.equal(treehouseFeature.treehouseHeld(solo), null);
     assert.deepEqual(solo.log.queries.filter((q) => q[0] === 'treehouseGiveBack').map((q) => q[1]?.dryRun === true), [true, false]);
@@ -503,11 +508,11 @@ describe('buying and selling solo: the familiar offers a listed lot, one treehou
   it('your name on its door hides and shows (solo: the save keeps it)', async () => {
     const solo = await soloBlock({ held: { street: BLOCK, lot: 1125, paid: 2000 } });
     const door = doorOf(solo, 1125);
-    assert.equal(treehouseFeature.verbsFor(door, solo)[2].label, 'Hide my name on the porch');
+    assert.equal(treehouseFeature.verbsFor(door, solo)[1].label, 'Hide my name on the porch');
     treehouseFeature.runVerb(door, 'treehouse_name', solo);
     await settle();
     assert.equal(treehouseFeature.treehouseHeld(solo).showName, false);
-    assert.equal(treehouseFeature.verbsFor(door, solo)[2].label, 'Show my name on the porch');
+    assert.equal(treehouseFeature.verbsFor(door, solo)[1].label, 'Show my name on the porch');
     assert.equal(treehouseFeature.save().held.showName, false);
   });
 });

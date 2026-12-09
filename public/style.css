@@ -17514,3 +17514,30 @@ body.is-booting .touch-controls { display: none; }
 .play-here-card button:disabled { opacity: 0.6; cursor: default; }
 .play-here-card button:focus-visible { outline: 2px solid var(--c-sky-57); outline-offset: 2px; }
 :root[data-play-here] .save-alert { z-index: calc(var(--z-play-here) + 1); }
+
+/* #1123: a verb that gives a home up (Sell this apartment) sits last, below a rule and a gap, in red,
+   so it is never next to Enter; and a danger card (js/home-sale.js) shows Keep it first and its red yes
+   on the far side, dimmed until it arms. */
+#verb-menu .vm-danger-li { margin-top: 10px; padding-top: 6px; border-top: 1px solid color-mix(in srgb, currentColor 22%, transparent); }
+#verb-menu .verb-choice.vm-danger:not([aria-disabled="true"]) { color: var(--c-red-49); }
+.quest-dialogue[data-danger] .quest-dialogue-actions {
+  display: flex !important; flex-direction: row !important; flex-wrap: wrap; justify-content: space-between !important; align-items: center;
+  gap: var(--sp-8); margin-top: var(--sp-6);
+}
+.quest-dialogue[data-danger] .quest-dialogue-actions button { margin: 0; }
+.quest-dialogue[data-danger] .quest-dialogue-copy { text-align: left; font-size: var(--fs-sm); line-height: var(--lh-snug); }
+/* A phone: the whole question and both buttons in view, no scrolling to find Keep it. */
+@media (max-width: 560px) {
+  .quest-dialogue[data-danger] .quest-dialogue-copy { font-size: var(--fs-xs); }
+  .quest-dialogue[data-danger] .quest-dialogue-card h2 { margin-block: var(--sp-2); }
+}
+/* Keep it is the plain, safe button (filled); Sell is red and outlined, on the far side. */
+.quest-dialogue[data-danger] #quest-dialogue-cancel:not([hidden]) {
+  display: inline-block; padding: 0.45rem var(--sp-7); border: 0; border-radius: var(--radius-sm);
+  background: var(--c-blue-63); color: var(--text-inverse); font-weight: 700; font-size: var(--fs-base);
+}
+.quest-dialogue[data-danger] #quest-dialogue-next.btn-danger {
+  background: transparent !important; color: var(--c-red-49) !important; border: 2px solid var(--c-red-49) !important; box-shadow: none !important; text-shadow: none !important;
+}
+.quest-dialogue[data-danger] #quest-dialogue-next.btn-danger:not(:disabled):is(:hover, :focus-visible) { background: var(--c-red-49) !important; color: var(--text-inverse) !important; }
+.quest-dialogue[data-danger] #quest-dialogue-next.btn-danger:disabled { opacity: 0.4; cursor: wait; }

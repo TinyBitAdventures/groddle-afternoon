@@ -13296,6 +13296,37 @@
    ],
    "why": "A rock's Inspect (verb id talk_to, label inspect: \"Metal Rock: 42 chunks left. Yields Chunk of Metal Rock.\") was ours and unregistered (#1101 trace). Glitch's rocks, Peat and barnacles had only a talk_to, shown while a conversation was offered (mineable_rock and peat_base verbs.talk_to, mortar_barnacle.js 109-150: conditions state null otherwise), so the count was only in the hover and the art. #1101 (2026-12-09): \"it's interesting that rocks have an inspect action and dirt piles don't\"; Austin asked for the same Inspect on Dirt Piles, Peat Bogs, barnacles and every node with a count (Ice Nubbins, Jellisacs, Paper Trees), in the rock's words, last on the menu so Enter still works the node. It is the player's own online (no server verb). Fireflies, Salmon, the Sloth and Dust Traps have no count and no Inspect.",
    "rows": []
+  },
+  {
+   "id": "home-sale-confirm",
+   "title": "Selling a home asks first and names what goes with it; Sell sits last and red on the door's menu",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-sale.js",
+     "symbol": "homeSaleDialog"
+    },
+    {
+     "file": "public/js/home-sale.js",
+     "symbol": "homeSaleLines"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "askSell"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "askSell"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderQuestDialogueBeat"
+    }
+   ],
+   "why": "Glitch sold a home only through the website's admin route (locations/inc_admin.js admin_sell, inc_pols.js pols_sellHouse) and its client had no sell button or confirmation. Here Sell is a verb on the home's own door beside Enter, and a slip sold an apartment (#1123). So the question names what the sale packs away or drops for that kind of home (furniture to the Furniture tab and its arrangement lost, cabinets into a Moving Box, the balcony or yard garden reset), Keep it comes first with the focus, the red Sell sits on the far side and does nothing for 800 ms, and on the menu Sell is the last row, red, set apart.",
+   "ruling": "#1123 (lead brief 2026-12-09): a clear confirmation before selling any home, Sell distinct, non-default and away from where Enter was",
+   "rows": []
   }
  ]
 }

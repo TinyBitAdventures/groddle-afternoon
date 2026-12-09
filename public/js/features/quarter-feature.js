@@ -118,6 +118,7 @@ import {
   sellBack,
 } from '../quarter.js?v=e95b5cdd';
 import { isTreehouseBlock } from '../treehouse.js?v=a38503e5';
+import { homeSaleDialog } from '../home-sale.js?v=23cc7b9f';
 
 export const QUARTER_FEATURE_ID = 'quarter';
 const DECO_BASE = 'assets/decos/groddle/';
@@ -881,7 +882,11 @@ function askSell(engine) {
   const T = quarterTextFor(engine.street?.tsid);
   const paid = myPaid(engine);
   // Your own lot isn't "for sale": the question is headed with the sell verb (review 2026-11-30).
-  return ask(engine, { title: paid > 0 ? T.sellVerb : T.giveUpVerb, kicker: lotName(lot, engine.street?.tsid), text: T.sellAsk(lotName(lot, engine.street?.tsid), paid), yes: T.sellYes(paid), no: T.sellNo, onYes: () => release(engine) });
+  // #1123: it names what goes with the home, and its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
+  if (typeof engine.scriptedDialogue !== 'function') return release(engine);
+  const label = lotName(lot, engine.street?.tsid);
+  engine.scriptedDialogue(homeSaleDialog({ kind: kindHere(engine), label, back: sellBack(paid), title: `${paid > 0 ? T.sellVerb : T.giveUpVerb}?`, onYes: () => release(engine) }));
+  return true;
 }
 
 /**
@@ -1295,7 +1300,8 @@ function myApartment(engine) {
  * the Home window and the Map show it as yours (its picture, its shortcut). A fresh game (init) or a save (restore).
  */
 function holdQaApartment(engine) {
-  if (!multiplayer(engine) && engine?.param?.('homeapt') && !slice.apartment.lot) slice = { ...slice, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: 0 } };
+  // QA &homeaptpaid=<n>: what it cost (#1123: the sale question's Sell for N currants).
+  if (!multiplayer(engine) && engine?.param?.('homeapt') && !slice.apartment.lot) slice = { ...slice, apartment: { street: 'GDOBRNDMU2V2Q34', lot: 240, paid: Math.max(0, Math.floor(Number(engine.param('homeaptpaid')) || 0)) } };
 }
 
 /** The button, once you have a home street (as Teleport home) and hold an apartment: away or at home. */
@@ -1564,6 +1570,8 @@ export const quarterFeature = {
       exposeQA('groddleQuarter', {
         claim: (lot) => claim(engine, Number(lot)),
         release: () => release(engine),
+        // #1123: the sale's question (askSell), as the door's Sell row asks it.
+        sell: () => askSell(engine),
         refresh: () => refresh(engine, { force: true }),
         // #807: the owner's sign; the house is their house style (Customize your house).
         house: (show) => setLotHouseShown(engine, show !== false),
@@ -1620,10 +1628,11 @@ export const quarterFeature = {
       // Going home stays on Home and the usual ways (Austin 2026-11-30: a home trip on this door confused).
       return [
         { id: 'quarter_apt_enter', label: APARTMENT_ROOM_TEXT.enterVerb, tooltip: APARTMENT_ROOM_TEXT.enterTip(lotName(lot, engine.street?.tsid)), enabled: true, primary: true, durationMs: 0 },
-        // Sell (a paid apartment) or Give up (a free one), behind askSell's confirmation, as a lot's.
-        { id: 'quarter_release', label: myPaid(engine) > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(myPaid(engine)), enabled: !pending, durationMs: 0 },
         // #854: the name plaque on the door, shown or hidden (online once the site keeps it per apartment).
         ...(!multiplayer(engine) || aptSignOk ? [apartmentPlateVerb(row, { enabled: !pending })] : []),
+        // Sell (a paid apartment) or Give up (a free one), behind askSell's confirmation, as a lot's.
+        // #1123: last, red and set apart (danger), never next to Enter.
+        { id: 'quarter_release', label: myPaid(engine) > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(myPaid(engine)), enabled: !pending, danger: true, durationMs: 0 },
       ];
     }
     if (apartment) {
@@ -1638,9 +1647,10 @@ export const quarterFeature = {
         { id: 'quarter_visit', label: T.homeVerb, tooltip: T.homeVerb, enabled: true, durationMs: 0 },
         // #1046: Customize your house from the lot (its house is your house style, the lot's own one a card in it).
         { id: 'quarter_house', label: T.houseVerb, tooltip: T.houseTip, enabled: true, durationMs: 0 },
-        { id: 'quarter_release', label: paid > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(paid), enabled: !pending, durationMs: 0 },
         // #807: the lot's name sign (a Quarter lot; an apartment draws no house or sign).
         ...(isApartmentStreet(engine.street?.tsid) ? [] : lookVerbs(row, { enabled: !pending })),
+        // #1123: last, red and set apart (danger).
+        { id: 'quarter_release', label: paid > 0 ? T.sellVerb : T.giveUpVerb, tooltip: T.sellTip(paid), enabled: !pending, danger: true, durationMs: 0 },
       ];
     }
     // The player menu's verb for another player (InteractionMenuController.as 622-628).

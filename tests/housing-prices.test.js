@@ -36,7 +36,7 @@ import {
   refusalText,
   sellBack,
 } from '../public/js/quarter.js?v=e95b5cdd';
-import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=32703166';
+import { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } from '../public/js/features/quarter-feature.js?v=1509ea8f';
 import { GAME_DIR, HAS_SITE, SITE_DIR } from '../tools/repos.mjs';
 import { Display, fakePixi } from './fake-scene.js';
 import { HAS_PHP, PHP, phpSkip } from './php.js';
@@ -253,7 +253,9 @@ describe('solo: the save\'s purse pays and is paid (features/quarter-feature.js)
     assert.equal(sell.tooltip, 'Sell it back for 3,200 currants, 80% of the 4,000 you paid.');
     quarterFeature.runVerb(lotTarget(engine, 1135), 'quarter_release', engine);
     const ask2 = engine.log.asks.at(-1);
-    assert.equal(ask2.beats[0].text, 'Sell 1135 Marylpole Mount Quarter back for 3,200 currants?');
+    // #1123: then what goes with the lot (js/home-sale.js), its Sell red and apart from Keep it.
+    assert.ok(ask2.beats[0].text.startsWith('Sell 1135 Marylpole Mount Quarter back for 3,200 currants?<br><br>• '));
+    assert.deepEqual([ask2.danger, ask2.primaryLabel, ask2.cancelLabel], [true, 'Sell for 3,200 currants', 'Keep it']);
     assert.equal(engine.pc.currants, 1000);
     ask2.onComplete();
     assert.equal(engine.pc.currants, 4200);

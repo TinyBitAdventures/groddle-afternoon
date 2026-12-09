@@ -109,8 +109,8 @@ import { koulatoJarsFeature } from './koulato-jars-feature.js?v=0528b81a'; FEATU
 // #927: a street script's trade with the player (Unnu Slight's dragon eats 80 Broccoli for a Ruby).
 import { streetRewardsFeature } from './street-rewards-feature.js?v=a4a0b0f8'; FEATURES.push(streetRewardsFeature);
 import { rebuiltRoomsFeature } from './rebuilt-rooms-feature.js?v=42656b13'; FEATURES.push(rebuiltRoomsFeature);
-import { quarterFeature } from './quarter-feature.js?v=32703166'; FEATURES.push(quarterFeature);
-import { treehouseFeature } from './treehouse-feature.js?v=8ef2fb65'; FEATURES.push(treehouseFeature);
+import { quarterFeature } from './quarter-feature.js?v=1509ea8f'; FEATURES.push(quarterFeature);
+import { treehouseFeature } from './treehouse-feature.js?v=ec4d9107'; FEATURES.push(treehouseFeature);
 // Lane treehome1206: the Groddle Gazette, today's copy on one street, needed to buy a treehouse.
 import { gazetteFeature } from './gazette-feature.js?v=90bc8d8b'; FEATURES.push(gazetteFeature);
 import { deadEndsFeature } from './dead-ends-feature.js?v=fbfdda67'; FEATURES.push(deadEndsFeature);
@@ -183,7 +183,7 @@ import { boardsMpFeature } from './boards-mp-feature.js?v=78b8512c'; FEATURES.pu
 import { bugReportFeature } from './bug-report-feature.js?v=f6166245'; FEATURES.push(bugReportFeature);
 import { playerVerbsMpFeature } from './player-verbs-mp-feature.js?v=716cfab4'; FEATURES.push(playerVerbsMpFeature);
 import { snapsFeature } from './snaps-feature.js?v=02b6183b'; FEATURES.push(snapsFeature);
-import { homeStreetMpFeature } from './home-street-mp-feature.js?v=73a0c479'; FEATURES.push(homeStreetMpFeature);
+import { homeStreetMpFeature } from './home-street-mp-feature.js?v=9cf2dca1'; FEATURES.push(homeStreetMpFeature);
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=5a107f1e'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=bba23915'; FEATURES.push(yardVerbsMpFeature);

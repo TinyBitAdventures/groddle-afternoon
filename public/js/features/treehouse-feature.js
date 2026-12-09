@@ -65,6 +65,7 @@ import {
   treehouseSliceSave,
 } from '../treehouse.js?v=a38503e5';
 import { PORCH_DOOR_FX, PORCH_RISE, QUARTER_ART, TREEHOUSE_ROOF_LINE_PREFIX, lotDoorSpot, lotStyled, quarterLot, treehouseRoofLines } from '../treehouse-quarter.js?v=052e4750';
+import { homeSaleDialog } from '../home-sale.js?v=23cc7b9f';
 import { GAZETTE_TEXT } from '../gazette.js?v=e9a67292';
 import { heldKey, isListed, listingDay, normalizeListing, openListing, treehouseListing } from '../treehouse-listing.js?v=f44ebb3b';
 
@@ -596,7 +597,10 @@ function askSell(engine) {
   if (!h) return tell(engine, TREEHOUSE_TEXT.none);
   const paid = h.paid || 0;
   const label = treehouseLotName(h.lot, h.street);
-  return confirm(engine, { title: TREEHOUSE_TEXT.sellVerb, kicker: label, text: TREEHOUSE_TEXT.sellAsk(label, paid), yes: paid > 0 ? 'Sell it' : 'Give it up', no: 'Keep it', onYes: () => sell(engine) });
+  // #1123: the question names what goes with it; its Sell is red, apart from Keep it and slow to arm (js/home-sale.js).
+  if (typeof engine.scriptedDialogue !== 'function') return sell(engine);
+  engine.scriptedDialogue(homeSaleDialog({ kind: 'treehouse', label, back: Math.floor((paid * 4) / 5), title: `${TREEHOUSE_TEXT.sellVerb}?`, onYes: () => sell(engine) }));
+  return true;
 }
 
 function sell(engine) {
@@ -923,9 +927,10 @@ export const treehouseFeature = {
       const shown = slice.held?.showName !== false;
       return [
         v('treehouse_enter', TREEHOUSE_TEXT.enterVerb, TREEHOUSE_TEXT.enterTip, true),
-        v('treehouse_sell', TREEHOUSE_TEXT.sellVerb, TREEHOUSE_TEXT.sellTip(slice.held?.paid || 0)),
         v('treehouse_name', shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName, shown ? TREEHOUSE_TEXT.hideName : TREEHOUSE_TEXT.showName),
         v('treehouse_style', TREEHOUSE_TEXT.styleVerb, TREEHOUSE_TEXT.styleTip),
+        // #1123: last, red and set apart (danger), never next to Enter.
+        { ...v('treehouse_sell', TREEHOUSE_TEXT.sellVerb, TREEHOUSE_TEXT.sellTip(slice.held?.paid || 0)), danger: true },
       ];
     }
     if (s.other && multiplayer(engine)) {
