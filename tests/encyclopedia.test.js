@@ -31,9 +31,9 @@ describe('encyclopedia', () => {
     for (const sec of BUILT_SECTIONS) {
       const want = [...d.entries.values()].filter((e) => e.section === sec).map((e) => e.id).sort();
       assert.ok(want.length > 10, `${sec}: only ${want.length}`);
-      // Music and sounds keeps its Still missing list beside the entries.
+      // Music and sounds keeps its Still missing list beside the entries; Tools and recipes its A to Z list and planner.
       // A person's folded copy (#505, data.mjs personFolds) keeps a folder that only forwards to the page it shares.
-      const have = readdirSync(join(dir, sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && x.name === 'with') && !search.folded?.[`${sec}:${x.name}`]).map((x) => x.name).sort();
+      const have = readdirSync(join(dir, sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && x.name === 'with') && !(sec === 'recipes' && ['all', 'planner'].includes(x.name)) && !search.folded?.[`${sec}:${x.name}`]).map((x) => x.name).sort();
       assert.deepEqual(have, want, sec);
     }
     for (const name of readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name)) {
@@ -180,7 +180,8 @@ describe('encyclopedia', () => {
     const keys = new Set(search.entries.map((x) => `${x.s}:${x.id}`));
     for (const e of d.entries.values()) assert.ok(keys.has(e.key), e.key);
     for (const id of d.items.keys()) assert.ok(keys.has(`items:${id}`), id);
-    for (const x of search.entries) assert.ok(existsSync(join(pub, x.h, 'index.html')), x.h);
+    // A recipe opens its result's page at the recipe (#recipe-<key>).
+    for (const x of search.entries) assert.ok(existsSync(join(pub, x.h.split('#')[0], 'index.html')), x.h);
   });
 
   it('carries the site header, the theme script and the shared catalog styles', () => {

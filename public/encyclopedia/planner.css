@@ -1,0 +1,94 @@
+/*
+ * The Sold by streets, "What do I need?" (the recipe planner) and the A to Z recipe list
+ * (players in Global, 12-08 and 12-09). Loaded only by the pages that have them, after
+ * encyclopedia/items/catalog.css, whose theme tokens it uses (light and dark).
+ */
+
+/* Sold by: each store's card, with where it stands beside it. */
+.cat-sub-h { margin: 14px 0 8px; font-size: 15px; font-weight: 800; color: var(--muted); text-transform: none; }
+.ency-vendors-where { display: grid; gap: 10px; }
+.ency-vendors-where > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.ency-vendor-where { margin: 0; flex: 1 1 18em; max-width: 40em; font-size: 15px; color: var(--muted); }
+.ency-vendor-where a, .ency-near a { color: var(--moss); font-weight: 700; }
+.ency-near { margin: 0 0 14px; }
+
+/* What do I need? */
+.pl-box { margin: 18px 0 22px; padding: 14px 16px 6px; max-width: 60em; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.pl-box > .pl-title, .pl-page .pl-title { margin: 0 0 4px; }
+.pl-lead { margin: 0 0 10px; color: var(--muted); }
+.pl-lead a, .pl-plan a { color: var(--moss); font-weight: 700; }
+.pl-form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 14px; margin: 0 0 12px; }
+.pl-form label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.pl-form input { font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; min-height: 40px; box-sizing: border-box; }
+.pl-form input[type="number"] { width: 6.5em; }
+.pl-form input[type="search"], .pl-form input[list] { width: min(22em, 100%); }
+.pl-form label.pl-grow { flex: 1 1 14em; }
+.pl-form button, .pl-toggle, .pl-reset {
+  font: inherit; font-size: 14px; font-weight: 700; color: var(--fg); cursor: pointer;
+  background: color-mix(in srgb, var(--moss) 14%, var(--surface)); border: 1px solid var(--moss); border-radius: 999px; padding: 5px 14px; min-height: 34px;
+}
+.pl-form button { min-height: 40px; }
+.pl-toggle:hover, .pl-form button:hover, .pl-reset:hover { background: color-mix(in srgb, var(--moss) 28%, var(--surface)); }
+.pl-toggle:focus-visible, .pl-form button:focus-visible, .pl-step summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.pl-h { margin: 16px 0 8px; font-size: 16px; font-weight: 800; }
+.pl-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 4px 0 8px; }
+.pl-chip { display: inline-block; line-height: 20px; min-height: 26px; padding: 2px 10px; box-sizing: border-box; font-size: 13px; font-weight: 700; background: color-mix(in srgb, var(--surface) 70%, transparent); border: 1px solid var(--border); border-radius: 999px; }
+.pl-sum .pl-chip { font-size: 14px; min-height: 30px; }
+.pl-skill { border-color: var(--plum); }
+.pl-skill::before { content: "★"; color: var(--plum); margin-right: 5px; font-size: 11px; }
+.pl-left { color: var(--muted); font-weight: 600; }
+.pl-tree, .pl-kids, .pl-shop { list-style: none; margin: 0; padding: 0; }
+.pl-kids { margin-left: 14px; padding-left: 12px; border-left: 2px solid var(--border); }
+.pl-step { margin: 4px 0; }
+.pl-step > details > summary { cursor: pointer; list-style: none; border-radius: var(--radius); padding: 2px 4px 2px 0; display: flex; align-items: center; gap: 2px; }
+.pl-step > details > summary::-webkit-details-marker { display: none; }
+.pl-step > details > summary::before { content: "▸"; display: inline-block; flex: none; width: 1em; font-size: 16px; line-height: 1; text-align: center; color: var(--muted); transition: transform 0.12s; }
+.pl-step > details[open] > summary::before { transform: rotate(90deg); }
+.pl-step > details > summary .pl-line { flex: 1; min-width: 0; }
+.pl-step > details > .pl-chips { margin: 0 0 4px calc(1em + 42px); }
+.pl-leaf { padding-left: 1em; }
+.pl-line { display: flex; align-items: center; gap: 10px; }
+.pl-ic { width: 32px; height: 32px; object-fit: contain; flex: none; }
+span.pl-ic { display: inline-block; border-radius: var(--radius); }
+.pl-what { flex: 1; min-width: 0; display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-weight: 700; }
+.pl-n { font-variant-numeric: tabular-nums; }
+.pl-from { font-weight: 500; color: var(--muted); font-size: 15px; }
+.pl-bought .pl-what::after { content: "you buy it"; font-size: 12px; font-weight: 700; color: var(--moss); border: 1px solid var(--moss); border-radius: 999px; padding: 0 8px; }
+.pl-shop { display: grid; gap: 8px; }
+.pl-shop-row { padding: 6px 0; border-bottom: 1px solid var(--border); }
+.pl-shop-row:last-child { border-bottom: 0; }
+.pl-where { display: grid; gap: 2px; flex-basis: 100%; font-weight: 500; font-size: 15px; color: var(--muted); }
+.pl-none, .pl-also { color: var(--muted); }
+.pl-reset { margin: 0 0 10px; }
+.pl-quests { margin: 8px 0 0; }
+
+/* The A to Z recipe list. */
+.rz-filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 0 0 14px; }
+.rz-filters label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.rz-filters input, .rz-filters select { font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; min-height: 40px; box-sizing: border-box; max-width: 100%; }
+.rz-filters .rz-text { flex: 1 1 14em; }
+.rz-filters .rz-text input { width: 100%; }
+.rz-count { margin: 0 0 10px; color: var(--muted); }
+.rz-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 64em; }
+.rz-row { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.rz-row:target { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.rz-row[hidden] { display: none; }
+.rz-pic { grid-row: span 3; display: grid; place-items: center; width: 48px; height: 48px; }
+.rz-pic img { max-width: 44px; max-height: 44px; width: auto; height: auto; }
+.rz-name { margin: 0; font-weight: 800; font-size: 17px; }
+.rz-name a { color: var(--fg); }
+.rz-ins { margin: 0; color: var(--muted); }
+.rz-ins a { color: var(--moss); font-weight: 700; }
+.rz-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rz-meta a { color: inherit; }
+.rz-plan { color: var(--moss); font-weight: 700; }
+
+@media (max-width: 520px) {
+  .pl-box { padding: 12px 12px 4px; }
+  .pl-kids { margin-left: 6px; padding-left: 8px; }
+  .pl-step > details > .pl-chips { margin-left: 1em; }
+  .pl-ic { width: 28px; height: 28px; }
+  .pl-from, .pl-where { font-size: 14px; }
+  .rz-row { grid-template-columns: 40px 1fr; padding: 8px 10px; }
+  .rz-pic { width: 40px; height: 40px; }
+}

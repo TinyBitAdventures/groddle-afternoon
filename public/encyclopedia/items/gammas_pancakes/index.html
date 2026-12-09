@@ -8,11 +8,16 @@
   <link rel="stylesheet" href="../../../restoration/restoration.css?v=1e05c3d0" />
   <link rel="stylesheet" href="../../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../../site/site-nav.css?v=7f244915" />
+  <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
+  <script src="../../../js/data-versions.js?v=2bcf4431"></script>
+  <script src="../../../js/data-urls.js?v=679ebe7e"></script>
   <script src="../../../site/theme.js?v=5b9a3977"></script>
   <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=cc71eb09" />
+  <link rel="stylesheet" href="../../../encyclopedia/planner.css?v=cbdfaf05" />
   <link rel="icon" href="../../../favicon.svg?v=5630c2d6" type="image/svg+xml" />
   <link rel="icon" href="../../../favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=5630c2d6" />
+  <script type="module" src="../../../encyclopedia/planner.js?v=fabd5554"></script>
 </head>
 <body class="notes catalog">
   <nav class="site-nav" aria-label="Site">
@@ -50,7 +55,51 @@
   </header>
 
   <main>
-    <section class="band cat-original" aria-labelledby="orig-h">
+    <section class="band cat-remake" aria-labelledby="remake-h">
+      <div class="wrap">
+        <h2 id="remake-h">In the remake</h2>
+        <div class="cat-remake-body">
+          <p class="cat-status-text">This item is in the remake.</p>
+          <h3>How to get it</h3>
+          <div class="ency-recipe" id="recipe-gammas_pancakes">
+            <p class="ency-recipe-name">Gamma's Pancakes</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/birch_syrup/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/birch_syrup.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/birch_syrup.webp?v=5630c2d6 33w, ../../../assets/sprites/icons/birch_syrup@3x.webp?v=5630c2d6 99w, ../../../assets/page-art/sprites/icons/birch_syrup@9x.webp?v=5630c2d6 297w" sizes="33px" alt="" width="33" height="48" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Birch Syrup</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/swing_batter/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/swing_batter.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/swing_batter.webp?v=5630c2d6 44w, ../../../assets/sprites/icons/swing_batter@3x.webp?v=5630c2d6 132w, ../../../assets/page-art/sprites/icons/swing_batter@9x.webp?v=5630c2d6 396w" sizes="44px" alt="" width="44" height="31" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Swing Batter</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/gammas_pancakes/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/gammas_pancakes.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/gammas_pancakes.webp?v=5630c2d6 40w, ../../../assets/sprites/icons/gammas_pancakes@3x.webp?v=5630c2d6 120w, ../../../assets/page-art/sprites/icons/gammas_pancakes@9x.webp?v=5630c2d6 360w" sizes="40px" alt="" width="40" height="35" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Gamma's Pancake</span></a></li></ul></div>
+            <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/frying_pan/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6 96w, ../../../assets/sprites/icons/frying_pan@3x.webp?v=5630c2d6 288w, ../../../assets/page-art/sprites/icons/frying_pan@5x.webp?v=5630c2d6 480w" sizes="20px" alt="" width="20" height="12" loading="lazy" decoding="async" /><span>with a Frying Pan<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/cheffery_1/"><img class="ency-chip-ic" src="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6 104w, ../../../assets/sprites/giant-icons/icon_pot@3x.webp?v=22c9df4e 312w, ../../../assets/page-art/sprites/giant-icons/icon_pot@4x.webp?v=5630c2d6 416w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>needs Cheffery I<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>6 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>2 seconds each</span></span></p>
+          </div>
+          <div class="pl-box" id="plan" data-planner="gammas_pancakes" data-base="../../../" data-data="../../../encyclopedia/items/planner.json">
+            <h3 class="pl-title">What do I need?</h3>
+            <p class="pl-lead">Everything a Gamma's Pancake takes, step by step, down to what you buy or gather. <a class="pl-open" href="../../../encyclopedia/recipes/planner/?make=gammas_pancakes&amp;n=1">Plan more than one</a></p>
+            <div class="pl-out"><div class="pl-plan">
+<p class="pl-chips pl-sum"><span class="pl-chip">3 makes</span> <span class="pl-chip">11 energy</span> <span class="pl-chip">about 6 seconds</span> <span class="pl-chip">4 currants of shopping</span></p>
+<h4 class="pl-h">The steps</h4>
+<ol class="pl-tree"><li class="pl-step"><details open><summary><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/gammas_pancakes.webp?v=5630c2d6" alt="" width="32" height="28" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/gammas_pancakes/">Gamma&#39;s Pancake</a> <span class="pl-from">1 make with a <a href="../../../encyclopedia/items/frying_pan/">Frying Pan</a></span></span></span></summary>
+<p class="pl-chips"><span class="pl-chip pl-skill" title="Learn this skill first">needs <a href="../../../encyclopedia/skills/cheffery_1/">Cheffery I</a></span> <span class="pl-chip">6 energy</span> <span class="pl-chip">2 seconds</span></p>
+<ol class="pl-kids"><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/birch_syrup.webp?v=5630c2d6" alt="" width="22" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/birch_syrup/">Birch Syrup</a> <span class="pl-from">Sold by <a href="../../../encyclopedia/stores/emporium/">Uncle Friendly&#39;s Emporium</a>, 4 each and 1 more</span></span></span></li><li class="pl-step"><details open><summary><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/swing_batter.webp?v=5630c2d6" alt="" width="32" height="23" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/swing_batter/">Swing Batter</a> <span class="pl-from">1 make with a <a href="../../../encyclopedia/items/knife_and_board/">Knife &amp; Board</a></span></span></span></summary>
+<p class="pl-chips"><span class="pl-chip pl-skill" title="Learn this skill first">needs <a href="../../../encyclopedia/skills/ezcooking_1/">EZ Cooking I</a></span> <span class="pl-chip">4 energy</span> <span class="pl-chip">2 seconds</span></p>
+<ol class="pl-kids"><li class="pl-step"><details open><summary><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/flour.webp?v=5630c2d6" alt="" width="32" height="28" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/flour/">Flour</a> <span class="pl-from">1 make with a <a href="../../../encyclopedia/items/knife_and_board/">Knife &amp; Board</a></span></span></span></summary>
+<p class="pl-chips"><span class="pl-chip pl-skill" title="Learn this skill first">needs <a href="../../../encyclopedia/skills/ezcooking_1/">EZ Cooking I</a></span> <span class="pl-chip">1 energy</span> <span class="pl-chip">2 seconds</span></p>
+<ol class="pl-kids"><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/grain.webp?v=5630c2d6" alt="" width="32" height="31" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">5</span> <a href="../../../encyclopedia/items/grain/">Grains</a> <span class="pl-from">Squeezed from a Chicken.</span></span></span></li></ol></details></li><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6" alt="" width="25" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/egg_plain/">Egg</a> <span class="pl-from">Harvested from an Egg Plant.</span></span></span></li><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6" alt="" width="32" height="26" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/butterfly_butter/">Butterfly Butter</a> <span class="pl-from">Made from Butterfly Milk with its shake verb.</span></span></span></li></ol></details></li></ol></details></li></ol>
+<h4 class="pl-h">Shopping list</h4>
+<ul class="pl-shop"><li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/birch_syrup.webp?v=5630c2d6" alt="" width="22" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/birch_syrup/">Birch Syrup</a><span class="ency-sep">:</span> <span class="pl-where"><span>Sold by <a href="../../../encyclopedia/stores/emporium/">Uncle Friendly&#39;s Emporium</a>, 4 each.</span> <span>Sold by <a href="../../../encyclopedia/stores/groceries/">Groceries Vendor</a>, 5 each.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6" alt="" width="32" height="26" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/butterfly_butter/">Butterfly Butter</a><span class="ency-sep">:</span> <span class="pl-where"><span>Made from Butterfly Milk with its shake verb.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6" alt="" width="25" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/egg_plain/">Egg</a><span class="ency-sep">:</span> <span class="pl-where"><span>Harvested from an Egg Plant.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/grain.webp?v=5630c2d6" alt="" width="32" height="31" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">5</span> <a href="../../../encyclopedia/items/grain/">Grains</a><span class="ency-sep">:</span> <span class="pl-where"><span>Squeezed from a Chicken.</span> <span>Made from Bushel of Grain with its unbundle verb.</span></span></span></span></li></ul>
+<h4 class="pl-h">Tools you need</h4>
+<ul class="pl-shop"><li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6" alt="" width="32" height="19" loading="lazy" decoding="async" /><span class="pl-what"><a href="../../../encyclopedia/items/frying_pan/">Frying Pan</a><span class="ency-sep">:</span> <span class="pl-where"><span>Every new player starts with one.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/knife_and_board.webp?v=5630c2d6" alt="" width="32" height="30" loading="lazy" decoding="async" /><span class="pl-what"><a href="../../../encyclopedia/items/knife_and_board/">Knife &amp; Board</a><span class="ency-sep">:</span> <span class="pl-where"><span>Every new player starts with one.</span></span></span></span></li></ul>
+<h4 class="pl-h">Skills to learn first</h4>
+<p class="pl-chips"><span class="pl-chip pl-skill"><a href="../../../encyclopedia/skills/cheffery_1/">Cheffery I</a></span> <span class="pl-chip pl-skill"><a href="../../../encyclopedia/skills/ezcooking_1/">EZ Cooking I</a></span></p>
+</div></div>
+          </div><!-- /pl-box -->
+          <h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
+            <li>Eat it for 57 energy.</li>
+          </ul>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-alt cat-original" aria-labelledby="orig-h">
       <div class="wrap cat-cols">
         <div>
           <h2 id="orig-h">In Tiny Speck’s game</h2>
@@ -69,25 +118,6 @@
           <dt>Stacks to</dt><dd>20</dd>
           <dt>Tags</dt><dd><ul class="note-tags"><li>food</li><li>foodbonus</li></ul></dd>
         </dl>
-      </div>
-    </section>
-
-    <section class="band band-alt cat-remake" aria-labelledby="remake-h">
-      <div class="wrap">
-        <h2 id="remake-h">In the remake</h2>
-        <div class="cat-remake-body">
-          <p class="cat-status-text">This item is in the remake.</p>
-          <h3>How to get it</h3>
-          <div class="ency-recipe" id="recipe-gammas_pancakes">
-            <p class="ency-recipe-name">Gamma's Pancakes</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/birch_syrup/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/birch_syrup.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/birch_syrup.webp?v=5630c2d6 33w, ../../../assets/sprites/icons/birch_syrup@3x.webp?v=5630c2d6 99w, ../../../assets/page-art/sprites/icons/birch_syrup@9x.webp?v=5630c2d6 297w" sizes="33px" alt="" width="33" height="48" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Birch Syrup</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/swing_batter/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/swing_batter.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/swing_batter.webp?v=5630c2d6 44w, ../../../assets/sprites/icons/swing_batter@3x.webp?v=5630c2d6 132w, ../../../assets/page-art/sprites/icons/swing_batter@9x.webp?v=5630c2d6 396w" sizes="44px" alt="" width="44" height="31" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Swing Batter</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/gammas_pancakes/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/gammas_pancakes.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/gammas_pancakes.webp?v=5630c2d6 40w, ../../../assets/sprites/icons/gammas_pancakes@3x.webp?v=5630c2d6 120w, ../../../assets/page-art/sprites/icons/gammas_pancakes@9x.webp?v=5630c2d6 360w" sizes="40px" alt="" width="40" height="35" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Gamma's Pancake</span></a></li></ul></div>
-            <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/frying_pan/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6 96w, ../../../assets/sprites/icons/frying_pan@3x.webp?v=5630c2d6 288w, ../../../assets/page-art/sprites/icons/frying_pan@5x.webp?v=5630c2d6 480w" sizes="20px" alt="" width="20" height="12" loading="lazy" decoding="async" /><span>with a Frying Pan<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/cheffery_1/"><img class="ency-chip-ic" src="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6 104w, ../../../assets/sprites/giant-icons/icon_pot@3x.webp?v=22c9df4e 312w, ../../../assets/page-art/sprites/giant-icons/icon_pot@4x.webp?v=5630c2d6 416w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>needs Cheffery I<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>6 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>2 seconds each</span></span></p>
-          </div>
-          <h3 class="cat-for">What it is for</h3>
-          <ul class="cat-list">
-            <li>Eat it for 57 energy.</li>
-          </ul>
-
-        </div>
       </div>
     </section>
 

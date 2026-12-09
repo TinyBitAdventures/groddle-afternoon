@@ -8,11 +8,16 @@
   <link rel="stylesheet" href="../../../restoration/restoration.css?v=1e05c3d0" />
   <link rel="stylesheet" href="../../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../../site/site-nav.css?v=7f244915" />
+  <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
+  <script src="../../../js/data-versions.js?v=2bcf4431"></script>
+  <script src="../../../js/data-urls.js?v=679ebe7e"></script>
   <script src="../../../site/theme.js?v=5b9a3977"></script>
   <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=cc71eb09" />
+  <link rel="stylesheet" href="../../../encyclopedia/planner.css?v=cbdfaf05" />
   <link rel="icon" href="../../../favicon.svg?v=5630c2d6" type="image/svg+xml" />
   <link rel="icon" href="../../../favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=5630c2d6" />
+  <script type="module" src="../../../encyclopedia/planner.js?v=fabd5554"></script>
 </head>
 <body class="notes catalog">
   <nav class="site-nav" aria-label="Site">
@@ -50,7 +55,55 @@
   </header>
 
   <main>
-    <section class="band cat-original" aria-labelledby="orig-h">
+    <section class="band cat-remake" aria-labelledby="remake-h">
+      <div class="wrap">
+        <h2 id="remake-h">In the remake</h2>
+        <div class="cat-remake-body">
+          <p class="cat-status-text">This item is in the remake.</p>
+          <h3>How to get it</h3>
+          <div class="ency-recipe" id="recipe-pickle">
+            <p class="ency-recipe-name">Pickle</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/cucumber/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/cucumber.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/cucumber.webp?v=5630c2d6 52w, ../../../assets/sprites/icons/cucumber@3x.webp?v=5630c2d6 156w, ../../../assets/page-art/sprites/icons/cucumber@8x.webp?v=5630c2d6 416w" sizes="47px" alt="" width="47" height="48" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Cucumber</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/pinch_of_salt/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/pinch_of_salt.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/pinch_of_salt.webp?v=5630c2d6 90w, ../../../assets/sprites/icons/pinch_of_salt@3x.webp?v=5630c2d6 270w, ../../../assets/page-art/sprites/icons/pinch_of_salt@5x.webp?v=5630c2d6 450w" sizes="48px" alt="" width="48" height="16" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Pinch of Salt</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/olive_oil/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/olive_oil.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/olive_oil.webp?v=5630c2d6 15w, ../../../assets/sprites/icons/olive_oil@3x.webp?v=5630c2d6 45w, ../../../assets/page-art/sprites/icons/olive_oil@9x.webp?v=5630c2d6 135w" sizes="15px" alt="" width="15" height="44" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Olive Oil</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/pickle/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/pickle.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/pickle.webp?v=5630c2d6 38w, ../../../assets/sprites/icons/pickle@3x.webp?v=5630c2d6 114w, ../../../assets/page-art/sprites/icons/pickle@9x.webp?v=5630c2d6 342w" sizes="38px" alt="" width="38" height="36" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Pickle</span></a></li></ul></div>
+            <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/awesome_pot/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/awesome_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/awesome_pot.webp?v=5630c2d6 59w, ../../../assets/sprites/icons/awesome_pot@3x.webp?v=5630c2d6 177w, ../../../assets/page-art/sprites/icons/awesome_pot@8x.webp?v=5630c2d6 472w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>with an Awesome Pot<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/masterchef_1/"><img class="ency-chip-ic" src="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6 104w, ../../../assets/sprites/giant-icons/icon_pot@3x.webp?v=22c9df4e 312w, ../../../assets/page-art/sprites/giant-icons/icon_pot@4x.webp?v=5630c2d6 416w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>needs Master Chef I<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>2 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>2 seconds each</span></span></p>
+          </div>
+          <ul class="cat-list">
+            <li>Lying in the Mazza'la Gala Party Space while a party is on.</li>
+            <li>Lying in the Pitchen Lilliputt Party Space while a party is on.</li>
+          </ul>
+          <div class="pl-box" id="plan" data-planner="pickle" data-base="../../../" data-data="../../../encyclopedia/items/planner.json">
+            <h3 class="pl-title">What do I need?</h3>
+            <p class="pl-lead">Everything a Pickle takes, step by step, down to what you buy or gather. <a class="pl-open" href="../../../encyclopedia/recipes/planner/?make=pickle&amp;n=1">Plan more than one</a></p>
+            <div class="pl-out"><div class="pl-plan">
+<p class="pl-chips pl-sum"><span class="pl-chip">2 makes</span> <span class="pl-chip">3 energy</span> <span class="pl-chip">about 4 seconds</span> <span class="pl-chip">10 currants of shopping</span></p>
+<h4 class="pl-h">The steps</h4>
+<ol class="pl-tree"><li class="pl-step"><details open><summary><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/pickle.webp?v=5630c2d6" alt="" width="32" height="30" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/pickle/">Pickle</a> <span class="pl-from">1 make with an <a href="../../../encyclopedia/items/awesome_pot/">Awesome Pot</a></span></span></span></summary>
+<p class="pl-chips"><span class="pl-chip pl-skill" title="Learn this skill first">needs <a href="../../../encyclopedia/skills/masterchef_1/">Master Chef I</a></span> <span class="pl-chip">2 energy</span> <span class="pl-chip">2 seconds</span></p>
+<ol class="pl-kids"><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/cucumber.webp?v=5630c2d6" alt="" width="31" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/cucumber/">Cucumber</a> <span class="pl-from">Sold by <a href="../../../encyclopedia/stores/produce/">Produce Vendor</a>, 4 each and 2 more</span></span></span></li><li class="pl-step"><details open><summary><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/pinch_of_salt.webp?v=5630c2d6" alt="" width="32" height="11" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/pinch_of_salt/">Pinch of Salt</a> <span class="pl-from">1 make with a <a href="../../../encyclopedia/items/spice_mill/">Spice Mill</a></span></span></span></summary>
+<p class="pl-chips"><span class="pl-chip">1 energy</span> <span class="pl-chip">2 seconds</span></p>
+<ol class="pl-kids"><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/all_spice.webp?v=5630c2d6" alt="" width="32" height="18" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/all_spice/">Allspice</a> <span class="pl-from">Harvested from a Spice Plant.</span></span></span></li></ol></details></li><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/olive_oil.webp?v=5630c2d6" alt="" width="11" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/olive_oil/">Olive Oil</a> <span class="pl-from">Sold by <a href="../../../encyclopedia/stores/groceries/">Groceries Vendor</a>, 6 each and 1 more</span></span></span></li></ol></details></li></ol>
+<h4 class="pl-h">Shopping list</h4>
+<ul class="pl-shop"><li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/all_spice.webp?v=5630c2d6" alt="" width="32" height="18" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/all_spice/">Allspice</a><span class="ency-sep">:</span> <span class="pl-where"><span>Harvested from a Spice Plant.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/cucumber.webp?v=5630c2d6" alt="" width="31" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/cucumber/">Cucumber</a><span class="ency-sep">:</span> <span class="pl-where"><span>Sold by <a href="../../../encyclopedia/stores/produce/">Produce Vendor</a>, 4 each.</span> <span>Sold by <a href="../../../encyclopedia/stores/gardening_tools/">Gardening Tools Vendor</a>, 4 each.</span> <span>Sold by <a href="../../../encyclopedia/stores/emporium/">Uncle Friendly&#39;s Emporium</a>, 4 each.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/olive_oil.webp?v=5630c2d6" alt="" width="11" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/olive_oil/">Olive Oil</a><span class="ency-sep">:</span> <span class="pl-where"><span>Sold by <a href="../../../encyclopedia/stores/groceries/">Groceries Vendor</a>, 6 each.</span> <span>Sold by <a href="../../../encyclopedia/stores/emporium/">Uncle Friendly&#39;s Emporium</a>, 6 each.</span></span></span></span></li></ul>
+<h4 class="pl-h">Tools you need</h4>
+<ul class="pl-shop"><li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/awesome_pot.webp?v=5630c2d6" alt="" width="32" height="27" loading="lazy" decoding="async" /><span class="pl-what"><a href="../../../encyclopedia/items/awesome_pot/">Awesome Pot</a><span class="ency-sep">:</span> <span class="pl-where"><span>Sold by <a href="../../../encyclopedia/stores/kitchen/">Kitchen Tools Vendor</a>, 330 each.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/spice_mill.webp?v=5630c2d6" alt="" width="17" height="32" loading="lazy" decoding="async" /><span class="pl-what"><a href="../../../encyclopedia/items/spice_mill/">Spice Mill</a><span class="ency-sep">:</span> <span class="pl-where"><span>Every new player starts with one.</span></span></span></span></li></ul>
+<h4 class="pl-h">Skills to learn first</h4>
+<p class="pl-chips"><span class="pl-chip pl-skill"><a href="../../../encyclopedia/skills/masterchef_1/">Master Chef I</a></span></p>
+</div></div>
+          </div><!-- /pl-box -->
+          <h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
+            <li>Eat it for 21 energy.</li>
+            <li>52 street projects ask for it.</li>
+          </ul>
+          <h3>An ingredient in 2 recipes</h3>
+          <ul class="ency-tiles"><li><a class="ency-tile" href="../../../encyclopedia/items/deluxe_sammich/#recipe-deluxe_sammich"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/deluxe_sammich.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/deluxe_sammich.webp?v=5630c2d6 39w, ../../../assets/sprites/icons/deluxe_sammich@3x.webp?v=5630c2d6 117w, ../../../assets/page-art/sprites/icons/deluxe_sammich@9x.webp?v=5630c2d6 351w" sizes="39px" alt="" width="39" height="35" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Deluxe Sammich<span class="ency-sep">,</span></span> <span class="ency-tile-sub">with Knife &amp; Board, EZ Cooking I, the Nice Dicer achievement, 9 energy, 2 s each</span></a></li><li><a class="ency-tile" href="../../../encyclopedia/items/snack_pack/#recipe-snack_pack"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/snack_pack.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/snack_pack.webp?v=5630c2d6 44w, ../../../assets/sprites/icons/snack_pack@3x.webp?v=5630c2d6 132w, ../../../assets/page-art/sprites/icons/snack_pack@9x.webp?v=5630c2d6 396w" sizes="44px" alt="" width="44" height="32" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Snack Pack<span class="ency-sep">,</span></span> <span class="ency-tile-sub">with Knife &amp; Board, EZ Cooking I, the Fine Mincer achievement, 7 energy, 2 s each</span></a></li></ul>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-alt cat-original" aria-labelledby="orig-h">
       <div class="wrap cat-cols">
         <div>
           <h2 id="orig-h">In Tiny Speck’s game</h2>
@@ -68,32 +121,6 @@
           <dt>Stacks to</dt><dd>40</dd>
           <dt>Tags</dt><dd><ul class="note-tags"><li>food</li></ul></dd>
         </dl>
-      </div>
-    </section>
-
-    <section class="band band-alt cat-remake" aria-labelledby="remake-h">
-      <div class="wrap">
-        <h2 id="remake-h">In the remake</h2>
-        <div class="cat-remake-body">
-          <p class="cat-status-text">This item is in the remake.</p>
-          <h3>How to get it</h3>
-          <div class="ency-recipe" id="recipe-pickle">
-            <p class="ency-recipe-name">Pickle</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/cucumber/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/cucumber.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/cucumber.webp?v=5630c2d6 52w, ../../../assets/sprites/icons/cucumber@3x.webp?v=5630c2d6 156w, ../../../assets/page-art/sprites/icons/cucumber@8x.webp?v=5630c2d6 416w" sizes="47px" alt="" width="47" height="48" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Cucumber</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/pinch_of_salt/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/pinch_of_salt.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/pinch_of_salt.webp?v=5630c2d6 90w, ../../../assets/sprites/icons/pinch_of_salt@3x.webp?v=5630c2d6 270w, ../../../assets/page-art/sprites/icons/pinch_of_salt@5x.webp?v=5630c2d6 450w" sizes="48px" alt="" width="48" height="16" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Pinch of Salt</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/olive_oil/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/olive_oil.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/olive_oil.webp?v=5630c2d6 15w, ../../../assets/sprites/icons/olive_oil@3x.webp?v=5630c2d6 45w, ../../../assets/page-art/sprites/icons/olive_oil@9x.webp?v=5630c2d6 135w" sizes="15px" alt="" width="15" height="44" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Olive Oil</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/pickle/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/pickle.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/pickle.webp?v=5630c2d6 38w, ../../../assets/sprites/icons/pickle@3x.webp?v=5630c2d6 114w, ../../../assets/page-art/sprites/icons/pickle@9x.webp?v=5630c2d6 342w" sizes="38px" alt="" width="38" height="36" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Pickle</span></a></li></ul></div>
-            <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/awesome_pot/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/awesome_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/awesome_pot.webp?v=5630c2d6 59w, ../../../assets/sprites/icons/awesome_pot@3x.webp?v=5630c2d6 177w, ../../../assets/page-art/sprites/icons/awesome_pot@8x.webp?v=5630c2d6 472w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>with an Awesome Pot<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/masterchef_1/"><img class="ency-chip-ic" src="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6 104w, ../../../assets/sprites/giant-icons/icon_pot@3x.webp?v=22c9df4e 312w, ../../../assets/page-art/sprites/giant-icons/icon_pot@4x.webp?v=5630c2d6 416w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>needs Master Chef I<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>2 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>2 seconds each</span></span></p>
-          </div>
-          <ul class="cat-list">
-            <li>Lying in the Mazza'la Gala Party Space while a party is on.</li>
-            <li>Lying in the Pitchen Lilliputt Party Space while a party is on.</li>
-          </ul>
-          <h3 class="cat-for">What it is for</h3>
-          <ul class="cat-list">
-            <li>Eat it for 21 energy.</li>
-            <li>52 street projects ask for it.</li>
-          </ul>
-          <h3>An ingredient in 2 recipes</h3>
-          <ul class="ency-tiles"><li><a class="ency-tile" href="../../../encyclopedia/items/deluxe_sammich/#recipe-deluxe_sammich"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/deluxe_sammich.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/deluxe_sammich.webp?v=5630c2d6 39w, ../../../assets/sprites/icons/deluxe_sammich@3x.webp?v=5630c2d6 117w, ../../../assets/page-art/sprites/icons/deluxe_sammich@9x.webp?v=5630c2d6 351w" sizes="39px" alt="" width="39" height="35" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Deluxe Sammich<span class="ency-sep">,</span></span> <span class="ency-tile-sub">with Knife &amp; Board, EZ Cooking I, the Nice Dicer achievement, 9 energy, 2 s each</span></a></li><li><a class="ency-tile" href="../../../encyclopedia/items/snack_pack/#recipe-snack_pack"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/snack_pack.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/snack_pack.webp?v=5630c2d6 44w, ../../../assets/sprites/icons/snack_pack@3x.webp?v=5630c2d6 132w, ../../../assets/page-art/sprites/icons/snack_pack@9x.webp?v=5630c2d6 396w" sizes="44px" alt="" width="44" height="32" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Snack Pack<span class="ency-sep">,</span></span> <span class="ency-tile-sub">with Knife &amp; Board, EZ Cooking I, the Fine Mincer achievement, 7 energy, 2 s each</span></a></li></ul>
-
-        </div>
       </div>
     </section>
 

@@ -235,3 +235,24 @@ describe('the picture and the header', () => {
     }
   });
 });
+
+describe('report #1125: item pages lead with how to get it', () => {
+  const order = (id) => [...page(id).matchAll(/<section class="band(?: band-alt)? (cat-remake|cat-original)"/g)].map((m) => m[1]);
+  it('puts In the remake right under the header, then Tiny Speck’s words and the facts box', () => {
+    for (const item of inRemake) {
+      assert.deepEqual(order(item.id), ['cat-remake', 'cat-original'], item.id);
+      const html = page(item.id);
+      assert.ok(html.indexOf('</header>') < html.indexOf('id="remake-h"') && html.indexOf('id="remake-h"') < html.indexOf('class="cat-facts"'), item.id);
+    }
+  });
+  it('keeps the bands alternating plain and tinted from the top', () => {
+    for (const id of ['lemburger', 'bun']) {
+      const bands = [...page(id).matchAll(/<(?:section|nav) class="band( band-alt)?/g)].map((m) => Boolean(m[1]));
+      bands.forEach((alt, i) => assert.equal(alt, i % 2 === 1, `${id} band ${i}`));
+    }
+  });
+  it('keeps Tiny Speck’s section first for an item not in Groddle, which has little else', () => {
+    const out = data.items.find((i) => i.status === 'retired_original');
+    assert.deepEqual(order(out.id), ['cat-original', 'cat-remake']);
+  });
+});

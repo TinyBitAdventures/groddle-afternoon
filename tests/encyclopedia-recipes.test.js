@@ -20,7 +20,8 @@ const block = (html, id) => new RegExp(`<div class="ency-recipe" id="r${id}">([\
 
 describe('encyclopedia: Recipes by tool', () => {
   it('has one page per tool, listed on the section page and in the search', () => {
-    const have = readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory()).map((x) => x.name).sort();
+    // all/ and planner/ are the A to Z list and the planner (tests/encyclopedia-planner.test.js).
+    const have = readdirSync(dir, { withFileTypes: true }).filter((x) => x.isDirectory() && !['all', 'planner'].includes(x.name)).map((x) => x.name).sort();
     assert.deepEqual(have, tools);
     const index = read('encyclopedia/recipes/index.html');
     const search = JSON.parse(read('encyclopedia/search.json'));

@@ -8,11 +8,16 @@
   <link rel="stylesheet" href="../../../restoration/restoration.css?v=1e05c3d0" />
   <link rel="stylesheet" href="../../../changelog/changelog.css?v=098c7f3a" />
   <link rel="stylesheet" href="../../../site/site-nav.css?v=7f244915" />
+  <!-- Content keys for data and art URLs (js/data-urls.js): before every other script. -->
+  <script src="../../../js/data-versions.js?v=2bcf4431"></script>
+  <script src="../../../js/data-urls.js?v=679ebe7e"></script>
   <script src="../../../site/theme.js?v=5b9a3977"></script>
   <link rel="stylesheet" href="../../../encyclopedia/items/catalog.css?v=cc71eb09" />
+  <link rel="stylesheet" href="../../../encyclopedia/planner.css?v=cbdfaf05" />
   <link rel="icon" href="../../../favicon.svg?v=5630c2d6" type="image/svg+xml" />
   <link rel="icon" href="../../../favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="../../../apple-touch-icon.png?v=5630c2d6" />
+  <script type="module" src="../../../encyclopedia/planner.js?v=fabd5554"></script>
 </head>
 <body class="notes catalog">
   <nav class="site-nav" aria-label="Site">
@@ -50,7 +55,48 @@
   </header>
 
   <main>
-    <section class="band cat-original" aria-labelledby="orig-h">
+    <section class="band cat-remake" aria-labelledby="remake-h">
+      <div class="wrap">
+        <h2 id="remake-h">In the remake</h2>
+        <div class="cat-remake-body">
+          <p class="cat-status-text">This item is in the remake.</p>
+          <h3>How to get it</h3>
+          <div class="ency-recipe" id="recipe-eggy_scramble">
+            <p class="ency-recipe-name">Eggy Scramble</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/egg_plain/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6 27w, ../../../assets/sprites/icons/egg_plain@3x.webp?v=5630c2d6 81w, ../../../assets/page-art/sprites/icons/egg_plain@9x.webp?v=5630c2d6 243w" sizes="27px" alt="" width="27" height="34" loading="lazy" decoding="async" /><span class="ency-n">×2</span></span> <span class="ency-tile-name">Egg</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/butterfly_butter/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6 45w, ../../../assets/sprites/icons/butterfly_butter@3x.webp?v=5630c2d6 135w, ../../../assets/page-art/sprites/icons/butterfly_butter@9x.webp?v=5630c2d6 405w" sizes="45px" alt="" width="45" height="36" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Butterfly Butter</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/eggy_scramble/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/eggy_scramble.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/eggy_scramble.webp?v=5630c2d6 44w, ../../../assets/sprites/icons/eggy_scramble@3x.webp?v=5630c2d6 132w, ../../../assets/page-art/sprites/icons/eggy_scramble@9x.webp?v=5630c2d6 396w" sizes="44px" alt="" width="44" height="22" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Eggy Scramble</span></a></li></ul></div>
+            <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/frying_pan/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6 96w, ../../../assets/sprites/icons/frying_pan@3x.webp?v=5630c2d6 288w, ../../../assets/page-art/sprites/icons/frying_pan@5x.webp?v=5630c2d6 480w" sizes="20px" alt="" width="20" height="12" loading="lazy" decoding="async" /><span>with a Frying Pan<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/cheffery_2/"><img class="ency-chip-ic" src="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6 104w, ../../../assets/sprites/giant-icons/icon_pot@3x.webp?v=22c9df4e 312w, ../../../assets/page-art/sprites/giant-icons/icon_pot@4x.webp?v=5630c2d6 416w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>needs Cheffery II<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>2 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>1 second each</span></span></p>
+          </div>
+          <ul class="cat-list">
+            <li>Sometimes dropped by animals once your Animal Kinship is high enough.</li>
+          </ul>
+          <div class="pl-box" id="plan" data-planner="eggy_scramble" data-base="../../../" data-data="../../../encyclopedia/items/planner.json">
+            <h3 class="pl-title">What do I need?</h3>
+            <p class="pl-lead">Everything an Eggy Scramble takes, step by step, down to what you buy or gather. <a class="pl-open" href="../../../encyclopedia/recipes/planner/?make=eggy_scramble&amp;n=1">Plan more than one</a></p>
+            <div class="pl-out"><div class="pl-plan">
+<p class="pl-chips pl-sum"><span class="pl-chip">1 make</span> <span class="pl-chip">2 energy</span> <span class="pl-chip">about 1 second</span></p>
+<h4 class="pl-h">The steps</h4>
+<ol class="pl-tree"><li class="pl-step"><details open><summary><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/eggy_scramble.webp?v=5630c2d6" alt="" width="32" height="16" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/eggy_scramble/">Eggy Scramble</a> <span class="pl-from">1 make with a <a href="../../../encyclopedia/items/frying_pan/">Frying Pan</a></span></span></span></summary>
+<p class="pl-chips"><span class="pl-chip pl-skill" title="Learn this skill first">needs <a href="../../../encyclopedia/skills/cheffery_2/">Cheffery II</a></span> <span class="pl-chip">2 energy</span> <span class="pl-chip">1 second</span></p>
+<ol class="pl-kids"><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6" alt="" width="25" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">2</span> <a href="../../../encyclopedia/items/egg_plain/">Eggs</a> <span class="pl-from">Harvested from an Egg Plant.</span></span></span></li><li class="pl-step pl-leaf"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6" alt="" width="32" height="26" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/butterfly_butter/">Butterfly Butter</a> <span class="pl-from">Made from Butterfly Milk with its shake verb.</span></span></span></li></ol></details></li></ol>
+<h4 class="pl-h">Shopping list</h4>
+<ul class="pl-shop"><li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6" alt="" width="32" height="26" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">1</span> <a href="../../../encyclopedia/items/butterfly_butter/">Butterfly Butter</a><span class="ency-sep">:</span> <span class="pl-where"><span>Made from Butterfly Milk with its shake verb.</span></span></span></span></li>
+<li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6" alt="" width="25" height="32" loading="lazy" decoding="async" /><span class="pl-what"><span class="pl-n">2</span> <a href="../../../encyclopedia/items/egg_plain/">Eggs</a><span class="ency-sep">:</span> <span class="pl-where"><span>Harvested from an Egg Plant.</span></span></span></span></li></ul>
+<h4 class="pl-h">Tools you need</h4>
+<ul class="pl-shop"><li class="pl-shop-row"><span class="pl-line"><img class="pl-ic" src="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6" alt="" width="32" height="19" loading="lazy" decoding="async" /><span class="pl-what"><a href="../../../encyclopedia/items/frying_pan/">Frying Pan</a><span class="ency-sep">:</span> <span class="pl-where"><span>Every new player starts with one.</span></span></span></span></li></ul>
+<h4 class="pl-h">Skills to learn first</h4>
+<p class="pl-chips"><span class="pl-chip pl-skill"><a href="../../../encyclopedia/skills/cheffery_2/">Cheffery II</a></span></p>
+</div></div>
+          </div><!-- /pl-box -->
+          <h3 class="cat-for">What it is for</h3>
+          <ul class="cat-list">
+            <li>Eat it for 32 energy.</li>
+            <li>45 street projects ask for it.</li>
+          </ul>
+
+        </div>
+      </div>
+    </section>
+
+    <section class="band band-alt cat-original" aria-labelledby="orig-h">
       <div class="wrap cat-cols">
         <div>
           <h2 id="orig-h">In Tiny Speck’s game</h2>
@@ -69,29 +115,6 @@
           <dt>Stacks to</dt><dd>40</dd>
           <dt>Tags</dt><dd><ul class="note-tags"><li>food</li><li>foodbonus</li></ul></dd>
         </dl>
-      </div>
-    </section>
-
-    <section class="band band-alt cat-remake" aria-labelledby="remake-h">
-      <div class="wrap">
-        <h2 id="remake-h">In the remake</h2>
-        <div class="cat-remake-body">
-          <p class="cat-status-text">This item is in the remake.</p>
-          <h3>How to get it</h3>
-          <div class="ency-recipe" id="recipe-eggy_scramble">
-            <p class="ency-recipe-name">Eggy Scramble</p><div class="ency-recipe-row"><ul class="ency-tiles ency-ins"><li><a class="ency-tile" href="../../../encyclopedia/items/egg_plain/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/egg_plain.webp?v=5630c2d6 27w, ../../../assets/sprites/icons/egg_plain@3x.webp?v=5630c2d6 81w, ../../../assets/page-art/sprites/icons/egg_plain@9x.webp?v=5630c2d6 243w" sizes="27px" alt="" width="27" height="34" loading="lazy" decoding="async" /><span class="ency-n">×2</span></span> <span class="ency-tile-name">Egg</span></a></li><li class="ency-plus" aria-hidden="true">+</li><li><a class="ency-tile" href="../../../encyclopedia/items/butterfly_butter/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/butterfly_butter.webp?v=5630c2d6 45w, ../../../assets/sprites/icons/butterfly_butter@3x.webp?v=5630c2d6 135w, ../../../assets/page-art/sprites/icons/butterfly_butter@9x.webp?v=5630c2d6 405w" sizes="45px" alt="" width="45" height="36" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Butterfly Butter</span></a></li></ul> <span class="ency-arrow" aria-label="makes">→</span> <ul class="ency-tiles ency-outs"><li><a class="ency-tile" href="../../../encyclopedia/items/eggy_scramble/"><span class="ency-tile-pic"><img class="ency-ic" src="../../../assets/sprites/icons/eggy_scramble.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/eggy_scramble.webp?v=5630c2d6 44w, ../../../assets/sprites/icons/eggy_scramble@3x.webp?v=5630c2d6 132w, ../../../assets/page-art/sprites/icons/eggy_scramble@9x.webp?v=5630c2d6 396w" sizes="44px" alt="" width="44" height="22" loading="lazy" decoding="async" /></span> <span class="ency-tile-name">Eggy Scramble</span></a></li></ul></div>
-            <p class="ency-chips"><a class="ency-chip" href="../../../encyclopedia/items/frying_pan/"><img class="ency-chip-ic" src="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6" srcset="../../../assets/sprites/icons/frying_pan.webp?v=5630c2d6 96w, ../../../assets/sprites/icons/frying_pan@3x.webp?v=5630c2d6 288w, ../../../assets/page-art/sprites/icons/frying_pan@5x.webp?v=5630c2d6 480w" sizes="20px" alt="" width="20" height="12" loading="lazy" decoding="async" /><span>with a Frying Pan<span class="ency-sep">,</span></span></a> <a class="ency-chip" href="../../../encyclopedia/skills/cheffery_2/"><img class="ency-chip-ic" src="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6" srcset="../../../assets/sprites/giant-icons/icon_pot.webp?v=5630c2d6 104w, ../../../assets/sprites/giant-icons/icon_pot@3x.webp?v=22c9df4e 312w, ../../../assets/page-art/sprites/giant-icons/icon_pot@4x.webp?v=5630c2d6 416w" sizes="20px" alt="" width="20" height="17" loading="lazy" decoding="async" /><span>needs Cheffery II<span class="ency-sep">,</span></span></a> <span class="ency-chip"><span>2 energy each<span class="ency-sep">,</span></span></span> <span class="ency-chip"><span>1 second each</span></span></p>
-          </div>
-          <ul class="cat-list">
-            <li>Sometimes dropped by animals once your Animal Kinship is high enough.</li>
-          </ul>
-          <h3 class="cat-for">What it is for</h3>
-          <ul class="cat-list">
-            <li>Eat it for 32 energy.</li>
-            <li>45 street projects ask for it.</li>
-          </ul>
-
-        </div>
       </div>
     </section>
 
