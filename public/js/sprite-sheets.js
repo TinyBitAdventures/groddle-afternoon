@@ -1,6 +1,6 @@
-import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=e73fdc81';
+import { drawnSources, noteSheetGrid, pointAtPart, preloadSource } from './sprite-hires.js?v=a86369c5';
 import { touchSources } from './upload-pump.js?v=93c3c2ff';
-import { frameTexture, isLoaded, loadTexture, whenLoaded, textureFromUrl } from './textures.js?v=ea404052';
+import { frameTexture, isLoaded, keepRetrying, loadKeptTexture, whenLoaded, textureFromUrl } from './textures.js?v=6850f108';
 
 /**
  * Grid sprite-sheet slicing for feature modules (foxes, Heli Kitties).
@@ -49,6 +49,8 @@ export function setLazySheets(on) {
 export function createSheetLoader(PIXI) {
   const bases = new Map();
   const loads = new Map();
+  /** R77: sheets whose late landing is listened for (one listener a sheet). */
+  const watching = new Set();
   const textures = new Map();
   /** path -> the frame Textures cut from it (they move with its sharp copy's bands). */
   const cut = new Map();
@@ -58,18 +60,31 @@ export function createSheetLoader(PIXI) {
       if (bases.has(def.path)) return Promise.resolve(bases.get(def.path));
       if (lazySheets && !loads.has(def.path)) {
         const source = textureFromUrl(def.path, { raw: true, lazy: true }).source;
+        // R77 (#1111): a lazy sheet whose load fails asks again by itself; its frames fill in place.
+        keepRetrying(source);
         bases.set(def.path, source);
         return Promise.resolve(source);
       }
       if (!loads.has(def.path)) {
+        // R77 (#1111): a failed load is not kept as final. The next load() asks again, the source
+        // retries by itself, and once it lands the sheet is known (has, ready, frames) to every caller.
+        const watch = !watching.has(def.path);
+        if (watch) watching.add(def.path);
+        const take = (texture) => {
+          watching.delete(def.path);
+          if (!bases.has(def.path)) bases.set(def.path, texture.source);
+          loads.set(def.path, Promise.resolve(bases.get(def.path)));
+        };
         loads.set(
           def.path,
-          loadTexture(def.path, { raw: true })
-            .then((texture) => {
-              bases.set(def.path, texture.source);
-              return texture.source;
-            })
-            .catch(() => null)
+          loadKeptTexture(def.path, { raw: true }, watch ? take : null).then((texture) => {
+            if (!texture) {
+              loads.delete(def.path);
+              return null;
+            }
+            if (!bases.has(def.path)) bases.set(def.path, texture.source);
+            return bases.get(def.path);
+          })
         );
       }
       return loads.get(def.path);

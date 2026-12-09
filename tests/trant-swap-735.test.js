@@ -15,7 +15,7 @@ import { join } from 'node:path';
 import { describe, it } from 'node:test';
 
 import { setTrantTables } from '../public/js/trants.js?v=cf0fe1a3';
-import { trantLook, trantShownTexture, warmTrantLook } from '../public/js/trant-looks.js?v=617a76b2';
+import { trantLook, trantShownTexture, warmTrantLook } from '../public/js/trant-looks.js?v=74633cc9';
 
 const root = join(import.meta.dirname, '..');
 const read = (rel) => readFileSync(join(root, rel), 'utf8');

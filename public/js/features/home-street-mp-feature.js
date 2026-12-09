@@ -66,18 +66,18 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=fdb09
 import { signpostX as fixtureSignpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { PROTO_DEPLETED_ART } from '../home-proto-art.js?v=aece4221';
 import { NOTE_POLE_CONTAINERS, NOTE_POLE_PARTS, NOTE_POLE_SIGN_Y } from '../note-pole-art.js?v=2689e40e';
-import { textureFromUrl } from '../textures.js?v=ea404052';
-import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=75951d92';
-import { addQuarterArm } from './quarter-feature.js?v=e40eff84';
+import { textureFromUrl } from '../textures.js?v=6850f108';
+import { addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=8f773029';
+import { addQuarterArm } from './quarter-feature.js?v=32703166';
 import { APARTMENT_TEXT, QUARTER_TEXT, friendApartment, normalizeHeld } from '../quarter.js?v=e95b5cdd';
 import { towerMark } from '../apartment-tower-look.js?v=fa8639ab';
 import { openNotePicker, openNoteView } from '../note-view.js?v=e6c257ae';
 import { homeStreetName, insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ecf1833c';
-import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=60ee9989';
-import { BENCH_ART, towerApi } from './home-tower-feature.js?v=d30c91ad';
+import { BACK_YARD_GROUND_Y, SIGN_PROMPT_LIFT, STREET_GROUND_Y, homesFeature, visitorHomeState } from './homes-feature.js?v=75dfc6db';
+import { BENCH_ART, towerApi } from './home-tower-feature.js?v=c62d56a4';
 import { readTowerFloorWire, towerFloorProject, towerFloorWire } from '../home-tower.js?v=f32b6902';
-import { projectApi } from './street-jobs-feature.js?v=3b49dc5e';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=a4304c18';
+import { projectApi } from './street-jobs-feature.js?v=dc4aa430';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=2d550893';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   GOOD_NEIGHBOUR_AT,
@@ -117,7 +117,7 @@ import {
   signpostArms,
   signpostCandidates,
 } from '../home-street-mp.js?v=2a2f0e15';
-import { standOnFeet } from '../sprite-feet.js?v=39338013';
+import { standOnFeet } from '../sprite-feet.js?v=945609c0';
 import { SNAP_FRAME_CLASS } from '../snap-frame.js?v=3afa9ae2';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';

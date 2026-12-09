@@ -33,10 +33,10 @@
  * newUrClock (local | qa | server).
  */
 
-import { OVERLAY_USES, playCountdownArt, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=0bde37a6';
+import { OVERLAY_USES, playCountdownArt, playWindowOverlay, windowOverlayFit } from '../overlays.js?v=d98aabac';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { parseSeasonDate } from '../seasons.js?v=3d9220d4';
-import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=29e8e8ed';
+import { fireworksUnder, viewport } from './spirit-loneliness-feature.js?v=48ef3e79';
 import {
   DRAGON_AT,
   NEW_UR_TEXT,

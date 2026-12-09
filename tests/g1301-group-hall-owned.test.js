@@ -23,7 +23,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=3b49dc5e';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=dc4aa430';
 import { HALL_STREETS, LOT_CLASS, LOT_PLACEMENT, LOT_SIGN_X, OWNED_TEXT, hallStreetName, lotOwner, ownedVerb, setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
 
 // The hall work is held back (HALL_FEATURES off, Austin 2026-12-08): these tests are of the work itself.
@@ -103,6 +103,8 @@ describe('the lot on the hall\'s street (multiplayer)', () => {
   const awards = [];
   const saved = {};
   const listeners = new Map();
+  let planned = false;
+  let firstX = null;
   const emit = (msg) => { for (const fn of listeners.get(`msg:${msg.t}`) || []) fn(msg); };
   // The server's row for hall 692 (projects.go rowJSON, group_halls.go hallJSON), finished and owned.
   const ownedRow = (name) => ({ phase: 1, got: {}, mine: {}, held: {}, votes: {}, top: [], count: 2, started: 1, ready: 0, done: Date.now() - 1000, option: '', hall: { claim: 200, minutes: 180, claimed: true, claiming: false, owned: true, until: 0, by: { id: 7, name: 'Bo' }, group: { id: 3, name } } });
@@ -142,7 +144,8 @@ describe('the lot on the hall\'s street (multiplayer)', () => {
       learnedSkills: [],
       unlockedAchievements: ['you_have_papers'],
       param: () => null,
-      placement: (key) => (key === LOT_PLACEMENT.key ? [{ x: 1400, y: 900 }] : []),
+      // #1122: as game.js engine.placement, only the groups placementGroups asked for when the street was built.
+      placement: (key) => (key === LOT_PLACEMENT.key && planned ? [{ x: 1400, y: 900 }] : []),
       // The street-jobs feature answers its own hooks (groupHallLevel: how far the hall is built up).
       query: (hook, ...args) => (hook === 'realtimeClient' ? client : hook === 'groupHallLevel' ? streetJobsFeature.groupHallLevel(...args) : null),
       register: (t) => t,
@@ -175,8 +178,10 @@ describe('the lot on the hall\'s street (multiplayer)', () => {
     }
   });
 
+  // game.js enterStreet: the plan (placementGroups) first, then onStreetEnter.
   const enter = async () => {
     streetJobsFeature.onStreetClear(engine);
+    planned = streetJobsFeature.placementGroups({}, engine.street).some((g) => g.key === LOT_PLACEMENT.key);
     streetJobsFeature.onStreetEnter(engine.street, engine);
     await wait(5);
   };
@@ -191,6 +196,9 @@ describe('the lot on the hall\'s street (multiplayer)', () => {
     const lot = streetJobsFeature._state().lot;
     // Austin 2026-12-07: a finished hall's lot is its building (the shack while the hall is new), not the project's plot.
     assert.deepEqual({ ...lot, x: undefined, signX: undefined }, { jobId: '692', x: undefined, side: lot.side, signX: undefined, owner: 'Experimental Builder', label: "Experimental Builder's Group Hall", plate: false, building: 'shack', signText: 'Experimental Builder' });
+    // #1122: planned before the owner was known, so it stands where the next visit has it.
+    assert.equal(planned, true, 'the plan asked for the lot on this first visit');
+    firstX = lot.x;
     const live = (label) => engine.entityLayer.children.filter((c) => c.label === label && !c.destroyed);
     assert.equal(live('group-hall-lot-plot').length, 0, "no project plot");
     assert.equal(live('group-hall-lot-building').length, 1, 'the building');
@@ -225,6 +233,7 @@ describe('the lot on the hall\'s street (multiplayer)', () => {
   it('stays on the next visit, and a private group\'s hall is "A Private Group\'s Group Hall"', async () => {
     await enter();
     assert.equal(streetJobsFeature._state().lot?.owner, 'Experimental Builder');
+    assert.equal(streetJobsFeature._state().lot?.x, firstX, '#1122: at the same spot as the first visit');
     emit({ t: 'project_street', now: Date.now(), jobs: { 692: ownedRow('A Private Group') } });
     streetJobsFeature.onTick(16, Date.now(), engine);
     assert.equal(streetJobsFeature._state().lot.label, "A Private Group's Group Hall");

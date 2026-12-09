@@ -9,8 +9,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { closestTarget } from '../public/js/powders.js?v=d667608b';
-import { OVERLAY_USES } from '../public/js/overlays.js?v=0bde37a6';
-import { powdersFeature } from '../public/js/features/powders-feature.js?v=04401cee';
+import { OVERLAY_USES } from '../public/js/overlays.js?v=d98aabac';
+import { powdersFeature } from '../public/js/features/powders-feature.js?v=5223f041';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');

@@ -20,7 +20,7 @@ import { join } from 'node:path';
 
 import { TRIP_RETRY_WAIT_MS, tripWithRetry } from '../public/js/street-trip.js?v=4ec34cee';
 import { LoadTimeout, RETRY_WAITS_MS } from '../public/js/load-retry.js?v=477aa7a7';
-import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=3c385ba1';
+import { artWhenItArrives, settledWithin } from '../public/js/late-art.js?v=7bbbeb5f';
 
 const root = join(import.meta.dirname, '..');
 const LANGDEN = 'GCR111KI08O1HLB';

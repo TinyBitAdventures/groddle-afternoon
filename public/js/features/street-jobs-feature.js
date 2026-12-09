@@ -58,7 +58,7 @@ import { ecologyForStreet, streetReservedSpots, vendorPaceBlock } from '../stree
 import { LOT_BLOCK_KEYS, lotBlocks } from '../group-hall-lot-blocks.js?v=fcbe1142';
 import { floorRun } from '../street-spirits.js?v=63a2b371';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
-import { signArmWidth } from '../street-render.js?v=75951d92';
+import { signArmWidth } from '../street-render.js?v=8f773029';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
 import { listRecipesProducing } from '../making.js?v=23152d32';
@@ -164,16 +164,16 @@ import {
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { normalizeGroups } from '../groups.js?v=4051253d';
-import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=6850f108';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=f40bc957';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=b713f6d6';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=99c1165e';
 import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=450b942f';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=8b626cf7';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=ef688fae';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
-import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=47a30136';
+import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=136ba1cd';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=f5efd3c4';
 import { TELEPORTERS } from '../hidden-floors.js?v=0fed3ebd';
@@ -188,7 +188,7 @@ import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
 import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=1bf33845';
-import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=39338013';
+import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
 
@@ -842,22 +842,35 @@ function syncLot(engine) {
   const built = Boolean(owner) && hallFeatures();
   const level = built ? hallLevelOf(engine, owner.jobId) : null;
   if (lot && want && (lot.owner || '') === (owner?.group || '') && Boolean(lot.orphan) === Boolean(owner?.orphan) && (lot.level ?? null) === level) return head;
-  const at = lot?.at || engine.placement(LOT_PLACEMENT.key)[0] || besidePlayer(engine);
+  const at = lot?.at || engine.placement(LOT_PLACEMENT.key)[0] || lotFallback(engine);
   clearLot(engine);
   if (want) (built ? spawnBuiltLot(engine, at, owner, level) : spawnLot(engine, at, want, owner));
   return head;
 }
 
 /**
- * Where the lot goes when the plan has no spot for it (the solo hall demo): 360 px right of the
- * player, with its floor's free room both ways measured (floorRun) so lotFit can slide it as it
- * slides a planned one.
+ * Where the lot goes when the plan has no spot for it. The solo hall demo (no plan asks for it): 360 px
+ * right of the player. #1122: online (a street built before the catalog came) never by the player,
+ * who stands somewhere else each visit: the middle of the street, the same every time.
  */
-function besidePlayer(engine) {
-  const x = engine.player.x + 360;
-  const y = floorYAt(engine.platforms, x, engine.player.y);
+function lotFallback(engine) {
+  if (!mpMode) return besidePlayer(engine);
+  const xs = (engine.platforms || []).flatMap((p) => [p.x1, p.x2]).filter(Number.isFinite);
+  const worldW = Number(engine.worldW);
+  const mid = Number.isFinite(worldW) && worldW > 0 ? worldW / 2 : xs.length ? (Math.min(...xs) + Math.max(...xs)) / 2 : engine.player.x;
+  return floorPoint(engine, mid, engine.player.y);
+}
+
+/** The lot's spot at x, with its floor's free room both ways measured (floorRun) so lotFit can slide it as it slides a planned one. */
+function floorPoint(engine, x, nearY) {
+  const y = floorYAt(engine.platforms, x, nearY);
   const run = floorRun(engine.platforms, x, y, LOT_ART.plot.w + 700);
   return { x, y, room: 2 * Math.max(0, Math.min(x - run.left, run.right - x)) };
+}
+
+/** The solo hall demo's lot: 360 px right of the player. */
+function besidePlayer(engine) {
+  return floorPoint(engine, engine.player.x + 360, engine.player.y);
 }
 
 /** Hall stage 1: a pacing Street Spirit's whole walk (vendorPaceBlock), which the shop's boxes and the sign keep clear of. */
@@ -4247,9 +4260,12 @@ export const streetJobsFeature = {
       out.push({ key: 'street-job-board', count: 1, clearance: 110 });
     }
     // Gap 1: the hall's lot wants a floor run as wide as its rope (the archive kept no x/y).
-    // G1301: a hall a group owns keeps its lot.
-    const hallRows = mpMode ? streetJobs(state, catalog, tsid, Date.now(), opts()) : null;
-    if (hallRows && (lotHeadline(hallRows, catalog) || lotOwner(hallRows, catalog, state.jobs))) out.push({ ...LOT_PLACEMENT });
+    // G1301: a hall a group owns keeps its lot. #1122 (R2): asked for on every hall street online,
+    // finished or not, owner known or not: the owner comes in project_street after the street is
+    // built (projects.go), and a lot placed without its plan stood beside the player instead, so a
+    // finished hall stood elsewhere on the first visit than on the next. The lot marker stood at one
+    // x/y per street (items/group_hall_lot_marker.js, quests/quest.js 1838-1859).
+    if (mpMode && lotJobIds(catalog, tsid).length) out.push({ ...LOT_PLACEMENT });
     const option = waitingWorld() ? null : appliedUpgrade(state, catalog, tsid);
     if (option && upgradeFeatures(option).flora.length) out.push({ key: 'street-job-flora', count: FLORA_COUNT, clearance: 60 });
     return out;

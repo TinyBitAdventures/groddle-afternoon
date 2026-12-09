@@ -88,7 +88,7 @@ import { mountReportsSheet } from '../ui/reports-sheet.js?v=d115eeb9';
 import { PICTURE_TEXT } from '../report-pictures.js?v=f4081356';
 import { canvasTransparent } from '../render-probe.js?v=ac2e88d2';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';
-import { imageFailureLine } from '../textures.js?v=ea404052';
+import { imageFailureLine } from '../textures.js?v=6850f108';
 
 export const BUG_REPORT_FEATURE_ID = 'bug-report';
 

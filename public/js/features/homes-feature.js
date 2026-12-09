@@ -256,20 +256,20 @@ import { HALL_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furnitu
 import { hallSwatchUrl } from '../group-hall-style.js?v=798c4517';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
-import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=c73237b5';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=19aaacdb';
-import { fadeInNewNear } from '../poof-fade.js?v=6c2ec227';
-import { projectApi } from './street-jobs-feature.js?v=3b49dc5e';
+import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=1e4b3984';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
+import { fadeInNewNear } from '../poof-fade.js?v=775d4676';
+import { projectApi } from './street-jobs-feature.js?v=dc4aa430';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=f32b6902';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=758d7389';
-import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=d30c91ad';
+import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=c62d56a4';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=0404bd77';
-import { renderHomeLocation } from '../home-shot-render.js?v=4c4624d3';
+import { renderHomeLocation } from '../home-shot-render.js?v=b7bf684f';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
-import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=fbd85161';
-import { patchesFeature, plotStill } from './patches-feature.js?v=939244be';
+import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=987ab239';
+import { patchesFeature, plotStill } from './patches-feature.js?v=f8108b90';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=fe0ea944';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
@@ -291,13 +291,13 @@ import {
   yardStyleChoices,
   yardStyleFor,
 } from '../home-styles.js?v=aff8ab1c';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=ea404052';
-import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=5b48cbc1';
-import { markHomeLight } from '../home-night.js?v=f5fdbca8';
-import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=55091e95';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl, whenLoaded } from '../textures.js?v=6850f108';
+import { attachLitFrame, setLampLit } from '../lamp-lit.js?v=f49ac03f';
+import { markHomeLight } from '../home-night.js?v=59e566dd';
+import { attachFurnitureAnim, furnitureAnimState, setFurnitureAnimLite, setFurnitureAnimReducedMotion, tickFurnitureAnims } from '../furniture-anim.js?v=03ae8ab1';
 import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
-import { oneArmSignpost } from '../street-render.js?v=75951d92';
+import { oneArmSignpost } from '../street-render.js?v=8f773029';
 import { ROCK_CATALOG } from '../mining.js?v=4267acf5';
 import { itemBaseCost } from '../vendor.js?v=39e37cbc';
 import {
@@ -358,7 +358,7 @@ import {
   unexpandHouseFloors,
 } from '../home-floors.js?v=d5b41470';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
-import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=39338013';
+import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=945609c0';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { farLayerTint, gradientColourAt, starField } from '../sky-clock.js?v=98daf61b';

@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { guardDestroyedSources } from '../public/js/pixi-fixes.js?v=9e4a2959';
-import { installHiresFirstDraw } from '../public/js/sprite-hires.js?v=e73fdc81';
+import { installHiresFirstDraw } from '../public/js/sprite-hires.js?v=a86369c5';
 
 const ROOT = join(import.meta.dirname, '..');
 

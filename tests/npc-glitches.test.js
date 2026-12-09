@@ -186,7 +186,7 @@ describe('NPC Glitch rig (js/npc-glitch.js)', () => {
     globalThis.PIXI = PIXI;
     globalThis.Image = FakeImage;
     globalThis.document = { createElement: () => ({ width: 0, height: 0, getContext: () => ({ drawImage() {} }) }) };
-    K = await import('../public/js/npc-glitch.js?v=0b6c17d2');
+    K = await import('../public/js/npc-glitch.js?v=4ab88911');
   });
   after(() => {
     for (const [k, v] of Object.entries(saved)) globalThis[k] = v;

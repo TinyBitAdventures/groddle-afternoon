@@ -32,6 +32,9 @@
  * - #768: a picture whose request never answers (no load, no error) counts as failed after its time
  *   limit (js/load-retry.js loadTimeoutFor: 20 s, doubled each try) and is asked for again by itself
  *   after RETRY_WAIT_MS, so a house built once still fills in.
+ * - R77 (#1111): a sheet a module keeps in a cache of its own is loaded with loadKeptTexture (or
+ *   marked with keepRetrying): any failed load of it is asked for again by itself, and the module
+ *   hears the picture land (onArrives) instead of keeping the failure as final.
  */
 
 import { isLoadTimeout, loadTimeoutFor, retryUrl, RETRY_WAITS_MS, timeLimit } from './load-retry.js?v=477aa7a7';
@@ -671,10 +674,8 @@ function startLoad(source, state) {
       noteImageFailure(state);
       source.emit('error', err, source);
       // #768: nobody may ask again (a house is built once), so a stalled picture asks again itself.
-      if (isLoadTimeout(err) && state.attempts < LOAD_ATTEMPTS) {
-        const t = setTimeout(() => retryIfDue(source, Date.now(), { force: true }), RETRY_WAIT_MS[Math.min(state.attempts, RETRY_WAIT_MS.length) - 1] ?? 0);
-        t?.unref?.();
-      }
+      // R77 (#1111): so does any failed picture a module keeps in a cache of its own (keepRetrying).
+      if (isLoadTimeout(err) || state.kept) retryLater(source, state);
       throw err;
     }
   );
@@ -685,6 +686,17 @@ function startLoad(source, state) {
     if (state.run === run || !state.run) inflight.delete(state);
   };
   state.promise.then(settled, settled);
+}
+
+/** #768, R77: ask a failed source again by itself after its wait, while attempts are left (one timer at a time). */
+function retryLater(source, state) {
+  if (state.retryTimer || state.attempts >= LOAD_ATTEMPTS || source.destroyed === true) return;
+  const t = setTimeout(() => {
+    state.retryTimer = null;
+    retryIfDue(source, Date.now(), { force: true });
+  }, RETRY_WAIT_MS[Math.min(state.attempts, RETRY_WAIT_MS.length) - 1] ?? 0);
+  t?.unref?.();
+  state.retryTimer = t;
 }
 
 /** #1045: loads started so far (whenLoadsSettled counts from a mark), and those still running. */
@@ -937,6 +949,67 @@ export function framesOf(textureOrSource) {
 export function loadTexture(url, opts = {}) {
   const texture = textureFromUrl(url, opts);
   return whenLoaded(texture).then(() => texture);
+}
+
+/**
+ * R77 (#1111: peat bogs drawn on nothing all session on a phone, their menu still working): a module
+ * that keeps a sheet in a cache of its own (resource nodes, js/sprite-sheets.js, js/packed-sheets.js)
+ * used to keep a failed first load as final. Nothing asked for the sheet again, and when another ask
+ * did fill the source in place (#662), the module never heard it. A kept source asks again by
+ * itself after each failure (RETRY_WAIT_MS, LOAD_ATTEMPTS in all, as a stalled one does), whoever
+ * asked for it first. Returns false for a source this module did not make.
+ */
+export function keepRetrying(textureOrSource) {
+  const source = sourceOf(textureOrSource);
+  const state = source?.[LOAD];
+  if (!state || typeof state.attempts !== 'number' || source.destroyed === true) return false;
+  state.kept = true;
+  if (state.failed === true) retryLater(source, state);
+  return true;
+}
+
+/**
+ * R77: run fn once, the next time the source's picture lands (its own retry, or any other ask that
+ * filled it in place), or at once when it already has. Never on a failure.
+ */
+export function onArrives(textureOrSource, fn) {
+  const source = sourceOf(textureOrSource);
+  if (!source || source.destroyed) return;
+  if (isLoaded(source)) {
+    fn();
+    return;
+  }
+  let done = false;
+  const once = () => {
+    if (done) return;
+    done = true;
+    source.off?.('loaded', once);
+    if (source.destroyed) return;
+    try {
+      fn();
+    } catch (err) {
+      loadedCallbackFailed('image loaded', err);
+    }
+  };
+  source.on?.('loaded', once);
+}
+
+/**
+ * R77: loadTexture for a module's own sheet cache. Resolves the Texture once loaded, or null when
+ * this try failed (the caller draws without it, as before), and keeps the source retrying
+ * (keepRetrying); `late(texture)` runs when the picture lands after that null, so the cache can take
+ * it in and redraw. A caller should not keep the null as final: ask again next time.
+ */
+export function loadKeptTexture(url, opts = {}, late = null) {
+  const texture = textureFromUrl(url, opts);
+  keepRetrying(texture);
+  return whenLoaded(texture).then(
+    () => texture,
+    () => {
+      if (late) onArrives(texture, () => late(texture));
+      return null;
+    }
+  );
 }
 
 /**

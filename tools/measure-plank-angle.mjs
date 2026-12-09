@@ -117,7 +117,7 @@ async function main(argv) {
   console.log(`top edge ${m.topDeg.toFixed(2)} deg, bottom ${m.bottomDeg.toFixed(2)} deg; nails at x ${m.nails.left.toFixed(1)} and ${m.nails.right.toFixed(1)} (${m.nails.n} px)`);
   console.log(`TREEHOUSE_PLANK angle ${want.angle} (${((want.angle * 180) / Math.PI).toFixed(2)} deg), faceX ${want.faceX}, faceY ${want.faceY}`);
   if (argv.includes('--check')) {
-    const { TREEHOUSE_PLANK } = await import('../public/js/treehouse-name-plank.js?v=dff9b5e9');
+    const { TREEHOUSE_PLANK } = await import('../public/js/treehouse-name-plank.js?v=49e783f4');
     const have = { angle: TREEHOUSE_PLANK.angle, faceX: TREEHOUSE_PLANK.faceX, faceY: TREEHOUSE_PLANK.faceY };
     if (JSON.stringify(have) !== JSON.stringify(want)) {
       console.error(`js/treehouse-name-plank.js has ${JSON.stringify(have)}; the art says ${JSON.stringify(want)}`);
