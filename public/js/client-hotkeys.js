@@ -16,7 +16,7 @@
  * answers, so it never names a key that does nothing here.
  */
 
-import { commandHelp } from './slash-commands.js?v=cdd4de88';
+import { COMMAND_HELP_GUIDE, commandHelp } from './slash-commands.js?v=ba9d0eae';
 import { sitePageTip } from './site-pages.js?v=9b3049cf';
 
 /**
@@ -186,6 +186,7 @@ export function chatCommandsSection() {
     title: 'Chat commands',
     note: 'Type these at the start of a chat message. / on its own shows this list in chat.',
     commands: commandHelp().map(([cmd, what]) => [cmd, what]),
+    guide: { text: COMMAND_HELP_GUIDE.link, href: COMMAND_HELP_GUIDE.path },
   };
 }
 
@@ -241,7 +242,14 @@ export function createHotkeysSheet(doc, { keyring = () => false, hub = () => fal
       li.append(b, doc.createTextNode(` ${what}`));
       list.append(li);
     }
-    box.append(h, note, list);
+    // The Encyclopedia's guide to them (tools/encyclopedia/commands.mjs), in a new tab.
+    const more = doc.createElement('a');
+    more.className = 'hotkeys-commands-guide';
+    more.textContent = section.guide.text;
+    more.href = section.guide.href;
+    more.target = '_blank';
+    more.rel = 'noopener';
+    box.append(h, note, list, more);
     return box;
   };
   const render = () => {

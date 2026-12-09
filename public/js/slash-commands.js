@@ -197,9 +197,24 @@ export function isCommandHelp(text) {
   return t === '/' || t === '/help' || t === '/?';
 }
 
-/** The list as chat lines: the intro, then "/home  Go to your home street" and so on. */
+/**
+ * Austin 2026-12-09 ("We should document the commands somewhere"): the Encyclopedia's chat commands
+ * guide, drawn from this list (tools/encyclopedia/commands.mjs): what each does and when it says no.
+ * The list's last line in chat and the hold-? sheet link it.
+ */
+export const COMMAND_HELP_GUIDE = Object.freeze({
+  text: 'Every command, and when it works:',
+  link: 'Every command, and when it works',
+  path: '/encyclopedia/how/chat-commands/',
+  site: 'groddleafternoon.com',
+});
+
+/** The list's last line in chat: the guide's address, which chat makes a link (js/chat-links.js). */
+export const commandGuideLine = () => `${COMMAND_HELP_GUIDE.text} ${COMMAND_HELP_GUIDE.site}${COMMAND_HELP_GUIDE.path}`;
+
+/** The list as chat lines: the intro, then "/home  Go to your home street" and so on, then the guide. */
 export function commandHelpLines() {
-  return [COMMAND_HELP_INTRO, ...commandHelp().map(([cmd, what]) => `${cmd}  ${what}`)];
+  return [COMMAND_HELP_INTRO, ...commandHelp().map(([cmd, what]) => `${cmd}  ${what}`), commandGuideLine()];
 }
 
 /** The hint under a message that ends with a known command ("aaaa/leave" went out as chat). */

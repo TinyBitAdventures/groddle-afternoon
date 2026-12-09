@@ -16,16 +16,17 @@ import {
   COMMAND_HELP_LEFT_OUT,
   PLAYER_COMMANDS,
   REMAKE_COMMANDS,
+  commandGuideLine,
   commandHelpLines,
   commandHint,
   isCommandHelp,
   misplacedCommand,
   slashPlan,
   strayLetterCommand,
-} from '../public/js/slash-commands.js?v=cdd4de88';
-import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=d2605735';
-import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=fbc3f383';
-import { FEATURES } from '../public/js/features/index.js?v=ce427b58';
+} from '../public/js/slash-commands.js?v=ba9d0eae';
+import { chatCommandsSection, createHotkeysSheet } from '../public/js/client-hotkeys.js?v=e1b7b1b3';
+import { HINT_DELAY_MS, showLocalLines, slashCommandsFeature } from '../public/js/features/slash-commands-feature.js?v=96745e23';
+import { FEATURES } from '../public/js/features/index.js?v=a20319cb';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { CHANNEL_WELCOME, tabCommand } from '../public/js/groups.js?v=8e24d049';
 import { setHallFeatures } from '../public/js/group-hall-lot.js?v=1b3b62e8';
@@ -92,7 +93,7 @@ describe('the chat command list (js/slash-commands.js COMMAND_HELP)', () => {
       assert.ok(!/[.]$/.test(what), `${cmd}: no full stop, as the sheet's rows`);
     }
     assert.ok(!/—/.test(COMMAND_HELP_INTRO));
-    assert.deepEqual(commandHelpLines(), [COMMAND_HELP_INTRO, ...COMMAND_HELP.map(([c, w]) => `${c}  ${w}`)]);
+    assert.deepEqual(commandHelpLines(), [COMMAND_HELP_INTRO, ...COMMAND_HELP.map(([c, w]) => `${c}  ${w}`), commandGuideLine()]);
     assert.equal(commandHelpLines()[5], '/leave  Leave your home and go back to where you were in Ur');
   });
 
@@ -160,7 +161,7 @@ describe('"/" or "/help" in chat (features/slash-commands-feature.js)', () => {
     assert.equal(sent.length, 0);
     social.showing = 'chats';
     host.query('chatCommand', '/help', engine);
-    assert.equal(social.lines.local.length, COMMAND_HELP.length + 1, 'the Chats list has no box: Local gets it');
+    assert.equal(social.lines.local.length, COMMAND_HELP.length + 2, 'the Chats list has no box: Local gets it');
     assert.equal(engine.data.slashLast, '/help:local');
   });
 
@@ -170,7 +171,7 @@ describe('"/" or "/help" in chat (features/slash-commands-feature.js)', () => {
     assert.equal(engine.logged.length, 1);
     assert.equal(engine.logged[0].kind, 'help');
     assert.match(engine.logged[0].html, /^Chat commands go at the start of a message:<br><b>\/home<\/b> Go to your home street<br>/);
-    assert.equal(engine.logged[0].html.split('<br>').length, COMMAND_HELP.length + 1);
+    assert.equal(engine.logged[0].html.split('<br>').length, COMMAND_HELP.length + 2);
     assert.deepEqual(engine.log, []);
     assert.equal(engine.data.slashLast, '/help:activity');
     assert.equal(showLocalLines(fakeEngine({ notify: null }), ['a', 'b']), 'activity');

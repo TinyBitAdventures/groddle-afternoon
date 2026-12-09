@@ -1043,7 +1043,12 @@ export function mountSocialDrawer({
 
   function lineNode(line) {
     if (line.sep) return el('div', { class: 'social-time', 'data-social-time': '' }, line.sep);
-    if (line.note) return el('p', { class: 'social-msg is-note' }, line.text);
+    if (line.note) {
+      // The game's own notes link their addresses too (the /help list's guide line, js/slash-commands.js).
+      const note = el('p', { class: 'social-msg is-note' });
+      appendLinkedText(note, String(line.text ?? ''), { doc: document });
+      return note;
+    }
     const yours = line.mine || line.own;
     const p = el('p', { class: `social-msg${yours ? ' is-mine' : ''}${line.feat ? ' is-feat' : ''}` });
     // NAMES (#709, js/name-colours.js): another player's name wears their own colour, the one their bubble uses.
