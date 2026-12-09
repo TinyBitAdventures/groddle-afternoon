@@ -13,7 +13,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SEAM_NEAR, decoBox, fileHash, readGate, readRepair, spriteAlpha, straddleKeep } from '../tools/street-ext/build.mjs';
+import { SEAM_NEAR, decoBox, fileHash, readGate, readRepair, readSeam, spriteAlpha, straddleKeep } from '../tools/street-ext/build.mjs';
 import { GATE_SCREENS } from '../tools/street-ext/gate.mjs';
 
 const root = join(import.meta.dirname, '..');
@@ -105,6 +105,54 @@ describe('rail audit batch 2: no copy cut straight at the end, and no backstop s
       assert.equal(g.file, fileHash(text), 'the gate swept this very file');
       assert.equal(g.pass, true);
       for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+    });
+  }
+});
+
+/** The gate swept the shipped file at every screen, both rail screens too, and it passed. */
+function assertGated(tsid) {
+  const g = readGate().streets[tsid];
+  const text = readFileSync(join(root, 'public/assets/street-ext', `${tsid}.json`), 'utf8');
+  assert.equal(g.file, fileHash(text), 'the gate swept this very file');
+  assert.equal(g.pass, true);
+  for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+}
+
+/** Copies of `sprite` on the walking layers that start before the layer's end (cut straight at it). */
+function cutCopies(tsid, sprite) {
+  const street = json(`public/assets/streets/${tsid}.json`);
+  const ext = json(`public/assets/street-ext/${tsid}.json`);
+  const cut = [];
+  for (const [id, list] of Object.entries(ext.right.layers)) {
+    if (id === 'middleground') continue;
+    const layer = street.layers.find((l) => l.id === id);
+    for (const d of list) if (d.sprite === sprite && decoBox(d, { x: d.x, y: d.y }).x0 < layer.w) cut.push(`${id}@${d.x},${d.y}`);
+  }
+  return cut;
+}
+
+describe('rail audit batch 5', () => {
+  const index = json('public/assets/street-ext/index.json').streets;
+  it('Boor Bane A (GA5132LA0J526JJ): no plank copy cut straight at the end (hand)', () => {
+    assert.equal(index.GA5132LA0J526JJ, 1);
+    assert.equal(json('tools/street-ext/hand/GA5132LA0J526JJ.json').made, 'hand');
+    assert.deepEqual(cutCopies('GA5132LA0J526JJ', 'stalagmite_base_3'), []);
+    assertGated('GA5132LA0J526JJ');
+  });
+  for (const [tsid, name] of Object.entries({ GA9IROT9NAO2D0T: 'Vatch Val', GA9RM4IT05F3B4M: 'Savanna Sunset' })) {
+    it(`${name} (${tsid}): no backstop block past the end (hand)`, () => {
+      assert.equal(index[tsid], 1);
+      assert.equal(json(`tools/street-ext/hand/${tsid}.json`).made, 'hand');
+      assert.deepEqual(json(`public/assets/street-ext/${tsid}.json`).right.backstop, []);
+      assertGated(tsid);
+    });
+  }
+  for (const [tsid, name] of Object.entries({ GA51B2OQAK623EF: 'Murrukku Meander', GA5OO9PJC8T26KE: 'Bossam Preserve' })) {
+    it(`${name} (${tsid}): built with the SEAM rules`, () => {
+      assert.equal(index[tsid], 1);
+      assert.ok(readSeam().has(tsid));
+      assert.equal(json(`public/assets/street-ext/${tsid}.json`).seam, 1);
+      assertGated(tsid);
     });
   }
 });
