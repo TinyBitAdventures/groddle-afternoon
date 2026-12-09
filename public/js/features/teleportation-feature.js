@@ -194,6 +194,8 @@ function summonCtx(engine, opts = {}) {
 function arriveSummoned(engine, opts = {}) {
   const tsid = String(opts.street || '');
   if (!tsid || pending || arrival || !engine.streetExists(tsid)) return false;
+  // Lane cmds: not onto a street still being built for you (the summoner may stand on one they had stood on before).
+  if (engine.travelGate?.(tsid, { via: 'summoned' })?.ok === false) return false;
   const x = Number(opts.x);
   const y = Number(opts.y);
   const target = {

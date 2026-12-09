@@ -242,6 +242,14 @@ function createSession(engine, client) {
     const street = String(msg.street || '');
     // G668: the summoner's own home goes by its name; someone else's by the street index (none: their location).
     const home = readHomeStreet(street);
+    // Lane cmds: a street still being built for you (the summoner had stood on it before it closed) is a no
+    // without asking, "They cannot be summoned right now."; the arrival is gated too (arriveSummoned).
+    if (!msg.party && !home && engine.travelGate?.(street, { via: 'summoned' })?.ok === false) {
+      answer(from, false, 'busy');
+      last = 'refused:closed';
+      publish();
+      return;
+    }
     const homePlace = home && home.owner === from ? (home.room === 'interior' ? houseName(name) : homeStreetName(name)) : '';
     // From inside someone else's house: its front door (summon.go doorOf).
     const house = doorHouse(msg.door);

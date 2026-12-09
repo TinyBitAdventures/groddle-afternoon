@@ -17,9 +17,9 @@ import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=2372dafd';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=24b9f5e7';
 import { snapTravelGateOk } from '../public/js/features/snaps-feature.js?v=f652779d';
-import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=bc1f7c54';
+import { teleportationFeature } from '../public/js/features/teleportation-feature.js?v=d3ca449b';
 
 const PUB = new URL('../public/', import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, PUB), 'utf8');
@@ -73,11 +73,19 @@ describe('teleports onto a street still being built', () => {
     assert.equal(snapTravelGateOk(engine, { tsid: engine.streetTsid }), true);
   });
 
-  it('a street the player has already stood on stays open for them', () => {
+  it('a summons to a closed street: the arrival is refused, and the ask answers busy', () => {
+    const [shut] = closed;
+    assert.equal(teleportationFeature.teleportSummon('arrive', { street: shut, x: 10, y: 10 }, engine), false);
+    const feature = read('js/features/summon-mp-feature.js');
+    assert.match(feature, /engine\.travelGate\?\.\(street, \{ via: 'summoned' \}\)\?\.ok === false/);
+  });
+
+  it('a street the player has already stood on stays open for both', () => {
     const [mine] = closed;
     streetJobsFeature.restore({ initialized: true, grandfathered: [mine] }, engine);
     try {
       assert.equal(streetJobsFeature.travelGate(mine, engine, { via: 'snap' }), null);
+      assert.equal(streetJobsFeature.travelGate(mine, engine, { via: 'summoned' }), null);
       assert.equal(snapTravelGateOk(engine, { tsid: mine }), true);
     } finally {
       streetJobsFeature.restore({}, engine);
