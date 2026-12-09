@@ -22,7 +22,7 @@ import { JUJU_BANDIT } from '../public/js/juju-bandits.js?v=c350ebba';
 import { LOW_FUEL_BUBBLE_MS, LOW_FUEL_REPEAT_MS } from '../public/js/machine-art.js?v=576c5206';
 import { MEGA_ROCK_LINE } from '../public/js/mining.js?v=4267acf5';
 import { LONELY_RULES } from '../public/js/spirit-loneliness.js?v=9259917d';
-import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=e88d2e89';
+import { COPY as STREET_OBJECT_COPY } from '../public/js/street-objects.js?v=0473eb54';
 import { POISON_BUBBLE_EVERY_MS, POISON_BUBBLE_SHOW_MS, POISON_FIRST_BUBBLE_MS } from '../public/js/tree-poison.js?v=52a92e3e';
 import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=08751f2b';
 

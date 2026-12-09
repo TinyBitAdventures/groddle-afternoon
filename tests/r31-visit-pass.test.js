@@ -26,7 +26,7 @@ import {
   normalizeHomeView,
   visitPassTtl,
 } from '../public/js/neighbours-mp.js?v=d66967e7';
-import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=96319392';
+import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=e80003de';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');

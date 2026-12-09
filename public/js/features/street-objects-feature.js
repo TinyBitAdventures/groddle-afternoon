@@ -169,7 +169,7 @@ import {
   treeReady,
   treeSkill,
   waitingIds,
-} from '../street-objects.js?v=e88d2e89';
+} from '../street-objects.js?v=0473eb54';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, offlineLine, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { MEGA_ROCK_LINE, ROCK_CATALOG } from '../mining.js?v=4267acf5';
 import { countItem, removeItem } from '../inventory.js?v=a765eb41';

@@ -80,7 +80,7 @@ import { SLOTH_FULL_PEEK_GAP_MS, SLOTH_PEEK_GAP_MS, chooseSlothLine, slothCellAt
 import { slothTrees } from '../sloth-trees.js?v=775bef07';
 import { avatarHitBox, boxesTouch } from '../reach.js?v=4a16bf56';
 import { loseEnergy } from '../metabolics.js?v=48f784bf';
-import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=209cc41a';
+import { JAR_RULES, escapeTarget, jarAdd, jarEnd, jarOpenConditions, jarRelease, jarTick, openJar, thinReleased } from '../firefly-jar.js?v=7f4ab908';
 import {
   DUST_TRAP_DROP_ITEM_DEFS,
   ORGANELLE_OVERLAY,
@@ -100,6 +100,8 @@ import {
   releaseSalmon,
   respawnReleasedSalmon,
   resourceNodeFrame,
+  resourceNodeInspectLine,
+  resourceNodeLeft,
   resourceNodeStatusLabel,
   resourceNodeVerbs,
   salmonReleaseConditions,
@@ -110,7 +112,7 @@ import {
   takeDueSnails,
   tickResourceNode,
   springDustTrapsOnArrival,
-} from '../resource-nodes.js?v=bcc18c95';
+} from '../resource-nodes.js?v=04608277';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=cb5608e4';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=0bde37a6';
@@ -368,6 +370,23 @@ export function verbTooltip(verb) {
     .replace(/^Or, drag [^.]*\.\s*/, '')
     .replace(/\$energy_cost/g, String(verb?.costs?.energy ?? 0))
     .replace(/\$seconds/g, String(seconds));
+}
+
+/** #1101: a rock's Inspect on every node with a count (js/resource-nodes.js resourceNodeInspectLine). */
+export const INSPECT_VERB = 'inspect';
+
+/** PURE: the Inspect row for a node, or null for one with no count (a Firefly, the Sloth). */
+export function inspectVerb(node, now = Date.now()) {
+  if (resourceNodeLeft(node) == null) return null;
+  return { id: INSPECT_VERB, label: 'Inspect', enabled: true, tooltip: resourceNodeStatusLabel(node, now) || 'Inspect', reason: '', durationMs: 0, energy: 0 };
+}
+
+/** Inspect's line, where a rock's goes (game.js runVerbFinish: a notice, and the Activity log). */
+function showInspect(engine, entity) {
+  const line = resourceNodeInspectLine(entity.node);
+  if (!line) return;
+  engine.toast?.(line, 3200);
+  engine.pushActivity?.(line);
 }
 
 /** Menu id for a rules verb. game.js routes a bare `feed` to the animal food picker. */
@@ -2463,7 +2482,7 @@ export const resourceNodesFeature = {
     const entity = entityFor(target);
     if (!entity) return [];
     const ctx = verbContext(engine, entity);
-    return verbsForTarget(resourceNodeVerbs(entity.node, engine.inv, engine.pc, ctx), target === entity.knockerTarget).map((verb) => ({
+    const rows = verbsForTarget(resourceNodeVerbs(entity.node, engine.inv, engine.pc, ctx), target === entity.knockerTarget).map((verb) => ({
       id: menuVerbId(verb.id),
       // A key of its own in the menu (keys_in_location: the Knocker's k).
       ...(verb.key ? { key: verb.key } : {}),
@@ -2475,11 +2494,15 @@ export const resourceNodesFeature = {
       durationMs: verb.enabled ? verb.durationMs : 0,
       energy: verb.costs?.energy || 0,
     }));
+    // #1101: Inspect last, as on a rock (content.js), so Enter still digs, scrapes or harvests.
+    const inspect = target === entity.knockerTarget ? null : inspectVerb(entity.node);
+    return inspect ? [...rows, inspect] : rows;
   },
 
   runVerb(target, verbId, engine) {
     const entity = entityFor(target);
     if (!entity) return true;
+    if (verbId === INSPECT_VERB) return showInspect(engine, entity), true;
     performVerb(engine, entity, rulesVerbId(verbId));
     return true;
   },

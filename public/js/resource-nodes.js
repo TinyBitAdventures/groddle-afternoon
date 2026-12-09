@@ -1927,6 +1927,49 @@ function secondsLeft(at, now) {
   return Math.max(0, Math.ceil(((at || 0) - now) / 1000));
 }
 
+/**
+ * #1101: what Inspect counts on a node with a count, and the word for one. Ours, as a rock's Inspect is
+ * (content.js: "Metal Rock: 42 chunks left. Yields Chunk of Metal Rock."); Glitch's nodes had only a
+ * talk_to shown while a conversation was offered (peat_base, mortar_barnacle.js 109-150). Fireflies,
+ * Salmon, the Sloth and Dust Traps have no count.
+ */
+export const INSPECT_UNITS = Object.freeze({
+  dirt_pile: 'dig',
+  peat_1: 'harvest',
+  mortar_barnacle: 'scrape',
+  ice_knob: 'scrape',
+  jellisac: 'scoop',
+  paper_tree: 'paper',
+});
+
+/** PURE: how many more times a node can be worked now (a Paper Tree: its paper), or null with no count. */
+export function resourceNodeLeft(node) {
+  const def = getResourceNodeDef(node?.classTsid);
+  if (!def || !INSPECT_UNITS[def.classTsid]) return null;
+  const units = Math.max(0, Math.floor(Number(node.units) || 0));
+  const s = def.stock;
+  if (s.model === 'tend') return units;
+  // Barnacles, Ice Nubbins and Jellisacs give once when full and start again (afterHarvest).
+  if (s.afterHarvest != null) return units >= s.harvestableAt ? 1 : 0;
+  // A Dirt Pile keeps its last dirt (harvestableAt 2), Peat its none: each dig or cut takes `consume`.
+  return units >= s.harvestableAt ? Math.floor((units - s.harvestableAt) / (s.consume || 1)) + 1 : 0;
+}
+
+/**
+ * PURE: Inspect's line in a rock's words: name, how many left, what it yields ("Dirt Pile: 10 digs
+ * left. Yields Lump of Earth."). With none left, the node's status says when more come. '' with no count.
+ */
+export function resourceNodeInspectLine(node, now = Date.now()) {
+  const def = getResourceNodeDef(node?.classTsid);
+  const left = resourceNodeLeft(node);
+  if (!def || left == null) return '';
+  const unit = INSPECT_UNITS[def.classTsid];
+  const count = left > 0 ? `${left} ${unit}${left === 1 || unit === 'paper' ? '' : 's'} left` : resourceNodeStatusLabel(node, now);
+  const yieldCls = def.verbs.find((v) => v.yields?.[0]?.classTsid)?.yields[0].classTsid;
+  const item = RESOURCE_ITEM_DEFS[yieldCls]?.label || '';
+  return `${def.label}: ${count}.${item ? ` Yields ${item}.` : ''}`;
+}
+
 export function resourceNodeStatusLabel(node, now = Date.now()) {
   const def = getResourceNodeDef(node?.classTsid);
   if (!def) return '';

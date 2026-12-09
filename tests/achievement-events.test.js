@@ -23,10 +23,10 @@ import {
   resetAchievementCounter,
   purchaseAchievementUpdates,
 } from '../public/js/achievements.js?v=0b5f3fc1';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=bcc18c95';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=04608277';
 import { createPlot, growTree, tickPlot } from '../public/js/patches.js?v=fe0ea944';
 import { noteWoodCare } from '../public/js/woodcutting.js?v=f8e9fba2';
-import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=b35a61e2';
+import { slothsChewing } from '../public/js/features/resource-nodes-feature.js?v=231bd859';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=59e4a5d0';
 import { createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
