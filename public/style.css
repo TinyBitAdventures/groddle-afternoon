@@ -1653,7 +1653,7 @@ kbd {
    (here and in classic.css). Skills with no picture of their own fall back to art_brain.svg, whose brain
    (x 43..188, y 84..186 of the 230x310 card) is wider than that window (#1118): it gets a wider square. */
 :root { --skill-crop: inset(76px 51px 109px 54px); }
-img[src$="/art_brain.svg"] { --skill-crop: inset(60px 40px 100px 40px); }
+img[src*="/art_brain.svg"] { --skill-crop: inset(60px 40px 100px 40px); }
 /* The skill's card art cropped to its picture, as the study chip does. */
 .start-tile[data-tile="skill"] .start-tile-icon { object-view-box: var(--skill-crop); }
 .start-tile-copy strong { display: block; font-size: var(--fs-md); line-height: var(--lh-snug); }

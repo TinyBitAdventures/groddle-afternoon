@@ -48,8 +48,9 @@ test('#1118: no skill icon rule hard-codes the skill window; they all read one -
 });
 
 test('#1118: wherever the brain stands in, its window holds the whole brain, square', () => {
-  const rule = sheets['style.css'].match(/img\[src\$="\/art_brain\.svg"\]\s*\{\s*--skill-crop:\s*([^;]+);/);
-  assert.ok(rule, 'one rule gives the brain its own --skill-crop');
+  // src*= (not $=): asset URLs carry a ?v= key (assets/imagination/cards/art_brain.svg?v=...).
+  const rule = sheets['style.css'].match(/img\[src\*="\/art_brain\.svg"\]\s*\{\s*--skill-crop:\s*([^;]+);/);
+  assert.ok(rule, 'one rule gives the brain its own --skill-crop, whatever key its URL carries');
   const [t, r, bt, l] = insetOf(rule[1]);
   const b = brainBox();
   const win = { x0: l, x1: b.W - r, y0: t, y1: b.H - bt };
