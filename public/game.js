@@ -9,9 +9,9 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8d6c1f77';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=c90d8f23';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d042f420';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b0e36092';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -542,7 +542,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=58f973b5';
+} from './js/buffs.js?v=cb281c85';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -570,7 +570,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=a765eb41';
 import { createStuckAsker } from './js/stuck-prompt.js?v=d3767102';
-import { stockUseVerb } from './js/stock-use.js?v=9206c48f';
+import { stockUseVerb } from './js/stock-use.js?v=e9d610ea';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -775,8 +775,8 @@ import {
   hasHoe,
   plantSeedChoices,
   PLANT_PICK_TITLE,
-} from './js/garden.js?v=27bb1284';
-import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=2c98cadd';
+} from './js/garden.js?v=86743fbf';
+import { TAP_MS as PLOT_CARD_TAP_MS, PLOT_CARD_MOUSE_IDLE_MS, createPlotCard, plotCardInfo, plotCardPlace } from './js/garden-plot-card.js?v=e7cdb550';
 import { GARDEN_SCALE, PLOT_H as GARDEN_PLOT_H, PLOT_W as GARDEN_PLOT_W, gardenFrame, gardenLayout, gardenPartZ, gardenStyle, plotPieces } from './js/garden-view.js?v=2fbeb9cc';
 import { nearestPlotIndex } from './js/garden-view.js?v=2fbeb9cc';
 import { pickTarget, pickByRectangle, pickExplain, spriteWorldHitBox, pickStats, drawPath, drawOrderCompare } from './js/pick.js?v=2976c8ab';
@@ -1022,6 +1022,7 @@ import {
   playMusicblock,
   starterMusicblocks,
 } from './js/musicblocks.js?v=4f108ab2';
+import { RARE_STOCK_TEXT, isRareStock, rareStockLine } from './js/rare-stock.js?v=e33d3e71';
 import {
   VENDOR_PROFILES,
   selectVendorProfile,
@@ -1037,7 +1038,7 @@ import {
   itemBaseCost,
   VENDOR_MAX_BUY,
   vendorBuyMax,
-} from './js/vendor.js?v=ad76225f';
+} from './js/vendor.js?v=39e37cbc';
 import {
   createAnimalState,
   resetAnimalDay,
@@ -1141,7 +1142,7 @@ import {
   creditMetabolicReward,
   streetQuoinPoints,
 } from './js/quoins.js?v=d7c4e3ec';
-import { isPartyStreet } from './js/party-spaces.js?v=71f3d8f0'; // G869: a Party Space's quoins are the party classes
+import { isPartyStreet } from './js/party-spaces.js?v=3d12825f'; // G869: a Party Space's quoins are the party classes
 import { greedyReplayEvents, heldPlaceHold, heldPlaceKind, shiftHeldClock } from './js/party-held-places.js?v=23e86d0b'; // G911
 import {
   buildHubMapView,
@@ -1265,7 +1266,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=1b6bf763';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=92223550';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1277,7 +1278,7 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=66e09ae0';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=92c3b2a4';
 import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -3791,6 +3792,8 @@ let activeVendor = VENDOR_PROFILES.groceries;
 let vendorSelected = null;
 /** @type {number} */
 let vendorQty = 1;
+/** A counted row's take is out (js/rare-stock.js): a second press waits for it. */
+let vendorStockAsking = false;
 /** @type {string|null} pack item currently being dragged toward the vendor */
 let vendorDragTsid = null;
 /** The tool copy being dragged to the vendor (ticket 43), else null. */
@@ -17951,6 +17954,10 @@ const engine = {
   /** Close the shared vendor panel (#743: the Furniture Store button is a toggle). */
   closeShop() {
     if (isVendorOpen()) closeVendor();
+  },
+  /** Draw the open store again (a count a feature keeps changed: rare-stock-feature). */
+  refreshShop() {
+    if (isVendorOpen()) renderVendorList();
   },
   _shopReturn: null,
   /**
@@ -36862,8 +36869,10 @@ function renderVendorList() {
       : quote.label;
     const unit = isBuy ? vendorBuyUnitPrice(offer, pc.imaginationUpgrades) : quote.unitPrice;
     const have = isBuy ? countItem(inv, vendorSelected) : quote.have;
+    // A counted row (the rare vendor's 99 Imitation Grichmas Yetis, js/rare-stock.js): how many are left.
+    const stock = isBuy ? features.query('vendorStock', vendorSelected, engine) : null;
     const maxQ = isBuy
-      ? vendorBuyMax(unit, pc.currants, features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine))
+      ? Math.max(1, Math.min(stock ? stock.left : Infinity, vendorBuyMax(unit, pc.currants, features.query('packRoom', vendorSelected, VENDOR_MAX_BUY, engine))))
       : Math.max(1, quote.maxQty ?? have);
     vendorQty = Math.max(1, Math.min(vendorQty, maxQ));
     // #1027: the pack slots a buy of n fills (said on the Buy button when more than one).
@@ -36881,7 +36890,8 @@ function renderVendorList() {
       <div class="vendor-detail-icon"><img src="${itemIconUrl(vendorSelected)}" alt=""/></div>
       <div class="vendor-detail-body">
         <h3>${label}</h3>${isBuy ? `
-        ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}
+        ${itemInfoButtonHtml(vendorSelected, 'vendor-detail-info')}` : ''}${stock ? `
+        <p class="vendor-stock">${rareStockLine(stock)}</p>` : ''}
         <p>${
           isBuy
             ? `Costs ${priceText(unit)} each. You have ${priceText(pc.currants)}.`
@@ -36989,14 +36999,51 @@ function renderVendorList() {
     } else if (opening) openCountField(detail.querySelector('[data-vq-val]'), detail.querySelector('[data-v-go]'));
     else if (vendorPop) detail.querySelector('[data-v-go]')?.focus({ preventScroll: true });
     if (vendorPop) placeVendorPop(list, detail);
-    detail.querySelector('[data-v-go]')?.addEventListener('click', () => {
+    detail.querySelector('[data-v-go]')?.addEventListener('click', async () => {
+      if (vendorStockAsking) return;
       // G152 (inc_stores.js:168-196): buy only what fits; none fitting is refused, the rest isn't charged.
       const fit = isBuy ? features.query('packRoom', vendorSelected, vendorQty, engine) : null;
-      const r = isBuy && fit === 0
-        ? { ok: false, reason: 'pack_full', msgs: [PACK_COPY.buyNone] }
-        : isBuy
-          ? vendorBuy(pc, inv, activeVendor.offers, vendorSelected, fit != null && fit < vendorQty ? fit : vendorQty)
-          : sellToVendor(vendorSelected, vendorQty);
+      const want = fit != null && fit < vendorQty ? fit : vendorQty;
+      let r = null;
+      // A counted row (js/rare-stock.js: 99 Imitation Grichmas Yetis, online the world's count): the
+      // count says yes first and only what it gave is bought (inc_stores.js getStoreItems 520-541).
+      // One you can't afford or fit is refused below as any buy is, without asking.
+      if (isBuy && fit !== 0 && isRareStock(vendorSelected) && unit * want <= (pc.currants || 0)) {
+        const cls = vendorSelected;
+        const offers = activeVendor.offers;
+        vendorStockAsking = true;
+        let took;
+        try {
+          took = await features.query('vendorStockTake', cls, want, engine);
+        } finally {
+          vendorStockAsking = false;
+        }
+        if (!took?.ok) r = { ok: false, reason: 'stock', msgs: [took?.text || RARE_STOCK_TEXT.gone] };
+        else {
+          r = vendorBuy(pc, inv, offers, cls, took.n);
+          if (!r.ok) features.query('vendorStockGiveBack', cls, took.n, engine);
+        }
+        if (!isVendorOpen() || vendorSelected !== cls) {
+          // The store closed (or another item was picked) while the count was asked: say it, no more.
+          toast(r.msgs[0]);
+          pushActivity(r.msgs[0]);
+          if (r.ok) {
+            playSound('PURCHASE_ITEM', { volume: 0.55 });
+            emitGameEvent(`vendor_bought:${cls}`, r.qty);
+            announceAchievementUpdates(purchaseAchievementUpdates(achieveState, r.cost, pc));
+            updateHud();
+          }
+          if (isVendorOpen()) renderVendorList();
+          return;
+        }
+      }
+      if (!r) {
+        r = isBuy && fit === 0
+          ? { ok: false, reason: 'pack_full', msgs: [PACK_COPY.buyNone] }
+          : isBuy
+            ? vendorBuy(pc, inv, activeVendor.offers, vendorSelected, want)
+            : sellToVendor(vendorSelected, vendorQty);
+      }
       if (isBuy && r.ok && fit != null && fit < vendorQty) r.msgs[0] += PACK_COPY.buyPartial(vendorQty - fit);
       // G862 (#420): on a phone the toast waits behind the side sheet (js/notify-view.js noRoomBeside) until
       // the shop closes, so a refusal is said in the count pop too, until the count or the item changes.
@@ -37138,6 +37185,7 @@ function openVendorTileMenu(tile, { at = null, keys = false } = {}) {
     most = vendorBuyMax(unit, pc.currants, features.query('packRoom', cls, VENDOR_MAX_BUY, engine));
     // vendor.js vendorBuy's own refusal.
     if (unit > (pc.currants || 0)) reason = "Sorry, you can't afford that."; // inc_stores.js 161, as vendorBuy says it
+    if (features.query('vendorStock', cls, engine)?.left === 0) reason = RARE_STOCK_TEXT.allOut; // StoreBuyUI.as 595
   } else {
     vendorSellBag = '';
     const quote = createVendorSellQuote(inv, activeVendor.offers, cls, 1, pc.imaginationUpgrades, vendorSellOpts());
@@ -37204,10 +37252,13 @@ function drawVendorTiles(list) {
       tile.setAttribute('role', 'listitem');
       tile.title = row.label;
       tile.dataset.vendorItem = row.classTsid;
-      markVendorTile(tile, `${row.label}, ${row.price} currants`);
+      // A counted row none are left of (StoreDialog.as 374-377: "all out!" for its price).
+      const allOut = features.query('vendorStock', row.classTsid, engine)?.left === 0;
+      markVendorTile(tile, `${row.label}, ${allOut ? RARE_STOCK_TEXT.shelf : `${row.price} currants`}`);
+      if (allOut) tile.classList.add('is-all-out');
       tile.innerHTML = `
         <img src="${itemIconUrl(row.classTsid)}" alt="" />
-        <span class="tile-price">${priceText(row.price)}</span>
+        <span class="tile-price">${allOut ? RARE_STOCK_TEXT.shelf : priceText(row.price)}</span>
         <span class="tile-label">${row.label}</span>`;
       tile.addEventListener('click', () => {
         vendorSelected = row.classTsid;
@@ -41511,7 +41562,7 @@ async function main() {
   }
   // Garden talkback QA (js/garden-talk-qa.js): ?gardentalkdemo=herb|crop.
   if (new URLSearchParams(location.search).has('gardentalkdemo')) {
-    import('./js/garden-talk-qa.js?v=1f555728').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
+    import('./js/garden-talk-qa.js?v=9a248330').then((m) => m.runGardenTalkDemo({ engine, executeVerb, params: new URLSearchParams(location.search) }));
   }
   // MEMQA (ticket 21, Safari's memory reload in Naraka): ?memqa=1 lets a probe walk streets through the
   // real street trip (tools/qa/street-memory.mjs). Solo pages only: online pages drop their params.

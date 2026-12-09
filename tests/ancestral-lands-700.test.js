@@ -19,11 +19,11 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { FEATURES } from '../public/js/features/index.js?v=d042f420';
+import { FEATURES } from '../public/js/features/index.js?v=b0e36092';
 import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d1fefe8f';
 import { SHARED_NODE_CLASSES, applyNodeState, createStreetCopy, freshenNode, stateFor, takeObjs } from '../public/js/street-objects.js?v=eddf508d';
 import { createResourceNode, resourceNodeFrame } from '../public/js/resource-nodes.js?v=04608277';
-import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=58f973b5';
+import { applyBuff, createBuffState, hasBuff, removeBuff } from '../public/js/buffs.js?v=cb281c85';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
 import { NOSTALGIA_BOOT_STREETS } from '../public/js/ancestral-nostalgia-data.js?v=0adb9184';
 import { ruleTables } from '../tools/build-realtime-objects.mjs';

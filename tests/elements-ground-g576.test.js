@@ -15,7 +15,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { PACK_COPY, roomFor } from '../public/js/pack-slots.js?v=be7cf866';
-import { getVerbsFor } from '../public/content.js?v=8d6c1f77';
+import { getVerbsFor } from '../public/content.js?v=c90d8f23';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
 import { itemVerbsMoreFeature, disperseGroundElements } from '../public/js/features/item-verbs-more-feature.js?v=beed611f';
 

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { applyBuff, createBuffState } from '../public/js/buffs.js?v=58f973b5';
+import { applyBuff, createBuffState } from '../public/js/buffs.js?v=cb281c85';
 import { getBuffCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');

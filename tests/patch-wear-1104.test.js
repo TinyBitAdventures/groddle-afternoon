@@ -45,11 +45,11 @@ after(() => {
 
 const { TREEHOUSE, TREEHOUSE_BLOCKS } = await import('../public/js/treehouse.js?v=52388174');
 const { maxWear } = await import('../public/js/home-cultivation.js?v=09012071');
-const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=2f5b11c0');
+const { homesFeature, patchItemForPlot, patchUseWear, PATCH_DIG_WEAR } = await import('../public/js/features/homes-feature.js?v=fd40bfaa');
 const { resetTreehouseForTests } = await import('../public/js/features/treehouse-feature.js?v=8bcee9c1');
 const { patchTreeYield } = await import('../public/js/patches.js?v=fe0ea944');
-const { itemBaseCost } = await import('../public/js/vendor.js?v=ad76225f');
-const { createGarden } = await import('../public/js/garden.js?v=27bb1284');
+const { itemBaseCost } = await import('../public/js/vendor.js?v=39e37cbc');
+const { createGarden } = await import('../public/js/garden.js?v=86743fbf');
 
 const Y = TREEHOUSE.yard;
 const AT = { street: TREEHOUSE_BLOCKS[0].tsid, x: -650, label: 'Doon Way Treehouses' };

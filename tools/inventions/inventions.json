@@ -10988,6 +10988,30 @@
    "rows": []
   },
   {
+   "id": "winter-wingding-pack-sale",
+   "title": "The Toy Vendor sells the full Winter Wingding Party Pack during Glitchmas, at 1,000 currants",
+   "kind": "content",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/seasons.js",
+     "symbol": "SEASONAL_STOCK.glitchmas.toys"
+    },
+    {
+     "file": "public/js/party-spaces.js",
+     "symbol": "PARTY_PACKS (storePrice)"
+    },
+    {
+     "file": "public/js/features/seasons-feature.js",
+     "symbol": "vendorProfile (after)"
+    }
+   ],
+   "why": "No Glitch store sold the full Winter Wingding Party Pack: catalog_stores.js has the Toy Vendor's seven other full packs (store 19, 1391-1443, at 1100) and no row for it, and the remake only gave its taster (the Glitchmas Cracker's row 88). Ours: the Toy Vendor stocks it as Glitchmas stock, as it stocks the Crackers and Cards (December 12 to January 3, js/seasons.js SEASONAL_STOCK), at its catalog base_cost 1,000 (items/party_pack_winter_wingding.js 16), on the shelf right after the other full packs. It opens the Winter Wingding space for an hour, as every full pack does (party_pack activate()), solo and online (party_spaces.go).",
+   "noCompare": "Tiny Speck's own pack and party space, sold; nothing new drawn.",
+   "ruling": "Austin 2026-12-09 (v0.101.0 brief): sell the full Winter Wingding Party Pack during Glitchmas only, at 1,000c.",
+   "rows": []
+  },
+  {
    "id": "project-phase-ency",
    "title": "A street project's window links its phase to that phase's Encyclopedia page",
    "kind": "UI",

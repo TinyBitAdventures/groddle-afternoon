@@ -64,7 +64,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
 import { listRecipesProducing } from '../making.js?v=23152d32';
 import { GIANTS } from '../shrines.js?v=bd85b9bf';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=0c4066d5';
+import { teleportationFeature } from './teleportation-feature.js?v=694c6bcb';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,

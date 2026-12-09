@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { elevatorStops } from '../public/js/home-tower.js?v=f32b6902';
-import * as visitor from '../public/js/features/neighbours-mp-feature.js?v=02bec672';
+import * as visitor from '../public/js/features/neighbours-mp-feature.js?v=d3b39d9f';
 
 const read = (rel) => readFileSync(join(import.meta.dirname, '..', rel), 'utf8');
 
