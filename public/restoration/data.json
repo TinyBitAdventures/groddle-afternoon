@@ -2814,9 +2814,19 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6095,
+  "commits": 6102,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Mining, digging, harvesting and petting ask the server again online"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Five more street ends beside the Social rail: planks, rock slabs and pale blocks"
+   },
    {
     "date": "2026-12-09",
     "kind": "fix",
@@ -2851,6 +2861,21 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "Members in a group's Hall Room see each other and can use the cabinet"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Mental Space's end loses the grey box beside the Social rail"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Eight more street ends lose bushes and rock faces cut straight beside the Social rail"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Meion Nsut and Larvik Skarn ends lose their cut rock pillars beside the Social rail"
    },
    {
     "date": "2026-12-09",
@@ -2911,34 +2936,9 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "Homes at night darken only inside, not the sky over the roof"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "The hall build's thought icons are redrawn: a glass orb and a little domed hall"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Seeyam Far's right end has no seam"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "Dirt Piles, Peat Bogs, barnacles and other nodes with a count can be inspected, as rocks can"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "Only 99 Imitation Grichmas Yetis, counted for the whole world"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "Cabinets hold every quest item, as Glitch's did"
    }
   ]
  },
- "tests": 2173,
+ "tests": 2174,
  "generatedAt": "2026-12-09"
 }
