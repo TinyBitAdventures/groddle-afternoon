@@ -14,7 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { COPY } from '../public/js/street-objects.js?v=eddf508d';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d1fefe8f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=9c860433';
 import { createResourceNode, harvestResourceNode, resourceNodeVerbs } from '../public/js/resource-nodes.js?v=04608277';
 
 const root = join(import.meta.dirname, '..');

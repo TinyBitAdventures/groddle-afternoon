@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { COPY, greyWaitingVerbs, waitingIds } from '../public/js/street-objects.js?v=eddf508d';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d1fefe8f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=9c860433';
 import { createTrantState } from '../public/js/trants.js?v=cf0fe1a3';
 
 const root = join(import.meta.dirname, '..');

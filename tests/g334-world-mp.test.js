@@ -36,7 +36,7 @@ import { createResourceNode, harvestResourceNode } from '../public/js/resource-n
 import { isPoisoned, TREE_ANTIDOTE, TREE_POISON, BOTANY_SKILL } from '../public/js/tree-poison.js?v=52a92e3e';
 import { treeDeathFeature } from '../public/js/features/tree-death-feature.js?v=91be5512';
 import { patchesFeature } from '../public/js/features/patches-feature.js?v=f8108b90';
-import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=d1fefe8f';
+import { streetObjectsFeature } from '../public/js/features/street-objects-feature.js?v=9c860433';
 import { helpMineFeature, relabelOpenDig } from '../public/js/features/help-mine-feature.js?v=8e141d35';
 import { animalMoodFeature } from '../public/js/features/animal-mood-feature.js?v=0a24c50e';
 

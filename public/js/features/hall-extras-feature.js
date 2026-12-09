@@ -895,8 +895,9 @@ export const hallExtrasFeature = {
     return [{ id: 'hx_pays', label: bank ? T.paysStocker : T.paysBank, enabled: online(engine), tooltip: `${T.pays}: ${bank ? T.paysBank : T.paysStocker}`, durationMs: 0 }];
   },
 
+  /** #1130: null for every other verb. A false here is a final answer (feature-host first()) and hid street-objects' ask. */
   runVerbOverride(target, verbId, engine) {
-    if (verbId !== 'hx_pays') return false;
+    if (verbId !== 'hx_pays') return null;
     payTo(engine, target);
     return true;
   },

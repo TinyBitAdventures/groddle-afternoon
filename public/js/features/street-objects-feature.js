@@ -1736,9 +1736,9 @@ export const streetObjectsFeature = {
     return Array.isArray(s?.miners) ? s.miners.map(Number) : [];
   },
 
-  /** Help mine: tell the server a swing at a shared rock starts or stops (objects.go obj_mine). */
+  /** Help mine: tell the server a swing at a shared rock starts or stops (objects.go obj_mine). Null for any other target (#1130). */
   sharedMineSwing(target, what) {
-    if (!client || !Number.isInteger(target?.rockIndex) || (what !== 'start' && what !== 'stop')) return false;
+    if (!client || !Number.isInteger(target?.rockIndex) || (what !== 'start' && what !== 'stop')) return null;
     return client.send('obj_mine', { id: rockId(target.rockIndex), do: what }) !== false;
   },
 
