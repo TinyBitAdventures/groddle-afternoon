@@ -132,13 +132,14 @@ describe('#854 an owned apartment door carries its owner\'s name (solo)', () => 
     quarterFeature.restore({ street: GT2, lot: 240 }, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
     const verbs = quarterFeature.verbsFor(target(engine, 240), engine);
-    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Give up this apartment', 'Hide my name on the door']);
+    // #1123: Give up (or Sell) is the last row, set apart.
+    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Hide my name on the door', 'Give up this apartment']);
     quarterFeature.runVerb(target(engine, 240), 'quarter_sign', engine);
     assert.equal(plates(engine).length, 0);
     assert.equal(engine.log.data.quarterPlates, '');
     assert.equal(engine.log.toasts.at(-1), 'Your name is off your door now.');
     assert.equal(target(engine, 240).subtitle, QUARTER_TEXT.owned('Ur'));
-    assert.equal(quarterFeature.verbsFor(target(engine, 240), engine).at(-1).label, 'Show my name on the door');
+    assert.equal(quarterFeature.verbsFor(target(engine, 240), engine).find((v) => v.id === 'quarter_sign').label, 'Show my name on the door');
     const saved = quarterFeature.save();
     assert.deepEqual(saved, { apartment: { street: GT2, lot: 240, showName: false } });
     // Read back, hidden still.
