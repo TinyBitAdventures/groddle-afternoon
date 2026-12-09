@@ -3602,6 +3602,19 @@ let feedPickerFromMenu = null;
 /** Keep keyboard interaction on the just-used entity through short overlap ambiguity. */
 let recentInteractionTarget = null;
 let recentInteractionUntil = 0;
+
+/**
+ * Ours (inventions stand-still-target): the target a verb just ran on is the one Enter (the phone's Act)
+ * opens for 6 s while you stand in reach, before the chooser of everything in reach (Glitch's Enter
+ * always asked when several were in reach: LocationInputHandler.as _beginInteractionAfterEnterKey).
+ * #1101: feature verbs remember theirs too (Dirt Piles, Peat, barnacles), as a rock's mine does.
+ */
+function rememberInteractionTarget(target) {
+  if (!target?.sprite || target.sprite.destroyed) return;
+  recentInteractionTarget = target;
+  recentInteractionUntil = Date.now() + 6000;
+  if (app?.canvas) app.canvas.dataset.recentInteractionTarget = target.classId || '';
+}
 /** @type {(ReturnType<typeof createTimedAction> & { target?: any, verbLabel?: string })|null} */
 let currentAction = null;
 /** True only while a completed timed action resolves synchronously. */
@@ -12446,6 +12459,8 @@ function runVerbFinish(target, verbId) {
   if (features.query('runVerbOverride', target, verbId, engine) === true) return;
   if (features.runVerb(target, verbId, engine)) {
     playFeatureVerbSound(target, verbId);
+    // #1101: a feature's target (a Dirt Pile, Peat, a barnacle) is the one Enter / Act opens next too.
+    rememberInteractionTarget(target);
     return;
   }
   if (target?.classId === 'pc_local') {
@@ -12873,11 +12888,7 @@ function runVerbFinish(target, verbId) {
     playSound('CLICK_FAILURE', { volume: 0.45 });
   }
 
-  if (!result.remove && target?.sprite && !target.sprite.destroyed) {
-    recentInteractionTarget = target;
-    recentInteractionUntil = Date.now() + 6000;
-    if (app?.canvas) app.canvas.dataset.recentInteractionTarget = target.classId || '';
-  }
+  if (!result.remove) rememberInteractionTarget(target);
 
   // show item gains
   if (result.effects?.items) {

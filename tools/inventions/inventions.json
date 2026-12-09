@@ -10517,6 +10517,24 @@
    "rows": []
   },
   {
+   "id": "stand-still-target",
+   "title": "Enter (the phone's Act) opens the thing a verb just ran on for 6 s while you stand in reach, before the chooser of everything in reach",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "rememberInteractionTarget"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "tryOpenNearestMenu"
+    }
+   ],
+   "why": "Glitch's Enter started the interaction with the one thing in reach or always opened the chooser when there were several (glitch-client LocationInputHandler.as _beginInteractionAfterEnterKey); it kept no memory of the last target. Ours keeps chains of verbs on one thing (pet then nibble; a rock's mine again) when big hit boxes overlap small ones. #1101 (2026-12-09): only core verbs remembered (rocks, trees, animals); feature verbs (Dirt Piles, Peat, barnacles) asked every time, so both now go through rememberInteractionTarget. Registered by lane fix1210b; no ruling yet.",
+   "rows": []
+  },
+  {
    "id": "group-hall-grand-opening",
    "title": "Group halls: a one-time grand opening (the lot's party and the members' card) for each member of a hall finished before the finish moment existed",
    "kind": "feature",
