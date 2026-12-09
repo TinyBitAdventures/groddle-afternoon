@@ -126,7 +126,7 @@ import {
   wayBackFrom,
 } from '../quest-instance.js?v=54b8cdeb';
 import { loadStreetGraph, worldRoads } from '../street-graph.js?v=01046a61';
-import { FAMILIAR_GATES, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=5ed103d4';
+import { FAMILIAR_GATES, HELD_ITEM_ROOMS, QUEST_ROOMS, REMINISCE_ITEMS, ROOM_ITEMS, isBuiltRoom, questGiver, roomForStreet, roomHub, roomModulePath } from '../quest-rooms/catalog.js?v=c1d5dc9c';
 import * as kit from '../quest-rooms/kit.js?v=dd234bca';
 import { locationEventsApi } from './location-events-feature.js?v=e11da100';
 import {
@@ -220,13 +220,13 @@ const ROOM_MODULES = {
   kids_room: () => import('../quest-rooms/kids-room.js?v=7c878248'),
   rube_yard: () => import('../quest-rooms/rube-yard.js?v=d512c394'),
   le_miserable: () => import('../quest-rooms/le-miserable.js?v=b9af2545'),
-  juju_camp: () => import('../quest-rooms/juju-camp.js?v=0bcd6014'),
+  juju_camp: () => import('../quest-rooms/juju-camp.js?v=419e59c2'),
   picto_pattern: () => import('../quest-rooms/picto-pattern.js?v=ec163d73'),
   radiant_glare: () => import('../quest-rooms/radiant-glare.js?v=e6a6e0f5'),
   an_autumn_day: () => import('../quest-rooms/an-autumn-day.js?v=0dc4340c'),
   being_watched: () => import('../quest-rooms/being-watched.js?v=d6d92543'),
   back_alley: () => import('../quest-rooms/back-alley.js?v=f83748bf'),
-  clubhouse: () => import('../quest-rooms/clubhouse.js?v=35e9e77f'),
+  clubhouse: () => import('../quest-rooms/clubhouse.js?v=d8520187'),
   light_perspective: () => import('../quest-rooms/light-perspective.js?v=ba2ba52d'),
   tile_puzzle: () => import('../quest-rooms/tile-puzzle.js?v=501cd9ba'),
   operation_grow: () => import('../quest-rooms/operation-grow.js?v=c4731ea1'),
@@ -1802,10 +1802,25 @@ function worldContext(engine) {
     worldCtx.progressQuest = (questId, name, amount) => progress(engine, questId, name, amount);
     worldCtx.questActive = (questId) => Boolean(activeQuest(engine, questId));
     worldCtx.questProgress = (questId, name) => Number(activeQuest(engine, questId)?.progress?.[name]) || 0;
+    worldCtx.questDone = (questId) => (engine.questState?.completed || []).includes(questId);
     worldCtx.questMemory = (questId) => (save.memory[questId] ||= {});
     worldCtx.save = () => engine.save();
   }
   return worldCtx;
+}
+
+/**
+ * #1106: the rooms whose world hooks answer for a pack class: those of a quest under way and, for a
+ * held item's class verbs (HELD_ITEM_ROOMS), its room with no quest of it under way.
+ */
+function packWorldRooms(engine, classTsid) {
+  const out = activeWorldRooms(engine);
+  const roomId = HELD_ITEM_ROOMS[classTsid];
+  if (!roomId) return out;
+  const def = loaded.get(roomId);
+  if (def === undefined) loadRoom(roomId);
+  else if (def?.world && !out.includes(def)) out.push(def);
+  return out;
 }
 
 function activeWorldRooms(engine) {
@@ -2123,6 +2138,8 @@ export const questInstancesFeature = {
 
   onStreetEnter(street, engine) {
     buildChrome(engine);
+    // #1106: a held item's room is ready before its pack card first asks for its verbs.
+    for (const [cls, roomId] of Object.entries(HELD_ITEM_ROOMS)) if ((Number(engine.inv?.[cls]) || 0) > 0 && !loaded.has(roomId)) loadRoom(roomId);
     if (run && heldNow() && !ctx?.data?._awaitStreet) {
       // G904: away at a party: the run waits, held (no Ticket 41 drop).
     } else if (run && ctx && !entering && !ctx.data._awaitStreet && ctx.data._sceneTsid && street?.tsid !== ctx.data._sceneTsid) {
@@ -2255,7 +2272,7 @@ export const questInstancesFeature = {
       for (const verb of def.itemVerbs(worldContext(engine), classTsid) || []) out.push(verb);
     }
     if (!run) {
-      for (const def of activeWorldRooms(engine)) {
+      for (const def of packWorldRooms(engine, classTsid)) {
         for (const verb of def.world.packVerbs?.(worldContext(engine), classTsid) || []) out.push(verb);
       }
     }
@@ -2270,7 +2287,7 @@ export const questInstancesFeature = {
     for (const def of itemRooms(engine, classTsid)) {
       if (def.runItemVerb?.(worldContext(engine), classTsid, verbId) === true) return true;
     }
-    for (const def of activeWorldRooms(engine)) {
+    for (const def of packWorldRooms(engine, classTsid)) {
       if (def.world.runPackVerb?.(worldContext(engine), classTsid, verbId) === true) return true;
     }
     return false;

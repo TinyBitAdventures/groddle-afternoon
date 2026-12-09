@@ -31,7 +31,7 @@ import {
   stepQuestInstance,
   stuckPromptDue,
 } from '../public/js/quest-instance.js?v=54b8cdeb';
-import { BUILT_ROOMS, QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
+import { BUILT_ROOMS, QUEST_ROOMS, roomModulePath } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(root, '../glitch-GameServerJS');

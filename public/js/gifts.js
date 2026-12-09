@@ -34,7 +34,7 @@
 import { cleanCopyTag } from './tools.js?v=8e4a8635';
 import { noteArrivedWords } from './copy-tags.js?v=93c2fa98';
 import { houseRadioRefusal } from './house-radio-rule.js?v=49e87784';
-import { keepsakeReason } from './keepsakes.js?v=22d0039b';
+import { keepsakeReason } from './keepsakes.js?v=6c4bf004';
 
 export const GIFT_BOX = 'bag_gift_box';
 export const GIFT_WRAPPED = 'bag_gift_box_wrapped';

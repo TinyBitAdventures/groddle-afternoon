@@ -955,7 +955,7 @@ export const room = {
         return [{ id: 'read', label: 'Read', primary: true, enabled: Boolean(clue), reason: 'It is blank :(', tooltip: 'What does it say?' }];
       }
       if (cls === 'juju_paperweight') {
-        const done = w.questMemory(HUNT_KEY).celebrated;
+        const done = celebratedCopy(w);
         return [{ id: 'celebrate', label: 'Celebrate', enabled: !done, reason: TEXT.celebrated, tooltip: TEXT.celebrateTip }];
       }
       return [];
@@ -1039,10 +1039,24 @@ async function doDig(w) {
   return true;
 }
 
+/**
+ * #1106: Glitch kept `celebrated` on each Paperweight (juju_paperweight.js 29-73, this.celebrated): the
+ * one you dig up goes back to Grandma, and Carry That Weight II's reward (help_juju_bandits_2.js 48) is a
+ * new one, never celebrated. The copy in the pack is the reward once Part II is done.
+ */
+export function paperweightCopy(w) {
+  return w.questDone?.(Q2) ? 'rewardCelebrated' : 'celebrated';
+}
+
+function celebratedCopy(w) {
+  return Boolean(w.questMemory(HUNT_KEY)[paperweightCopy(w)]);
+}
+
 function celebrate(w) {
   const h = w.questMemory(HUNT_KEY);
-  if (h.celebrated) return;
-  h.celebrated = true;
+  const key = paperweightCopy(w);
+  if (h[key]) return;
+  h[key] = true;
   const pc = w.engine.pc;
   // juju_paperweight.js 58: metabolics_lose_mood(2) (G300: nothing while dead).
   const lost = pc ? loseMood(pc, 2) : 0;

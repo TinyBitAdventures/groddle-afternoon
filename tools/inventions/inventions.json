@@ -11825,7 +11825,7 @@
   },
   {
    "id": "ours-keepsake-words",
-   "title": "The Ancestral Paperweight's Drop and Give refusals say it is Grandma's keepsake (and fits in a display box once Carry That Weight II is done) when no quest in the log needs it, instead of \"needed for a quest\"",
+   "title": "The Ancestral Paperweight's Drop and Give refusals say it is Grandma's keepsake (and fits in a cabinet or a display box once Carry That Weight II is done) when no quest in the log needs it, instead of \"needed for a quest\"",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -11842,7 +11842,7 @@
      "symbol": "giveReason"
     }
    ],
-   "why": "#1051: Carry That Weight II gives the Paperweight back as its reward (help_juju_bandits_2.js 48) with its quest-item tag, so a drag to the floor or Give said \"This item is needed for a quest\" with no quest left. Glitch hid Drop (juju_paperweight.js canDrop returns false: takeable_drop_conditions {state: null}, takeable.js 110-116), which the remake now does too for it and the Juju Trowel (keepsakes.js DROP_HIDDEN, as Glitch). Glitch's Give still said needed for a quest (takeable.js 235, isQuestItem before canGive); ours says \"The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.\" and adds \"It fits in a display box.\" once Part II is done (ours-sdb-display-only). While a quest of the chain is under way, put off or offered the words stay Glitch's. No Discard was added.",
+   "why": "#1051: Carry That Weight II gives the Paperweight back as its reward (help_juju_bandits_2.js 48) with its quest-item tag, so a drag to the floor or Give said \"This item is needed for a quest\" with no quest left. Glitch hid Drop (juju_paperweight.js canDrop returns false: takeable_drop_conditions {state: null}, takeable.js 110-116), which the remake now does too for it and the Juju Trowel (keepsakes.js DROP_HIDDEN, as Glitch). Glitch's Give still said needed for a quest (takeable.js 235, isQuestItem before canGive); ours says \"The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.\" and adds \"It fits in a cabinet or a display box.\" once Part II is done (ours-sdb-display-only; #1106: Glitch's cabinet took it, bag_furniture_cabinet.js canContain 437-444). While a quest of the chain is under way, put off or offered the words stay Glitch's. No Discard was added.",
    "rows": [],
    "ruling": "Austin 2026-12-06/07, approved in lane picks"
   },
