@@ -61,7 +61,7 @@ describe('#701/#702: only real sprite art takes the cyan rim', () => {
     assert.match(game, /const rimParts = \(target\) => rimArtParts\(target\?\.sprite, PIXI\);/);
     assert.match(game, /function addTargetRims\(target\) \{\s*return rimParts\(target\)\.map\(addSpriteRim\);/);
     assert.match(game, /target\._hoverGlow = takeReachGlow\(target\) \|\| addTargetRims\(target\);/);
-    assert.match(game, /\.filter\(\(t\) => rimParts\(t\)\.length > 0\);/);
+    assert.match(game, /\.filter\(\(t\) => rimParts\(t\)\.length > 0( && !glowHeld\(t\))?\);/);
     assert.doesNotMatch(game, /addSpriteRim\(t(arget)?\.sprite\)/, 'no rim straight on a target\'s sprite');
     assert.match(game, /signpostGlowParts\(v\)\.filter\(rimArt\)/);
     assert.match(game, /if \(!src \|\| src\.destroyed \|\| !rimArt\(src\)\) \{\s*outline\.visible = false;/);

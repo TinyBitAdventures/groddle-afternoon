@@ -104,7 +104,7 @@ describe('#1121 Camera Mode in a quest room', () => {
 
   it('the Camera\'s "Go there!" still refuses in a quest room, and a snap there is never a travel target', () => {
     const snaps = read('js/features/snaps-feature.js');
-    assert.match(snaps, /function travelGateOk\(engine, target\) \{\s*const gate = engine\.transientInstance\?\.\(\) \? \{ ok: false/);
+    assert.match(snaps, /function snapTravelGateOk\(engine, target\) \{\s*const gate = engine\.transientInstance\?\.\(\) \? \{ ok: false/);
     assert.equal(snapStreet({ realtime: 'GIFM4BD43383DKV', street: 'GIFM4BD43383DKV', transient: true }), '');
   });
 });

@@ -178,7 +178,8 @@ describe('MAPZOOM: the wiring', () => {
   });
 
   it('a searched street and Show destination zoom in to it', () => {
-    assert.match(game, /g\.classList\.add\('is-found'\);\n[^\n]*\n  focusMapOn\(canvas, tsid\);/);
+    // #1109 (treeq): at is the found street, or the parent street of a block the map does not draw.
+    assert.match(game, /g\.classList\.add\('is-found'\);\n[^\n]*\n  focusMapOn\(canvas, at\);/);
     assert.match(game, /if \(find\) showFoundStreet\(canvas, find, view\);\n  else if \(focus\) focusMapOn\(canvas, focus\);/);
     assert.match(game, /openMap: \(hubId, opts\) => openMap\(hubId, opts\),/);
     assert.match(read('public/js/features/map-routes-feature.js'), /button\('Show destination', \(\) => engine\.openMap\?\.\(hubOf\(r\.destination\), \{ focus: r\.destination \}\)\);/);

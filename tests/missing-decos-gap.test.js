@@ -213,7 +213,7 @@ describe('forking a street leaves the known-missing decos out (builder/zone.js)'
       assert.equal(left.length, placed.length - gap.length, tsid);
       assert.ok(!left.some((d) => knownMissing.includes(d.sprite)), tsid);
     }
-    assert.equal(streets, 23);
+    assert.equal(streets, 24); // + Tii Street Treehouses' block (treeq 2026-12-09), laid from Tii Street's own layers
   });
 
   it('a newly placed sprite with no art is still a fatal AST-001, gap-list names included', () => {
