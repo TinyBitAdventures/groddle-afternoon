@@ -49,6 +49,7 @@ import { whereToMeet } from './where-to-meet.mjs';
 import { NEW_STATUS, loadNewItems } from './new-items.mjs';
 import { counterNamesThing } from './quest-counters.mjs';
 import { cubimalWayLines, loadCubimalWays } from './cubimal-ways.mjs';
+import { ALL_PATH, allPage, recipeRows, recipeSearch } from './recipes-all.mjs';
 import { CUBIMAL_LIKENESS, CUBIMAL_QUEST } from '../../public/js/features/quest-verbs-feature.js?v=b881e5cb';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -133,7 +134,7 @@ const shell = ({ p, title, description, body, script, css, module }) => `<!docty
   <link rel="stylesheet" href="${p}${sharedLink('restoration/restoration.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('changelog/changelog.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('site/site-nav.css', root)}" />
-${script ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
+${script || module === 'encyclopedia/planner.js' ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
   <link rel="stylesheet" href="${p}${sharedLink('encyclopedia/items/catalog.css', root)}" />
 ${css ? `  <link rel="stylesheet" href="${p}${css}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
@@ -284,6 +285,15 @@ export async function buildEncyclopedia(data = null) {
     else put(`${OUT}/${sec.key}/index.html`, sectionIndex(sec, list, info, d.nameOf));
   }
 
+  // Players in Global (12-08): every recipe A to Z by what it makes (recipes-all.mjs).
+  const recipeList = await recipeRows(d);
+  {
+    const p = '../../../';
+    const P = makeParts(p, info, d.nameOf);
+    const css = `encyclopedia/planner.css?v=${moduleKeyOf('encyclopedia/planner.css', root)}`;
+    put(`${ALL_PATH.replace(/^encyclopedia/, OUT)}index.html`, shell({ p, title: 'Every recipe, A to Z · Groddle Encyclopedia', description: `All ${recipeList.length} recipes in the Groddle Afternoon remake by what they make, with the tool, skill, energy and time of each.`, body: allPage(recipeList, d, P, p), css, module: 'encyclopedia/planner.js' }));
+  }
+
   // G917 (#445): the Subway System map (subway.mjs), drawn here as the game draws it.
   const subway = await subwayPage({ d, P: makeParts('../../', info, d.nameOf), p: '../../', info });
   put(`${OUT}/subway/index.html`, shell({ p: '../../', title: subway.title, description: subway.description, body: subway.body, css: 'encyclopedia/streets.css' }));
@@ -316,6 +326,8 @@ export async function buildEncyclopedia(data = null) {
     // #842: a street's page names its street (t), so the game's Map opens it by tsid (js/encyclopedia-links.js).
     // Chat 12-04: a project phase carries its names on the project board (b, feats.mjs), so the board's words find it.
     ...[...entries.values()].map((e) => ({ s: e.section, id: e.id, n: e.name, g: e.group || '', st: e.status, ic: e.icon?.src || '', h: pathOf(e.key), ...(e.section === 'streets' && e.street?.tsid ? { t: e.street.tsid } : {}), ...(e.board?.length ? { b: e.board.join('\n') } : {}) })),
+    // Every recipe by what it makes ("lemburger recipe"), opening the result's page at the recipe (recipes-all.mjs).
+    ...recipeSearch(recipeList, d),
     { s: 'lists', id: 'all', n: 'Streets with…', g: 'lists of streets features where to find', st: 'source', ic: '', h: LISTS_PATH, c: lists.length },
     ...lists.map(listEntry),
   ];
@@ -330,6 +342,7 @@ export async function buildEncyclopedia(data = null) {
   for (const [section, facts] of factsOf) put(`${OUT}/${factsPath(section)}`, factsFile(section === 'how' ? facts : dropBoilerplate(facts)));
   const sectionKeys = [{ key: 'how', label: HOW_TITLE }, { key: 'items', label: 'Items' }, ...SECTIONS.map(({ key, label }) => ({ key, label }))];
   sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'streets') + 1, 0, { key: 'lists', label: 'Lists of streets' });
+  sectionKeys.splice(sectionKeys.findIndex((s) => s.key === 'recipes') + 1, 0, { key: 'recipe', label: 'Recipes' });
   const factFiles = Object.fromEntries(['items', ...factsOf.keys()].map((k) => [k, factsPath(k)]));
   // A folded variant's class opens the page it shares (data.mjs foldsOf, #505; js/encyclopedia-links.js).
   const folded = Object.fromEntries([
@@ -1008,7 +1021,7 @@ function sectionIndex(sec, list, info, nameOf) {
       <h1>${esc(sec.label)}</h1>
       <p class="lead">${esc(sec.blurb)}</p>
       <p class="cat-score"><strong>${fmt(inCount)}</strong> of ${fmt(list.length)}${sec.noun ? ` ${esc(sec.noun)}` : ''} are in the remake.${sec.scoreMore ? ` ${sec.scoreMore(list)}` : ''}</p>
-${byStatus ? `      ${byStatus.chips}\n` : ''}    </div>
+${byStatus ? `      ${byStatus.chips}\n` : ''}${sec.key === 'recipes' ? '      <p class="cat-score ency-more">Looking for one thing? <a href="all/">Every recipe, A to Z by what it makes</a></p>\n' : ''}    </div>
   </header>
 
   <main class="band cat-main">
@@ -1087,7 +1100,7 @@ function homePage(bySection, items, info, nameOf, stations = 0) {
 
 /* -- Write / check ------------------------------------------ */
 
-const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'planner.css']);
+const STATIC = new Set(['encyclopedia.js', 'search-core.js', 'street-live.js', 'sections.css', 'streets.css', 'planner.js', 'planner.css']);
 /** The Items section's folder: tools/catalog/build.mjs writes and checks it, so it is never a stray here. */
 const CATALOG = `${OUT}/items`;
 

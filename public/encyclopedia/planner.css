@@ -1,5 +1,5 @@
 /*
- * The Sold by streets (players in Global, 12-08). Loaded only by the pages that have them, after
+ * The Sold by streets and the A to Z recipe list (players in Global, 12-08). Loaded only by the pages that have them, after
  * encyclopedia/items/catalog.css, whose theme tokens it uses (light and dark).
  */
 
@@ -10,3 +10,29 @@
 .ency-vendor-where { margin: 0; flex: 1 1 18em; max-width: 40em; font-size: 15px; color: var(--muted); }
 .ency-vendor-where a, .ency-near a { color: var(--moss); font-weight: 700; }
 .ency-near { margin: 0 0 14px; }
+
+/* The A to Z recipe list. */
+.rz-filters { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: end; margin: 0 0 14px; }
+.rz-filters label { display: grid; gap: 4px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.rz-filters input, .rz-filters select { font: inherit; font-size: 16px; color: var(--fg); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 7px 10px; min-height: 40px; box-sizing: border-box; max-width: 100%; }
+.rz-filters .rz-text { flex: 1 1 14em; }
+.rz-filters .rz-text input { width: 100%; }
+.rz-count { margin: 0 0 10px; color: var(--muted); }
+.rz-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; max-width: 64em; }
+.rz-row { display: grid; grid-template-columns: 48px 1fr; gap: 4px 12px; padding: 10px 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); }
+.rz-row:target { background: color-mix(in srgb, var(--accent) 18%, var(--surface)); }
+.rz-row[hidden] { display: none; }
+.rz-pic { grid-row: span 3; display: grid; place-items: center; width: 48px; height: 48px; }
+.rz-pic img { max-width: 44px; max-height: 44px; width: auto; height: auto; }
+.rz-name { margin: 0; font-weight: 800; font-size: 17px; }
+.rz-name a { color: var(--fg); }
+.pl-from { font-weight: 500; color: var(--muted); font-size: 15px; }
+.rz-ins { margin: 0; color: var(--muted); }
+.rz-ins a { color: var(--moss); font-weight: 700; }
+.rz-meta { margin: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.rz-meta a { color: inherit; }
+
+@media (max-width: 520px) {
+  .rz-row { grid-template-columns: 40px 1fr; padding: 8px 10px; }
+  .rz-pic { width: 40px; height: 40px; }
+}

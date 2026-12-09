@@ -168,15 +168,17 @@ describe('#668 the "Streets with…" lists', () => {
 
 describe('#668 index size', () => {
   // 980 KB since 2026-12-07: the 82 items not in Groddle that gained pages (tools/catalog/why-not.mjs) add about 12 KB.
+  // 1,040 KB since 2026-12-09: every recipe by what it makes (tools/encyclopedia/recipes-all.mjs, players in Global) adds about 72 KB,
+  // about 10 KB gzipped (the gzip budget went from 460 KB to 470 KB with it).
   // The gzip budget went from 450 KB to 460 KB on 2026-12-09 with the item pages' Sold by and Made headings.
   it('keeps search.json under 980 KB and the facts, loaded per section after it, under 2x the 870 KB index', () => {
     const names = Buffer.byteLength(read('search.json'));
     const facts = Object.values(data.facts).map((p) => Buffer.byteLength(read(p)));
     const total = facts.reduce((a, b) => a + b, 0);
-    assert.ok(names < 980_000, `search.json ${names} bytes`);
+    assert.ok(names < 1_040_000, `search.json ${names} bytes`);
     assert.ok(Math.max(...facts) < 450_000, `largest facts file ${Math.max(...facts)} bytes`);
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
     const zipped = gzipSync(Buffer.concat([read('search.json'), ...Object.values(data.facts).map(read)].map((s) => Buffer.from(s)))).length;
-    assert.ok(zipped < 460_000, `gzip ${zipped} bytes`);
+    assert.ok(zipped < 470_000, `gzip ${zipped} bytes`);
   });
 });

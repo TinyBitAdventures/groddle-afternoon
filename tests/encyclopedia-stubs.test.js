@@ -87,6 +87,8 @@ describe('blank stubs', () => {
   });
 
   it('keeps every count in step with the pages', { skip: skipWithoutInventory }, () => {
+    // Tools and recipes keeps the A to Z list and the planner beside its tools (tests/encyclopedia-planner.test.js).
+    const RECIPE_PAGES = new Set(['all', 'planner']);
     const home = read('encyclopedia/index.html');
     // A card may name what it counts ("30 tools · 327 recipes"): the first number is the section's pages.
     const card = (label) => Number(new RegExp(`ency-card-name">${label} <span class="count">([\\d,]+)[^<]*</span>`).exec(home)?.[1].replace(/,/g, ''));
@@ -94,7 +96,7 @@ describe('blank stubs', () => {
     for (const sec of BUILT_SECTIONS) {
       // Music and sounds keeps its Still missing list beside the entries (tests/encyclopedia-sounds.test.js counts it).
       // A person's folded copy (#505) keeps a folder that only forwards to the page it shares.
-      const pages = readdirSync(join(pub, 'encyclopedia', sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && x.name === 'with') && !search.folded?.[`${sec}:${x.name}`]).length;
+      const pages = readdirSync(join(pub, 'encyclopedia', sec), { withFileTypes: true }).filter((x) => x.isDirectory() && !(sec === 'sounds' && x.name === 'still-missing') && !(sec === 'streets' && x.name === 'with') && !(sec === 'recipes' && RECIPE_PAGES.has(x.name)) && !search.folded?.[`${sec}:${x.name}`]).length;
       const rows = search.entries.filter((x) => x.s === sec);
       assert.equal(card(SECTION_LABEL[sec]), pages, `${sec}: home card`);
       assert.equal(rows.length, pages, `${sec}: search rows`);
@@ -105,7 +107,7 @@ describe('blank stubs', () => {
       assert.match(index, new RegExp(`<strong>${inCount.toLocaleString('en-US')}</strong> of ${pages.toLocaleString('en-US')}(?: [a-z]+)? are in the remake`), sec);
     }
     // Tools and recipes counts tools, and names the recipes they make beside them, on the card and the index.
-    const recipeCount = readdirSync(join(pub, 'encyclopedia/recipes'), { withFileTypes: true }).filter((x) => x.isDirectory())
+    const recipeCount = readdirSync(join(pub, 'encyclopedia/recipes'), { withFileTypes: true }).filter((x) => x.isDirectory() && !RECIPE_PAGES.has(x.name))
       .reduce((n, x) => n + (read(`encyclopedia/recipes/${x.name}/index.html`).match(/id="r(?!ecipes-h"|emake-h")[^"]+"/g) || []).length, 0);
     assert.ok(recipeCount > 300, `recipes counted from the tool pages: ${recipeCount}`);
     assert.match(home, new RegExp(`ency-card-name">Tools and recipes <span class="count">[\\d,]+ tools · ${recipeCount.toLocaleString('en-US')} recipes</span>`));

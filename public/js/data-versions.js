@@ -2935,7 +2935,7 @@
       "encyclopedia/facts/streets.json": "f1160d11",
       "encyclopedia/items/data.json": "6406a6fd",
       "encyclopedia/items/facts.json": "6420620c",
-      "encyclopedia/search.json": "6a9d8e01",
+      "encyclopedia/search.json": "4101d13b",
       "group-halls/data.json": "df7bac56",
       "group-halls/img/art/group_hall_clubhouse_placeholder_bea1.webp": "f610c70d",
       "group-halls/img/art/group_hall_mansion_placeholder_bea1.webp": "0ca08fc6",
