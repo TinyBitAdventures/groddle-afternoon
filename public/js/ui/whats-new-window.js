@@ -95,6 +95,7 @@ export const WHATS_NEW_WINDOW_STYLE = `
 .wn-list li { display: grid; grid-template-columns: 22px 1fr; gap: var(--sp-4); align-items: start; font-size: var(--fs-l); font-weight: var(--fw-regular); line-height: var(--lh-snug); color: var(--text-heading); }
 .wn-list li > i { width: 22px; height: 22px; border-radius: var(--radius-round); display: grid; place-items: center; font-style: normal; font-size: var(--fs-xs); font-weight: var(--fw-heavy);
   background: var(--surface-moss); color: var(--text-moss); }
+.wn-list li > span > a { color: var(--accent); font-weight: var(--fw-heavy); white-space: nowrap; }
 .wn-note { margin: 0; color: var(--text-muted); font-size: var(--fs-base); }
 .wn-window :is(.wn-note, .wn-list, .wn-versions, .wn-sub)[hidden] { display: none; }
 .wn-versions { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--sp-2); }
@@ -249,12 +250,14 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
     parts.sub.hidden = !parts.sub.textContent;
     parts.list.replaceChildren(...release.lines.map((text) => {
       const li = el(doc, 'li');
-      li.append(el(doc, 'i', { 'aria-hidden': 'true' }, '✓'), el(doc, 'span', {}, text));
-      // hallux #8: a line about a feature with an Encyclopedia guide links it (WHATS_NEW_GUIDES).
+      const span = el(doc, 'span', {}, text);
+      li.append(el(doc, 'i', { 'aria-hidden': 'true' }, '✓'), span);
+      // hallux #8: a line about a feature with an Encyclopedia guide links it (WHATS_NEW_GUIDES). The link
+      // goes inside the line's text: as a third child of the two-column row it wrapped into the tick's column.
       const guide = WHATS_NEW_GUIDES.find((g) => g.match.test(text));
       if (guide) {
         const a = el(doc, 'a', { href: guide.href, target: '_blank', rel: 'noopener', 'data-whats-new-guide': '' }, guide.text);
-        li.append(' ', a);
+        span.append(' ', a);
       }
       return li;
     }));

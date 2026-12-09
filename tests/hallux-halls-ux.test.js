@@ -176,7 +176,7 @@ describe('the claim window names phase 2\'s own asks', async () => {
 });
 
 describe('players can find the halls (#8)', async () => {
-  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=8cd78146');
+  const { WHATS_NEW_GUIDES } = await import('../public/js/ui/whats-new-window.js?v=44f0a65b');
   const { readFileSync } = await import('node:fs');
   const pub = (rel) => readFileSync(new URL(`../public/${rel}`, import.meta.url), 'utf8');
   it('the Group Halls guide is built, and the hall street\'s page no longer says no road leads there', () => {
@@ -192,6 +192,9 @@ describe('players can find the halls (#8)', async () => {
     assert.match(line, /with a group, claim one of ten hall lots/);
     assert.ok(WHATS_NEW_GUIDES.some((g) => g.match.test(line) && g.href === '/encyclopedia/how/build-a-group-hall/'));
     assert.match(src('js/features/groups-feature.js'), /GROUP_TEXT\.emptyMineLine, hallGuideLink\(\)/);
+    // The link sits in the line's text, not as a third child of the tick-and-text grid row (it wrapped into the tick's column).
+    assert.match(src('js/ui/whats-new-window.js'), /span\.append\(' ', a\);/);
+    assert.doesNotMatch(src('js/ui/whats-new-window.js'), /li\.append\(' ', a\)/);
   });
 });
 
