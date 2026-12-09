@@ -12072,8 +12072,35 @@
      "symbol": "onTick: nothing in a treehouse (a plain fall)"
     }
    ],
-   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; the room, the landing, the steps and the yard one place (GF_POL was one location): off the landing's end a plain fall to the floor, the camera following (Austin 2026-12-07: \"a plain jump\"); the front door stays the only way to the street. Cultivate (Austin 2026-12-07: \"owners place and remove their own garden, Patches and other yard things with Cultivate, so each treehouse yard is their own\"): the house back yard's model (inYard, activeCult, its choices but the Tower, prices counted in this yard, Remove, wear, restores, Wine of the Dead); a new yard starts with the render's 12-plot bare garden and three Patches as its first placements; no Expand (the render's clearing); the steps' foot kept clear; restores yours alone (no server project, as the balcony's). Visitors see it; the owner and the house's key-holders tend its gardens online (site HomeTending yard \"tree\"); saved in the treehouse slice (treehouse.yard), its crops given back with the treehouse as the balcony's. The street map shows the yard (mapLeft).",
+   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; the room, the landing, the steps and the yard one place (GF_POL was one location): off the landing's end a plain fall to the floor, the camera following (Austin 2026-12-07: \"a plain jump\"); the front door stays the only way to the street (since #1060 the Back Gate too, inventions treehouse-back-gate). Cultivate (Austin 2026-12-07: \"owners place and remove their own garden, Patches and other yard things with Cultivate, so each treehouse yard is their own\"): the house back yard's model (inYard, activeCult, its choices but the Tower, prices counted in this yard, Remove, wear, restores, Wine of the Dead); a new yard starts with the render's 12-plot bare garden and three Patches as its first placements; no Expand (the render's clearing); the steps' foot kept clear; restores yours alone (no server project, as the balcony's). Visitors see it; the owner and the house's key-holders tend its gardens online (site HomeTending yard \"tree\"); saved in the treehouse slice (treehouse.yard), its crops given back with the treehouse as the balcony's. The street map shows the yard (mapLeft).",
    "noCompare": "No original to show in play: GF_POL's layout file is lost; the 2011 render is the reference and is not ours to ship.",
+   "rows": []
+  },
+  {
+   "id": "treehouse-back-gate",
+   "title": "A Back Gate at the treehouse yard's far end: a signpost whose one arm reads Back Gate, by a stake-and-rail fence, that leaves as the front door does (onto your lot's porch; a visitor's, the porch they came from)",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/treehouse.js",
+     "symbol": "TREEHOUSE.yard.gate, treehouseBackGate, TREEHOUSE_TEXT.gateLabel"
+    },
+    {
+     "file": "public/js/features/homes-feature.js",
+     "symbol": "TREEHOUSE_GATE_CLASS, treehouseGateSprite, treehouseScene spawnTargets (gate), verbsFor/runVerb treehouse_leave, visitorHomeScene treehouse (gate)"
+    },
+    {
+     "file": "public/js/features/neighbours-mp-feature.js",
+     "symbol": "CLASS_TREE_GATE, registerTargets treehouse, verbsFor go_back"
+    },
+    {
+     "file": "public/js/home-cultivation.js",
+     "symbol": "TREE_YARD_BED.gateX/gateHalf, treeYardCheck, TREE_YARD_TEXT.gate"
+    }
+   ],
+   "why": "#1060 (idea I395, approved by Austin 2026-12-09): from the treehouse yard's far end the only way out was about 3,340 px and 13 s of walking: back along the yard, up the steps, across the deck to the front door. Glitch's treehouse yard (GF_POL, LLI1811ADFH1232) had no gate: its layout file is lost and Tiny Speck's 2011 render shows forest to the left edge; POLs and homes left by their door or the iMG menu's Back to world (inc_pols.js pols_find_exit 968-990, locations/home.js 146-163, ImgMenuHome.as). Ours: a signpost 160 px in from the yard's left edge on its floor (Tiny Speck's street signpost art, assets/ui/signpost, as the home street's Back to Ur post: one arm, pointing left, reading Back Gate) with Tiny Speck's stake-and-rail fence fence_wood1 (placed on The Next Step, GIF101PQNFD27KG) behind it, no new art. Enter on it, its arm or its number key is Leave, the front door's verb: the home's way back to the porch of your lot (homeTravel return); a visitor's is go_back, the porch they came from. Placed off the yard's floor as the room walks it (treehouseBackGate: treehouseFloorLines' yard floor, its left end and height), so a yard at another height (the Ground treehouses' of lane treeq) has it on its own floor with no change. Cultivate keeps 50 px either side of its post clear (Keep the Back Gate clear.), as the steps' foot.",
+   "noCompare": "No original to show: Glitch's treehouse yard had no gate (its layout file is lost; the 2011 render shows forest to the left edge).",
    "rows": []
   },
   {

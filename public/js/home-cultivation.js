@@ -91,7 +91,7 @@ import {
 } from './home-street-fixtures.js?v=db14c1f3';
 import { RADIO_HALF, RADIO_OUT_KEY, RADIO_STATE_KEY, normalizeRadioState } from './vine-radio.js?v=73986513';
 import { gardenHalfWidth } from './garden-view.js?v=2fbeb9cc';
-import { TREEHOUSE } from './treehouse.js?v=a8a4fe95';
+import { TREEHOUSE, treehouseBackGate } from './treehouse.js?v=40094b0b';
 
 export const YARD_SEGMENT_W = 150;
 /** The house, porch and mailbox stand on a fixed lot between the yards. */
@@ -200,6 +200,9 @@ export const TREE_YARD_BED = Object.freeze({
   /** The steps' foot (TREEHOUSE.yard.steps.x) stays clear: half a width each side. */
   stepsX: TREEHOUSE.yard.steps.x,
   stepsHalf: 50,
+  /** #1060: the Back Gate's post (treehouseBackGate: its x is the same in every yard) stays clear too. */
+  gateX: treehouseBackGate().x,
+  gateHalf: treehouseBackGate().half,
 });
 
 export function isTreeYard(state) {
@@ -255,6 +258,7 @@ export function createTreeYardState(seed = {}) {
 export const TREE_YARD_TEXT = Object.freeze({
   expand: "Your treehouse's yard is the size of its clearing.",
   steps: 'Keep the foot of the steps clear.',
+  gate: 'Keep the Back Gate clear.',
   edge: 'Not enough yard there.',
   room: 'That is under your treehouse. Set it down in the yard.',
 });
@@ -673,6 +677,7 @@ function treeYardCheck(state, def, rx, excludeId) {
   if (x > layout.maxRx) return { ok: false, reason: 'edge', msg: TREE_YARD_TEXT.room };
   if (x - half < layout.minRx || x + half > layout.maxRx) return { ok: false, reason: 'edge', msg: TREE_YARD_TEXT.edge };
   if (Math.abs(x - TREE_YARD_BED.stepsX) < half + TREE_YARD_BED.stepsHalf) return { ok: false, reason: 'door', msg: TREE_YARD_TEXT.steps };
+  if (Math.abs(x - TREE_YARD_BED.gateX) < half + TREE_YARD_BED.gateHalf) return { ok: false, reason: 'door', msg: TREE_YARD_TEXT.gate };
   for (const other of state.items) {
     if (other.id === excludeId) continue;
     if (Math.abs(other.rx - x) < half + footprint(other.protoClass)) {

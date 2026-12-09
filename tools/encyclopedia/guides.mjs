@@ -40,9 +40,9 @@ import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=
 import { EMBLEM_SPEND_FAVOR, FAVOR_STUDY_SECONDS } from '../../public/js/shrines.js?v=5f45c5a1';
 import { esc } from './parts.mjs';
 import { sellBack } from '../../public/js/quarter.js?v=599b98cc';
-import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=a8a4fe95';
-import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=161a0f8e';
-import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=f5203055';
+import { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_PRICE } from '../../public/js/treehouse.js?v=40094b0b';
+import { LISTING_DAY_MS, treehouseListing } from '../../public/js/treehouse-listing.js?v=e8167269';
+import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazette.js?v=12d96fd1';
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=1b3b62e8';
 import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=336504d2';
 import { soloNeed } from '../../public/js/street-jobs.js?v=64a90119';

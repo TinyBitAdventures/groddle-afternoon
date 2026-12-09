@@ -26,10 +26,10 @@ const body = new FakeEl('body');
 globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t) => new FakeEl(t), createTextNode: (t) => ({ text: t }), head: new FakeEl('head'), body, getElementById: () => null, querySelector: () => null };
 
 const nmp = await import('../public/js/neighbours-mp.js?v=58d8c119');
-const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=948dfad3');
+const { neighboursMpFeature } = await import('../public/js/features/neighbours-mp-feature.js?v=2f18f176');
 const { TREEHOUSE_BOX_UID_BASE, APARTMENT_BOX_UID_BASE, boxPlaceOf, boxSiteUid } = await import('../public/js/home-storage.js?v=b05b3b5e');
-const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=19fc7794');
-const { TREEHOUSE } = await import('../public/js/treehouse.js?v=a8a4fe95');
+const { visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=c4ebd6ed');
+const { TREEHOUSE } = await import('../public/js/treehouse.js?v=40094b0b');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;
@@ -101,6 +101,7 @@ describe('visiting online (features/neighbours-mp-feature.js)', () => {
   const toasts = [];
   const storage = [];
   const entered = [];
+  const registered = [];
   let adaLetIn = false;
   // Di (12) gave me her house's key; Ada (7) did not.
   const keys = { given: [], received: [{ id: 12, name: 'Di', at: '' }], hasHouse: true, hasApartment: false };
@@ -153,7 +154,7 @@ describe('visiting online (features/neighbours-mp-feature.js)', () => {
     removePrompt() {},
     enterScene: (s) => { scenes.push(s); engine.streetTsid = s.tsid; },
     enter: async (tsid, opts) => { entered.push([tsid, opts]); engine.streetTsid = tsid; return true; },
-    register: (t) => t,
+    register: (t) => { registered.push(t); return t; },
     unregister() {},
     redrawDroppedStacks() {},
     param: () => null,
@@ -212,5 +213,27 @@ describe('visiting online (features/neighbours-mp-feature.js)', () => {
     // A refused knock elsewhere: nothing left waiting.
     client.msg({ t: 'home_out', owner: 7, at: 'treehouse', why: 'owner_left' });
     await settle();
+  });
+
+  it("#1060: the yard's Back Gate takes a visitor back onto the porch they came from, as the door does", async () => {
+    engine.streetTsid = BLOCK;
+    engine.player.x = 900;
+    entered.splice(0);
+    registered.splice(0);
+    assert.equal(neighboursMpFeature.visitTreehouse({ owner: { id: 12, name: 'Di' }, lot: 1145 }, engine), true);
+    await settle();
+    assert.equal(scenes.at(-1)?.tsid, 'MPH_12_TREE');
+    const gate = registered.find((t) => t.classId === 'mp_home_treehouse_gate');
+    assert.ok(gate, 'the Back Gate, a target of the visit');
+    assert.ok(Math.abs(gate.sprite.x - (TREEHOUSE.yard.left + TREEHOUSE.yard.gate.dx)) < 2, "at the yard's far end");
+    assert.equal(gate.label, 'Back Gate');
+    const door = registered.find((t) => t.classId === 'mp_home_treehouse_door');
+    assert.equal(gate.subtitle, door.subtitle, 'the same way back as the door');
+    const verbs = neighboursMpFeature.verbsFor(gate, engine);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label]), [['go_back', 'Leave']]);
+    neighboursMpFeature.runVerb(gate, 'go_back', engine);
+    await settle();
+    assert.equal(entered.at(-1)?.[0], BLOCK, 'back on the block');
+    assert.equal(entered.at(-1)?.[1]?.spawnX, 900, 'at the porch they came from');
   });
 });

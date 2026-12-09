@@ -31,6 +31,8 @@
  * - The garden yard (lane treeyard, inventions treehouse-yard): GF_POL's forest yard, laid out off the render
  *   (TREEHOUSE.yard), one place with the room: steps down a tree from the landing, a plain fall off its end;
  *   cultivated as the house's back yard, starting with the render's garden and three Patches.
+ * - The Back Gate (#1060, inventions treehouse-back-gate): a signpost at the yard's far end that leaves as the
+ *   front door does (TREEHOUSE.yard.gate).
  * - Its door stands on a lot of Doon Way Treehouses, a quarter street up in the pines entered from
  *   Doon Way (js/treehouse-quarter.js; the street the 2011 Realty listed most treehouses from); the
  *   other lots show their For Sale boards and nothing sells them yet: no price, no familiar, no
@@ -279,7 +281,8 @@ export const TREEHOUSE = Object.freeze({
    * the scene's foot. `steps`: a ladder (Glitch's trunk_ladder_1 planks, as Baqala's streets stack them on
    * a trunk) down the step tree at `x` from the landing to the floor. The room, the landing, the steps and
    * the yard are one place (GF_POL was one location): off the landing's ragged end you simply fall to the
-   * floor (Austin 2026-12-07: "a plain jump"). The front door stays the only way back to the street.
+   * floor (Austin 2026-12-07: "a plain jump"). The way back to the street: the front door, or the Back Gate
+   * at the yard's far end (`gate`, #1060).
    */
   yard: Object.freeze({
     floorY: 960,
@@ -297,6 +300,21 @@ export const TREEHOUSE = Object.freeze({
     /** The garden (12 bare plots, 4 x 3, no bed) and the three Patches, world x of their middles, on the floor. */
     garden: Object.freeze({ x: -800, cols: 4, rows: 3, style: 'none', gardenType: 'default' }),
     patches: Object.freeze([-1517, -1207, -474]),
+    /**
+     * #1060 (Austin 2026-12-09, idea I395; ours, inventions treehouse-back-gate): the Back Gate at the yard's far end,
+     * `dx` px in from its left edge (`left`), on its floor (`floorY`), so any yard with a left edge and a floor gets
+     * one there (treehouseBackGate). Glitch's GF_POL had no gate (its 2011 render shows forest to the left edge; you
+     * left by the door or the iMG menu's Back to world). Through it you leave as by the front door, onto the porch
+     * of your lot. Tiny Speck's pieces, no new art: a street signpost (assets/ui/signpost, SignpostView.as) whose one
+     * arm reads Back Gate and points out to the left, and behind it `fence`, the stake-and-rail fence of The Next
+     * Step (fence_wood1, GIF101PQNFD27KG), standing where the yard meets the forest. `half`: what Cultivate keeps
+     * clear each side of the post.
+     */
+    gate: Object.freeze({
+      dx: 160,
+      half: 50,
+      fence: Object.freeze({ s: 'fence_wood1', w: 262, h: 360, scale: 0.56, dx: -84 }),
+    }),
     /**
      * The pieces, back to front: `layer` 'far' (behind the floor's top, tinted with the far forest by the
      * clock), 'floor' (on the forest floor), 'front' (in front of the walk line, below the feet). Each { s, x,
@@ -483,6 +501,22 @@ export function treehouseSteps(floorY = 620) {
 }
 
 /**
+ * #1060: the Back Gate: the signpost's foot { x, y } at the yard's far (left) end, `half` (Cultivate's clearance each
+ * side), and its fence { s, w, h, scale, x, y } (the fence's foot). Off the yard's floor as the scene walks it
+ * (treehouseFloorLines' treehouse-yard-floor: its left end and height), so whichever yard the room has now (a Ground
+ * treehouse's, at another height) has its gate on its own floor; or off `yard` ({ left, floorY, gate? }) when given.
+ * PURE.
+ */
+export function treehouseBackGate(yard = null) {
+  const floor = yard ? { x1: yard.left, y1: yard.floorY } : treehouseFloorLines().find((l) => l.id === 'treehouse-yard-floor');
+  const G = yard?.gate || TREEHOUSE.yard.gate;
+  const x = Math.min(floor.x1, floor.x2 ?? floor.x1) + G.dx;
+  const y = floor.y1;
+  const F = G.fence;
+  return { x, y, half: G.half, fence: { s: F.s, w: F.w, h: F.h, scale: F.scale, x: x + F.dx, y } };
+}
+
+/**
  * The yard's walls (barriers as a street's: { id, x, y, h }, solid both ways): the forest's edge at its left
  * and the room's trunk at its right (under the deck: the deck walks over it). PURE.
  */
@@ -578,6 +612,8 @@ export const TREEHOUSE_TEXT = Object.freeze({
   backDoorLabel: 'Back door',
   backVerb: 'Step out back',
   backTip: 'Out onto the landing over your yard',
+  /** #1060: the Back Gate at the yard's far end (its signpost's one arm); Leave, as the front door. */
+  gateLabel: 'Back Gate',
   /** Lane treeyard: the yard's restore projects (homes-feature registerRestore). */
   yardKicker: 'Your treehouse yard',
   yardPlace: 'in your treehouse yard',
