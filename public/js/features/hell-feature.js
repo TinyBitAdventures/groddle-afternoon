@@ -69,7 +69,7 @@ import { countItem, removeItem } from '../inventory.js?v=a765eb41';
 import { frameTexture, sourceFromUrl } from '../textures.js?v=ea404052';
 import { standOnFeet } from '../sprite-feet.js?v=8f65d2d3';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=cc7b3743';
-import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=28a822e8';
+import { GENTLE_ISLAND_TSIDS } from '../newxp.js?v=5e779231';
 
 const GRAPE_SCALE = 0.8;
 const GRAVE_GIANTS = new Set(HELL_SPRITES.graveside.giants);

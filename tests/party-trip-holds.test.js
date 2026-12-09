@@ -28,7 +28,7 @@ import {
 } from '../public/js/quest-instance.js?v=54b8cdeb';
 import { normalizePartyRecord } from '../public/js/party-spaces.js?v=71f3d8f0';
 import { partySpacesFeature, partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=dbca2411';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=4e673f04';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=34f2aa9b';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

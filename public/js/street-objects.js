@@ -39,7 +39,7 @@ import { TRANT_META, canHarvestTrant, fruitCapacityAt, resolveArborologyPackage 
 import { highestLightGreenThumbRank, quoteTrantCare } from './trant-care.js?v=09969c3e';
 import { RESOURCE_NODE_ALIASES, RESOURCE_NODE_CATALOG, resolveResourceSkillPackage } from './resource-nodes.js?v=bcc18c95';
 import { highestAnimalKinshipRank } from './animal-kinship.js?v=113394a0';
-import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=9663fd7b';
+import { applyAnimalName, applyCreatureState, clockOffset, pathFrom } from './street-creatures.js?v=3aca5b3b';
 import { GAME_DAY_MS, GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
 
 /** The resource-node classes whose stock is shared (the "N uses left, then regrows" nodes). */

@@ -14,9 +14,10 @@
  *  - catalog.json: what the character builder offers, colours from GSJS
  */
 import { fetchRetry } from './load-retry.js?v=477aa7a7';
-import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=fb921bf4';
-import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=b67f0da8';
-import { expandCatalog } from './avatar-looks.js?v=5a28384d';
+import { CORE_FRAMES, IDLE_FRAMES, SHEET_FRAMES } from './avatar-anims.js?v=95eed243';
+import { applyCM, drawListBounds, expandRig, transformBounds, frameDrawList, lookMatrices, mergeIdleArticle, mergeIdleRig, slotAssignments } from './avatar-rig.js?v=4bcbfc6e';
+import { expandCatalog } from './avatar-looks.js?v=211a3e0f';
+import { isPoseFrame, posedDrawList } from './avatar-poses.js?v=29edcee1';
 
 export const AVATAR_DATA_DIR = 'assets/avatar/';
 /** Widest sheet row at 3x (px); taller sheets wrap into rows. */
@@ -28,6 +29,11 @@ export const SHEET_ORDER = Object.freeze(['base', 'jump', 'climb', 'happy', 'sur
  * looping stand, the doze last); their frames load with prepareIdle.
  */
 export const IDLE_SHEET_ORDER = Object.freeze(['idle4', 'idle1', 'idle2', 'idle3', 'idleSleepy']);
+/**
+ * Ours: the pose sheets (sitting, lying down, napping; js/avatar-poses.js), baked like an idle
+ * sheet when a Glitch first sits (they draw from the idle frames too: the eyelids, the doze).
+ */
+export const POSE_SHEET_ORDER = Object.freeze(['sit', 'lie', 'nap']);
 
 const rgba = (c, a = 1) => `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${Math.max(0, Math.min(1, c[3] * a)).toFixed(4)})`;
 
@@ -317,10 +323,23 @@ export async function prepareIdle(prep) {
   return prep;
 }
 
-/** Draw list for a swf frame number. */
+/**
+ * Draw list for a swf frame number. A pose frame (js/avatar-poses.js) is posed from the rig's
+ * own frames and placed with its contact on the standing feet (poseAnchor), so a sitter's seat or
+ * a lier's head end is the sheet's anchor.
+ */
 export function drawListFor(prep, swfFrame) {
+  if (isPoseFrame(swfFrame)) return prep.idleReady ? posedDrawList(prep.rig, prep.look, swfFrame, poseAnchor(prep)) : [];
   const i = prep.rig.frames.indexOf(swfFrame);
   return i < 0 ? [] : frameDrawList(prep.rig, prep.look, i);
+}
+
+/** The standing feet in rig units (sheetLayout's midX and feetY less the cell's offset). */
+export function poseAnchor(prep) {
+  if (prep.poseAnchor) return prep.poseAnchor;
+  const stand = drawListBounds(drawListFor(prep, 801), prep.shapeOf) || [0, 0, 0, 0];
+  prep.poseAnchor = [Math.round((stand[0] + stand[2]) / 2), standSoleRow(prep, stand) + 1];
+  return prep.poseAnchor;
 }
 
 /**

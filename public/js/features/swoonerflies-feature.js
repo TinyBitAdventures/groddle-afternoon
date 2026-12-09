@@ -16,7 +16,7 @@
  * many are drawn), swoonerflyAt (x,y of the first).
  */
 
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=19aaacdb';
 import { loadWildlifeCatalog, wildlifeCatalog } from '../wildlife.js?v=352e8bfa';
 import {
   SWOONERFLY_CLASS,

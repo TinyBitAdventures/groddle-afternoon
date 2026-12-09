@@ -33,14 +33,14 @@ import {
 } from '../public/js/foxes.js?v=af61b006';
 import { createToolConditionState, getToolCondition } from '../public/js/tools.js?v=8e4a8635';
 import { ITEM_CATALOG } from '../public/js/inventory.js?v=a765eb41';
-import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
+import { getAchievementCatalog, loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=27c8c590';
 import {
   isPreserveRow,
   preserveEcologyEntry,
-} from '../public/js/features/foxes-feature.js?v=84dee28e';
+} from '../public/js/features/foxes-feature.js?v=669c1e74';
 import { wildlifeFor } from '../public/js/wildlife.js?v=352e8bfa';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { foxesFeature } from '../public/js/features/foxes-feature.js?v=84dee28e';
+import { foxesFeature } from '../public/js/features/foxes-feature.js?v=669c1e74';
 import { bubbleMs, readMs } from '../public/js/read-time.js?v=3151fb1a';
 
 const ecology = JSON.parse(readFileSync(new URL('../public/assets/content/street-ecology.json', import.meta.url)));

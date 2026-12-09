@@ -13,7 +13,7 @@ import { loadFla } from '../tools/overlay-art/xfl-svg.mjs';
 import { SHRINE_SHEETS, shrineClassFor, shrineRegionForHub, shrineSheet, shrineVariantFor } from '../public/js/shrine-variants.js?v=76b4e0c3';
 import { checkVariants, variantFiles } from '../tools/shrine-variants/build.mjs';
 import { SLATHER_VERB, SPLATTER_STAGE_SIDE, splatterDy, slatherVerb } from '../public/js/features/quest-verbs-feature.js?v=b881e5cb';
-import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=6b8e817f';
+import { OVERLAY_EMOTES, EMOTES } from '../public/js/realtime-client.js?v=491e4ec6';
 import {
   GAME_TELEPORTER_DECO,
   GAME_TELEPORTER_PRICE,
@@ -22,7 +22,7 @@ import {
   gameTeleporterFeature,
   payForCrowns,
   teleporterPoint,
-} from '../public/js/features/game-teleporter-feature.js?v=6afb278d';
+} from '../public/js/features/game-teleporter-feature.js?v=4106e5d9';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const pub = join(root, 'public');
@@ -262,7 +262,7 @@ describe('Regional shrines wear their own art (33 classes, OGA CC0)', () => {
     const results = JSON.parse(readFileSync(join(root, 'tools/vector-sprites/results.json'), 'utf8'));
     assert.equal(manifest.jobs.length, 33);
     assert.equal(manifest.firstDraw, true);
-    const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=9b63d6bf');
+    const { HIRES_SPRITES } = await import('../public/js/sprite-hires.js?v=e73fdc81');
     for (const row of variantFiles()) {
       const job = manifest.jobs.find((j) => j.sheets.some((sh) => sh.path === row.out));
       assert.ok(job, row.out);

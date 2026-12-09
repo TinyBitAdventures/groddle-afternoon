@@ -69,8 +69,8 @@
 import { ITEM_CATALOG, addItem, countItem } from '../inventory.js?v=a765eb41';
 import { setToolRemaining, toolCopies } from '../tools.js?v=8e4a8635';
 import { isItemFloor, platformYAt } from '../street-model.js?v=b305b14d';
-import { hiresSpriteUrl } from '../sprite-hires.js?v=9b63d6bf';
-import { rollResourceNodeDrop } from './drops-feature.js?v=6db6da5d';
+import { hiresSpriteUrl } from '../sprite-hires.js?v=e73fdc81';
+import { rollResourceNodeDrop } from './drops-feature.js?v=f23de450';
 import { peekToolChoice, takeToolChoice } from '../tool-choice.js?v=e0dcb60e';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
 import { resourceNodeResponseKey, verbResponse } from '../verb-responses.js?v=97df8351';
@@ -112,14 +112,14 @@ import {
   springDustTrapsOnArrival,
 } from '../resource-nodes.js?v=bcc18c95';
 import { frameTexture as sheetFrameTexture, loadTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
-import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=cb5608e4';
+import { acceptOffer, markOffered, npcQuestOffers, putOffOffer, questStatus } from '../quest-offers.js?v=7f2d4062';
 import { OVERLAY_USES, playOverlay } from '../overlays.js?v=0bde37a6';
 import { OVERLAY_FADE, displayTopOf, itemstackOverlayPoint } from '../overlay-art.js?v=c73237b5';
-import { playItemOverlay } from '../item-overlay.js?v=69b90846';
+import { playItemOverlay } from '../item-overlay.js?v=5c358337';
 import { nodeToolOverlay, nodeToolSheet } from '../node-tools.js?v=47a93d54';
 import { vpSequence } from '../quest-rooms/vp-overlay.js?v=cc7b3743';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { salmonSwimAt } from '../street-creatures.js?v=9663fd7b';
+import { salmonSwimAt } from '../street-creatures.js?v=3aca5b3b';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';

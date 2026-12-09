@@ -24,10 +24,10 @@
  */
 
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
-import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=68263bd4';
+import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=19aaacdb';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
 import { openNoteView, openNotePicker } from '../note-view.js?v=e6c257ae';
-import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=b14c6460';
+import { giveCarriedNote, takeCarriedNote, writtenCarriedNotes } from './street-furniture-feature.js?v=63fd8e09';
 import {
   BALL,
   BALL_HIT,

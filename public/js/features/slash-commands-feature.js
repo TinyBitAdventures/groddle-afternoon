@@ -72,10 +72,10 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=c2cc00eb';
-import { hellFeature } from './hell-feature.js?v=bb37b5bb';
-import { locationEventsApi } from './location-events-feature.js?v=e11da100';
-import { towerApi } from './home-tower-feature.js?v=5a1b52da';
+import { butlerApi } from './butler-feature.js?v=8d61a302';
+import { hellFeature } from './hell-feature.js?v=c9465276';
+import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
+import { towerApi } from './home-tower-feature.js?v=9b9e7626';
 import { platformYAt, platformsScreen } from '../street-model.js?v=b305b14d';
 import { COMMAND_HELP_INTRO, STUCK_COOLDOWN_MS, STUCK_MENU, STUCK_TEXT, bareCommand, commandHelpLines, commandHint, isCommandHelp, misplacedCommand, slashPlan, strayLetterCommand, unknownLine } from '../slash-commands.js?v=de246b62';
 import { parseTp, runTeleportCommand, TP_TEXT } from '../admin-teleport.js?v=c4d28509';

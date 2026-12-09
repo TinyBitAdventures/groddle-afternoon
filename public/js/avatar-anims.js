@@ -49,6 +49,10 @@ export const SHEET_FRAMES = Object.freeze({
   idle3: sheetOf([IDLE_ANIMS.idle3], BASE_FRAMES),
   idle4: sheetOf([IDLE_ANIMS.idle4], BASE_FRAMES),
   idleSleepy: sheetOf([IDLE_ANIMS.idleSleepyStart, IDLE_ANIMS.idleSleepyLoop, IDLE_ANIMS.idleSleepyEnd], BASE_FRAMES),
+  // Ours (js/avatar-poses.js POSE_FRAMES): sitting, lying down and napping on furniture.
+  sit: Object.freeze(range(9001, 9010)),
+  lie: Object.freeze(range(9101, 9106)),
+  nap: Object.freeze(range(9201, 9202)),
 });
 
 /** Sheets every look loads up front, and the idle sheets loaded on demand (first long stand, first AFK). */
@@ -58,6 +62,36 @@ const framesOf = (names) => [...new Set(names.flatMap((n) => SHEET_FRAMES[n]))].
 /** Swf frames of the core sheets, then the idle sheets' own: the compositor data's frame order. */
 export const CORE_FRAMES = Object.freeze(framesOf(CORE_SHEETS));
 export const IDLE_FRAMES = Object.freeze(framesOf(IDLE_SHEETS).filter((fn) => !CORE_FRAMES.includes(fn)));
+/**
+ * Ours: the pose sheets (sitting, lying, napping), loaded or baked when a Glitch first sits like
+ * an idle sheet. Their frames are made up (js/avatar-poses.js), drawn from the rig's own frames.
+ */
+export const POSE_SHEETS = Object.freeze(['sit', 'lie', 'nap']);
+/** Every sheet a look loads on demand: the idles, then the poses. */
+export const DEMAND_SHEETS = Object.freeze([...IDLE_SHEETS, ...POSE_SHEETS]);
+
+/**
+ * A pose held with a blink now and then (30 fps): `hold` ticks open, then half, shut, shut, half.
+ * The blink is the idles' own eyelids (frames 1052, 1053).
+ */
+const blinkLoop = (open, half, shut, hold) => [...Array(hold).fill(open), half, shut, shut, half];
+const SIT_ANIMS = Object.freeze({
+  sit_chair: blinkLoop(9001, 9002, 9003, 110),
+  sit_sofa: blinkLoop(9004, 9005, 9006, 130),
+  // The armchair doze (Austin: "doze when idle is fine"): awake a while, the eyes grow heavy, a long
+  // nod off with the head dropped, then awake again. One loop of about 45 s.
+  sit_armchair: [
+    ...blinkLoop(9007, 9008, 9009, 120), ...blinkLoop(9007, 9008, 9009, 150), ...blinkLoop(9007, 9008, 9009, 90),
+    ...Array(20).fill(9008), ...Array(12).fill(9009), ...Array(900).fill(9010), ...Array(10).fill(9009), ...Array(8).fill(9008),
+  ],
+  lie_bed: blinkLoop(9101, 9102, 9103, 140),
+  lie_sofa: blinkLoop(9104, 9105, 9106, 140),
+  nap_bed: [9201],
+  // Waking from a nap: the eyes open half, then the getting up.
+  nap_wake: [9202, 9202, 9202, 9202, 9202, 9202],
+});
+/** The pose states a Glitch can hold (the anim word other players see, js/realtime-client.js). */
+export const POSE_STATES = Object.freeze(Object.keys(SIT_ANIMS).filter((n) => n !== 'nap_wake'));
 
 /** Animation frame lists (AvatarAnimationDefinitions defs). */
 export const ANIMS = Object.freeze({
@@ -78,6 +112,8 @@ export const ANIMS = Object.freeze({
   surprise: [225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 236, 235, 236, 237, 236, 235, 236, 237, 236, 235, 236, 237, 236, 235, 236, 237, 236, 235, 236, 237, 236, 235, 236, 237, 236, 235, 236, 237, 287, 288, 289, 290, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 291, 292, 293, 294, 225],
   // Standing idles (STAND = idle4 looping; random idle1-3/idle0/idle4) and the AFK doze.
   ...IDLE_ANIMS,
+  // Ours: sitting, lying down and napping.
+  ...SIT_ANIMS,
 });
 
 /** Emotions a player can show (player.js emotion_types); each lasts 3000 ms (setEmotionTimeout). */
@@ -113,7 +149,15 @@ export function idleSheetFor(state) {
   if (state === 'stand' || state === 'idle4') return 'idle4';
   if (state === 'idle1' || state === 'idle2' || state === 'idle3') return state;
   if (state === 'afk' || state === 'wake') return 'idleSleepy';
+  if (POSE_STATES.includes(state)) return poseSheetFor(state);
   return null;
+}
+
+/** The pose sheet a pose state draws from ('sit_chair' -> 'sit'), or null. */
+export function poseSheetFor(state) {
+  const list = SIT_ANIMS[state];
+  if (!list) return null;
+  return POSE_SHEETS.find((name) => SHEET_FRAMES[name].includes(list[0])) || null;
 }
 
 /**
@@ -235,7 +279,8 @@ export function animForState(state, { idles = false } = {}) {
     case 'fall': return { anim: 'jumpOver_fall', loop: false, then: FALL_LOOP };
     case 'land': return { anim: 'jumpOver_land', loop: false };
     case 'hit1': case 'hit2': case 'happy': case 'surprise': case 'angry': return { anim: state, loop: false };
-    default: return { anim: 'idle0', loop: false };
+    case 'nap_wake': return { anim: state, loop: false };
+    default: return POSE_STATES.includes(state) ? { anim: state, loop: true } : { anim: 'idle0', loop: false };
   }
 }
 

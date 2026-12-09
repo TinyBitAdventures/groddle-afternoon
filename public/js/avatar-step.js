@@ -9,7 +9,7 @@
  * at x, y in screen space (the street's top-left origin, y down).
  */
 import { avatarHeadReach, barriersScreen, blockBarrierCrossing, blockFloorsReversed, blockSteepSides, buriedSignpostUnder, steepSideCrossed, headCeiling, isSteepSide, isStandable, lineEndWalled, platformYAt, resolveGround, worldToScreen } from './street-model.js?v=b305b14d';
-import { stickToSlope } from './slope-walk.js?v=9af1e505';
+import { stickToSlope } from './slope-walk.js?v=a8631091';
 import { pinToCeiling } from './gut-gravity.js?v=a4f3939b';
 
 /*

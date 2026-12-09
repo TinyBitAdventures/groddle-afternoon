@@ -25,9 +25,9 @@ import {
 } from './spinning-wheel.js?v=70626004';
 import { gainMetabolic } from './metabolics.js?v=48f784bf';
 import { grantMoodXp } from './mood-xp.js?v=e311b45c';
-import { getSkillCatalog } from './content-catalogs.js?v=ae71135a';
-import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=c2f7479c';
-import { emblemUnlockSkillFor } from './skill-tree.js?v=94dde46d';
+import { getSkillCatalog } from './content-catalogs.js?v=27c8c590';
+import { accelerateActiveStudy, getActiveStudy, maxStudyAcceleration } from './skills.js?v=1449e0b9';
+import { emblemUnlockSkillFor } from './skill-tree.js?v=4f02a0d1';
 import { NO_DONATE_CLASSES } from './shrine-no-donate-data.js?v=1a3b042f';
 
 export { NO_DONATE_CLASSES };

@@ -83224,5 +83224,50 @@
   "frameScores": [
    0.9857
   ]
+ },
+ "assets/sprites/avatar/vector/sit.webp": {
+  "animal": "avatar-vector",
+  "character": "avatar-vector",
+  "source": "tools/avatar-compositor",
+  "status": "ok",
+  "hires": "assets/sprites/avatar/vector/sit@3x.webp",
+  "bytes": 190598,
+  "cells": 10,
+  "fw": 91,
+  "fh": 132,
+  "firstDraw": true,
+  "sheet": "sit",
+  "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference",
+  "reference": false
+ },
+ "assets/sprites/avatar/vector/lie.webp": {
+  "animal": "avatar-vector",
+  "character": "avatar-vector",
+  "source": "tools/avatar-compositor",
+  "status": "ok",
+  "hires": "assets/sprites/avatar/vector/lie@3x.webp",
+  "bytes": 108436,
+  "cells": 6,
+  "fw": 137,
+  "fh": 92,
+  "firstDraw": true,
+  "sheet": "lie",
+  "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference",
+  "reference": false
+ },
+ "assets/sprites/avatar/vector/nap.webp": {
+  "animal": "avatar-vector",
+  "character": "avatar-vector",
+  "source": "tools/avatar-compositor",
+  "status": "ok",
+  "hires": "assets/sprites/avatar/vector/nap@3x.webp",
+  "bytes": 44208,
+  "cells": 2,
+  "fw": 122,
+  "fh": 120,
+  "firstDraw": true,
+  "sheet": "nap",
+  "scoreKind": "ours: posed from the rig (js/avatar-poses.js), no reference",
+  "reference": false
  }
 }

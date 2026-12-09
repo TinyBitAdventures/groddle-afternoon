@@ -20,11 +20,11 @@
  *
  *   createWalkMode(ctx) -> { active, toggle(), start(), stop({ here }), key(e), dropAt(p), tick(frames), state() }
  */
-import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=18c2550e';
+import { frameSteps, stepAvatar, steerBody, JUMP_SPEED, WALK_MAX, OFF_LADDER_RATIO } from '../avatar-step.js?v=c5731e93';
 import { createJumpState, queueJump, resolveQueuedJump, noteGrounded, ladderMount, dampingAlpha } from '../movement.js?v=aed0c7e6';
 import { findClimbWallNear, ladderTopDeck, platformsScreen, isStandable, streetWidth, streetHeight } from '../street-model.js?v=b305b14d';
-import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=ad801376';
-import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=fb921bf4';
+import { VECTOR_AVATAR } from '../avatar-vector-sheets.js?v=4ad17b97';
+import { SHEET_FRAMES, ANIMS } from '../avatar-anims.js?v=95eed243';
 import { sourceFromUrl, frameTexture } from '../textures.js?v=ea404052';
 import { floorUnder } from './zone.js?v=4746e651';
 
@@ -202,7 +202,7 @@ export function createWalkMode(ctx) {
     if (!s) return null;
     const key = `${ctx.streetId()}|${ctx.version()}`;
     if (world && worldFor === key) return world;
-    if (!reach) reach = await import('./reach-graph.js?v=77749cb6');
+    if (!reach) reach = await import('./reach-graph.js?v=ded24100');
     world = reach.streetWorld(s);
     worldFor = key;
     return world;

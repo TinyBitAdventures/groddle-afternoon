@@ -44,6 +44,7 @@
   "public/game.js": {
     "glitch-had-none: // G1246 (ours, Austin 2026-11-24: Glitch never showed a bag's sort): a sorted bag carries its": "ours-bag-sort-badge",
     "glitch-had-none: // draws no pins (Glitch had none), so its cards have no Pin button, no menu row": "ours-game-js-questsheet",
+    "glitch-had-none: —— Sitting, lying down and napping (ours: Glitch had none; ideas I353, I241)": "sit-lie-nap-on-furniture",
     "guess: // without turning the hidden-object beat into guesswork.": "not-an-invention",
     "invented: * #833 follow-up (ours, inventions project-ask-make): Make opened on a recipe from": "project-ask-make",
     "invented: * #833 follow-up (ours, inventions project-ask-make): the Make window's ingredient": "project-ask-make",
@@ -67,6 +68,7 @@
     "ours: * G1009 (ours, inventions feast-day-piles): whether": "feast-day-piles",
     "ours: * HOMES AT NIGHT (ours, js/home-night.js; behind its flag, off by": "homes-at-night",
     "ours: * Ours (inventions stand-still-target): the target a": "stand-still-target",
+    "ours: * Ours (features/seats-feature.js): hold the Glitch in": "sit-lie-nap-on-furniture",
     "ours: * WEATHER (#796, ours; solo preview only): the weather a page asked": "weather-796",
     "ours: * cardimg1203 (ours): the loading pictures of the streets you can": "loading-picture-prefetch",
     "ours: // #722 (ours): Home, House and Tower beside it, run as /home,": "map-home-shortcuts",
@@ -77,6 +79,12 @@
     "ours: // Only ours (important): Pixi's own inline size stays, under": "not-an-invention",
     "ours: // Ours (apartment-shortcut, Austin 2026-11-30): after": "apartment-shortcut",
     "ours: // Ours (apartment-shortcut, Austin 2026-11-30;": "home-places-and-apartment-command",
+    "ours: // Ours (features/seats-feature.js glowHeld): no seat": "sit-lie-nap-on-furniture",
+    "ours: // Ours: a click elsewhere gets a sitter up": "sit-lie-nap-on-furniture",
+    "ours: // Ours: seated (js/sit-lie.js), Jump hops straight out": "sit-lie-nap-on-furniture",
+    "ours: // Ours: sitting, lying down or napping holds its pose": "sit-lie-nap-on-furniture",
+    "ours: // Ours: the pose sheets (sitting, lying, napping) load": "sit-lie-nap-on-furniture",
+    "ours: // Ours: travel, a door or a teleport gets a sitter up": "sit-lie-nap-on-furniture",
     "ours: // menu of ours ([data-ctx]) or a plain HUD button; text fields,": "right-click-menus",
     "ours: 117-119); fixed by the player's id (ours), yours violet (Classic: Glitch's": "name-colours-per-player",
     "ours: Q+V render switch, 1916-1921), so this one is ours.": "ours-game-js-walkinput",
@@ -85,6 +93,7 @@
     "ours: hint for a line you already said in the chain (ours; Glitch said nothing), once a session.": "featured-project",
     "ours: in the back alley (npc_bureaucrat.js 897), not ours.": "not-an-invention",
     "ours: takes more than one pack slot says how many (ours, inventions": "vendor-buy-fills-slots",
+    "ours: —— Sitting, lying down and napping (ours: Glitch had none; ideas I353, I241)": "sit-lie-nap-on-furniture",
     "reimagined: Official archived art first, then the reimagined generator output.": "badge-art-reimagined",
     "reimagined: icon.dataset.source = art.generated ? 'reimagined' :": "badge-art-reimagined",
     "reimagined: note.className = 'badge-reimagined';": "badge-art-reimagined",
@@ -168,6 +177,14 @@
     "ours: // Ours: the create page picked a stack from your pack;": "ours-auctions",
     "ours: G570: a delivery's subject in the mailbox (ours: the original's letters had none).": "ours-auctions"
   },
+  "public/js/avatar-anims.js": {
+    "ours: * Ours: the pose sheets (sitting, lying, napping),": "sit-lie-pose-sheets",
+    "ours: // Ours (js/avatar-poses.js POSE_FRAMES): sitting, lying": "sit-lie-pose-sheets",
+    "ours: // Ours: sitting, lying down and": "sit-lie-pose-sheets"
+  },
+  "public/js/avatar-compositor.js": {
+    "ours: * Ours: the pose sheets (sitting, lying down, napping;": "sit-lie-pose-sheets"
+  },
   "public/js/avatar-pack.js": {
     "stand-in: * nothing is ever missing. The stand-ins are the original client's, which loaded an": "not-an-invention",
     "stand-in: a sprite playing `anim` from this pack shows a stand-in: `tex` is not a frame": "not-an-invention",
@@ -179,6 +196,13 @@
   "public/js/avatar-placeholder.js": {
     "glitch-had-none: * which reads as a real player's real clothes. Glitch never did that. Another player": "avatar-washed-placeholder",
     "stand-in: * nothing of yours to show yet is the stand-in (`next`)": "avatar-washed-placeholder"
+  },
+  "public/js/avatar-poses.js": {
+    "glitch-had-none: * Sitting, lying down and napping (ours: Glitch had no sit or lie pose; players asked": "sit-lie-pose-sheets",
+    "made-up: * made-up frame number (POSE_FRAMES, 9001 up) on the": "sit-lie-pose-sheets",
+    "made-up: True for a made-up pose frame number.": "sit-lie-pose-sheets",
+    "ours: * Sitting, lying down and napping (ours: Glitch had no sit or lie pose; players asked": "sit-lie-pose-sheets",
+    "ours: * its body starts from. Numbers are ours, past every swf frame (the highest is": "sit-lie-pose-sheets"
   },
   "public/js/avatar-reimagined.js": {
     "ours: // Our own additions are mutations too; decorateWardrobe is": "avatar-reimagined-wardrobe",
@@ -767,6 +791,7 @@
     "ours: Lane hallgoals (ours): a group hall's weekly Giant's Request board": "hall-giants-request",
     "ours: Lane hallident (ours): a group's bank and vault, the hall's shared": "group-hall-bank",
     "ours: Lane hallshrine (stage 2A, ours): a group hall's shrine to the Giant its members": "hall-shrine",
+    "ours: Ours (ideas I353, I241): sit, lie down and nap on": "sit-lie-nap-on-furniture",
     "ours: Rare Items Vendor on Haqiq Cedony at night (ours): solo by the clock, online the server's": "rare-vendor-night",
     "ours: The staff pet cat (ours, Austin 2026-12-06): an administrator's Heli": "staff-pet-cat",
     "ours: and lone shooting stars in the night sky (ours): started from the console, synced by the": "meteor-shower",
@@ -934,6 +959,8 @@
     "ours: night on Haqiq Cedony (#949, Austin 2026-12-04, ours; the": "rare-vendor-night"
   },
   "public/js/features/realtime-feature.js": {
+    "ours: // Ours: sitting or lying, the name plate comes down": "sit-lie-pose-sheets",
+    "ours: Ours: px a seated (sit) or lying (lie, nap) Glitch's": "sit-lie-pose-sheets",
     "ours: source's width), standing over the name plate (ours: the source's delta_y": "ours-realtime"
   },
   "public/js/features/rebuilt-rooms-feature.js": {
@@ -956,6 +983,10 @@
     "ours: // G1195 (ours):": "new-ur-countdown",
     "ours: // G982 (ours):": "pot-luck-costumes",
     "remake-own: || '').trim().slice(0, 300)); // the remake's own word filter": "word-filter"
+  },
+  "public/js/features/seats-feature.js": {
+    "glitch-had-none: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture",
+    "ours: * Sit, lie down and nap on home furniture (ours: Glitch had no sit or lie pose; players asked": "sit-lie-nap-on-furniture"
   },
   "public/js/features/shared-gardens-feature.js": {
     "ours: // R26, ours: the save a plant or a pour waits on first (the": "online-request-save-first-line"
@@ -1992,12 +2023,16 @@
     "ours: out in the world (#949, Austin 2026-12-04, ours;": "rare-vendor-night"
   },
   "public/js/realtime-client.js": {
-    "ours: Our own close for a socket that went quiet (no frame for": "not-an-invention"
+    "ours: Our own close for a socket that went quiet (no frame for": "not-an-invention",
+    "ours: Ours: sitting, lying down and napping": "sit-lie-nap-on-furniture"
   },
   "public/js/rebuilt-rooms.js": {
     "remake-own: * - Remake choices: the half the Snap does not show mirrors the": "ours-rebuilt-rooms",
     "remake-own: * front of its door. Remake choice: Doonboggle Trail's 2012-11-05": "ours-rebuilt-rooms",
     "remake-own: back to Doonboggle Trail in front of its door. Remake choice: Doonboggle Trail\\'s 2012-11-05 sources do not": "ours-rebuilt-rooms"
+  },
+  "public/js/remote-idles.js": {
+    "ours: Ours: the pose sheets (a player sitting, lying down": "sit-lie-pose-sheets"
   },
   "public/js/renderer-fallback.js": {
     "ours: * digest shows it. Ours: Glitch ran in Flash and had nothing like": "renderer-fallback-notice"
@@ -2093,6 +2128,12 @@
   "public/js/shrines.js": {
     "ours: The player's words use the Giant's name as ours spells": "ours-shrines",
     "remake-own: * #443 (Austin 2026-11-19): the remake's own line in the emblem confirm when the": "emblem-half-cap-line"
+  },
+  "public/js/sit-lie.js": {
+    "glitch-had-none: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture",
+    "invented: * The nap's mood (ours, an invention: Austin picked \"a little mood back\"): +NAP_MOOD": "nap-mood",
+    "ours: * The nap's mood (ours, an invention: Austin picked \"a little mood": "nap-mood",
+    "ours: lying down and napping on home furniture (ours: Glitch had no sit or lie pose;": "sit-lie-nap-on-furniture"
   },
   "public/js/site-pages.js": {
     "ours: * The viewer over the game is ours, for the one window a Home Screen app": "home-screen-page-viewer",
@@ -2633,6 +2674,9 @@
   },
   "tools/avatar-compositor/build.mjs": {
     "invented: // designed ones (`colourways`). Row G52: invented pairings, so": "avatar-reimagined-wardrobe",
+    "ours: // Ours (sit, lie, nap): no Glitch sheet to score": "sit-lie-pose-sheets",
+    "ours: The pose sheets (ours) have no Glitch reference sheet to score": "sit-lie-pose-sheets",
+    "ours: and list the new ones for 3x. The pose sheets (ours,": "sit-lie-pose-sheets",
     "ours: else labels.mjs (friendly names, source vs ours), else words from the class": "avatar-reimagined-wardrobe",
     "reimagined: * Colourways for a reimagined greyscale master (manifest entry": "avatar-reimagined-wardrobe",
     "reimagined: // A reimagined article names its colour source in the builder's": "avatar-reimagined-wardrobe",
@@ -2648,6 +2692,9 @@
   "tools/avatar-compositor/labels.mjs": {
     "ours: 'type/name' -> { label, origin: 'source' | 'ours' }.": "avatar-reimagined-wardrobe",
     "ours: * O ours: a short plain description written for the": "avatar-reimagined-wardrobe"
+  },
+  "tools/avatar-compositor/score.mjs": {
+    "ours: // Ours (js/avatar-poses.js): the pose sheets have no": "sit-lie-pose-sheets"
   },
   "tools/avatar-compositor/showcase.mjs": {
     "reimagined: * Before/after sheet for the reimagined wardrobe (row G52): every": "avatar-reimagined-wardrobe",

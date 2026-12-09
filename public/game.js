@@ -9,9 +9,9 @@ import './js/qa-roofs.js?v=aa6d02e6';
 // Treehouse QA (solo): ?qa=treehouse and its kin fill in a home and no quest offer (js/qa-treehouse.js).
 import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
-import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a5363edd';
+import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=46507066';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=edf48469';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=da477ab5';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -44,13 +44,13 @@ import {
   cleanQuestMarkup,
   questDoneAt,
   paidRewardBits,
-} from './js/quests.js?v=56ede532';
+} from './js/quests.js?v=28ea3a78';
 // Quest copy is Flash htmlText: <b>/<i>/<br> drawn as formatting, the rest dropped, never innerHTML.
 import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMarkup } from './js/quest-text.js?v=92213536';
 // G267: the world-verb quest counters skip offer-system quests; old saves drop the boot Moloko quest.
-import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=849cf27d';
-import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=cb5608e4';
-import { repairLostChainOffers } from './js/chain-offers.js?v=761d40c1';
+import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=ace96fb7';
+import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=7f2d4062';
+import { repairLostChainOffers } from './js/chain-offers.js?v=6d930c0a';
 import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=6c4bf004';
 import {
   PHANTOM_QUEST_ID,
@@ -159,7 +159,7 @@ import {
   qualificationVerb,
   requestLegalizeQualification,
   travelToGregarious,
-} from './js/legalize-it.js?v=373fcf68';
+} from './js/legalize-it.js?v=c1ae4966';
 import { HALL, HALL_DECOS, HALL_EXTRA_CHAIRS, HALL_OFFICE, HALL_QUESTIONS } from './js/bureaucratic-hall.js?v=e012138a';
 import { STATION_X, stationArrival, stationScreen, surfaceStation } from './js/subway.js?v=6fb5c2aa';
 import { ALLEY, SHADY, drawAlley, inEnteredBox } from './js/quest-rooms/back-alley-set.js?v=694d3700';
@@ -478,7 +478,7 @@ import {
   timePlayedCounter,
   playedGapSeconds,
   toolRepairAchievementCounters,
-} from './js/achievements.js?v=0b5f3fc1';
+} from './js/achievements.js?v=f00bd459';
 import {
   applyStreetVisit,
   isMachineRoom,
@@ -518,10 +518,10 @@ import {
   grantSkillWithPrereqs,
   canLearnSkill,
   listLearnedSkills,
-} from './js/skills.js?v=c2f7479c';
-import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=94dde46d';
+} from './js/skills.js?v=1449e0b9';
+import { skillTitle, skillTreeCounts, skillTreeEntry, spendEmblemForSkill, studyPillName } from './js/skill-tree.js?v=4f02a0d1';
 import { CARD_ART_LAYERS } from './js/imagination-data.js?v=4a85e7fe';
-import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=4f6db789';
+import { renderSkillTreePanel, focusSkillInPanel } from './js/skills-panel.js?v=08433a76';
 import {
   createBuffState,
   applyBuff,
@@ -542,7 +542,7 @@ import {
   formatBuffRemaining,
   consumeRewardBuff,
   studyBuffBlockReason,
-} from './js/buffs.js?v=03fbf376';
+} from './js/buffs.js?v=58f973b5';
 import { grantMoodXp, moodXpMultiplierFor, setMoodXpEnv } from './js/mood-xp.js?v=e311b45c';
 import {
   loadContentCatalogs,
@@ -551,7 +551,7 @@ import {
   getAchievementCatalog,
   getSkillCatalog,
   getBuffCatalog,
-} from './js/content-catalogs.js?v=ae71135a';
+} from './js/content-catalogs.js?v=27c8c590';
 import {
   createInventory,
   useItem,
@@ -570,7 +570,7 @@ import {
   isToolItem,
 } from './js/inventory.js?v=a765eb41';
 import { createStuckAsker } from './js/stuck-prompt.js?v=d3767102';
-import { stockUseVerb } from './js/stock-use.js?v=69c4ee50';
+import { stockUseVerb } from './js/stock-use.js?v=9206c48f';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
 import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
@@ -582,8 +582,8 @@ import { GAIN_FLOAT, GAIN_FLOAT_MS, gainFloatPose, gainFloatSinks } from './js/g
 import { hasPouch } from './js/elemental-pouch.js?v=ca401704';
 import { CURRANT_SIGN, currantCount, priceText } from './js/price.js?v=35cd2331';
 import { createPackRow, mountPackClearance, packBandRange, packCountText, packSearchEntries, packSearchResults, packSlotTip } from './js/ui/pack-row.js?v=7c84d750';
-import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=bcd19482';
-import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=bcd19482';
+import { listAnimalFeedOptions, piggyFeedTip } from './js/animals.js?v=15fde227';
+import { pickerEmptyLine, pickerMaxCount, pickerOptionsFor, pickerTakesCount } from './js/animals.js?v=15fde227';
 import {
   createDroppedItemState,
   parseDroppedItemState,
@@ -605,7 +605,7 @@ import {
   inspectPlayerSave,
   stringifyCreatedSave,
   restorePlayerSave,
-} from './js/player-save.js?v=f8b41f1c';
+} from './js/player-save.js?v=5234f185';
 import {
   HOME_APARTMENT_TSID,
   HOME_INTERIOR_TSID,
@@ -630,7 +630,7 @@ import {
   setHomeHouse,
   setHomeLotHouse,
 } from './js/homes.js?v=77b19b7b';
-import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=f857e32e';
+import { HOME_MACHINE, offerHomeTicket, renderTicketMachine } from './js/home-ticket.js?v=6a6d4192';
 import { houseLabel, shownHouse } from './js/home-house.js?v=6f711252';
 import { houseThumb } from './js/ui/house-picker.js?v=f32a45a0';
 import { towerThumb } from './js/apartment-tower-look.js?v=fa8639ab';
@@ -742,7 +742,7 @@ import { MAKE_TOOL_SHEETS } from './js/make-tool-sheets.js?v=6f758e09';
 import { createTestTubePanel, tryTileHtml, TRY_TILE_LABEL } from './js/test-tube-panel.js?v=35ad439f';
 import { COMPOUND_RECIPE_IDS, EXPERIMENT_TOOL, experimentTooltip } from './js/test-tube.js?v=0d7647a4';
 import { groupMakingTools, makeToolCounts, makeToolCountLine, makeToolSpokenLine, makeOpeningTool, gridStep, stationForRecipe, MAKING_BUSY } from './js/make-tools.js?v=86877c3e';
-import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=576c5206';
+import { LOW_FUEL_LINE, craftSessionElapsedMs, isLowFuel, isMachineArt, machineArtHtml, packMakeState, playMachineHandOver, setMachineArtFrame } from './js/machine-art.js?v=2f1b15c3';
 import {
   createGarden,
   fitGardenToBed,
@@ -937,7 +937,7 @@ import {
   maturityLabel,
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
-import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=a3c5d55d';
+import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=eeb0f1f6';
 import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=fe0ea944';
 import {
   runStreetTransition,
@@ -976,23 +976,23 @@ import {
   planSignpostTravel,
 } from './js/travel.js?v=7fd6e363';
 import { facingScaleX, facingFromVelocity } from './js/avatar.js?v=c4da73ea';
-import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, IDLE_SHEETS, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor } from './js/avatar-anims.js?v=fb921bf4';
+import { AFK_TIMEOUT_MS, ANIMS, ANIM_FPS, CORE_FRAMES, EMOTIONS, EMOTION_MS, DEMAND_SHEETS, IDLE_SHEETS, POSE_STATES, RANDOM_IDLE_MS, RANDOM_IDLE_WAIT_MS, animForState, avatarAnimState, createIdleClock, crowdScaleX, idleSheetFor, poseSheetFor } from './js/avatar-anims.js?v=95eed243';
 import { followFloorY, landingY, restingStackYAt, walkerFloorY, walkSurfaceY } from './js/walk-surface.js?v=f19a4a70';
 import { floatsWhereDropped } from './js/item-floats-data.js?v=9e0726de';
-import { holdCloseToFloor } from './js/slope-walk.js?v=9af1e505';
-import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=18c2550e';
+import { holdCloseToFloor } from './js/slope-walk.js?v=a8631091';
+import { JUMP_SPEED, MAX_TICK_FRAMES, WALK_MAX, avatarGround, frameSteps, stepAvatar, steerBody, streetPhysicsExtras } from './js/avatar-step.js?v=c5731e93';
 import { PATH_END_ALLOWANCE, createUserPath, stepUserPath, walkInterrupts } from './js/user-path.js?v=68e6892c';
 import { TOUCH_JUMP_EVENT, climbGoalStep, createFloatStick, installTouchControls, installTouchInput, isPhoneDevice, touchPrompt, touchTapPlan } from './js/touch-controls.js?v=0bbc6974';
 import { installPinchZoom } from './js/touch-pinch.js?v=5bdb5971';
 import { FAILED_LINE, inVerbReach, movingLine, verbRange, walkOverEnd, walkOverGoals } from './js/walk-over.js?v=2e13eecb';
 import { hellBuffDesc } from './js/hell.js?v=542c0e6f';
-import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=a8b327a0';
-import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=ad801376';
+import { climbBobY, ladderAnimState, ladderSwap } from './js/ladder-anim.js?v=4922150c';
+import { VECTOR_AVATAR } from './js/avatar-vector-sheets.js?v=4ad17b97';
 import { PLACEHOLDER_SHEETS, isPlaceholderPack, ownPackFor, washPlaceholderPixels, whenOwnLookReady } from './js/avatar-placeholder.js?v=ae5c39e4';
-import { createNpcGlitchKit } from './js/npc-glitch.js?v=47e89747';
-import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=51413a53';
-import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=65324246';
-import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=5a28384d';
+import { createNpcGlitchKit } from './js/npc-glitch.js?v=72567002';
+import { bakeIdleSheet, bakeLook, bakeSheet, loadCatalog as loadAvatarCatalog, paintPreview as paintVectorPreview, prepareIdle, prepareLook } from './js/avatar-compositor.js?v=7e000522';
+import { LATE_SHEETS, anchorSheetFrames, createRetireQueue, ensureAnimSheets, ensureLateSheet, fillPackAnims, packComplete, redrawFrame, showsStandIn } from './js/avatar-pack.js?v=a8cf7856';
+import { catalogItem, colourwaySwatches, lookKey, randomVectorFields, resolveLook, swatchBackground } from './js/avatar-looks.js?v=211a3e0f';
 import {
   createDefaultAppearance,
   loadAppearance,
@@ -1001,9 +1001,9 @@ import {
   APPEARANCE_PRESETS,
   PRESET_GROUPS,
   appearanceCacheKey,
-} from './js/character-builder.js?v=d02ff39d';
-import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=e9e684cf';
-import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=e00ccddf';
+} from './js/character-builder.js?v=fbb16daf';
+import { clearPresetActive, leavingDialogOpen, renderEmoteTests, renderFaceDims, renderPresetGroups, renderStarterPicker, showLeavingDialog } from './js/avatar-builder-ui.js?v=05945d37';
+import { NONE_TYPES, createTileArt, focusIn, pickPart, refocus, renderPartSwitch, renderPartTiles, tileJob } from './js/avatar-tiles.js?v=ac507a00';
 import {
   loadAmbientMusicConfig,
   resolveAmbientTheme,
@@ -1042,7 +1042,7 @@ import {
   createAnimalState,
   resetAnimalDay,
   animalStatusLabel,
-} from './js/animals.js?v=bcd19482';
+} from './js/animals.js?v=15fde227';
 import {
   ensureWoodTreeState,
   pickWoodTool,
@@ -1084,7 +1084,7 @@ import {
   formatSpeedUpTime,
   learnFasterOpen,
   learnFasterSummary,
-} from './js/shrines.js?v=5f45c5a1';
+} from './js/shrines.js?v=bd85b9bf';
 import { shrineSheet, shrineVariantFor } from './js/shrine-variants.js?v=76b4e0c3';
 import { giantDisplayName } from './js/giant-names.js?v=0e295891';
 import { shrinePowderOptions, shrinePowderAchievementCounters } from './js/powders.js?v=d667608b';
@@ -1192,10 +1192,10 @@ import {
   ROCK_SHAPE_WIDTHS,
   flightGroundFor,
 } from './js/street-ecology.js?v=f6070c58';
-import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=9663fd7b';
-import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=6a4352e5';
+import { CHICKEN_PAUSE, chickenPauseRoll, flierAt, flierSeed, flightFloorFor, followPath, PATH_STEP } from './js/street-creatures.js?v=3aca5b3b';
+import { chickenPose, chickenIdleSheetsAsked } from './js/chicken-idle-art.js?v=488c591b';
 import { chickenStillPose } from './js/chicken-idles.js?v=cdf5ab9c';
-import { itemOverlayStats } from './js/item-overlay.js?v=69b90846';
+import { itemOverlayStats } from './js/item-overlay.js?v=5c358337';
 import { isCrowdSad } from './js/animal-crowding.js?v=194c54a6';
 import { createSoundBoard, DEFAULT_SFX_VOLUME, watchButtonClicks, watchPanelSounds } from './js/sound-board.js?v=0cf77e29';
 import {
@@ -1228,7 +1228,7 @@ import { drawHudCount, installTopBar, renderTopBar, writeStreetName } from './js
 import { focusBack, installFocusReturn, lastInput } from './js/ui/focus-return.js?v=da190597';
 import { installContextGuard } from './js/ui/context-guard.js?v=0f71ac17';
 import { QUOIN_FRAME_BOB, advanceQuoinClock, quoinBobBetweenFrames } from './js/quoin-motion.js?v=ea0bd408';
-import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=9b63d6bf';
+import { installHiresFirstDraw, installHiresSprites, upgradeSource } from './js/sprite-hires.js?v=e73fdc81';
 import { textureBytes } from './js/onscreen-sharp.js?v=75b8a30d';
 import { wholeStatAmounts, wholeEffects } from './js/stat-text.js?v=f96d8fd3';
 import { createNotifier, effectTokens, floatKey, offerCardDrop, stackFloat, tokenText, wordsOverNotices } from './js/notify.js?v=c9d79ec5';
@@ -1264,7 +1264,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=2810dc47';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=15656d01';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1276,7 +1276,7 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=4c8863b3';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=78e6406f';
 import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -1284,7 +1284,7 @@ import { HOME_PIP_PX, HOME_PIP_WORDS, drawLockPip, drawPipWords, homeMarkNote, h
 import { attachAnim, sceneAnim, syncAnim } from './js/deco-anim.js?v=67067d7a';
 import { revealStartCard, whenSceneDrawn } from './js/start-backdrop.js?v=8510d51e';
 import { cancelAllOverlays, displayTopOf, itemstackOverlayPoint, playPoofIn, setOverlayResolution } from './js/overlay-art.js?v=c73237b5';
-import { setLazySheets } from './js/sprite-sheets.js?v=68263bd4';
+import { setLazySheets } from './js/sprite-sheets.js?v=19aaacdb';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=418fd540';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
@@ -1311,7 +1311,7 @@ import { mountStartStreet } from './js/start-street.js?v=7d8ce49c'; // #349: the
 import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; // the Map's Shortcuts
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
-import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=046ff199';
+import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=6c2c7df2';
 import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=3b79908f';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=8f65d2d3';
@@ -4058,6 +4058,8 @@ function startUserWalk(goal) {
   const path = createUserPath(goal, { fromX: player.x, tsid: currentStreetTsid, worldW: WORLD_W });
   if (!path) return false;
   if (climb.active) stopClimb();
+  // Ours: a click elsewhere gets a sitter up (js/sit-lie.js).
+  if (seat.active) standFromSeat('walk');
   // A new walk drops a walk-over still on its way (AvatarController.beginPath replaces the path).
   if (avatarWalk?.verbWalk) finishVerbWalk(avatarWalk.verbWalk, 'replaced');
   avatarWalk = path;
@@ -10119,7 +10121,8 @@ function inGlowReach(target) {
 function syncHoverRims() {
   const target = hoverTarget;
   if (!target?.sprite || target.sprite.destroyed) return;
-  const want = hoverRimShown({ pointer: hoverByPointer, phone: TOUCH_PHONE, inReach: inGlowReach(hoverTarget) });
+  // Ours (features/seats-feature.js glowHeld): no seat glows while you sit, lie or nap.
+  const want = hoverRimShown({ pointer: hoverByPointer, phone: TOUCH_PHONE, inReach: inGlowReach(hoverTarget) }) && !glowHeld(target);
   const has = Boolean(target._hoverRimOn);
   if (want && (!has || rimsStale(target._hoverGlow, target))) {
     dropRims(target._hoverGlow);
@@ -10246,7 +10249,11 @@ function reachGlowWanted() {
   }
   // Art to trace (#712: a Container's art Sprites too): a garden's bare cells and a bare hit box have none.
   return reachGlowTargets(near, { hover: hoverTarget, climbing: climb.active })
-    .filter((t) => rimParts(t).length > 0);
+    .filter((t) => rimParts(t).length > 0 && !glowHeld(t));
+}
+/** A feature holds this thing's glow back for now (seats-feature: seats while you are seated). */
+function glowHeld(target) {
+  return seat.active && features.held('glowHeld', target, engine);
 }
 function updateReachGlow(now = performance.now()) {
   if (now - reachGlowAt > 150) {
@@ -14441,7 +14448,8 @@ function animPackFromSheets(key, sheets, av, idleLoader = null, lateLoader = nul
  * plays, the doze before AFK. Resolves true once its frames are in.
  */
 function ensureIdleSheet(pack, name) {
-  if (!pack?.idleLoader || !IDLE_SHEETS.includes(name)) return Promise.resolve(false);
+  // Ours: the pose sheets (sitting, lying, napping) load the same way when a Glitch first sits.
+  if (!pack?.idleLoader || !DEMAND_SHEETS.includes(name)) return Promise.resolve(false);
   if (pack.sheets[name]) return Promise.resolve(true);
   if (pack.idleLoading.has(name)) return pack.idleLoading.get(name);
   const started = performance.now();
@@ -15181,9 +15189,107 @@ function commitAvatarAppearance() {
   closeAvatarPanel();
 }
 
+// —— Sitting, lying down and napping (ours: Glitch had none; ideas I353, I241) ——
+/**
+ * The Glitch held in a pose on a piece of furniture (features/seats-feature.js asks with
+ * engine.seatPlayer; where comes from js/sit-lie.js seatFor). x, y: the pose's contact point (its
+ * sprite's anchor, js/avatar-poses.js) on the seat line; physics waits while seated. Getting up:
+ * Jump hops straight out from just over the seat line (jumpY), a walking key or a click elsewhere
+ * stands you by the piece (standX, standY), and travel, a door or the piece moving lets go
+ * (engine.standPlayer).
+ */
+const seat = { active: false, pose: '', id: '', x: 0, y: 0, facing: 1, side: 1, standX: 0, standY: 0, jumpY: 0, since: 0, breathAt: 0 };
+/** Breathing while seated: the sprite's height stretches this much (a share) about the seat, this often. */
+const SEAT_BREATH = Object.freeze({ awake: 0.008, asleep: 0.016, awakeHz: 0.27, asleepHz: 0.19 });
+
+function seatPlayer(at) {
+  if (!player || !at || !POSE_STATES.includes(at.pose) || !state.started) return false;
+  if (climb.active) stopClimb();
+  if (avatarWalk?.user) endUserWalk('seated');
+  heldKeys.releaseAll('seated');
+  clearJumpQueue(jumpState);
+  Object.assign(seat, {
+    active: true,
+    pose: at.pose,
+    id: String(at.id || ''),
+    x: Number(at.x) || 0,
+    y: Number(at.y) || 0,
+    facing: at.facing < 0 ? -1 : 1,
+    side: at.side < 0 ? -1 : 1,
+    standX: Number.isFinite(Number(at.standX)) ? Number(at.standX) : Number(at.x) || 0,
+    standY: Number.isFinite(Number(at.standY)) ? Number(at.standY) : player.y,
+    jumpY: Number.isFinite(Number(at.jumpY)) ? Number(at.jumpY) : (Number(at.y) || 0) - 1,
+    since: Date.now(),
+  });
+  player.x = seat.x;
+  player.y = seat.y;
+  player.vx = 0;
+  player.vy = 0;
+  player.accelPerc = 0;
+  player.onGround = true;
+  player.facing = seat.facing < 0 ? 'left' : 'right';
+  player.glitchState = null;
+  setCanvasData('playerSeat', `${seat.pose}:${seat.id}`);
+  features.collect('seatChanged', { ...seat }, engine);
+  setPlayerAnim('idle');
+  return true;
+}
+
+/**
+ * Up from a seat: 'jump' (feet just over the seat line, the jump itself is handleInput's), 'walk'
+ * (standing by the piece) or anything else (let go where you are: travel, a door, the piece moved).
+ */
+function standFromSeat(how = 'stand') {
+  if (!seat.active) return false;
+  seat.active = false;
+  if (player) {
+    if (how === 'jump') {
+      player.x = seat.standX;
+      player.y = seat.jumpY;
+    } else if (how === 'walk' || how === 'moved') {
+      player.x = seat.standX;
+      player.y = seat.standY;
+    }
+    player.vx = 0;
+    player.vy = 0;
+    player.onGround = how !== 'moved';
+    player.pivot.y = 0;
+    player.glitchState = null;
+    applyPlayerFacing();
+    setPlayerAnim('idle');
+  }
+  setCanvasData('playerSeat', '');
+  setCanvasData('playerStoodBy', how);
+  features.collect('seatChanged', { ...seat, how }, engine);
+  return true;
+}
+
+/** Held in the pose, breathing a little (physics waits while seated). */
+function holdSeated(dt) {
+  player.x = seat.x;
+  player.y = seat.y;
+  player.vx = 0;
+  player.vy = 0;
+  player.onGround = true;
+  player.pivot.y = 0;
+  const asleep = /^nap_/.test(seat.pose);
+  const amp = asleep ? SEAT_BREATH.asleep : SEAT_BREATH.awake;
+  const hz = asleep ? SEAT_BREATH.asleepHz : SEAT_BREATH.awakeHz;
+  seat.breathAt += dt / 60;
+  applyPlayerFacing();
+  // The sprite's anchor is the seat (js/avatar-poses.js), so the stretch keeps the seat where it is.
+  if (!homeNightMotion?.matches) player.scale.y = Math.abs(player.scale.y) * (1 + amp * (0.5 + 0.5 * Math.sin(2 * Math.PI * hz * seat.breathAt)));
+}
+
 /** The Glitch sheet state for a requested walk/idle/climb (AvatarAnimationState). */
 function glitchAnimState(requested) {
   const now = Date.now();
+  // Ours: sitting, lying down or napping holds its pose (js/avatar-poses.js), the idles waiting.
+  if (seat.active) {
+    idleClock.reset();
+    if (player.pack) ensureIdleSheet(player.pack, poseSheetFor(seat.pose));
+    return seat.pose;
+  }
   if (requested === 'climb') {
     idleClock.reset();
     // AvatarAnimationState: CLIMB while moving on the ladder, CLIMB_PAUSE at rest (js/ladder-anim.js).
@@ -17121,6 +17227,15 @@ const engine = {
   },
   /** MAPWALK: walk to a street map click ({ kind: 'sign'|'player'|'item'|'point', id, x, y }); false when refused. */
   walkTo: (goal) => startUserWalk(goal),
+  /**
+   * Ours (features/seats-feature.js): hold the Glitch in a pose on furniture, at { pose, x, y,
+   * facing, side, id, standX, standY, jumpY } (js/sit-lie.js seatFor). False when it cannot.
+   */
+  seatPlayer: (at) => seatPlayer(at),
+  /** Up from a seat ('jump', 'walk', or let go where you are: 'travel', 'moved', 'stand'); false when not seated. */
+  standPlayer: (how) => standFromSeat(how),
+  /** The seat the Glitch is in ({ pose, id, x, y, facing, side, since }), or null. */
+  playerSeat: () => (seat.active ? { ...seat } : null),
   /** #398: end a walk you started (the route card's arrow walk, arrived or stopped). */
   endWalk: (reason = 'ended') => endUserWalk(reason),
   /** MAPWALK: where a walk you started is heading ({ kind, id, x, y }), or null. */
@@ -20124,6 +20239,19 @@ function handleInput(dt = 1) {
     else if (steer > 0) right = true;
   }
   const jumpRequested = hasQueuedJump(jumpState, now);
+  // Ours: seated (js/sit-lie.js), Jump hops straight out and a walking key stands you by the piece;
+  // otherwise the pose holds.
+  if (seat.active) {
+    if (jumpRequested) {
+      standFromSeat('jump');
+      noteGrounded(jumpState, true, now);
+    } else if (left || right || up || down || avatarWalk) standFromSeat('walk');
+    else {
+      player.vx = 0;
+      setPlayerAnim('idle');
+      return;
+    }
+  }
   const climbHit = findClimbWallNear(streetWalls, player.x, player.y, 40);
   const movementBuff = combinedPhysics();
 
@@ -20401,6 +20529,8 @@ function physics(dt) {
     // #764: a stack's menu, from the pack as on the street, holds the avatar where it is, mid-air
     // included, until a verb is done or the menu shuts (InteractionMenu.as 1500-1502
     // stops_avatar_on_focus; TSMainView.as blur 544-548 stopAvatar, focus 569-574 startAvatar).
+  } else if (seat.active) {
+    holdSeated(dt);
   } else if (climb.active && climb.wall) {
     const wall = climb.wall;
     player.x = wall.x;
@@ -30057,6 +30187,9 @@ function clearWorldEntities({ keepWindows = false, arriving = false } = {}) {
   endStreetOverlays();
   worldClears += 1;
   pendingShrine = null;
+  // Ours: travel, a door or a teleport gets a sitter up (a room rebuilt in place keeps them; the
+  // seats feature stands them if their piece moved).
+  if (!keepWindows) standFromSeat('travel');
   // A home room rebuilt in place (decorating) is no move: its windows stay.
   if (!keepWindows) closeStreetBoundWindows();
   // Player report 23: a new street starts with no key held (a real one comes back on its next repeat).

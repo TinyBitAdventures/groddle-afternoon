@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SHEET_FRAMES } from '../../public/js/avatar-anims.js?v=fb921bf4';
+import { POSE_SHEETS, SHEET_FRAMES } from '../../public/js/avatar-anims.js?v=95eed243';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const PUBLIC = resolve(HERE, '../../public');
@@ -105,6 +105,8 @@ export async function score({ write = true } = {}) {
   const report = { reference: POSE_REFERENCE.id, sheets: {} };
   let ok = true;
   for (const [name, frames] of Object.entries(SHEET_FRAMES)) {
+    // Ours (js/avatar-poses.js): the pose sheets have no reference sheet.
+    if (POSE_SHEETS.includes(name)) continue;
     const rd = POSE_REFERENCE.sheets[name];
     const md = VECTOR_AVATAR.sheets[name];
     const refImg = readAlpha(join(POSE_REFERENCE_DIR, rd.file));
