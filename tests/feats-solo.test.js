@@ -44,9 +44,9 @@ import {
 } from '../public/js/solo-feats.js?v=60dae717';
 import { DAY_NAMES, GAME_DAY_MS } from '../public/js/game-day.js?v=1d62b128';
 import { soloFeatsFeature } from '../public/js/features/solo-feats-feature.js?v=aa39ec7b';
-import { FEATURES } from '../public/js/features/index.js?v=4b9271f5';
+import { FEATURES } from '../public/js/features/index.js?v=ec8b5aec';
 import { createPlayerSave, parsePlayerSave, serializePlayerSave } from '../public/js/player-save.js?v=f8b41f1c';
-import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=bcc18c95';
+import { createResourceNode, harvestResourceNode } from '../public/js/resource-nodes.js?v=04608277';
 
 const ROOT = join(import.meta.dirname, '..');
 const GSJS = join(ROOT, '..', 'glitch-GameServerJS');
@@ -514,7 +514,8 @@ describe('G178 Feat follow-ups', () => {
   it('passes the animal from the verb sites into the event', () => {
     const game = readFileSync(join(ROOT, 'public', 'game.js'), 'utf8');
     assert.match(game, /animalKey: `\$\{currentStreetTsid\}:npc_piggy:\$\{i\}`/);
-    assert.match(game, /const verbDetail = target\.animalKey \? \{ animal: target\.animalKey \} : undefined;/);
+    // #1104 added the Patch tree's plot after the animal (a nested ternary over several lines).
+    assert.match(game, /const verbDetail = target\.animalKey\s+\? \{ animal: target\.animalKey \}\s+:/);
     assert.match(game, /emitGameEvent\(verbEvent, 1, verbDetail\)/);
     assert.match(game, /function emitGameEvent\(counter, amount = 1, detail = undefined\) \{\s*(?:\/\/[^\n]*\n\s*savePace\.request\(\);\s*)?features\.event\(counter, amount, engine, detail\);/);
     assert.match(game, /achievement\(counter, amount = 1, detail = undefined\) \{\s*announceAchievementUpdates\(applyAchievementProgress\(achieveState, counter, amount, pc, detail\)\);/);
