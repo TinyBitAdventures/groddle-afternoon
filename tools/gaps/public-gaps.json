@@ -9772,7 +9772,8 @@
       "report": 1000,
       "commits": [
         "game:652c26c2f4c",
-        "game:333e9ecc8c9"
+        "game:333e9ecc8c9",
+        "game:adf3ed27889"
       ]
     },
     {
@@ -9962,7 +9963,8 @@
         "game:525bf60ff98",
         "game:373fde7cdda",
         "game:16120cc439f",
-        "game:c0c17bf87f1"
+        "game:c0c17bf87f1",
+        "game:b82f82e08b0"
       ]
     },
     {
@@ -10100,6 +10102,239 @@
       "report": 1100,
       "commits": [
         "game:275acb833ba"
+      ]
+    },
+    {
+      "id": "F513",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Online, rocks, peat bogs, Dirt Piles, trees and animals on a shared street never ran out, because the server never heard the swing.",
+      "report": 1130,
+      "commits": [
+        "game:90af3f64bc8"
+      ]
+    },
+    {
+      "id": "F514",
+      "area": "Items",
+      "show": "fixing",
+      "text": "Dirt Piles, Peat Bogs and barnacles could not be inspected as rocks can, and lost their choice when you acted on them again without moving.",
+      "report": 1101,
+      "commits": [
+        "game:113ae79bd8d",
+        "game:1faa3036b30"
+      ]
+    },
+    {
+      "id": "F515",
+      "area": "Interface",
+      "show": "fixing",
+      "text": "The Menu did not say which release of the game you were playing.",
+      "report": 1102,
+      "commits": [
+        "game:fcae3949e78"
+      ]
+    },
+    {
+      "id": "F516",
+      "area": "Gardens",
+      "show": "fixing",
+      "text": "A home Patch never wore out, however much it was dug or its trees harvested.",
+      "report": 1104,
+      "commits": [
+        "game:8ff11967eb9"
+      ]
+    },
+    {
+      "id": "F517",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "A visitor's Tower Elevator listed the ground floor first instead of the top floor.",
+      "report": 1105,
+      "commits": [
+        "game:41e04e1962b"
+      ]
+    },
+    {
+      "id": "F518",
+      "area": "Items",
+      "show": "fixing",
+      "text": "The Ancestral Paperweight could not be celebrated once its quest was done, and cabinets would not hold quest items.",
+      "report": 1106,
+      "commits": [
+        "game:21b9e1c1ec4",
+        "game:d80c2f16ac6"
+      ]
+    },
+    {
+      "id": "F519",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Nobody could stand on the Plank Roof treehouse's flat roof.",
+      "report": 1107,
+      "commits": [
+        "game:13988d5644a"
+      ]
+    },
+    {
+      "id": "F520",
+      "area": "Chat",
+      "show": "fixing",
+      "text": "From your treehouse, /tower took you back into the treehouse, and no chat command went to your treehouse.",
+      "report": 1108,
+      "commits": [
+        "game:66f959db9de",
+        "game:6536740dfac"
+      ]
+    },
+    {
+      "id": "F521",
+      "area": "Map",
+      "show": "fixing",
+      "text": "From a treehouse or a Quarter block, the Map did not stand you on the street it belongs to.",
+      "report": 1109,
+      "commits": [
+        "game:029f4ec97b6"
+      ]
+    },
+    {
+      "id": "F522",
+      "area": "Vendors",
+      "show": "fixing",
+      "text": "The Auctions window's next page opened partway down its list.",
+      "report": 1110,
+      "commits": [
+        "game:58bf6934ede"
+      ]
+    },
+    {
+      "id": "F523",
+      "area": "Graphics",
+      "show": "fixing",
+      "text": "Peat bogs and other pictures could stay missing after a failed load.",
+      "report": 1111,
+      "commits": [
+        "game:0fdcdac9981"
+      ]
+    },
+    {
+      "id": "F524",
+      "area": "Streets",
+      "show": "fixing",
+      "text": "At the ends of some streets, with the Social panel folded to its rail, the art showed cut straight past the end.",
+      "report": 1114,
+      "commits": [
+        "game:f2145e88e95",
+        "game:4f0dd6c64b6",
+        "game:ee7a0e11624",
+        "game:b499f5b3ffd",
+        "game:75eaf0a9ba3",
+        "game:04f8210147d"
+      ]
+    },
+    {
+      "id": "F525",
+      "area": "Streets",
+      "show": "lost",
+      "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully, Dust Path 1A, Bon'thu Bins and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
+    },
+    {
+      "id": "F526",
+      "area": "Feats",
+      "show": "fixing",
+      "text": "A Feat you had put into on an earlier run did not tell you when your first count of this run went in.",
+      "report": 1120,
+      "commits": [
+        "game:b05e992c13b"
+      ]
+    },
+    {
+      "id": "F527",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A finished group hall could move to the other side of its street after going in and out.",
+      "report": 1122,
+      "commits": [
+        "game:fe760bd4ed2"
+      ]
+    },
+    {
+      "id": "F528",
+      "area": "Homes",
+      "show": "fixing",
+      "text": "Sell sat right beside Enter on an apartment's door, and selling a home did not say first what goes with it.",
+      "report": 1123,
+      "commits": [
+        "game:92f4a545650"
+      ]
+    },
+    {
+      "id": "F529",
+      "area": "Encyclopedia",
+      "show": "fixing",
+      "text": "Item pages showed Tiny Speck's notes before how to get an item and what it is for.",
+      "report": 1125,
+      "commits": [
+        "game:41b7e454301"
+      ]
+    },
+    {
+      "id": "F530",
+      "area": "Quoins",
+      "show": "fixing",
+      "text": "Online, a quoin on Palguna Muna could stay in place and could not be collected.",
+      "report": 1126
+    },
+    {
+      "id": "F531",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "Members in a group's Hall Room could not see each other or use its cabinet.",
+      "report": 1127,
+      "commits": [
+        "game:bae9318eb87"
+      ]
+    },
+    {
+      "id": "F532",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A group's Invite list opened out of view.",
+      "report": 1128,
+      "commits": [
+        "game:2c56e6b476c",
+        "game:bea089c61da"
+      ]
+    },
+    {
+      "id": "F533",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "A private group's members saw A Private Group on their own hall, and the Hall Banner did not wear the group's crest.",
+      "report": 1129,
+      "commits": [
+        "game:8340c53319d",
+        "game:2142df44775"
+      ]
+    },
+    {
+      "id": "F534",
+      "area": "Street projects",
+      "show": "fixing",
+      "text": "A finished street project said the road to its street was open even when no road joins it.",
+      "commits": [
+        "game:be7fa44f23c",
+        "game:4fb4b86993b"
+      ]
+    },
+    {
+      "id": "F535",
+      "area": "Multiplayer",
+      "show": "fixing",
+      "text": "The group hall's bar covered the cabinet, Decorate and People windows, and the Group Cabinet window cut off its shelves.",
+      "commits": [
+        "game:a2bc6456e26",
+        "game:b3e71ab14d0"
       ]
     }
   ]

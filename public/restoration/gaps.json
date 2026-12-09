@@ -1,6 +1,6 @@
 {
   "note": "Written by tools/gaps/build-data.mjs from tools/gaps/public-gaps.json and the coverage register. Edit those, never this file.",
-  "release": "v0.100.0",
+  "release": "v0.101.0",
   "states": {
     "fixing": {
       "label": "Being fixed",
@@ -39,11 +39,11 @@
     }
   },
   "counts": {
-    "fixing": 3,
+    "fixing": 4,
     "known": 29,
     "unreleased": 0,
-    "fixed": 999,
-    "lost": 5,
+    "fixed": 1020,
+    "lost": 6,
     "purpose": 18,
     "idea": 10
   },
@@ -1176,6 +1176,18 @@
           "report": 1099,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "F524",
+          "text": "At the ends of some streets, with the Social panel folded to its rail, the art showed cut straight past the end.",
+          "report": 1114,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F525",
+          "text": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully, Dust Path 1A, Bon'thu Bins and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it.",
+          "state": "lost"
         }
       ]
     },
@@ -1501,6 +1513,13 @@
           "report": 1098,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "F521",
+          "text": "From a treehouse or a Quarter block, the Map did not stand you on the street it belongs to.",
+          "report": 1109,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -1592,6 +1611,12 @@
     {
       "name": "Quoins",
       "items": [
+        {
+          "id": "F530",
+          "text": "Online, a quoin on Palguna Muna could stay in place and could not be collected.",
+          "report": 1126,
+          "state": "fixing"
+        },
         {
           "id": "G647",
           "text": "Quoins in races, puzzle rooms, the Purple journey and the winter motes still pop with a short float instead of Glitch's full burst.",
@@ -1791,6 +1816,20 @@
           "report": 1082,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "F514",
+          "text": "Dirt Piles, Peat Bogs and barnacles could not be inspected as rocks can, and lost their choice when you acted on them again without moving.",
+          "report": 1101,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F518",
+          "text": "The Ancestral Paperweight could not be celebrated once its quest was done, and cabinets would not hold quest items.",
+          "report": 1106,
+          "state": "fixed",
+          "version": "v0.101.0"
         },
         {
           "id": "G174",
@@ -2685,6 +2724,27 @@
           "version": "v0.100.0"
         },
         {
+          "id": "F517",
+          "text": "A visitor's Tower Elevator listed the ground floor first instead of the top floor.",
+          "report": 1105,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F519",
+          "text": "Nobody could stand on the Plank Roof treehouse's flat roof.",
+          "report": 1107,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F528",
+          "text": "Sell sat right beside Enter on an apartment's door, and selling a home did not say first what goes with it.",
+          "report": 1123,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
           "id": "G48",
           "text": "The name sign on a player tower and the lettering of its floor numbers have no free source, so they look different from Glitch.",
           "state": "lost"
@@ -2916,6 +2976,12 @@
           "report": 1013,
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F534",
+          "text": "A finished street project said the road to its street was open even when no road joins it.",
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -3701,6 +3767,47 @@
           "text": "A reward earned just before the connection dropped could fail to arrive.",
           "state": "fixed",
           "version": "v0.97.0"
+        },
+        {
+          "id": "F513",
+          "text": "Online, rocks, peat bogs, Dirt Piles, trees and animals on a shared street never ran out, because the server never heard the swing.",
+          "report": 1130,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F527",
+          "text": "A finished group hall could move to the other side of its street after going in and out.",
+          "report": 1122,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F531",
+          "text": "Members in a group's Hall Room could not see each other or use its cabinet.",
+          "report": 1127,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F532",
+          "text": "A group's Invite list opened out of view.",
+          "report": 1128,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F533",
+          "text": "A private group's members saw A Private Group on their own hall, and the Hall Banner did not wear the group's crest.",
+          "report": 1129,
+          "state": "fixed",
+          "version": "v0.101.0"
+        },
+        {
+          "id": "F535",
+          "text": "The group hall's bar covered the cabinet, Decorate and People windows, and the Group Cabinet window cut off its shelves.",
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -4762,7 +4869,7 @@
           "text": "Dropping, selling, giving or storing a bag could take a different bag and spill what it held, and a save made during a quick drop or pick up could take away items you really had.",
           "report": 1086,
           "state": "fixed",
-          "version": "v0.100.0"
+          "version": "v0.101.0"
         }
       ]
     },
@@ -4864,6 +4971,13 @@
           "report": 1027,
           "state": "fixed",
           "version": "v0.96.0"
+        },
+        {
+          "id": "F522",
+          "text": "The Auctions window's next page opened partway down its list.",
+          "report": 1110,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -4992,6 +5106,13 @@
           "report": 1093,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "F516",
+          "text": "A home Patch never wore out, however much it was dug or its trees harvested.",
+          "report": 1104,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -5132,6 +5253,13 @@
           "report": 902,
           "state": "fixed",
           "version": "v0.90.0"
+        },
+        {
+          "id": "F526",
+          "text": "A Feat you had put into on an earlier run did not tell you when your first count of this run went in.",
+          "report": 1120,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -5915,6 +6043,13 @@
           "report": 1092,
           "state": "fixed",
           "version": "v0.100.0"
+        },
+        {
+          "id": "F529",
+          "text": "Item pages showed Tiny Speck's notes before how to get an item and what it is for.",
+          "report": 1125,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -5962,6 +6097,13 @@
           "text": "Which chats are open is remembered by each device, not by your character, so a phone and a computer can differ, and after waking up a chat can look open without being joined.",
           "state": "fixed",
           "version": "v0.91.0"
+        },
+        {
+          "id": "F520",
+          "text": "From your treehouse, /tower took you back into the treehouse, and no chat command went to your treehouse.",
+          "report": 1108,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -6317,6 +6459,13 @@
           "text": "Walking while moving the mouse made the blue rim on things in reach flicker.",
           "state": "fixed",
           "version": "v0.95.0"
+        },
+        {
+          "id": "F515",
+          "text": "The Menu did not say which release of the game you were playing.",
+          "report": 1102,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },
@@ -6578,7 +6727,7 @@
           "text": "Street backgrounds could vanish after the graphics card reset, and streets lost their colours, Hell looking too bright, when the game ran without a graphics card.",
           "report": 1000,
           "state": "fixed",
-          "version": "v0.97.0"
+          "version": "v0.101.0"
         },
         {
           "id": "F489",
@@ -6586,6 +6735,13 @@
           "report": 1065,
           "state": "fixed",
           "version": "v0.98.0"
+        },
+        {
+          "id": "F523",
+          "text": "Peat bogs and other pictures could stay missing after a failed load.",
+          "report": 1111,
+          "state": "fixed",
+          "version": "v0.101.0"
         }
       ]
     },

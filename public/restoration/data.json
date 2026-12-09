@@ -1342,6 +1342,10 @@
  ],
  "lost": [
   {
+   "name": "Streets",
+   "blurb": "At the far ends of a few streets, such as Bokkeum Habitat, Arkose Gabbro, Motala Dun, High Jumper's Gully, Dust Path 1A, Bon'thu Bins and Doora Dooms, a straight edge of the art still shows past the end while the Social panel is folded to its rail. Glitch drew nothing there to fill it."
+  },
+  {
    "name": "Sounds",
    "blurb": "Some of Glitch's sounds and tunes were never archived anywhere, so they play a simple stand-in."
   },
@@ -2814,7 +2818,7 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6129,
+  "commits": 6130,
   "since": "2026-10-19",
   "recent": [
    {
