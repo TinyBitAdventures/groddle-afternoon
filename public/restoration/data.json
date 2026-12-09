@@ -2814,7 +2814,7 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6105,
+  "commits": 6111,
   "since": "2026-10-19",
   "recent": [
    {
@@ -2869,6 +2869,11 @@
    },
    {
     "date": "2026-12-09",
+    "kind": "improve",
+    "text": "Item pages lead with how to get it and what it's for"
+   },
+   {
+    "date": "2026-12-09",
     "kind": "fix",
     "text": "Mental Space's end loses the grey box beside the Social rail"
    },
@@ -2886,6 +2891,21 @@
     "date": "2026-12-09",
     "kind": "improve",
     "text": "Selling a home asks first and says what goes with it"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "What do I need? plans a recipe down to what you buy or gather"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "Every recipe A to Z, by what it makes, and in the search"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "new",
+    "text": "Item pages say where each store that sells it stands"
    },
    {
     "date": "2026-12-09",
@@ -2916,29 +2936,9 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "A project's Contribute rows keep their text the row's width, with How many under it"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "The Painting's portrait is redrawn sharp"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "Homes darken at night and their lamps light them"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "Homes at night leave the forest floor in front of a Ground treehouse alone"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "improve",
-    "text": "The group shrine's dais has a taller, narrower arch over the shrine"
    }
   ]
  },
- "tests": 2174,
+ "tests": 2175,
  "generatedAt": "2026-12-09"
 }
