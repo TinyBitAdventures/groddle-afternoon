@@ -160,3 +160,28 @@ export function guardTickerRender(PIXI, app, guard) {
   app.groddleRenderGuard = guarded;
   return true;
 }
+
+/**
+ * #1000 (reopened 12-08, Chrome on an Intel GPU): Pixi 8.23's GlUniformGroupSystem keeps the uniform sync
+ * functions it builds (_uniformGroupSyncHash by group signature and program, _cache by uniform signature)
+ * across a context change, while the shader system builds every program again. A filter first drawn while
+ * the context was lost got a sync built from a program with no uniforms (getProgramParameter answers
+ * nothing on a lost context), so once the context was back its colour matrix and alpha were never
+ * uploaded and every filtered layer (the middleground, the entity layer) drew as nothing: a street with
+ * no trees, no avatar and no NPCs. Both caches are emptied on each context change, so a restored context
+ * builds its syncs from its own programs. WebGL only (WebGPU and Canvas 2D have no such system).
+ * @param {any} renderer a Pixi 8 renderer
+ * @returns {boolean} true when installed now
+ */
+export function clearUniformSyncOnContextChange(renderer) {
+  const system = renderer?.uniformGroup;
+  if (!system || typeof system.contextChange !== 'function' || system.groddleClearsSyncs) return false;
+  const contextChange = system.contextChange;
+  system.contextChange = function contextChangeClearingSyncs(gl) {
+    this._uniformGroupSyncHash = {};
+    this._cache = {};
+    return contextChange.call(this, gl);
+  };
+  system.groddleClearsSyncs = true;
+  return true;
+}

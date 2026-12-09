@@ -2106,11 +2106,14 @@
     "ours: * DAY/NIGHT SKIES (#749, ours): an outdoor street's own sky follows Ur's": "day-night-skies"
   },
   "public/js/slash-commands.js": {
+    "glitch-had-none: * home-places-and-treehouse-command). Glitch had no treehouse to go": "home-places-and-treehouse-command",
     "glitch-had-none: inventions home-places-and-apartment-command). Glitch had none: /home went home from": "home-places-and-apartment-command",
     "invented: * Lane hallsocial1203 (Austin 2026-12-02, inventions group-hall-social): to your group's hall,": "group-hall-social",
+    "invented: under Teleport home's rules; inventions": "home-places-and-treehouse-command",
     "invented: under Teleport home's rules; inventions home-places-and-apartment-command). Glitch had": "home-places-and-apartment-command",
     "no-source: /stuck's words (the remake's own, no source line).": "stuck-command",
     "ours: * #827, ours: a Party Space, a race, Crowns, Mayhem and the": "home827-own-way-out",
+    "ours: /** #1108 follow-up, ours (home-places-and-treehouse-command;": "home-places-and-treehouse-command",
     "ours: /** #865, ours (home-places-and-apartment-command; noTower's": "home-places-and-apartment-command",
     "ours: and location.js lines, verbatim (ownWayOut is ours, #827).": "home827-own-way-out",
     "ours: doChatCommand 1842-1934 has neither): both are ours.": "stuck-command",
@@ -2491,6 +2494,7 @@
   },
   "public/js/ui/whats-new-window.js": {
     "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",
+    "ours: buttons into the groups), so it stays first. Ours: Glitch showed no": "whats-new-loading-card",
     "ours: start card too (js/window-stack.js isTopWindow). Ours.": "whats-new-fast-boot-link",
     "ours: want to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card"
   },

@@ -92,6 +92,8 @@ export const DROPS_MP_FEATURE_ID = 'drops-mp';
 const TABLE_URL = 'assets/content/trade-items.json';
 const SYNC_EVERY_MS = 60000;
 const WAIT_MS = 15000;
+/** #1086: how long a drop given up as unanswered may still be answered (ledger.go dropAsk takes up to about 16 s more). */
+const LATE_DROP_MS = 45000;
 /** G1327: homes_unexpand's one shift (inc_homes.js:170), and how a shift refused as busy is asked again. */
 const SHIFT_DX = 150;
 const SHIFT_TRIES = 10;
@@ -140,6 +142,12 @@ function createSession(engine, client) {
   const seenFloors = new Map();
   /** The drop the server is weighing: { ref, c, n, r?, x, y, at }. */
   let dropping = null;
+  /**
+   * #1086 (R76): drops given up as unanswered (WAIT_MS) while the server may still settle them (ledger.go
+   * dropAsk: 3 tries x 5 s), by ref. A late answer is its own drop's: it names that drop's bag, and never
+   * ends the drop then in flight. A bag's drop keeps its bag marked and out of the pack until then.
+   */
+  const lateDrops = new Map();
   /**
    * G1192: drops sent while one is being weighed wait here and go in order, each when the last is
    * answered and the server's rate allows (DROP_RATE): { street, classTsid, count, x, y, copy }.
@@ -606,10 +614,18 @@ function createSession(engine, client) {
   });
 
   client.on('msg:ground_dropped', (msg) => {
-    const d = dropping;
-    dropping = null;
+    // #1086: the answer is the drop its ref names: the one in flight, or one given up as late (its bag named).
+    const ref = msg.ref ? String(msg.ref) : '';
+    let d = null;
+    if (dropping && (!ref || dropping.ref === ref)) {
+      d = dropping;
+      dropping = null;
+    } else if (ref && lateDrops.has(ref)) {
+      d = lateDrops.get(ref);
+      lateDrops.delete(ref);
+    }
     // The drop shown for it ends here: refused, it is back in the pack's view; settled, the real stack takes its place.
-    const q = d?.pend && (!msg.ref || d.ref === String(msg.ref)) ? d.pend : null;
+    const q = d?.pend || null;
     if (msg.status !== 'settled') {
       endPending(q, { quiet: true });
       // The server would not share it: as in solo, the drop is the player's own.
@@ -634,7 +650,7 @@ function createSession(engine, client) {
     // joined comes again as ground_added, with its new count (drops.go "Merging").
     const it = normalizeItem(msg.item);
     const joined = msg.into ? stacks.get(String(msg.into)) : null;
-    apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q), bag: q?.bag || '' });
+    apply(String(msg.op || ''), 'dropped', it ? { c: it.c, n: it.n } : s ? { c: s.classTsid, n: s.count } : d ? { c: d.c, n: d.n } : null, shown(s || joined), d?.copy ?? null, null, { sounded: Boolean(q), bag: q?.bag || d?.bag || '' });
     towerHint();
     pendingChanged();
     pump();
@@ -733,6 +749,8 @@ function createSession(engine, client) {
       // Off the server: its stacks are not drawn, and an answer under way comes back through the site's list.
       // The drops still waiting stay in the pack.
       dropping = null;
+      // #1086: a late drop's answer comes through the site's list too (its bag goes back to the pack below).
+      lateDrops.clear();
       bemoaning = null;
       // A claim under way: its answer comes through the site's list, and still sets it on the shelf.
       if (picking?.claim) lateClaims.set(picking.id, { claim: picking.claim });
@@ -875,7 +893,7 @@ function createSession(engine, client) {
       for (const row of Array.isArray(data?.drops) ? data.drops : []) {
         const m = normalizeMine(row);
         if (!m) continue;
-        if (m.side === 'dropped' && dropping) continue; // its answer may still come
+        if (m.side === 'dropped' && (dropping || lateDrops.size)) continue; // its answer may still come
         // A claim's answer may still come, to set it down where Decoration Mode moved it (R50).
         if (m.side === 'took' && picking?.claim && picking.id === m.id && Date.now() - picking.at < WAIT_MS) continue;
         const late = m.side === 'took' ? lateClaims.get(m.id) : null;
@@ -972,11 +990,32 @@ function createSession(engine, client) {
     queue.length = 0;
   }
 
-  /** The drop in flight got no answer in time: it shows in the pack again, and the next may go (a late answer still applies once). */
+  /**
+   * The drop in flight got no answer in time: the next may go, and a late answer still applies once, as its
+   * own (lateDrops). #1086: a bag's drop stays shown and its bag stays marked, out of the pack and not droppable
+   * again, until that answer or a refusal comes (LATE_DROP_MS at most); any other drop shows in the pack again.
+   */
   function giveUp() {
-    endPending(dropping?.pend, { quiet: true });
+    const d = dropping;
     dropping = null;
+    if (!d) return;
+    lateDrops.set(d.ref, { ...d, lateAt: Date.now() });
+    if (!d.pend?.bag) endPending(d.pend, { quiet: true });
     pendingChanged();
+  }
+
+  /** #1086: late drops past LATE_DROP_MS are forgotten (their bag back in the pack); the site's list settles them. */
+  function forgetLateDrops(now) {
+    let gone = false;
+    for (const [ref, d] of lateDrops) {
+      if (now - d.lateAt < LATE_DROP_MS) continue;
+      lateDrops.delete(ref);
+      endPending(d.pend, { quiet: true });
+      gone = true;
+    }
+    if (!gone) return;
+    pendingChanged();
+    if (client.state === 'online') sync();
   }
 
   /** Sends the next waiting drop when none is being weighed and the rate allows; else waits for that. */
@@ -1419,6 +1458,7 @@ function createSession(engine, client) {
         giveUp();
         pump();
       }
+      if (lateDrops.size) forgetLateDrops(now);
       // A claim with no answer in time: back on the floor; a late answer still sets it on the shelf.
       if (picking && now - picking.at >= WAIT_MS) {
         const q = picking.entry || null;

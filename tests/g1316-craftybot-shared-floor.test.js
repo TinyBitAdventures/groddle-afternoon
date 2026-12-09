@@ -39,7 +39,7 @@ import {
 import { getToolCondition } from '../public/js/tools.js?v=8e4a8635';
 import { craftybotFeature } from '../public/js/features/craftybot-feature.js?v=6bef0e49';
 import { homesFeature } from '../public/js/features/homes-feature.js?v=19fc7794';
-import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=c96fc5aa';
+import { dropsMpFeature } from '../public/js/features/drops-mp-feature.js?v=565ad986';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG = join(ROOT, 'public/assets/content/craftybot-specs.json');

@@ -851,6 +851,17 @@ function createMp(engine, client) {
     refresh();
   });
   client.on('msg:feat_first', (msg) => applyFirst(engine, s, msg));
+  // #1120: the first count this run of a Feat put into on an earlier run: the vog_text again (no badges;
+  // those came with feat_first, once ever). Glitch ran each Feat once, so its first was each run's first.
+  client.on('msg:feat_run_first', (msg) => {
+    const remaining = Number(msg.remaining);
+    if (!FEAT_BY_ID[msg.feat] || !Number.isFinite(remaining) || remaining < 0) return;
+    if (s.run && Number(msg.run) !== s.run.run) return;
+    const text = vogFor(msg.feat, remaining);
+    engine.pushActivity?.(text);
+    engine.toast?.(text, 5200);
+    seen('feat_run_first');
+  });
   client.on('msg:feat_reward', (msg) => applyReward(engine, s, msg));
 
   s.report = (featId, n, opts) => mpReport(engine, featId, n, opts);

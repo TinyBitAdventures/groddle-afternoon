@@ -30,6 +30,36 @@ import {
 } from '../whats-new.js?v=1b0e7bb9';
 import { focusBack } from './focus-return.js?v=da190597';
 
+/**
+ * #1102: the release this page runs, a small line at the top of the Menu in both skins ("Groddle Afternoon
+ * v0.100"). Read as What's new reads it: the newest release in play/whats-new.json, which each release writes.
+ * Not a row (installMenu moves buttons into the groups), so it stays first. Ours: Glitch showed no version.
+ */
+export const MENU_VERSION = Object.freeze({ id: 'menu-version', text: (v) => `Groddle Afternoon ${shortVersion(v)}`, tip: (v) => `This is version ${String(v).replace(/^v/, '')}` });
+
+/** Puts the version line at the top of the Menu (made once), filled from the What's new window's notes. Resolves to the version or ''. */
+export async function mountMenuVersion(doc, notes) {
+  const list = doc?.getElementById?.('more-list');
+  if (!list || typeof notes?.latestVersion !== 'function') return '';
+  let line = doc.getElementById(MENU_VERSION.id);
+  if (!line) {
+    line = el(doc, 'div', { id: MENU_VERSION.id, class: 'menu-version', hidden: true });
+    list.prepend(line);
+  }
+  let version = '';
+  try {
+    version = await notes.latestVersion();
+  } catch {
+    version = '';
+  }
+  if (!version) return '';
+  line.textContent = MENU_VERSION.text(version);
+  line.setAttribute('title', MENU_VERSION.tip(version));
+  line.dataset.version = version;
+  line.hidden = false;
+  return version;
+}
+
 /** The Menu row (js/ui/topbar.js MENU_ROWS places it in World, after Encyclopedia). */
 export const WHATS_NEW_MENU = Object.freeze({ id: 'whats-new-btn', label: "What's new", tip: "What's new in the latest update, and every version before it" });
 
@@ -405,6 +435,10 @@ export function createWhatsNewWindow(doc = globalThis.document, { fetch: fetchFn
         note('');
       } else await api.open();
     },
+    /** #1102: the newest release in play/whats-new.json (the release this page runs), or ''. */
+    async latestVersion() {
+      return releasesOf(await load(WHATS_NEW_PATH))[0]?.version || '';
+    },
     close() {
       if (!api.isOpen()) return;
       shade.hidden = true;
@@ -431,6 +465,8 @@ export function installWhatsNewWindow({ doc = globalThis.document, fetch: fetchF
     row.addEventListener('click', () => { notes.open(); });
     list.append(row);
   }
+  // #1102: the version line, read the first time the Menu opens (no fetch on a load that never opens it).
+  doc.getElementById?.('more-btn')?.addEventListener?.('click', () => { mountMenuVersion(doc, notes); }, { once: true });
   let timer = null;
   const serve = () => {
     if (!whatsNewRequested(doc)) return;

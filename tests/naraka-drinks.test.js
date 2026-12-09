@@ -40,14 +40,14 @@ function loadPixi() {
 const PIXI = loadPixi();
 globalThis.PIXI = PIXI;
 globalThis.Image = class { constructor() { this.naturalWidth = 40; this.naturalHeight = 40; } };
-const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=ef99a4c6');
+const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=9e4a2959');
 installPixiFixes(PIXI);
 
 const drinks = await import('../public/js/naraka-drinks.js?v=3c68184a');
 const { narakaStreet, NARAKA_STREETS } = await import('../public/js/hell.js?v=542c0e6f');
 const { countItem, ITEM_CATALOG } = await import('../public/js/inventory.js?v=a765eb41');
 const { narakaDrinksFeature, NARAKA_DRINK_CLASS } = await import('../public/js/features/naraka-drinks-feature.js?v=4e97d669');
-const { FEATURES } = await import('../public/js/features/index.js?v=ce427b58');
+const { FEATURES } = await import('../public/js/features/index.js?v=b0539316');
 
 const {
   NARAKA_DRINKS,

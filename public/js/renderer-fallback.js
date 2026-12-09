@@ -79,17 +79,53 @@ export function sessionStore(win = globalThis.window, key = RENDERER_FALLBACK_KE
 /**
  * A player (Intel UHD, 12-05): the graphics went mid-session and never came back. Pixi asks the browser for the
  * WebGL context again after a loss (GlContextSystem), and most come back within a moment; one that is not back
- * after CONTEXT_LOST_WAIT_MS gets a plain notice with a Reload button, in both interfaces (the notice above's
- * card and Classic's growl), and the report's render-probe line says "lost N (not back)".
+ * after CONTEXT_LOST_WAIT_MS gets a card with a Reload button in both interfaces (mountContextLostCard), and the
+ * report's render-probe line says "lost N (not back)".
  */
 export const CONTEXT_LOST_TEXT = 'The game lost its graphics (your browser reset the graphics card) and they have not come back. Reload the page to bring them back.';
 
 /** How long a lost context may take to come back before the notice. */
 export const CONTEXT_LOST_WAIT_MS = 3000;
 
-/** The lost-graphics notice as markup: its words and a Reload button (game.js reloads on a click on .context-lost-reload). */
-export function contextLostHtml(text = CONTEXT_LOST_TEXT) {
-  return `<span class="renderer-fallback-text">${text}</span> <button type="button" class="renderer-fallback-close context-lost-reload">Reload</button>`;
+/** The lost-graphics card's title (mountContextLostCard). */
+export const CONTEXT_LOST_TITLE = 'Graphics lost';
+
+/**
+ * #1000 (reopened 12-08): the lost-graphics card. A notice left after 12 s while the street stayed an empty
+ * sky, so a loss that lasts gets a card at the top of the game instead, in the save card's place and style
+ * (js/save-trouble.js, both skins): its words and a Reload button, shown until the graphics come back.
+ * Returns { show(), hide() }; the card is made on its first show.
+ */
+export function mountContextLostCard(doc = globalThis.document, { onReload = () => globalThis.location?.reload() } = {}) {
+  let box = null;
+  return {
+    show() {
+      if (!doc?.body) return;
+      if (!box) {
+        box = doc.createElement('section');
+        box.id = 'context-lost';
+        box.className = 'context-lost';
+        box.setAttribute('role', 'alert');
+        box.setAttribute('aria-labelledby', 'context-lost-title');
+        const title = doc.createElement('h2');
+        title.id = 'context-lost-title';
+        title.textContent = CONTEXT_LOST_TITLE;
+        const body = doc.createElement('p');
+        body.textContent = CONTEXT_LOST_TEXT;
+        const button = doc.createElement('button');
+        button.type = 'button';
+        button.className = 'save-trouble-btn context-lost-reload';
+        button.textContent = 'Reload';
+        button.addEventListener('click', () => onReload());
+        box.replaceChildren(title, body, button);
+        (doc.getElementById('game-root') || doc.body).append(box);
+      }
+      box.hidden = false;
+    },
+    hide() {
+      if (box) box.hidden = true;
+    },
+  };
 }
 
 /**

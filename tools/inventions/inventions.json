@@ -7357,6 +7357,26 @@
    ]
   },
   {
+   "id": "home-places-and-treehouse-command",
+   "title": "/treehouse goes to your treehouse's door, and /home, /house and /tower from the treehouse go home first",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/slash-commands.js",
+     "symbol": "REMAKE_COMMANDS, SLASH_TEXT, slashPlan"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "treehouseShortcut, treehouseShortcutGo"
+    }
+   ],
+   "why": "Glitch had no treehouse to live in and its chat had no /treehouse (main.js doChatCommand: /home, /house, /tower, /leave). Ours, as /apartment (home-places-and-apartment-command): /treehouse runs the Home window's treehouse shortcut, to your treehouse's door on its block under Teleport home's rules; with no treehouse it says so; inside it, nothing. The treehouse is a place of its own, so /home, /house and /tower from it take the trip home first (#1108).",
+   "ruling": "Austin 2026-12-09 (#1108): \"/home should go to the person's primary home. Maybe add a new /treehouse?\"",
+   "noCompare": "A chat command; Glitch had no treehouse to go to.",
+   "rows": []
+  },
+  {
    "id": "home-places-picker",
    "title": "With a house and an apartment, X then H opens the Home window's places picker from anywhere, quick by keys (the first place focused, Enter, 1 or 2, the arrows)",
    "kind": "UI",
@@ -7815,7 +7835,7 @@
      "symbol": "withBackfill"
     }
    ],
-   "why": "Glitch told players nothing about an update beyond its Reload is Coming debuff before a deploy. Ours: play/whats-new.json lists each release's few player-facing lines (written at release from the Emoji-Log draft), and the loading card shows the top three on every load: the newest release's on a first visit or the same version again (Austin 2026-11-27: always show the latest), and after an update rolled up across every release since a visit within a week, else the newest release only. Nothing waits for it, so a fast load can hide it. Also ours: the What's new window (the mockup's centred card), opened only from the Menu's What's new row (World, after Encyclopedia) or the loading card's See all notes (queued until the game is ready), never by itself; it shows the newest release's highlights and an All versions list of every release since v0.1.0, each opening to its highlights, read from play/whats-new-all.json (backfilled from the published release notes by tools/release/whats-new.mjs --backfill, then edited by hand).",
+   "why": "Glitch told players nothing about an update beyond its Reload is Coming debuff before a deploy. Ours: play/whats-new.json lists each release's few player-facing lines (written at release from the Emoji-Log draft), and the loading card shows the top three on every load: the newest release's on a first visit or the same version again (Austin 2026-11-27: always show the latest), and after an update rolled up across every release since a visit within a week, else the newest release only. Nothing waits for it, so a fast load can hide it. Also ours: the What's new window (the mockup's centred card), opened only from the Menu's What's new row (World, after Encyclopedia) or the loading card's See all notes (queued until the game is ready), never by itself; it shows the newest release's highlights and an All versions list of every release since v0.1.0, each opening to its highlights, read from play/whats-new-all.json (backfilled from the published release notes by tools/release/whats-new.mjs --backfill, then edited by hand). #1102: the Menu shows the release this page runs at its top (\"Groddle Afternoon v0.100\"), read from the same file, in both interfaces.",
    "ruling": "Austin 2026-11-27 (#745): option 3, the notes on the loading card, not a centred card or a corner notice; then the centred card as a window too, never opened automatically, a Menu link, See all notes kept in the game as a list of versions, and every earlier version's highlights backfilled; then the loading card's lines on every load, always the latest",
    "rows": []
   },
@@ -10961,7 +10981,7 @@
      "symbol": "renderProbeLine"
     }
    ],
-   "why": "Glitch ran in Flash and had no renderer choice. The remake asks Pixi for WebGL; Pixi 8 quietly takes WebGPU, or its Canvas 2D renderer when Chrome has turned the whole GPU off after repeated GPU process crashes (#1000, reproduced 12-05). Either may draw parts of the game wrong. Ours: the game keeps playing and shows one plain notice per session on how to get WebGL back (a notice card in Modern, the message line in Classic), never when the player asked for WebGPU (?renderer=webgpu), and the bug report's device line names the real renderer with (fallback).",
+   "why": "Glitch ran in Flash and had no renderer choice. The remake asks Pixi for WebGL; Pixi 8 quietly takes WebGPU, or its Canvas 2D renderer when Chrome has turned the whole GPU off after repeated GPU process crashes (#1000, reproduced 12-05). Either may draw parts of the game wrong. Ours: the game keeps playing and shows one plain notice per session on how to get WebGL back (a notice card in Modern, the message line in Classic), never when the player asked for WebGPU (?renderer=webgpu), and the bug report's device line names the real renderer with (fallback). Graphics lost and not back within 3 s get a card at the top of the game with a Reload button that stays until they come back (#1000 reopened 12-08, both interfaces, the save card's place).",
    "ruling": "Austin 2026-12-04 (#1000): keep the silent fallback and show a notice.",
    "noCompare": "A line of words; Glitch had no renderer fallback to show.",
    "rows": []

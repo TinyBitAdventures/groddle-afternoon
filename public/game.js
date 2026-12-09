@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a5363edd';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ce427b58';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b0539316';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -1257,7 +1257,7 @@ import { createScrollKeep } from './js/ui/scroll-keep.js?v=106bd42d';
 import { actVerbMenu, bindVerbMenu, centerVerbMenu, chooseVerbRow, dropVerbMenuActs, fitPickGrid, fitVerbMenuRows, focusVerbRow, lockedReasonLine, lockVerbMenuSize, makePickTile, makeVerbRow, pickGridCols, placeVerbMenu, plainWords, refuseVerbRow, setPhraseText, setVerbMenuIcon, setVerbMenuNoDetail, settleVerbMenu, stepVerbRow, syncVerbDetail, verbMenuKey, verbMenuLocked, verbMenuWaiting, verbRowAttrs, verbRowInner, verbRowKeys } from './js/ui/verb-menu.js?v=b2c5ce8d';
 import { createPromptSettler, promptId, promptSideStep } from './js/prompt-settle.js?v=cb790f3a';
 import { createWorldTip } from './js/world-tip.js?v=3c97c58b';
-import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=d2605735';
+import { clientKeyAction, createHotkeysSheet, emoteKeyAction, isHotkeySheetRelease, isPlainKey } from './js/client-hotkeys.js?v=3d333728';
 import { WINDOW_BUTTONS, windowForButton, windowForKey } from './js/window-gate.js?v=8a3ab784';
 import { ENCYCLOPEDIA_MENU_LABEL, createEncyclopedia, isEncyclopediaKey } from './js/encyclopedia-links.js?v=ab4fa21e';
 import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-sheet.js?v=ea3b0ad5';
@@ -1272,7 +1272,7 @@ import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } 
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
 import { watchGraphicsLoss } from './js/graphics-loss.js?v=c1d33a70';
-import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=73a1f060';
+import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=644ceb08';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
@@ -1288,7 +1288,7 @@ import { setLazySheets } from './js/sprite-sheets.js?v=68263bd4';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=418fd540';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
-import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=ef99a4c6';
+import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=9e4a2959';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';
@@ -1312,7 +1312,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; /
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=046ff199';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=44f0a65b';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=3b79908f';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=8f65d2d3';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=fddb0668';
@@ -38108,6 +38108,8 @@ async function main() {
       destroyedDrawn('draw destroyed texture', new Error(`destroyed texture drawn: ${source?.label || `source ${source?.uid}`}`));
     },
   });
+  // #1000 (reopened 12-08): a restored context builds its filters' uniform syncs again (js/pixi-fixes.js).
+  clearUniformSyncOnContextChange(app.renderer);
   // #583: an image longer than the GPU takes (the Grinders' 12450 px work sheets) loads smaller, not blank.
   textureUrls.setTextureSideLimit(maxTextureSizeOf(app.renderer));
   // #312 (G708): on a phone an image upload that fails (the GPU's memory spent) is sent again, not left
@@ -38121,23 +38123,21 @@ async function main() {
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
   app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
   // A player (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
-  // one not back within 3 s gets a plain notice with a Reload button (both skins: the notice card, Classic's growl).
-  let contextLostNotice = null;
+  // one not back within 3 s gets a card at the top of the game with a Reload button (both skins, the save
+  // card's place), which stays as long as the graphics stay lost (#1000 reopened 12-08: a 12 s notice left
+  // the player with an empty sky and no word). Its words go to the Activity log too.
+  const contextLostCard = mountContextLostCard(document);
   contextLossWatch = createContextLossWatch({
     onStuck: () => {
-      contextLostNotice = notify.notice(CONTEXT_LOST_TEXT, { ms: RENDERER_FALLBACK_MS, html: contextLostHtml(), log: false });
+      contextLostCard.show();
       notify.log(CONTEXT_LOST_TEXT);
       if (app?.canvas) app.canvas.dataset.contextLostNotice = '1';
     },
-    // Back after all: the notice goes (it would offer a reload the game no longer needs).
+    // Back after all: the card goes (it would offer a reload the game no longer needs).
     onBack: () => {
-      if (contextLostNotice?.id) notify.dismiss(contextLostNotice.id);
-      contextLostNotice = null;
+      contextLostCard.hide();
       if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
     },
-  });
-  document.addEventListener('click', (e) => {
-    if (e.target?.closest?.('.context-lost-reload')) location.reload();
   });
   // #1000: one loss and restore path for every backend (js/graphics-loss.js): a lost WebGL context, a lost
   // WebGPU device (Pixi asks for a new one) and a dropped Canvas 2D canvas all count here, and each restore
@@ -38160,6 +38160,9 @@ async function main() {
         const dropped = bgLayer?.dropBakes?.() ?? 0;
         contextBakesDropped = dropped;
         app.canvas.dataset.contextBakesDropped = String(dropped);
+        // #1000: the street map's snapshot was taken from a lost context (black): it takes a new one once the
+        // bakes are in again (features/street-minimap-feature.js waits for art still loading).
+        features.query('resnapMiniMap', 'context-restored', engine);
         runRenderProbe();
       });
     },
