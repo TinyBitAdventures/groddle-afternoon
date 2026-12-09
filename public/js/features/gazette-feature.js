@@ -28,9 +28,9 @@ import { textureFromUrl } from '../textures.js?v=ea404052';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=a043774d';
-import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=d7750c01';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=79cb9e49';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=f44ebb3b';
+import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=a38503e5';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=e9a67292';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';

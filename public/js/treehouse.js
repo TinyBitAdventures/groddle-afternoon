@@ -634,6 +634,9 @@ export const treehouseGroundHere = () => groundHere;
 /** Lane treeq: a Ground treehouse's forest floor starts this far under the room's floor, in front of the room's underside. */
 export const TREEHOUSE_GROUND_FOOT_DY = 24;
 
+/** Lane treeq: where a Ground treehouse's deck shows past the yard in front of it, room x: its rounded end, 38 at the walk line, 27 at the forest floor (read at 1440 x 900). */
+export const TREEHOUSE_GROUND_DECK = Object.freeze({ top: 38, foot: 27 });
+
 /**
  * Homes at night (js/home-night.js homeNightScope): the treehouse room's inside (treehouseInside) for a room whose
  * floor is `floorY`. A Ground treehouse's (`ground`) stops at the forest floor's top, which stands in front of the
@@ -642,7 +645,13 @@ export const TREEHOUSE_GROUND_FOOT_DY = 24;
 export function treehouseNightInside(floorY = 620, ground = groundHere) {
   const inside = treehouseInside(floorY);
   if (!ground) return inside;
-  return { ...inside, area: { ...inside.area, b: Math.min(inside.area.b, floorY + TREEHOUSE_GROUND_FOOT_DY) } };
+  // The deck's left end: a hanging treehouse's plank is cut at x 0 over its ledge; a Ground one's yard runs in
+  // front of it there, so its dark starts where the deck's rounded end shows (TREEHOUSE_GROUND_DECK).
+  const D = TREEHOUSE_GROUND_DECK;
+  const foot = floorY + TREEHOUSE_GROUND_FOOT_DY;
+  // The deck's outline (a rect from x 0): its left side follows the rounded end, then straight down.
+  const polys = inside.polys.map((p) => (p.length === 8 && p[0] === 0 && p[6] === 0 ? [D.top, p[1], p[2], p[3], p[4], p[5], D.foot, p[7], D.foot, foot] : p));
+  return { polys, area: { ...inside.area, l: D.foot, b: Math.min(inside.area.b, foot) } };
 }
 
 /** Lane treeq: the yard of the treehouse shown now (or of a Ground one, `ground`): TREEHOUSE.yard or TREEHOUSE_GROUND_YARD. */

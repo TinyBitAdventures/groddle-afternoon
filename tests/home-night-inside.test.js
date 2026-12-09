@@ -28,7 +28,7 @@ import vm from 'node:vm';
 import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=f5fdbca8';
 import { roomPieces } from '../public/js/home-wallpaper.js?v=0404bd77';
 import { INTERIOR } from '../public/js/home-decor.js?v=a5d4eaac';
-import { TREEHOUSE, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=d7750c01';
+import { TREEHOUSE, TREEHOUSE_GROUND_DECK, TREEHOUSE_GROUND_FOOT_DY, treehouseInside, treehouseNightInside, treehouseRoof } from '../public/js/treehouse.js?v=a38503e5';
 import { APARTMENT } from '../public/js/apartment.js?v=895046b7';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -174,7 +174,12 @@ describe('homes at night: only the inside of a room darkens', () => {
     const ring = treehouseInside(INTERIOR.floorY);
     assert.equal(inside.area.b, INTERIOR.floorY + TREEHOUSE_GROUND_FOOT_DY);
     assert.ok(ring.area.b > inside.area.b, 'the hanging room reaches lower');
-    assert.deepEqual(inside.polys, ring.polys, 'the same room inside its log ring, cut at the ground');
+    assert.deepEqual(inside.polys[0], ring.polys[0], 'the same room inside its log ring');
+    assert.equal(ring.polys.filter((p) => p[0] === 0).length, 1, 'one outline starts at the art\'s left end: the deck');
+    assert.ok(inside.polys.every((p) => p.every((v, i) => i % 2 || v >= TREEHOUSE_GROUND_DECK.foot)), 'nothing left of the deck\'s rounded end (the yard in front)');
+    assert.deepEqual(inside.polys.find((p) => p.length === 10).slice(0, 2), [TREEHOUSE_GROUND_DECK.top, INTERIOR.floorY], 'the deck from its rounded end at the walk line');
+    assert.equal(inside.area.l, TREEHOUSE_GROUND_DECK.foot);
+    assert.equal(homeNightInside(homeNightScope({ homePlace: 'balcony' }, { houseX: TREEHOUSE.x0, outsideX: TREEHOUSE.back.wallX, inside }), 10, INTERIOR.floorY), false, 'in the yard at the door: no lift');
     const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: TREEHOUSE.x0, outsideX: TREEHOUSE.back.wallX, inside });
     assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, INTERIOR.floorY), true, 'in the room: the lift');
     assert.equal(homeNightInside(scope, TREEHOUSE.x0 + 200, INTERIOR.floorY + 50), false, 'on the forest floor in front of the room');

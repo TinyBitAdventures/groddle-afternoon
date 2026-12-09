@@ -21,8 +21,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SIGN_FIRST_ARM_Y, SIGN_SCALE, addSignBoard, setSignpostHover, setSignpostKeys, signpostBoardAt } from '../public/js/street-render.js?v=75951d92';
-import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=79f7d563';
-import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=ee9cabcb';
+import { SIGN_PROMPT_LIFT } from '../public/js/features/homes-feature.js?v=60ee9989';
+import { FRIENDS_HIT_H } from '../public/js/features/home-street-mp-feature.js?v=894c0fe9';
 
 const root = join(import.meta.dirname, '..');
 const read = (p) => readFileSync(join(root, 'public', p), 'utf8');

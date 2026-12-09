@@ -164,8 +164,12 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const under = at(200, 670);
     const yard = at(-150, 670);
     const room = at(300, 400);
-    for (const b of [under, yard, room]) assert.ok(b.x > 0 && b.y > 0 && b.x + b.w < 1280 && b.y + b.h < 720, `on the page: ${JSON.stringify(b)}`);
-    const [lUnder, lYard, lRoom] = await lumas([under, yard, room]);
+    // Left of the deck's rounded end at its own height (x 2 to 22, y 628): the yard in front of it, open air too.
+    const deckEnd = { ...at(2, 628), w: 20, h: 10 };
+    const yardThere = { ...at(-150, 628), w: 20, h: 10 };
+    for (const b of [under, yard, room, deckEnd, yardThere]) assert.ok(b.x > 0 && b.y > 0 && b.x + b.w < 1280 && b.y + b.h < 720, `on the page: ${JSON.stringify(b)}`);
+    const [lUnder, lYard, lRoom, lEnd, lYardThere] = await lumas([under, yard, room, deckEnd, yardThere]);
+    assert.ok(Math.abs(lEnd - lYardThere) < 6, `the yard by the deck's end ${lEnd.toFixed(1)} is the yard's ${lYardThere.toFixed(1)}`);
     assert.ok(Math.abs(lUnder - lYard) < 6, `the ground in front of the room ${lUnder.toFixed(1)} is the yard's ${lYard.toFixed(1)}`);
     assert.ok(lRoom < lYard - 8 || lRoom < 25, `the room ${lRoom.toFixed(1)} is dark`);
   });

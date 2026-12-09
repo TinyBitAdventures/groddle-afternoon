@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { it } from 'node:test';
 import { shownHouse } from '../public/js/home-house.js?v=6f711252';
 import { createHomeState, setHomeLotHouse } from '../public/js/homes.js?v=7f44793a';
-import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=69540b93';
+import { quarterFeature, _resetQuarter } from '../public/js/features/quarter-feature.js?v=e40eff84';
 
 it('a pre-0.93 plain Marylpole lot leaves the home street\'s own house alone', () => {
   _resetQuarter();
