@@ -572,7 +572,7 @@ import {
 import { createStuckAsker } from './js/stuck-prompt.js?v=d3767102';
 import { stockUseVerb } from './js/stock-use.js?v=69c4ee50';
 import { TROPHY_FIND_TEXT, trophyOfBadge } from './js/home-trophies.js?v=956b9429';
-import { HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
+import { COLLECTION_TROPHIES, HELD_AT_ONCE, HELD_AT_ONCE_TEXT } from './js/collection-trophies.js?v=e45565a7';
 import { BAG_NOT_FOUND, noteBagAction } from './js/bag-trail.js?v=fe9c0e14';
 import { PACK_COPY, bagSortIcon, bagSortText, isBagClass, isElementClass, layoutHeld, ownBagLabel, slotFitHtml, unitRankAt } from './js/pack-slots.js?v=be7cf866';
 import { fillNewDayRecap } from './js/new-day-recap-view.js?v=540e959d';
