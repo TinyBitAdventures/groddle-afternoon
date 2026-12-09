@@ -138,7 +138,7 @@ import { machineRoomsFeature } from './machine-rooms-feature.js?v=e09c6d91'; FEA
 import { gardenGuanoFeature } from './garden-guano-feature.js?v=7f4908c4'; FEATURES.push(gardenGuanoFeature);
 import { worldDropFeature } from './world-drop-feature.js?v=40959ce1'; FEATURES.push(worldDropFeature);
 import { gardenNoticesFeature } from './garden-notices-feature.js?v=5baaad18'; FEATURES.push(gardenNoticesFeature);
-import { soloFeatsFeature } from './solo-feats-feature.js?v=aa39ec7b'; FEATURES.push(soloFeatsFeature);
+import { soloFeatsFeature } from './solo-feats-feature.js?v=9ccff084'; FEATURES.push(soloFeatsFeature);
 import { slashCommandsFeature } from './slash-commands-feature.js?v=ebe64354'; FEATURES.push(slashCommandsFeature);
 import { hellTicketsFeature } from './hell-tickets-feature.js?v=4d34b506'; FEATURES.push(hellTicketsFeature);
 // Drinks on Naraka's high ledges (ours from footage, #965): a Spicy Grog in Panka Surazu, an Earthshaker in Mada Tamaha.
@@ -272,7 +272,7 @@ import { feastDayFeature } from './feast-day-feature.js?v=a9785c75'; FEATURES.pu
 import { glitchmasTreeFeature } from './glitchmas-tree-feature.js?v=9a4f76c2'; FEATURES.push(glitchmasTreeFeature);
 // G1375 slice 2: the Glitchmas Tree keepsake in a home (Light up / Lights out, its lights over the night).
 import { glitchmasKeepsakeFeature } from './glitchmas-keepsake-feature.js?v=cb9c21df'; FEATURES.push(glitchmasKeepsakeFeature);
-import { calendarFeature } from './calendar-feature.js?v=953791fe'; FEATURES.push(calendarFeature);
+import { calendarFeature } from './calendar-feature.js?v=0095d690'; FEATURES.push(calendarFeature);
 // G1195 Happy New Ur: the countdown at the Groddle midnights of December 31, the show and the party street.
 import { newUrFeature } from './new-ur-feature.js?v=6621dbe6'; FEATURES.push(newUrFeature);
 import { newUrPartyFeature } from './new-ur-party-feature.js?v=ae09c7c9'; FEATURES.push(newUrPartyFeature);

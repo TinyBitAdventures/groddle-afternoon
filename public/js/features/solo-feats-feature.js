@@ -142,7 +142,7 @@ import {
   owedSent,
   placeOwed,
   runKey,
-} from '../feat-owed.js?v=3c9140cf';
+} from '../feat-owed.js?v=5d4b6a97';
 import { gainMetabolic } from '../metabolics.js?v=48f784bf';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { GIANTS } from '../shrines.js?v=5f45c5a1';
@@ -163,7 +163,7 @@ import {
   runFromServer,
   vogFor,
   youLine,
-} from '../feats-mp.js?v=f4399061';
+} from '../feats-mp.js?v=1c69f49e';
 
 const POLL_MS = 500;
 /** How often an open panel redraws its "Opens again in" lines. */

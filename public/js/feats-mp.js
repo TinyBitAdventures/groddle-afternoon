@@ -94,6 +94,12 @@ export const MP_BONUS = 2;
 export const MP_SUPER = 3;
 /** GOALS (G656): yesterday's players count toward the minimum up to this many (a spike day cannot make tomorrow unreachable). */
 export const MP_GOAL_PLAYERS_MAX = 500;
+/**
+ * GOALS (G656): a Feat whose share of the minimum is not one sitting. Questing and Contesting (Austin 2026-12-09:
+ * "lower it from 5 to 4 quests per active player"): 4 quests a player; its table goals (15, 30, 45) and its solo
+ * personal goal (5) stay.
+ */
+export const MP_SHARE = Object.freeze({ reminscequests: 4 });
 
 /** inc_feats.js 139-144: place <= 26 counts feats:top_26, 27 to 30 get The Cigar. */
 export const TOP_PLACES = 26;
@@ -187,11 +193,11 @@ export function mpGoals(featId) {
   return { goal, bonus: goal * MP_BONUS, super: goal * MP_SUPER };
 }
 
-/** GOALS (G656): one player's share of the minimum, one sitting (the personal goal). */
+/** GOALS (G656): one player's share of the minimum, one sitting (the personal goal), or the Feat's own (MP_SHARE). */
 export function mpShare(featId) {
   const f = FEAT_BY_ID[featId];
   if (!f?.wired && !f?.mp) return 0;
-  return f.goal;
+  return MP_SHARE[featId] ?? f.goal;
 }
 
 /**
