@@ -24,12 +24,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import '../public/js/features/index.js?v=d4f84312'; // the item catalog
+import '../public/js/features/index.js?v=052a30b1'; // the item catalog
 import { DISPLAY_LOSES, createHomeDecorState, displayDeposit, displayKeepsWords, displayRefusal, displayWithdraw, normalizeHomeDecorState } from '../public/js/home-decor.js?v=02ecfe25';
 import { STORAGE_TEXT, applyOwnerOp, sdbSelling, sdbUntradeable, sdbVerbs, setSdbPrice, takeSoldCopies } from '../public/js/home-storage.js?v=b05b3b5e';
 import { canBeTraded } from '../public/js/tradeable.js?v=e54cf7bd';
 import { arrivedCopies, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../public/js/box-copies.js?v=dd3908a4';
-import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=f2e44515';
+import { boxCopyWords } from '../public/js/features/home-storage-feature.js?v=76b30a1a';
 import { sdbHoverLabel } from '../public/js/enter-chooser.js?v=05e46728';
 import { TOOL_CONDITION_CATALOG, bindToolInventory, copyTags, createToolConditionState } from '../public/js/tools.js?v=8e4a8635';
 import { GAME_DIR, SITE_DIR } from '../tools/repos.mjs';

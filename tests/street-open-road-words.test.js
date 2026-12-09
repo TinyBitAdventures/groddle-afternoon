@@ -10,7 +10,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { roadJoins, streetGraph } from '../public/js/street-graph.js?v=29cc87ae';
-import { streetOpenWords } from '../public/js/street-jobs.js?v=45b98e5f';
+import { streetOpenWords } from '../public/js/street-jobs.js?v=e17ec23f';
 import { HAS_SERVER, serverPath } from '../tools/repos.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -60,7 +60,7 @@ describe('a finished street project names the road open only when one joins them
       assert.doesNotMatch(text, /—/, 'no em-dash');
     }
     assert.equal(no.toast, 'Medam Mads is open! No road leads there from Chingam Chai yet, but a Teleportation Script will take you.');
-    assert.equal(no.finish, "You've been given a Teleportation Script to take you to Medam Mads. No road leads there from Chingam Chai yet, so Read the script in your pack to go there.");
+    assert.equal(no.finish, "You've been given a Teleportation Script to take you to Medam Mads. No road leads there from Chingam Chai yet, so read the script in your pack to go there.");
     const unknown = streetOpenWords(job, { fromLabel: 'Chingam Chai', road: null });
     assert.equal(unknown.toast, 'Medam Mads is open!');
     assert.doesNotMatch(Object.values(unknown).join(' '), /road/);

@@ -8,7 +8,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cultivate, cultivationChoices, homeStreetLayout, normalizeCultivationState, placementCheck } from '../public/js/home-cultivation.js?v=6057c05f';
+import { cultivate, cultivationChoices, homeStreetLayout, normalizeCultivationState, placementCheck } from '../public/js/home-cultivation.js?v=7d9ab5fe';
 
 const root = join(import.meta.dirname, '..');
 const rows = (n) => Array.from({ length: n }, (_, i) => ({ id: i + 1, protoClass: 'proto_dirt_pile', endClass: 'dirt_pile', rx: -3000 + (i % 3), placedAt: 1 }));

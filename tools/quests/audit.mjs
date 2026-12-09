@@ -57,7 +57,7 @@ import {
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
 import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=5ed103d4';
 import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=051b51db';
-import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=45b98e5f';
+import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=e17ec23f';
 import { routeGraph } from '../../public/js/map-routes.js?v=37b06f17';
 import { TELEPORTERS } from '../../public/js/hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../../public/js/wintry-portal.js?v=1437deda';

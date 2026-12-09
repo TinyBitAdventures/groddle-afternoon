@@ -61,7 +61,7 @@
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
-import { SUBWAY_STREETS } from '../street-jobs.js?v=45b98e5f';
+import { SUBWAY_STREETS } from '../street-jobs.js?v=e17ec23f';
 import { CARD_BADGE, STATIONS, SUBWAY_LINE, TEXT as SUBWAY_TEXT, gateFor, isCarTsid, papersHint, stationByTsid, surfaceStation } from '../subway.js?v=6fb5c2aa';
 import { countItem } from '../inventory.js?v=a765eb41';
 import { hellFeature } from './hell-feature.js?v=bb37b5bb';

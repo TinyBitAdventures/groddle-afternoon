@@ -16,7 +16,7 @@
  * and only the player's own share is read from it (`mine`). Words come from `labels`.
  */
 
-import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=45b98e5f';
+import { jobDef, jobDivisor, jobStatus, phaseBaseCost, phaseClass, phaseName, phaseRequirements, workGear } from './street-jobs.js?v=e17ec23f';
 import { keptOpen } from './open-roads.js?v=afadbe3d';
 import { SOLO_PANEL_LINE } from './street-jobs-solo.js?v=f6a36f65';
 

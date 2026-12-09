@@ -272,7 +272,7 @@ export const dropChancePercent = (scale) => Math.max(1, Math.round(Math.min(1, N
  * What a finished street project says about the way there (chat 2026-12-09, job 745): "the road to X
  * is open" only when a road joins the board's street `fromLabel` to X (`road` true, street-graph.js
  * roadJoins). With no road (`road` false) it says the street is open and how to get there: the
- * Teleportation Script the remake gives each contributor (teleportation-feature grantScript), Read
+ * Teleportation Script the remake gives each contributor (teleportation-feature grantScript), read
  * from the pack. `road` null: the roads are not loaded, so nothing is said about them.
  * { toast, status, finish }.
  */
@@ -287,7 +287,7 @@ export function streetOpenWords(job, { fromLabel = '', road = null } = {}) {
     return {
       toast: `${to} is open! No road leads there from ${from} yet, but a Teleportation Script will take you.`,
       status: `${to} is open. No road leads there from here yet, but a Teleportation Script will take you.`,
-      finish: `${script}. No road leads there from ${from} yet, so Read the script in your pack to go there.`,
+      finish: `${script}. No road leads there from ${from} yet, so read the script in your pack to go there.`,
     };
   }
   return { toast: `${to} is open!`, status: `${to} is open.`, finish: `${script}.` };
