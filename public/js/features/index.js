@@ -187,7 +187,7 @@ import { homeStreetMpFeature } from './home-street-mp-feature.js?v=e44d8302'; FE
 import { swoonerfliesFeature } from './swoonerflies-feature.js?v=5a107f1e'; FEATURES.push(swoonerfliesFeature);
 import { homePoolMpFeature } from './home-pool-mp-feature.js?v=eda3419c'; FEATURES.push(homePoolMpFeature);
 import { yardVerbsMpFeature } from './yard-verbs-mp-feature.js?v=cfbc1f62'; FEATURES.push(yardVerbsMpFeature);
-import { homeMachinesFeature } from './home-machines-feature.js?v=fd8f1868'; FEATURES.push(homeMachinesFeature);
+import { homeMachinesFeature } from './home-machines-feature.js?v=0a9bf8eb'; FEATURES.push(homeMachinesFeature);
 import { homeStorageFeature } from './home-storage-feature.js?v=8919b5d7'; FEATURES.push(homeStorageFeature);
 // Ours (ideas I353, I241): sit, lie down and nap on home furniture.
 import { seatsFeature } from './seats-feature.js?v=836aec19'; FEATURES.push(seatsFeature);
@@ -286,5 +286,5 @@ import { rareVendorFeature } from './rare-vendor-feature.js?v=8b8f53b2'; FEATURE
 // Austin 2026-12-09: the rare vendor's counted rows (99 Imitation Grichmas Yetis): solo per save, online the world's.
 import { rareStockFeature } from './rare-stock-feature.js?v=8185f798'; FEATURES.push(rareStockFeature);
 import { streetObjectsFeature } from './street-objects-feature.js?v=9c860433'; FEATURES.push(streetObjectsFeature);
-import { realtimeFeature } from './realtime-feature.js?v=948acb60'; FEATURES.push(realtimeFeature);
+import { realtimeFeature } from './realtime-feature.js?v=a6c06979'; FEATURES.push(realtimeFeature);
 import { accountBackupFeature } from './account-backup-feature.js?v=4e29707e'; FEATURES.push(accountBackupFeature);

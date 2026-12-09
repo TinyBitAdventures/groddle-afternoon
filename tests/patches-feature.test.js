@@ -13,7 +13,7 @@ import {
   treeFrameUrl,
   patchesFeature,
 } from '../public/js/features/patches-feature.js?v=f8108b90';
-import { FEATURES } from '../public/js/features/index.js?v=f80daffa';
+import { FEATURES } from '../public/js/features/index.js?v=92881b37';
 import { soilSpritePaths } from '../public/js/patches.js?v=fe0ea944';
 
 const ecology = JSON.parse(await readFile(new URL('../public/assets/content/street-ecology.json', import.meta.url), 'utf8'));

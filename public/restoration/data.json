@@ -2814,9 +2814,24 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6121,
+  "commits": 6126,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The trip back from a refused street reads its answer"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A sold-out row's red is a palette colour"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Classic's red Sell choice uses the Classic palette"
+   },
    {
     "date": "2026-12-09",
     "kind": "improve",
@@ -2921,21 +2936,6 @@
     "date": "2026-12-09",
     "kind": "new",
     "text": "Every recipe A to Z, by what it makes, and in the search"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "Item pages say where each store that sells it stands"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "A finished group hall stays on its side of the street after going in and out"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "A Ground treehouse's dark at night starts at its deck's rounded end, not over the yard in front of it"
    }
   ]
  },
