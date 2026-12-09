@@ -1,0 +1,69 @@
+/**
+ * RAIL AUDIT (lane seam1114, after #1114): every shipped street extension swept at the rail screen
+ * (1912 x 914, the Social drawer folded to its rail, ~41 to 60 world px past the end). The gate had
+ * swept 1,023 of the 1,382 on the four drawer-open screens only. The commonest fault there: a copy
+ * that reaches back over the end, cut straight by the extension's clip where the end's own art is
+ * open (a pale grass slab on the savanna's front layer, rock pillars, Seeyam Far's cliff faces).
+ * The builder's REPAIR rules (STRADDLE) leave such copies out; these streets were not on its list.
+ * Each street below is now built with the REPAIR rules (repair.json), was swept before and after at all
+ * five gate screens and passed, and shows less straight edge at the end at the rail screen by eye.
+ * Run: node --test tests/street-ext-rail-audit.test.js
+ */
+import { describe, it } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SEAM_NEAR, decoBox, fileHash, readGate, readRepair, spriteAlpha, straddleKeep } from '../tools/street-ext/build.mjs';
+import { GATE_SCREENS } from '../tools/street-ext/gate.mjs';
+
+const root = join(import.meta.dirname, '..');
+const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
+
+/** Batch 1 (rail audit): street, name. */
+export const RAIL_AUDIT_FIXED = Object.freeze({
+  GA5132LA0J526JJ: 'Boor Bane A',
+  GA5134PC0J52VC3: "Rube's Way 5",
+  GA513S9U0J52SKD: 'Boor Bane F',
+  GA5GILERBSB25H2: 'Diami Quarry',
+  GA5J0NEMIMB2OQ0: 'Tachyl Grit',
+});
+
+/** The copies the builder's STRADDLE reader (with NEAR STRADDLE) would leave out of a shipped extension. */
+function wallsIn(tsid) {
+  const street = json(`public/assets/streets/${tsid}.json`);
+  const ext = json(`public/assets/street-ext/${tsid}.json`);
+  const W = street.bounds.r - street.bounds.l;
+  const walls = [];
+  for (const [id, list] of Object.entries(ext.right.layers)) {
+    const layer = street.layers.find((l) => l.id === id);
+    const mg = id === 'middleground';
+    const lw = mg ? W : layer.w;
+    const loc = (d) => (mg ? { x: d.x - street.bounds.l, y: d.y - street.bounds.t } : { x: d.x, y: d.y });
+    const own = (layer.decos || []).map((deco, index) => ({ deco, index, at: loc(deco), box: decoBox(deco, loc(deco)) }));
+    const copies = list.map((deco, index) => {
+      const at = loc(deco);
+      return { p: { deco, index, at, box: decoBox(deco, at) }, x: at.x, y: at.y, z: deco.z };
+    });
+    const kept = straddleKeep(copies, own, lw, spriteAlpha, null, SEAM_NEAR);
+    for (const c of copies) if (!kept.includes(c)) walls.push(`${id}:${c.p.deco.sprite}@${c.p.deco.x},${c.p.deco.y}`);
+  }
+  return walls;
+}
+
+describe('rail audit batch 1: no copy cut straight at the end', () => {
+  const index = json('public/assets/street-ext/index.json').streets;
+  const gate = readGate().streets;
+  const listed = readRepair();
+  for (const [tsid, name] of Object.entries(RAIL_AUDIT_FIXED)) {
+    it(`${name} (${tsid})`, () => {
+      assert.equal(index[tsid], 1, 'ships its extension');
+      assert.ok(listed.has(tsid), 'built with the REPAIR rules');
+      assert.deepEqual(wallsIn(tsid), [], 'copies cut straight at the end where the end is open');
+      const g = gate[tsid];
+      const text = readFileSync(join(root, 'public/assets/street-ext', `${tsid}.json`), 'utf8');
+      assert.equal(g.file, fileHash(text), 'the gate swept this very file');
+      assert.equal(g.pass, true);
+      for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+    });
+  }
+});
