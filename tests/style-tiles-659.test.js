@@ -13,7 +13,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { describe, it } from 'node:test';
 
 import { EXTERIOR_STYLES, streetLook } from '../public/js/home-styles.js?v=aff8ab1c';
-import { stylePreviewLayout } from '../public/js/features/homes-feature.js?v=0cdfb798';
+import { stylePreviewLayout } from '../public/js/features/homes-feature.js?v=fec15d8c';
 import { TILE_MAX_DPR, createTilePainter, drawOps, shrinkSource, sourceHeights, tileOps } from '../public/js/ui/style-tile-paint.js?v=d0e1312b';
 
 const DECO = new URL('../public/assets/decos/groddle/', import.meta.url);

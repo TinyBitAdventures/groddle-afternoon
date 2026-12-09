@@ -72,7 +72,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=09d54c8b';
+import { butlerApi } from './butler-feature.js?v=c31d4656';
 import { hellFeature } from './hell-feature.js?v=bb37b5bb';
 import { locationEventsApi } from './location-events-feature.js?v=e11da100';
 import { towerApi } from './home-tower-feature.js?v=5a1b52da';
