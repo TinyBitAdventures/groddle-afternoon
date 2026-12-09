@@ -249,7 +249,8 @@ function rowAt(engine, i) {
  * (online) someone else's (instances_enter has no home refusal, players/inc_instances.js 72-110).
  */
 function canEnterRoom(engine) {
-  if (engine.streetTsid === VOYAGE_SCENE || engine.busy?.()) return false;
+  // ignoreHome: being at home is not busy for the trip (#1116); Glitch took you in from your house.
+  if (engine.streetTsid === VOYAGE_SCENE || engine.busy?.({ ignoreHome: true })) return false;
   if (engine.query?.('homeVisitHere', engine)) return true;
   return !engine.transientInstance?.();
 }

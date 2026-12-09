@@ -15,7 +15,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fakePixi, FakeEl } from './fake-scene.js';
 import { loadContentCatalogsFromDir } from '../public/js/content-catalogs.js?v=ae71135a';
-import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=e9be42c3';
+import { purpleJourneyFeature as F, VOYAGE_SCENE } from '../public/js/features/purple-journey-feature.js?v=d6c30473';
 import { JOURNEY_BUFF, PURPLED_OUT_BUFF, purpleTimeline } from '../public/js/purple-journey.js?v=5e078ed8';
 import { sharedHomeStreet } from '../public/js/neighbours-mp.js?v=58d8c119';
 import { neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=948dfad3';
@@ -48,7 +48,7 @@ function eng({ tsid = HOUSE, inHome = true, transient = false, visit = null, buf
     hasBuff: (b) => set.has(b), applyBuff: (b) => (set.add(b), { ok: true }), removeBuff: (b) => set.delete(b),
     achievement() {}, pushActivity: (t) => said.push(t), toast: (t) => toasts.push(t),
     playEmotion() {}, playSound() {}, refreshPack() {}, save() {}, setData() {}, param: () => null,
-    metabolicGate: () => ({ ok: true }), homeContext: () => ({ inHome }), transientInstance: () => transient || Boolean(visit), busy: () => false,
+    metabolicGate: () => ({ ok: true }), homeContext: () => ({ inHome }), transientInstance: () => transient || Boolean(visit), busy: ({ ignoreHome = false } = {}) => Boolean(inHome) && !ignoreHome,
     stopFollowing() {}, closeMap() {},
     entered: null,
     enterScene(scene) { e.entered = scene; e.streetTsid = scene.tsid; },
