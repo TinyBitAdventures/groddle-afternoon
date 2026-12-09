@@ -336,16 +336,18 @@ export function slotsUsed(slots) {
 }
 
 /**
- * canContain 437-444: why a class can't go in a cabinet, or null. `meta` says
- * what the remake knows of the class: element, noSlot (furniture and
- * trophies, js/pack-slots.js takesNoSlot), blocked (not takeable: a quest
- * item, no_drop), noBag.
+ * canContain 437-444 (bag_furniture_cabinet.js; the same in every bag_cabinet_*): why a class can't go
+ * in a cabinet, or null. `meta` says what the remake knows of the class: element, noSlot (furniture and
+ * trophies, js/pack-slots.js takesNoSlot), blocked (no_drop: the House Radio, the Glitchmas keepsakes and hall pieces), noBag.
+ * Glitch's quest items go in (its canContain has no quest-item test); `held` is the line for one a quest
+ * of it may still want from the pack (js/keepsakes.js questHoldReason).
  */
 export function cabinetRefusal(cls, meta = {}) {
   const c = cleanKey(cls);
   if (!c || c === 'contraband' || meta.element || meta.noSlot || meta.trophy || meta.blocked || meta.noBag) {
     return { reason: 'cant', msg: STORAGE_TEXT.cantGoIn };
   }
+  if (meta.held) return { reason: 'quest', msg: String(meta.held) };
   return null;
 }
 

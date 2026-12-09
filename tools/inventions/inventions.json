@@ -13093,6 +13093,28 @@
    ],
    "why": "Glitch's instances_enter took you into the purple_journey instance from anywhere, another instance too, and instances_left brought you back to it (players/inc_instances.js 72-110, 135-176). The remake's quest rooms and memories are scenes and runs that cannot be entered again part way, so the room waits until you leave them; the sip is kept and no line says why. Homes are no longer held back (#1116: Glitch had no home refusal; the old rule was unregistered).",
    "rows": []
+  },
+  {
+   "id": "cabinet-quest-item-hold",
+   "title": "A cabinet takes every quest item, but says \"<quest> needs the <item> in your pack.\" while a quest of it may still want it from the pack",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/keepsakes.js",
+     "symbol": "QUEST_ITEM_HOLDS"
+    },
+    {
+     "file": "public/js/keepsakes.js",
+     "symbol": "questHoldReason"
+    },
+    {
+     "file": "public/js/home-storage.js",
+     "symbol": "cabinetRefusal"
+    }
+   ],
+   "why": "Austin 2026-12-09: cabinets hold every quest item, as Glitch's did (bag_furniture_cabinet.js canContain 437-444 and every bag_cabinet_*: contraband by class, elements, trophies, untakeable, no_bag; no quest-item test). Glitch's quests looked in the pack only (inc_items.js items_has, bag.js countItemClass 615-640), so a quest item put away waited there. Here the Juju quests read the pack to decide what Grandma does next (juju-camp.js enter, start, bumpGrandma: a stored Trowel or Paperweight would bring the items again or end Part II without it), so the Juju Trowel, Secret Juju Hint and Ancestral Paperweight stay out while Carry That Weight or Part II is under way, put off or offered, and the small shiny object while Seeker of the Shiny or De-Embiggenify II is under way. Contraband stays out always (Glitch). After the quest each goes in.",
+   "rows": []
   }
  ]
 }

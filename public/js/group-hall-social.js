@@ -34,7 +34,7 @@
 import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=36fdf926';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=1b3b62e8';
 import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
-import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=02ecfe25';
+import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=19a12939';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 

@@ -1460,7 +1460,8 @@
   },
   "public/js/keepsakes.js": {
     "invented: * (inventions": "ours-keepsake-words",
-    "ours: * (inventions ours-keepsake-words).": "ours-keepsake-words"
+    "ours: * (inventions ours-keepsake-words).": "ours-keepsake-words",
+    "ours: its quests may still want it, when it says why (ours:": "cabinet-quest-item-hold"
   },
   "public/js/koulato-jars.js": {
     "ours: * (ours: every 10th,": "koulato-jars-every-tenth-arrival",
