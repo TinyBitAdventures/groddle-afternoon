@@ -32,6 +32,7 @@ import { join } from 'node:path';
 import { loadSoundData, streetMusicKeys } from '../sound/sound-model.mjs';
 import { andList, esc, fmt, pathOf } from './parts.mjs';
 import { subwayMapLink } from './subway.mjs';
+import { regionMapFromEntry } from './map.mjs';
 import { hallUnlisted, HALL_STREETS } from '../../public/js/group-hall-lot.js?v=cad8dba4';
 import { hallStreetJob } from '../../public/js/group-hall-street.js?v=ed3f2548';
 
@@ -345,7 +346,9 @@ export function streetPage(e, P, { info, d, backOf, kit }) {
   const regionHref = `${P.href(st.place)}${st.anchor ? `#${esc(st.anchor)}` : ''}`;
 
   // Facts.
-  const facts = [`<dt>Region</dt><dd><a href="${regionHref}">${esc(place.name)}</a></dd>`];
+  // I400: the street's spot on its region's map (map.mjs).
+  const onMap = `<a class="st-on-map" href="${regionMapFromEntry(st.place.slice('places:'.length), e.id)}">On the map</a>`;
+  const facts = [`<dt>Region</dt><dd><a href="${regionHref}">${esc(place.name)}</a> · ${onMap}</dd>`];
   const storeChips = [];
   if (st.store && info(`stores:${st.store}`)) storeChips.push(P.chip(esc(info(`stores:${st.store}`).name), { pic: lite(info(`stores:${st.store}`).icon), link: P.href(`stores:${st.store}`) }));
   for (const v of st.npcStores) if (info(`stores:${v.store}`)) storeChips.push(P.chip(esc(info(`stores:${v.store}`).name), { pic: lite(info(`stores:${v.store}`).icon), link: P.href(`stores:${v.store}`) }));

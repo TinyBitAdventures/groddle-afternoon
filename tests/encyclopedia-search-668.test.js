@@ -133,7 +133,8 @@ describe('#668 encyclopedia search: results', () => {
 
 describe('#668 the "Streets with…" lists', () => {
   it('are each a search entry, a page, and linked from the lists page, which the Streets list and the home link', { skip }, () => {
-    const lists = data.entries.filter((e) => e.s === 'lists' && e.id !== 'all');
+    // I400: the World map is a search entry in this section too, a page of its own (encyclopedia-world-map-i400.test.js).
+    const lists = data.entries.filter((e) => e.s === 'lists' && e.id !== 'all' && e.id !== 'map');
     assert.ok(lists.length >= 40, `${lists.length} lists`);
     const all = read('streets/with/index.html');
     for (const l of lists) {

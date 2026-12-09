@@ -4875,6 +4875,7 @@
 {"s":"stores","id":"toys","n":"Toy Vendor","g":"Kept by Street Spirits","st":"source","ic":"assets/sprites/icons/street_spirit.webp","h":"encyclopedia/stores/toys/"},
 {"s":"stores","id":"bags","n":"Bag Vendor","g":"Kept by Street Spirits","st":"source","ic":"assets/sprites/icons/street_spirit.webp","h":"encyclopedia/stores/bags/"},
 {"s":"lists","id":"all","n":"Streets with…","g":"lists of streets features where to find","st":"source","ic":"","h":"encyclopedia/streets/with/","c":67},
+{"s":"lists","id":"map","n":"World map","g":"map of the world regions streets where is","st":"source","ic":"","h":"encyclopedia/map/","c":59},
 {"s":"lists","id":"community-garden","n":"Streets with a Community Garden","g":"Community garden community garden gardens plot plant crops herbs gardening","st":"source","ic":"assets/sprites/icons/proto_crop_garden_large.webp","h":"encyclopedia/streets/with/community-garden/","c":11},
 {"s":"lists","id":"shrine-to-alph","n":"Streets with a Shrine to Alph","g":"Shrine to Alph Alph shrines shrine giant donate favor","st":"source","ic":"assets/sprites/giant-icons/icon_alph.webp","h":"encyclopedia/streets/with/shrine-to-alph/","c":75},
 {"s":"lists","id":"shrine-to-cosma","n":"Streets with a Shrine to Cosma","g":"Shrine to Cosma Cosma shrines shrine giant donate favor","st":"source","ic":"assets/sprites/giant-icons/icon_cosma.webp","h":"encyclopedia/streets/with/shrine-to-cosma/","c":74},
