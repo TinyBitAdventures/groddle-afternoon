@@ -2026,6 +2026,11 @@ export const questInstancesFeature = {
     return true;
   },
 
+  /** Vision Quest's viewfinder answers C itself (quest-rooms/vision-quest.js): Camera Mode stays quiet there (#1121 review). */
+  roomOwnsCameraKey() {
+    return run && room?.id === 'vision_quest' ? true : null;
+  },
+
   /** players/player.js 866-873: a new day waits while you are in Esquibeth's waterfalls. */
   holdNewDay() {
     return run && String(run.questId || '').startsWith('last_pilgrimage_of_esquibeth') ? true : null;

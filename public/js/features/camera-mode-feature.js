@@ -473,7 +473,8 @@ function attach(engine) {
         return;
       }
       if (!active && blocked(engine)) {
-        refuse(engine);
+        // A room that runs its own C (Vision Quest's viewfinder) takes the key: no refusal over it (#1121 review).
+        if (engine.query?.('roomOwnsCameraKey', engine) !== true) refuse(engine);
         return;
       }
       e.preventDefault();

@@ -108,3 +108,15 @@ describe('#1121 Camera Mode in a quest room', () => {
     assert.equal(snapStreet({ realtime: 'GIFM4BD43383DKV', street: 'GIFM4BD43383DKV', transient: true }), '');
   });
 });
+
+describe('#1121 review: Vision Quest keeps its own C', () => {
+  it('a refused C stays quiet where the room answers C itself (its viewfinder)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const read = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');
+    const cam = read('features/camera-mode-feature.js');
+    assert.match(cam, /if \(engine\.query\?\.\('roomOwnsCameraKey', engine\) !== true\) refuse\(engine\);/);
+    const qi = read('features/quest-instances-feature.js');
+    assert.match(qi, /roomOwnsCameraKey\(\) \{\s*return run && room\?\.id === 'vision_quest' \? true : null;/);
+    assert.match(read('quest-rooms/vision-quest.js'), /k === 'c' \|\| k === 'C'/);
+  });
+});
