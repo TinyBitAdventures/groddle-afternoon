@@ -206,7 +206,7 @@ export async function mapPages({ d, info, shell, entrySearch }) {
   </main>
 `;
     files[`${MAP_PATH}${pl.id}/index.html`] = shell({
-      p: '../../../', title: `${pl.name} map · Groddle Encyclopedia`, body, css: 'encyclopedia/map.css', module: 'encyclopedia/map.js',
+      p: '../../../', title: `${pl.name} map · Groddle Encyclopedia`, body, css: 'encyclopedia/map.css', module: 'encyclopedia/map.js', hook: true,
       description: `The map of ${pl.name}, a region of Ur in Tiny Speck’s Glitch: its ${fmt(list.length)} streets in the Groddle Afternoon remake, each linking its page.`,
     });
     regions.push({ place: pl, streets: list, drawn: drawnOn, world: WORLD_MAP.regions[String(pl.hubId)] || null });
@@ -267,7 +267,7 @@ export async function mapPages({ d, info, shell, entrySearch }) {
   </main>
 `;
   files[`${MAP_PATH}index.html`] = shell({
-    p, title: `${MAP_TEXT.title} · Groddle Encyclopedia`, body: worldBody, css: 'encyclopedia/map.css', module: 'encyclopedia/map.js',
+    p, title: `${MAP_TEXT.title} · Groddle Encyclopedia`, body: worldBody, css: 'encyclopedia/map.css', module: 'encyclopedia/map.js', hook: true,
     description: `The world map of Ur from Tiny Speck’s Glitch: ${regions.length} regions and ${fmt(total)} streets of the Groddle Afternoon remake, each region’s map and every street’s page.`,
   });
 

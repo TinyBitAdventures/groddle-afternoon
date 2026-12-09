@@ -124,7 +124,8 @@ const FOOT = (p) => `  <footer class="foot">
     </div>
   </footer>`;
 
-const shell = ({ p, title, description, body, script, css, module }) => `<!doctype html>
+// hook: a page whose own module loads game files (encyclopedia/map.js) gets js/data-versions.js and js/data-urls.js first, as script pages do.
+const shell = ({ p, title, description, body, script, css, module, hook }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -134,7 +135,7 @@ const shell = ({ p, title, description, body, script, css, module }) => `<!docty
   <link rel="stylesheet" href="${p}${sharedLink('restoration/restoration.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('changelog/changelog.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('site/site-nav.css', root)}" />
-${script ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
+${script || hook ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
   <link rel="stylesheet" href="${p}${sharedLink('encyclopedia/items/catalog.css', root)}" />
 ${css ? `  <link rel="stylesheet" href="${p}${css}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
