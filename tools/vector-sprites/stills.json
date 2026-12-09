@@ -577,6 +577,7 @@
    "sheets": [
     {
      "path": "assets/sprites/furniture/furniture_painting.webp",
+     "render1x": true,
      "fw": 77,
      "fh": 113,
      "cols": 1,

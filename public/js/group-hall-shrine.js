@@ -13,9 +13,9 @@
  * - The Giant: the founder or an officer opens a vote (three days, one vote a member, most votes
  *   wins, a tie keeps the current Giant; one a week). No Giant yet, no shrine.
  * - Perks at the group's favor with its Giant (HALL_SHRINE_PERKS), all small Glitch-scale gifts.
- * - The dais (Grok Bot job 14 A, research/art-briefs/hall-identity-2026-12-08/, CC0 1.0,
- *   tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone dais with two steps under a
- *   carved arch, the shrine standing on its top (HALL_SHRINE_DAIS_ART), drawn at the shrine's own scale.
+ * - The dais (Grok Bot job 19, research/art-briefs/hall-shrine-arch-2026-12-08/: job 14 A redrawn with a
+ *   taller, narrower arch; CC0 1.0, tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone
+ *   dais with two steps under a carved arch, the shrine standing on its top (HALL_SHRINE_DAIS_ART), drawn at the shrine's own scale.
  *   Each spot keeps HALL_SHRINE_DAIS clear under and around the shrine.
  */
 
@@ -52,10 +52,10 @@ export const HALL_SHRINE_DAIS = Object.freeze({ w: 300, h: 40, job: 14, brief: '
  */
 export const HALL_SHRINE_DAIS_ART = Object.freeze({
   url: 'assets/sprites/made/group-hall/hall_shrine_dais@3x.webp',
-  w: 417,
-  h: 358,
-  stand: Object.freeze({ x: 207, y: 277 }),
-  medallion: Object.freeze([173, 0, 71, 70]),
+  w: 318,
+  h: 460,
+  stand: Object.freeze({ x: 159, y: 386 }),
+  medallion: Object.freeze([124, 2, 70, 71]),
 });
 
 /** PURE: the dais at shrine scale `k` for a shrine whose feet were at (x, floorY): its top-left, size, the shrine's new y and the medallion's middle. */

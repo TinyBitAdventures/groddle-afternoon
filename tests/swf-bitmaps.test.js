@@ -4,6 +4,8 @@
  * it up nearest-neighbour into 3 x 3 blocks, which the game then scaled again. The renderers now draw
  * every bitmap they would magnify from a copy resampled once to its drawn size (the FLA's lossless
  * pixels where the SWF holds a JPEG), and sweep.py --check holds every style, icon and sheet to it.
+ * Art job 21 (Austin 2026-12-09): the portrait itself is redrawn (tools/swf-bitmaps REPLACE), so every
+ * render of the Painting draws Grok Bot's redraw in its place.
  * Run: node --test tests/swf-bitmaps.test.js
  */
 import { describe, it } from 'node:test';
@@ -32,19 +34,28 @@ describe('the Painting portrait', () => {
     assert.deepEqual([Math.round(b.drawn_w), Math.round(b.drawn_h)], [50, 68]);
   });
 
-  it('prepares to its drawn size from the FLA lossless copy, drawn 1:1 at zoom 3', { skip: noItems || noPython }, () => {
+  it('has a lossless copy in its FLA, the same 51 x 70 picture without the JPEG blocks', { skip: noItems || noPython }, () => {
+    assert.equal(py('swf = bitmaps.parse(sys.argv[1])\nim, src = bitmaps.source_pixels(swf, 1, sys.argv[1])\nprint(json.dumps([src, *im.size]))', painting).join(), 'fla,51,70');
+  });
+
+  it('prepares to its drawn size from our redraw (art job 21, REPLACE), drawn 1:1 at zoom 3', { skip: noItems || noPython }, () => {
     const dir = mkdtempSync(join(tmpdir(), 'swfbm-'));
     try {
       const out = join(dir, 'p.swf');
       const r = py('rows = bitmaps.prepare(sys.argv[1], sys.argv[2], 3)\nprint(json.dumps({"rows": rows, "after": bitmaps.scan(sys.argv[2], 3)}))', painting, out);
-      assert.deepEqual(r.rows, [{ id: 1, w: 51, h: 70, W: 149, H: 205, source: 'fla' }]);
+      assert.deepEqual(r.rows, [{ id: 1, w: 51, h: 70, W: 149, H: 205, source: 'made' }]);
       const [b] = r.after;
       assert.deepEqual([b.w, b.h, b.kind], [149, 205, 'lossless']);
       assert.ok(b.mag > 0.99 && b.mag <= 1.01, `drawn at ${b.mag}x its pixels`);
       // The picture's place is unchanged: same drawn size on the stage.
       assert.deepEqual([Math.round(b.drawn_w), Math.round(b.drawn_h)], [50, 68]);
-      // A SWF with nothing to prepare is copied as is (nothing to do at zoom 1).
-      assert.deepEqual(py('print(json.dumps(bitmaps.prepare(sys.argv[1], sys.argv[2], 1)))', painting, join(dir, 'z1.swf')), []);
+      // The redraw is drawn at every zoom, even where Tiny Speck's pixels would be left to FFDec (zoom 1).
+      assert.deepEqual(py('print(json.dumps(bitmaps.prepare(sys.argv[1], sys.argv[2], 1)))', painting, join(dir, 'z1.swf')), [{ id: 1, w: 51, h: 70, W: 51, H: 70, source: 'made' }]);
+      // A work copy elsewhere finds it through its origin; without one it is Tiny Speck's own pixels.
+      const copy = join(dir, 'furniture_painting.swf');
+      execFileSync('cp', [painting, copy]);
+      assert.equal(py('print(json.dumps(bitmaps.prepare(sys.argv[1], sys.argv[2], 3, origin=sys.argv[3])))', copy, join(dir, 'o.swf'), painting)[0].source, 'made');
+      assert.equal(py('print(json.dumps(bitmaps.prepare(sys.argv[1], sys.argv[2], 3)))', copy, join(dir, 'n.swf'))[0].source, 'swf');
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }
@@ -68,6 +79,42 @@ for ox in range(3):
         best = max(best, same / n)
 print(json.dumps(best))`, join(root, 'public/assets/sprites/furniture/furniture_painting@3x.webp'));
     assert.ok(share < 0.05, `${(share * 100).toFixed(1)}% of the portrait is flat 3 x 3 blocks`);
+  });
+});
+
+describe('the Painting portrait redrawn (art job 21, Austin 2026-12-09)', () => {
+  it('REPLACE names one picture, its file and hash current, 51 : 70', { skip: noPython }, () => {
+    const r = py(`import hashlib
+from PIL import Image
+rows = bitmaps.REPLACE['furniture/furniture_base/furniture_painting/furniture_painting.swf']
+name, want, w, h = rows[1]
+p = bitmaps.os.path.join(bitmaps.REPLACE_DIR, name)
+im = Image.open(p)
+print(json.dumps([len(bitmaps.REPLACE), list(rows), hashlib.sha256(open(p, 'rb').read()).hexdigest() == want, w, h, *im.size]))`);
+    assert.deepEqual(r, [1, [1], true, 51, 70, 612, 840]);
+  });
+
+  it('every shipped picture of the Painting shows the redraw, not the 51 x 70 pixels', { skip: noItems || noPython }, () => {
+    // The portrait's window in each file (inside the mat, measured on the files), compared with the redraw
+    // and with Tiny Speck's own pixels (the FLA's lossless copy), each shrunk to the window: nearer the redraw.
+    const windows = {
+      'public/assets/sprites/furniture/furniture_painting.webp': [13, 15, 62, 83],
+      'public/assets/sprites/furniture/furniture_painting@3x.webp': [37, 44, 188, 252],
+      'public/assets/sprites/icons/furniture_painting@3x.webp': [16, 19, 82, 107],
+      'public/assets/page-art/sprites/icons/furniture_painting@9x.webp': [48, 57, 244, 322],
+    };
+    const r = py(`from PIL import Image, ImageChops, ImageStat
+rows = bitmaps.REPLACE['furniture/furniture_base/furniture_painting/furniture_painting.swf']
+ours = Image.open(bitmaps.os.path.join(bitmaps.REPLACE_DIR, rows[1][0])).convert('RGB')
+old = bitmaps.source_pixels(bitmaps.parse(sys.argv[1]), 1, sys.argv[1])[0].convert('RGB')
+out = {}
+for f, box in json.loads(sys.argv[2]).items():
+    im = Image.open(f).convert('RGB').crop(box)
+    d = lambda ref: sum(ImageStat.Stat(ImageChops.difference(im, ref.resize(im.size, Image.LANCZOS))).mean) / 3
+    out['/'.join(f.split('/')[-3:])] = [d(ours), d(old)]
+print(json.dumps(out))`, painting, JSON.stringify(Object.fromEntries(Object.entries(windows).map(([f, b]) => [join(root, f), b]))));
+    assert.equal(Object.keys(r).length, 4);
+    for (const [f, [dOurs, dOld]] of Object.entries(r)) assert.ok(dOurs < dOld * 0.85, `${f}: ${dOurs.toFixed(1)} from the redraw, ${dOld.toFixed(1)} from the old pixels`);
   });
 });
 

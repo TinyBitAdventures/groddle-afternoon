@@ -31,7 +31,7 @@ import {
   commandHelp,
   isCommandHelp,
   slashPlan,
-} from '../../public/js/slash-commands.js?v=4e6b3511';
+} from '../../public/js/slash-commands.js?v=34a80097';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');

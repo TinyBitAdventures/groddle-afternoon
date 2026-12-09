@@ -549,7 +549,8 @@
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/furniture_loveseat/furniture_loveseat.swf"
  },
  "furniture_painting": {
-  "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/furniture_painting/furniture_painting.swf"
+  "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/furniture_painting/furniture_painting.swf",
+  "seed": true
  },
  "furniture_roomdeco": {
   "swf": "~/Documents/glitch-audit/glitch-items/furniture/furniture_base/furniture_roomdeco/furniture_roomdeco.swf"

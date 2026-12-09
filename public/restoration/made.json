@@ -2,6 +2,51 @@
   "note": "Written by tools/made-art/build-data.mjs from the provenance lists in tools/provenance/, tools/made-art/showcase.json, tools/made-art/pieces.json and (ours) tools/made-art/compare.json. Edit those, never this file.",
   "pieces": [
     {
+      "id": "furniture_painting",
+      "anchor": "made-painting",
+      "name": "Painting",
+      "made": "2026-12-08",
+      "madeLabel": "8 December 2026",
+      "caption": "The plain Painting, Tiny Speck's joke on the Mona Lisa with a green, pointy-eared Glitch sitting for it. The frame, mat and glass are Tiny Speck's own vectors and stay sharp at any size, but the portrait inside was a tiny 51 by 70 pixel picture that went soft whenever the game drew it bigger, so it was redrawn larger to match the original as closely as possible.",
+      "display": {
+        "w": 154,
+        "h": 226
+      },
+      "image": {
+        "src": "/assets/sprites/furniture/furniture_painting@3x.webp",
+        "w": 231,
+        "h": 339,
+        "label": "Redrawn for Groddle",
+        "alt": "The redrawn Painting: a green Glitch with a pointed ear and dark brown hair, hands folded, in front of winding ochre hills under a golden sky, sharp inside a dark frame and white mat."
+      },
+      "original": {
+        "src": "/assets/made-art/painting-before.webp",
+        "w": 231,
+        "h": 339,
+        "kind": "original",
+        "alt": "The same Painting with Tiny Speck's small portrait: the same sitter and hills, soft and blurred.",
+        "label": "Tiny Speck's original portrait, 51 by 70 pixels, in the same frame"
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Redrawn by an image model (GPT Image 2.6 Sunburst via T3 Canvas (transparency off, Ultra 4K 3:4)) under Austin's direction, with Tiny Speck's own 51 by 70 portrait enlarged as the guide, then fitted into the original frame."
+        },
+        {
+          "label": "How it was checked",
+          "text": "Shrunk back down to 51 by 70 pixels, it reads like the original side by side: the same pose, colours and landscape."
+        },
+        {
+          "label": "In the game",
+          "text": "The Painting you hang in your house, its icon in your pack and its picture in the Encyclopedia."
+        },
+        {
+          "label": "Licence",
+          "text": "Dedicated to the public domain under CC0 1.0, like the Tiny Speck art it comes from."
+        }
+      ]
+    },
+    {
       "id": "decos:gss",
       "anchor": "made-the-greedy-street-spirit-s-story-screens",
       "name": "The Greedy Street Spirit's story screens",

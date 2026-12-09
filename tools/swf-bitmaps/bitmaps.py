@@ -18,6 +18,12 @@ FLA beside it holds the bitmap lossless (the FLA's library keeps the imported pi
 compressed them, often at quality 50), the lossless pixels are used: same picture, same size,
 without the JPEG blocks. No art is invented: the picture is Tiny Speck's own pixels, scaled.
 
+The one exception is REPLACE: a redraw of ours that Austin accepted in place of a bitmap too small to
+draw sharp (the Painting's 51 x 70 portrait, Grok Bot's art job 21, CC0 1.0, made for Groddle,
+tools/provenance/made-sprites.json furniture_painting). It is drawn in that bitmap's place, resampled
+once to the drawn size like any other, every time the SWF is rendered, whatever the zoom; its file's
+sha256 is checked, so a changed file changes this text and every render cache keyed by it.
+
     python3 -I tools/swf-bitmaps/bitmaps.py scan <swf> [--zoom 3] [--sprite id]
     python3 -I tools/swf-bitmaps/bitmaps.py prepare <swf> <out.swf> [--zoom 3] [--sprite id] [--origin <glitch-items swf>]
 
@@ -34,6 +40,15 @@ MAG_MIN = 1.05      # drawn at most this much over its pixels: left to FFDec (no
 SMOOTH_MAG_MIN = 2.0
 SIDE_MAX = 4096     # a prepared bitmap's longest side
 FLA_MATCH = 0.04    # mean absolute difference (0..1, RGB) for the FLA's lossless copy to count as the same picture
+
+# Our redraws drawn in place of a Tiny Speck bitmap (see the module doc): {the SWF's path in glitch-items:
+# {bitmap id: (file in tools/swf-bitmaps/replace/, its sha256, the bitmap's own w, h)}}.
+REPLACE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'replace')
+REPLACE = {
+    'furniture/furniture_base/furniture_painting/furniture_painting.swf': {
+        1: ('furniture_painting-1.webp', '5d715e3406d1d9003fa5b45c99c420cb78bd16ec93acf4b4f6d5973921f48622', 51, 70),
+    },
+}
 
 
 # ---------------------------------------------------------------------------
@@ -588,6 +603,31 @@ def _mad(a, b):
     return float(np.abs(x[..., :3] * xa - y[..., :3] * ya).mean() / 255)
 
 
+def replacement(origin, swf, bid):
+    """Our redraw for bitmap `bid` of the SWF copied from `origin` (REPLACE), as PIL RGBA, else None."""
+    o = (origin or '').replace(os.sep, '/')
+    for suffix, rows in REPLACE.items():
+        if not (o == suffix or o.endswith('/' + suffix)) or bid not in rows:
+            continue
+        name, want, w, h = rows[bid]
+        b = swf['bitmaps'].get(bid)
+        if not b or (b['w'], b['h']) != (w, h):
+            raise ValueError(f'{suffix}: bitmap {bid} is not the {w} x {h} picture REPLACE names')
+        path = os.path.join(REPLACE_DIR, name)
+        with open(path, 'rb') as f:
+            data = f.read()
+        if hashlib.sha256(data).hexdigest() != want:
+            raise ValueError(f'{path}: sha256 differs from REPLACE')
+        return _pil().open(io.BytesIO(data)).convert('RGBA')
+    return None
+
+
+def replaced_ids(origin, swf):
+    """The bitmap ids REPLACE draws for the SWF copied from `origin`."""
+    o = (origin or '').replace(os.sep, '/')
+    return {bid for suffix, rows in REPLACE.items() if o == suffix or o.endswith('/' + suffix) for bid in rows if bid in swf['bitmaps']}
+
+
 def source_pixels(swf, bid, path, flas=None):
     """(PIL RGBA, 'fla' | 'swf'): the SWF's bitmap, or the FLA's lossless copy of it when the SWF's is a JPEG."""
     im = decode(swf, bid)
@@ -658,17 +698,19 @@ def uniform(swf, bid):
         return False
 
 
-def plan(path, zoom=3, sprite=None, swf=None):
-    """{bitmap id: (W, H)} for each bitmap the render at `zoom` would magnify: the size it is drawn at."""
+def plan(path, zoom=3, sprite=None, swf=None, origin=None):
+    """{bitmap id: (W, H)} for each bitmap the render at `zoom` would magnify, and each REPLACE draws
+    (for the SWF copied from `origin`, else `path`), at any zoom: the size it is drawn at."""
     swf = swf or parse(path)
     smooth = smoothed(swf)
+    ours = replaced_ids(origin or path, swf)
     out = {}
     for bid, r in drawn(swf, sprite).items():
         b = swf['bitmaps'].get(bid)
         if not b:
             continue
         mx, my = r['x'] * zoom, r['y'] * zoom
-        if max(mx, my) <= (SMOOTH_MAG_MIN if smooth.get(bid) else MAG_MIN) or uniform(swf, bid):
+        if bid not in ours and (max(mx, my) <= (SMOOTH_MAG_MIN if smooth.get(bid) else MAG_MIN) or uniform(swf, bid)):
             continue
         W, H = max(b['w'], round(b['w'] * mx)), max(b['h'], round(b['h'] * my))
         k = min(1.0, SIDE_MAX / max(W, H))
@@ -681,7 +723,7 @@ def prepare(path, out, zoom=3, sprite=None, origin=None):
     `zoom` (see the module doc). `origin` is the glitch-items SWF `path` was copied from (a tool's
     work copy), whose FLA is looked up. Returns [{id, w, h, W, H, source}] ([] and a plain copy when none)."""
     swf = parse(path)
-    sizes = plan(path, zoom, sprite, swf)
+    sizes = plan(path, zoom, sprite, swf, origin)
     body = swf['body']
     if not sizes:
         _write(out, body, swf['ver'])
@@ -698,6 +740,12 @@ def prepare(path, out, zoom=3, sprite=None, origin=None):
                 repeat[f['bitmap']] = True
     for bid, (W, H) in sorted(sizes.items()):
         b = swf['bitmaps'][bid]
+        ours = replacement(origin or path, swf, bid)
+        if ours is not None:
+            big = resample(ours, W, H, repeat.get(bid, False))
+            edits[b['at']] = (b['q'] + b['ln'], lossless2(bid, big))
+            done.append({'id': bid, 'w': b['w'], 'h': b['h'], 'W': W, 'H': H, 'source': 'made'})
+            continue
         try:
             im, src = source_pixels(swf, bid, path, flas)
         except Exception as e:  # left to FFDec (sweep.py --check still lists the output)

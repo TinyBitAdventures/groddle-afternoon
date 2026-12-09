@@ -1798,84 +1798,93 @@
     },
     "hall_icon_orb": {
       "file": "public/assets/sprites/made/group-hall/hall_icon_orb@3x.webp",
-      "sha256": "1cc06eb5b54ba06dfef8b5ddaab63c0900ae87f78cc3dd8c0ba7dd0b6ba2d38a",
+      "sha256": "f2917e0ad8d3076b2b462f88ad969a8a7ea5497a60c14d1260a238e801feb2c9",
       "file1": "public/assets/sprites/made/group-hall/hall_icon_orb.webp",
-      "sha256_1": "e752c0a4e8bf4a349b15228598159e72ef21f1cc870bf8c3d4a5c48decf8bc30",
-      "licence": "own-work-CC0",
-      "author": "Austin Ginder (directed), Claude (fitted the stand-in)",
-      "tool": "Claude, fitting Tiny Speck's own art into the 40 x 40 icon box (tools/hall-art2/build.py icons, Pillow)",
-      "made": "2026-12-08",
-      "experiment": true,
-      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 13, wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
-      "standIn": true,
-      "standInNote": "A stand-in until Grok Bot redraws this icon (Austin 2026-12-08): job 13's picture E took a 2011 video frame as a reference, so it does not ship. Tiny Speck's own blue_bubble pack icon, the pale blue orb of the 2011 beta video's build icon, trimmed to its alpha box and fitted, its shape kept, centred in the box at 1x and 3x.",
-      "uses": [
-        "the hall build's thought icon (E1, the pale blue orb of the 2011 beta video): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; ?hallicon=orb|dome, the dome by default)"
-      ],
-      "inputs": [
-        "sprite:Tiny Speck's blue_bubble pack icon (glitch-items, CC0), public/assets/sprites/icons/blue_bubble@3x.webp"
-      ],
-      "source": {
-        "tool": "tools/hall-art2/build.py icons (ICON_STANDINS)",
-        "files": "the 1x and 3x icon, hashed in tools/hall-art2/built.json",
-        "from": "public/assets/sprites/icons/blue_bubble@3x.webp"
-      },
-      "prompt": "Austin 2026-12-08: until the redraw, the hall build's thought icon (orb) is existing CC0 art. Not generated: Tiny Speck's own blue_bubble pack icon, the pale blue orb of the 2011 beta video's build icon, fitted into the icon box."
-    },
-    "hall_icon_dome": {
-      "file": "public/assets/sprites/made/group-hall/hall_icon_dome@3x.webp",
-      "sha256": "2427ecd3dc360a0fa791cb573b166f2c362aa9a5af11cbc9c327ca015181b783",
-      "file1": "public/assets/sprites/made/group-hall/hall_icon_dome.webp",
-      "sha256_1": "27875d98e7cdc3545e0d58c57b190034df2f1b4e753bb91ab50898a37c920916",
-      "licence": "own-work-CC0",
-      "author": "Austin Ginder (directed), Claude (fitted the stand-in)",
-      "tool": "Claude, fitting Tiny Speck's own art into the 40 x 40 icon box (tools/hall-art2/build.py icons, Pillow)",
-      "made": "2026-12-08",
-      "experiment": true,
-      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 13, wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
-      "standIn": true,
-      "standInNote": "A stand-in until Grok Bot redraws this icon (Austin 2026-12-08): job 13's picture E took a 2011 video frame as a reference, so it does not ship. Tiny Speck's own Community Machine Room hut, the building a hall's build becomes, trimmed to its alpha box and fitted, its shape kept, centred in the box at 1x and 3x.",
-      "uses": [
-        "the hall build's thought icon (E2, the domed hut): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; ?hallicon=orb|dome, the dome by default)"
-      ],
-      "inputs": [
-        "deco:Tiny Speck's community_machine_room_ext, the Community Machine Room hut on every hall street (glitch-locations, CC0), public/assets/decos/groddle/community_machine_room_ext@1.5x.webp"
-      ],
-      "source": {
-        "tool": "tools/hall-art2/build.py icons (ICON_STANDINS)",
-        "files": "the 1x and 3x icon, hashed in tools/hall-art2/built.json",
-        "from": "public/assets/decos/groddle/community_machine_room_ext@1.5x.webp"
-      },
-      "prompt": "Austin 2026-12-08: until the redraw, the hall build's thought icon (dome) is existing CC0 art. Not generated: Tiny Speck's own Community Machine Room hut, the building a hall's build becomes, fitted into the icon box."
-    },
-    "hall_shrine_dais": {
-      "file": "public/assets/sprites/made/group-hall/hall_shrine_dais@3x.webp",
-      "sha256": "ece386f3ccc3555a8cad5cf932db30f398eeabe9b7792b28b4fefb04c2fac7b5",
-      "file1": "public/assets/sprites/made/group-hall/hall_shrine_dais.webp",
-      "sha256_1": "7dcf1f86f2207b63ba684b4cfb8c56ed8bb532d6112be23d624e6618aa76ce7b",
+      "sha256_1": "a7c8c742d078ecb942c0d330cc72a9012a1e7babf97100a65d599c69daa87cb6",
       "licence": "ai-generated",
       "generated": true,
       "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
-      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency on, Ultra 4K 4:3)",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency on, Ultra 4K 1:1)",
+      "made": "2026-12-09",
+      "experiment": true,
+      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 22 (the redraw of job 13's thought icon), wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the hall build's thought icon (the orb, ?hallicon=orb): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; the dome by default)"
+      ],
+      "prompt": "Draw two small icons for the video game Glitch (Tiny Speck, 2011-2012) for its group halls: the thought icon shown in the little thought bubble over each player who is helping to build a group hall, and on the build window's title. The game shows it only 40 x 40 pixels, so each icon must be bold and simple and read at that size. It goes beside Tiny Speck's own art, so it must look like it was drawn by the same artists. I need TWO separate pictures, one at a time: PICTURE A first, then (when I ask) PICTURE B.\n\nAttachment 1 shows the sizes: the icon box inside the game's thought bubble over a plain Glitch avatar, the 40 x 40 and 120 x 120 sizes it ships at, and the layout of each picture (the piece fills the red box). Attachment 2 shows Tiny Speck's own item icons, large and at 40 x 40: the look and line to match; the blue bubble (the first one) is the look for PICTURE A. Attachment 3 shows the group halls' own art: the twelve crest symbols (the icons nearest in size and use, shown large and at 40 x 40) and two of the hall buildings, the family these icons join. Attachment 4 shows the Groddle Forest hall street and its hut: the stone, the timber and the arched wooden door that PICTURE B shrinks into an icon. Attachment 5 is the colour palette.\n\nPICTURE A, the orb (1024 x 1024): one round glass orb, a perfect sphere seen straight on, filling about 0.8 of the canvas and centred. Pale sky blue, lighter towards the upper left and a slightly deeper blue on its lower right side and underside, with one soft white oval highlight at the upper left and a thin rim of a darker step of the same blue round its edge. Nothing inside it, no stand, no base, no sparkles round it. Like Tiny Speck's blue bubble in attachment 2, drawn fresh: a calm, slightly glassy orb.\n\nPICTURE B, the domed hall (1024 x 1024): a tiny round-shouldered group hall seen straight from the front, about as wide as tall with its flag, filling about 0.8 of the canvas and centred. From the top down: a short brown wooden flagpole standing on the crown of the roof with a small red pennant flying to the right; a rounded dome roof of pale sky blue (a half-sphere, a soft lighter patch at its upper left, a darker blue band at its foot); under the dome one thick horizontal brown log beam running the full width, its round log ends showing at left and right; below it the walls of pale grey river stone in a few big rounded stones, two upright brown timber posts at the front either side of the door; in the middle a round-topped arched doorway with a pale stone arch and a brown wooden plank door; at the foot tufts of green grass spreading out to the left and right. Simple chunky shapes, few stones and planks, so it reads at 40 x 40.\n\nColour: only the palette in attachment 5, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachments 2 and 3: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the orb and the dome may have a soft glassy shine).\n\nOutput: each picture one PNG, the icon ALONE (no avatar, no thought bubble, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). A small margin round the icon. No ground shadow, no text, no letters or numbers, no labels, no border round the picture, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the icon box in the game's thought bubble over a plain base avatar, the shipped sizes and the two canvases, drawn for the brief (attach 1-measurements-ours.png; a crop of job 13's measurements card, the art in it is CC0)",
+        "sprite:Tiny Speck's item icons blue_bubble, plain_bubble, hard_bubble, moon, beachball, firefly_jar, home_sign and game_teleporter, large and at 40 x 40 (glitch-items, CC0) (attach 2-style-tiny-speck-icons.png)",
+        "made:our twelve crest symbols (job 14 E), the Meadow shack (job 17 A) and the Forest build stage 3 (job 15), CC0 1.0 made for Groddle (attach 3-hall-family-ours.png)",
+        "sprite:the Forest hall street round the hut, Tiny Speck's CC0 decos in our layout, and community_machine_room_ext (glitch-locations, CC0) (attach 4-style-tiny-speck-forest.png)",
+        "own:the hall palette, colours sampled from Tiny Speck's CC0 hut and forest, the blues from the blue_bubble icon (attach 5-palette-ours.png)"
+      ],
+      "source": {
+        "sheet_sha256": "52e4f8fc60662a881a8fd03e88f3f2dc3754a2be28ef90e4bbe333b83f4ecf39",
+        "model": "A-orb.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 1:1, attachments 1-5 in order, full prompt; came back 2880x2880 RGBA (alpha max 254), md5 851d5c1421284bf162b300056d1839db; orb bounds at alpha>=32 2179x2213, ratio 0.985 wide/tall, about 0.76 of the canvas; cost not shown on the tile, sidebar estimate $0.1779. 2026-12-08.",
+        "cut": "the icon cut from A-orb.png by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed and fitted, its shape kept, centred in the 40 x 40 box (1x and @3x), lossless WebP: tools/hall-art2/build.py icons",
+        "pack": "research/art-briefs/hall-icons-redraw-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt; replaces the stand-ins (Tiny Speck's blue_bubble icon and Community Machine Room hut) that stood in for job 13 E, whose inputs held a 2011 video frame",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
+    },
+    "hall_icon_dome": {
+      "file": "public/assets/sprites/made/group-hall/hall_icon_dome@3x.webp",
+      "sha256": "abcf5afbdaa33207163a84961057c4ee4a64acc498a9b0e30dcba9a86e0c65c6",
+      "file1": "public/assets/sprites/made/group-hall/hall_icon_dome.webp",
+      "sha256_1": "e8ef65bdb20e268b2c0f0256c68e44086e30bda2a550ae8cb222b363eb251d2f",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency on, Ultra 4K 1:1)",
+      "made": "2026-12-09",
+      "experiment": true,
+      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 22 (the redraw of job 13's thought icon), wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
+      "uses": [
+        "the hall build's thought icon (the domed hall, the default): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; ?hallicon=orb|dome)"
+      ],
+      "prompt": "Draw two small icons for the video game Glitch (Tiny Speck, 2011-2012) for its group halls: the thought icon shown in the little thought bubble over each player who is helping to build a group hall, and on the build window's title. The game shows it only 40 x 40 pixels, so each icon must be bold and simple and read at that size. It goes beside Tiny Speck's own art, so it must look like it was drawn by the same artists. I need TWO separate pictures, one at a time: PICTURE A first, then (when I ask) PICTURE B.\n\nAttachment 1 shows the sizes: the icon box inside the game's thought bubble over a plain Glitch avatar, the 40 x 40 and 120 x 120 sizes it ships at, and the layout of each picture (the piece fills the red box). Attachment 2 shows Tiny Speck's own item icons, large and at 40 x 40: the look and line to match; the blue bubble (the first one) is the look for PICTURE A. Attachment 3 shows the group halls' own art: the twelve crest symbols (the icons nearest in size and use, shown large and at 40 x 40) and two of the hall buildings, the family these icons join. Attachment 4 shows the Groddle Forest hall street and its hut: the stone, the timber and the arched wooden door that PICTURE B shrinks into an icon. Attachment 5 is the colour palette.\n\nPICTURE A, the orb (1024 x 1024): one round glass orb, a perfect sphere seen straight on, filling about 0.8 of the canvas and centred. Pale sky blue, lighter towards the upper left and a slightly deeper blue on its lower right side and underside, with one soft white oval highlight at the upper left and a thin rim of a darker step of the same blue round its edge. Nothing inside it, no stand, no base, no sparkles round it. Like Tiny Speck's blue bubble in attachment 2, drawn fresh: a calm, slightly glassy orb.\n\nPICTURE B, the domed hall (1024 x 1024): a tiny round-shouldered group hall seen straight from the front, about as wide as tall with its flag, filling about 0.8 of the canvas and centred. From the top down: a short brown wooden flagpole standing on the crown of the roof with a small red pennant flying to the right; a rounded dome roof of pale sky blue (a half-sphere, a soft lighter patch at its upper left, a darker blue band at its foot); under the dome one thick horizontal brown log beam running the full width, its round log ends showing at left and right; below it the walls of pale grey river stone in a few big rounded stones, two upright brown timber posts at the front either side of the door; in the middle a round-topped arched doorway with a pale stone arch and a brown wooden plank door; at the foot tufts of green grass spreading out to the left and right. Simple chunky shapes, few stones and planks, so it reads at 40 x 40.\n\nColour: only the palette in attachment 5, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachments 2 and 3: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the orb and the dome may have a soft glassy shine).\n\nOutput: each picture one PNG, the icon ALONE (no avatar, no thought bubble, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). A small margin round the icon. No ground shadow, no text, no letters or numbers, no labels, no border round the picture, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "inputs": [
+        "own:the icon box in the game's thought bubble over a plain base avatar, the shipped sizes and the two canvases, drawn for the brief (attach 1-measurements-ours.png; a crop of job 13's measurements card, the art in it is CC0)",
+        "sprite:Tiny Speck's item icons blue_bubble, plain_bubble, hard_bubble, moon, beachball, firefly_jar, home_sign and game_teleporter, large and at 40 x 40 (glitch-items, CC0) (attach 2-style-tiny-speck-icons.png)",
+        "made:our twelve crest symbols (job 14 E), the Meadow shack (job 17 A) and the Forest build stage 3 (job 15), CC0 1.0 made for Groddle (attach 3-hall-family-ours.png)",
+        "sprite:the Forest hall street round the hut, Tiny Speck's CC0 decos in our layout, and community_machine_room_ext (glitch-locations, CC0) (attach 4-style-tiny-speck-forest.png)",
+        "own:the hall palette, colours sampled from Tiny Speck's CC0 hut and forest, the blues from the blue_bubble icon (attach 5-palette-ours.png)"
+      ],
+      "source": {
+        "sheet_sha256": "3cfc51d1a977fe3c81eaf6800905635c4c19578c79c709a02d059f383e3cb43b",
+        "model": "B-dome.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 1:1, attachments 1-5 in order, full prompt plus \"Now PICTURE B only, as the prompt describes.\"; came back 2880x2880 RGBA (alpha max 254), md5 85197d46646ae0aac18df6fa7daf297c; piece bounds at alpha>=32 2342x2519, ratio 0.930 wide/tall, about 0.81 by 0.88 of the canvas; corners alpha 0; reads as a little domed hall with a red flag at 40x40; cost not shown on the tile, 52.4s. Earlier tries on 2026-12-08 produced no image (two silent, one \"Insufficient balance for Canvas generation\"). 2026-12-09.",
+        "cut": "the icon cut from B-dome.png by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed and fitted, its shape kept, centred in the 40 x 40 box (1x and @3x), lossless WebP: tools/hall-art2/build.py icons",
+        "pack": "research/art-briefs/hall-icons-redraw-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt; replaces the stand-ins (Tiny Speck's blue_bubble icon and Community Machine Room hut) that stood in for job 13 E, whose inputs held a 2011 video frame",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
+    },
+    "hall_shrine_dais": {
+      "file": "public/assets/sprites/made/group-hall/hall_shrine_dais@3x.webp",
+      "sha256": "4836105f7e48d12ae65efce70cb6ad7102577a1f72f5c35756b7c4cc6ec07007",
+      "file1": "public/assets/sprites/made/group-hall/hall_shrine_dais.webp",
+      "sha256_1": "085698aeb9e964b54f40ef5d3d706676591fc08e32017835da81dca0b5038a3e",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency on, Ultra 4K 3:4)",
       "made": "2026-12-08",
       "experiment": true,
-      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 14, wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
+      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 19 (job 14 A redrawn with a taller, narrower arch), wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
       "uses": [
         "the dais and arch under a group hall's shrine on the hall street (js/group-hall-shrine.js HALL_SHRINE_DAIS_ART), the members' Giant's shrine standing on it, the group's crest in its medallion"
       ],
-      "prompt": "Draw new pieces for the video game Glitch (Tiny Speck, 2011-2012) for its group halls: the things that give a group of players its own identity, a shrine to the Giant its members chose, a shared vault, a membership card, crests and a little mascot that lives in the hall. They go beside Tiny Speck's own art, so they must look like they were drawn by the same artists. I need SIX separate pictures, one at a time, in this order: PICTURE A first, then (when I ask) B, C, D, E and F.\n\nAttachment 1 shows the sizes: each piece at its game size beside a plain Glitch avatar (about 68 wide and 130 tall in game pixels), with one of Tiny Speck's shrines standing where it goes on the dais, the card's empty areas, a crest with a symbol on it, and the layout of each picture (the boxes the pieces must fit in). Attachment 2 shows Tiny Speck's eleven Giant shrines: one body (a stone urn on a moss-ringed plinth), only the carved symbol differs. Attachment 3 shows Tiny Speck's cabinets, display box, trophy shelf, house plaque and a shrine icon: the look and line for the vault, the card and the crests. Attachment 4 shows Tiny Speck's creatures: the family the mascot belongs to. Attachment 5 is the colour palette.\n\nPICTURE A, a group shrine dais (1536 x 1024): a place for a group to honour its Giant. Any one of the shrines in attachment 2 will stand on it, so leave the middle EMPTY: a low round stone platform with two shallow steps at the front, and behind it a carved wooden arch on two posts framing the empty space, a cloth pennant hanging from each post in plain white with soft grey shading (the game tints them in the group's colour), a small empty round medallion at the top of the arch (the game puts the group's crest there), a small candle on each front corner of the step, moss and a few small flowers at the base. The empty space must fit a shrine about 0.58 of the dais's width and 0.63 of its height, standing on the platform's top (attachment 1). Overall about 0.87 times as wide as tall. Nothing standing in the middle.\n\nPICTURE B, a group vault (1536 x 1024): a chunky, friendly strongbox for the group's shared currants, a squat riveted iron safe with rounded corners, a big brass dial and a lever handle, little round feet and a coin slot on top, about as wide as tall, front three-quarter view like the cabinets in attachment 3. Drawn twice side by side: B1 closed; B2 the same vault with its door swung open, stacks of round gold coins inside.\n\nPICTURE C, a group membership card (1536 x 1024): a blank card frame for the game's menus, about 1.6 times as wide as tall: a rounded card of thick cream paper with a scalloped border and a thin wooden-brown trim; on the left an empty upright window with a thin frame and a little paper clip at its top (the game puts the member's picture there); at the top right an empty round emblem circle; below it on the right two blank ruled plates, one above the other; in the lower right corner a small round ink stamp with a simple leaf in it and NO letters. Everything blank: the game writes the words. Flat front view.\n\nPICTURE D, crest shields (1536 x 1024): three blank crest shapes for a group to pick from, in plain white with soft light grey shading and a slightly darker grey rim (the game tints them in the group's colour), the same size, each about 0.9 times as wide as tall, empty in the middle (a symbol goes there): D1 a classic shield with a rounded bottom point; D2 a round badge with a scalloped edge; D3 a hanging pennant banner with a forked bottom.\n\nPICTURE E, crest symbols (1536 x 1024): twelve bold, simple symbols to sit in the middle of those crests, each alone in its own cell of a 4 x 3 grid, all the same size, in full colour from the palette: E1 a leaf, E2 a pickaxe, E3 a book, E4 a teapot, E5 a star, E6 a mushroom, E7 a fish, E8 a hammer, E9 a music note, E10 a butterfly, E11 a cog, E12 a heart. No shield behind them. Each must read when shrunk to 40 x 40 pixels.\n\nPICTURE F, a hall mascot (1536 x 1024): a small creature that lives in a group's hall, new to Glitch but from the same family as Tiny Speck's creatures in attachment 4: small, round and fuzzy, stubby legs, big kind eyes, a little apron and a tiny lantern. The same creature three times side by side, side-on game view, about half as tall as a Glitch avatar: F1 standing idle holding its lantern; F2 waving one paw; F3 curled up asleep with the lantern dimmed beside it.\n\nColour: only the palette in attachment 5, with lighter and darker steps of those colours for shading (the mascot's fur may be one warm, muted colour of its own).\n\nStyle: flat vector game art like attachments 2 and 3: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (candles and the lantern may have a soft glow).\n\nOutput: each picture one PNG, the pieces ALONE (no avatar, no Giant, no shrine on the dais, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). A small margin round every piece, nothing touching another piece. No ground shadow, no text, no letters or numbers, no labels, no border round the picture, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
+      "prompt": "Draw a new piece for the video game Glitch (Tiny Speck, 2011-2012) for its group halls: the dais a group's shrine stands on. A group of players honours the Giant its members chose; one of Tiny Speck's Giant shrines (attachment 3) stands on a round stone dais under a carved wooden arch. The dais in attachment 2 is drawn and accepted, but its arch is too wide and too low for the shrine. I need it redrawn with a TALLER, NARROWER arch. It goes beside Tiny Speck's own art, so it must look like it was drawn by the same artists. ONE picture.\n\nAttachment 1 shows the sizes: on the left the current dais with a shrine standing on it (the arch nearly touches the shrine's rim and the posts stand far out to the sides), on the right the new shape: the whole piece about 0.74 times as wide as tall, the clear space inside the arch (blue) about 180 wide and 290 tall over the point where the shrine's feet stand, the empty medallion over the arch, a plain Glitch avatar (about 68 wide and 130 tall in game pixels) for scale, and the layout of the picture. Attachment 2 is the accepted dais: its look, its materials and its pieces to keep. Attachment 3 shows Tiny Speck's eleven Giant shrines: one body (a stone urn on a moss-ringed plinth), only the carved symbol differs; any one of them will stand on the dais. Attachment 4 is the colour palette.\n\nPICTURE A, the group shrine dais with a tall arch (3:4 portrait): the same pieces as attachment 2, reshaped: a low round stone platform with two shallow steps at the front; behind it a carved wooden arch on two tall posts that stand close in, just clear of either side of the shrine, rising well above it, the top of the arch a rounded or gently pointed carved crown well over the shrine's rim; a small EMPTY round medallion at the top of the arch (the game puts the group's crest there); a cloth pennant hanging from a short rod on each post, long and narrow, in plain white with soft grey shading (the game tints them in the group's colour); a small candle on each front corner of the step; moss and a few small white flowers at the base. The middle stays EMPTY: nothing standing on the platform, no shrine, no Giant. The clear space inside the arch must fit a shrine about 0.44 of the whole piece's width and 0.41 of its height, standing on the platform's top. Overall about 0.74 times as wide as tall.\n\nColour: only the palette in attachment 4, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachments 2 and 3: rounded chunky shapes, flat fills with a second darker flat shape for shading, wood grain and stone only as a few flat darker shapes, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the candles may have a soft glow).\n\nOutput: one PNG, the piece ALONE (no avatar, no Giant, no shrine on the dais, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). A small margin round the piece. No ground shadow, no text, no letters or numbers, no labels, no border round the picture, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw the piece fresh, as its own object.\n",
       "inputs": [
-        "own:every piece at world or UI size beside a plain base avatar and Tiny Speck's Alph shrine, drawn for the brief (attach 1-measurements-ours.png; the art in it is CC0)",
-        "sprite:Tiny Speck's eleven Giant shrines, first frame (glitch-items, CC0) (attach 2-style-tiny-speck-shrines.png)",
-        "sprite:Tiny Speck's cabinets, display box, trophy shelf, house plaque and shrine icon (glitch-items, CC0) (attach 3-style-tiny-speck-items.png)",
-        "sprite:Tiny Speck's Piggy, Chicken, Butterfly, Sloth and Fox (glitch-items, CC0) (attach 4-style-tiny-speck-creatures.png)",
-        "own:the palette card, colours sampled from Tiny Speck's CC0 hut, hall room, placeholders, lot and forest (attach 5-palette-ours.png)"
+        "own:the current dais with Tiny Speck's Alph shrine (CC0, first frame) on it, the new shape with its clear space, stand and medallion, a plain base avatar and the canvas, drawn for the brief (attach 1-measurements-ours.png; the art in it is CC0)",
+        "made:job 14's accepted dais, the look to keep (attach 2-current-dais-ours.png; hall_shrine_dais as shipped before, CC0)",
+        "sprite:Tiny Speck's eleven Giant shrines, first frame (glitch-items, CC0) (attach 3-style-tiny-speck-shrines.png)",
+        "own:the palette card of jobs 13 and 14, colours sampled from Tiny Speck's CC0 hut, hall room, placeholders, lot and forest (attach 4-palette-ours.png)"
       ],
       "source": {
-        "sheet_sha256": "57f3a494dea8bc1aaf91dabfed48972348559faf07af89e22fd36732b3382aab",
-        "model": "A-shrine-dais.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 4:3, attachments 1-5 in order, full prompt; came back 3312x2480 RGBA (alpha max 254); billed to Burst, Base empty. T3 did not show a dollar cost on the tile; Burst went from about 47% to about 44%. 2026-12-08.",
-        "cut": "the dais cut from A-shrine-dais.png by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), scaled so a 151 x 188 shrine fits under the arch: 417 x 358 at 1x and @3x, the shrine's feet at (207, 277), lossless WebP: tools/hall-art2/build.py (anchors in tools/hall-art2/built.json)",
-        "pack": "research/art-briefs/hall-identity-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt",
+        "sheet_sha256": "92d57c3ee4245fd491b5e89064e87aee30597d6a2d56d77140bae4e6917e04fb",
+        "model": "A-shrine-dais.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 3:4 portrait, attachments 1-4 in order, full prompt; came back 2480x3312 RGBA (alpha max 254); piece bounds 2177x3150, measured ratio 0.691 wide/tall (brief asked about 0.74); $0.176. 2026-12-08.",
+        "cut": "the dais cut from A-shrine-dais.png (job 19) by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), piece bounds 2177 x 3150 (0.69 wide to tall; the brief asked about 0.74), scaled to the brief's 460 tall without stretching: 318 x 460 at 1x and @3x, the shrine's feet at (159, 386), the arch's clear space 146 x 302, lossless WebP: tools/hall-art2/build.py (anchors measured on the drop, in tools/hall-art2/built.json)",
+        "pack": "research/art-briefs/hall-shrine-arch-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt; replaces job 14 A (hall-identity-2026-12-08/drop/A-shrine-dais.png)",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
     },
@@ -3580,6 +3589,33 @@
         "cut": "the right piece of B's strip 9 of nine (row 3, column 3) of B-style-roofs.png (alpha under 40, the drop's haze, cleared, 249 and up made opaque), scaled so the roof's body matches the Cottage's (one post-to-post bay = 150 px), the middle's ends and the joins handed over along the cheapest cut (image quilting) so it repeats with no seam, @2x and @3x, lossless WebP: tools/house-roof-top/build.py (numbers in tools/house-roof-top/built.json, seams checked by its --seams)",
         "pack": "research/art-briefs/house-roof-top-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
+    },
+    "furniture_painting": {
+      "file": "public/assets/sprites/furniture/furniture_painting@3x.webp",
+      "sha256": "0d447403a2546af308c299ea12e940abc78e87ce13bc79328bd4681338e6fe77",
+      "file1": "public/assets/sprites/furniture/furniture_painting.webp",
+      "sha256_1": "1e1182c9cb2345285cf4ae77c3027581a8c9a028b16800bab0130ce374e12de5",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency off, Ultra 4K 3:4)",
+      "made": "2026-12-08",
+      "uses": [
+        "the plain Painting (furniture_painting): its portrait only, inside Tiny Speck's own frame, mat and glass shine, wherever the SWF is drawn: the placed piece (assets/sprites/furniture/furniture_painting.webp, @3x), its pack icon (assets/sprites/icons/furniture_painting.webp, @3x) and its page art (assets/page-art/sprites/icons/furniture_painting@9x.webp)"
+      ],
+      "prompt": "Redraw attachment 1 at high resolution: a small 51 x 70 pixel painting from the 2011 game Glitch, a playful parody of\nthe Mona Lisa whose sitter is a Glitch character. Attachment 2 is the same picture enlarged so you can see the pixels;\nattachment 3 shows it in the game's picture frame.\n\nKeep everything that is in attachment 1, in the same places and proportions:\n- the sitter turned three-quarters toward the viewer's left, head slightly tilted, calm closed-mouth smile, two dark\n  round eyes with pale whites;\n- green skin with a pale yellow-green light on the forehead and cheek, one pointed ear on the right side of the head;\n- dark brown hair falling to the shoulders, a dark olive-brown robe, pale green hands folded low at the front;\n- behind, a winding landscape of ochre, orange and brown hills and roads, darker on the left, under a pale golden sky.\n\nStyle: Glitch's own flat painted vector look (clean shapes, soft shading, warm muted colours), not a photo and not\n3D. No frame, no mat, no glass reflection, no text or signature. The picture fills the whole rectangle, edge to edge.\n\nSize: 612 x 840 pixels (the same 51 : 70 shape as attachment 1). Give 2 or 3 variations if you can.\n",
+      "inputs": [
+        "sprite:furniture/furniture_base/furniture_painting/furniture_painting.swf bitmap 1, the 51 x 70 portrait (Tiny Speck, glitch-items, CC0) (attach 1-portrait-51x70-tiny-speck.png)",
+        "sprite:the same portrait enlarged 8x nearest-neighbour (attach 2-portrait-8x-nearest.png)",
+        "sprite:the Painting at 3x in its frame, rendered from furniture_painting.swf (attach 3-painting-in-frame-3x.png)"
+      ],
+      "source": {
+        "sheet_sha256": "f2fe511bedd3152b324a3f49a42c8d900753c3944f4acb29228d57c634b20ba8",
+        "model": "A-portrait.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency off, Ultra 4K 3:4 portrait, attachments 1-3 in order, re-ask prompt asking for one picture; came back 2480x3312 RGB, md5 07b240c9aed0d6a8efd16ee8ec60b637; one portrait filling the canvas, no frame; shrunk to 51x70 it reads like attachment 1; cost not shown on the tile. 2026-12-08.",
+        "cut": "A-portrait.png (2480 x 3312) cropped to the portrait's 51 : 70 (x 33-2446, the full height) and Lanczos to 612 x 840 (12x), lossless WebP: tools/swf-bitmaps/replace/furniture_painting-1.webp, sha256 in tools/swf-bitmaps/bitmaps.py REPLACE. Every render of furniture_painting.swf draws it in bitmap 1's place, resampled once to its drawn size; the frame, mat and shine stay Tiny Speck's vectors. Rendered by tools/vector-sprites (stills.json, the 1x still from the render), tools/icon-hires (plan.json seed, --reseed) and tools/page-art",
+        "pack": "research/art-briefs/painting-portrait-2026-12-08 (outside git): readme.md, grok-message.txt, prompts/A-portrait.txt, attach/, drop/model.txt; Grok Bot's re-ask asked for one picture in place of a three-panel sheet",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated); the frame, mat and shine are Tiny Speck's CC0 vectors"
       }
     }
   }

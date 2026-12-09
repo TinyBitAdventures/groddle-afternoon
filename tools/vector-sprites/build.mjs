@@ -331,12 +331,13 @@ async function exportSprite(swf, id, zoom = 3, renderer = 'png', range = null) {
  * (buildSheet placeOnly, its usual sample of up to 8 non-empty cells: an earlier render matches
  * exactly, an OGA strip on everything but the parts the recorder froze), then every
  * frame is box-averaged S:1 (premultiplied) and written lossy q88 with lossless alpha, 8 columns,
- * like the OGA strips it stands beside.
+ * like the OGA strips it stands beside; a still pinned by swfStart is written lossless.
  */
 function write1x(job, sheet, labels, frameDir) {
   const like = buildSheet(job, { ...sheet, shift: 0 }, labels, frameDir, { placeOnly: true });
   if (like.status !== 'placed' || like.score < sheetMin) throw new Error(`render1x: the strip there does not place it (${like.reason || `score ${like.score?.toFixed(3)}`})`);
-  const label = labels.find((l) => l.name === sheet.label);
+  // A still pinned by swfStart (stills.json: the Painting, art job 21) has no label: its frame is the start.
+  const label = sheet.swfStart ? { start: sheet.swfStart } : labels.find((l) => l.name === sheet.label);
   if (!label) throw new Error(`render1x: label ${sheet.label} not in the render`);
   const step = sheet.step ?? 1;
   const cols = sheet.cols ?? 8;
@@ -388,7 +389,8 @@ function write1x(job, sheet, labels, frameDir) {
   const dest = join(PUBLIC, sheet.path);
   const tmpPng = join(WORK, `${basename(sheet.path)}.1x.tmp.png`);
   execFileSync('magick', ['-size', `${W}x${H}`, '-depth', '8', 'rgba:-', '-strip', `PNG32:${tmpPng}`], { input: out, maxBuffer: 1 << 26 });
-  execFileSync('magick', [tmpPng, '-quality', '88', '-define', 'webp:alpha-quality=100', dest]);
+  // A still stays lossless like the game art beside it; an animation strip is lossy like its OGA strips.
+  execFileSync('magick', [tmpPng, ...(sheet.swfStart ? ['-define', 'webp:lossless=true', '-define', 'webp:exact=true'] : ['-quality', '88', '-define', 'webp:alpha-quality=100']), dest]);
   unlinkSync(tmpPng);
   console.log(`  1x  ${basename(sheet.path)} from the render (${count} cells, placed at ${like.offset3x ?? like.offset}, score ${like.score.toFixed(4)})`);
 }

@@ -839,6 +839,39 @@
           "text": "Every Chicken out on the streets wears one on December 31 and January 1, for everyone."
         }
       ]
+    },
+    {
+      "id": "furniture_painting",
+      "name": "Painting",
+      "caption": "The plain Painting, Tiny Speck's joke on the Mona Lisa with a green, pointy-eared Glitch sitting for it. The frame, mat and glass are Tiny Speck's own vectors and stay sharp at any size, but the portrait inside was a tiny 51 by 70 pixel picture that went soft whenever the game drew it bigger, so it was redrawn larger to match the original as closely as possible.",
+      "display": {
+        "w": 154,
+        "h": 226
+      },
+      "image": {
+        "label": "Redrawn for Groddle",
+        "alt": "The redrawn Painting: a green Glitch with a pointed ear and dark brown hair, hands folded, in front of winding ochre hills under a golden sky, sharp inside a dark frame and white mat."
+      },
+      "original": {
+        "file": "public/assets/made-art/painting-before.webp",
+        "kind": "original",
+        "label": "Tiny Speck's original portrait, 51 by 70 pixels, in the same frame",
+        "alt": "The same Painting with Tiny Speck's small portrait: the same sitter and hills, soft and blurred."
+      },
+      "facts": [
+        {
+          "label": "How it was made",
+          "text": "Redrawn by an image model ({tool}) under Austin's direction, with Tiny Speck's own 51 by 70 portrait enlarged as the guide, then fitted into the original frame."
+        },
+        {
+          "label": "How it was checked",
+          "text": "Shrunk back down to 51 by 70 pixels, it reads like the original side by side: the same pose, colours and landscape."
+        },
+        {
+          "label": "In the game",
+          "text": "The Painting you hang in your house, its icon in your pack and its picture in the Encyclopedia."
+        }
+      ]
     }
   ]
 }

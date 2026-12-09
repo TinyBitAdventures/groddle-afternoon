@@ -48,7 +48,7 @@ after(() => {
 });
 
 const { TREEHOUSE, TREEHOUSE_BLOCKS, treehouseRoof } = await import('../public/js/treehouse.js?v=52388174');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=fd40bfaa');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=f41c5d72');
 const { stageFor } = await import('../public/js/location-view.js?v=b1c3b100');
 const { cameraTargetY } = await import('../public/js/movement.js?v=aed0c7e6');
 
