@@ -4953,3 +4953,99 @@
 
 /* hallux: a group card's hall strip (features/hall-extras-feature.js .hx-strip) in the Classic well. */
 :root[data-ui="classic"] .sw-row > .hx-strip { background: var(--c-classic-well); border-color: var(--c-classic-rule); color: var(--c-classic-text); }
+
+/* === classicmenu (lane) === */
+/* The Menu's parts (js/ui/topbar.js installMenu, installZoom, installNightTint, installStreetMap, installZoomKeys,
+   installBagPacking; js/touch-controls.js the float stick) drawn as the 2012 client's dropdowns, on the rows the
+   Menu already has (.chrome-btn). style.css styles them only for Modern, so in Classic they drew raw. As wide as the
+   player menu (200 u, above), so the Settings notes read in a few lines. */
+:root[data-ui="classic"] .top-bar #more-list { width: calc(200 * var(--cu)); }
+/* A group is a column of rows; a 1 px line of the dropdown's border colour parts it from the group above, 5 px
+   either side of it (TSDropdown.as 38 _border_color 0xcfdbdf; 180-189 a BREAK_STRING line, _button_padding round it,
+   5 in ChatDropdown.as 26). */
+:root[data-ui="classic"] .top-bar #more-list .menu-group { display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+:root[data-ui="classic"] .top-bar #more-list .menu-group:not([hidden]) ~ .menu-group:not([hidden]) {
+  margin-top: calc(5 * var(--cu));
+  padding-top: calc(5 * var(--cu));
+  border-top: 1px solid var(--c-classic-dropdown-rule);
+}
+/* Me, World, Social, Settings: a small heading over its rows, in line with the rows' words (their 1 px border and
+   --sp-4 padding), grey so it never reads as a row. */
+:root[data-ui="classic"] .top-bar #more-list .menu-group-label {
+  padding: var(--sp-1) calc(var(--sp-4) + 1px);
+  color: var(--c-classic-count);
+  font: 800 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-title);
+}
+/* Currants (a narrow window): one row, the Classic currants icon (as the corner's, above), the word, and the
+   number at the right. */
+:root[data-ui="classic"] .top-bar #more-list .menu-currants {
+  display: flex;
+  align-items: center;
+  gap: calc(5 * var(--cu));
+  padding: var(--sp-1) calc(var(--sp-4) + 1px);
+  color: var(--c-classic-text);
+  font: 700 var(--fs-classic-button)/var(--lh-tight) var(--font-classic-body);
+}
+:root[data-ui="classic"] .top-bar #more-list .menu-currants img { flex: none; content: url("../assets/classic/currants_icon.webp?v=5630c2d6"); width: calc(18 * var(--cu)); height: calc(18 * var(--cu)); }
+:root[data-ui="classic"] .top-bar #more-list .menu-currants strong { margin-left: auto; color: var(--c-classic-title); font-weight: 800; font-variant-numeric: tabular-nums; }
+/* Zoom: its name and value on one line, the slider under them (Preferences' colour, above), Wide and Original at
+   the slider's two ends, the keys note under that. */
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  row-gap: var(--sp-1);
+  padding: var(--sp-2) calc(var(--sp-4) + 1px);
+}
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom label { grid-column: 1; grid-row: 1; color: var(--c-classic-title); font: 700 var(--fs-classic-button)/var(--lh-tight) var(--font-classic-body); }
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom output { grid-column: 2; grid-row: 1; color: var(--c-classic-count); font: 700 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body); }
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom input { grid-column: 1 / -1; grid-row: 2; width: 100%; margin: 0; accent-color: var(--c-classic-link); }
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom .hud-zoom-ends {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  justify-content: space-between;
+  color: var(--c-classic-count);
+  font: 700 var(--fs-classic-count)/var(--lh-tight) var(--font-classic-body);
+}
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom .hud-zoom-keys { grid-column: 1 / -1; grid-row: 4; margin: 0; color: var(--c-classic-text); font: 400 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
+/* #149: a street that looks the same at every zoom: the slider rests, the note says why. */
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom[data-zoom-fixed] input { opacity: 0.45; cursor: not-allowed; }
+/* The switches and the Bag packing choices: a row each, the box then the words, the note under the words
+   (Checkbox.as 41-44: the box 15 x 15, the label 3 px right of it), in the client's own checkbox art as
+   Preferences draws it (above). */
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom-keys,
+:root[data-ui="classic"] .top-bar #more-list .menu-night-tint,
+:root[data-ui="classic"] .top-bar #more-list .menu-street-map,
+:root[data-ui="classic"] .top-bar #more-list .menu-float-stick,
+:root[data-ui="classic"] .top-bar #more-list .menu-bag-packing-choice {
+  column-gap: calc(5 * var(--cu));
+  row-gap: var(--sp-1);
+  align-items: start;
+  padding: var(--sp-2) calc(var(--sp-4) + 1px);
+  border-radius: var(--radius-md);
+  color: var(--c-classic-title);
+  font: 700 var(--fs-classic-button)/var(--lh-tight) var(--font-classic-body);
+}
+:root[data-ui="classic"] .top-bar #more-list .hud-toggle:hover { background: color-mix(in srgb, var(--c-classic-panel) 60%, transparent); }
+:root[data-ui="classic"] .top-bar #more-list .menu-zoom-keys small,
+:root[data-ui="classic"] .top-bar #more-list .menu-night-tint small,
+:root[data-ui="classic"] .top-bar #more-list .menu-street-map small,
+:root[data-ui="classic"] .top-bar #more-list .menu-float-stick small,
+:root[data-ui="classic"] .top-bar #more-list .menu-bag-packing-choice small { color: var(--c-classic-text); font: 400 var(--fs-classic-body)/var(--lh-snug) var(--font-classic-body); }
+:root[data-ui="classic"] .top-bar #more-list .hud-toggle input[type="checkbox"] {
+  appearance: none;
+  width: calc(15 * var(--cu));
+  height: calc(15 * var(--cu));
+  margin: 0;
+  background: url("../assets/classic/cb_unchecked.webp?v=5630c2d6") no-repeat center / 100% 100%;
+  cursor: pointer;
+}
+:root[data-ui="classic"] .top-bar #more-list .hud-toggle input[type="checkbox"]:checked { background-image: url("../assets/classic/cb_checked.webp?v=5630c2d6"); }
+:root[data-ui="classic"] .top-bar #more-list .hud-toggle input[type="radio"] { width: calc(15 * var(--cu)); height: calc(15 * var(--cu)); margin: 0; accent-color: var(--c-classic-link); }
+/* Keyboard focus: the client's cyan glow (StaticFilters.as 284-293), as Preferences. */
+:root[data-ui="classic"] .top-bar #more-list input:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--c-classic-focus); }
+/* Bag packing: its two choices under a heading set as Zoom's. */
+:root[data-ui="classic"] .top-bar #more-list .menu-bag-packing { min-width: 0; margin: 0; padding: 0; border: 0; }
+:root[data-ui="classic"] .top-bar #more-list .menu-bag-packing legend { padding: var(--sp-2) calc(var(--sp-4) + 1px) 0; color: var(--c-classic-title); font: 700 var(--fs-classic-button)/var(--lh-tight) var(--font-classic-body); }
+/* === end classicmenu === */

@@ -950,6 +950,7 @@
   --c-classic-time-rule: #bebebe;         /* the rule under a time line: ChatElement.as */
   --c-classic-system: #edd5cc;            /* a system line's box: ChatElement.as */
   --c-classic-contact-divider: #cad6dc;   /* the contact strip's divider: ContactList.as:120-138 */
+  --c-classic-dropdown-rule: #cfdbdf;     /* a dropdown's border and the line between its groups: TSDropdown.as 38 */
   /* Chat names, per player, in order of first appearance (RightSideManager.as 125-132, 805-838:
      chat_element_others_N, whose colours were in the lost sheet). FROM FRAME
      ref/blog-2011-chat-sidebar.png (green, olive, blue, purple, teal, brown names), the green and
