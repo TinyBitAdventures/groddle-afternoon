@@ -108,7 +108,7 @@ import {
   shownName,
   tabOrder,
   writeMemory,
-} from '../groups.js?v=8e24d049';
+} from '../groups.js?v=ad5dcfd6';
 import { OWNED_TEXT, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1b3b62e8';
 import { appendLinkedText } from '../chat-links.js?v=edeb8d65';
 import { lineKey as reactKey } from '../chat-reactions.js?v=e2534d9c';
@@ -155,6 +155,7 @@ const STYLE = `
 .grp-lines li.is-note { color: var(--text-muted); font-style: italic; }
 .grp-panel .grp-edit { display: grid; gap: var(--sp-2); }
 .grp-panel .grp-picks { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
+.grp-panel .grp-picks-head + .grp-picks { margin-top: 0; }
 .grp-panel .grp-none { margin: 0; font-style: italic; }
 `;
 
@@ -1240,6 +1241,8 @@ function createSession(engine, client) {
       if (Array.isArray(hallExtras)) box.append(...hallExtras);
     }
     if (inviting === g.id) {
+      // #1128: the chips say what they are for (a plain line, as the member count above them).
+      box.append(el('p', { class: 'grp-picks-head', 'data-group-invite-head': '' }, GROUP_TEXT.inviteWho));
       const picks = el('div', { class: 'grp-picks' });
       const candidates = invitable(g);
       if (!candidates.length) picks.append(el('span', { class: 'grp-none' }, 'Add buddies, or stand near other players, to invite them.'));

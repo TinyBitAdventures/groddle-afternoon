@@ -156,6 +156,7 @@ export const GROUP_TEXT = Object.freeze({
   editVerb: 'Edit description',
   leaveVerb: 'Leave group',
   inviteSub: 'Buddies and players near you',
+  inviteWho: 'Who to invite',
   hint: (n, max) => `You are in ${n} of ${max} groups.`,
   invitedBy: (name) => `Invited by ${name}`,
   newbieLine: 'The newbie channel, until level 11',

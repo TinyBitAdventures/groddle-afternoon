@@ -6,7 +6,7 @@
 import { after, before, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { FakeEl, page } from './social-fake-dom.js';
-import { groupsFeature } from '../public/js/features/groups-feature.js?v=c416facd';
+import { groupsFeature } from '../public/js/features/groups-feature.js?v=1176e87a';
 
 const wait = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const GROUPS = {
@@ -96,6 +96,10 @@ describe('#1128: the group Invite picker comes into view', () => {
     await wait(10);
     const picks = t.doc.body.querySelector('[data-group-expand="7"]')?.querySelector('.grp-picks');
     assert.ok(picks, 'the picker is open');
+    const box = t.doc.body.querySelector('[data-group-expand="7"]');
+    const head = box.querySelector('[data-group-invite-head]');
+    assert.equal(head?.textContent, 'Who to invite', 'a line says what the names are for');
+    assert.equal(box.children.indexOf(head) + 1, box.children.indexOf(picks), 'just above the names');
     const names = picks.querySelectorAll('[data-group-invite-pick]').map((b) => b.textContent);
     assert.deepEqual(names, ['Clover'], 'someone here is offered, a member is not');
     assert.ok(scrolled.some((s) => s.el === picks), 'the picker is scrolled into view');

@@ -14,7 +14,7 @@ import {
 import { isOfferedInRemake, remakeStatus } from '../public/js/imagination-remake.js?v=99997003';
 import { IMAGINATION_UPGRADES } from '../public/js/imagination.js?v=db4f5b36';
 // The feature imports these with their browser cache tags; load the same module instances.
-import { moodDecayContext, moodDecayFeature, runMoodDecayMinute } from '../public/js/features/mood-decay-feature.js?v=a96e8b7e';
+import { moodDecayContext, moodDecayFeature, runMoodDecayMinute } from '../public/js/features/mood-decay-feature.js?v=df2be4ce';
 import { __newxpTest } from '../public/js/features/newxp-feature.js?v=506c5a4b';
 import { GENTLE_ISLAND_TSIDS } from '../public/js/newxp.js?v=28a822e8';
 
