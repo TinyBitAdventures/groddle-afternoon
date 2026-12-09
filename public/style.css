@@ -6356,7 +6356,7 @@ body.buff-purple-pulse::after {
 }
 /* A counted row none are left of: "all out!" in red (StoreDialog.as 374-377, 0x89181b); its line over the count. */
 .vendor-tile.is-all-out .tile-price,
-[data-ui="modern"] #vendor-panel .vendor-tile.is-all-out .tile-price { color: #89181b; }
+[data-ui="modern"] #vendor-panel .vendor-tile.is-all-out .tile-price { color: var(--c-red-41b); }
 .vendor-stock { margin: 2px 0 4px; }
 .vendor-tile .tile-label,
 .make-tile .tile-label {
