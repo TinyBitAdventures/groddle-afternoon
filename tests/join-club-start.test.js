@@ -76,7 +76,7 @@ describe('Ticket 41: Join the Club starts at home and comes back there', () => {
 
   it('counts a street trip as busy from its first step to the street load', () => {
     const game = read('game.js');
-    const busy = between(game, '  busy({ ignoreHome = false, ignoreInstance = false, leaving = false } = {}) {', '  /** A verb in progress or the verb menu open');
+    const busy = between(game, '  busy({ ignoreHome = false, ignoreInstance = false, ignoreHold = false, leaving = false } = {}) {', '  /** A verb in progress or the verb menu open');
     assert.match(busy, /streetMove\.moving\(\) \|\|/);
     // ignoreHome does not skip a trip.
     assert.doesNotMatch(busy, /ignoreHome[^\n]*streetMove/);

@@ -285,7 +285,7 @@ describe('party spaces feature wiring', async () => {
     assert.match(feature, /const HOLD = 'party';/, 'the party hold is the place hold');
     const game = readFileSync(join(publicDir, 'game.js'), 'utf8');
     const busy = game.slice(game.indexOf('  busy({ ignoreHome = false'), game.indexOf('imaginationHub: () =>'));
-    assert.match(busy, /busy\(\{ ignoreHome = false, ignoreInstance = false, leaving = false \} = \{\}\)/);
+    assert.match(busy, /busy\(\{ ignoreHome = false, ignoreInstance = false, ignoreHold = false, leaving = false \} = \{\}\)/);
     assert.match(busy, /holdKeepsBusy\(engine\.instanceHold, \{ leaving \}\)/);
     assert.doesNotMatch(busy, /\n\s*engine\.instanceHold \|\|/, 'busy() no longer counts every hold');
     // Travel stays frozen by the hold: transientInstance counts every hold (map routes, Teleport home, signposts).
