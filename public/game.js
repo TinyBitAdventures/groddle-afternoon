@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a5363edd';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=ce427b58';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8fe5608b';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -938,7 +938,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=a3c5d55d';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=853cef1c';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=fe0ea944';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -1264,7 +1264,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=d805d3b6';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=3780a78d';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -12816,7 +12816,12 @@ function runVerbFinish(target, verbId) {
     }
     // The animal's identity rides along (npc_piggy.js:734 times_fed_for_feat, solo Feats;
     // G277: npc_butterfly.js:1286-1291 counts butterflies_milked once per butterfly).
-    const verbDetail = target.animalKey ? { animal: target.animalKey } : undefined;
+    // #1104: a tree grown on a Patch passes its plot and the harvest's yield (its home Patch wears by it).
+    const verbDetail = target.animalKey
+      ? { animal: target.animalKey }
+      : target.plotKey
+        ? { plotKey: target.plotKey, yield: patchTreeYield(target.classId, verbId, result) }
+        : undefined;
     const achievementEvents = worldVerbAchievementCounters(target.classId, verbId, result);
     for (const achievementEvent of achievementEvents) {
       const achievementUpdates = applyAchievementProgress(

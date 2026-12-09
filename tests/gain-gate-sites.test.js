@@ -20,7 +20,7 @@ import { KITTY_PET, createKitty, petKitty } from '../public/js/heli-kitties.js?v
 import { createMusicblockState, playMusicblock } from '../public/js/musicblocks.js?v=4f108ab2';
 import { runTransform } from '../public/js/item-transforms.js?v=84fe9b0d';
 import { applyTreePoison, performAntidotePour } from '../public/js/tree-poison.js?v=52a92e3e';
-import { createPlot, performPlotVerb } from '../public/js/patches.js?v=853cef1c';
+import { createPlot, performPlotVerb } from '../public/js/patches.js?v=fe0ea944';
 import { doChore, neighbourById, normalizeNeighbourState } from '../public/js/neighbours.js?v=13f35acd';
 import { runVerb } from '../public/content.js?v=a5363edd';
 import { applySetFree } from '../public/js/animal-set-free.js?v=6fcd8355';

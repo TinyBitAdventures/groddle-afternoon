@@ -264,14 +264,14 @@ import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, nor
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=758d7389';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=5a1b52da';
 import { pieceUrl, roomPieces, surfaceAt, swatchPiece, wallTargetAt, HOUSE_ROOF_INSET } from '../home-wallpaper.js?v=32e7b62b';
-import { renderHomeLocation } from '../home-shot-render.js?v=ad7f1606';
+import { renderHomeLocation } from '../home-shot-render.js?v=9883c922';
 import { maxTextureSizeOf, sharpDeco, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { roofTopStyle } from '../house-roof-top.js?v=f4dee98d';
 import { SHARP_DECOS } from '../deco-sharp-list.js?v=5a76c159';
 import { resourceNodeStill, resourceNodesFeature } from './resource-nodes-feature.js?v=b35a61e2';
-import { patchesFeature, plotStill } from './patches-feature.js?v=d6cbf7ff';
+import { patchesFeature, plotStill } from './patches-feature.js?v=940a11c4';
 import { depthZ } from '../item-bands.js?v=66a98f62';
-import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=853cef1c';
+import { GROWN_TREE_LABELS, createPlot, growTree, normalizePlot, plotLabel } from '../patches.js?v=fe0ea944';
 import { WOTD_DEPLETE_MS, WOTD_TEXT, nearestPourTarget, pourButton, pourConditions, pourConfirmText } from '../wine-pour.js?v=6daa23a7';
 import { WOTD_TOOL, pourApproach, pourDropTip } from '../wine-pour-fx.js?v=364e22d2';
 import { XP_FOR_LEVEL } from '../progression.js?v=05ff0260';
@@ -299,6 +299,7 @@ import { FURNITURE_ANIM } from '../furniture-anim-data.js?v=bdb23c9e';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from '../world-art.js?v=950c8816';
 import { oneArmSignpost } from '../street-render.js?v=c4142be4';
 import { ROCK_CATALOG } from '../mining.js?v=4267acf5';
+import { itemBaseCost } from '../vendor.js?v=ad76225f';
 import {
   HOUSE_SIGN,
   IMG_BUBBLE_MS,
@@ -9423,8 +9424,37 @@ function keepInsideWalls(engine) {
 // Wear from use on the home street
 // ---------------------------------------------------------------------------
 
-function wearFromEvent(engine, counter) {
+/**
+ * #1104: what one use of a Patch wears it by, as Glitch's home Patch wore: 5 a dig (patch.js 614,
+ * addWear(5)) and, with a tree grown on it, each harvest's yield times its base cost (include/trants.js
+ * 298 and 419, wood_tree.js 768: addWear(proto.base_cost * count)). The wear goes with the plot from
+ * Patch to Seedling to tree and back (patch.js 750, patch_seedling.js 146, include/trants.js 748-773), so
+ * the tree's harvests wear the Patch it stands on. Tending, planting, petting and watering wear nothing.
+ * `detail.yield` is the harvest's items ({ class: count }). 0 when the counter is no Patch use.
+ */
+export const PATCH_DIG_WEAR = 5;
+export function patchUseWear(counter, detail = null) {
+  if (counter === 'patches:dug') return PATCH_DIG_WEAR;
+  if (!/^(?:trant_(?:fruit|egg|bean|bubble|spice|gas)|wood_tree):harvest$/.test(String(counter))) return 0;
+  let wear = 0;
+  for (const [cls, n] of Object.entries(detail?.yield || {})) wear += itemBaseCost(cls) * Math.max(0, Math.floor(Number(n) || 0));
+  return wear;
+}
+
+/** #1104: the live Patch whose patches-feature plot is `plotKey` (`<patch|patch_dark>:<index>`), or null. */
+export function patchItemForPlot(items, plotKey) {
+  if (!plotKey) return null;
+  return livePatchSlots(items || []).find((row) => row.key === plotKey)?.item || null;
+}
+
+function wearFromEvent(engine, counter, detail = null) {
   if (!scene || !inYard()) return;
+  if (detail?.plotKey) {
+    const n = patchUseWear(counter, detail);
+    const item = n > 0 ? patchItemForPlot(activeCult().items, detail.plotKey) : null;
+    if (item) wearItem(engine, item.id, n);
+    return;
+  }
   let kinds = null;
   // G778 (#360): a rock wears once each time it is mined out, not each swing (include/mining.js
   // 388-389: addWear only when chunks_remaining reaches 0; game.js emits rocks_depleted then).
@@ -12934,8 +12964,8 @@ export const homesFeature = {
     if (expandOpen) drawHouseExpandDialog(engine);
   },
 
-  onEvent(counter, amount, engine) {
-    wearFromEvent(engine, counter);
+  onEvent(counter, amount, engine, detail) {
+    wearFromEvent(engine, counter, detail);
     if (counter.startsWith('making_recipe:')) bonusFurnitureUpgrade(engine, counter.slice('making_recipe:'.length));
   },
 
