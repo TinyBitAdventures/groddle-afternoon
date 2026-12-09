@@ -2814,9 +2814,14 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6065,
+  "commits": 6069,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A project's Contribute rows keep their text the row's width, with How many under it"
+   },
    {
     "date": "2026-12-09",
     "kind": "improve",
@@ -2931,14 +2936,9 @@
     "date": "2026-12-09",
     "kind": "fix",
     "text": "Fairgower Lane's Mailbox no longer stands in front of the Treehouses QUARTER signpost"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "fix",
-    "text": "The Classic Menu's groups, currants and Settings are styled like the rest of Classic"
    }
   ]
  },
- "tests": 2164,
+ "tests": 2165,
  "generatedAt": "2026-12-09"
 }
