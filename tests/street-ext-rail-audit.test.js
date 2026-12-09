@@ -66,3 +66,34 @@ describe('rail audit batch 1: no copy cut straight at the end', () => {
     });
   }
 });
+
+/**
+ * Batch 2 (rail audit): with the cut copies left out, the backstop stood as a slab past the end
+ * (the gate's slab class at austin and fhd-wide), so these ship the repair build by hand with no
+ * backstop, as Seeyam Far does (#1114).
+ */
+export const RAIL_AUDIT_HAND = Object.freeze({
+  GA53D0DJQMB2B4S: 'Meion Nsut',
+  GA5IUQRKIMB2SGF: 'Larvik Skarn',
+});
+
+describe('rail audit batch 2: no copy cut straight at the end, and no backstop slab', () => {
+  const index = json('public/assets/street-ext/index.json').streets;
+  const gate = readGate().streets;
+  for (const [tsid, name] of Object.entries(RAIL_AUDIT_HAND)) {
+    it(`${name} (${tsid})`, () => {
+      assert.equal(index[tsid], 1, 'ships its extension');
+      const hand = json(`tools/street-ext/hand/${tsid}.json`);
+      assert.equal(hand.made, 'hand');
+      assert.equal(hand.repair, 1, 'the repair build');
+      const ext = json(`public/assets/street-ext/${tsid}.json`);
+      assert.deepEqual(ext.right.backstop, [], 'no backstop');
+      assert.deepEqual(wallsIn(tsid), [], 'copies cut straight at the end where the end is open');
+      const g = gate[tsid];
+      const text = readFileSync(join(root, 'public/assets/street-ext', `${tsid}.json`), 'utf8');
+      assert.equal(g.file, fileHash(text), 'the gate swept this very file');
+      assert.equal(g.pass, true);
+      for (const sc of GATE_SCREENS) assert.ok(g.screens[sc] && !g.screens[sc].missing, `swept at ${sc}`);
+    });
+  }
+});
