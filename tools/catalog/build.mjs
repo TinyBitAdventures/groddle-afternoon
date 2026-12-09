@@ -71,7 +71,7 @@ import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-item
 import { itemIcon } from '../encyclopedia/data.mjs';
 import { nearWords } from '../encyclopedia/stores.mjs';
 import { plannerData, plannerJson } from './planner.mjs';
-import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=98efb4f4';
+import { plan as planFor, planHtml } from '../../public/encyclopedia/planner-core.js?v=49db6c05';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=63a2b371';
 

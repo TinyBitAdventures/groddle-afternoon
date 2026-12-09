@@ -2814,9 +2814,19 @@
   "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 6126,
+  "commits": 6129,
   "since": "2026-10-19",
   "recent": [
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The planner's icons are sharp on 2x screens"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "A rare stock take waits on the shared request wait"
+   },
    {
     "date": "2026-12-09",
     "kind": "fix",
@@ -2926,16 +2936,6 @@
     "date": "2026-12-09",
     "kind": "improve",
     "text": "Selling a home asks first and says what goes with it"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "What do I need? plans a recipe down to what you buy or gather"
-   },
-   {
-    "date": "2026-12-09",
-    "kind": "new",
-    "text": "Every recipe A to Z, by what it makes, and in the search"
    }
   ]
  },

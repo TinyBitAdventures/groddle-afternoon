@@ -2964,7 +2964,7 @@
       "encyclopedia/facts/streets.json": "f1160d11",
       "encyclopedia/items/data.json": "6406a6fd",
       "encyclopedia/items/facts.json": "898dba80",
-      "encyclopedia/items/planner.json": "afaa5ac2",
+      "encyclopedia/items/planner.json": "3fe1f7c8",
       "encyclopedia/map/streets.json": "1cffbc9c",
       "encyclopedia/search.json": "fded0d5a",
       "group-halls/data.json": "df7bac56",
