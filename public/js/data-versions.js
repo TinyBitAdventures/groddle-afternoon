@@ -2934,7 +2934,7 @@
       "encyclopedia/facts/sounds.json": "4fc1f580",
       "encyclopedia/facts/streets.json": "f1160d11",
       "encyclopedia/items/data.json": "6406a6fd",
-      "encyclopedia/items/facts.json": "6420620c",
+      "encyclopedia/items/facts.json": "898dba80",
       "encyclopedia/items/planner.json": "afaa5ac2",
       "encyclopedia/search.json": "4101d13b",
       "group-halls/data.json": "df7bac56",

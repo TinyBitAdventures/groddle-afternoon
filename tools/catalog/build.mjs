@@ -1374,6 +1374,33 @@ ${usesHtml.length ? `          <ul class="cat-list">
     ctx.madeFrom?.length ? `<h3>New in the remake</h3>\n        <p class="ency-lead-small">Made for Groddle from this one.</p>\n        ${P.tiles(ctx.madeFrom.map((n) => newTile(P, n, 'new in the remake')))}` : '',
   ].filter(Boolean).join('\n        ');
 
+  // Report #1125: an item in the remake leads with how to get it and what it is for; Tiny Speck's words and
+  // the facts box follow. An item not in Groddle keeps Tiny Speck's section first: it has little else.
+  const originalBand = `    <section class="band${here ? ' band-alt' : ''} cat-original" aria-labelledby="orig-h">
+      <div class="wrap cat-cols">
+        <div>
+          <h2 id="orig-h">In Tiny Speck’s game</h2>
+          ${desc.length ? `<div class="cat-desc">${desc.map((d) => `<p>${d}</p>`).join('')}</div>` : '<p class="cat-muted">The game code gives it no description.</p>'}
+${preview ? `          ${preview}\n` : ''}${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) => `            <li>${x}</li>`).join('\n')}\n          </ul>\n` : ''}${buffs.length ? `          <h3>Buffs</h3>\n          <ul class="cat-list">\n            ${buffs.join('\n            ')}\n          </ul>\n` : ''}${timers.length ? `          <h3>Quest timers</h3>\n          <ul class="cat-list">\n            ${timers.join('\n            ')}\n          </ul>\n` : ''}          <p class="cat-source">From Tiny Speck’s game code.</p>
+        </div>
+        <dl class="cat-facts">
+          <dt>Category</dt><dd>${esc(e.category)}</dd>
+          <dt>Base price</dt><dd>${it.baseCost ? `${fmt(it.baseCost)} currants` : 'None'}</dd>
+          ${sells ? `<dt>Vendors pay</dt><dd>${fmt(sells.usual)} ${sells.usual === 1 ? 'currant' : 'currants'}${sells.at.length ? ` (${andList(sells.at.map((a) => `the ${esc(a.label)} pays ${fmt(a.price)}`))})` : ''}</dd>` : ''}
+          ${it.stackmax ? `<dt>Stacks to</dt><dd>${fmt(it.stackmax)}</dd>` : ''}
+          ${it.tags.length ? `<dt>Tags</dt><dd><ul class="note-tags">${it.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}
+        </dl>
+      </div>
+    </section>`;
+  const remakeBand = `    <section class="band${here ? '' : ' band-alt'} cat-remake" aria-labelledby="remake-h">
+      <div class="wrap">
+        <h2 id="remake-h">${here ? 'In the remake' : 'In Groddle'}</h2>
+        <div class="cat-remake-body">
+          <p class="cat-status-text">${esc(nr ? nr.remake : here || e.status === 'missing' ? STATUS_TEXT[e.status] : 'Not in Groddle: there is no way to get it here.')}</p>${remakeBody}
+        </div>
+      </div>
+    </section>`;
+  const lead = here ? `${remakeBand}\n\n${originalBand}` : `${originalBand}\n\n${remakeBand}`;
   const body = `
   <header class="masthead note-head cat-item-head">
     <div class="wrap">
@@ -1394,31 +1421,7 @@ ${usesHtml.length ? `          <ul class="cat-list">
   </header>
 
   <main>
-    <section class="band cat-original" aria-labelledby="orig-h">
-      <div class="wrap cat-cols">
-        <div>
-          <h2 id="orig-h">In Tiny Speck’s game</h2>
-          ${desc.length ? `<div class="cat-desc">${desc.map((d) => `<p>${d}</p>`).join('')}</div>` : '<p class="cat-muted">The game code gives it no description.</p>'}
-${preview ? `          ${preview}\n` : ''}${extras.length ? `          <ul class="cat-list cat-extras">\n${extras.map((x) => `            <li>${x}</li>`).join('\n')}\n          </ul>\n` : ''}${buffs.length ? `          <h3>Buffs</h3>\n          <ul class="cat-list">\n            ${buffs.join('\n            ')}\n          </ul>\n` : ''}${timers.length ? `          <h3>Quest timers</h3>\n          <ul class="cat-list">\n            ${timers.join('\n            ')}\n          </ul>\n` : ''}          <p class="cat-source">From Tiny Speck’s game code.</p>
-        </div>
-        <dl class="cat-facts">
-          <dt>Category</dt><dd>${esc(e.category)}</dd>
-          <dt>Base price</dt><dd>${it.baseCost ? `${fmt(it.baseCost)} currants` : 'None'}</dd>
-          ${sells ? `<dt>Vendors pay</dt><dd>${fmt(sells.usual)} ${sells.usual === 1 ? 'currant' : 'currants'}${sells.at.length ? ` (${andList(sells.at.map((a) => `the ${esc(a.label)} pays ${fmt(a.price)}`))})` : ''}</dd>` : ''}
-          ${it.stackmax ? `<dt>Stacks to</dt><dd>${fmt(it.stackmax)}</dd>` : ''}
-          ${it.tags.length ? `<dt>Tags</dt><dd><ul class="note-tags">${it.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></dd>` : ''}
-        </dl>
-      </div>
-    </section>
-
-    <section class="band band-alt cat-remake" aria-labelledby="remake-h">
-      <div class="wrap">
-        <h2 id="remake-h">${here ? 'In the remake' : 'In Groddle'}</h2>
-        <div class="cat-remake-body">
-          <p class="cat-status-text">${esc(nr ? nr.remake : here || e.status === 'missing' ? STATUS_TEXT[e.status] : 'Not in Groddle: there is no way to get it here.')}</p>${remakeBody}
-        </div>
-      </div>
-    </section>
+${lead}
 ${encyBody ? `
     <section class="band ency-band cat-ency" aria-labelledby="ency-h">
       <div class="wrap">
