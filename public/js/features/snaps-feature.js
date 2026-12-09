@@ -95,9 +95,11 @@ const STYLE = `
 .snap-flash { position: absolute; inset: 0; z-index: calc(var(--z-screen) + 10); background: var(--surface-bright); pointer-events: none; opacity: 0; transition: opacity 0.1s linear; }
 .snap-flash.is-on { opacity: 1; }
 .snap-flash.is-off { opacity: 0; transition: opacity 0.6s linear 0.3s; }
-.snap-shade { position: absolute; inset: 0; z-index: calc(var(--z-screen) + 4); background: color-mix(in srgb, var(--c-black) 55%, transparent); display: flex; align-items: center; justify-content: center; padding: var(--sp-8); pointer-events: auto; }
-.snap-polaroid { background: var(--surface-card); color: var(--text); border-radius: var(--radius-xs); padding: var(--sp-7) var(--sp-7) var(--sp-6); width: min(560px, 100%); box-shadow: 0 10px 30px color-mix(in srgb, var(--c-black) 45%, transparent); font: var(--fs-md)/var(--lh-normal) var(--font-system); text-align: center; }
+.snap-shade { position: absolute; inset: 0; z-index: calc(var(--z-screen) + 4); background: color-mix(in srgb, var(--c-black) 55%, transparent); display: flex; align-items: center; justify-content: center; padding: calc(var(--sp-8) + var(--safe-t, 0px)) calc(var(--sp-8) + var(--safe-r, 0px)) calc(var(--sp-8) + var(--safe-b, 0px)) calc(var(--sp-8) + var(--safe-l, 0px)); pointer-events: auto; }
+/* #1117: an upright snap made the card taller than a phone; the card fits the screen's height and scrolls inside. */
+.snap-polaroid { box-sizing: border-box; max-height: 100%; max-height: min(100%, calc(100dvh - 2 * var(--sp-8) - var(--safe-t, 0px) - var(--safe-b, 0px))); overflow-y: auto; overscroll-behavior: contain; background: var(--surface-card); color: var(--text); border-radius: var(--radius-xs); padding: var(--sp-7) var(--sp-7) var(--sp-6); width: min(560px, 100%); box-shadow: 0 10px 30px color-mix(in srgb, var(--c-black) 45%, transparent); font: var(--fs-md)/var(--lh-normal) var(--font-system); text-align: center; }
 .snap-polaroid img { display: block; width: 100%; height: auto; background: var(--surface-dark); }
+.snap-polaroid > img { width: auto; max-width: 100%; max-height: 45vh; max-height: 45dvh; margin: 0 auto; object-fit: contain; }
 .snap-polaroid input { box-sizing: border-box; width: 100%; margin: var(--sp-5) 0 0; padding: 0.45rem 0.55rem; border: 0; border-radius: var(--radius-sm); box-shadow: inset 0 0 0 1px var(--c-mauve-85); font: italic var(--fs-base)/var(--lh-snug) var(--font-ui); background: var(--surface-bright); color: var(--text); }
 .snap-polaroid h2 { margin: 0 0 var(--sp-4); font: 700 var(--fs-xl)/var(--lh-tight) var(--font-ui); color: var(--c-violet-36); }
 .snap-polaroid p { margin: var(--sp-4) 0 0; white-space: pre-line; }
