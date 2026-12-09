@@ -16,9 +16,9 @@
   "j17/C-mansion.png": "74d5a6dfd8beffe4ae3b5cc85491af4b39fab01a9f826bb31d7cc644d7dc0120",
   "j17/D-stages.png": "40f15ff53e7ec61d8a123b68601f7d8b7faf0f9de2e0f0e2975ca928c1928585",
   "j18/A-id-card.png": "20bf779ae262bf79de495c7a743e7add62ef54220e459960c8012336a8a6c3af",
-  "standin/dome": "8afa0976437cf9a0f232bb94e3f7fdef98ab8357b3e8973dae231cf5daee04fd",
-  "standin/orb": "f0cafbb1ad8645d9f62c29d8ef12d1bbb6afb318c17673f7aadbf0ad601f4c2d",
-  "tool": "5855331dfa67083707869fdeb59cee0fcc62f3a45d0633f3b3feffe4f6eee9ad"
+  "j22/A-orb.png": "52e4f8fc60662a881a8fd03e88f3f2dc3754a2be28ef90e4bbe333b83f4ecf39",
+  "j22/B-dome.png": "3cfc51d1a977fe3c81eaf6800905635c4c19578c79c709a02d059f383e3cb43b",
+  "tool": "fcf6928c8807cf3f591c355cc338edddb45898c78cb0b5e71417da773332353b"
  },
  "files": {
   "assets/sprites/made/group-hall/crest_banner_face.webp": {
@@ -341,28 +341,28 @@
     40,
     40
    ],
-   "sha256": "27875d98e7cdc3545e0d58c57b190034df2f1b4e753bb91ab50898a37c920916"
+   "sha256": "e8ef65bdb20e268b2c0f0256c68e44086e30bda2a550ae8cb222b363eb251d2f"
   },
   "assets/sprites/made/group-hall/hall_icon_dome@3x.webp": {
    "size": [
     120,
     120
    ],
-   "sha256": "2427ecd3dc360a0fa791cb573b166f2c362aa9a5af11cbc9c327ca015181b783"
+   "sha256": "abcf5afbdaa33207163a84961057c4ee4a64acc498a9b0e30dcba9a86e0c65c6"
   },
   "assets/sprites/made/group-hall/hall_icon_orb.webp": {
    "size": [
     40,
     40
    ],
-   "sha256": "e752c0a4e8bf4a349b15228598159e72ef21f1cc870bf8c3d4a5c48decf8bc30"
+   "sha256": "a7c8c742d078ecb942c0d330cc72a9012a1e7babf97100a65d599c69daa87cb6"
   },
   "assets/sprites/made/group-hall/hall_icon_orb@3x.webp": {
    "size": [
     120,
     120
    ],
-   "sha256": "1cc06eb5b54ba06dfef8b5ddaab63c0900ae87f78cc3dd8c0ba7dd0b6ba2d38a"
+   "sha256": "f2917e0ad8d3076b2b462f88ad969a8a7ea5497a60c14d1260a238e801feb2c9"
   },
   "assets/sprites/made/group-hall/hall_id_card.webp": {
    "size": [
@@ -901,7 +901,12 @@
     "assets/sprites/made/group-hall/hall_icon_dome@3x.webp"
    ],
    "anchors": {
-    "standIn": "assets/decos/groddle/community_machine_room_ext@1.5x.webp"
+    "piece": [
+     1,
+     0,
+     37,
+     40
+    ]
    }
   },
   "hall_icon_orb": {
@@ -914,7 +919,12 @@
     "assets/sprites/made/group-hall/hall_icon_orb@3x.webp"
    ],
    "anchors": {
-    "standIn": "assets/sprites/icons/blue_bubble@3x.webp"
+    "piece": [
+     0,
+     0,
+     39,
+     40
+    ]
    }
   },
   "hall_id_card": {

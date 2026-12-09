@@ -15,11 +15,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall, HALL_ART_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt, hallOwnBuildings, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=31d898e8';
-import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage, lotStageUrls } from '../public/js/group-hall-lot.js?v=1b3b62e8';
+import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall, HALL_ART_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt, hallOwnBuildings, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=b713f6d6';
+import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage, lotStageUrls } from '../public/js/group-hall-lot.js?v=f40bc957';
 import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=9e52945e';
-import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=c774f1f0';
-import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=36fdf926';
+import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=79d9ab13';
+import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=450b942f';
 
 const root = join(import.meta.dirname, '..');
 const pub = (url) => join(root, 'public', url);
@@ -62,15 +62,10 @@ describe('hallart: the cut', () => {
       const e = prov[name];
       assert.ok(e, `${name} in tools/provenance/made-sprites.json`);
       assert.equal(e.experiment, true, `${name} stays off the Made for Groddle section until kept`);
-      if (built.pieces[name].anchors?.standIn) {
-        // The thought icon's two choices (Austin 2026-12-08): Tiny Speck's own CC0 art, fitted, until Grok Bot redraws them.
-        assert.equal(e.licence, 'own-work-CC0', name);
-        assert.equal(e.standIn, true, name);
-        assert.ok(e.inputs.every((i) => /^(sprite:|deco:)/.test(i) && i.includes(built.pieces[name].anchors.standIn)), name);
-      } else {
-        assert.equal(e.licence, 'ai-generated');
-        assert.match(e.tool, /GPT Image 2\.6 Sunburst via T3 Canvas/);
-      }
+      assert.equal(e.licence, 'ai-generated', name);
+      assert.match(e.tool, /GPT Image 2\.6 Sunburst via T3 Canvas/, name);
+      assert.ok(!e.standIn, `${name}: no stand-in left`);
+      assert.ok(!e.inputs.some((i) => /video|youtube/i.test(i)), `${name}: no input is a video frame`);
       for (const [file, sha] of [[e.file, e.sha256], [e.file1, e.sha256_1]]) {
         if (!file) continue;
         assert.ok(built.pieces[name].files.includes(file.replace(/^public\//, '')), file);
@@ -178,7 +173,7 @@ describe('hallart2: the Meadow buildings (job 17 A-C)', () => {
   });
 });
 
-describe('hallart: the build stages and the icon (job 13 D, E)', () => {
+describe('hallart: the build stages (job 13 D) and the icon (job 22)', () => {
   it('three stages as the build goes past a third and two thirds; none before work begins', () => {
     assert.deepEqual([0, 0.01, 0.33, 1 / 3, 0.5, 2 / 3, 0.9, 1].map(lotStage), [0, 1, 1, 2, 2, 3, 3, 3]);
     assert.equal(LOT_STAGES.urls.length, 3);
@@ -211,7 +206,13 @@ describe('hallart: the build stages and the icon (job 13 D, E)', () => {
     for (const k of ['orb', 'dome']) {
       assert.ok(existsSync(pub(HALL_ICONS[k])), k);
       assert.deepEqual(piece(`hall_icon_${k}`).size, [HALL_ICON_SIZE, HALL_ICON_SIZE]);
+      // Job 22 (Austin 2026-12-09): the redraw from CC0 references only, in place of Tiny Speck's stand-ins.
+      assert.match(prov[`hall_icon_${k}`].source.pack, /^research\/art-briefs\/hall-icons-redraw-2026-12-08 /, k);
+      const [, , pw, ph] = piece(`hall_icon_${k}`).anchors.piece;
+      assert.ok(Math.max(pw, ph) === HALL_ICON_SIZE, `${k} fills the box on its long side`);
     }
+    const [, , ow, oh] = piece('hall_icon_orb').anchors.piece;
+    assert.ok(Math.abs(ow - oh) <= 1, 'the orb is round');
   });
 });
 

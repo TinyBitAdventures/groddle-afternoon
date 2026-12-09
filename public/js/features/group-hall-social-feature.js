@@ -48,9 +48,9 @@ import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-st
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
 import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
-import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=1b3b62e8';
+import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=f40bc957';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=36fdf926';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=450b942f';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -77,12 +77,12 @@ import {
   shopBoxVerbs,
   shopBoxXs,
   shopRefuses,
-} from '../group-hall-social.js?v=379ba480';
+} from '../group-hall-social.js?v=10b9b93e';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=bee2b762';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=a7a4ad55';
 import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallRoomScene } from './homes-feature.js?v=19fc7794';
-import { enterHall } from './group-hall-street-feature.js?v=4f1071c6';
+import { hallRoomScene } from './homes-feature.js?v=e10bf468';
+import { enterHall } from './group-hall-street-feature.js?v=55ad4eab';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 

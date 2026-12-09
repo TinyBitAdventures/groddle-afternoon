@@ -1798,55 +1798,65 @@
     },
     "hall_icon_orb": {
       "file": "public/assets/sprites/made/group-hall/hall_icon_orb@3x.webp",
-      "sha256": "1cc06eb5b54ba06dfef8b5ddaab63c0900ae87f78cc3dd8c0ba7dd0b6ba2d38a",
+      "sha256": "f2917e0ad8d3076b2b462f88ad969a8a7ea5497a60c14d1260a238e801feb2c9",
       "file1": "public/assets/sprites/made/group-hall/hall_icon_orb.webp",
-      "sha256_1": "e752c0a4e8bf4a349b15228598159e72ef21f1cc870bf8c3d4a5c48decf8bc30",
-      "licence": "own-work-CC0",
-      "author": "Austin Ginder (directed), Claude (fitted the stand-in)",
-      "tool": "Claude, fitting Tiny Speck's own art into the 40 x 40 icon box (tools/hall-art2/build.py icons, Pillow)",
-      "made": "2026-12-08",
+      "sha256_1": "a7c8c742d078ecb942c0d330cc72a9012a1e7babf97100a65d599c69daa87cb6",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency on, Ultra 4K 1:1)",
+      "made": "2026-12-09",
       "experiment": true,
-      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 13, wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
-      "standIn": true,
-      "standInNote": "A stand-in until Grok Bot redraws this icon (Austin 2026-12-08): job 13's picture E took a 2011 video frame as a reference, so it does not ship. Tiny Speck's own blue_bubble pack icon, the pale blue orb of the 2011 beta video's build icon, trimmed to its alpha box and fitted, its shape kept, centred in the box at 1x and 3x.",
+      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 22 (the redraw of job 13's thought icon), wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
       "uses": [
-        "the hall build's thought icon (E1, the pale blue orb of the 2011 beta video): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; ?hallicon=orb|dome, the dome by default)"
+        "the hall build's thought icon (the orb, ?hallicon=orb): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; the dome by default)"
       ],
+      "prompt": "Draw two small icons for the video game Glitch (Tiny Speck, 2011-2012) for its group halls: the thought icon shown in the little thought bubble over each player who is helping to build a group hall, and on the build window's title. The game shows it only 40 x 40 pixels, so each icon must be bold and simple and read at that size. It goes beside Tiny Speck's own art, so it must look like it was drawn by the same artists. I need TWO separate pictures, one at a time: PICTURE A first, then (when I ask) PICTURE B.\n\nAttachment 1 shows the sizes: the icon box inside the game's thought bubble over a plain Glitch avatar, the 40 x 40 and 120 x 120 sizes it ships at, and the layout of each picture (the piece fills the red box). Attachment 2 shows Tiny Speck's own item icons, large and at 40 x 40: the look and line to match; the blue bubble (the first one) is the look for PICTURE A. Attachment 3 shows the group halls' own art: the twelve crest symbols (the icons nearest in size and use, shown large and at 40 x 40) and two of the hall buildings, the family these icons join. Attachment 4 shows the Groddle Forest hall street and its hut: the stone, the timber and the arched wooden door that PICTURE B shrinks into an icon. Attachment 5 is the colour palette.\n\nPICTURE A, the orb (1024 x 1024): one round glass orb, a perfect sphere seen straight on, filling about 0.8 of the canvas and centred. Pale sky blue, lighter towards the upper left and a slightly deeper blue on its lower right side and underside, with one soft white oval highlight at the upper left and a thin rim of a darker step of the same blue round its edge. Nothing inside it, no stand, no base, no sparkles round it. Like Tiny Speck's blue bubble in attachment 2, drawn fresh: a calm, slightly glassy orb.\n\nPICTURE B, the domed hall (1024 x 1024): a tiny round-shouldered group hall seen straight from the front, about as wide as tall with its flag, filling about 0.8 of the canvas and centred. From the top down: a short brown wooden flagpole standing on the crown of the roof with a small red pennant flying to the right; a rounded dome roof of pale sky blue (a half-sphere, a soft lighter patch at its upper left, a darker blue band at its foot); under the dome one thick horizontal brown log beam running the full width, its round log ends showing at left and right; below it the walls of pale grey river stone in a few big rounded stones, two upright brown timber posts at the front either side of the door; in the middle a round-topped arched doorway with a pale stone arch and a brown wooden plank door; at the foot tufts of green grass spreading out to the left and right. Simple chunky shapes, few stones and planks, so it reads at 40 x 40.\n\nColour: only the palette in attachment 5, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachments 2 and 3: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the orb and the dome may have a soft glassy shine).\n\nOutput: each picture one PNG, the icon ALONE (no avatar, no thought bubble, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). A small margin round the icon. No ground shadow, no text, no letters or numbers, no labels, no border round the picture, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
       "inputs": [
-        "sprite:Tiny Speck's blue_bubble pack icon (glitch-items, CC0), public/assets/sprites/icons/blue_bubble@3x.webp"
+        "own:the icon box in the game's thought bubble over a plain base avatar, the shipped sizes and the two canvases, drawn for the brief (attach 1-measurements-ours.png; a crop of job 13's measurements card, the art in it is CC0)",
+        "sprite:Tiny Speck's item icons blue_bubble, plain_bubble, hard_bubble, moon, beachball, firefly_jar, home_sign and game_teleporter, large and at 40 x 40 (glitch-items, CC0) (attach 2-style-tiny-speck-icons.png)",
+        "made:our twelve crest symbols (job 14 E), the Meadow shack (job 17 A) and the Forest build stage 3 (job 15), CC0 1.0 made for Groddle (attach 3-hall-family-ours.png)",
+        "sprite:the Forest hall street round the hut, Tiny Speck's CC0 decos in our layout, and community_machine_room_ext (glitch-locations, CC0) (attach 4-style-tiny-speck-forest.png)",
+        "own:the hall palette, colours sampled from Tiny Speck's CC0 hut and forest, the blues from the blue_bubble icon (attach 5-palette-ours.png)"
       ],
       "source": {
-        "tool": "tools/hall-art2/build.py icons (ICON_STANDINS)",
-        "files": "the 1x and 3x icon, hashed in tools/hall-art2/built.json",
-        "from": "public/assets/sprites/icons/blue_bubble@3x.webp"
-      },
-      "prompt": "Austin 2026-12-08: until the redraw, the hall build's thought icon (orb) is existing CC0 art. Not generated: Tiny Speck's own blue_bubble pack icon, the pale blue orb of the 2011 beta video's build icon, fitted into the icon box."
+        "sheet_sha256": "52e4f8fc60662a881a8fd03e88f3f2dc3754a2be28ef90e4bbe333b83f4ecf39",
+        "model": "A-orb.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 1:1, attachments 1-5 in order, full prompt; came back 2880x2880 RGBA (alpha max 254), md5 851d5c1421284bf162b300056d1839db; orb bounds at alpha>=32 2179x2213, ratio 0.985 wide/tall, about 0.76 of the canvas; cost not shown on the tile, sidebar estimate $0.1779. 2026-12-08.",
+        "cut": "the icon cut from A-orb.png by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed and fitted, its shape kept, centred in the 40 x 40 box (1x and @3x), lossless WebP: tools/hall-art2/build.py icons",
+        "pack": "research/art-briefs/hall-icons-redraw-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt; replaces the stand-ins (Tiny Speck's blue_bubble icon and Community Machine Room hut) that stood in for job 13 E, whose inputs held a 2011 video frame",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
     },
     "hall_icon_dome": {
       "file": "public/assets/sprites/made/group-hall/hall_icon_dome@3x.webp",
-      "sha256": "2427ecd3dc360a0fa791cb573b166f2c362aa9a5af11cbc9c327ca015181b783",
+      "sha256": "abcf5afbdaa33207163a84961057c4ee4a64acc498a9b0e30dcba9a86e0c65c6",
       "file1": "public/assets/sprites/made/group-hall/hall_icon_dome.webp",
-      "sha256_1": "27875d98e7cdc3545e0d58c57b190034df2f1b4e753bb91ab50898a37c920916",
-      "licence": "own-work-CC0",
-      "author": "Austin Ginder (directed), Claude (fitted the stand-in)",
-      "tool": "Claude, fitting Tiny Speck's own art into the 40 x 40 icon box (tools/hall-art2/build.py icons, Pillow)",
-      "made": "2026-12-08",
+      "sha256_1": "e8ef65bdb20e268b2c0f0256c68e44086e30bda2a550ae8cb222b363eb251d2f",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency on, Ultra 4K 1:1)",
+      "made": "2026-12-09",
       "experiment": true,
-      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 13, wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
-      "standIn": true,
-      "standInNote": "A stand-in until Grok Bot redraws this icon (Austin 2026-12-08): job 13's picture E took a 2011 video frame as a reference, so it does not ship. Tiny Speck's own Community Machine Room hut, the building a hall's build becomes, trimmed to its alpha box and fitted, its shape kept, centred in the box at 1x and 3x.",
+      "experimentNote": "Group halls (2026-12-08): Grok Bot's job 22 (the redraw of job 13's thought icon), wired behind the hall flags for Austin's review in previews; off the Made for Groddle section until it is kept",
       "uses": [
-        "the hall build's thought icon (E2, the domed hut): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; ?hallicon=orb|dome, the dome by default)"
+        "the hall build's thought icon (the domed hall, the default): the work bubble over each player building a hall and the build window's title (js/group-hall-lot.js HALL_ICONS; ?hallicon=orb|dome)"
       ],
+      "prompt": "Draw two small icons for the video game Glitch (Tiny Speck, 2011-2012) for its group halls: the thought icon shown in the little thought bubble over each player who is helping to build a group hall, and on the build window's title. The game shows it only 40 x 40 pixels, so each icon must be bold and simple and read at that size. It goes beside Tiny Speck's own art, so it must look like it was drawn by the same artists. I need TWO separate pictures, one at a time: PICTURE A first, then (when I ask) PICTURE B.\n\nAttachment 1 shows the sizes: the icon box inside the game's thought bubble over a plain Glitch avatar, the 40 x 40 and 120 x 120 sizes it ships at, and the layout of each picture (the piece fills the red box). Attachment 2 shows Tiny Speck's own item icons, large and at 40 x 40: the look and line to match; the blue bubble (the first one) is the look for PICTURE A. Attachment 3 shows the group halls' own art: the twelve crest symbols (the icons nearest in size and use, shown large and at 40 x 40) and two of the hall buildings, the family these icons join. Attachment 4 shows the Groddle Forest hall street and its hut: the stone, the timber and the arched wooden door that PICTURE B shrinks into an icon. Attachment 5 is the colour palette.\n\nPICTURE A, the orb (1024 x 1024): one round glass orb, a perfect sphere seen straight on, filling about 0.8 of the canvas and centred. Pale sky blue, lighter towards the upper left and a slightly deeper blue on its lower right side and underside, with one soft white oval highlight at the upper left and a thin rim of a darker step of the same blue round its edge. Nothing inside it, no stand, no base, no sparkles round it. Like Tiny Speck's blue bubble in attachment 2, drawn fresh: a calm, slightly glassy orb.\n\nPICTURE B, the domed hall (1024 x 1024): a tiny round-shouldered group hall seen straight from the front, about as wide as tall with its flag, filling about 0.8 of the canvas and centred. From the top down: a short brown wooden flagpole standing on the crown of the roof with a small red pennant flying to the right; a rounded dome roof of pale sky blue (a half-sphere, a soft lighter patch at its upper left, a darker blue band at its foot); under the dome one thick horizontal brown log beam running the full width, its round log ends showing at left and right; below it the walls of pale grey river stone in a few big rounded stones, two upright brown timber posts at the front either side of the door; in the middle a round-topped arched doorway with a pale stone arch and a brown wooden plank door; at the foot tufts of green grass spreading out to the left and right. Simple chunky shapes, few stones and planks, so it reads at 40 x 40.\n\nColour: only the palette in attachment 5, with lighter and darker steps of those colours for shading.\n\nStyle: flat vector game art like attachments 2 and 3: rounded chunky shapes, flat fills with a second darker flat shape for shading, a thin outline in a darker shade of each shape's own colour (never black), soft but simple, no thick black outlines, no photo texture, no 3D render look, no gradients beyond a gentle soft shade (the orb and the dome may have a soft glassy shine).\n\nOutput: each picture one PNG, the icon ALONE (no avatar, no thought bubble, no background scene, no sky) on a fully transparent background (if transparency is not possible, a flat pure magenta #FF00FF background with nothing else on it). A small margin round the icon. No ground shadow, no text, no letters or numbers, no labels, no border round the picture, no watermark.\n\nThe pictures of the original game are a guide to the look only: draw each piece fresh, as its own object.\n",
       "inputs": [
-        "deco:Tiny Speck's community_machine_room_ext, the Community Machine Room hut on every hall street (glitch-locations, CC0), public/assets/decos/groddle/community_machine_room_ext@1.5x.webp"
+        "own:the icon box in the game's thought bubble over a plain base avatar, the shipped sizes and the two canvases, drawn for the brief (attach 1-measurements-ours.png; a crop of job 13's measurements card, the art in it is CC0)",
+        "sprite:Tiny Speck's item icons blue_bubble, plain_bubble, hard_bubble, moon, beachball, firefly_jar, home_sign and game_teleporter, large and at 40 x 40 (glitch-items, CC0) (attach 2-style-tiny-speck-icons.png)",
+        "made:our twelve crest symbols (job 14 E), the Meadow shack (job 17 A) and the Forest build stage 3 (job 15), CC0 1.0 made for Groddle (attach 3-hall-family-ours.png)",
+        "sprite:the Forest hall street round the hut, Tiny Speck's CC0 decos in our layout, and community_machine_room_ext (glitch-locations, CC0) (attach 4-style-tiny-speck-forest.png)",
+        "own:the hall palette, colours sampled from Tiny Speck's CC0 hut and forest, the blues from the blue_bubble icon (attach 5-palette-ours.png)"
       ],
       "source": {
-        "tool": "tools/hall-art2/build.py icons (ICON_STANDINS)",
-        "files": "the 1x and 3x icon, hashed in tools/hall-art2/built.json",
-        "from": "public/assets/decos/groddle/community_machine_room_ext@1.5x.webp"
-      },
-      "prompt": "Austin 2026-12-08: until the redraw, the hall build's thought icon (dome) is existing CC0 art. Not generated: Tiny Speck's own Community Machine Room hut, the building a hall's build becomes, fitted into the icon box."
+        "sheet_sha256": "3cfc51d1a977fe3c81eaf6800905635c4c19578c79c709a02d059f383e3cb43b",
+        "model": "B-dome.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency on, Ultra 4K 1:1, attachments 1-5 in order, full prompt plus \"Now PICTURE B only, as the prompt describes.\"; came back 2880x2880 RGBA (alpha max 254), md5 85197d46646ae0aac18df6fa7daf297c; piece bounds at alpha>=32 2342x2519, ratio 0.930 wide/tall, about 0.81 by 0.88 of the canvas; corners alpha 0; reads as a little domed hall with a red flag at 40x40; cost not shown on the tile, 52.4s. Earlier tries on 2026-12-08 produced no image (two silent, one \"Insufficient balance for Canvas generation\"). 2026-12-09.",
+        "cut": "the icon cut from B-dome.png by its alpha (alpha under 40, the drop's haze, cleared, 249 and up made opaque), trimmed and fitted, its shape kept, centred in the 40 x 40 box (1x and @3x), lossless WebP: tools/hall-art2/build.py icons",
+        "pack": "research/art-briefs/hall-icons-redraw-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt; replaces the stand-ins (Tiny Speck's blue_bubble icon and Community Machine Room hut) that stood in for job 13 E, whose inputs held a 2011 video frame",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
+      }
     },
     "hall_shrine_dais": {
       "file": "public/assets/sprites/made/group-hall/hall_shrine_dais@3x.webp",

@@ -2,7 +2,7 @@
 """
 The group halls' buildings and identity art (ours), cut from Grok Bot's 2026-12-08 drops: job 13
 (research/art-briefs/hall-buildings-2026-12-08/drop/: A the Forest shack, B the Forest clubhouse, C the
-Forest mansion, D the three build stages; its E, the thought icon, is not used: see icons()) and job 14
+Forest mansion, D the three build stages; its E, the thought icon, is not used: job 22 redrew it, see icons()) and job 14
 (research/art-briefs/hall-identity-2026-12-08/drop/: A the shrine dais, B the vault closed and open, C the
 ID card frame, D three crest shields, E twelve crest symbols, F the mascot in three poses), job 15
 (research/art-briefs/hall-forest-frame-stage-2026-12-08/drop/: A the Forest build's stage 3 as a timber
@@ -56,6 +56,7 @@ J14 = os.path.join(BRIEFS, 'hall-identity-2026-12-08', 'drop')
 J15 = os.path.join(BRIEFS, 'hall-forest-frame-stage-2026-12-08', 'drop')
 J17 = os.path.join(BRIEFS, 'hall-meadow-buildings-2026-12-08', 'drop')
 J18 = os.path.join(BRIEFS, 'hall-id-card-2026-12-08', 'drop')
+J22 = os.path.join(BRIEFS, 'hall-icons-redraw-2026-12-08', 'drop')
 OUT = 'assets/sprites/made/group-hall'
 BUILT = os.path.join(HERE, 'built.json')
 DROPS = {
@@ -67,6 +68,7 @@ DROPS = {
     'j15/A-stage3-frame.png': (J15, 'A-stage3-frame.png'),
     'j17/A-shack.png': (J17, 'A-shack.png'), 'j17/B-clubhouse.png': (J17, 'B-clubhouse.png'),
     'j17/C-mansion.png': (J17, 'C-mansion.png'), 'j17/D-stages.png': (J17, 'D-stages.png'),
+    'j22/A-orb.png': (J22, 'A-orb.png'), 'j22/B-dome.png': (J22, 'B-dome.png'),
 }
 
 HAZE = 40
@@ -289,26 +291,26 @@ def meadow_stages():
     return out
 
 
-# The thought icon's two choices are Tiny Speck's own CC0 art, fitted, until Grok Bot redraws them
-# (Austin 2026-12-08: job 13's E took a 2011 video frame as a reference, so it does not ship): the orb is
-# the blue_bubble pack icon, the dome the Community Machine Room hut a hall's build becomes.
-ICON_STANDINS = {
-    'orb': os.path.join(PUB, 'assets/sprites/icons/blue_bubble@3x.webp'),
-    'dome': os.path.join(PUB, 'assets/decos/groddle/community_machine_room_ext@1.5x.webp'),
-}
+# The thought icon's two choices, job 22 (research/art-briefs/hall-icons-redraw-2026-12-08/drop/: A the orb,
+# B the domed hall), redrawn from CC0 references only (Austin 2026-12-08: job 13's E took a 2011 video frame
+# as a reference, so it never shipped; Tiny Speck's blue_bubble icon and Community Machine Room hut stood in
+# until this redraw). Each is trimmed to its alpha box and fitted, its shape kept, centred in the box.
+ICONS = {'orb': 'j22/A-orb.png', 'dome': 'j22/B-dome.png'}
 
 
 def icons():
     out = {}
-    for name, path in ICON_STANDINS.items():
-        img = Image.open(path).convert('RGBA')
-        img = img.crop(img.getbbox())
+    for name, key in ICONS.items():
+        im = load(key)
+        img, _ = crop(im, 0, 0, im.shape[1] - 1, im.shape[0] - 1)
         k = fit_scale(ICON_BOX, img.width, img.height)
-        sets, size, _ = canvas_set([img], k, (1, 3))
-        c = {n: Image.new('RGBA', (ICON_BOX[0] * n, ICON_BOX[1] * n), (0, 0, 0, 0)) for n in (1, 3)}
+        pw, ph = int(round(img.width * k)), int(round(img.height * k))
+        c = {}
         for n in (1, 3):
-            c[n].paste(sets[n][0], ((ICON_BOX[0] - size[0]) // 2 * n, (ICON_BOX[1] - size[1]) // 2 * n))
-        out[f'hall_icon_{name}'] = (c, ICON_BOX, {'standIn': os.path.relpath(path, PUB)})
+            cv = Image.new('RGBA', (ICON_BOX[0] * n, ICON_BOX[1] * n), (0, 0, 0, 0))
+            cv.paste(resize(img, (pw * n, ph * n)), ((ICON_BOX[0] - pw) // 2 * n, (ICON_BOX[1] - ph) // 2 * n))
+            c[n] = cv
+        out[f'hall_icon_{name}'] = (c, ICON_BOX, {'piece': [(ICON_BOX[0] - pw) // 2, (ICON_BOX[1] - ph) // 2, pw, ph]})
     return out
 
 
@@ -459,9 +461,6 @@ def inputs():
     for key, (d, f) in sorted(DROPS.items()):
         with open(os.path.join(d, f), 'rb') as fh:
             out[key] = sha(fh.read())
-    for name, path in sorted(ICON_STANDINS.items()):
-        with open(path, 'rb') as fh:
-            out[f'standin/{name}'] = sha(fh.read())
     with open(__file__, 'rb') as fh:
         out['tool'] = sha(fh.read())
     return out
@@ -476,7 +475,7 @@ def main():
             return 1
         bad = [rel for rel, row in built['files'].items()
                if not os.path.exists(os.path.join(PUB, rel)) or sha(open(os.path.join(PUB, rel), 'rb').read()) != row['sha256']]
-        if all(os.path.isdir(d) for d in (J13, J14, J15, J17, J18)):
+        if all(os.path.isdir(d) for d in (J13, J14, J15, J17, J18, J22)):
             bad += [f'input {k}' for k, v in inputs().items() if built['inputs'].get(k) != v]
         else:
             print('hall-art2: drop folders not here; checked the files only')
