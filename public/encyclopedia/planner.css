@@ -1,0 +1,12 @@
+/*
+ * The Sold by streets (players in Global, 12-08). Loaded only by the pages that have them, after
+ * encyclopedia/items/catalog.css, whose theme tokens it uses (light and dark).
+ */
+
+/* Sold by: each store's card, with where it stands beside it. */
+.cat-sub-h { margin: 14px 0 8px; font-size: 15px; font-weight: 800; color: var(--muted); text-transform: none; }
+.ency-vendors-where { display: grid; gap: 10px; }
+.ency-vendors-where > li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; }
+.ency-vendor-where { margin: 0; flex: 1 1 18em; max-width: 40em; font-size: 15px; color: var(--muted); }
+.ency-vendor-where a, .ency-near a { color: var(--moss); font-weight: 700; }
+.ency-near { margin: 0 0 14px; }

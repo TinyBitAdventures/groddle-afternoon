@@ -127,15 +127,21 @@ export async function loadCosts(root) {
     const learned = [...allSkillsFor(r), ...(better ? [better] : [])];
     const adjust = making.makingSkillAdjustments(r, learned);
     let time = '';
+    // ms: one make's time; batchMs: what a batch adds once (a machine's start); the planner adds them up.
+    let ms = 0;
+    let batchMs = 0;
     if (adjust.makingType === 'machine') {
-      time = `${secondsText(machines.machineJobMs(r.waitMs, 1) - machines.MACHINE_EXTRA_WAIT_MS)} each, plus ${secondsText(machines.MACHINE_EXTRA_WAIT_MS)} a batch`;
+      ms = machines.machineJobMs(r.waitMs, 1) - machines.MACHINE_EXTRA_WAIT_MS;
+      batchMs = machines.MACHINE_EXTRA_WAIT_MS;
+      time = `${secondsText(ms)} each, plus ${secondsText(batchMs)} a batch`;
     } else if (adjust.makingType === 'transmogrification') {
-      const unit = making.craftUnitDurations(r, 1, learned)?.[0];
-      time = `${secondsText(unit)} each, quicker after ${[1, 2, 3, 4, 5, 6].find((n) => making.transmogUnitSeconds(n + 1) !== making.transmogUnitSeconds(1))}`;
+      ms = making.craftUnitDurations(r, 1, learned)?.[0];
+      time = `${secondsText(ms)} each, quicker after ${[1, 2, 3, 4, 5, 6].find((n) => making.transmogUnitSeconds(n + 1) !== making.transmogUnitSeconds(1))}`;
     } else {
-      time = `${secondsText(making.craftDurationFor(r, learned))} each`;
+      ms = making.craftDurationFor(r, learned);
+      time = `${secondsText(ms)} each`;
     }
-    return { skills, better, energy: adjust.energyCost, time };
+    return { skills, better, energy: adjust.energyCost, time, ms: Number(ms) || 0, batchMs, kind: adjust.makingType || '' };
   }
 
   const stores = Object.values(vendor.VENDOR_PROFILES);

@@ -126,6 +126,8 @@ export async function addStreets(d, { inventory, picture, slug }) {
     boards[job.street] = (job.connecting || []).map(G);
   }
   const way = waysFromStart({ graph, free, shut, boards, start: home });
+  // Players in Global (12-08): how many streets a new player walks from the start to each one, on open roads.
+  const walk = hopsFromStart({ graph, free, shut, start: home });
   // Chat 12-04: a project's phases as its board names them (js/street-jobs.js phaseName), each with its class's page.
   const phasesOf = (job) => (job.phases || []).map((p) => ({ label: sj.phaseName(job, p, jobs.classes?.[p.classTsid]), cls: p.classTsid }));
 
@@ -216,6 +218,7 @@ export async function addStreets(d, { inventory, picture, slug }) {
         offers: offers.map((j) => ({ kind: j.kind, title: j.title, desc: j.desc, target: j.kind === 'street' ? j.street : null, phases: j.kind === 'upgrade' ? phasesOf(j) : [] })),
         upgrade: upgrade ? { name: upgrade.current?.name || '', desc: upgrade.current?.desc || '', options: (upgrade.options || []).map((o) => ({ name: o.name, desc: o.desc })) } : null,
         reach: w ? { projects: w.projects, first: w.first } : null,
+        hops: walk.has(g) ? walk.get(g) : null,
         music: musicOf.get(g) || null,
         live: liveClasses.length ? Object.fromEntries(liveClasses.map((c) => [c, patches.GROWN_TREE_LABELS[c] || ''])) : null,
         quests: [...(questsOn.get(g) || [])].sort(),
@@ -272,6 +275,25 @@ export function waysFromStart({ graph, free, shut, boards, start }) {
     out.set(t, { projects: n, first });
   }
   return out;
+}
+
+/**
+ * PURE: the fewest streets between the start and every street a new player can walk to, on the
+ * signposts and doors (graph), the subway and teleporters (free, one step each), never through a
+ * street still closed for its project (shut). A street it never reaches has no entry.
+ */
+export function hopsFromStart({ graph, free, shut, start }) {
+  const hops = new Map([[start, 0]]);
+  const queue = [start];
+  for (let i = 0; i < queue.length; i += 1) {
+    const at = queue[i];
+    for (const to of [...(graph[at] || []), ...(free[at] || [])]) {
+      if (hops.has(to) || shut.has(to)) continue;
+      hops.set(to, hops.get(at) + 1);
+      queue.push(to);
+    }
+  }
+  return hops;
 }
 
 /* -- Pages ------------------------------------------------------------ */

@@ -69,6 +69,7 @@ import { hasAnimatedStyle, hasLitStyle, stylesSection } from './styles.mjs';
 import { isAnimated, previewFigure } from './anim-preview.mjs';
 import { NEW_LIST_DIR, NEW_STATUS, loadNewItems } from '../encyclopedia/new-items.mjs';
 import { itemIcon } from '../encyclopedia/data.mjs';
+import { nearWords } from '../encyclopedia/stores.mjs';
 import { howLinks } from '../encyclopedia/guides.mjs';
 import { STREET_SPIRIT_VARIANTS } from '../../public/js/street-spirits.js?v=63a2b371';
 
@@ -1016,7 +1017,7 @@ const FOOT = (p) => `  <footer class="foot">
 
 /** #1060: the previews' and the Animated filter's styles, linked only by the pages that use them. */
 const ANIM_CSS = 'encyclopedia/items/anim.css';
-const shell = ({ p, title, description, body, script, scriptKey = null, css = null }) => `<!doctype html>
+const shell = ({ p, title, description, body, script, scriptKey = null, css = null, more = {} }) => `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -1026,12 +1027,12 @@ const shell = ({ p, title, description, body, script, scriptKey = null, css = nu
   <link rel="stylesheet" href="${p}${sharedLink('restoration/restoration.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('changelog/changelog.css', root)}" />
   <link rel="stylesheet" href="${p}${sharedLink('site/site-nav.css', root)}" />
-${script ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
+${script || more.modules?.length ? mapTags(p) : ''}  <script src="${p}${sharedLink('site/theme.js', root)}"></script>
   <link rel="stylesheet" href="${p}${sharedLink('encyclopedia/items/catalog.css', root)}" />
-${css ? `  <link rel="stylesheet" href="${p}${css}?v=${moduleKeyOf(css, root)}" />\n` : ''}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
+${css ? `  <link rel="stylesheet" href="${p}${css}?v=${moduleKeyOf(css, root)}" />\n` : ''}${(more.css || []).map((c) => `  <link rel="stylesheet" href="${p}${c}?v=${moduleKeyOf(c, root)}" />\n`).join('')}  <link rel="icon" href="${p}favicon.svg?v=arch" type="image/svg+xml" />
   <link rel="icon" href="${p}favicon.ico?v=arch" sizes="32x32" />
   <link rel="apple-touch-icon" href="${p}apple-touch-icon.png?v=arch" />
-${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(scriptKey || `${OUT}/${script}`, root)}"></script>\n` : ''}</head>
+${script ? `  <script type="module" src="${script}?v=${moduleKeyOf(scriptKey || `${OUT}/${script}`, root)}"></script>\n` : ''}${(more.modules || []).map((m) => `  <script type="module" src="${p}${m}?v=${moduleKeyOf(m, root)}"></script>\n`).join('')}</head>
 <body class="notes catalog">
 ${siteNav(p, 'items')}
 ${body}
@@ -1113,6 +1114,8 @@ ${data.vendors.map((v) => `              <option value="${esc(v.key)}"${vendorIc
   return shell({ p: '../../', title: 'Item catalog · Groddle Encyclopedia', description: `Every item in Tiny Speck's Glitch and its status in the Groddle Afternoon remake: ${fmt(c.inRemake)} of ${fmt(c.listed)} are in.`, body, script: 'catalog.js', css: ANIM_CSS });
 }
 
+export const PLANNER_CSS = 'encyclopedia/planner.css';
+
 function itemPage(e, ctx) {
   const { it } = e;
   const { remake, inCatalog, names } = ctx;
@@ -1159,7 +1162,17 @@ function itemPage(e, ctx) {
   const sold = e.ways.filter((w) => w.kind === 'sold');
   // Only what goes in a pack is sold: street objects stay where they are.
   const sells = inRemake(e.status) && it.takeable ? costs.sellPrice(it.id) : null;
-  const vendorCards = uniq(sold.map((w) => P.vendorCard(ency.stores.get(w.vendor) || `vendor:${w.vendor}`, { label: w.label, price: w.price, sell: sells ? costs.sellAt(it.id, w.vendor) : 0 })));
+  // Players in Global (12-08): where each store stands, its streets and the nearest to the start (tools/encyclopedia/stores.mjs).
+  const standsAt = (key) => {
+    const n = ency.storeStreets?.(key) || 0;
+    if (!n) return '';
+    const near = ency.storeNear(key);
+    return `On ${fmt(n)} ${n === 1 ? 'street' : 'streets'}. Nearest to where new players start: ${nearWords(near, P)}.`;
+  };
+  // The card opens the store's own page (what it sells, every street with one), else its keeper's.
+  const storeKey = (v) => (ency.entries.has(`stores:${v}`) ? `stores:${v}` : ency.stores.get(v) || `vendor:${v}`);
+  const vendorCards = uniq(sold.map((w) => P.vendorCard(storeKey(w.vendor), { label: w.label, price: w.price, sell: sells ? costs.sellAt(it.id, w.vendor) : 0, where: standsAt(w.vendor) })));
+
   // Each recipe with every skill it needs, its energy and its time (tools/catalog/costs.mjs).
   const skillWord = (id) => esc(ency.entries.get(`skills:${id}`)?.name || remake.skillName(id));
   const costChips = (c) => [
@@ -1276,7 +1289,7 @@ function itemPage(e, ctx) {
   const remakeBody = e.status === 'source'
     ? `
           <h3>How to get it</h3>
-${vendorCards.length ? `          ${P.vendors(vendorCards)}\n` : ''}${recipeRows.length ? `          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
+${vendorCards.length ? `          <h4 class="cat-sub-h">Sold by</h4>\n          ${P.vendors(vendorCards).replace('class="ency-vendors"', 'class="ency-vendors ency-vendors-where"')}\n` : ''}${recipeRows.length ? `${vendorCards.length ? '          <h4 class="cat-sub-h">Made</h4>\n' : ''}          ${recipeRows.join('\n          ')}\n` : ''}${ways.length ? `          <ul class="cat-list">
             ${ways.join('\n            ')}
           </ul>\n` : ''}${usesHtml.length || useTiles ? `          <h3 class="cat-for">What it is for</h3>
 ${usesHtml.length ? `          <ul class="cat-list">
@@ -1418,6 +1431,8 @@ ${verbs.map((v) => `          <div><dt>${esc(v.name)}</dt><dd>${v.tooltip ? esc(
     body,
     // I394, #1060: a page with a preview, an animated style or a lit lamp style plays them (encyclopedia/items/anim-preview.js).
     ...(preview || hasAnimatedStyle(it.id) || (e.status === 'source' && hasLitStyle(it.id)) ? { script: '../anim-preview.js', scriptKey: `${OUT}/anim-preview.js`, css: ANIM_CSS } : {}),
+    // The Sold by streets (encyclopedia/planner.css).
+    more: { css: vendorCards.length ? [PLANNER_CSS] : [] },
   });
 }
 

@@ -81,6 +81,8 @@ export function pageFacts(html) {
   const body = main
     .replace(/<(nav|figure|svg|audio|script|style|table|button)\b[\s\S]*?<\/\1>/g, ' ')
     .replace(/<p class="(?:cat-source|section-lead|ency-lead-small|cat-status-text|cat-muted)[^"]*"[\s\S]*?<\/p>/g, ' ')
+    // Where a store stands (the Sold by cards' streets) is the store's fact, not the item's: search finds the store.
+    .replace(/<p class="ency-vendor-where">[\s\S]*?<\/p>/g, ' ')
     .replace(/<img\b[^>]*>/g, ' ')
     .replace(/<span class="ency-sep">([^<]*)<\/span>/g, '$1')
     // A tile's small line ("keeps it", "learn it first") says how it is linked, not what it is.

@@ -171,10 +171,12 @@ export function makeParts(p, info, nameOf = () => null) {
   };
   /** A store card: the keeper's picture, the store's name, the price in currants and (opts.sell) what the store pays for one. */
   const currants = (n, cls = 'ency-price') => `<span class="${cls}">${img(info('item:pile_of_currants')?.icon || null, 'ency-chip-ic', 18)}<span>${esc(fmt(n))} currants</span></span>`;
-  const vendorCard = (key, { price, label, sell = 0 } = {}) => {
+  /** opts.where: where the store stands, in words beside the card (players in Global, 12-08). */
+  const vendorCard = (key, { price, label, sell = 0, where = '' } = {}) => {
     const it = info(key);
     const body = `${img(it?.icon, 'ency-vendor-ic', 52)}<span class="ency-vendor-text"><span class="ency-vendor-name">${esc(label || it?.name || key)}${price ? sep() : ''}</span>${price ? ` ${currants(price)}` : ''}${sell ? `${sep()} <span class="ency-sell">sell for ${esc(fmt(sell))}</span>` : ''}</span>`;
-    return it ? `<li><a class="ency-vendor" href="${href(key)}">${body}</a></li>` : `<li><span class="ency-vendor">${body}</span></li>`;
+    const after = where ? `<p class="ency-vendor-where">${where}</p>` : '';
+    return it ? `<li><a class="ency-vendor" href="${href(key)}">${body}</a>${after}</li>` : `<li><span class="ency-vendor">${body}</span>${after}</li>`;
   };
   const vendors = (list) => (list.length ? `<ul class="ency-vendors">${list.join('')}</ul>` : '');
   return { href, img, tile, tiles, chip, chips, chipRow, recipeRow, skillChip, achievementChip, vendorCard, vendors, currants };

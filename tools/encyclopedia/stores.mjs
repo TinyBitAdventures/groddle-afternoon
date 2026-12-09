@@ -41,11 +41,35 @@ export async function addStores(d, { itemIcon, portrait }) {
       desc: p.desc,
       shop: {
         key: p.key, buyMultiplier: p.buyMultiplier, offers: p.offers.filter((o) => o.classTsid), keeper, keeperDesc: npc?.desc || '', buyTooltip: npc?.buyTooltip || '',
-        streets, person: d.stores.get(p.key) || null,
+        streets, person: d.stores.get(p.key) || null, near: nearestStreets(streets, d.entries),
       },
     });
   }
   d.storeStreets = (key) => streetsOf.get(key)?.length || 0;
+  d.storeNear = (key, n = NEAR) => nearestStreets(streetsOf.get(key) || [], d.entries, n);
+}
+
+/** How many of a store's streets its page and the item pages name as the nearest. */
+export const NEAR = 3;
+
+/**
+ * PURE (players in Global, 12-08): a store's streets nearest to where every new player starts
+ * (streets.mjs hopsFromStart: the fewest streets walked on open roads), then by name; a street a
+ * new player cannot walk to yet comes last. [{ key, name, place, region, hops }]
+ */
+export function nearestStreets(keys, entries, n = NEAR) {
+  return keys.map((k) => entries.get(k)).filter(Boolean)
+    .map((e) => ({ key: e.key, name: e.name, place: e.street.place, region: entries.get(e.street.place)?.name || '', hops: e.street.hops ?? null }))
+    .sort((a, b) => (a.hops ?? Infinity) - (b.hops ?? Infinity) || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' }) || a.key.localeCompare(b.key))
+    .slice(0, n);
+}
+
+/** The nearest streets as linked words, by region: "Hechey Track and Grand Mile in Groddle Forest; Gregarious Grange in Groddle Meadow" (P: the page's parts). */
+export function nearWords(near, P) {
+  const byRegion = new Map();
+  for (const s of near) (byRegion.get(s.place) || byRegion.set(s.place, []).get(s.place)).push(s);
+  const and = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} and ${l[l.length - 1]}`);
+  return [...byRegion.values()].map((list) => `${and(list.map((s) => `<a href="${P.href(s.key)}">${esc(s.name)}</a>`))}${list[0].region ? ` in <a href="${P.href(list[0].place)}">${esc(list[0].region)}</a>` : ''}`).join('; ');
 }
 
 /** One store's page body (build.mjs wraps it in the page frame and the pager). */
@@ -65,6 +89,6 @@ export function storePage(e, P, { info, kit }) {
   <main>
 ${band('about-h', 'About this store', `${original}<p>${esc(e.desc)}</p>${person ? sub('Who keeps it', person) : ''}`)}
 ${band('sells-h', 'What it sells', P.tiles(sells, 'ency-shop'), { alt: true, lead: `Prices in currants, as the remake sells them before Imagination upgrades. ${s.buyMultiplier > 0 ? 'It buys back what you sell it too.' : 'It buys nothing back.'}` })}
-${band('where-h', 'Where to find one', s.streets.length ? `<p class="ency-lead-small">On ${fmt(s.streets.length)} street${s.streets.length === 1 ? '' : 's'} in ${fmt(places.length)} region${places.length === 1 ? '' : 's'}.</p>\n        ${where}` : '<p class="cat-muted">No street in the remake has one.</p>')}
+${band('where-h', 'Where to find one', s.streets.length ? `<p class="ency-lead-small">On ${fmt(s.streets.length)} street${s.streets.length === 1 ? '' : 's'} in ${fmt(places.length)} region${places.length === 1 ? '' : 's'}.</p>\n        ${s.near.length ? `<p class="ency-near">Nearest to where new players start: ${nearWords(s.near, P)}.</p>\n        ` : ''}${where}` : '<p class="cat-muted">No street in the remake has one.</p>')}
   </main>`;
 }
