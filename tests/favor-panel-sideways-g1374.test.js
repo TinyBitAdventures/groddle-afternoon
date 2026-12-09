@@ -74,7 +74,10 @@ describe('G1374 the Favor panel fits a sideways phone', () => {
           const box = pop.getBoundingClientRect();
           const fadeAtTop = pop.dataset.moreBelow === '1';
           pop.scrollTop = pop.scrollHeight;
-          await wait(150);
+          // The fade clears on the panel's scroll event, which WebKit sends with its next frame: under a full
+          // suite's load that came after a fixed 150 ms wait (fadeAtEnd true with Zille's row inside the panel).
+          await new Promise((done) => { pop.addEventListener('scroll', done, { once: true }); setTimeout(done, 2000); });
+          await wait(50);
           const rows = [...pop.querySelectorAll('.favor-row')];
           const last = rows.at(-1).getBoundingClientRect();
           const r = {
