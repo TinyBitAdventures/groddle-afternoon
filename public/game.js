@@ -32393,7 +32393,7 @@ function showFoundStreet(canvas, tsid, view) {
   g.classList.add('is-found');
   // MAPZOOM: the Map zooms in to it and centres it.
   focusMapOn(canvas, at);
-  const parentLabel = at !== tsid ? STREET_INDEX.streets[at]?.label || at : '';
+  const parentLabel = at !== tsid ? STREET_INDEX.streets[parent.tsid]?.label || parent.tsid : '';
   toast(parentLabel ? `${label}, by the signpost on ${parentLabel}, ${view.hubName}` : `${label}, ${view.hubName}`, 2600);
   setTimeout(() => g.classList.remove('is-found'), 4200);
 }
