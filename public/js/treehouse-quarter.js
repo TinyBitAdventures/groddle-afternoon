@@ -169,6 +169,49 @@ export function lotStyled(lot, style) {
   };
 }
 
+/**
+ * #1107 (Dr Flavius: to stand on top of the Plank Roof treehouse, as on a flat lot house's roof; Austin 2026-12-08:
+ * "Plank Roof only"; ours, inventions flat-roof-lines): Glitch had no walkable treehouse roofs. Only the Plank Roof
+ * (gf02, door_asset_treehouse_02) has a flat top, its plank slab; the other styles' tops are nests, thatch, a chimney
+ * and a hive, and stay scenery. Read off the art as lot-houses.js LOT_HOUSE_ROOFS are (the 2x deco, 643 x 761,
+ * column by column): the slab's back edge runs from y 45 at its left end (x 29) up to y 2 (x 270) and down to y 33
+ * (x 569), its front edge (where the top meets the plank's thickness) from y 50 at the left to about y 88 in the
+ * middle and y 50 at the right, so halfway back is y 47 to 50 all along: the feet at y 48.7 (0.064), from the slab's
+ * left end (0.045) to the trunk piece that rises past its right end (0.885). [x1, x2, y] as LOT_HOUSE_ROOFS: shares
+ * of the house's width from its left and of its height from its top.
+ */
+export const TREEHOUSE_ROOFS = Object.freeze({
+  gf02: Object.freeze([Object.freeze([0.045, 0.885, 0.064])]),
+});
+
+/** The roof lines' ids: `treehouse-roof-<lot>-<i>` (features/treehouse-feature.js swaps them on every draw). */
+export const TREEHOUSE_ROOF_LINE_PREFIX = 'treehouse-roof-';
+
+/** A style whose top a player stands on (TREEHOUSE_ROOFS)? PURE. */
+export const treehouseHasRoof = (style) => Object.prototype.hasOwnProperty.call(TREEHOUSE_ROOFS, style);
+
+/**
+ * PURE (#1107): the roof lines of a lot as drawn (`lot`: lotStyled's, or a lotLayout: { lot, style, x, y (the house's
+ * foot, street px), w, h }), shifted by (`dx`, `dy`) into the street's screen px: [] unless it is drawn as a style
+ * with a flat top. As a flat lot house's (lot-houses.js lotHouseRoofLines): { id, x1, y1, x2, y2, pc_perm: -1,
+ * item_perm: 0, reachOpen: true, roof: true }, a floor a jump lands on from below (from the porch under it: the
+ * Baby Triple Jump, as a lot house's from the street), walked off at either end to the porch; players only (a stack
+ * let go up there drops to the porch); never between a player and what they reach for. The line goes with the style:
+ * a lot drawn as another has none.
+ */
+export function treehouseRoofLines(lot, { dx = 0, dy = 0, prefix = TREEHOUSE_ROOF_LINE_PREFIX } = {}) {
+  const rows = lot && TREEHOUSE_ROOFS[lot.style];
+  const W = Number(lot?.w) || 0;
+  const H = Number(lot?.h) || 0;
+  if (!rows || W <= 0 || H <= 0 || !Number.isFinite(lot.x) || !Number.isFinite(lot.y)) return [];
+  const fx = lot.x + (Number(dx) || 0);
+  const fy = lot.y + (Number(dy) || 0);
+  return rows.map(([a, b, top], i) => {
+    const ly = r(fy - (1 - top) * H);
+    return { id: `${prefix}${lot.lot}-${i}`, x1: r(fx + (a - 0.5) * W), y1: ly, x2: r(fx + (b - 0.5) * W), y2: ly, pc_perm: -1, item_perm: 0, reachOpen: true, roof: true };
+  });
+}
+
 /** Lane treestyle: the vine decos' ids of a lot on `side` (the side it was built with keeps round 2's ids). PURE. */
 export function vineDecoIds(lot, side) {
   return lot?.vines?.[side]?.ids || [];
