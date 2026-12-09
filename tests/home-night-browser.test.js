@@ -6,6 +6,8 @@
  * - Flag on: at night the room is darker than the same room by day (lamps lit, and much darker with them
  *   left out), and beside a lamp it is brighter than the room's darkest unlit spot; the dark draws once
  *   (a handful of paints, not one a frame).
+ * - On the house's roof at night the sky over the house is as light as the sky over the yard (no seam), the
+ *   room under the roof is darker, and the avatar on the roof has no lift.
  * Run: node --test tests/home-night-browser.test.js (holds the browser lock under 55 s).
  */
 import assert from 'node:assert/strict';
@@ -101,5 +103,27 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     assert.equal(dark.hn.lights, 0);
     const [darkLuma] = await lumas([whole]);
     assert.ok(darkLuma < dayLuma * 0.7 && darkLuma < nightLuma - 10, `unlit night ${darkLuma.toFixed(1)}, lit night ${nightLuma.toFixed(1)}, day ${dayLuma.toFixed(1)}`);
+  });
+
+  it('on the roof at night the sky over the house is the yard\'s sky (no seam), the room under it dark, and no lift', { timeout: 30_000 }, async () => {
+    // Austin 2026-12-09: the dark was a half-plane from the house's wall on, over the open sky too.
+    await open('timedemo=night&homenight=1', true);
+    await h.page.keyboard.press('Escape');
+    await h.page.waitForTimeout(300);
+    await h.page.evaluate(() => window.groddleQA.placeAvatar(Number(document.querySelector('canvas').dataset.homeHouseX) + 420, -140));
+    await h.page.waitForTimeout(2500);
+    const hn = await h.page.evaluate(() => globalThis.groddleHomeNight());
+    const p = await h.page.evaluate(() => window.groddleQA.snapshot().player);
+    assert.ok(p.onGround && p.y < 0, `standing on the roof (${p.x}, ${p.y})`);
+    assert.equal(hn.lifts, 0, 'no lift on the roof');
+    const a = hn.areaPage;
+    assert.ok(a, 'the room\'s corner on the page');
+    const up = Math.round(a.t - 150 * a.k);
+    const yard = { x: Math.round(a.l - 160 * a.k), y: up, w: 80, h: 50 };
+    const overHouse = { x: Math.round(a.l + 80 * a.k), y: up, w: 80, h: 50 };
+    const room = { x: Math.round(a.l + 80 * a.k), y: Math.round(a.t + 140 * a.k), w: 80, h: 50 };
+    const [skyYard, skyHouse, inside] = await lumas([yard, overHouse, room]);
+    assert.ok(Math.abs(skyYard - skyHouse) < 6, `the sky over the house ${skyHouse.toFixed(1)} is the yard's ${skyYard.toFixed(1)}`);
+    assert.ok(inside < skyHouse - 8, `the room under the roof ${inside.toFixed(1)} is darker than the sky ${skyHouse.toFixed(1)}`);
   });
 });

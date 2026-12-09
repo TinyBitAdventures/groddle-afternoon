@@ -32,7 +32,7 @@ import {
   lightFor,
   lightInk,
   glassFor,
-} from '../public/js/home-night.js?v=4f59c432';
+} from '../public/js/home-night.js?v=e32a7289';
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
@@ -102,10 +102,12 @@ describe('homes at night: the clock', () => {
 
 describe('homes at night: where', () => {
   it('a home room, the room past a yard or balcony, party spaces', () => {
-    assert.deepEqual(homeNightScope({ homePlace: 'room' }), { edge: -Infinity });
-    assert.deepEqual(homeNightScope({ homePlace: 'yard' }, { houseX: 1200 }), { edge: 1200 });
-    assert.deepEqual(homeNightScope({ homePlace: 'balcony' }, { houseX: 400, outsideX: 520 }), { edge: 520 });
-    assert.deepEqual(homeNightScope({ hubId: '108', tsid: 'LPARTY' }), { edge: -Infinity });
+    // (The bounds each scene's room gives: tests/home-night-inside.test.js.)
+    const all = { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity };
+    assert.deepEqual(homeNightScope({ homePlace: 'room' }), { area: all, edge: -Infinity });
+    assert.deepEqual(homeNightScope({ homePlace: 'yard' }, { houseX: 1200 }), { area: { ...all, l: 1200 }, edge: 1200 });
+    assert.deepEqual(homeNightScope({ homePlace: 'balcony' }, { houseX: 400, outsideX: 520 }), { area: { ...all, l: 520 }, edge: 520 });
+    assert.deepEqual(homeNightScope({ hubId: '108', tsid: 'LPARTY' }), { area: all, edge: -Infinity });
   });
 
   it('never a street, a home street, or a place with its own light', () => {

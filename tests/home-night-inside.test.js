@@ -1,0 +1,319 @@
+/**
+ * Homes at night darken only inside (Austin 2026-12-09, at 11:30 PM on a thatch-roofed house's roof with
+ * ?homenight=1): the dark was a half-plane from the house's x on, so the open sky over the house was darker
+ * than the sky over the yard (a vertical seam), and the avatar on the roof was under it with its lift (a
+ * purple halo). Now the dark is the room's inside only (js/home-night.js homeNightScope's area).
+ *
+ * - The area, from each scene's own geometry: a one-floor house past its back yard (with and without a roof
+ *   top), a Tower's top floor (its dark cap above), the treehouse and the apartment past their ledges: no
+ *   point over the roof line (or the room's top) and none in the yard or on the ledge is inside; the room is.
+ * - The lift: an avatar standing on the roof (its feet on the roof line) or in the yard gets none; one in
+ *   the room does.
+ * - The light map on the vendored Pixi: every texel over the roof line and over the yard is the open air's
+ *   own colour (the Dametime atmosphere's, so the sky keeps the world's night with no seam), the room's are
+ *   dark, the soft step lies inside the room, a lamp out in the yard lights nothing, and the map says what
+ *   it covers (game.js keeps the atmosphere off exactly that). Lite (an eighth) the same.
+ * Run: node --test tests/home-night-inside.test.js
+ */
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import vm from 'node:vm';
+
+import { homeNightAmbient, homeNightGrid, homeNightInside, homeNightScope, insideHomeNight, outsideInk } from '../public/js/home-night.js?v=e32a7289';
+import { roomPieces } from '../public/js/home-wallpaper.js?v=32e7b62b';
+import { INTERIOR } from '../public/js/home-decor.js?v=02ecfe25';
+import { TREEHOUSE, treehouseRoof } from '../public/js/treehouse.js?v=a8a4fe95';
+import { APARTMENT } from '../public/js/apartment.js?v=d7dd386c';
+
+const ROOT = join(import.meta.dirname, '..');
+const read = (p) => readFileSync(join(ROOT, p), 'utf8');
+
+const HOUSE = { walls: Array(7).fill('creamy_stripes'), floor: 'woodpanel', ceiling: 'whitewood_ceiling' };
+const TOWER = { layout: 'tower', walls: [], wall: 'creamy_stripes', floor: 'woodpanel', ceiling: 'whitewood_ceiling' };
+/** The back yard's width the demo house stands past (homes-feature houseX0: homeStreetLayout(backCult).houseX). */
+const YARD_W = 750;
+
+/** A one-floor house past its back yard, as homes-feature interiorBackground({ yard: true }) draws it. */
+function yardHouse(roof) {
+  const room = roomPieces(HOUSE, { floorY: INTERIOR.floorY, leftOpen: true, above: null, roof });
+  return { street: { homePlace: 'yard' }, view: { houseX: YARD_W, room, house: { y: 0 } }, room };
+}
+const scopeOf = ({ street, view }) => homeNightScope(street, { houseX: view.houseX, outsideX: view.outsideX, houseY: view.house?.y, room: view.room, inside: view.nightInside });
+
+/** Every point on a grid over the scene that the dark takes in. */
+function insidePoints(area, { l, r, t, b }, step = 10) {
+  const out = [];
+  for (let x = l; x <= r; x += step) for (let y = t; y <= b; y += step) if (insideHomeNight(area, x, y)) out.push([x, y]);
+  return out;
+}
+
+describe('homes at night: only the inside of a room darkens', () => {
+  for (const roof of ['cottage', 'frog', null]) {
+    it(`a one-floor house past its back yard (${roof ? `${roof} roof top` : 'plain beam frame'}): nothing over the roof line, nothing in the yard`, () => {
+      const s = yardHouse(roof);
+      const { area } = scopeOf(s);
+      const roofY = s.room.roofY;
+      assert.ok(Number.isFinite(roofY), 'the house has a roof line');
+      assert.equal(area.t, roofY, 'the dark starts at the roof line');
+      assert.equal(area.l, YARD_W, 'and at the house\'s outer wall');
+      const pts = insidePoints(area, { l: -200, r: YARD_W + s.room.width + 400, t: roofY - 600, b: 1000 });
+      assert.ok(pts.length > 1000, 'the room darkens');
+      assert.equal(pts.filter(([, y]) => y <= roofY).length, 0, 'no point on or over the roof line');
+      assert.equal(pts.filter(([x]) => x < YARD_W).length, 0, 'no point in the back yard');
+      // The avatar: on the roof (feet on the line), up in a jump, in the yard, in the room, in the attic.
+      const mid = YARD_W + s.room.width / 2;
+      assert.equal(insideHomeNight(area, mid, roofY), false, 'standing on the roof: no lift');
+      assert.equal(insideHomeNight(area, mid, roofY - 80), false, 'jumping on the roof: no lift');
+      assert.equal(insideHomeNight(area, YARD_W - 300, INTERIOR.floorY + 37), false, 'in the yard: no lift');
+      assert.equal(insideHomeNight(area, mid, INTERIOR.floorY), true, 'in the room: the lift');
+      assert.equal(insideHomeNight(area, mid, s.room.atticFloorY), true, 'in the attic: the lift');
+    });
+  }
+
+  it('a two-floor house\'s ground floor past its yard: up to the floor above\'s top, never the sky over it', () => {
+    const upper = { walls: Array(7).fill('creamy_stripes'), floor: 'woodpanel', ceiling: 'whitewood_ceiling' };
+    const room = roomPieces(HOUSE, { floorY: INTERIOR.floorY, leftOpen: true, above: upper });
+    const { area } = homeNightScope({ homePlace: 'yard' }, { houseX: YARD_W, room });
+    assert.equal(room.roofY, undefined);
+    assert.equal(area.t, room.top);
+    assert.equal(insideHomeNight(area, YARD_W + 300, room.top - 1), false);
+    assert.equal(insideHomeNight(area, YARD_W - 1, INTERIOR.floorY), false);
+  });
+
+  it('a Tower\'s top floor: the room up to its top frame, never the cap (the roof) over it; a floor with one above takes that floor in', () => {
+    const top = roomPieces(TOWER, { floorY: INTERIOR.floorY, cap: true });
+    assert.ok(top.cap, 'the top floor has its dark cap');
+    const { area } = homeNightScope({ homePlace: 'room' }, { houseX: 0, room: top });
+    assert.equal(area.t, top.cap.bottom, 'the dark stops at the top frame, where the cap starts');
+    assert.equal(area.l, 0);
+    assert.equal(area.r, top.width);
+    const pts = insidePoints(area, { l: -700, r: top.width + 700, t: top.cap.bottom - 900, b: 1000 });
+    assert.ok(pts.length > 1000);
+    assert.equal(pts.filter(([, y]) => y <= top.cap.bottom).length, 0, 'nothing in the cap');
+    assert.equal(pts.filter(([x]) => x < 0 || x > top.width).length, 0, 'nothing on the timber past the ends');
+    const lower = roomPieces(TOWER, { floorY: INTERIOR.floorY, above: { state: TOWER } });
+    const below = homeNightScope({ homePlace: 'room' }, { houseX: 0, room: lower }).area;
+    assert.equal(below.t, lower.top, 'a lower floor takes the floor above it in (it is inside the Tower)');
+    assert.ok(below.t < area.t);
+  });
+
+  it('the treehouse past its back ledge: its own outline (art, round wall, logs), under the roof\'s top, over the yard under it', () => {
+    const T = TREEHOUSE;
+    const R = treehouseRoof();
+    const homes = read('public/js/features/homes-feature.js');
+    // The scene says where its inside is (homes-feature treehouseScene), from its own geometry.
+    assert.match(homes, /root\.nightInside = \{ area: \{ l: art\.x, t: roof\.top, b: T\.artTop \+ T\.artH \}, shapes: \[art, \.\.\.root\.edges, roof\] \};/);
+    assert.match(homes, /clip\.nightPoly = shape;/, 'the round wall over the art is drawn by its own polygon');
+    const shapes = [{ label: 'art' }];
+    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: T.x0, outsideX: T.back.wallX, room: roomPieces(HOUSE, { floorY: INTERIOR.floorY }), inside: { area: { t: R.top, b: T.artTop + T.artH }, shapes } });
+    assert.equal(scope.edge, T.back.wallX);
+    assert.equal(scope.area.t, R.top, 'never over the roof');
+    assert.deepEqual(scope.shapes, shapes, 'the dark is the pictures\' outline');
+    assert.equal(homeNightInside(scope, T.x0 + 200, R.top - 1), false, 'over the roof');
+    assert.equal(homeNightInside(scope, T.back.wallX - 20, INTERIOR.floorY), false, 'on the ledge: no lift');
+    assert.equal(homeNightInside(scope, 300, T.yard.floorY), false, 'in the yard under the room: no lift');
+    assert.equal(homeNightInside(scope, T.x0 + 200, INTERIOR.floorY), true, 'in the room: the lift');
+  });
+
+  it('the apartment past its balcony: from the room on, down to its foot (the tower\'s wall under it is open air)', () => {
+    const A = APARTMENT;
+    const homes = read('public/js/features/homes-feature.js');
+    assert.match(homes, /root\.nightInside = \{ area: \{ l: A\.x0, b: A\.height \} \};/);
+    const scope = homeNightScope({ homePlace: 'balcony' }, { houseX: A.x0, inside: { area: { l: A.x0, b: A.height } } });
+    assert.equal(homeNightInside(scope, A.x0 - 50, INTERIOR.floorY), false, 'the balcony');
+    assert.equal(homeNightInside(scope, A.x0 + 100, A.height + 100), false, 'under the room');
+    assert.equal(homeNightInside(scope, A.x0 + 100, INTERIOR.floorY), true);
+  });
+
+  it('a party space with no room drawn is the whole place, as before', () => {
+    const { area } = homeNightScope({ hubId: '108' });
+    assert.deepEqual(area, { l: -Infinity, t: -Infinity, r: Infinity, b: Infinity });
+    assert.equal(homeNightInside(homeNightScope({ hubId: '108' }), 10, 10), true);
+  });
+
+  it('game.js hands the scene\'s geometry over and keeps the atmosphere off what the map covers', () => {
+    const game = read('public/game.js');
+    const tick = game.slice(game.indexOf('function tickHomeNight()'), game.indexOf('globalThis.groddleHomeNight'));
+    assert.match(tick, /room: bgLayer\?\.room, inside: bgLayer\?\.nightInside/);
+    assert.match(tick, /\n {4}scope,\n/);
+    assert.match(tick, /outside: homeNightOutside\(\),/);
+    assert.match(tick, /shapeAtmosphere\(st\.active \? st\.rect : null\)/);
+    assert.doesNotMatch(tick, /scope\??\.edge/);
+  });
+});
+
+/* ------------------------------------------------------------------ */
+/* The light map on the vendored Pixi                                  */
+/* ------------------------------------------------------------------ */
+
+function loadPixi() {
+  const g = { console, setTimeout, clearTimeout, navigator: { userAgent: 'node' }, performance };
+  g.window = g;
+  g.self = g;
+  g.globalThis = g;
+  vm.createContext(g);
+  vm.runInContext(read('public/vendor/pixi/pixi-8.23.0.min.js'), g);
+  return g.PIXI;
+}
+
+const parse = (s) => {
+  const m = /rgba?\(([^)]+)\)/.exec(s);
+  const p = m[1].split(',').map(Number);
+  return [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+};
+
+/** A canvas whose 2D context keeps its pixels: plain fills, and radial gradients added ('lighter') as their middle colour, inside their radius. */
+function fakeDoc() {
+  const canvases = [];
+  return {
+    canvases,
+    createElement() {
+      const c = {
+        width: 0,
+        height: 0,
+        px: null,
+        getContext() {
+          if (!c.px || c.px.length !== c.width * c.height * 3) c.px = new Float64Array(c.width * c.height * 3);
+          const ctx = {
+            globalCompositeOperation: 'source-over',
+            fillStyle: null,
+            createRadialGradient(x0, y0, r0, x1, y1, r1) {
+              const stops = [];
+              return { x: x1, y: y1, r: r1, stops, addColorStop: (o, col) => stops.push([o, col]) };
+            },
+            fillRect(x, y, w, h) {
+              const f = ctx.fillStyle;
+              for (let j = Math.max(0, Math.floor(y)); j < Math.min(c.height, Math.ceil(y + h)); j++) {
+                for (let i = Math.max(0, Math.floor(x)); i < Math.min(c.width, Math.ceil(x + w)); i++) {
+                  let col = typeof f === 'string' ? parse(f) : null;
+                  if (!col) {
+                    const d = Math.hypot(i + 0.5 - f.x, j + 0.5 - f.y) / f.r;
+                    col = d < 1 ? parse(f.stops[0][1]).map((v, k) => (k < 3 ? v * (1 - d) : 1)) : [0, 0, 0, 0];
+                  }
+                  for (let k = 0; k < 3; k++) {
+                    const at = (j * c.width + i) * 3 + k;
+                    c.px[at] = ctx.globalCompositeOperation === 'lighter' ? Math.min(255, c.px[at] + col[k] * col[3]) : col[k];
+                  }
+                }
+              }
+            },
+            save() {}, restore() {}, translate() {}, scale() {},
+          };
+          return ctx;
+        },
+      };
+      canvases.push(c);
+      return c;
+    },
+  };
+}
+
+describe('homes at night: the light map keeps the open air the world\'s own night', () => {
+  for (const lite of [false, true]) {
+    it(`over the roof and the yard the map is the atmosphere's colour, in the room the dark${lite ? ' (lite)' : ''}`, async () => {
+      const PIXI = loadPixi();
+      globalThis.PIXI = PIXI;
+      const { createHomeNightView, enableHomeNight, markHomeLight } = await import(`../public/js/home-night.js?fresh=inside${lite ? 'lite' : ''}`);
+      enableHomeNight(true);
+      const world = new PIXI.Container();
+      const bg = new PIXI.Container();
+      const entities = new PIXI.Container();
+      const fx = new PIXI.Container();
+      world.addChild(bg, entities, fx);
+      const lamp = (x, y) => {
+        const box = new PIXI.Container();
+        const spr = new PIXI.Sprite(new PIXI.Texture({ source: new PIXI.TextureSource({ width: 66, height: 182 }) }));
+        spr.anchor.set(0.5, 1);
+        box.addChild(spr);
+        box.x = x;
+        box.y = y;
+        bg.addChild(box);
+        assert.ok(markHomeLight(PIXI, box, spr, 'furniture_floorlamp', '83'));
+        return box;
+      };
+      const s = yardHouse('cottage');
+      const roofY = s.room.roofY;
+      const houseR = YARD_W + s.room.width;
+      lamp(YARD_W + 160, INTERIOR.floorY); // just inside the house's left wall, its pool reaching the yard
+      lamp(YARD_W + 520, INTERIOR.floorY); // under the roof, its pool reaching up through it
+      lamp(300, INTERIOR.floorY + 37); // out in the yard
+      const doc = fakeDoc();
+      let t = 0;
+      const makeTexture = (cv) => new PIXI.Texture({ source: new PIXI.TextureSource({ width: cv.width, height: cv.height }) });
+      const view = createHomeNightView({ PIXI, world, before: fx, doc, now: () => t, makeTexture });
+      const scope = scopeOf(s);
+      const { area } = scope;
+      const bounds = { l: 0, r: houseR, t: -320, b: s.room.bottom };
+      const atmo = { color: [18, 28, 68], opacity: 0.3 };
+      const onRoof = { x: YARD_W + 400, y: roofY };
+      const inRoom = { x: YARD_W + 400, y: INTERIOR.floorY };
+      const st = view.update({ active: true, hour: 23.5, scope, bounds, outside: atmo, avatars: [onRoof], lite });
+      assert.equal(st.active, true);
+      assert.equal(st.lights, 2, 'the two lamps in the room, not the one in the yard');
+      assert.equal(st.lifts, 0, 'no lift for the avatar on the roof');
+      assert.equal(view.host.children.find((c) => c.label === 'home-night-lifts').children.length, 0);
+      t += 300;
+      assert.equal(view.update({ active: true, hour: 23.5, scope, bounds, outside: atmo, avatars: [onRoof, inRoom], lite }).lifts, lite ? 0 : 1, 'the avatar in the room keeps its lift');
+
+      const dark = view.host.children.find((c) => c.label === 'home-night-dark');
+      const c = doc.canvases.find((x) => x.px && x.width > 20);
+      const grid = homeNightGrid(area, bounds, lite ? 8 : 4);
+      assert.equal(c.width, grid.x.count);
+      assert.equal(c.height, grid.y.count);
+      assert.ok(Math.abs(dark.x - grid.x.origin) < 1e-9 && Math.abs(dark.width - c.width * grid.x.step) < 1e-6, 'the sprite sits on the grid');
+      assert.deepEqual(st.rect, { x: dark.x, y: dark.y, w: dark.width, h: dark.height }, 'the map says what it covers');
+      assert.ok(st.rect.x < YARD_W - grid.x.step && st.rect.x + st.rect.w > houseR + grid.x.step && st.rect.y < roofY - grid.y.step, 'it covers the room and a little open air round it');
+      assert.ok(st.rect.x > bounds.l && st.rect.y > bounds.t, 'not the yard or the sky (the atmosphere washes those)');
+      assert.ok(st.rect.y + st.rect.h >= bounds.b + 200, 'under the house it runs on past the scene\'s foot');
+
+      const ink = outsideInk(atmo.color, atmo.opacity);
+      const ambient = homeNightAmbient(23.5);
+      const texel = (i, j) => [0, 1, 2].map((k) => c.px[(j * c.width + i) * 3 + k]);
+      // Texel i's middle in world px; the texture's linear filter blends between middles, so a texel whose
+      // middle is on or past an edge, and every texel nearer the open air, must be the open air's own colour.
+      const midX = (i) => grid.x.origin + (i + 0.5) * grid.x.step;
+      const midY = (j) => grid.y.origin + (j + 0.5) * grid.y.step;
+      let open = 0;
+      let room = 0;
+      for (let j = 0; j < c.height; j++) {
+        for (let i = 0; i < c.width; i++) {
+          const x = midX(i);
+          const y = midY(j);
+          const px = texel(i, j);
+          if (y <= roofY + 1e-6 || x <= YARD_W + 1e-6 || x >= houseR - 1e-6) {
+            assert.deepEqual(px, ink, `open air at (${x.toFixed(1)}, ${y.toFixed(1)}) is the atmosphere's colour`);
+            open++;
+          } else if (y > roofY + grid.y.step && x > YARD_W + grid.x.step && x < houseR - grid.x.step) {
+            for (let k = 0; k < 3; k++) assert.ok(px[k] >= ambient[k] - 1e-9, `room at (${x.toFixed(1)}, ${y.toFixed(1)}) dark ${px}`);
+            if (px.every((v, k) => v === ambient[k])) room++;
+          }
+        }
+      }
+      assert.ok(open > 100 && room > 100, `${open} open-air texels, ${room} room texels`);
+      // The soft step lies inside the room: the first dark row's middle is under the roof line, within a texel.
+      const firstDarkY = midY(grid.y.dark0);
+      assert.ok(firstDarkY > roofY && firstDarkY <= roofY + grid.y.step + 1e-6, `first dark row at ${firstDarkY} under the roof line ${roofY}`);
+      const firstDarkX = midX(grid.x.dark0);
+      assert.ok(firstDarkX > YARD_W && firstDarkX <= YARD_W + grid.x.step + 1e-6);
+      delete globalThis.PIXI;
+    });
+  }
+
+  it('by day the open air is the clear atmosphere (white), and the map does not go over the scene twice', () => {
+    assert.deepEqual(outsideInk([255, 255, 255], 0), [255, 255, 255]);
+    assert.deepEqual(outsideInk([18, 28, 68], 0.3), [184, 187, 199]);
+    const area = { l: 750, t: -66, r: 1800, b: Infinity };
+    const g = homeNightGrid(area, { l: 0, r: 1800, t: -320, b: 800 }, 4);
+    const mid = (ax, i) => ax.origin + (i + 0.5) * ax.step;
+    assert.ok(Math.abs(mid(g.x, g.x.dark1) - area.r) < 1e-6, 'the house\'s right end is an edge: its texel is the open air\'s');
+    assert.ok(Math.abs(mid(g.x, g.x.dark0 - 1) - area.l) < 1e-6 && Math.abs(mid(g.y, g.y.dark0 - 1) - area.t) < 1e-6, 'the wall and the roof line are edges');
+    assert.equal(g.y.dark1, g.y.count, 'no edge under the house: the dark runs to the map\'s foot');
+    // An open side reaches as far as the camera sees past the bounds (a wide view), a closed one does not need to.
+    const wide = homeNightGrid(area, { l: 0, r: 1800, t: -320, b: 800 }, 4, { x: 1400, y: 900 });
+    assert.ok(mid(wide.y, wide.y.count - 1) >= 800 + 900 - 1e-6, 'under the house: as far down as the view reaches');
+    assert.ok(Math.abs(wide.x.origin - g.x.origin) < 1e-9, 'the yard side is the open air\'s anyway');
+    assert.equal(homeNightGrid({ l: 0, t: 0, r: 4, b: 4 }, { l: 0, r: 100, t: 0, b: 100 }, 4), null, 'a sliver of room: nothing');
+  });
+});

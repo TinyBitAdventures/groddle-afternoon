@@ -17,13 +17,16 @@
  *
  * HOW IT DRAWS. A light map: the room's light where no lamp reaches (homeNightAmbient: warm at dusk and
  * dawn, cool blue at night, white by day) with every light added on it ('lighter'), painted on a small
- * canvas (a quarter of the room's size; lite: an eighth) and laid over the room with a multiply blend,
+ * canvas (a quarter of the room's size; lite: an eighth) and laid over the room's inside only with a
+ * multiply blend (homeNightScope: under the roof line, past the yard's wall, or a room drawn as pictures
+ * by their outline; a rim of open air round it in the Dametime atmosphere's own colour, which steps aside
+ * for the map: homeNightGrid); the sky, the roof top and the yard keep the world's night. It lies
  * between the room, its avatars and its front layers and the speech bubbles (game.js fxLayer), as the
  * Dametime atmosphere is. The same picture draws on WebGL and on Pixi's Canvas 2D fallback (multiply
  * there is the context's own, js/pixi-fixes.js installCanvasBlendSync). It is painted again only when
  * the lights, the room or the hour's light change (signature, checked four times a second), never per
  * frame. Over it each light has a small additive halo (its core glow; fires flicker and the Disco Ball
- * turns its colours, both still under reduced motion), and each avatar a faint lift so it stays
+ * turns its colours, both still under reduced motion), and each avatar inside the dark a faint lift so it stays
  * readable. Text in the room (name plates) is drawn after the dark through a RenderLayer: text, bubbles
  * and the interface are never darkened.
  *
@@ -123,23 +126,64 @@ export function homeNightLevel(hour) {
 }
 
 /**
- * PURE: where a place darkens, or null where it does not: { edge } with the room from world x `edge` on
- * (-Infinity: the whole place). A home scene's room (homePlace 'room': the house's rooms, Tower floors,
- * group hall rooms), the room past the open air of a split scene (the house past its back yard, the
- * apartment and treehouse past their balconies: js/sky-clock.js homePlaceAt's edge), and the party
- * spaces (hub 108). Never a place with its own light (the birthday party and the interrogation room
- * keep their own dark), a home street or any other street.
+ * PURE: where a place darkens, or null where it does not: { area, edge, shapes }. `area` { l, t, r, b } in
+ * world px is the room's inside (±Infinity: no edge that side); `edge` the split scene's door to the open
+ * air (js/sky-clock.js homePlaceAt's: -Infinity in a room); `shapes` (a room drawn as pictures) the
+ * pictures whose outline is the inside, the dark being the area's part of them. Only the inside of a room
+ * darkens: the sky over it, its roof top, a back yard, a balcony and anything else in the open air keep
+ * the world's own night (the Dametime atmosphere, js/night-tint.js), so the dark never cuts across the sky
+ * (Austin 2026-12-09: a vertical seam over a house's roof at 11:30 PM, and the avatar on the roof under
+ * the dark with its lift).
+ *
+ * The places: a home scene's room (homePlace 'room': the house's rooms, Tower floors, group hall rooms),
+ * the room past the open air of a split scene (the house past its back yard, the apartment and treehouse
+ * past their balconies), and the party spaces (hub 108, the whole place). Never a place with its own light
+ * (the birthday party and the interrogation room keep their own dark), a home street or any other street.
+ *
+ * The bounds come from the scene (homes-feature.js). A scene that knows its inside says so (`inside`:
+ * { area, shapes }: the apartment, the treehouse). Else the room's shell (`room`, home-wallpaper.js
+ * roomPieces, drawn from houseX, houseY): from its left end (in a split scene from the edge) to its right
+ * end, from the roof line where the house has one (`roofY`, the roof's walk, js/rooftop.js), else the
+ * room's top (a Tower's top frame under its dark cap, the attic's top, the floor above's top), down.
  */
-export function homeNightScope(street, { houseX, outsideX } = {}) {
+export function homeNightScope(street, { houseX, outsideX, houseY = 0, room = null, inside = null } = {}) {
   if (!street || street.ownLight) return null;
   const place = typeof street.homePlace === 'string' ? street.homePlace : null;
-  if (place === 'room') return { edge: -Infinity };
-  if (place === 'yard' || place === 'balcony') {
-    const edge = Number.isFinite(outsideX) ? outsideX : houseX;
-    return Number.isFinite(edge) ? { edge } : null;
+  if (place === null) return String(street.hubId ?? '') === '108' ? { area: homeNightArea(), edge: -Infinity } : null;
+  if (place !== 'room' && place !== 'yard' && place !== 'balcony') return null;
+  let edge = -Infinity;
+  if (place !== 'room') {
+    edge = Number.isFinite(outsideX) ? outsideX : houseX;
+    if (!Number.isFinite(edge)) return null;
   }
-  if (place === null && String(street.hubId ?? '') === '108') return { edge: -Infinity };
-  return null;
+  if (inside?.area) {
+    const shapes = (inside.shapes || []).filter(Boolean);
+    return { area: homeNightArea(inside.area), edge, ...(shapes.length ? { shapes } : {}) };
+  }
+  const x0 = Number.isFinite(houseX) ? houseX : 0;
+  const y0 = Number.isFinite(houseY) ? houseY : 0;
+  const top = Number.isFinite(room?.roofY) ? room.roofY : room?.top;
+  const wide = Number.isFinite(room?.width);
+  return {
+    area: homeNightArea({ l: Math.max(edge, wide ? x0 : -Infinity), t: Number.isFinite(top) ? y0 + top : -Infinity, r: wide ? x0 + room.width : Infinity }),
+    edge,
+  };
+}
+
+/** PURE: is an avatar's foot inside the dark: in the area, past the split scene's edge? A foot on the roof line stands outside. */
+export function homeNightInside(scope, x, y) {
+  return Boolean(scope) && x >= (Number.isFinite(scope.edge) ? scope.edge : -Infinity) && insideHomeNight(scope.area, x, y);
+}
+
+/** PURE: an area { l, t, r, b } with any side not given open (±Infinity). */
+export function homeNightArea({ l = -Infinity, t = -Infinity, r = Infinity, b = Infinity } = {}) {
+  return { l, t, r, b };
+}
+
+/** PURE: is the point (x, y) inside the dark? A foot on the roof line (y = t) stands outside it. */
+export function insideHomeNight(area, x, y) {
+  if (!area) return false;
+  return x >= area.l && x <= area.r && y > area.t && y <= area.b;
 }
 
 /* ------------------------------------------------------------------ */
@@ -252,6 +296,48 @@ export function lightInk(color, strength, level) {
   return rgb(color).map((c) => Math.round(c * k));
 }
 
+/** How far past the scene's bounds an open side of the light map reaches at least (the camera's own reach over the top is in bounds.t). */
+const MAP_MARGIN = Object.freeze({ side: 200, top: 400, bottom: 200 });
+/** The open air's texels the map keeps past each edge of the room (the soft step's outer side). */
+const MAP_PAD = 2;
+
+/**
+ * PURE: the light map's grid over a room. The map covers the area (an open side as far past the scene's
+ * bounds as the camera can see, `reach`) and MAP_PAD texels of open air round its edges, painted in the
+ * Dametime atmosphere's own colour (outsideInk; game.js keeps the atmosphere off what the map covers, so
+ * those match it exactly). Each axis is cut into texels of about `scale` px whose middles land on the
+ * area's edges: the edge texel is the open air's, the next one in the room's, so the soft step between
+ * them (the texture's linear filter, one texel: 4 px, lite 8) lies wholly inside the room and nothing over
+ * the roof line or past the house's wall darkens. Null when the area has no room in view. { x, y } each
+ * { origin, step, count, dark0, dark1, lo, hi }: texel i spans origin + i * step, the dark texels are
+ * dark0 .. dark1 - 1, lo .. hi the area inside the map.
+ */
+export function homeNightGrid(area, bounds, scale, reach = null) {
+  const a = area || homeNightArea();
+  const far = (near, see) => Math.max(near, Math.ceil((Number(see) || 0) / 100) * 100);
+  const axis = (a0, a1, s0, s1) => {
+    const lo = Math.max(a0, s0);
+    const hi = Math.min(a1, s1);
+    if (!(hi - lo >= 2 * scale)) return null;
+    const realLo = a0 > s0;
+    const realHi = a1 < s1;
+    const n = Math.max(2, Math.round((hi - lo) / scale));
+    const step = (hi - lo) / n;
+    const before = realLo ? MAP_PAD - 1 : 0;
+    const after = realHi ? MAP_PAD - 1 : 0;
+    return { origin: lo - step / 2 - before * step, step, count: before + n + 1 + after, dark0: before + (realLo ? 1 : 0), dark1: before + n + (realHi ? 0 : 1), lo, hi };
+  };
+  const x = axis(a.l, a.r, bounds.l - far(MAP_MARGIN.side, reach?.x), bounds.r + far(MAP_MARGIN.side, reach?.x));
+  const y = axis(a.t, a.b, bounds.t - far(MAP_MARGIN.top, reach?.y), bounds.b + far(MAP_MARGIN.bottom, reach?.y));
+  return x && y ? { x, y } : null;
+}
+
+/** PURE: the colour a multiply layer of `color` at `opacity` darkens by (the Dametime atmosphere's), 0..255. */
+export function outsideInk(color = [255, 255, 255], opacity = 0) {
+  const a = Math.max(0, Math.min(1, Number(opacity) || 0));
+  return [0, 1, 2].map((i) => Math.round(255 * (1 - a) + a * Math.max(0, Math.min(255, Number(color[i]) || 0))));
+}
+
 /** A soft round spot (white at the middle to clear at the edge), shared by every halo and lift. */
 function spotTexture(doc, makeTexture) {
   const c = doc.createElement('canvas');
@@ -308,7 +394,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   let textAt = -Infinity;
   const attached = new Set();
   let shown = [];
-  const st = { active: false, level: 0, lights: 0, glass: 0, points: [], paints: 0, paintMs: 0, lite: false, scale: SCALE, text: 0, edge: null, size: '' };
+  const st = { active: false, level: 0, lights: 0, glass: 0, points: [], paints: 0, paintMs: 0, lite: false, scale: SCALE, text: 0, area: null, rect: null, size: '', lifts: 0, shapes: 0 };
 
   function spotTex() {
     if (!spot) spot = spotTexture(doc, makeTexture);
@@ -316,7 +402,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
   }
 
   /** Each light's world point, colour and size this moment. */
-  function gather(edge, bounds, lite) {
+  function gather(inner, lite) {
     const out = [];
     for (const box of liveLights()) {
       const L = box.homeLight;
@@ -326,17 +412,146 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       const b = spr.getLocalBounds();
       const p = world.toLocal(spr.toGlobal({ x: b.minX + L.fx * (b.maxX - b.minX), y: b.minY + L.fy * (b.maxY - b.minY) }));
       const y = p.y + L.radius * L.drop;
-      if (p.x < edge - L.radius * 0.5 || p.x < bounds.l - L.radius || p.x > bounds.r + L.radius) continue;
+      // Only a light inside the room: one out in the open air (the yard, the balcony) lights nothing.
+      if (p.x < inner.l || p.x > inner.r || p.y < inner.t || p.y > inner.b) continue;
       out.push({ x: Math.round(p.x), y: Math.round(y), src: { x: Math.round(p.x), y: Math.round(p.y) }, L, box });
     }
     if (lite) out.sort((a, b) => b.L.strength * b.L.radius - a.L.strength * a.L.radius).splice(LITE_LIGHTS);
     return out;
   }
 
-  function paint(list, ambient, level, area, scale) {
+  /** World px to the map's texels. */
+  const mapPoint = (obj, x, y, grid) => {
+    const p = world.toLocal(obj.toGlobal({ x, y }));
+    return [(p.x - grid.x.origin) / grid.x.step, (p.y - grid.y.origin) / grid.y.step];
+  };
+
+  /**
+   * The outline of a room drawn as pictures (scope.shapes), on `ctx` in the map's texels: every sprite under
+   * each shape as its picture's alpha (one marked `nightRound`, the treehouse's log ends, as the round in its
+   * box: a vector picture is slow to draw), and a container cut by a mask with a `nightPoly` (the
+   * treehouse's round wall over its art) as that polygon. Returns how many pictures had loaded (a later load paints again).
+   */
+  function drawShapes(ctx, shapes, grid) {
+    let drawn = 0;
+    const walk = (o) => {
+      if (!o || o.destroyed || o.visible === false) return;
+      if (Array.isArray(o.mask?.nightPoly)) {
+        const pts = o.mask.nightPoly;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.beginPath();
+        for (let i = 0; i + 1 < pts.length; i += 2) {
+          const [x, y] = mapPoint(o.mask, pts[i], pts[i + 1], grid);
+          if (i) ctx.lineTo(x, y);
+          else ctx.moveTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+        drawn++;
+        return;
+      }
+      const tx = o.texture;
+      const src = tx?.source;
+      const res = src?.resource;
+      if (o.nightRound && typeof o.getLocalBounds === 'function') {
+        const b = o.getLocalBounds();
+        const [x0, y0] = mapPoint(o, b.minX, b.minY, grid);
+        const [x1, y1] = mapPoint(o, b.maxX, b.minY, grid);
+        const [x2, y2] = mapPoint(o, b.minX, b.maxY, grid);
+        ctx.setTransform(x1 - x0, y1 - y0, x2 - x0, y2 - y0, x0, y0);
+        ctx.beginPath();
+        ctx.ellipse(0.5, 0.5, 0.5, 0.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+        drawn++;
+      } else if (tx && tx !== PIXI.Texture.EMPTY && res && src.width > 0 && tx.frame?.width > 0 && typeof o.getLocalBounds === 'function') {
+        const pic = smallPic(tx);
+        if (pic) {
+          const b = o.getLocalBounds();
+          const [x0, y0] = mapPoint(o, b.minX, b.minY, grid);
+          const [x1, y1] = mapPoint(o, b.maxX, b.minY, grid);
+          const [x2, y2] = mapPoint(o, b.minX, b.maxY, grid);
+          ctx.setTransform(x1 - x0, y1 - y0, x2 - x0, y2 - y0, x0, y0);
+          try {
+            ctx.drawImage(pic.image, pic.sx, pic.sy, pic.sw, pic.sh, 0, 0, 1, 1);
+            drawn++;
+          } catch { /* not drawable yet */ }
+        }
+      }
+      for (const c of o.children || []) if (c !== o.mask) walk(c);
+    };
+    ctx.fillStyle = '#fff';
+    for (const s of shapes) walk(s);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return drawn;
+  }
+
+  /**
+   * A shape's picture small (twice the map's detail at most), made once off the main thread
+   * (createImageBitmap): drawing the room's full-size art into the map on every paint took 80 ms (the
+   * treehouse's, 2706 x 1474). Null until it is ready (a later check paints again); without
+   * createImageBitmap (tests) the picture itself.
+   */
+  const pics = new Map();
+  function smallPic(tx) {
+    const src = tx.source;
+    const res = src.resource;
+    const k = (res.width || src.pixelWidth || src.width) / src.width;
+    const f = tx.frame;
+    const whole = { image: res, sx: f.x * k, sy: f.y * k, sw: f.width * k, sh: f.height * k };
+    const make = globalThis.createImageBitmap;
+    if (typeof make !== 'function') return whole;
+    const key = `${src.uid}:${f.x},${f.y},${f.width},${f.height}`;
+    const got = pics.get(key);
+    if (got) return got.image ? got : null;
+    const entry = { image: null };
+    pics.set(key, entry);
+    const w = Math.max(1, Math.min(1024, Math.round(f.width / 2)));
+    const h = Math.max(1, Math.min(1024, Math.round(f.height / 2)));
+    Promise.resolve()
+      .then(() => make(res, whole.sx, whole.sy, whole.sw, whole.sh, { resizeWidth: w, resizeHeight: h, resizeQuality: 'low' }))
+      .then((bmp) => Object.assign(entry, { image: bmp, sx: 0, sy: 0, sw: bmp.width, sh: bmp.height }))
+      .catch(() => Object.assign(entry, whole));
+    if (pics.size > 64) {
+      const [old, gone] = pics.entries().next().value;
+      pics.delete(old);
+      gone.image?.close?.();
+    }
+    return null;
+  }
+
+  /** How many of the shapes' pictures are ready to draw (part of the map's signature). */
+  function shapesLoaded(shapes) {
+    let n = 0;
+    const walk = (o) => {
+      if (!o || o.destroyed || o.visible === false) return;
+      const tx = o.texture;
+      if (tx && tx !== PIXI.Texture.EMPTY && tx.source?.resource) {
+        const f = tx.frame;
+        const pic = typeof globalThis.createImageBitmap === 'function' ? pics.get(`${tx.source.uid}:${f.x},${f.y},${f.width},${f.height}`) : true;
+        n += pic && (pic === true || pic.image) ? 2 : 1;
+      }
+      for (const c of o.children || []) walk(c);
+    };
+    for (const s of shapes) walk(s);
+    return n;
+  }
+
+  let maskCanvas = null;
+  let lightCanvas = null;
+  const scratch = (c, w, h) => {
+    if (!c || c.width !== w || c.height !== h) {
+      c = doc.createElement('canvas');
+      c.width = w;
+      c.height = h;
+    }
+    return c;
+  };
+
+  function paint(list, ambient, outside, level, grid, shapes = null) {
     const t0 = now();
-    const w = Math.max(1, Math.ceil(area.w / scale));
-    const h = Math.max(1, Math.ceil(area.h / scale));
+    const { x: gx, y: gy } = grid;
+    const w = gx.count;
+    const h = gy.count;
     if (!canvas || canvas.width !== w || canvas.height !== h) {
       canvas = doc.createElement('canvas');
       canvas.width = w;
@@ -347,29 +562,71 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       old?.destroy(true);
     }
     const ctx = canvas.getContext('2d');
+    const out = `rgb(${outside.join(',')})`;
+    const rx = gx.dark0;
+    const ry = gy.dark0;
+    const rw = gx.dark1 - gx.dark0;
+    const rh = gy.dark1 - gy.dark0;
     ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = `rgb(${ambient.join(',')})`;
+    ctx.fillStyle = out;
     ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'lighter';
+    // A room drawn as pictures: the room's light on its own canvas, kept only inside their outline (and the
+    // area), then laid on the open air; the outline's soft edge is the step from one to the other.
+    let lit = ctx;
+    if (shapes) {
+      maskCanvas = scratch(maskCanvas, w, h);
+      const m = maskCanvas.getContext('2d');
+      m.setTransform(1, 0, 0, 1, 0, 0);
+      m.globalCompositeOperation = 'source-over';
+      m.clearRect(0, 0, w, h);
+      st.shapes = drawShapes(m, shapes, grid);
+      m.globalCompositeOperation = 'destination-in';
+      m.fillStyle = '#fff';
+      m.fillRect(rx, ry, rw, rh);
+      m.globalCompositeOperation = 'source-over';
+      lightCanvas = scratch(lightCanvas, w, h);
+      lit = lightCanvas.getContext('2d');
+      lit.globalCompositeOperation = 'source-over';
+      lit.clearRect(0, 0, w, h);
+    }
+    lit.fillStyle = `rgb(${ambient.join(',')})`;
+    lit.fillRect(rx, ry, rw, rh);
+    lit.globalCompositeOperation = 'lighter';
+    const unit = (gx.step + gy.step) / 2;
     for (const { x, y, L } of list) {
       const [r, g, b] = lightInk(L.color, L.strength, level);
-      const cx = (x - area.x) / scale;
-      const cy = (y - area.y) / scale;
-      const rad = L.radius / scale;
-      const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+      const cx = (x - gx.origin) / gx.step;
+      const cy = (y - gy.origin) / gy.step;
+      const rad = L.radius / unit;
+      const grad = lit.createRadialGradient(cx, cy, 0, cx, cy, rad);
       grad.addColorStop(0, `rgb(${r},${g},${b})`);
       grad.addColorStop(0.25, `rgba(${r},${g},${b},0.66)`);
       grad.addColorStop(0.6, `rgba(${r},${g},${b},0.2)`);
       grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
-      ctx.fillStyle = grad;
-      ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+      lit.fillStyle = grad;
+      lit.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
     }
+    if (shapes) {
+      lit.globalCompositeOperation = 'destination-in';
+      lit.drawImage(maskCanvas, 0, 0);
+      lit.globalCompositeOperation = 'source-over';
+      ctx.drawImage(lightCanvas, 0, 0);
+    }
+    // The open air round the room again: a lamp's pool stops at the room's walls and roof line.
     ctx.globalCompositeOperation = 'source-over';
+    if (list.length && !shapes) {
+      ctx.fillStyle = out;
+      ctx.fillRect(0, 0, w, ry);
+      ctx.fillRect(0, ry + rh, w, h - ry - rh);
+      ctx.fillRect(0, ry, rx, rh);
+      ctx.fillRect(rx + rw, ry, w - rx - rw, rh);
+    }
     tex.source.update();
-    dark.x = area.x;
-    dark.y = area.y;
-    dark.width = w * scale;
-    dark.height = h * scale;
+    dark.x = gx.origin;
+    dark.y = gy.origin;
+    dark.width = w * gx.step;
+    dark.height = h * gy.step;
+    st.rect = { x: dark.x, y: dark.y, w: w * gx.step, h: h * gy.step };
     st.paints++;
     st.paintMs = Math.round((now() - t0) * 100) / 100;
   }
@@ -418,6 +675,7 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
 
   function syncLifts(avatars, level, lite) {
     const want = lite || level < 0.05 ? [] : avatars;
+    st.lifts = want.length;
     while (lifts.children.length > want.length) lifts.removeChildAt(lifts.children.length - 1).destroy();
     while (lifts.children.length < want.length) {
       const s = new PIXI.Sprite(spotTex());
@@ -481,11 +739,15 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
     for (const box of liveLights()) if (box.homeLight.glass && !box.homeLight.glass.destroyed) box.homeLight.glass.visible = false;
     dropText();
     sig = '';
+    st.rect = null;
   }
 
   /**
-   * opts: { active, hour, edge, bounds: { l, r, t, b }, avatars: [{ x, y }], lite, reducedMotion,
-   * textRoots: containers whose words stay undarkened, noLights: the dark alone (QA) }.
+   * opts: { active, hour, scope (homeNightScope's { area, edge, shapes }; none: the whole place), bounds:
+   * { l, r, t, b }, reach: { x, y } (how far the camera sees past the bounds), outside: { color, opacity }
+   * (the Dametime atmosphere the open air keeps), avatars: [{ x, y }], lite, reducedMotion, textRoots:
+   * containers whose words stay undarkened, noLights: the dark alone (QA) }.
+   * The state's `rect` is what the map covers (game.js shapeAtmosphere keeps the atmosphere off it).
    */
   function update(opts = {}) {
     const t = now();
@@ -496,28 +758,33 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
       return st;
     }
     const lite = Boolean(opts.lite);
-    st.active = true;
-    st.lite = lite;
-    st.level = Math.round(level * 1000) / 1000;
-    host.visible = true;
-    if (t - checkAt >= CHECK_MS) {
+    const scope = opts.scope || { area: homeNightArea(), edge: -Infinity };
+    const area = scope.area || homeNightArea();
+    const shapes = scope.shapes?.length ? scope.shapes : null;
+    if (t - checkAt >= CHECK_MS || !st.active) {
       checkAt = t;
       const scale = lite ? LITE_SCALE : SCALE;
-      const b = opts.bounds;
-      const edge = Number.isFinite(opts.edge) ? opts.edge : -Infinity;
-      const l = Math.max(b.l - 200, edge);
-      const area = { x: Math.floor(l), y: Math.floor(b.t - 400), w: Math.ceil(b.r + 200 - l), h: Math.ceil(b.b - b.t + 600) };
-      const list = opts.noLights ? [] : gather(edge, b, lite);
+      const grid = homeNightGrid(area, opts.bounds, scale, opts.reach);
+      if (!grid) {
+        off();
+        st.level = level;
+        return st;
+      }
+      const inner = { l: grid.x.lo, r: grid.x.hi, t: grid.y.lo, b: grid.y.hi };
+      const edge = Number.isFinite(scope.edge) ? scope.edge : -Infinity;
+      const list = opts.noLights ? [] : gather({ ...inner, l: Math.max(inner.l, edge) }, lite);
       const ambient = homeNightAmbient(opts.hour);
-      const next = [area.x, area.y, area.w, area.h, scale, ambient.join(','), Math.round(level * 200), ...list.map((x) => `${x.x},${x.y},${x.L.color}`)].join('|');
+      const outside = outsideInk(opts.outside?.color, opts.outside?.opacity);
+      const next = [grid.x.origin, grid.x.step, grid.x.count, grid.x.dark0, grid.x.dark1, grid.y.origin, grid.y.step, grid.y.count, grid.y.dark0, grid.y.dark1, ambient.join(','), outside.join(','), Math.round(level * 200), shapes ? shapesLoaded(shapes) : '-', ...list.map((x) => `${x.x},${x.y},${x.L.color}`)].join('|');
       if (next !== sig) {
         sig = next;
-        paint(list, ambient, level, area, scale);
+        paint(list, ambient, outside, level, grid, shapes);
         syncHalos(list, level, lite);
         st.lights = list.length;
         st.points = list.map((x) => ({ x: x.src.x, y: x.src.y, kind: x.L.kind, color: x.L.color }));
         st.scale = scale;
-        st.edge = Number.isFinite(edge) ? edge : null;
+        const fin = (v) => (Number.isFinite(v) ? v : null);
+        st.area = { l: fin(area.l), t: fin(area.t), r: fin(area.r), b: fin(area.b) };
         st.size = `${canvas.width}x${canvas.height}`;
       }
       // Windows: a room drawn again (decorating) has new pieces at the same places, so the glass is
@@ -532,9 +799,13 @@ export function createHomeNightView({ PIXI, world, before, doc = globalThis.docu
         }
       }
     }
+    st.active = true;
+    st.lite = lite;
+    st.level = Math.round(level * 1000) / 1000;
+    host.visible = true;
     animate(t, opts.reducedMotion || lite);
-    const edgeNow = Number.isFinite(opts.edge) ? opts.edge : -Infinity;
-    syncLifts((opts.avatars || []).filter((a) => a.x >= edgeNow), level, lite);
+    // The lift only for an avatar inside the room's dark (one on the roof or in the yard keeps the night's own look).
+    syncLifts((opts.avatars || []).filter((a) => homeNightInside(scope, a.x, a.y)), level, lite);
     if (t - textAt >= TEXT_SCAN_MS) {
       textAt = t;
       liftText(opts.textRoots || []);
