@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=bb256f6a';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=8d6c1f77';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=c53052d2';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=d042f420';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -957,7 +957,7 @@ import { MODERN, onUiModeChange, readUiCache, uiState, writeUiCache } from './js
 import { worldZoom, setWorldZoom, stepWorldZoom, onZoomChange, zoomKeyAction, zoomKeyToast, zoomFixed, setZoomFixed, onZoomFixedChange, phoneZoom, zoomKeys, zoomKeysOn } from './js/world-zoom.js?v=917f486e';
 import { bagPacking } from './js/bag-packing.js?v=96fcfb56';
 import { nightTint, nightTintOn, onNightTintChange, worldTintOpacity } from './js/night-tint.js?v=1dfc9c89';
-import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=e32a7289';
+import { createHomeNightFlag, createHomeNightView, enableHomeNight, homeNightScope } from './js/home-night.js?v=855db402';
 import { homePlaceAt, skyFollowsClock, skyLook } from './js/sky-clock.js?v=98daf61b';
 import { arrivalInside, arrivalLine } from './js/arrival-line.js?v=a7b2b418';
 import { composeLoadingStrip, loadingCardSky, preloadStrip, stripDaySkyCss, stripSkyCss } from './js/loading-sky.js?v=d1f70b26';
@@ -1265,7 +1265,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=e80af9b3';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=1b6bf763';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -4427,9 +4427,9 @@ function tickAtmosphere() {
 }
 
 /**
- * HOMES AT NIGHT (ours, js/home-night.js; behind its flag, off by default): a home's rooms darken with
+ * HOMES AT NIGHT (ours, js/home-night.js; its flag on by default since v0.101.0): a home's rooms darken with
  * Ur's clock and their lamps light them. With the flag off this does nothing at all: no layer is made.
- * Online and solo alike: localStorage['groddle.homeNight'] = 'on'; solo QA `?homenight=1`. NIGHT TINT
+ * Online and solo alike: localStorage['groddle.homeNight'] = 'off'; solo QA `?homenight=0`. NIGHT TINT
  * off turns it off with the world tint. Only the room's inside darkens (homeNightScope's area: never the
  * sky over the roof, the yard or a balcony); its light map takes the Dametime atmosphere's place over the
  * scene (shapeAtmosphere) and paints the open air in the atmosphere's own colour, so a lamp is not under

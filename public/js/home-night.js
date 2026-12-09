@@ -9,9 +9,9 @@
  * in its own colour (js/home-night-lights-data.js, read from the art by tools/home-night/build.mjs), and
  * the windows show the night sky and let a little moonlight in.
  *
- * THE FLAG. Off by default (HOME_NIGHT_DEFAULT): nothing changes for players until a release turns it
- * on. The switch is the same online and solo: localStorage['groddle.homeNight'] = 'on' (a device setting
- * kept off, as js/night-tint.js keeps its own), and in solo the QA parameter `?homenight=1` (or 0) wins
+ * THE FLAG. On by default since v0.101.0 (HOME_NIGHT_DEFAULT; it shipped off in v0.100.0). The switch is
+ * the same online and solo: localStorage['groddle.homeNight'] = 'off' or 'on' (a device setting, as
+ * js/night-tint.js keeps its own), and in solo the QA parameter `?homenight=0` (or 1) wins
  * over it for the page (multiplayer strips every query, play/online/index.html). NIGHT TINT off (the
  * player turned the world's clock tint off) turns this off too.
  *
@@ -39,7 +39,7 @@ import { textureFromUrl } from './textures.js?v=ea404052';
 
 export const HOME_NIGHT_STORAGE_KEY = 'groddle.homeNight';
 /** Off until a release turns it on. */
-export const HOME_NIGHT_DEFAULT = false;
+export const HOME_NIGHT_DEFAULT = true;
 export const HOME_NIGHT_PARAM = 'homenight';
 
 /** PURE: stored or asked words as on (true), off (false) or nothing said (null). */

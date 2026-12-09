@@ -1,14 +1,4 @@
 {
   "about": "Work landed on main but held back from players behind a switch, with the commits that release notes, What's new and the restoration history leave out until it is released (tools/release/notes.mjs heldBack). Remove a feature's row in the release that turns its switch on.",
-  "features": [
-    {
-      "id": "homenight-1208",
-      "switch": "game public/js/home-night.js HOME_NIGHT_DEFAULT (false; localStorage groddle.homeNight on, or ?homenight=1 in solo)",
-      "ruling": "Coordinator 2026-12-08: homenight lands in v0.100.0 behind its flag and ships off",
-      "subjects": [
-        "📦 NEW: Homes darken at night and their lamps light them, behind a flag that stays off",
-        "📈 IMPROVE: Pixel test and perf routes for homes at night"
-      ]
-    }
-  ]
+  "features": []
 }

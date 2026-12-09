@@ -2,7 +2,8 @@
  * Homes at night in the game (ours, behind the homenight flag): the lamp-lit demo room (homedemo=decorate
  * with the animated and lit lamp demos) measured in pixels.
  *
- * - Flag off (no ?homenight, no setting): no layer, canvas data homeNight never set.
+ * - Flag on by default since v0.101.0. Off (?homenight=0): no layer, canvas data homeNight never set. NIGHT TINT
+ *   off (the device setting): on, but no dark.
  * - Flag on: at night the room is darker than the same room by day (lamps lit, and much darker with them
  *   left out), and beside a lamp it is brighter than the room's darkest unlit spot; the dark draws once
  *   (a handful of paints, not one a frame).
@@ -65,10 +66,17 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     return h.page.evaluate(() => ({ hn: globalThis.groddleHomeNight?.(), data: document.querySelector('canvas').dataset.homeNight ?? null, rect: document.querySelector('canvas').getBoundingClientRect().toJSON() }));
   };
 
-  it('off by default; on, the room is darker at night than by day and a lamp lights its neighbourhood', { timeout: 60_000 }, async () => {
-    const off = await open('timedemo=night', false);
+  it('on by default; off, no layer; NIGHT TINT off, no dark; on, the room is darker at night than by day and a lamp lights its neighbourhood', { timeout: 60_000 }, async () => {
+    const off = await open('timedemo=night&homenight=0', false);
     assert.equal(off.hn.flag, false);
     assert.equal(off.data, null, 'no layer and no canvas data with the flag off');
+
+    await h.page.evaluate(() => localStorage.setItem('groddle.nightTint', 'off'));
+    const untinted = await open('timedemo=night', false);
+    await h.page.evaluate(() => localStorage.removeItem('groddle.nightTint'));
+    assert.equal(untinted.hn.flag, true, 'on by default');
+    assert.equal(untinted.hn.active, false, 'NIGHT TINT off turns it off');
+    assert.equal(untinted.data, 'off');
 
     const day = await open('timedemo=day&homenight=1', false);
     assert.equal(day.hn.flag, true);
@@ -77,7 +85,8 @@ describe('homes at night in the game: the lamp-lit room', { skip: !chromium && '
     const whole = { x: r.left + 10, y: r.top + 10, w: Math.round(r.width - 20), h: Math.round(r.height - 20) };
     const [dayLuma] = await lumas([whole]);
 
-    const night = await open('timedemo=night&homenight=1', true);
+    const night = await open('timedemo=night', true);
+    assert.equal(night.hn.flag, true, 'on by default');
     assert.equal(night.hn.active, true);
     assert.ok(night.hn.level > 0.95, `night level ${night.hn.level}`);
     assert.ok(night.hn.lights >= 6, `the demo room's lights ${night.hn.lights}`);

@@ -50,11 +50,11 @@ const { normalizePlayerSave } = await import('../public/js/player-save.js?v=b94f
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=895046b7');
 const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=19a12939');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=09012071');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=6d92424b');
-const { homesFeature } = await import('../public/js/features/homes-feature.js?v=7ceff205');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=d6734b8a');
+const { homesFeature } = await import('../public/js/features/homes-feature.js?v=2f5b11c0');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=9b9e7626');
 const { createGarden } = await import('../public/js/garden.js?v=27bb1284');
-const mbMod = await import('../public/js/features/moving-box-feature.js?v=ad65d2e6');
+const mbMod = await import('../public/js/features/moving-box-feature.js?v=adfb98ae');
 
 after(() => {
   if (docBefore === undefined) delete globalThis.document;

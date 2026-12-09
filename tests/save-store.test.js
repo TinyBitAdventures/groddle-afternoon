@@ -41,9 +41,9 @@ import { persist as persistTrade } from '../public/js/features/trade-feature.js?
 import { persist as persistFeat } from '../public/js/features/solo-feats-feature.js?v=3dc1b3c0';
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=a48eeedd';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=3a9e243a';
-import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=77f56886';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=d3f4a69d';
-import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=91c45323';
+import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=b9c5794c';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=99b3c4a7';
+import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=d8b409f6';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=e3cba5b5';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
 import { AUDIO_MUTED_KEY } from '../public/js/audio-pref.js?v=683f27c8';
@@ -1105,7 +1105,7 @@ describe('every save read and write goes through the store', () => {
   // (groddle.edgereview.marks, passed through by practice-mode) in this browser, never a save.
   // js/features/slash-commands-feature.js hands localStorage to I'm stuck's sender (I390, js/stuck-report.js), which keeps the
   // times this browser sent a stuck press per player, a send limit beside the site's own, never a save.
-  // js/home-night.js reads and keeps the homes-at-night flag (groddle.homeNight, held back, off by default) for this device, never a save.
+  // js/home-night.js reads and keeps the homes-at-night flag (groddle.homeNight, on by default since v0.101.0) for this device, never a save.
   const ALLOWED = new Set(['js/home-night.js', 'js/features/slash-commands-feature.js', 'js/edge-review-qa.js', 'js/lite-memory.js', 'js/buddies.js', 'js/touch-controls.js', 'js/shared-patches.js', 'js/ui/quest-sheet.js', 'js/ui/projects-sheet.js', 'js/ui/featured-project.js', 'js/save-store.js', 'js/practice-mode.js', 'js/audio-pref.js', 'js/online-boot.js', 'js/features/groups-feature.js', 'js/ui/social-drawer.js', 'js/classic/ui-mode.js', 'js/world-zoom.js', 'js/night-tint.js', 'js/need-bubbles.js', 'js/ui/street-minimap.js', 'js/builder/editor.js', 'js/builder/maker-demo.js', 'js/phone/companion.js', 'js/save-claim.js', 'js/whats-new.js', 'js/renderer-fallback.js']);
 
   it('game.js and js/ make no direct localStorage or sessionStorage calls', () => {

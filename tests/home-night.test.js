@@ -32,7 +32,7 @@ import {
   lightFor,
   lightInk,
   glassFor,
-} from '../public/js/home-night.js?v=e32a7289';
+} from '../public/js/home-night.js?v=855db402';
 import { HOME_NIGHT_GLASS, HOME_NIGHT_LIGHTS } from '../public/js/home-night-lights-data.js?v=1d43bfd4';
 import { FURNITURE_UPGRADES } from '../public/js/furniture-upgrades-data.js?v=2441a970';
 
@@ -41,11 +41,21 @@ const read = (p) => readFileSync(join(ROOT, p), 'utf8');
 const rgb = (c) => [(c >> 16) & 255, (c >> 8) & 255, c & 255];
 
 describe('homes at night: the flag', () => {
-  it('is off by default, and nothing said keeps it off', () => {
-    assert.equal(HOME_NIGHT_DEFAULT, false);
-    assert.equal(homeNightFlag({}), false);
-    assert.equal(homeNightFlag({ search: '?autostart=1&timedemo=night', stored: null }), false);
-    assert.equal(homeNightFlag({ stored: 'maybe' }), false);
+  it('is on by default since v0.101.0 (it shipped off in v0.100.0), and nothing said keeps it on', () => {
+    assert.equal(HOME_NIGHT_DEFAULT, true);
+    assert.equal(homeNightFlag({}), true);
+    assert.equal(homeNightFlag({ search: '?autostart=1&timedemo=night', stored: null }), true);
+    assert.equal(homeNightFlag({ stored: 'maybe' }), true);
+  });
+
+  it('is no longer held back from the release notes', () => {
+    const held = JSON.parse(read('tools/release/held-back.json')).features;
+    assert.equal(held.find((f) => f.id === 'homenight-1208'), undefined);
+  });
+
+  it('NIGHT TINT off still turns it off: no scope, so no dark and no lift', () => {
+    const game = read('public/game.js');
+    assert.match(game, /const scope = state\.started && nightTintOn\(\)\n {4}\? homeNightScope\(/);
   });
 
   it('the device setting turns it on (online and solo alike); solo ?homenight= wins for the page', () => {
