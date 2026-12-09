@@ -20,10 +20,10 @@ import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 
 import { OPEN_HALL_STREETS, hallFeatures, hallFeaturesFromPage, hallHeldStreet, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=1b3b62e8';
-import { FEATURES } from '../public/js/features/index.js?v=e13e7e73';
+import { FEATURES } from '../public/js/features/index.js?v=62dc3a77';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { groupHallStreetFeature, hallLevelOf, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=02a47c73';
-import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=de246b62';
+import { COMMAND_HELP, commandHelp, commandHelpLines, slashPlan } from '../public/js/slash-commands.js?v=4e6b3511';
 import { mergeHalls } from '../public/js/street-jobs-mp.js?v=336504d2';
 import { forNotes } from '../tools/release/notes.mjs';
 import { HAS_SERVER, HAS_SITE, SERVER_DIR, SITE_DIR } from '../tools/repos.mjs';

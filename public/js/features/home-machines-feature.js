@@ -118,7 +118,7 @@ import { MACHINE_APART_SHEETS, MACHINE_ART_SHEETS, apartSheetDef, LOW_FUEL_BUBBL
 import { ASSEMBLY_SKILL, FUEL_CELL, FUEL_PER_CELL, MACHINE_STAND, MAX_FUEL } from '../machines.js?v=ebca594e';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { receiveToolCopy, takeToolCopy } from '../tools.js?v=8e4a8635';
-import { markLeaving, takeCopies } from '../copy-picks.js?v=fddb0668';
+import { markLeaving, takeCopies } from '../copy-picks.js?v=31360d89';
 import { RECIPE_CATALOG } from '../making.js?v=23152d32';
 import { getSkillCatalog } from '../content-catalogs.js?v=27c8c590';
 import { createBackYardState, homeStreetLayout, normalizeCultivationState, cultivationDef, footprint } from '../home-cultivation.js?v=421bd133';
@@ -128,7 +128,7 @@ import { loseEnergy } from '../metabolics.js?v=48f784bf';
 import { saveStore } from '../save-store.js?v=ca8ff928';
 import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
 import { createSheetLoader } from '../sprite-sheets.js?v=19aaacdb';
-import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=085a57d1';
+import { STREET_GROUND_Y, homesFeature } from './homes-feature.js?v=db58b20d';
 import { payAltarBonus } from './machine-rooms-feature.js?v=e7ce18a8';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';

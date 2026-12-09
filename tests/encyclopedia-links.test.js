@@ -27,7 +27,7 @@ import {
 } from '../public/js/encyclopedia-links.js?v=ab4fa21e';
 import { GIANTS } from '../public/js/shrines.js?v=bd85b9bf';
 import { VENDOR_PROFILES } from '../public/js/vendor.js?v=ad76225f';
-import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=3d333728';
+import { CLIENT_KEY_TABLE, clientKeyAction } from '../public/js/client-hotkeys.js?v=281068d4';
 import { MENU_ROWS } from '../public/js/ui/topbar.js?v=374e702f';
 import { questCardMenuRows } from '../public/js/ui/quest-sheet.js?v=5670bff7';
 import { ISLAND_CONFIRM, ISLAND_LINES } from '../public/js/newxp.js?v=5e779231';

@@ -54,7 +54,7 @@
 
 import { priceText } from '../price.js?v=35cd2331';
 import { addItem, countItem, ensureItem, removeItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
-import { teleportEnergyCost } from '../teleportation.js?v=36252e84';
+import { teleportEnergyCost } from '../teleportation.js?v=9a658c3c';
 import {
   PARTY_GUESTS,
   PARTY_PACKS,

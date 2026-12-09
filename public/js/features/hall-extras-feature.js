@@ -31,7 +31,7 @@ import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
 import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bee2b762';
 import { hallSocialJob } from '../group-hall-social.js?v=2bd12e62';
-import { setChatAvatarHook } from '../ui/social-drawer.js?v=2024462f';
+import { setChatAvatarHook } from '../ui/social-drawer.js?v=18ca797e';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
 

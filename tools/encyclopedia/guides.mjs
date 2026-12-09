@@ -46,6 +46,7 @@ import { GAZETTE_HUBS, GAZETTE_SPOTS, gazetteSpot } from '../../public/js/gazett
 import { HALL_STREETS } from '../../public/js/group-hall-lot.js?v=1b3b62e8';
 import { HALL_CLAIM_TEXT, hallPhaseAsks, hallWorkSkills } from '../../public/js/street-jobs-mp.js?v=336504d2';
 import { soloNeed } from '../../public/js/street-jobs.js?v=64a90119';
+import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PUB = join(root, 'public');
@@ -535,6 +536,12 @@ export const GUIDES = [
       { say: 'marks the ones nobody online in your group has', ok: () => typeof HALL_CLAIM_TEXT.nobody === 'function' },
     ],
   },
+  /*
+   * 9. Chat commands (Austin 2026-12-09: "We should document the commands somewhere"): drawn from the game's
+   * own list (js/slash-commands.js commandHelp) and its answers (slashPlan) by commands.mjs, so a command added,
+   * changed or taken out there changes this page at the next build. Admin commands (/tp) are never on it.
+   */
+  commandsGuide(),
 ];
 
 const near = (a, b) => Math.abs(a - b) < 1e-9;

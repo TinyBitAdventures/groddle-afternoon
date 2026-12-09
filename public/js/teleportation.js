@@ -102,6 +102,8 @@ export const TELEPORT_TEXT = Object.freeze({
   cantSave: "You can't save this location as a Teleportation Point.",
   invalidId: 'Invalid teleport id.',
   dead: 'You are dead.',
+  // can_teleport 288-293: every jump (a point, the Map, a script, a summons) waits out a Rook attack.
+  rooked: 'You are still under the effects of a Rook attack.',
   scriptSkill: 'You need to know Teleportation I to use this.',
   scriptGone: "Your destination is no longer available! As a small compromise, here's 100 iMG.",
   scriptCreated: "You've created a Teleportation Script! You can give it to anybody you like.",
@@ -257,9 +259,9 @@ export function setTarget(state, id, location, ctx = {}) {
 
 /**
  * teleportation_can_teleport for the parts this lane owns (skill, destination,
- * same street, cooldown). Death/Naraka/Pooped go through the host travelGate.
+ * same street, cooldown, a Rook attack 288-293). Death/Naraka/Pooped go through the host travelGate.
  * @param {{ learned?: string[], now?: number, currentTsid?: string, teleporting?: boolean,
- *   skipSkill?: boolean, exists?: (tsid: string) => boolean }} ctx
+ *   skipSkill?: boolean, exists?: (tsid: string) => boolean, rooked?: boolean }} ctx
  */
 export function canTeleport(state, target, ctx = {}) {
   const s = normalizeTeleportState(state);
@@ -270,6 +272,7 @@ export function canTeleport(state, target, ctx = {}) {
   if (target.tsid === ctx.currentTsid) return { ok: false, error: TELEPORT_TEXT.alreadyThere };
   if (ctx.exists && !ctx.exists(target.tsid)) return { ok: false, error: TELEPORT_TEXT.gone };
   if (s.cooldownUntil > now) return { ok: false, error: TELEPORT_TEXT.cooldown };
+  if (ctx.rooked) return { ok: false, error: TELEPORT_TEXT.rooked };
   return { ok: true };
 }
 
@@ -346,6 +349,7 @@ export function canMapTeleport(state, target, ctx = {}) {
   if (target.tsid === ctx.currentTsid) return { ok: false, error: MAP_TELEPORT_TEXT.here };
   if (ctx.teleporting) return { ok: false, error: TELEPORT_TEXT.already };
   if (s.cooldownUntil > now) return { ok: false, error: MAP_TELEPORT_TEXT.cooldown };
+  if (ctx.rooked) return { ok: false, error: TELEPORT_TEXT.rooked };
   if (!ctx.visited && target.tsid !== MAP_TELEPORT_UNVISITED_OK) return { ok: false, error: MAP_TELEPORT_TEXT.unvisited };
   if (teleportRank(ctx.learned) < 4) return { ok: false, error: MAP_TELEPORT_TEXT.noSkill };
   if (s.mapTeleportsToday >= maxMapTeleports(ctx.learned)) return { ok: false, error: MAP_TELEPORT_TEXT.outToday };
@@ -530,7 +534,7 @@ export const SUMMONS_PER_DAY = 2;
 export const SUMMON_CHECK_TEXT = Object.freeze({
   pooped: 'You are too Pooped to teleport. Eat something first!', // 158
   contraband: "That fragile Contraband won't survive teleportation.", // 165
-  rooked: 'You are still under the effects of a Rook attack.', // 290
+  rooked: TELEPORT_TEXT.rooked, // 290
   one: 'You can only summon one player at a time.', // 736
   here: "You can't summon people here.", // 794
   them: "You can't summon them here.", // 803

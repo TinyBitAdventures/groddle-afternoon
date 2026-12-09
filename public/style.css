@@ -10889,6 +10889,8 @@ html[data-street-cards] .familiar-dialog,
 .hotkeys-commands > small { margin: calc(-1 * var(--sp-2)) 0 var(--sp-3); }
 .hotkeys-commands li { font-weight: 400; font-size: var(--fs-sm); line-height: var(--lh-tight); margin-bottom: var(--sp-2); }
 .hotkeys-commands li b { font-weight: 700; }
+/* The chat commands guide in the Encyclopedia (js/client-hotkeys.js), under the rows. */
+.hotkeys-commands-guide { display: inline-block; margin-top: var(--sp-1); color: var(--c-lime-78); font-weight: 700; font-size: var(--fs-sm); }
 .hotkeys-foot {
   width: fit-content;
   margin: 0.8rem auto 0;
