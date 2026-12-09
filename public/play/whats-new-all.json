@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.101.0",
+      "date": "2026-12-09",
+      "lines": [
+        "Sit, lie down and nap on chairs, sofas and beds at home, and other players see you do it.",
+        "Homes darken at night, and their lamps, fires and firefly jars light the rooms.",
+        "Three new treehouse quarters, a Back Gate at the end of every treehouse yard, and a Plank Roof to stand on.",
+        "A world map and a Chat commands guide in the Encyclopedia, /treehouse, and a restyled Classic Menu.",
+        "Fixes: the Menu shows your release, Patches wear out, lost graphics come back, and many more."
+      ]
+    },
+    {
       "version": "v0.100.0",
       "date": "2026-12-08",
       "lines": [

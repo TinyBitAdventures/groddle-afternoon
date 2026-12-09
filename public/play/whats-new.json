@@ -3,6 +3,17 @@
   "about": "What the loading card shows after an update (#745): per release, newest first, up to five short player-facing lines. Written by tools/release/whats-new.mjs.",
   "releases": [
     {
+      "version": "v0.101.0",
+      "date": "2026-12-09",
+      "lines": [
+        "Sit, lie down and nap on chairs, sofas and beds at home, and other players see you do it.",
+        "Homes darken at night, and their lamps, fires and firefly jars light the rooms.",
+        "Three new treehouse quarters, a Back Gate at the end of every treehouse yard, and a Plank Roof to stand on.",
+        "A world map and a Chat commands guide in the Encyclopedia, /treehouse, and a restyled Classic Menu.",
+        "Fixes: the Menu shows your release, Patches wear out, lost graphics come back, and many more."
+      ]
+    },
+    {
       "version": "v0.100.0",
       "date": "2026-12-08",
       "lines": [
@@ -199,17 +210,6 @@
       "date": "2026-11-29",
       "lines": [
         "The Encyclopedia home has a Categories heading between the guides and the category cards."
-      ]
-    },
-    {
-      "version": "v0.84.0",
-      "date": "2026-11-29",
-      "lines": [
-        "Smoother play for long-played characters, with no more short hitch every two thirds of a second.",
-        "The Million Currant Trophy is on sale again, and buying says \"Fits up to N in a backpack slot\".",
-        "Waterfall Hollow can't trap you past the Conch, and Piggies stay inside a Magic Pig Stick's range.",
-        "Tabletop decorations and lamps sit on the hearth, and on a phone wallpapering leaves no blank wall.",
-        "A bigger loading card on wide screens, and the spindle says what it spun."
       ]
     }
   ]
