@@ -64,7 +64,7 @@ describe('#1065 Canvas 2D blend mode survives a pipe\'s save/restore', () => {
   });
 
   it('with the fixes a normal draw after add + Graphics is source-over, and every mode lands on the context', async () => {
-    const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=ef99a4c6');
+    const { installPixiFixes } = await import('../public/js/pixi-fixes.js?v=9e4a2959');
     installPixiFixes(PIXI);
     assert.equal(PIXI.CanvasContextSystem.prototype.groddleBlendSync, true);
     const system = contextSystem(PIXI);

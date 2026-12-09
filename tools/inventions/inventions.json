@@ -10961,7 +10961,7 @@
      "symbol": "renderProbeLine"
     }
    ],
-   "why": "Glitch ran in Flash and had no renderer choice. The remake asks Pixi for WebGL; Pixi 8 quietly takes WebGPU, or its Canvas 2D renderer when Chrome has turned the whole GPU off after repeated GPU process crashes (#1000, reproduced 12-05). Either may draw parts of the game wrong. Ours: the game keeps playing and shows one plain notice per session on how to get WebGL back (a notice card in Modern, the message line in Classic), never when the player asked for WebGPU (?renderer=webgpu), and the bug report's device line names the real renderer with (fallback).",
+   "why": "Glitch ran in Flash and had no renderer choice. The remake asks Pixi for WebGL; Pixi 8 quietly takes WebGPU, or its Canvas 2D renderer when Chrome has turned the whole GPU off after repeated GPU process crashes (#1000, reproduced 12-05). Either may draw parts of the game wrong. Ours: the game keeps playing and shows one plain notice per session on how to get WebGL back (a notice card in Modern, the message line in Classic), never when the player asked for WebGPU (?renderer=webgpu), and the bug report's device line names the real renderer with (fallback). Graphics lost and not back within 3 s get a card at the top of the game with a Reload button that stays until they come back (#1000 reopened 12-08, both interfaces, the save card's place).",
    "ruling": "Austin 2026-12-04 (#1000): keep the silent fallback and show a notice.",
    "noCompare": "A line of words; Glitch had no renderer fallback to show.",
    "rows": []

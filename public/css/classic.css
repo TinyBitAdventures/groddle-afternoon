@@ -3542,12 +3542,12 @@
 /* === end chk4 === */
 
 /* === saves (lane) === */
-/* G737: the save card (js/save-trouble.js) as a small 2012 window: the panel's cream, the title face, a minor button. */
-:root[data-ui="classic"] #save-trouble { border: 1px solid var(--c-classic-rule); border-radius: var(--radius-sm); background: var(--c-classic-panel); color: var(--c-classic-text); box-shadow: 0 2px 8px color-mix(in srgb, var(--c-classic-ink) 35%, transparent); font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body); }
-:root[data-ui="classic"] #save-trouble h2 { color: var(--text-danger); font: 800 var(--fs-classic-pane)/var(--lh-tight) var(--font-classic-title); }
-:root[data-ui="classic"] #save-trouble p { color: var(--c-classic-text); }
-:root[data-ui="classic"] #save-trouble .save-trouble-btn { min-height: 0; padding: calc(4 * var(--cu)) calc(12 * var(--cu)); border: 1px solid var(--c-classic-btn-minor-border); border-radius: var(--radius-xs); background: linear-gradient(180deg, var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom)); color: var(--c-classic-btn-minor-label); font: 800 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-title); }
-:root[data-ui="classic"] #save-trouble .save-trouble-btn:focus-visible { outline: 2px solid var(--c-classic-focus); outline-offset: 1px; }
+/* G737: the save card (js/save-trouble.js), and #1000 the lost-graphics card, as a small 2012 window: the panel's cream, the title face, a minor button. */
+:root[data-ui="classic"] #save-trouble, :root[data-ui="classic"] #context-lost { border: 1px solid var(--c-classic-rule); border-radius: var(--radius-sm); background: var(--c-classic-panel); color: var(--c-classic-text); box-shadow: 0 2px 8px color-mix(in srgb, var(--c-classic-ink) 35%, transparent); font: var(--fs-classic-body)/var(--lh-normal) var(--font-classic-body); }
+:root[data-ui="classic"] #save-trouble h2, :root[data-ui="classic"] #context-lost h2 { color: var(--text-danger); font: 800 var(--fs-classic-pane)/var(--lh-tight) var(--font-classic-title); }
+:root[data-ui="classic"] #save-trouble p, :root[data-ui="classic"] #context-lost p { color: var(--c-classic-text); }
+:root[data-ui="classic"] #save-trouble .save-trouble-btn, :root[data-ui="classic"] #context-lost .save-trouble-btn { min-height: 0; padding: calc(4 * var(--cu)) calc(12 * var(--cu)); border: 1px solid var(--c-classic-btn-minor-border); border-radius: var(--radius-xs); background: linear-gradient(180deg, var(--c-classic-btn-minor-top), var(--c-classic-btn-minor-bottom)); color: var(--c-classic-btn-minor-label); font: 800 var(--fs-classic-body)/var(--lh-tight) var(--font-classic-title); }
+:root[data-ui="classic"] #save-trouble .save-trouble-btn:focus-visible, :root[data-ui="classic"] #context-lost .save-trouble-btn:focus-visible { outline: 2px solid var(--c-classic-focus); outline-offset: 1px; }
 /* === end saves === */
 /* === chk7b (lane) === */
 /* #356: a one-line conversation in Classic is the dark box sized to its words beside the speaker, no header. */

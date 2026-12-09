@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as fallback from '../public/js/renderer-fallback.js?v=73a1f060';
+import * as fallback from '../public/js/renderer-fallback.js?v=644ceb08';
 import { renderProbeLine } from '../public/js/render-probe.js?v=ac2e88d2';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,9 +53,8 @@ describe('a lost WebGL context that does not come back says so', () => {
     w.restored();
     assert.deepEqual([back, w.counts().stuck], [1, false]);
     assert.equal(fallback.CONTEXT_LOST_WAIT_MS, 3000);
-    const html = fallback.contextLostHtml();
-    assert.match(html, /<button type="button" class="renderer-fallback-close context-lost-reload">Reload<\/button>/, 'the backup-renderer notice\'s button style, both skins');
-    assert.ok(html.includes(fallback.CONTEXT_LOST_TEXT));
+    // #1000 (reopened 12-08): a card that stays while the graphics are lost (tests/context-loss-1000.test.js).
+    assert.equal(typeof fallback.mountContextLostCard, 'function');
     assert.doesNotMatch(fallback.CONTEXT_LOST_TEXT, /—/);
   });
 
@@ -72,8 +71,8 @@ describe('a lost WebGL context that does not come back says so', () => {
     assert.match(game, /onLost: \(\) => \{\n\s*contextLossWatch\.lost\(\);/);
     assert.match(game, /onRestored: \(\) => \{\n\s*contextLossWatch\.restored\(\);/);
     assert.match(game, /function contextLossCounts\(\) \{\n\s*return \{[^\n]*\.\.\.\(contextLossWatch\?\.counts\(\) \|\| \{\}\) \};/);
-    assert.match(game, /closest\?\.\('\.context-lost-reload'\)\) location\.reload\(\)/);
-    assert.match(game, /notify\.notice\(CONTEXT_LOST_TEXT, \{ ms: RENDERER_FALLBACK_MS, html: contextLostHtml\(\), log: false \}\)/);
-    assert.match(game, /onBack: \(\) => \{\n\s*if \(contextLostNotice\?\.id\) notify\.dismiss\(contextLostNotice\.id\);/, 'back after all: the notice goes');
+    // #1000 (reopened 12-08): the lasting card, not a 12 s notice (tests/context-loss-1000.test.js).
+    assert.match(game, /onStuck: \(\) => \{\n\s*contextLostCard\.show\(\);/);
+    assert.match(game, /onBack: \(\) => \{\n\s*contextLostCard\.hide\(\);/, 'back after all: the card goes');
   });
 });

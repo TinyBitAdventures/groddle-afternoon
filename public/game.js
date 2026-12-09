@@ -1272,7 +1272,7 @@ import { HOME_SCREEN_TIP_CACHE, iosSafari, mountHomeScreenTip, runsStandalone } 
 import { ZOOM_HINT_CACHE, ZOOM_HINT_MS, watchZoomHint } from './js/zoom-hint.js?v=75b745c7';
 import { installCanvasColourTint } from './js/canvas-colour-matrix.js?v=48383719';
 import { watchGraphicsLoss } from './js/graphics-loss.js?v=c1d33a70';
-import { contextLostHtml, CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=73a1f060';
+import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, mountContextLostCard, rendererBackend, rendererFallbackDue, rendererFallbackHtml, RENDERER_FALLBACK_DELAY_MS, RENDERER_FALLBACK_MS, rendererFellBack, sessionStore } from './js/renderer-fallback.js?v=644ceb08';
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
@@ -1288,7 +1288,7 @@ import { setLazySheets } from './js/sprite-sheets.js?v=68263bd4';
 import { keptFromGeneration, lazySheet, liteGraphicsChoice, liteMemory, onLiteGraphicsChange, STREETS_KEPT } from './js/lite-memory.js?v=418fd540';
 import { configureReadback, probeRenderTexture, readbackCanvas, readbackExtract, readScreenRow, renderProbeLine } from './js/render-probe.js?v=ac2e88d2';
 import { gpuClock, unloadUndrawnSince } from './js/upload-pump.js?v=93c3c2ff';
-import { guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=ef99a4c6';
+import { clearUniformSyncOnContextChange, guardDestroyedSources, guardTickerRender, installPixiFixes } from './js/pixi-fixes.js?v=9e4a2959';
 import { hidesChatBubble } from './js/hi-signs.js?v=710ad63f';
 // Multiplayer phase 1: the mode flag and the save interface every save read/write goes through.
 import { GAME_MODE, isSolo } from './js/game-mode.js?v=1ecf2899';
@@ -38108,6 +38108,8 @@ async function main() {
       destroyedDrawn('draw destroyed texture', new Error(`destroyed texture drawn: ${source?.label || `source ${source?.uid}`}`));
     },
   });
+  // #1000 (reopened 12-08): a restored context builds its filters' uniform syncs again (js/pixi-fixes.js).
+  clearUniformSyncOnContextChange(app.renderer);
   // #583: an image longer than the GPU takes (the Grinders' 12450 px work sheets) loads smaller, not blank.
   textureUrls.setTextureSideLimit(maxTextureSizeOf(app.renderer));
   // #312 (G708): on a phone an image upload that fails (the GPU's memory spent) is sent again, not left
@@ -38121,23 +38123,21 @@ async function main() {
   if (LITE_MEMORY) textureUrls.installLazyWake(app.renderer);
   app.canvas.dataset.liteMemory = LITE_MEMORY ? '1' : '0';
   // A player (Intel UHD, 12-05): graphics lost mid-session and never back. Pixi asks for the context again;
-  // one not back within 3 s gets a plain notice with a Reload button (both skins: the notice card, Classic's growl).
-  let contextLostNotice = null;
+  // one not back within 3 s gets a card at the top of the game with a Reload button (both skins, the save
+  // card's place), which stays as long as the graphics stay lost (#1000 reopened 12-08: a 12 s notice left
+  // the player with an empty sky and no word). Its words go to the Activity log too.
+  const contextLostCard = mountContextLostCard(document);
   contextLossWatch = createContextLossWatch({
     onStuck: () => {
-      contextLostNotice = notify.notice(CONTEXT_LOST_TEXT, { ms: RENDERER_FALLBACK_MS, html: contextLostHtml(), log: false });
+      contextLostCard.show();
       notify.log(CONTEXT_LOST_TEXT);
       if (app?.canvas) app.canvas.dataset.contextLostNotice = '1';
     },
-    // Back after all: the notice goes (it would offer a reload the game no longer needs).
+    // Back after all: the card goes (it would offer a reload the game no longer needs).
     onBack: () => {
-      if (contextLostNotice?.id) notify.dismiss(contextLostNotice.id);
-      contextLostNotice = null;
+      contextLostCard.hide();
       if (app?.canvas) app.canvas.dataset.contextLostNotice = 'back';
     },
-  });
-  document.addEventListener('click', (e) => {
-    if (e.target?.closest?.('.context-lost-reload')) location.reload();
   });
   // #1000: one loss and restore path for every backend (js/graphics-loss.js): a lost WebGL context, a lost
   // WebGPU device (Pixi asks for a new one) and a dropped Canvas 2D canvas all count here, and each restore
@@ -38160,6 +38160,9 @@ async function main() {
         const dropped = bgLayer?.dropBakes?.() ?? 0;
         contextBakesDropped = dropped;
         app.canvas.dataset.contextBakesDropped = String(dropped);
+        // #1000: the street map's snapshot was taken from a lost context (black): it takes a new one once the
+        // bakes are in again (features/street-minimap-feature.js waits for art still loading).
+        features.query('resnapMiniMap', 'context-restored', engine);
         runRenderProbe();
       });
     },

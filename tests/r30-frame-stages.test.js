@@ -12,7 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { createFrameStages } from '../public/js/feature-host.js?v=2d7ccc8d';
-import { guardTickerRender } from '../public/js/pixi-fixes.js?v=ef99a4c6';
+import { guardTickerRender } from '../public/js/pixi-fixes.js?v=9e4a2959';
 
 const game = readFileSync(join(import.meta.dirname, '..', 'public/game.js'), 'utf8');
 

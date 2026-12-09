@@ -16711,25 +16711,27 @@ body.is-booting .touch-controls { display: none; }
    (js/ui/featured-project.js), so it covers nothing and stays when the name drops under the pills. In a
    quest place it goes with the rest of the bubble (.street-nameplate.is-quest > :not(.quest-plate)). */
 /* SAVES (G737): a save that did not go in, or one this page must not write over (js/save-trouble.js).
-   A small card at the top centre, over the HUD and panels, never modal: the game goes on under it. */
-#save-trouble {
+   A small card at the top centre, over the HUD and panels, never modal: the game goes on under it.
+   #1000: graphics lost and not back (js/renderer-fallback.js mountContextLostCard) take the same card. */
+#save-trouble,
+#context-lost {
   position: fixed; top: calc(var(--hud-h) + var(--space-3) + var(--safe-t)); left: 50%; transform: translateX(-50%); z-index: calc(var(--z-dialog) + 1);
   display: grid; grid-template-columns: 1fr auto; gap: var(--space-1) var(--space-3); align-items: center;
   width: min(30rem, calc(100vw - 2 * var(--space-3))); padding: var(--space-3) var(--space-4);
   border: 2px solid var(--status-danger); border-radius: var(--radius-l); background: var(--surface-raised); color: var(--text);
   box-shadow: var(--shadow-3); font: var(--fw-regular) var(--fs-base)/var(--lh-normal) var(--font-ui);
 }
-#save-trouble[hidden] { display: none; }
-#save-trouble h2 { grid-column: 1; margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-heavy); color: var(--text-danger); }
-#save-trouble p { grid-column: 1; margin: 0; color: var(--text-muted); }
-#save-trouble .save-trouble-btn {
+#save-trouble[hidden], #context-lost[hidden] { display: none; }
+#save-trouble h2, #context-lost h2 { grid-column: 1; margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-heavy); color: var(--text-danger); }
+#save-trouble p, #context-lost p { grid-column: 1; margin: 0; color: var(--text-muted); }
+#save-trouble .save-trouble-btn, #context-lost .save-trouble-btn {
   grid-column: 2; grid-row: 1 / span 2; min-height: var(--hit); padding: 0 var(--space-3); border: 0; border-radius: var(--radius-pill);
   background: var(--accent); color: var(--accent-text); font: inherit; font-weight: var(--fw-heavy); cursor: pointer;
 }
-#save-trouble .save-trouble-btn:hover { background: var(--accent-hover); }
-#save-trouble .save-trouble-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-:root.touch-phone #save-trouble { grid-template-columns: 1fr; top: calc(2 * var(--hud-h) + var(--space-2) + var(--safe-t)); }
-:root.touch-phone #save-trouble .save-trouble-btn { grid-column: 1; grid-row: auto; justify-self: start; }
+#save-trouble .save-trouble-btn:hover, #context-lost .save-trouble-btn:hover { background: var(--accent-hover); }
+#save-trouble .save-trouble-btn:focus-visible, #context-lost .save-trouble-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:root.touch-phone #save-trouble, :root.touch-phone #context-lost { grid-template-columns: 1fr; top: calc(2 * var(--hud-h) + var(--space-2) + var(--safe-t)); }
+:root.touch-phone #save-trouble .save-trouble-btn, :root.touch-phone #context-lost .save-trouble-btn { grid-column: 1; grid-row: auto; justify-self: start; }
 /* end SAVES */
 
 /* === PHONE LAYOUT (G1194, root R1; Austin 2026-11-23: direction C, Glitch-like compact) === */
