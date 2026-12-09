@@ -2012,6 +2012,20 @@ export const questInstancesFeature = {
     return run || entering || save.away ? true : null;
   },
 
+  /**
+   * #1121: camera-mode-feature: the room's hold keeps Camera Mode (and so a Snap) out of nothing
+   * during the run on the room's own street, as Glitch refused Camera Mode only on no_camera_mode
+   * streets (TSFrontController.as 2065-2078). Not while arriving or leaving, not while the run is
+   * held, and not in Vision Quest, which runs its own camera. The Camera's "Go there!" still refuses
+   * in a quest room (travelGate below; snaps-feature travelGateOk).
+   */
+  cameraHoldAllowed(engine) {
+    if (!run || !room || !ctx || entering || heldNow() || run.status === 'left') return null;
+    if (room.id === 'vision_quest' || engine?.instanceHold !== QUEST_INSTANCES_FEATURE_ID) return null;
+    if (ctx.data?._awaitStreet || ctx.data?._leaving) return null;
+    return true;
+  },
+
   /** players/player.js 866-873: a new day waits while you are in Esquibeth's waterfalls. */
   holdNewDay() {
     return run && String(run.questId || '').startsWith('last_pilgrimage_of_esquibeth') ? true : null;

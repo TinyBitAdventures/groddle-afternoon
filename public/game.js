@@ -16582,7 +16582,7 @@ const engine = {
    * R41: a place hold (a Party Space) is not busy; `{ leaving: true }` for an action that would take
    * the player out of it, which still waits (js/instance-holds.js).
    */
-  busy({ ignoreHome = false, ignoreInstance = false, leaving = false } = {}) {
+  busy({ ignoreHome = false, ignoreInstance = false, ignoreHold = false, leaving = false } = {}) {
     return Boolean(
       currentAction ||
         menuTarget ||
@@ -16593,7 +16593,8 @@ const engine = {
         streetMove.moving() ||
         // ignoreInstance: being in a quest instance or rebuilt room is not busy (Camera Mode works there).
         (!ignoreInstance && (anyTransientInstance() || engine.inScene())) ||
-        holdKeepsBusy(engine.instanceHold, { leaving }) ||
+        // ignoreHold: the holding feature said this is allowed there (camera-mode-feature cameraHoldAllowed, #1121).
+        (!ignoreHold && holdKeepsBusy(engine.instanceHold, { leaving })) ||
         (!ignoreHome && homeIsInstanced()) ||
         // Any open panel (Feat, quests, make, vendor, map, mailbox, ...), but not for a pack card's verb.
         panelMakesBusy() ||

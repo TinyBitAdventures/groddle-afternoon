@@ -47,7 +47,9 @@ describe('camera mode in quest instances', () => {
   const body = src.slice(src.indexOf('function blocked('), src.indexOf('\n}', src.indexOf('function blocked(')) + 2);
   it('starts in an instance, as the client allowed (only no_camera_mode refused it)', () => {
     assert.doesNotMatch(body, /transientInstance/);
-    assert.match(body, /engine\.busy\(\{ ignoreHome: true, ignoreInstance: true \}\)/, 'busy() counts an instance as busy unless asked not to');
+    assert.match(body, /busyHere\(engine, allowed\)/);
+    // busy() counts an instance as busy unless asked not to; a hold its feature allows too (#1121).
+    assert.match(src, /engine\.busy\(\{ ignoreHome: true, ignoreInstance: true, ignoreHold: allowed \}\)/);
     assert.match(body, /engine\.street\?\.noCameraMode/);
   });
   it('starts in a rebuilt room too, and still waits out an instance arrival or exit', () => {
@@ -56,7 +58,7 @@ describe('camera mode in quest instances', () => {
   });
   it('does not end itself every tick inside an instance', () => {
     const tick = src.slice(src.indexOf('onTick('), src.indexOf('onTick(') + 400);
-    assert.match(tick, /engine\.busy\(\{ ignoreHome: true, ignoreInstance: true \}\)/);
+    assert.match(tick, /busyHere\(engine\)/);
   });
 });
 

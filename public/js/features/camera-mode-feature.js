@@ -268,9 +268,36 @@ export const CAMERA_SNAP_COPY = Object.freeze({ label: 'Snap', aria: 'Take a sna
  */
 function blocked(engine) {
   // The birthday party's room holds the player there for the party, yet snaps are welcome
-  // (features/birthday-party-feature.js cameraHoldAllowed; Austin 2026-12-07).
-  const held = Boolean(engine.instanceHold) && !engine.query?.('cameraHoldAllowed', engine);
-  return engine.busy({ ignoreHome: true, ignoreInstance: true }) || engine.acting() || held || Boolean(engine.street?.noCameraMode);
+  // (features/birthday-party-feature.js cameraHoldAllowed; Austin 2026-12-07), and so are a quest
+  // room's streets during the run (quest-instances-feature cameraHoldAllowed, #1121): the hold that
+  // feature answers for keeps neither Camera Mode nor busy() out.
+  const allowed = holdAllowed(engine);
+  const held = Boolean(engine.instanceHold) && !allowed;
+  return busyHere(engine, allowed) || engine.acting() || held || Boolean(engine.street?.noCameraMode);
+}
+
+/** Whether the feature holding this street lets Camera Mode in (cameraHoldAllowed). */
+function holdAllowed(engine) {
+  return Boolean(engine.instanceHold) && engine.query?.('cameraHoldAllowed', engine) === true;
+}
+
+/** busy() as Camera Mode reads it: a home, an instance, or a hold that allows it is not busy (#1121). */
+function busyHere(engine, allowed = holdAllowed(engine)) {
+  return engine.busy({ ignoreHome: true, ignoreInstance: true, ignoreHold: allowed });
+}
+
+/** #1121: what a refused Camera Mode says (the client only played CLICK_FAILURE, TSFrontController.as 2068-2074). */
+export const CAMERA_REFUSED = Object.freeze({
+  here: 'Camera Mode does not work here.',
+  now: 'You can\'t use Camera Mode right now.',
+});
+
+/** #1121: Camera Mode was refused (C or the Menu row): the client's failure click and a short toast saying so. */
+function refuse(engine) {
+  const why = engine.street?.noCameraMode ? 'here' : 'now';
+  engine.playSound?.('CLICK_FAILURE', { volume: 0.45 });
+  engine.toast?.(CAMERA_REFUSED[why]);
+  engine.setData?.('cameraRefused', why);
 }
 
 /** G231: a house edit mode is open (homes-feature homeEditMode: cultivate or decorate). */
@@ -445,7 +472,10 @@ function attach(engine) {
         e.stopImmediatePropagation();
         return;
       }
-      if (!active && blocked(engine)) return;
+      if (!active && blocked(engine)) {
+        refuse(engine);
+        return;
+      }
       e.preventDefault();
       e.stopImmediatePropagation();
       setActive(engine, !active);
@@ -513,7 +543,10 @@ function placeMenuRow(engine) {
     if (more && !list.hidden) more.click();
     // After the Menu has closed (it holds the avatar while open).
     setTimeout(() => {
-      if (!active && !homeEditing(engine) && !blocked(engine)) setActive(engine, true);
+      if (!active && !homeEditing(engine)) {
+        if (blocked(engine)) refuse(engine);
+        else setActive(engine, true);
+      }
       engine.setData?.('cameraMenuRow', active ? 'on' : 'blocked');
     }, 0);
   });
@@ -647,7 +680,7 @@ export const cameraModeFeature = {
     watchEyeballing(engine);
     if (!active) return;
     // Anything that takes over the screen ends Camera Mode.
-    if (engine.busy({ ignoreHome: true, ignoreInstance: true }) || engine.acting()) {
+    if (busyHere(engine) || engine.acting()) {
       setActive(engine, false);
       return;
     }
