@@ -18,9 +18,9 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=79d9ab13';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=99c1165e';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=d1bff821';
+} from '../hall-extras.js?v=fdf02253';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=bda754af';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=6a6429ef';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
@@ -29,8 +29,9 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=6850f108';
 import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=f19a4a70';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=a7a4ad55';
-import { hallSocialJob } from '../group-hall-social.js?v=6060f33c';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=25decc60';
+import { hallSocialJob } from '../group-hall-social.js?v=c199d852';
+import { BANNER_CREST } from '../group-hall-furniture.js?v=9b6fe28a';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=18ca797e';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
@@ -737,22 +738,53 @@ function signCrest(engine, { group, job, x, y, w = 0, z = 0, at = 'beside', size
   return true;
 }
 
-function drawSign(engine, spot) {
-  spot.sprite?.destroy?.();
-  spot.sprite = null;
-  const crest = crests.get(spot.gid);
+/**
+ * The crest drawn on a canvas at 3x (150 x 180, its 100:120 shape), its art (job 14: face, rim and symbol)
+ * loaded first; `done(canvas)` once it is drawn. Nothing for no crest. The sign and the hall's banners share it.
+ */
+function crestCanvas(crest, done) {
   const urls = crestUrls(crest);
-  if (!urls || !engine.entityLayer) return;
-  // Drawn at 3x its 29 to 48 px, the crest's art (job 14) loaded first: face, rim and symbol.
+  if (!urls || typeof document === 'undefined') return false;
   const canvas = document.createElement('canvas');
   canvas.width = 150;
   canvas.height = 180;
   const want = Object.entries(urls).filter(([, u]) => u);
   const loaded = {};
   const put = () => {
+    drawCrest(canvas, crest, loaded);
+    done(canvas);
+  };
+  let left = want.length;
+  if (!left) put();
+  for (const [key, url] of want) {
+    const have = symbolImages.get(url);
+    const img = have || new Image();
+    const one = () => {
+      loaded[key] = img;
+      left -= 1;
+      if (!left) put();
+    };
+    if (have?.complete && have.naturalWidth) {
+      one();
+      continue;
+    }
+    if (!have) {
+      symbolImages.set(url, img);
+      img.src = url;
+    }
+    img.addEventListener('load', one, { once: true });
+  }
+  return true;
+}
+
+function drawSign(engine, spot) {
+  spot.sprite?.destroy?.();
+  spot.sprite = null;
+  const crest = crests.get(spot.gid);
+  if (!engine.entityLayer) return;
+  crestCanvas(crest, (canvas) => {
     if (spot.sprite) spot.sprite.destroy?.();
     if (!engine.entityLayer || engine.entityLayer.destroyed) return;
-    drawCrest(canvas, crest, loaded);
     const spr = new engine.PIXI.Sprite(engine.PIXI.Texture.from(canvas));
     spr.label = 'hall-sign-crest';
     spr.height = spot.size;
@@ -763,31 +795,59 @@ function drawSign(engine, spot) {
     spr.zIndex = spot.z;
     engine.entityLayer.addChild(spr);
     spot.sprite = spr;
-  };
-  let left = want.length;
-  for (const [key, url] of want) {
-    const have = symbolImages.get(url);
-    const img = have || new Image();
-    const done = () => {
-      loaded[key] = img;
-      left -= 1;
-      if (!left) put();
-    };
-    if (have?.complete && have.naturalWidth) {
-      done();
-      continue;
-    }
-    if (!have) {
-      symbolImages.set(url, img);
-      img.src = url;
-    }
-    img.addEventListener('load', done, { once: true });
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* The crest on the hall's banners (#1129)                             */
+/* ------------------------------------------------------------------ */
+
+/** The Hall Banners standing in the room you are in: { gid, box, sprite } (box: the piece's own container). */
+const banners = [];
+
+/**
+ * #1129: the hall room's Hall Banners wear the group's crest on their cloth (the sign's own drawing,
+ * crestCanvas), as a child of each piece's box, so it stands, moves and darkens with it; it never flips
+ * (a crest reads one way round). No crest yet: the plain banner.
+ */
+function bannerCrests(engine, gid, pieces = []) {
+  banners.length = 0;
+  if (!gid) return 0;
+  for (const p of pieces || []) {
+    if (p?.item?.classTsid !== BANNER_CREST.classTsid || !p.box || p.box.destroyed) continue;
+    banners.push({ gid, box: p.box, sprite: null });
   }
-  return undefined;
+  if (!banners.length) return 0;
+  if (crests.has(gid)) refreshBanners(engine);
+  else wantCrests(engine, [gid], () => refreshBanners(engine));
+  return banners.length;
+}
+
+function drawBanner(engine, spot) {
+  spot.sprite?.destroy?.();
+  spot.sprite = null;
+  crestCanvas(crests.get(spot.gid), (canvas) => {
+    if (spot.sprite) spot.sprite.destroy?.();
+    if (!spot.box || spot.box.destroyed || !engine.PIXI) return;
+    const spr = new engine.PIXI.Sprite(engine.PIXI.Texture.from(canvas));
+    spr.label = 'hall-banner-crest';
+    spr.anchor?.set?.(0.5, 0.5);
+    spr.height = BANNER_CREST.h;
+    spr.width = Math.round((BANNER_CREST.h * 100) / 120);
+    spr.x = BANNER_CREST.cx;
+    spr.y = -BANNER_CREST.cy;
+    spot.box.addChild(spr);
+    spot.sprite = spr;
+  });
+}
+
+function refreshBanners(engine) {
+  for (const b of banners) drawBanner(engine, b);
 }
 
 function refreshSigns(engine) {
   for (const s of signs) if (!s.sprite || !s.sprite.destroyed) drawSign(engine, s);
+  refreshBanners(engine);
 }
 
 /* ------------------------------------------------------------------ */
@@ -857,6 +917,7 @@ export const hallExtrasFeature = {
     vault = null;
     hopper = null;
     signs.length = 0;
+    banners.length = 0;
   },
 
   onTick(dtMs, now, engine) {
@@ -903,9 +964,11 @@ export const hallExtrasFeature = {
   },
 
   /** The hall room (group-hall-social-feature showRoom): the vault, right of the cabinet. */
-  hallRoomShown({ job, group, groundY, doorX = 900 } = {}, engine) {
+  hallRoomShown({ job, group, groundY, doorX = 900, pieces = [] } = {}, engine) {
     if (!extrasOn(engine) || !engine?.entityLayer) return null;
     const gid = Number(group) || groupOfJob(engine, job);
+    // #1129: the group's crest on the room's Hall Banners.
+    bannerCrests(engine, gid, pieces);
     vault = { job, gid, open: null, ...spawnThing(engine, VAULT_ART, Math.max(480, doorX - VAULT_IN_FROM_DOOR), groundY, CLASS_VAULT, T.vault, T.vaultSub(views.get(gid)?.group?.name || 'The group'), { job, gid }) };
     syncVault(engine);
     return null;
@@ -997,5 +1060,5 @@ export const hallExtrasQA = Object.freeze({
   close: (engine) => closeWin(engine),
   view: (gid) => views.get(Number(gid)) || null,
   crest: (gid) => crests.get(Number(gid)) ?? null,
-  state: () => ({ open: Boolean(win), tab: win?.tab || '', say: win?.say || '', vault: Boolean(vault), hopper: Boolean(hopper), signs: signs.map((s) => ({ gid: s.gid, drawn: Boolean(s.sprite) })) }),
+  state: () => ({ open: Boolean(win), tab: win?.tab || '', say: win?.say || '', vault: Boolean(vault), hopper: Boolean(hopper), signs: signs.map((s) => ({ gid: s.gid, drawn: Boolean(s.sprite) })), banners: banners.map((b) => ({ gid: b.gid, drawn: Boolean(b.sprite && !b.sprite.destroyed) })) }),
 });

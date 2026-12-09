@@ -40,17 +40,17 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA, qaHandlesAllowed } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=a5d4eaac';
+import { flipFurniture, furnitureDef, isFurniture, listTextures, moveFurniture, normalizeHomeDecorState, pickUpFurniture, pieceArt, placeFurniture, placedItem, setHomeTexture } from '../home-decor.js?v=71584aab';
 import { textureFromUrl } from '../textures.js?v=6850f108';
 import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=b591a731';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=d4b2d13b';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=f40bc957';
 import { daylightState } from '../game-day.js?v=1d62b128';
-import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=450b942f';
+import { HALL_STREET_JOBS, hallLabel, hallStreetJob } from '../group-hall-street.js?v=310a2173';
 import {
   HALL_ROOM,
   ARCH_DOOR_ID,
@@ -79,12 +79,12 @@ import {
   shopRefuses,
   cleanOpenings,
   grandOpeningDue,
-} from '../group-hall-social.js?v=6060f33c';
+} from '../group-hall-social.js?v=c199d852';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
-import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=a7a4ad55';
-import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=99c1165e';
-import { hallRoomScene } from './homes-feature.js?v=9a1169e4';
-import { enterHall } from './group-hall-street-feature.js?v=ef688fae';
+import { hallRoomJob as machineRoomJob, hallRoomTsid as machineRoomTsid } from '../group-hall-room.js?v=25decc60';
+import { hallDemo, hallDemoClient, hallDemoGroups, hallDemoOpen, hallDemoSite, hallLive } from '../hall-demo.js?v=bda754af';
+import { hallRoomScene } from './homes-feature.js?v=373efc5a';
+import { enterHall } from './group-hall-street-feature.js?v=de8a0c15';
 
 export const GROUP_HALL_SOCIAL_FEATURE_ID = 'group-hall-social';
 
@@ -441,7 +441,7 @@ function showBuiltCard(engine, { job, group } = {}) {
   card?.remove();
   card = el('div', { class: 'hall-card is-built', role: 'status', 'data-hall-card': String(job), 'data-hall-built': String(job) });
   card.append(el('b', { class: 'hall-card-kicker' }, HALL_TEXT.builtKicker));
-  card.append(el('p', {}, HALL_TEXT.builtLine(group.name || mine.name, HALL_STREETS[String(job)]?.name || '')));
+  card.append(el('p', {}, HALL_TEXT.builtLine(mine.name || group.name, HALL_STREETS[String(job)]?.name || '')));
   if (mayLead(mine.role)) {
     const ul = el('ul', { 'data-hall-next': '' });
     for (const line of HALL_TEXT.next) ul.append(el('li', {}, line));
@@ -568,10 +568,10 @@ function showRoom(engine, { x = null, quiet = false } = {}) {
     exit: engine.register?.({ classId: CLASS_EXIT, featureId: GROUP_HALL_SOCIAL_FEATURE_ID, label: HALL_TEXT.leave, subtitle: HALL_TEXT.leaveTip, sprite: exit, state: { job: room.job } }),
     cabinet: spawnCabinet(engine, built.groundY),
   };
-  // Stage 3 (features/hall-extras-feature.js): the group's vault.
-  engine.query?.('hallRoomShown', { job: room.job, group: room.group, groundY: built.groundY, doorX: built.doorX }, engine);
-  mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   room.pieces = spots?.pieces || [];
+  // Stage 3 (features/hall-extras-feature.js): the group's vault, and its crest on the Hall Banners (#1129).
+  engine.query?.('hallRoomShown', { job: room.job, group: room.group, groundY: built.groundY, doorX: built.doorX, pieces: room.pieces }, engine);
+  mascot = hallMascotChoice().on ? spawnMascot(engine, built.groundY, built.doorX) : null;
   renderBar(engine);
 }
 
@@ -664,6 +664,8 @@ function openDecorate(engine) {
   }
   ensureCss();
   closeDecorate();
+  // The cabinet's window (or a shop dialog) closes: Decorate opened over it at the same spot (2026-12-09).
+  closeStorageWindow();
   decorWin = el('div', { class: 'hall-deco', role: 'dialog', 'aria-label': HALL_TEXT.decorateTitle, 'data-hall-deco': '' });
   document.body.append(decorWin);
   renderDecorate(engine);
@@ -836,8 +838,13 @@ function openCabinet(engine) {
   }
   const d = cabinetDef(CABINET_CLASS);
   const slots = normalizeContents(CABINET_CLASS, room.cabinet || [], stackmax);
+  // Players in the Hall Room 2026-12-09: the cabinet and Decorate stacked; one at a time (openDecorate closes this).
+  closeDecorate();
   const handle = openCabinetWindow({
     title: HALL_TEXT.cabinet,
+    // The same day: the window was 720-830 px with its 4 x 4 shelves on the left, its title on two lines, over the minimap.
+    fitBody: true,
+    clearOf: '#street-minimap',
     sub: `${HALL_TEXT.cabinetSub(room.name)}. ${HALL_TEXT.cabinetHow}`,
     art: pieceArt(CABINET_CLASS)?.path || '',
     cols: d.cols,
@@ -1579,7 +1586,7 @@ export const groupHallSocialFeature = {
 
 /** QA: the module's state as plain data. */
 export function hallSocialState() {
-  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, pieces: (room.decor?.placed || []).length, member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
+  return { last, room: room ? { job: room.job, group: room.group, rev: room.rev, pieces: (room.decor?.placed || []).length, banners: (room.decor?.placed || []).filter((p) => p.classTsid === 'hall_furniture_banner').map((p) => p.x), member: room.member, decorate: room.decorate, wall: room.decor?.wall, floor: room.decor?.floor } : null, shop: shop ? { job: shop.job, group: shop.group, decorate: shop.decorate, boxes: [...shop.boxes.values()] } : null, open: [...openHalls.values()] };
 }
 
 /** For QA and tests: the engine-bound helpers. */

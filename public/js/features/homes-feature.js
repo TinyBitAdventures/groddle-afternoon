@@ -109,7 +109,7 @@ import { groundKey, groundStacks, ownGroundRows, ownGroundState, pruneOwnGround 
 import { restingStackYAt, settleStackY, STACK_SINK_PX, underFloorRestY } from '../walk-surface.js?v=f19a4a70';
 import { floatsWhereDropped } from '../item-floats-data.js?v=9e0726de';
 import { keepsOwnStack } from '../tools.js?v=8e4a8635';
-import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=1df55424';
+import { boxLoses, leavingStack, ownCopiesBack } from '../box-copies.js?v=ef2540ff';
 import { PHONE_HOME_MIN_VIEW_W } from '../location-view.js?v=b1c3b100';
 import { createCountChooser } from '../ui/count-chooser.js?v=de434291';
 import { createTilePainter } from '../ui/style-tile-paint.js?v=d0e1312b';
@@ -168,7 +168,7 @@ import {
   textureConfig,
   unexpandInterior,
   UNEXPAND_TEXT,
-} from '../home-decor.js?v=a5d4eaac';
+} from '../home-decor.js?v=71584aab';
 import { isTrophyDecor, placedTrophies, moveTrophiesToStorage, trophyHoldings } from '../home-trophies.js?v=956b9429';
 import { CASE_DROP_RISE, CASE_DROP_TEXT, OLD_STORAGE_TEXT, caseDropBox, caseDropPlan, caseDropRise, casePut, caseTakes, caseTrophySpot, grantFurnishings, isTrophyCaseClass, trophyCaseAtDrop } from '../old-house-storage.js?v=f0863f8c';
 import { MADE_CASE, caseCapRefusal } from '../trophy-case-styles.js?v=f5e5271e';
@@ -252,14 +252,14 @@ import { DISPATCHER_HALF, DISPATCHER_TEXT, MOVABLE_FIXTURES, MOVABLE_FIXTURE_IDS
 import { RADIO_TEXT, radioOwned } from '../vine-radio.js?v=73986513';
 import { SNAP_FRAME, SNAP_FRAME_CLASS, SNAP_FRAME_OFFER, SNAP_FRAME_TEXT, coverScale, framedSnapId, refreshFramedHolder } from '../snap-frame.js?v=3afa9ae2';
 import { KEEPSAKE_CLASS, KEEPSAKE_ITEM, STRING_CLASS, STRING_ITEM } from '../glitchmas-keepsake.js?v=a141706a';
-import { HALL_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=12021496';
+import { HALL_FURNITURE_CLASSES, hallFurnitureItem } from '../group-hall-furniture.js?v=9b6fe28a';
 import { hallSwatchUrl } from '../group-hall-style.js?v=798c4517';
 import { HOUSE_RADIO_CLASS, HOUSE_RADIO_ICON, HOUSE_RADIO_PRICE, HOUSE_RADIO_TEXT, houseRadioBuyCheck, houseRadioCount, houseRadioPlaceRefusal, houseRadioPlaced, normalizeHouseRadio, SAME_AS_STREET as HOUSE_RADIO_SAME } from '../house-radio.js?v=d9cb3c50';
 import { WHERE_PICK } from '../play-where.js?v=c711f8d4';
 import { displayTopOf, itemstackOverlayPoint, overlayAlpha, overlayLifeMs, playPoofIn, trackOverlay } from '../overlay-art.js?v=1e4b3984';
 import { createSheetLoader, pixiSpeed } from '../sprite-sheets.js?v=ddd0aa7c';
 import { fadeInNewNear } from '../poof-fade.js?v=775d4676';
-import { projectApi } from './street-jobs-feature.js?v=09000560';
+import { projectApi } from './street-jobs-feature.js?v=58e8507a';
 import { TOWER_CHASSIS, TOWER_CONFIG, TOWER_DOOR_DX, TOWER_GEO, TOWER_PROTO, normalizeTowerState, TOWER_FLOOR_DIALOG, towerFloorView } from '../home-tower.js?v=76b6ead7';
 import { ROOF_HATCH_TEXT, houseHatchX, roofHatchExit, towerRoofEntryX, houseHatchLeadsInside, interiorRoofExit } from '../roof-hatch.js?v=b94d7a1d';
 import { drawRoofHatch, drawTowerBench, drawTowerElevator, drawTowerExit, drawTowerHatch, towerApi, visitorTowerView } from './home-tower-feature.js?v=330ef2c7';
@@ -356,7 +356,7 @@ import {
   quoteHouseUnexpand,
   slideDoor,
   unexpandHouseFloors,
-} from '../home-floors.js?v=d5b41470';
+} from '../home-floors.js?v=07793177';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { anchorBottomCentre, standOnFeet } from '../sprite-feet.js?v=945609c0';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
@@ -366,7 +366,7 @@ import { HOUSE_ART_DIR, HOUSE_FROM_HOME_STYLE, HOUSE_STYLE_IDS, composeHouse, ho
 import { HOME_PLAQUE_URL, homePlaqueAt, homePlaqueView, ownStaffPlaque, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=5eb631f6';
 import { closeHousePicker, housePickerOpen, openHousePicker, refreshHousePicker } from '../ui/house-picker.js?v=f32a45a0';
 import { YARD_WALL_DX } from '../yard-wander.js?v=33d41036';
-import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=3f442dd3';
+import { housePlace, isHomeMachineClass, towerPlace, isPlaceableClass } from '../home-machines.js?v=5e2453ca';
 import { clockSkyView, multiplyColour } from '../sky-clock-view.js?v=18c00193';
 import { drawStandMark } from '../home-stack-marks.js?v=67b44287';
 import { pcLabel } from '../pc-label.js?v=d54da634';

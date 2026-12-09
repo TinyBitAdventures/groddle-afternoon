@@ -27,8 +27,8 @@ import {
   stuckPromptDue,
 } from '../public/js/quest-instance.js?v=cdff600f';
 import { normalizePartyRecord } from '../public/js/party-spaces.js?v=3d12825f';
-import { partySpacesFeature, partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=e1e87a52';
-import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=0f971977';
+import { partySpacesFeature, partyTeleporterSpot } from '../public/js/features/party-spaces-feature.js?v=c9a5cc83';
+import { questInstancesFeature } from '../public/js/features/quest-instances-feature.js?v=ad8f177e';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const GSJS = join(ROOT, '../glitch-GameServerJS');

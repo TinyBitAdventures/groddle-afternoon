@@ -31,10 +31,10 @@
  * upgrades, who stocks the shop (the decorators) and the open house.
  */
 
-import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=450b942f';
+import { HALL_STREET_JOBS, hallStreetJob } from './group-hall-street.js?v=310a2173';
 import { OPEN_HALL_STREETS } from './group-hall-lot.js?v=f40bc957';
-import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=12021496';
-import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=a5d4eaac';
+import { HALL_FURNITURE_KIT } from './group-hall-furniture.js?v=9b6fe28a';
+import { createHomeDecorState, interiorWidth, placeFurniture } from './home-decor.js?v=71584aab';
 import { NO_VENDOR_ITEMS } from './store-catalog.js?v=77427d57';
 import { isTrophyDecor } from './home-trophies.js?v=956b9429';
 

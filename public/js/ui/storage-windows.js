@@ -69,6 +69,12 @@ const CSS = `
   .hst-art img { max-height: 96px; }
   .hst-grid-wrap { max-height: none !important; overflow: visible; }
 }
+/* The group cabinet (fitBody): the window is as wide as its picture and shelves; the title stays on one line and
+   the words under it wrap to that width (contain: they never widen it). It filled 720-830 px with the shelves on its left. */
+.hst-fit header { flex-wrap: wrap; row-gap: 2px; }
+.hst-fit header h2 { white-space: nowrap; }
+.hst-fit header .hst-x { order: 1; }
+.hst-fit header small { order: 2; flex-basis: 100%; contain: inline-size; }
 .hst-shelf { grid-column: 1 / -1; height: 0; }
 .hst-slot { position: relative; width: 50px; height: 52px; box-sizing: border-box; border-radius: var(--radius-md); display: grid; place-items: center;
   background: color-mix(in srgb, var(--surface-sunken) 75%, transparent); border: 2px solid transparent; padding: 0; cursor: default; font: inherit; color: inherit; }
@@ -256,6 +262,51 @@ function noteLine(parent) {
 }
 
 /**
+ * PURE: how a window (rect `win`) steps clear of a corner card (rect `card`, the minimap) in a view `vh` tall:
+ * left first (dx, never past 12 px from the edge), else down under the card (top) while at least `minH`
+ * still shows above the pack bar (`packH`); else it stays. Rects are { left, top, right, bottom }.
+ */
+export function clearOfCard(win, card, { vh = 0, packH = 112, gap = 8, minH = 240 } = {}) {
+  const none = { dx: 0, top: null };
+  if (!win || !card) return none;
+  const hits = win.left < card.right + gap && win.right > card.left - gap && win.top < card.bottom + gap && win.bottom > card.top - gap;
+  if (!hits) return none;
+  const dx = Math.min(0, card.left - gap - win.right);
+  if (win.left + dx >= 12) return { dx: Math.round(dx), top: null };
+  const top = Math.round(card.bottom + gap);
+  if (vh && vh - top - packH - gap >= minH) return { dx: 0, top };
+  return none;
+}
+
+/** Keeps a window clear of a corner card (a selector), now, after the card settles and on every resize. */
+function keepClearOf(h, selector) {
+  const place = () => {
+    if (h.closed) return;
+    const root = h.root;
+    root.style.marginLeft = '';
+    root.style.top = '';
+    root.style.maxHeight = '';
+    const card = document.querySelector(selector);
+    if (!card || !card.getClientRects().length) return;
+    const pack = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--pack-live-height')) || 112;
+    const at = clearOfCard(root.getBoundingClientRect(), card.getBoundingClientRect(), { vh: innerHeight, packH: pack });
+    if (at.dx) root.style.marginLeft = `${at.dx}px`;
+    if (at.top != null) {
+      root.style.top = `${at.top}px`;
+      root.style.maxHeight = `calc(100dvh - ${at.top}px - var(--pack-live-height, 112px) - 8px)`;
+    }
+    root.dataset.hstClear = at.dx ? 'left' : at.top != null ? 'down' : '';
+  };
+  place();
+  const later = setTimeout(place, 700);
+  addEventListener('resize', place);
+  h.onCleanup(() => {
+    clearTimeout(later);
+    removeEventListener('resize', place);
+  });
+}
+
+/**
  * CabinetDialog: the grid. `slots` are null or { classTsid, count, points? };
  * callbacks answer what each gesture does (each may return a promise):
  *   accepts(cls) -> null | words why not      a pack stack may go in here
@@ -264,10 +315,12 @@ function noteLine(parent) {
  *   move(from, to)                             a stack dragged to another slot
  *   item(cls, slot) -> { label, plural, icon, wear(points) } (slot: the stack it is for, when there is one: a script goes by its street)
  *   canLook(slot) -> bool, look(index)       #870: a bag's Take out row also has Look inside (lookLabel)
+ * fitBody: the window as wide as its picture and shelves (.hst-fit); clearOf: a corner card's selector it steps clear of.
  */
 export function openCabinetWindow(opts) {
   const { title, sub = '', art = '', cols, rowsDisplay, item, accepts, put, take, move, onClose } = opts;
   const h = frame('cabinet', title, sub, { dialog: false, onClose });
+  if (opts.fitBody) h.root.classList.add('hst-fit');
   const body = el('div', { class: 'hst-body' });
   if (art) {
     const a = el('div', { class: 'hst-art' });
@@ -531,6 +584,7 @@ export function openCabinetWindow(opts) {
   };
   h.note = note;
   h.update(opts.slots);
+  if (opts.clearOf) keepClearOf(h, opts.clearOf);
   setTimeout(() => grid.querySelector('.hst-slot')?.focus({ preventScroll: true }), 0);
   return h;
 }

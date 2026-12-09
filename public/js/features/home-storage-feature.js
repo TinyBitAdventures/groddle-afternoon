@@ -47,9 +47,9 @@ import { priceText } from '../price.js?v=35cd2331';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
-import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=a5d4eaac';
+import { displayKeepsCopies, displayKeepsWords, displayQuestReward, displayRefusal, furnitureDef, furnitureSize, isFurniture, pieceArt } from '../home-decor.js?v=71584aab';
 import { copyNote } from '../copy-picks.js?v=31360d89';
-import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=1df55424';
+import { arrivedCopies, boxLoses, leavingStack, ownCopiesBack, soldCopiesLeaveLast } from '../box-copies.js?v=ef2540ff';
 import { pieceLabel } from '../furniture-upgrades.js?v=3eb16e09';
 import { animateStyleImg } from '../furniture-anim-img.js?v=cf9b75cf';
 import { onLoaded, textureFromUrl } from '../textures.js?v=6850f108';
@@ -58,8 +58,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=c602895c';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=9a658c3c';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=ecf1833c';
-import { homesFeature } from './homes-feature.js?v=9a1169e4';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=24c2da31';
+import { homesFeature } from './homes-feature.js?v=373efc5a';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -117,7 +117,7 @@ import {
   openPriceDialog,
   openStoreDialog,
   storageWindowKind,
-} from '../ui/storage-windows.js?v=35a4291d';
+} from '../ui/storage-windows.js?v=d4b2d13b';
 import { sdbHoverLabel } from '../enter-chooser.js?v=05e46728';
 import { BAG_LOOK_TEXT, bagLookView, canLookInCabinetSlot } from '../bag-look.js?v=933fec04';
 import { anchorBottomCentre } from '../sprite-feet.js?v=945609c0';

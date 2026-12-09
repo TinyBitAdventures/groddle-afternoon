@@ -19,11 +19,11 @@ import { after, before, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=450b942f';
+import { DOON_LAYOUT, DOON_TEMPLATE_TSID, DOON_WAY_HALL, HALL_STREET_JOBS, hallStreetEcology, hallStreetJob } from '../public/js/group-hall-street.js?v=310a2173';
 import { LOT_CLASS, LOT_PLACEMENT, OWNED_TEXT, hallStreetOpen, setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
-import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=f083d771';
-import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=09000560';
-import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=ef688fae';
+import { HALL_TEXT } from '../public/js/street-jobs-mp.js?v=5f6158d4';
+import { streetJobsFeature, projectApi } from '../public/js/features/street-jobs-feature.js?v=58e8507a';
+import { groupHallStreetFeature as F, resetGroupHallStreet } from '../public/js/features/group-hall-street-feature.js?v=de8a0c15';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { ladderTopDeck } from '../public/js/street-model.js?v=b305b14d';
 import { Display, FakeEl, fakePixi } from './fake-scene.js';
@@ -116,6 +116,8 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
   let engine;
   let client;
   let groups;
+  // The site's group list (groups-feature myGroupList, #1129): a member's carries the group's own name; null until it comes.
+  let list = null;
   const data = {};
   const toasts = [];
   const trips = [];
@@ -125,7 +127,13 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
   const emit = (msg) => { for (const fn of listeners.get(`msg:${msg.t}`) || []) fn(msg); };
   // The server's row for hall 697 (projects.go rowJSON, group_halls.go hallJSON), finished and owned by a private group.
   const ownedRow = { phase: 1, got: {}, mine: {}, held: {}, votes: {}, top: [], count: 2, started: 1, ready: 0, done: Date.now() - 1000, option: '', hall: { claim: 200, minutes: 180, claimed: true, claiming: false, owned: true, until: 0, by: { id: 7, name: 'Bo' }, group: { id: 5, name: 'A Private Group' } } };
-  const target = () => targets.find((t) => t.classId === LOT_CLASS && t.label === "A Private Group's Group Hall");
+  // The lot standing now (#1129: it respawns under a member's own name for the group).
+  const target = () => targets.filter((t) => t.classId === LOT_CLASS && !t.sprite?.destroyed).at(-1);
+  const outsider = () => {
+    groups = [9];
+    list = [{ id: 9, name: 'Other Club' }];
+    streetJobsFeature.onTick(16, Date.now(), engine);
+  };
   const built = [];
   let builtAnswer = null;
 
@@ -169,6 +177,7 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
         if (hook === 'realtimeClient') return client;
         if (hook === 'groupHallOwner') return streetJobsFeature.groupHallOwner(...args);
         if (hook === 'myGroupIds') return groups;
+        if (hook === 'myGroupList') return list;
         if (hook === 'hallBuilt') return (built.push(args[0]), builtAnswer);
         return null;
       },
@@ -207,22 +216,25 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
     }
   });
 
-  it("names the group over the lot and no longer says the hall's street isn't open", () => {
+  it("to someone outside the group, names it \"A Private Group\" over the lot and no longer says the hall's street isn't open", () => {
+    outsider();
     assert.equal(streetJobsFeature._state().lot?.jobId, '697');
     const lot = target();
-    assert.ok(lot, 'the lot, named for its group');
+    assert.equal(lot?.label, "A Private Group's Group Hall", 'the lot, named as the server names a private group');
     assert.notEqual(lot.subtitle, OWNED_TEXT.closed);
     assert.equal(lot.subtitle, HALL_TEXT.openStreet);
   });
 
-  it('a member uses the lot: its one verb is enter, and it walks them in beside the hall\'s signpost', () => {
+  it('a member uses the lot (reading their group\'s own name, #1129): its one verb is enter, and it walks them in beside the hall\'s signpost', () => {
     groups = [9, 5];
+    list = [{ id: 9, name: 'Other Club' }, { id: 5, name: 'Quiet Owls' }];
+    streetJobsFeature.onTick(16, Date.now(), engine);
     trips.length = 0;
     toasts.length = 0;
     const verbs = streetJobsFeature.verbsFor(target(), engine);
-    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['enter', 'enter', "Go into A Private Group's Group Hall", true]]);
+    assert.deepEqual(verbs.map((v) => [v.id, v.label, v.tooltip, v.enabled]), [['enter', 'enter', "Go into Quiet Owls's Group Hall", true]]);
     assert.equal(streetJobsFeature.runVerb(target(), 'enter', engine), true);
-    assert.deepEqual(trips, [[HALL, { label: "A Private Group's Group Hall", arrive: { ...DOON_WAY_HALL.inside }, via: 'door' }]]);
+    assert.deepEqual(trips, [[HALL, { label: "Quiet Owls's Group Hall", arrive: { ...DOON_WAY_HALL.inside }, via: 'door' }]]);
     assert.ok(!toasts.includes(`${OWNED_TEXT.name('A Private Group')}. ${OWNED_TEXT.closed}`), toasts.join(' | '));
     assert.equal(F.travelGate(HALL, engine, {}), null, 'the Map and teleports let a member in too');
   });
@@ -241,13 +253,13 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
   });
 
   it("someone outside the group sees the door shut and why, before trying it (hallux #9)", () => {
-    groups = [9];
+    outsider();
     const verbs = streetJobsFeature.verbsFor(target(), engine);
     assert.deepEqual(verbs.map((v) => [v.id, v.enabled, v.tooltip]), [['enter', false, 'Members only (open house lets everyone in)']]);
   });
 
   it("anyone else hears Glitch's words and stays out", () => {
-    groups = [9];
+    outsider();
     trips.length = 0;
     toasts.length = 0;
     streetJobsFeature.runVerb(target(), 'enter', engine);
@@ -256,7 +268,8 @@ describe('the lot on Doon Way, once a group owns the hall (multiplayer)', () => 
     assert.deepEqual(F.travelGate(HALL, engine, {}), { ok: false, msg: 'The location is the property of A Private Group, and you are not a member.' });
   });
 
-  it('the hall is named after its group, and a reload in it starts on Doon Way at the lot', () => {
+  it('to someone outside the group the hall street is "A Private Group\'s Group Hall", and a reload in it starts on Doon Way at the lot', () => {
+    outsider();
     const s = { tsid: HALL, label: 'A Group Hall' };
     F.prepareStreet(s, engine);
     assert.equal(s.label, "A Private Group's Group Hall");

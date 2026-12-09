@@ -13,10 +13,10 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { HALL_PLACE_ROOM, HALL_TEMPLATES, HALL_TEMPLATE_HALLS, composeTemplateStreet, mirrorStreet, walkY } from '../public/js/group-hall-template.js?v=5ae2af78';
-import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=450b942f';
-import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=b713f6d6';
+import { HALL_STREET_JOBS, hallEntry, hallStreetEcology, hallUpgradePins } from '../public/js/group-hall-street.js?v=310a2173';
+import { HALL_BUILDINGS, hallUpgradeCounts } from '../public/js/group-hall-upgrades.js?v=ddf1f4c8';
 import { hallHeldStreet, setHallFeatures } from '../public/js/group-hall-lot.js?v=f40bc957';
-import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=ef688fae';
+import { hallWalkStep } from '../public/js/features/group-hall-street-feature.js?v=de8a0c15';
 import { arrivalInTarget } from '../public/js/location-navigation.js?v=e9221d85';
 import { populationForStreet } from '../public/js/street-ecology.js?v=a7802e39';
 

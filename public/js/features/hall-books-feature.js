@@ -28,17 +28,17 @@ import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, removeItem } from '../inventory.js?v=a765eb41';
 import { copyForVerb, copyTags, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { NOTE_CLASS, noteContent } from '../street-furniture.js?v=21d4fac6';
-import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=ac3c60d9';
+import { carriedNoteList, takeCarriedNote } from './street-furniture-feature.js?v=26208f34';
 import { BOOK_ART, BOOK_CLASS, BOOK_ITEM, BOOK_LIMITS, BOOK_TEXT, bindBook, bookFromSite, bookReportable, cleanBookWords, noteHasWords, readerLeaves, shelvePayload } from '../books.js?v=a21a6266';
-import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=57c956e9';
-import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=02277759';
+import { BOOKCASE_ART, BOOKCASE_CLASS, CHARTER_ART, CHARTER_CLASS, charterPlateStyle, HALL_BOOK_PLACES, HALL_BOOKS_TEXT, SHELF_BOOK_W, charterRows, cleanMemberTitle, hallBooksJob, libraryRows, shelfSpots } from '../group-hall-books.js?v=6ab924c4';
+import { closeBookView, openBindView, openBookPicker, openBookReader, openBookReport, openBookcaseView, openCharterView } from '../book-view.js?v=5391cbdc';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { textureFromUrl } from '../textures.js?v=6850f108';
 import { floorYAt } from '../group-hall-lot.js?v=f40bc957';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
-import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=99c1165e';
+import { HALL_DEMO_GROUP, hallDemo, hallDemoLevel } from '../hall-demo.js?v=bda754af';
 
 export const HALL_BOOKS_FEATURE_ID = 'hall-books';
 

@@ -36,10 +36,17 @@ export const HALL_FURNITURE_DECOR = Object.freeze(Object.fromEntries([
   piece('table', 'Hall Table', 'A long plank table for the whole group to sit round.', 278, 90, { surface: 84 }),
   piece('bench', 'Hall Bench', 'A plain plank bench. Room for three, or two and a hat.', 260, 65, { surface: 56 }),
   piece('lectern', 'Hall Lectern', 'A lectern with its gavel, for meetings that need calling to order.', 80, 100),
-  piece('banner', 'Hall Banner', "A plain white banner on its stand, waiting for the group's colours.", 90, 191),
+  piece('banner', 'Hall Banner', "A white banner on its stand. Once the group has a crest, it wears it.", 90, 191),
   piece('plinth', 'Hall Plinth', 'A wooden plinth under a glass dome, with nothing in it yet.', 67, 150),
   piece('coat_stand', 'Hall Coat Stand', 'A coat stand by the door, for hats, coats and scarves.', 57, 170),
 ].map((row) => [row.classTsid, row])));
+
+/**
+ * #1129: where the group's crest sits on the Hall Banner's cloth (features/hall-extras-feature.js
+ * bannerCrests), in the piece's 1x px: its middle `cx` right of the pole and `cy` above the foot, `h`
+ * tall (the crest is 100:120). Measured from the art: the flat cloth spans x 13-76 and y 28-120 of 90 x 191.
+ */
+export const BANNER_CREST = Object.freeze({ classTsid: 'hall_furniture_banner', cx: 0, cy: 121, h: 60 });
 
 /** The hall's furniture classes, in the order they are listed. */
 export const HALL_FURNITURE_CLASSES = Object.freeze(Object.keys(HALL_FURNITURE_DECOR));
