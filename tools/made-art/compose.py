@@ -7,7 +7,7 @@ and what it was made from), which tools/made-art/build-data.mjs checks against t
 
   python3.11 -I tools/made-art/compose.py --shots <dir> [--only <group>,...]
 
---only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss) and keeps every other record of
+--only recomposes those groups (subway, ezc, lp, rg, lp-room, rg-room, ww, ww-room, wh, om, vv, cc, cr, gss, painting) and keeps every other record of
 showcase.json as it is, so a new piece does not need the older pieces' screenshots.
 
 <dir> holds the PNG screenshots of the game served from this checkout at deviceScaleFactor 2
@@ -417,6 +417,17 @@ def main():
             put(name, webp(s, name, q=84), what,
                 f"screenshot of the game (1280 x 800, deviceScaleFactor 2, {how}), every page element but the canvas hidden, {module}; cropped to x {box[0] // 2}-{box[2] // 2}, y {box[1] // 2}-{box[3] // 2} (CSS px), Lanczos to 720 x 423",
                 [{'shot': f'{room}-{which}.png', 'sha256': sha(shot)}])
+    if want('painting'):
+        # The Painting before art job 21 (Austin 2026-12-09): its 3x still as v0.100.0 shipped it, Tiny Speck's own
+        # 51 x 70 portrait resampled once (tools/swf-bitmaps), from git; the made picture is today's file as it is.
+        rev, path = '8697a88294b', 'public/assets/sprites/furniture/furniture_painting@3x.webp'
+        blob = subprocess.run(['git', '-C', ROOT, 'show', f'{rev}:{path}'], check=True, capture_output=True).stdout
+        tmp = os.path.join(TMP, 'painting-before.webp')
+        open(tmp, 'wb').write(blob)
+        s = Image.open(tmp).convert('RGBA')
+        put('painting-before', webp(s, 'painting-before', lossless=True), "The Painting before its portrait was redrawn: Tiny Speck's own 51 x 70 pixels",
+            f'{path} of {rev} (v0.100.0 and main before art job 21) as it is: the 3x still, Tiny Speck\'s frame, mat and shine with the portrait\'s 51 x 70 pixels resampled once to its drawn size, lossless',
+            [{'file': f'{path}@{rev}', 'sha256': hashlib.sha256(blob).hexdigest()}])
 
     doc = {'format': 'groddle-made-showcase/1',
            'about': 'Pictures of the Made for Groddle section composed by tools/made-art/compose.py from shipped files and game screenshots; tools/made-art/build-data.mjs checks each against its sha256.',

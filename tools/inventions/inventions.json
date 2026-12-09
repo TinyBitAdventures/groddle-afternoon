@@ -1321,7 +1321,11 @@
     "house_roof_tipi_right",
     "house_roof_bone_left",
     "house_roof_bone_mid",
-    "house_roof_bone_right"
+    "house_roof_bone_right",
+    "furniture_painting"
+   ],
+   "rulingHints": [
+    "Austin 2026-12-09: art job 21 accepted, the plain Painting's 51 x 70 portrait redrawn (tools/swf-bitmaps REPLACE); the frame, mat and shine stay Tiny Speck's"
    ]
   },
   {

@@ -35454,18 +35454,18 @@
    -229,
    -340
   ],
-  "score": 0.9908,
-  "minFrame": 0.9908,
+  "score": 0.9996,
+  "minFrame": 0.9996,
   "faintFrames": 0,
   "faintMin": 1,
   "drift": [],
   "status": "ok",
   "hires": "assets/sprites/furniture/furniture_painting@3x.webp",
-  "bytes": 26788,
+  "bytes": 29520,
   "bitmaps": 1,
   "firstDraw": true,
   "frameScores": [
-   0.9908
+   0.9996
   ]
  },
  "assets/sprites/furniture/furniture_roomdeco.webp": {

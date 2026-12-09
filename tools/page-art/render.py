@@ -189,7 +189,8 @@ def run(work, write, only):
         swfinfo.rewrite(swf, rw, pad=1.0, swaps=p.get('swap'))
         sw, sh = info['stage']
         zoom = p.get('zoom') or quantize(math.ceil(1.1 * k * max(ow / max(sw, 1), oh / max(sh, 1))))
-        jobs.append((i, {'swf': rw, 'frame': frame, 'zoom': zoom, 'sprite': p.get('sprite')}))
+        # src: the glitch-items SWF the work copy came from, so tools/swf-bitmaps finds its FLA and REPLACE.
+        jobs.append((i, {'swf': rw, 'src': swf, 'frame': frame, 'zoom': zoom, 'sprite': p.get('sprite')}))
         meta[i] = dict(src=src, k=k, box=(ow, oh, ox, oy, w, h), flop=bool(p.get('flop')), max_diff=p.get('max_diff', MAX_DIFF))
         report[src] = {'swf': tilde(swf), 'frame': frame, 'k': k}
     renders = export_all(jobs, work, 'a')

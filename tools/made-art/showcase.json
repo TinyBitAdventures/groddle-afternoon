@@ -224,6 +224,19 @@
     }
    ]
   },
+  "public/assets/made-art/painting-before.webp": {
+   "what": "The Painting before its portrait was redrawn: Tiny Speck's own 51 x 70 pixels",
+   "w": 231,
+   "h": 339,
+   "sha256": "d32d9110de00a560d7f7874a1b9e53d9f375fc2029d6927ffc67f609bc206f6f",
+   "made": "public/assets/sprites/furniture/furniture_painting@3x.webp of 8697a88294b (v0.100.0 and main before art job 21) as it is: the 3x still, Tiny Speck's frame, mat and shine with the portrait's 51 x 70 pixels resampled once to its drawn size, lossless",
+   "from": [
+    {
+     "file": "public/assets/sprites/furniture/furniture_painting@3x.webp@8697a88294b",
+     "sha256": "12e7c15f474b5b27d9fa12a8bc730a660d86b8ce4067c5fece8b44287bf75b80"
+    }
+   ]
+  },
   "public/assets/made-art/rg-props.webp": {
    "what": "Radiant Glare's made wall spotlight, caged bulbs and pipe knob",
    "w": 870,

@@ -3590,6 +3590,33 @@
         "pack": "research/art-briefs/house-roof-top-2026-12-08 (outside git): README.md, prompt.txt, attach/, drop/model.txt",
         "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated)"
       }
+    },
+    "furniture_painting": {
+      "file": "public/assets/sprites/furniture/furniture_painting@3x.webp",
+      "sha256": "0d447403a2546af308c299ea12e940abc78e87ce13bc79328bd4681338e6fe77",
+      "file1": "public/assets/sprites/furniture/furniture_painting.webp",
+      "sha256_1": "1e1182c9cb2345285cf4ae77c3027581a8c9a028b16800bab0130ce374e12de5",
+      "licence": "ai-generated",
+      "generated": true,
+      "author": "Austin Ginder (directed), Grok Bot in T3 Chat",
+      "tool": "GPT Image 2.6 Sunburst via T3 Canvas (transparency off, Ultra 4K 3:4)",
+      "made": "2026-12-08",
+      "uses": [
+        "the plain Painting (furniture_painting): its portrait only, inside Tiny Speck's own frame, mat and glass shine, wherever the SWF is drawn: the placed piece (assets/sprites/furniture/furniture_painting.webp, @3x), its pack icon (assets/sprites/icons/furniture_painting.webp, @3x) and its page art (assets/page-art/sprites/icons/furniture_painting@9x.webp)"
+      ],
+      "prompt": "Redraw attachment 1 at high resolution: a small 51 x 70 pixel painting from the 2011 game Glitch, a playful parody of\nthe Mona Lisa whose sitter is a Glitch character. Attachment 2 is the same picture enlarged so you can see the pixels;\nattachment 3 shows it in the game's picture frame.\n\nKeep everything that is in attachment 1, in the same places and proportions:\n- the sitter turned three-quarters toward the viewer's left, head slightly tilted, calm closed-mouth smile, two dark\n  round eyes with pale whites;\n- green skin with a pale yellow-green light on the forehead and cheek, one pointed ear on the right side of the head;\n- dark brown hair falling to the shoulders, a dark olive-brown robe, pale green hands folded low at the front;\n- behind, a winding landscape of ochre, orange and brown hills and roads, darker on the left, under a pale golden sky.\n\nStyle: Glitch's own flat painted vector look (clean shapes, soft shading, warm muted colours), not a photo and not\n3D. No frame, no mat, no glass reflection, no text or signature. The picture fills the whole rectangle, edge to edge.\n\nSize: 612 x 840 pixels (the same 51 : 70 shape as attachment 1). Give 2 or 3 variations if you can.\n",
+      "inputs": [
+        "sprite:furniture/furniture_base/furniture_painting/furniture_painting.swf bitmap 1, the 51 x 70 portrait (Tiny Speck, glitch-items, CC0) (attach 1-portrait-51x70-tiny-speck.png)",
+        "sprite:the same portrait enlarged 8x nearest-neighbour (attach 2-portrait-8x-nearest.png)",
+        "sprite:the Painting at 3x in its frame, rendered from furniture_painting.swf (attach 3-painting-in-frame-3x.png)"
+      ],
+      "source": {
+        "sheet_sha256": "f2fe511bedd3152b324a3f49a42c8d900753c3944f4acb29228d57c634b20ba8",
+        "model": "A-portrait.png: T3 Canvas, GPT Image 2.6 Sunburst, transparency off, Ultra 4K 3:4 portrait, attachments 1-3 in order, re-ask prompt asking for one picture; came back 2480x3312 RGB, md5 07b240c9aed0d6a8efd16ee8ec60b637; one portrait filling the canvas, no frame; shrunk to 51x70 it reads like attachment 1; cost not shown on the tile. 2026-12-08.",
+        "cut": "A-portrait.png (2480 x 3312) cropped to the portrait's 51 : 70 (x 33-2446, the full height) and Lanczos to 612 x 840 (12x), lossless WebP: tools/swf-bitmaps/replace/furniture_painting-1.webp, sha256 in tools/swf-bitmaps/bitmaps.py REPLACE. Every render of furniture_painting.swf draws it in bitmap 1's place, resampled once to its drawn size; the frame, mat and shine stay Tiny Speck's vectors. Rendered by tools/vector-sprites (stills.json, the 1x still from the render), tools/icon-hires (plan.json seed, --reseed) and tools/page-art",
+        "pack": "research/art-briefs/painting-portrait-2026-12-08 (outside git): readme.md, grok-message.txt, prompts/A-portrait.txt, attach/, drop/model.txt; Grok Bot's re-ask asked for one picture in place of a three-panel sheet",
+        "licence": "the shipped art is dedicated CC0 1.0, made for Groddle (tools/builder/licence-policy.json ai-generated); the frame, mat and shine are Tiny Speck's CC0 vectors"
+      }
     }
   }
 }
