@@ -1134,9 +1134,14 @@ function closeTravel(engine, s) {
   publish(engine, s);
 }
 
-/** Whether a teleport may start here (a quest room or the street's own gate says no); toasts why not. */
-function travelGateOk(engine, target) {
-  const gate = engine.transientInstance?.() ? { ok: false, msg: 'You cannot teleport right now.' } : engine.travelGate?.(target.tsid) || { ok: true };
+/**
+ * Whether a teleport may start here (a quest room or the street's own gate says no); toasts why not.
+ * Lane cmds: asked as a snap, so a street still being built is refused (street-jobs-feature
+ * travelGate), as every teleport there is: a Snap taken there before its project closed the road
+ * led anyone onto it, and it then stayed open for them (#294).
+ */
+export function snapTravelGateOk(engine, target) {
+  const gate = engine.transientInstance?.() ? { ok: false, msg: 'You cannot teleport right now.' } : engine.travelGate?.(target.tsid, { via: 'snap' }) || { ok: true };
   if (gate.ok === false) {
     engine.toast?.(gate.msg || 'You cannot teleport right now.', 2600);
     return false;
@@ -1150,7 +1155,7 @@ function travelGateOk(engine, target) {
  * travel screen and the viewer (G1240) both go this way.
  */
 function travelTo(engine, s, target, gated = false) {
-  if (!target?.tsid || (!gated && !travelGateOk(engine, target))) return false;
+  if (!target?.tsid || (!gated && !snapTravelGateOk(engine, target))) return false;
   engine.applyBuff?.(RECHARGE_BUFF);
   engine.featsIncrement?.('tottlys_toys', 1);
   engine.playHit?.('hit1', TRAVEL.hitMs);
@@ -1250,7 +1255,7 @@ function openTravel(engine, s) {
   };
   const doGo = () => {
     if (s.travel !== t || !t.target || go.disabled) return;
-    if (!travelGateOk(engine, t.target)) return;
+    if (!snapTravelGateOk(engine, t.target)) return;
     go.disabled = true;
     t.stage = 'going';
     closeTravel(engine, s);

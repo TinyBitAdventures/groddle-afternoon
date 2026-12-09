@@ -4341,13 +4341,17 @@ export const streetJobsFeature = {
    * #549 (Austin 2026-11-19): following someone onto a street still being built is refused too,
    * with the signpost's line; it used to pass and then noteArrival kept the street open for the
    * follower (#294). A street you have already stood on stays open (roadClosure reads opts()).
+   * Lane cmds (Austin 2026-12-09): the Camera's Go there! ('snap', snaps-feature) and a summons
+   * ('summoned', summon-mp-feature and teleportation-feature arriveSummoned) are teleports there too,
+   * refused with the teleport line; only the road is asked for them (hell-feature's Pooped and Naraka
+   * rules stay with 'teleport', as Glitch's doSnapTravel checked none).
    */
   travelGate(tsid, engine, meta = {}) {
     const via = meta?.via;
-    if (!catalog || !['signpost', 'door', 'teleport', 'follow'].includes(via)) return null;
+    if (!catalog || !['signpost', 'door', 'teleport', 'follow', 'snap', 'summoned'].includes(via)) return null;
     const closed = roadClosure(state, catalog, tsid, via === 'signpost' ? signpostTsids(engine.street) : [tsid], opts());
     if (!closed) return null;
-    const says = via === 'follow' ? 'signpost' : via;
+    const says = via === 'follow' ? 'signpost' : via === 'snap' || via === 'summoned' ? 'teleport' : via;
     return { ok: false, msg: closedRoadText(state, catalog, closed, { here: engine.streetTsid, via: says, label: streetLabel, giver: (t) => giverNoun(t, closed.jobId), opts: opts() }) };
   },
 
