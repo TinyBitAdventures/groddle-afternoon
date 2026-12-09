@@ -233,6 +233,18 @@ export function hasRoad(graph, a, b) {
   return Boolean(ka && (roadsOf(graph)[ka] || []).includes(kb));
 }
 
+/**
+ * Whether a road joins `a` and `b` either way: a signpost or a door that is not locked (the server's
+ * roads table leaves locked doors out: tools/build-realtime-projects.mjs openRoadsData). A lookup over
+ * every road, built or not. A finished street project's board can stand a street away from it (job
+ * 745: Medam Mads's board is on Chingam Chai, Koumbahm Bahm between them), so "the road is open"
+ * says so only when this is true.
+ */
+export function roadJoins(graph, a, b) {
+  const one = (x, y) => hasRoad(graph, x, y) && !doorKeyOf(graph, x, y);
+  return one(a, b) || one(b, a);
+}
+
 /** #1088: how many signposts and doors lead out of a street, built or not (a lookup, not a walk). */
 export function roadsOut(graph, tsid) {
   const at = graphKey(graph, tsid);

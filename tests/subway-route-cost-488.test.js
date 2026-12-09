@@ -11,11 +11,11 @@ import { describe, it, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { SUBWAY_BOARD_STREETS, findRoute, loadStreetGraph, roadsFor, streetGraph, worldRoads } from '../public/js/street-graph.js?v=01046a61';
-import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=f5efd3c4';
-import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=64a90119';
+import { SUBWAY_BOARD_STREETS, findRoute, loadStreetGraph, roadsFor, streetGraph, worldRoads } from '../public/js/street-graph.js?v=29cc87ae';
+import { createRouteState, isRide, planRoute, routeRides, subwayRides } from '../public/js/map-routes.js?v=37b06f17';
+import { SUBWAY_STREETS } from '../public/js/street-jobs.js?v=45b98e5f';
 import { applyStreetIndex } from '../public/js/street-loader.js?v=9319d081';
-import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=88ef5a27';
+import { streetJobsFeature } from '../public/js/features/street-jobs-feature.js?v=aa9f928c';
 import { gateRefusal } from '../public/js/subway.js?v=6fb5c2aa';
 
 const PUB = join(import.meta.dirname, '..', 'public');

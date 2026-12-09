@@ -122,13 +122,14 @@ import {
   percentCompleteText,
   stepCountsText,
   jobRewardsText,
-} from '../street-jobs.js?v=64a90119';
+  streetOpenWords,
+} from '../street-jobs.js?v=45b98e5f';
 import { gateTerms } from '../subway.js?v=6fb5c2aa';
 import { forceMetabolic, gainMetabolic, loseEnergy } from '../metabolics.js?v=48f784bf';
 import { holdNote, placeIndex, questHold, questStoryKey } from '../quest-reach.js?v=051b51db';
-import { fewestClosures, loadStreetGraph, reachableStreets, streetGraph, worldRoads } from '../street-graph.js?v=01046a61';
+import { fewestClosures, loadStreetGraph, reachableStreets, roadJoins, streetGraph, worldRoads } from '../street-graph.js?v=29cc87ae';
 import { doorKeysHeld } from '../doors.js?v=b91097e9';
-import { openWorld } from '../open-roads.js?v=d2548a37';
+import { openWorld } from '../open-roads.js?v=afadbe3d';
 import { NEW_UR_PARTY, bitAt, burstBits } from '../new-ur-party.js?v=05952cd9';
 import { getQuestCatalog as questCatalog } from '../content-catalogs.js?v=ae71135a';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
@@ -160,12 +161,12 @@ import {
   sharedSlice,
   topLine,
   leaderboard,
-} from '../street-jobs-mp.js?v=336504d2';
+} from '../street-jobs-mp.js?v=5ad1defd';
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=8e24d049';
 import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
-import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
+import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=45763e4c';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1b3b62e8';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=31d898e8';
 import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
@@ -175,19 +176,19 @@ import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=763d2243';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { SIGN_ARMS } from '../map-routes.js?v=f5efd3c4';
+import { SIGN_ARMS } from '../map-routes.js?v=37b06f17';
 import { TELEPORTERS } from '../hidden-floors.js?v=c5e6abda';
 import { WINTRY_PORTAL_TELEPORTERS } from '../wintry-portal.js?v=1437deda';
-import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=7b660e21';
-import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=5a733811';
+import { PROJECTS_TEXT, aheadEntries, aheadRegions, contributedJobs, mineTotal, projectEntry, projectList } from '../projects-tracker.js?v=4594a5ec';
+import { PROJECTS_PANEL_ID, buildProjectsPanel, renderAhead, renderProjects } from '../ui/projects-sheet.js?v=08c63bf8';
 import { SIDE_SHEET_IDS } from '../ui/panel-shell.js?v=f97ccdcb';
 import { giveTrophy, isTrophyDecor, trophyGotText, trophyOwned } from '../home-trophies.js?v=956b9429';
-import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=91f7d262';
-import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=c0e25467';
+import { FEATURED_TEXT, featuredChanged, featuredFromServer, featuredInReach, featuredNeedsLine, featuredToast, featuredWaitMins, readFeaturedMemo, writeFeaturedMemo } from '../featured-project.js?v=6c092b5a';
+import { featuredStore, renderFeaturedLine, renderFeaturedRow } from '../ui/featured-project.js?v=fd5d4672';
 import { GEM_HINTS, isGem } from '../gem-hints.js?v=8de32660';
 import { markOff, markWhyRow, WHY_HOST, WHY_NOTE } from '../ui/why-off.js?v=98613a13';
 import { JOB_ASK_TEXT, askOffReason, itemAskSubject, itemAskWords, itemGetHref, itemMakeNote, phasePageSubject, showAskRule, skillRankLabel, workSkillMissing, workSkillNote } from '../street-job-asks.js?v=00b5449f';
-import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=1bf33845';
+import { applySoloScale, hopsFromStart, soloAmountsLine } from '../street-jobs-solo.js?v=f6a36f65';
 import { standOnFeet, anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { sitePageWhere } from '../site-pages.js?v=9b3049cf';
 import { streetUpgradePayload, upgradeChangedHere } from '../street-upgrade-screen.js?v=d7cf39a2';
@@ -536,6 +537,17 @@ const exemptFrom = () => (streetIndex?.default ? [streetIndex.default] : []);
 const openRoads = () => openRoadsWanted(engineRef?.param?.('openroads') ?? null, { multiplayer: mpMode, path: globalThis.location?.pathname || '' });
 // #294: online, a street you have stood on is open for you but its project is still the world's (jobStatus sharedWorld).
 const opts = () => ({ exemptFrom: exemptFrom(), force: demo ? [demo.jobId] : [], open: openRoads(), sharedWorld: mpMode });
+/**
+ * What a finished street project `job` says from its board's street `from` (chat 2026-12-09, job 745):
+ * the road named open only when one really joins them (street-graph.js roadJoins over the game's
+ * roads, the server's list), else how to get there (js/street-jobs.js streetOpenWords).
+ */
+function openWords(job, from) {
+  const roads = worldRoads();
+  const road = roads ? roadJoins(roads, from, job.street) : null;
+  return streetOpenWords(job, { fromLabel: from ? streetLabel(from) : '', road });
+}
+
 const streetLabel = (tsid) => {
   const g = String(tsid || '').startsWith('L') ? `G${String(tsid).slice(1)}` : tsid;
   return streetIndex?.streets?.[g]?.label || g;
@@ -1641,11 +1653,12 @@ function finishJob(engine, jobId, out, solo) {
     const steps = pages.length ? pages : [{ text: `Hooray! The project ${job.title} has been completed!`, response: 'Continue' }];
     steps.push({ text: `Your contributions: ${contributions}`, response: 'Continue' });
     const from = job.connecting.includes(engine.streetTsid) ? engine.streetTsid : job.connecting[0];
+    const words = openWords(job, from);
     steps.push({
-      text: `You've been given a Teleportation Script to take you to ${job.label}, and the road from ${streetLabel(from)} is open. ${solo}`,
+      text: `${words.finish} ${solo}`,
       response: 'OK',
     });
-    engine.toast(`The road to ${job.label} is open!`, 3200);
+    engine.toast(words.toast, 3200);
     drawBarricades(engine);
     return { title: header || job.title, steps };
   }
@@ -2460,7 +2473,7 @@ function renderPanel(engine) {
   const statusLine = q('[data-sj-status]');
   const mins = (t) => Math.max(1, Math.ceil((t - Date.now()) / 60000));
   statusLine.textContent = {
-    done: `Finished. ${{ street: `The road to ${job.label} is open.`, restore: `${job.label} is restored.` }[job.kind] || `${job.label} is upgraded.`}`,
+    done: `Finished. ${{ street: job.kind === 'street' ? openWords(job, job.connecting.includes(engine.streetTsid) ? engine.streetTsid : job.connecting[0]).status : '', restore: `${job.label} is restored.` }[job.kind] || `${job.label} is upgraded.`}`,
     built: `${job.label} is already built.`,
     delayed: `${pcx.phase.delayText || 'The next phase is getting ready.'} It opens in ${pluralize(status.until ? mins(status.until) : 1, 'minute')}.`,
     cooldown: `This street just finished a project. The next one opens in ${pluralize(status.until ? mins(status.until) : 1, 'minute')}.`,
@@ -2918,7 +2931,7 @@ function createMp(engine, client) {
     const job = jobDef(catalog, jobId);
     if (work?.jobId === jobId) stopWork(engine, '');
     // locations/inc_jobs.js jobs_modify_connections: the road opens for everyone.
-    if (job?.kind === 'street' && job.connecting.includes(engine.streetTsid)) engine.toast(`The road to ${job.label} is open!`, 3200);
+    if (job?.kind === 'street' && job.connecting.includes(engine.streetTsid)) engine.toast(openWords(job, engine.streetTsid).toast, 3200);
     if (job?.kind === 'hall' && msg.hall?.group?.name) {
       const row = state.jobs[jobId];
       if (row) row.hall = { ...(row.hall || {}), claimed: true, owned: true, group: { id: n0(msg.hall.group.id), name: String(msg.hall.group.name).slice(0, 40) } };

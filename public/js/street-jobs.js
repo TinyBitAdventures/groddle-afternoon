@@ -59,11 +59,11 @@
  */
 
 export const SOLO_DIVISOR = 50;
-import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=d2548a37';
+import { SUBWAY_STREETS, builtForEveryone, keptOpen } from './open-roads.js?v=afadbe3d';
 import { loseEnergy } from './metabolics.js?v=48f784bf';
-import { soloSkill } from './street-jobs-solo.js?v=1bf33845';
+import { soloSkill } from './street-jobs-solo.js?v=f6a36f65';
 import { htmlToText } from './html-text.js?v=6bbf4d1f';
-import { fewestClosures, streetGraph } from './street-graph.js?v=01046a61';
+import { fewestClosures, streetGraph } from './street-graph.js?v=29cc87ae';
 /** items/include/jobs.js startJobWork unit_duration. */
 export const WORK_UNIT_MS = 1500;
 /** locations/inc_jobs.js jobs_get_available: 30 * 60 seconds. */
@@ -267,6 +267,31 @@ export function scalePerformance(n, scale = 1) {
 
 /** A drop table's chance at that scale, in percent as the card shows it ("a 10% chance at ..."). */
 export const dropChancePercent = (scale) => Math.max(1, Math.round(Math.min(1, Number(scale) || 0) * 100));
+
+/**
+ * What a finished street project says about the way there (chat 2026-12-09, job 745): "the road to X
+ * is open" only when a road joins the board's street `fromLabel` to X (`road` true, street-graph.js
+ * roadJoins). With no road (`road` false) it says the street is open and how to get there: the
+ * Teleportation Script the remake gives each contributor (teleportation-feature grantScript), Read
+ * from the pack. `road` null: the roads are not loaded, so nothing is said about them.
+ * { toast, status, finish }.
+ */
+export function streetOpenWords(job, { fromLabel = '', road = null } = {}) {
+  const to = String(job?.label || 'The new street');
+  const from = fromLabel ? String(fromLabel) : 'here';
+  const script = `You've been given a Teleportation Script to take you to ${to}`;
+  if (road === true) {
+    return { toast: `The road to ${to} is open!`, status: `The road to ${to} is open.`, finish: `${script}, and the road from ${from} is open.` };
+  }
+  if (road === false) {
+    return {
+      toast: `${to} is open! No road leads there from ${from} yet, but a Teleportation Script will take you.`,
+      status: `${to} is open. No road leads there from here yet, but a Teleportation Script will take you.`,
+      finish: `${script}. No road leads there from ${from} yet, so Read the script in your pack to go there.`,
+    };
+  }
+  return { toast: `${to} is open!`, status: `${to} is open.`, finish: `${script}.` };
+}
 
 export function jobDef(catalog, jobId) {
   return catalog?.jobs?.[jobId] || null;
