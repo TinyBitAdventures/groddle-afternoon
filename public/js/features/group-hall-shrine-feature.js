@@ -25,8 +25,8 @@
  * hallShrineVote (open:<votes>|''), hallShrineLast, hallShrineEmblem (the lot sign's emblem giant), hallShrineAutoplay (the step log's word).
  */
 
-import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=9e52945e';
-import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=56334fdd';
+import { HALL_SHRINE_DAIS_ART, HALL_SHRINE_GIANTS, HALL_SHRINE_PERKS, HALL_SHRINE_SPOTS, HALL_SHRINE_TEXT, daisPlacement, emblemIcon, giantName, hasPerk, shrineRows, shrineSub, shrineView } from '../group-hall-shrine.js?v=d63060d1';
+import { hallShrineDemo, hallShrineDemoFrom, hallShrineDemoView } from '../hall-shrine-demo.js?v=c02ca7e5';
 import { hallDemo, hallDemoGroups } from '../hall-demo.js?v=2cbf8d75';
 import { HALL_STREET_JOBS, hallStreetJob } from '../group-hall-street.js?v=450b942f';
 import { floorYAt, hallFeatures } from '../group-hall-lot.js?v=f40bc957';
@@ -270,7 +270,7 @@ function dressLotSign(engine) {
 }
 
 /**
- * The dais under the hall's shrine (job 14 A): once the game's shrine stands on the hall street, the
+ * The dais under the hall's shrine (job 19, the taller arch): once the game's shrine stands on the hall street, the
  * dais goes behind it, its bottom on the floor where the shrine stood, and the shrine is lifted onto its
  * top; the group's crest (stage 3, features/hall-extras-feature.js) hangs in the arch's medallion.
  */

@@ -17,7 +17,7 @@ import { join } from 'node:path';
 
 import { FOREST_HALL_BUILDINGS, HALL_BUILDINGS, HALL_ENTRY_DX, hallBuildingFor, hallDoorSigns, isForestHall, HALL_ART_BUILDINGS, MEADOW_HALL_BUILDINGS, hallArt, hallOwnBuildings, isMeadowHall } from '../public/js/group-hall-upgrades.js?v=b713f6d6';
 import { HALL_ICONS, HALL_ICON_DEFAULT, HALL_ICON_SIZE, HALL_MASCOT, LOT_STAGES, hallIconChoice, hallMascotChoice, hallMascotPose, lotBuilding, lotStage, lotStageUrls } from '../public/js/group-hall-lot.js?v=f40bc957';
-import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=9e52945e';
+import { HALL_SHRINE_DAIS_ART, daisPlacement } from '../public/js/group-hall-shrine.js?v=d63060d1';
 import { CREST_BOX, CREST_SHAPES, CREST_SHAPE_ART, CREST_SYMBOLS, crestSymbolUrl } from '../public/js/hall-extras.js?v=79d9ab13';
 import { HALL_STREET_JOBS } from '../public/js/group-hall-street.js?v=450b942f';
 
@@ -217,16 +217,26 @@ describe('hallart: the build stages (job 13 D) and the icon (job 22)', () => {
 });
 
 describe('hallart: identity (job 14)', () => {
-  it('the dais holds a 151 x 188 shrine under its arch, the shrine on its top', () => {
+  it('the dais (job 19, the taller arch) holds a 151 x 188 shrine under its arch, the shrine on its top', () => {
     const p = piece('hall_shrine_dais');
+    // Job 19's brief: about 340 x 460, the shrine's feet about 80 over the bottom, the arch well over its rim,
+    // the posts close to it. The drop is 0.69 wide to tall, so it keeps 460 and is 318 wide, unstretched.
+    assert.deepEqual(p.size, [318, 460]);
+    assert.ok(Math.abs(p.size[0] / p.size[1] - 2177 / 3150) < 0.005, 'the drop\'s own shape');
+    assert.ok(Math.abs(p.size[1] - p.anchors.stand[1] - 80) <= 10, 'the feet about 80 px over the bottom');
+    const [ox, oy, ow, oh] = p.anchors.opening;
+    assert.ok(oh - 188 >= 90, `the arch clears the shrine by ${oh - 188} px`);
+    assert.ok(ow >= 117 + 2 * 12 && ow <= 151 + 2 * 20, `the posts close to the urn (${ow} px between them)`);
+    assert.ok(Math.abs(ox + ow / 2 - p.anchors.stand[0]) <= 1, 'the shrine in the middle of the arch');
+    assert.ok(Math.abs(p.anchors.medallion[2] - 64) <= 10, 'the medallion about 64 across');
+    assert.match(prov.hall_shrine_dais.source.pack, /^research\/art-briefs\/hall-shrine-arch-2026-12-08 /);
     assert.deepEqual([HALL_SHRINE_DAIS_ART.w, HALL_SHRINE_DAIS_ART.h], p.size);
     assert.deepEqual([HALL_SHRINE_DAIS_ART.stand.x, HALL_SHRINE_DAIS_ART.stand.y], p.anchors.stand);
     assert.deepEqual([...HALL_SHRINE_DAIS_ART.medallion], p.anchors.medallion);
     const at = daisPlacement(1000, 500, 0.78);
     assert.equal(at.y + at.h, 500, 'its bottom on the floor');
-    assert.ok(Math.abs(at.shrineY - (500 - (358 - 277) * 0.78)) < 1e-9);
-    assert.ok(Math.abs(at.x + 207 * 0.78 - 1000) < 1e-9, 'centred on the shrine');
-    const [, oy, , oh] = p.anchors.opening;
+    assert.ok(Math.abs(at.shrineY - (500 - (460 - 386) * 0.78)) < 1e-9);
+    assert.ok(Math.abs(at.x + 159 * 0.78 - 1000) < 1e-9, 'centred on the shrine');
     assert.ok(188 <= HALL_SHRINE_DAIS_ART.stand.y - oy + 1, 'the shrine fits under the arch');
     assert.ok(oh > 0);
   });

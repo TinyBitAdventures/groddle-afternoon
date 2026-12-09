@@ -10664,9 +10664,10 @@
    "rows": [],
    "rulingHints": [
     "lane hallshrine (2026-12-08): stage 2A of the group halls, ideas from Friendly and Aaor; Austin: the founder and officers decide, the Giant by a members' vote",
-    "Austin 2026-12-08: halls in development, not released: behind HALL_FEATURES, reachable through ?halldemo=&hallshrine="
+    "Austin 2026-12-08: halls in development, not released: behind HALL_FEATURES, reachable through ?halldemo=&hallshrine=",
+    "Austin 2026-12-09: job 19's taller arch accepted; it replaces job 14 A's dais"
    ],
-   "noCompare": "made of Tiny Speck art as it is: the game's shrine, the emblem_<giant> icons and invoking_shrine icon; nothing drawn (the dais is Grok Bot job 14's, not yet made)"
+   "noCompare": "made of Tiny Speck art as it is: the game's shrine, the emblem_<giant> icons and invoking_shrine icon; the dais under it is Grok Bot's (job 19, job 14 A redrawn with a taller, narrower arch; made-sprites hall_shrine_dais)"
   },
   {
    "id": "offered-tab-lists-waiting-offers",

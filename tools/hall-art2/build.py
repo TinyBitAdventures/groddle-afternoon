@@ -4,7 +4,9 @@ The group halls' buildings and identity art (ours), cut from Grok Bot's 2026-12-
 (research/art-briefs/hall-buildings-2026-12-08/drop/: A the Forest shack, B the Forest clubhouse, C the
 Forest mansion, D the three build stages; its E, the thought icon, is not used: job 22 redrew it, see icons()) and job 14
 (research/art-briefs/hall-identity-2026-12-08/drop/: A the shrine dais, B the vault closed and open, C the
-ID card frame, D three crest shields, E twelve crest symbols, F the mascot in three poses), job 15
+ID card frame, D three crest shields, E twelve crest symbols, F the mascot in three poses), job 19
+(research/art-briefs/hall-shrine-arch-2026-12-08/drop/: A the dais again, with a taller, narrower arch, in place of
+job 14's A), job 15
 (research/art-briefs/hall-forest-frame-stage-2026-12-08/drop/: A the Forest build's stage 3 as a timber
 frame, in place of job 13's D3) and job 17 (research/art-briefs/hall-meadow-buildings-2026-12-08/drop/: A the
 Meadow shack, B the Meadow clubhouse, C the Meadow mansion, D the Meadow's three build stages). Each drop's
@@ -28,9 +30,9 @@ buildings are cut as job 13's (fitted in the placeholder's box), their anchors m
 same features (the door's arch or frame, the porch step, the floor line), so a Meadow building stands, opens
 and carries its signs where the Forest one does.
 
-Two pieces do not fit their brief's box as drawn (built.json notes): the dais is sized so a Tiny Speck
-shrine (151 x 188) stands under its arch, which makes it larger than the brief's 260 x 300; the vault's
-open door swings out past the closed safe's side, so both states share the wider canvas.
+Two pieces do not fit their brief's box as drawn (built.json notes): the dais (job 19's, the taller arch
+redrawn from job 14 A) is the brief's 460 tall but 318 wide, not 340, as the drop is narrower than asked; the
+vault's open door swings out past the closed safe's side, so both states share the wider canvas.
 
   python3.11 -I tools/hall-art2/build.py            write the files and built.json
   python3.11 -I tools/hall-art2/build.py --check    exit 1 when a file or an input changed
@@ -56,13 +58,14 @@ J14 = os.path.join(BRIEFS, 'hall-identity-2026-12-08', 'drop')
 J15 = os.path.join(BRIEFS, 'hall-forest-frame-stage-2026-12-08', 'drop')
 J17 = os.path.join(BRIEFS, 'hall-meadow-buildings-2026-12-08', 'drop')
 J18 = os.path.join(BRIEFS, 'hall-id-card-2026-12-08', 'drop')
+J19 = os.path.join(BRIEFS, 'hall-shrine-arch-2026-12-08', 'drop')
 J22 = os.path.join(BRIEFS, 'hall-icons-redraw-2026-12-08', 'drop')
 OUT = 'assets/sprites/made/group-hall'
 BUILT = os.path.join(HERE, 'built.json')
 DROPS = {
     'j13/A-shack.png': (J13, 'A-shack.png'), 'j13/B-clubhouse.png': (J13, 'B-clubhouse.png'),
     'j13/C-mansion.png': (J13, 'C-mansion.png'), 'j13/D-stages.png': (J13, 'D-stages.png'),
-    'j14/A-shrine-dais.png': (J14, 'A-shrine-dais.png'), 'j14/B-vault.png': (J14, 'B-vault.png'),
+    'j19/A-shrine-dais.png': (J19, 'A-shrine-dais.png'), 'j14/B-vault.png': (J14, 'B-vault.png'),
     'j18/A-id-card.png': (J18, 'A-id-card.png'), 'j14/D-shields.png': (J14, 'D-shields.png'),
     'j14/E-symbols.png': (J14, 'E-symbols.png'), 'j14/F-mascot.png': (J14, 'F-mascot.png'),
     'j15/A-stage3-frame.png': (J15, 'A-stage3-frame.png'),
@@ -101,10 +104,18 @@ STAGE_CANVAS = (416, 360)  # job 13's three at their one scale: every set of sta
 PATCH_ROWS = 0.12          # the bottom of a stage's piece, where its dug-earth patch is widest
 ICON_BOX = (40, 40)
 
-# Job 14.
+# Job 14, and job 19's dais (hall-shrine-arch-2026-12-08: job 14 A redrawn with a taller, narrower arch).
 SHRINE = (151, 188)   # a Tiny Speck shrine frame at 1x (js/shrine-variants.js plain)
-SRC_DAIS = dict(stand_y=1880, arch_y=605, post_inner=(973, 2318), medallion=(1418, 58, 1884, 518))
-SHRINE_ROOM = 6       # px between the shrine's top and the arch, at 1x
+# Measured on job 19's drop by alpha and colour scans: stand_y, where a shrine's feet go (the platform's top
+# face, 0.73 of the way from its back edge, 2504, to its front, 2795, as on job 14's); arch_y, the arch's
+# underside over the middle; post_inner, the posts' inner edges (the first and last clear columns between
+# them); medallion, the gold ring's box.
+SRC_DAIS = dict(stand_y=2716, arch_y=650, post_inner=(738, 1740), medallion=(999, 87, 1480, 575))
+# The brief's height at the shrine's scale (about 340 x 460). The drop came out 0.69 wide to tall where the
+# brief asked about 0.74, so the height is kept and the width follows the drawing (318): no stretch. At that
+# scale the posts' inner edges stand 15 px off the urn's rim (117 wide) and the arch clears the shrine's top
+# by 114 px.
+DAIS_H = 460
 VAULT_BOX = (150, 150)
 # Job 18 (hall-id-card-2026-12-08, replacing job 14 C's 1.4 : 1 card): the card's own bounds are 3103 x 1909
 # (1.625 : 1), so a 220 px tall card is 358 wide. Measured on the drop by luminance scans (the frames' dark
@@ -317,10 +328,10 @@ def icons():
 # ---------------------------------------------------------------- job 14
 
 def dais():
-    im = load('j14/A-shrine-dais.png')
+    im = load('j19/A-shrine-dais.png')
     img, origin = crop(im, 0, 0, im.shape[1] - 1, im.shape[0] - 1)
     d = SRC_DAIS
-    k = (SHRINE[1] + SHRINE_ROOM) / (d['stand_y'] - d['arch_y'])
+    k = DAIS_H / img.height
     w1, h1 = int(round(img.width * k)), int(round(img.height * k))
     ox, oy = origin
     anchors = {
@@ -328,9 +339,9 @@ def dais():
         'opening': to1x((d['post_inner'][0], d['arch_y'], d['post_inner'][1], d['stand_y']), origin, k),
         'medallion': to1x(d['medallion'], origin, k),
         'shrine': list(SHRINE),
-        'note': 'stand: where a shrine\'s feet go (x, y from the top-left); opening: the arch\'s clear space over it; medallion: the '
-                'empty round plate at the top (the crest goes there). Sized for a 151 x 188 shrine, not the brief\'s 260 x 300 '
-                '(the drop\'s arch is lower and wider than the brief asked)',
+        'note': 'job 19: stand: where a shrine\'s feet go (x, y from the top-left); opening: the arch\'s clear space over it; medallion: the '
+                'empty round plate at the top (the crest goes there). 460 tall at the shrine\'s scale as the brief asked; the drop is 0.69 '
+                'wide to tall (the brief about 0.74), so it is 318 wide, not 340, unstretched',
     }
     return {'hall_shrine_dais': ({1: resize(img, (w1, h1)), 3: resize(img, (w1 * 3, h1 * 3))}, (w1, h1), anchors)}
 
@@ -475,7 +486,7 @@ def main():
             return 1
         bad = [rel for rel, row in built['files'].items()
                if not os.path.exists(os.path.join(PUB, rel)) or sha(open(os.path.join(PUB, rel), 'rb').read()) != row['sha256']]
-        if all(os.path.isdir(d) for d in (J13, J14, J15, J17, J18, J22)):
+        if all(os.path.isdir(d) for d in (J13, J14, J15, J17, J18, J19, J22)):
             bad += [f'input {k}' for k, v in inputs().items() if built['inputs'].get(k) != v]
         else:
             print('hall-art2: drop folders not here; checked the files only')

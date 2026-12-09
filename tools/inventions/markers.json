@@ -1178,9 +1178,9 @@
     "remake-own: * - The board starts empty (no notice of the remake's own is pinned": "group-hall-machine-room"
   },
   "public/js/group-hall-shrine.js": {
-    "invented: * tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone dais with two steps": "hall-shrine",
+    "invented: arch; CC0 1.0, tools/hall-art2/build.py; ours, inventions hall-shrine): a round": "hall-shrine",
     "ours: (stage 2A of the group halls, lane hallshrine; ours: Glitch kept no": "hall-shrine",
-    "ours: * tools/hall-art2/build.py; ours, inventions hall-shrine): a round stone dais": "hall-shrine"
+    "ours: arch; CC0 1.0, tools/hall-art2/build.py; ours, inventions hall-shrine): a round": "hall-shrine"
   },
   "public/js/group-hall-social.js": {
     "invented: * Ours (inventions group-hall-social): the hall's room": "group-hall-social",

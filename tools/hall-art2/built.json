@@ -5,7 +5,6 @@
   "j13/B-clubhouse.png": "1c0e7ec5f14d6ec06b6d273c145d6482da7743494cdc686c1578caace6162855",
   "j13/C-mansion.png": "f259c17d700168d682a5753dc44bf7c01f8af66d12f58f1eff34ec7cf1763aa1",
   "j13/D-stages.png": "0c33a4a2f9032499b147e0fceeadb5c276ccd6fba01d99edf234900583648709",
-  "j14/A-shrine-dais.png": "57f3a494dea8bc1aaf91dabfed48972348559faf07af89e22fd36732b3382aab",
   "j14/B-vault.png": "f465c3b3d6ab0bd39ea5d78dba733ac7263cd0fcea8b618128cb003113117bad",
   "j14/D-shields.png": "04e08727a2b6386c212583103ab1287bf4117a4980da6121255cb0a5969269de",
   "j14/E-symbols.png": "365acaed174753fc446deddc2450581ea54767dc6f4d366580bb8759611a7a53",
@@ -16,9 +15,10 @@
   "j17/C-mansion.png": "74d5a6dfd8beffe4ae3b5cc85491af4b39fab01a9f826bb31d7cc644d7dc0120",
   "j17/D-stages.png": "40f15ff53e7ec61d8a123b68601f7d8b7faf0f9de2e0f0e2975ca928c1928585",
   "j18/A-id-card.png": "20bf779ae262bf79de495c7a743e7add62ef54220e459960c8012336a8a6c3af",
+  "j19/A-shrine-dais.png": "92d57c3ee4245fd491b5e89064e87aee30597d6a2d56d77140bae4e6917e04fb",
   "j22/A-orb.png": "52e4f8fc60662a881a8fd03e88f3f2dc3754a2be28ef90e4bbe333b83f4ecf39",
   "j22/B-dome.png": "3cfc51d1a977fe3c81eaf6800905635c4c19578c79c709a02d059f383e3cb43b",
-  "tool": "fcf6928c8807cf3f591c355cc338edddb45898c78cb0b5e71417da773332353b"
+  "tool": "4272ab460ad38224bf3f1e24340158c7bb984f5ebcc1704654a74fa7722f0bfb"
  },
  "files": {
   "assets/sprites/made/group-hall/crest_banner_face.webp": {
@@ -485,17 +485,17 @@
   },
   "assets/sprites/made/group-hall/hall_shrine_dais.webp": {
    "size": [
-    417,
-    358
+    318,
+    460
    ],
-   "sha256": "7dcf1f86f2207b63ba684b4cfb8c56ed8bb532d6112be23d624e6618aa76ce7b"
+   "sha256": "085698aeb9e964b54f40ef5d3d706676591fc08e32017835da81dca0b5038a3e"
   },
   "assets/sprites/made/group-hall/hall_shrine_dais@3x.webp": {
    "size": [
-    1251,
-    1074
+    954,
+    1380
    ],
-   "sha256": "ece386f3ccc3555a8cad5cf932db30f398eeabe9b7792b28b4fefb04c2fac7b5"
+   "sha256": "4836105f7e48d12ae65efce70cb6ad7102577a1f72f5c35756b7c4cc6ec07007"
   },
   "assets/sprites/made/group-hall/hall_vault_closed.webp": {
    "size": [
@@ -1142,8 +1142,8 @@
   },
   "hall_shrine_dais": {
    "size": [
-    417,
-    358
+    318,
+    460
    ],
    "files": [
     "assets/sprites/made/group-hall/hall_shrine_dais.webp",
@@ -1151,26 +1151,26 @@
    ],
    "anchors": {
     "stand": [
-     207,
-     277
+     159,
+     386
     ],
     "opening": [
-     105,
-     83,
-     205,
-     194
+     85,
+     84,
+     146,
+     302
     ],
     "medallion": [
-     173,
-     0,
-     71,
-     70
+     124,
+     2,
+     70,
+     71
     ],
     "shrine": [
      151,
      188
     ],
-    "note": "stand: where a shrine's feet go (x, y from the top-left); opening: the arch's clear space over it; medallion: the empty round plate at the top (the crest goes there). Sized for a 151 x 188 shrine, not the brief's 260 x 300 (the drop's arch is lower and wider than the brief asked)"
+    "note": "job 19: stand: where a shrine's feet go (x, y from the top-left); opening: the arch's clear space over it; medallion: the empty round plate at the top (the crest goes there). 460 tall at the shrine's scale as the brief asked; the drop is 0.69 wide to tall (the brief about 0.74), so it is 318 wide, not 340, unstretched"
    }
   },
   "hall_vault_closed": {
