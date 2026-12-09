@@ -7,7 +7,7 @@
  */
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { bagsFeature } from '../public/js/features/bags-feature.js?v=83512f19';
+import { bagsFeature } from '../public/js/features/bags-feature.js?v=c3153c67';
 
 function engineWith(inv) {
   const data = {};

@@ -46,7 +46,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { TOOL_CONDITION_CATALOG } from '../tools.js?v=8e4a8635';
 import { STORAGE_TEXT, cabinetDef, newOpId, normalizeContents } from '../home-storage.js?v=b05b3b5e';
 import { stackMaxOf } from '../pack-slots.js?v=be7cf866';
-import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=35a4291d';
+import { openCabinetWindow, openCountDialog, openPickDialog, openPriceDialog, openStoreDialog, closeStorageWindow } from '../ui/storage-windows.js?v=d4b2d13b';
 import { BAND_Z } from '../item-bands.js?v=66a98f62';
 import { HALL_MASCOT, floorYAt, hallMascotChoice, hallMascotPose, HALL_STREETS } from '../group-hall-lot.js?v=1b3b62e8';
 import { daylightState } from '../game-day.js?v=1d62b128';
@@ -653,6 +653,8 @@ function openDecorate(engine) {
   }
   ensureCss();
   closeDecorate();
+  // The cabinet's window (or a shop dialog) closes: Decorate opened over it at the same spot (2026-12-09).
+  closeStorageWindow();
   decorWin = el('div', { class: 'hall-deco', role: 'dialog', 'aria-label': HALL_TEXT.decorateTitle, 'data-hall-deco': '' });
   document.body.append(decorWin);
   renderDecorate(engine);
@@ -825,8 +827,13 @@ function openCabinet(engine) {
   }
   const d = cabinetDef(CABINET_CLASS);
   const slots = normalizeContents(CABINET_CLASS, room.cabinet || [], stackmax);
+  // Players in the Hall Room 2026-12-09: the cabinet and Decorate stacked; one at a time (openDecorate closes this).
+  closeDecorate();
   const handle = openCabinetWindow({
     title: HALL_TEXT.cabinet,
+    // The same day: the window was 720-830 px with its 4 x 4 shelves on the left, its title on two lines, over the minimap.
+    fitBody: true,
+    clearOf: '#street-minimap',
     sub: `${HALL_TEXT.cabinetSub(room.name)}. ${HALL_TEXT.cabinetHow}`,
     art: pieceArt(CABINET_CLASS)?.path || '',
     cols: d.cols,

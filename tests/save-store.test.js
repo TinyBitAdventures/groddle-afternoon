@@ -42,7 +42,7 @@ import { persist as persistFeat } from '../public/js/features/solo-feats-feature
 import { persist as persistMayhem } from '../public/js/features/mayhem-feature.js?v=a48eeedd';
 import { mpPersist as persistCrowns } from '../public/js/features/crowns-feature.js?v=711c851c';
 import { flush as flushHomeStreet } from '../public/js/features/home-street-mp-feature.js?v=3059943f';
-import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=4311ff77';
+import { flush as flushHomeStorage } from '../public/js/features/home-storage-feature.js?v=68fbf8cd';
 import { persist as persistBoards } from '../public/js/features/boards-mp-feature.js?v=e8b97892';
 import { persist as persistDrops } from '../public/js/features/drops-mp-feature.js?v=c96fc5aa';
 import { createOnlineRequests } from '../public/js/online-request.js?v=5fa7a635';
