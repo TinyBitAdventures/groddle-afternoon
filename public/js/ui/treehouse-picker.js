@@ -10,7 +10,7 @@
  * change (features/treehouse-feature.js saves it and redraws the lot); `onDock` hears where it docks on a phone.
  */
 
-import { TREEHOUSE_PICKS, TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT } from '../treehouse.js?v=a8a4fe95';
+import { TREEHOUSE_STYLES, TREEHOUSE_STYLE_NAMES, TREEHOUSE_TEXT, treehousePicksFor } from '../treehouse.js?v=b1dfc403';
 import { ensureHousePickerCss, housePickerDockOf } from './house-picker.js?v=f32a45a0';
 
 /** Where the cards' pictures are (the decos the street draws). */
@@ -29,10 +29,11 @@ const CSS = `
 
 /**
  * PURE: the window's cards: each pick with its name, picture, size (Glitch's asset_w x asset_h), whether it is
- * the one drawn now (`pressed`) and the lot's own (`own`).
+ * the one drawn now (`pressed`) and the lot's own (`own`). Lane treeq: the picks of the lot's own kind (a ground
+ * lot's three Ground treehouses, a hanging lot's six; js/treehouse.js treehousePicksFor).
  */
 export function treehousePickerCards(current, own) {
-  return TREEHOUSE_PICKS.map((id) => {
+  return treehousePicksFor(own).map((id) => {
     const st = TREEHOUSE_STYLES[id];
     return {
       id,

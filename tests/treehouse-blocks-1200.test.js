@@ -39,13 +39,16 @@ globalThis.fetch = async (url) => {
   }
 };
 
-const { TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, TREEHOUSE_QUARTER } = await import('../public/js/treehouse.js?v=a8a4fe95');
-const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=a40aa131');
-const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=4fd659ca');
-const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=161a0f8e');
+const { TREEHOUSE_QUARTER, TREEHOUSE_LOTS: ALL_LOTS } = await import('../public/js/treehouse.js?v=b1dfc403');
+// Lane treeq: Doon Way's three blocks (the other quarters' have tests of their own, treehouse-quarters-treeq).
+const TREEHOUSE_BLOCKS = TREEHOUSE_QUARTER.blocks;
+const TREEHOUSE_LOTS = ALL_LOTS.filter((l) => TREEHOUSE_BLOCKS.some((b) => b.tsid === l.street));
+const { floorYAt, lotDoorSpot } = await import('../public/js/treehouse-quarter.js?v=9bc6f9fe');
+const { treehouseFeature, resetTreehouseForTests, _treehouseOnline, buyTreehouse } = await import('../public/js/features/treehouse-feature.js?v=8c5aedaa');
+const { LISTING_DAY_MS, LISTING_EPOCH_MS, listingDay, treehouseListing } = await import('../public/js/treehouse-listing.js?v=db7781f3');
 const { loadStreetData } = await import('../public/js/street-loader.js?v=9319d081');
-const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=88214dc0');
-const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=f5203055');
+const { gazetteFeature } = await import('../public/js/features/gazette-feature.js?v=e42880ae');
+const { GAZETTE_CLASS } = await import('../public/js/gazette.js?v=76ffcba7');
 const { addItem, countItem } = await import('../public/js/inventory.js?v=a765eb41');
 const { bindToolInventory, copyTags, createToolConditionState, setCopyTag } = await import('../public/js/tools.js?v=8e4a8635');
 const { ladderTopDeck } = await import('../public/js/street-model.js?v=b305b14d');
@@ -234,7 +237,8 @@ describe('buying in the new blocks', () => {
     // The realtime server's listing: every free lot (treehouse_listing.go), here the 1200 and 1300 blocks'.
     const held = Object.fromEntries(TREEHOUSE_BLOCKS[0].lots.map((l) => [`${B1100.slice(1)}#${l.lot}`, DAY - 1]));
     const L = treehouseListing({ day: DAY, held });
-    assert.equal(L.listed.length, 14);
+    // Lane treeq: and the other three quarters' 21.
+    assert.equal(L.listed.length, 14 + 21);
     const listing = { day: DAY, listed: L.listed, sold: [], endsIn: 60000 };
 
     const old = await blockPage(B1100, { mode: 'multiplayer', answer: full });

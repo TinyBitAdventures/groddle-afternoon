@@ -176,6 +176,7 @@ describe('#668 index size', () => {
     assert.ok(Math.max(...facts) < 450_000, `largest facts file ${Math.max(...facts)} bytes`);
     assert.ok(total < 1_740_000, `facts ${total} bytes`);
     const zipped = gzipSync(Buffer.concat([read('search.json'), ...Object.values(data.facts).map(read)].map((s) => Buffer.from(s)))).length;
-    assert.ok(zipped < 450_000, `gzip ${zipped} bytes`);
+    // 452 KB since 2026-12-08 (lane treeq): the three new treehouse quarters' block pages and the guide's lines add about 250 bytes zipped.
+    assert.ok(zipped < 452_000, `gzip ${zipped} bytes`);
   });
 });

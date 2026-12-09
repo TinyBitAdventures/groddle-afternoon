@@ -11903,17 +11903,17 @@
   },
   {
    "id": "treehouse-quarter-street",
-   "title": "Doon Way Treehouses: a quarter of treehouse lots up in the pines (three blocks of seven in a row, the 1100, 1200 and 1300), streets of the index signposted from Doon Way",
+   "title": "Groddle Forest's treehouse quarters: Doon Way Treehouses (three blocks of seven in a row, the 1100, 1200 and 1300) and, since lane treeq, Pasha's Place, Fairgower Lane and Tii Street Treehouses (one block of seven each; Tii Street's Ground treehouses on the floor), streets of the index signposted from their parent streets",
    "kind": "placement",
    "status": "kept",
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseBlockOf, treehouseWayThere, LEGACY_TREEHOUSE_TSID"
+     "symbol": "TREEHOUSE_QUARTER, TREEHOUSE_BLOCKS, TREEHOUSE_LOTS, treehouseBlockOf, treehouseWayThere, LEGACY_TREEHOUSE_TSID, TREEHOUSE_QUARTERS, TREEHOUSE_LAYOUTS, treehouseQuarterOf, treehouseQuarterFrom"
     },
     {
      "file": "public/js/treehouse-quarter.js",
-     "symbol": "treehouseQuarterStreet, treehouseQuarterSignpost, treehouseBlockSignposts, DROPPED_TREES, lotLabelOf"
+     "symbol": "treehouseQuarterStreet, treehouseQuarterSignpost, treehouseBlockSignposts, DROPPED_TREES, lotLabelOf, groundLotLayout, GROUND_ART, quarterDropped, quarterFloorLines"
     },
     {
      "file": "tools/build-treehouse-quarter.mjs",
@@ -11934,9 +11934,21 @@
     {
      "file": "public/js/features/treehouse-feature.js",
      "symbol": "prepareStreet, enterGate, reloadLocation"
+    },
+    {
+     "file": "public/assets/streets/GTRPP1100BLOCK1.json",
+     "symbol": "(built)"
+    },
+    {
+     "file": "public/assets/streets/GTRFL1100BLOCK1.json",
+     "symbol": "(built)"
+    },
+    {
+     "file": "public/assets/streets/GTRTS1100BLOCK1.json",
+     "symbol": "(built)"
     }
    ],
-   "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. Austin 2026-12-07: \"Let's expand the treehouses. Maybe 2 more blocks of 7 each?\": three blocks (cols 1, rows 3), the 1200 and 1300 after the 1100, each block's houses starting two styles further along; the blocks in a row (ours): a signpost at each block's right end leads on to the next, and each block's left signpost leads back to Doon Way and to the block before. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block.",
+   "why": "Austin 2026-12-05 round 2: \"Shouldn't it be up in the trees? Or maybe a quarter entrance from the public street to a level with a bunch of houses in trees.\" Austin 2026-12-06: \"Let's add Doon Way Treehouses with 7 lots\". Glitch's treehouses stood on Groddle Forest quarter streets cloned from templates at run time (groups/quarter.js); no treehouse quarter or template survives. Ours: block streets as the Quarters have them (tsid GTRDW<x><y>00BLOCK1, label \"Doon Way Treehouses, 1100 block\"), made from Doon Way's own sky, hills and forest floor (CC0) with its tall trees left out, seven lots each numbered <x><y>05-<x><y>65, of the six hanging styles, a signpost back to Doon Way at the left end and Doon Way's QUARTER board to them at x 760. Austin 2026-12-07: \"Let's expand the treehouses. Maybe 2 more blocks of 7 each?\": three blocks (cols 1, rows 3), the 1200 and 1300 after the 1100, each block's houses starting two styles further along; the blocks in a row (ours): a signpost at each block's right end leads on to the next, and each block's left signpost leads back to Doon Way and to the block before. Its street JSON carries `quarter` (style treehouse, price, lots) so the site and the realtime server treat it as a Quarter block; it is in the street index but in no QUARTERS list and never on the map. Round 2's one street (GTRDOONWAYTREES) reads as the 1100 block. Lane treeq (Austin 2026-12-08: \"open the other three\", \"cap them to 7 each\", \"Tii Street on the ground. Keep Doon Way as-is with hanging trees.\"): Glitch's other three Groddle Forest treehouse quarters (the 2011-10 Realty listings; Glitch's page for Fairgower Lane lists \"Fairgower Lane Quarter, 1100 block\" to \"5400 block\"), one block of seven each, made as Doon Way's from their own parent street; Pasha's Place's QUARTER signpost where Glitch's stood (x -800, 2011 renders), Tii Street's by its middle (its 2011 picture; x -110, clear of the planned Mailbox), Fairgower Lane's ours (x -600, before its red rocks). Ours: the names (Glitch's were \"<Street> Quarter\"), one block each, the lots 767 px apart, Tii Street's lots Glitch's three Ground treehouses in turn standing on the floor.",
    "ruling": "Austin 2026-12-06/07, approved in lane picks; the 1200 and 1300 blocks Austin 2026-12-07",
    "noCompare": "Tiny Speck's own forest decos and treehouse door art; the street's layout is ours.",
    "rows": [
@@ -11951,7 +11963,7 @@
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE_PICKS, TREEHOUSE_STYLE_NAMES, isTreehousePick, normalizeTreehouseHeld treeStyle"
+     "symbol": "TREEHOUSE_PICKS, TREEHOUSE_STYLE_NAMES, isTreehousePick, normalizeTreehouseHeld treeStyle, TREEHOUSE_GROUND_PICKS, treehousePicksFor, isGroundTreehouse"
     },
     {
      "file": "public/js/treehouse-quarter.js",
@@ -11966,7 +11978,7 @@
      "symbol": "openTreehousePicker, treehousePickerCards"
     }
    ],
-   "why": "Glitch never let an owner change a treehouse: a lot's style (gf01..gf09, inc_data_pols_prod.js 178-274) was set by the street's builder (items/lot_marker.js pol_chassis, locations/inc_pols_write.js pols_setDoorUid) and the only way to another was to sell back for 80% and buy another lot. Ours: the six hanging ones (LHang 01-03, RHang 01-03), named by us from their art, offered in a window that wears the house's Customize window's look; the pick is kept at once, free as Customize your house is. The lot's porch and walk line stay (every hanging style's door stands on the same boards); its house, pine and vine move to the style's side. Kept solo in the treehouse slice (`treeStyle`), online in the site's groddle_quarter_lots.tree_style (POST quarter/look kind treehouse), '' for the lot's own, cleared with the lot.",
+   "why": "Glitch never let an owner change a treehouse: a lot's style (gf01..gf09, inc_data_pols_prod.js 178-274) was set by the street's builder (items/lot_marker.js pol_chassis, locations/inc_pols_write.js pols_setDoorUid) and the only way to another was to sell back for 80% and buy another lot. Ours: the six hanging ones (LHang 01-03, RHang 01-03), named by us from their art, offered in a window that wears the house's Customize window's look; the pick is kept at once, free as Customize your house is. The lot's porch and walk line stay (every hanging style's door stands on the same boards); its house, pine and vine move to the style's side. Kept solo in the treehouse slice (`treeStyle`), online in the site's groddle_quarter_lots.tree_style (POST quarter/look kind treehouse), '' for the lot's own, cleared with the lot. Lane treeq: a ground quarter's lot (Tii Street's) picks among the three Ground treehouses (gf07..gf09: Stone Step, Stump Step, Leaf Door, named by us from what stands at each door), a hanging lot among the six; the site refuses a pick of the other kind (Quarter::treeStyleFits).",
    "ruling": "Austin 2026-12-07 (a player asking why their lot 1135 looked bigger than the others): \"Is it possible there are different treehouse styles from Glitch? If so can we allow folks to customize their treehouse to pick one of the different styles?\"; then the six hanging styles only (the three Ground ones wait for a ground-level block), free, on your own door's menu, blank for the lot's own style.",
    "noCompare": "Tiny Speck's own treehouse decos unchanged; the window is a picker, no drawing of ours.",
    "rows": []
@@ -12045,7 +12057,7 @@
    "where": [
     {
      "file": "public/js/treehouse.js",
-     "symbol": "TREEHOUSE.yard, TREEHOUSE.forest, treehouseSteps, treehouseYardWalls, treehouseInYard, treehouseCameraLeft"
+     "symbol": "TREEHOUSE.yard, TREEHOUSE.forest, treehouseSteps, treehouseYardWalls, treehouseInYard, treehouseCameraLeft, TREEHOUSE_GROUND_YARD, treehouseYard, setTreehouseGround"
     },
     {
      "file": "public/js/features/homes-feature.js",
@@ -12072,7 +12084,7 @@
      "symbol": "onTick: nothing in a treehouse (a plain fall)"
     }
    ],
-   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; the room, the landing, the steps and the yard one place (GF_POL was one location): off the landing's end a plain fall to the floor, the camera following (Austin 2026-12-07: \"a plain jump\"); the front door stays the only way to the street. Cultivate (Austin 2026-12-07: \"owners place and remove their own garden, Patches and other yard things with Cultivate, so each treehouse yard is their own\"): the house back yard's model (inYard, activeCult, its choices but the Tower, prices counted in this yard, Remove, wear, restores, Wine of the Dead); a new yard starts with the render's 12-plot bare garden and three Patches as its first placements; no Expand (the render's clearing); the steps' foot kept clear; restores yours alone (no server project, as the balcony's). Visitors see it; the owner and the house's key-holders tend its gardens online (site HomeTending yard \"tree\"); saved in the treehouse slice (treehouse.yard), its crops given back with the treehouse as the balcony's. The street map shows the yard (mapLeft).",
+   "why": "Austin 2026-12-07: \"give every treehouse home Glitch's garden yard.\" Every treehouse (gf01-gf09) shared one interior, the template LLI1811ADFH1232 GF_POL (inc_data_pols_prod.js 178-274, inc_data_maps_prod.js 16053); its layout file is lost (research/streets-hunt/missing-streets.tsv:227). The only picture is Tiny Speck's 2011 render (research/wayback/raw/street-images/june-2010-pols/LLI1811ADFH1232_main_1304981344.jpg): a forest yard on the left with three Patches and a 4 x 3 garden of bare plots, a tree with steps up its trunk to a landing by the room's round door. Ours: the yard measured off the render (scale 0.232), drawn with Doon Way's own Groddle Forest decos at its layers' brightness; the steps a ladder (trunk_ladder_1 planks, as Baqala's streets stack them); the yard floor 340 px under the deck, walled at the forest's edge and the room's trunk; the room, the landing, the steps and the yard one place (GF_POL was one location): off the landing's end a plain fall to the floor, the camera following (Austin 2026-12-07: \"a plain jump\"); the front door stays the only way to the street. Cultivate (Austin 2026-12-07: \"owners place and remove their own garden, Patches and other yard things with Cultivate, so each treehouse yard is their own\"): the house back yard's model (inYard, activeCult, its choices but the Tower, prices counted in this yard, Remove, wear, restores, Wine of the Dead); a new yard starts with the render's 12-plot bare garden and three Patches as its first placements; no Expand (the render's clearing); the steps' foot kept clear; restores yours alone (no server project, as the balcony's). Visitors see it; the owner and the house's key-holders tend its gardens online (site HomeTending yard \"tree\"); saved in the treehouse slice (treehouse.yard), its crops given back with the treehouse as the balcony's. The street map shows the yard (mapLeft). Lane treeq (Austin 2026-12-08, Tii Street's Ground treehouses): a Ground treehouse's yard is the same yard reached at floor level (TREEHOUSE_GROUND_YARD: raised to the deck's walk line, every piece with it), its round door opening straight onto it: no step tree, no landing, no trunk under the room; the forest floor drawn over the room's underside.",
    "noCompare": "No original to show in play: GF_POL's layout file is lost; the 2011 render is the reference and is not ours to ship.",
    "rows": []
   },

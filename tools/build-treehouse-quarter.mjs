@@ -1,8 +1,9 @@
 /**
- * Write Doon Way Treehouses' blocks (public/js/treehouse.js TREEHOUSE_BLOCKS, laid out by
- * public/js/treehouse-quarter.js treehouseQuarterStreet), the treehouse quarter up in the pines, from Doon
- * Way's archived street JSON: each block to public/assets/streets/<tsid>.json and its row in
- * assets/streets/index.json, and Doon Way's QUARTER signpost to them into Doon Way's own file, as
+ * Write the treehouse quarters' blocks (public/js/treehouse.js TREEHOUSE_QUARTERS: Doon Way Treehouses, and since
+ * lane treeq Pasha's Place, Fairgower Lane and Tii Street Treehouses; laid out by public/js/treehouse-quarter.js
+ * treehouseQuarterStreet), up in the pines, each quarter's from its parent street's archived street JSON: each
+ * block to public/assets/streets/<tsid>.json and its row in assets/streets/index.json, and the parent's QUARTER
+ * signpost to them into the parent's own file, as
  * tools/build-rebuilt-rooms.mjs writes the Quarters' blocks and their parent's signpost (so the realtime
  * server's objects, the signpost graph and the arrivals see it as every page does).
  * Then the realtime server's tools/build-realtime-quarters.mjs (the blocks' `quarter`, kind "treehouse").
@@ -13,7 +14,8 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { TREEHOUSE_QUARTER, treehouseQuarterSignpost, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=a40aa131';
+import { TREEHOUSE_QUARTERS } from '../public/js/treehouse.js?v=b1dfc403';
+import { treehouseQuarterSignpost, treehouseQuarterStreet } from '../public/js/treehouse-quarter.js?v=9bc6f9fe';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const streetsDir = join(root, 'public/assets/streets');
@@ -32,22 +34,26 @@ export const treehouseIndexEntry = (street) => ({
 
 /** Every block's file text by tsid, and the index with their rows (text). */
 export function buildTreehouseQuarter() {
-  const doon = JSON.parse(readFileSync(join(streetsDir, `${TREEHOUSE_QUARTER.parent}.json`), 'utf8'));
   const index = JSON.parse(readFileSync(indexPath, 'utf8'));
   const files = {};
-  // Doon Way's signpost to the quarter, laid out from Doon Way as archived (its own earlier one left out).
-  const archived = { ...doon, signposts: (doon.signposts || []).filter((p) => p.id !== 'signpost_treehouses') };
-  const parent = { ...archived, signposts: [...archived.signposts, treehouseQuarterSignpost(archived)] };
-  parent.stats = { ...parent.stats, signpostCount: parent.signposts.length };
-  files[`${TREEHOUSE_QUARTER.parent}.json`] = `${JSON.stringify(parent)}\n`;
-  for (const block of TREEHOUSE_QUARTER.blocks) {
-    const street = treehouseQuarterStreet(archived, block);
-    files[`${block.tsid}.json`] = `${JSON.stringify(street)}\n`;
-    index.streets[block.tsid] = treehouseIndexEntry(street);
+  for (const quarter of TREEHOUSE_QUARTERS) {
+    const doon = JSON.parse(readFileSync(join(streetsDir, `${quarter.parent}.json`), 'utf8'));
+    // The parent's signpost to the quarter, laid out from the parent as archived (its own earlier one left out).
+    const archived = { ...doon, signposts: (doon.signposts || []).filter((p) => p.id !== 'signpost_treehouses') };
+    const parent = { ...archived, signposts: [...archived.signposts, treehouseQuarterSignpost(archived, quarter)] };
+    parent.stats = { ...parent.stats, signpostCount: parent.signposts.length };
+    files[`${quarter.parent}.json`] = `${JSON.stringify(parent)}\n`;
+    for (const block of quarter.blocks) {
+      const street = treehouseQuarterStreet(archived, block, quarter);
+      files[`${block.tsid}.json`] = `${JSON.stringify(street)}\n`;
+      index.streets[block.tsid] = treehouseIndexEntry(street);
+    }
   }
   files['index.json'] = `${JSON.stringify(index, null, 2)}\n`;
   return files;
 }
+
+const blockCount = () => TREEHOUSE_QUARTERS.reduce((n, q) => n + q.blocks.length, 0);
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const files = buildTreehouseQuarter();
@@ -57,9 +63,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       console.error(`stale: ${stale.join(', ')}: run node tools/build-treehouse-quarter.mjs`);
       process.exit(1);
     }
-    console.log(`${TREEHOUSE_QUARTER.blocks.length} treehouse blocks are current`);
+    console.log(`${blockCount()} treehouse blocks in ${TREEHOUSE_QUARTERS.length} quarters are current`);
   } else {
     for (const f of stale) writeFileSync(join(streetsDir, f), files[f]);
-    console.log(`wrote ${stale.length} files (${TREEHOUSE_QUARTER.blocks.length} treehouse blocks)`);
+    console.log(`wrote ${stale.length} files (${blockCount()} treehouse blocks in ${TREEHOUSE_QUARTERS.length} quarters)`);
   }
 }

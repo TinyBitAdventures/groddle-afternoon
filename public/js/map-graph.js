@@ -9,6 +9,8 @@ import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
+import { quarterOfStreet } from './quarter.js?v=599b98cc';
+import { treehouseQuarterOf } from './treehouse.js?v=b1dfc403';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -81,7 +83,7 @@ export function noteMapTrail(trail, street) {
  */
 export function pickMapSpot(candidates, hubHasMap, streetOnHub, fallback = '56') {
   const rows = (candidates || [])
-    .map((c) => (c?.tsid && towerMapStreet(c.tsid)) || c)
+    .map((c) => (c?.tsid && (towerMapStreet(c.tsid) || blockMapStreet(c.tsid))) || c)
     .filter((c) => c && c.tsid && c.hubId != null && c.hubId !== '')
     .map((c) => ({ tsid: String(c.tsid), hubId: String(c.hubId) }));
   const here = String(candidates?.find((c) => c?.tsid)?.tsid || '');
@@ -105,6 +107,18 @@ export function towerMapStreet(tsid) {
 }
 
 /**
+ * #1109: a treehouse block (js/treehouse.js: Doon Way's, Pasha's Place's, Fairgower Lane's and Tii Street's) or a
+ * Quarter's block (js/quarter.js) is drawn on no region map, as in Glitch, whose quarters were made at run time
+ * and never on a hub map: the Map stands you on the parent street, whose signpost leads to the block, as
+ * Glitch's getMapInfo climbed to the mapParent (locations/location.js getMapInfo). Returns { tsid, hubId } for
+ * a block (either prefix), null for any other street. PURE.
+ */
+export function blockMapStreet(tsid) {
+  const q = treehouseQuarterOf(tsid) || quarterOfStreet(tsid);
+  return q?.parent && q.hubId != null && q.hubId !== '' ? { tsid: q.parent, hubId: String(q.hubId) } : null;
+}
+
+/**
  * #584: at home (your home street or house, on no region map) the Map stands you on the street your
  * way out leads to (`door`: { tsid }), on its region. The street index gives its hub; null when it
  * has none.
@@ -112,7 +126,7 @@ export function towerMapStreet(tsid) {
 export function homeDoorMapSpot(door, streetIndex) {
   const tsid = String(door?.tsid || '');
   // #901: the way back into an apartment leads to its hall, a tower floor: stand on the tower's street.
-  const tower = towerMapStreet(tsid);
+  const tower = towerMapStreet(tsid) || blockMapStreet(tsid);
   if (tower) return tower;
   const hubId = tsid ? streetIndex?.[tsid]?.hubId : null;
   return hubId == null || hubId === '' ? null : { tsid, hubId: String(hubId) };

@@ -20,8 +20,8 @@
  * Art: Tiny Speck's note_hint item icon (glitch-items misc/note/note_hint, CC0), in the pack and on the ground.
  */
 
-import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=161a0f8e';
-import { treehouseLotName } from './treehouse.js?v=a8a4fe95';
+import { LISTING_SEEDS, fnv1a, listingDay } from './treehouse-listing.js?v=db7781f3';
+import { TREEHOUSE_QUARTERS, treehouseLotName, treehouseQuarterOf } from './treehouse.js?v=b1dfc403';
 
 export const GAZETTE_CLASS = 'groddle_gazette';
 
@@ -32,7 +32,7 @@ export const GAZETTE_ITEM = Object.freeze({
   classTsid: GAZETTE_CLASS,
   label: 'Groddle Gazette',
   namePlural: 'Groddle Gazettes',
-  desc: 'The Groddle Gazette: the treehouses for sale on Doon Way. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
+  desc: 'The Groddle Gazette: the treehouses for sale in Groddle Forest. Any copy lets you buy one, and buying uses it up. A copy blows onto a different street every Groddle day.',
   baseCost: 0,
   stackMax: 1,
   sellable: false,
@@ -124,8 +124,9 @@ export const GAZETTE_TEXT = Object.freeze({
   already: 'You already have today\'s Groddle Gazette. One copy a day each.',
   kicker: 'Groddle Gazette',
   title: 'Treehouses for sale',
-  leadLine: 'Doon Way Treehouses, past the signpost on Doon Way. Every treehouse nobody holds is for sale.',
-  lotLine: (lot, sold) => `${treehouseLotName(lot)}: ${sold ? 'sold' : 'for sale'}`,
+  // Lane treeq: every quarter's treehouses, Doon Way's first.
+  leadLine: `Groddle Forest's treehouse quarters, past the signposts on ${TREEHOUSE_QUARTERS.map((q) => q.parentLabel).join(', ').replace(/, ([^,]+)$/, ' and $1')}. Every treehouse nobody holds is for sale.`,
+  lotLine: (lot, sold, street = null) => `${treehouseLotName(lot, street)}: ${sold ? 'sold' : 'for sale'}`,
   noLots: 'Every treehouse has an owner right now.',
   checking: 'Checking with the realty office...',
   howLine: 'Bring this copy to a lot with a For Sale board to buy it. The copy goes with the paperwork.',
@@ -142,8 +143,10 @@ export function gazettePage({ listing = null } = {}) {
   const lines = [GAZETTE_TEXT.leadLine];
   if (!listing) lines.push('', GAZETTE_TEXT.checking);
   else {
-    const rows = [...(listing.listed || []).map((r) => ({ ...r, sold: false })), ...(listing.sold || []).map((r) => ({ ...r, sold: true }))].sort((a, b) => a.lot - b.lot);
-    lines.push('', ...(rows.length ? rows.map((r) => GAZETTE_TEXT.lotLine(r.lot, r.sold)) : [GAZETTE_TEXT.noLots]));
+    // Lane treeq: quarter by quarter (Doon Way's first), then by lot.
+    const order = (r) => { const q = treehouseQuarterOf(r.street); return q ? TREEHOUSE_QUARTERS.indexOf(q) : TREEHOUSE_QUARTERS.length; };
+    const rows = [...(listing.listed || []).map((r) => ({ ...r, sold: false })), ...(listing.sold || []).map((r) => ({ ...r, sold: true }))].sort((a, b) => order(a) - order(b) || a.lot - b.lot);
+    lines.push('', ...(rows.length ? rows.map((r) => GAZETTE_TEXT.lotLine(r.lot, r.sold, r.street)) : [GAZETTE_TEXT.noLots]));
   }
   lines.push('', GAZETTE_TEXT.howLine);
   return { title: GAZETTE_TEXT.title, body: lines.join('\n') };

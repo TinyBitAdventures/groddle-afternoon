@@ -28,9 +28,9 @@ import { textureFromUrl } from '../textures.js?v=ea404052';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=161a0f8e';
-import { TREEHOUSE_QUARTER, treehouseBlockOf } from '../treehouse.js?v=a8a4fe95';
-import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=f5203055';
+import { LISTING_SEEDS, treehouseListing } from '../treehouse-listing.js?v=db7781f3';
+import { treehouseBlockOf, treehouseQuarterFrom } from '../treehouse.js?v=b1dfc403';
+import { GAZETTE_ART, GAZETTE_CLASS, GAZETTE_ITEM, GAZETTE_TEXT, gazetteDay, gazettePage, gazetteSpot, gazetteTagDay } from '../gazette.js?v=76ffcba7';
 
 export const GAZETTE_FEATURE_ID = 'gazette';
 export const GAZETTE_SPOT_CLASS = 'groddle_gazette_spot';
@@ -360,9 +360,9 @@ export const gazetteFeature = {
     return todaysSpot(engine).hubName;
   },
 
-  /** game.js: the loading card's tip line for a street (Doon Way and the treehouse blocks, without a copy). */
+  /** game.js: the loading card's tip line for a street (the quarters' parent streets and the treehouse blocks, without a copy). */
   loadingCardTip(tsid, engine) {
-    if (!(sameStreet(tsid, TREEHOUSE_QUARTER.parent) || treehouseBlockOf(tsid))) return null;
+    if (!(treehouseQuarterFrom(tsid) || treehouseBlockOf(tsid))) return null;
     if (gazetteFeature.gazetteToday(engine)) return null;
     return GAZETTE_TEXT.cardTip(todaysSpot(engine).hubName);
   },
