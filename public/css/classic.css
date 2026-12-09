@@ -5050,5 +5050,5 @@
 :root[data-ui="classic"] .top-bar #more-list .menu-bag-packing legend { padding: var(--sp-2) calc(var(--sp-4) + 1px) 0; color: var(--c-classic-title); font: 700 var(--fs-classic-button)/var(--lh-tight) var(--font-classic-body); }
 /* === end classicmenu === */
 /* #1123: Sell sits last, set apart and red (style.css has the rest). */
-:root[data-ui="classic"] #verb-menu .verb-choice.vm-danger:not([aria-disabled="true"]) { color: var(--c-red-49); }
+:root[data-ui="classic"] #verb-menu .verb-choice.vm-danger:not([aria-disabled="true"]) { color: var(--c-classic-quest-badge); }
 :root[data-ui="classic"] .quest-dialogue[data-danger]:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-actions { justify-content: space-between; }
