@@ -1351,6 +1351,9 @@
   "public/js/home-night.js": {
     "ours: * HOMES AT NIGHT (ours, Austin 2026-12-08: \"I don't think Glitch had": "homes-at-night"
   },
+  "public/js/home-sale.js": {
+    "ours: * #1123 (ours): selling a home asks first, and says what goes": "home-sale-confirm"
+  },
   "public/js/home-shot.js": {
     "invented: * The camera option is a remake addition (inventions: camera-whole-house): Glitch's camera": "camera-whole-house",
     "remake-own: * The camera option is a remake addition (inventions: camera-whole-house): Glitch's": "camera-whole-house",

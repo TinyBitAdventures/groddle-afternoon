@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a5363edd';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=8800f748';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b1b9d260';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -20,6 +20,7 @@ import { createVogOverlay } from './js/vog-overlay.js?v=6c2f0811';
 import { createPromptStack } from './js/prompt-stack.js?v=1a93c7e4';
 import { createWindowStack } from './js/window-stack.js?v=0c4a6356';
 import { ENTER_PRIMARY, armEnterCard, installEnterPrimary } from './js/ui/enter-primary.js?v=76fa702a';
+import { HOME_SALE_ARM_MS } from './js/home-sale.js?v=23cc7b9f';
 import { panelRedraw, pictureKeeper } from './js/ui/panel-redraw.js?v=d55e4f4f';
 import { installWhyOff, markOff } from './js/ui/why-off.js?v=98613a13';
 import { HOG_HAUL_SPLASH, createGameSplash, splashFor } from './js/game-splash.js?v=fd08efa9';
@@ -11305,6 +11306,11 @@ function renderVerbMenu(target, verbs, level = null) {
     const btn = makeVerbRow(document, row);
     btn.classList.add('verb-choice');
     if (row.verb) btn.dataset.verb = row.verb;
+    // #1123: a verb that gives something up for good (Sell this apartment): red, with a gap above it.
+    if (row.danger) {
+      btn.classList.add('vm-danger');
+      li.classList.add('vm-danger-li');
+    }
     if (onPick) btn.addEventListener('click', onPick);
     li.appendChild(btn);
     list.appendChild(li);
@@ -11398,6 +11404,7 @@ function renderVerbMenu(target, verbs, level = null) {
       tip: v.tooltip || '',
       reason: v.reason || '',
       verb: v.id,
+      danger: v.danger === true,
     }, v.enabled ? (e) => {
       if (picks) openVerbPickLevel(target, v, e.currentTarget);
       else if (askMax) openPickupCount(target, v, askMax);
@@ -32641,6 +32648,26 @@ function renderQuestDialogueBeat() {
     next.disabled = false;
     markOff(next, blocked);
   }
+  // #1123: a danger card (selling a home, js/home-sale.js): Keep it first with the focus, the red yes
+  // last and on the far side, answering no press for HOME_SALE_ARM_MS (a double click never reaches it).
+  const danger = mode === 'script' && questDialogueState.danger === true;
+  modal.toggleAttribute('data-danger', danger);
+  if (next && cancel && next.parentNode && next.parentNode === cancel.parentNode) {
+    // The page's order is yes then no; a danger card swaps them, any other puts them back.
+    if (danger) next.parentNode.insertBefore(cancel, next);
+    else next.parentNode.insertBefore(next, cancel);
+  }
+  if (next) {
+    next.classList.toggle('btn-danger', danger);
+    if (danger) {
+      next.disabled = true;
+      const wait = Math.max(0, questDialogueState.armedAt - Date.now());
+      const state = questDialogueState;
+      setTimeout(() => {
+        if (questDialogueState === state && next.isConnected !== false) next.disabled = false;
+      }, wait);
+    }
+  }
   if (cancel) {
     cancel.hidden = (mode === 'script' && questDialogueState.cancelable !== true) || questDialogueState.noDecline === true;
     cancel.textContent =
@@ -32681,6 +32708,8 @@ function renderQuestDialogueBeat() {
   const wasHidden = modal.hidden;
   if (wasHidden) armEnterCard(modal);
   modal.hidden = false;
+  // #1123: Keep it has the focus on a danger card, so a key press keeps the home.
+  if (danger && cancel && !cancel.hidden) cancel.focus?.({ preventScroll: true });
   applyFamiliarLook(modal, { look, urgent, grow: wasHidden, at: inLog ? questLogCardSpot(modal) : null });
   if (inLog) fitLogCard(modal);
   // #313: a plain conversation's speaker stays in view, the card over its head as Glitch's bubble was.
@@ -32812,6 +32841,8 @@ function openScriptedQuestDialogue({
   note = '',
   // #313: the thing talking (a registered target): the card sits clear of it (js/speaker-card.js).
   speaker = null,
+  // #1123 (js/home-sale.js): a yes that gives a home up (renderQuestDialogueBeat, questAcceptBlocked).
+  danger = false,
 }) {
   // G217: an offer or prompt that arrives over the Enter chooser or a verb menu waits until they close.
   if (holdScriptedDialog(arguments[0])) return;
@@ -32840,6 +32871,8 @@ function openScriptedQuestDialogue({
     primaryBlocked: String(primaryBlocked || ''),
     note: String(note || ''),
     speaker,
+    danger: danger === true,
+    armedAt: danger === true ? Date.now() + HOME_SALE_ARM_MS : 0,
   };
   renderQuestDialogueBeat();
   armQuestDialogueTimeout({ timeout, timeoutMs, timeoutValue, onTimeout });
@@ -33045,6 +33078,8 @@ function isQuestDialogueOpen() {
 /** G255: the open dialog's final answer is blocked (no_starting_quests on accept_and_start): it does nothing. */
 function questAcceptBlocked() {
   const st = questDialogueState;
+  // #1123: a danger card's yes (selling a home) answers no press until it is armed.
+  if (st?.danger && Date.now() < st.armedAt) return true;
   return Boolean(st?.primaryBlocked && st.index >= (st.beats?.length || 0) - 1);
 }
 

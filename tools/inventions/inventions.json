@@ -13052,6 +13052,37 @@
    ],
    "why": "Glitch's instances_enter took you into the purple_journey instance from anywhere, another instance too, and instances_left brought you back to it (players/inc_instances.js 72-110, 135-176). The remake's quest rooms and memories are scenes and runs that cannot be entered again part way, so the room waits until you leave them; the sip is kept and no line says why. Homes are no longer held back (#1116: Glitch had no home refusal; the old rule was unregistered).",
    "rows": []
+  },
+  {
+   "id": "home-sale-confirm",
+   "title": "Selling a home asks first and names what goes with it; Sell sits last and red on the door's menu",
+   "kind": "UI",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/home-sale.js",
+     "symbol": "homeSaleDialog"
+    },
+    {
+     "file": "public/js/home-sale.js",
+     "symbol": "homeSaleLines"
+    },
+    {
+     "file": "public/js/features/quarter-feature.js",
+     "symbol": "askSell"
+    },
+    {
+     "file": "public/js/features/treehouse-feature.js",
+     "symbol": "askSell"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "renderQuestDialogueBeat"
+    }
+   ],
+   "why": "Glitch sold a home only through the website's admin route (locations/inc_admin.js admin_sell, inc_pols.js pols_sellHouse) and its client had no sell button or confirmation. Here Sell is a verb on the home's own door beside Enter, and a slip sold an apartment (#1123). So the question names what the sale packs away or drops for that kind of home (furniture to the Furniture tab and its arrangement lost, cabinets into a Moving Box, the balcony or yard garden reset), Keep it comes first with the focus, the red Sell sits on the far side and does nothing for 800 ms, and on the menu Sell is the last row, red, set apart.",
+   "ruling": "#1123 (lead brief 2026-12-09): a clear confirmation before selling any home, Sell distinct, non-default and away from where Enter was",
+   "rows": []
   }
  ]
 }

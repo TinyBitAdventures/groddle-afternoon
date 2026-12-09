@@ -69,7 +69,7 @@ const doc = {
 globalThis.PIXI = testPixi;
 globalThis.Image ??= class { set src(_) {} };
 globalThis.document = doc;
-const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=abfbb5f2');
+const { drawnHouse, quarterFeature, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=37679fa7');
 const { closeHousePicker, housePickerOpen } = await import('../public/js/ui/house-picker.js?v=f32a45a0');
 const { homesFeature, openHouseCustomize } = await import('../public/js/features/homes-feature.js?v=e98117c7');
 globalThis.window = { addEventListener() {}, removeEventListener() {}, matchMedia: () => ({ matches: false }) };
@@ -164,7 +164,7 @@ describe('#1046: Change your house from your own Quarter lot', () => {
     assert.ok(house, 'the owner\'s lot has a Change your house verb');
     assert.equal(house.label, 'Change your house');
     assert.equal(house.enabled, true);
-    assert.deepEqual(verbs.map((v) => v.id), ['quarter_visit', 'quarter_house', 'quarter_release', 'quarter_name', 'quarter_sign']);
+    assert.deepEqual(verbs.map((v) => v.id), ['quarter_visit', 'quarter_house', 'quarter_name', 'quarter_sign', 'quarter_release']);
     assert.equal(quarterFeature.runVerb(lotTarget(engine, 1151), 'quarter_house', engine), true);
     assert.equal(housePickerOpen(), true, 'the house picker is open on the lot');
     assert.equal(engine.data.homeHousePicker, 'lot');

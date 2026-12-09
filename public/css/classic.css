@@ -4951,3 +4951,7 @@
 
 /* hallux: a group card's hall strip (features/hall-extras-feature.js .hx-strip) in the Classic well. */
 :root[data-ui="classic"] .sw-row > .hx-strip { background: var(--c-classic-well); border-color: var(--c-classic-rule); color: var(--c-classic-text); }
+
+/* #1123: Sell sits last, set apart and red (style.css has the rest). */
+:root[data-ui="classic"] #verb-menu .verb-choice.vm-danger:not([aria-disabled="true"]) { color: var(--c-red-49); }
+:root[data-ui="classic"] .quest-dialogue[data-danger]:not([data-look="familiar"], [data-look="vog"]) .quest-dialogue-actions { justify-content: space-between; }

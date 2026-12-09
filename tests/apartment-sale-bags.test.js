@@ -128,3 +128,21 @@ describe('#873: selling an apartment keeps each bag whole (contents and name)', 
     assert.deepEqual((bag.contents || []).map((c) => [c.classTsid, c.count]), [['plain_rock', 1]], 'the rock is still in the bag');
   });
 });
+
+describe('#1123: what the sale question says of the walls is what the sale does', () => {
+  it('an apartment sold keeps its walls, floor and ceiling for the next one (js/home-sale.js homeSaleLines)', async () => {
+    const { homeSaleLines } = await import('../public/js/home-sale.js?v=23cc7b9f');
+    assert.ok(homeSaleLines('apartment').includes('Your walls, floor and ceiling stay as you chose them, for your next apartment.'));
+    const eng = homeEngine();
+    eng.droppedItems = createDroppedItemState();
+    eng.query = (hook, ...args) => (hook === 'movingBoxPack' ? mbMod.movingBoxFeature.movingBoxPack(args[0], eng) : null);
+    enterApartment(eng);
+    const apt = homesFeature._state().aptDecor;
+    const look = (a) => JSON.stringify({ wall: a.wall, floor: a.floor, ceiling: a.ceiling, walls: a.walls });
+    const before = look(apt);
+    apartmentGiveBack(eng, { where: AT.label });
+    assert.equal(look(homesFeature._state().aptDecor), before, 'the same walls, floor and ceiling after the sale');
+    const saved = homesFeature.save();
+    assert.equal(look(saved.apartment), before, 'and the save keeps them');
+  });
+});

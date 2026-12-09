@@ -50,7 +50,7 @@ const { normalizePlayerSave } = await import('../public/js/player-save.js?v=f8b4
 const { APARTMENT_TSID } = await import('../public/js/apartment.js?v=d7dd386c');
 const { normalizeHomeDecorState } = await import('../public/js/home-decor.js?v=02ecfe25');
 const { BALCONY_BED } = await import('../public/js/home-cultivation.js?v=c17e1238');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=abfbb5f2');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=37679fa7');
 const { homesFeature } = await import('../public/js/features/homes-feature.js?v=e98117c7');
 const { homeTowerFeature } = await import('../public/js/features/home-tower-feature.js?v=3bbde3c4');
 const { createGarden } = await import('../public/js/garden.js?v=27bb1284');
@@ -295,7 +295,7 @@ describe('solo: through the apartment door, then home (the game\'s own features)
   });
 
   it('the door is theirs, held from before prices: Enter your apartment, then Give up (not Sell)', () => {
-    assert.deepEqual(r.doorVerbs, ['Enter your apartment', 'Give up this apartment', 'Hide my name on the door']);
+    assert.deepEqual(r.doorVerbs, ['Enter your apartment', 'Hide my name on the door', 'Give up this apartment']);
   });
 
   it('the door leads into the apartment, a new and empty room: no house furniture copied into it', () => {

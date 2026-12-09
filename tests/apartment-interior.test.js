@@ -35,7 +35,7 @@ globalThis.document = { baseURI: 'https://groddle.localhost/', createElement: (t
 
 const { APARTMENT, APARTMENT_ROOM_TEXT, APARTMENT_TSID, apartmentFloorLines, normalizeApartmentAt, skyBands } = await import('../public/js/apartment.js?v=d7dd386c');
 const { QUARTER_TEXT, quarterTextFor } = await import('../public/js/quarter.js?v=599b98cc');
-const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=abfbb5f2');
+const { quarterFeature, _quarterAnswered, _quarterState, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=37679fa7');
 const { homesFeature, visitorHomeScene } = await import('../public/js/features/homes-feature.js?v=e98117c7');
 const { homeStreetFor, readVisitScene, sharedHomeStreet, visitReloadPlan, visitSceneTsid } = await import('../public/js/neighbours-mp.js?v=58d8c119');
 const { isHomePlaceTsid } = await import('../public/js/homes.js?v=77b19b7b');
@@ -133,7 +133,7 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     assert.equal(quarterTextFor(GT2).claimed('240 Gregarious Towers'), '240 Gregarious Towers is yours! Its door leads to your apartment.');
     const verbs = quarterFeature.verbsFor(doorOf(engine, 240), engine);
     // Austin 2026-11-30: Enter your apartment (the default) and Sell (paid; Give up when free), and (#854) the name plaque's Hide; going home stays on Home.
-    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Sell this apartment', 'Hide my name on the door']);
+    assert.deepEqual(verbs.map((v) => v.label), ['Enter your apartment', 'Hide my name on the door', 'Sell this apartment']);
     assert.equal(verbs[0].primary, true);
     assert.ok(!verbs.some((v) => v.id === 'quarter_visit' || v.label === QUARTER_TEXT.homeVerb), 'no home-street trip on an apartment door');
   });
@@ -143,7 +143,7 @@ describe('your apartment door opens your apartment, not your home street (solo)'
     quarterFeature.restore({ street: GT2, lot: 240 }, engine);
     quarterFeature.onStreetEnter(engine.street, engine);
     // One held from before prices (paid nothing): Give up, not Sell.
-    assert.deepEqual(quarterFeature.verbsFor(doorOf(engine, 240), engine).map((v) => v.label), ['Enter your apartment', 'Give up this apartment', 'Hide my name on the door']);
+    assert.deepEqual(quarterFeature.verbsFor(doorOf(engine, 240), engine).map((v) => v.label), ['Enter your apartment', 'Hide my name on the door', 'Give up this apartment']);
     quarterFeature.runVerb(doorOf(engine, 240), 'quarter_apt_enter', engine);
     await new Promise((r) => setTimeout(r, 0));
     // The trip home goes straight inside (teleportHome remembers the hall as the way back), never 'teleport' (the street).
