@@ -1,6 +1,6 @@
 /**
  * I400: the World map in the Encyclopedia (tools/encyclopedia/map.mjs, public/encyclopedia/map.js).
- * A player asked "Does a world map exist anywhere?" on the website. The World view is Tiny Speck's
+ * Players asked for a world map on the website. The World view is Tiny Speck's
  * painted chart with every region the remake has as a link; each region's view is the game's own
  * region map (js/map-graph.js renderHubMapSvg) with every street a link to its page; deep links
  * (/encyclopedia/map/#<region>/<street>, /encyclopedia/map/<region>/#<street>) pick a street; street

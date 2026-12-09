@@ -2,7 +2,7 @@
  * #1102 (a player, 12-08: "I would love it if the current release version appeared on the hamburger menu"): a
  * small line at the top of the Menu, both skins, says which release this page runs ("Groddle Afternoon v0.100"),
  * read as What's new reads it (the newest release in play/whats-new.json). Fails on main 8697a88294b (no line).
- * The browser part was checked by hand at 1372x801, Modern and Classic (scratchpad menu-after-*.png).
+ * The browser part was checked by hand at 1372x801, Modern and Classic.
  * Run: node --test tests/menu-version-1102.test.js
  */
 import assert from 'node:assert/strict';

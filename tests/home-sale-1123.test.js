@@ -176,6 +176,6 @@ describe('#1123 the card and the menu (game.js)', () => {
     assert.match(fn('renderVerbMenu'), /btn\.classList\.add\('vm-danger'\);\s*li\.classList\.add\('vm-danger-li'\);/);
     assert.match(fn('renderVerbMenu'), /danger: v\.danger === true,/);
     assert.match(read('public/style.css'), /#verb-menu \.vm-danger-li \{ margin-top: 10px;/);
-    assert.match(read('public/css/classic.css'), /#verb-menu \.verb-choice\.vm-danger:not\(\[aria-disabled="true"\]\) \{ color: var\(--c-red-49\); \}/);
+    assert.match(read('public/css/classic.css'), /#verb-menu \.verb-choice\.vm-danger:not\(\[aria-disabled="true"\]\) \{ color: var\(--c-classic-quest-badge\); \}/);
   });
 });
