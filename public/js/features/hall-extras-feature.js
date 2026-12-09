@@ -18,9 +18,9 @@ import {
   CREST_COLOURS, CREST_SHAPES, CREST_SHAPE_LABELS, CREST_SYMBOLS, DEFAULT_CREST, EXTRAS_TEXT as T, FUEL, FUEL_CELL, FUEL_PER_CELL, POOL_RULE,
   crestSvg, crestSymbolLabel, crestSymbolUrl, crestUrls, drawCrest, extrasOp, hallExtrasOn, hopperCanMake, hopperClasses, hopperRecipes, machineLabel, mayWithdraw,
   normalizeCrest, parseAmount, setHallExtras, cleanWhy,
-} from '../hall-extras.js?v=6cb2a91e';
+} from '../hall-extras.js?v=c774f1f0';
 import { HALL_DEMO_GROUP, hallDemo, hallDemoClient, hallDemoSite, hallLive } from '../hall-demo.js?v=2cbf8d75';
-import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=5028584c';
+import { hallExtrasDemoSite } from '../hall-extras-demo.js?v=cd8c93a5';
 import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { ITEM_CATALOG, addItem, countItem, ensureItem, itemIcon, removeItem } from '../inventory.js?v=a765eb41';
@@ -29,8 +29,8 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { worldToScreen } from '../street-model.js?v=b305b14d';
 import { nearestSurfaceY } from '../walk-surface.js?v=fae97aef';
-import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=c0ef3e92';
-import { hallSocialJob } from '../group-hall-social.js?v=4dc0cb56';
+import { hallRoomJob as machineRoomJob } from '../group-hall-room.js?v=bee2b762';
+import { hallSocialJob } from '../group-hall-social.js?v=379ba480';
 import { setChatAvatarHook } from '../ui/social-drawer.js?v=2024462f';
 
 export const HALL_EXTRAS_FEATURE_ID = 'hall-extras';
