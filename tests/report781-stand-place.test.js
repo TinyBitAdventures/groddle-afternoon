@@ -26,8 +26,8 @@ import { loadContentCatalogsFromDir, resetContentCatalogs } from '../public/js/c
 import { createQuestState } from '../public/js/quests.js?v=28ea3a78';
 import { acceptOffer, routeQuestEvent } from '../public/js/quest-offers.js?v=7f2d4062';
 import { supplyFeature } from '../public/js/features/supply-feature.js?v=45a0c7c2';
-import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=772b4495';
-import { homesFeature } from '../public/js/features/homes-feature.js?v=248193d2';
+import { homeMachinesFeature } from '../public/js/features/home-machines-feature.js?v=f632567c';
+import { homesFeature } from '../public/js/features/homes-feature.js?v=85b181e1';
 import { createFeatureHost } from '../public/js/feature-host.js?v=2d7ccc8d';
 import { HOME_MACHINE_TEXT, MACHINE_ROOM_PLACES, isPlaceableClass, normalizeMachine, placeCheck, placedMachineVerbs } from '../public/js/home-machines.js?v=88efadb6';
 import { addItem, countItem } from '../public/js/inventory.js?v=a765eb41';

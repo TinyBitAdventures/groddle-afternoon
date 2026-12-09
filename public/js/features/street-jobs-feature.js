@@ -2029,13 +2029,15 @@ const PANEL_CSS = `
 .sj-bar{flex:1;height:8px;border-radius:var(--radius-xs);background:var(--surface-sunken);overflow:hidden}
 .sj-bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--c-gold-79),var(--c-gold-87))}
 .sj-reqs{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-3)}
-.sj-req{display:grid;grid-template-columns:34px 1fr auto;gap:var(--sp-4);align-items:center;background:color-mix(in srgb, var(--surface-bright) 86%, transparent);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-3) var(--sp-4)}
-.sj-req img{width:32px;height:32px;object-fit:contain}
+.sj-req{display:flex;flex-wrap:wrap;gap:var(--sp-3) var(--sp-4);align-items:center;background:color-mix(in srgb, var(--surface-bright) 86%, transparent);border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--sp-3) var(--sp-4)}
+.sj-req img{width:32px;height:32px;object-fit:contain;flex:0 0 34px}
+/* The row's text keeps the row: the How many controls sit beside it only with room to spare, else under it. */
+.sj-req>div:not(.sj-acts){flex:1 1 22rem;min-width:0}
 .sj-req b{display:block;font-size:var(--fs-md);color:var(--c-sand-33)}
 .sj-req small{display:block;font-size:var(--fs-sm);color:var(--c-sand-56)}
 .sj-req.is-done{opacity:.6}
 .sj-req.is-locked{opacity:.55;background:color-mix(in srgb, var(--surface-parchment) 80%, transparent)}
-.sj-req .sj-acts{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end}
+.sj-req .sj-acts{display:flex;gap:.3rem;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
 .sj-req button,.sj-options button,.sj-hall button{font:inherit;font-size:var(--fs-sm);font-weight:700;border-radius:var(--radius-md);border:1px solid var(--c-gold-78);background:var(--surface-bright);color:var(--c-umber-45);padding:.3rem .55rem;cursor:pointer;white-space:nowrap}
 .sj-req button.primary,.sj-hall button.primary{background:var(--c-gold-79);border-color:var(--c-gold-70);color:var(--c-umber-30)}
 .sj-req button[disabled],.sj-req button[aria-disabled="true"],.sj-hall button[disabled]{opacity:.45;cursor:not-allowed}
@@ -2089,7 +2091,7 @@ const PANEL_CSS = `
 .sj-board ol{margin:.15rem 0 0;padding-left:var(--sp-9)}
 .sj-board li.is-me,.sj-board p.is-me{font-weight:700;color:var(--c-umber-41)}
 .sj-board p{margin:.15rem 0 0}
-@media (max-width:480px){.sj-phase-ency a{display:inline-block;padding:.3rem 0}.sj-options{grid-template-columns:1fr}.sj-req{grid-template-columns:28px 1fr}.sj-req .sj-acts{grid-column:1/-1}}
+@media (max-width:480px){.sj-phase-ency a{display:inline-block;padding:.3rem 0}.sj-options{grid-template-columns:1fr}.sj-req .sj-acts{flex-basis:100%}}
 `;
 
 function ensurePanel() {
