@@ -19,12 +19,21 @@ import { GATE_SCREENS } from '../tools/street-ext/gate.mjs';
 const root = join(import.meta.dirname, '..');
 const json = (p) => JSON.parse(readFileSync(join(root, p), 'utf8'));
 
-/** Batch 1 (rail audit): street, name. */
+/** Batches 1 and 3 (rail audit): street, name. */
 export const RAIL_AUDIT_FIXED = Object.freeze({
   GA5134PC0J52VC3: "Rube's Way 5",
   GA513S9U0J52SKD: 'Boor Bane F',
   GA5GILERBSB25H2: 'Diami Quarry',
   GA5J0NEMIMB2OQ0: 'Tachyl Grit',
+  // Batch 3: bushes and rock faces on the middleground cut at the end.
+  GCR10157DMK1L0G: 'Addingfoot Trip',
+  GCR101UN0NJ1QPQ: 'Middle Arbor',
+  GA9DNG6KMHP2AKF: 'Zatar Matar',
+  GA9LU1276F92KDP: 'Yuca Litt',
+  GA9G6MA4P6923PH: 'Canary Send',
+  GCR10S7GVKJ1ABI: 'Verdant Green',
+  GA9IUTR8JJN28MF: 'Bobo Mondo',
+  GCR29V8S4Q12IF4: 'Yan Jaggery',
 });
 
 /** The copies the builder's STRADDLE reader (with NEAR STRADDLE) would leave out of a shipped extension. */
@@ -49,7 +58,7 @@ function wallsIn(tsid) {
   return walls;
 }
 
-describe('rail audit batch 1: no copy cut straight at the end', () => {
+describe('rail audit batches 1 and 3: no copy cut straight at the end', () => {
   const index = json('public/assets/street-ext/index.json').streets;
   const gate = readGate().streets;
   const listed = readRepair();
