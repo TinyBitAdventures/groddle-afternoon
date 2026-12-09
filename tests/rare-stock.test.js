@@ -12,7 +12,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, rareStockLine, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../public/js/rare-stock.js?v=e33d3e71';
-import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=8185f798';
+import { rareStockFeature } from '../public/js/features/rare-stock-feature.js?v=b43fa8e2';
+import { ANSWER_WAIT_FALLBACK_MS } from '../public/js/online-request.js?v=5fa7a635';
 import { RARE_STORE, ensureRareItems, rareStoreProfile } from '../public/js/quest-rooms/penalty.js?v=ff2076fd';
 import { RARE_VENDOR_OFFERS } from '../public/js/rare-vendor.js?v=21bef582';
 import { vendorBuy } from '../public/js/vendor.js?v=39e37cbc';
@@ -31,7 +32,7 @@ function soloEngine() {
 function onlineEngine() {
   const handlers = {};
   const sent = [];
-  const client = { on(k, fn) { handlers[k] = fn; }, send(t, p) { sent.push({ t, ...p }); } };
+  const client = { on(k, fn) { handlers[k] = fn; }, send(t, p) { sent.push({ t, ...p }); return true; } };
   const engine = { mode: 'multiplayer', data: {}, refreshed: 0, setData(k, v) { this.data[k] = v; }, query: (k) => (k === 'realtimeClient' ? client : undefined), refreshShop() { this.refreshed++; }, save() {} };
   return { engine, sent, hear: (t, m) => handlers[`msg:${t}`]?.({ t, ...m }) };
 }
@@ -138,6 +139,44 @@ describe('online: the server\'s count', () => {
     assert.equal(no.text, 'This store no longer sells that item.');
     assert.equal(rareStockFeature.vendorStockGiveBack(YETI, 1, engine), null, 'online nothing is given back by the page');
     rareStockFeature._persist = null;
+    rareStockFeature._reset();
+  });
+
+  it('a take with no answer is refused in the same words, on the shared request wait (R26)', async () => {
+    rareStockFeature._reset();
+    rareStockFeature._persist = async () => {};
+    let t = 1_000_000;
+    rareStockFeature._now = () => t;
+    const { engine, sent, hear } = onlineEngine();
+    rareStockFeature.onStreetEnter(null, engine);
+    hear('rare_stock', { stock: { [YETI]: { left: 5, total: 99 } } });
+    const p = rareStockFeature.vendorStockTake(YETI, 1, engine);
+    await new Promise((r) => setTimeout(r, 0));
+    const ask = sent.at(-1);
+    assert.equal(ask.t, 'rare_stock_take');
+    let settled = null;
+    p.then((r) => { settled = r; });
+    // Not yet: just under the wait (no hello: js/online-request.js ANSWER_WAIT_FALLBACK_MS).
+    t += ANSWER_WAIT_FALLBACK_MS - 1;
+    rareStockFeature.onTick(16, 0, engine);
+    await new Promise((r) => setTimeout(r, 0));
+    assert.equal(settled, null, 'still waiting');
+    t += 1;
+    rareStockFeature.onTick(16, 0, engine);
+    assert.deepEqual(await p, { ok: false, text: "The vendor didn't answer. Try again in a moment." });
+    assert.equal(engine.data.rareStockLast, `refused:${YETI}:The vendor didn't answer. Try again in a moment.`);
+    // Its answer, late: the count is kept, the refusal stands.
+    hear('rare_stock_took', { req: ask.req, c: YETI, ok: true, n: 1, left: 4, total: 99 });
+    assert.deepEqual(rareStockFeature.vendorStock(YETI, engine), { left: 4, total: 99 });
+    assert.equal(engine.data.rareStockLast, `refused:${YETI}:The vendor didn't answer. Try again in a moment.`);
+    // A take the socket cannot send is refused at once, in the same words.
+    const down = onlineEngine();
+    rareStockFeature._reset();
+    rareStockFeature._persist = async () => {};
+    down.engine.query = (k) => (k === 'realtimeClient' ? { on() {}, send() { return false; } } : undefined);
+    assert.deepEqual(await rareStockFeature.vendorStockTake(YETI, 1, down.engine), { ok: false, text: "The vendor didn't answer. Try again in a moment." });
+    rareStockFeature._persist = null;
+    rareStockFeature._now = null;
     rareStockFeature._reset();
   });
 

@@ -5,7 +5,9 @@
  * Solo: this save's own count of 99 (the slice's `sold`). Online: the world's, the realtime server's
  * (rare_stock.go): a buy asks it first (rare_stock_take, after the save is written so the ledger
  * sees the currants), and only a yes buys; its rare_stock frames say how many are left, asked for
- * when store 25 opens. game.js asks this feature through three hooks: vendorStock (the line over the
+ * when store 25 opens. The take is a request on js/online-request.js (R26): its wait is the server's
+ * worst case (hello's wait), and a take with no answer by then is refused as "The vendor didn't answer".
+ * game.js asks this feature through three hooks: vendorStock (the line over the
  * count, "all out!" on the shelf), vendorStockTake (before the buy) and vendorStockGiveBack (a solo
  * take the buy then refused). engine.refreshShop redraws the open store when the count comes.
  *
@@ -14,18 +16,26 @@
 
 import { RARE_STOCK, RARE_STOCK_TEXT, giveBackRareStock, isRareStock, rareStockOf, readRareStockFrame, readRareStockTook, takeRareStock } from '../rare-stock.js?v=e33d3e71';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
+import { answerWaitMs, createOnlineRequests } from '../online-request.js?v=5fa7a635';
 
 export const RARE_STOCK_FEATURE_ID = 'rare-stock';
-/** How long a take waits for the server's answer. */
-export const RARE_STOCK_TAKE_WAIT_MS = 20_000;
 /** The key of store 25's profile (quest-rooms/penalty.js rareStoreProfile). */
 const RARE_SHOP_KEY = 'rare_items';
+
+/** The takes out, on the shared request wait (R26); tests set _now. */
+function newTakes() {
+  return createOnlineRequests({
+    now: () => (rareStockFeature._now ? rareStockFeature._now() : Date.now()),
+    waitMs: () => answerWaitMs(run.client),
+    probe: () => run.client?.probe?.(),
+  });
+}
 
 const run = {
   sold: {}, // solo: class -> how many this save has bought
   server: null, // online: class -> { left, total } (null before the server has said)
   client: null,
-  pending: new Map(), // req -> resolve
+  takes: null, // online: the takes out (js/online-request.js), each { resolve }
   seq: 0,
   shopOpen: false,
 };
@@ -59,11 +69,9 @@ function watch(engine) {
     const t = readRareStockTook(m);
     if (!t) return;
     if (t.total > 0) run.server = { ...(run.server || {}), [t.c]: { left: t.left, total: t.total } };
-    const done = run.pending.get(t.req);
-    if (done) {
-      run.pending.delete(t.req);
-      done(t);
-    }
+    // A take already refused as unanswered (late) has had its say: the server gives its units back.
+    const rec = takes().take(t.req);
+    if (rec && !rec.late) rec.resolve(t);
     publish(engine);
     engine.refreshShop?.();
   });
@@ -80,22 +88,26 @@ async function persist(engine, store = saveStore) {
   }
 }
 
-async function takeOnline(classTsid, n, engine) {
+function takes() {
+  run.takes ||= newTakes();
+  return run.takes;
+}
+
+function takeOnline(classTsid, n, engine) {
   const c = watch(engine);
-  if (!c?.send) return { ok: false, text: RARE_STOCK_TEXT.noAnswer };
-  await (rareStockFeature._persist || persist)(engine);
+  if (!c?.send) return Promise.resolve({ ok: false, text: RARE_STOCK_TEXT.noAnswer });
   run.seq += 1;
   const req = `rs${Date.now().toString(36)}${run.seq}`;
-  const answer = new Promise((resolve) => {
-    run.pending.set(req, resolve);
-    setTimeout(() => {
-      if (!run.pending.has(req)) return;
-      run.pending.delete(req);
-      resolve({ ok: false, text: RARE_STOCK_TEXT.noAnswer });
-    }, RARE_STOCK_TAKE_WAIT_MS);
+  return new Promise((resolve) => {
+    takes().open(req, { c: classTsid, n, resolve });
+    // The save goes first (R28); a failed one still sends: the server asks the ledger either way.
+    const save = () => (rareStockFeature._persist || persist)(engine).then(() => true, () => true);
+    // Not sent (the socket could not take it) or let go meanwhile: refused at once, in the same words.
+    takes().send(req, () => c.send('rare_stock_take', { c: classTsid, n, req }), {
+      save,
+      done: (out) => { if (out !== 'sent') resolve({ ok: false, text: RARE_STOCK_TEXT.noAnswer }); },
+    });
   });
-  c.send('rare_stock_take', { c: classTsid, n, req });
-  return answer;
 }
 
 export const rareStockFeature = {
@@ -106,6 +118,8 @@ export const rareStockFeature = {
   },
 
   onTick(_dtMs, _now, engine) {
+    // A take past the server's worst-case wait: refused, as before, in the same words.
+    if (run.takes) for (const rec of run.takes.expire()) rec.resolve({ ok: false, text: RARE_STOCK_TEXT.noAnswer });
     const open = Boolean(engine.shopOpen?.(RARE_SHOP_KEY));
     if (open && !run.shopOpen && online(engine)) watch(engine)?.send?.('rare_stock_sync', {});
     run.shopOpen = open;
@@ -157,7 +171,8 @@ export const rareStockFeature = {
 
   /** Tests. */
   _persist: null,
+  _now: null,
   _reset() {
-    Object.assign(run, { sold: {}, server: null, client: null, pending: new Map(), seq: 0, shopOpen: false });
+    Object.assign(run, { sold: {}, server: null, client: null, takes: null, seq: 0, shopOpen: false });
   },
 };
