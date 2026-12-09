@@ -334,9 +334,10 @@ export function visitReloadPlan(scene, { x = null, through = '' } = {}) {
  * they are there. A Tower floor is TOWER_<id>_<floor> for its owner and its
  * visitors alike (MPVISIT), and so is an upper house floor, HOUSE_<id>_<floor> (G1249; R5, G1313).
  */
-export function sharedHomeStreet({ visit = null, me = 0, inHome = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false } = {}) {
+export function sharedHomeStreet({ visit = null, me = 0, inHome = false, away = false, room = 'street', towerFloor = false, ownTowerFloor = null, houseFloor = 0, apartment = false, treehouse = false } = {}) {
   if (visit?.owner) return homeStreetFor(visit.owner, visit.room, visit.floor);
-  if (!inHome || !positiveId(me)) return '';
+  // #1116: `away`, in a room entered from your home (its way back): no part of the home.
+  if (!inHome || away || !positiveId(me)) return '';
   // Your own apartment (js/apartment.js): APT_<id>, shared with those you let in.
   if (apartment) return homeStreetFor(me, 'apartment');
   // Your own treehouse (js/treehouse.js): TREE_<id>, shared with those you let in and your house's key-holders.

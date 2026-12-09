@@ -13038,6 +13038,20 @@
    ],
    "why": "Glitch never had a page like it. Its words and layout are ours; the hall data, the claim window's words and the placeholder buildings it shows are Tiny Speck's, and each step says which.",
    "rows": []
+  },
+  {
+   "id": "voyage-waits-out-of-quest-rooms",
+   "title": "Le Voyage Violet waits while you are in a quest room, a memory or a feature's own instance, and opens once you are out (#1116)",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/features/purple-journey-feature.js",
+     "symbol": "canEnterRoom"
+    }
+   ],
+   "why": "Glitch's instances_enter took you into the purple_journey instance from anywhere, another instance too, and instances_left brought you back to it (players/inc_instances.js 72-110, 135-176). The remake's quest rooms and memories are scenes and runs that cannot be entered again part way, so the room waits until you leave them; the sip is kept and no line says why. Homes are no longer held back (#1116: Glitch had no home refusal; the old rule was unregistered).",
+   "rows": []
   }
  ]
 }

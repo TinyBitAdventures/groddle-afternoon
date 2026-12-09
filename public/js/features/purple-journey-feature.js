@@ -21,7 +21,14 @@
  * - Purple Flower's Munch is refused while Purpled Out (packUseGate).
  * - Leaving the room early (the Map) stops the Scions, as onPlayerExit did;
  *   the buff runs out wherever you are. A journey due while you are in a
- *   quest room, a memory or your house waits until you are back on a street.
+ *   quest room or a memory waits until you are back on a street.
+ * - #1116: it starts anywhere in a home, as Glitch's instances_enter did (players/inc_instances.js
+ *   81-85, no home refusal): yours (house, yards, home street, apartment, treehouse), whose spot is
+ *   the way back (get_simple_location), and online someone else's, whose outside is: back on the
+ *   street the visit came from and the visit asked for again (pols_get_entrance_outside: a house's
+ *   front door, a public home street or Tower the spot you stood on; neighbours-mp visitReloadPlan).
+ *   The way back is kept in the save, so a reload in the room ends where it began; a reload after
+ *   the room was due takes you in, never drops the sip.
  * - G961: on a computer the Scion draws sharp (its 3x atlases, js/onscreen-sharp.js), held one
  *   state ahead (scionHeldLabels) and destroyed when it fades; phones and low-memory devices keep
  *   the 1x sheets and load nothing more. The 1x sheets go too when the room is left.
@@ -67,7 +74,7 @@ import {
   scionWords,
 } from '../purple-journey.js?v=5e078ed8';
 import { VOYAGE_FLOOR, VOYAGE_H, VOYAGE_OFFSET, VOYAGE_W, buildVoyageScene } from '../purple-journey-scene.js?v=9c81bfd8';
-import { homesFeature } from './homes-feature.js?v=0cdfb798';
+import { homesFeature } from './homes-feature.js?v=0b233660';
 
 export const PURPLE_FEATURE_ID = 'purple-journey';
 /** The scene's own TSID (the template is LNVV4OTMAUG2PQV). */
@@ -89,6 +96,8 @@ let counterAt = 0;
  * back into the room) or 'ended' (it ran out while away: its end now), '' when nothing.
  */
 let reloadInto = '';
+/** #1116: the way back a reload in the room left in the save (run.returnTo), or null. */
+let savedBack = null;
 let scions = []; // { sprite, label, born, spoke, talkUntil, idleAt, vanishing, state, idleKind, held, sharp }
 let quoins = []; // { sprite, x, y, type, amount }
 let last = '';
@@ -235,10 +244,44 @@ function rowAt(engine, i) {
   return startedAt + SIP_DELAY_MS * f + (at <= VOG_START ? at * f : at - VOG_START * (1 - f));
 }
 
+/**
+ * #1116: anywhere but a quest room, a memory or a feature's own instance: a home too, yours or
+ * (online) someone else's (instances_enter has no home refusal, players/inc_instances.js 72-110).
+ */
 function canEnterRoom(engine) {
-  if (engine.streetTsid === VOYAGE_SCENE) return false;
-  if (engine.homeContext?.().inHome) return false;
-  return !engine.transientInstance?.() && !engine.busy?.();
+  if (engine.streetTsid === VOYAGE_SCENE || engine.busy?.()) return false;
+  if (engine.query?.('homeVisitHere', engine)) return true;
+  return !engine.transientInstance?.();
+}
+
+/** A saved way back ({ tsid, x, y[, visit] }), or null. */
+function cleanBack(back) {
+  if (!back || typeof back.tsid !== 'string' || !back.tsid || back.tsid === VOYAGE_SCENE) return null;
+  const n = (v) => (Number.isFinite(Number(v)) && v !== null ? Math.round(Number(v)) : null);
+  const out = { tsid: back.tsid, x: n(back.x), y: n(back.y) };
+  const v = back.visit;
+  if (v && Number(v.owner) > 0) {
+    out.visit = { owner: Number(v.owner), room: String(v.room || 'street'), floor: Number(v.floor) || 0, x: n(v.x), through: String(v.through || ''), via: String(v.via || '') };
+  }
+  return out;
+}
+
+/**
+ * #1116, instances_enter 81-85: where the room leads back to. In your own home (or anywhere out in
+ * the world) the spot you stand on; on a visit to someone's home the street the visit came from,
+ * with the visit to ask for again (its outside: visitReloadPlan).
+ */
+function wayBackFrom(engine) {
+  const here = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
+  const visit = engine.query?.('homeVisitHere', engine);
+  const way = visit && (visit.wayBack?.tsid ? visit.wayBack : engine.sceneReturnTo);
+  if (!way?.tsid) return here;
+  return cleanBack({ ...way, visit: { ...visit, x: here.x } }) || here;
+}
+
+/** #1116: a visit the room was entered from is asked for again (online, from its way back). */
+function visitAgain(engine, back) {
+  if (back?.visit) engine.query?.('homeVisitAgain', back.visit, engine);
 }
 
 function runRow(engine, row) {
@@ -279,10 +322,11 @@ function tickCountdown(engine, t) {
 const toScreen = (gx, gy) => ({ x: gx + VOYAGE_OFFSET.x, y: gy + VOYAGE_OFFSET.y });
 const toGeo = (sx, sy) => ({ x: sx - VOYAGE_OFFSET.x, y: sy - VOYAGE_OFFSET.y });
 
-export function enterVoyage(engine, { resume = false } = {}) {
+export function enterVoyage(engine, { resume = false, back = null } = {}) {
   const scene = buildVoyageScene(engine.PIXI);
   const spawn = toScreen(VOYAGE_ARRIVAL.x, VOYAGE_ARRIVAL.y);
-  const returnTo = { tsid: engine.streetTsid, x: Math.round(engine.player?.x || 0), y: Math.round(engine.player?.y || 0) };
+  // #1116: a reload's way back in keeps the way back the room was first entered with.
+  const returnTo = cleanBack(back) || wayBackFrom(engine);
   engine.stopFollowing?.();
   engine.closeMap?.();
   engine.enterScene({
@@ -672,11 +716,15 @@ function tickReload(engine) {
   if (reloadInto === 'room' && engine.hasBuff(JOURNEY_BUFF)) {
     if (!canEnterRoom(engine)) return; // a screen up at boot: wait (the journey may run out meanwhile)
     reloadInto = '';
-    enterVoyage(engine, { resume: true });
+    enterVoyage(engine, { resume: true, back: savedBack });
+    savedBack = null;
     return;
   }
   reloadInto = '';
   run = null;
+  // #1116: the boot put you on the visit's way back; its home is asked for again.
+  visitAgain(engine, savedBack);
+  savedBack = null;
   if (engine.hasBuff(PURPLED_OUT_BUFF)) engine.removeBuff(PURPLED_OUT_BUFF);
   engine.applyBuff(PURPLED_OUT_BUFF);
   counterAt = now() + COUNTER_DELAY_MS;
@@ -695,7 +743,9 @@ async function journeyOver(engine) {
   last = 'journey:over';
   publish(engine);
   if (inside && back?.tsid) {
+    // #1116: a home is a way back too (game.js arriveInHome: your house at the spot you left).
     await engine.enter(back.tsid, { spawnX: back.x, spawnY: back.y, quiet: true, bypassFeatureGates: true });
+    visitAgain(engine, back);
   }
   engine.save?.();
 }
@@ -770,8 +820,10 @@ export const purpleJourneyFeature = {
   reloadLocation(saved, engine) {
     if (saved?.tsid !== VOYAGE_SCENE) return null;
     reloadInto = engine?.hasBuff?.(JOURNEY_BUFF) ? 'room' : 'ended';
-    const back = saved.back;
-    return back?.tsid && back.tsid !== VOYAGE_SCENE ? { tsid: back.tsid, x: back.x, y: back.y } : null;
+    // #1116: the way back the save kept (a visit's too), else the location's.
+    savedBack ||= cleanBack(saved.back);
+    const back = savedBack;
+    return back ? { tsid: back.tsid, x: back.x, y: back.y } : null;
   },
 
   /** QA / tests (#821): what a reload in the room does next ('room', 'ended' or ''). */
@@ -800,7 +852,9 @@ export const purpleJourneyFeature = {
   },
 
   save() {
-    return { version: 1, taken, startedAt, cursor, counterAt };
+    // #1116: the room's way back (a home, a visit), so a reload in the room ends where it began.
+    const back = cleanBack(run?.returnTo);
+    return { version: 1, taken, startedAt, cursor, counterAt, ...(back ? { back } : {}) };
   },
 
   restore(slice) {
@@ -809,13 +863,16 @@ export const purpleJourneyFeature = {
     startedAt = Math.max(0, Number(slice?.startedAt) || 0);
     cursor = Math.max(0, Math.floor(Number(slice?.cursor) || 0));
     counterAt = Math.max(0, Number(slice?.counterAt) || 0);
-    // A countdown left behind by a reload: resume it if the room is still ahead, else the sip is spent.
+    // A countdown left behind by a reload resumes. #1116: one whose room came due a while ago (over
+    // a minute) never drops the sip: its lines are past (stage 12 too, taken_purple cleared), and the
+    // room opens as soon as it can (instances_create_delayed was already queued).
     const enterRow = TIMELINE.findIndex((r) => r.enter);
-    if (startedAt && t > startedAt + SIP_DELAY_MS + TIMELINE[enterRow].at + 60_000) {
-      startedAt = 0;
+    if (startedAt && cursor <= enterRow && t > startedAt + SIP_DELAY_MS + TIMELINE[enterRow].at + 60_000) {
+      cursor = enterRow;
       taken = false;
     }
     if (!startedAt) taken = false;
+    savedBack = cleanBack(slice?.back);
     run = null;
     journeyOn = false;
   },
@@ -831,6 +888,8 @@ export const purpleJourneyFeature = {
     run = null;
     journeyOn = false;
     counterAt = 0;
+    savedBack = null;
+    reloadInto = '';
     scions = [];
     quoins = [];
     last = '';

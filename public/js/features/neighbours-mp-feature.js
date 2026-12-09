@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=c17e1
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=27bb1284';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=89e35702';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=09d54c8b';
+import { butlerApi } from './butler-feature.js?v=9770a0cd';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=5a1b52da';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=758d7389';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=0cdfb798';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=0b233660';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=77b19b7b';
@@ -199,9 +199,9 @@ import {
   insideProof,
   lostInside,
   rememberInside,
-} from '../neighbours-mp.js?v=ab5c609b';
+} from '../neighbours-mp.js?v=58d8c119';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=4fe5b969';
+import { butlerCarries, registerButlerDrop } from '../butler-drop.js?v=1ebe46b3';
 import { takeDragged } from '../drag-stack.js?v=7454fe23';
 import { worldPoint } from './world-drop-feature.js?v=25bec0f8';
 import { clampToExpansion, elevatorStops, floorJobFor, TOWER_JOBS } from '../home-tower.js?v=f32b6902';
@@ -2521,7 +2521,10 @@ function createSession(engine, client) {
       const apartment = scene?.apartment === true && engine.streetTsid === APARTMENT_TSID;
       // Your treehouse (js/treehouse.js): TREE_<id>, shared with those you let in.
       const treehouse = scene?.treehouse === true && engine.streetTsid === TREEHOUSE_TSID;
-      return sharedHomeStreet({ visit, me: me(), inHome: home.inHome === true, room: home.room, houseFloor, ownTowerFloor, apartment, treehouse });
+      // #1116: a room entered from your home (Le Voyage Violet, a Ticket to Paradise) keeps the stay at
+      // home for the way back, but you are not in your home while there.
+      const away = home.inHome === true && engine.transientInstance?.() === true;
+      return sharedHomeStreet({ visit, me: me(), inHome: home.inHome === true, away, room: home.room, houseFloor, ownTowerFloor, apartment, treehouse });
     },
     /** The scene went away (an ordinary street, a reload): the visit is over. */
     left() {
@@ -2791,6 +2794,34 @@ export const neighboursMpFeature = {
     const plan = visitReloadPlan(scene, { x: saved.x, through: kept?.through || '' });
     resumeVisit = plan ? { ...plan, through: kept?.through || '', via: kept?.via || '', from: '', until: Date.now() + 90_000 } : null;
     return back;
+  },
+
+  /**
+   * #1116 (purple-journey-feature): the visit to someone's home you stand in now, for an instance
+   * entered from it ({ owner, room, floor, through, via, wayBack }: wayBack the street the visit came
+   * from), or null anywhere else.
+   */
+  homeVisitHere(engine) {
+    const v = session?.visit;
+    if (!v || engine?.mode !== 'multiplayer') return null;
+    const scene = readVisitScene(engine.streetTsid);
+    if (!scene || scene.owner !== v.owner) return null;
+    return { owner: v.owner, room: scene.room, floor: scene.floor, through: String(v.through || ''), via: String(v.via || ''), wayBack: cleanSpot(v.returnTo) };
+  },
+
+  /**
+   * #1116: back from an instance entered on a visit (homeVisitHere's, with `x` where you stood), on
+   * the visit's way back: the home asked for again, its outside (instances_left 168-176 and
+   * pols_get_entrance_outside, as a reload's: visitReloadPlan). true once asked, false when its
+   * outside is the way back itself (an apartment, a treehouse, a house through a lot), null solo.
+   */
+  homeVisitAgain(spot, engine) {
+    if (engine?.mode !== 'multiplayer' || !(Number(spot?.owner) > 0)) return null;
+    const through = String(spot.through || '');
+    const plan = visitReloadPlan({ owner: Number(spot.owner), room: String(spot.room || 'street'), floor: Number(spot.floor) || 0 }, { x: spot.x ?? null, through });
+    if (!plan) return false;
+    resumeVisit = { ...plan, through, via: String(spot.via || ''), from: '', until: Date.now() + 90_000 };
+    return true;
   },
 
   /** QA / tests (#821): the visit a reload is asking for again, or null. */
