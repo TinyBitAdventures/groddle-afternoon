@@ -82,8 +82,7 @@ import {
 import { HOE_TOOLS, WATERING_CAN_TOOLS, canUseTool, firstWorkingTool } from '../tools.js?v=8e4a8635';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { addItem, countItem, ITEM_CATALOG, itemIcon } from '../inventory.js?v=a765eb41';
-import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
-import { frameTexture, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
+import { JOB_WORK_REMOTE_BUBBLE_DY, buildJobWorkBubble, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { gardenGrowModifier } from '../imagination-effects.js?v=0731ad34';
 import { ENDED_STATES, NO_REALTIME_STATES, answerWaitMs, createOnlineRequests, sharedOffline, waitLine } from '../online-request.js?v=5fa7a635';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
@@ -406,33 +405,8 @@ function showToolOver(engine, id, tool, ms) {
   const at = remoteAt(engine, id);
   if (!PIXI || !at || !(engine.fxLayer || engine.entityLayer)) return;
   dropOverlay(id);
-  const root = new PIXI.Container();
-  root.zIndex = 40;
-  root.label = 'garden-tool-over';
-  const { width: w, height: h } = JOB_WORK_OVERLAY;
-  const { r, tail } = JOB_WORK_BUBBLE;
-  const bubble = new PIXI.Graphics();
-  bubble.circle(0, 0, r).fill({ color: 0xffffff, alpha: 0.94 }).stroke({ color: 0x8c7a5b, width: 1.5, alpha: 0.7 });
-  bubble.poly([-6, r - 2, 6, r - 2, 0, r + tail]).fill({ color: 0xffffff, alpha: 0.94 });
-  root.addChild(bubble);
   const sheet = jobWorkToolSheet(tool);
-  let art;
-  if (sheet) {
-    const base = sourceFromUrl(sheet.url);
-    const frames = [];
-    for (let i = 0; i < sheet.frames; i += 1) frames.push(frameTexture(base, new PIXI.Rectangle((i % sheet.cols) * sheet.fw, Math.floor(i / sheet.cols) * sheet.fh, sheet.fw, sheet.fh)));
-    art = new PIXI.AnimatedSprite(frames);
-    art.animationSpeed = sheet.fps / 60;
-    art.loop = true;
-    art.scale.set(jobWorkToolScale(sheet));
-    art.play();
-  } else {
-    art = new PIXI.Sprite(textureFromUrl(itemIcon(tool)));
-    art.width = w;
-    art.height = h;
-  }
-  art.anchor.set(0.5);
-  root.addChild(art);
+  const { root } = buildJobWorkBubble(PIXI, { label: 'garden-tool-over', sheet, iconUrl: itemIcon(tool) });
   root.x = at.x;
   // #583: over the tender's name plate, as a street project's crew bubble, not on the face.
   root.y = at.y + JOB_WORK_REMOTE_BUBBLE_DY;

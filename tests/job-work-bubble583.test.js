@@ -49,14 +49,12 @@ function workTools() {
 }
 
 describe('#583 the work bubble sits over the head', () => {
-  it('its tail ends 110 px over the feet, the balloon above it', () => {
-    const { r, tail } = JOB_WORK_BUBBLE;
+  it('its point (the bubble\'s bottom) is 110 px over the feet, the bubble above it', () => {
     const y = jobWorkBubbleY(500);
-    assert.equal(y + r + tail, 500 + JOB_WORK_OVERLAY.deltaY, 'the tail tip at delta_y');
-    assert.ok(y + r <= 500 - 110 + tail, 'the whole balloon above the head top');
+    assert.equal(y, 500 + JOB_WORK_OVERLAY.deltaY, 'the point at delta_y');
     assert.ok(jobWorkBubbleY(500, 130) < y, 'a taller avatar (a hat) lifts it');
     assert.equal(jobWorkBubbleY(500, 80), y, 'a shorter one keeps Glitch\'s point');
-    assert.equal(jobWorkFloatPoint({ x: 100, y: 500 }).y, y, 'the "+1" float beside the balloon');
+    assert.equal(jobWorkFloatPoint({ x: 100, y: 500 }).y, y - JOB_WORK_BUBBLE.artBottom - 20, 'the "+1" float level with the tool in the bubble');
   });
 
   it('your bubble and the others\' are placed by it, not centred on delta_y', () => {
@@ -68,7 +66,7 @@ describe('#583 the work bubble sits over the head', () => {
     const gardens = read('js/features/shared-gardens-feature.js');
     assert.equal(gardens.match(/at\.y \+ JOB_WORK_REMOTE_BUBBLE_DY/g)?.length, 2, 'drawn and followed over the plate');
     assert.doesNotMatch(gardens, /\.y \+ JOB_WORK_OVERLAY\.deltaY/);
-    assert.ok(JOB_WORK_REMOTE_BUBBLE_DY + JOB_WORK_BUBBLE.r + JOB_WORK_BUBBLE.tail <= -146, 'over the name plate (PLATE_Y -150)');
+    assert.ok(JOB_WORK_REMOTE_BUBBLE_DY <= -171, 'over the name plate (PLATE_Y -150, its top about -171)');
   });
 });
 

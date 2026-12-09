@@ -43,10 +43,10 @@ describe('Street project work shows its tool as the original did', () => {
 
   it('floats each unit beside the bubble, on the side away from the board (and its Enter hint)', () => {
     const p = { x: 1000, y: 900 };
-    // #583: level with the balloon, whose tail ends 110 px over the feet (900 - 110 - 29 - 9).
-    assert.deepEqual(jobWorkFloatPoint(p, 1150), { x: 938, y: 752 });
-    assert.deepEqual(jobWorkFloatPoint(p, 850), { x: 1062, y: 752 });
-    assert.deepEqual(jobWorkFloatPoint(p, null), { x: 1062, y: 752 });
+    // #583/#1119: level with the tool in the thought bubble, whose point is 110 px over the feet (900 - 110 - 48 - 20).
+    assert.deepEqual(jobWorkFloatPoint(p, 1150), { x: 938, y: 722 });
+    assert.deepEqual(jobWorkFloatPoint(p, 850), { x: 1062, y: 722 });
+    assert.deepEqual(jobWorkFloatPoint(p, null), { x: 1062, y: 722 });
   });
 
   it('the feature draws it in front of the street and hides the Enter hint while working', () => {

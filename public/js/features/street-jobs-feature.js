@@ -164,7 +164,7 @@ import {
 import { grantMoodXp } from '../mood-xp.js?v=e311b45c';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
 import { normalizeGroups } from '../groups.js?v=8e24d049';
-import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from '../textures.js?v=ea404052';
+import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1b3b62e8';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=31d898e8';
@@ -173,7 +173,7 @@ import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=36fdf9
 import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=4f1071c6';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
-import { JOB_WORK_BUBBLE, JOB_WORK_OVERLAY, JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolScale, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
+import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=b7b725be';
 import { itemZ } from '../item-bands.js?v=66a98f62';
 import { SIGN_ARMS } from '../map-routes.js?v=f5efd3c4';
 import { TELEPORTERS } from '../hidden-floors.js?v=c5e6abda';
@@ -1769,47 +1769,9 @@ function workCtx(engine) {
 const hallWorkIcon = (jobId) => (jobId && hallFeatures() && lotOffers(jobId) ? hallIconUrl() : '');
 
 function toolBubble(engine, tool, label, icon = '') {
-  const { PIXI } = engine;
-  const root = new PIXI.Container();
-  root.zIndex = 40;
-  root.label = label;
-  const { width: w, height: h } = JOB_WORK_OVERLAY;
-  const { r, tail } = JOB_WORK_BUBBLE;
-  const bubble = new PIXI.Graphics();
-  // The client's overlay bubble: a round white balloon with a small tail toward the player.
-  bubble.circle(0, 0, r).fill({ color: 0xffffff, alpha: 0.94 }).stroke({ color: 0x8c7a5b, width: 1.5, alpha: 0.7 });
-  bubble.poly([-6, r - 2, 6, r - 2, 0, r + tail]).fill({ color: 0xffffff, alpha: 0.94 });
-  root.addChild(bubble);
   const sheet = icon ? null : jobWorkToolSheet(tool);
-  let art;
-  if (icon) {
-    art = new PIXI.Sprite(textureFromUrl(icon));
-    art.label = 'job-hall-icon';
-    const fit = () => {
-      if (art.destroyed) return;
-      art.width = HALL_ICON_SIZE;
-      art.height = HALL_ICON_SIZE;
-    };
-    fit();
-    if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, fit);
-  } else if (sheet) {
-    const base = sourceFromUrl(sheet.url);
-    const frames = [];
-    for (let i = 0; i < sheet.frames; i += 1) {
-      frames.push(frameTexture(base, new PIXI.Rectangle((i % sheet.cols) * sheet.fw, Math.floor(i / sheet.cols) * sheet.fh, sheet.fw, sheet.fh)));
-    }
-    art = new PIXI.AnimatedSprite(frames);
-    art.animationSpeed = sheet.fps / 60;
-    art.loop = true;
-    art.scale.set(jobWorkToolScale(sheet));
-    art.play();
-  } else {
-    art = new PIXI.Sprite(textureFromUrl(itemIcon(tool)));
-    art.width = w;
-    art.height = h;
-  }
-  art.anchor.set(0.5);
-  root.addChild(art);
+  const { root, art } = buildJobWorkBubble(engine.PIXI, { label, sheet, iconUrl: icon || itemIcon(tool), iconSize: icon ? HALL_ICON_SIZE : 0 });
+  if (icon) art.label = 'job-hall-icon';
   return root;
 }
 
@@ -1818,7 +1780,7 @@ function workToolFx(engine, tool, jobId = '') {
   const icon = hallWorkIcon(jobId);
   const root = toolBubble(engine, tool, 'job-work-tool', icon);
   root.x = engine.player.x;
-  // #583: above the head, its tail at the top of it (jobWorkBubbleY), not on the face.
+  // #583: above the head, the bubble's point at the top of it (jobWorkBubbleY), not on the face.
   root.y = jobWorkBubbleY(engine.player.y, avatarDrawnHeight(engine.player));
   (engine.fxLayer || engine.entityLayer).addChild(root);
   engine.setData?.('jobWorkTool', `${tool}:${icon ? 'hall' : jobWorkToolSheet(tool) ? 'animation' : 'icon'}`);

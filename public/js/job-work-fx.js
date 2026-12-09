@@ -18,20 +18,31 @@
  */
 
 import { MAKE_TOOL_SHEETS } from './make-tool-sheets.js?v=6f758e09';
+import { OVERLAY_BUBBLE_URL, overlayBubbleBox } from './overlays.js?v=0bde37a6';
+import { anchorBottomCentre } from './sprite-feet.js?v=8f65d2d3';
+import { frameTexture, isLoaded, onLoaded, sourceFromUrl, textureFromUrl } from './textures.js?v=ea404052';
 import { ORB_TOOL_SHEET } from './meditation.js?v=5e214572';
 import { SOUND_ALIASES, SOUND_FILES } from './sound-keys.js?v=ba985f6d';
 
 /** items/include/jobs.js startJobWork 293-305. */
 export const JOB_WORK_OVERLAY = Object.freeze({ deltaY: -110, width: 40, height: 40, bubble: true });
 
-/** The balloon the tool sits in: radius `r` round the 40x40 box, and a tail of `tail` px under it. */
-export const JOB_WORK_BUBBLE = Object.freeze({ r: Math.round(Math.max(JOB_WORK_OVERLAY.width, JOB_WORK_OVERLAY.height) / 2 + 9), tail: 9 });
+/**
+ * #1119: the bubble the tool sits in is Tiny Speck's thought bubble (overlay_bubble, a cloud with two
+ * small trailing circles), as the client drew a `bubble: true` pc_overlay (InLocationAnnouncementOverlay.as
+ * 157, 259-261, 316-342), not a drawn balloon with a speech tail: w x h for the 40x40 box, its point (the
+ * bottom centre) the overlay's point, the art's bottom `artBottom` above it (the art in the top 70%).
+ */
+export const JOB_WORK_BUBBLE = Object.freeze(overlayBubbleBox(JOB_WORK_OVERLAY.width, JOB_WORK_OVERLAY.height));
+
+/** The tool's centre over the bubble's point. */
+export const JOB_WORK_ART_DY = -(JOB_WORK_BUBBLE.artBottom + JOB_WORK_OVERLAY.height / 2);
 
 /**
- * Another player's bubble, over the name plate (realtime-feature PLATE_Y -150), as the meditation
- * bubble (meditation-feature.js BUBBLE_DY): its centre's offset from their feet.
+ * Another player's bubble, over the name plate (realtime-feature PLATE_Y -150, the plate's top about
+ * -171): its point's offset from their feet.
  */
-export const JOB_WORK_REMOTE_BUBBLE_DY = -186;
+export const JOB_WORK_REMOTE_BUBBLE_DY = -172;
 
 /** An avatar's drawn height (its sprite), clamped to an avatar's range; 0 when unknown. */
 export function avatarDrawnHeight(player) {
@@ -40,15 +51,66 @@ export function avatarDrawnHeight(player) {
 }
 
 /**
- * #583: the bubble's centre over your avatar standing at `footY`. Glitch hung a bubbled pc_overlay
- * above its point (InLocationAnnouncementOverlay.as placeByPcView 128: y = pc.y + delta_y; 309-331:
- * the bubble is drawn from -bubble_h down, so its tail ends at the point), and the point is delta_y
- * -110 over the feet, the top of the head. The remake centred the balloon on that point, so it sat
- * on the face. The tail now ends there, or at the avatar's drawn top when it is taller (a hat).
+ * #583: the bubble's point (its bottom centre) over your avatar standing at `footY`. Glitch hung a
+ * bubbled pc_overlay above its point (InLocationAnnouncementOverlay.as placeByPcView 128: y = pc.y +
+ * delta_y; 309-331: the bubble is drawn from -bubble_h down, so its tail ends at the point), and the
+ * point is delta_y -110 over the feet, the top of the head, or the avatar's drawn top when it is
+ * taller (a hat).
  */
 export function jobWorkBubbleY(footY, avatarH = 0) {
   const tip = Math.max(-JOB_WORK_OVERLAY.deltaY, (Number(avatarH) || 0) + 2);
-  return (Number(footY) || 0) - tip - JOB_WORK_BUBBLE.r - JOB_WORK_BUBBLE.tail;
+  return (Number(footY) || 0) - tip;
+}
+
+/**
+ * #1119: the work bubble, one for your own work, a project's crew and a shared garden's tenders: a
+ * container whose origin is the bubble's point, the overlay_bubble art over it and the tool inside, in
+ * its tool_animation (`sheet`, from jobWorkToolSheet) or as a still picture (`iconUrl`, fitted to
+ * `iconSize`, the 40x40 box by default).
+ */
+export function buildJobWorkBubble(PIXI, { label = 'job-work-tool', sheet = null, iconUrl = '', iconSize = 0 } = {}) {
+  const root = new PIXI.Container();
+  root.zIndex = 40;
+  root.label = label;
+  const bubble = new PIXI.Sprite(textureFromUrl(OVERLAY_BUBBLE_URL, { scale: 4, resolution: 4 }));
+  anchorBottomCentre(bubble, 'held');
+  bubble.label = 'job-work-bubble';
+  const fitBubble = () => {
+    if (bubble.destroyed) return;
+    bubble.width = JOB_WORK_BUBBLE.w;
+    bubble.height = JOB_WORK_BUBBLE.h;
+  };
+  fitBubble();
+  if (bubble.texture?.source && !isLoaded(bubble.texture.source)) onLoaded(bubble.texture.source, fitBubble);
+  root.addChild(bubble);
+  let art;
+  if (sheet) {
+    const base = sourceFromUrl(sheet.url);
+    const frames = [];
+    for (let i = 0; i < sheet.frames; i += 1) {
+      frames.push(frameTexture(base, new PIXI.Rectangle((i % sheet.cols) * sheet.fw, Math.floor(i / sheet.cols) * sheet.fh, sheet.fw, sheet.fh)));
+    }
+    art = new PIXI.AnimatedSprite(frames);
+    art.animationSpeed = sheet.fps / 60;
+    art.loop = true;
+    art.scale.set(jobWorkToolScale(sheet));
+    art.play();
+  } else {
+    art = new PIXI.Sprite(textureFromUrl(iconUrl));
+    const w = iconSize || JOB_WORK_OVERLAY.width;
+    const h = iconSize || JOB_WORK_OVERLAY.height;
+    const fit = () => {
+      if (art.destroyed) return;
+      art.width = w;
+      art.height = h;
+    };
+    fit();
+    if (art.texture?.source && !isLoaded(art.texture.source)) onLoaded(art.texture.source, fit);
+  }
+  art.anchor.set(0.5);
+  art.y = JOB_WORK_ART_DY;
+  root.addChild(art);
+  return { root, art };
 }
 
 /** The client's animation rate (TSEngineConstants.as:6). */
@@ -100,5 +162,5 @@ export function jobWorkFloatPoint(player, boardX = null) {
   const x = Number(player?.x) || 0;
   const y = Number(player?.y) || 0;
   const side = Number.isFinite(boardX) && boardX > x ? -1 : 1;
-  return { x: x + side * 62, y: jobWorkBubbleY(y, avatarDrawnHeight(player)) };
+  return { x: x + side * 62, y: jobWorkBubbleY(y, avatarDrawnHeight(player)) + JOB_WORK_ART_DY };
 }
