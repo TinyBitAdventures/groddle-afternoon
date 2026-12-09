@@ -13052,6 +13052,64 @@
    ],
    "why": "Glitch's instances_enter took you into the purple_journey instance from anywhere, another instance too, and instances_left brought you back to it (players/inc_instances.js 72-110, 135-176). The remake's quest rooms and memories are scenes and runs that cannot be entered again part way, so the room waits until you leave them; the sip is kept and no line says why. Homes are no longer held back (#1116: Glitch had no home refusal; the old rule was unregistered).",
    "rows": []
+  },
+  {
+   "id": "sit-lie-nap-on-furniture",
+   "title": "Sit, lie down and nap on home furniture: Sit on chairs, stools, benches and armchairs, Sit and Lie down on sofas, Lie down and Nap on beds, for the owner and visitors, seen by everyone on the street",
+   "kind": "feature",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "SEAT_CLASSES"
+    },
+    {
+     "file": "public/js/features/seats-feature.js",
+     "symbol": "seatsFeature"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "seatPlayer"
+    }
+   ],
+   "why": "Glitch had no sit or lie pose and no seat verbs on furniture; players asked for it many times (ideas I353, I241) and Austin asked for it (2026-12-09). Where you sit comes from the pieces' own plat lines from the source; jump, walking, a click elsewhere, travel or the piece moving gets you up. Online, one seat message on sitting and one on getting up.",
+   "rows": []
+  },
+  {
+   "id": "sit-lie-pose-sheets",
+   "title": "The sit, lie and nap avatar poses: three new Glitch sheets posed from the avatar rig (sitting with a blink, an armchair doze, lying on the back on a bed or sofa, a curled nap), with breathing while seated",
+   "kind": "visual",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/avatar-poses.js",
+     "symbol": "POSE_FRAMES"
+    },
+    {
+     "file": "public/js/avatar-anims.js",
+     "symbol": "POSE_SHEETS"
+    },
+    {
+     "file": "tools/avatar-compositor/build.mjs",
+     "symbol": "POSE_SCORE_KIND"
+    }
+   ],
+   "why": "Glitch's avatar had no seated or lying frames. The poses bend the rig's own parts (the showcase page's maths), and long gowns keep a lap fold; the default look ships baked sheets, custom looks bake them in the browser.",
+   "rows": []
+  },
+  {
+   "id": "nap-mood",
+   "title": "Napping on a bed gives +1 mood every 10 s, at most 30 a game day; no energy",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/js/sit-lie.js",
+     "symbol": "napStep"
+    }
+   ],
+   "why": "Glitch had no nap. Austin picked a little mood back for napping (brief 2026-12-09); the rate and cap are a proposal for his ruling.",
+   "rows": []
   }
  ]
 }

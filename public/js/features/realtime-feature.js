@@ -60,9 +60,9 @@
 
 import { chatBubbleText } from '../ui/chat-input.js?v=5289fa8a';
 import { createMinnAccount } from '../minn-account.js?v=44668dfa';
-import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=6b8e817f';
-import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX } from '../avatar-anims.js?v=fb921bf4';
-import { redrawFrame } from '../avatar-pack.js?v=65324246';
+import { EMOTES, bindPageLifecycle, createRealtimeClient, createTrack, pushSample, sampleTrack } from '../realtime-client.js?v=491e4ec6';
+import { ANIM_FPS, EMOTION_MS, animForState, crowdScaleX, poseSheetFor } from '../avatar-anims.js?v=95eed243';
+import { redrawFrame } from '../avatar-pack.js?v=a8cf7856';
 import { movedLine } from '../admin-teleport.js?v=c4d28509';
 import { ADMIN_TEXT, applyAdminGive, applyAdminRefill, showAdminMessage, showBooted } from '../admin-console-mp.js?v=6a2554e8';
 import { savedThrough, saveStore } from '../save-store.js?v=ca8ff928';
@@ -78,7 +78,7 @@ import { NAMEPLATE_STYLE } from '../world-text.js?v=6b49f88c';
 import { PUBLIC_HIDE } from '../public-picture.js?v=1a0b03fa';
 import { PLAY_HERE_STATES } from '../online-request.js?v=5fa7a635';
 import { createPlayHerePrompt } from '../play-here-prompt.js?v=9f330d0d';
-import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=96b10d6e';
+import { createRemoteIdles, remoteIdleCap } from '../remote-idles.js?v=640f5c0e';
 
 /** The street the server knows you on (js/shared-street.js, R31); kept here for its callers. */
 export { sharedStreet };
@@ -91,6 +91,8 @@ const BUBBLE_MS = 7200;
 const SPEECH_AIRBORNE = new Set(['lift', 'liftTriple', 'fall']);
 const LOOK_CHECK_MS = 2000;
 const PLATE_Y = -150;
+/** Ours: px a seated (sit) or lying (lie, nap) Glitch's name plate comes down (its head is that much lower). */
+const POSE_PLATE_DROP = Object.freeze({ sit: 24, lie: 50, nap: 50 });
 /** G366: the mark lasts this long (main.js:1682 duration 5000) unless the line comes first. */
 export const TYPING_MS = 5000;
 /** One mark per line, and no sooner than this after the last (ChatArea.as:65 ACTIVITY_TIMER). */
@@ -461,6 +463,9 @@ function createSession(engine) {
       typingUntil: 0,
       packCheckAt: 0,
       target: { name: p.name, label: p.name, classId: 'pc_remote', sprite: root, artHeight: -PLATE_Y + 4 },
+      plate,
+      nameText: name,
+      plateDrop: 0,
     };
     return r;
   }
@@ -575,6 +580,14 @@ function createSession(engine) {
       // #992: so does a region physics changer they stand in (physics-changers-feature).
       const k = Number(engine.query?.('remoteAvatarScale', r.id, at)) || 1;
       r.body.scale.set(crowdScaleX(k, at.dir, true), k);
+      // Ours: sitting or lying, the name plate comes down over the lower head (js/avatar-poses.js).
+      const drop = POSE_PLATE_DROP[poseSheetFor(at.anim)] || 0;
+      if (drop !== r.plateDrop) {
+        r.plateDrop = drop;
+        r.plate.y = drop;
+        r.nameText.y = PLATE_Y + drop;
+        r.target.artHeight = -PLATE_Y + 4 - drop;
+      }
       const standing = at.anim === 'stand' || /^idle\d$/.test(at.anim);
       applyAnim(r, r.emote && wall < r.emoteUntil && standing ? r.emote : at.anim);
       const typingNow = wall < r.typingUntil;

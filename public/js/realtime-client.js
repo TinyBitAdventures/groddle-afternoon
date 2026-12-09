@@ -30,6 +30,7 @@
 import { UNNAMED_PLAYER } from './player-names.js?v=f9b78094';
 import { setCopyTagSelf } from './copy-tags.js?v=93c2fa98';
 import { OID_RE } from './owed-book.js?v=fbbefb52';
+import { POSE_STATES } from './avatar-anims.js?v=95eed243';
 
 export const CLOSE_REPLACED = 4001;
 export const CLOSE_TICKET = 4003;
@@ -130,7 +131,8 @@ export function letterFromWord(word) {
  */
 const ANIM_WORDS = Object.freeze({ climbPause: 'climb_pause', liftTriple: 'lift_triple' });
 const ANIM_STATES = Object.freeze(Object.fromEntries(Object.entries(ANIM_WORDS).map(([s, w]) => [w, s])));
-const KNOWN_STATES = new Set(['stand', 'idle0', 'idle1', 'idle2', 'idle3', 'idle4', 'afk', 'wake', 'walk1x', 'walk2x', 'climb', 'climbPause', 'lift', 'liftTriple', 'fall', 'land', 'hit1', 'hit2', 'happy', 'surprise', 'angry']);
+// Ours: sitting, lying down and napping (js/avatar-anims.js POSE_STATES) travel as their own words.
+const KNOWN_STATES = new Set(['stand', 'idle0', 'idle1', 'idle2', 'idle3', 'idle4', 'afk', 'wake', 'walk1x', 'walk2x', 'climb', 'climbPause', 'lift', 'liftTriple', 'fall', 'land', 'hit1', 'hit2', 'happy', 'surprise', 'angry', ...POSE_STATES, 'nap_wake']);
 /** The wire word of a triple jump's rise. */
 export const TRIPLE_LIFT_WORD = ANIM_WORDS.liftTriple;
 

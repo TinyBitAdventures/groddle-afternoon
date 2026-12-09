@@ -37,7 +37,7 @@ import {
 import { createMinnAccount } from '../public/js/minn-account.js?v=44668dfa';
 import { homesFeature, visitorHomeScene, visitorHomeState } from '../public/js/features/homes-feature.js?v=247a5b5d';
 import { neighboursMpApi, neighboursMpFeature } from '../public/js/features/neighbours-mp-feature.js?v=b72dc8bd';
-import { FEATURES } from '../public/js/features/index.js?v=21f22345';
+import { FEATURES } from '../public/js/features/index.js?v=5e078e00';
 import { __newxpTest, newxpFeature } from '../public/js/features/newxp-feature.js?v=7a15c2ae';
 import { normalizeNewxpSave } from '../public/js/newxp.js?v=5e779231';
 import { YARD_STYLE_BY_KEY, streetLook, yardLook, yardStyleFor } from '../public/js/home-styles.js?v=aff8ab1c';
