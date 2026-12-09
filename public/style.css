@@ -17119,6 +17119,9 @@ body.is-booting .touch-controls { display: none; }
   overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
 }
 [data-ui="modern"] .more-list .menu-section { padding: 0; }
+/* #1102: the release this page runs, a small line at the top of the Menu (js/ui/whats-new-window.js mountMenuVersion). */
+.more-list .menu-version { grid-column: 1 / -1; padding: 0 var(--space-2) 2px; color: var(--text-muted); font-size: var(--fs-s); font-weight: var(--fw-bold); text-align: right; }
+.more-list .menu-version[hidden] { display: none; }
 [data-ui="modern"] .more-list :is([data-menu-group="m-study"], [data-menu-group="m-tiles"], [data-menu-group="m-foot"]) { grid-column: 1 / -1; }
 [data-ui="modern"] .more-list [data-menu-group="m-study"] { gap: var(--space-1); margin-bottom: var(--space-2); }
 [data-ui="modern"] .more-list [data-menu-group="m-tiles"]:not([hidden]) { margin-bottom: var(--space-1); border-bottom: 1px solid var(--border); }

@@ -1312,7 +1312,7 @@ import { arrangeMapCards, fitMapExtras } from './js/map-extras.js?v=ca538952'; /
 import { MAP_PLACES_URL, buildMapPlaces, mapPlacesFor, mapPlacesTally } from './js/map-places.js?v=aceb338a'; // #842: a region's special places
 // The interface skin (js/classic/ui-mode.js) sets <html data-ui> as it loads: before main(), so before the boot cover lifts.
 import { installInterfaceSettings } from './js/classic/classic-prefs.js?v=046ff199';
-import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=44f0a65b';
+import { installWhatsNewWindow } from './js/ui/whats-new-window.js?v=3b79908f';
 import { noteWhatsNewBootEnd, offerWhatsNewFallback } from './js/whats-new.js?v=1b0e7bb9';
 import { standOnFeet, anchorBottomCentre } from './js/sprite-feet.js?v=8f65d2d3';
 import { markLeaving, packPicks, takeCopies } from './js/copy-picks.js?v=fddb0668';

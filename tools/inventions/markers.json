@@ -2491,6 +2491,7 @@
   },
   "public/js/ui/whats-new-window.js": {
     "glitch-had-none: to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card",
+    "ours: buttons into the groups), so it stays first. Ours: Glitch showed no": "whats-new-loading-card",
     "ours: start card too (js/window-stack.js isTopWindow). Ours.": "whats-new-fast-boot-link",
     "ours: want to automatically open that for folks\"). Ours: Glitch had nothing like": "whats-new-loading-card"
   },

@@ -3493,6 +3493,8 @@
   -webkit-mask-image: linear-gradient(to bottom, var(--c-classic-ink) calc(100% - 40px), transparent);
   mask-image: linear-gradient(to bottom, var(--c-classic-ink) calc(100% - 40px), transparent);
 }
+/* #1102: the release this page runs, at the top of the Menu in the Menu's own small type. */
+:root[data-ui="classic"] .top-bar #more-list .menu-version { padding: 2px 6px 0; color: var(--c-classic-text); font: var(--fs-classic-body)/var(--lh-tight) var(--font-classic-body); text-align: right; opacity: 0.75; }
 /* === end rep13 === */
 /* === maps (lane) === */
 /* G471: the Map's view buttons as the 2012 window drew them (Tribute Blog posts 49872342514, 38013353380, reference
