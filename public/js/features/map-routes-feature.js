@@ -794,6 +794,7 @@ function ensureStyle() {
 .route-gps-arrow:hover,.route-gps-arrow:focus-visible{box-shadow:inset 0 0 0 2px var(--c-gold-58),0 0 0 3px color-mix(in srgb, var(--c-yellow-93) 55%, transparent);outline:none}
 .route-gps-arrow.walking{box-shadow:inset 0 0 0 2px var(--c-green-43),0 0 0 3px color-mix(in srgb, var(--c-green-43) 35%, transparent)}
 .route-gps-arrow svg{transition:transform .15s linear}
+@media (prefers-reduced-motion: reduce){.route-gps-arrow svg{transition:none}}
 .route-gps-arrow.arrived{background:var(--c-lime-90);box-shadow:inset 0 0 0 2px var(--c-lime-60)}
 .route-gps-text{min-width:0}
 .route-gps-to{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-green-43);background:none;border:0;padding:0;font:inherit;text-align:left;cursor:pointer}
@@ -956,7 +957,11 @@ function pointArrow(engine) {
   const rounded = Math.round(deg / 3) * 3;
   if (rounded === gps.angle) return;
   gps.angle = rounded;
-  svg.style.transform = `rotate(${rounded}deg)`;
+  // #1115: atan2 jumps from 180 to -180 straight left, and the svg's transition would spin the long way;
+  // keep one continuous angle, each step the short way round (GpsUI.as 160 set rotation directly).
+  const prev = Number.isFinite(gps.turn) ? gps.turn : rounded;
+  gps.turn = prev + (((((rounded - prev) % 360) + 540) % 360) - 180);
+  svg.style.transform = `rotate(${gps.turn}deg)`;
 }
 
 /* ------------------------------------------------------------ the GPS arrow walk */
