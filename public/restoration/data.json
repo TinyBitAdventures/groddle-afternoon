@@ -2804,135 +2804,135 @@
   ]
  },
  "release": {
-  "game": "0.99.0",
-  "deployed": "2026-12-08"
+  "game": "0.100.0",
+  "deployed": "2026-12-09"
  },
  "git": {
-  "commits": 5765,
+  "commits": 5998,
   "since": "2026-10-19",
   "recent": [
    {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "kind": "fix",
-    "text": "Elements go back in a Storage Display Box again"
+    "text": "C in Vision Quest opens its viewfinder without a Camera Mode refusal"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The New Day screen shows after a day you finished a collection"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Le Voyage Violet's entry at home does not count home as busy"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The brain's wider window also finds icons whose address carries a version"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The New Day rays turn about the sun and fill the screen, and stand still under reduced motion"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Camera Mode and Snaps work in street quest rooms, and a refused C says why"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Street project work shows its tool in a thought bubble, as Glitch did"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The Snap card fits an upright phone, its buttons on screen"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The whole brain shows on skill icons with no picture of their own"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "The GPS arrow turns the short way when the way lies straight left"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Cebarkul's Tool Vendor turns back before the hollow log instead of walking through it"
+   },
+   {
+    "date": "2026-12-09",
+    "kind": "fix",
+    "text": "Le Voyage Violet starts from your home and brings you back to it"
    },
    {
     "date": "2026-12-08",
-    "kind": "fix",
-    "text": "Butler gifts and parcels no longer get clamped by a save written before the pack changed (#1086)"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "A drop or pick up no longer makes the site think you hold one bag too many and take a real one away (#1086)"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "A dropped, sold, given or stored bag is the bag you chose, never another bag that then spills what it held (#1086)"
-   },
-   {
-    "date": "2026-12-08",
-    "kind": "fix",
-    "text": "A head pressed under an open overhang end rounds the corner instead of sticking (#1087)"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "A visitor's Pick up on someone else's wrapped Gift Box says only the one who set it down can"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The phone page loads its photo tools with the Reports panel, not with the page"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The game picture's hint stays right when 30 pictures tick it off"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The phone page no longer loads the Reports window's waiting-picture words"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "30 maps added to a new report all go, and the tray shows a row and a half"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The party cake, its slices and the party radio stand on their measured feet"
-   },
-   {
-    "date": "2026-12-07",
     "kind": "improve",
-    "text": "A report or reply carries up to 30 pictures"
+    "text": "The Group Halls page's party picture with the hall set back"
    },
    {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "kind": "fix",
-    "text": "Pictures added to one report no longer ride on a reply to another"
+    "text": "A Group Hall's building stands 24 px behind the walk line, so players in front of it stand on the path instead of floating"
    },
    {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "The party room's lightbulb no longer hangs past its wall"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Wine of the Dead pours on the apartment balcony garden"
-   },
-   {
-    "date": "2026-12-07",
-    "kind": "fix",
-    "text": "Giant Icons and Garden Gnomes in your house move like anything else you set down"
-   },
-   {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "kind": "improve",
-    "text": "Treehouse yard visitors see what grows in its Patches"
+    "text": "Cleaner party and shop pictures on the Group Halls page"
    },
    {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
+    "kind": "improve",
+    "text": "Group Halls tool work needs a member with the skill (no Hire a hand)"
+   },
+   {
+    "date": "2026-12-08",
     "kind": "fix",
-    "text": "Esquibeth's quest no longer blocks clicks after its narration"
+    "text": "The wrapped Gift Boxes read the floor through js/ground-stacks.js (R50)"
    },
    {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
+    "kind": "improve",
+    "text": "The Group Halls page's party, shop and ID card pictures come from the second walkthrough"
+   },
+   {
+    "date": "2026-12-08",
     "kind": "fix",
-    "text": "Patches no longer stand behind front art (Pielis Pass's Dark Patch under the vine)"
+    "text": "The group ID card says since when you are a member"
    },
    {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Feeling Called Love is contagious online: walk into another player to pass it on"
-   },
-   {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "kind": "fix",
-    "text": "Rainbow Juice and the other street potions pour at parties and in shared rooms"
+    "text": "The hall shop's sign anchors as text through anchorBottomCentre"
    },
    {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Birthday party cake, House Radio and snaps: one slice per guest from a cake cut down in stages, a shared radio any guest picks for the room (10 s wait, the birthday Glitch and admins lock it), Camera Mode in the room with the snap named for the party"
-   },
-   {
-    "date": "2026-12-07",
+    "date": "2026-12-08",
     "kind": "fix",
-    "text": "Your profile's home street shows your Quarter lot's house and your yard again after you pick the lot's house"
+    "text": "The group's ID card, bank, hopper and crest windows open over the People window"
    },
    {
-    "date": "2026-12-07",
-    "kind": "new",
-    "text": "Cultivate the treehouse yard; a plain fall off the landing"
+    "date": "2026-12-08",
+    "kind": "improve",
+    "text": "The machine room's bonus is said once a session"
+   },
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "The members' shop window counts down as you buy"
+   },
+   {
+    "date": "2026-12-08",
+    "kind": "fix",
+    "text": "A new hall room stands its six pieces out online too"
    }
   ]
  },
- "tests": 2122,
- "generatedAt": "2026-12-08"
+ "tests": 2132,
+ "generatedAt": "2026-12-09"
 }
