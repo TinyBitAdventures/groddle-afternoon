@@ -7,7 +7,7 @@
  * `isStandable` instead.
  */
 
-import { isItemSolid, platformYAt } from './street-model.js?v=b305b14d';
+import { isItemSolid, isSolidFromBelow, platformYAt } from './street-model.js?v=b305b14d';
 
 /**
  * The surface at x closest to the creature's current feet y, accepting only a
@@ -22,6 +22,25 @@ export function walkSurfaceY(platforms, x, y, { up = 40, down = 70 } = {}, solid
     if (best == null || Math.abs(py - y) < Math.abs(best - y)) best = py;
   }
   return best;
+}
+
+/**
+ * #1112: the room over a floor at x: from floorY up to the lowest line above it that stops a rising
+ * head (street-model.js isSolidFromBelow: pc_perm 1 or null, the lines the avatar's head stops
+ * under). Infinity under open sky. A walker taller than this would put its head through the line
+ * (the Tool Vendor in Cebarkul's hollow log: 228 px of art under 129-173 px of roof). `step`: lines
+ * less than this far above the floor are floors to step up onto (a walker's `up`), not a roof.
+ */
+export function headroomAt(platforms, x, floorY, step = 1) {
+  let room = Infinity;
+  const above = Math.max(1, Number(step) || 0);
+  for (const p of platforms || []) {
+    if (!isSolidFromBelow(p)) continue;
+    const py = platformYAt(p, x, 0);
+    if (py == null || py > floorY - above) continue;
+    if (floorY - py < room) room = floorY - py;
+  }
+  return room;
 }
 
 /** How far a walker's floor is followed in one step (px), as street-creatures.js walkerSpan walks it. */

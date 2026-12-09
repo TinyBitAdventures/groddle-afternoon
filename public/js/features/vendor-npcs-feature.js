@@ -65,9 +65,9 @@ import {
   vendorStrip,
 } from '../vendor-npcs.js?v=90b0c123';
 import { itemZ } from '../item-bands.js?v=66a98f62';
-import { chickenSeed, walkerSpan } from '../street-creatures.js?v=d0370ddf';
+import { chickenSeed, walkerSpan } from '../street-creatures.js?v=9663fd7b';
 import { measuredGardenVendor } from '../garden-beds.js?v=8b7b6b5b';
-import { followFloorY, landingY } from '../walk-surface.js?v=fae97aef';
+import { followFloorY, landingY } from '../walk-surface.js?v=f19a4a70';
 import { GAME_EPOCH_MS } from '../game-day.js?v=1d62b128';
 import {
   VENDOR_POSES,
@@ -81,7 +81,7 @@ import {
   vendorHeld,
   vendorPlan,
   vendorWalkAt,
-} from '../vendor-walk.js?v=6303ad19';
+} from '../vendor-walk.js?v=027572b3';
 
 export const VENDOR_NPCS_FEATURE_ID = 'vendor-npcs';
 const ATTRACT_RADIUS = 200; // npc_gardening_vendor.js onPathing: players within 200px
@@ -175,8 +175,9 @@ function spawn(engine, classTsid, point) {
   spr._worldHitW = Math.round(crop.w * 0.8);
   spr._worldHitH = Math.round(crop.h * 0.9);
   engine.entityLayer.addChild(spr);
-  // Its walk (G680): the run of floor from its spot and a seeded round (js/vendor-walk.js).
-  const span = walkerSpan(engine.platforms, point.x, point.y, { worldW: Number(engine.worldW) || 0, ...VENDOR_REACH });
+  // Its walk (G680): the run of floor from its spot and a seeded round (js/vendor-walk.js), ending
+  // where a roof is lower than its art (#1112: Cebarkul's Tool Vendor and the hollow log).
+  const span = walkerSpan(engine.platforms, point.x, point.y, { worldW: Number(engine.worldW) || 0, ...VENDOR_REACH, height: crop.h, width: crop.w });
   const plan = vendorPlan(classTsid, { l: span.l, r: span.r, x0: point.x }, chickenSeed(npcs.length, point.x), clipsFor(classTsid));
   const from = Math.max(0, Number(engine.param?.('vendorwalkfrom')) || 0);
   const npc = {

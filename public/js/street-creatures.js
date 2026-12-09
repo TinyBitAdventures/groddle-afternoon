@@ -52,13 +52,13 @@
 
 import { isCostume } from './pot-luck.js?v=e704c060';
 import { GAME_EPOCH_MS } from './game-day.js?v=1d62b128';
-import { INCUBATION } from './animal-husbandry.js?v=f16de03b';
+import { INCUBATION } from './animal-husbandry.js?v=9208b870';
 import { isStandable } from './street-model.js?v=b305b14d';
-import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=a6cd06fe';
+import { ANIMAL_BODY, TREE_FOOTPRINT } from './street-ecology.js?v=f6070c58';
 import { KITTY_MOTION, KITTY_PAUSE_CHOICES } from './heli-kitties.js?v=e4af4096';
 import { CRAB_WALK } from './crabs.js?v=c455b355';
 import { FIRE_DRAGON_WALK } from './fire-dragon.js?v=b7f3d751';
-import { walkSurfaceY } from './walk-surface.js?v=fae97aef';
+import { headroomAt, walkSurfaceY } from './walk-surface.js?v=f19a4a70';
 import { EAT_PAUSE_MS } from './animal-mood.js?v=c8cc8797';
 import { CHICKEN_PAUSE_STATES } from './chicken-idles.js?v=cdf5ab9c';
 
@@ -435,6 +435,12 @@ export function piggyAt(home, t, seed = 1, trip = null) {
  * the same reach the solo walk uses: a Heli Kitty 40 px up and 70 down, a Crab 24 and 40) followed a
  * few px at a time either way until it ends, and never nearer the street's ends than `edge` (the
  * source's startMovingLimited geo.l + 100, npc_walkable). The same lines give the same span on every page.
+ * `height` (#1112): a walker that tall also stops where the room over its floor (walk-surface.js
+ * headroomAt, lines within `up` of the floor being steps) is less than its height, so it never walks
+ * under a roof its art would go through; `width` checks that room at its leading side (half its
+ * width ahead), so its body stops clear of the roof's end, not halfway under it. In
+ * the original the walkers went by the server's pathfinder (apiFindPath, not archived); the floor
+ * lines alone ran Cebarkul's Tool Vendor through the hollow log with its head through the roof.
  */
 export const WALKER_REACH = Object.freeze({
   kitty: Object.freeze({ up: 40, down: 70, edge: KITTY_MOTION.edgeInset }),
@@ -444,10 +450,12 @@ export const WALKER_REACH = Object.freeze({
 
 const spanCache = new WeakMap();
 
-export function walkerSpan(platforms, x, y, { worldW = 0, up = 40, down = 70, edge = 100, step = 2 } = {}) {
+export function walkerSpan(platforms, x, y, { worldW = 0, up = 40, down = 70, edge = 100, step = 2, height = 0, width = 0 } = {}) {
   const lo = Math.min(Number(x), Math.max(0, Number(edge) || 0));
   const hi = Math.max(Number(x), (Number(worldW) || 0) - (Number(edge) || 0));
-  const key = `${x}|${y}|${worldW}|${up}|${down}|${edge}|${step}`;
+  const tall = Math.max(0, Number(height) || 0);
+  const half = tall ? Math.max(0, Number(width) || 0) / 2 : 0;
+  const key = `${x}|${y}|${worldW}|${up}|${down}|${edge}|${step}|${tall}|${half}`;
   let row = platforms && typeof platforms === 'object' ? spanCache.get(platforms) : null;
   if (row?.has(key)) return row.get(key);
   const y0 = walkSurfaceY(platforms, x, y, { up, down });
@@ -461,6 +469,7 @@ export function walkerSpan(platforms, x, y, { worldW = 0, up = 40, down = 70, ed
         if (sign < 0 ? nx < stop : nx > stop) return px;
         const ny = walkSurfaceY(platforms, nx, py, { up, down });
         if (ny == null) return px;
+        if (tall && headroomAt(platforms, nx + sign * half, ny, up) < tall) return px;
         px = nx;
         py = ny;
       }
