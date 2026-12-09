@@ -26,6 +26,7 @@
  */
 
 import { GAME_MODE, MULTIPLAYER } from './game-mode.js?v=1ecf2899';
+import { HALL_MOMENT_LIVE } from './group-hall-social.js?v=2bd12e62';
 
 export const HALL_DEMO_JOB = '692';
 export const HALL_DEMO_GROUP = Object.freeze({ id: 1, name: 'Zebra Club' });
@@ -63,7 +64,8 @@ export function hallDemoFrom(search = globalThis.location?.search || '', mode = 
   const start = stage === 'build' ? 'lot' : one(q.get('hallstart'), HALL_DEMO_STARTS, HALL_DEMO_EXTRAS[extras] || 'lot');
   const asked = one(q.get('hallrole'), ['admin', 'officer', 'member', 'outsider', 'visitor'], 'admin');
   const visitor = asked === 'visitor' || asked === 'outsider';
-  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', at: HALL_DEMO_SPOTS[start] });
+  // &hallopening=1: the grand opening (street-jobs-feature grandOpening): the hall finished before the moment went live.
+  return Object.freeze({ stage, start, extras, role: visitor ? 'member' : asked, visitor, open: asked === 'visitor' || q.get('hallopen') === '1', opening: q.get('hallopening') === '1', at: HALL_DEMO_SPOTS[start] });
 }
 
 let config = hallDemoFrom();
@@ -380,7 +382,7 @@ export function hallDemoRows(catalog, now = Date.now()) {
     rows[HALL_DEMO_JOB] = { phase, got: half(catalog.classes?.[hall?.phases?.[phase]?.classTsid]), mine: {}, started: now - 3 * 3600 * 1000, top, count: 3, hall: { claim: 10000, minutes: 180, claimed: true, owned: false, until: now + 95 * 60000, by: { ...ME }, group } };
     return rows;
   }
-  rows[HALL_DEMO_JOB] = { phase: Math.max(0, (hall?.phases?.length || 1) - 1), done: now - 6 * day, top, count: 3, hall: { claim: 10000, minutes: 180, claimed: true, owned: true, by: { ...ME }, group } };
+  rows[HALL_DEMO_JOB] = { phase: Math.max(0, (hall?.phases?.length || 1) - 1), done: config.opening ? HALL_MOMENT_LIVE - 2 * day : now - 6 * day, top, count: 3, hall: { claim: 10000, minutes: 180, claimed: true, owned: true, by: { ...ME }, group } };
   const level = hallDemoLevel(stage);
   const keys = ['garden', 'mining'];
   keys.forEach((key, i) => {

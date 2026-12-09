@@ -31,7 +31,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { buildReachGraph, runArc, streetBuff } from '../public/js/builder/reach-graph.js?v=77749cb6';
 import { NORMAL_BUFF, REMAKE_ROOM_PHYSICS, TERMINAL_VY } from '../public/js/avatar-step.js?v=18c2550e';
 import * as kit from '../public/js/quest-rooms/kit.js?v=dd234bca';
-import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=5ed103d4';
+import { QUEST_ROOMS } from '../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { FEELINGS } from '../public/js/quest-rooms/an-autumn-day.js?v=0dc4340c';
 import { STAGE as FALLING_STAGE } from '../public/js/quest-rooms/falling-room.js?v=eb09f142';
 import { FLOOR as FALL_FLOOR, TELEPORTER as FALL_TELEPORTER, sx as fallX } from '../public/js/quest-rooms/falling-room-scene.js?v=ddaa1191';

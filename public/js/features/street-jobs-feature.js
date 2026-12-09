@@ -64,7 +64,7 @@ import { getSkillCatalog } from '../content-catalogs.js?v=ae71135a';
 import { listRecipesProducing } from '../making.js?v=23152d32';
 import { GIANTS } from '../shrines.js?v=5f45c5a1';
 import { giantDisplayName } from '../giant-names.js?v=0e295891';
-import { teleportationFeature } from './teleportation-feature.js?v=bc1f7c54';
+import { teleportationFeature } from './teleportation-feature.js?v=40c18a5e';
 import {
   SOLO_DIVISOR,
   WORK_UNIT_MS,
@@ -168,9 +168,9 @@ import { isLoaded, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { createJobIndicator, jobIndicatorTip, jobIndicatorView, jobPerc } from '../job-indicator.js?v=987bbf80';
 import { HALL_ICON_SIZE, LOT_ART, LOT_CLASS, LOT_PLOT_FRONT, hallIconUrl, LOT_STAGES, lotStage, lotStageUrls, LOT_NAME_SIGN, LOT_PLACEMENT, LOT_SIGN_BLOCKERS, LOT_SIGN_X, LOT_TEXT, OWNED_TEXT, ownerLabel, orphanDays, floorYAt, hallStreetName, lotBuilding, lotBuildingTop, lotFit, lotFitScale, lotHeadline, lotRun, lotJobIds, lotLayout, lotOwner, lotShopXs, lotVerb, ownedVerb, hallFeatures, hallStreetOpen } from '../group-hall-lot.js?v=1b3b62e8';
 import { HALL_ART_BUILDINGS, HALL_UPGRADE_TEXT, hallArt, hallLevel, hallUpgradeBegun } from '../group-hall-upgrades.js?v=31d898e8';
-import { hallDemo, hallDemoRows } from '../hall-demo.js?v=2cbf8d75';
+import { hallDemo, hallDemoRows } from '../hall-demo.js?v=b59b4dc0';
 import { HALL_STREET_TEXT, hallStreetOf } from '../group-hall-street.js?v=36fdf926';
-import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=4f1071c6';
+import { enterHall, enterVerb, hallLevelOf } from './group-hall-street-feature.js?v=02a47c73';
 import { decoUrl, wantsHiresDecos } from '../deco-hires.js?v=75e2340b';
 import { signWords } from '../deco-sign.js?v=e98e50f9';
 import { JOB_WORK_REMOTE_BUBBLE_DY, avatarDrawnHeight, buildJobWorkBubble, jobWorkBubbleY, jobWorkFloatPoint, jobWorkSoundKey, jobWorkToolSheet } from '../job-work-fx.js?v=763d2243';
@@ -1136,6 +1136,7 @@ function tickLot(engine, now) {
     }
   }
   const head = syncLot(engine);
+  if (!head) grandOpening(engine, now);
   if (!lot || !head) return;
   lot.jobId = head.jobId;
   // hallux #9 and #6: a claimed hall's bubble names who builds it, and its clock in the last half hour.
@@ -1202,6 +1203,28 @@ function tickLotParty(now = Date.now()) {
     }
     return true;
   });
+}
+
+/**
+ * The grand opening (ours, Austin 2026-12-09): a hall finished before the finish moment went live
+ * (v0.100.0) throws its lot party once for each member, on their first visit to its lot street, with
+ * the members' card (group-hall-social-feature hallGrandOpening decides and remembers it). Asked at most
+ * once a second while the owner's row and the player's groups arrive. Nothing is granted.
+ */
+let openingAskedAt = 0;
+function grandOpening(engine, now = Date.now()) {
+  if (!lot?.owner || lot.orphan || !lot.jobId || now - openingAskedAt < 1000) return false;
+  // Online, or the hall demo's &hallopening=1 (js/hall-demo.js: its hall finished before the moment).
+  if (!mpMode && !hallDemo()?.opening) return false;
+  openingAskedAt = now;
+  const row = state.jobs?.[lot.jobId];
+  const hall = row?.hall;
+  if (!hall?.owned || !(hall.group?.id > 0)) return false;
+  const ask = { job: lot.jobId, group: { id: hall.group.id, name: hall.group.name }, doneAt: row.doneAt };
+  if (engine.query?.('hallGrandOpening', ask, engine) !== true) return false;
+  partyOnLot(engine);
+  engine.setData?.('streetJobGrandOpening', lot.jobId);
+  return true;
 }
 
 function clearLotParty() {
@@ -4261,6 +4284,7 @@ export const streetJobsFeature = {
 
   onStreetClear(engine) {
     clearLotParty();
+    openingAskedAt = 0;
     generation += 1;
     if (work) stopWork(engine, LEFT_TEXT, null, { quiet: true });
     if (panel) panel.hidden = true;
@@ -4601,15 +4625,15 @@ export const projectApi = {
    * (home_restored): the owner's hook puts the item back, once. True when a
    * registered project took it.
    */
-  restored(engine, wire, { end = '' } = {}) {
+  restored(engine, wire, { end = '', byMe = false } = {}) {
     const jobId = this.localFor(wire);
     const hooks = jobId ? external.get(jobId) : null;
     if (!hooks?.onDone) return false;
     finishedHere.add(jobId);
     try {
-      // Finished while the owner was away: someone else's contribution finished it.
       // #883: `end`, the item the realtime server chose (the site wrote the same one for every visitor).
-      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null, byMe: false, end });
+      // #860: byMe when the server names me as the one who finished it, else someone else's contribution did.
+      hooks.onDone(engine, { jobId, out: null, job: catalog?.jobs?.[jobId] || null, byMe: byMe === true, end });
     } catch (err) {
       console.warn('restored onDone', err);
     }

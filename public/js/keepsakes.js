@@ -20,7 +20,7 @@ export const KEEPSAKES = Object.freeze({
     // home-decor.js DISPLAY_AFTER_QUEST: a display box takes it once this quest is done (#996).
     displayAfter: 'help_juju_bandits_2',
     words: "The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.",
-    display: 'It fits in a display box.',
+    display: 'It fits in a cabinet or a display box.',
   }),
 });
 

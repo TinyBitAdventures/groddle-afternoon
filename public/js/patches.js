@@ -1287,3 +1287,19 @@ export function soilSpawnClasses(counts = {}, { cap = true } = {}) {
   }
   return out;
 }
+
+/**
+ * #1104: what one harvest of a tree grown on a Patch gave ({ class: count }): a trant's fruit with its
+ * Super Harvest bonus (include/trants.js 298 and 419 wear the plot by both) or a Wood Tree's planks
+ * (wood_tree.js 768). Empty for any other verb or a failed one. The home Patch wears by its base cost.
+ */
+export function patchTreeYield(classId, verbId, result) {
+  if (String(verbId || '').split(':')[0] !== 'harvest' || !result?.ok) return {};
+  if (classId === 'wood_tree') {
+    const planks = Math.floor(Number(result.woodHarvest?.plankYield) || 0);
+    return planks > 0 ? { plank: planks } : {};
+  }
+  const fruit = String(result.harvest?.fruitClass || '');
+  const got = Math.floor(Number(result.harvest?.amount) || 0);
+  return fruit && got > 0 ? { [fruit]: got } : {};
+}

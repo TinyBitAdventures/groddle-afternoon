@@ -57,8 +57,8 @@ import { ELEMENT_CLASSES, NO_BAG_CLASSES, NO_SLOT_CLASSES } from '../pack-slots-
 import { TOOL_CONDITION_CATALOG, copyMeterNote, copyTagKind, copyTags, pickToolCopies, receiveToolCopy, setCopyTag, takeToolCopy } from '../tools.js?v=8e4a8635';
 import { draggedStack, takeDragged } from '../drag-stack.js?v=7454fe23';
 import { scriptFromTag, scriptLabel } from '../teleportation.js?v=36252e84';
-import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=58d8c119';
-import { homesFeature } from './homes-feature.js?v=19fc7794';
+import { insideQuery, possessive, readVisitScene } from '../neighbours-mp.js?v=86e83f8f';
+import { homesFeature } from './homes-feature.js?v=479971b8';
 import { saveStore, savedThrough } from '../save-store.js?v=ca8ff928';
 import {
   SDB_PRICE_MAX,
@@ -123,7 +123,7 @@ import { anchorBottomCentre } from '../sprite-feet.js?v=8f65d2d3';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { askHome } from '../home-route.js?v=c847a705';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
-import { GIFT_WRAPPED } from '../gifts.js?v=e35a82d1';
+import { GIFT_WRAPPED } from '../gifts.js?v=26a7e28e';
 
 export const HOME_STORAGE_ID = 'home-storage';
 export const CLASS_STORAGE = 'home_storage';
@@ -171,9 +171,12 @@ const stackmax = (cls) => stackMaxOf(cls, ITEM_CATALOG);
  * what is inside stays the box's (features/gifts-feature.js). A display box refuses it (home-decor.js
  * displayRefusal: a bag).
  */
-function metaOf(cls) {
+export function metaOf(cls, engine = engineRef) {
   const tags = ITEM_CATALOG[cls]?.tags || [];
-  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked: tags.includes('quest-item') || tags.includes('no_drop'), noBag: NO_BAG_CLASSES.has(cls) };
+  // #1106: a quest's reward kept for good (the Ancestral Paperweight once Carry That Weight II is done) goes
+  // in a cabinet, as Glitch's did: bag_furniture_cabinet.js canContain 437-444 refuses no quest-item.
+  const blocked = (tags.includes('quest-item') || tags.includes('no_drop')) && !displayQuestReward(cls, engine?.questState?.completed);
+  return { element: ELEMENT_CLASSES.has(cls), noSlot: NO_SLOT_CLASSES.has(cls) || isFurniture(cls), blocked, noBag: NO_BAG_CLASSES.has(cls) };
 }
 const isTool = (cls) => Boolean(TOOL_CONDITION_CATALOG[cls]);
 /**

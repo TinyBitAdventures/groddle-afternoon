@@ -12,7 +12,7 @@
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=5ed103d4';
+import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { andList } from './parts.mjs';
 
 /** Our sentences for people the room scan cannot place (or places too loosely). */

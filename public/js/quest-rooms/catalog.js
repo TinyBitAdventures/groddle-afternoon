@@ -371,6 +371,15 @@ export const ROOM_ITEMS = Object.freeze({
   },
 });
 
+/**
+ * #1106: pack items whose class verbs live in a room's world hooks but work with no quest of it under
+ * way, as Glitch's item class verbs did (items/juju_paperweight.js verbs.celebrate: ok_states in_pack,
+ * no quest condition). Class -> room id.
+ */
+export const HELD_ITEM_ROOMS = Object.freeze({
+  juju_paperweight: 'juju_camp',
+});
+
 /** Pack items that offer a room's reminisce quests (npc triggers on an item class). */
 export const REMINISCE_ITEMS = Object.freeze({
   play_cube: 'play_cube',

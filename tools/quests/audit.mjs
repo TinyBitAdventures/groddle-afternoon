@@ -55,7 +55,7 @@ import {
   REMAKE_QUEST_NPCS,
 } from '../../public/js/quest-offers.js?v=cb5608e4';
 import { MULTIPLAYER_QUESTS } from '../../public/js/quests-mp.js?v=e697cec3';
-import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=5ed103d4';
+import { QUEST_ROOMS } from '../../public/js/quest-rooms/catalog.js?v=c1d5dc9c';
 import { placeIndex, questHold } from '../../public/js/quest-reach.js?v=051b51db';
 import { SUBWAY_STREETS, closedStreets, initializeStreetJobs, normalizeStreetJobState } from '../../public/js/street-jobs.js?v=64a90119';
 import { routeGraph } from '../../public/js/map-routes.js?v=f5efd3c4';

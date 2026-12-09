@@ -9,7 +9,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AGGRESSIVE_HOEING_VERBS, aggressiveHoeingVerb, clearPlot, createGarden, gardenActionProfile, getPlot, runAggressiveHoeingVerb } from '../public/js/garden.js?v=27bb1284';
-import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=853cef1c';
+import { plotVerbs, resolveTendPackage } from '../public/js/patches.js?v=fe0ea944';
 import { createToolConditionState, setToolRemaining, getToolCondition } from '../public/js/tools.js?v=8e4a8635';
 import { createInventory } from '../public/js/inventory.js?v=a765eb41';
 import { getVerbsFor, runVerb } from '../public/content.js?v=a5363edd';

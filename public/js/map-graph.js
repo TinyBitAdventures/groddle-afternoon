@@ -9,6 +9,8 @@ import { HUB_MAP_BACKGROUNDS } from './hub-map-backgrounds.js?v=43529795';
 import { HUB_COLOURS } from './map-views-data.js?v=07734585';
 import { hubColour } from './hub-colour.js?v=51e3ad0e';
 import { towerFloorFor } from './tower-floors.js?v=df91afd0';
+import { QUARTER_BLOCKS, quarterOfBlock } from './quarter.js?v=599b98cc';
+import { TREEHOUSE_QUARTER, treehouseBlockOf } from './treehouse.js?v=a8a4fe95';
 
 /** Map catalog + per-hub files. */
 export const MAP_INDEX_URL = 'assets/maps/index.json';
@@ -81,7 +83,7 @@ export function noteMapTrail(trail, street) {
  */
 export function pickMapSpot(candidates, hubHasMap, streetOnHub, fallback = '56') {
   const rows = (candidates || [])
-    .map((c) => (c?.tsid && towerMapStreet(c.tsid)) || c)
+    .map((c) => (c?.tsid && offMapStreet(c.tsid)) || c)
     .filter((c) => c && c.tsid && c.hubId != null && c.hubId !== '')
     .map((c) => ({ tsid: String(c.tsid), hubId: String(c.hubId) }));
   const here = String(candidates?.find((c) => c?.tsid)?.tsid || '');
@@ -105,6 +107,26 @@ export function towerMapStreet(tsid) {
 }
 
 /**
+ * #1109: a street drawn on no region map that has a parent street on one: a tower floor (its lobby,
+ * towerMapStreet), a Quarter block or a treehouse block (the street its QUARTER signpost stands on).
+ * Glitch's getMapInfo climbed the same way (locations/location.js getMapInfo: mapParent up to the
+ * mapLocation; groups/quarter.js: each block's parent is the quarter's street). Returns { tsid, hubId },
+ * or null for any other street. PURE.
+ */
+export function offMapStreet(tsid) {
+  const tower = towerMapStreet(tsid);
+  if (tower) return tower;
+  const body = String(tsid || '').slice(1);
+  if (!body) return null;
+  if (treehouseBlockOf(tsid)) return { tsid: TREEHOUSE_QUARTER.parent, hubId: String(TREEHOUSE_QUARTER.hubId) };
+  const block = QUARTER_BLOCKS.find((b) => b.tsid.slice(1) === body);
+  const q = block ? quarterOfBlock(block) : null;
+  if (!q?.parent || q.hubId == null) return null;
+  // An apartment lift's floors climb to its tower's lobby (towerMapStreet answered those it knows).
+  return { tsid: q.parent, hubId: String(q.hubId) };
+}
+
+/**
  * #584: at home (your home street or house, on no region map) the Map stands you on the street your
  * way out leads to (`door`: { tsid }), on its region. The street index gives its hub; null when it
  * has none.
@@ -112,8 +134,9 @@ export function towerMapStreet(tsid) {
 export function homeDoorMapSpot(door, streetIndex) {
   const tsid = String(door?.tsid || '');
   // #901: the way back into an apartment leads to its hall, a tower floor: stand on the tower's street.
-  const tower = towerMapStreet(tsid);
-  if (tower) return tower;
+  // #1109: the way back to a treehouse or a Quarter lot leads to its block: stand on the block's street.
+  const parent = offMapStreet(tsid);
+  if (parent) return parent;
   const hubId = tsid ? streetIndex?.[tsid]?.hubId : null;
   return hubId == null || hubId === '' ? null : { tsid, hubId: String(hubId) };
 }

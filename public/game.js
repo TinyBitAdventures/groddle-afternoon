@@ -11,7 +11,7 @@ import './js/qa-treehouse.js?v=f901fff0';
 import { fetchRetry } from './js/load-retry.js?v=477aa7a7';
 import { ITEM_ICONS, ITEM_LABELS, getVerbsFor, ordinaryItems, runVerb } from './content.js?v=a5363edd';
 import { createErrorOnce, createFeatureHost, createFrameStages } from './js/feature-host.js?v=2d7ccc8d';
-import { FEATURES, questFlagsFeature } from './js/features/index.js?v=b0539316';
+import { FEATURES, questFlagsFeature } from './js/features/index.js?v=edf48469';
 import { VENDOR_STAND_IN_LABEL, VENDOR_NAME_LABEL } from './js/street-spirits.js?v=63a2b371';
 import { buildEnterChoices, planEnter, createEnterChooser, enterPromptLabel, enterHintPick, hoverText, playerName, stackHoverLabel, groupHead, hoverRimShown, reachGlowTargets, spriteHasRimArt, rimArtParts, rimsTraceParts, trimmedIconUrl, drawTileArt } from './js/enter-chooser.js?v=05e46728';
 import { firstTendKey, STICK_TEND_DELAY_MS, STICK_TEND_DIRS, STICK_TEND_REPEAT_MS, stepTendKey, stepTendKeys, stickTendKey, tendKeyAction } from './js/garden-tend.js?v=a7470c4a';
@@ -51,7 +51,7 @@ import { locationLinkTarget, questRequirementText, renderQuestText, withQuestMar
 import { dropSpiritRepeatOffers, SPIRIT_REPEAT_QUESTS } from './js/spirit-reminisce.js?v=849cf27d';
 import { FIRST_SKILL_QUEST_ID, acceptOffer, claimFirstSkillQuest, dropBootStarterQuests, questMoveNote, routesCounter, worldVerbQuestEvents, gardenPlotEvents, makingUnitQuestEvents, shrineDonationQuestEvents } from './js/quest-offers.js?v=cb5608e4';
 import { repairLostChainOffers } from './js/chain-offers.js?v=761d40c1';
-import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=22d0039b';
+import { DROP_HIDDEN, keepsakeReason } from './js/keepsakes.js?v=6c4bf004';
 import {
   PHANTOM_QUEST_ID,
   REMEMBER_QUEST_ID,
@@ -832,7 +832,7 @@ import { hiddenExitHint } from './js/hidden-exit-hint.js?v=753143dd';
 import { STUCK_ARRIVAL_WAYS, defaultArrival, groundAt, loadStreetArrivals, stuckArrivalSpot } from './js/street-arrival.js?v=6132a345';
 import { tripStartSpot } from './js/trip-save.js?v=717a189d';
 import { hallHeldStreet } from './js/group-hall-lot.js?v=1b3b62e8';
-import { hallDemo } from './js/hall-demo.js?v=2cbf8d75';
+import { hallDemo } from './js/hall-demo.js?v=b59b4dc0';
 import {
   buildStreetView,
   glitchLayerMatrix,
@@ -938,7 +938,7 @@ import {
   trantStatusLabel,
 } from './js/trants.js?v=cf0fe1a3';
 import { loadTrantLook, trantFrameUrl, trantLook, trantLookTexture, trantShownTexture, trantStage, warmTrantLook } from './js/trant-looks.js?v=a3c5d55d';
-import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant } from './js/patches.js?v=853cef1c';
+import { BEAN_REGIONS_HINT, BEAN_REGIONS_QUEST, beanRegionsDoneLine, growStreetTrant, patchTreeYield } from './js/patches.js?v=fe0ea944';
 import {
   runStreetTransition,
   showAwardScreen,
@@ -1161,7 +1161,7 @@ import {
   MAP_INDEX_URL,
   HUB_56_MAP_URL,
   PUBLIC_HUBS,
-} from './js/map-graph.js?v=168e0447';
+} from './js/map-graph.js?v=de1b2ca4';
 import { withHubColours } from './js/hub-colour.js?v=51e3ad0e';
 // G471: the world map and the subway map in the Map's window.
 import { MAP_VIEW_TITLES, bindSubwayMap, bindWorldMap, mapViewPressed, mapViewSubtitle, nearestStation, renderSubwayMapSvg, renderWorldMapSvg, worldCardFile, worldCardFiles, worldRegionList } from './js/map-views.js?v=93d76fe3';
@@ -1264,7 +1264,7 @@ import { createEncyclopediaSheet, isHomeScreenApp } from './js/ui/encyclopedia-s
 import { createItemInfoWindow } from './js/ui/item-info-window.js?v=7b6e871c';
 import { ITEM_INFO_ART, ITEM_INFO_TEXT, itemInfoCard, trophyInfoCard } from './js/item-info.js?v=dc0b489e';
 import { DISCOVERY_SOUND } from './js/item-discovery.js?v=9626a11c';
-import { examineTrophy } from './js/features/trophy-info-feature.js?v=d805d3b6';
+import { examineTrophy } from './js/features/trophy-info-feature.js?v=2810dc47';
 import { doorKeyOpensShort, doorKeyOpensText } from './js/door-key-opens.js?v=4b86299e';
 import { catchSiteLinks, setSitePageViewer, siteLinkTip } from './js/site-pages.js?v=9b3049cf';
 import { bootStep } from './js/boot-progress.js?v=cf0e3e0c';
@@ -1276,7 +1276,7 @@ import { CONTEXT_LOST_TEXT, createContextLossWatch, markRendererFallbackShown, m
 import { EAT_PICK_TEXT, bestFoodIndex, eatChoices, eatTip } from './js/eat-pick.js?v=8fb763d0';
 import { heldDirection, installHeldKeyGuard, isMacPlatform } from './js/held-keys.js?v=737aa80a';
 import { isOneClickDoor, oneClickChoice, signpostArmRows, worldContextAction } from './js/world-context-menu.js?v=347092d0';
-import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=44acac0a';
+import { blockedPlayerVerbs, listPlayerTarget, opensPlayerMenu, playerMenuRows } from './js/ui/player-menu.js?v=4c8863b3';
 import * as textureUrls from './js/textures.js?v=ea404052';
 import { forgetTexture, frameTexture, isFailed, isLoaded, onFailed, onLoaded, textureFromUrl, whenLoaded } from './js/textures.js?v=ea404052';
 import { FALLBACK_MAX as WORLD_ART_FALLBACK_MAX, worldArtFor } from './js/world-art.js?v=950c8816';
@@ -3602,6 +3602,19 @@ let feedPickerFromMenu = null;
 /** Keep keyboard interaction on the just-used entity through short overlap ambiguity. */
 let recentInteractionTarget = null;
 let recentInteractionUntil = 0;
+
+/**
+ * Ours (inventions stand-still-target): the target a verb just ran on is the one Enter (the phone's Act)
+ * opens for 6 s while you stand in reach, before the chooser of everything in reach (Glitch's Enter
+ * always asked when several were in reach: LocationInputHandler.as _beginInteractionAfterEnterKey).
+ * #1101: feature verbs remember theirs too (Dirt Piles, Peat, barnacles), as a rock's mine does.
+ */
+function rememberInteractionTarget(target) {
+  if (!target?.sprite || target.sprite.destroyed) return;
+  recentInteractionTarget = target;
+  recentInteractionUntil = Date.now() + 6000;
+  if (app?.canvas) app.canvas.dataset.recentInteractionTarget = target.classId || '';
+}
 /** @type {(ReturnType<typeof createTimedAction> & { target?: any, verbLabel?: string })|null} */
 let currentAction = null;
 /** True only while a completed timed action resolves synchronously. */
@@ -12446,6 +12459,8 @@ function runVerbFinish(target, verbId) {
   if (features.query('runVerbOverride', target, verbId, engine) === true) return;
   if (features.runVerb(target, verbId, engine)) {
     playFeatureVerbSound(target, verbId);
+    // #1101: a feature's target (a Dirt Pile, Peat, a barnacle) is the one Enter / Act opens next too.
+    rememberInteractionTarget(target);
     return;
   }
   if (target?.classId === 'pc_local') {
@@ -12816,7 +12831,12 @@ function runVerbFinish(target, verbId) {
     }
     // The animal's identity rides along (npc_piggy.js:734 times_fed_for_feat, solo Feats;
     // G277: npc_butterfly.js:1286-1291 counts butterflies_milked once per butterfly).
-    const verbDetail = target.animalKey ? { animal: target.animalKey } : undefined;
+    // #1104: a tree grown on a Patch passes its plot and the harvest's yield (its home Patch wears by it).
+    const verbDetail = target.animalKey
+      ? { animal: target.animalKey }
+      : target.plotKey
+        ? { plotKey: target.plotKey, yield: patchTreeYield(target.classId, verbId, result) }
+        : undefined;
     const achievementEvents = worldVerbAchievementCounters(target.classId, verbId, result);
     for (const achievementEvent of achievementEvents) {
       const achievementUpdates = applyAchievementProgress(
@@ -12868,11 +12888,7 @@ function runVerbFinish(target, verbId) {
     playSound('CLICK_FAILURE', { volume: 0.45 });
   }
 
-  if (!result.remove && target?.sprite && !target.sprite.destroyed) {
-    recentInteractionTarget = target;
-    recentInteractionUntil = Date.now() + 6000;
-    if (app?.canvas) app.canvas.dataset.recentInteractionTarget = target.classId || '';
-  }
+  if (!result.remove) rememberInteractionTarget(target);
 
   // show item gains
   if (result.effects?.items) {

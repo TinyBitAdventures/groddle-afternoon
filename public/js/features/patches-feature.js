@@ -74,12 +74,12 @@ import {
   soilSpawnClasses,
   soilSpritePaths,
   tickPlot,
-} from '../patches.js?v=853cef1c';
+} from '../patches.js?v=fe0ea944';
 import { frameTexture, isLoaded, onFailed, onLoaded, textureFromUrl } from '../textures.js?v=ea404052';
 import { HOE_TOOLS, firstWorkingTool } from '../tools.js?v=8e4a8635';
 import { effectTokens } from '../notify.js?v=c9d79ec5';
 import { slugsFromEffects } from '../speech-slugs.js?v=2fb98575';
-import { plotSignature, replayRng } from '../shared-patches.js?v=4efdaf63';
+import { plotSignature, replayRng } from '../shared-patches.js?v=581740ac';
 import { topUpMetabolic } from '../metabolics.js?v=48f784bf';
 import { depthZ } from '../item-bands.js?v=66a98f62';
 
@@ -495,6 +495,8 @@ async function buildView(engine, entity, myGeneration, { grow = false } = {}) {
       sprite,
       state: plot.tree.state,
       grownFromBean: true,
+      // #1104: the plot the tree stands on (game.js passes it with a harvest; its home Patch wears).
+      plotKey: entity.key,
       ...(entity.shared ? { sharedPatch: entity.key } : {}),
     });
     if (grow) growFx(engine, sprite, s);
@@ -782,7 +784,8 @@ function performVerb(engine, entity, verbId, over = null) {
     if (result.costs?.mood) engine.floatText(engine.player.x + 20, engine.player.y - 90, `+${result.costs.mood} mood`, 0xffe066);
     if (result.costs?.xp) engine.floatText(engine.player.x - 20, engine.player.y - 90, `+${result.costs.xp} iMG`, 0xb388ff);
   }
-  for (const row of result.counters || []) engine.achievement(row.counter, row.amount);
+  // #1104: the plot rides along, so a home Patch's dig wears that Patch (homes-feature patchUseWear).
+  for (const row of result.counters || []) engine.achievement(row.counter, row.amount, { plotKey: entity.key });
   if (result.verbId === 'tend' || result.verbId === 'dig') soilPuff(engine, x, y);
   engine.playSound?.({ pet: 'PET_TRANT', water: 'WATERING_CAN', dig: 'SHOVEL', tend: 'HOE', plant: 'GARDEN_PLANT' }[result.verbId] || 'ITEM_PICKUP', { volume: 0.6, jitter: 0.05 });
   engine.refreshPack();

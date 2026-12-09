@@ -10537,6 +10537,47 @@
    "rows": []
   },
   {
+   "id": "stand-still-target",
+   "title": "Enter (the phone's Act) opens the thing a verb just ran on for 6 s while you stand in reach, before the chooser of everything in reach",
+   "kind": "behaviour",
+   "status": "proposed",
+   "where": [
+    {
+     "file": "public/game.js",
+     "symbol": "rememberInteractionTarget"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "tryOpenNearestMenu"
+    }
+   ],
+   "why": "Glitch's Enter started the interaction with the one thing in reach or always opened the chooser when there were several (glitch-client LocationInputHandler.as _beginInteractionAfterEnterKey); it kept no memory of the last target. Ours keeps chains of verbs on one thing (pet then nibble; a rock's mine again) when big hit boxes overlap small ones. #1101 (2026-12-09): only core verbs remembered (rocks, trees, animals); feature verbs (Dirt Piles, Peat, barnacles) asked every time, so both now go through rememberInteractionTarget. Registered by lane fix1210b; no ruling yet.",
+   "rows": []
+  },
+  {
+   "id": "group-hall-grand-opening",
+   "title": "Group halls: a one-time grand opening (the lot's party and the members' card) for each member of a hall finished before the finish moment existed",
+   "kind": "feature",
+   "status": "kept",
+   "where": [
+    {
+     "file": "public/js/group-hall-social.js",
+     "symbol": "grandOpeningDue"
+    },
+    {
+     "file": "public/js/features/group-hall-social-feature.js",
+     "symbol": "hallGrandOpening"
+    },
+    {
+     "file": "public/js/features/street-jobs-feature.js",
+     "symbol": "grandOpening"
+    }
+   ],
+   "why": "Five halls on live (jobs 689, 691, 692, 694, 697) were finished before game v0.100.0 brought the finish moment (bc3f485ebf7: the party over the lot, \"Your hall is built!\" with Go in now, the administrator's What next list), so their members never saw it. A member of the owning group gets it once on their first visit to the hall's lot street, remembered in their save (a hall's row finished before v0.100.0 went live, HALL_MOMENT_LIVE: no job ids listed); a hall finished since has the real moment, which marks it seen too. Nothing is granted. Glitch had no such moment (group-hall-ux-hallux).",
+   "rows": [],
+   "ruling": "Austin 2026-12-09, approved for lane fix1210b"
+  },
+  {
    "id": "group-hall-solo-demo",
    "title": "The group hall solo demo (?halldemo=): a solo page plays the founder of the Zebra Club with a finished hall, against stand-ins for the site and the realtime server, at each build and upgrade stage, with an open house switch",
    "kind": "behaviour",
@@ -11845,7 +11886,7 @@
   },
   {
    "id": "ours-keepsake-words",
-   "title": "The Ancestral Paperweight's Drop and Give refusals say it is Grandma's keepsake (and fits in a display box once Carry That Weight II is done) when no quest in the log needs it, instead of \"needed for a quest\"",
+   "title": "The Ancestral Paperweight's Drop and Give refusals say it is Grandma's keepsake (and fits in a cabinet or a display box once Carry That Weight II is done) when no quest in the log needs it, instead of \"needed for a quest\"",
    "kind": "UI",
    "status": "kept",
    "where": [
@@ -11862,7 +11903,7 @@
      "symbol": "giveReason"
     }
    ],
-   "why": "#1051: Carry That Weight II gives the Paperweight back as its reward (help_juju_bandits_2.js 48) with its quest-item tag, so a drag to the floor or Give said \"This item is needed for a quest\" with no quest left. Glitch hid Drop (juju_paperweight.js canDrop returns false: takeable_drop_conditions {state: null}, takeable.js 110-116), which the remake now does too for it and the Juju Trowel (keepsakes.js DROP_HIDDEN, as Glitch). Glitch's Give still said needed for a quest (takeable.js 235, isQuestItem before canGive); ours says \"The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.\" and adds \"It fits in a display box.\" once Part II is done (ours-sdb-display-only). While a quest of the chain is under way, put off or offered the words stay Glitch's. No Discard was added.",
+   "why": "#1051: Carry That Weight II gives the Paperweight back as its reward (help_juju_bandits_2.js 48) with its quest-item tag, so a drag to the floor or Give said \"This item is needed for a quest\" with no quest left. Glitch hid Drop (juju_paperweight.js canDrop returns false: takeable_drop_conditions {state: null}, takeable.js 110-116), which the remake now does too for it and the Juju Trowel (keepsakes.js DROP_HIDDEN, as Glitch). Glitch's Give still said needed for a quest (takeable.js 235, isQuestItem before canGive); ours says \"The Ancestral Paperweight is Grandma's keepsake; it can't leave your keeping.\" and adds \"It fits in a cabinet or a display box.\" once Part II is done (ours-sdb-display-only; #1106: Glitch's cabinet took it, bag_furniture_cabinet.js canContain 437-444). While a quest of the chain is under way, put off or offered the words stay Glitch's. No Discard was added.",
    "rows": [],
    "ruling": "Austin 2026-12-06/07, approved in lane picks"
   },
