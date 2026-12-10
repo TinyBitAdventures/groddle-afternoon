@@ -72,7 +72,7 @@
  */
 
 import { BUTLER_STRINGS } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=e035e66e';
+import { butlerApi } from './butler-feature.js?v=a61d8d4c';
 import { hellFeature } from './hell-feature.js?v=c058d521';
 import { locationEventsApi } from './location-events-feature.js?v=bd4f7f16';
 import { towerApi } from './home-tower-feature.js?v=5b64dc0e';
@@ -85,7 +85,7 @@ import { saveStore } from '../save-store.js?v=ca8ff928';
 import { STREET_INDEX } from '../street-loader.js?v=9319d081';
 import { isPhoneDevice } from '../touch-controls.js?v=0bbc6974';
 import { STUCK_PICTURE, STUCK_REPORT, prepareStuckNote, trailPush } from '../stuck-report.js?v=787e08ca';
-import { capturePicture, reportContext } from './bug-report-feature.js?v=f6166245';
+import { capturePicture, reportContext } from './bug-report-feature.js?v=a0a959b8';
 import { createReportsApi } from '../reports.js?v=fc9e6aee';
 
 export const SLASH_COMMANDS_FEATURE_ID = 'slash-commands';

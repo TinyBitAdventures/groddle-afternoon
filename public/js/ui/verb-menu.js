@@ -178,11 +178,12 @@ export function verbRowAttrs({ tip = '', reason = '', disabled = false, back = f
   ].filter(Boolean).join(' ');
 }
 
-/** The key caps for a list of rows: a back row is 0, the others 1-9 in order (none past 9). */
+/** The key caps for a list of rows: a back row is 0, a row's own key is kept (#1105, G891), the others 1-9 in order (none past 9). */
 export function verbRowKeys(rows) {
   let n = 0;
   return rows.map((row) => {
     if (row.back) return '0';
+    if (row.key != null) return String(row.key).toUpperCase();
     n += 1;
     return n <= MAX_KEYED_ROWS ? String(n) : '';
   });
@@ -207,6 +208,10 @@ export function makeVerbRow(doc, row) {
   // #586: greyed only while the street answers a verb on this thing (verbMenuWaiting).
   if (row.disabled && row.wait) btn.dataset.vmWait = '';
   if (row.letter) btn.dataset.vmLetter = String(row.letter).toLowerCase();
+  if (row.key && /^[1-9]$/.test(String(row.key))) {
+    btn.dataset.vmKey = String(row.key);
+    btn.setAttribute('aria-keyshortcuts', String(row.key));
+  }
   btn.innerHTML = verbRowInner(row);
   // The words a screen reader says: the verb, its cost and why it can't be done.
   const said = [row.label];
@@ -567,7 +572,10 @@ export function verbMenuKey(el, e) {
   }
   if (/^[1-9]$/.test(k) && !e.shiftKey) {
     const keyed = rows.filter((r) => !r.hasAttribute('data-vm-back'));
-    const row = keyed[Number(k) - 1];
+    // #1105: rows built with makeVerbRow carry their assigned digit key (e.g. Tower Elevator: 1 = ground floor at the bottom).
+    const row = keyed.some((r) => r.dataset?.vmKey)
+      ? keyed.find((r) => r.dataset?.vmKey === k)
+      : keyed[Number(k) - 1];
     if (!row) return true;
     row.focus({ preventScroll: true });
     setDetail(el, row);

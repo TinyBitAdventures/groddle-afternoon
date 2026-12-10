@@ -13,7 +13,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FakeEl, matches } from './social-fake-dom.js';
-import { createContextMenu } from '../public/js/ui/context-menu.js?v=4fc8bdbd';
+import { createContextMenu } from '../public/js/ui/context-menu.js?v=02ebacea';
 
 const PUBLIC = join(dirname(fileURLToPath(import.meta.url)), '../public');
 

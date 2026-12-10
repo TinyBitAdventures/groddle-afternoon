@@ -149,7 +149,7 @@ import { BAG_PACKING_FIXED, bagPacking, parseBagPacking } from '../bag-packing.j
 import { ownGroundRows } from '../ground-stacks.js?v=22792362';
 import { BAG_NOT_FOUND, noteBagAction } from '../bag-trail.js?v=fe9c0e14';
 import { BAG_LOOK_TEXT, bagLookView } from '../bag-look.js?v=933fec04';
-import { openListDialog } from '../ui/storage-windows.js?v=d4b2d13b';
+import { openListDialog } from '../ui/storage-windows.js?v=1b35167e';
 import { ARRIVAL_NAME_MS, bagArrivals, noteArrivalLine } from '../pack-arrivals.js?v=1b996635';
 
 export const BAGS_FEATURE_ID = 'bags';

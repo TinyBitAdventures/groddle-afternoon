@@ -26,7 +26,7 @@
  */
 
 import { bindCountField, countKeyValue, countStart, countStepMarkup, isJustOneKey, justOneButton, keepCountCaret, openCountField } from './count-chooser.js?v=de434291';
-import { bindContextTrigger } from './context-menu.js?v=4fc8bdbd';
+import { bindContextTrigger } from './context-menu.js?v=02ebacea';
 import { beginDrag, registerDropTarget, touchLift } from '../drop-targets.js?v=1d3855c2';
 
 const CSS = `

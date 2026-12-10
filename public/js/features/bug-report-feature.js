@@ -84,7 +84,7 @@
 
 import { bagTrailLine } from '../bag-trail.js?v=fe9c0e14';
 import { createReportsApi, REPORT_PICTURE, REPORT_TEXT, UNREAD_POLL_MS, base64Size, isPictureKey, pictureSize, reportFromHash } from '../reports.js?v=fc9e6aee';
-import { mountReportsSheet } from '../ui/reports-sheet.js?v=d115eeb9';
+import { mountReportsSheet } from '../ui/reports-sheet.js?v=940b805b';
 import { PICTURE_TEXT } from '../report-pictures.js?v=f4081356';
 import { canvasTransparent } from '../render-probe.js?v=ac2e88d2';
 import { marksLine, startBaitCheck } from '../extension-marks.js?v=36c70f4b';

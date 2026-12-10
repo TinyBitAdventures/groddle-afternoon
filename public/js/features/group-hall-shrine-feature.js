@@ -36,7 +36,7 @@ import { fetchRetry } from '../load-retry.js?v=477aa7a7';
 import { announceCharacterChanged, characterHeaders, characterOf, isCharacterChanged } from '../character-guard.js?v=510034a7';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
 import { autoplayLog } from '../autoplay-log.js?v=55bb4823';
-import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=d4b2d13b';
+import { openListDialog, openPickDialog, closeStorageWindow } from '../ui/storage-windows.js?v=1b35167e';
 
 export const GROUP_HALL_SHRINE_FEATURE_ID = 'group-hall-shrine';
 

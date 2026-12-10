@@ -44,7 +44,7 @@ globalThis.fetch = async (url) => {
 const treehouse = await import('../public/js/treehouse.js?v=3c71f758');
 const road = await import('../public/js/home-quarter-road.js?v=93fb5b87');
 const { QUARTERS, QUARTER_TEXT } = await import('../public/js/quarter.js?v=e95b5cdd');
-const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=173c33ea');
+const { quarterFeature, _resetQuarter } = await import('../public/js/features/quarter-feature.js?v=5886e88a');
 const { TREEHOUSE_QUARTERS, TREEHOUSE_LOTS } = treehouse;
 const { treehouseListing, listingDay, LISTING_EPOCH_MS, LISTING_DAY_MS } = await import('../public/js/treehouse-listing.js?v=12e456c4');
 const { gazettePage } = await import('../public/js/gazette.js?v=e4345f87');

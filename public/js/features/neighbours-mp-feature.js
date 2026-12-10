@@ -119,10 +119,10 @@ import { cultivationDef, homeStreetLayout } from '../home-cultivation.js?v=ef0d6
 import { clearPlot, fertilizePlot, getPlot, harvestPlot, listPlantableSeeds, plantPlot, tickGarden, waterPlot } from '../garden.js?v=86743fbf';
 import { BUTLER_RIG_SCALE, ButlerPainter, butlerRigNow, loadButlerRig } from '../butler-rig.js?v=65d1b5a7';
 import { BUTLER, BUTLER_INFO, butlerInfoText, butlerPostRx, normalizeButlerParts } from '../butler.js?v=d131952b';
-import { butlerApi } from './butler-feature.js?v=e035e66e';
+import { butlerApi } from './butler-feature.js?v=a61d8d4c';
 import { standsOnTowerRoof, towerRoofSpot } from './home-tower-feature.js?v=5b64dc0e';
 import { ROOF_HATCH_TEXT, roofHatchExit, towerRoofEntryFloor, houseHatchLeadsInside } from '../roof-hatch.js?v=b94d7a1d';
-import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=c34475d1';
+import { homesFeature, visitorHomeScene, visitorHomeState, HOME_DOOR_PICTURE, climbOntoHouseRoof } from './homes-feature.js?v=795595e0';
 import { visitRadio } from '../vine-radio.js?v=73986513';
 import { HOUSE_RADIO_CLASS, visitHouseRadio } from '../house-radio.js?v=d9cb3c50';
 import { homeMusicFile } from '../homes.js?v=2343f17a';
@@ -221,10 +221,17 @@ const CLASS_LIFT = 'mp_home_tower_elevator';
  * PURE: a visitor's Elevator verbs, one ride per stop (home-tower.js elevatorStops), the floor they stand on off.
  * #1105: the top floor first and the ground floor last, as the owner's Elevator panel lists them (home-tower-feature
  * renderElevator) and as Glitch's elevator stacked its Lobby under the floors (LocationSelectorDialog.as 474:
- * exit_bt.y below the button grid).
+ * exit_bt.y below the button grid). Number keys follow floor numbers (1 = ground floor at the bottom, up to 9).
  */
 export function liftVerbs(stops = [], floor = 0) {
-  return [...stops].reverse().map((row) => ({ id: `ride:${row.index}`, label: `ride to ${row.label}`, tooltip: 'Go to another floor', enabled: row.index !== floor, reason: row.index === floor ? 'You are here.' : '' }));
+  return [...stops].reverse().map((row) => ({
+    id: `ride:${row.index}`,
+    label: `ride to ${row.label}`,
+    tooltip: 'Go to another floor',
+    enabled: row.index !== floor,
+    reason: row.index === floor ? 'You are here.' : '',
+    key: row.index < 9 ? String(row.index + 1) : '',
+  }));
 }
 const CLASS_TOWER_EXIT = 'mp_home_tower_exit';
 /** #1009: the top floor's roof hatch (home-tower-feature drawTowerHatch): out onto the Tower's top. */

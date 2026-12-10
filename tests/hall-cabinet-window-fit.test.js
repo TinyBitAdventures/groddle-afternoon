@@ -11,7 +11,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { clearOfCard } from '../public/js/ui/storage-windows.js?v=d4b2d13b';
+import { clearOfCard } from '../public/js/ui/storage-windows.js?v=1b35167e';
 
 const read = (p) => readFileSync(new URL(`../public/js/${p}`, import.meta.url), 'utf8');
 const rect = (left, top, width, height) => ({ left, top, right: left + width, bottom: top + height });
