@@ -25,6 +25,7 @@
  * cabinet stands against the wall where a 2012 Cabinet does.
  *
  *   node tools/old-house-storage/build.mjs           measure the feet, write the module and the art
+ *   node tools/old-house-storage/build.mjs --no-art  write the module only (the art and feet.json as they are)
  *   node tools/old-house-storage/build.mjs --check   exit 1 when the module or feet.json is stale
  *
  * What each file gives:
@@ -47,6 +48,7 @@ import { fileURLToPath } from 'node:url';
 import { loadItem } from '../../build-recipes.mjs';
 import { FURNITURE_CATALOG } from '../../public/js/homes-catalog.js?v=021ff424';
 import { encodeLosslessWebp } from '../webp-lossless.mjs';
+import { cabinetTop, readAlpha } from '../furniture-upgrades/tops.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
 const AUDIT = join(process.env.HOME || '', 'Documents/glitch-audit');
@@ -79,6 +81,12 @@ function measure(file) {
   return { w, h };
 }
 
+/**
+ * #1161 (ours, inventions cabinet-tops; Austin 2026-12-10: "Give every cabinet style a top"): how far
+ * under the art's top edge (tools/furniture-upgrades/tops.mjs cabinetTop) things set on a cabinet rest,
+ * as js/home-decor.js REST_INSET sinks them into a piece's visible top.
+ */
+export const CABINET_REST_INSET = 2;
 function writeArt(cls, file, tmp) {
   const png = join(tmp, `${cls}.png`);
   execFileSync('magick', [file, '-trim', '+repage', '-strip', png]);
@@ -157,6 +165,11 @@ export function buildOldHouseStorage({ art = false, measureSwfs = false } = {}) 
   for (const cls of CABINETS) {
     const row = need(cls);
     const { w, h, foot } = piece(cls);
+    // #1161: the top read off the room art as shipped (written above when building the art).
+    const img = readAlpha(join(ART_DIR, `${cls}.webp`));
+    if (img.w !== w || img.h !== h) throw new Error(`${cls}: its room art is ${img.w} x ${img.h}, its OGA frame trims to ${w} x ${h} (node tools/old-house-storage/build.mjs writes the art again)`);
+    const top = cabinetTop(img);
+    if (top == null) throw new Error(`${cls}: nothing drawn along its top`);
     cabinets[cls] = {
       label: row.label,
       ...(row.description ? { desc: row.description } : {}),
@@ -164,7 +177,8 @@ export function buildOldHouseStorage({ art = false, measureSwfs = false } = {}) 
       cols: Number(row.classProps.width),
       rows: Number(row.classProps.height),
       rowsDisplay: Number(row.classProps.rows_display),
-      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h, foot: cabinetFoot, swfFoot: foot },
+      art: { path: `assets/sprites/furniture/${cls}.webp`, w, h, foot: cabinetFoot, swfFoot: foot, top },
+      surface: h - top - CABINET_REST_INSET,
     };
   }
   const sdbRow = need('bag_sdb');
@@ -195,7 +209,8 @@ export const PRIVATE_TROPHY_GRID = Object.freeze({ cols: 7, rows: 10 });
 /**
  * items/bag_cabinet_*.js: label, classProps style, width (cols), height (rows), rows_display, and its
  * art. art.foot is the 2012 Cabinet's (ours, Austin 2026-11-30: they stand against the wall where it
- * does); art.swfFoot is the cabinet's own SWF's (feet.json).
+ * does); art.swfFoot is the cabinet's own SWF's (feet.json). art.top is the art's top edge (px from its
+ * top) and surface how high over the art's bottom things set on it rest (#1161, cabinetTop).
  */
 export const OLD_CABINETS = Object.freeze(${j(data.cabinets)});
 
@@ -209,9 +224,11 @@ export const MOVING_BOX = Object.freeze(${j(data.box)});
 
 function main() {
   const check = process.argv.includes('--check');
+  // --no-art: write the module from the art and feet.json already here (no OGA art written, no SWFs measured).
+  const build = !check && !process.argv.includes('--no-art');
   let text;
   try {
-    text = oldHouseStorageModule(buildOldHouseStorage({ art: !check, measureSwfs: !check }));
+    text = oldHouseStorageModule(buildOldHouseStorage({ art: build, measureSwfs: build }));
   } catch (err) {
     console.error(err.message);
     process.exit(1);

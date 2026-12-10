@@ -21,7 +21,7 @@
  *   room for every trophy). More may wait in storage.
  */
 
-import { OLD_TROPHY_CASES } from './old-house-storage-data.js?v=93264939';
+import { OLD_TROPHY_CASES } from './old-house-storage-data.js?v=fa3e6097';
 
 /** The made trophy case's class (ours: Glitch had no made case). */
 export const MADE_CASE = 'bag_trophycase_made';

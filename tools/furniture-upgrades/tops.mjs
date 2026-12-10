@@ -107,6 +107,27 @@ export function visibleTop({ w, h, a }) {
   return rows[Math.floor(rows.length / 2)];
 }
 
+/** The columns a cabinet's top is read over: its width less a tenth each side (the shadow, a side post). */
+export const CABINET_TOP_SPAN = Object.freeze([0.1, 0.9]);
+
+/**
+ * PURE: a cabinet's top in its art's px, from the art's top edge: the median, over CABINET_TOP_SPAN of its
+ * columns, of each column's first row at least half opaque (TOP_ALPHA).
+ * Wider than the middle 40% (MIDDLE) so a crest over the middle (the Nice and Fancy cabinets' carved and
+ * wrought-iron crowns) is not taken for the top: what is set there stands on the cornice either side of it.
+ */
+export function cabinetTop({ w, h, a }) {
+  const rows = [];
+  for (let x = Math.floor(w * CABINET_TOP_SPAN[0]); x < Math.ceil(w * CABINET_TOP_SPAN[1]); x += 1) {
+    let y = 0;
+    while (y < h && a[y * w + x] < TOP_ALPHA) y += 1;
+    if (y < h) rows.push(y);
+  }
+  if (!rows.length) return null;
+  rows.sort((p, q) => p - q);
+  return rows[Math.floor(rows.length / 2)];
+}
+
 /** PURE: the share of the middle columns with the piece drawn within `below` file px under file row `row`. */
 export function restOn({ w, h, a }, row, below) {
   const cols = middleColumns(w);
@@ -137,6 +158,12 @@ export async function surfacePieces() {
       if (def.platOnly && row.platY == null) continue;
       if (row.art) out.push({ key: `${cls}/${id}`, cls, id, path: row.art.path, w: row.art.w, h: row.art.h, platOnly: Boolean(def.platOnly) });
     }
+  }
+  // #1161: the 2011 cabinets' tops (art.top, recorded by tools/old-house-storage/build.mjs with cabinetTop), swept the same way.
+  const { OLD_STORAGE_DECOR } = await import(join(root, 'public/js/old-house-storage.js'));
+  for (const [cls, def] of Object.entries(OLD_STORAGE_DECOR)) {
+    if (!def.surface) continue;
+    out.push({ key: `${cls}/0`, cls, id: '', path: def.art.path, w: def.art.w, h: def.art.h, artH: def.art.h, scale: 1, def, platOnly: false, old: true });
   }
   return out;
 }
@@ -194,7 +221,7 @@ export async function sweep(measured) {
     const row = Math.round((piece.h - h) * m.k);
     const on = restOn(m.img, row, Math.round(REST_BELOW * m.k));
     if (on < REST_ON) problems.push(`${piece.key}: rests ${h} over its foot in the air (${Math.round(on * 100)}% of its middle drawn under it)`);
-    const want = await sourceRest(piece, m, base);
+    const want = piece.old ? null : await sourceRest(piece, m, base);
     if (want != null && Math.abs(h - want) > 1) problems.push(`${piece.key}: rests ${h} over its foot, its plat is at ${want}`);
     // A seat rests things only on its plat (SEATSELECT): the plat must be found and on the art.
     if (piece.platOnly && want == null) problems.push(`${piece.key}: a seat with no plat under its visible top`);
@@ -263,6 +290,12 @@ async function main() {
   let changed = 0;
   let baseChanged = 0;
   for (const [piece, m] of measured) {
+    if (piece.old) {
+      // A 2011 cabinet: its top read the wider way (cabinetTop), in its generated data.
+      const top = cabinetTop(m.img);
+      if (piece.def.art.top !== top) problems.push(`${piece.cls}: top ${piece.def.art.top} recorded, ${top} measured: run node tools/old-house-storage/build.mjs --no-art`);
+      continue;
+    }
     if (!piece.id) {
       // The plain piece: its top in base.json, and the catalog carrying it (build-homes.mjs).
       const row = (base[piece.cls] ||= {});

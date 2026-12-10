@@ -51,11 +51,11 @@
  *   packs a Moving Box yet: packMovingBox and unpackMovingBox are here for when a move does.
  */
 
-import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=93264939';
+import { MOVING_BOX, OLD_CABINETS, OLD_SDB, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID } from './old-house-storage-data.js?v=fa3e6097';
 import { TROPHY_DECOR, isTrophyDecor, trophyHoldings } from './home-trophies.js?v=956b9429';
 import { FURNITURE_CATALOG } from './homes-catalog.js?v=021ff424';
 import { wholeStack } from './whole-stack.js?v=e5533b3b';
-import { MADE_CASE, MADE_CASE_ITEM, caseBaseLook } from './trophy-case-styles.js?v=f5e5271e';
+import { MADE_CASE, MADE_CASE_ITEM, caseBaseLook } from './trophy-case-styles.js?v=e411193a';
 
 export { OLD_CABINETS, OLD_TROPHY_CASES, PRIVATE_TROPHY_GRID, MOVING_BOX };
 
@@ -297,6 +297,9 @@ export const OLD_STORAGE_DECOR = Object.freeze({
     tabletop: false,
     canFlip: true,
     art: Object.freeze({ ...d.art }),
+    // #1161 (ours, inventions cabinet-tops): things set on it rest on its top, as on the 2012 Cabinet's
+    // (tools/old-house-storage/build.mjs cabinetTop: read off each style's own art).
+    surface: d.surface,
     noTrade: true,
     source: `items/${cls}.js`,
   })])),

@@ -57,13 +57,13 @@ import {
   HOME_LIMITS,
   HOME_TEXTURE_CONFIGS,
 } from './homes-catalog.js?v=021ff424';
-import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=3eb16e09';
+import { cleanHistory, cleanUpgradeId, upgradeArt, upgradeRow } from './furniture-upgrades.js?v=2745b57f';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
 import { HEARTH_LEDGES } from './hearth-ledges-data.js?v=eee087db';
-import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=b591a731';
+import { SDB_COUNT_MAX, SDB_PRICE_MAX, addDisplayCopies, addDisplayTags, displayCopies, displayTags, isCabinetClass, isSdbClass, normalizeContents, sdbSells, storagePickupLock, takeDisplayStack } from './home-storage.js?v=751d93f1';
 import { TOOL_CONDITION_CATALOG, copyTagKind } from './tools.js?v=8e4a8635';
 import { NO_BAG_CLASSES } from './pack-slots-data.js?v=800f664c';
-import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=f0863f8c';
+import { OLD_STORAGE_DECOR, isOldStorageDecor, isTrophyCaseClass, normalizeCaseTrophies } from './old-house-storage.js?v=c0133e7d';
 import { isBagClass, stackMaxOf } from './pack-slots.js?v=be7cf866';
 import { SOURCE_RENAMABLE_BAGS } from './bag-names.js?v=a93d53c4';
 import { HOUSE_COST_CLASSES, unexpandItems } from './home-costs.js?v=d35651dc';
@@ -899,6 +899,25 @@ export function stackSurfaceAt(state, x, y, { give = 24, exclude = null, wallPie
   if (best) return { x: best.x, y: best.y, on: best.on };
   return { x: px, y: INTERIOR.floorY, on: null };
 }
+
+/**
+ * #1161: the Drop key over a piece's top in your own room (game.js packDropPoint): the top under the
+ * drop point (room x `rx`, world `y`: the feet's drop point, as landingSurface reads it) when it is
+ * higher than the line the stack would land on (`lineY`, world y, or null with none), else null. A
+ * cabinet's top has no line (its plats hold players only, or it has none), so without this a stack let
+ * go over one fell past it to the floor. { y, on } (on: the piece's id).
+ */
+export function dropSurfaceAt(state, rx, y, lineY = null) {
+  if (!state || !Number.isFinite(Number(rx)) || !Number.isFinite(Number(y))) return null;
+  if (rx < 0 || rx > interiorWidth(state)) return null;
+  const hit = stackSurfaceAt(state, rx, y, { give: DROP_SURFACE_GIVE });
+  if (hit.on == null) return null;
+  if (lineY != null && Number.isFinite(Number(lineY)) && hit.y >= Number(lineY)) return null;
+  return { y: hit.y, on: hit.on };
+}
+
+/** How far over the drop point a piece's top still counts (walk-surface.js landingSurface's 4 px). */
+export const DROP_SURFACE_GIVE = 4;
 
 /** How far over a piece's surface a stack set down before a surface fix may sit and still be on that piece. */
 export const STALE_REST_GIVE = 40;

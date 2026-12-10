@@ -21,10 +21,10 @@ import {
   TROPHY_CASE_STYLES,
   caseCapRefusal,
   caseLookOf,
-} from '../public/js/trophy-case-styles.js?v=f5e5271e';
-import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=3eb16e09';
-import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=f0863f8c';
-import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=3284044d';
+} from '../public/js/trophy-case-styles.js?v=e411193a';
+import { applyUpgrade, listUpgrades, saveButtonText, upgradeVerb } from '../public/js/furniture-upgrades.js?v=2745b57f';
+import { OLD_STORAGE_DECOR, OLD_TROPHY_CASES, caseSlots, caseTrophySpot, isTrophyCaseClass, casePut } from '../public/js/old-house-storage.js?v=c0133e7d';
+import { furnitureSize, normalizeHomeDecorState, pickUpFurniture, placeFurniture } from '../public/js/home-decor.js?v=fa91cc60';
 import { HIRES_SPRITES } from '../public/js/sprite-hires.js?v=8c6f92ef';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -201,7 +201,7 @@ describe('#960 the made Trophy Case', () => {
   });
 
   it('trophies move between cases through the Private Trophy Storage', async () => {
-    const { caseTake } = await import('../public/js/old-house-storage.js?v=f0863f8c');
+    const { caseTake } = await import('../public/js/old-house-storage.js?v=c0133e7d');
     const state = normalizeHomeDecorState({ storage: { [MADE_CASE]: 1, bag_trophycase_ok: 1, trophy_gem: 1 } });
     const a = placeFurniture(state, {}, 'bag_trophycase_ok', { x: 400 }).item;
     const b = placeFurniture(state, {}, MADE_CASE, { x: 900 }).item;
@@ -228,7 +228,7 @@ describe('#960 the made Trophy Case', () => {
   });
 
   it('a house file sets down four cases at most, across its floors (debug import)', async () => {
-    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=129e01a4');
+    const { buildHouse, validateHouseFile } = await import('../public/js/house-file.js?v=998d80ca');
     const raw = { format: 'groddle-house', version: 1, segments: 20, floors: [
       { pieces: [300, 700, 1100].map((x) => ({ class: MADE_CASE, x, y: 300 })) },
       { pieces: [400, 900].map((x) => ({ class: 'bag_trophycase_crap', x, y: 300 })) },

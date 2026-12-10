@@ -146,6 +146,7 @@ const LAYOUT = {
   furniture_counter: { surface: 76 },
   furniture_bookcase: { surface: 157 },
   furniture_cabinet: { surface: 164 },
+  // Ours (#1161, inventions cabinet-tops): Glitch's Cabinet held nothing on its top (no plat in its base geo).
   bag_furniture_cabinet: { surface: 182 },
   bag_furniture_largecabinet: { surface: 164 },
   bag_furniture_smallcabinet: { surface: 72 },

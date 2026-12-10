@@ -105,7 +105,8 @@ export const PRIVATE_TROPHY_GRID = Object.freeze({ cols: 7, rows: 10 });
 /**
  * items/bag_cabinet_*.js: label, classProps style, width (cols), height (rows), rows_display, and its
  * art. art.foot is the 2012 Cabinet's (ours, Austin 2026-11-30: they stand against the wall where it
- * does); art.swfFoot is the cabinet's own SWF's (feet.json).
+ * does); art.swfFoot is the cabinet's own SWF's (feet.json). art.top is the art's top edge (px from its
+ * top) and surface how high over the art's bottom things set on it rest (#1161, cabinetTop).
  */
 export const OLD_CABINETS = Object.freeze({
   "bag_cabinet_crap_2_3": {
@@ -119,8 +120,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 104,
       "h": 191,
       "foot": -25,
-      "swfFoot": 1
-    }
+      "swfFoot": 1,
+      "top": 1
+    },
+    "surface": 188
   },
   "bag_cabinet_crap_3_3": {
     "label": "Crap 3x6 Cabinet",
@@ -133,8 +136,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 195,
       "h": 190,
       "foot": -25,
-      "swfFoot": 1
-    }
+      "swfFoot": 1,
+      "top": 2
+    },
+    "surface": 186
   },
   "bag_cabinet_ok_2_3": {
     "label": "OK 2x6 Cabinet",
@@ -147,8 +152,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 99,
       "h": 170,
       "foot": -25,
-      "swfFoot": 4
-    }
+      "swfFoot": 4,
+      "top": 0
+    },
+    "surface": 168
   },
   "bag_cabinet_ok_3_3": {
     "label": "OK 3x6 Cabinet",
@@ -161,8 +168,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 187,
       "h": 171,
       "foot": -25,
-      "swfFoot": 0
-    }
+      "swfFoot": 0,
+      "top": 1
+    },
+    "surface": 168
   },
   "bag_cabinet_ok_3_4": {
     "label": "OK 3x8 Cabinet",
@@ -175,8 +184,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 186,
       "h": 227,
       "foot": -25,
-      "swfFoot": 0
-    }
+      "swfFoot": 0,
+      "top": 0
+    },
+    "surface": 225
   },
   "bag_cabinet_ok_4_4": {
     "label": "OK 4x8 Cabinet",
@@ -189,8 +200,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 251,
       "h": 228,
       "foot": -25,
-      "swfFoot": 1
-    }
+      "swfFoot": 1,
+      "top": 0
+    },
+    "surface": 226
   },
   "bag_cabinet_nice_3_4": {
     "label": "Nice 3x8 Cabinet",
@@ -203,8 +216,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 193,
       "h": 258,
       "foot": -25,
-      "swfFoot": 2
-    }
+      "swfFoot": 2,
+      "top": 15
+    },
+    "surface": 241
   },
   "bag_cabinet_nice_4_4": {
     "label": "Nice 4x8 Cabinet",
@@ -217,8 +232,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 267,
       "h": 272,
       "foot": -25,
-      "swfFoot": 0
-    }
+      "swfFoot": 0,
+      "top": 18
+    },
+    "surface": 252
   },
   "bag_cabinet_fancy_4_4": {
     "label": "Fancy 4x8 Cabinet",
@@ -231,8 +248,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 214,
       "h": 265,
       "foot": -25,
-      "swfFoot": 0
-    }
+      "swfFoot": 0,
+      "top": 23
+    },
+    "surface": 240
   },
   "bag_cabinet_alakol_4_4": {
     "label": "Elegant 4x8 Cabinet",
@@ -245,8 +264,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 211,
       "h": 251,
       "foot": -25,
-      "swfFoot": 1
-    }
+      "swfFoot": 1,
+      "top": 0
+    },
+    "surface": 249
   },
   "bag_cabinet_bottletree_3_3": {
     "label": "Bottletree 3x6 Cabinet",
@@ -259,8 +280,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 174,
       "h": 208,
       "foot": -25,
-      "swfFoot": 6
-    }
+      "swfFoot": 6,
+      "top": 1
+    },
+    "surface": 205
   },
   "bag_cabinet_heights_3_3": {
     "label": "Ancient Wood Cabinet 3x6",
@@ -273,8 +296,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 172,
       "h": 187,
       "foot": -25,
-      "swfFoot": 6
-    }
+      "swfFoot": 6,
+      "top": 1
+    },
+    "surface": 184
   },
   "bag_cabinet_treehouse_3_3": {
     "label": "Treehouse 3x6 Cabinet",
@@ -287,8 +312,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 188,
       "h": 195,
       "foot": -25,
-      "swfFoot": 1
-    }
+      "swfFoot": 1,
+      "top": 1
+    },
+    "surface": 192
   },
   "bag_cabinet_barrel": {
     "label": "Barrel",
@@ -302,8 +329,10 @@ export const OLD_CABINETS = Object.freeze({
       "w": 60,
       "h": 70,
       "foot": -25,
-      "swfFoot": 0
-    }
+      "swfFoot": 0,
+      "top": 1
+    },
+    "surface": 67
   }
 });
 

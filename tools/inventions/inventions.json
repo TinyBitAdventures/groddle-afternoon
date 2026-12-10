@@ -9235,6 +9235,43 @@
    ]
   },
   {
+   "id": "cabinet-tops",
+   "title": "Every cabinet holds things on its top: the 2012 Cabinet and the 14 cabinets of the 2011 houses, each at its own art's top edge",
+   "kind": "placement",
+   "status": "kept",
+   "where": [
+    {
+     "file": "build-homes.mjs",
+     "symbol": "LAYOUT.bag_furniture_cabinet (surface)"
+    },
+    {
+     "file": "tools/old-house-storage/build.mjs",
+     "symbol": "buildOldHouseStorage (top, surface), CABINET_REST_INSET"
+    },
+    {
+     "file": "tools/furniture-upgrades/tops.mjs",
+     "symbol": "cabinetTop, CABINET_TOP_SPAN"
+    },
+    {
+     "file": "public/js/old-house-storage.js",
+     "symbol": "OLD_STORAGE_DECOR (surface)"
+    },
+    {
+     "file": "public/js/home-decor.js",
+     "symbol": "dropSurfaceAt"
+    },
+    {
+     "file": "public/game.js",
+     "symbol": "packDropPoint (homeDropSurface)"
+    }
+   ],
+   "why": "In Glitch no cabinet held things: the 2012 Cabinet's base geometry has no plat (items/bag_furniture_cabinet.js getFurnitureBaseGeo; js/furniture-plats-data.js has lines only for some of its upgrades, players-only, platform_item_perm 0), and the 2011 cabinets (items/bag_cabinet_*.js) were bags with no plats at all. The remake gave the 2012 Cabinet a top early on (build-homes.mjs LAYOUT surface 182), but the 2011 cabinets the treehouses, the Quarter lots and the apartments bring had none, so a stack let go over one fell to the floor (#1161). Ours: every cabinet style holds things on its top. Each 2011 cabinet's top is read off its own room art (tools/furniture-upgrades/tops.mjs cabinetTop: the median first half-opaque row over the middle 80% of its columns, so a crowned cabinet's top is its cornice, not its carved or wrought-iron crown) and things rest CABINET_REST_INSET (2) px under it (old-house-storage-data.js art.top and surface). Drag and drop rests a stack on it (home-decor.js stackSurfaceAt) and the Drop key over one lands on it too (game.js packDropPoint asks the homes feature, home-decor.js dropSurfaceAt), as on the 2012 Cabinet; tops.mjs --check sweeps them with the other pieces' tops.",
+   "ruling": "Austin 2026-12-10 (#1161): \"Give every cabinet style a top.\"",
+   "rows": [
+    "G683"
+   ]
+  },
+  {
    "id": "moving-box-ready",
    "title": "The Moving Box (pack, show at home, Unpack): what an apartment given up held is packed into one; no other move leaves things behind",
    "kind": "behaviour",

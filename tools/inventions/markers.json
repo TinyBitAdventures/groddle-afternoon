@@ -1,6 +1,10 @@
 {
 "about": "Which inventions.json entry claims each invention marker in the code (tools/inventions/scan.mjs). Key: the marker and the words around it. Written by node tools/inventions/scan.mjs --claim <id> and --prune; not-an-invention marks a hit that only uses the word.",
 "claims": {
+  "build-homes.mjs": {
+    "invented: // Ours (#1161, inventions cabinet-tops): Glitch's Cabinet held nothing on": "cabinet-tops",
+    "ours: // Ours (#1161, inventions cabinet-tops): Glitch's": "cabinet-tops"
+  },
   "build-quests.mjs": {
     "ours: Austin 2026-11-30: a quest offered by a gate of ours waits for what its steps need (table.mjs": "offer-needs-gate",
     "remake-own: the file has no conditions; the stand-in is the remake's own": "ours-quests",
@@ -1704,12 +1708,14 @@
   "public/js/old-house-storage.js": {
     "invented: 'items/bag_sdb.js (art: the Storage Display Box, inventions": "old-house-furnishings",
     "invented: * The remake's own (inventions: old-house-furnishings, old-sdb-art,": "old-house-furnishings",
+    "invented: // #1161 (ours, inventions cabinet-tops): things set on it rest on its top,": "cabinet-tops",
     "ours: 'Only the owner can arrange this case.', // ours: isOwner hides the": "old-house-furnishings",
     "ours: 'Only trophies go in a trophy case.', // ours (canContain:": "old-house-furnishings",
     "ours: 'Take the trophies out of the case first.', // ours: the case never left a house in": "old-house-furnishings",
     "ours: 'That trophy is not in your storage.', // ours": "old-house-furnishings",
     "ours: 'The case is full. Take one down first.', // ours: canContain just": "old-house-furnishings",
     "ours: * one). Ours: Glitch's case took trophies only through its": "trophy-case-drop-fill",
+    "ours: // #1161 (ours, inventions cabinet-tops): things set on it rest": "cabinet-tops",
     "ours: // #960 (ours, js/trophy-case-styles.js): the made case, drawn": "trophy-case-recipe",
     "ours: 1 ? 'thing' : 'things'} set out around it.`, // ours (buildVerbMessage": "old-house-furnishings",
     "ours: Furniture tab when you Decorate your house.`, // ours": "old-house-furnishings",
@@ -2910,9 +2916,11 @@
   },
   "tools/old-house-storage/build.mjs": {
     "glitch-had-none: * Glitch never put one on a 2012 house's bookshelf line, where": "old-cabinet-foot",
+    "invented: * #1161 (ours, inventions cabinet-tops; Austin 2026-12-10: \"Give every": "cabinet-tops",
     "invented: * (inventions:": "old-sdb-art",
     "invented: // Ours (Austin 2026-11-30, inventions old-cabinet-foot): the cabinets stand by the": "old-cabinet-foot",
     "invented: Cabinet's foot instead (ours, Austin 2026-11-30, inventions": "old-cabinet-foot",
+    "ours: * #1161 (ours, inventions cabinet-tops; Austin 2026-12-10:": "cabinet-tops",
     "ours: * art. art.foot is the 2012 Cabinet's (ours, Austin 2026-11-30: they stand against the wall": "old-cabinet-foot",
     "ours: // Ours (Austin 2026-11-30, inventions": "old-cabinet-foot",
     "ours: stand by the 2012 Cabinet's foot instead (ours, Austin 2026-11-30,": "old-cabinet-foot"
