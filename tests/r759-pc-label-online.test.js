@@ -22,7 +22,7 @@ import { JUJU_TEXT, jujuLine } from '../public/js/juju-bandits.js?v=c350ebba';
 import { FOX_RANGER_TEXT, fillName } from '../public/js/foxes.js?v=1e9ad592';
 import { RUBE_TEXT } from '../public/js/rube.js?v=35648de6';
 import { imgBubbleText } from '../public/js/magic-rock-home.js?v=11f070be';
-import { rockTicketBeats } from '../public/js/home-ticket.js?v=aba4e3f1';
+import { rockTicketBeats } from '../public/js/home-ticket.js?v=f2c704a1';
 import { cleanQuestMarkup } from '../public/js/quests.js?v=28ea3a78';
 import { questTextPlain } from '../public/js/quest-text.js?v=92213536';
 

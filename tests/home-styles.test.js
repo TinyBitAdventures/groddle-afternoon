@@ -33,8 +33,8 @@ import {
   styleSwitchCost,
   switchStreetStyle,
 } from '../public/js/home-styles.js?v=aff8ab1c';
-import { HOME_STYLES } from '../public/js/homes.js?v=4fc43ec3';
-import { besideSpot, landscapeItemHalf, landscapeNearSpots } from '../public/js/features/homes-feature.js?v=0945fddc';
+import { HOME_STYLES } from '../public/js/homes.js?v=2c83fdc3';
+import { besideSpot, landscapeItemHalf, landscapeNearSpots } from '../public/js/features/homes-feature.js?v=dbc291b2';
 import { templateNames, templatePair } from '../tools/home-styles/build.mjs';
 
 const spike = join(dirname(fileURLToPath(import.meta.url)), '..');

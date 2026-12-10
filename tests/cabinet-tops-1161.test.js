@@ -22,9 +22,9 @@ import { join } from 'node:path';
 
 import { INTERIOR, createHomeDecorState, dropSurfaceAt, placeFurniture, stackSurfaceAt, surfaceHeight } from '../public/js/home-decor.js?v=58e390b3';
 import { OLD_CABINETS, OLD_STORAGE_DECOR } from '../public/js/old-house-storage.js?v=c0133e7d';
-import { TREEHOUSE, treehouseDecorSeed } from '../public/js/treehouse.js?v=eecd75fa';
-import { APARTMENT, apartmentDecorSeed } from '../public/js/apartment.js?v=9740cd08';
-import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=0945fddc';
+import { TREEHOUSE, treehouseDecorSeed } from '../public/js/treehouse.js?v=053d0ea1';
+import { APARTMENT, apartmentDecorSeed } from '../public/js/apartment.js?v=e3ecb913';
+import { settleStacksOntoFloor } from '../public/js/features/homes-feature.js?v=dbc291b2';
 
 const ROOT = join(import.meta.dirname, '..');
 const CABINETS = Object.keys(OLD_CABINETS);

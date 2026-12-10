@@ -33,7 +33,7 @@
 
 import { HOUSE_ART } from './home-house-art.js?v=404470df';
 import { FURNITURE_PLATS } from './furniture-plats-data.js?v=c15fdb7d';
-import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=4554588b';
+import { LOT_HOUSE_CHASSIS, isLotHouseSprite, lotHouseArt, lotHouseName, lotHouseRoofLines } from './lot-houses.js?v=e9af4677';
 
 export { LOT_HOUSE_CHASSIS };
 
@@ -366,8 +366,9 @@ export const HOUSE_LINE_PREFIX = 'home-house-';
  */
 export function houseLines(house, x = 0, groundY = 0, { prefix = HOUSE_LINE_PREFIX } = {}) {
   const h = house && typeof house === 'object' ? house : { chassis: house };
-  // A lot's house is a picture: a flat roof read off its art is its one line (#1008 / #1009, lot-houses.js
-  // LOT_HOUSE_ROOFS), at the size the home street draws it, turned with it (Flip); a pitched roof adds none.
+  // A lot's house is a picture: its roof read off its art is its one line (#1008 / #1009, lot-houses.js
+  // LOT_HOUSE_ROOFS; a pitched roof's segments since I367, LOT_HOUSE_PITCHED_ROOFS), at the size the home street
+  // draws it, turned with it (Flip).
   if (h.chassis === LOT_HOUSE_CHASSIS) {
     const art = lotHouseArt(h.config?.sprite);
     if (!art) return [];

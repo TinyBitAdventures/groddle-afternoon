@@ -1554,7 +1554,9 @@
   },
   "public/js/lot-houses.js": {
     "invented: * #1008 / #1009 (ours, inventions: flat-roof-lines): the flat roofs a player": "flat-roof-lines",
+    "invented: * I367 (ours, inventions pitched-roof-lines; Austin 2026-12-10: \"Allow": "pitched-roof-lines",
     "ours: * #1008 / #1009 (ours, inventions: flat-roof-lines): the flat roofs a": "flat-roof-lines",
+    "ours: * I367 (ours, inventions pitched-roof-lines; Austin": "pitched-roof-lines",
     "ours: The name a lot's house goes by (ours: the style the decos come in, as Glitch named": "quarter-lot-home-house"
   },
   "public/js/louise-pasture-villa.js": {

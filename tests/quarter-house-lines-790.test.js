@@ -17,13 +17,13 @@ import { after, before, beforeEach, describe, it } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=e95b5cdd';
-import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=4554588b';
-import { houseLines } from '../public/js/home-house.js?v=99fd1661';
+import { QUARTER_BLOCKS, QUARTER_TSID } from '../public/js/quarter.js?v=3f25d223';
+import { LOT_HOUSE_ROOFS } from '../public/js/lot-houses.js?v=e9af4677';
+import { houseLines } from '../public/js/home-house.js?v=385b1f46';
 import { platformsScreen } from '../public/js/street-model.js?v=b305b14d';
 import { settleStackY } from '../public/js/walk-surface.js?v=fa5ff992';
 import { JUMP_SPEED, NORMAL_BUFF, avatarGround, stepAvatar, steerBody } from '../public/js/avatar-step.js?v=c5731e93';
-import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=56471318';
+import { QUARTER_HOUSE_LINE_PREFIX, lotHouse, lotHouseLines, quarterFeature, _resetQuarter, setLotHouseShown } from '../public/js/features/quarter-feature.js?v=bdad2171';
 import { Display, fakePixi } from './fake-scene.js';
 
 const root = join(import.meta.dirname, '..');
@@ -102,7 +102,8 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
   it('lotHouse is the lot\'s own house: its door deco, or the chassis the block lays there', () => {
     const deco = spotOf(block);
     assert.deepEqual(lotHouse(deco), { sprite: deco.sprite, house: null });
-    assert.deepEqual(lotHouseLines(deco), []);
+    // A door deco stands only its roof (#1008 flat; I367 pitched, as this medium meadow house).
+    assert.ok(lotHouseLines(deco).length > 0 && lotHouseLines(deco).every((l) => l.roof === true));
     const laid = spotOf(blockWith(FIREBOG));
     assert.deepEqual(lotHouse(laid).house, FIREBOG);
     const got = lotHouseLines(laid);
@@ -113,7 +114,7 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
     assert.deepEqual(lotHouseLines(spotOf(blockWith(COTTAGE))), [], 'the Groddle Cottage has no lines');
   });
 
-  it('every lot on every quarter block today draws a door-deco house (meadow or Alakol): only a flat roof stands lines (#1008)', () => {
+  it('every lot on every quarter block today draws a door-deco house (meadow or Alakol): only its roof stands lines (#1008 flat, I367 pitched)', () => {
     // House-lot blocks; an apartment floor's doors are its street's decos (tests/apartments.test.js).
     for (const b of QUARTER_BLOCKS.filter((x) => x.template || x.compose)) {
       const street = readStreet(b.tsid);
@@ -123,13 +124,15 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
         assert.match(spot.sprite, /^door_asset_(house_(small|medium|large)_0[1-5]|alakol_[1-5])$/, `${b.tsid} ${at.lot}`);
         assert.equal(lotHouse(spot).house, null);
         const roof = lotHouseLines(spot);
-        assert.equal(roof.length, (LOT_HOUSE_ROOFS[spot.sprite] || []).length, `${b.tsid} ${at.lot} ${spot.sprite}`);
-        assert.ok(roof.every((l) => l.y1 < spot.y - 0.6 * spot.h && l.item_perm === 0), `${b.tsid} ${at.lot}: a roof line`);
+        const flat = LOT_HOUSE_ROOFS[spot.sprite];
+        if (flat) assert.equal(roof.length, flat.length, `${b.tsid} ${at.lot} ${spot.sprite}`);
+        else assert.ok(roof.length > 1 && roof.some((l) => l.y1 !== l.y2), `${b.tsid} ${at.lot} ${spot.sprite}: a pitched roof's slopes`);
+        assert.ok(roof.every((l) => Math.max(l.y1, l.y2) < spot.y - (flat ? 0.6 : 0.5) * spot.h && l.item_perm === 0 && l.roof === true), `${b.tsid} ${at.lot}: a roof line`);
       }
     }
   });
 
-  it('#807: a claimed meadow lot stands its owner\'s Firebog House lines, none once its own house is their style', () => {
+  it('#807: a claimed meadow lot stands its owner\'s Firebog House lines, its own roof once its own house is their style', () => {
     const engine = fakeEngine(block, FIREBOG);
     const before = otherLines(engine);
     quarterFeature.restore(undefined, engine);
@@ -138,7 +141,8 @@ describe('#790 + #775 a claimed quarter lot stands the lines of the house it dra
     assert.deepEqual(houseLinesIn(engine), lotHouseLines(spotOf(block), { house: FIREBOG }));
     assert.equal(setLotHouseShown(engine, true), true);
     quarterFeature.onStreetEnter(block, engine);
-    assert.deepEqual(houseLinesIn(engine), []);
+    // I367: the lot's own pitched meadow house stands its roof (none until then).
+    assert.deepEqual(houseLinesIn(engine), lotHouseLines(spotOf(block)));
     assert.equal(otherLines(engine), before);
   });
 

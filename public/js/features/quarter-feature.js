@@ -51,24 +51,24 @@
 
 import { anchorBottomCentre } from '../sprite-feet.js?v=209db06c';
 import { doorSaleArt } from '../door-sign-art.js?v=3731d873';
-import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=4554588b';
+import { lotHouseName, lotHouseRoofLines } from '../lot-houses.js?v=e9af4677';
 import { textureFromUrl, isLoaded, onLoaded } from '../textures.js?v=a795644d';
 import { WORLD_FONT_FAMILY } from '../world-text.js?v=6b49f88c';
 import { createMinnAccount } from '../minn-account.js?v=66413d58';
 import { exposeQA } from '../qa-gate.js?v=f4e2cd82';
-import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=4a5d24e1';
-import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=99fd1661';
-import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=0945fddc';
+import { closedHomeQuarterOf, closedQuarterGate, closedQuarterLine, closedRoadText } from '../home-quarter-road.js?v=40d450d4';
+import { HOUSE_STYLES, houseLines, houseLot } from '../home-house.js?v=385b1f46';
+import { openHouseCustomize, STREET_GROUND_Y, homesFeature, houseContainer, houseOf } from './homes-feature.js?v=dbc291b2';
 import { SIGN_FIRST_ARM_Y, addSignBoard, signArmWidth, signLabel } from '../street-render.js?v=68122833';
-import { homeStreetLayout } from '../home-cultivation.js?v=1afb689f';
+import { homeStreetLayout } from '../home-cultivation.js?v=90de311e';
 import { signpostX } from '../home-street-fixtures.js?v=db14c1f3';
 import { loadStreetData } from '../street-loader.js?v=9319d081';
 import { openNamePrompt } from '../ui/name-prompt.js?v=49f41661';
 import { HOMESTEADER, furnishedText } from '../old-house-storage.js?v=c0133e7d';
-import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=9740cd08';
-import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=a507b5ab';
-import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=55b85651';
-import { refreshHousePicker } from '../ui/house-picker.js?v=c7f323ae';
+import { APARTMENT_ROOM_TEXT } from '../apartment.js?v=e3ecb913';
+import { APARTMENT_PLATE_TEXT, NAME_PLATE, apartmentPlateBox, apartmentPlateVerb, apartmentPlateWords } from '../apartment-name-plate.js?v=2e77b7b5';
+import { ownerIsStaff, staffPlaqueAt, staffPlaqueView } from '../staff-plaque.js?v=d56d8363';
+import { refreshHousePicker } from '../ui/house-picker.js?v=d7702036';
 import {
   LOT_LOOK_TEXT,
   LOT_NAME_MAX,
@@ -116,8 +116,8 @@ import {
   refusalText,
   lotPrice,
   sellBack,
-} from '../quarter.js?v=e95b5cdd';
-import { isTreehouseBlock } from '../treehouse.js?v=eecd75fa';
+} from '../quarter.js?v=3f25d223';
+import { isTreehouseBlock } from '../treehouse.js?v=053d0ea1';
 import { homeSaleDialog } from '../home-sale.js?v=c88ad5cb';
 import { buybackLine } from '../home-buyback.js?v=359f0a2f';
 
@@ -150,7 +150,7 @@ let aptSignOk = false;
  * them can't differ. A chassis house brings its style's plats
  * (home-house.js houseLines: items/catalog_furniture.js furniture_chassis 3334-3523; the Frog, Creepy,
  * Firebog, Whimsy, Shipwreck and Bone houses have lines), holding players and, where the source says,
- * things let go over them, as on the home street. A door-deco house is no chassis: it stands only a flat roof read off its art (#1008, lotHouseLines).
+ * things let go over them, as on the home street. A door-deco house is no chassis: it stands only its roof read off its art (#1008 flat, I367 pitched: lotHouseLines).
  * Our reading (inventions: quarter-house-lines): the quarter templates are lost (js/quarter.js).
  */
 export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
@@ -159,7 +159,7 @@ export const QUARTER_HOUSE_LINE_PREFIX = 'quarter-house-';
  * PURE: the house lot `spot` draws, its own: { sprite, house }. A lot laid with a chassis house
  * (`spot.house`: { chassis, config, facingRight }, a home-house.js style) draws that chassis; any
  * other lot draws its door deco (`spot.sprite`; house null). Every block today lays Tiny Speck's
- * meadow and Alakol door decos, so a lot stands at most its flat roof (#1008).
+ * meadow and Alakol door decos, so a lot stands at most its roof (#1008 flat, I367 pitched).
  */
 export function lotHouse(spot) {
   const h = spot?.house;
@@ -193,8 +193,8 @@ export function drawnHouse(spot, row) {
 /**
  * PURE: the lines of the house lot `spot` draws (lotHouse, or drawnHouse's `own`), from its foot ({ lot, x, y,
  * w, h, sprite } in the street's screen space: x - bounds.l, y - bounds.t): a chassis house's style lines, or
- * a door-deco house's flat roof read off its art (#1008 / #1009, lot-houses.js LOT_HOUSE_ROOFS: the Alakol
- * and small meadow houses), drawn spot.w x spot.h and turned with the lot (lotMirrored `row`). Drawn
+ * a door-deco house's roof read off its art (#1008 / #1009, lot-houses.js LOT_HOUSE_ROOFS: the Alakol and
+ * small meadow houses' flat roofs; I367, LOT_HOUSE_PITCHED_ROOFS: the large and medium meadow houses' gables), drawn spot.w x spot.h and turned with the lot (lotMirrored `row`). Drawn
  * for sale or claimed alike: what a player sees holds them.
  */
 export function lotHouseLines(spot, own = lotHouse(spot), row = null) {
