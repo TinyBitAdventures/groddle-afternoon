@@ -1282,15 +1282,21 @@ function endEffects(engine) {
 /* The Rug                                                              */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The Rugs placed in your room, with where the house draws them: a room's furniture stands in a
+ * layer shifted by where the room starts (the apartment's x0, past the yard in a house, a Tower
+ * floor's or the treehouse's x0), so the Rug's world x is its layer's x plus its room x (#1167).
+ */
 function homeRugs() {
   let s;
   try {
     s = homesFeature._state?.();
   } catch {
-    return [];
+    return { rugs: [], layerX: 0, views: null };
   }
-  if (!s?.scene || s.scene.room !== 'interior' || s.mode === 'decorate') return [];
-  return (s.decor?.placed || []).filter((row) => row.classTsid === RUG_MUNCH.classTsid);
+  if (!s?.scene || s.scene.room !== 'interior' || s.mode === 'decorate') return { rugs: [], layerX: 0, views: null };
+  const rugs = (s.decor?.placed || []).filter((row) => row.classTsid === RUG_MUNCH.classTsid);
+  return { rugs, layerX: Number(s.scene.furnitureLayer?.x) || 0, views: s.scene.furnitureViews || null };
 }
 
 function dropRugTargets(engine) {
@@ -1298,9 +1304,16 @@ function dropRugTargets(engine) {
   rugTargets = [];
 }
 
+/** The drawn Rug's world x: its view in the furniture layer, or the layer's x plus its room x. */
+function rugWorldX(row, layerX, views) {
+  const view = views?.get?.(row.id);
+  if (view && !view.destroyed && view.parent) return (Number(view.parent.x) || 0) + view.x;
+  return layerX + row.x;
+}
+
 function syncRugs(engine) {
-  const rugs = homeRugs();
-  const key = rugs.map((r) => `${r.id}@${Math.round(r.x)},${Math.round(r.y)}`).join(';');
+  const { rugs, layerX, views } = homeRugs();
+  const key = `${Math.round(layerX)}|` + rugs.map((r) => `${r.id}@${Math.round(r.x)},${Math.round(r.y)}`).join(';');
   if (key === syncRugs.key && rugTargets.every((t) => t.sprite && !t.sprite.destroyed)) return;
   syncRugs.key = key;
   dropRugTargets(engine);
@@ -1308,13 +1321,15 @@ function syncRugs(engine) {
   if (!PIXI?.Sprite) return;
   for (const row of rugs) {
     const { w, h } = furnitureSize(row.classTsid, row.upgradeId);
-    // The Rug is drawn by the house (homes-feature); this is its click box (an upgraded rug's own size, G358).
+    // The Rug is drawn by the house (homes-feature); this is its click box over the drawn Rug, its
+    // rim the Rug's own art (as the keepsake's), an upgraded rug's own size (G358).
     const spr = new PIXI.Sprite(PIXI.Texture.EMPTY);
     anchorBottomCentre(spr, 'shape');
-    spr.x = row.x;
+    spr.x = rugWorldX(row, layerX, views);
     spr.y = row.y;
     spr._worldHitW = w;
     spr._worldHitH = Math.max(h, 40);
+    spr.rimArt = () => homesFeature._state?.()?.scene?.furnitureViews?.get(row.id)?.art || null;
     engine.entityLayer.addChild(spr);
     rugTargets.push(engine.register({
       classId: RUG_MUNCH.classTsid,
@@ -1323,10 +1338,26 @@ function syncRugs(engine) {
       subtitle: '',
       sprite: spr,
       rugId: row.id,
+      // uid: the piece's id, so pressing on the Rug still lifts it to move and right-click opens
+      // its style (homes-feature targetIsPiece).
+      state: { uid: row.id, itemClass: row.classTsid },
     }));
   }
 }
 syncRugs.key = '';
+
+/** The Rug's style verb from the house (homes-feature pieceStyleVerb), for its owner; null when none. */
+function rugStyleVerb(target, engine) {
+  const id = target?.state?.uid ?? target?.rugId;
+  if (id == null || !engine) return null;
+  const home = engine.homeContext?.();
+  if (home && !(home.inHome && home.owned)) return null;
+  try {
+    return homesFeature.pieceStyleVerb?.(id, engine) || null;
+  } catch {
+    return null;
+  }
+}
 
 export function munchRug(engine) {
   engine.playSound?.(RUG_MUNCH.sound, { volume: 0.7 });
@@ -1762,13 +1793,25 @@ export const potionsFeature = {
     return withCopy(opts?.copy, () => runPotionVerb(classTsid, verbId, engine, picked));
   },
 
-  verbsFor(target) {
+  verbsFor(target, engine) {
     if (target?.classId !== RUG_MUNCH.classTsid) return null;
-    return [{ id: RUG_MUNCH.verb, label: RUG_MUNCH.label, sort: 10, enabled: true, reason: '', energy: 0, durationMs: 0, tooltip: '' }];
+    const verbs = [{ id: RUG_MUNCH.verb, label: RUG_MUNCH.label, sort: 10, enabled: true, reason: '', energy: 0, durationMs: 0, tooltip: '' }];
+    // #1167 (G369): the click box sits over the Rug, so the Rug's own menu offers its style too
+    // (furniture_rug.js verbs.upgrade), as the house's right-click on a bare piece does.
+    const style = rugStyleVerb(target, engine);
+    if (style) verbs.push(style);
+    return verbs;
   },
 
   runVerb(target, verbId, engine) {
-    if (target?.classId !== RUG_MUNCH.classTsid || verbId !== RUG_MUNCH.verb) return false;
+    if (target?.classId !== RUG_MUNCH.classTsid) return false;
+    const style = rugStyleVerb(target, engine);
+    if (style && verbId === style.id) {
+      if (style.enabled) homesFeature.openPieceStyle?.(target.state?.uid ?? target.rugId, engine);
+      else if (style.reason) engine.toast?.(style.reason, 2600);
+      return true;
+    }
+    if (verbId !== RUG_MUNCH.verb) return false;
     return munchRug(engine);
   },
 
