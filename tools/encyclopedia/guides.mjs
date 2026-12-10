@@ -31,9 +31,9 @@ import { DROP_TABLES } from '../../public/js/drop-tables-data.js?v=c51a6400';
 import { STONE_LEVEL } from '../../public/js/street-furniture.js?v=24211293';
 import { GRAVE_VISIT } from '../../public/js/hell-tickets.js?v=15fc1017';
 import { GRAPES_REQUIRED, HELL_QUESTS } from '../../public/js/hell.js?v=542c0e6f';
-import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=ac8a4631';
-import { CULTIVATION_CLASSES, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=021ff424';
-import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=ced1c477';
+import { DOOR_CLASS, DOOR_JOB, MAX_FLOORS, addFloor, createFloorsState, doorDestination, doorLiftCheck, floorJobClass, quoteHouseUnexpand, slideDoor, wallExpandItems } from '../../public/js/home-floors.js?v=3d7ef13c';
+import { CULTIVATION_CLASSES, FURNITURE_STARTER_KIT, FURNITURE_STORE } from '../../public/js/homes-catalog.js?v=021ff424';
+import { createHomeDecorState, interiorWidth, placeFurniture } from '../../public/js/home-decor.js?v=a1b89fca';
 import { learningTimeModifier } from '../../public/js/imagination-effects.js?v=0731ad34';
 import { BRAIN_CAPACITY_AMOUNTS, BRAIN_CAPACITY_DEFAULT, BRAIN_CAPACITY_LIMIT } from '../../public/js/imagination.js?v=db4f5b36';
 import { BETTER_LEARNING_DISCOUNTS } from '../../public/js/better-learning.js?v=044ff9ff';
@@ -71,6 +71,10 @@ import { PLAYER_MAIL_RULES, playerMailCost } from '../../public/js/player-mail.j
 import { MAIL_COMPANIONS } from '../../public/js/mailbox.js?v=d04b8238';
 import { BOX_SLOTS, GIFT_BOX_OFFER } from '../../public/js/gifts.js?v=cda8dda2';
 import { RARE_VENDOR_LABEL, RARE_VENDOR_STREET } from '../../public/js/rare-vendor.js?v=21bef582';
+import { LIGHT_STEPS, LIGHT_TEXT, UNDER_LIGHT_CLASSES } from '../../public/js/home-lights.js?v=6770d4ab';
+import { CABINETS } from '../../public/js/home-storage.js?v=43982b39';
+import { CURRANTS_PER_CREDIT, UPGRADE_TEXT } from '../../public/js/furniture-upgrades.js?v=2745b57f';
+import { MAX_CASES_PER_HOME } from '../../public/js/trophy-case-styles.js?v=e411193a';
 import { commandsGuide } from './commands.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -174,6 +178,12 @@ const towerQuestLevel = () => {
   const list = Array.isArray(q.quests || q) ? (q.quests || q) : Object.values(q.quests || q);
   return Number(list.find((x) => x.classTsid === BUILD_A_TOWER.id)?.prerequisites?.find((p) => p.condition === 'over_level' && !p.not)?.value);
 };
+
+
+/* Decorating: a cabinet's slots (home-storage.js CABINETS), and Cultivate mode's cheapest choice and top level (homes-catalog.js). */
+const slotsOf = (cls) => CABINETS[cls].cols * CABINETS[cls].rows;
+const CULT = Object.values(CULTIVATION_CLASSES);
+const cultTop = Math.max(...CULT.map((c) => c.minLevel));
 
 export const GUIDES = [
   /*
@@ -1054,6 +1064,98 @@ export const GUIDES = [
       { say: 'choose set selling price. Choose collect currants', ok: () => says('js/home-storage.js', "setSelling: 'set selling price',", "collect: 'collect currants',") },
       { say: 'Visitors to your house can buy what you sell here when you play online.', ok: () => says('js/home-storage.js', "soloNobody: 'Visitors to your house can buy what you sell here when you play online.',") },
       { say: 'set a sale price on a piece of furniture. When a visitor buys it, a Pile of Currants waits', ok: () => says('js/home-street-mp.js', "setPriceVerb: 'set sale price',") && says('js/features/home-street-mp-feature.js', 'a Pile of Currants waits') },
+    ],
+  },
+  /*
+   * 16. Furnishing and decorating (encyclopedia review 2026-12-10, gap 13). The remake: features/homes-feature.js
+   * (Decorate's tabs, its piece buttons, the Furniture Store button), js/home-decor.js (swatches), js/furniture-upgrades.js
+   * (styles), js/home-lights.js (the light switches, ours), js/home-storage.js (cabinets), js/home-cultivation.js.
+   */
+  {
+    slug: 'furnish-and-decorate',
+    question: 'How do I furnish and decorate my home?',
+    short: 'Furnishing and decorating',
+    answer: 'Inside your house, press Shift+D for Decorate mode: place, move, flip and put away furniture, and paper the walls, floors and ceilings for free. Outside, Shift+C opens Cultivate mode.',
+    icon: 'item:furniture_chair',
+    words: 'decorate decorating furniture furnish place furniture move furniture flip wallpaper floor ceiling swatch style upgrade change style light lamp dimmer under-shelf light cabinet storage display box trophy case cultivate cultivation patch rock furniture store',
+    queries: ['decorate', 'move furniture', 'wallpaper', 'dim the lights'],
+    need: [
+      'A home of your own: see [[how:get-a-home]]',
+      'Furniture: the starter set, the [[stores:furniture]], or a [[item:construction_tool]] and [[skills:furnituremaking_1]]',
+      'Currants, for styles that are not free',
+      `iMG, for Cultivate mode: from ${n0(CULTIVATION_CLASSES.proto_patch.baseCost)} for a Patch`,
+    ],
+    parts: [
+      { h: 'Decorate mode', steps: [
+        'Go into your house, Tower, apartment or treehouse and press Shift+D, or click Decorate.',
+        'It has five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture, with your furniture storage first and then any furniture in your pack.',
+        'Pick a piece, then click in the room to place it. Esc cancels.',
+        'Click a placed piece for Move, Flip, Forward (bring it in front) and Pick up. Pick up puts it back in storage, style and all.',
+        'On Walls, Floors and Ceilings, click a swatch. Wallpaper goes on the whole room, or on one wall segment if you drop it there. Swatches are free to apply.',
+        'Press Esc or Leave Decoration Mode when you are done.',
+        'Glitch sold many swatches for credits, its real-money coin; in Groddle every swatch is free.',
+      ] },
+      { h: 'Styles', steps: [
+        'Click a placed piece and choose Upgrade, or Change style once it has one.',
+        `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`,
+        'A piece that is for sale cannot be restyled.',
+      ] },
+      { h: 'Lights', steps: [
+        `Click a lamp and choose Light, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}.`,
+        'Turn all lights in this room on (or off) does the whole room at once.',
+        'A [[item:furniture_shelf]] or a [[item:bag_furniture_sdb]] can have a light under it: choose Add an under-shelf light. It is free.',
+        'Only the owner can change the lights.',
+        'Glitch\'s lamps were always on: the switches are Groddle\'s own.',
+      ] },
+      { h: 'Storage furniture', list: [
+        `A [[item:bag_furniture_cabinet]] holds ${slotsOf('bag_furniture_cabinet')} stacks, a [[item:bag_furniture_smallcabinet]] ${slotsOf('bag_furniture_smallcabinet')}, a [[item:bag_furniture_wallcabinet]] ${slotsOf('bag_furniture_wallcabinet')} and a [[item:bag_furniture_largecabinet]] ${slotsOf('bag_furniture_largecabinet')}.`,
+        'A [[item:bag_furniture_sdb]] shows off one kind of thing, and can sell it: see [[how:sell-buy-trade]].',
+        `Trophy cases, such as the [[item:bag_trophycase_made]], hold your trophies. A home can have ${words[MAX_CASES_PER_HOME]}.`,
+        'Empty a cabinet before you pick it up: "You must empty the cabinet first."',
+      ] },
+      { h: 'Where furniture comes from', list: [
+        'A new house comes with a starter set: a chair, a table, two shelves, lamps, a small cabinet, decorations and two Storage Display Boxes.',
+        'The [[stores:furniture]] sells a Door, a Bed, a Chair, a Sofa and the [[item:furniture_snap_frame]]. Open it from the bottom of Decorate.',
+        'With [[skills:furnituremaking_1]] you can make furniture with a [[item:construction_tool]].',
+        'A Door adds a floor: see [[how:house-floors]].',
+      ] },
+      { h: 'Cultivate mode (outside)', steps: [
+        'On your home street or in your back yard, press Shift+C or click Cultivate.',
+        `Choose what to grow: a Patch at any level, then rocks, gardens, a Dirt Pile, a Peat Bog and more as you level up, the last at level ${cultTop}.`,
+        'Each costs more iMG the more you have cultivated there already, and more again for the same kind.',
+        'Trees cannot be cultivated. To restore what you cultivated, see [[how:street-projects]].',
+      ] },
+    ],
+    covers: () => ['stores:furniture', 'item:bag_furniture_cabinet', 'item:bag_furniture_smallcabinet', 'item:bag_furniture_wallcabinet', 'item:bag_furniture_largecabinet', 'item:furniture_snap_frame', 'item:furniture_shelf'],
+    facts: [
+      { say: 'press Shift+D for Decorate mode', ok: () => says('js/client-hotkeys.js', "['Decorate Mode', [['Shift', 'D']], '(Only inside your house or tower)'],", "{ key: 'Shift+D', handler: 'shiftDKeyHandler', action: 'decorate' },") },
+      { say: 'Shift+C opens Cultivate mode', ok: () => says('js/client-hotkeys.js', "['Cultivation Mode', [['Shift', 'C']], '(Only on home streets and yards)'],") && says('game.js', "if (e.shiftKey && (e.key === 'c' || e.key === 'C') && features.query('cultivateKey', engine)) return;") },
+      { say: `from ${n0(CULTIVATION_CLASSES.proto_patch.baseCost)} for a Patch`, ok: () => CULT.every((c) => c.baseCost >= CULTIVATION_CLASSES.proto_patch.baseCost || c.minLevel > 0) && CULTIVATION_CLASSES.proto_patch.minLevel === 0 },
+      { say: 'five tabs: Pack, Furniture, Walls, Floors and Ceilings. It opens on Furniture', ok: () => says('js/features/homes-feature.js', "const DECOR_TABS = Object.freeze([['pack', 'Pack'], ['furniture', 'Furniture'], ['wall', 'Walls'], ['floor', 'Floors'], ['ceiling', 'Ceilings']]);", "if (next === 'decorate' && (!tab || tab === 'house' || tab === 'pack')) tab = 'furniture';") },
+      { say: 'click in the room to place it. Esc cancels.', ok: () => says('js/features/homes-feature.js', "'Click in the room to place it. Esc cancels.'") },
+      { say: 'Move, Flip, Forward (bring it in front) and Pick up', ok: () => says('js/features/homes-feature.js', "{ label: 'Move', attrs: { 'data-home-action': 'move' },", "{ label: 'Flip', disabled: !def.canFlip,", "{ label: 'Forward', title: 'Bring it in front',", "{ label: 'Pick up', attrs: { 'data-home-action': 'pickup' },") },
+      { say: 'Wallpaper goes on the whole room, or on one wall segment', ok: () => says('js/home-decor.js', 'homes_set_ceiling). Wallpaper goes on the whole room, or with `segment` on one') },
+      { say: 'Swatches are free to apply.', ok: () => says('js/features/homes-feature.js', 'Swatches are free to apply.') },
+      { say: 'Leave Decoration Mode', ok: () => says('js/features/homes-feature.js', "closeLabel: 'Leave Decoration Mode',") },
+      { say: 'Glitch sold many swatches for credits', ok: () => says('js/homes-catalog.js', 'costCredits') },
+      { say: 'choose Upgrade, or Change style once it has one', ok: () => UPGRADE_TEXT.verbUpgrade === 'Upgrade' && UPGRADE_TEXT.verbChange === 'Change style' },
+      { say: `Some styles are Free for everyone. The others cost ${n0(CURRANTS_PER_CREDIT)} currants for each credit Glitch charged, and a style you bought says You own this.`, ok: () => UPGRADE_TEXT.freeForEveryone === 'Free for everyone' && UPGRADE_TEXT.owned === 'You own this' && says('js/furniture-upgrades.js', 'export function styleCurrants(credits) {') },
+      { say: 'A piece that is for sale cannot be restyled.', ok: () => UPGRADE_TEXT.forSale === "Cannot be upgraded while it's for sale" },
+      { say: `choose Light, then pick ${orList(LIGHT_STEPS.map((x) => x.label))}`, ok: () => LIGHT_TEXT.verb === 'Light' && LIGHT_STEPS.at(-1).level === 0 },
+      { say: 'Turn all lights in this room on (or off)', ok: () => LIGHT_TEXT.roomOn === 'Turn all lights in this room on' && LIGHT_TEXT.roomOff === 'Turn all lights in this room off' },
+      { say: 'choose Add an under-shelf light. It is free.', ok: () => LIGHT_TEXT.addUnder === 'Add an under-shelf light' && LIGHT_TEXT.addUnderTip.endsWith(', free') && UNDER_LIGHT_CLASSES.join() === 'furniture_shelf,bag_furniture_sdb' },
+      { say: 'Only the owner can change the lights.', ok: () => LIGHT_TEXT.ownerOnly === 'Only the owner can change the lights.' },
+      { say: "Glitch's lamps were always on", ok: () => says('js/home-lights.js', "Glitch's placed lamps", 'were always lit') },
+      { say: `holds ${slotsOf('bag_furniture_cabinet')} stacks, a [[item:bag_furniture_smallcabinet]] ${slotsOf('bag_furniture_smallcabinet')}, a [[item:bag_furniture_wallcabinet]] ${slotsOf('bag_furniture_wallcabinet')} and a [[item:bag_furniture_largecabinet]] ${slotsOf('bag_furniture_largecabinet')}`, ok: () => slotsOf('bag_furniture_cabinet') > 0 },
+      { say: `A home can have ${words[MAX_CASES_PER_HOME]}`, ok: () => says('js/trophy-case-styles.js', "CASE_CAP_TEXT = 'Your home already has four trophy cases.'") && MAX_CASES_PER_HOME === 4 },
+      { say: '"You must empty the cabinet first."', ok: () => says('js/home-storage.js', "emptyCabinet: 'You must empty the cabinet first.',") },
+      { say: 'a chair, a table, two shelves, lamps, a small cabinet, decorations and two Storage Display Boxes', ok: () => FURNITURE_STARTER_KIT.furniture_shelf === 2 && FURNITURE_STARTER_KIT.bag_furniture_sdb === 2 && FURNITURE_STARTER_KIT.bag_furniture_smallcabinet === 1 && FURNITURE_STARTER_KIT.furniture_chair === 1 && FURNITURE_STARTER_KIT.furniture_table === 1 },
+      { say: 'sells a Door, a Bed, a Chair, a Sofa and the [[item:furniture_snap_frame]]. Open it from the bottom of Decorate.', ok: () => FURNITURE_STORE.offers.map((o) => o.classTsid).join() === 'furniture_door,furniture_bed,furniture_chair,furniture_sofa' && says('js/features/homes-feature.js', 'offers: [...FURNITURE_STORE.offers, SNAP_FRAME_OFFER]', "footActions: [{ label: 'Furniture Store'") },
+      { say: 'make furniture with a [[item:construction_tool]]', ok: () => says('js/making.js', "construction_tool: Object.freeze({ requiredSkill: 'furnituremaking_1', makingType: '' }),") },
+      { say: 'press Shift+C or click Cultivate', ok: () => says('js/features/homes-feature.js', "text: 'Cultivate', onclick: () => setMode(engine, 'cultivate') }),") },
+      { say: `the last at level ${cultTop}`, ok: () => cultTop === 10 },
+      { say: 'more iMG the more you have cultivated there already, and more again for the same kind', ok: () => says('js/home-cultivation.js', 'cultivation_get_img_cost: cost = (1.15 ^ every cultivated item here', '+ 0.5 × same-class items) × the proto') },
+      { say: 'Trees cannot be cultivated.', ok: () => !CULT.some((c) => /tree/i.test(c.label)) },
     ],
   },
   /*
